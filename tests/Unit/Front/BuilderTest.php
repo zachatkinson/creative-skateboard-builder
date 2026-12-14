@@ -914,7 +914,8 @@ final class BuilderTest extends TestCase {
 		$panel = $this->show( new BuildLink( array( SlotKey::DECK => 103 ) + $was, $was, SlotKey::TRUCKS ) )['view']['bar'];
 		self::assertTrue( $panel['shown'] );
 		self::assertFalse( $panel['next']['shown'], 'the panel asks for Use these or Undo, in its own forms' );
-		self::assertFalse( $panel['next']['onStep'] || $panel['next']['onReview'], 'so neither of the bar\'s buttons is shown' );	}
+		self::assertFalse( $panel['next']['onStep'] || $panel['next']['onReview'], 'so neither of the bar\'s buttons is shown' );
+	}
 
 	public function test_a_kit_the_shop_does_not_have_shows_nothing(): void {
 		self::assertNull( $this->builder()->show( 5, new BuildLink(), self::BASE ) );
@@ -1759,8 +1760,6 @@ final class BuilderTest extends TestCase {
 		}
 	}
 
-	// The options audit's B6 (D-651): who decides assembly. Always: no toggle, and the fee on whatever the link asks.
-	// Never: no toggle, no fee, no lead time and no returns notice, whatever the link asks. The shopper: as before.
 	// The options audit's C1 (D-652): a step's heading is its slot's own question where the kit gives one, and the
 	// builder's words otherwise; `cbuild_kit_text` answers it as `slot_question`, and an empty answer keeps the words.
 	public function test_a_steps_heading_is_its_slots_question_or_the_builders_words(): void {
@@ -1811,6 +1810,8 @@ final class BuilderTest extends TestCase {
 		);
 	}
 
+	// The options audit's B6 (D-651): who decides assembly. Always: no toggle, and the fee on whatever the link asks.
+	// Never: no toggle, no fee, no lead time and no returns notice, whatever the link asks. The shopper: as before.
 	public function test_the_review_follows_who_decides_assembly_whatever_the_link_asks(): void {
 		$kit = function ( string $choice ): void {
 			$this->kits->add(

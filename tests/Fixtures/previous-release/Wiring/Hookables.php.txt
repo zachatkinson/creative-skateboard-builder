@@ -2,7 +2,7 @@
 /**
  * The classes that attach hooks.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

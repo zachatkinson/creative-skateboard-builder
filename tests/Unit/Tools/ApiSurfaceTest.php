@@ -2,7 +2,7 @@
 /**
  * The API snapshot holds every job the plugin schedules and every key it writes on an order item.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

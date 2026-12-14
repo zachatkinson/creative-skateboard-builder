@@ -2,7 +2,7 @@
 /**
  * The graphic's emails' words.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

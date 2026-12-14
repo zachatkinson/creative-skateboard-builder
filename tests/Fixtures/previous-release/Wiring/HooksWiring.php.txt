@@ -2,7 +2,7 @@
 /**
  * The plugin's own hooks' factories.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

@@ -2,7 +2,7 @@
 /**
  * The build link: a build as the query parameters of a page.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

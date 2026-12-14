@@ -2,7 +2,7 @@
 /**
  * The views the store foretells at a press, as JSON fixtures the server writes and the store's own test reads.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

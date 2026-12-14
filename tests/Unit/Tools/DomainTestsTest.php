@@ -2,7 +2,7 @@
 /**
  * The domain's tests load the domain alone.
  *
- * @package CreativeSkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

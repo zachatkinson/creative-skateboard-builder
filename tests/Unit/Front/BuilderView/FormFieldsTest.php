@@ -2,7 +2,7 @@
 /**
  * A GET form keeps its page's own query, through one helper.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

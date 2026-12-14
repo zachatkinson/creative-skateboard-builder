@@ -217,12 +217,6 @@ final class ArtViewTest extends TestCase {
 	}
 
 	/**
-	 * A 1 by 4 graphic placed on a deck, as the server checks it.
-	 *
-	 * @param DeckSize  $deck The deck.
-	 * @param Placement $sent Where the shopper put it.
-	 */
-	/**
 	 * The 1.10.0 cohesion review's COH-T-4 (D-3106): the editor's script draws a move at once as the server will answer
 	 * it (`assets/src/builder/graphic/place.ts`), restating these styles and their rounding. Each case here, the
 	 * server's styles for a placement, is written to `tests/Fixtures/art-styles.json`, and `tests/js/graphic-place.test.ts`
@@ -266,6 +260,12 @@ final class ArtViewTest extends TestCase {
 		self::assertSame( file_get_contents( $file ), $json, 'The server\'s styles changed: CBUILD_WRITE_ART_STYLES=1 writes the file again, and tests/js/graphic-place.test.ts holds the editor\'s script to it' );
 	}
 
+	/**
+	 * A 1 by 4 graphic placed on a deck, as the server checks it.
+	 *
+	 * @param DeckSize  $deck The deck.
+	 * @param Placement $sent Where the shopper put it.
+	 */
 	private function placed( DeckSize $deck, Placement $sent ): PlacedGraphic {
 		$graphic = new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 );
 		return new PlacedGraphic( 7, 101, $graphic, $deck, PlacedArt::check( $deck, new ArtSize( 2400, 9600 ), $sent ) );

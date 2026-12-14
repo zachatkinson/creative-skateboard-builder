@@ -2,7 +2,7 @@
 /**
  * The services check fit with the shop's one engine (S2-22, D-1630).
  *
- * @package CreativeSkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

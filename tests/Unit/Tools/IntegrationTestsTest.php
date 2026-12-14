@@ -2,7 +2,7 @@
 /**
  * The integration tests leave WordPress as they found it.
  *
- * @package CreativeSkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

@@ -2,7 +2,7 @@
 /**
  * A public item goes only after a deprecation (S13-4).
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

@@ -2,7 +2,7 @@
 /**
  * A folder's entries by the start of their names, with no glob().
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

@@ -2,7 +2,7 @@
 /**
  * The IDs the Builder block's sidebar links lead to, handed to its editor script (COH-T-9, D-3105).
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

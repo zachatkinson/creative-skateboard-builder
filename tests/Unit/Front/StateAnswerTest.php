@@ -95,21 +95,21 @@ final class StateAnswerTest extends TestCase {
 
 	private InMemoryPartCards $cards;
 
-	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_filters'] );
-	}
-
 	private FakeMoney $money;
 
 	protected function setUp(): void {
-		$this->money = new FakeMoney();
+		$this->money      = new FakeMoney();
 		$this->layers     = new InMemoryLayerImages();
 		$this->renditions = new InMemoryLayerRenditions();
-		$this->kits     = new InMemoryKits();
-		$this->settings = new InMemoryShopSettings();
-		$this->logger   = new FakeLogger();
-		$this->cards    = new InMemoryPartCards();
+		$this->kits       = new InMemoryKits();
+		$this->settings   = new InMemoryShopSettings();
+		$this->logger     = new FakeLogger();
+		$this->cards      = new InMemoryPartCards();
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
+	}
+
+	protected function tearDown(): void {
+		unset( $GLOBALS['cbuild_test_filters'] );
 	}
 
 	/**

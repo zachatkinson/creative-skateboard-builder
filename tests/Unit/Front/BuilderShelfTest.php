@@ -2,7 +2,7 @@
 /**
  * The step's shelf in the builder's view.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );

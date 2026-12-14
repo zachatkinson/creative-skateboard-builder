@@ -807,7 +807,6 @@ final class BuilderViewTest extends TestCase {
 		);
 	}
 
-	// "0 of 0 parts shown" is not said: the step says why it lists nothing (#124). One part is counted as it is.
 	/**
 	 * The 1.9.0 release audit's COH-B3-5 (D-2344): the Show more button asks for the page after the one the answer
 	 * pages the shelf at, at any size the link sends.
@@ -823,6 +822,7 @@ final class BuilderViewTest extends TestCase {
 		}
 	}
 
+	// "0 of 0 parts shown" is not said: the step says why it lists nothing (#124). One part is counted as it is.
 	public function test_show_more_counts_what_is_shown_only_where_something_matches(): void {
 		self::assertSame( '', ShowMore::more( array( 'matching' => 0 ), 0 )['count'] );
 		self::assertSame( '1 of 1 part shown', ShowMore::more( array( 'matching' => 1 ), 1 )['count'] );
