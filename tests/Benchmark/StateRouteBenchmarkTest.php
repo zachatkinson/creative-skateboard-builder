@@ -60,9 +60,11 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	 * The queries a request may ask, by run. These do not move with the machine.
 	 */
 	private const QUERIES = array(
-		'cold'  => 45,
+		// Measured at 38 once a build's state read its slots' kept parts in one query (D-3228); held at 40 (D-3461).
+		'cold'  => 40,
 		// The first warm request for a deck after a flush reads its kept looks and cards, one query each (D-289).
-		'warm'  => 20,
+		// Measured at 14 since D-3228; held at 16 (D-3461).
+		'warm'  => 16,
 		// The first request after a part moves reads the kept looks and cards and keeps the part's again (D-289).
 		'moved' => 44,
 	);

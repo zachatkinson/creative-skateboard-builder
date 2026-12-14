@@ -1230,6 +1230,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09](#d-2773--the-audit-checks-the-plugin-against-replacements-of-what-wordpress-and-woocommerce-provide--2026-12-09)
 - [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
 - [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
+- [D-3461 · The state route's query caps are 40 cold and 16 warm · 2026-12-14](#d-3461--the-state-routes-query-caps-are-40-cold-and-16-warm--2026-12-14)
 - [D-3464 · slevomat/coding-standard types every class constant, puts constants first and sorts the use lines · 2026-12-14](#d-3464--slevomatcoding-standard-types-every-class-constant-puts-constants-first-and-sorts-the-use-lines--2026-12-14)
 - [D-3465 · Each wp-env site checks its PHP files on every request · 2026-12-14](#d-3465--each-wp-env-site-checks-its-php-files-on-every-request--2026-12-14)
 - [D-3466 · The six test files over 2,000 lines are split by what they test, each test keeping its name · 2026-12-14](#d-3466--the-six-test-files-over-2000-lines-are-split-by-what-they-test-each-test-keeping-its-name--2026-12-14)
@@ -28128,6 +28129,16 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** CLAUDE.md takes lane I's diff as written, checked line by line against the tree first, and this lane's lines: gate 46 (D-3467) in the gates list, slevomat's three sniffs on the lint line (D-3464) and the duplication lists' ratchet on the check line (D-3468). The sites' PHP checked on every request (D-3465) and gate 24's second shape (D-3471) come with their own commits.
 
 **Tests.** None: a document. Gate 31 holds every path it names to the tree.
+
+**Status:** Accepted.
+
+### D-3461 · The state route's query caps are 40 cold and 16 warm · 2026-12-14
+
+**Context.** PERF-6 (D-3228) made a build's state read its slots' kept parts in one query, and the state route then asked 38 queries cold and 14 warm on lane 1, against caps of 45 and 20 (`StateRouteBenchmarkTest::QUERIES`). Caps that loose would let six queries cold come back unseen. Tightening them moves a floor, so lane C left them and asked; Zach approved 40 and 16 on 14 December.
+
+**Decision.** The state route's caps are 40 queries cold and 16 warm, two over each measure. They hold every shape that reads `QUERIES` (a step, the review with one more, the aged rows read again, the first request after a reindex). The caps that are their own (a part moved, the 3D shapes, the graphic placed, a placement) stand as they were. docs/BENCHMARK.md's 1.11.0 table says so.
+
+**Tests.** `StateRouteBenchmarkTest` on lane 3 at the new caps: 38 cold and 14 warm at most, 38 after the aged rows and after a reindex (the run is in the commit). Break: the cold cap at 37, under the measure, fails it.
 
 **Status:** Accepted.
 
