@@ -9,7 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Measure;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\UnitMarks;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SheetSize;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\Unread;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,5 +39,48 @@ final class UnitMarksTest extends TestCase {
 		foreach ( array( 'cm', 'ins', 'inchs', 'm', 'mm.', "'", '' ) as $other ) {
 			self::assertSame( 0, preg_match( '/\A' . UnitMarks::PATTERN . '\z/iu', $other ), $other );
 		}
+	}
+
+	/**
+	 * Both readers read each mark the list names as its unit, over the unit an unmarked number is in (the 1.11.0
+	 * release audit's ALL-K3-18).
+	 */
+	public function test_both_readers_read_each_mark_as_its_unit(): void {
+		foreach ( UnitMarks::UNITS as $mark => $unit ) {
+			$other = Unit::Inch === $unit ? Unit::Millimetre : Unit::Inch;
+			self::assertTrue( MeasureParser::parse( '9' . $mark, $other )->equals( Measure::of( 90000, $unit )->to( $other ) ), 'MeasureParser: ' . $mark );
+			self::assertSame(
+				self::said( SheetSize::readings( self::map( $unit ), '9 × 33', 'pa_size', '.' ) ),
+				self::said( SheetSize::readings( self::map( $other ), '9 × 33' . $mark, 'pa_size', '.' ) ),
+				'SheetSize: ' . $mark
+			);
+		}
+	}
+
+	/**
+	 * A grip's size attribute, mapped in a unit.
+	 *
+	 * @param Unit $unit What an unmarked number is in.
+	 */
+	private static function map( Unit $unit ): AttributeMap {
+		$map = AttributeMap::read(
+			array(
+				'attribute' => 'pa_size',
+				'spec'      => 'grip_width',
+				'unit'      => $unit->value,
+			)
+		);
+		self::assertNotNull( $map );
+		return $map;
+	}
+
+	/**
+	 * The readings as key and the index's text.
+	 *
+	 * @param list<Reading|Unread> $readings The readings.
+	 * @return list<array{string, string}>
+	 */
+	private static function said( array $readings ): array {
+		return array_map( static fn( Reading|Unread $reading ): array => $reading instanceof Reading ? array( $reading->key->value, $reading->text ) : array( 'unread', $reading->reason ), $readings );
 	}
 }
