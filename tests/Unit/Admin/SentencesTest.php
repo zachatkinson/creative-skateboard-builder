@@ -130,7 +130,7 @@ final class SentencesTest extends TestCase {
 			self::assertSame( $sentence, Sentences::rowProblem( $code, $text ), 'the import says the same: ' . $code );
 		}
 		self::assertSame( 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 0 pixels across or 0 along. Upload a larger cut-out.', Sentences::layer( 'layer_too_small', 'image/png' ), 'pixels not given are none' );
-		self::assertSame( 'Layer image was not saved: more than one image in the Media Library has the file name "deck.png" (IDs ). Use the ID of the one you mean.', Sentences::layer( 'layer_ambiguous', 'deck.png' ), 'IDs not given are none' );
+		self::assertSame( 'Layer image was not saved: more than one image in the Media Library has the file name "deck.png". Use the ID of the one you mean.', Sentences::layer( 'layer_ambiguous', 'deck.png' ), 'IDs not given are none' );
 		self::assertNull( Sentences::layer( 'measure_negative', 'x' ) );
 	}
 
@@ -190,10 +190,12 @@ final class SentencesTest extends TestCase {
 				)
 			)
 		);
-		// With nothing to name, the words still stand.
-		self::assertSame( 'Preset 1:  is not a part the  slot takes, or it cannot be bought now.', Sentences::kit( 'preset_part_not_in_slot', 'Preset 1' ) );
-		self::assertSame( 'Preset 1:  does not fit the other parts of "". The rule "" does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1' ) );
-		self::assertSame( 'Preset 1:  lacks a spec that the rule "" reads, so the builder does not offer it. Fill it in on its Part specs.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'message' => 'spec_missing' ) ) );
+		// With nothing to name, the sentence names nothing, and has no hole (the 1.11.0 release audit's ALL-K3-6).
+		self::assertSame( 'Preset 1: the part chosen is not one its slot takes, or it cannot be bought now.', Sentences::kit( 'preset_part_not_in_slot', 'Preset 1' ) );
+		self::assertSame( 'Preset 1: the part chosen is not one its slot takes, or it cannot be bought now.', Sentences::kit( 'preset_part_not_in_slot', 'Preset 1', array( 'part' => 'Indy 144' ) ) );
+		self::assertSame( 'Preset 1: the part chosen does not fit the preset\'s other parts. One of the kit\'s rules does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1' ) );
+		self::assertSame( 'Preset 1: the part chosen does not fit the preset\'s other parts. One of the kit\'s rules does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'part' => 'Indy 144', 'rule' => 'r1' ) ) );
+		self::assertSame( 'Preset 1: the part chosen lacks a spec that one of the kit\'s rules reads, so the builder does not offer it. Fill it in on its Part specs.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'message' => 'spec_missing' ) ) );
 	}
 
 	// L2-3, D-1901: a pack's refusals, said the same on the product screen and in the import's results.
