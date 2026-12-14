@@ -27568,7 +27568,7 @@ The builder's own script gains nothing: every signal was already there, or is th
 
 **Decision.** `Repository\OptionLock::take()`, new in 1.11.0, holds the rule; each caller passes its key, the value it writes and when a holder is stale. Each keeps its own age test as it was: a review's hold is stale at 300 seconds or more (`>=`, as `< HELD` held before), the migration's past the TTL (`>`, as `<= $ttl` held before). Releasing and refreshing stay each repository's own.
 
-**Tests.** `OneReaderTest`: `INSERT IGNORE INTO %i (option_name` in `src/Repository/OptionLock.php` alone. Red before: "+'src/Repository/MigrationRepository.php', +'src/Repository/ReviewLockRepository.php'". The integration suite's lock tests (`MigrationLockTest`, `GraphicReviewTest`'s holds) hold the behaviour.
+**Tests.** `OneReaderTest`: `INSERT IGNORE INTO %i (option_name` in `src/Repository/OptionLock.php` alone. Red before: "+'src/Repository/MigrationRepository.php', +'src/Repository/ReviewLockRepository.php'". The integration suite's lock tests (`MigrationTest`, `OptionCacheTest` and `ReviewLockTest`) hold the behaviour.
 
 **Status:** Accepted.
 
