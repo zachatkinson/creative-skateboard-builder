@@ -257,7 +257,6 @@
 		"tests/e2e/cart.spec.ts <-> tests/e2e/cart.spec.ts (13 lines)",
 		"tests/e2e/cart.spec.ts <-> tests/e2e/proof.spec.ts (17 lines)",
 		"tests/e2e/graphic-editor.spec.ts <-> tests/e2e/proof.spec.ts (25 lines)",
-		"tests/e2e/proof.spec.ts <-> tests/e2e/proof.spec.ts (24 lines)",
 		"tests/e2e/shelf.spec.ts <-> tests/e2e/shelf.spec.ts (16 lines)",
 		"tests/js/admin-form-table-view.test.ts <-> tests/js/admin-form-table.test.ts (15 lines)",
 		"tests/js/import-progress.test.ts <-> tests/js/import-progress.test.ts (10 lines)",

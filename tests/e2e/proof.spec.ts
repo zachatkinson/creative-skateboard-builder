@@ -420,28 +420,7 @@ test.describe( 'the proof at the review', () => {
 				url: baseURL || 'http://localhost:8898',
 			},
 		] );
-		await page.goto( at( 'deck' ) );
-		const editor = page.locator( '#cbuild-graphic' );
-		await editor.locator( 'input[type=file]' ).setInputFiles( {
-			name: 'deck.png',
-			mimeType: 'image/png',
-			buffer: png( 1300, 5000 ),
-		} );
-		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
-		await page.goto( at( 'review' ) );
-		const boxes = page
-			.locator( '.cbuild-proof__confirm' )
-			.getByRole( 'checkbox' );
-		await boxes.nth( 0 ).check();
-		await boxes.nth( 1 ).check();
-		await addedToCart( page, () =>
-			page
-				.locator( '.cbuild' )
-				.getByRole( 'button', {
-					name: /^(Add to cart|Ajouter au panier)$/,
-				} )
-				.click()
-		);
+		await graphicInCart( page );
 		const redrawn = page.waitForResponse( /wc-ajax=update_order_review/ );
 		await page.goto( '/cart-test-classic-checkout/' );
 		await redrawn;
