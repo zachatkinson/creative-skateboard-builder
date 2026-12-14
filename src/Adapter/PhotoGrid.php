@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\Quietly;
 use GdImage;
 use Imagick;
 use ImagickException;
@@ -107,12 +108,7 @@ final class PhotoGrid {
 		if ( 'image/jpeg' === $type ) {
 			$image = null;
 			if ( function_exists( 'imagecreatefromjpeg' ) ) {
-				set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Held for one decode, and put back below.
-				try {
-					$image = imagecreatefromjpeg( $file );
-				} finally {
-					restore_error_handler();
-				}
+				$image = Quietly::run( static fn(): GdImage|false => imagecreatefromjpeg( $file ) );
 			}
 		} else {
 			$image = is_string( $type ) ? WpLayerFile::gd( $file, $type ) : null;

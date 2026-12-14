@@ -18,7 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
-use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
@@ -243,12 +243,13 @@ final class GraphicReviewActions {
 
 	/**
 	 * Refuse anyone but staff who may see this order's graphics, by the one rule (SEC-4, D-2832): the order's own edit
-	 * capability, which a plugin that gives staff some orders alone answers (A4's audit, F8, D-2695).
+	 * capability, which a plugin that gives staff some orders alone answers (A4's audit, F8, D-2695), asked with the
+	 * order's own type, as the box asks it (the 1.11.0 audit's ALL-F-4, D-3414).
 	 *
 	 * @param int $order The order's ID.
 	 */
 	private static function allowed( int $order ): void {
-		if ( ! StaffSeesGraphic::may( $order ) ) {
+		if ( ! StaffSeesOrder::byId( $order ) ) {
 			wp_die( esc_html__( 'You are not allowed to review shoppers\' graphics.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
 	}

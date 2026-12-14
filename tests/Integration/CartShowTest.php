@@ -144,7 +144,7 @@ final class CartShowTest extends CartTestCase {
 				array(
 					'key'     => 'Part of',
 					'value'   => 'Complete (Trucks)',
-					'display' => '<span class="cbuild-part">Complete <span class="cbuild-part__slot">(Trucks)</span></span>',
+					'display' => '<span class="cbuild-part">Complete<span class="cbuild-part__slot"> (Trucks)</span></span>',
 					'raw_key' => 'cbuild_slot',
 				),
 			),
@@ -185,7 +185,7 @@ final class CartShowTest extends CartTestCase {
 		}
 		self::assertSame( array( 'a part is part of: its kit, then its slot' ), $asked );
 		self::assertSame( '(Trucks) Complete', $data[0]['value'] );
-		self::assertSame( '<span class="' . ThemeClasses::CLASS_PART . '"><span class="' . ThemeClasses::CLASS_PART_SLOT . '">(Trucks)</span> Complete</span>', $data[0]['display'] );
+		self::assertSame( '<span class="' . ThemeClasses::CLASS_PART . '"><span class="' . ThemeClasses::CLASS_PART_SLOT . '">(Trucks) </span>Complete</span>', $data[0]['display'], 'the space after the slot, inside its span (D-3503)' );
 		self::assertNotNull( LineRoles::build( $kit[1] ) );
 	}
 
@@ -222,7 +222,7 @@ final class CartShowTest extends CartTestCase {
 
 		$data = wc_get_formatted_cart_item_data( $trucks[1] );
 		self::assertStringContainsString( 'Part of', $data );
-		self::assertStringContainsString( '<span class="cbuild-part">Complete <span class="cbuild-part__slot">(Trucks)</span></span>', $data );
+		self::assertStringContainsString( '<span class="cbuild-part">Complete<span class="cbuild-part__slot"> (Trucks)</span></span>', $data );
 		// A row whose name says its slot hides it after the kit's name (Cowork minor 11); the Mini-Cart's, which
 		// runs no line filter, keeps it.
 		$styles = implode( '', (array) wp_styles()->get_data( 'cbuild-cart', 'after' ) );

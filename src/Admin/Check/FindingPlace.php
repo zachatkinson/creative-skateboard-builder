@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\StockPlace;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
@@ -85,7 +86,7 @@ final class FindingPlace {
 		// Each field by the ID its panel draws it with (COH-B-10, D-2345).
 		$inputs = Inputs::product();
 		return match ( true ) {
-			CatalogueCheck::PRESET === $finding->code => '#cbuild_stock',
+			CatalogueCheck::PRESET === $finding->code => '#' . StockPlace::ANCHOR,
 			CatalogueCheck::LAYER_MISSING === $finding->code => '#' . $inputs->id( PanelFields::LAYER ),
 			CatalogueCheck::NOT_OFFERED === $finding->code => '#' . $inputs->id( PanelFields::NOT_OFFERED ),
 			PackFaces::FALLS_BACK === $finding->code => '#' . $inputs->id( PackForm::WHEELS ),

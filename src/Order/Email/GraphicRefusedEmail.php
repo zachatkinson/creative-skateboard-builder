@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\ReviewMeta;
 use CreativeBranding\SkateboardBuilder\Words\GraphicEmailLines;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
@@ -54,7 +54,7 @@ final class GraphicRefusedEmail extends GraphicEmail {
 		if ( ! $found instanceof WC_Order || ! $line instanceof WC_Order_Item || ! is_string( $reason ) ) {
 			return;
 		}
-		$review   = Review::read( $line->get_meta( GraphicLineKeys::REVIEW, true ) );
+		$review   = Review::read( ReviewMeta::of( $line ) );
 		$refunded = $review->refunded ?? true;
 		$byHand   = $review->byHand ?? false;
 		// The reason put in the email's language once WooCommerce has switched to it (A4's audit, F4, D-2694), and the

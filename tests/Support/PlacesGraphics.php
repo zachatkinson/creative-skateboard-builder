@@ -19,6 +19,8 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use DateTimeImmutable;
 use DateTimeZone;
 use WC_Product_Simple;
+use WP_REST_Request;
+use WP_REST_Response;
 
 /**
  * For a CartTestCase: its kit and parts.
@@ -81,13 +83,23 @@ trait PlacesGraphics {
 	 * @param string $token   The graphic's token.
 	 */
 	protected function visitorWith( string $visitor, string $token ): void {
+		$this->visitorOnTheKit( $visitor );
+		$this->graphic( $token, GraphicOwner::session( $visitor )->key, 2550, 9600 );
+	}
+
+	/**
+	 * A visitor signed out, with a session of their own and nothing placed yet, on the kit offering a graphic and its
+	 * deck taking one (D-3513).
+	 *
+	 * @param string $visitor The visitor's session token.
+	 */
+	protected function visitorOnTheKit( string $visitor ): void {
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
 		wp_set_current_user( 0 );
 		WC()->session->set( GraphicKeys::SESSION, $visitor );
 		WC()->session->set( GraphicKeys::PLACED, null );
 		$this->offer( true );
 		$this->takes( $this->parts['deck'] );
-		$this->graphic( $token, GraphicOwner::session( $visitor )->key, 2550, 9600 );
 	}
 
 	/**
@@ -100,5 +112,17 @@ trait PlacesGraphics {
 	 */
 	protected function graphic( string $token, string $owner, int $width, int $height ): void {
 		$this->service( GraphicStore::class )->add( new Graphic( $token, $owner, GraphicType::Png, $width, $height, 1000, new DateTimeImmutable( '2026-12-06 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );
+	}
+
+	/**
+	 * Dispatch a request as the server would, its headers added (D-3515).
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 */
+	protected static function dispatched( WP_REST_Request $request ): WP_REST_Response {
+		$server   = rest_get_server();
+		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
+		self::assertInstanceOf( WP_REST_Response::class, $response );
+		return $response;
 	}
 }

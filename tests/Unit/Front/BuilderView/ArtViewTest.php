@@ -175,68 +175,33 @@ final class ArtViewTest extends TestCase {
 		self::assertSame( LayerPlace::of( 22225, 22225, -12700, -12700, 31750, 31750 ) . ';border-radius:50%/-635000%', $styles['safe'] );
 	}
 
+	// The 1.11.0 audit's ALL-D-6 (D-3408): the empty view has every field the placed one has, at every depth, so the
+	// template binds the same paths; each is empty, and the box is a frame of nothing.
 	public function test_with_nothing_placed_the_editor_binds_the_same_fields_empty(): void {
-		$rect = array(
-			'x'      => 0,
-			'y'      => 0,
-			'width'  => 0,
-			'height' => 0,
-			'rx'     => 0,
+		$placed = ArtView::of( $this->placed( new DeckSize( 209550, 812800, array( array( 0, 160000 ) ) ), new Placement( 0, 0, 203200, 0 ) ) );
+		$none   = ArtView::none();
+		self::assertSame( self::shape( $placed ), self::shape( $none ) );
+		self::assertSame( '0 0 0 0', $none['box'] );
+		unset( $none['box'] );
+		array_walk_recursive(
+			$none,
+			static function ( mixed $leaf, string|int $key ): void {
+				self::assertContains( $leaf, array( 0, '', false ), (string) $key );
+			}
 		);
-		self::assertSame(
-			array(
-				'shown'      => false,
-				'kit'        => 0,
-				'deck'       => 0,
-				'token'      => '',
-				'src'        => '',
-				'at'         => '',
-				'place'      => array(
-					'x'      => 0,
-					'y'      => 0,
-					'width'  => 0,
-					'height' => 0,
-					'turn'   => 0,
-				),
-				'pixels'     => array(
-					'width'  => 0,
-					'height' => 0,
-				),
-				'dpi'        => 0,
-				'band'       => '',
-				'orderable'  => false,
-				'resolution' => '',
-				'edges'      => array(),
-				'safe'       => '',
-				'bare'       => '',
-				'box'        => '0 0 0 0',
-				'image'      => array(
-					'x'         => 0,
-					'y'         => 0,
-					'width'     => 0,
-					'height'    => 0,
-					'transform' => '',
-				),
-				'styles'     => array(
-					'frame'   => '',
-					'outside' => '',
-					'bleed'   => '',
-					'art'     => '',
-					'cut'     => '',
-					'safe'    => '',
-					'deck'    => '',
-					'shape'   => '',
-					'holes'   => array(),
-				),
-				'guides'     => array(
-					'cut'   => $rect,
-					'bleed' => $rect,
-					'safe'  => $rect,
-					'holes' => array(),
-				),
-			),
-			ArtView::none()
-		);
+	}
+
+	/**
+	 * A view's fields, by key at every depth, a list counted as one: what a template binds.
+	 *
+	 * @param array<mixed> $view The view.
+	 * @return array<mixed>
+	 */
+	private static function shape( array $view ): array {
+		if ( array_is_list( $view ) ) {
+			return array();
+		}
+		return array_map( static fn( mixed $value ): mixed => is_array( $value ) ? self::shape( $value ) : 'leaf', $view );
 	}
 
 	/**

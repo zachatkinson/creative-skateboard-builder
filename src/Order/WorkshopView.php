@@ -170,7 +170,7 @@ final class WorkshopView {
 			// What the workshop is told of it: custom printed, and where its review stands (D-2818), paid back by hand
 			// on a day once marked (#331, D-3252).
 			'graphic'     => null === $graphic ? null : array(
-				'src'  => GraphicShown::address( $graphic['line']->token ),
+				'src'  => GraphicShown::address( $graphic['line']->token, $order->get_id() ),
 				'said' => ReviewWords::workshop( $graphic['review']->state, $graphic['review']->refunded, '' !== $graphic['print'], $graphic['review']->byHand, PaidBackLine::dayOf( $order, $build ) ),
 			),
 			'description' => WorkshopWords::described( $this->named( $build ) ),

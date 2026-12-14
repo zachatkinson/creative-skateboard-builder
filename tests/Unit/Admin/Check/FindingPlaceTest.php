@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\FindingPlace;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\StockPlace;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
@@ -162,5 +163,11 @@ final class FindingPlaceTest extends TestCase {
 		}
 		// The 1.11.0 audit's ALL-A-4 (D-3314): the panel's template prints the ID it is opened by from its home too.
 		self::assertStringNotContainsString( 'id="' . PanelPlaces::PANEL . '"', (string) file_get_contents( $root . '/templates/admin/part-specs.php' ), 'the template writes the panel\'s ID' );
+		// Its stock half, ALL-H-3 (D-3501): the stock's anchor has one home in PHP, which the screen's script is held to.
+		foreach ( array( 'PartSpecsPanel.php', 'PartSpecs/RefusalNotice.php', 'Check/FindingPlace.php', 'Check/FindingRows.php' ) as $file ) {
+			self::assertStringNotContainsString( "'#cbuild_stock'", (string) file_get_contents( $root . '/src/Admin/' . $file ), $file . ' writes the stock\'s anchor' );
+		}
+		self::assertSame( '#' . StockPlace::ANCHOR, FindingPlace::anchor( new CheckFinding( CatalogueCheck::PRESET, 9 ), 9, 9 ) );
+		self::assertStringContainsString( "STOCK = '" . StockPlace::ANCHOR . "'", (string) file_get_contents( $root . '/assets/src/admin/part-link.ts' ) );
 	}
 }

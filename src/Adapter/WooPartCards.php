@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PriceContext;
+use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
@@ -31,7 +32,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Each part's card is kept for each price context it was asked in, against the last change of the part and of its
  * parent (`KeptByStamp`, D-1119), and forgotten when a hook says the part's price or stock moved (`Hooks\CardHooks`).
- * The posts are primed in one query (`PartPosts`), and the products that missed in one more.
+ * The posts are primed in one query (`PartPosts`), the products that missed in one more, and their meta in one more
+ * (`ProductMeta`, D-3500).
  *
  * @since 0.4.0
  *
@@ -78,6 +80,14 @@ final class WooPartCards implements PartCards {
 	private PriceContext $prices;
 
 	/**
+	 * Reads the parts' meta, and their owners', in one query, or null in a copy an earlier release's container built,
+	 * which reads each part's as WooCommerce does (D-208, D-3500).
+	 *
+	 * @var ProductMeta|null
+	 */
+	private ?ProductMeta $meta = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.4.0
@@ -100,6 +110,20 @@ final class WooPartCards implements PartCards {
 	public function withPrices( PriceContext $prices ): self {
 		$copy         = clone $this;
 		$copy->prices = $prices;
+		return $copy;
+	}
+
+	/**
+	 * A copy that reads the missed cards' parts' meta in one query. Called only from the container's additions (D-208,
+	 * D-3500).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param ProductMeta $meta Reads several products' meta in one query.
+	 */
+	public function withMeta( ProductMeta $meta ): self {
+		$copy       = clone $this;
+		$copy->meta = $meta;
 		return $copy;
 	}
 
@@ -149,7 +173,9 @@ final class WooPartCards implements PartCards {
 	private function fresh( array $ids ): array {
 		// The variations' parents, read once for them all (the auditor's 1.0.0 minor 5): a variation's reviews are its
 		// product's (#137), and one with no photo and no layer image of its own shows its parent's.
-		$owned  = OwnedParts::of( $this->products, $this->products->load( ...$ids ) );
+		// Their meta, and their owners', is read into WooCommerce's cache in one query: without it WooCommerce read each
+		// part's with a query of its own, on a site with no persistent object cache (the 1.11.0 audit's ALL-L4-4, D-3500).
+		$owned  = OwnedParts::of( $this->products, $this->products->load( ...$ids ), $this->meta );
 		$layers = array();
 		$images = array();
 		foreach ( $owned as $id => [ $product, $owner ] ) {

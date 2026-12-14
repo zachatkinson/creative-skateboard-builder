@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use Automattic\WooCommerce\StoreApi\Utilities\SessionConcurrencyGuard;
-use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\AgainHooks;
+use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\ExpressHooks;
 use CreativeBranding\SkateboardBuilder\Cart\LineHooks;
 use CreativeBranding\SkateboardBuilder\Cart\PriceHooks;
@@ -21,11 +21,9 @@ use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Order\OrderHooks;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\Build;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use WC_Form_Handler;
-use WC_Product_Simple;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -34,6 +32,8 @@ use WP_REST_Response;
  * plugin's cart hooks registered, an empty cart, and both ways of adding a build.
  */
 abstract class CartTestCase extends IntegrationTestCase {
+
+	use StocksDecksAndTrucks;
 
 	/**
 	 * Each slot's part's specs, and its price.
@@ -81,15 +81,7 @@ abstract class CartTestCase extends IntegrationTestCase {
 			$category                          = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
 			$slots['slots'][ $at ]['sources']   = array( 'categories' => array( $category ) );
 			[ $price, $specs ]                 = self::PARTS[ $slot['key'] ];
-			$product                           = new WC_Product_Simple();
-			$product->set_name( ucfirst( $slot['key'] ) );
-			$product->set_status( 'publish' );
-			$product->set_regular_price( $price );
-			$product->update_meta_data( Options::META_SPECS, $specs );
-			$product->save();
-			wp_set_object_terms( $product->get_id(), array( $category ), 'product_cat' );
-			$this->service( SpecIndexer::class )->index( $product->get_id() );
-			$this->parts[ $slot['key'] ] = $product->get_id();
+			$this->parts[ $slot['key'] ]       = $this->part( ucfirst( $slot['key'] ), $price, $specs, $category );
 		}
 		$this->kit = KitFactory::kit(
 			'Complete',

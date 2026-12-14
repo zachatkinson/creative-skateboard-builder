@@ -79,7 +79,7 @@ if ( 'dirty' === ( $cbuild_args[0] ?? '' ) ) {
 	);
 	update_option( 'e2e_theme_mods_for_cbuild', array( 'mods' => get_option( $cbuild_mods, null ) ), false );
 	update_option( $cbuild_mods, array( 'buttons_background' => array( 'color' => '#F7C948' ) ) + (array) get_option( $cbuild_mods, array() ) );
-	// A product with part-specs.spec.ts's fixed SKU, and a part with none in a slot's category.
+	// A product with part-specs-mixed-pack.spec.ts's fixed SKU, and a part with none in a slot's category.
 	$cbuild_stray = new WC_Product_Simple( wc_get_product_id_by_sku( 'pack-test-wheels-party-yellow-54' ) );
 	$cbuild_stray->set_name( 'Pack test wheels in party yellow 54' );
 	$cbuild_stray->set_sku( 'pack-test-wheels-party-yellow-54' );

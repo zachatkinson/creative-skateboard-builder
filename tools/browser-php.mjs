@@ -16,7 +16,8 @@
  * - it hooks WooCommerce's cart, checkout or order: cart.spec.ts and the specs that add to the cart
  *   (tests/e2e/support/cart.ts);
  * - its name, less a Page, Screen, Hooks, Tab, View, Panel or Layout ending, or the folder it is in, names a spec:
- *   SettingsPage and Settings/Submission, settings.spec.ts; CheckScreen, check.spec.ts.
+ *   SettingsPage and Settings/Submission, settings.spec.ts; CheckScreen, check.spec.ts; and a folder below a layer's
+ *   names the specs split from its own too: PartSpecs/PackSave, part-specs-mixed-pack.spec.ts (D-3516).
  *
  * A reach this wide picks more than it must, never less: tools/focused.sh caps the browser run at the whole step's
  * cost (D-1532).
@@ -238,6 +239,25 @@ export function servedBy( file, code, specs ) {
 		if ( spec ) {
 			found.push( [ spec, `${ file } is named after it` ] );
 		}
+	}
+	// A spec split from its folder's, <folder>-<x>.spec.ts, is picked with it (D-3516): part-specs-mixed-pack.spec.ts
+	// with part-specs.spec.ts for every class under src/Admin/PartSpecs/. A layer's own folder, src/<Layer>/, has no
+	// family: src/Admin/X.php is not every admin-*.spec.ts's.
+	const folder = path.posix.dirname( file );
+	if ( folder.split( '/' ).length > 2 ) {
+		const head = `${ E2E }/${ kebab( path.posix.basename( folder ) ) }-`;
+		specs.all
+			.filter(
+				( spec ) =>
+					spec.startsWith( head ) &&
+					! /visual\.spec\.ts$/.test( spec )
+			)
+			.forEach( ( spec ) =>
+				found.push( [
+					spec,
+					`${ file } is in the folder it is split from`,
+				] )
+			);
 	}
 	return found;
 }

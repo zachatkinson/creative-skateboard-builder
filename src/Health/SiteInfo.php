@@ -91,14 +91,16 @@ final class SiteInfo {
 		$saved     = get_option( Options::SETTINGS, array() );
 		$limits    = UploadLimits::read( $saved );
 		$retention = GraphicRetention::read( $saved );
-		$values    = array(
+		// Each by the settings card's own label, where the card's has no unit to add (the 1.11.0 audit's ALL-F-6, D-3418).
+		$words  = Terms::described();
+		$values = array(
 			UploadLimits::BYTES_KEY         => array( __( 'Largest upload (MB)', 'creative-skateboard-builder' ), intdiv( $limits->bytes, UploadLimits::MEGABYTE ) ),
 			UploadLimits::PIXELS_KEY        => array( __( 'Most pixels (megapixels)', 'creative-skateboard-builder' ), intdiv( $limits->pixels, UploadLimits::MEGAPIXEL ) ),
-			UploadLimits::COUNT_KEY         => array( __( 'Graphics a shopper keeps', 'creative-skateboard-builder' ), $limits->count ),
-			UploadLimits::HOURLY_KEY        => array( __( 'Uploads an hour from one address', 'creative-skateboard-builder' ), $limits->hourly ),
-			UploadLimits::SITE_KEY          => array( __( 'Graphics the site keeps', 'creative-skateboard-builder' ), $limits->site ),
-			GraphicRetention::UNORDERED_KEY => array( __( 'Days a graphic is kept', 'creative-skateboard-builder' ), $retention->unorderedDays ),
-			GraphicRetention::ORDERED_KEY   => array( __( 'Days an ordered graphic is kept', 'creative-skateboard-builder' ), $retention->orderedDays ),
+			UploadLimits::COUNT_KEY         => array( $words[ UploadLimits::COUNT_KEY ]['label'], $limits->count ),
+			UploadLimits::HOURLY_KEY        => array( $words[ UploadLimits::HOURLY_KEY ]['label'], $limits->hourly ),
+			UploadLimits::SITE_KEY          => array( $words[ UploadLimits::SITE_KEY ]['label'], $limits->site ),
+			GraphicRetention::UNORDERED_KEY => array( $words[ GraphicRetention::UNORDERED_KEY ]['label'], $retention->unorderedDays ),
+			GraphicRetention::ORDERED_KEY   => array( $words[ GraphicRetention::ORDERED_KEY ]['label'], $retention->orderedDays ),
 			SpaceMargin::KEY                => array( __( 'Free space to keep (MB)', 'creative-skateboard-builder' ), intdiv( SpaceMargin::read( $saved )->margin, UploadLimits::MEGABYTE ) ),
 			'myBuilds'                      => array( __( 'My builds endpoint', 'creative-skateboard-builder' ), MyBuildsAddress::slug() ),
 		);

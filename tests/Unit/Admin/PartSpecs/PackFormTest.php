@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * TEST-1 (D-2140, D-2141): the card and the form are drawn from what PackForm::fields() read of the product, which the
- * integration suite's PackSaveTest and WheelPackTest run; drawing them needs no product.
+ * integration suite's PackSaveTest and WheelPackCardTest run; drawing them needs no product.
  */
 final class PackFormTest extends TestCase {
 

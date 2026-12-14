@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\ReviewMeta;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,7 +46,7 @@ final class WooGraphicReviews implements GraphicReviews {
 		}
 		foreach ( $found->get_items() as $id => $item ) {
 			$line   = GraphicLine::read( $item->get_meta( GraphicLineKeys::LINE, true ) );
-			$review = Review::read( $item->get_meta( GraphicLineKeys::REVIEW, true ) );
+			$review = Review::read( ReviewMeta::of( $item ) );
 			if ( null !== $line && null !== $review ) {
 				$lines[ (int) $id ] = array(
 					'line'   => $line,

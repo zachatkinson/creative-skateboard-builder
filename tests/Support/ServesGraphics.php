@@ -14,8 +14,12 @@ use CreativeBranding\SkateboardBuilder\Adapter\GraphicRecordsRead;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicBody;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use WP_REST_Request;
+use WP_REST_Response;
 
 /**
  * A graphic is sent past every output buffer open (PERF-9, D-2301), which would close the runner's own and the one a
@@ -46,5 +50,23 @@ trait ServesGraphics {
 	private function serveThrough( GraphicFiles $folder ): void {
 		$this->container()->set( GraphicFiles::class, $folder );
 		$this->container()->set( OwnGraphics::class, new OwnGraphics( $this->service( GraphicStore::class ), $folder, $this->service( GraphicOwners::class ), $this->service( GraphicRemoval::class ) ) );
+	}
+
+	/**
+	 * What the REST server writes for a read's answer, through the route's own `serve()` (audit #18, D-2235): the
+	 * file's bytes, streamed, and its length as the answer said it.
+	 *
+	 * @param WP_REST_Response $read  The read's answer.
+	 * @param string           $token The graphic's token.
+	 */
+	private function streamed( WP_REST_Response $read, string $token ): string {
+		self::assertInstanceOf( GraphicBody::class, $read->get_data(), 'the answer holds the graphic, not its bytes' );
+		self::assertSame( 'null', wp_json_encode( $read->get_data() ), 'and as JSON it is nothing' );
+		ob_start();
+		$served = $this->service( GraphicRoute::class )->serve( false, $read, new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . $token ), rest_get_server() );
+		$bytes  = (string) ob_get_clean();
+		self::assertTrue( $served );
+		self::assertSame( (string) strlen( $bytes ), $read->get_headers()['Content-Length'] ?? null );
+		return $bytes;
 	}
 }

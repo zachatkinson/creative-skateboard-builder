@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
-use Automattic\WooCommerce\StoreApi\SessionHandler;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\CartLine;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -18,7 +17,7 @@ use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use WC_Cart;
 use WC_Product;
 use WC_Product_Variation;
-use WC_Session_Handler;
+use WC_Session;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -190,7 +189,9 @@ final class WooCart implements Cart {
 	 */
 	public function keep(): void {
 		$session = get_object_vars( WC() )['session'] ?? null;
-		if ( $session instanceof WC_Session_Handler || $session instanceof SessionHandler ) {
+		// Whatever the handler's class: a site may put one of its own in WooCommerce's place that extends WC_Session
+		// alone (D-2976). No cookie is set here, as before (the 1.11.0 audit's ALL-E-1, D-3423).
+		if ( $session instanceof WC_Session && method_exists( $session, 'save_data' ) ) {
 			$session->save_data();
 		}
 	}

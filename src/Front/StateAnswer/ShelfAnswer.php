@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
+use CreativeBranding\SkateboardBuilder\Words\BrandWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -146,7 +147,7 @@ final class ShelfAnswer {
 			$groups[] = array(
 				'name'  => $group->name,
 				'label' => match ( $group->name ) {
-					Shelf::BRAND => __( 'Brand', 'creative-skateboard-builder' ),
+					Shelf::BRAND => BrandWords::legend(),
 					$sized       => SizeWords::sizeName( $slot ),
 					default      => $view->groups[ $group->name ] ?? $group->name,
 				},

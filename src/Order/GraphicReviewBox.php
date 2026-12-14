@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicRefusedEmail;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
-use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Email;
@@ -185,7 +185,7 @@ final class GraphicReviewBox {
 	 * @param WC_Order $order The order.
 	 */
 	private static function allowed( WC_Order $order ): bool {
-		return StaffSeesGraphic::may( $order->get_id(), $order->get_type() );
+		return StaffSeesOrder::of( $order );
 	}
 
 	/**

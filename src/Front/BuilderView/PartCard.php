@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Front\Shown;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\CardWords;
+use CreativeBranding\SkateboardBuilder\Words\Listed;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -160,7 +161,7 @@ final readonly class PartCard {
 	private static function named( array $card, array $look ): array {
 		$product = Cast::str( $look['name'] ?? null );
 		$name    = '' !== $product ? $product : Cast::str( $card['name'] ?? null );
-		$seen    = implode( _x( ', ', 'between values in a list', 'creative-skateboard-builder' ), Cast::strings( $look['look'] ?? null ) );
+		$seen    = Listed::of( Cast::strings( $look['look'] ?? null ) );
 		/* translators: 1: a product's name, such as Katie. 2: what tells one look of it from another, such as Mint. */
 		$title = '' === $seen ? $name : sprintf( __( '%1$s, %2$s', 'creative-skateboard-builder' ), $name, $seen );
 		return array( $name, $seen, $title, Cast::str( $look['brand'] ?? null ) );

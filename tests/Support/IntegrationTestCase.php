@@ -240,9 +240,21 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	/**
 	 * WooCommerce's mailer built again, with no mail sent yet. It is built once a process, and each test puts back the
 	 * hooks it began with, so a mailer an earlier test built has lost its header, footer and order details and its
-	 * emails their actions; built again, each email reads its settings as they now are.
+	 * emails their actions; built again, each email reads its settings as they now are. Where the mailer before it kept
+	 * its hooks, as one built before the suite saved them does (CI's HPOS sync leg), they are taken off first, so the
+	 * order's details are not said twice (D-3415).
 	 */
 	protected static function freshMailer(): void {
+		foreach ( $GLOBALS['wp_filter'] as $name => $hook ) {
+			foreach ( $hook->callbacks as $priority => $callbacks ) {
+				foreach ( $callbacks as $callback ) {
+					$owner = is_array( $callback['function'] ) ? $callback['function'][0] : null;
+					if ( $owner instanceof \WC_Emails || $owner instanceof \WC_Email ) {
+						remove_filter( $name, $callback['function'], $priority );
+					}
+				}
+			}
+		}
 		( new \ReflectionProperty( \WC_Emails::class, 'instance' ) )->setValue( null, null );
 		WC()->mailer();
 		reset_phpmailer_instance();

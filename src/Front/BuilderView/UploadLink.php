@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\UploadWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -72,7 +73,7 @@ final class UploadLink {
 	 */
 	public static function said( string $status, array $editor, BuildLink $link ): string {
 		$picked = ( ( $link->was ?? array() )[ SlotKey::DECK ] ?? null ) !== ( $link->picks[ SlotKey::DECK ] ?? null );
-		return $picked && self::open( $editor ) ? trim( $status . ' ' . UploadWords::below() ) : $status;
+		return $picked && self::open( $editor ) ? ListWords::sentencesOf( '' === $status ? array( UploadWords::below() ) : array( $status, UploadWords::below() ) ) : $status;
 	}
 
 	/**

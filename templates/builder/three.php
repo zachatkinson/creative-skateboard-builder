@@ -49,27 +49,7 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 		$cbuild_controls = $shown['view']['three']['controls'] ?? array();
 		$cbuild_zoom     = false !== ( $cbuild_controls['zoom'] ?? true );
 		$cbuild_pan      = true === ( $cbuild_controls['pan'] ?? false );
-		if ( $cbuild_zoom && $cbuild_pan ) {
-			$cbuild_hint = array(
-				__( 'Drag or use the arrow keys to turn the board, + and − to zoom, and hold Shift while you do either to move it.', 'creative-skateboard-builder' ),
-				__( 'Swipe sideways to turn the board, pinch to zoom, and drag with two fingers to move it.', 'creative-skateboard-builder' ),
-			);
-		} elseif ( $cbuild_zoom ) {
-			$cbuild_hint = array(
-				__( 'Drag or use the arrow keys to turn the board, and + and − to zoom.', 'creative-skateboard-builder' ),
-				__( 'Swipe sideways to turn the board, and pinch to zoom.', 'creative-skateboard-builder' ),
-			);
-		} elseif ( $cbuild_pan ) {
-			$cbuild_hint = array(
-				__( 'Drag or use the arrow keys to turn the board, and hold Shift while you do either to move it.', 'creative-skateboard-builder' ),
-				__( 'Swipe sideways to turn the board, and drag with two fingers to move it.', 'creative-skateboard-builder' ),
-			);
-		} else {
-			$cbuild_hint = array(
-				__( 'Drag or use the arrow keys to turn the board.', 'creative-skateboard-builder' ),
-				__( 'Swipe sideways to turn the board.', 'creative-skateboard-builder' ),
-			);
-		}
+		$cbuild_hint     = \CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeWords::hint( $cbuild_zoom, $cbuild_pan );
 		// The view and trick buttons, with their words, from the view (COH-D-1, D-2351); every one where a cache kept the
 		// view from 1.7.0, which had none.
 		$cbuild_buttons = $shown['view']['three']['buttons'] ?? \CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeButtons::of( array_keys( \CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls::VIEWS ), array_keys( \CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls::TRICKS ) );
@@ -100,15 +80,7 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 		// The keys' and the gestures' own moves, as buttons a screen reader and a switch can reach (F49, D-589); zoom's
 		// and pan's only where the kit offers them. Pan's four are its way without a drag or a key (WCAG 2.2's 2.5.7,
 		// D-2011). The group is named for what it holds, one whole name a case.
-		if ( $cbuild_zoom && $cbuild_pan ) {
-			$cbuild_moves = __( 'Turn, zoom and move', 'creative-skateboard-builder' );
-		} elseif ( $cbuild_zoom ) {
-			$cbuild_moves = __( 'Turn and zoom', 'creative-skateboard-builder' );
-		} elseif ( $cbuild_pan ) {
-			$cbuild_moves = __( 'Turn and move', 'creative-skateboard-builder' );
-		} else {
-			$cbuild_moves = __( 'Turn the board', 'creative-skateboard-builder' );
-		}
+		$cbuild_moves = \CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeWords::moves( $cbuild_zoom, $cbuild_pan );
 		?>
 		<div class="cbuild-3d__moves" role="group" aria-label="<?php echo esc_attr( $cbuild_moves ); ?>">
 			<button class="cbuild-button" type="button" value="left" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Turn left', 'creative-skateboard-builder' ); ?></button>

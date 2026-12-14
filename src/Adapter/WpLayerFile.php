@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
+use CreativeBranding\SkateboardBuilder\Support\Quietly;
 use GdImage;
 use Imagick;
 use ImagickException;
@@ -126,16 +127,13 @@ final class WpLayerFile {
 		if ( ! self::gdReads( $type ) || ! PixelCap::holds( $path ) ) {
 			return null;
 		}
-		set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Held for one decode, and put back below.
-		try {
-			$image = match ( $type ) {
+		$image = Quietly::run(
+			static fn(): GdImage|false => match ( $type ) {
 				'image/png'  => imagecreatefrompng( $path ),
 				'image/webp' => imagecreatefromwebp( $path ),
 				default      => imagecreatefromavif( $path ),
-			};
-		} finally {
-			restore_error_handler();
-		}
+			}
+		);
 		return $image instanceof GdImage ? $image : null;
 	}
 

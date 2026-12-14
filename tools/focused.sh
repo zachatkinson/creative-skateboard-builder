@@ -32,7 +32,8 @@
 #                          a new one included: its mapped importers' tests (D-1473). A shared root, a module that
 #                          runs code as it loads or that nothing mapped imports, and the styles: the builder's specs.
 #                          assets/src/<d>/<x>.ts elsewhere: the spec named after <x>, after a file that imports it, or
-#                          after <d>. npm run build runs first.
+#                          after <d>, with the specs split from it, <name>-<y>.spec.ts (D-3516). npm run build runs
+#                          first.
 #   tests/Integration/*    the changed test classes.
 #   tests/e2e/*.spec.ts    only the tests whose lines changed (-g with their titles; a comment right above a test is
 #                          its), or the whole spec when a change is outside any test. tests/e2e/support/<x>.ts: the
@@ -255,6 +256,13 @@ map_script() {
 		if [ -f "tests/e2e/${entry}.spec.ts" ]; then
 			pick e2e "tests/e2e/${entry}.spec.ts" "named after ${entry}, which is or imports $file"
 			found=1
+			# A spec split from it, <entry>-<x>.spec.ts, is picked with it (D-3516), a visual one left to its container.
+			for family in "tests/e2e/${entry}"-*.spec.ts; do
+				case "$family" in
+					*visual.spec.ts) ;;
+					*) [ -f "$family" ] && pick e2e "$family" "split from tests/e2e/${entry}.spec.ts, which $file reaches" ;;
+				esac
+			done
 		fi
 	done
 	if [ "$found" -eq 0 ] && [ -f "tests/e2e/$(basename "$dir").spec.ts" ]; then

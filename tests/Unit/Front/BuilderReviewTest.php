@@ -118,6 +118,7 @@ final class BuilderReviewTest extends BuilderTestCase {
 				'before'    => array(),
 				'after'     => array(),
 				'tail'      => array(),
+				'compact'   => false,
 				'options'   => array(),
 				'hidden'    => array(
 					'shown'   => false,

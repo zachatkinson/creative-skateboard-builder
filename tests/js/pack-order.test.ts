@@ -2,7 +2,7 @@
  * The Mixed pack's order by keyboard (the 1.8.0 release audit's UX-2, D-2059): WooCommerce's search orders its wheels
  * by dragging its chips alone, so each wheel has Move up and Move down, as the Build tab's rows do (WCAG 2.5.7). A
  * move reorders the select's options, which the form posts in order, and redraws the chips. The browser tests press
- * them on the real screen and read the order saved (tests/e2e/part-specs.spec.ts).
+ * them on the real screen and read the order saved (tests/e2e/part-specs-mixed-pack.spec.ts).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { order, type PackQuery } from '../../assets/src/admin/pack-order';

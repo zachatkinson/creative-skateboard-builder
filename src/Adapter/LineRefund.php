@@ -49,6 +49,21 @@ final class LineRefund {
 	}
 
 	/**
+	 * How much of the line is left to refund, its total and its tax together: above 0 while anything is owed, and 0 or
+	 * less for a free deck or one refunded already. The one home of that sum (the 1.11.0 audit's ALL-E-2, D-3403).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param WC_Order              $found The order.
+	 * @param WC_Order_Item_Product $line  The line.
+	 * @param int                   $item  The line's ID.
+	 */
+	public static function owed( WC_Order $found, WC_Order_Item_Product $line, int $item ): float {
+		[ $total, $left ] = self::left( $found, $line, $item );
+		return $total + array_sum( $left );
+	}
+
+	/**
 	 * Refund what is left of the line, sent through the payment's gateway or recorded alone.
 	 *
 	 * @since 1.11.0
@@ -61,13 +76,13 @@ final class LineRefund {
 	 * @return string|null Null once refunded, or where nothing is left; else what WooCommerce or the gateway said.
 	 */
 	public static function make( WC_Order $found, WC_Order_Item_Product $line, int $item, string $reason, bool $sends ): ?string {
-		[ $total, $left ] = self::left( $found, $line, $item );
-		$amount           = $total + array_sum( $left );
+		$amount = self::owed( $found, $line, $item );
 		if ( $amount <= 0 ) {
 			// Nothing to give back: a free deck, or one refunded already.
 			return null;
 		}
-		$refund = wc_create_refund(
+		[ $total, $left ] = self::left( $found, $line, $item );
+		$refund           = wc_create_refund(
 			array(
 				'amount'         => wc_format_decimal( $amount, wc_get_price_decimals() ),
 				'reason'         => $reason,

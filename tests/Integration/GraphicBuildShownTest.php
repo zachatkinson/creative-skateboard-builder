@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Order\BuildBox;
 use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
@@ -21,6 +20,8 @@ use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
+use CreativeBranding\SkateboardBuilder\Support\DeckLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -53,13 +54,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
-		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
-		wp_set_current_user( 0 );
-		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
-		WC()->session->set( GraphicKeys::PLACED, null );
-		$this->offer( true );
-		$this->takes( $this->parts['deck'] );
-		$this->graphic( self::TOKEN, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$this->visitorWith( self::VISITOR, self::TOKEN );
 		$kit = wc_get_product( $this->kit );
 		self::assertNotFalse( $kit );
 		KitDocuments::write(
@@ -219,6 +214,29 @@ final class GraphicBuildShownTest extends CartTestCase {
 		}
 	}
 
+	/**
+	 * The 1.11.0 audit's ALL-F-1 (D-3401): staff who edit orders without managing WooCommerce are let into the Build box
+	 * and onto the ticket, and the graphic each shows asks on the order's behalf, so the route serves it to them as it
+	 * does the review box's (D-2832).
+	 */
+	public function test_the_build_box_and_the_tickets_graphic_load_for_a_role_that_edits_orders_without_managing_woocommerce(): void {
+		$order = $this->ordered();
+		$this->file();
+		add_role( 'cbuild_order_clerk', 'Order clerk', array_fill_keys( array( 'read', 'edit_shop_orders', 'edit_others_shop_orders', 'edit_published_shop_orders', 'edit_private_shop_orders', 'read_shop_order', 'read_private_shop_orders' ), true ) );
+		try {
+			wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'cbuild_order_clerk' ) ) );
+			self::assertFalse( current_user_can( 'manage_woocommerce' ) );
+			foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+				self::assertSame( 1, preg_match( '#<img[^>]+src="([^"]*/graphics/' . self::TOKEN . '[^"]*)"#', self::read( $html ), $img ), 'the ' . $where . ' shows the graphic' );
+				parse_str( (string) wp_parse_url( $img[1], PHP_URL_QUERY ), $query );
+				self::assertSame( (string) $order->get_id(), $query[ OrderGraphics::ORDER ] ?? null, 'the ' . $where . '\'s graphic asks on the order\'s behalf' );
+				self::assertNotNull( $this->service( OrderGraphics::class )->served( self::TOKEN, (int) $query[ OrderGraphics::ORDER ], true ), 'and the route serves it to the ' . $where );
+			}
+		} finally {
+			remove_role( 'cbuild_order_clerk' );
+		}
+	}
+
 	public function test_the_orders_deck_line_says_the_graphic_the_days_it_adds_and_the_returns_notice(): void {
 		$order = $this->ordered();
 		ob_start();
@@ -271,6 +289,24 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, $at )?->toArray() );
 		self::assertStringContainsString( 'Your own graphic: The shop can\'t print it, and has refunded the deck.', $said() );
 		self::assertStringNotContainsString( 'adds 21 days', $said(), 'a deck that isn\'t printed adds no days' );
+	}
+
+	/**
+	 * The 1.11.0 audit's ALL-F-2 (D-3424): the deck's line says the days the checkout promised, kept on the line
+	 * (D-3250), not the shop's setting as it is when the order is read. An order placed before 1.11.0 keeps none, and
+	 * reads the setting.
+	 */
+	public function test_the_orders_deck_line_says_the_days_kept_at_checkout_after_the_setting_changes(): void {
+		$order  = $this->ordered();
+		$stored = get_option( Options::SETTINGS );
+		update_option( Options::SETTINGS, array( 'graphic_lead_days' => 5 ) + ( is_array( $stored ) ? $stored : array() ) );
+		$said = static fn( WC_Order_Item_Product $deck ): string => self::words( wc_display_item_meta( $deck, array( 'echo' => false ) ) );
+		$deck = self::line( $order, 'deck' );
+		self::assertSame( '21', $deck->get_meta( DeckLineKeys::LEAD_DAYS, true ), 'kept at checkout' );
+		self::assertStringContainsString( 'Your own graphic adds 21 days', $said( $deck ), 'the days the shopper was promised' );
+		self::assertStringNotContainsString( 'adds 5 days', $said( $deck ) );
+		$deck->delete_meta_data( DeckLineKeys::LEAD_DAYS );
+		self::assertStringContainsString( 'Your own graphic adds 5 days', $said( $deck ), 'an order placed before 1.11.0 reads the setting' );
 	}
 
 	// Cowork's 1.10.0 review, F9 (#351, D-3253): the days were said on the deck's line and again under the order's
