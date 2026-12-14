@@ -75,7 +75,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<option value="<?php echo esc_attr( (string) $cbuild_key ); ?>"><?php echo esc_html( (string) $cbuild_reason ); ?></option>
 							<?php endforeach; ?>
 						</select>
-						<button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-refuse' ); ?>" id="<?php echo esc_attr( $cbuild_id . '-refuse-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-refuse-button ' . $cbuild_id ); ?>" name="decision" value="refuse"><?php esc_html_e( 'Refuse and refund the deck', 'creative-skateboard-builder' ); ?></button>
+						<button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-refuse' ); ?>" id="<?php echo esc_attr( $cbuild_id . '-refuse-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-refuse-button ' . $cbuild_id ); ?>" name="decision" value="refuse"><?php echo esc_html( (string) $cbuild_line['refuse'] ); ?></button>
 					</p>
 				<?php endif; ?>
 				<?php if ( $cbuild_line['printable'] ) : ?>

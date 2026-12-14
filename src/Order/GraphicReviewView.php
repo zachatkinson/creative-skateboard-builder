@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
+use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
@@ -43,12 +44,13 @@ final class GraphicReviewView {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param Closure(): GraphicReviews $reviews The orders' graphics.
-	 * @param Closure(): GraphicStore   $store   The graphics' records.
-	 * @param Closure(): PrintTerms     $terms   The shop's printing settings.
-	 * @param Closure(): PrintJobs      $jobs    Whether a line's print file is being made (D-2835).
+	 * @param Closure(): GraphicReviews  $reviews  The orders' graphics.
+	 * @param Closure(): GraphicStore    $store    The graphics' records.
+	 * @param Closure(): PrintTerms      $terms    The shop's printing settings.
+	 * @param Closure(): PrintJobs       $jobs     Whether a line's print file is being made (D-2835).
+	 * @param Closure(): GraphicApproval $approval How a refusal would pay the deck back, which its button says (D-3161).
 	 */
-	public function __construct( private Closure $reviews, private Closure $store, private Closure $terms, private Closure $jobs ) {}
+	public function __construct( private Closure $reviews, private Closure $store, private Closure $terms, private Closure $jobs, private Closure $approval ) {}
 
 	/**
 	 * Each line's part of the box, in the order's order.
@@ -92,12 +94,15 @@ final class GraphicReviewView {
 			$art  = ArtView::of( new PlacedGraphic( $line->kit, $line->deck, $graphic, $size, PlacedArt::check( $size, new ArtSize( $graphic->width, $graphic->height ), $line->placement ) ) );
 		}
 		$approved = ReviewState::Approved === $review->state;
+		$decided  = $review->decided();
 		return array(
 			'item'      => $item,
 			'deck'      => false === $product ? '' : $product->get_name(),
 			'state'     => ReviewWords::state( $review->state, $review->refunded, $review->byHand ),
 			'reason'    => ReviewWords::told( $review->reason ),
-			'decided'   => $review->decided(),
+			'decided'   => $decided,
+			// The refusal button says how the deck is paid back, asked only while it is offered (D-3161).
+			'refuse'    => $decided ? '' : ReviewWords::refuse( ...( $this->approval )()->payBack( $order->get_id(), $item ) ),
 			'approved'  => $approved,
 			'reasons'   => $reasons,
 			'original'  => null === $graphic ? '' : GraphicShown::original( $line->token, $order->get_id() ),

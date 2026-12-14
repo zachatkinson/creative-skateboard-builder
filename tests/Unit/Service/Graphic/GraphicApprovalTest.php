@@ -226,6 +226,17 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertSame( array( true, false ), array( $this->review()->refunded, $this->review()->byHand ) );
 	}
 
+	public function test_how_a_refusal_would_pay_the_deck_back_is_asked_before_it(): void {
+		// D-3161: the refusal button says it before the press, as the refusal decides it.
+		self::assertSame( array( true, false ), $this->approval->payBack( self::ORDER, self::ITEM ), 'the gateway sends it' );
+		$this->reviews->sends = false;
+		self::assertSame( array( true, true ), $this->approval->payBack( self::ORDER, self::ITEM ), 'paid back by hand' );
+		$this->reviews->paid = false;
+		self::assertSame( array( false, false ), $this->approval->payBack( self::ORDER, self::ITEM ), 'nothing taken, nothing to pay back' );
+		self::assertSame( Review::pending()->toArray(), $this->review()->toArray(), 'asking decides nothing' );
+		self::assertSame( array(), $this->reviews->refunds );
+	}
+
 	public function test_an_order_that_ended_is_not_approved_for_print(): void {
 		// A4's audit, F3 (D-2692): a cancelled, failed or refunded order let go of its graphic; nothing prints.
 		$this->reviews->ended = true;

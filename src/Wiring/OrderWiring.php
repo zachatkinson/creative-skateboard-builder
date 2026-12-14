@@ -65,7 +65,7 @@ final class OrderWiring {
 			OrderHooks::class           => static fn( Container $c ): object => new OrderHooks( $c->lazy( OrderBuilds::class ), $c->lazy( Kits::class ) ),
 			WorkshopHooks::class        => static fn( Container $c ): object => new WorkshopHooks( $c->lazy( BuildBox::class ), $c->lazy( TicketPage::class ), $c->lazy( OrdersList::class ) ),
 			GraphicOrderHooks::class    => static fn( Container $c ): object => new GraphicOrderHooks( $c->lazy( GraphicTaken::class ), $c->lazy( GraphicRelease::class ) ),
-			GraphicReviewView::class    => static fn( Container $c ): object => new GraphicReviewView( $c->lazy( GraphicReviews::class ), $c->lazy( GraphicStore::class ), $c->lazy( PrintTerms::class ), $c->lazy( PrintJobs::class ) ),
+			GraphicReviewView::class    => static fn( Container $c ): object => new GraphicReviewView( $c->lazy( GraphicReviews::class ), $c->lazy( GraphicStore::class ), $c->lazy( PrintTerms::class ), $c->lazy( PrintJobs::class ), $c->lazy( GraphicApproval::class ) ),
 			GraphicReviewActions::class => static fn( Container $c ): object => new GraphicReviewActions( $c->lazy( GraphicApproval::class ), $c->lazy( GraphicReviews::class ), $c->lazy( GraphicFiles::class ), $c->lazy( PrintTerms::class ) ),
 			GraphicReviewHooks::class   => static fn( Container $c ): object => new GraphicReviewHooks( $c->lazy( GraphicReviewBox::class ), $c->lazy( GraphicReviewActions::class ) ),
 			GraphicEmailHooks::class    => static fn( Container $c ): object => new GraphicEmailHooks( $c->lazy( PrintTerms::class ), $c->lazy( GraphicReviews::class ) ),

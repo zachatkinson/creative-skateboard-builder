@@ -117,6 +117,14 @@ final class ReviewWordsTest extends TestCase {
 		);
 	}
 
+	public function test_the_refusal_button_says_how_the_deck_is_paid_back(): void {
+		// The release walkthrough's note 2 (D-3161): the words the box says once the refusal is made.
+		self::assertSame( 'Refuse and refund the deck', ReviewWords::refuse( true, false ) );
+		self::assertSame( 'Refuse; pay the shopper back by hand', ReviewWords::refuse( true, true ) );
+		self::assertSame( 'Refuse; nothing to refund, as the order isn\'t paid', ReviewWords::refuse( false, false ) );
+		self::assertSame( 'Refuse; nothing to refund, as the order isn\'t paid', ReviewWords::refuse( false, true ) );
+	}
+
 	public function test_the_shoppers_notes(): void {
 		self::assertSame( 'Your own graphic on Deck 8.5 is approved and goes to print.', ReviewWords::approved( 'Deck 8.5' ) );
 		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5, and has refunded the deck. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.' ) );

@@ -1901,6 +1901,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3135 · The Build box and the ticket say a deck sold alone is a deck · 2026-12-13](#d-3135--the-build-box-and-the-ticket-say-a-deck-sold-alone-is-a-deck--2026-12-13)
 - [D-3150 · A part's first press gives a bare stage the strip its answer makes it · 2026-12-13](#d-3150--a-parts-first-press-gives-a-bare-stage-the-strip-its-answer-makes-it--2026-12-13)
 - [D-3160 · A build's lines in the Cart and Checkout blocks draw their image in a square box · 2026-12-13](#d-3160--a-builds-lines-in-the-cart-and-checkout-blocks-draw-their-image-in-a-square-box--2026-12-13)
+- [D-3161 · Staff's refusal button says how the deck is paid back · 2026-12-13](#d-3161--staffs-refusal-button-says-how-the-deck-is-paid-back--2026-12-13)
 
 ## The decisions
 
@@ -26655,5 +26656,15 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Not chosen.** An attribute selector on the graphic's route in the image's `src`: the route's address takes another form under plain permalinks. A row class for a line with a graphic: a new field in the Store API's extension data, public, for what the row classes already reach. A square copy of the graphic for the cart: one more image made and kept for each upload.
 
 **Tests.** proof.spec.ts "the Cart and Checkout blocks draw the graphic in a square thumbnail on each theme": one build with the 1300 by 5000 graphic, then on Twenty Twenty-Five, Kadence and Storefront (the `cbuild_e2e_theme` cookie) every image of the build's lines in the Cart block and the Checkout block's summary, once loaded, is square within a pixel, no wider than its cell inside its padding, and `object-fit: contain`. Red (chromium-desktop): "twentytwentyfive, the Cart block: {"width":80,"height":307.6875,"cell":80,"fit":"fill"}", 227.6875 against at most 1. Break: the rule without `aspect-ratio`, "twentytwentyfive, the Cart block: {"width":80,"height":307.6875,"cell":80,"fit":"contain"}". The add to the cart is the earlier cart test's, shared as `graphicInCart()`.
+
+**Status:** Accepted.
+
+### D-3161 · Staff's refusal button says how the deck is paid back · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's third pass, note 2 (the owner: reword now). On order 280, paid by cheque, whose gateway sends no refunds, the Your own graphic box's button read "Refuse and refund the deck", though the press records a refund nobody is sent and the box then says "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself." (D-2826, D-3133). The label was a fixed string in templates/admin/order-graphic.php; how a refusal pays back is decided in `GraphicApproval::refused()`, from `OrderStanding::paid()` and `LineRefunds::byHand()` (`WooLineRefunds`: something left to refund and the gateway's `can_refund_order()` false). The same button on an order not paid, an on-hold cheque order, said it would refund a deck nobody had paid for; the refusal then refunds nothing (D-2692).
+
+**Decision.** `GraphicApproval::payBack()` answers, before any press, the two things `refused()` decides with: whether the order is paid, and whether its refund would be paid back by hand; `refused()` now asks it too, so the button and the refusal cannot part. `GraphicReviewView` gives each undecided line `ReviewWords::refuse()` of that answer, and the template prints it: "Refuse and refund the deck" where the gateway sends the refund, "Refuse; pay the shopper back by hand" where it can't (the owner's wording), and "Refuse; nothing to refund, as the order isn't paid" on an order not paid. The order not paid is mine to decide, as the brief named the cheque case: its button said the same untrue thing, in the same place. WooCommerce's own manual refund record and its "partially refunded" email are left as they are, for M21.
+
+**Tests.** `GraphicReviewTest::test_the_refusal_button_says_how_the_deck_is_paid_back`: a paid cheque order, the refunding gateway, and an unpaid cheque order. Red: "a paid cheque order, whose gateway sends no refunds", expected 'Refuse; pay the shopper back by hand', actual 'Refuse and refund the deck'. Break: `refuse()`'s by-hand arm never taken, the same line. Unit: `ReviewWordsTest::test_the_refusal_button_says_how_the_deck_is_paid_back`, `GraphicApprovalTest::test_how_a_refusal_would_pay_the_deck_back_is_asked_before_it`.
 
 **Status:** Accepted.

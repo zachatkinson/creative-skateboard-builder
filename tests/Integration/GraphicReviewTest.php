@@ -213,6 +213,18 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself. The shopper is emailed why.', $this->said( 'refuse_by_hand' ) );
 	}
 
+	// The release walkthrough's note 2 (D-3161): staff's refusal button says what pressing it does, in the words the box
+	// says once it is done: the refund where the gateway sends it, the shop paying back by hand where it can't, and no
+	// refund at all on an order not paid.
+	public function test_the_refusal_button_says_how_the_deck_is_paid_back(): void {
+		$button = fn(): string => (string) preg_replace( '/.*value="refuse">([^<]*)<\/button>.*/s', '$1', html_entity_decode( $this->box(), ENT_QUOTES ) );
+		self::assertSame( 'Refuse; pay the shopper back by hand', $button(), 'a paid cheque order, whose gateway sends no refunds' );
+		$this->ordered( 'cbuild_refunding' );
+		self::assertSame( 'Refuse and refund the deck', $button(), 'a gateway that refunds' );
+		$this->ordered( 'cheque', false, false );
+		self::assertSame( 'Refuse; nothing to refund, as the order isn\'t paid', $button(), 'an order not paid' );
+	}
+
 	public function test_a_refusal_refunds_through_a_gateway_that_refunds(): void {
 		$this->ordered( 'cbuild_refunding' );
 		$this->sent( 'refuse', 0 );

@@ -163,6 +163,23 @@ final class GraphicApproval {
 	}
 
 	/**
+	 * How a refusal of the line would pay the deck back, were it refused now: whether the order is paid, since nothing
+	 * was taken on one that isn't and nothing is refunded (A4's audit, F3, D-2692); and whether the refund would be
+	 * recorded but not sent, as the payment method can't send it, so staff pay it back (D-7, D-2826). The refusal
+	 * button says which before the press (D-3161).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param int $order The order's ID.
+	 * @param int $item  The line's ID.
+	 * @return array{0: bool, 1: bool} Whether it is paid, and whether its refund would be paid back by hand.
+	 */
+	public function payBack( int $order, int $item ): array {
+		$paid = $this->orders->paid( $order );
+		return array( $paid, $paid && $this->refunds->byHand( $order, $item ) );
+	}
+
+	/**
 	 * Whether a refused line was refunded: unless the order wasn't paid, when nothing was taken (A4's audit, F3,
 	 * D-2692). Read from the line as kept, since a refund may have changed whether the order reads as paid.
 	 *
@@ -208,10 +225,8 @@ final class GraphicApproval {
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
 		}
-		// Nothing was taken on an order not paid, so nothing is refunded (A4's audit, F3, D-2692).
-		$paid = $this->orders->paid( $order );
-		// A refund the payment method can't send is recorded, and staff pay it back; the words say so (D-7, D-2826).
-		$refused = in_array( $reason, $reasons, true ) ? $found['review']->refuse( $reason, $by, $this->clock->now(), $paid, $paid && $this->refunds->byHand( $order, $item ) ) : null;
+		[ $paid, $byHandRefund ] = $this->payBack( $order, $item );
+		$refused                 = in_array( $reason, $reasons, true ) ? $found['review']->refuse( $reason, $by, $this->clock->now(), $paid, $byHandRefund ) : null;
 		if ( null === $refused ) {
 			return $found['review']->decided() ? ReviewRefusal::Decided : ReviewRefusal::NoReason;
 		}

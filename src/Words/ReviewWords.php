@@ -169,6 +169,24 @@ final class ReviewWords {
 	}
 
 	/**
+	 * Staff's refusal button, which says what the press does to the deck's money, in the words the box says after it
+	 * (D-3161): the refund, where the payment method sends it; the shop paying back by hand, where it can't (D-3133);
+	 * and nothing to refund, on an order not paid (D-2692).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param bool $paid   Whether the order is paid.
+	 * @param bool $byHand Whether the refund would be recorded but not sent, for staff to pay back.
+	 */
+	public static function refuse( bool $paid, bool $byHand ): string {
+		return match ( true ) {
+			! $paid => __( 'Refuse; nothing to refund, as the order isn\'t paid', 'creative-skateboard-builder' ),
+			$byHand => __( 'Refuse; pay the shopper back by hand', 'creative-skateboard-builder' ),
+			default => __( 'Refuse and refund the deck', 'creative-skateboard-builder' ),
+		};
+	}
+
+	/**
 	 * Why staff's decision was not taken.
 	 *
 	 * @since 1.10.0
