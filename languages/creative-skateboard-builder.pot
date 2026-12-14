@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T16:48:46+00:00\n"
+"POT-Creation-Date: 2026-12-14T17:19:55+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -167,7 +167,7 @@ msgstr ""
 
 #: src/Admin/BuildTab.php:221
 #: src/Cart/KitLineEntries.php:94
-#: src/Order/BuildBox.php:85
+#: src/Order/BuildBox.php:86
 #: src/Order/OrderLineWords.php:200
 #: src/Order/WorkshopWords.php:250
 #: templates/account/my-builds.php:68
@@ -1133,7 +1133,7 @@ msgid "Link to this build"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:140
-#: src/Order/GraphicReviewBox.php:110
+#: src/Order/GraphicReviewBox.php:112
 #: src/Words/ProofWords.php:43
 #: templates/builder/graphic.php:26
 msgid "Your own graphic"
@@ -5433,52 +5433,52 @@ msgstr ""
 msgid "The build, as drawn"
 msgstr ""
 
-#: src/Order/GraphicReviewActions.php:173
+#: src/Order/GraphicReviewActions.php:174
 msgid "This print file isn't made yet, or is gone. Make it again from the order."
 msgstr ""
 
-#: src/Order/GraphicReviewActions.php:251
+#: src/Order/GraphicReviewActions.php:252
 msgid "You are not allowed to review shoppers' graphics."
 msgstr ""
 
-#: src/Order/GraphicReviewActions.php:259
+#: src/Order/GraphicReviewActions.php:260
 msgid "This form has expired. Go back to the order and try again."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:160
+#: src/Order/GraphicReviewBox.php:162
 msgid "Approved. The print file is being made, and the shopper is emailed."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:160
+#: src/Order/GraphicReviewBox.php:162
 msgid "Approved. The print file is being made."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:161
+#: src/Order/GraphicReviewBox.php:163
 msgid "Refused. The deck is refunded, and the shopper is emailed why."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:161
+#: src/Order/GraphicReviewBox.php:163
 msgid "Refused. The deck is refunded."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:164
+#: src/Order/GraphicReviewBox.php:166
 msgid "Refused. The shopper is emailed why."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:164
+#: src/Order/GraphicReviewBox.php:166
 msgid "Refused."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:165
+#: src/Order/GraphicReviewBox.php:167
 msgid "Refused. Nothing was refunded, as the order isn't paid, and the shopper is emailed why."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:165
+#: src/Order/GraphicReviewBox.php:167
 #: src/Words/ReviewWords.php:145
 msgid "Refused. Nothing was refunded, as the order isn't paid."
 msgstr ""
 
-#: src/Order/GraphicReviewBox.php:166
+#: src/Order/GraphicReviewBox.php:168
 msgid "The print file is being made again."
 msgstr ""
 

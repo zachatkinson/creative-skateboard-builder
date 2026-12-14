@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-14T16:48:51+00:00\n"
+"PO-Revision-Date: 2026-12-14T17:20:00+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
@@ -166,7 +166,7 @@ msgstr "Configurateur"
 
 #: src/Admin/BuildTab.php:221
 #: src/Cart/KitLineEntries.php:94
-#: src/Order/BuildBox.php:85
+#: src/Order/BuildBox.php:86
 #: src/Order/OrderLineWords.php:200
 #: src/Order/WorkshopWords.php:250
 #: templates/account/my-builds.php:68
@@ -1132,7 +1132,7 @@ msgid "Link to this build"
 msgstr "Lien vers ce montage"
 
 #: src/Admin/BuildTab/Switches.php:140
-#: src/Order/GraphicReviewBox.php:110
+#: src/Order/GraphicReviewBox.php:112
 #: src/Words/ProofWords.php:43
 #: templates/builder/graphic.php:26
 msgid "Your own graphic"
@@ -5432,52 +5432,52 @@ msgstr "%1$s : %2$s × %3$s"
 msgid "The build, as drawn"
 msgstr "Le montage, tel que dessiné"
 
-#: src/Order/GraphicReviewActions.php:173
+#: src/Order/GraphicReviewActions.php:174
 msgid "This print file isn't made yet, or is gone. Make it again from the order."
 msgstr "Ce fichier d’impression n’est pas encore prêt, ou il n’existe plus. Préparez-le de nouveau depuis la commande."
 
-#: src/Order/GraphicReviewActions.php:251
+#: src/Order/GraphicReviewActions.php:252
 msgid "You are not allowed to review shoppers' graphics."
 msgstr "Vous n’avez pas le droit d’examiner les images des clients."
 
-#: src/Order/GraphicReviewActions.php:259
+#: src/Order/GraphicReviewActions.php:260
 msgid "This form has expired. Go back to the order and try again."
 msgstr "Ce formulaire a expiré. Revenez à la commande et réessayez."
 
-#: src/Order/GraphicReviewBox.php:160
+#: src/Order/GraphicReviewBox.php:162
 msgid "Approved. The print file is being made, and the shopper is emailed."
 msgstr "Approuvée. Le fichier d’impression est en préparation, et le client en est avisé par courriel."
 
-#: src/Order/GraphicReviewBox.php:160
+#: src/Order/GraphicReviewBox.php:162
 msgid "Approved. The print file is being made."
 msgstr "Approuvée. Le fichier d’impression est en préparation."
 
-#: src/Order/GraphicReviewBox.php:161
+#: src/Order/GraphicReviewBox.php:163
 msgid "Refused. The deck is refunded, and the shopper is emailed why."
 msgstr "Refusée. La planche est remboursée, et le client reçoit un courriel qui dit pourquoi."
 
-#: src/Order/GraphicReviewBox.php:161
+#: src/Order/GraphicReviewBox.php:163
 msgid "Refused. The deck is refunded."
 msgstr "Refusée. La planche est remboursée."
 
-#: src/Order/GraphicReviewBox.php:164
+#: src/Order/GraphicReviewBox.php:166
 msgid "Refused. The shopper is emailed why."
 msgstr "Refusée. Le client reçoit un courriel qui dit pourquoi."
 
-#: src/Order/GraphicReviewBox.php:164
+#: src/Order/GraphicReviewBox.php:166
 msgid "Refused."
 msgstr "Refusée."
 
-#: src/Order/GraphicReviewBox.php:165
+#: src/Order/GraphicReviewBox.php:167
 msgid "Refused. Nothing was refunded, as the order isn't paid, and the shopper is emailed why."
 msgstr "Refusée. Rien n’a été remboursé, car la commande n’est pas payée, et le client reçoit un courriel qui dit pourquoi."
 
-#: src/Order/GraphicReviewBox.php:165
+#: src/Order/GraphicReviewBox.php:167
 #: src/Words/ReviewWords.php:145
 msgid "Refused. Nothing was refunded, as the order isn't paid."
 msgstr "Refusée. Rien n’a été remboursé, car la commande n’est pas payée."
 
-#: src/Order/GraphicReviewBox.php:166
+#: src/Order/GraphicReviewBox.php:168
 msgid "The print file is being made again."
 msgstr "Le fichier d’impression est de nouveau en préparation."
 
