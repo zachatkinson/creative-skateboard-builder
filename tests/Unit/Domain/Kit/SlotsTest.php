@@ -297,14 +297,11 @@ final class SlotsTest extends TestCase {
 	 * audit's ALL-K3-17).
 	 */
 	public function test_only_the_first_slot_must_be_the_deck(): void {
-		$document = KitDocuments::slots();
-		$rows     = $document['slots'];
 		// The grip second and the trucks last: no rule but the deck's, and the risers' before the hardware, holds an order.
-		$document['slots'] = array( $rows[0], $rows[6], $rows[2], $rows[3], $rows[4], $rows[5], $rows[1] );
-		self::assertSame( array( 'deck', 'grip', 'wheels', 'risers', 'bearings', 'hardware', 'trucks' ), array_map( static fn( Slot $slot ): string => $slot->key, Slots::fromDocument( $document )->all() ) );
-		$document['slots'] = array( $rows[1], $rows[0], $rows[2], $rows[3], $rows[4], $rows[5], $rows[6] );
+		$order = array( 'deck', 'grip', 'wheels', 'risers', 'bearings', 'hardware', 'trucks' );
+		self::assertSame( $order, array_map( static fn( Slot $slot ): string => $slot->key, Slots::fromDocument( KitDocuments::slotsIn( ...$order ) )->all() ) );
 		try {
-			Slots::fromDocument( $document );
+			Slots::fromDocument( KitDocuments::slotsIn( 'trucks', 'deck', 'wheels', 'risers', 'bearings', 'hardware', 'grip' ) );
 			self::fail( 'the deck second is refused' );
 		} catch ( InvalidDocument $refused ) {
 			self::assertSame( array( DocumentError::DeckNotFirst, 'slots[0].key' ), array( $refused->reason, $refused->path ) );

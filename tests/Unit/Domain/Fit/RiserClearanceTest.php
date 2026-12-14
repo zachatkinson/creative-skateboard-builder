@@ -233,10 +233,7 @@ final class RiserClearanceTest extends TestCase {
 	 * @param list<string> $order The slots' keys.
 	 */
 	private static function ordered( array $order ): Kit {
-		$document          = KitDocuments::slots();
-		$rows              = array_column( $document['slots'], null, 'key' );
-		$document['slots'] = array_map( static fn( string $key ): array => $rows[ $key ], $order );
-		return KitDocuments::kit( $document );
+		return KitDocuments::kit( KitDocuments::slotsIn( ...$order ) );
 	}
 
 	// The 1.9.0 audit's ALL-A3-2: in a kit that asks for the risers before the wheels, each riser was judged against the

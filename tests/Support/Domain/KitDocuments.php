@@ -60,6 +60,18 @@ final class KitDocuments {
 	}
 
 	/**
+	 * The slots' document with its rows in the order given, by key (the 1.11.0 release audit's ALL-K3-11).
+	 *
+	 * @param string ...$keys The slots' keys, in order.
+	 * @return array<string, mixed>
+	 */
+	public static function slotsIn( string ...$keys ): array {
+		$document = self::slots();
+		$rows     = array_column( $document['slots'], null, 'key' );
+		return array( 'slots' => array_map( static fn( string $key ): array => $rows[ $key ], $keys ) ) + $document;
+	}
+
+	/**
 	 * @return array<string, mixed>
 	 */
 	public static function assembly(): array {

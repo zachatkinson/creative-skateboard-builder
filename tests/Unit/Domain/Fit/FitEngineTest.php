@@ -332,9 +332,7 @@ final class FitEngineTest extends TestCase {
 	// asks for the bearings before the wheels the wheels step offered wheels sold with bearings beside bearings already
 	// picked, and the cart refused the build. The finding reads both slots, as a pair that does not fit does.
 	public function test_wheels_sold_with_bearings_are_hidden_beside_bearings_picked_before_them_and_the_cart_agrees(): void {
-		$document          = KitDocuments::slots();
-		$rows              = array_column( $document['slots'], null, 'key' );
-		$document['slots'] = array( $rows['deck'], $rows['trucks'], $rows['bearings'], $rows['wheels'], $rows['risers'], $rows['hardware'], $rows['grip'] );
+		$document          = KitDocuments::slotsIn( 'deck', 'trucks', 'bearings', 'wheels', 'risers', 'hardware', 'grip' );
 		$first             = KitDocuments::kit( $document );
 		$bundled           = Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 301 );
 		$plain             = Builds::wheel( '54', 300 );
