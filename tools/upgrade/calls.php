@@ -154,6 +154,15 @@ function cbuild_calls_uses( array $tokens, int $at ): array {
 }
 
 /**
+ * The tokens a class's name is written in, plain, qualified or relative.
+ *
+ * @return list<int>
+ */
+function cbuild_calls_name_tokens(): array {
+	return array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE );
+}
+
+/**
  * A file's tokens without whitespace, comments and the tags around its PHP.
  *
  * @param string $code The file's code.
@@ -170,8 +179,8 @@ function cbuild_calls_tokens( string $code ): array {
  * declares, whose body is the next brace.
  *
  * @param list<PhpToken> $tokens The file's tokens, from cbuild_calls_tokens().
- * @return Generator<int, array{space: string, uses: array<string, string>, classes: list<array{0: string, 1: int}>, depth: int, declares: ?array{0: string, 1: string}}>
- *     Each token's index, with the namespace, the `use` aliases, the classes it is inside with the depth of each
+ * @return Generator<int, array{token: PhpToken, prev: ?PhpToken, next: ?PhpToken, after: ?PhpToken, space: string, uses: array<string, string>, classes: list<array{0: string, 1: int}>, depth: int, declares: ?array{0: string, 1: string}}>
+ *     Each token's index, with the token, the two before and after it (D-3469), the namespace, the `use` aliases, the classes it is inside with the depth of each
  *     body, the brace depth, and for a declaration the class lower case and as written.
  */
 function cbuild_calls_walk( array $tokens ): Generator {
@@ -216,6 +225,10 @@ function cbuild_calls_walk( array $tokens ): Generator {
 			$declares = array( $pending, $name );
 		}
 		yield $i => array(
+			'token'    => $token,
+			'prev'     => $prev,
+			'next'     => $next,
+			'after'    => $tokens[ $i + 2 ] ?? null,
 			'space'    => $space,
 			'uses'     => $uses,
 			'classes'  => $classes,
@@ -239,16 +252,10 @@ function cbuild_calls_in( string $code ): array {
 	$statics  = array();
 	$news     = array();
 	$declared = array();
-	$tokens  = cbuild_calls_tokens( $code );
-	$names_t = array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE );
+	$tokens   = cbuild_calls_tokens( $code );
+	$names_t  = cbuild_calls_name_tokens();
 	foreach ( cbuild_calls_walk( $tokens ) as $i => $at ) {
-		$token   = $tokens[ $i ];
-		$prev    = $tokens[ $i - 1 ] ?? null;
-		$next    = $tokens[ $i + 1 ] ?? null;
-		$after   = $tokens[ $i + 2 ] ?? null;
-		$space   = $at['space'];
-		$uses    = $at['uses'];
-		$classes = $at['classes'];
+		[ 'token' => $token, 'prev' => $prev, 'next' => $next, 'after' => $after, 'space' => $space, 'uses' => $uses, 'classes' => $classes ] = $at;
 		if ( null !== $at['declares'] ) {
 			$declared[ $at['declares'][0] ] = $at['declares'][1];
 		} elseif ( $token->is( T_NEW ) && null !== $next && $next->is( $names_t ) && null !== $after && $after->is( '(' ) && ! in_array( strtolower( $next->text ), array( 'self', 'static', 'parent' ), true ) ) {
@@ -394,15 +401,9 @@ function cbuild_calls_members_in( string $code ): array {
 	$count    = count( $tokens );
 	$declared = array();
 	$reached  = array();
-	$names_t  = array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE );
+	$names_t  = cbuild_calls_name_tokens();
 	foreach ( cbuild_calls_walk( $tokens ) as $i => $at ) {
-		$token   = $tokens[ $i ];
-		$prev    = $tokens[ $i - 1 ] ?? null;
-		$next    = $tokens[ $i + 1 ] ?? null;
-		$after   = $tokens[ $i + 2 ] ?? null;
-		$space   = $at['space'];
-		$uses    = $at['uses'];
-		$classes = $at['classes'];
+		[ 'token' => $token, 'prev' => $prev, 'next' => $next, 'after' => $after, 'space' => $space, 'uses' => $uses, 'classes' => $classes ] = $at;
 		$body    = array() !== $classes && end( $classes )[1] === $at['depth'] ? end( $classes )[0] : null;
 		// The method a callback names after `Name::class`, when this is one.
 		$callback = $token->is( T_DOUBLE_COLON ) && null !== $next && 'class' === strtolower( $next->text ) ? cbuild_calls_callback( $tokens, $i + 2 ) : null;

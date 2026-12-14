@@ -1228,6 +1228,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09](#d-2773--the-audit-checks-the-plugin-against-replacements-of-what-wordpress-and-woocommerce-provide--2026-12-09)
 - [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
 - [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
+- [D-3468 · The duplication lists only shrink, but by a decision: the gate reads them at the merge base with main · 2026-12-14](#d-3468--the-duplication-lists-only-shrink-but-by-a-decision-the-gate-reads-them-at-the-merge-base-with-main--2026-12-14)
+- [D-3469 · The update's call reader hands both passes each token's neighbours, and the clone it left goes · 2026-12-14](#d-3469--the-updates-call-reader-hands-both-passes-each-tokens-neighbours-and-the-clone-it-left-goes--2026-12-14)
+- [D-3470 · A clone that lies wholly in two files' heads is no clone · 2026-12-14](#d-3470--a-clone-that-lies-wholly-in-two-files-heads-is-no-clone--2026-12-14)
 
 ### Releases and the repository
 
@@ -27778,5 +27781,41 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** `tools/upgrade/capture.mjs`'s `keepFailed()` keeps the picture, on CBUILD_CAPTURE_TIMEOUT, and the HTML, and says where, or that the picture was not kept and why. Both scripts call it. The splitters keep their own keys, a class's name and a spec's path, as each suite's reports name them; a self-test gives both the same eight files and weights, with ties, a file not weighed and a weight at the median, and compares their plans. Their name-order tie-break differs on mixed case (PHP's byte order against `localeCompare()`), which no class or spec name of the suites meets; the case uses names in one case.
 
 **Tests.** `tools/site-tools-selftest.sh`: screens.mjs on the busy page, with a 500 ms wait for its picture. Red before: "FAILED: screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)". And the two plans compared; with e2e-shards.mjs's name order reversed in a copy, its plan put EchoTest in shard 1 where the PHP plan puts DeltaTest, so the case fails on a drift.
+
+**Status:** Accepted.
+
+### D-3468 · The duplication lists only shrink, but by a decision: the gate reads them at the merge base with main · 2026-12-14
+
+**Context.** The 1.11.0 baseline review of the duplication gate (its ratchet section). `tools/duplication.mjs` refused a clone the code gained that the lists did not hold, but nothing refused a list that grew. It read only the working file, `--update` wrote whatever jscpd found, additions included, and the tests' scope carried one shared reason forward, so a clone let in by `--update` passed at once. "Only shrinks" was a comment, broken twice: 04f381de in milestone 20 and 29271b02 in milestone 21. Zach asked for the ratchet to be made real, 14 December (the lead's item 9 for lane M).
+
+**Decision.**
+
+- Without `--update`, the script also reads each list at `git merge-base origin/main HEAD`, or at `CBUILD_DUPLICATION_BASE`, and fails on any clone listed now that the base's list does not hold, counted as a multiset. Two things let one in. A listed clone that only got shorter (the same two files, fewer lines than a clone the base listed that is gone) passes. So does one whose reason is an admission, `Admitted by D-<n>: …`, of a decision `docs/DECISIONS.md` holds. With no base to read, the gate fails and says how to give it one.
+- `--update` refuses to list a clone the list does not hold unless given `--admit "D-<n>"`, writes nothing then, and names each one. With it, each new clone gets `Admitted by D-<n>: see the decision.` as its own reason.
+- The tests' list has a reason for each clone, as the plugin's has. The clones there when the gate first read them keep the old shared sentence, each its own copy.
+- CI's js job checks out the whole history (`fetch-depth: 0`), so the merge base is there to read.
+- An admission is how a clone comes in at all: a split that moves a listed clone to a new file, or a copy the team decides to keep, is written up first.
+
+**Tests.** `tools/duplication-selftest.sh`, in `composer gates`, runs the script on jscpd reports it writes, in a throwaway repository whose main branch is the base. It has ten cases: the list as the base's passes; a clone added since the base fails, as does one admitted by a decision the file lacks, and one admitted by a decision it holds passes; a listed clone that grew fails, and one that only got shorter passes; `--update` without `--admit` refuses and writes nothing, and with it lists the clone with its reason and the gate then passes; and the two head cases of D-3470. Red, the script's comparison with the base, its refusal in `--update` and its head filter each broken in a copy: "FAILED: a clone listed since the base, with no decision, is refused", "FAILED: a listed clone that grew is refused", "FAILED: --update without --admit refuses a new clone and writes nothing", "FAILED: a clone wholly in two files' heads is no clone (D-3470)".
+
+**Status:** Accepted.
+
+### D-3469 · The update's call reader hands both passes each token's neighbours, and the clone it left goes · 2026-12-14
+
+**Context.** 29271b02 (D-3368) shared the update's call reader's walk, but left a ten-line clone in `tools/upgrade/calls.php`: `cbuild_calls_in()` and `cbuild_calls_members_in()` each read the token, the one before it, the two after it, the namespace, the `use` aliases and the classes from the walk, under the same list of name tokens. Its `--update` put `tools/upgrade/calls.php <-> tools/upgrade/calls.php (10 lines)` on the tests' list with no decision. It is the one clone either list gained since 1.10.0 (the 1.11.0 baseline review).
+
+**Decision.** `cbuild_calls_walk()` yields each token with its neighbours (`token`, `prev`, `next`, `after`) beside where it stands, and both passes take them in one destructuring line. `cbuild_calls_name_tokens()` is the one list of the tokens a class's name is written in. The clone is gone and its entry with it.
+
+**Tests.** No test, a tidy. PreviousCallsTest, PreviousReachesTest, PreviousMembersTest and PreviousContainerTest pass (27 tests), and jscpd finds no clone in `tools/upgrade/calls.php`.
+
+**Status:** Accepted.
+
+### D-3470 · A clone that lies wholly in two files' heads is no clone · 2026-12-14
+
+**Context.** The 1.11.0 baseline review found 56 of the lists' clones were false positives: the plugin's 4 (D-1171's "the file's head") and 52 of the tests'. Each is the top of two files: the `<?php` line, the file's docblock, `declare`, the namespace, the same `use` lines, the direct-access guard and the class line. No code can share them, and each listed one was a line someone had to read past.
+
+**Decision.** jscpd 5.4's `--ignore-pattern` skips the tokens a pattern matches wherever they stand in a file, so it cannot tell a file's head from the same words in its body, and the script filters instead. For each file it finds the head: the lines from the top that are blank, comments, attributes, `<?php`, `declare`, `namespace`, `use`, the direct-access guard, the class line and its brace, or in a module its imports, each import whole over however many lines it takes. A clone that lies wholly inside both files' heads is left out before either list is read. A clone that reaches one line past a head is still a clone. The 56 entries come off the lists.
+
+**Tests.** `tools/duplication-selftest.sh`: a clone of lines 1 to 12 of two files whose head is those 12 lines passes; the same clone at 14 lines, into the class body, is named as a new clone.
 
 **Status:** Accepted.
