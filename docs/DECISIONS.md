@@ -1953,6 +1953,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3317 · The Build tab's card introductions sit beside their titles · 2026-12-14](#d-3317--the-build-tabs-card-introductions-sit-beside-their-titles--2026-12-14)
 - [D-3318 · A part's name and SKU are joined by a translatable pattern, and the printing card says its ranges as the other settings do · 2026-12-14](#d-3318--a-parts-name-and-sku-are-joined-by-a-translatable-pattern-and-the-printing-card-says-its-ranges-as-the-other-settings-do--2026-12-14)
 - [D-3319 · The import's filters sort translated labels in the reader's alphabet, and the discount's unit is translated · 2026-12-14](#d-3319--the-imports-filters-sort-translated-labels-in-the-readers-alphabet-and-the-discounts-unit-is-translated--2026-12-14)
+- [D-3320 · A refused preset photo is named by its field, and the import says "Nothing was changed." both times · 2026-12-14](#d-3320--a-refused-preset-photo-is-named-by-its-field-and-the-import-says-nothing-was-changed-both-times--2026-12-14)
 
 ## The decisions
 
@@ -27296,5 +27297,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new `Admin\Import\LabelOrder` sorts labels with the site's locale's `Collator` where the intl extension is loaded, and otherwise by `strcasecmp()` of their letters without accents (`remove_accents()`); both filters go through it. The unit is `_x( '%', 'the percent sign, shown after a number' )` with a translator comment. The unit tests' WordPress shims gain `remove_accents()`, dropping the letters' marks.
 
 **Tests.** `ReportTablesTest::test_the_filters_specs_are_in_the_readers_alphabetical_order`, with French labels standing in, and `LabelOrder` with and without a collator. Red before: "Failed asserting that two arrays are identical.". `TermsTest::test_the_discounts_unit_is_translated`. Red before: "Failed asserting that two strings are identical.". Break: `sort()` again: the first red.
+
+**Status:** Accepted.
+
+### D-3320 · A refused preset photo is named by its field, and the import says "Nothing was changed." both times · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-13, confirmed in part, and ALL-A-14 (minors). `Refusals::labels()` had no label for a preset's `image`, which `kit-presets.json` and `PresetsDocument` make refusable, so the kit's summary named a refused photo "Preset 2" alone. The `layers.<slot>` half was refuted: no preset field holds layers. The import screen said "The file was not read. Nothing has changed." and "The file was discarded. Nothing was changed." for the same outcome.
+
+**Decision.** `image` is labelled `ControlLabels::preset( 'photo' )`, the label its field already has, so the notice reads "Preset 2, Photo". The import says "Nothing was changed." both times.
+
+**Tests.** `BuildTabLabelsTest::test_each_field_of_a_preset_is_named_in_a_notice`, over every field the presets' schema holds but the picks, which their slots name. Red before: "image. Failed asserting that two strings are not identical.". `ImportScreenTest` and `import.spec.ts` assert the one wording; red before: "Failed asserting that '<div class="wrap">…' contains "…Nothing was changed."". Break: the label left out: the first red.
 
 **Status:** Accepted.

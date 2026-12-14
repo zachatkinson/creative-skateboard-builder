@@ -229,7 +229,7 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		);
 		await check( page, 'specs.csv', 'sku,name\nA,B\n' );
 		await expect(
-			page.getByText( 'The file was not read. Nothing has changed.' )
+			page.getByText( 'The file was not read. Nothing was changed.' )
 		).toBeVisible();
 		// Said beside the file, and in the summary.
 		await expect(

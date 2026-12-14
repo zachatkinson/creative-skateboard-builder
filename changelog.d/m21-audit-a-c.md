@@ -3,6 +3,7 @@
 - The printing card's least resolution says where the soft band ends from the band itself, not a 199 written in, and the admin's other limits in words (six presets, four wheel photos, three more tricks, the board's share of the width) are held to the limits the code keeps (the 1.11.0 audit's ALL-A-1, D-3310).
 - A part's name and its SKU in the Catalogue check are joined by a pattern a translation can change, and the printing settings say their ranges and refusal with the numbers formatted for the language, in the one sentence the other settings use (the 1.11.0 audit's ALL-A-10 and ALL-A-11, D-3318).
 - The import's spec and column filters list translated labels in the reader's alphabetical order, where an accented label came after Z, and the build discount's percent sign is translated (the 1.11.0 audit's ALL-A-12, D-3319).
+- A refused preset photo is named "Preset N, Photo" in the kit's notice, where it said the preset alone, and the import screen says "Nothing was changed." for a file not read as for one discarded (the 1.11.0 audit's ALL-A-13 and ALL-A-14, D-3320).
 
 ### Changed
 

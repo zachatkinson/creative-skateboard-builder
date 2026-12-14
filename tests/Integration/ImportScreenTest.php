@@ -633,7 +633,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertNull( $next );
 		self::assertNull( $this->service( ImportStore::class )->load() );
 		$page = self::drawn( $screen );
-		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The file was not read. Nothing has changed.</p></div>', $page );
+		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The file was not read. Nothing was changed.</p></div>', $page );
 		self::assertStringContainsString( 'id="cbuild-file-problem"', $page );
 		self::assertStringContainsString( 'The file has no column for what parts are matched by.', $page );
 		self::assertStringContainsString( 'The file has no spec columns, so there is nothing to import.', $page );
