@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use DateTimeImmutable;
+use PHPUnit\Framework\Assert;
 
 /**
  * One home for what the tests of an order's graphics build the same way (the duplication gate on the tests, D-2882),
@@ -118,5 +119,32 @@ final class KeptGraphics {
 			array( 'Size in pixels', '2,700 by 9,900' ),
 			array( 'File size', '2 KB' ),
 		);
+	}
+
+	/**
+	 * A waiting review approved, held to be one: a transition the review refuses fails the test rather than reading
+	 * as waiting (the 1.11.0 release audit's ALL-K-7).
+	 *
+	 * @param int                    $by Who approves it.
+	 * @param DateTimeImmutable|null $at When, a fixed moment unless given.
+	 */
+	public static function approved( int $by = 3, ?DateTimeImmutable $at = null ): Review {
+		$review = Review::pending()->approve( $by, $at ?? new DateTimeImmutable( '@1800000000' ) );
+		Assert::assertNotNull( $review, 'a waiting review is approved' );
+		return $review;
+	}
+
+	/**
+	 * A waiting review refused, held to be one (ALL-K-7).
+	 *
+	 * @param string                 $reason   Why.
+	 * @param int                    $by       Who refuses it.
+	 * @param DateTimeImmutable|null $at       When, a fixed moment unless given.
+	 * @param bool                   $refunded Whether the deck was refunded.
+	 */
+	public static function refused( string $reason = 'No', int $by = 3, ?DateTimeImmutable $at = null, bool $refunded = true ): Review {
+		$review = Review::pending()->refuse( $reason, $by, $at ?? new DateTimeImmutable( '@1800000000' ), $refunded );
+		Assert::assertNotNull( $review, 'a waiting review is refused' );
+		return $review;
 	}
 }

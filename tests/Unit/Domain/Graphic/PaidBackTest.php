@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -60,8 +61,8 @@ final class PaidBackTest extends TestCase {
 		self::assertTrue( PaidBack::owed( $byHand, null ) );
 		self::assertFalse( PaidBack::owed( $byHand, new PaidBack( 1, $at ) ), 'marked' );
 		self::assertFalse( PaidBack::owed( Review::pending(), null ), 'waiting' );
-		self::assertFalse( PaidBack::owed( Review::pending()->refuse( 'Too soft.', 1, $at ) ?? Review::pending(), null ), 'the gateway refunded it' );
-		self::assertFalse( PaidBack::owed( Review::pending()->refuse( 'Too soft.', 1, $at, false ) ?? Review::pending(), null ), 'nothing was taken' );
+		self::assertFalse( PaidBack::owed( KeptGraphics::refused( 'Too soft.', 1, $at ), null ), 'the gateway refunded it' );
+		self::assertFalse( PaidBack::owed( KeptGraphics::refused( 'Too soft.', 1, $at, false ), null ), 'nothing was taken' );
 		$approved = Review::pending()->approve( 1, $at );
 		self::assertNotNull( $approved );
 		self::assertFalse( PaidBack::owed( $approved, null ), 'approved' );

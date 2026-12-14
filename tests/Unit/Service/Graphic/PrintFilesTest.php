@@ -52,7 +52,7 @@ final class PrintFilesTest extends TestCase {
 		$this->reviews                 = new InMemoryGraphicReviews();
 		$this->reviews->orders[40][7]  = array(
 			'line'   => KeptGraphics::deckLine(),
-			'review' => Review::pending()->approve( 3, new DateTimeImmutable( '@1800000000' ) ) ?? Review::pending(),
+			'review' => KeptGraphics::approved(),
 			'print'  => '',
 		);
 		$this->graphics                = new InMemoryGraphics();
@@ -92,7 +92,7 @@ final class PrintFilesTest extends TestCase {
 		$this->reviews->orders[40][7]['review'] = Review::pending();
 		self::assertSame( PrintOutcome::NotApproved, $this->files()->make( 40, 7 ) );
 		self::assertSame( PrintOutcome::NotApproved, $this->files()->make( 40, 8 ) );
-		$this->reviews->orders[40][7]['review'] = Review::pending()->refuse( 'No', 3, new DateTimeImmutable() ) ?? Review::pending();
+		$this->reviews->orders[40][7]['review'] = KeptGraphics::refused();
 		self::assertSame( PrintOutcome::NotApproved, $this->files()->make( 40, 7 ) );
 		self::assertSame( array(), $this->images->made );
 	}
@@ -208,7 +208,7 @@ final class PrintFilesTest extends TestCase {
 		self::assertNull( $this->files()->needs( 40, 8 ), 'no line' );
 		$this->reviews->orders[40][7]['review'] = Review::pending();
 		self::assertNull( $this->files()->needs( 40, 7 ), 'not approved' );
-		$this->reviews->orders[40][7]['review'] = Review::pending()->approve( 3, new DateTimeImmutable( '@1800000000' ) ) ?? Review::pending();
+		$this->reviews->orders[40][7]['review'] = KeptGraphics::approved();
 		unset( $this->graphics->records[ self::TOKEN ] );
 		self::assertNull( $this->files()->needs( 40, 7 ), 'the graphic gone' );
 	}
@@ -227,7 +227,7 @@ final class PrintFilesTest extends TestCase {
 	public function test_two_lines_holding_one_graphic_each_have_their_own_file(): void {
 		$this->reviews->orders[41][9] = array(
 			'line'   => KeptGraphics::deckLine( 203200, 787400 ),
-			'review' => Review::pending()->approve( 3, new DateTimeImmutable( '@1800000000' ) ) ?? Review::pending(),
+			'review' => KeptGraphics::approved(),
 			'print'  => '',
 		);
 		self::assertSame( PrintOutcome::Made, $this->files()->make( 40, 7 ) );
