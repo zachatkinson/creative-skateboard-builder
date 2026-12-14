@@ -274,15 +274,10 @@ final class PlacementRouteTest extends CartTestCase {
 		$this->graphic( $token, GraphicOwner::signedIn( $shopper )->key, 2550, 9600 );
 		WC()->cart->add_to_cart( $this->parts['deck'], 1, 0, array(), array( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::CART => array( 'token' => $token ) ) );
 		WC()->cart->calculate_totals();
-		$cart      = WC()->cart;
-		WC()->cart = null;
-		$this->removed( $token );
-		WC()->cart = $cart;
+		self::withoutCart( fn() => $this->removed( $token ) );
 		self::assertNotNull( $this->service( GraphicStore::class )->find( $token ), 'the session\'s cart holds it' );
 		WC()->cart->empty_cart();
-		WC()->cart = null;
-		$this->removed( $token );
-		WC()->cart = $cart;
+		self::withoutCart( fn() => $this->removed( $token ) );
 		self::assertNull( $this->service( GraphicStore::class )->find( $token ), 'once the session\'s cart lets it go, deleted' );
 		wp_set_current_user( 0 );
 	}
@@ -300,12 +295,16 @@ final class PlacementRouteTest extends CartTestCase {
 		$keys = array_keys( $cart->get_cart() );
 		self::assertCount( 1, $keys );
 		self::assertSame( $keys, array_keys( \CreativeBranding\SkateboardBuilder\Adapter\SessionCart::items() ?? array() ), 'the request\'s cart where it has one' );
-		WC()->cart = null;
-		$items     = \CreativeBranding\SkateboardBuilder\Adapter\SessionCart::items();
-		$held      = $this->service( \CreativeBranding\SkateboardBuilder\Port\Cart::class )->held();
-		$carted    = $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicsCarted::class );
-		$holds     = array( $carted->carts( $token ), $carted->carts( 'afafafafafafafafafafafafafafafaf' ) );
-		WC()->cart = $cart;
+		[ $items, $held, $holds ] = self::withoutCart(
+			function () use ( $token ): array {
+				$carted = $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicsCarted::class );
+				return array(
+					\CreativeBranding\SkateboardBuilder\Adapter\SessionCart::items(),
+					$this->service( \CreativeBranding\SkateboardBuilder\Port\Cart::class )->held(),
+					array( $carted->carts( $token ), $carted->carts( 'afafafafafafafafafafafafafafafaf' ) ),
+				);
+			}
+		);
 		self::assertSame( $keys, array_keys( $items ?? array() ), 'else the session\'s' );
 		self::assertSame( $keys, array_keys( $held ), 'the Cart port reads the same lines' );
 		self::assertSame( array( true, false ), $holds, 'and the graphics\' reader the same line\'s graphic, and no other' );
@@ -475,5 +474,23 @@ final class PlacementRouteTest extends CartTestCase {
 		}
 		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
 		return self::dispatched( $request );
+	}
+
+	/**
+	 * The work's answer on a request with no cart, as a REST request has none; the cart put back whatever it threw, so
+	 * a failure leaves no later test without one (the 1.11.0 audit's ALL-L3-9).
+	 *
+	 * @template T
+	 * @param callable(): T $work The work.
+	 * @return T
+	 */
+	private static function withoutCart( callable $work ): mixed {
+		$cart      = WC()->cart;
+		WC()->cart = null;
+		try {
+			return $work();
+		} finally {
+			WC()->cart = $cart;
+		}
 	}
 }

@@ -306,7 +306,6 @@ final class ShareCardTest extends CartTestCase {
 		self::work();
 		$tags = $this->head( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ) );
 		self::assertMatchesRegularExpression( '#/pictures/[0-9a-f]{32}\.webp$#', $tags['og:image'][0], 'the first fetch of the link is the picture' );
-		unset( $_SERVER['REMOTE_ADDR'] );
 	}
 
 	// The audit of milestone 7, should-fix: until the picture was made, the card showed the deck's layer, a narrow

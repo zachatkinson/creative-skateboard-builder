@@ -127,16 +127,19 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 
 		global $submenu, $_registered_pages;
 		$this->signedInAs( 'administrator' );
-		$hooks->menu();
-		$entry = end( $submenu['woocommerce'] );
-		self::assertSame( array( 'Builder', 'manage_woocommerce', 'cbuild', 'Builder' ), $entry );
 		$hook = get_plugin_page_hookname( 'cbuild', 'woocommerce' );
-		self::assertTrue( $_registered_pages[ $hook ] );
-		self::assertSame( 10, has_action( $hook, array( $hooks, 'render' ) ) );
-		self::assertSame( 10, has_action( 'load-' . $hook, array( $hooks, 'load' ) ) );
-		remove_action( $hook, array( $hooks, 'render' ) );
-		remove_action( 'load-' . $hook, array( $hooks, 'load' ) );
-		unset( $submenu['woocommerce'], $_registered_pages[ $hook ] );
+		// The menu's globals are put back whatever fails: WordPress's test case leaves them (the 1.11.0 audit's ALL-L3-9).
+		$menus = array( $submenu, $_registered_pages );
+		try {
+			$hooks->menu();
+			$entry = end( $submenu['woocommerce'] );
+			self::assertSame( array( 'Builder', 'manage_woocommerce', 'cbuild', 'Builder' ), $entry );
+			self::assertTrue( $_registered_pages[ $hook ] );
+			self::assertSame( 10, has_action( $hook, array( $hooks, 'render' ) ) );
+			self::assertSame( 10, has_action( 'load-' . $hook, array( $hooks, 'load' ) ) );
+		} finally {
+			[ $submenu, $_registered_pages ] = $menus;
+		}
 
 		self::assertSame( admin_url( 'admin.php?page=cbuild&table=7' ), SpecTablesScreen::url( array( 'table' => 7 ) ) );
 	}

@@ -81,11 +81,6 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 		$this->kit                    = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
 	}
 
-	public function tear_down(): void {
-		unset( $_SERVER['REMOTE_ADDR'] );
-		parent::tear_down();
-	}
-
 	/**
 	 * A published part in a category, indexed.
 	 *

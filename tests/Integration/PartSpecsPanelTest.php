@@ -191,43 +191,46 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$added  = static fn(): string => implode( '', (array) wp_styles()->get_data( 'cbuild-part-specs', 'after' ) );
 		$inline = static fn(): string => implode( '', (array) wp_scripts()->get_data( 'wc-admin-variation-meta-boxes', 'after' ) );
 
-		set_current_screen( 'dashboard' );
-		$this->hooks()->styles();
-		self::assertSame( '', $added() );
-		self::assertFalse( wp_script_is( 'cbuild-part-specs', 'enqueued' ) );
+		// What the test registers and queues is taken back whatever fails: WordPress's test case keeps the process's
+		// registrations (the 1.11.0 audit's ALL-L3-9).
+		try {
+			set_current_screen( 'dashboard' );
+			$this->hooks()->styles();
+			self::assertSame( '', $added() );
+			self::assertFalse( wp_script_is( 'cbuild-part-specs', 'enqueued' ) );
 
-		set_current_screen( 'product' );
-		$this->hooks()->styles();
-		self::assertStringContainsString( '.cbuild-part-specs summary{padding:8px 12px;', $added(), 'a target 34 pixels high' );
-		self::assertStringContainsString( '.cbuild-layer__box{box-sizing:content-box;border:1px dashed #757575;background:repeating-conic-gradient(', $added(), 'the layer\'s preview, on a chequer' );
-		// The Catalogue check's links open the tab, or the variation, they name: the built script, in the footer,
-		// after the last of WooCommerce's product scripts, with the build's own version (D-086).
-		self::assertTrue( wp_script_is( 'cbuild-part-specs', 'enqueued' ) );
-		$script = wp_scripts()->registered['cbuild-part-specs'];
-		$built  = require CBUILD_PATH . 'build/admin/part-specs.asset.php';
-		self::assertSame( CBUILD_URL . 'build/admin/part-specs.js', $script->src );
-		self::assertSame( array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), array_slice( $script->deps, 0, 3 ), 'the Layer image field\'s button opens the media modal (0.7.0)' );
-		self::assertNotContains( 'wp-components', $script->deps, 'left as it was registered (S3-31)' );
-		self::assertContains( 'wp-components', wp_scripts()->registered['cbuild-admin-part-specs-form-needs']->deps, 'and what the admin kit it loads needs, before it (D-621)' );
-		self::assertLessThan( array_search( 'cbuild-part-specs', wp_scripts()->queue, true ), array_search( 'cbuild-admin-part-specs-form-needs', wp_scripts()->queue, true ), 'enqueued first' );
-		self::assertTrue( wp_style_is( KitAssets::STYLE, 'enqueued' ), 'with the kit\'s styles' );
-		self::assertTrue( did_action( 'wp_enqueue_media' ) > 0, 'with its templates and settings' );
-		self::assertSame( $built['version'], $script->ver );
-		self::assertMatchesRegularExpression( '/^[0-9a-f]{20}$/', $script->ver );
-		self::assertSame( 1, $script->extra['group'], 'in the footer' );
-		self::assertSame( '', $inline(), 'no inline script (docs/STANDARDS.md: TypeScript)' );
-		self::assertFileExists( CBUILD_PATH . 'build/admin/part-specs.js' );
-
-		wp_dequeue_script( 'cbuild-part-specs' );
-		wp_deregister_script( 'cbuild-part-specs' );
-		wp_dequeue_script( 'cbuild-admin-part-specs-form-needs' );
-		wp_deregister_script( 'cbuild-admin-part-specs-form-needs' );
-		wp_dequeue_style( KitAssets::STYLE );
-		wp_deregister_style( KitAssets::STYLE );
-
-		wp_deregister_style( 'woocommerce_admin_styles' );
-		wp_deregister_script( 'wc-admin-variation-meta-boxes' );
-		set_current_screen( 'front' );
+			set_current_screen( 'product' );
+			$this->hooks()->styles();
+			self::assertStringContainsString( '.cbuild-part-specs summary{padding:8px 12px;', $added(), 'a target 34 pixels high' );
+			self::assertStringContainsString( '.cbuild-layer__box{box-sizing:content-box;border:1px dashed #757575;background:repeating-conic-gradient(', $added(), 'the layer\'s preview, on a chequer' );
+			// The Catalogue check's links open the tab, or the variation, they name: the built script, in the footer,
+			// after the last of WooCommerce's product scripts, with the build's own version (D-086).
+			self::assertTrue( wp_script_is( 'cbuild-part-specs', 'enqueued' ) );
+			$script = wp_scripts()->registered['cbuild-part-specs'];
+			$built  = require CBUILD_PATH . 'build/admin/part-specs.asset.php';
+			self::assertSame( CBUILD_URL . 'build/admin/part-specs.js', $script->src );
+			self::assertSame( array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), array_slice( $script->deps, 0, 3 ), 'the Layer image field\'s button opens the media modal (0.7.0)' );
+			self::assertNotContains( 'wp-components', $script->deps, 'left as it was registered (S3-31)' );
+			self::assertContains( 'wp-components', wp_scripts()->registered['cbuild-admin-part-specs-form-needs']->deps, 'and what the admin kit it loads needs, before it (D-621)' );
+			self::assertLessThan( array_search( 'cbuild-part-specs', wp_scripts()->queue, true ), array_search( 'cbuild-admin-part-specs-form-needs', wp_scripts()->queue, true ), 'enqueued first' );
+			self::assertTrue( wp_style_is( KitAssets::STYLE, 'enqueued' ), 'with the kit\'s styles' );
+			self::assertTrue( did_action( 'wp_enqueue_media' ) > 0, 'with its templates and settings' );
+			self::assertSame( $built['version'], $script->ver );
+			self::assertMatchesRegularExpression( '/^[0-9a-f]{20}$/', $script->ver );
+			self::assertSame( 1, $script->extra['group'], 'in the footer' );
+			self::assertSame( '', $inline(), 'no inline script (docs/STANDARDS.md: TypeScript)' );
+			self::assertFileExists( CBUILD_PATH . 'build/admin/part-specs.js' );
+		} finally {
+			wp_dequeue_script( 'cbuild-part-specs' );
+			wp_deregister_script( 'cbuild-part-specs' );
+			wp_dequeue_script( 'cbuild-admin-part-specs-form-needs' );
+			wp_deregister_script( 'cbuild-admin-part-specs-form-needs' );
+			wp_dequeue_style( KitAssets::STYLE );
+			wp_deregister_style( KitAssets::STYLE );
+			wp_deregister_style( 'woocommerce_admin_styles' );
+			wp_deregister_script( 'wc-admin-variation-meta-boxes' );
+			set_current_screen( 'front' );
+		}
 	}
 
 	public function test_the_panel_draws_every_spec_once_each_with_a_label_its_unit_and_the_parts_own_value(): void {

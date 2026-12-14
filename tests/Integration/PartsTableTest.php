@@ -179,7 +179,7 @@ final class PartsTableTest extends IntegrationTestCase {
 	}
 
 	public function test_a_variable_product_stands_for_its_variations_and_a_new_or_a_lost_one_is_noticed(): void {
-		register_taxonomy( 'pa_width', 'product' );
+		$this->registerTaxonomy( 'pa_width', 'product' );
 		$narrow    = self::factory()->term->create(
 			array(
 				'taxonomy' => 'pa_width',

@@ -312,8 +312,7 @@ final class GraphicEditorTest extends CartTestCase {
 	// its code, nothing is done, and the editor says to wait.
 	public function test_a_plain_form_past_the_builders_rate_limit_comes_back_saying_so_and_does_nothing(): void {
 		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
-		$address                = $_SERVER['REMOTE_ADDR'] ?? null;
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.20';
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.20'; // Put back by the test case's tear_down (ALL-L2-6).
 		$back                   = home_url( '/build/' );
 		$this->inOneWindow();
 		for ( $sent = 1; $sent <= BuildTerms::RATE_MIN; ++$sent ) {
@@ -341,7 +340,6 @@ final class GraphicEditorTest extends CartTestCase {
 		$_GET[ GraphicView::WAIT ] = '999999';
 		self::assertSame( BuildArguments::tooMany( HOUR_IN_SECONDS ), $this->editor( $this->parts['deck'] )['said'], 'an hour at most, whatever the address says' );
 		unset( $_GET[ GraphicView::WAIT ] );
-		$_SERVER['REMOTE_ADDR'] = $address;
 	}
 
 	// D-2493, D-2547: the plain form comes back with the free space's own code, and the editor says it.
@@ -419,8 +417,7 @@ final class GraphicEditorTest extends CartTestCase {
 	// sent back with nothing placed and nothing said.
 	public function test_a_plain_upload_for_a_deck_that_cannot_take_it_keeps_and_counts_nothing_and_says_so(): void {
 		update_option( Options::SETTINGS, array( 'graphic_hourly' => 1 ) );
-		$address                = $_SERVER['REMOTE_ADDR'] ?? null;
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.31';
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.31'; // Put back by the test case's tear_down (ALL-L2-6).
 		$back                   = home_url( '/build/' );
 		$plain                  = $this->deck( '8.5000' );
 		foreach ( array( 'a deck that takes none' => $plain, 'an ID that is no deck' => $this->parts['trucks'] ) as $case => $deck ) {
@@ -434,7 +431,6 @@ final class GraphicEditorTest extends CartTestCase {
 		// Neither refusal was counted: the hour's one upload is still the shopper's.
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
 		self::assertSame( $back . '#' . GraphicForm::AT, $this->sent(), 'the one upload the hour allows is placed' );
-		$_SERVER['REMOTE_ADDR'] = $address;
 	}
 
 	// Audit #12 (D-2230): the plain form reads only a file PHP received with the request.

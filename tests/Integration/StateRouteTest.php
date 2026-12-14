@@ -157,7 +157,6 @@ final class StateRouteTest extends IntegrationTestCase {
 	}
 
 	public function tear_down(): void {
-		unset( $_SERVER['REMOTE_ADDR'] );
 		remove_all_filters( 'get_available_languages' );
 		$GLOBALS['wp_locale_switcher'] = $this->switcher;
 		parent::tear_down();

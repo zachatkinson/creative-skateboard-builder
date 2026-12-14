@@ -161,7 +161,7 @@ final class WooKitsTest extends IntegrationTestCase {
 		$decks  = self::term( 'product_cat', 'Decks' );
 		$brand  = self::term( 'product_brand', 'Rascals' );
 		$other  = self::term( 'product_brand', 'Others' );
-		register_taxonomy( 'pa_shape', 'product' );
+		$this->registerTaxonomy( 'pa_shape', 'product' );
 		$popsicle = self::term( 'pa_shape', 'Popsicle' );
 		$cruiser  = self::term( 'pa_shape', 'Cruiser' );
 		$match    = $this->part( 'Ours, popsicle', array(), array( 'product_cat' => array( $decks ), 'product_brand' => array( $brand ), 'pa_shape' => array( $popsicle ) ) );
@@ -225,7 +225,7 @@ final class WooKitsTest extends IntegrationTestCase {
 
 	public function test_a_variable_product_gives_its_variations_and_each_is_narrowed_by_its_own_value(): void {
 		$trucks = self::term( 'product_cat', 'Trucks' );
-		register_taxonomy( 'pa_size', array( 'product', 'product_variation' ) );
+		$this->registerTaxonomy( 'pa_size', array( 'product', 'product_variation' ) );
 		$small = self::factory()->term->create(
 			array(
 				'taxonomy' => 'pa_size',
@@ -321,7 +321,7 @@ final class WooKitsTest extends IntegrationTestCase {
 	// The 1.6.0 audit's S12-4: the values a slot asks of an attribute are read once, not once for each variation.
 	public function test_a_slot_narrowed_by_an_attribute_reads_its_values_once_however_many_variations_hold_them(): void {
 		$trucks = self::term( 'product_cat', 'Trucks' );
-		register_taxonomy( 'pa_size', array( 'product', 'product_variation' ) );
+		$this->registerTaxonomy( 'pa_size', array( 'product', 'product_variation' ) );
 		$sizes = array();
 		foreach ( range( 1, 8 ) as $n ) {
 			$sizes[ $n ] = self::factory()->term->create(

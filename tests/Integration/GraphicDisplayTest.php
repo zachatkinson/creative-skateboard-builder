@@ -81,7 +81,6 @@ final class GraphicDisplayTest extends CartTestCase {
 		foreach ( $this->made as $file ) {
 			wp_delete_file( $file );
 		}
-		unset( $_SERVER['REMOTE_ADDR'] );
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
 		self::empty();
