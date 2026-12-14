@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use DateTimeImmutable;
@@ -77,7 +76,8 @@ final class GraphicPurgeBenchmarkTest extends IntegrationTestCase {
 		self::assertSame( 0, $store->unordered() );
 		// Its own files alone: a file another test left in the site's folder is not this run's to count (#284, D-2609).
 		self::assertSame( array(), array_values( array_filter( $made, 'file_exists' ) ), 'with their files' );
-		self::assertFalse( as_has_scheduled_action( GraphicJobs::PURGE, null, Options::QUEUE_GROUP ), 'nothing is left for a run after' );
+		// Asked where the queue files the purge, the upkeep's group: the plugin's never holds it (ALL-K2-1).
+		self::assertSame( array(), self::pendingJobs( GraphicJobs::PURGE ), 'nothing is left for a run after' );
 		self::assertLessThanOrEqual( self::QUERIES, $asked, 'the run\'s queries' );
 		self::assertLessThanOrEqual( $limit, $took, sprintf( 'the run took %.0f ms, over the %.0f ms budget', $took, $limit ) );
 	}
