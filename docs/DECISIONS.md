@@ -1944,6 +1944,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
 - [D-3310 · The admin's limits in words are held to their constants, and the floor's note says the soft band's top from the band · 2026-12-14](#d-3310--the-admins-limits-in-words-are-held-to-their-constants-and-the-floors-note-says-the-soft-bands-top-from-the-band--2026-12-14)
+- [D-3311 · The Catalogue check reads the fit engine's problem codes from Problem, not as literals · 2026-12-14](#d-3311--the-catalogue-check-reads-the-fit-engines-problem-codes-from-problem-not-as-literals--2026-12-14)
 
 ## The decisions
 
@@ -27197,5 +27198,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Each sentence is a case of `CountsInWordsTest`, the widths read from `_frame.scss`' grid columns (the board's share is 100 less the panel's). The floor's note and help say the soft band's top through a placeholder filled with `PrintBand::SHARP - 1` and `number_format_i18n()`, so a band that moves moves the sentence; a test refuses the number written into the source.
 
 **Tests.** `CountsInWordsTest::test_the_floors_note_says_the_soft_bands_top_from_the_band`. Red before: "Failed asserting that '<?php …' does not contain " to 199 ".". Break: `Kit::MAX_PRESETS` set to 5: "src/Admin/BuildTab.php: "Up to six builds a shopper can start from." says 6, and the code holds 5".
+
+**Status:** Accepted.
+
+### D-3311 · The Catalogue check reads the fit engine's problem codes from Problem, not as literals · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-3 (should-fix). `FindingSentence::preset()` keyed its two sentences by `'part_not_in_slot'` and `'part_sold_out'`, and `FindingRows::row()` compared to `'part_sold_out'`: the values of `Domain\Fit\Problem::PartNotInSlot` and `::PartSoldOut`. A renamed value would have left a preset finding with the "no longer fits" sentence and the wrong link, and PHPStan can't see a string.
+
+**Decision.** Both read `Problem::PartNotInSlot->value` and `Problem::PartSoldOut->value`. A unit test sweeps `src/Admin` for any `Problem` case's value written as a literal. `CatalogueCheck::SLOT_EMPTY` shares a value with `Problem::SlotEmpty` but is a finding code, in `src/Service`, so the sweep stays in the admin.
+
+**Tests.** `FindingSentenceTest::test_no_admin_file_writes_a_fit_problems_code_of_its_own`. Red before: "Failed asserting that two arrays are identical." with FindingRows.php and FindingSentence.php listed. Break: `'part_sold_out'` written back in FindingRows: the same red, FindingRows.php alone.
 
 **Status:** Accepted.
