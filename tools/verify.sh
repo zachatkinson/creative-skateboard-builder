@@ -216,7 +216,9 @@ fi
 
 # The packages, reinstalled when a lock file changed since this checkout's last run: a checkout moved to another
 # branch keeps its old vendor/ and node_modules/, and the gates would run on the wrong versions.
-locks="$(cat composer.lock package-lock.json | shasum | cut -d' ' -f1)"
+# shellcheck source=tools/deps-digest.sh
+source tools/deps-digest.sh
+locks="$(deps_digest)"
 mark=tmp/verify-locks
 if [ "$(cat "$mark" 2> /dev/null)" != "$locks" ]; then
 	step composer install --no-interaction

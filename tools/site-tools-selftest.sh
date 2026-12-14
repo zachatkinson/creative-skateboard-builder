@@ -575,7 +575,7 @@ check "Playwright's config makes no Firefox home in \$TMPDIR (F10)" '[ "$made" =
 # G1: a throwaway repository with two checkouts; stand-ins for curl, npm, npx and composer note each lane's commands.
 fs="$work/fs"
 mkdir -p "$fs/main/tools" "$fs/bin"
-cp tools/full-set.sh tools/lane.sh tools/lock.sh tools/ports.sh "$fs/main/tools/"
+cp tools/full-set.sh tools/lane.sh tools/lock.sh tools/ports.sh tools/deps-digest.sh "$fs/main/tools/"
 echo '{}' > "$fs/main/composer.lock" && echo '{}' > "$fs/main/package-lock.json" && printf 'tmp/\n' > "$fs/main/.gitignore"
 for tool in npx npm composer; do
 	printf '#!/usr/bin/env bash\necho "%s $* :${CBUILD_PORT}:${CBUILD_BUILT:-}:$(basename "$PWD")" >> "%s/calls.log"\n[ "$*" != "${CBUILD_STUB_FAIL:-}" ]\n' "$tool" "$fs" > "$fs/bin/$tool"

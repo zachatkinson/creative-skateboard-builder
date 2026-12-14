@@ -85,7 +85,8 @@ cd \"\$dir\"
 git -c safe.directory='*' fetch -q ${source_q} ${commit}
 git checkout -q --force --detach ${commit}
 git clean -q -fd
-locks=\"\$(cat composer.lock package-lock.json | sha256sum | cut -d' ' -f1)\"
+source tools/deps-digest.sh
+locks=\"\$(deps_digest)\"
 if [ \"\$(cat tmp/linux-lane-locks 2> /dev/null || true)\" != \"\$locks\" ]; then
 	composer install -q
 	npm ci --silent

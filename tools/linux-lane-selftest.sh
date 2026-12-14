@@ -70,7 +70,7 @@ git config user.email selftest@example.com
 git config user.name selftest
 git config commit.gpgsign false
 mkdir tools
-cp "$root/tools/linux-lane.sh" "$root/tools/linux-lane-setup.sh" "$root/tools/lane.sh" "$root/tools/lock.sh" tools/
+cp "$root/tools/linux-lane.sh" "$root/tools/linux-lane-setup.sh" "$root/tools/lane.sh" "$root/tools/lock.sh" "$root/tools/deps-digest.sh" tools/
 echo 24 > .nvmrc
 echo '{}' > composer.lock
 echo '{}' > package-lock.json

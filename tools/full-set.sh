@@ -99,7 +99,8 @@ for i in "${!lanes[@]}"; do
 		cd "${dirs[i]}" && exec bash tools/lane.sh "${lanes[i]}" bash -c '
 			set -euo pipefail
 			curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || { echo "FAILED: the browser site on :${CBUILD_PORT} is down. Start it (npm run env:start, in this lane)."; exit 1; }
-			locks="$(cat composer.lock package-lock.json | shasum | cut -d" " -f1)"
+			source tools/deps-digest.sh
+			locks="$(deps_digest)"
 			if [ "$(cat tmp/verify-locks 2> /dev/null)" != "$locks" ]; then
 				composer install --no-interaction
 				npm ci
