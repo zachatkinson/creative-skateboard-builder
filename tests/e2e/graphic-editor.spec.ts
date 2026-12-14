@@ -15,7 +15,7 @@ import { uncovered } from './support/covers';
 import { signedIn } from './support/login';
 import { drawsWebGL } from './support/webgl';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
-import { expect, test, Page } from './support/test';
+import { expect, expectedFailures, test, Page } from './support/test';
 
 const fixture = builderFixture;
 
@@ -32,6 +32,12 @@ const BLACK = path.join( path.dirname( IMAGE ), 'black.png' );
 
 /** A file that is no image, which the server refuses. */
 const DOCUMENT = path.join( path.dirname( IMAGE ), 'document.pdf' );
+
+/**
+ * The upload route's refusal of a file it does not take, which a test causes on purpose: the suites' net lets it
+ * through where the test declares it (D-3430).
+ */
+const REFUSED = { url: /\/wp-json\/cbuild\/v1\/graphics$/, status: 415 };
 
 /** A tall image, 30 by 110: turned 90°, it is wider than the deck. */
 const TALL = path.join(
@@ -1199,11 +1205,12 @@ test.describe( 'the graphic editor', () => {
 			page,
 			context,
 			javaScriptEnabled,
-		} ) => {
+		}, info ) => {
 			test.skip(
 				false === javaScriptEnabled,
 				"axe runs as a script in the page; the colours are the stylesheet's."
 			);
+			expectedFailures( info, REFUSED );
 			await withLook( context, { theme, scheme: 'dark' } );
 			await page.goto( deckStep() );
 			await upload( page );
@@ -1411,7 +1418,10 @@ test.describe( 'the graphic editor', () => {
 	test( 'says why a file is refused, at the editor, with and without the script', async ( {
 		page,
 		javaScriptEnabled,
-	} ) => {
+	}, info ) => {
+		if ( false !== javaScriptEnabled ) {
+			expectedFailures( info, REFUSED );
+		}
 		const editor = page.locator( '#cbuild-graphic' );
 		await choose(
 			page,
@@ -1532,7 +1542,7 @@ test.describe( 'the graphic editor', () => {
 	test( 'uploads as the file is chosen, focus kept on the field', async ( {
 		page,
 		javaScriptEnabled,
-	} ) => {
+	}, info ) => {
 		const editor = page.locator( '#cbuild-graphic' );
 		const send = editor.locator( '.cbuild-graphic__send' );
 		if ( false === javaScriptEnabled ) {
@@ -1540,6 +1550,7 @@ test.describe( 'the graphic editor', () => {
 			return;
 		}
 		await expect( send ).toBeHidden();
+		expectedFailures( info, REFUSED );
 		const file = editor.locator( '#cbuild-graphic-file' );
 		await file.focus();
 		const gif = path.join( path.dirname( IMAGE ), 'image.gif' );
