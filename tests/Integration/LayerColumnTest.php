@@ -82,6 +82,8 @@ final class LayerColumnTest extends IntegrationTestCase {
 		for ( $batch = 0; $batch < 5 && 'done' !== $import->state()?->status; ++$batch ) {
 			$import->run();
 		}
+		// Run to its end, or a test of what it left reads a shop it never touched (the 1.11.0 audit's ALL-L2-9).
+		self::assertSame( 'done', $import->state()?->status, 'the import ran to its end' );
 		return $plan;
 	}
 
