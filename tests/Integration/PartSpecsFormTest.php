@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 
@@ -143,14 +144,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	 * @return array<string, array{id: string, fields: list<array<string, mixed>>, cards: list<array<string, mixed>>, errors: array<string, string>, leave: bool}>
 	 */
 	private static function forms( string $html ): array {
-		preg_match_all( '#<script type="application/json" class="cbuild-form__description">(.*?)</script>#s', $html, $found );
-		$forms = array();
-		foreach ( $found[1] as $json ) {
-			$form = json_decode( $json, true );
-			self::assertIsArray( $form );
-			$forms[ $form['id'] ] = $form;
-		}
-		return $forms;
+		return FormDescription::byId( $html );
 	}
 
 	/**

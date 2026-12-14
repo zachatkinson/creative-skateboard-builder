@@ -35,7 +35,9 @@ use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ExportCsv;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
@@ -266,11 +268,7 @@ final class WheelPackTest extends IntegrationTestCase {
 
 		$export = $this->service( SpecExport::class );
 		self::assertStringEndsWith( ',pack_wheels', trim( $export->header() ) );
-		$rows = array();
-		foreach ( array_slice( explode( "\n", trim( $export->text() ) ), 1 ) as $line ) {
-			$cells             = str_getcsv( $line, ',', '"', '' );
-			$rows[ $cells[0] ] = $cells;
-		}
+		$rows = ExportCsv::rows( $export->text() );
 		self::assertSame( 'id:' . $blue->get_id() . ', RED', end( $rows[ (string) $pack->get_id() ] ), 'the export writes what the import reads' );
 		self::assertSame( '', end( $rows[ (string) $deck->get_id() ] ) );
 
@@ -476,11 +474,7 @@ final class WheelPackTest extends IntegrationTestCase {
 		self::kit( array( $red->get_id(), $blue->get_id(), $id ) );
 
 		$text = $this->service( SpecExport::class )->text();
-		$rows = array();
-		foreach ( array_slice( explode( "\n", trim( $text ) ), 1 ) as $line ) {
-			$cells             = str_getcsv( $line, ',', '"', '' );
-			$rows[ $cells[0] ] = $cells;
-		}
+		$rows = ExportCsv::rows( $text );
 		self::assertSame( '', end( $rows[ (string) $id ] ), 'the size\'s leftover pack is not written' );
 		self::assertSame( 'RED, BLUE', end( $rows[ (string) $parent ] ), 'the product\'s pack is' );
 
@@ -558,9 +552,6 @@ final class WheelPackTest extends IntegrationTestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function form( string $page, string $id ): array {
-		self::assertSame( 1, preg_match( '#data-cbuild-form="' . preg_quote( $id, '#' ) . '">.*?<script type="application/json" class="cbuild-form__description">(.*?)</script>#s', $page, $found ), 'the mount and its description' );
-		$described = json_decode( $found[1], true );
-		self::assertIsArray( $described );
-		return $described;
+		return FormDescription::one( $page, $id );
 	}
 }

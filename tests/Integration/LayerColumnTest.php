@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ExportCsv;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
@@ -104,11 +105,7 @@ final class LayerColumnTest extends IntegrationTestCase {
 		$name = wp_basename( (string) wp_get_original_image_path( $image ) );
 		self::assertNotSame( '', $name );
 
-		$rows = array();
-		foreach ( array_slice( explode( "\n", trim( $this->service( SpecExport::class )->text() ) ), 1 ) as $line ) {
-			$cells              = str_getcsv( $line, ',', '"', '' );
-			$rows[ $cells[0] ] = $cells;
-		}
+		$rows = ExportCsv::rows( $this->service( SpecExport::class )->text() );
 		self::assertStringStartsWith( 'id,sku,name,spec_table,spec_size,layer_image,deck_width,', $this->service( SpecExport::class )->header() );
 		self::assertSame( $name, $rows[ (string) $deck->get_id() ][5] );
 	}

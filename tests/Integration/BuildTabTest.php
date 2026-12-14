@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
@@ -70,7 +71,7 @@ final class BuildTabTest extends IntegrationTestCase {
 	 * @param string $key   The switch's key.
 	 */
 	private static function chosen( string $panel, string $key ): ?string {
-		$drawn = (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel );
+		$drawn = FormDescription::without( $panel );
 		if ( 1 !== preg_match( '#<select[^>]*id="cbuild-kit-settings-' . $key . '"[^>]*name="cbuild_kit\[settings\]\[' . $key . '\]".*?</select>#s', $drawn, $select ) ) {
 			return null;
 		}
@@ -1150,7 +1151,7 @@ final class BuildTabTest extends IntegrationTestCase {
 			self::assertSame( '1', self::chosen( $panel, $key ), $key . ': on, the kit\'s own; from 1.10.0 a list (D-2543)' );
 			self::assertMatchesRegularExpression( '#<label for="' . $id . '">' . preg_quote( $label, '#' ) . '</label>#', $panel, $key . ': labelled' );
 			self::assertMatchesRegularExpression( '#id="' . $id . '"[^>]*aria-describedby="' . $id . '-note"#', $panel, $key . ': described' );
-			self::assertSame( 1, preg_match_all( '/name="cbuild_kit\[settings\]\[' . $key . '\]"/', (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel ) ), $key . ': one list' );
+			self::assertSame( 1, preg_match_all( '/name="cbuild_kit\[settings\]\[' . $key . '\]"/', FormDescription::without( $panel ) ), $key . ': one list' );
 		}
 		self::assertSame( array( true, true, true ), $on( $read() ), 'a kit saved before 1.3.0 shows all three' );
 
@@ -1440,7 +1441,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'lowest menu order', $panel, 'the note says which kit wins where several offer a part' );
 		// One switch, in the Layout section: a second, in Picture, sent `cbuild_kit[picture][start_button]` and did nothing (M12's walkthrough).
 		// Counted in the page with no script, not in the admin kit's description of it (D-609).
-		$drawn = (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel );
+		$drawn = FormDescription::without( $panel );
 		self::assertSame( 1, preg_match_all( '/\[start_button\]"/', $drawn ), 'one Show on its parts\' pages' );
 		self::assertSame( 1, substr_count( $panel, 'Where shoppers find it' ), 'one Where shoppers find it' );
 
