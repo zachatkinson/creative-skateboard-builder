@@ -44,8 +44,6 @@ final class ComposerBenchmarkTest extends CartTestCase {
 		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
 			wp_delete_file( (string) $file );
 		}
-		// The layers' grain seeded PHP's generator; the tests after these draw from an unseeded one again (ALL-K2-28).
-		mt_srand();
 		parent::tear_down();
 	}
 
@@ -69,6 +67,8 @@ final class ComposerBenchmarkTest extends CartTestCase {
 				imagesetpixel( $small, $x, $y, imagecolorallocate( $small, min( 255, $tone + mt_rand( -24, 24 ) ), min( 255, (int) ( $tone * 0.8 ) + mt_rand( -24, 24 ) ), min( 255, (int) ( $tone * 0.6 ) + mt_rand( -24, 24 ) ) ) );
 			}
 		}
+		// Seeded for the grain alone: what draws after it draws from an unseeded generator again (ALL-K2-28).
+		mt_srand();
 		$image = imagecreatetruecolor( $width, $height );
 		imagealphablending( $image, false );
 		imagesavealpha( $image, true );
