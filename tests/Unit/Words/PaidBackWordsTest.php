@@ -22,6 +22,8 @@ final class PaidBackWordsTest extends TestCase {
 		self::assertSame( 'Refused. Paid back on 12 December 2026.', PaidBackWords::state( '12 December 2026' ) );
 		self::assertSame( 'The shopper was paid back for the deck by hand, and its refund is recorded.', PaidBackWords::note() );
 		self::assertSame( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce.', PaidBackWords::done() );
+		// The pre-audit walkthrough's defect 16 (D-3295): ticked before the mark is sent.
+		self::assertSame( 'I have paid the shopper back for this deck.', PaidBackWords::confirm() );
 		self::assertSame( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back. It said: The amount is too much.', sprintf( PaidBackWords::failed(), 'The amount is too much.' ) );
 		self::assertSame(
 			array(
