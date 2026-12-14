@@ -147,7 +147,10 @@ final class ShelfView {
 	 * @param string $label The step's label, or empty where there is no step.
 	 */
 	private static function searchLabel( string $label ): string {
+		if ( '' === $label ) {
+			return __( 'Search parts', 'creative-skateboard-builder' );
+		}
 		/* translators: %s: a step's label inside a sentence, such as deck or grip tape. */
-		return '' === $label ? __( 'Search parts', 'creative-skateboard-builder' ) : sprintf( __( 'Search %s', 'creative-skateboard-builder' ), NameWords::inSentence( $label ) );
+		return sprintf( __( 'Search %s', 'creative-skateboard-builder' ), NameWords::inSentence( $label ) );
 	}
 }
