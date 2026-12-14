@@ -62,7 +62,7 @@ export function lighting(
 					lights();
 				}
 			} catch ( error ) {
-				on = true;
+				// The stage closes, and a closed view is still (D-3200).
 				stage.fail( error );
 			}
 		};
