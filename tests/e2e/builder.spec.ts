@@ -424,6 +424,7 @@ test.describe( 'The builder without JavaScript', () => {
 	test( 'opens the deck step on the width question alone, with no count until a width is picked', async ( {
 		page,
 	}, info ) => {
+		await page.goto( fixture().page );
 		await expect( page.locator( '.cbuild-width' ) ).toBeVisible();
 		await expect( page.locator( '.cbuild-step__fieldset' ) ).toBeHidden();
 		await expect(
