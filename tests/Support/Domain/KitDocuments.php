@@ -73,14 +73,18 @@ final class KitDocuments {
 	}
 
 	/**
-	 * The kit, with any document replaced.
+	 * The kit, with any document replaced; the picture, the layout and the settings none unless given, as a kit saved
+	 * before each has none (the 1.11.0 release audit's ALL-K3-11).
 	 *
 	 * @param array<string, mixed>|null $slots    Slots.
 	 * @param array<string, mixed>|null $rules    Rules.
 	 * @param array<string, mixed>|null $presets  Presets.
 	 * @param array<string, mixed>|null $assembly Assembly.
+	 * @param mixed                     $picture  The picture's document, or null.
+	 * @param mixed                     $layout   The layout's document, or null.
+	 * @param mixed                     $settings The settings' document, or null.
 	 */
-	public static function kit( ?array $slots = null, ?array $rules = null, ?array $presets = null, ?array $assembly = null ): Kit {
-		return Kit::fromDocuments( $slots ?? self::slots(), $rules ?? self::rules(), $presets ?? self::presets(), $assembly ?? self::assembly() );
+	public static function kit( ?array $slots = null, ?array $rules = null, ?array $presets = null, ?array $assembly = null, mixed $picture = null, mixed $layout = null, mixed $settings = null ): Kit {
+		return Kit::fromDocuments( $slots ?? self::slots(), $rules ?? self::rules(), $presets ?? self::presets(), $assembly ?? self::assembly(), $picture, $layout, $settings );
 	}
 }

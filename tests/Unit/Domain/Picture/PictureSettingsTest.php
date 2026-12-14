@@ -134,7 +134,7 @@ final class PictureSettingsTest extends TestCase {
 			'order'          => array( 'grip', 'stickers', 'deck' ),
 			'wheelbase'      => '14',
 		);
-		$kit     = \CreativeBranding\SkateboardBuilder\Domain\Kit\Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), $picture );
+		$kit     = KitDocuments::kit( picture: $picture );
 		self::assertSame( array( 'grip', 'deck' ), $kit->picture->order, 'a slot removed since does not keep the kit from opening' );
 		self::assertSame( 140000, $kit->picture->wheelbase?->tenThousandths );
 		self::assertSame( array(), KitDocuments::kit()->picture->order, 'a kit with no picture document' );

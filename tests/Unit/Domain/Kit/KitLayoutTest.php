@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -25,7 +24,7 @@ final class KitLayoutTest extends TestCase {
 	public function test_a_kit_with_no_layout_has_the_defaults(): void {
 		$layout = KitLayout::fromDocument( null );
 		self::assertSame( array( 'left', 'large', 'creative_search', 'playful' ), array( $layout->stageSide, $layout->boardSize, $layout->search, $layout->motion ) );
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly() );
+		$kit = KitDocuments::kit();
 		self::assertEquals( $layout, $kit->layout, 'and so does a kit saved before 1.0.0' );
 	}
 
@@ -42,7 +41,7 @@ final class KitLayoutTest extends TestCase {
 		// Milestone 11: Motion, playful unless the kit says subtle. A layout saved by 1.0.0 has none, so it is playful.
 		self::assertSame( 'subtle', KitLayout::fromDocument( array( 'schema_version' => 1, 'motion' => 'subtle' ) )->motion );
 		self::assertSame( 'playful', KitLayout::fromDocument( array( 'schema_version' => 1, 'stage_side' => 'right' ) )->motion );
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, array( 'schema_version' => 1, 'stage_side' => 'right' ) );
+		$kit = KitDocuments::kit( layout: array( 'schema_version' => 1, 'stage_side' => 'right' ) );
 		self::assertSame( 'right', $kit->layout->stageSide );
 	}
 
@@ -53,7 +52,7 @@ final class KitLayoutTest extends TestCase {
 		self::assertTrue( KitLayout::fromDocument( array( 'schema_version' => 1, 'motion' => 'subtle' ) )->showPresets, 'a layout saved before 1.1.0' );
 		self::assertTrue( KitLayout::fromDocument( array( 'schema_version' => 1, 'show_presets' => true ) )->showPresets );
 		self::assertFalse( KitLayout::fromDocument( array( 'schema_version' => 1, 'show_presets' => false ) )->showPresets );
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, array( 'schema_version' => 1, 'show_presets' => false ) );
+		$kit = KitDocuments::kit( layout: array( 'schema_version' => 1, 'show_presets' => false ) );
 		self::assertFalse( $kit->layout->showPresets );
 	}
 

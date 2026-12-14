@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
@@ -84,7 +83,7 @@ final class SceneViewTest extends TestCase {
 	 * @param array<string, int>        $picks    The picks.
 	 */
 	private function state( ?array $settings, array $picks = self::PICKS ): State {
-		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, $settings ), Shop::parts() );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: $settings ), Shop::parts() );
 		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, State::REVIEW );
 		self::assertNotNull( $state );
 		return $state;

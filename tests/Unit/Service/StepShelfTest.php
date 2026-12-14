@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ChipGroup;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Listing;
@@ -216,7 +215,7 @@ final class StepShelfTest extends TestCase {
 
 	// Spec (configurator): Settings (D-255), "Search in the steps": own, "the builder's own always".
 	public function test_a_kit_whose_search_is_its_own_never_asks_creative_search(): void {
-		$own = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, array( 'schema_version' => 1, 'search' => 'own' ) );
+		$own = KitDocuments::kit( layout: array( 'schema_version' => 1, 'search' => 'own' ) );
 		$this->kits->add( self::KIT, $own, $this->parts );
 		$this->ranking->answer = array(
 			'ids'       => array( 10 ),

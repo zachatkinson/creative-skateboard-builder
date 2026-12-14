@@ -188,7 +188,7 @@ final class CatalogueCheckTest extends TestCase {
 		$this->kits->add( 5, KitDocuments::kit(), $parts );
 		self::assertSame( array(), self::lines( $this->check->run() ), 'the 3D view off: nothing new' );
 
-		$this->kits->add( 5, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) ), $parts );
+		$this->kits->add( 5, KitDocuments::kit( settings: array( 'schema_version' => 1, 'view_3d' => true ) ), $parts );
 		self::assertSame(
 			array(
 				'spec_assumed part=102 kit=5 deck tail_length note=scene_assumed',

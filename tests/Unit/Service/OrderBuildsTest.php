@@ -122,7 +122,7 @@ final class OrderBuildsTest extends TestCase {
 		$loose = new Build( 'a', self::KIT, array( 'deck' => 103 ), array( 'deck' => 1 ), false );
 		self::assertSame( 'shopper', $this->orders->snapshot( $loose, array(), array(), array(), '', '' )['assembly_choice'] );
 		foreach ( array( 'always', 'never' ) as $choice ) {
-			$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'assembly' => $choice ) ), Shop::parts() );
+			$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'assembly' => $choice ) ), Shop::parts() );
 			self::assertSame( $choice, $this->orders->snapshot( $loose, array(), array(), array(), '', '' )['assembly_choice'], $choice );
 		}
 		unset( $this->kits->kits[ self::KIT ] );
