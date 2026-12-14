@@ -19,8 +19,8 @@ use ReflectionProperty;
 
 /**
  * The 1.6.0 audit's S2-19: `Port\Kits` had 14 methods, three of them telling what is kept of the parts that a part or a
- * term moved. They are `Port\KitCache` (D-1823). Kits keeps the two 1.6.0's `IndexJobs` calls through it, `@api` until
- * the previous release is 1.7.0, as it keeps `decimals()` (D-1352, D-1610).
+ * term moved. They are `Port\KitCache` (D-1823). Kits keeps the two the previous release's container still reaches
+ * through `Adapter\WooKits`, `@api` until they go in 1.12.0 (src/Port/Kits.php; D-1610, D-2015, D-2584).
  */
 final class KitCacheTest extends TestCase {
 

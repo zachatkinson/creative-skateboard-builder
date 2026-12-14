@@ -32,6 +32,9 @@ final class BilledGraphicsTest extends TestCase {
 
 	private const string OWN = 'dddddddddddddddddddddddddddddddd';
 
+	/** Another shopper's graphic, on the same order: a session's (ALL-K4-5). */
+	private const string THEIRS = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
+
 	private InMemoryGraphics $graphics;
 
 	private InMemoryGraphicReviews $reviews;
@@ -114,17 +117,16 @@ final class BilledGraphicsTest extends TestCase {
 	}
 
 	public function test_an_address_with_no_account_leaves_none_out_and_the_archive_takes_every_file(): void {
-		$other = 'dddddddddddddddddddddddddddddddd';
 		$this->keep( self::GUEST, GraphicOwner::signedIn( 0 )->key );
-		$this->keep( $other, GraphicOwner::session( 'theirs' )->key );
+		$this->keep( self::THEIRS, GraphicOwner::session( 'theirs' )->key );
 		$this->line( 31, 1, self::GUEST );
-		$this->line( 31, 2, $other );
+		$this->line( 31, 2, self::THEIRS );
 		$this->orders->orders['shopper+1@example.com'] = array( 31 );
 		self::assertCount( 2, $this->billed()->page( 'shopper+1@example.com', 0, 1 )['found'], 'user 0 is no account, so no owner is left out' );
 		self::assertSame(
 			array(
 				self::GUEST . '.png' => '/private/' . self::GUEST . '.png',
-				$other . '.png'      => '/private/' . $other . '.png',
+				self::THEIRS . '.png' => '/private/' . self::THEIRS . '.png',
 			),
 			$this->billed()->files( 'shopper+1@example.com', 0 )
 		);
