@@ -135,17 +135,19 @@ async function placedLeft( page: Page, javaScriptEnabled: boolean ) {
 	const left = editor.getByRole( 'button', {
 		name: /^(Move graphic left|Déplacer l’image à gauche)$/,
 	} );
-	for ( let press = 0; press < 3; press++ ) {
+	// Each press sends its placement once the editor's pause has passed, so each waits for its own answer before the
+	// next: none is left in flight for the reload to cut off, which WebKit logs as an error (CI run 49295406512).
+	for ( let press = 0; press < 4; press++ ) {
+		const kept = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				'PUT' === answer.request().method()
+		);
 		await left.click();
+		expect( ( await kept ).status(), `press ${ press + 1 } kept` ).toBe(
+			200
+		);
 	}
-	const kept = page.waitForResponse(
-		( answer ) =>
-			answer.url().includes( '/placement' ) &&
-			'PUT' === answer.request().method()
-	);
-	await left.click();
-	expect( ( await kept ).status() ).toBe( 200 );
-	await page.waitForLoadState( 'networkidle' );
 }
 
 /**
