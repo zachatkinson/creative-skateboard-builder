@@ -332,6 +332,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2151 · The placement route takes the graphics' nonce and is not rate limited · 2026-12-07](#d-2151--the-placement-route-takes-the-graphics-nonce-and-is-not-rate-limited--2026-12-07)
 - [D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08](#d-2312--the-placement-routes-documented-answer-names-styles-and-a-unit-test-holds-the-row-to-the-editors-view--2026-12-08)
 - [D-2316 · The API snapshot reads the upload's refusals, the graphics' privacy tools, the check's wheel-face codes and the builder address's graphic parameters · 2026-12-08](#d-2316--the-api-snapshot-reads-the-uploads-refusals-the-graphics-privacy-tools-the-checks-wheel-face-codes-and-the-builder-addresss-graphic-parameters--2026-12-08)
+- [D-3502 · The graphic's lead days are calendar days, and the docs say so beside the kit's business days · 2026-12-14](#d-3502--the-graphics-lead-days-are-calendar-days-and-the-docs-say-so-beside-the-kits-business-days--2026-12-14)
 
 ### The builder page
 
@@ -673,6 +674,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2816 · An order's email carries the shopper's graphic as an inline part, since a mail app can open no private address · 2026-12-10](#d-2816--an-orders-email-carries-the-shoppers-graphic-as-an-inline-part-since-a-mail-app-can-open-no-private-address--2026-12-10)
 - [D-2817 · The order's deck line says the graphic, where its review stands, the returns notice and the days it adds, and the emails' notes say the days · 2026-12-11](#d-2817--the-orders-deck-line-says-the-graphic-where-its-review-stands-the-returns-notice-and-the-days-it-adds-and-the-emails-notes-say-the-days--2026-12-11)
 - [D-2818 · The Build box and the assembly ticket say the deck is custom printed and where its review stands · 2026-12-11](#d-2818--the-build-box-and-the-assembly-ticket-say-the-deck-is-custom-printed-and-where-its-review-stands--2026-12-11)
+- [D-3503 · The space beside a part's slot in "Part of" sits inside the slot's span · 2026-12-14](#d-3503--the-space-beside-a-parts-slot-in-part-of-sits-inside-the-slots-span--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -839,6 +841,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2304 · The graphics' purge benchmarked at 2,000 due · 2026-12-08](#d-2304--the-graphics-purge-benchmarked-at-2000-due--2026-12-08)
 - [D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08](#d-2305--the-gd-upload-benchmark-reads-the-cap-before-each-upload--2026-12-08)
 - [D-2374 · A page's own layer images are read with it, so their file names cost no query a row · 2026-12-08](#d-2374--a-pages-own-layer-images-are-read-with-it-so-their-file-names-cost-no-query-a-row--2026-12-08)
+- [D-3500 · A step's cards read their parts' meta in one query · 2026-12-14](#d-3500--a-steps-cards-read-their-parts-meta-in-one-query--2026-12-14)
 
 ### Compatibility, upgrades and uninstall
 
@@ -2051,6 +2054,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3423 · The cart kept before a REST answer is saved on any session handler WooCommerce is given · 2026-12-14](#d-3423--the-cart-kept-before-a-rest-answer-is-saved-on-any-session-handler-woocommerce-is-given--2026-12-14)
 - [D-3424 · The deck's order line says the days its checkout promised, and D-3250's "Not changed" is corrected · 2026-12-14](#d-3424--the-decks-order-line-says-the-days-its-checkout-promised-and-d-3250s-not-changed-is-corrected--2026-12-14)
 - [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
+- [D-3501 · The part's stock anchor has one home, StockPlace::ANCHOR · 2026-12-14](#d-3501--the-parts-stock-anchor-has-one-home-stockplaceanchor--2026-12-14)
 - [D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14](#d-3510--savedbuildspagetest-is-split-by-job-and-its-customers-are-one-trait-comparebuildstest-shares--2026-12-14)
 - [D-3511 · WheelPackTest is split by job, and the clones it held are shared helpers · 2026-12-14](#d-3511--wheelpacktest-is-split-by-job-and-the-clones-it-held-are-shared-helpers--2026-12-14)
 - [D-3512 · BuilderPageTest is split by job, and the builder's parts are one trait four tests share · 2026-12-14](#d-3512--builderpagetest-is-split-by-job-and-the-builders-parts-are-one-trait-four-tests-share--2026-12-14)
@@ -28426,6 +28430,54 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 - **The gate.** Gate 24 also refuses, in a workflow step or a script under pipefail, a command whose errors go to `/dev/null` and whose output is piped on, unless the pipeline ends in `|| true` or `|| :` or the line says why in a `# pipe-safe:` comment. Sending the errors away is the sign the writer is expected to fail; it is the shape of both failed steps and of every one the sweep found.
 
 **Tests.** `tools/gates-selftest.sh`: a script and a step each counting a silenced find are refused, and a clean snippet with the folder looked for first, a silenced `docker port` ended `|| true` and a silenced find read whole passes. Red, with gate 24 as it was: "Gates self-test: gate 24 did not reject 24-a-silenced-find-into-a-count.sh." and "… 24-a-step-silenced-find.yml.". Gate 24 on the tree is clean; ShellCheck, the workflows' lint and the self-tests of the scripts changed (gates, lane-reset, apt-mirror, pre-commit, site-tools, canary-issue, tidy, wp-env-retry, upgrade-releases) pass.
+
+**Status:** Accepted.
+
+### D-3500 · A step's cards read their parts' meta in one query · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-L4-4, found by lane J's integration fork (`work/m21/ALL-L4-4.md`). On a site with no persistent object cache, a whole-cache cold read of a step's cards cost a query a part: 16 queries for four parts and 36 for twenty-four. Each extra one was WooCommerce's own read of a product's meta, `WC_Data_Store_WP::read_meta()` (WooCommerce 11.3.1, includes/data-stores/class-wc-data-store-wp.php:83), a `SELECT meta_id, meta_key, meta_value` on one `post_id`, which `WC_Data::read_meta_data()` (includes/abstracts/abstract-wc-data.php:698) runs for each product whose meta is not in its cache. `WooPartCards::fresh()` reads a card's layer image with `PartMeta::drawn()`, so each missed card asked it. `WooPartCardsTest::test_a_steps_cards_cost_a_few_queries_however_many_and_none_once_kept` held only `< 24` at twenty-four parts.
+
+**Decision.** `WooPartCards::fresh()` hands `Port\ProductMeta` to `OwnedParts::of()`, as `WooPartLooks` does (D-202), so the missed cards' parts' meta and their owners' are read into WooCommerce's cache in one prepared query in `Repository\ProductMetaRepository`, and each product then reads it from there through WooCommerce's CRUD.
+
+- **Not `update_meta_cache()` or `_prime_post_caches()`.** The brief named either. Both fill WordPress's `post_meta` cache, which `read_meta()` never asks: it keeps rows with their `meta_id`, under `WC_Data::generate_meta_cache_key()` in the `products` group, because `get_metadata()` gives no IDs (abstract-wc-data.php:628, :664). WordPress's post meta is primed already, by `wc_get_products()`' query (`update_post_caches()`, includes/data-stores/class-wc-product-data-store-cpt.php:2581). Priming it again would leave the query a part where it is. The repository's priming is the one WooCommerce uses for orders (class-wc-order-data-store-cpt.php:1259), and the SQL stays in `src/Repository/`.
+- **Through a with-er.** `WooPartCards` is a class an earlier release's container built, so the port comes through `withMeta()`, which only 1.11.0's container calls (`Wiring\Additions`, D-208). A copy without it reads each part's meta as WooCommerce does, as before.
+- **A part alone.** `ProductMeta::prime()` reads nothing for a single cold product, which costs one query either way.
+
+**Tests.** `WooPartCardsTest::test_a_steps_cards_cost_a_few_queries_however_many_and_none_once_kept` reads four parts and twenty-four with the plugin's cards, WordPress's posts and meta and WooCommerce's products' meta all cold, after a first read that warms what any card asks once a request, and holds each to 8 queries. Red on the old src: "not a query a part: 11 queries for four parts and 31 for twenty-four" (WooPartCardsTest.php:392, CI run 49389174763; lane J's 16 and 36 were measured without WooCommerce's meta flushed or the warm-up). Green: 8 and 8, with the whole newest integration suite (CI run 49389179895). No lane was free, so CI was the site for both runs. `ContainerTest` holds that 1.11.0's container gives the cards the port and that `withMeta()` leaves the copy it was called on without it.
+
+**Status:** Accepted.
+
+### D-3501 · The part's stock anchor has one home, StockPlace::ANCHOR · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-4, its stock half (REPORT-H's ALL-H-3), left by D-3314. The Catalogue check sends a preset's sold-out part to `#cbuild_stock` on the product's screen, and the screen's script opens WooCommerce's Inventory tab at that address. `FindingPlace::anchor()` wrote `'#cbuild_stock'` and `assets/src/admin/part-link.ts` wrote `'cbuild_stock'`, two literals with nothing holding them together, as the panel's and the variations' anchors were before D-2345.
+
+**Decision.** `Admin\PartSpecs\StockPlace::ANCHOR` is the anchor's one home in PHP, and `FindingPlace` builds the link from it. It is a class of its own beside `PanelPlaces`, not a third constant there: a release adds no constant to a class the previous release shipped (D-1351), and `PreviousMembersTest` refused `PanelPlaces::STOCK` as 'admin\check\findingplace reaches admin\partspecs\panelplaces::STOCK'. The script keeps its own constant, since TypeScript can't read PHP's, and `FindingPlaceTest` holds it to `StockPlace::ANCHOR`, as it holds `part-kit.ts`' `PANEL`. The sweep of the admin's PHP refuses `'#cbuild_stock'` written again. The anchor names no element: the script reads it from the address alone, so no template prints it.
+
+**Tests.** `FindingPlaceTest::test_each_anchor_is_the_place_its_screen_draws`. Red before: "Check/FindingPlace.php writes the stock's anchor. Failed asserting that '<?php …' does not contain "'#cbuild_stock'"." (FindingPlaceTest.php:167). Breaks: the literal written back into `FindingPlace` gives the same red, and `part-link.ts`' constant changed to `cbuild_stocks` fails the pin at FindingPlaceTest.php:170. `tests/js/part-specs.test.ts` and the address properties still open `#cbuild_stock` as before.
+
+**Status:** Accepted.
+
+### D-3502 · The graphic's lead days are calendar days, and the docs say so beside the kit's business days · 2026-12-14
+
+**Context.** Cowork's check of Creative Checkout 1.8.2 against 1.11.0. A plugin that dates a delivery is given two counts: a kit's `lead_days`, which `docs/HOOKS.md` and the Build tab call business days (D-375), and the shop's `graphic_lead_days`, in the `cbuild_arrival_estimate` filter's `$context` and kept on the deck's order line as `_cbuild_graphic_lead_days` (D-2904, D-3250). Only the filter's row said "Days, not business days". The setting's row, the order item key's and SETTINGS.md said "days", which a reader could take for either.
+
+**Checked first.** The plugin never adds `graphic_lead_days` to a date. `Service\GraphicLead` hands the setting on as a number (`PrintSettings::leadDays()`), `GraphicLineLead` keeps it on the line, and the shopper reads it as "Your own graphic adds 21 days" (`ProofWords`) and the settings screen as "Printed at 300 DPI, 21 days more" (`PrintTermFields::summary()`). No code counts business days for it: the only business days in `src/` are `Domain\Kit\LeadDays` and the Build tab's assembly time. So the days are plain calendar days, as D-2904 already said in the filter's row.
+
+**Decision.** Docs only. Each place in `docs/HOOKS.md` and `docs/SETTINGS.md` that describes `graphic_lead_days` or `_cbuild_graphic_lead_days` says calendar days, not business days, and the places that describe `lead_days` beside it say business days, where `graphic_lead_days` is calendar days. The note on dating a delivery counts `lead_days` business days and adds `graphic_lead_days` calendar days. No item's name, type or version changes, so the API snapshot doesn't move.
+
+**Tests.** None, a docs change. `composer api:check` and gate 31 pass.
+
+**Status:** Accepted.
+
+### D-3503 · The space beside a part's slot in "Part of" sits inside the slot's span · 2026-12-14
+
+**Context.** Cowork's check of Creative Checkout 1.8.2 against 1.11.0. A part's cart line says "Part of: Complete skateboard (Deck)". `Cart\LineShown::data()` built its `display` as `sprintf( '%1$s %2$s', kit, '<span class="cbuild-part__slot">(Deck)</span>' )`, so the pattern's space stood outside the slot's span. The carts hide that span where the part's name already says its slot (`assets/src/inline/cart-lines.css`, Cowork's minor 11 of 1.1.0), and the space stayed. On a phone the order summary wrapped at it, and the dot after "Complete skateboard" sat on a line of its own.
+
+**Decision.** `LineShown::slotted()` writes the pattern with the kit's name and a marker for the slot, then moves the pattern's own space beside the slot into the slot's span: the space before it, where the kit comes first as in English, else the one after it, where a language puts the slot first. Any space counts, a no-break space too. Hiding the slot then hides its space, and the kit's name ends where its text does. The text `value` keeps the translatable `'%1$s %2$s'` pattern as it was, and so does `display`'s order and spacing. Only the span's edge moves. A pattern written with no space moves none, and one a language writes without the slot is shown as it is.
+
+**Where else.** The slot's span is built only here. The Store API's fields (`LineShown::extension()`) give the slot as a key and the part's name as "Deck: …" (`LineWords::named()`), with no span, and an order's lines carry no "Part of" entry. No template prints the class.
+
+**Tests.** `LineShownTest::test_the_slots_span_holds_the_space_beside_it_so_hiding_the_slot_hides_its_space`, red on the old code: `Failed asserting that '<span class="cbuild-part">Street &lt;complete&gt; <span class="cbuild-part__slot">(Trucks &amp; co)</span></span>' contains "Street &lt;complete&gt;<span class="cbuild-part__slot">".` (LineShownTest.php:130). `…_takes_the_patterns_own_space_on_one_side_and_none_where_it_has_none` covers a no-break space, a space on both sides, none, the slot first with none, and no slot. `CartShowTest`'s three expectations of the display, one with the slot first, now expect the space inside the span. The browser's `cart.spec.ts` reads the summary's text, which is the same with the slot hidden or shown.
 
 **Status:** Accepted.
 
