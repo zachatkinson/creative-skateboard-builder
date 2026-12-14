@@ -42,7 +42,9 @@ export async function stateAnswered(
  * own (the 1.11.0 audit's ALL-J-9, D-3431). So the builder settles first: each state request already asked finishes,
  * and two frames pass for its drawing, before the press. A drawing after the press is then the press's own. Matching
  * a drawing to a request after the press could not tell a pick's own request, asked once the shopper stops picking,
- * from the answer the store asks ahead for once it has drawn, which it keeps and never draws.
+ * from the answer the store asks ahead for once it has drawn, which it keeps and never draws. An answer refused or
+ * failed draws no view, and is in as it comes; where the store then sends the form, the page the server sends is the
+ * answer.
  *
  * @param page  The page.
  * @param press What asks for the answer: a pick, Next, a filter.
@@ -62,22 +64,60 @@ export async function answerDrawn(
 		}
 		seen.cbuildDrawn = 0;
 	} );
-	await press();
-	// For as long as the test runs, as the route's own answer is waited for above (#227).
-	await expect
-		.poll(
-			() =>
-				page.evaluate(
-					() =>
-						(
-							window as Window & {
-								cbuildDrawn?: number;
-							}
-						 ).cbuildDrawn ?? 0
-				),
-			{ timeout: 0 }
-		)
-		.toBeGreaterThan( 0 );
+	// Where the route fails, the store sends the form, and the server's page is the answer: a new document, whose
+	// own drawing this page's count never hears.
+	let loaded = false;
+	const load = () => {
+		loaded = true;
+	};
+	// An answer refused or failed draws no view: the builder says so, and the answer is in.
+	let refused = false;
+	const finished = async ( request: Request ) => {
+		if ( STATE.test( request.url() ) && 'GET' === request.method() ) {
+			const status = ( await request.response() )?.status() ?? 0;
+			if ( 200 !== status ) {
+				refused = true;
+			}
+		}
+	};
+	const lost = ( request: Request ) => {
+		if ( STATE.test( request.url() ) && 'GET' === request.method() ) {
+			refused = true;
+		}
+	};
+	page.on( 'domcontentloaded', load );
+	page.on( 'requestfinished', finished );
+	page.on( 'requestfailed', lost );
+	try {
+		await press();
+		// For as long as the test runs, as the route's own answer is waited for above (#227).
+		await expect
+			.poll(
+				async () =>
+					loaded ||
+					refused ||
+					( await page
+						.evaluate(
+							() =>
+								(
+									window as Window & {
+										cbuildDrawn?: number;
+									}
+								 ).cbuildDrawn ?? 0
+						)
+						// The old document gone mid-read: the next read finds the new one loaded.
+						.catch( () => 0 ) ) > 0,
+				{ timeout: 0 }
+			)
+			.toBe( true );
+	} finally {
+		page.off( 'domcontentloaded', load );
+		page.off( 'requestfinished', finished );
+		page.off( 'requestfailed', lost );
+	}
+	if ( loaded ) {
+		await page.waitForLoadState( 'load' );
+	}
 }
 
 /** The state requests each page has asked and not yet had answered, from when its watch began. */
