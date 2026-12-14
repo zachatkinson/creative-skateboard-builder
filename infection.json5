@@ -541,7 +541,8 @@
 			// WordPress's redirect after a product's save, and WooCommerce's meta box notices: BuildTabTest.
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartlySaved::mark",
 			"CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\RefusalPlaces::notice",
-			// The product's pack and its wheels through WooCommerce's CRUD: PackSaveTest, WheelPackTest.
+			// The product's pack and its wheels through WooCommerce's CRUD: PackSaveTest, WheelPackCardTest, WheelPackSheetTest
+			// and WheelPackSizesTest.
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::fields",
 			// The product's parent and its children, and the wheels named through wc_get_product(), each read through
 			// WooCommerce's CRUD, branching only on whether it answered with a product: PartSpecsPanelTest, PackSaveTest

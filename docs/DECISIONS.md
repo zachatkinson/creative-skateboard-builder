@@ -2025,6 +2025,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3369 · The update's admin screens keep a failed page as the upload does, and the two shard splitters are held to one plan · 2026-12-14](#d-3369--the-updates-admin-screens-keep-a-failed-page-as-the-upload-does-and-the-two-shard-splitters-are-held-to-one-plan--2026-12-14)
 - [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
 - [D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14](#d-3510--savedbuildspagetest-is-split-by-job-and-its-customers-are-one-trait-comparebuildstest-shares--2026-12-14)
+- [D-3511 · WheelPackTest is split by job, and the clones it held are shared helpers · 2026-12-14](#d-3511--wheelpacktest-is-split-by-job-and-the-clones-it-held-are-shared-helpers--2026-12-14)
 
 ## The decisions
 
@@ -28142,5 +28143,19 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 What they share, the two customers, My builds' hooks, the posted form and the page read back, is one trait, `Tests\Support\PostsSavedBuildForms`. `CompareBuildsTest` set its customers up with a copy of the same lines, a clone the duplication gate listed; it now uses the trait, aliasing its `set_up()` under its own, and the clone is gone from the baseline. Each new class names only the plugin's classes its own tests use, so `focused.sh` picks it for those alone. `tools/integration-shards.json` gives each its share of the old 71.9 s by its count of tests; the next weighing (D-1539) measures them.
 
 **Tests.** 32 tests before and after (8 + 3 + 8 + 10 + 3), and `CompareBuildsTest` 10 before and after. The citations in `docs/SECURITY.md`, `docs/A11Y.md`, `docs/PRIVACY.md`, `infection.json5` and two unit tests' docblocks name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3511 · WheelPackTest is split by job, and the clones it held are shared helpers · 2026-12-14
+
+**Context.** `WheelPackTest` held nine tests of four jobs, 63.0 s in CI: the Mixed pack card on the product's panel, the specs sheet's `pack_wheels` column, the Catalogue check's finding, and a pack sold in sizes (`work/m21/SPLIT-CANDIDATES.md`, item 2). `focused.sh` ran all nine for a change to any of them. Two of its clones, listed in the duplication baseline against `BushingColourTest` and `WheelFaceCheckTest`, would have moved to a new file's name, which the gate reads as a new clone.
+
+**Decision.**
+
+- **Four classes by job**, each test kept with its name and body: `WheelPackCardTest` (4: the card drawn, saved in order, refused to a subscriber, and a thousand wheels posted), `WheelPackSheetTest` (3: the column exported and imported, a size's leftover pack, and an import page's queries), `WheelPackCheckTest` (1) and `WheelPackSizesTest` (1). Their shop manager, the posted fields cleared after, and the part and kit they make are one trait, `Tests\Support\MakesWheelPacks`.
+- **The moved clones are shared, not admitted.** The exported sheet's rows by ID are `Tests\Support\SheetRows::byId()`, which `BushingColourTest` and `WheelPackSheetTest` (twice) call; the check run from its form on the shop's own services is the trait `Tests\Support\RunsTheCheck`, which `WheelFaceCheckTest` and `WheelPackCheckTest` use. The three baseline entries against `WheelPackTest` are gone, and no entry is added.
+- `tools/integration-shards.json` gives each new class its share of the old 63.0 s by its count of tests.
+
+**Tests.** 9 tests before and after (4 + 3 + 1 + 1); `WheelFaceCheckTest` 2 and `BushingColourTest` 1, before and after. `docs/SECURITY.md`, `docs/PRIVACY.md`, `infection.json5` and `PackFormTest`'s docblock name the class that now holds each test.
 
 **Status:** Accepted.
