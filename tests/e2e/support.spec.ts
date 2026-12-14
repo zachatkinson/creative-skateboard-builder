@@ -103,6 +103,18 @@ test.describe( "The suites' net for the plugin's own failures (D-3430)", () => {
 		await warnFromPlugin( page );
 	} );
 
+	// A test that skips where the page can't do what it tests, once the page has said so, as a 3D test on a browser
+	// with no WebGL 2: it ends skipped, not failed.
+	test( 'lets a test skip that heard the plugin warn before it skipped', async ( {
+		page,
+	} ) => {
+		await warnFromPlugin( page );
+		test.skip(
+			true,
+			'Skipped after the warning, as a 3D test with no WebGL 2.'
+		);
+	} );
+
 	// Another plugin's script that warns when the builder's script calls it, as WooCommerce's settings script warned
 	// through jQuery Migrate on a change event the builder fired: the warning is that script's.
 	test( 'lets through a warning another plugin’s script logs, when the plugin’s script called it', async ( {

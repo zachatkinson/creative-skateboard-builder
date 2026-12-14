@@ -116,7 +116,9 @@ export function expectedWarnings( info: TestInfo, ...said: RegExp[] ): void {
 /**
  * What is wrong with what the net heard: each thing no declaration lets through, and each declaration nothing
  * answered on a test that otherwise passed, since a test that declares a failure claims it happens (one that skipped
- * or failed before it came has said why already). The test's declarations are then forgotten.
+ * or failed before it came has said why already). The test's declarations are then forgotten. A test that skipped
+ * itself has nothing wrong: it skips where the page can't do what it tests, often once the page has said so, as the
+ * 3D view's "stopped (webgl)" before a test skips on a browser with no WebGL 2.
  *
  * @param info  The test's info.
  * @param heard Everything the net heard.
@@ -124,6 +126,9 @@ export function expectedWarnings( info: TestInfo, ...said: RegExp[] ): void {
 export function unexpected( info: TestInfo, heard: Heard[] ): string[] {
 	const { failures, warnings } = entry( info );
 	declared.delete( info.testId );
+	if ( 'skipped' === info.status ) {
+		return [];
+	}
 	const met = new Set< ExpectedFailure | RegExp >();
 	const left = heard.filter( ( each ) => {
 		const by = declaration( each, failures, warnings );
