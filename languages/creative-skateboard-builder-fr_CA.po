@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-14T02:35:12+00:00\n"
+"PO-Revision-Date: 2026-12-14T04:39:33+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
@@ -7057,132 +7057,144 @@ msgstr "Son fichier d’impression est prêt."
 msgid "Its print file isn't made yet."
 msgstr "Son fichier d’impression n’est pas encore prêt."
 
-#: src/Words/ReviewWords.php:180
+#: src/Words/ReviewWords.php:183
+msgid "Refuse; nothing to refund, as the order isn't paid"
+msgstr "Refuser ; rien à rembourser, car la commande n’est pas payée"
+
+#: src/Words/ReviewWords.php:184
+msgid "Refuse; pay the shopper back by hand"
+msgstr "Refuser ; remboursez le client vous-même"
+
+#: src/Words/ReviewWords.php:185
+msgid "Refuse and refund the deck"
+msgstr "Refuser et rembourser la planche"
+
+#: src/Words/ReviewWords.php:198
 msgid "This order has no such deck with a graphic. Reload the order and try again."
 msgstr "Cette commande n’a pas cette planche avec une image. Rechargez la commande et réessayez."
 
-#: src/Words/ReviewWords.php:181
+#: src/Words/ReviewWords.php:199
 msgid "This graphic was decided already. Reload the order to see how."
 msgstr "Une décision a déjà été prise pour cette image. Rechargez la commande pour la voir."
 
-#: src/Words/ReviewWords.php:182
+#: src/Words/ReviewWords.php:200
 msgid "Approve the graphic before its print file is made."
 msgstr "Approuvez l’image avant que son fichier d’impression soit préparé."
 
-#: src/Words/ReviewWords.php:183
+#: src/Words/ReviewWords.php:201
 msgid "Choose a reason to refuse the graphic."
 msgstr "Choisissez une raison de refuser l’image."
 
-#: src/Words/ReviewWords.php:184
+#: src/Words/ReviewWords.php:202
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. Check the order's notes, then try again."
 msgstr "WooCommerce n’a pas pu rembourser la planche, donc l’image est toujours en attente. Consultez les notes de la commande, puis réessayez."
 
-#: src/Words/ReviewWords.php:185
+#: src/Words/ReviewWords.php:203
 msgid "This graphic is being approved or refused in another window. Reload the order in a moment to see how it went."
 msgstr "Cette image est en train d’être approuvée ou refusée dans une autre fenêtre. Rechargez la commande dans un instant pour voir le résultat."
 
-#: src/Words/ReviewWords.php:186
+#: src/Words/ReviewWords.php:204
 msgid "This order is cancelled, failed or refunded, so its graphic isn't printed."
 msgstr "Cette commande est annulée, échouée ou remboursée ; son image n’est donc pas imprimée."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:199
+#: src/Words/ReviewWords.php:217
 #, php-format
 msgid "Your own graphic on %s is approved and goes to print."
 msgstr "Votre propre image sur %s est approuvée et part à l’impression."
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:215
+#: src/Words/ReviewWords.php:233
 #, php-format
 msgid "The shop can't print your own graphic on %1$s. Nothing was taken for the deck, so there is nothing to refund. %2$s"
 msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser. %2$s"
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:219
+#: src/Words/ReviewWords.php:237
 #, php-format
 msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
 msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et vous remboursera la planche. %2$s"
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:222
+#: src/Words/ReviewWords.php:240
 #, php-format
 msgid "The shop can't print your own graphic on %1$s, and has refunded the deck. %2$s"
 msgstr "La boutique ne peut pas imprimer votre propre image sur %1$s, et a remboursé la planche. %2$s"
 
-#: src/Words/ReviewWords.php:231
+#: src/Words/ReviewWords.php:249
 msgid "Nothing was refunded, as the order isn't paid. Take the deck off the order before it is paid."
 msgstr "Rien n’a été remboursé, car la commande n’est pas payée. Retirez la planche de la commande avant qu’elle soit payée."
 
 #. translators: %s: what WooCommerce or the payment method said, which may be empty.
-#: src/Words/ReviewWords.php:241
+#: src/Words/ReviewWords.php:259
 #, php-format
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. It said: %s"
 msgstr "WooCommerce n’a pas pu rembourser la planche, l’image attend donc toujours. Son message : %s"
 
-#: src/Words/ReviewWords.php:251
+#: src/Words/ReviewWords.php:269
 msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."
 msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même."
 
-#: src/Words/ReviewWords.php:260
+#: src/Words/ReviewWords.php:278
 msgid "The deck's refund is recorded, but the payment method can't send it. Pay it back to the shopper yourself."
 msgstr "Le remboursement de la planche est enregistré, mais le mode de paiement ne peut pas l’envoyer. Remboursez vous-même le client."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:274
+#: src/Words/ReviewWords.php:292
 #, php-format
 msgid "The print file for %s is made. Download it from the Your own graphic box."
 msgstr "Le fichier d’impression de %s est prêt. Téléchargez-le depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:276
+#: src/Words/ReviewWords.php:294
 #, php-format
 msgid "No print file was made for %s, as its graphic isn't approved."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s, car son image n’est pas approuvée."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:278
+#: src/Words/ReviewWords.php:296
 #, php-format
 msgid "No print file was made for %s: the shopper's graphic is gone from the server."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : l’image du client n’est plus sur le serveur."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:280
+#: src/Words/ReviewWords.php:298
 #, php-format
 msgid "No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : à cette résolution, il est trop grand. Baissez la résolution d’impression dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:282
+#: src/Words/ReviewWords.php:300
 #, php-format
 msgid "No print file was made for %s: the server couldn't read the graphic or write the file. Make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas pu lire l’image ou écrire le fichier. Préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:284
+#: src/Words/ReviewWords.php:302
 #, php-format
 msgid "No print file was made for %s: the server hasn't the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas la mémoire nécessaire. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:286
+#: src/Words/ReviewWords.php:304
 #, php-format
 msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas l’espace libre pour le garder. Libérez de l’espace chez l’hébergeur, demandez-lui-en plus, ou baissez Espace libre à garder dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:288
+#: src/Words/ReviewWords.php:306
 #, php-format
 msgid "No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : il est plus grand que ce qu’ImageMagick peut dessiner sur ce serveur. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur de relever les limites de largeur et de hauteur d’ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image. Santé du site donne les limites."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:290
+#: src/Words/ReviewWords.php:308
 #, php-format
 msgid "No print file was made for %s: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's memory and disk limits, then make it again from the Your own graphic box. Site Health says more."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le dessiner demande plus de mémoire et d’espace disque que ce qu’ImageMagick peut utiliser sur ce serveur. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur de relever les limites de mémoire et de disque d’ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image. Santé du site en dit plus."
 
 #. translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes.
-#: src/Words/ReviewWords.php:308
+#: src/Words/ReviewWords.php:326
 #, php-format
 msgid "No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %1$s : à %2$s sur %3$s pixels, il demande environ %4$s Mo de mémoire, plus que ce que le serveur laisse aux images. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
@@ -7806,18 +7818,6 @@ msgstr "Raison du refus"
 #: templates/admin/order-graphic.php:73
 msgid "Choose a reason"
 msgstr "Choisir une raison"
-
-#: src/Words/ReviewWords.php:185
-msgid "Refuse and refund the deck"
-msgstr "Refuser et rembourser la planche"
-
-#: src/Words/ReviewWords.php:184
-msgid "Refuse; pay the shopper back by hand"
-msgstr "Refuser ; remboursez le client vous-même"
-
-#: src/Words/ReviewWords.php:183
-msgid "Refuse; nothing to refund, as the order isn't paid"
-msgstr "Refuser ; rien à rembourser, car la commande n’est pas payée"
 
 #: templates/admin/order-graphic.php:83
 msgid "Download the print file"
