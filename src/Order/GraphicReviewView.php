@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
+use CreativeBranding\SkateboardBuilder\Words\PrintsAtWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use CreativeBranding\SkateboardBuilder\Words\UnpaidWords;
 use WC_Order;
@@ -126,6 +127,10 @@ final class GraphicReviewView {
 			'printable' => $approved,
 			// Being made only while its job waits or runs: one that failed or was cancelled says so (UPD-3, D-2835).
 			'making'    => $approved && '' === $file && ( $this->jobs )()->making( $order->get_id(), $item ),
+			// From 1.11.0 the forms the line's buttons submit, and what it prints at, which the templates chose themselves
+			// (the 1.11.0 audit's ALL-D-3 and ALL-D-7, D-3410, D-3409).
+			'forms'     => ReviewForms::of( $decided, $approved, PaidBack::owed( $review, PaidBackLine::of( $product ) ) ),
+			'prints'    => PrintsAtWords::of( $approved, $decided, $line->dpi ),
 		);
 	}
 }

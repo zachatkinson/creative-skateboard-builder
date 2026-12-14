@@ -1964,6 +1964,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3407 · The list's separator, the brand facet's legend and the mapping's described-by list each have one home · 2026-12-14](#d-3407--the-lists-separator-the-brand-facets-legend-and-the-mappings-described-by-list-each-have-one-home--2026-12-14)
 - [D-3408 · An empty view is held to its full view's shape by a test, and the review's step gains the compact field it lacked · 2026-12-14](#d-3408--an-empty-view-is-held-to-its-full-views-shape-by-a-test-and-the-reviews-step-gains-the-compact-field-it-lacked--2026-12-14)
 - [D-3409 · The 3D view's hint and moves group, and the review box's DPI sentence, are decided outside their templates · 2026-12-14](#d-3409--the-3d-views-hint-and-moves-group-and-the-review-boxs-dpi-sentence-are-decided-outside-their-templates--2026-12-14)
+- [D-3410 · The review box's decisions on a line are one list, which its buttons and its forms both read · 2026-12-14](#d-3410--the-review-boxs-decisions-on-a-line-are-one-list-which-its-buttons-and-its-forms-both-read--2026-12-14)
 
 ## The decisions
 
@@ -27433,5 +27434,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Front\BuilderView\ThreeWords::hint()` and `::moves()` hold the 3D view's words; `three.php` asks them with the kit's zoom and pan, read as before, so a view a cache kept from 1.7.0 still gets every control 1.7.0 showed. The review box's line gains `prints` from `GraphicReviewView`, worded by `Words\PrintsAtWords::of()`, and `order-graphic.php` prints it. Both Words classes are new in 1.11.0, since `ThreeButtons` and the shipped Words classes may gain no static member (D-1351), and each method a template alone calls is `@api` for the dead-code detector, which does not read templates (D-1196).
 
 **Tests.** `ThreeWordsTest`: the four cases, and the template asking `ThreeWords` and branching on pan no more. Red before: "Class "CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeWords" not found". `PrintsAtWordsTest` for the DPI sentence (in its own commit).
+
+**Status:** Accepted.
+
+### D-3410 · The review box's decisions on a line are one list, which its buttons and its forms both read · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-3. `order-graphic-forms.php` built a line's forms from `decided`, `printable` and `owed`, and `order-graphic.php` showed the buttons that submit them from the same three tests written again. A button whose `form` names no form submits nothing, so the two must agree; `GraphicReviewTest` caught a drift, but the rule had two homes.
+
+**Decision.** `Order\ReviewForms::of()`, new in 1.11.0, lists a line's decisions: approve and refuse while it waits, again once approved, paid back while the shop owes the deck by hand. `GraphicReviewView` gives each line `forms`, with `prints` (D-3409), and both templates read it; each falls back to `ReviewForms::of()` over the line's own state where the previous release's view, which a request begun on it still runs, gives none (D-1611).
+
+**Tests.** `ReviewFormsTest`: each state's decisions, and both templates reading the one list. Red before: "Class "CreativeBranding\SkateboardBuilder\Order\ReviewForms" not found". `PrintsAtWordsTest` holds the DPI sentence; red before: "Class "CreativeBranding\SkateboardBuilder\Words\PrintsAtWords" not found". `GraphicReviewTest` holds the box's buttons and forms as they were.
 
 **Status:** Accepted.
