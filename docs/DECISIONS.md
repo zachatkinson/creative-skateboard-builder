@@ -1956,6 +1956,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3280 · The import's running state is checked with the queue held · 2026-12-14](#d-3280--the-imports-running-state-is-checked-with-the-queue-held--2026-12-14)
 - [D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14](#d-3281--staffs-refusal-of-a-graphic-is-driven-in-a-browser-by-keyboard-with-its-notices-focus-and-axe--2026-12-14)
 - [D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14](#d-3282--a-first-decks-answer-is-checked-on-every-engine-by-where-the-themes-footer-stands--2026-12-14)
+- [D-3370 · The selftest's split case commits every tool it copies, new ones too · 2026-12-14](#d-3370--the-selftests-split-case-commits-every-tool-it-copies-new-ones-too--2026-12-14)
 - [D-3400 · A link made from another is built in one place, BuildLink::with(), which leaves the request's own fields behind · 2026-12-14](#d-3400--a-link-made-from-another-is-built-in-one-place-buildlinkwith-which-leaves-the-requests-own-fields-behind--2026-12-14)
 - [D-3401 · The Build box's and the ticket's graphic asks on the order's behalf, as the review box's does · 2026-12-14](#d-3401--the-build-boxs-and-the-tickets-graphic-asks-on-the-orders-behalf-as-the-review-boxs-does--2026-12-14)
 - [D-3402 · The upload's sentence after the status, and the specs command's summaries, are joined as the language joins sentences · 2026-12-14](#d-3402--the-uploads-sentence-after-the-status-and-the-specs-commands-summaries-are-joined-as-the-language-joins-sentences--2026-12-14)
@@ -27369,6 +27370,16 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Not done.** The other layout-shift tests in builder.spec.ts and shelf.spec.ts still run on Chromium alone. Each measures a move inside the screen, which a sampled position would read only for the boxes a test names. They want a sampler of their own, which this lane did not write.
 
 **Tests.** Green on webkit-desktop, firefox-desktop, firefox-tablet and chromium-tablet, for the three themes. Break: the editor's grid back at no weight (D-3275 undone), "the kit that offers a graphic's footer on storefront, from the press to the answer", 1728 expected and 1714 received, on webkit-desktop and firefox-desktop.
+
+**Status:** Accepted.
+
+### D-3370 · The selftest's split case commits every tool it copies, new ones too · 2026-12-14
+
+**Context.** Lane K's merge of `m21-ux` (lanes E, F and I) was refused by its own pre-commit hook: `tools/verify-selftest.sh` failed its ALL-N-9 case on the merge's tree, three runs in three, and passed on each parent. The case's stand-in tree is a worktree of HEAD with the checkout's tools copied in, committed with `commit -a`. Lane I added `tools/deps-digest.sh`, which the copy names. Before the merge is committed it is no file of HEAD's, so `commit -a` left it untracked, and `verify.sh --split` refused the stand-in tree ("FAILED: --split needs a clean tree") before it reached its split. The case leaned on every copied tool being committed already, which a merge, or any change that adds a tool, breaks.
+
+**Decision.** The case runs `git add -A` in the stand-in tree before its commit, so the tools copied in, new or changed, are all committed.
+
+**Tests.** The red run, on the merge's staged tree: "FAILED: --split leaves the partner checkout where it stands while its lane is held (ALL-N-9)", its run's log ending "FAILED: --split needs a clean tree: the other checkout can only stand on a commit. Commit, or run --full alone." The same tree with the fix passes the case (the merge's commit, after this one).
 
 **Status:** Accepted.
 

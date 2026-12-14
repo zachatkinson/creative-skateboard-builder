@@ -226,6 +226,10 @@ check "a failing focused browser step keeps its traces (F4)" '[ "$focused" = 1 ]
 # is taken. Lane 2 is held here by another command; the run, whose own sites are down, fails and stops its other half,
 # which is still waiting for the lane: the partner checkout stands where it stood, under whatever runs in it.
 stub_tree "$work/g"
+# Every copied tool is committed, new ones too: a tool this checkout adds and has not committed yet (a merge's, as
+# deps-digest.sh was lane I's) is no file of HEAD's, so `commit -a` left it untracked, and the run refused a tree with
+# changes before its split (D-3370).
+git -C "$work/g" add -A
 git -C "$work/g" -c user.name=selftest -c user.email=selftest@example.com commit -q -a -m "selftest: stand-in gates" --no-verify
 git worktree add -q --detach "$work/h" HEAD
 # shellcheck disable=SC2034 # read by check's eval.
