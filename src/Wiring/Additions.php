@@ -123,6 +123,7 @@ final class Additions {
 			// 1.10.0: staff who may see an order see the graphics its lines hold (the release audit's SEC-4, D-2832).
 			self::adds( Rest\GraphicRoute::class, static fn( Rest\GraphicRoute $route, Container $c ): object => $route->withOrders( $c->lazy( Service\OrderGraphics::class ) )->withReads( $c->lazy( Service\GraphicReadRate::class ) ) ),
 			// 1.10.0: the export finds a guest's ordered graphics by the billing email (the release audit's SEC-6, D-2834).
+			self::adds( Service\BilledGraphics::class, static fn( Service\BilledGraphics $billed, Container $c ): object => $billed->withLogger( $c->get( Port\Logger::class ) ) ),
 			self::adds( Privacy\GraphicPrivacyHooks::class, static fn( Privacy\GraphicPrivacyHooks $hooks, Container $c ): object => $hooks->withBilled( $c->lazy( Service\BilledGraphics::class ) ) ),
 			self::adds( Hooks\GraphicHooks::class, static fn( Hooks\GraphicHooks $hooks, Container $c ): object => $hooks->withSignIn( $c->lazy( Service\SignInGraphics::class ) ) ),
 			// 1.10.0: a build with the shopper's own graphic shows the graphic, never the stock deck, on the order's page, in

@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\BilledOrders;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Privacy\BilledGraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyAnswers;
 use CreativeBranding\SkateboardBuilder\Service\BilledGraphics;
@@ -155,6 +156,34 @@ final class BilledGraphicsTest extends TestCase {
 		self::assertCount( BilledGraphics::PAGES, $this->orders->asked, 'the archive reads 1,000 orders at most' );
 		self::assertTrue( BilledGraphicAnswers::with( GraphicPrivacyAnswers::exported( $this->privacy( ... ), null, 0 ), $this->billed(), 'nobody@example.com', 0, 0 )['done'], 'a page below 1 is the first' );
 		self::assertSame( array( 'nobody@example.com', 1, BilledGraphics::PAGE ), end( $this->orders->asked ) );
+	}
+
+	// The 1.11.0 audit's ALL-C-16 (D-3339): a graphic the asking account owns, on two lines of one order, was found
+	// again on each, as it was marked seen only when listed.
+	public function test_a_graphic_on_two_lines_of_an_order_is_found_once_whoever_owns_it(): void {
+		$this->keep( self::OWN, GraphicOwner::signedIn( 5 )->key );
+		$this->line( 31, 1, self::OWN );
+		$this->line( 31, 2, self::OWN );
+		$this->line( 31, 3, 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' );
+		$this->line( 31, 4, 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' );
+		$this->orders->orders['shopper+1@example.com'] = array( 31 );
+		self::assertSame( array(), $this->billed()->page( 'shopper+1@example.com', 5, 1 )['found'] );
+		self::assertSame( array( self::OWN, 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' ), $this->graphics->finds, 'the account\'s own and one already deleted, each once' );
+	}
+
+	// The 1.11.0 audit's ALL-C-17 (D-3339): the archive stops at 1,000 orders (D-2834), and said nothing there. It says
+	// so once, with the pages read, so a shop asked why an export is short can see why.
+	public function test_the_archive_says_once_where_it_stops_at_its_most_pages(): void {
+		$logger                                        = new FakeLogger();
+		$billed                                        = $this->billed()->withLogger( $logger );
+		$this->orders->orders['shopper+1@example.com'] = range( 1, BilledGraphics::PAGE * BilledGraphics::PAGES );
+		$billed->files( 'shopper+1@example.com', 0 );
+		self::assertSame( array(), $logger->lines, 'exactly 1,000 orders: the last page is full, but the archive is whole' );
+		$this->orders->orders['shopper+1@example.com'] = range( 1, BilledGraphics::PAGE * BilledGraphics::PAGES + 1 );
+		$billed->files( 'shopper+1@example.com', 0 );
+		self::assertCount( 1, $logger->lines );
+		self::assertSame( Logger::WARNING, $logger->lines[0]['level'] );
+		self::assertSame( array( 'orders' => BilledGraphics::PAGE * BilledGraphics::PAGES ), $logger->lines[0]['context'], 'the orders read, and no address' );
 	}
 
 	private function billed(): BilledGraphics {

@@ -1972,6 +1972,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3336 · A chart's problem and an import's problem are each built in one place · 2026-12-14](#d-3336--a-charts-problem-and-an-imports-problem-are-each-built-in-one-place--2026-12-14)
 - [D-3337 · The services' constants are typed · 2026-12-14](#d-3337--the-services-constants-are-typed--2026-12-14)
 - [D-3338 · No line of the plugin's PHP ends in a space, and a unit test holds it · 2026-12-14](#d-3338--no-line-of-the-plugins-php-ends-in-a-space-and-a-unit-test-holds-it--2026-12-14)
+- [D-3339 · The billed graphics' export finds each graphic once an order, and says where its archive stops · 2026-12-14](#d-3339--the-billed-graphics-export-finds-each-graphic-once-an-order-and-says-where-its-archive-stops--2026-12-14)
 
 ## The decisions
 
@@ -27505,5 +27506,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The lines are stripped: two went with `PrintJob` (D-3332), and the seven left in `PrivacyHooks`, `BuilderHooks`, `PostGraphicHandover`, `GraphicPurge` and `ComposedPictures` here. A unit test reads every PHP file under `src/` and `templates/`, as `UnusedImportsTest` does, so `composer check`, the pre-commit hook and CI each hold it.
 
 **Tests.** `Tests\Unit\TrailingSpaceTest::test_no_line_ends_in_a_space_or_a_tab`. Red before: the seven, "src/Privacy/PrivacyHooks.php:187" first. Break: a space put back after `GraphicPurge.php:104`: "+ 0 => 'src/Service/GraphicPurge.php:104'".
+
+**Status:** Accepted.
+
+### D-3339 · The billed graphics' export finds each graphic once an order, and says where its archive stops · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-16 and ALL-C-17 (minors). `BilledGraphics::page()` set `$seen[ $token ]` only for a graphic it listed, so one the asking account owns, or one already deleted, was found again on each line of an order. `files()` gathers the archive from at most 100 pages, 1,000 orders (D-2834, which decided the cap), and said nothing where it stopped.
+
+**Decision.** A token is seen once found, whoever owns it. `files()` logs one warning where it stops at the cap and an order lies past it: the next order alone is asked for, at the cap only, since a full last page may be the last; the log line gives the orders read and no address. The logger comes through a new `withLogger()`, which the container's additions call, as `GraphicApproval::withStock()` does on a class 1.10.0 shipped (src/Wiring is boot-only, D-1352); without it nothing is said, as in 1.10.0. The log line is for the shop's log, in English, as the plugin's other log lines are.
+
+**Tests.** `BilledGraphicsTest::test_a_graphic_on_two_lines_of_an_order_is_found_once_whoever_owns_it`, with the store's fake now keeping each token asked for. Red before: "+ 1 => 'dddd…'", the account's own found twice. `BilledGraphicsTest::test_the_archive_says_once_where_it_stops_at_its_most_pages`: nothing at exactly 1,000 orders, one warning at 1,001. Red before: "Call to undefined method …BilledGraphics::withLogger()". Break: `$seen` set inside the owner test again: the first red.
 
 **Status:** Accepted.

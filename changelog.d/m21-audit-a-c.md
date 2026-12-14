@@ -5,6 +5,7 @@
 - The import's spec and column filters list translated labels in the reader's alphabetical order, where an accented label came after Z, and the build discount's percent sign is translated (the 1.11.0 audit's ALL-A-12, D-3319).
 - A refused preset photo is named "Preset N, Photo" in the kit's notice, where it said the preset alone, and the import screen says "Nothing was changed." for a file not read as for one discarded (the 1.11.0 audit's ALL-A-13 and ALL-A-14, D-3320).
 - A spec chart's size and source are held to 40 and 200 characters, as the screen says, not bytes, so a size written in Cyrillic or Japanese that the form takes is kept (the 1.11.0 audit's ALL-B-5, D-3327).
+- A personal data export's archive notes in the shop's log when it stops at its 1,000 orders billed to the address, and finds each graphic once an order (the 1.11.0 audit's ALL-C-16 and ALL-C-17, D-3339).
 
 ### Changed
 
