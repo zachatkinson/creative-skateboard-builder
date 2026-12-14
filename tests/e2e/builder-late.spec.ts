@@ -505,10 +505,16 @@ test.describe( 'An answer a second late', () => {
 			[
 				'asked ahead',
 				{ _width: '8in', step: 'deck' },
-				// Next pressed as soon as the deck's answer has asked ahead for it.
+				// Next pressed as soon as the deck's answer has asked ahead for it. The deck is checked, not chosen:
+				// choose() waits for the pick's answer drawn, which the hold keeps a second, and the answer asked
+				// ahead was then most of its second through before the press.
 				async () => {
 					const ahead = page.waitForRequest( trucks );
-					await choose( page, 'Builder test deck 8.0' );
+					await page
+						.getByRole( 'radio', {
+							name: 'Choose Builder test deck 8.0',
+						} )
+						.check();
 					await ahead;
 				},
 				0,
