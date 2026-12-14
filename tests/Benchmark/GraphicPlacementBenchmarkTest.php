@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -82,7 +81,6 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 	}
 
 	public function test_a_placement_is_answered_inside_the_editors_beat(): void {
-		$limit = RunnerSpeed::limit( self::BUDGET );
 		$nonce = wp_create_nonce( GraphicAnswers::NONCE );
 		// The first placement fills WordPress's and WooCommerce's caches, as the editor's upload has by then.
 		$this->place( '0,0,215900,0', $nonce );
@@ -98,10 +96,9 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 			$queries[] = get_num_queries() - $before;
 			self::assertSame( $at, $view['at'], 'each placement kept as sent' );
 		}
-		sort( $times );
-		$p95 = $times[ (int) ceil( 0.95 * self::PLACEMENTS ) - 1 ];
-		self::say( RunnerSpeed::line( self::BUDGET ) );
-		self::say( sprintf( 'A placement, %d in a drag: p95 %.1f ms, median %.1f ms, at most %d queries', self::PLACEMENTS, $p95, $times[ intdiv( self::PLACEMENTS, 2 ) ], max( $queries ) ) );
+		$p95   = self::p95( $times );
+		$limit = self::limit( self::BUDGET );
+		self::say( sprintf( 'A placement, %d in a drag: p95 %.1f ms, median %.1f ms, at most %d queries', self::PLACEMENTS, $p95, self::median( $times ), max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'a placement\'s queries' );
 		self::assertLessThanOrEqual( $limit, $p95, sprintf( 'the p95 %.1f ms is over the %.0f ms budget', $p95, $limit ) );
 	}

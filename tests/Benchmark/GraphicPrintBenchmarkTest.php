@@ -22,7 +22,6 @@ use CreativeBranding\SkateboardBuilder\Service\PrintOutcome;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use DateTimeImmutable;
 use Imagick;
@@ -170,8 +169,6 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		// The graphic is not turned, so the job asks for the images GD holds to draw it straight onto the sheet, the
 		// lower figure, and no more (D-3177); the rise is held inside it below.
 		self::assertSame( (int) ceil( self::images( $needs['width'] * $needs['height'] ) ), $needs['megabytes'], 'an unturned graphic asks the lower figure' );
-		$limit = min( RunnerSpeed::limit( $budget ), RunnerSpeed::limit( self::CEILING ) );
-		self::say( RunnerSpeed::line( $budget ) );
 		if ( $gd ) {
 			// In a 256 MB shop GD has no room for it, and the job says so before it draws anything.
 			wp_cache_flush();
@@ -181,7 +178,7 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 			$took    = ( hrtime( true ) - $started ) / 1e6;
 			$queries = get_num_queries() - $before;
 			self::say( sprintf( 'A print file at %d DPI, %s pixels, GD in a 256 MB shop: refused for the memory, %d MB needed, in %.1f ms and %d queries', $dpi, $size, $needs['megabytes'], $took, $queries ) );
-			self::assertLessThanOrEqual( RunnerSpeed::limit( self::REFUSAL ), $took, 'the refusal draws nothing' );
+			self::assertLessThanOrEqual( self::limit( self::REFUSAL ), $took, 'the refusal draws nothing' );
 			self::assertLessThanOrEqual( self::REFUSED, $queries, 'the refusal\'s queries' );
 			// The memory the job asks for, with the request's own on top, as a host that gives image work that much.
 			$this->memory( memory_get_usage( true ) + ( $needs['megabytes'] + 64 ) * 1048576 );
@@ -209,6 +206,7 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		// asked for the memory first: the rise must be inside what it asked for (D-2504), and no more than the images
 		// GD holds to draw the file and write it (D-3061).
 		self::assertLessThanOrEqual( $gd ? min( (float) $needs['megabytes'], self::images( $needs['width'] * $needs['height'] ) ) : self::PEAK, $rose, sprintf( 'PHP\'s memory rose %.1f MB making the file', $rose ) );
+		$limit = self::limit( min( $budget, self::CEILING ) );
 		self::assertLessThanOrEqual( $limit, $took, sprintf( 'the file took %.0f ms, over the %.0f ms budget', $took, $limit ) );
 	}
 

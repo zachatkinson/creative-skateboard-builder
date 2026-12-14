@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -68,15 +67,6 @@ final class CartBenchmarkTest extends CartTestCase {
 	);
 
 	/**
-	 * The time an add is held to here.
-	 */
-	private static function limit(): float {
-		$limit = RunnerSpeed::limit( self::BUDGET );
-		self::say( RunnerSpeed::line( self::BUDGET ) );
-		return $limit;
-	}
-
-	/**
 	 * Time one request, from an empty object cache.
 	 *
 	 * @param WP_REST_Request $request The request.
@@ -117,7 +107,6 @@ final class CartBenchmarkTest extends CartTestCase {
 	}
 
 	public function test_adding_a_seven_part_build_is_inside_the_budget(): void {
-		self::say( RunnerSpeed::line( self::BUDGET ) );
 		self::assertCount( 7, $this->parts );
 		$times   = array();
 		$queries = array();
@@ -129,10 +118,9 @@ final class CartBenchmarkTest extends CartTestCase {
 			$queries[] = $asked;
 		}
 		$p95 = self::p95( $times );
-		sort( $times );
-		self::say( sprintf( 'cart, adding a 7-part build by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
+		self::say( sprintf( 'cart, adding a 7-part build by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $p95, self::median( $times ), max( $times ), max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES['add'], max( $queries ), 'The add\'s queries.' );
-		self::assertLessThan( self::limit(), $p95, 'Adding a 7-part build.' );
+		self::assertLessThan( self::limit( self::BUDGET ), $p95, 'Adding a 7-part build.' );
 	}
 
 	// The release audit's PERF-5 (D-3054): an add of a build whose deck holds the shopper's own graphic judges the
@@ -162,10 +150,9 @@ final class CartBenchmarkTest extends CartTestCase {
 			$carried = array_filter( WC()->cart->get_cart(), static fn( array $line ): bool => isset( $line[ GraphicLineKeys::CART ] ) );
 			self::assertCount( 1, $carried, 'the deck\'s line carries the graphic' );
 			$p95 = self::p95( $times );
-			sort( $times );
-			self::say( sprintf( 'cart, adding a 7-part build with the shopper\'s own graphic by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
+			self::say( sprintf( 'cart, adding a 7-part build with the shopper\'s own graphic by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $p95, self::median( $times ), max( $times ), max( $queries ) ) );
 			self::assertLessThanOrEqual( self::QUERIES['graphic'], max( $queries ), 'The queries of an add with a graphic.' );
-			self::assertLessThan( self::limit(), $p95, 'Adding a 7-part build with a graphic.' );
+			self::assertLessThan( self::limit( self::BUDGET ), $p95, 'Adding a 7-part build with a graphic.' );
 		} finally {
 			WC()->session->set( GraphicKeys::SESSION, null );
 			WC()->session->set( GraphicKeys::PLACED, null );
@@ -202,7 +189,7 @@ final class CartBenchmarkTest extends CartTestCase {
 			)
 		);
 		self::assertLessThanOrEqual( self::QUERIES['read'], max( array_column( $build, 1 ) ), 'The queries of a read with a build in the cart.' );
-		self::assertLessThan( self::limit(), self::p95( $times ), 'Reading a cart with a build in it.' );
+		self::assertLessThan( self::limit( self::BUDGET ), self::p95( $times ), 'Reading a cart with a build in it.' );
 	}
 
 	// Issue #27, D-135: the state route asks WooCommerce for the shopper, which starts a session and a cart on a

@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 
 /**
@@ -148,7 +147,7 @@ final class ComposerBenchmarkTest extends CartTestCase {
 				intdiv( 200 * 1048576, max( 1, $build ) )
 			)
 		);
-		self::assertLessThan( RunnerSpeed::limit( self::SECONDS * 1000 ) / 1000, $took, 'a build\'s three pictures' );
+		self::assertLessThan( self::limit( self::SECONDS * 1000 ) / 1000, $took, 'a build\'s three pictures' );
 		self::assertLessThan( self::MEGABYTES, $peak, 'the job\'s memory' );
 	}
 }

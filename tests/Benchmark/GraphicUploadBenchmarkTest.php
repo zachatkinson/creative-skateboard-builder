@@ -21,7 +21,6 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use Imagick;
 use ImagickDraw;
@@ -153,7 +152,6 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 			// lifts (`WP_MAX_MEMORY_LIMIT` -1), so it is given back through WordPress's own filter.
 			add_filter( 'image_memory_limit', static fn(): string => '256M' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter.
 		}
-		$limit   = min( RunnerSpeed::limit( $budget ), RunnerSpeed::limit( self::BUDGET ) );
 		$uploads = $this->service( GraphicUploads::class );
 		$kit     = self::graphicKit();
 		$this->shops( $gd );
@@ -195,9 +193,8 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 			$this->service( GraphicRemoval::class )->remove( $graphic );
 		}
 		$height = intdiv( min( $sizes ), self::WIDTH );
-		sort( $times );
-		$median = $times[ intdiv( self::UPLOADS, 2 ) ];
-		self::say( RunnerSpeed::line( $budget ) );
+		$median = self::median( $times );
+		$limit  = self::limit( min( $budget, self::BUDGET ) );
 		self::say( sprintf( 'An upload at %.1f megapixels or more, %s: median %.0f ms, slowest %.0f ms, PHP peak %.0f MB, at most %d queries', self::WIDTH * $height / UploadLimits::MEGAPIXEL, $editor, $median, max( $times ), max( $peaks ) / 1048576, max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'an upload\'s queries' );
 		self::assertLessThanOrEqual( $limit, $median, sprintf( 'the median %.0f ms is over the %.0f ms budget', $median, $limit ) );
@@ -216,7 +213,6 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	 */
 	public function test_a_rotated_display_p3_photo_at_the_cap_is_saved_inside_the_budget(): void {
 		add_filter( 'wp_image_editors', static fn(): array => array( 'WP_Image_Editor_Imagick' ) );
-		$limit   = RunnerSpeed::limit( self::BUDGET );
 		$uploads = $this->service( GraphicUploads::class );
 		$kit     = self::graphicKit();
 		$times   = array();
@@ -234,9 +230,8 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 			self::assertSame( array( self::HEIGHT, self::WIDTH ), array( $graphic->width, $graphic->height ), 'turned upright, at full size' );
 			$this->service( GraphicRemoval::class )->remove( $graphic );
 		}
-		sort( $times );
-		$median = $times[ intdiv( self::UPLOADS, 2 ) ];
-		self::say( RunnerSpeed::line( self::BUDGET ) );
+		$median = self::median( $times );
+		$limit  = self::limit( self::BUDGET );
 		self::say( sprintf( 'A rotated Display P3 JPEG at %.1f megapixels, WP_Image_Editor_Imagick: median %.0f ms, slowest %.0f ms, PHP peak %.0f MB, at most %d queries', self::WIDTH * self::HEIGHT / UploadLimits::MEGAPIXEL, $median, max( $times ), max( $peaks ) / 1048576, max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'an upload\'s queries' );
 		self::assertLessThanOrEqual( $limit, $median, sprintf( 'the median %.0f ms is over the %.0f ms budget', $median, $limit ) );

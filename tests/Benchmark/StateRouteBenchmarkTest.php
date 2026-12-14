@@ -30,7 +30,6 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -123,15 +122,6 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		'cold' => 25,
 		'warm' => 1,
 	);
-
-	/**
-	 * The time a request is held to here: the budget, scaled by the runner's speed on a shared runner (D-124, D-171).
-	 */
-	private static function limit(): float {
-		$limit = RunnerSpeed::limit( self::BUDGET );
-		self::say( RunnerSpeed::line( self::BUDGET ) );
-		return $limit;
-	}
 
 	/**
 	 * How many parts each slot has: 2,000 in all, 500 of them trucks.
@@ -227,7 +217,6 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	}
 
 	public function test_the_state_route_answers_within_80_ms_at_p95_with_500_candidates_in_a_slot(): void {
-		self::say( RunnerSpeed::line( self::BUDGET ) );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 		rest_get_server();
 		$this->service( StateRoute::class )->register();
@@ -505,7 +494,6 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					$queries[]        = $asked;
 				}
 				$p95 = self::p95( $times );
-				sort( $times );
 				$name = array(
 					'plain'    => '',
 					'move'     => 'a move, ',
@@ -522,13 +510,13 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					'placed'       => 'the deck step with the shopper\'s graphic placed, ',
 					'placed_later' => 'the trucks step after the deck with the shopper\'s graphic placed, ',
 				)[ $shape ] . $run;
-				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $name, $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
+				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $name, $p95, self::median( $times ), max( $times ), max( $queries ) ) );
 				if ( 'base_deck' === $shape ) {
 					// Logged alone, to read the graphic's deck step against: the base kit's shapes above hold the limits.
 					continue;
 				}
 				self::assertLessThanOrEqual( self::PLACED_QUERIES[ $shape ][ $run ] ?? ( 'cold' === $run && isset( self::SCENE_QUERIES[ $shape ] ) ? self::SCENE_QUERIES[ $shape ] : self::QUERIES[ $run ] + ( in_array( $shape, array( 'review', 'colours' ), true ) ? self::REVIEW_QUERIES : 0 ) ), max( $queries ), "The state route's queries, {$name}." );
-				self::assertLessThan( self::limit(), $p95, "The state route, {$name}." );
+				self::assertLessThan( self::limit( self::BUDGET ), $p95, "The state route, {$name}." );
 			}
 		}
 
@@ -546,10 +534,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			$times[]          = $took;
 			$moved[]          = $asked;
 		}
-		sort( $times );
-		self::say( sprintf( 'state route, the first request after one part moves: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', self::p95( $times ), $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $moved ) ) );
+		self::say( sprintf( 'state route, the first request after one part moves: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', self::p95( $times ), self::median( $times ), max( $times ), max( $moved ) ) );
 		self::assertLessThanOrEqual( self::QUERIES['moved'], max( $moved ), 'The state route\'s queries, after one part moves.' );
-		self::assertLessThan( self::limit(), self::p95( $times ), 'The state route, after one part moves.' );
+		self::assertLessThan( self::limit( self::BUDGET ), self::p95( $times ), 'The state route, after one part moves.' );
 
 		// Three requests, each with nothing in the object cache: the median's time and the most queries of the three.
 		$thrice = static function ( int $deck ) use ( $ask ): array {
@@ -560,8 +547,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				[ $times[], $asked ] = $ask( $deck );
 				$most                = max( $most, $asked );
 			}
-			sort( $times );
-			return array( $times[1], $most );
+			return array( self::median( $times ), $most );
 		};
 
 		// The release audit's PERF-3 (D-1778): a row is believed for one to two hours (D-116), so on a quiet shop the
@@ -578,7 +564,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		// set for a 95th percentile and one slow request on a busy runner failed it.
 		[ $took, $asked ] = $thrice( $ids['deck'][0] );
 		self::assertLessThanOrEqual( self::QUERIES['cold'], $asked, 'The state route\'s queries, the request after the aged rows were read again.' );
-		self::assertLessThan( self::limit(), $took, 'The state route, the request after the aged rows were read again.' );
+		self::assertLessThan( self::limit( self::BUDGET ), $took, 'The state route, the request after the aged rows were read again.' );
 
 		// Not held to the budget, and printed so that it is known: the first request in a price context no one has
 		// asked in, or after a plugin says every part changed, reads every part from the shop.
@@ -586,7 +572,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		wp_cache_flush();
 		[ $took, $asked ] = $ask( $ids['deck'][0] );
 		self::say( sprintf( 'state route, with nothing kept, 2,000 parts read from the shop: %.1f ms, %d queries', $took, $asked ) );
-		self::assertLessThan( self::limit(), $thrice( $ids['deck'][0] )[0], 'The request after it.' );
+		self::assertLessThan( self::limit( self::BUDGET ), $thrice( $ids['deck'][0] )[0], 'The request after it.' );
 
 		// Issue #28: a reindex forgets every part's row, a batch at a time, and writes each batch's rows again itself.
 		// The first request after it is held as any other is: it reads rows, and loads no product for a slot's parts.
@@ -608,9 +594,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		[ $took, $asked ] = $thrice( $ids['deck'][0] );
 		self::say( sprintf( 'state route, cold after a reindex of 2,000 parts, the median of three: %.1f ms, %d queries at most; the reindex wrote the rows in %d batches, %.2f s in all, a batch %.0f ms at its slowest', $took, $asked, count( $batches ), array_sum( $batches ) / 1000, max( $batches ) ) );
 		self::assertLessThanOrEqual( self::QUERIES['cold'], $asked, 'The state route\'s queries, first after a reindex.' );
-		self::assertLessThan( self::limit(), $took, 'The state route, first after a reindex.' );
+		self::assertLessThan( self::limit( self::BUDGET ), $took, 'The state route, first after a reindex.' );
 		// ALL-L-4 (D-2958): scaled on a shared runner as the route's budget is, where a bare second was held before.
-		self::assertLessThan( RunnerSpeed::limit( 1000 ), max( $batches ), 'a batch is one request of the queue\'s' );
+		self::assertLessThan( self::limit( 1000 ), max( $batches ), 'a batch is one request of the queue\'s' );
 		unset( $_SERVER['REMOTE_ADDR'] );
 	}
 
@@ -655,8 +641,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		for ( $step = 2; $step <= 31; ++$step ) {
 			[ $times[], $warm[] ] = $place( $step );
 		}
-		sort( $times );
-		self::say( sprintf( 'a placement on the kit of 2,000 parts, the first with nothing kept: %.1f ms, %d queries; the 30 after it: median %.1f ms, slowest %.1f ms, %d queries at most', $first, $cold, $times[15], max( $times ), max( $warm ) ) );
+		self::say( sprintf( 'a placement on the kit of 2,000 parts, the first with nothing kept: %.1f ms, %d queries; the 30 after it: median %.1f ms, slowest %.1f ms, %d queries at most', $first, $cold, self::median( $times ), max( $times ), max( $warm ) ) );
 		self::assertNull( $placing->place( $own, $ids['trucks'][0], 'abcdefabcdefabcdefabcdefabcdef34', new Placement( 0, 0, 215900, 0 ) ), 'a truck is no deck of the kit\'s' );
 		self::assertLessThanOrEqual( self::PLACING['cold'], $cold, 'A placement\'s queries, with nothing kept.' );
 		self::assertLessThanOrEqual( self::PLACING['warm'], max( $warm ), 'A placement\'s queries, in a drag.' );
