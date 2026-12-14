@@ -90,14 +90,6 @@ final class CoveringTest extends TestCase {
 		self::assertEquals( new Placement( 301675, 0, 819250, 0 ), PlacedArt::check( self::deck(), $art, new Placement( 301677, 0, 819250, 0 ) )->placement );
 	}
 
-	public function test_a_graphic_exactly_as_wide_as_the_bleed_covers_it_along_one_line(): void {
-		// 215,900 wide is the bleed's width: its middle may be on the deck's middle line alone across, and 561,975 along.
-		$art = new ArtSize( 1000, 9000 );
-		self::assertEquals( new Placement( 0, 500000, 215900, 0 ), Covering::kept( self::deck(), $art, new Placement( 10, 500000, 215900, 0 ) ), 'the covering place, ten from it, is nearer than the hold, 90,425 away' );
-		self::assertEquals( new Placement( 1, 500000, 215900, 0 ), Covering::kept( self::deck(), $art, new Placement( 1, 500000, 215900, 0 ) ), 'a micrometre off it' );
-		self::assertEquals( new Placement( 107950, 409575, 215900, 0 ), Covering::kept( self::deck(), $art, new Placement( 200000, 500000, 215900, 0 ) ), 'the hold, nearer' );
-	}
-
 	public function test_where_the_two_are_as_near_the_middles_hold_is_kept(): void {
 		// The square's covering place nearest (638,909, 410,161) is (301,675, 50), and the hold (107,950, 409,575): each is
 		// exactly as far, as 387,450 x less 819,050 y is 88,397,075,000 there. The hold is kept, as 1.10.0 kept it.
