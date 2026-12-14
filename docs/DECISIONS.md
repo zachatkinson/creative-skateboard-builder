@@ -1948,6 +1948,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3312 · The admin builds the 3D views, the Part specs groups and pairs, and the printing card's choices and bleed from the domain · 2026-12-14](#d-3312--the-admin-builds-the-3d-views-the-part-specs-groups-and-pairs-and-the-printing-cards-choices-and-bleed-from-the-domain--2026-12-14)
 - [D-3313 · The Build tab reads every term its Slots card names in one go · 2026-12-14](#d-3313--the-build-tab-reads-every-term-its-slots-card-names-in-one-go--2026-12-14)
 - [D-3314 · The Part specs panel's template prints its ID from PanelPlaces · 2026-12-14](#d-3314--the-part-specs-panels-template-prints-its-id-from-panelplaces--2026-12-14)
+- [D-3315 · The Part specs panel asks for a part's slots once a draw, and a page of variations together · 2026-12-14](#d-3315--the-part-specs-panel-asks-for-a-parts-slots-once-a-draw-and-a-page-of-variations-together--2026-12-14)
 
 ## The decisions
 
@@ -27241,5 +27242,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The template prints `PanelPlaces::PANEL` through `esc_attr()`, and the sweep refuses the ID written into the template. `PanelPlaces::PANEL` shipped in 1.9.0, so a template rendered against 1.10.0's class finds it (D-1559).
 
 **Tests.** `FindingPlaceTest::test_each_anchor_is_the_place_its_screen_draws`. Red before: "the template writes the panel's ID. Failed asserting that '<?php …' does not contain "id="cbuild_part_specs"".". Break: the literal written back: the same red. `PartSpecsPanelTest` and the other Part specs integration tests pass as before.
+
+**Status:** Accepted.
+
+### D-3315 · The Part specs panel asks for a part's slots once a draw, and a page of variations together · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-7 (minor; the verifier corrected the line to `PanelLookups.php:98`). `PanelLookups::slots()` asked the kits each time, and one draw of a part asks about five times (`Groups`, `Layer`, `DrawnNeeds` twice and `PartSpecsPanel`), each a product load through `WooPartSlots::slotsOf()`. A page of variations did not use `slotsOfEach()` (1.10.0), though the same class batches the sources' readings for that page.
+
+**Decision.** `slots()` keeps each part's slots until `forget()`, which a save calls. Where the kits port is also `Port\PartSlots`, as `WooKits` is, a variation's slots are asked with its siblings', in the batches of `TOGETHER` that `kept()` uses, through `slotsOfEach()`; otherwise one part through `slotsOf()`, as before. Only private members are added: `PanelLookups` is 1.7.0's (D-1351, D-1352), and `slotsOfEach()` is on 1.10.0's interface.
+
+**Tests.** `PanelLookupsTest::test_a_parts_slots_are_asked_once_until_a_save`. Red before: "Failed asserting that actual size 5 matches expected size 1.". `PartSpecsPanelTest::test_a_page_of_variations_asks_the_kits_for_their_slots_together_once`: after the first variation, its siblings and a part asked again cost no query. Red before: "a sibling, or a part asked again. Failed asserting that 5 is identical to 0.". Break: the batch left out, the memo kept: the same integration red.
 
 **Status:** Accepted.

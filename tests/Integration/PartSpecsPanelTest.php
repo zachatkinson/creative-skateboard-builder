@@ -936,4 +936,31 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertSame( 10, substr_count( $this->fields( $variation ), '<details' ) );
 		self::assertSame( 10, substr_count( $this->panel( $parent ), '<details' ) );
 	}
+
+	// The 1.11.0 audit's ALL-A-7 (D-3315): a page of variations asks the kits for their slots together, once.
+	public function test_a_page_of_variations_asks_the_kits_for_their_slots_together_once(): void {
+		[ $parent, $first ] = self::variable();
+		$ids                = array( $first->get_id() );
+		foreach ( array( '31', '32' ) as $price ) {
+			$variation = new \WC_Product_Variation();
+			$variation->set_parent_id( $parent->get_id() );
+			$variation->set_regular_price( $price );
+			$variation->save();
+			$ids[] = $variation->get_id();
+		}
+		KitFactory::kit( 'Slots' );
+		$lookups = new \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups( $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) );
+		$queries = static function ( int $id ) use ( $lookups ): int {
+			global $wpdb;
+			$before = $wpdb->num_queries;
+			$lookups->slots( $id );
+			return $wpdb->num_queries - $before;
+		};
+		wp_cache_flush();
+		self::assertGreaterThan( 0, $queries( $ids[0] ), 'the first asks' );
+		foreach ( array( $ids[1], $ids[2], $ids[0], $ids[1] ) as $id ) {
+			self::assertSame( 0, $queries( $id ), 'a sibling, or a part asked again' );
+		}
+	}
 }
+

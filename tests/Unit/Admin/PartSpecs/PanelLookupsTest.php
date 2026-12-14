@@ -89,6 +89,23 @@ final class PanelLookupsTest extends TestCase {
 		self::assertSame( 1, $this->kits->read );
 	}
 
+	// The 1.11.0 audit's ALL-A-7 (D-3315): one draw asks for a part's slots about five times; the kits are asked once
+	// a part until a save.
+	public function test_a_parts_slots_are_asked_once_until_a_save(): void {
+		$kit = self::kit();
+		$this->kits->add( 9, $kit, array() );
+		$this->kits->slotsOf[7] = array( 'deck' );
+		$lookups                = $this->lookups();
+		foreach ( range( 1, 5 ) as $time ) {
+			self::assertSame( array( 'deck' ), $lookups->slots( 7 ), 'time ' . $time );
+		}
+		self::assertCount( 1, $this->kits->slotsAsked );
+		$this->kits->slotsOf[7] = array( 'grip' );
+		$lookups->forget();
+		self::assertSame( array( 'grip' ), $lookups->slots( 7 ), 'a save may move the part' );
+		self::assertCount( 2, $this->kits->slotsAsked );
+	}
+
 	public function test_a_part_is_in_sets_where_a_slot_it_fits_takes_more_than_one(): void {
 		$this->kits->add( 9, self::kit(), array() );
 		$lookups = $this->lookups();

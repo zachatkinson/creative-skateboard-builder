@@ -5,3 +5,4 @@
 ### Changed
 
 - The Build tab reads every category, brand and attribute value its slots name in one query, where a slot's single term asked one of its own: seven slots naming three terms each ask 16 queries, not 36 (the 1.11.0 audit's ALL-A-6, D-3313).
+- The Part specs panel asks for a part's slots once a draw, where it asked five times, and a page of variations asks for theirs together (the 1.11.0 audit's ALL-A-7, D-3315).
