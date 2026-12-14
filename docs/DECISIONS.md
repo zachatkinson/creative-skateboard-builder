@@ -1960,6 +1960,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3402 · The upload's sentence after the status, and the specs command's summaries, are joined as the language joins sentences · 2026-12-14](#d-3402--the-uploads-sentence-after-the-status-and-the-specs-commands-summaries-are-joined-as-the-language-joins-sentences--2026-12-14)
 - [D-3403 · What is left of a line to refund is added up in LineRefund::owed() alone · 2026-12-14](#d-3403--what-is-left-of-a-line-to-refund-is-added-up-in-linerefundowed-alone--2026-12-14)
 - [D-3404 · The graphics' walk asks GraphicFileNames for the folder, and one class says which of its files are old · 2026-12-14](#d-3404--the-graphics-walk-asks-graphicfilenames-for-the-folder-and-one-class-says-which-of-its-files-are-old--2026-12-14)
+- [D-3406 · A step's search box is named by the step's label, as its legend and the review's Change are · 2026-12-14](#d-3406--a-steps-search-box-is-named-by-the-steps-label-as-its-legend-and-the-reviews-change-are--2026-12-14)
 
 ## The decisions
 
@@ -27389,5 +27390,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The walk takes `GraphicFileNames` in its constructor and calls `folder()`, which 1.10.0's copy of that class has too. The old-file test is `Adapter\OldGraphicFile::is()`, a class of its own new in 1.11.0, since `GraphicFolder` and `GraphicFolderWalk` are shipped classes and may gain no static member (D-1351); both ask it. `PreviousContainerTest` holds that 1.10.0's container still builds the walk with its new constructor (D-1450).
 
 **Tests.** Two `OneReaderTest` cases: the folder found by `UploadsFolder::of( Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER` in `GraphicFileNames.php` alone (the must-use file `NetworkFile` writes is code as text, and is left out by the pattern), and `getMTime()` in `src/Adapter` in `OldGraphicFile.php` alone. Red before: "+'src/Adapter/GraphicFolderWalk.php'" and "+'src/Adapter/GraphicFolder.php', +'src/Adapter/GraphicFolderWalk.php'" at `OneReaderTest.php:40`. `GraphicKeepingTest` holds the purge's behaviour.
+
+**Status:** Accepted.
+
+### D-3406 · A step's search box is named by the step's label, as its legend and the review's Change are · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-12. `ShelfView` named the search box by the slot's key alone, "Search decks" and the rest, so a kit that calls its deck step "Boards" searched "decks", while the step's legend, Next, Back and the review's Change (`ReviewRows::change()`, "Change %s") use the label the kit gives it.
+
+**Decision.** "Search %s", with the step's label through `NameWords::inSentence()`, as "Change %s" is; "Search parts" where there is no step. The plugin's own plural wording per kind goes: a deck step labelled Deck searches "deck", as its review line says "Change deck". `ShelfView::shelf()` takes the label as a sixth argument with a default, so 1.10.0's `StepView`, which a request begun on it still runs, calls it as before and gets "Search parts" for that request alone (D-1614). The press fixtures are written again (`CBUILD_WRITE_PRESSES=1`), and the store's test reads them green.
+
+**Tests.** `BuilderViewTest::test_each_step_asks_and_searches_in_its_own_words`: the trucks step labelled "Truck set" searches "truck set", Grip "grip", Stickers "stickers". Red before: "-'Search truck set' +'Search trucks'".
 
 **Status:** Accepted.
