@@ -26,19 +26,6 @@ function cbuild_po_name( string $key ): string {
 	return '"' . $id . '"' . ( '' === $ctx ? '' : ' (context "' . $ctx . '")' );
 }
 
-/**
- * The placeholders of a string, as a sorted list (`%s`, `%1$s`, `%d`; `%%` is not one).
- *
- * @param string $text The text.
- * @return string[]
- */
-function cbuild_placeholders( string $text ): array {
-	preg_match_all( '/%(?:\d+\$)?[sdfF]/', str_replace( '%%', '', $text ), $m );
-	$found = $m[0];
-	sort( $found );
-	return $found;
-}
-
 [ , $cbuild_fresh, $cbuild_pot ] = $argv + array( '', '', '' );
 // Composer runs the script without a shell's globbing rules, so a pattern that matches no file (no translation yet)
 // arrives as written and is dropped.

@@ -1961,6 +1961,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3355 · The make-pot command, the JavaScript's scope and the domain's PHPUnit run are each written once · 2026-12-14](#d-3355--the-make-pot-command-the-javascripts-scope-and-the-domains-phpunit-run-are-each-written-once--2026-12-14)
 - [D-3360 · The merge drivers' functions under unit tests, and the .po driver's reader named its own · 2026-12-14](#d-3360--the-merge-drivers-functions-under-unit-tests-and-the-po-drivers-reader-named-its-own--2026-12-14)
 - [D-3361 · The changelog's assembly refuses a malformed version or date, and an [Unreleased] body under an unknown heading · 2026-12-14](#d-3361--the-changelogs-assembly-refuses-a-malformed-version-or-date-and-an-unreleased-body-under-an-unknown-heading--2026-12-14)
+- [D-3362 · The i18n check reads every printf placeholder · 2026-12-14](#d-3362--the-i18n-check-reads-every-printf-placeholder--2026-12-14)
 
 ## The decisions
 
@@ -27399,5 +27400,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `cbuild_changelog_refusal()` refuses a version not `x.y.z`, a date not a real day written `YYYY-MM-DD`, and an [Unreleased] body with a `###` heading the fragments' own check would refuse. The tool says why and writes nothing, the fragments kept. A body of plain text with no heading still becomes the preface, as before.
 
 **Tests.** `tests/Unit/Tools/ChangelogAssembleTest.php`, running the tool on a copy in a folder of its own. Red before: "test_a_date_written_another_way_is_refused_and_nothing_is_changed: Failed asserting that 0 is identical to 1." and the same for the unknown heading.
+
+**Status:** Accepted.
+
+### D-3362 · The i18n check reads every printf placeholder · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-8. `tools/i18n-check.php` compared a source's placeholders with each translated form's by `/%(?:\d+\$)?[sdfF]/`, which misses `%.1f`, `%1$.2f`, `%u`, `%x` and `%05d`: a translation that dropped a precision or changed one of those passed. No string in the POT has one today.
+
+**Decision.** `cbuild_placeholders()` moves to `tools/i18n-lib.php`, so a unit test reads it, and reads a conversion with its argument number, flags (`-+0#`), padding (`'c`), width and precision, for every printf conversion. A space is not read as a flag: a French "10 % sur" would read as a placeholder. On the committed POT and fr_CA the check passes as before.
+
+**Tests.** `tests/Unit/Tools/PlaceholdersTest.php`. Red before: "test_a_precision_a_width_a_flag_and_the_other_conversions_are_read: Failed asserting that two arrays are identical. -'%.1f' +[]".
 
 **Status:** Accepted.
