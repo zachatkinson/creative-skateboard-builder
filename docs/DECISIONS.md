@@ -70,6 +70,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2112 · The graphics' five settings are a card of the settings screen, checked by the domain and given to the editor as an addition · 2026-12-06](#d-2112--the-graphics-five-settings-are-a-card-of-the-settings-screen-checked-by-the-domain-and-given-to-the-editor-as-an-addition--2026-12-06)
 - [D-2113 · The settings option is written in one place, after the schema checks it · 2026-12-06](#d-2113--the-settings-option-is-written-in-one-place-after-the-schema-checks-it--2026-12-06)
 - [D-2120 · Milestone 19 is trimmed: fast-check and the OpenSSF silver practices move to milestone 20 · 2026-12-06](#d-2120--milestone-19-is-trimmed-fast-check-and-the-openssf-silver-practices-move-to-milestone-20--2026-12-06)
+- [D-3460 · CLAUDE.md takes lane I's catch-up diff and this lane's gates and tools · 2026-12-14](#d-3460--claudemd-takes-lane-is-catch-up-diff-and-this-lanes-gates-and-tools--2026-12-14)
 
 ### Architecture
 
@@ -27785,6 +27786,16 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** `tools/upgrade/capture.mjs`'s `keepFailed()` keeps the picture, on CBUILD_CAPTURE_TIMEOUT, and the HTML, and says where, or that the picture was not kept and why. Both scripts call it. The splitters keep their own keys, a class's name and a spec's path, as each suite's reports name them; a self-test gives both the same eight files and weights, with ties, a file not weighed and a weight at the median, and compares their plans. Their name-order tie-break differs on mixed case (PHP's byte order against `localeCompare()`), which no class or spec name of the suites meets; the case uses names in one case.
 
 **Tests.** `tools/site-tools-selftest.sh`: screens.mjs on the busy page, with a 500 ms wait for its picture. Red before: "FAILED: screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)". And the two plans compared; with e2e-shards.mjs's name order reversed in a copy, its plan put EchoTest in shard 1 where the PHP plan puts DeltaTest, so the case fails on a drift.
+
+**Status:** Accepted.
+
+### D-3460 · CLAUDE.md takes lane I's catch-up diff and this lane's gates and tools · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-M-4, ALL-M-10, ALL-M-11 and ALL-M-12 found CLAUDE.md behind the tree: "Continue the numbering from D-020", gates 16, 21, 22, 23, 32 and 45 missing from the gates list, the manual CI run's `all` job and its passed-code marker (D-3223) unmentioned, the browser shards' weigh (D-3350) and the editor's budget line (D-2157) left out. Lane I wrote the diff and left it, since CLAUDE.md is Zach's. Zach approved it on 14 December, with the lines this lane's own work adds.
+
+**Decision.** CLAUDE.md takes lane I's diff as written, checked line by line against the tree first, and this lane's lines: gate 46 (D-3467) in the gates list, slevomat's three sniffs on the lint line (D-3464) and the duplication lists' ratchet on the check line (D-3468). The sites' PHP checked on every request (D-3465) and gate 24's second shape (D-3471) come with their own commits.
+
+**Tests.** None: a document. Gate 31 holds every path it names to the tree.
 
 **Status:** Accepted.
 
