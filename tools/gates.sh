@@ -81,6 +81,20 @@ ts_comment='^[^:]+:[0-9]+:\s*(\*|//|/\*)'
 # change of documents alone, which CI's paths-ignore and a docs-only commit otherwise leave unchecked (CI-2, D-2864).
 # Unset, every gate runs.
 gates_only="${CBUILD_GATES_ONLY:-}"
+# A scanner's findings into $hits. Each scanner prints its findings and exits 0, so any other exit is a check that did
+# not run: the gate says so and fails, and the gates after it still run, as gate 44 does (the 1.11.0 audit's ALL-I2-2,
+# D-3367). A bare `hits="$(php ...)"` stopped the whole run at a dead php, with no gate named.
+#   scanned <gate> <command...>; returns 1 where it could not be checked.
+scanned() {
+	local gate="$1" code=0
+	shift
+	hits="$("$@")" || code=$?
+	if [ "$code" -ne 0 ]; then
+		echo "Gate ${gate}: could not be checked: ${1} ${2##*/} exited ${code}."; status=1
+		hits=""
+		return 1
+	fi
+}
 if [ "$gates_only" = docs ]; then gates_only='21 31 36 40 43 44'; fi
 gate() {
 	[ -n "$gates_only" ] || return 0
@@ -167,7 +181,7 @@ fi
 # 11. No words in the domain: it answers in codes and values, never in a sentence (tools/gate-domain-strings.php).
 if gate 11; then
 	if [ -d src/Domain ]; then
-		hits="$(php "$tools/gate-domain-strings.php" src/Domain)"
+		scanned 11 php "$tools/gate-domain-strings.php" src/Domain || true
 		if [ -n "$hits" ]; then
 			echo "Gate 11: a string with words in src/Domain:"; echo "$hits"; status=1
 		fi
@@ -189,7 +203,7 @@ fi
 #     direct-access guard (tools/gate-domain-declares.php; D-063).
 if gate 13; then
 	if [ -d src/Domain ]; then
-		hits="$(php "$tools/gate-domain-declares.php" src/Domain)"
+		scanned 13 php "$tools/gate-domain-declares.php" src/Domain || true
 		if [ -n "$hits" ]; then
 			echo "Gate 13: a statement that runs at the top of a file in src/Domain:"; echo "$hits"; status=1
 		fi
@@ -482,7 +496,7 @@ if gate 27; then
 	if [ -d src ]; then
 		whole=0
 		if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then whole=1; fi
-		hits="$(CBUILD_SIZE_WHOLE="$whole" php "$tools/gate-size.php" src "$tools/size-allowed.txt")"
+		CBUILD_SIZE_WHOLE="$whole" scanned 27 php "$tools/gate-size.php" src "$tools/size-allowed.txt" || true
 		if [ -n "$hits" ]; then
 			echo "Gate 27: a class over 600 lines or a method over 60, or tools/size-allowed.txt out of step with src/:"; echo "$hits"; status=1
 		fi
@@ -570,7 +584,7 @@ if gate 31; then
 		else
 			cited_from="$(find . -type f ! -path './.git/*' | sed 's|^\./||')"
 		fi
-		hits="$(php "$tools/gate-security-cites.php" ${security_docs[@]+"${security_docs[@]}"} --living ${living_docs[@]+"${living_docs[@]}"} <<<"$cited_from")"
+		scanned 31 php "$tools/gate-security-cites.php" ${security_docs[@]+"${security_docs[@]}"} --living ${living_docs[@]+"${living_docs[@]}"} <<<"$cited_from" || true
 		if [ -n "$hits" ]; then
 			echo "Gate 31: a document cites something that is no longer there, or SECURITY.md a line; cite the path, class, method or constant where it is now:"; echo "$hits"; status=1
 		fi
@@ -584,7 +598,8 @@ fi
 # GitHub can't be asked, offline or signed out, the gate says so and passes, but not under CI, which gives gh its token.
 if gate 32; then
 	if [ -d tests ]; then
-		quarantines="$(php "$tools/gate-exempts.php" tests)"
+		scanned 32 php "$tools/gate-exempts.php" tests || true
+		quarantines="$hits"
 		if [ -n "$quarantines" ]; then
 			read -ra gh_cli <<<"${CBUILD_GH:-gh}"
 			hits=""

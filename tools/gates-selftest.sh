@@ -131,6 +131,21 @@ if [ "$code" -eq 0 ] || ! grep -q '^Gate 44: docs/DECISIONS.md could not be chec
 	echo "Gates self-test: gate 44 passed a check of the decisions that could not run."; status=1
 fi
 count=$((count + 1))
+# Each scanner a gate runs through php, dead as a php fatal leaves it (exit 255): the gate names itself as not checked
+# and fails, and the gates after it still run, here gate 44 (ALL-I2-2, D-3367).
+printf '#!/usr/bin/env bash\nexit 255\n' > "$gh_stub/bin/php"
+mkdir -p "$root/src/Domain" "$root/tests"
+printf '# Security\n' > "$root/docs/SECURITY.md"
+for scanner in 11 13 27 31 32; do
+	code=0
+	out="$(PATH="$gh_stub/bin:$PATH" CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY="$scanner 44" bash "$tools/gates.sh" 2>&1)" || code=$?
+	if [ "$code" -eq 0 ] || ! grep -q "^Gate ${scanner}: could not be checked: php gate-[a-z-]*\.php exited 255\.$" <<<"$out" || ! grep -q '^Gate 44: ' <<<"$out"; then
+		echo "Gates self-test: gate ${scanner}'s dead php did not name the gate and go on to gate 44:"; echo "$out"; status=1
+	fi
+	count=$((count + 1))
+done
+rm -f "$root/docs/SECURITY.md"
+printf '#!/usr/bin/env bash\nexit 2\n' > "$gh_stub/bin/php"
 # CBUILD_GATES_ONLY takes several gates, as the documents' own (docs.yml and the pre-commit hook, CI-2, D-2864): a
 # snippet one of them rejects is rejected, and a gate left out of the list does not run.
 printf '# Decisions\n\n## Index\n\n- [D-1 · One](#d-1)\n\n## The decisions\n\n### D-1 · One\n\n### D-1 · One again\n' > "$root/docs/DECISIONS.md"

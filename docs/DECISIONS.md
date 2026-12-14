@@ -1965,6 +1965,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3363 · The inline stylesheets' minifier leaves a quoted string as written · 2026-12-14](#d-3363--the-inline-stylesheets-minifier-leaves-a-quoted-string-as-written--2026-12-14)
 - [D-3364 · The browser map follows every interface, and its refresh finds its run by GitHub's numbers · 2026-12-14](#d-3364--the-browser-map-follows-every-interface-and-its-refresh-finds-its-run-by-githubs-numbers--2026-12-14)
 - [D-3366 · Gate 9 holds a job whose token can write, not only one that names a secret · 2026-12-14](#d-3366--gate-9-holds-a-job-whose-token-can-write-not-only-one-that-names-a-secret--2026-12-14)
+- [D-3367 · A gate whose scanner dies says so, and the gates after it still run · 2026-12-14](#d-3367--a-gate-whose-scanner-dies-says-so-and-the-gates-after-it-still-run--2026-12-14)
 
 ## The decisions
 
@@ -27443,5 +27444,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A job holds the token where it names a secret (as before), where its own `permissions:` grant a write scope (`: write` or `write-all`), or where it names `github.token` and the workflow's permissions grant one. `github.token` under read scopes alone is not held: it can write nothing, and holding it would refuse the ci job's `sed` and `case`. The attest job holds `id-token: write` and `attestations: write` on purpose (D-299's signed provenance), so `actions/attest` joins `actions/download-artifact` as an action a holding job may use; it runs nothing of the repository's. The real release.yml passes as before.
 
 **Tests.** Three gates-selftest fixtures: `9-write-token-beside-a-script` (a job's `contents: write` with `github.token` and `php`), `9-workflow-write-token-beside-a-script` (the workflow's `contents: write`, `npm ci`) and `9-write-scope-beside-an-action` (`id-token: write` beside a checkout and a build). Red before: "Gates self-test: gate 9 did not reject 9-workflow-write-token-beside-a-script.yml." and the same for the other two.
+
+**Status:** Accepted.
+
+### D-3367 · A gate whose scanner dies says so, and the gates after it still run · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-2. Gates 11, 13, 27, 31 and 32 read their php scanner's output as a bare `hits="$(php ...)"` under `set -euo pipefail`. A scanner that died (a PHP fatal, exit 255) stopped gates.sh at that line: the run failed closed, but no `Gate N:` line named the gate, and every later gate went unrun, its findings hidden until the next run. Gate 44 already had the shape (D-2864).
+
+**Decision.** One function, `scanned <gate> <command…>`, runs a scanner into `$hits`. Each scanner prints its findings and exits 0, so any other exit is a check that did not run: the gate says "could not be checked: php gate-….php exited N", fails, and the run goes on to the next gate. The five gates call it.
+
+**Tests.** `tools/gates-selftest.sh`: for each of the five, a php that exits 255, with gate 44 after it. Red before: "Gates self-test: gate 11's dead php did not name the gate and go on to gate 44:" and the same for 13, 27, 31 and 32.
 
 **Status:** Accepted.
