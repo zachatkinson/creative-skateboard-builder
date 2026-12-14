@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use Throwable;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -287,7 +288,7 @@ final class BuilderPage {
 	private static function failed( string $title, string $why ): string {
 		$html  = '' === $title ? '' : '<h1 class="cbuild__title">' . esc_html( $title ) . '</h1>';
 		$html .= '<p class="cbuild-failed">' . esc_html__( 'This builder isn\'t available right now.', 'creative-skateboard-builder' ) . '</p>';
-		if ( current_user_can( 'manage_woocommerce' ) ) {
+		if ( StaffCapability::held() ) {
 			// A signed-in page is not served from a page cache, so no visitor is shown this.
 			/* translators: %s: why the builder could not be shown, as the error said it. */
 			$html .= '<p class="cbuild-failed__why">' . esc_html( sprintf( __( 'Shown to shop managers only: %s', 'creative-skateboard-builder' ), $why ) ) . '</p>';

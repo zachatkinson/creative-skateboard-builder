@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install\Migrations;
 
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -33,6 +35,6 @@ final class InlineRule {
 		if ( isset( $GLOBALS['pagenow'] ) && 'admin-post.php' === $GLOBALS['pagenow'] ) {
 			return false;
 		}
-		return current_user_can( 'manage_woocommerce' );
+		return StaffCapability::held();
 	}
 }

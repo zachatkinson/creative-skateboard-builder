@@ -1919,6 +1919,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3222 · The width press's cost is the fold's own work; nothing in the script is cut for it · 2026-12-14](#d-3222--the-width-presss-cost-is-the-folds-own-work-nothing-in-the-script-is-cut-for-it--2026-12-14)
 - [D-3223 · A manual CI run of every job leaves the passed-code marker · 2026-12-14](#d-3223--a-manual-ci-run-of-every-job-leaves-the-passed-code-marker--2026-12-14)
 - [D-3224 · PrintMemory asks an unturned graphic's lower figure, said in the nine-byte pixels the room counts · 2026-12-14](#d-3224--printmemory-asks-an-unturned-graphics-lower-figure-said-in-the-nine-byte-pixels-the-room-counts--2026-12-14)
+- [D-3225 · The shop manager's capability is asked in one place, Support\StaffCapability · 2026-12-14](#d-3225--the-shop-managers-capability-is-asked-in-one-place-supportstaffcapability--2026-12-14)
 
 ## The decisions
 
@@ -26862,5 +26863,15 @@ This amends D-2774's row for 21.
 **Decision.** `pixels()` keeps its signature and unit. Where the turn is a whole number of turns (0 or 360), it gives D-3061's measured bound in bytes, the original and the sheet at five bytes a pixel or the sheet and the PNG writer's three more, whichever is more, divided by nine and rounded up; so the room's check and the note both read the lower figure with no new member. A turned graphic asks as before: the original, the placed copy, the turned box and the sheet at nine bytes each. The five and three are `PrintMemory`'s private constants, the figures `GraphicPrintBenchmarkTest` already held the rise to. For the benchmark's 30-megapixel photo on the 8.5 by 32.5 in deck it asks 267 MB at 300 DPI and 788 MB at 600 DPI, where it asked 693 MB and 1,998 MB; a 256 MB shop is still refused at both.
 
 **Tests.** `PrintMemoryTest`: an unturned graphic (none and a full turn) needs the original and the sheet, or the sheet and the writer's rows, each side of the `max`; the benchmark's files ask 267 MB and 788 MB. Red on the old code: "Failed asserting that 58795625 is identical to 25439237", "Failed asserting that 591 is identical to 267". Break: five bytes as four, "Failed asserting that 213 is identical to 267". `GraphicPrintBenchmarkTest` now holds the ask to the images GD holds, rounded up, and the rise inside it: on lane 1 on 14 December at a load of 5 to 7, the 300 DPI file rose 240.9 MB of the 267 asked in 3,137 ms, the 600 DPI file 768.1 MB of the 788 asked in 9,328 ms.
+
+**Status:** Accepted.
+
+### D-3225 · The shop manager's capability is asked in one place, Support\StaffCapability · 2026-12-14
+
+**Context.** The 1.10.0 audit's ALL-G-7: `current_user_can( 'manage_woocommerce' )` was written in nine places beside `Admin\Capability::held()`, which the Adapter, Install and Support layers may not reach (deptrac), and `Health\NameKeyAction` restated `Admin\PostedAction`'s capability and nonce checks.
+
+**Decision.** `Support\StaffCapability::held()` (@since 1.11.0) asks it, written out once, as Plugin Check reads the capability a call names (D-2346); every layer may reach Support. `Admin\Capability::held()` asks it, and the abilities, the state route, the builder page, the ticket page, the graphic owners' adapter, the inline migrations' rule and `NameKeyAction` ask it in place of the literal. The two places that hand WordPress the capability's name rather than ask it, the menu's `add_submenu_page()` and the private post types' capabilities, keep it written out for the same reason. `NameKeyAction` keeps its own nonce check: it is an `admin-post.php` action with no `cbuild_action` field, and its refusal sends the shop back to Site Health in its own words, where `PostedAction`'s `check_admin_referer()` would die with WordPress's generic message; what it restated, the capability, it now asks of the one place.
+
+**Tests.** `StaffCapabilityTest`: no file of `src/` or `templates/` but `StaffCapability` asks the capability by name. Red: the nine files listed. Break: the literal written back in `WooGraphicOwners::isStaff()`, "+ 0 => 'src/Adapter/WooGraphicOwners.php'". `PostedActionTest`'s list of the Admin files that name it is `BuilderHooks.php` alone now.
 
 **Status:** Accepted.

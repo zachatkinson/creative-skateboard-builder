@@ -63,8 +63,9 @@ final class PostedActionTest extends TestCase {
 			}
 		}
 		sort( $naming );
-		// The menu's own argument stays written out: Plugin Check reads the capability a page is added with.
-		self::assertSame( array( 'BuilderHooks.php', 'Capability.php' ), $naming );
+		// The menu's own argument stays written out: Plugin Check reads the capability a page is added with. The
+		// capability asked is written once, in `Support\StaffCapability`, which `Capability::held()` asks (ALL-G-7).
+		self::assertSame( array( 'BuilderHooks.php' ), $naming );
 		self::assertSame( 1, substr_count( self::code()['BuilderHooks.php'], "'manage_woocommerce'" ) );
 	}
 }

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -65,6 +66,6 @@ final class WooGraphicOwners implements GraphicOwners {
 	 * @since 1.9.0
 	 */
 	public function isStaff(): bool {
-		return current_user_can( 'manage_woocommerce' );
+		return StaffCapability::held();
 	}
 }

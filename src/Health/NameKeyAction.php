@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Health;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Service\NameKeyHolds;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -49,7 +50,7 @@ final class NameKeyAction {
 	 * @since 1.10.0
 	 */
 	public function adopt(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! StaffCapability::held() ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to change the key shoppers\' graphics are named by.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
 		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
