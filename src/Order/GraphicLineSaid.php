@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
@@ -61,7 +62,7 @@ final class GraphicLineSaid {
 		if ( in_array( Options::ORDER_ROLE, $keys, true ) ) {
 			return $listed;
 		}
-		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days(), $review->byHand );
+		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days(), $review->byHand, PaidBackLine::of( $item ) instanceof PaidBack );
 		$listed[ GraphicLineKeys::LINE ] = (object) array(
 			'key'           => ProofWords::own(),
 			'value'         => $said,

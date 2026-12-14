@@ -4,4 +4,6 @@
 
 ### Fixed
 
+- Where the payment method can't send a refused graphic's refund, the refusal records no refund, so WooCommerce shows no refund and sends no refund email while nothing has been paid back. Once staff have paid the shopper back, Mark as paid back in the Your own graphic box records the deck's refund then, and the box and the assembly ticket say "Paid back on" with the date, kept on the deck's line under `_cbuild_graphic_paid_back` (#330, #331, D-3252).
+
 - A refused graphic's blank deck goes back in stock at every refusal, whether the payment method refunds it, the shop pays it back by hand or the order isn't paid yet, as WooCommerce's own refund does with "Restock refunded items" ticked (#345, D-3251).

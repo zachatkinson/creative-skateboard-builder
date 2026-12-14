@@ -242,16 +242,20 @@ final class GraphicApprovalTest extends TestCase {
 	}
 
 	public function test_a_refusal_whose_refund_the_payment_method_cant_send_is_kept_as_paid_back_by_hand(): void {
-		// Walkthrough D-7 (D-2826): a cheque's refund is recorded, and staff pay it back.
+		// Walkthrough D-7 (D-2826): staff pay a cheque's deck back. From 1.11.0 no refund is recorded at the refusal, so
+		// WooCommerce's row and its email wait for the money; staff are told to mark it paid back (#330, D-3176).
 		$this->reviews->sends = false;
 		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
-		self::assertCount( 1, $this->reviews->refunds );
+		self::assertSame( array(), $this->reviews->refunds, 'no refund recorded while nothing has moved' );
 		self::assertSame( array( true, true ), array( $this->review()->refunded, $this->review()->byHand ) );
+		self::assertSame( array( array( self::ORDER, self::BY_HAND, false ) ), $this->reviews->notes, 'staff are told, and not the shopper' );
 	}
 
 	public function test_a_refusal_whose_refund_the_payment_method_sends_is_not_by_hand(): void {
 		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
 		self::assertSame( array( true, false ), array( $this->review()->refunded, $this->review()->byHand ) );
+		self::assertCount( 1, $this->reviews->refunds, 'the refund is sent at the refusal, as before (D-3176)' );
+		self::assertSame( array(), $this->reviews->notes );
 	}
 
 	public function test_how_a_refusal_would_pay_the_deck_back_is_asked_before_it(): void {

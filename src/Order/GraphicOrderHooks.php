@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
 use CreativeBranding\SkateboardBuilder\Service\GraphicTaken;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
@@ -65,6 +66,29 @@ final class GraphicOrderHooks implements Hookable {
 	}
 
 	/**
+	 * Marks a refused deck paid back when the order's refund settles it, from 1.11.0, given by the container through
+	 * `withPayBack()` (D-3252). Without it a refund marks nothing.
+	 *
+	 * @var (Closure(): GraphicPayBack)|null
+	 */
+	private ?Closure $payBack = null;
+
+	/**
+	 * These hooks, with a refund made on the order screen, or through the REST API, in place of Mark as paid back
+	 * marking a refused deck the shop owed by hand, so the box and the ticket stop asking (#330, #331, D-3252). Here,
+	 * not on a hookable of its own, as the order's life touching the deck's line, and inside the boot's ceiling (D-2498).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param Closure(): GraphicPayBack $payBack Marks a line paid back, asked only on a refund.
+	 */
+	public function withPayBack( Closure $payBack ): self {
+		$hooks          = clone $this;
+		$hooks->payBack = $payBack;
+		return $hooks;
+	}
+
+	/**
 	 * Attach hooks.
 	 *
 	 * @since 1.10.0
@@ -78,6 +102,24 @@ final class GraphicOrderHooks implements Hookable {
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'hold' ), 20, 1 );
 		// includes/class-wc-order.php:480, once the order is saved in its new status (D-2448, D-2507).
 		add_action( 'woocommerce_order_status_changed', array( $this, 'changed' ), 10, 3 );
+		if ( null !== $this->payBack ) {
+			// includes/wc-order-functions.php:763 in WooCommerce 11.3.1, once a refund is made and saved (D-3252).
+			add_action( 'woocommerce_order_refunded', array( $this, 'refunded' ), 10, 2 );
+		}
+	}
+
+	/**
+	 * An order was refunded.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $order  The order's ID.
+	 * @param mixed $refund The refund's ID.
+	 */
+	public function refunded( mixed $order, mixed $refund = 0 ): void {
+		if ( null !== $this->payBack && is_numeric( $order ) && is_numeric( $refund ) ) {
+			( $this->payBack )()->settled( (int) $order, (int) $refund, get_current_user_id() );
+		}
 	}
 
 	/**

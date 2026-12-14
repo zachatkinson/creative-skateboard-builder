@@ -2,7 +2,8 @@
 /**
  * The order screen's Your own graphic box (spec: Proof, rights, approval and the print file (A3); D-2206): for each deck
  * with the shopper's own graphic, the proof as the shopper confirmed it, the original, where its review stands, and the
- * controls to approve it, or refuse it with a reason, which refunds the deck; once approved, the print file. The box sits
+ * controls to approve it, or refuse it with a reason, which refunds the deck; once approved, the print file; once
+ * refused and owed by hand, Mark as paid back (D-3176). The box sits
  * inside the order's own form, where a form cannot nest, so its controls name their forms, which order-graphic-forms.php
  * prints after the order's form (D-2208).
  *
@@ -76,6 +77,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<?php endforeach; ?>
 						</select>
 						<button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-refuse' ); ?>" id="<?php echo esc_attr( $cbuild_id . '-refuse-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-refuse-button ' . $cbuild_id ); ?>" name="decision" value="refuse"><?php echo esc_html( (string) $cbuild_line['refuse'] ); ?></button>
+					</p>
+				<?php endif; ?>
+				<?php if ( ! empty( $cbuild_line['owed'] ) ) : ?>
+					<?php // Once staff have paid the shopper back, the refund is recorded (#330, #331, D-3176). ?>
+					<p>
+						<button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-paid_back' ); ?>" id="<?php echo esc_attr( $cbuild_id . '-paid_back-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-paid_back-button ' . $cbuild_id ); ?>" name="decision" value="paid_back"><?php esc_html_e( 'Mark as paid back', 'creative-skateboard-builder' ); ?></button>
+						<span class="description"><?php esc_html_e( 'Press it once you have paid the shopper back for the deck. It records the deck\'s refund in WooCommerce.', 'creative-skateboard-builder' ); ?></span>
 					</p>
 				<?php endif; ?>
 				<?php if ( $cbuild_line['printable'] ) : ?>

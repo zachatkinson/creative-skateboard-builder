@@ -11,12 +11,15 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
+use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
 
@@ -26,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Each action is a form or a link to admin-post.php, with a nonce for the order's line and `edit_shop_orders` checked
- * (D-2206). A decision taken is noted on the order for staff, and announced to other plugins, whose actions the
+ * (D-2206); from 1.11.0 Mark as paid back is one more, on the same terms (D-3252). A decision taken is noted on the order for staff, and announced to other plugins, whose actions the
  * graphic's emails tell the shopper by (D-2510):
  * `cbuild_graphic_approved` and `cbuild_graphic_refused`. The answer goes back to the order, which says how it went.
  *
@@ -67,6 +70,27 @@ final class GraphicReviewActions {
 	 * @param Closure(): PrintTerms      $terms    The shop's printing settings.
 	 */
 	public function __construct( private Closure $approval, private Closure $reviews, private Closure $files, private Closure $terms ) {}
+
+	/**
+	 * Marks a refusal paid back by hand, from 1.11.0, given by the container through `withPayBack()` (#330, #331,
+	 * D-3252). Without it the mark is refused as missing.
+	 *
+	 * @var (Closure(): GraphicPayBack)|null
+	 */
+	private ?Closure $payBack = null;
+
+	/**
+	 * These actions, with Mark as paid back (#330, #331, D-3176).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param Closure(): GraphicPayBack $payBack Marks a refusal paid back, asked only on a press.
+	 */
+	public function withPayBack( Closure $payBack ): self {
+		$actions          = clone $this;
+		$actions->payBack = $payBack;
+		return $actions;
+	}
 
 	/**
 	 * The nonce's action for one of an order's lines.
@@ -172,13 +196,16 @@ final class GraphicReviewActions {
 	/**
 	 * Take a decision: the reason it was not taken, or null.
 	 *
-	 * @param string       $decision `approve`, `refuse` or `again`.
+	 * @param string       $decision `approve`, `refuse`, `again` or, from 1.11.0, `paid_back`.
 	 * @param int          $order    The order's ID.
 	 * @param int          $item     The line's ID.
 	 * @param string       $reason   The reason chosen, as kept, for a refusal.
 	 * @param list<string> $reasons  The reasons offered, as kept.
 	 */
-	private function taken( string $decision, int $order, int $item, string $reason, array $reasons ): ?ReviewRefusal {
+	private function taken( string $decision, int $order, int $item, string $reason, array $reasons ): ReviewRefusal|PayBackRefusal|null {
+		if ( 'paid_back' === $decision ) {
+			return null === $this->payBack ? PayBackRefusal::Missing : ( $this->payBack )()->mark( $order, $item, get_current_user_id(), PaidBackWords::note(), PaidBackWords::failed() );
+		}
 		$approval = ( $this->approval )();
 		return match ( $decision ) {
 			'approve' => $approval->approve( $order, $item, get_current_user_id() ),

@@ -297,7 +297,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$deck = self::line( $order, 'deck' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ), true, true )?->toArray() );
 		$deck->save();
-		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.';
+		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back.';
 		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
 			self::assertStringContainsString( $staff, self::words( $html ), 'the ' . $where );
 			self::assertStringNotContainsString( 'the deck refunded', self::words( $html ), 'the ' . $where );
@@ -319,6 +319,19 @@ final class GraphicBuildShownTest extends CartTestCase {
 			self::assertStringContainsString( $shopper, $words, $where );
 			self::assertStringNotContainsString( 'has refunded the deck', $words, $where );
 		}
+		// #331 (D-3176): once staff mark it paid back, the box and the ticket say when, and stop asking; the shopper's
+		// line says the deck is refunded, as WooCommerce's refund now says.
+		$deck = self::line( wc_get_order( $order->get_id() ) ?: $order, 'deck' );
+		$deck->update_meta_data( '_cbuild_graphic_paid_back', array( 'by' => 1, 'at' => '2026-12-12 15:00:00' ) );
+		$deck->save();
+		$paid = 'The deck is custom printed with the shopper\'s own graphic. Refused. Paid back on December 12, 2026.';
+		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+			self::assertStringContainsString( $paid, self::words( $html ), 'the ' . $where . ', marked' );
+			self::assertStringNotContainsString( 'Pay the shopper back yourself', self::words( $html ), 'the ' . $where . ', marked' );
+		}
+		ob_start();
+		woocommerce_order_details_table( $order->get_id() );
+		self::assertStringContainsString( 'Your own graphic: The shop can\'t print it, and has refunded the deck.', self::words( (string) ob_get_clean() ), 'the shopper\'s line, marked' );
 	}
 
 	/**

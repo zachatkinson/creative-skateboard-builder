@@ -1,0 +1,134 @@
+<?php
+/**
+ * GraphicPayBack.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePaidBackLines;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
+use DateTimeImmutable;
+use DateTimeZone;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * #330 and #331 (Zach, D-3176, D-3252): where the payment method can't refund, a refusal records no refund; once staff
+ * pay the shopper back, the mark records it then, once, with who and when, and a refund made another way marks it too.
+ */
+final class GraphicPayBackTest extends TestCase {
+
+	private const ORDER = 40;
+
+	private const ITEM = 7;
+
+	private const NOTE = 'Paid back.';
+
+	private const FAILED = 'Not recorded: %s';
+
+	private InMemoryGraphicReviews $reviews;
+
+	private FakePaidBackLines $lines;
+
+	private GraphicPayBack $payBack;
+
+	protected function setUp(): void {
+		$this->reviews = new InMemoryGraphicReviews();
+		$this->lines   = new FakePaidBackLines();
+		$this->payBack = new GraphicPayBack( $this->reviews, $this->lines, $this->reviews, new FakeClock(), $this->reviews );
+		$this->line( self::ITEM, Review::pending()->refuse( 'Too soft.', 1, self::at(), true, true ) );
+	}
+
+	public function test_marking_a_refusal_owed_by_hand_records_its_refund_once_with_who_and_when(): void {
+		self::assertTrue( $this->payBack->owed( self::ORDER, self::ITEM ) );
+		self::assertNull( $this->payBack->mark( self::ORDER, self::ITEM, 4, self::NOTE, self::FAILED ) );
+		self::assertSame( array( array( self::ORDER, self::ITEM, 'Too soft.' ) ), $this->lines->recorded, 'the refund, with the refusal\'s reason' );
+		self::assertSame( array( 4, '2027-01-15 08:00:00' ), self::kept( $this->lines->paidBack( self::ORDER, self::ITEM ) ) );
+		self::assertSame( array( array( self::ORDER, self::NOTE, false ) ), $this->reviews->notes, 'staff\'s note, not the shopper\'s' );
+		self::assertSame( array( 'lock', 'unlock' ), $this->reviews->locks, 'under the line\'s hold' );
+		self::assertFalse( $this->payBack->owed( self::ORDER, self::ITEM ) );
+		self::assertSame( PayBackRefusal::Paid, $this->payBack->mark( self::ORDER, self::ITEM, 4, self::NOTE, self::FAILED ), 'once' );
+		self::assertCount( 1, $this->lines->recorded );
+	}
+
+	public function test_a_line_not_owed_by_hand_is_not_marked(): void {
+		$this->line( 8, Review::pending() );
+		$this->line( 9, Review::pending()->refuse( 'Too soft.', 1, self::at() ) );
+		foreach ( array( 'waiting' => 8, 'refunded by the gateway' => 9, 'not the order\'s' => 99 ) as $case => $item ) {
+			self::assertFalse( $this->payBack->owed( self::ORDER, $item ), $case );
+			self::assertSame( PayBackRefusal::Missing, $this->payBack->mark( self::ORDER, $item, 4, self::NOTE, self::FAILED ), $case );
+		}
+		self::assertSame( array(), $this->lines->recorded );
+		self::assertSame( array(), $this->lines->marks );
+	}
+
+	public function test_a_line_held_by_another_press_is_busy_and_a_line_gone_meanwhile_is_missing(): void {
+		$this->reviews->locked[ self::ORDER . ':' . self::ITEM ] = true;
+		self::assertSame( PayBackRefusal::Busy, $this->payBack->mark( self::ORDER, self::ITEM, 4, self::NOTE, self::FAILED ) );
+		self::assertArrayHasKey( self::ORDER . ':' . self::ITEM, $this->reviews->locked, 'another press\'s hold is left alone' );
+		$this->reviews->locked = array();
+		$this->reviews->leaves = self::ORDER . ':' . self::ITEM;
+		self::assertSame( PayBackRefusal::Missing, $this->payBack->mark( self::ORDER, self::ITEM, 4, self::NOTE, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->locked, 'and let go' );
+		self::assertSame( array(), $this->lines->recorded );
+	}
+
+	public function test_a_refund_woocommerce_does_not_record_leaves_the_line_owed_and_says_why(): void {
+		$this->lines->failure = 'The amount is too much.';
+		self::assertSame( PayBackRefusal::NotRecorded, $this->payBack->mark( self::ORDER, self::ITEM, 4, self::NOTE, self::FAILED ) );
+		self::assertNull( $this->lines->paidBack( self::ORDER, self::ITEM ) );
+		self::assertSame( array( array( self::ORDER, 'Not recorded: The amount is too much.', false ) ), $this->reviews->notes );
+		self::assertTrue( $this->payBack->owed( self::ORDER, self::ITEM ), 'to try again' );
+		self::assertSame( array(), $this->reviews->locked );
+	}
+
+	public function test_a_refund_made_another_way_marks_each_line_it_settles_that_was_owed(): void {
+		$this->line( 8, Review::pending() );
+		$this->lines->settles[ 3 ] = array( self::ITEM, 8 );
+		$this->payBack->settled( self::ORDER, 2, 5 );
+		self::assertSame( array(), $this->lines->marks, 'a refund that settles none' );
+		$this->payBack->settled( self::ORDER, 3, 5 );
+		self::assertSame( array( 5, '2027-01-15 08:00:00' ), self::kept( $this->lines->paidBack( self::ORDER, self::ITEM ) ) );
+		self::assertNull( $this->lines->paidBack( self::ORDER, 8 ), 'a line still waiting is not' );
+		$this->payBack->settled( self::ORDER, 3, 6 );
+		self::assertSame( 5, $this->lines->paidBack( self::ORDER, self::ITEM )?->by, 'marked once' );
+		self::assertSame( array(), $this->lines->recorded, 'the refund is made already' );
+	}
+
+	/**
+	 * Give the order a line with a review.
+	 *
+	 * @param int         $item   The line's ID.
+	 * @param Review|null $review Its review.
+	 */
+	private function line( int $item, ?Review $review ): void {
+		self::assertNotNull( $review );
+		$this->reviews->orders[ self::ORDER ][ $item ] = array(
+			'line'   => GraphicApprovalTest::line(),
+			'review' => $review,
+			'print'  => '',
+		);
+	}
+
+	/**
+	 * A mark as who and when.
+	 *
+	 * @param PaidBack|null $paid The mark.
+	 * @return array{0: int, 1: string}|null
+	 */
+	private static function kept( ?PaidBack $paid ): ?array {
+		return null === $paid ? null : array( $paid->by, $paid->at->format( 'Y-m-d H:i:s' ) );
+	}
+
+	private static function at(): DateTimeImmutable {
+		return new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) );
+	}
+}

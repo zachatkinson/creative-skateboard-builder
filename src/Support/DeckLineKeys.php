@@ -29,4 +29,12 @@ final class DeckLineKeys {
 	 * @since 1.11.0
 	 */
 	public const LEAD_DAYS = '_cbuild_graphic_lead_days';
+
+	/**
+	 * A refusal paid back by hand, once staff mark it so: who marked it and when, as `Domain\Graphic\PaidBack` keeps
+	 * it (#330, #331, D-3252).
+	 *
+	 * @since 1.11.0
+	 */
+	public const PAID_BACK = '_cbuild_graphic_paid_back';
 }

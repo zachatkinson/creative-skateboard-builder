@@ -124,6 +124,7 @@
         "_cbuild_children",
         "_cbuild_graphic_lead_days",
         "_cbuild_graphic_line",
+        "_cbuild_graphic_paid_back",
         "_cbuild_graphic_print",
         "_cbuild_graphic_review",
         "_cbuild_id",
