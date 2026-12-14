@@ -317,7 +317,7 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		// Confirmed by keyboard: it runs in the background. The shop's own requests start the queue, so the job is
 		// held until its running state is checked, which sat behind an `if` the job's speed decided (the 1.10.0 audit's
 		// ALL-M-7, D-3280); `finish()` runs it from WP-CLI, which the hold leaves alone.
-		wp( 'option update cbuild_e2e_hold_queue 1' );
+		wp( 'option update e2e_hold_queue_for_cbuild 1' );
 		try {
 			await page
 				.getByRole( 'button', { name: 'Import these changes' } )
@@ -339,7 +339,7 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 			).toBeVisible();
 			await clean( 'an import, running' );
 		} finally {
-			wp( 'option delete cbuild_e2e_hold_queue' );
+			wp( 'option delete e2e_hold_queue_for_cbuild' );
 		}
 
 		await finish( page );

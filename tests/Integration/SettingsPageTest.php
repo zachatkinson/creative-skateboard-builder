@@ -837,4 +837,17 @@ final class SettingsPageTest extends IntegrationTestCase {
 			self::assertSame( $none, $settings->terms()->toArray(), $what );
 		}
 	}
+
+	// Cowork's 1.10.0 review, #347 (D-3270): the settings screen says why a kit isn't on the shop's defaults, and where
+	// the box that puts it on them is.
+	public function test_the_settings_screen_says_why_a_kit_is_not_on_the_defaults_and_where_to_put_it_on_them(): void {
+		\CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory::kit( 'Kit of its own', array( Options::META_KIT_SETTINGS => array( 'shop_switches' => array() ) ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$page = $this->page()->withSwitches( $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopDefaults::class ) );
+		ob_start();
+		$page->output();
+		$html = (string) ob_get_clean();
+		self::assertStringContainsString( 'The default for each kit feature that its Build tab sets to Shop default. A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards.', $html, 'the card says which kits it reaches' );
+		self::assertStringContainsString( 'To put every feature of a kit on them, tick Use the shop&#039;s defaults in the Layout card of its Build tab, then update the kit. To put one feature on them, choose Shop default for it.', $html, 'and the list says how to put a kit on them' );
+	}
 }

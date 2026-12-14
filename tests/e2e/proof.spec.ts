@@ -594,6 +594,33 @@ test.describe( "the graphic on the deck's photo", () => {
 	} );
 } );
 
+const GRAPHIC_ORDER =
+	'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/graphic-order.php';
+
+/**
+ * An order with a graphic waiting for staff, made by the fixture: its ID and its deck's.
+ */
+function graphicOrder(): [ number, number ] {
+	const [ order = 0, deck = 0 ] = wp( GRAPHIC_ORDER )
+		.split( ' ' )
+		.map( Number );
+	expect( order ).toBeGreaterThan( 0 );
+	return [ order, deck ];
+}
+
+/**
+ * The order's screen, signed in as the administrator.
+ *
+ * @param page  The page.
+ * @param order The order's ID.
+ */
+async function onOrder( page: Page, order: number ): Promise< void > {
+	await login( page );
+	await page.goto(
+		`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
+	);
+}
+
 test.describe( 'the approval on the order', () => {
 	test.skip(
 		( { javaScriptEnabled } ) => ! javaScriptEnabled,
@@ -603,16 +630,10 @@ test.describe( 'the approval on the order', () => {
 	test( 'shows the proof to staff and approves it, passing axe', async ( {
 		page,
 	}, info ) => {
-		const ORDER =
-			'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/graphic-order.php';
-		const [ order = 0, deck = 0 ] = wp( ORDER ).split( ' ' ).map( Number );
-		expect( order ).toBeGreaterThan( 0 );
+		const [ order, deck ] = graphicOrder();
 		// The order, its deck and its graphic go once they are read, however the test ends (ALL-M-9, D-3006).
 		try {
-			await login( page );
-			await page.goto(
-				`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
-			);
+			await onOrder( page, order );
 			const box = page.locator( '#cbuild-graphic-review' );
 			await expect( box ).toBeVisible();
 			await expect(
@@ -682,7 +703,7 @@ test.describe( 'the approval on the order', () => {
 			).toBeVisible();
 			await shot( page, 'approved', info.project.name );
 		} finally {
-			wp( `${ ORDER } gone ${ order } ${ deck }` );
+			wp( `${ GRAPHIC_ORDER } gone ${ order } ${ deck }` );
 		}
 	} );
 
@@ -691,15 +712,9 @@ test.describe( 'the approval on the order', () => {
 	test( 'refuses the graphic with a reason by keyboard, its notice in focus, passing axe', async ( {
 		page,
 	} ) => {
-		const ORDER =
-			'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/graphic-order.php';
-		const [ order = 0, deck = 0 ] = wp( ORDER ).split( ' ' ).map( Number );
-		expect( order ).toBeGreaterThan( 0 );
+		const [ order, deck ] = graphicOrder();
 		try {
-			await login( page );
-			await page.goto(
-				`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
-			);
+			await onOrder( page, order );
 			const box = page.locator( '#cbuild-graphic-review' );
 			const reason = box.getByRole( 'combobox', {
 				name: /Reason to refuse|Raison du refus/,
@@ -731,7 +746,7 @@ test.describe( 'the approval on the order', () => {
 				'#cbuild-graphic-review'
 			);
 		} finally {
-			wp( `${ ORDER } gone ${ order } ${ deck }` );
+			wp( `${ GRAPHIC_ORDER } gone ${ order } ${ deck }` );
 		}
 	} );
 } );

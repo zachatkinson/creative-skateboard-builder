@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -569,5 +570,72 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		foreach ( array( 'jquery-ui-sortable', 'wc-admin-product-meta-boxes', 'media-views' ) as $handle ) {
 			self::assertContains( $handle, $deps, "after the product screen's {$handle}" );
 		}
+	}
+
+	// Cowork's 1.10.0 review, #347 (D-3270): a kit set up before 1.10.0 keeps each feature as its own (D-2495, D-2542),
+	// so the shop's defaults reach none of it until its Build tab says Shop default on each of twelve lists. The Layout
+	// card has one box, Use the shop's defaults, that puts every feature onto them.
+	public function test_one_box_in_the_layout_card_puts_every_feature_on_the_shops_defaults(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		// A kit as the update to 1.10.0 left it: every switch its own (D-2542), two of them off.
+		$kit = KitFactory::kit(
+			'Kit set up before 1.10.0',
+			array(
+				Options::META_KIT_SETTINGS => array(
+					'schema_version'     => 1,
+					ShopSwitches::FOLLOWS => array(),
+					'guide'              => false,
+					'tricks'             => false,
+				),
+			)
+		);
+
+		$panel  = $this->panel( $kit );
+		$fields = array_column( self::described( $panel )['fields'], null, 'id' );
+		self::assertArrayHasKey( 'follow_shop', $fields, 'the Layout card has the box' );
+		self::assertSame( array( 'Use the shop\'s defaults', '', 'boolean' ), array( $fields['follow_shop']['label'], $fields['follow_shop']['value'], $fields['follow_shop']['type'] ), 'unticked: the kit sets its own' );
+		$cards  = array_column( self::described( $panel )['cards'], 'fields', 'id' );
+		$layout = $cards['layout_card'];
+		self::assertSame( array_search( 'start_button', $layout, true ) - 1, array_search( 'follow_shop', $layout, true ), 'just before the first feature' );
+		foreach ( ShopSwitches::SWITCHES as $key ) {
+			self::assertSame( array( 'false' ), $fields[ $key ]['visibleWhen']['follow_shop'] ?? null, $key . ': its list gives way to the box while it is ticked' );
+		}
+		self::assertMatchesRegularExpression( '#<input\s+type="checkbox"\s+class="checkbox"\s+id="cbuild-kit-settings-follow_shop"\s+name="cbuild_kit\[settings\]\[follow_shop\]"\s+value="1"#', $panel, 'with no script, a box' );
+		self::assertDoesNotMatchRegularExpression( '#id="cbuild-kit-settings-follow_shop"[^>]*checked#', $panel, 'unticked' );
+		self::assertStringContainsString( 'Ticked, every feature in this card and the 3D view card follows the shop&#039;s defaults, whatever its own list says.', $panel );
+
+		// Ticked, with each list as the kit had it: every feature follows the shop, at the shop's values.
+		$this->send(
+			$kit,
+			array(
+				'settings' => array(
+					'follow_shop' => '1',
+					'guide'       => '0',
+					'tricks'      => '0',
+					'board_view'  => '2d',
+				),
+			)
+		);
+		self::assertSame( array(), array_values( \WC_Admin_Meta_Boxes::$meta_box_errors ) );
+		$written = self::settingsOf( $kit );
+		self::assertSame( ShopSwitches::SWITCHES, $written[ ShopSwitches::FOLLOWS ] ?? null, 'all twelve follow the shop' );
+		self::assertSame( array( true, true ), array( $written['guide'] ?? null, $written['tricks'] ?? null ), 'written with the shop\'s values, the plugin\'s on' );
+		self::assertArrayNotHasKey( 'follow_shop', $written, 'the box is a step, not a setting' );
+		$panel  = $this->panel( $kit );
+		$fields = array_column( self::described( $panel )['fields'], null, 'id' );
+		self::assertSame( '1', $fields['follow_shop']['value'], 'the box reads ticked while every feature follows' );
+		self::assertSame( 'shop', $fields['guide']['value'] );
+		self::assertMatchesRegularExpression( '#id="cbuild-kit-settings-follow_shop"[^>]*checked#', $panel );
+
+		// Unticked, the lists decide again: one of its own, and the box unticked.
+		$this->send( $kit, array( 'settings' => array( 'guide' => '0' ) ) );
+		$written = self::settingsOf( $kit );
+		self::assertSame( array_values( array_diff( ShopSwitches::SWITCHES, array( 'guide' ) ) ), $written[ ShopSwitches::FOLLOWS ] ?? null );
+		self::assertFalse( $written['guide'] ?? null );
+		self::assertSame( '', array_column( self::described( $this->panel( $kit ) )['fields'], null, 'id' )['follow_shop']['value'] );
+
+		// Anything but a tick is not one.
+		$this->send( $kit, array( 'settings' => array( 'follow_shop' => 'yes' ) ) );
+		self::assertNotContains( 'guide', self::settingsOf( $kit )[ ShopSwitches::FOLLOWS ] ?? null );
 	}
 }
