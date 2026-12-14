@@ -21,6 +21,8 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNoteClass;
+use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
@@ -237,9 +239,13 @@ final class GraphicCartHooks implements Hookable {
 		if ( ! is_array( $data ) || ! is_array( $item ) || null === GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null ) ) {
 			return $data;
 		}
+		$note   = ProofWords::line( null === $this->lead ? 0 : ( $this->lead )()->shop() );
 		$data[] = array(
-			'key'   => ProofWords::own(),
-			'value' => ProofWords::line( null === $this->lead ? 0 : ( $this->lead )()->shop() ),
+			'key'     => ProofWords::own(),
+			'value'   => $note,
+			// Marked up with a class of the builder's own, which a theme or Creative Checkout may style whatever the
+			// label's language: the classic cart and the Store API keep a span with its class (#352, D-3257).
+			'display' => '<span class="' . GraphicNoteClass::NOTE . '">' . esc_html( $note ) . '</span>',
 		);
 		return $data;
 	}
@@ -255,7 +261,7 @@ final class GraphicCartHooks implements Hookable {
 	private function judge( GraphicCheckout $checkout, PlacedGraphic $placed, mixed $sent ): ?OrderRefusal {
 		$sent    = Cast::map( $sent );
 		$deck    = Cast::int( Cast::map( $sent['picks'] ?? null )[ SlotKey::DECK ] ?? null );
-		$refusal = $checkout->refusal( $placed, $deck, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ) );
+		$refusal = $checkout->refusal( $placed, $deck, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ), Cast::bool( $sent[ GraphicSoftKey::SOFT ] ?? null ) );
 		if ( null === $refusal ) {
 			$this->confirmed[ $placed->kit ] = $checkout->line( $placed );
 		}
@@ -263,14 +269,15 @@ final class GraphicCartHooks implements Hookable {
 	}
 
 	/**
-	 * The build sent with neither confirmation, as a form that did not come from the shop's own pages is read.
+	 * The build sent with no confirmation, as a form that did not come from the shop's own pages is read: from 1.11.0
+	 * the third too (#323).
 	 *
 	 * @param mixed $sent The build sent.
 	 * @return array<string, mixed>
 	 */
 	private static function unticked( mixed $sent ): array {
 		$sent = Cast::map( $sent );
-		unset( $sent[ GraphicLineKeys::PROOF ], $sent[ GraphicLineKeys::RIGHTS ] );
+		unset( $sent[ GraphicLineKeys::PROOF ], $sent[ GraphicLineKeys::RIGHTS ], $sent[ GraphicSoftKey::SOFT ] );
 		return $sent;
 	}
 

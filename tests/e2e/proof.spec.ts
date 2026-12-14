@@ -135,22 +135,25 @@ async function placedLeft( page: Page, javaScriptEnabled: boolean ) {
 	const left = editor.getByRole( 'button', {
 		name: /^(Move graphic left|Déplacer l’image à gauche)$/,
 	} );
-	for ( let press = 0; press < 3; press++ ) {
+	// Each press sends its placement once the editor's pause has passed, so each waits for its own answer before the
+	// next: none is left in flight for the reload to cut off, which WebKit logs as an error (CI run 49295406512).
+	for ( let press = 0; press < 4; press++ ) {
+		const kept = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				'PUT' === answer.request().method()
+		);
 		await left.click();
+		expect( ( await kept ).status(), `press ${ press + 1 } kept` ).toBe(
+			200
+		);
 	}
-	const kept = page.waitForResponse(
-		( answer ) =>
-			answer.url().includes( '/placement' ) &&
-			'PUT' === answer.request().method()
-	);
-	await left.click();
-	expect( ( await kept ).status() ).toBe( 200 );
-	await page.waitForLoadState( 'networkidle' );
 }
 
 /**
- * A whole build on the 8.0 in deck with a tall graphic, 1300 by 5000, sharp enough to order fitted to the deck (over
- * 150 DPI), confirmed at the review and added to the cart from there.
+ * A whole build on the 8.0 in deck with a tall graphic, 1300 by 5000, which may be ordered fitted to the deck: about 160
+ * DPI, so from 1.11.0 in the soft band, and confirmed with all three boxes at the review (#323, D-3171), then added to
+ * the cart from there.
  *
  * @param page The page.
  */
@@ -167,8 +170,10 @@ async function graphicInCart( page: Page ) {
 	const boxes = page
 		.locator( '.cbuild-proof__confirm' )
 		.getByRole( 'checkbox' );
+	await expect( boxes ).toHaveCount( 3 );
 	await boxes.nth( 0 ).check();
 	await boxes.nth( 1 ).check();
+	await boxes.nth( 2 ).check();
 	await addedToCart( page, () =>
 		page
 			.locator( '.cbuild' )
@@ -487,6 +492,71 @@ test.describe( 'the proof at the review', () => {
 		).toHaveAttribute( 'src', /graphics(\/|%2F)[0-9a-f]{32}/ );
 		await axe( page, 'the Build box with a graphic', '.cbuild-order' );
 	} );
+	// #323 (D-3171, D-3182): from the shop's floor to 199 DPI the graphic may be ordered once the shopper confirms, in a
+	// third box, that it may print a little soft. The box is shown only then, a field of the form the browser asks for
+	// before it sends, with the script and without it; the server checks it too (GraphicCheckoutTest).
+	test( 'asks for a third confirmation where the graphic may print a little soft, and adds the build once it is ticked', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'deck.png',
+			mimeType: 'image/png',
+			buffer: png( 1300, 5000 ),
+		} );
+		if ( false === javaScriptEnabled ) {
+			await editor
+				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+				.click();
+		}
+		await expect(
+			editor.locator( '.cbuild-graphic__resolution' )
+		).toHaveAttribute( 'data-band', 'soft' );
+		await expect(
+			editor.locator( '.cbuild-graphic__resolution' )
+		).toHaveText(
+			/^(It may print a little soft: \d+ DPI at print size\. Smaller or Fit to deck makes it sharper, or you can order it as it is\.|L’impression pourrait être un peu floue\s:\s\d+\sPPP à la taille d’impression\. Plus petit ou Ajuster à la planche la rend plus nette, ou vous pouvez la commander telle quelle\.)$/
+		);
+		await page.goto( at( 'review' ) );
+		const boxes = page
+			.locator( '.cbuild-proof__confirm' )
+			.getByRole( 'checkbox' );
+		await expect( boxes ).toHaveCount( 3 );
+		const third = page.locator( '.cbuild-proof__check' ).nth( 2 );
+		await expect( third ).toHaveText(
+			/^\s*(I have seen that this image may print a little soft, and I want it printed as it is\.|J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle\.)$/
+		);
+		await expect( boxes.nth( 2 ) ).toHaveAttribute(
+			'name',
+			'cbuild[soft]'
+		);
+		await expect( boxes.nth( 2 ) ).toHaveAttribute( 'required', '' );
+		await expect( boxes.nth( 2 ) ).toBeEnabled();
+		if ( ! javaScriptEnabled ) {
+			return;
+		}
+		await boxes.nth( 0 ).check();
+		await boxes.nth( 1 ).check();
+		const add = page.locator( '.cbuild' ).getByRole( 'button', {
+			name: /^(Add to cart|Ajouter au panier)$/,
+		} );
+		await add.click();
+		await expect(
+			boxes.nth( 2 ),
+			'the browser asks for the third before it sends'
+		).toBeFocused();
+		await boxes.nth( 2 ).check();
+		expect( await addedToCart( page, () => add.click() ) ).not.toHaveLength(
+			0
+		);
+		await page.goto( '/cart/' );
+		const kit = page.locator( '.wc-block-cart-items__row.cbuild-kit' );
+		await kit.locator( '.wc-block-cart-item__remove-link' ).click();
+		await expect( kit ).toHaveCount( 0 );
+	} );
+
 	// The walkthrough's D-11 (D-2823): Add to cart with a confirmation unticked, the browser brings the first box into
 	// view to say it is required; its words wrap below it, and focus is never under the bar (#298), so the whole
 	// confirmation, words and all, ends above the bar's top, with the script and without it.

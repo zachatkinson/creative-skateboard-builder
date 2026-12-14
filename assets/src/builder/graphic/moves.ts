@@ -153,7 +153,10 @@ export async function placed(
 	graphic.said = '';
 	graphic.art = art;
 	pictured( state, art );
-	say( state, [ art.resolution, art.safe ].filter( Boolean ).join( ' ' ) );
+	say(
+		state,
+		[ art.resolution, art.safe, art.bare ].filter( Boolean ).join( ' ' )
+	);
 }
 
 /**

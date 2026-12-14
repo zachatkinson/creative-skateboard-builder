@@ -48,10 +48,23 @@ final class GraphicEmailHooks implements Hookable {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param Closure(): PrintTerms     $terms   The shop's printing settings, for the lead days.
+	 * @param Closure(): PrintTerms     $terms   Nothing here reads it from 1.11.0 (#351, D-3253).
 	 * @param Closure(): GraphicReviews $reviews The orders' graphic lines.
 	 */
-	public function __construct( private Closure $terms, private Closure $reviews ) {}
+	public function __construct(
+		/**
+		 * The shop's printing settings, which this release no longer reads: the approved email says the days on the
+		 * deck's line alone (#351, D-3253).
+		 *
+		 * @api 1.10.0's container builds these hooks with it first (`src/Wiring/OrderWiring.php:71` at v1.10.0), and in
+		 *      the update's request its code may still run on this class (D-208). It goes in 2.0.0, with the other
+		 *      removals.
+		 *
+		 * @var Closure(): PrintTerms
+		 */
+		public Closure $terms,
+		private Closure $reviews
+	) {}
 
 	/**
 	 * Hook in.
@@ -75,9 +88,8 @@ final class GraphicEmailHooks implements Hookable {
 		if ( ! is_array( $emails ) ) {
 			return $emails;
 		}
-		$terms                                 = $this->terms;
 		$reviews                               = $this->reviews;
-		$emails[ GraphicApprovedEmail::class ] = new GraphicApprovedEmail( static fn(): int => $terms()->settings()->leadDays() );
+		$emails[ GraphicApprovedEmail::class ] = new GraphicApprovedEmail();
 		$emails[ GraphicRefusedEmail::class ]  = new GraphicRefusedEmail();
 		$emails[ GraphicWaitingEmail::class ]  = new GraphicWaitingEmail( static fn( int $order ): int => count( $reviews()->lines( $order ) ) );
 		return $emails;

@@ -215,13 +215,15 @@ final class CustomerOrderHooks implements Hookable {
 	 *
 	 * @since 0.8.0
 	 * @since 1.10.0 The days a build's own graphic adds.
+	 * @since 1.11.0 Not the days, said on the deck's line (#351, D-3253).
 	 *
 	 * @param mixed $order The order.
 	 * @param mixed $admin Whether the email goes to the shop.
 	 * @param mixed $plain Whether the email is plain text.
 	 */
 	public function notes( mixed $order, mixed $admin = false, mixed $plain = false ): void {
-		EmailNotes::after( $order, $admin, $plain, null === $this->said ? array() : ( $this->said )()->leads( $order ) );
+		// From 1.11.0 the days a graphic adds are said once, on the deck's line, which every email shows (#351, D-3253).
+		EmailNotes::after( $order, $admin, $plain );
 	}
 
 	/**

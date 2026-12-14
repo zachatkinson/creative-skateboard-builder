@@ -97,6 +97,10 @@ export interface CbuildSettings {
 	 */
 	graphic_print_dpi?: number;
 	/**
+	 * The fewest dots an inch at print size a shopper's graphic may be ordered at, from 1.11.0 (#323, D-3182): under it the cart refuses it, and from it to 199 the shopper confirms that it may print a little soft. Left out, 100.
+	 */
+	graphic_least_dpi?: number;
+	/**
 	 * The days a deck with the shopper's own graphic adds to the build's lead time, from 1.10.0. Left out, 21.
 	 */
 	graphic_lead_days?: number;

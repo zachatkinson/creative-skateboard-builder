@@ -85,6 +85,9 @@ final class GraphicEmailWords {
 	 * The days printing adds to the order's lead time.
 	 *
 	 * @since 1.10.0
+	 * @api Nothing of this release calls it: from 1.11.0 the approved email says the days once, on the deck's line
+	 *      (#351, D-3253). 1.10.0's `GraphicApprovedEmail` does, and a request that began on 1.10.0 still runs it
+	 *      (D-208). It goes in 2.0.0, with the other removals.
 	 *
 	 * @param int $days The shop's days.
 	 */

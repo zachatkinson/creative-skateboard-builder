@@ -611,6 +611,99 @@ test.describe( 'the graphic editor', () => {
 		await expect.poll( () => placed( page ) ).not.toBe( first );
 	} );
 
+	// #343 (D-3172): a large graphic turned a quarter is dragged so its far end lies over the deck, by a real pointer's
+	// press, move and release. 1.10.0 held its middle on the bleed, so the editor followed the drag and jumped back; the
+	// server now keeps it where it still covers the deck, and the editor, the picture and the 3D board draw that.
+	test( 'keeps a large turned graphic where a drag leaves it covering the deck, with no jump back', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( false === javaScriptEnabled, 'Drag needs the script.' );
+		await upload( page, true, TALL );
+		const turned = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				/,90"/.test( answer.request().postData() ?? '' )
+		);
+		await page
+			.getByRole( 'button', {
+				name: /^(Turn right 90°|Tourner à droite de 90°)$/,
+			} )
+			.click();
+		expect( ( await turned ).status() ).toBe( 200 );
+		const filled = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				( answer.request().postData() ?? '' ).includes(
+					'"frame":"fill"'
+				)
+		);
+		await page
+			.getByRole( 'button', {
+				name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
+			} )
+			.click();
+		const before = ( await ( await filled ).json() ) as {
+			place: { x: number; width: number; turn: number };
+		};
+		expect( before.place.turn ).toBe( 90 );
+		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
+		await deck.scrollIntoViewIfNeeded();
+		const box = await deck.boundingBox();
+		expect( box ).not.toBeNull();
+		if ( null === box ) {
+			return;
+		}
+		// Across nine tenths of the frame, which is the bleed and half an inch each way: about 210,000 µm, twice the
+		// 104,775 the middle's hold allowed on the 8.0 in deck.
+		const kept = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				'PUT' === answer.request().method() &&
+				( answer.request().postData() ?? '' ).includes( '"at"' )
+		);
+		const y = box.y + box.height / 2;
+		await page.mouse.move( box.x + box.width * 0.05, y );
+		await page.mouse.down();
+		await page.mouse.move( box.x + box.width * 0.95, y, { steps: 8 } );
+		await page.mouse.up();
+		const answer = await kept;
+		expect( answer.status() ).toBe( 200 );
+		const sent = JSON.parse( answer.request().postData() ?? '{}' ) as {
+			at: string;
+		};
+		const after = ( await answer.json() ) as {
+			at: string;
+			place: { x: number };
+			styles: { art: string };
+		};
+		// Kept as sent, past the middle's old hold: no jump back.
+		expect( after.at ).toBe( sent.at );
+		expect( after.place.x ).toBeGreaterThan( 150000 );
+		// The editor draws what was kept, and stays there: its style as the browser writes it back, spaced.
+		const tidy = ( style: string | null ) =>
+			( style ?? '' ).replace( /\s+/g, '' ).replace( /;$/, '' );
+		await expect
+			.poll( async () => tidy( await placed( page ) ) )
+			.toBe( after.styles.art );
+		// What the server kept is what the next page draws, in the editor and on the 3D board.
+		await page.reload();
+		const view = await page.evaluate( () => {
+			const data = document.getElementById(
+				'wp-script-module-data-@wordpress/interactivity'
+			)?.textContent;
+			return JSON.parse( data ?? '{}' ).state?.[
+				'creative-skateboard-builder'
+			]?.view;
+		} );
+		expect( view?.graphic?.art?.at ).toBe( after.at );
+		expect( view?.scene?.deck?.art ).toMatchObject( {
+			x: after.place.x,
+			turn: 90,
+		} );
+		expect( tidy( await placed( page ) ) ).toBe( after.styles.art );
+	} );
+
 	test( "draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)", async ( {
 		page,
 		javaScriptEnabled,
@@ -1128,6 +1221,99 @@ test.describe( 'the graphic editor', () => {
 			);
 		} );
 	}
+
+	// #324 (D-3183): the copy of the graphic past the bleed is drawn faint, so the shopper sees what the cut takes off.
+	// At 30 % white art faded to about 2.5:1 on the near-black theme the demo's Kadence runs (WCAG 1.4.11 asks 3:1 of
+	// what the shopper must see). On each fixture theme, light and dark, the art that stands out on the page, white on
+	// a dark one and black on a light one, stands out faded by 3:1 or better, and is still told from the full art beside
+	// it by 3:1 or better, so the copy reads as faint. Worked out from the stylesheet's opacity and the page's own
+	// background, so no art is needed.
+	test( 'draws the copy past the bleed faint, yet seen by 3:1 or better on each theme, light and dark', async ( {
+		page,
+		context,
+		baseURL,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			"The colours are the stylesheet's; one run of them is enough."
+		);
+		const url = baseURL || SITE;
+		const seen: string[] = [];
+		for ( const theme of [ 'twentytwentyfive', 'storefront', 'kadence' ] ) {
+			for ( const scheme of [ 'light', 'dark', 'demo-dark' ] ) {
+				await context.addCookies( [
+					{ name: 'cbuild_e2e_theme', value: theme, url },
+					{ name: 'cbuild_e2e_scheme', value: scheme, url },
+				] );
+				await page.goto( deckStep() );
+				const tones = await page
+					.locator( '.cbuild-graphic__outside' )
+					.evaluate( ( outside ) => {
+						const channels = ( colour: string ) =>
+							( colour.match( /[\d.]+/g ) ?? [] ).map( Number );
+						const luminance = ( rgb: number[] ) => {
+							const [ r, g, b ] = rgb.map( ( part ) => {
+								const c = part / 255;
+								return c <= 0.04045
+									? c / 12.92
+									: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
+							} );
+							return (
+								0.2126 * ( r ?? 0 ) +
+								0.7152 * ( g ?? 0 ) +
+								0.0722 * ( b ?? 0 )
+							);
+						};
+						const ratio = ( a: number, b: number ) =>
+							( Math.max( a, b ) + 0.05 ) /
+							( Math.min( a, b ) + 0.05 );
+						let opacity = 1;
+						let ground = [ 255, 255, 255 ];
+						let found = false;
+						for (
+							let at: Element | null = outside;
+							at;
+							at = at.parentElement
+						) {
+							const own = getComputedStyle( at );
+							opacity *= Number( own.opacity );
+							const back = channels( own.backgroundColor );
+							if ( ! found && 0 !== ( back[ 3 ] ?? 1 ) ) {
+								ground = back.slice( 0, 3 );
+								found = true;
+							}
+						}
+						const under = luminance( ground );
+						// The art that stands out on this page: white on a dark one, black on a light one.
+						const art = under < 0.18 ? 255 : 0;
+						const faded = luminance(
+							ground.map(
+								( part ) =>
+									opacity * art + ( 1 - opacity ) * part
+							)
+						);
+						const full = luminance( [ art, art, art ] );
+						return {
+							opacity,
+							page: ratio( faded, under ),
+							full: ratio( faded, full ),
+						};
+					} );
+				const where = `${ theme }, ${ scheme }: ${ JSON.stringify(
+					tones
+				) }`;
+				seen.push( where );
+				expect
+					.soft( tones.page, `${ where }, on the page` )
+					.toBeGreaterThanOrEqual( 3 );
+				expect
+					.soft( tones.full, `${ where }, from the full art` )
+					.toBeGreaterThanOrEqual( 3 );
+			}
+		}
+		await test.info().attach( 'tones', { body: seen.join( '\n' ) } );
+	} );
 
 	// ALL-G-4 (D-2413): the guides were one 2 px line in the text's colour, over the shopper's own art, so a dark
 	// graphic on a dark theme hid them. Each is a dark line and a light one beside it, in its own style, as the focus

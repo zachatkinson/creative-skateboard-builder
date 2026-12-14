@@ -26,7 +26,7 @@ final class PrintTermFieldsTest extends TestCase {
 		$cards = Cards::all();
 		self::assertSame( array( 'specs', 'pricing', 'kits', 'switches', 'graphics', 'printing', 'requests' ), array_keys( $cards ) );
 		self::assertSame( 'Proofs, approval and printing', $cards['printing']['title'] );
-		self::assertSame( array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), $cards['printing']['terms'] );
+		self::assertSame( array( 'graphic_print_dpi', 'graphic_least_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), $cards['printing']['terms'] );
 		self::assertSame( 'printing', PrintTermFields::CARD );
 	}
 

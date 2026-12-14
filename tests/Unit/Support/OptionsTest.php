@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
 use CreativeBranding\SkateboardBuilder\Cart\CartLineExtension;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNoteClass;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use PHPUnit\Framework\TestCase;
@@ -47,7 +48,7 @@ final class OptionsTest extends TestCase {
 		self::assertSame( array( 'cbuild_kit' ), Options::productTypes() );
 		self::assertSame( array( 'cbuild', 'cbuild_children', 'cbuild_parent', 'cbuild_slot', 'cbuild_graphic' ), Options::cartKeys() );
 		self::assertSame( array( 'role', 'build', 'parent', 'slot', 'name', 'removed' ), CartLineExtension::fields() );
-		self::assertSame( array( '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot', '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_print' ), Options::orderItemKeys() );
+		self::assertSame( array( '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot', '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_print', '_cbuild_graphic_lead_days', '_cbuild_graphic_paid_back' ), Options::orderItemKeys() );
 		self::assertLessThanOrEqual( 32, strlen( Options::PRODUCT_TYPE_KIT ), 'a term\'s slug, well inside its 200 characters' );
 		self::assertSame( array( 'cbuild_spec_table', 'cbuild_graphic' ), Options::postTypes() );
 		self::assertStringStartsWith( 'cbuild_', \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE );
@@ -56,7 +57,7 @@ final class OptionsTest extends TestCase {
 		self::assertLessThanOrEqual( 20, strlen( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE ), 'a post type\'s name, at most 20 characters' );
 		self::assertStringStartsWith( 'cbuild_', Options::POST_TYPE_SPEC_TABLE );
 		self::assertLessThanOrEqual( 20, strlen( Options::POST_TYPE_SPEC_TABLE ), 'a post type\'s name is at most 20 characters' );
-		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults', 'recommended_order', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), Options::settingsKeys() );
+		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults', 'recommended_order', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'graphic_print_dpi', 'graphic_least_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), Options::settingsKeys() );
 		foreach ( Options::metaKeys() as $key ) {
 			self::assertStringStartsWith( '_cbuild_', $key, 'hidden from the custom fields box, and the plugin\'s own' );
 		}
@@ -129,24 +130,29 @@ final class OptionsTest extends TestCase {
 		foreach ( array( 'templates', 'src', 'assets/src' ) as $folder ) {
 			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
 				$path = (string) $file;
-				if ( str_ends_with( $path, '/Support/ThemeClasses.php' ) || ! preg_match( '/\.(php|ts)$/', $path ) ) {
+				// The lists themselves left out: ThemeClasses' and, from 1.11.0, the deck note's class of its own (D-3257).
+				if ( str_ends_with( $path, '/Support/ThemeClasses.php' ) || str_ends_with( $path, '/Support/GraphicNoteClass.php' ) || ! preg_match( '/\.(php|ts)$/', $path ) ) {
 					continue;
 				}
 				$found .= (string) file_get_contents( $path ) . "\n";
 			}
 		}
 		$printed = array();
-		foreach ( ( new \ReflectionClass( ThemeClasses::class ) )->getReflectionConstants() as $constant ) {
-			$class = $constant->getValue();
-			if ( ! is_string( $class ) ) {
-				continue;
-			}
-			// A word of its own, or an Interactivity class directive's name (`data-wp-class--cbuild-cards--compact`).
-			$literal = 1 === preg_match( '/(?:(?<![a-z0-9_-])|(?<=data-wp-class--))' . preg_quote( $class, '/' ) . '(?![a-z0-9_-])/', $found );
-			if ( $literal || str_contains( $found, 'ThemeClasses::' . $constant->getName() ) ) {
-				$printed[] = $class;
+		foreach ( array( ThemeClasses::class, GraphicNoteClass::class ) as $list ) {
+			$short = substr( $list, (int) strrpos( $list, '\\' ) + 1 );
+			foreach ( ( new \ReflectionClass( $list ) )->getReflectionConstants() as $constant ) {
+				$class = $constant->getValue();
+				if ( ! is_string( $class ) ) {
+					continue;
+				}
+				// A word of its own, or an Interactivity class directive's name (`data-wp-class--cbuild-cards--compact`).
+				$literal = 1 === preg_match( '/(?:(?<![a-z0-9_-])|(?<=data-wp-class--))' . preg_quote( $class, '/' ) . '(?![a-z0-9_-])/', $found );
+				if ( $literal || str_contains( $found, $short . '::' . $constant->getName() ) ) {
+					$printed[] = $class;
+				}
 			}
 		}
+		self::assertContains( 'cbuild-graphic-note', $printed, 'the deck note\'s class, printed through its constant (#352, D-3257)' );
 		self::assertContains( 'cbuild-quantity', $printed, 'a class printed only through its constant is found' );
 		self::assertSame( array(), array_values( array_diff( ThemeClasses::all(), $printed ) ), 'a class promised a theme that nothing prints' );
 	}

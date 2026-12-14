@@ -10,7 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +43,18 @@ final class PrintLayoutTest extends TestCase {
 		);
 		$left = PrintLayout::of( self::line( '-25400,-50800,101600,0' ), new ArtSize( 300, 100 ), 150, 0 );
 		self::assertSame( array( 637 - 150, 2400 - 300 ), array( $left?->x, $left?->y ), 'left and toward the nose' );
+	}
+
+	// #343 (D-3172): a placement kept covering the deck past its middle's old hold is the one the proof draws and the
+	// print file sets, its middle off the sheet's: the order's line holds what the check kept, as written.
+	public function test_a_graphic_kept_covering_the_deck_past_its_middles_old_hold_is_set_where_it_was_kept(): void {
+		$deck = new DeckSize( 209550, 812800, array() );
+		$art  = new ArtSize( 3030, 4290 );
+		$kept = PlacedArt::check( $deck, $art, new Placement( -599971, 0, 1000000, 90 ) );
+		self::assertSame( '-599971,0,1000000,90', $kept->placement->written(), 'kept as sent' );
+		$layout = PrintLayout::of( GraphicLine::of( 1, 2, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', $kept, $deck ), $art, 100, 125 );
+		// 599,971 micrometres at 100 DPI is 2,362.09 pixels: left of the sheet's middle, 425 of its 850.
+		self::assertSame( array( 425 - 2362, 1612, 3937, 5574, 90 ), array( $layout?->x, $layout?->y, $layout?->artWidth, $layout?->artHeight, $layout?->turn ) );
 	}
 
 	public function test_lengths_round_to_the_nearest_pixel(): void {

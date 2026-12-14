@@ -133,13 +133,14 @@ final class ReviewWords {
 	 *
 	 * @param ReviewState $state    The state.
 	 * @param bool        $refunded Whether a refusal refunded the deck (D-2692).
-	 * @param bool        $byHand   Whether its refund is recorded but not sent, for staff to pay back (D-2826).
+	 * @param bool        $byHand   Whether its refund is the shop's to pay back by hand (D-2826).
+	 * @param string      $paidBack The day staff marked it paid back, as the shop writes a date, or empty (D-3252).
 	 */
-	public static function state( ReviewState $state, bool $refunded = true, bool $byHand = false ): string {
+	public static function state( ReviewState $state, bool $refunded = true, bool $byHand = false, string $paidBack = '' ): string {
 		return match ( true ) {
 			ReviewState::Pending === $state  => __( 'Waiting for approval. Nothing prints until you approve it.', 'creative-skateboard-builder' ),
 			ReviewState::Approved === $state => __( 'Approved for print.', 'creative-skateboard-builder' ),
-			$refunded && $byHand             => self::paidBack(),
+			$refunded && $byHand             => '' === $paidBack ? self::paidBack() : PaidBackWords::state( $paidBack ),
 			$refunded                        => __( 'Refused, and the deck refunded.', 'creative-skateboard-builder' ),
 			default                          => __( 'Refused. Nothing was refunded, as the order isn\'t paid.', 'creative-skateboard-builder' ),
 		};
@@ -155,11 +156,13 @@ final class ReviewWords {
 	 * @param ReviewState $state    Where the review stands.
 	 * @param bool        $refunded Whether a refusal refunded the deck (D-2692).
 	 * @param bool        $printed  Whether the line has a print file.
-	 * @param bool        $byHand   Whether a refusal's refund is recorded but not sent, for staff to pay back (D-2826):
-	 *                              then it says so, as the Your own graphic box does (walkthrough D-7, D-3133).
+	 * @param bool        $byHand   Whether a refusal's refund is the shop's to pay back by hand (D-2826): then it says
+	 *                              so, as the Your own graphic box does (walkthrough D-7, D-3133).
+	 * @param string      $paidBack The day staff marked it paid back, as the shop writes a date, or empty (#331,
+	 *                              D-3252): then it says when, and stops asking.
 	 */
-	public static function workshop( ReviewState $state, bool $refunded, bool $printed, bool $byHand = false ): string {
-		$said = array( __( 'The deck is custom printed with the shopper\'s own graphic.', 'creative-skateboard-builder' ), self::state( $state, $refunded, $byHand ) );
+	public static function workshop( ReviewState $state, bool $refunded, bool $printed, bool $byHand = false, string $paidBack = '' ): string {
+		$said = array( __( 'The deck is custom printed with the shopper\'s own graphic.', 'creative-skateboard-builder' ), self::state( $state, $refunded, $byHand, $paidBack ) );
 		if ( ReviewState::Approved === $state ) {
 			$said[] = $printed
 				? __( 'Its print file is made.', 'creative-skateboard-builder' )
@@ -260,22 +263,23 @@ final class ReviewWords {
 	}
 
 	/**
-	 * Where a refusal stands, and the notice once it is made, where its refund is recorded but the payment method can't
-	 * send it: nothing was paid back, and staff pay it (walkthrough D-7, D-2826).
+	 * Where a refusal stands, and the notice once it is made, where the payment method can't send its refund: nothing
+	 * was paid back, and staff pay it, then mark it (walkthrough D-7, D-2826; from 1.11.0, D-3176).
 	 *
 	 * @since 1.10.0
 	 */
 	public static function paidBack(): string {
-		return __( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.', 'creative-skateboard-builder' );
+		return __( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back.', 'creative-skateboard-builder' );
 	}
 
 	/**
-	 * The order's note for staff where a refusal's refund is recorded but the payment's gateway can't send it.
+	 * The order's note for staff where the payment's gateway can't send a refusal's refund: from 1.11.0 none is recorded
+	 * until staff mark it paid back (D-3176).
 	 *
 	 * @since 1.10.0
 	 */
 	public static function byHand(): string {
-		return __( 'The deck\'s refund is recorded, but the payment method can\'t send it. Pay it back to the shopper yourself.', 'creative-skateboard-builder' );
+		return __( 'The deck isn\'t refunded yet, as the payment method can\'t send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund.', 'creative-skateboard-builder' );
 	}
 
 	/**

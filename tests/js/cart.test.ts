@@ -130,6 +130,30 @@ describe( 'the build as the Store API takes it', () => {
 			rights: true,
 		} );
 	} );
+
+	// #323 (D-3171): the third, that a graphic that may print a little soft is wanted printed as it is.
+	it( 'carries the soft graphic confirmation as ticked, and no field named like it', () => {
+		expect(
+			body( [
+				[ 'cbuild[proof]', '1' ],
+				[ 'cbuild[rights]', '1' ],
+				[ 'cbuild[soft]', '1' ],
+			] ).cbuild
+		).toEqual( { picks: {}, proof: true, rights: true, soft: true } );
+		expect( body( [ [ 'cbuild[soft]', 'on' ] ] ).cbuild ).toEqual( {
+			picks: {},
+			soft: false,
+		} );
+		expect(
+			body( [
+				[ 'xcbuild[soft]', '1' ],
+				[ 'cbuild[soft]x', '1' ],
+				[ 'cbuild[softer]', '1' ],
+				[ 'cbuild[proofs]', '1' ],
+				[ 'cbuild[]', '1' ],
+			] ).cbuild
+		).toEqual( { picks: {} } );
+	} );
 } );
 
 describe( 'adding', () => {

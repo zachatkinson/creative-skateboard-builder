@@ -90,7 +90,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 				array( 'kits', array( 'default_on', 'fee', 'lead_time', 'returns_notice' ), 'kits_said' ),
 				array( 'switches', array( 'switch_start_button', 'switch_swaps', 'switch_guide', 'switch_picks', 'switch_ratings', 'switch_board_view', 'switch_tricks', 'switch_view_graphic', 'switch_ar', 'switch_save_build', 'switch_build_link', 'switch_own_graphic' ), 'switches_said' ),
 				array( 'graphics', array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin' ), 'graphics_said' ),
-				array( 'printing', array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), 'printing_said' ),
+				array( 'printing', array( 'graphic_print_dpi', 'graphic_least_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), 'printing_said' ),
 				array( 'requests', array( 'rate', 'header' ), 'requests_said' ),
 			),
 			$cards

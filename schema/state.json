@@ -1343,7 +1343,7 @@
 						"art": {
 							"description": "The placed graphic as the server checked it, or the same fields empty (`shown` false) where none is placed. Lengths are whole micrometres round the deck's middle, nose up: x across to the right, y along to the tail.",
 							"type": "object",
-							"required": [ "shown", "kit", "deck", "token", "src", "at", "place", "pixels", "dpi", "band", "orderable", "resolution", "edges", "safe", "box", "image", "styles", "guides" ],
+							"required": [ "shown", "kit", "deck", "token", "src", "at", "place", "pixels", "dpi", "band", "orderable", "resolution", "edges", "safe", "bare", "box", "image", "styles", "guides" ],
 							"properties": {
 								"shown": { "description": "Whether a graphic is placed on the deck.", "type": "boolean" },
 								"kit": { "description": "The kit product's ID.", "type": "integer" },
@@ -1378,6 +1378,7 @@
 								"resolution": { "description": "The resolution in the shopper's words.", "type": "string" },
 								"edges": { "description": "The safe area's edges the graphic crosses.", "type": "array", "items": { "type": "string", "enum": [ "nose", "tail", "left", "right" ] } },
 								"safe": { "description": "The safe area's warning in words, or empty.", "type": "string" },
+								"bare": { "description": "From 1.11.0 (#343, D-3181): the edges of the bleed the graphic leaves blank in words, with the control that covers them, or empty.", "type": "string" },
 								"box": { "description": "The editor's viewBox: the bleed with a 1/2 in margin.", "type": "string" },
 								"image": {
 									"description": "The graphic's image: its box round its middle, and the transform that places and turns it.",
@@ -1477,7 +1478,7 @@
 				"proof": {
 					"description": "From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review.",
 					"type": "object",
-					"required": [ "shown", "white", "src", "styles", "resolution", "band", "prints", "hasLead", "lead", "returns", "fields" ],
+					"required": [ "shown", "white", "src", "styles", "resolution", "band", "soft", "prints", "hasLead", "lead", "returns", "fields" ],
 					"properties": {
 						"shown": { "description": "Whether the proof shows.", "type": "boolean" },
 						"white": { "description": "Whether white in the graphic prints white; false where it shows the wood, as the proof then draws it.", "type": "boolean" },
@@ -1500,15 +1501,16 @@
 						},
 						"resolution": { "description": "The resolution at print size in the shopper's words.", "type": "string" },
 						"band": { "description": "`sharp`, `soft` or `low`, as the editor's; empty where none is placed.", "type": "string", "enum": [ "sharp", "soft", "low", "" ] },
+						"soft": { "description": "From 1.11.0 (#323, D-3171): whether the graphic is in the soft band, so the third confirmation, that it may print a little soft, is shown and required.", "type": "boolean" },
 						"prints": { "description": "How white prints, in words.", "type": "string" },
 						"hasLead": { "description": "Whether the graphic adds days to the lead time.", "type": "boolean" },
 						"lead": { "description": "The days it adds, in words, or empty.", "type": "string" },
 						"returns": { "description": "The one-off deck's returns notice.", "type": "string" },
 						"fields": {
-							"description": "The confirmations' field names, under the build's own `cbuild`.",
+							"description": "The confirmations' field names, under the build's own `cbuild`; from 1.11.0 `soft`, the third's.",
 							"type": "object",
-							"required": [ "proof", "rights" ],
-							"properties": { "proof": { "type": "string" }, "rights": { "type": "string" } }
+							"required": [ "proof", "rights", "soft" ],
+							"properties": { "proof": { "type": "string" }, "rights": { "type": "string" }, "soft": { "type": "string" } }
 						}
 					}
 				},

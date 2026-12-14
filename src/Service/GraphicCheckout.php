@@ -73,9 +73,11 @@ final class GraphicCheckout {
 	 * @param int           $deck   The deck sent.
 	 * @param bool          $proof  Whether the shopper confirmed they checked the proof.
 	 * @param bool          $rights Whether they confirmed they own the graphic or may print it.
+	 * @param bool          $soft   From 1.11.0, whether they confirmed that a graphic that may print a little soft is to
+	 *                              be printed as it is; read only in the soft band (#323, D-3171).
 	 */
-	public function refusal( PlacedGraphic $placed, int $deck, bool $proof, bool $rights ): ?OrderRefusal {
-		return OrderRefusal::of( $placed->deck === $deck ? $placed->placed : null, $proof, $rights );
+	public function refusal( PlacedGraphic $placed, int $deck, bool $proof, bool $rights, bool $soft = true ): ?OrderRefusal {
+		return OrderRefusal::of( $placed->deck === $deck ? $placed->placed : null, $proof, $rights, $soft );
 	}
 
 	/**

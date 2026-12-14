@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
 
@@ -56,13 +57,14 @@ final class PrintTermFields {
 	}
 
 	/**
-	 * The resolution and the days, each a whole number in its range.
+	 * The resolution, from 1.11.0 the floor, and the days, each a whole number in its range.
 	 *
 	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}>
 	 */
 	private static function wholeNumbers(): array {
-		[ $dpi_least, $dpi_most ]   = PrintSettings::WHOLE[ PrintSettings::DPI_KEY ];
-		[ $lead_least, $lead_most ] = PrintSettings::WHOLE[ PrintSettings::LEAD_KEY ];
+		[ $dpi_least, $dpi_most ]     = PrintSettings::WHOLE[ PrintSettings::DPI_KEY ];
+		[ $floor_least, $floor_most ] = PrintSettings::WHOLE[ PrintFloor::KEY ];
+		[ $lead_least, $lead_most ]   = PrintSettings::WHOLE[ PrintSettings::LEAD_KEY ];
 		return array(
 			PrintSettings::DPI_KEY  => array(
 				'label' => __( 'Print resolution', 'creative-skateboard-builder' ),
@@ -73,6 +75,20 @@ final class PrintTermFields {
 				'max'   => strlen( (string) $dpi_most ),
 				'min'   => $dpi_least,
 				'most'  => $dpi_most,
+				'mode'  => 'numeric',
+				/* translators: Dots an inch, shown after a number: 300 DPI. */
+				'unit'  => __( 'DPI', 'creative-skateboard-builder' ),
+			),
+			// From 1.11.0, beside the print file's resolution, which it is not (#323, D-3182).
+			PrintFloor::KEY         => array(
+				'label' => __( 'Least resolution to order', 'creative-skateboard-builder' ),
+				'type'  => 'text',
+				/* translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200. */
+				'note'  => sprintf( __( 'The fewest dots an inch a shopper\'s graphic may have at its printed size. Under it the cart refuses the graphic; from it to 199 the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $floor_least, $floor_most ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Under it the cart refuses a graphic; from it to 199 the shopper confirms it may print a little soft.', 'creative-skateboard-builder' ),
+				'max'   => strlen( (string) $floor_most ),
+				'min'   => $floor_least,
+				'most'  => $floor_most,
 				'mode'  => 'numeric',
 				/* translators: Dots an inch, shown after a number: 300 DPI. */
 				'unit'  => __( 'DPI', 'creative-skateboard-builder' ),

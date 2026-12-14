@@ -73,15 +73,16 @@ final class ProofWords {
 	 * @param ReviewState $state    Where staff's review stands.
 	 * @param bool        $refunded Whether a refusal refunded the deck: not on an order not paid (D-2692).
 	 * @param int         $days     The days a one-off deck adds.
-	 * @param bool        $byHand   Whether a refusal's refund is recorded but the payment method can't send it, so the
-	 *                              shop pays it back (D-2826, walkthrough D-7, D-3133).
+	 * @param bool        $byHand   Whether a refusal's refund is the shop's to pay back by hand, as the payment method
+	 *                              can't send it (D-2826, walkthrough D-7, D-3133).
+	 * @param bool        $paidBack Whether staff marked it paid back, when its refund is recorded (#331, D-3252).
 	 */
-	public static function ordered( ReviewState $state, bool $refunded, int $days, bool $byHand = false ): string {
+	public static function ordered( ReviewState $state, bool $refunded, int $days, bool $byHand = false, bool $paidBack = false ): string {
 		if ( ReviewState::Refused === $state ) {
 			return match ( true ) {
-				$refunded && $byHand => __( 'The shop can\'t print it, and will pay you back for the deck.', 'creative-skateboard-builder' ),
-				$refunded            => __( 'The shop can\'t print it, and has refunded the deck.', 'creative-skateboard-builder' ),
-				default              => __( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ),
+				$refunded && $byHand && ! $paidBack => __( 'The shop can\'t print it, and will pay you back for the deck.', 'creative-skateboard-builder' ),
+				$refunded                           => __( 'The shop can\'t print it, and has refunded the deck.', 'creative-skateboard-builder' ),
+				default                             => __( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ),
 			};
 		}
 		if ( ReviewState::Approved === $state ) {
@@ -143,8 +144,8 @@ final class ProofWords {
 	public static function refused( OrderRefusal $refusal ): string {
 		return match ( $refusal ) {
 			OrderRefusal::NotOnDeck   => __( 'Your graphic isn\'t on this deck any more. Place it again on the deck step, or remove it.', 'creative-skateboard-builder' ),
-			OrderRefusal::TooSoft     => __( 'Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, or use a larger image.', 'creative-skateboard-builder' ),
-			OrderRefusal::Unconfirmed => __( 'Check the proof, then tick both boxes under it to add this build to your cart.', 'creative-skateboard-builder' ),
+			OrderRefusal::TooSoft     => __( 'Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck.', 'creative-skateboard-builder' ),
+			OrderRefusal::Unconfirmed => __( 'Check the proof, then tick each box under it to add this build to your cart.', 'creative-skateboard-builder' ),
 		};
 	}
 }

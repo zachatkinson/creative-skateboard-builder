@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
@@ -61,7 +62,7 @@ final class GraphicLineSaid {
 		if ( in_array( Options::ORDER_ROLE, $keys, true ) ) {
 			return $listed;
 		}
-		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days(), $review->byHand );
+		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days(), $review->byHand, PaidBackLine::of( $item ) instanceof PaidBack );
 		$listed[ GraphicLineKeys::LINE ] = (object) array(
 			'key'           => ProofWords::own(),
 			'value'         => $said,
@@ -79,6 +80,9 @@ final class GraphicLineSaid {
 	 * deck is to be printed with one; none where the shop's one-off decks add no days.
 	 *
 	 * @since 1.10.0
+	 * @api Nothing of this release calls it: from 1.11.0 an email says the days once, on the deck's line (#351, D-3253).
+	 *      1.10.0's `CustomerOrderHooks::notes()` does, and a request that began on 1.10.0 still runs it (D-208). It
+	 *      goes in 2.0.0, with the other removals.
 	 *
 	 * @param mixed $order The order.
 	 * @return array<string, string>

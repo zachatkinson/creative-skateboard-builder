@@ -136,6 +136,34 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertSame( ReviewRefusal::NotApproved, $this->approval->again( self::ORDER, self::ITEM ) );
 	}
 
+	// Cowork's 1.10.0 review, F2 (#345, D-3251): a refused deck is never printed, so each refusal puts its blank back,
+	// once the refusal is kept, whether the gateway refunds, the shop pays back by hand or the order isn't paid; a
+	// refusal not taken puts nothing back. An approval built by an earlier release's container, without the stock,
+	// restocks nothing, as 1.10.0's did.
+	public function test_each_refusal_kept_puts_the_blank_deck_back_and_one_not_taken_nothing(): void {
+		$approval = $this->approval->withStock( $this->reviews );
+		foreach ( array( 'the gateway refunds' => array( true, true ), 'paid back by hand' => array( true, false ), 'an order not paid' => array( false, false ) ) as $case => [ $paid, $sends ] ) {
+			$this->reviews->restocked                                     = array();
+			$this->reviews->orders[ self::ORDER ][ self::ITEM ]['review'] = Review::pending();
+			$this->reviews->paid                                          = $paid;
+			$this->reviews->sends                                         = $sends;
+			self::assertNull( $approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ), $case );
+			self::assertSame( array( array( self::ORDER, self::ITEM ) ), $this->reviews->restocked, $case );
+		}
+		$this->reviews->restocked = array();
+		self::assertSame( ReviewRefusal::Decided, $approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		$this->reviews->orders[ self::ORDER ][ self::ITEM ]['review'] = Review::pending();
+		self::assertSame( ReviewRefusal::NoReason, $approval->refuse( self::ORDER, self::ITEM, 'Another reason', self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		$this->reviews->paid      = true;
+		$this->reviews->sends     = true;
+		$this->reviews->refunding = false;
+		self::assertSame( ReviewRefusal::NotRefunded, $approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->restocked, 'a refusal not taken puts nothing back' );
+		$this->reviews->refunding = true;
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->restocked, 'without the stock, as an earlier release\'s container builds it' );
+	}
+
 	public function test_a_refusal_needs_one_of_the_shops_reasons(): void {
 		foreach ( array( '', 'Another reason', 'it is too soft.' ) as $reason ) {
 			self::assertSame( ReviewRefusal::NoReason, $this->approval->refuse( self::ORDER, self::ITEM, $reason, self::REASONS, 4, self::BY_HAND, self::FAILED ) );
@@ -214,16 +242,20 @@ final class GraphicApprovalTest extends TestCase {
 	}
 
 	public function test_a_refusal_whose_refund_the_payment_method_cant_send_is_kept_as_paid_back_by_hand(): void {
-		// Walkthrough D-7 (D-2826): a cheque's refund is recorded, and staff pay it back.
+		// Walkthrough D-7 (D-2826): staff pay a cheque's deck back. From 1.11.0 no refund is recorded at the refusal, so
+		// WooCommerce's row and its email wait for the money; staff are told to mark it paid back (#330, D-3176).
 		$this->reviews->sends = false;
 		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
-		self::assertCount( 1, $this->reviews->refunds );
+		self::assertSame( array(), $this->reviews->refunds, 'no refund recorded while nothing has moved' );
 		self::assertSame( array( true, true ), array( $this->review()->refunded, $this->review()->byHand ) );
+		self::assertSame( array( array( self::ORDER, self::BY_HAND, false ) ), $this->reviews->notes, 'staff are told, and not the shopper' );
 	}
 
 	public function test_a_refusal_whose_refund_the_payment_method_sends_is_not_by_hand(): void {
 		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
 		self::assertSame( array( true, false ), array( $this->review()->refunded, $this->review()->byHand ) );
+		self::assertCount( 1, $this->reviews->refunds, 'the refund is sent at the refusal, as before (D-3176)' );
+		self::assertSame( array(), $this->reviews->notes );
 	}
 
 	public function test_how_a_refusal_would_pay_the_deck_back_is_asked_before_it(): void {

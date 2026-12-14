@@ -233,6 +233,15 @@
 			// Split from it by job (COH-P P-12, D-3021): a line's refund, the order's notes, whether it is paid or ended,
 			// and the one lookup of a line. GraphicReviewTest and PrintFileTest prove them in wp-env.
 			"Adapter/WooLineRefunds.php",
+			// 1.11.0: a refused line's stock put back through wc_restock_refunded_items() (#345, D-3251). GraphicReviewTest's
+			// "every refusal puts the blank deck back in stock" proves it in wp-env.
+			"Adapter/WooLineStock.php",
+			// 1.11.0: a refusal's refund made once, by the gateway or recorded when marked paid back, and the mark kept on
+			// the order item (#330, D-3252). GraphicReviewTest's "a refusal refunds the deck's line and its tax and nothing
+			// else", "marking a refusal paid back records its refund then" and "a refund of the deck made on the order
+			// screen marks it paid back" prove them in wp-env; what they decide is Service\GraphicPayBack's, mutated here.
+			"Adapter/LineRefund.php",
+			"Adapter/WooPaidBackLines.php",
 			"Adapter/WooOrderNotes.php",
 			"Adapter/WooOrderStanding.php",
 			"Adapter/WooOrderLine.php",
@@ -262,6 +271,13 @@
 			"Adapter/PrintOriginal.php",
 			"Adapter/WpImageMemory.php",
 			"Order/GraphicOrderHooks.php",
+			// 1.11.0: the days a deck's own graphic adds, kept on its order line through the order item's CRUD (#344,
+			// D-3250). GraphicCheckoutTest's "the deck's order line keeps the days its graphic adds as promised at
+			// checkout" proves it in wp-env, red with the days written as 0.
+			"Order/GraphicLineLead.php",
+			// 1.11.0: the paid-back mark read from the order item the order's pages hold (#331, D-3252): GraphicBuildShownTest's
+			// "a refusal the shop pays back by hand is said so wherever the deck is named" proves it in wp-env.
+			"Order/PaidBackLine.php",
 			// The line's meta, written and read on WooCommerce's order item (P-8, D-3025): GraphicReleaseTest, GraphicNamesTest
 			// and GraphicReviewTest prove it in wp-env.
 			"Order/GraphicOrderLine.php",

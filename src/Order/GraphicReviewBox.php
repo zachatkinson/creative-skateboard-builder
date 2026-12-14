@@ -10,8 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicRefusedEmail;
@@ -152,15 +154,20 @@ final class GraphicReviewBox {
 	private static function said(): array {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a code to put in words, which changes nothing.
 		$code    = isset( $_GET[ GraphicReviewActions::SAID ] ) && is_string( $_GET[ GraphicReviewActions::SAID ] ) ? sanitize_key( wp_unslash( $_GET[ GraphicReviewActions::SAID ] ) ) : '';
-		$refusal = ReviewRefusal::tryFrom( $code );
+		$refusal = ReviewRefusal::tryFrom( $code ) ?? PayBackRefusal::tryFrom( $code );
 		// Each says the shopper is emailed only where the shop sends that email (A4's audit, F10, D-2695).
 		$text = match ( $code ) {
 			'approve'        => self::emailed( GraphicApprovedEmail::class ) ? __( 'Approved. The print file is being made, and the shopper is emailed.', 'creative-skateboard-builder' ) : __( 'Approved. The print file is being made.', 'creative-skateboard-builder' ),
 			'refuse'         => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The deck is refunded, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. The deck is refunded.', 'creative-skateboard-builder' ),
-			'refuse_by_hand' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself. The shopper is emailed why.', 'creative-skateboard-builder' ) : ReviewWords::paidBack(),
+			'refuse_by_hand' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back. The shopper is emailed why.', 'creative-skateboard-builder' ) : ReviewWords::paidBack(),
 			'refuse_unpaid'  => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. Nothing was refunded, as the order isn\'t paid.', 'creative-skateboard-builder' ),
 			'again'          => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
-			default          => null === $refusal ? '' : ReviewWords::refused( $refusal ),
+			'paid_back'      => PaidBackWords::done(),
+			default          => match ( true ) {
+				$refusal instanceof ReviewRefusal  => ReviewWords::refused( $refusal ),
+				$refusal instanceof PayBackRefusal => PaidBackWords::refused( $refusal ),
+				default                            => '',
+			},
 		};
 		return array(
 			'text'  => $text,

@@ -652,7 +652,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$section = $info['creative-skateboard-builder'];
 		self::assertSame( 'Creative Skateboard Builder', $section['label'] );
 		self::assertArrayNotHasKey( 'private', $section );
-		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'recommended', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'myBuilds', 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals', 'switch_defaults', 'index', 'failedJobs', 'freeSpace' ), array_keys( $section['fields'] ) );
+		self::assertSame( array( 'version', 'schema', 'order', 'mapping', 'discount', 'coupons', 'rate', 'proxy', 'assembly', 'recommended', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin', 'myBuilds', 'graphic_print_dpi', 'graphic_least_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals', 'switch_defaults', 'index', 'failedJobs', 'freeSpace' ), array_keys( $section['fields'] ) );
 		// The release audit's UPD-10 (D-2279): the graphics' seven settings and My builds' address, at their defaults.
 		self::assertSame(
 			array( 25, 50, 5, 30, 200, 7, 90, 500, 'my-builds' ),
@@ -681,7 +681,8 @@ final class SiteHealthTest extends IntegrationTestCase {
 	}
 
 	// ALL-G-5 (D-2929, after D-2279): the tab says what the shop set, so every key of the settings has a row: the
-	// printing's six and the shop's switch defaults, from 1.10.0, and the Recommended order, which 1.5.0 left out.
+	// printing's six and the shop's switch defaults, from 1.10.0, and the Recommended order, which 1.5.0 left out; from
+	// 1.11.0 the floor (#323, D-3182).
 	public function test_the_info_tab_has_a_row_for_every_setting_as_the_shop_set_it(): void {
 		$this->service( SiteHealth::class )->register();
 		$named  = array(
@@ -700,12 +701,13 @@ final class SiteHealthTest extends IntegrationTestCase {
 		}
 		$rows = static fn( array $fields ): array => array_map(
 			static fn( string $key ): array => array( $fields[ $key ]['label'], $fields[ $key ]['value'], $fields[ $key ]['debug'] ?? null ),
-			array( 'recommended', 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals', 'switch_defaults' )
+			array( 'recommended', 'graphic_print_dpi', 'graphic_least_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals', 'switch_defaults' )
 		);
 		self::assertSame(
 			array(
 				array( 'Recommended order', 'Featured, then by popularity', 'best_selling' ),
 				array( 'Print resolution (DPI)', 300, null ),
+				array( 'Least resolution to order', 100, null ),
 				array( 'Days a one-off deck adds', 21, null ),
 				array( 'White in a graphic', 'Shows the wood', 'wood' ),
 				array( 'Print file type', 'PNG', 'png' ),
@@ -721,6 +723,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 			array(
 				'recommended_order'   => 'menu_order',
 				'graphic_print_dpi'   => 600,
+				'graphic_least_dpi'   => 150,
 				'graphic_lead_days'   => 14,
 				'graphic_white'       => 'white',
 				'graphic_print_type'  => 'jpeg',
@@ -734,6 +737,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 			array(
 				array( 'Recommended order', 'The shop\'s own order', 'menu_order' ),
 				array( 'Print resolution (DPI)', 600, null ),
+				array( 'Least resolution to order', 150, null ),
 				array( 'Days a one-off deck adds', 14, null ),
 				array( 'White in a graphic', 'Prints white', 'white' ),
 				array( 'Print file type', 'JPEG', 'jpeg' ),

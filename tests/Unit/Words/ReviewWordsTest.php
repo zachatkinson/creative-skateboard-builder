@@ -89,7 +89,8 @@ final class ReviewWordsTest extends TestCase {
 	}
 
 	public function test_a_refund_paid_by_hand_is_said_to_staff(): void {
-		self::assertSame( 'The deck\'s refund is recorded, but the payment method can\'t send it. Pay it back to the shopper yourself.', ReviewWords::byHand() );
+		// #330 (D-3176): no refund is recorded at the refusal; staff pay it, then mark it.
+		self::assertSame( 'The deck isn\'t refunded yet, as the payment method can\'t send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund.', ReviewWords::byHand() );
 	}
 
 	public function test_where_a_review_stands_and_why_a_decision_was_not_taken(): void {
@@ -99,7 +100,10 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame( 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::state( ReviewState::Refused, false ) );
 		self::assertSame( 'Approved for print.', ReviewWords::state( ReviewState::Approved, false ) );
 		// Walkthrough D-7 (D-2826): a refund the payment method can't send says plainly nothing was paid back.
-		self::assertSame( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.', ReviewWords::state( ReviewState::Refused, true, true ) );
+		self::assertSame( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back.', ReviewWords::state( ReviewState::Refused, true, true ) );
+		// #331 (D-3252): once marked, the day it was paid back, and nothing more to do.
+		self::assertSame( 'Refused. Paid back on 12 December 2026.', ReviewWords::state( ReviewState::Refused, true, true, '12 December 2026' ) );
+		self::assertSame( 'Refused, and the deck refunded.', ReviewWords::state( ReviewState::Refused, true, false, '12 December 2026' ), 'a gateway\'s refund is never marked' );
 		self::assertSame( 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::state( ReviewState::Refused, false, true ) );
 		self::assertSame( ReviewWords::state( ReviewState::Refused, true, true ), ReviewWords::paidBack(), 'the notice says the same' );
 		$said = array_map( static fn( ReviewRefusal $refusal ): string => ReviewWords::refused( $refusal ), ReviewRefusal::cases() );
@@ -174,7 +178,8 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame( $custom . 'Refused, and the deck refunded.', ReviewWords::workshop( ReviewState::Refused, true, true ) );
 		self::assertSame( $custom . 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::workshop( ReviewState::Refused, false, false ) );
 		// The walkthrough's D-7 (D-3133): a refund recorded but not sent, which staff pay back, as the Your own graphic box says.
-		self::assertSame( $custom . 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.', ReviewWords::workshop( ReviewState::Refused, true, false, true ) );
+		self::assertSame( $custom . 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back.', ReviewWords::workshop( ReviewState::Refused, true, false, true ) );
+		self::assertSame( $custom . 'Refused. Paid back on 12 December 2026.', ReviewWords::workshop( ReviewState::Refused, true, false, true, '12 December 2026' ), 'the ticket says when (#331, D-3252)' );
 		self::assertSame( $custom . 'Refused, and the deck refunded.', ReviewWords::workshop( ReviewState::Refused, true, false, false ) );
 	}
 }

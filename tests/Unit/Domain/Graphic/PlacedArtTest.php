@@ -126,32 +126,53 @@ final class PlacedArtTest extends TestCase {
 		self::assertSame( array( 1061, 1061 ), $art->box( new Placement( 0, 0, 1000, 45 ) ) );
 	}
 
-	public function test_the_resolution_at_print_size_passes_from_300_warns_from_150_and_refuses_under(): void {
-		self::assertSame( PrintBand::Sharp, PrintBand::of( 300 ) );
+	// #323 (D-3171): 200 DPI and up prints sharp; from the shop's floor, 100 unless it sets another, to 199 may be
+	// ordered once the shopper confirms it may print a little soft; under the floor it is refused.
+	public function test_the_resolution_at_print_size_passes_from_200_is_confirmed_from_the_floor_and_refused_under(): void {
+		self::assertSame( PrintBand::Sharp, PrintBand::of( 200 ) );
 		self::assertSame( PrintBand::Sharp, PrintBand::of( 1200 ) );
-		self::assertSame( PrintBand::Soft, PrintBand::of( 299 ) );
-		self::assertSame( PrintBand::Soft, PrintBand::of( 150 ) );
-		self::assertSame( PrintBand::Low, PrintBand::of( 149 ) );
+		self::assertSame( PrintBand::Soft, PrintBand::of( 199 ) );
+		self::assertSame( PrintBand::Soft, PrintBand::of( 100 ) );
+		self::assertSame( PrintBand::Low, PrintBand::of( 99 ) );
 		self::assertSame( PrintBand::Low, PrintBand::of( 0 ) );
 		self::assertTrue( PrintBand::Sharp->orderable() );
 		self::assertTrue( PrintBand::Soft->orderable() );
 		self::assertFalse( PrintBand::Low->orderable() );
 		self::assertSame( array( 'sharp', 'soft', 'low' ), array_map( static fn( PrintBand $band ): string => $band->value, PrintBand::cases() ) );
-		self::assertSame( 300, PrintBand::SHARP );
-		self::assertSame( 150, PrintBand::SOFT );
+		self::assertSame( 200, PrintBand::SHARP );
+		self::assertSame( 100, PrintBand::SOFT, 'the floor\'s default' );
+	}
+
+	public function test_the_shops_floor_is_where_the_soft_band_starts_never_past_the_sharp_line(): void {
+		self::assertSame( PrintBand::Soft, PrintBand::of( 150, 150 ) );
+		self::assertSame( PrintBand::Low, PrintBand::of( 149, 150 ) );
+		self::assertSame( PrintBand::Soft, PrintBand::of( 50, 50 ) );
+		self::assertSame( PrintBand::Low, PrintBand::of( 49, 50 ) );
+		self::assertSame( PrintBand::Low, PrintBand::of( 199, 200 ), 'a floor at the sharp line leaves no soft band' );
+		self::assertSame( PrintBand::Sharp, PrintBand::of( 200, 200 ) );
+		self::assertSame( PrintBand::Low, PrintBand::of( 199, 250 ), 'a floor past the sharp line is read as it' );
+		self::assertSame( PrintBand::Sharp, PrintBand::of( 200, 250 ) );
 	}
 
 	public function test_the_server_works_out_the_resolution_of_what_was_sent_never_the_browsers(): void {
 		$square = new ArtSize( 600, 600 );
-		self::assertSame( PrintBand::Sharp, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 50800, 0 ) )->band );
-		$soft = PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 50801, 0 ) );
-		self::assertSame( 299, $soft->dpi );
+		self::assertSame( PrintBand::Sharp, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 76200, 0 ) )->band );
+		$soft = PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 76201, 0 ) );
+		self::assertSame( 199, $soft->dpi );
 		self::assertSame( PrintBand::Soft, $soft->band );
-		self::assertSame( PrintBand::Soft, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 101600, 0 ) )->band );
-		self::assertSame( PrintBand::Low, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 101601, 0 ) )->band );
+		self::assertSame( PrintBand::Soft, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 152400, 0 ) )->band );
+		self::assertSame( PrintBand::Low, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 152401, 0 ) )->band );
 		$kept = PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 1, 0 ) );
 		self::assertSame( 6350, $kept->placement->width, 'measured as kept on the deck' );
 		self::assertSame( 2400, $kept->dpi );
+	}
+
+	public function test_the_check_takes_the_shops_floor(): void {
+		$square = new ArtSize( 600, 600 );
+		// 600 px over 4 in is 150 DPI; a micrometre more, 149.
+		self::assertSame( PrintBand::Soft, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 101600, 0 ), 150 )->band );
+		self::assertSame( PrintBand::Low, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 101601, 0 ), 150 )->band );
+		self::assertSame( PrintBand::Soft, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 101601, 0 ) )->band, '100 unless the shop sets another' );
 	}
 
 	public function test_art_in_the_safe_area_crosses_no_edge(): void {
