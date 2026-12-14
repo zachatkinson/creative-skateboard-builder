@@ -54,7 +54,7 @@ final class FollowShopTest extends TestCase {
 		}
 		self::assertSame( array( 'settings' => array( 'guide' => '0' ) ), FollowShop::sent( array( 'settings' => array( 'guide' => '0' ) ) ) );
 		self::assertSame( array( 'slots' => array() ), FollowShop::sent( array( 'slots' => array() ) ), 'no settings sent: nothing added' );
-		self::assertSame( array( 'settings' => 'x' ), FollowShop::sent( array( 'settings' => 'x' ) ), 'nor where they are not a list' );
+		self::assertSame( array( 'settings' => 'x', 'slots' => array() ), FollowShop::sent( array( 'settings' => 'x', 'slots' => array() ) ), 'nor where they are not a list, the rest sent as it is' );
 	}
 
 	public function test_the_box_reads_ticked_while_every_feature_follows_the_shop(): void {
@@ -66,6 +66,7 @@ final class FollowShopTest extends TestCase {
 		$box = FollowShop::box( new Fields(), $every );
 		self::assertSame( array( 'cbuild-kit-settings-follow_shop', 'cbuild_kit[settings][follow_shop]', 'checkbox', '1', 'Use the shop\'s defaults' ), array( $box['id'], $box['name'], $box['type'], $box['value'], $box['label'] ) );
 		self::assertArrayNotHasKey( 'unticked', $box, 'unticked, it sends nothing' );
+		self::assertStringStartsWith( 'Ticked, every feature in this card and the 3D view card follows the shop\'s defaults', (string) ( $box['note'] ?? '' ), 'with no script, its note says what it does' );
 		self::assertSame( '', FollowShop::box( new Fields(), $one )['value'] );
 		$field = FollowShop::field( $every );
 		self::assertSame( array( 'follow_shop', 'cbuild_kit[settings][follow_shop]', 'toggle', 'cbuild-kit-settings-follow_shop' ), array( $field->toArray()['id'], $field->toArray()['name'] ?? null, $field->toArray()['control'] ?? null, $field->controlId() ) );
