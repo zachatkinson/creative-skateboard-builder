@@ -126,7 +126,9 @@ const tests = ( path ) => {
 					spec.title,
 				].join( ' › ' );
 				const last = test.results.at( -1 )?.status;
-				found.set( key, { status: test.status, last } );
+				// What the test expects of its last run: passed, or failed for a test.fail(), as the net's own cases are.
+				const wants = test.expectedStatus ?? 'passed';
+				found.set( key, { status: test.status, last, wants } );
 			}
 		}
 		for ( const child of suite.suites ?? [] ) {
@@ -222,7 +224,10 @@ const verify = ( dir, projects, traced ) => {
 				errors.push( `${ key } ran in no shard.` );
 			} else if ( test.status === 'skipped' ) {
 				counts.skipped++;
-			} else if ( test.status === 'expected' && test.last === 'passed' ) {
+			} else if (
+				test.status === 'expected' &&
+				test.last === test.wants
+			) {
 				counts.passed++;
 			} else {
 				counts.failed++;

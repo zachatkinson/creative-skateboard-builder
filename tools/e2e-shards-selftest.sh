@@ -34,6 +34,10 @@ shard "$work/pass" 0 "$(report expected passed one two)"
 check "a project whose shards ran its list once passes, with its counts" "verify '$work/pass' no-js && grep -qF 'no-js: 1 shards, 2 tests: 2 passed, 0 skipped, 0 failed.' '$work/out'"
 check "a skipped test counts as skipped" "shard '$work/skip' 0 \"\$(report skipped '' one two)\" && verify '$work/skip' no-js && grep -qF '0 passed, 2 skipped' '$work/out'"
 check "a test in no shard fails" "shard '$work/missing' 0 \"\$(report expected passed one)\" && ! verify '$work/missing' no-js && grep -qF 'ran in no shard' '$work/out'"
+# A test.fail() that failed as it should: Playwright's outcome "expected", its last result "failed", expectedStatus
+# "failed" (the suites' net's own cases, D-3430). It counts as passed.
+expected_failure="$(report expected failed one two | jq -c '.suites[0].specs[].tests[].expectedStatus = "failed"')"
+check "a test.fail() that failed as it should counts as passed" "shard '$work/fail-ok' 0 '$expected_failure' && verify '$work/fail-ok' no-js && grep -qF '2 tests: 2 passed, 0 skipped, 0 failed.' '$work/out'"
 check "a failed test fails" "shard '$work/failed' 0 \"\$(report unexpected failed one two)\" && ! verify '$work/failed' no-js && grep -qF 'unexpected (failed)' '$work/out'"
 check "a test the list doesn't hold fails" "shard '$work/extra' 0 \"\$(report expected passed one two three)\" && ! verify '$work/extra' no-js && grep -qF \"the project's list doesn't hold it\" '$work/out'"
 check "a project's shard missing fails" "mkdir -p '$work/none' && ! verify '$work/none' no-js && grep -qF 'not 1 to 1' '$work/out'"
