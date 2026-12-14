@@ -9,11 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
@@ -22,15 +24,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\ShareCard;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
-use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -40,10 +38,8 @@ use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPictureFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -85,10 +81,10 @@ final class MyBuildsViewEntryTest extends TestCase {
 			30 => new ImageFacts( 'image/png', 130, 216, true ),
 		);
 		$files               = new InMemoryPictureFiles();
-		$state               = new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() );
+		$state               = Answers::buildState( $kits );
 		$this->answers       = new FakeComposedLayers();
 		$this->pictures      = ( new ComposedPictures( $kits, $state, new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, new FakeQueue(), new FakeClock(), new FakeLogger() ) )->withLayers( $this->answers, $files );
-		$saved               = new SavedBuilds( new InMemorySavedBuilds(), $state, new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $kits );
+		$saved               = Answers::savedBuilds( new InMemorySavedBuilds(), $kits, new FakeMoney(), state: $state );
 		$this->view          = new MyBuildsView( $saved, $state, $kits, new FakeMoney(), new ShareCard( $this->pictures, new InMemoryPartCards() ), $this->pictures );
 		$this->check         = new SavedBuildCheck( $state, new FakeMoney() );
 	}

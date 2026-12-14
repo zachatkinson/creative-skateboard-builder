@@ -13,19 +13,18 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions;
 
 /**
  * Spec: Saved builds under My builds (roadmap, milestone 8): "save, rename, delete and open, with nonces; owner-only;
@@ -52,7 +51,7 @@ final class SavedBuildsTest extends TestCase {
 
 	private FakeClock $clock;
 
-	private \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions $sessions;
+	private InMemoryStoredSessions $sessions;
 
 	private SavedBuilds $builds;
 
@@ -67,11 +66,11 @@ final class SavedBuildsTest extends TestCase {
 		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
 		$this->store  = new InMemorySavedBuilds();
 		$this->clock  = new FakeClock();
-		$this->sessions = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions();
+		$this->sessions = new InMemoryStoredSessions();
 		$this->logger = new FakeLogger();
 		$this->kits   = $kits;
 		$this->money  = new FakeMoney();
-		$this->builds = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), $this->clock, $this->logger, $this->money, $kits );
+		$this->builds = Answers::savedBuilds( $this->store, $kits, $this->money, clock: $this->clock, logger: $this->logger );
 	}
 
 	public function test_a_complete_build_is_kept_with_its_picks_in_step_order_and_its_name(): void {
@@ -134,7 +133,7 @@ final class SavedBuildsTest extends TestCase {
 	// D-254 and D-208: a build kept without prices, as an earlier release's container keeps one, still names what
 	// changed, with no price then to set beside a price now.
 	public function test_a_build_kept_without_prices_reopens_with_what_changed_and_no_prices(): void {
-		$plain = new SavedBuilds( $this->store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), $this->clock, $this->logger, null, $this->kits );
+		$plain = Answers::savedBuilds( $this->store, $this->kits, null, clock: $this->clock, logger: $this->logger );
 		$saved = $plain->save( self::ANA, self::KIT, self::COMPLETE, false, '' );
 		self::assertNull( $plain->find( self::ANA, $saved['uuid'] )?->prices );
 
@@ -255,7 +254,7 @@ final class SavedBuildsTest extends TestCase {
 		self::assertNotNull( $build );
 		$this->builds->delete( self::ANA, $build->uuid );
 		$this->clock->advance( 60 );
-		$gone = new \CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild( $build->uuid, $build->user, $build->kit, array( SlotKey::WHEELS => 999 ) + $build->picks, $build->assembly, $build->name, $build->created, $build->updated );
+		$gone = new SavedBuild( $build->uuid, $build->user, $build->kit, array( SlotKey::WHEELS => 999 ) + $build->picks, $build->assembly, $build->name, $build->created, $build->updated );
 		self::assertSame( SavedBuilds::SAVED, $this->builds->restore( $gone ) );
 		self::assertEquals( $gone, $this->builds->find( self::ANA, $build->uuid ), 'as it was, the part gone since among its picks' );
 		self::assertSame( SavedBuilds::SAVED, $this->builds->restore( $gone ), 'sent twice' );
@@ -271,7 +270,7 @@ final class SavedBuildsTest extends TestCase {
 		$this->store->refuse = true;
 		self::assertSame( SavedBuilds::FAILED, $this->builds->restore( $gone ) );
 		$this->store->refuse = false;
-		$no_one = new \CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild( $build->uuid, 0, $build->kit, $build->picks, true, '', $build->created, $build->updated );
+		$no_one = new SavedBuild( $build->uuid, 0, $build->kit, $build->picks, true, '', $build->created, $build->updated );
 		self::assertSame( SavedBuilds::SIGNED_OUT, $this->builds->restore( $no_one ) );
 		self::assertSame( array(), $this->store->rows );
 	}

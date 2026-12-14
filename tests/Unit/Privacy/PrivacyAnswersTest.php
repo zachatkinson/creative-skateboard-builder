@@ -11,16 +11,12 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Privacy;
 
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyAnswers;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions;
@@ -60,7 +56,7 @@ final class PrivacyAnswersTest extends TestCase {
 	 */
 	private function exported( ?int $user, int $page ): array {
 		$kits  = new InMemoryKits();
-		$saved = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $kits );
+		$saved = Answers::savedBuilds( $this->store, $kits, new FakeMoney() );
 		return PrivacyAnswers::exported(
 			static fn(): SavedBuilds => $saved,
 			$user,

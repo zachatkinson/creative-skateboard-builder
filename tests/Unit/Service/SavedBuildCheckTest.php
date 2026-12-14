@@ -13,14 +13,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -51,7 +49,7 @@ final class SavedBuildCheckTest extends TestCase {
 		$this->kits  = new InMemoryKits();
 		$this->money = new FakeMoney();
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
-		$this->check = new SavedBuildCheck( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), $this->money );
+		$this->check = new SavedBuildCheck( Answers::buildState( $this->kits, money: $this->money ), $this->money );
 	}
 
 	public function test_the_build_is_priced_today_at_its_review_and_none_where_the_currency_cannot_price_it(): void {

@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
-use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Service\Build;
@@ -21,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryCart;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -79,7 +79,7 @@ final class BuildCartTest extends TestCase {
 		$this->settings = new InMemoryShopSettings();
 		$this->uuids    = new CountingUuids();
 		$this->money    = new FakeMoney();
-		$this->builds   = new BuildCart( $this->kits, $this->cart, $this->settings, $this->uuids, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$this->builds   = Answers::buildCart( $this->kits, $this->cart, $this->settings, $this->uuids, $this->money );
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
 	}
 

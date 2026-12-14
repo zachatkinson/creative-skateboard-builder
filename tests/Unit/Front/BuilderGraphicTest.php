@@ -23,35 +23,26 @@ use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
-use CreativeBranding\SkateboardBuilder\Front\Delivery;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
-use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -377,7 +368,7 @@ final class BuilderGraphicTest extends TestCase {
 	}
 
 	private function builder(): Builder {
-		$states  = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() );
+		$states  = Answers::buildState( $this->kits );
 		$decks   = new class( $this ) implements GraphicDecks {
 			public function __construct( private BuilderGraphicTest $test ) {}
 			public function offered( int $kit ): bool {
@@ -406,7 +397,7 @@ final class BuilderGraphicTest extends TestCase {
 		$artwork = new LayerArtwork( $this->layers, $this->renditions );
 		return ( new Builder(
 			$states,
-			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withArtwork( $artwork ),
+			( Answers::state( $this->kits ) )->withArtwork( $artwork ),
 			new BuilderView()
 		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) )->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics, null === $printing ? null : static fn(): InMemoryPrintTerms => $printing ) );
 	}

@@ -11,17 +11,12 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Privacy;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
@@ -50,7 +45,7 @@ final class PrivacyHooksTest extends TestCase {
 		$kits = new InMemoryKits();
 		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
 		$this->store = new InMemorySavedBuilds();
-		$saved       = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $kits );
+		$saved       = Answers::savedBuilds( $this->store, $kits, new FakeMoney() );
 		foreach ( array( 7, 8 ) as $user ) {
 			self::assertNotSame( '', $saved->save( $user, self::KIT, self::COMPLETE, false, '' )['uuid'] );
 		}

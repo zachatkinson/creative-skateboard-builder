@@ -14,28 +14,17 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Delivery;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
-use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
-use CreativeBranding\SkateboardBuilder\Port\TextFolding;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
-use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeRanking;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
@@ -120,7 +109,7 @@ final class StateAnswerDetailTest extends TestCase {
 	 * @param array<string, int> $picks The picks.
 	 */
 	private function state( array $picks = array(), ?string $step = null ): State {
-		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( Answers::buildState( $this->kits, $this->settings ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -129,19 +118,14 @@ final class StateAnswerDetailTest extends TestCase {
 	 * An answer with nothing given it by the container.
 	 */
 	private function bare(): StateAnswer {
-		return new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
+		return Answers::state( $this->kits, $this->cards );
 	}
 
 	/**
 	 * The step's shelf.
 	 */
 	private function shelved(): StepShelf {
-		$folding = new class() implements TextFolding {
-			public function fold( string $text ): string {
-				return strtolower( $text );
-			}
-		};
-		return new StepShelf( $this->looks, $this->cards, new FakeRanking(), $folding, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		return Answers::shelf( $this->looks, $this->cards, $this->settings );
 	}
 
 	/**
@@ -435,7 +419,7 @@ final class StateAnswerDetailTest extends TestCase {
 	 */
 	private function reopened( bool $soldOut ): Reopened {
 		$store = new InMemorySavedBuilds();
-		$saved = new SavedBuilds( $store, new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $this->kits );
+		$saved = Answers::savedBuilds( $store, $this->kits, new FakeMoney(), state: Answers::buildState( $this->kits, $this->settings ) );
 		$at    = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, self::PARK, false, '', $at, $at, new SavedPrices( 'CAD', array( SlotKey::DECK => 6000, SlotKey::TRUCKS => 5000 ), 30000 ) ) );
 		if ( $soldOut ) {

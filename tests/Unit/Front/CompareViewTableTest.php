@@ -9,36 +9,29 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
-use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Front\ShareCard;
-use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
-use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPictureFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
+use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -83,17 +76,17 @@ final class CompareViewTableTest extends TestCase {
 		$this->pricing = new FakeMoney();
 		$this->cards   = new InMemoryPartCards();
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
-		$this->saved = new SavedBuilds( new InMemorySavedBuilds(), $this->state(), new CountingUuids(), new FakeClock(), new FakeLogger(), $this->money, $this->kits );
+		$this->saved = Answers::savedBuilds( new InMemorySavedBuilds(), $this->kits, $this->money, state: $this->state() );
 	}
 
 	private function state(): BuildState {
-		return new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->pricing, new ShopFit() );
+		return Answers::buildState( $this->kits, money: $this->pricing );
 	}
 
 	private function compare(): CompareView {
 		$pictures = new ComposedPictures( $this->kits, $this->state(), new LayerArtwork( new InMemoryLayerImages(), new InMemoryLayerRenditions() ), new InMemoryPictureFiles(), new FakeQueue(), new FakeClock(), new FakeLogger() );
 		$view     = new MyBuildsView( $this->saved, $this->state(), $this->kits, $this->money, new ShareCard( $pictures, $this->cards ), $pictures );
-		$answer   = new StateAnswer( $this->cards, $this->money, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( $this->money ) ), new PageRenderer() );
+		$answer   = Answers::state( $this->kits, $this->cards, $this->money );
 		$test     = $this;
 		$meta     = new class( $test ) implements ProductMeta {
 			public function __construct( private CompareViewTableTest $test ) {}

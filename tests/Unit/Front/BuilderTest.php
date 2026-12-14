@@ -20,29 +20,23 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BoardPicture;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\LayerFile;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\DeckThumbnail;
-use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\GuidedStart;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
-use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
 
 final class BuilderTest extends TestCase {
@@ -79,8 +73,8 @@ final class BuilderTest extends TestCase {
 
 	private function builder(): Builder {
 		return new Builder(
-			new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ),
-			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) ),
+			Answers::buildState( $this->kits ),
+			( Answers::state( $this->kits ) )->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) ),
 			new BuilderView()
 		);
 	}
@@ -2304,8 +2298,8 @@ final class BuilderTest extends TestCase {
 			}
 		};
 		return new Builder(
-			new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ),
-			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranks, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) ),
+			Answers::buildState( $this->kits ),
+			( Answers::state( $this->kits ) )->withSwaps( new BuildSwaps( $ranks, new ShopFit() ) ),
 			new BuilderView()
 		);
 	}
@@ -2384,7 +2378,7 @@ final class BuilderTest extends TestCase {
 	 * The builder with the guided start (#134).
 	 */
 	private function guided(): Builder {
-		return $this->builder()->withGuide( new GuidedStart( new InMemoryPartCards(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) );
+		return $this->builder()->withGuide( new GuidedStart( new InMemoryPartCards(), new FakeMoney(), new ShopFit() ) );
 	}
 
 	/**

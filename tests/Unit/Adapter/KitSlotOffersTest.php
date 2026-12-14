@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\KeptPartFacts;
 use CreativeBranding\SkateboardBuilder\Adapter\KitSlotOffers;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
-use CreativeBranding\SkateboardBuilder\Port\PriceContext;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePriceContext;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\SlotSources;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\AskedPartFacts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -39,11 +39,7 @@ final class KitSlotOffersTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->facts  = new AskedPartFacts();
-		$prices       = new class() implements PriceContext {
-			public function key(): string {
-				return 'retail';
-			}
-		};
+		$prices       = new FakePriceContext();
 		$this->offers = new KitSlotOffers( new KeptPartFacts( $this->facts ), new FakeClock(), $prices, static fn( array $ids ): array => array() );
 	}
 

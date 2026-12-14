@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Catalogue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -58,7 +59,7 @@ final class BuildStateTest extends TestCase {
 		$this->kits     = new InMemoryKits();
 		$this->settings = new InMemoryShopSettings();
 		$this->logger   = new FakeLogger();
-		$this->state    = new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$this->state    = Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money );
 		$this->kits->add( self::KIT, self::kit(), self::shop() );
 	}
 

@@ -18,24 +18,22 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Listing;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfLook;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
-use CreativeBranding\SkateboardBuilder\Port\TextFolding;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeTextFolding;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeRanking;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 
 /**
  * The step's shelf from what the shop holds of each part (D-263, D-264): looks, the size attribute kept out of the
@@ -115,16 +113,11 @@ final class StepShelfTest extends TestCase {
 	}
 
 	private function shelf(): StepShelf {
-		$folding = new class() implements TextFolding {
-			public function fold( string $text ): string {
-				return strtolower( strtr( $text, array( 'é' => 'e', 'É' => 'e', 'í' => 'i' ) ) );
-			}
-		};
-		return new StepShelf( $this->looks, new InMemoryPartCards(), $this->ranking, $folding, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		return Answers::shelf( $this->looks, settings: $this->settings, ranking: $this->ranking, folding: FakeTextFolding::accentless() );
 	}
 
 	private function state( string $step, array $picks = array() ): State {
-		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( Answers::buildState( $this->kits, $this->settings ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -292,22 +285,13 @@ final class StepShelfTest extends TestCase {
 	 * The shelf with a folding that keeps case, so a brand's name and its slug read apart.
 	 */
 	private function caseKept(): StepShelf {
-		$folding = new class() implements TextFolding {
-			public function fold( string $text ): string {
-				return $text;
-			}
-		};
-		return new StepShelf( $this->looks, new InMemoryPartCards(), $this->ranking, $folding, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		return Answers::shelf( $this->looks, settings: $this->settings, ranking: $this->ranking, folding: FakeTextFolding::kept() );
 	}
 
 	// D-263: a brand is searched by the shop's name for it, and the shop is asked each brand's name once.
 	public function test_a_brand_is_searched_by_its_name_and_each_brands_name_is_asked_once(): void {
 		$cards = new InMemoryPartCards();
-		$shelf = new StepShelf( $this->looks, $cards, $this->ranking, new class() implements TextFolding {
-			public function fold( string $text ): string {
-				return $text;
-			}
-		}, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$shelf = Answers::shelf( $this->looks, $cards, $this->settings, $this->ranking, FakeTextFolding::kept() );
 		$view  = $shelf->of( $this->state( SlotKey::WHEELS, array( 'deck' => 102, 'trucks' => 144 ) ), new ShelfQuery( query: 'Spit' ) );
 		self::assertSame( array( array( 'spitfire', 'bones' ) ), $cards->brandsAsked, 'a list, each brand once' );
 		self::assertSame( array( '10:1:0', '10:2:0' ), self::keys( $view->listing->looks ?? array() ), 'Spitfire, not its slug' );
@@ -343,6 +327,6 @@ final class StepShelfTest extends TestCase {
 	// ALL-B-2 (D-2971): the query's default sort is the enum's case, as the ask's is. Asked here, not in the domain's
 	// test, which the coverage run loads with no WordPress and so no service.
 	public function test_a_query_with_no_sort_asks_for_the_recommended_order(): void {
-		self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort::Recommended->value, ( new \CreativeBranding\SkateboardBuilder\Service\ShelfQuery() )->sort );
+		self::assertSame( ShelfSort::Recommended->value, ( new ShelfQuery() )->sort );
 	}
 }

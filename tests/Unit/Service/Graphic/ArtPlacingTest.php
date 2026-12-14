@@ -17,14 +17,13 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OfferedDeck;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\RemovedGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
@@ -91,7 +90,7 @@ final class ArtPlacingTest extends TestCase {
 		$this->placed  = new InMemoryPlacedArts();
 		$placed        = $this->placed;
 		$own           = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
-		$this->earlier = new ArtPlacing( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new ShopFit() ), $own, $this->graphics, $placed );
+		$this->earlier = new ArtPlacing( Answers::buildState( $kits, money: $this->money ), $own, $this->graphics, $placed );
 		// As the container builds it: a placement's deck read alone (PERF-4, D-3055).
 		$this->placing = $this->earlier->withOffered( new OfferedDeck( $kits, new InMemoryShopSettings(), $this->money ) );
 		$placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
@@ -369,7 +368,7 @@ final class ArtPlacingTest extends TestCase {
 	}
 
 	private function state( int $deck ): State {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new ShopFit() ) )->of( self::KIT, array( 'deck' => $deck ) );
+		$state = ( Answers::buildState( $this->kits, money: $this->money ) )->of( self::KIT, array( 'deck' => $deck ) );
 		self::assertNotNull( $state );
 		return $state;
 	}
