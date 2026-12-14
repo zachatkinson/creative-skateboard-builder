@@ -7045,10 +7045,9 @@ test.describe( 'Motion', () => {
 			context,
 			baseURL,
 		}, info ) => {
-			test.skip(
-				! info.project.name.startsWith( 'chromium' ),
-				'Only Chromium reports layout shift (the Layout Instability API).'
-			);
+			// Only Chromium reports layout shift (the Layout Instability API). The footer's place is read on every
+			// engine (the 1.10.0 audit's TEST-12, D-3282).
+			const shifts = info.project.name.startsWith( 'chromium' );
 			await context.addCookies( [
 				{
 					name: 'cbuild_e2e_theme',
@@ -7084,7 +7083,9 @@ test.describe( 'Motion', () => {
 					const top = stage?.getBoundingClientRect().top ?? 0;
 					window.scrollBy( 0, Math.min( 0, top - 12 ) );
 				} );
-				await watchShifts( page );
+				if ( shifts ) {
+					await watchShifts( page );
+				}
 				const from = await pageNow( page );
 				// #335 (D-3275): walk3 saw Storefront's footer rise 14 px under the screen as the graphic kit's answer
 				// landed, which no layout shift counts. Its place in the page is held from the press to the answer.
@@ -7102,9 +7103,28 @@ test.describe( 'Motion', () => {
 						);
 					} );
 				let pressed = 0;
-				await stateAnswered( page, async () => {
-					await picked.check();
-					// A frame after the press, its answer still held.
+				await answerDrawn( page, () =>
+					stateAnswered( page, async () => {
+						await picked.check();
+						// A frame after the press, its answer still held.
+						await page.evaluate(
+							() =>
+								new Promise( ( done ) =>
+									requestAnimationFrame( () =>
+										requestAnimationFrame( done )
+									)
+								)
+						);
+						pressed = await footer();
+					} )
+				);
+				await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
+				// The answer drawn, then on Chromium its pictures painted and its moves over, past the 500 ms CLS leaves
+				// out. Firefox on Kadence never settled `painted()`'s wait for a picture, and the footer needs only the
+				// answer drawn and a frame.
+				if ( shifts ) {
+					await painted( page, from, 600 );
+				} else {
 					await page.evaluate(
 						() =>
 							new Promise( ( done ) =>
@@ -7113,31 +7133,32 @@ test.describe( 'Motion', () => {
 								)
 							)
 					);
-					pressed = await footer();
-				} );
-				await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
-				// The answer drawn, its pictures painted and its moves over, past the 500 ms CLS leaves out.
-				await painted( page, from, 600 );
+				}
 				expect
 					.soft(
 						await footer(),
 						`${ name }'s footer on ${ theme }, from the press to the answer`
 					)
 					.toBe( pressed );
-				const { counted, outside, said } = await shiftsSince(
-					page,
-					from
-				);
-				const all =
-					counted +
-					outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
-				measured.push( `${ name }: ${ said }` );
-				expect
-					.soft(
-						all,
-						`${ name }'s layout shift on ${ theme }: ${ said }`
-					)
-					.toBeLessThanOrEqual( 0.005 );
+				if ( shifts ) {
+					const { counted, outside, said } = await shiftsSince(
+						page,
+						from
+					);
+					const all =
+						counted +
+						outside.reduce(
+							( sum, shift ) => sum + shift.value,
+							0
+						);
+					measured.push( `${ name }: ${ said }` );
+					expect
+						.soft(
+							all,
+							`${ name }'s layout shift on ${ theme }: ${ said }`
+						)
+						.toBeLessThanOrEqual( 0.005 );
+				}
 				await page.unrouteAll( { behavior: 'ignoreErrors' } );
 			}
 			info.annotations.push( {

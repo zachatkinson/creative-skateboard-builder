@@ -1944,6 +1944,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3279 · The editor's ghost check reads the editor's own ghost, and fails where none is drawn · 2026-12-14](#d-3279--the-editors-ghost-check-reads-the-editors-own-ghost-and-fails-where-none-is-drawn--2026-12-14)
 - [D-3280 · The import's running state is checked with the queue held · 2026-12-14](#d-3280--the-imports-running-state-is-checked-with-the-queue-held--2026-12-14)
 - [D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14](#d-3281--staffs-refusal-of-a-graphic-is-driven-in-a-browser-by-keyboard-with-its-notices-focus-and-axe--2026-12-14)
+- [D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14](#d-3282--a-first-decks-answer-is-checked-on-every-engine-by-where-the-themes-footer-stands--2026-12-14)
 
 ## The decisions
 
@@ -27164,5 +27165,17 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** proof.spec.ts gains "refuses the graphic with a reason by keyboard, its notice in focus, passing axe", beside the approval's test and on the same fixture order: the reason chosen in its select, the refusal sent with Enter from its button, the notice that comes back saying it was refused and holding focus, no refuse button left on the line, and axe on the box.
 
 **Tests.** Green on chromium-desktop. Break: the redirect without its `#cbuild-graphic-said` fragment (`GraphicReviewActions`), "expect(locator).toBeFocused() failed" at the notice.
+
+**Status:** Accepted.
+
+### D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's TEST-12: the layout tests run on Chromium alone, as only Chromium reports layout shift, so WebKit and Firefox had no check that an answer moves nothing.
+
+**Decision.** builder.spec.ts "a first deck's answer a second late moves nothing on {theme}, the stage in view" runs on every engine. The footer's place in the page, from a frame after the press to the drawn answer (D-3275), is read on each; the Layout Instability measure and `painted()`'s 600 ms stay Chromium's. Every engine waits for the drawn answer (`answerDrawn()`), and the others then for two frames, since Firefox on Kadence never settled `painted()`'s wait for a picture.
+
+**Not done.** The other layout-shift tests in builder.spec.ts and shelf.spec.ts still run on Chromium alone. Each measures a move inside the screen, which a sampled position would read only for the boxes a test names. They want a sampler of their own, which this lane did not write.
+
+**Tests.** Green on webkit-desktop, firefox-desktop, firefox-tablet and chromium-tablet, for the three themes. Break: the editor's grid back at no weight (D-3275 undone), "the kit that offers a graphic's footer on storefront, from the press to the answer", 1728 expected and 1714 received, on webkit-desktop and firefox-desktop.
 
 **Status:** Accepted.
