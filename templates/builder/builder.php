@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
 		// The stage: the board, which stays in view as the panel scrolls (spec: Desktop, Tablet, Phone). A region named
 		// by the picture's title, which is no heading, so the page's first heading is the panel's h1 (S9-12, D-1290).
 		?>
-		<section class="cbuild__stage" aria-labelledby="cbuild-picture-heading" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned">
+		<section class="cbuild__stage" aria-labelledby="cbuild-picture-heading" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned" data-wp-class--cbuild__stage--held="state.view.picture.held">
 			<?php require __DIR__ . '/picture.php'; ?>
 		</section>
 		<?php // The panel: the step, scrolling inside itself on a desktop. ?>

@@ -97,8 +97,11 @@
 }
 
 /* Its row is kept, unseen, while there is no top to turn to, so a board that gains one, or loses it to a deck's
-   photo, is neither moved nor resized. Not while the stage is bare: then it holds the outline alone (#82). */
-.cbuild .cbuild__stage:not(.cbuild__stage--bare) .cbuild-picture__turn[hidden] {
+   photo, is neither moved nor resized. Not while the stage is bare: then it holds the outline alone (#82), unless a
+   part's press keeps the room its answer takes (D-3150). */
+.cbuild
+	.cbuild__stage:not(.cbuild__stage--bare:not(.cbuild__stage--held))
+	.cbuild-picture__turn[hidden] {
 	display: flex;
 	visibility: hidden;
 }
@@ -267,8 +270,9 @@
 	}
 
 	/* Until there is a part to show, the stage scrolls with the page: the outline alone kept a third of a phone's
-	   screen from the step (#82). */
-	:where(.cbuild__stage--bare) {
+	   screen from the step (#82). From the first part's press it is the strip the answer makes it, the outline in it
+	   until the board is drawn, so a late answer moves nothing under it (N5, D-3150). */
+	:where(.cbuild__stage--bare:not(.cbuild__stage--held)) {
 		position: static;
 		block-size: auto;
 		padding-block-end: var(--cbuild-gap-small);

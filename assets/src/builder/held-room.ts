@@ -25,6 +25,10 @@
  *   the press itself lays nothing out (D-2782).
  * - **The step's height:** where a pick's answer moves the builder on to another step, the step stays at least as tall
  *   as it was, so what follows the builder stays where it was.
+ * - **The stage's room:** from 1.10.0, at the first part's press, a bare stage, which on a tablet or a phone scrolls
+ *   with the page at its outline's height (#82, D-303), takes the strip's height the answer gives it, the outline in
+ *   it until the board is drawn: the answer grew it by about 200 px and pushed the panel and the theme's footer down
+ *   by 0.134 on a tablet (N5, D-3150).
  */
 import { estimateOf, root } from './root';
 import type { StepCard } from '../types/state';
@@ -78,6 +82,7 @@ export function reserve( view: Shown, value: string ): void {
 		card.deltaHeld = changed;
 	}
 	holdEditor( view, ! swapped );
+	holdStage( view, value );
 	const estimate = estimateOf();
 	if ( estimate ) {
 		estimate.style.minBlockSize = estimateRoom;
@@ -100,6 +105,20 @@ function holdEditor( view: Shown, deck: boolean ): void {
 	editor.held =
 		true !== editor.shown &&
 		cards( view ).some( ( card ) => true === card.uploadHeld );
+}
+
+/**
+ * At a part's press, a bare stage keeps the room of the stage a part shows: any part's answer captions the picture.
+ * Leaving the slot empty shows none.
+ *
+ * @param view  The view shown.
+ * @param value The radio's value: a part's ID, or "0" for leaving the slot empty.
+ */
+function holdStage( view: Shown, value: string ): void {
+	const picture = view.picture;
+	if ( false === picture?.captioned && '0' !== value ) {
+		picture.held = true;
+	}
 }
 
 /**
@@ -134,6 +153,10 @@ export function forgetEstimate(): void {
  * @param after  The answer's view, before it is shown.
  */
 export function carry( before: Shown, after: Shown ): void {
+	// Whatever the step: an answer that shows no part yet, as a refusal, keeps the stage's room to the next press.
+	if ( true === before.picture?.held && false === after.picture?.captioned ) {
+		after.picture.held = true;
+	}
 	if ( before.step.slot !== after.step.slot ) {
 		return;
 	}
@@ -216,6 +239,9 @@ export function roomGone( view: Shown ): void {
 	}
 	if ( true === view.graphic?.held ) {
 		view.graphic.held = false;
+	}
+	if ( true === view.picture?.held ) {
+		view.picture.held = false;
 	}
 	stepOf()?.style.removeProperty( 'min-block-size' );
 	estimateOf()?.style.removeProperty( 'min-block-size' );
