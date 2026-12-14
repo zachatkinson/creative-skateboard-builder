@@ -28166,9 +28166,10 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** `tests/e2e/support/net.ts` holds the net:
 
 - A response of 400 or more, or a failed request that wasn't aborted, counts against the test, but only for the plugin's own files and routes (`isOurs()`) and only for a request that passed through the fixture's context route (`sentOn()`). A test's own route that fulfils or aborts never reaches it.
-- `console.warn` is heard as `console.error` is.
+- `console.warn` is heard as `console.error` is. A warning or error is the plugin's when the first frame of its stack in a file is the plugin's: what its own files log, three.js in its bundle among them. A library's notice on another script, jQuery Migrate's on WooCommerce's settings script or WordPress components' on a drag the admin kit set up, is not the plugin's, though a plugin file sits lower in the stack. CI's first full run found three tests failed by such notices.
 - A test that expects a failure declares it with `expectedFailures( info, { url, status } )` or `expectedWarnings( info, pattern )`. A declaration nothing answers fails a test that otherwise passed, so a declaration can't outlive its cause.
-- `support.spec.ts` holds the net's own cases. Each is a `test.fail()` that passed against the old fixture.
+- A test that skipped itself fails on nothing the net heard. A 3D test that skips where the browser has no WebGL 2 does so after the view has said it stopped.
+- `support.spec.ts` holds the net's own cases. Each case that must fail is a `test.fail()` that passed against the old fixture, and each rule above has a case that failed on the net before it.
 
 **Status:** Accepted.
 
