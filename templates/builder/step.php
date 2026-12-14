@@ -58,7 +58,7 @@ defined( 'ABSPATH' ) || exit;
 	<div class="cbuild-search" role="search" data-wp-bind--hidden="!state.view.step.shelf.search.shown">
 		<label class="cbuild-search__label" for="cbuild-search" data-wp-text="state.view.step.shelf.search.label"></label>
 		<span class="cbuild-search__row">
-			<input class="cbuild-search__input" id="cbuild-search" type="search" maxlength="100" autocomplete="off" data-wp-bind--name="state.view.step.shelf.search.name" data-wp-bind--value="state.view.step.shelf.search.value" data-wp-bind--placeholder="state.view.step.shelf.search.hint" data-wp-bind--disabled="!state.view.step.shelf.search.shown" data-wp-on--input="actions.search">
+			<input class="cbuild-search__input" id="cbuild-search" type="search" maxlength="<?php echo esc_attr( (string) \CreativeBranding\SkateboardBuilder\Service\ShelfQuery::QUERY ); ?>" autocomplete="off" data-wp-bind--name="state.view.step.shelf.search.name" data-wp-bind--value="state.view.step.shelf.search.value" data-wp-bind--placeholder="state.view.step.shelf.search.hint" data-wp-bind--disabled="!state.view.step.shelf.search.shown" data-wp-on--input="actions.search">
 			<button class="cbuild-button cbuild-search__go" type="submit" data-wp-bind--hidden="state.live" data-wp-text="state.view.step.shelf.search.button"></button>
 		</span>
 	</div>

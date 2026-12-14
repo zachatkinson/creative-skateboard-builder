@@ -111,7 +111,7 @@ use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 				<?php endif; ?>
 				<form class="cbuild-my-builds__rename" method="post" action="<?php echo esc_url( $action ); ?>">
 					<label for="<?php echo esc_attr( $cbuild_id . '-name' ); ?>"><?php esc_html_e( 'Name', 'creative-skateboard-builder' ); ?></label>
-					<input type="text" id="<?php echo esc_attr( $cbuild_id . '-name' ); ?>" name="<?php echo esc_attr( SavedBuildHooks::NAME ); ?>" value="<?php echo esc_attr( $cbuild_row['name'] ); ?>" maxlength="100" aria-label="<?php /* translators: %s: the saved build's name. */ echo esc_attr( sprintf( __( 'Name of %s', 'creative-skateboard-builder' ), $cbuild_row['name'] ) ); ?>">
+					<input type="text" id="<?php echo esc_attr( $cbuild_id . '-name' ); ?>" name="<?php echo esc_attr( SavedBuildHooks::NAME ); ?>" value="<?php echo esc_attr( $cbuild_row['name'] ); ?>" maxlength="<?php echo esc_attr( (string) \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::NAME ); ?>" aria-label="<?php /* translators: %s: the saved build's name. */ echo esc_attr( sprintf( __( 'Name of %s', 'creative-skateboard-builder' ), $cbuild_row['name'] ) ); ?>">
 					<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::FIELD ); ?>" value="<?php echo esc_attr( SavedBuildHooks::RENAME ); ?>">
 					<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::UUID ); ?>" value="<?php echo esc_attr( $cbuild_row['uuid'] ); ?>">
 					<?php /* A nonce field each, without wp_nonce_field()'s id, which every row would repeat. */ ?>

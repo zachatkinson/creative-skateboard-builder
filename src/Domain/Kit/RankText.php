@@ -22,7 +22,15 @@ use function preg_match;
 final class RankText {
 
 	/**
-	 * The most a rank can be: nine digits.
+	 * The most a rank can be, which the Part specs panel's field and the admin kit's rule hold it to (the 1.10.0
+	 * audit's ALL-I-4).
+	 *
+	 * @since 1.11.0
+	 */
+	public const int MOST = 999_999_999;
+
+	/**
+	 * The most a rank can be: nine digits, up to MOST.
 	 *
 	 * @since 1.7.0
 	 */
