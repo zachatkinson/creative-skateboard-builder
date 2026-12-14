@@ -88,11 +88,21 @@
 			"Admin/Check/PartEditing.php",
 			// The capability the admin asks and the action a form sent, asked of WordPress (COH-B-6, D-2346).
 			"Admin/Capability.php",
+			// The same capability, asked of WordPress where every layer may reach it (ALL-G-7, D-3225).
+			"Support/StaffCapability.php",
 			"Admin/PostedAction.php",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",
 			"Health/SiteHealth.php",
+			// Its tests' verdicts, split from it to cohesion (the 1.10.0 audit's ALL-G-3, D-3226): WordPress's words, its
+			// escaping and the screens' addresses; SiteHealthTest proves each in wp-env.
+			"Health/CatalogueVerdict.php",
+			"Health/CheckLink.php",
+			"Health/IndexVerdict.php",
+			"Health/JobsVerdict.php",
+			"Health/NetworkVerdict.php",
+			"Health/PicturesVerdict.php",
 			"Health/SiteInfo.php",
 			"Health/SpaceHealth.php",
 			// The state route: WordPress's REST request and response, and its locale switcher.
@@ -541,6 +551,9 @@
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::row",
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::when",
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::photo",
+			// A kit's stored slots read through WooCommerce's CRUD and its documents, for the slots read together: PartsTableTest
+			// (PERF-6, D-3228). KitSlotOffers, which reads them, is mutated.
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::kitNow",
 			// A product's pack written through WooCommerce's CRUD: PackSaveTest.
 			"CreativeBranding\\SkateboardBuilder\\Support\\PackMeta::put",
 			// WC_Order's emails: OrderEmailTest.
