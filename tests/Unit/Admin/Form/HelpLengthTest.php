@@ -13,9 +13,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\InBuilderFields;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 
 require_once dirname( __DIR__, 4 ) . '/tools/i18n-lib.php';
 
@@ -47,6 +46,35 @@ final class HelpLengthTest extends TestCase {
 			}
 		}
 		self::assertSame( array(), $unmarked, "each help's words have /* translators: … " . self::marker() . ' */ before them' );
+	}
+
+	/**
+	 * The 1.11.0 release audit's ALL-K2-27: a `->help(` handed words from elsewhere escaped the mark's check. Each file
+	 * that does is named, so a new one is seen and its words' own translation call is marked where it is written, which
+	 * the length checks then read (`marked()`).
+	 */
+	public function test_a_help_given_its_words_from_elsewhere_is_in_a_file_named_here(): void {
+		$passed = array();
+		foreach ( self::sources() as $file ) {
+			if ( array() !== self::passedHelps( $file ) ) {
+				$passed[] = substr( $file, strlen( SourceCode::path( 'src/' ) ) );
+			}
+		}
+		self::assertSame(
+			array(
+				'Admin/BuildTab/Assembly.php',
+				'Admin/BuildTab/Layout.php',
+				'Admin/BuildTab/Rules.php',
+				'Admin/BuildTab/Switches.php',
+				'Admin/BuildTab/ThreeCard.php',
+				'Admin/BuildTab/WidthGuideCard.php',
+				'Admin/Form/FittedHelp.php',
+				'Admin/PartSpecs/InBuilderFields.php',
+				'Admin/PartSpecs/PackForm.php',
+				'Admin/Settings/Terms.php',
+			),
+			$passed
+		);
 	}
 
 	public function test_every_help_is_within_the_limit_in_english(): void {
@@ -136,6 +164,7 @@ final class HelpLengthTest extends TestCase {
 			self::assertSame( array( "The shop's own.", 'Far.' ), array_column( $marked, 'id' ), 'a help passed in a variable is found by its mark' );
 			self::assertSame( array( '', 'side' ), array_column( $marked, 'ctx' ) );
 			self::assertSame( basename( $file ) . ':2', $calls[0]['where'], 'named by its file and line' );
+			self::assertSame( array( basename( $file ) . ':5' ), self::passedHelps( $file ), 'a help given a variable, and no other' );
 		} finally {
 			unlink( $file );
 		}
@@ -183,14 +212,8 @@ final class HelpLengthTest extends TestCase {
 	 * @return list<string>
 	 */
 	private static function sources(): array {
-		$files = array();
-		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__, 4 ) . '/src', RecursiveDirectoryIterator::SKIP_DOTS ) ) as $file ) {
-			if ( $file instanceof \SplFileInfo && 'php' === $file->getExtension() ) {
-				$files[] = $file->getPathname();
-			}
-		}
-		sort( $files );
-		return $files;
+		// Read whole, comments and all: a help's mark is a translators' comment.
+		return array_map( static fn( string $file ): string => SourceCode::path( $file ), SourceCode::files() );
 	}
 
 	/**
@@ -216,6 +239,24 @@ final class HelpLengthTest extends TestCase {
 	}
 
 	/**
+	 * Where each `->help(` is written with no translation call inside its parentheses.
+	 *
+	 * @param string $file The file.
+	 * @return list<string>
+	 */
+	private static function passedHelps( string $file ): array {
+		$tokens = self::tokens( $file );
+		$passed = array();
+		foreach ( array_keys( $tokens ) as $at ) {
+			$token = $tokens[ $at ];
+			if ( is_array( $token ) && T_OBJECT_OPERATOR === $token[0] && is_array( $tokens[ $at + 1 ] ?? null ) && 'help' === $tokens[ $at + 1 ][1] && '(' === ( $tokens[ $at + 2 ] ?? null ) && array() === self::translationsIn( $tokens, $at + 2, $file ) ) {
+				$passed[] = basename( $file ) . ':' . $token[2];
+			}
+		}
+		return $passed;
+	}
+
+	/**
 	 * Every translation call written inside the parentheses of a `->help(`.
 	 *
 	 * @param string $file The file.
@@ -229,16 +270,31 @@ final class HelpLengthTest extends TestCase {
 			if ( ! ( is_array( $tokens[ $at ] ) && T_OBJECT_OPERATOR === $tokens[ $at ][0] && is_array( $tokens[ $at + 1 ] ?? null ) && 'help' === $tokens[ $at + 1 ][1] && '(' === ( $tokens[ $at + 2 ] ?? null ) ) ) {
 				continue;
 			}
-			$depth = 0;
-			for ( $in = $at + 2; $in < $count; $in++ ) {
-				$depth += '(' === $tokens[ $in ] ? 1 : ( ')' === $tokens[ $in ] ? -1 : 0 );
-				if ( 0 === $depth ) {
-					break;
-				}
-				$call = self::translation( $tokens, $in, $file );
-				if ( null !== $call ) {
-					$calls[] = $call;
-				}
+			array_push( $calls, ...self::translationsIn( $tokens, $at + 2, $file ) );
+		}
+		return $calls;
+	}
+
+	/**
+	 * Every translation call inside the parentheses that open at a token.
+	 *
+	 * @param list<array{0: int, 1: string, 2: int}|string> $tokens The file's tokens.
+	 * @param int                                            $open   The `(`.
+	 * @param string                                         $file   The file, for where.
+	 * @return list<array{ctx: string, id: string, where: string, marked: bool}>
+	 */
+	private static function translationsIn( array $tokens, int $open, string $file ): array {
+		$calls = array();
+		$count = count( $tokens );
+		$depth = 0;
+		for ( $in = $open; $in < $count; $in++ ) {
+			$depth += '(' === $tokens[ $in ] ? 1 : ( ')' === $tokens[ $in ] ? -1 : 0 );
+			if ( 0 === $depth ) {
+				break;
+			}
+			$call = self::translation( $tokens, $in, $file );
+			if ( null !== $call ) {
+				$calls[] = $call;
 			}
 		}
 		return $calls;
