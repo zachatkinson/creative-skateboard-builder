@@ -28140,7 +28140,7 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 - **Through a with-er.** `WooPartCards` is a class an earlier release's container built, so the port comes through `withMeta()`, which only 1.11.0's container calls (`Wiring\Additions`, D-208). A copy without it reads each part's meta as WooCommerce does, as before.
 - **A part alone.** `ProductMeta::prime()` reads nothing for a single cold product, which costs one query either way.
 
-**Tests.** `WooPartCardsTest::test_a_steps_cards_cost_a_few_queries_however_many_and_none_once_kept` reads four parts and twenty-four with the plugin's cards, WordPress's posts and meta and WooCommerce's products' meta all cold, and holds each to the same fixed count. `ContainerTest` holds that 1.11.0's container gives the cards the port and that `withMeta()` leaves the copy it was called on without it.
+**Tests.** `WooPartCardsTest::test_a_steps_cards_cost_a_few_queries_however_many_and_none_once_kept` reads four parts and twenty-four with the plugin's cards, WordPress's posts and meta and WooCommerce's products' meta all cold, after a first read that warms what any card asks once a request, and holds each to 8 queries. Red on the old src: "not a query a part: 11 queries for four parts and 31 for twenty-four" (WooPartCardsTest.php:392, CI run 49389174763; lane J's 16 and 36 were measured without WooCommerce's meta flushed or the warm-up). Green: 8 and 8, with the whole newest integration suite (CI run 49389179895). No lane was free, so CI was the site for both runs. `ContainerTest` holds that 1.11.0's container gives the cards the port and that `withMeta()` leaves the copy it was called on without it.
 
 **Status:** Accepted.
 
