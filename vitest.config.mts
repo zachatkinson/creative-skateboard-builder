@@ -40,5 +40,10 @@ export default defineConfig( {
 		// `npm run test:js -- --sequence.seed=<seed>` runs that order again. StrykerJS keeps the written order, so
 		// a mutant is killed or not by its own tests alone.
 		sequence: { shuffle: undefined === process.env.STRYKER_MUTATOR_WORKER },
+		// Each test's spies, stubbed globals and environment variables are put back after it, whether it passed or
+		// not, so a failed assertion cannot leave one for the next test the shuffle runs (ALL-L4-1, D-3451).
+		restoreMocks: true,
+		unstubGlobals: true,
+		unstubEnvs: true,
 	},
 } );

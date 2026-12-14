@@ -47,6 +47,10 @@ afterEach( () => {
 	vi.restoreAllMocks();
 	document.body.innerHTML = '';
 	setElement( null );
+	// What a test gave the document goes after it, passed or not (ALL-L4-1).
+	delete ( document as { startViewTransition?: unknown } )
+		.startViewTransition;
+	delete ( document as { elementsFromPoint?: unknown } ).elementsFromPoint;
 } );
 
 describe( 'reset()', () => {
@@ -165,8 +169,6 @@ describe( 'reset()', () => {
 		expect( crossingOver() ).toBe( false );
 		stopPlaying();
 		expect( finish ).toHaveBeenCalledOnce();
-		delete ( document as { startViewTransition?: unknown } )
-			.startViewTransition;
 	} );
 
 	it( 'lands a count running and forgets it', () => {
@@ -248,7 +250,5 @@ describe( 'reset()', () => {
 		} );
 		builder.dispatchEvent( settle );
 		expect( builder.getAttribute( 'data-picked' ) ).toBe( '12' );
-		delete ( document as { elementsFromPoint?: unknown } )
-			.elementsFromPoint;
 	} );
 } );

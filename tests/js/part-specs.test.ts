@@ -791,7 +791,6 @@ describe( 'a closed group', () => {
 			expect.any( Function ),
 			true
 		);
-		heard.mockRestore();
 	} );
 } );
 
@@ -850,13 +849,14 @@ describe( 'what was scrolled to', () => {
 		) as HTMLElement;
 		own.getBoundingClientRect = () =>
 			( { top: -300, bottom: -270 } ) as DOMRect;
-		const win = document.defaultView as Window;
-		const real = win.requestAnimationFrame;
-		win.requestAnimationFrame = ( run: FrameRequestCallback ) =>
-			frames.push( () => run( 0 ) );
+		vi.spyOn(
+			document.defaultView as Window,
+			'requestAnimationFrame'
+		).mockImplementation( ( run: FrameRequestCallback ) =>
+			frames.push( () => run( 0 ) )
+		);
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-deck-width', $ );
-		win.requestAnimationFrame = real;
 		scrolled.length = 0;
 		frames[ 0 ]?.();
 		expect( scrolled ).toEqual( [ [ own, { block: 'center' } ] ] );
@@ -875,15 +875,16 @@ describe( 'what was scrolled to', () => {
 		const first = document.getElementById( 'panel-first' ) as HTMLElement;
 		first.getBoundingClientRect = () =>
 			( { top: -300, bottom: -270 } ) as DOMRect;
-		const win = document.defaultView as Window;
-		const real = win.requestAnimationFrame;
-		win.requestAnimationFrame = ( run: FrameRequestCallback ) =>
-			frames.push( () => run( 0 ) );
+		vi.spyOn(
+			document.defaultView as Window,
+			'requestAnimationFrame'
+		).mockImplementation( ( run: FrameRequestCallback ) =>
+			frames.push( () => run( 0 ) )
+		);
 		const { $ } = jQuery();
 		open( document, '#cbuild_part_specs', $ );
 		scrolled.length = 0;
 		frames[ 0 ]?.();
-		win.requestAnimationFrame = real;
 		expect( scrolled ).toEqual( [ [ first, { block: 'center' } ] ] );
 	} );
 } );

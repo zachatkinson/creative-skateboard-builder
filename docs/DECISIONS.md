@@ -1968,6 +1968,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3299 · A placement past covering is brought back only along the axis that broke cover, not to the old hold sideways · 2026-12-14](#d-3299--a-placement-past-covering-is-brought-back-only-along-the-axis-that-broke-cover-not-to-the-old-hold-sideways--2026-12-14)
 - [D-3300 · The review says why a graphic under the floor can't go to the cart, and holds Add to cart · 2026-12-14](#d-3300--the-review-says-why-a-graphic-under-the-floor-cant-go-to-the-cart-and-holds-add-to-cart--2026-12-14)
 - [D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14](#d-3450--the-builders-init-listeners-end-at-reset-and-the-tests-no-longer-step-around-them--2026-12-14)
+- [D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14](#d-3451--vitest-puts-back-each-tests-spies-globals-and-environment-and-what-it-cant-is-put-back-in-aftereach-or-finally--2026-12-14)
 
 ## The decisions
 
@@ -27486,5 +27487,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** init's listeners take the signal of an `AbortController` the module keeps. The next init aborts it first, and `reset()` aborts it through `forgetListeners()`, so a test's new page hears only its own builder. The two `stopPropagation` workarounds are gone. On a shopper's page init runs once, so nothing changes there; a second init no longer doubles the listeners.
 
 **Tests.** `reset.test.ts`, "forgets the listeners init put on the builder and its page". Red before the fix: "expected null to be '12'", the settle heard by the forgotten builder's listener.
+
+**Status:** Accepted.
+
+### D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14
+
+**Context.** ALL-L4-1, ALL-L4-2, ALL-L-12 and ALL-L5-6 (the 1.11.0 release audit): with `sequence.shuffle` on, a test that restored a spy, a stubbed global, a fake clock or an environment variable at the end of its body left it for the next test when an assertion above failed.
+
+**Decision.** `vitest.config.mts` sets `restoreMocks`, `unstubGlobals` and `unstubEnvs`, so every `vi.spyOn`, `vi.stubGlobal` and `vi.stubEnv` is put back after each test, passed or not. What those can't reach is put back in an `afterEach` or a `finally`: a hand-swapped frame becomes a `vi.spyOn`, and the page's language, the document's own properties, the builder's custom properties, fake timers, a mocked chunk, a process listener, a Quick Look left open and temporary folders go in the file's `afterEach`. The end-of-body copies are gone.
+
+**Tests.** The suite, 118 files, passes in three shuffled orders. This moves clean-up; no assertion changes, so there is no red run.
 
 **Status:** Accepted.

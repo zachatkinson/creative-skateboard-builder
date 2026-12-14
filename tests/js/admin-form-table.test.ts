@@ -75,6 +75,11 @@ const table: TableDescription = {
 	kept: 'creative-skateboard-builder/check',
 };
 
+// The page's language a test sets goes back after it, passed or not (ALL-L4-1).
+afterEach( () => {
+	document.documentElement.lang = '';
+} );
+
 describe( 'the view and fields of a table', () => {
 	it( 'opens on every column, its first page, filtered as the server asked', () => {
 		expect( viewOf( table ) ).toEqual( {
@@ -476,7 +481,6 @@ describe( 'a column and its values', () => {
 		expect( fieldsOfTable( numbers, () => drawn )[ 0 ]!.render ).toBe(
 			drawn
 		);
-		document.documentElement.lang = '';
 	} );
 
 	// D-1826: the Spec tables' Read on shows the day as the site writes it, and sorts by the day as kept.
@@ -605,7 +609,6 @@ describe( 'a table without its parts', () => {
 			[ 'checkbox', '2', false ],
 			[ 'hidden', '7', false ],
 		] );
-		vi.restoreAllMocks();
 	} );
 } );
 

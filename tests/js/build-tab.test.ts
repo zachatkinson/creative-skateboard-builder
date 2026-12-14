@@ -258,9 +258,11 @@ describe( 'open', () => {
 		const real = view.requestAnimationFrame;
 		view.requestAnimationFrame = ( run: FrameRequestCallback ) =>
 			frames.push( () => run( 0 ) );
-
-		open( document, '#cbuild-kit-slots-1-units' );
-		view.requestAnimationFrame = real;
+		try {
+			open( document, '#cbuild-kit-slots-1-units' );
+		} finally {
+			view.requestAnimationFrame = real;
+		}
 
 		expect( focused ).toHaveBeenCalledWith( { preventScroll: true } );
 		expect( target.scrollIntoView ).toHaveBeenCalledTimes( 1 );
