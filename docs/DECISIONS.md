@@ -1897,6 +1897,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3132 · An email's pictures of the graphic keep their `cid:` and the art's shape · 2026-12-13](#d-3132--an-emails-pictures-of-the-graphic-keep-their-cid-and-the-arts-shape--2026-12-13)
 - [D-3133 · A refusal the shop pays back by hand says so in the Build box, the ticket and the deck's order line · 2026-12-13](#d-3133--a-refusal-the-shop-pays-back-by-hand-says-so-in-the-build-box-the-ticket-and-the-decks-order-line--2026-12-13)
 - [D-3134 · The deck's order line is written without an entity a plain-text email drops · 2026-12-13](#d-3134--the-decks-order-line-is-written-without-an-entity-a-plain-text-email-drops--2026-12-13)
+- [D-3135 · The Build box and the ticket say a deck sold alone is a deck · 2026-12-13](#d-3135--the-build-box-and-the-ticket-say-a-deck-sold-alone-is-a-deck--2026-12-13)
 
 ## The decisions
 
@@ -26600,10 +26601,20 @@ Each module's state stays in the module that changes it, so nothing is shared by
 
 ### D-3134 · The deck's order line is written without an entity a plain-text email drops · 2026-12-13
 
-**Context.** The 1.10.0 walkthrough's N4 (minor): the plain-text emails read "A one-off deck cant be returned unless it arrives faulty." `GraphicLineSaid` gave the line's `display_value` as `wpautop( esc_html( $said ) )`, and `esc_html()` writes the apostrophe as `&#039;`. WooCommerce's plain-text clean-up turns the entities it knows into characters and drops any other (`WC_Email::$plain_search`, class-wc-email.php:216, applied at :914); `&#039;` is not on its list. The HTML email and the pages decode it and were right. D-1288's precedent: `EmailPicture` writes a plain-text email's build through `wp_kses()` for the same reason.
+**Context.** The 1.10.0 walkthrough's N4 (minor): the plain-text emails read "A one-off deck cant be returned unless it arrives faulty." `GraphicLineSaid` gave the line's `display_value` as `wpautop( esc_html( $said ) )`, and `esc_html()` writes the apostrophe as `&#039;`. WooCommerce's plain-text clean-up turns the entities it knows into characters and drops any other (`WC_Email::$plain_search`, class-wc-email.php:216, applied at :914); `&#039;` is not on its list. The HTML email and the pages decode it and were right. D-222's precedent: `EmailPicture` writes a plain-text email's build through `wp_kses()` for the same reason.
 
 **Decision.** The line's `display_value` is `wpautop( wp_kses( $said, array() ) )`: no tag survives, a stray `<` is written as `&lt;`, which the clean-up knows, and an apostrophe stays a character.
 
 **Tests.** `GraphicBuildShownTest::test_the_plain_text_emails_deck_line_keeps_its_apostrophes`, on the on-hold email's content as sent, after the clean-up. Red without the fix: "Your own graphic: Printed once the shop approves it. A one-off deck cant be".
+
+**Status:** Accepted.
+
+### D-3135 · The Build box and the ticket say a deck sold alone is a deck · 2026-12-13
+
+**Context.** The rest of the 1.10.0 walkthrough's D-4, after D-2825 (minor). For a deck sold alone (order 245, kit 236), the shopper's pages said "Your deck" and named no assembly, but the Build box and the assembly ticket still said "1 board, not assembled. The parts ship as they are.": a deck alone has no parts besides itself.
+
+**Decision.** `WorkshopWords::assembled()` takes whether the build is a deck sold alone and then says "1 deck, sold on its own, with nothing to assemble." (plural: decks). `WorkshopView` says a build is one when it is not assembled and the deck is the only slot sold with a part, which D-2825's `BuildAssembly` leaves unassembled whatever the kit says. The ticket page's heading, "Assembly tickets", names the page for every order and stays.
+
+**Tests.** `GraphicBuildShownTest::test_the_build_box_and_the_ticket_say_a_deck_sold_alone_is_a_deck`, a kit with the deck required and the rest optional, its deck ordered alone. Red: "the box", the words "Complete 1 board, not assembled. The parts ship as they are. …". Unit: `WorkshopWordsTest`.
 
 **Status:** Accepted.

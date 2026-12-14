@@ -225,12 +225,16 @@ final class WorkshopWords {
 	 *
 	 * @param bool $assembly Whether the shop assembles the build.
 	 * @param int  $boards   How many boards.
+	 * @param bool $deck     From 1.10.0, whether the build is a deck sold alone, with nothing to assemble: then it is
+	 *                       said to be a deck, as the shopper read it (D-2825, the walkthrough's D-4, D-3135).
 	 */
-	public static function assembled( bool $assembly, int $boards ): string {
+	public static function assembled( bool $assembly, int $boards, bool $deck = false ): string {
 		$count = number_format_i18n( $boards );
-		return $assembly
-			? sprintf( /* translators: %s: a number of boards. */ _n( '%s board, assembled by the shop.', '%s boards, assembled by the shop.', $boards, 'creative-skateboard-builder' ), $count )
-			: sprintf( /* translators: %s: a number of boards. */ _n( '%s board, not assembled. The parts ship as they are.', '%s boards, not assembled. The parts ship as they are.', $boards, 'creative-skateboard-builder' ), $count );
+		return match ( true ) {
+			$assembly => sprintf( /* translators: %s: a number of boards. */ _n( '%s board, assembled by the shop.', '%s boards, assembled by the shop.', $boards, 'creative-skateboard-builder' ), $count ),
+			$deck     => sprintf( /* translators: %s: a number of decks, each sold alone, with no other part. */ _n( '%s deck, sold on its own, with nothing to assemble.', '%s decks, sold on their own, with nothing to assemble.', $boards, 'creative-skateboard-builder' ), $count ),
+			default   => sprintf( /* translators: %s: a number of boards. */ _n( '%s board, not assembled. The parts ship as they are.', '%s boards, not assembled. The parts ship as they are.', $boards, 'creative-skateboard-builder' ), $count ),
+		};
 	}
 
 	/**

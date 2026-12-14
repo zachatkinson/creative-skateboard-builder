@@ -321,6 +321,32 @@ final class GraphicBuildShownTest extends CartTestCase {
 		}
 	}
 
+	/**
+	 * The 1.10.0 walkthrough's D-4 remainder (D-3135): a deck sold alone, from a kit with the deck required and the rest
+	 * optional, was "1 board, not assembled. The parts ship as they are." in the Build box and on the ticket. It is a
+	 * deck, as the shopper read it (D-2825), with nothing to assemble.
+	 */
+	public function test_the_build_box_and_the_ticket_say_a_deck_sold_alone_is_a_deck(): void {
+		$kit   = wc_get_product( $this->kit );
+		self::assertNotFalse( $kit );
+		$slots = KitDocuments::read( $kit, Options::META_KIT_SLOTS );
+		self::assertIsArray( $slots );
+		self::assertIsArray( $slots['slots'] );
+		foreach ( $slots['slots'] as $at => $slot ) {
+			self::assertIsArray( $slot );
+			$slots['slots'][ $at ]['required'] = 'deck' === $slot['key'];
+		}
+		KitDocuments::write( $kit, Options::META_KIT_SLOTS, $slots );
+		$kit->save();
+		$order = $this->ordered( array( 'deck' => $this->picks()['deck'] ) );
+		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+			$words = self::words( $html );
+			self::assertStringContainsString( '1 deck, sold on its own, with nothing to assemble.', $words, 'the ' . $where );
+			self::assertStringNotContainsString( 'The parts ship as they are.', $words, 'the ' . $where );
+		}
+	}
+
 	public function test_the_build_box_and_the_ticket_say_the_deck_is_custom_printed_and_where_its_review_stands(): void {
 		$order = $this->ordered();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
@@ -349,14 +375,16 @@ final class GraphicBuildShownTest extends CartTestCase {
 
 	/**
 	 * The usual build, its graphic placed and confirmed, in the cart.
+	 *
+	 * @param array<string, int>|null $picks The picks, or null for the whole build.
 	 */
-	private function carted(): void {
+	private function carted( ?array $picks = null ): void {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$added = $this->store(
 			array(
 				'id'     => $this->kit,
 				'cbuild' => array(
-					'picks'  => $this->picks(),
+					'picks'  => $picks ?? $this->picks(),
 					'proof'  => true,
 					'rights' => true,
 				),
@@ -367,9 +395,11 @@ final class GraphicBuildShownTest extends CartTestCase {
 
 	/**
 	 * The build ordered by the classic checkout.
+	 *
+	 * @param array<string, int>|null $picks The picks, or null for the whole build.
 	 */
-	private function ordered(): WC_Order {
-		$this->carted();
+	private function ordered( ?array $picks = null ): WC_Order {
+		$this->carted( $picks );
 		$id = WC()->checkout()->create_order(
 			array(
 				'billing_first_name' => 'Sam',

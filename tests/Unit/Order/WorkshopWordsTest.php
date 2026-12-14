@@ -175,6 +175,10 @@ final class WorkshopWordsTest extends TestCase {
 		self::assertSame( '1,200 boards, assembled by the shop.', WorkshopWords::assembled( true, 1200 ) );
 		self::assertSame( '1 board, not assembled. The parts ship as they are.', WorkshopWords::assembled( false, 1 ) );
 		self::assertSame( '2 boards, not assembled. The parts ship as they are.', WorkshopWords::assembled( false, 2 ) );
+		// The walkthrough's D-4 (D-3135): a deck sold alone is a deck, with nothing to assemble.
+		self::assertSame( '1 deck, sold on its own, with nothing to assemble.', WorkshopWords::assembled( false, 1, true ) );
+		self::assertSame( '2 decks, sold on their own, with nothing to assemble.', WorkshopWords::assembled( false, 2, true ) );
+		self::assertSame( '1 board, assembled by the shop.', WorkshopWords::assembled( true, 1, true ), 'an assembled build is a board' );
 	}
 
 	public function test_a_build_and_a_board_are_counted_where_an_order_has_more_than_one(): void {

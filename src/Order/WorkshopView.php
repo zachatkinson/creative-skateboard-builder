@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
@@ -21,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
 use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
+use CreativeBranding\SkateboardBuilder\Service\OrderedPick;
 use CreativeBranding\SkateboardBuilder\Service\OrderReading;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
@@ -160,7 +162,7 @@ final class WorkshopView {
 			'title'       => WorkshopWords::title( $at, $of, false === $line ? '' : $line->get_name() ),
 			'boards'      => $build->boards,
 			'assembly'    => $build->assembly,
-			'assembled'   => WorkshopWords::assembled( $build->assembly, $build->boards ),
+			'assembled'   => WorkshopWords::assembled( $build->assembly, $build->boards, self::deck( $build ) ),
 			'rows'        => $rows,
 			'problems'    => $problems,
 			// The graphic stands in the board's place: the board draws the stock deck (#288, D-2815).
@@ -173,6 +175,16 @@ final class WorkshopView {
 			'description' => WorkshopWords::described( $this->named( $build ) ),
 			'steps'       => WorkshopWords::steps( $parts, $build->assembly, $build->kit, $order->get_id() ),
 		);
+	}
+
+	/**
+	 * Whether the build is a deck sold alone: nothing besides the deck picked, so nothing to assemble (D-2825, D-3135).
+	 *
+	 * @param OrderedBuild $build The build.
+	 */
+	private static function deck( OrderedBuild $build ): bool {
+		$picked = array_keys( array_filter( $build->picks, static fn( OrderedPick $pick ): bool => $pick->part > 0 ) );
+		return ! $build->assembly && array( SlotKey::DECK ) === $picked;
 	}
 
 	/**
