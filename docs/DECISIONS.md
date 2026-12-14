@@ -1962,6 +1962,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3360 · The merge drivers' functions under unit tests, and the .po driver's reader named its own · 2026-12-14](#d-3360--the-merge-drivers-functions-under-unit-tests-and-the-po-drivers-reader-named-its-own--2026-12-14)
 - [D-3361 · The changelog's assembly refuses a malformed version or date, and an [Unreleased] body under an unknown heading · 2026-12-14](#d-3361--the-changelogs-assembly-refuses-a-malformed-version-or-date-and-an-unreleased-body-under-an-unknown-heading--2026-12-14)
 - [D-3362 · The i18n check reads every printf placeholder · 2026-12-14](#d-3362--the-i18n-check-reads-every-printf-placeholder--2026-12-14)
+- [D-3363 · The inline stylesheets' minifier leaves a quoted string as written · 2026-12-14](#d-3363--the-inline-stylesheets-minifier-leaves-a-quoted-string-as-written--2026-12-14)
 
 ## The decisions
 
@@ -27410,5 +27411,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `cbuild_placeholders()` moves to `tools/i18n-lib.php`, so a unit test reads it, and reads a conversion with its argument number, flags (`-+0#`), padding (`'c`), width and precision, for every printf conversion. A space is not read as a flag: a French "10 % sur" would read as a placeholder. On the committed POT and fr_CA the check passes as before.
 
 **Tests.** `tests/Unit/Tools/PlaceholdersTest.php`. Red before: "test_a_precision_a_width_a_flag_and_the_other_conversions_are_read: Failed asserting that two arrays are identical. -'%.1f' +[]".
+
+**Status:** Accepted.
+
+### D-3363 · The inline stylesheets' minifier leaves a quoted string as written · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-15. `tools/inline-assets.cjs` squeezed comments and spaces with regular expressions over a sheet's whole text, so a `content:` value holding `/* */`, a run of spaces or `,` would be changed. No inline sheet has one today.
+
+**Decision.** The sheet is cut into quoted strings and the rest; comments go from the rest first, so the text either side of one is squeezed as one, and each string is put back as written. Every sheet in `assets/src/inline` builds to the same text as before.
+
+**Tests.** `tests/js/inline-assets.test.ts` "leaves a quoted string in a stylesheet as written". Red before: received `.a::before{content:",x";font-family:'A;B',serif}`.
 
 **Status:** Accepted.

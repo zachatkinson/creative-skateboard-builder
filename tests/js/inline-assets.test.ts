@@ -71,6 +71,21 @@ it( 'writes a stylesheet as one line with no comments and no spaces a browser do
 	);
 } );
 
+// ALL-I2-15 (D-3363): what is quoted is a value, kept as written: a comment's marks, a run of spaces or a comma's
+// space inside a string are the string's.
+it( 'leaves a quoted string in a stylesheet as written', () => {
+	expect(
+		style(
+			'.a::before {\n\tcontent: "/* not a comment */ ,  x";\n\tfont-family: \'A ; B\', serif;\n}\n'
+		)
+	).toBe(
+		'.a::before{content:"/* not a comment */ ,  x";font-family:\'A ; B\',serif}'
+	);
+	expect( style( '.a { content: "a \\" b  c"; }' ) ).toBe(
+		'.a{content:"a \\" b  c"}'
+	);
+} );
+
 it( 'writes the PHP that returns the text, quoted, behind the direct-access guard', () => {
 	expect( php( "a\\b'c", 'x.ts' ) ).toBe(
 		"<?php\n// Built from assets/src/inline/x.ts by tools/inline-assets.cjs.\ndefined( 'ABSPATH' ) || exit;\nreturn 'a\\\\b\\'c';\n"
