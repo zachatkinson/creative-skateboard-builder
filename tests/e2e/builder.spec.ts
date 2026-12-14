@@ -26,9 +26,10 @@ import {
 import { addedToCart } from './support/cart';
 import * as runnerSpeed from './support/runner-speed';
 import { uncovered } from './support/covers';
-import { STATE, stateAnswered } from './support/state';
+import { STATE, answerDrawn, stateAnswered } from './support/state';
 import { wp } from './support/cli';
 import { login, signedIn } from './support/login';
+import { tab } from './support/keys';
 
 /**
  * Milestone 6, without JavaScript (spec: The builder, Without JavaScript and Ways in): each step is a GET form whose
@@ -172,7 +173,8 @@ const build = ( page: Page ): string[] =>
 
 /**
  * Wait for the first deck's pick to be answered, for a test that reads the page the answer drew. A Next pressed
- * before the answer moved it and let go after is the store's to recover (#251), so no test waits for this before Next.
+ * before the answer moved it and let go after is the store's to recover (#251), which its own test holds; a test that
+ * reads something else waits for the pick's answer drawn before Next (#319, D-3206).
  *
  * @param page The page.
  */
@@ -1702,7 +1704,10 @@ test.describe( 'The builder with JavaScript', () => {
 			},
 		] );
 		await ride( page, '8.25″' );
-		await pickDeck( page, '8.25' );
+		// The pick's answer drawn before Next, as the ring is what this test reads: on webkit-phone in CI the answer
+		// landed inside Playwright's click and Next's press came to nothing (#319, D-3206). A press across an answer is
+		// the test of #251's own.
+		await answerDrawn( page, () => pickDeck( page, '8.25' ) );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toBeFocused();
 		expect(
@@ -2427,12 +2432,13 @@ test.describe( 'The builder with JavaScript', () => {
 			'Choose Builder test wheels 54',
 			'Choose Builder test wheels 52',
 		] ) {
-			await page.getByRole( 'radio', { name } ).click();
-			await expect( page.getByRole( 'radio', { name } ) ).toBeChecked();
-			await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
-				'aria-busy',
-				'false'
+			// Each pick's answer drawn before the next pick: read at once, aria-busy said "false" before the answer had
+			// begun, and under load an answer drew inside the next pick's interaction and was timed as its paint (136 ms
+			// where the pick took 80, #334, D-3204).
+			await answerDrawn( page, () =>
+				page.getByRole( 'radio', { name } ).click()
 			);
+			await expect( page.getByRole( 'radio', { name } ) ).toBeChecked();
 		}
 		// The observer reports on the frame after; give it two.
 		await page.evaluate(
@@ -2475,7 +2481,9 @@ test.describe( 'The builder with JavaScript', () => {
 		} );
 		await page.goto( fixture().page );
 		await page.waitForLoadState( 'load' );
-		await pickDeck( page, '8.0' );
+		// The hosts are what this test reads, so the pick's answer is drawn before Next (#319, D-3206).
+		await ride( page, '8″' );
+		await answerDrawn( page, () => pickDeck( page, '8.0' ) );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -2766,9 +2774,7 @@ test.describe( 'The keyboard alone', () => {
 	// most eight presses from it once a width is picked.
 	test( 'a skip link goes to the step, and the first deck is at most eight presses after it', async ( {
 		page,
-		browserName,
 	} ) => {
-		const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
 		await page.goto( linkTo( { _width: '8in' } ) );
 		const skip = page.getByRole( 'link', { name: 'Skip to the step' } );
 		await expect( skip ).toHaveCount( 1 );
@@ -2782,7 +2788,7 @@ test.describe( 'The keyboard alone', () => {
 		await expect( page.locator( '#cbuild-heading' ) ).toBeFocused();
 		let presses = 0;
 		while ( presses < 8 ) {
-			await page.keyboard.press( tab );
+			await tab( page );
 			presses++;
 			const at =
 				( await page
@@ -2800,11 +2806,8 @@ test.describe( 'The keyboard alone', () => {
 
 	test( 'builds a board from a blank page and places its order (Accessibility: a keyboard-only build)', async ( {
 		page,
-		browserName,
 		javaScriptEnabled,
 	} ) => {
-		// WebKit leaves links out of Tab's order unless Option is held, as Safari does.
-		const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
 		const reach = async ( target: Locator, limit = 300 ) => {
 			for ( let i = 0; i < limit; i++ ) {
 				// A form sent without a script loads the next page; Tab waits for it, as a shopper would.
@@ -2820,7 +2823,7 @@ test.describe( 'The keyboard alone', () => {
 				if ( there ) {
 					return;
 				}
-				await page.keyboard.press( tab );
+				await tab( page );
 			}
 			throw new Error( `Tab never reached ${ String( target ) }.` );
 		};
@@ -2871,16 +2874,16 @@ test.describe( 'The keyboard alone', () => {
 				( await choices.and( page.locator( ':checked' ) ).count() ) ===
 					0
 			) {
-				await press( choices, 'Space' );
+				// With the script, the pick's answer drawn, by the builder's word: `aria-busy` read at once was still
+				// the watch's "false" from before the press (TEST-3, D-3201).
+				if ( javaScriptEnabled ) {
+					await answerDrawn( page, () => press( choices, 'Space' ) );
+				} else {
+					await press( choices, 'Space' );
+				}
 				await expect(
 					choices.and( page.locator( ':checked' ) )
 				).toHaveCount( 1 );
-				if ( javaScriptEnabled ) {
-					await expect( builder ).toHaveAttribute(
-						'aria-busy',
-						'false'
-					);
-				}
 			}
 			await press( builder.getByRole( 'button', { name: /^Next: / } ) );
 			await expect( heading( page ) ).not.toHaveText( now );
@@ -3142,6 +3145,32 @@ test.describe( 'The brand chips in one row', () => {
 		await expect( chips.nth( shown ) ).toBeVisible();
 	} );
 
+	/**
+	 * Wait until the stylesheet's own timer for a page whose script never came has run out: its animation named `name`,
+	 * of no length after its 4 s delay, finished. A fixed 4.5 s stood here (TEST-3, D-3201), which a loaded machine's
+	 * late first paint could outrun.
+	 *
+	 * @param page The page.
+	 * @param name The animation's name.
+	 */
+	const lifted = ( page: Page, name: string ) =>
+		page.waitForFunction(
+			( named ) => {
+				const runs = document
+					.getAnimations()
+					.filter(
+						( one ) =>
+							( one as CSSAnimation ).animationName === named
+					);
+				return (
+					runs.length > 0 &&
+					runs.every( ( one ) => 'finished' === one.playState )
+				);
+			},
+			name,
+			{ timeout: 15_000 }
+		);
+
 	// The interim audit of M11: a page that will run the script clips the row to one line until the store folds it. If
 	// the script never comes (a blocker, a policy, an error), the clip is lifted after a while, so no brand is cut off
 	// and no focusable chip is out of sight.
@@ -3175,8 +3204,8 @@ test.describe( 'The brand chips in one row', () => {
 			.first()
 			.locator( '.cbuild-chips__chip' );
 		expect( await chips.count() ).toBeGreaterThan( 3 );
-		// Past the 4 s the clip waits for, each chip scrolled to is seen: one cut off by the clip stays out of sight.
-		await page.waitForTimeout( 4500 );
+		// Once the clip's 4 s are up, each chip scrolled to is seen: one cut off by the clip stays out of sight.
+		await lifted( page, 'cbuild-unclip' );
 		for ( const chip of await chips.all() ) {
 			await chip.scrollIntoViewIfNeeded();
 			await expect( chip ).toBeInViewport();
@@ -3230,7 +3259,7 @@ test.describe( 'The brand chips in one row', () => {
 			route.abort()
 		);
 		await page.goto( shelfAt(), { waitUntil: 'load' } ).catch( () => null );
-		await page.waitForTimeout( 4500 );
+		await lifted( page, 'cbuild-submit-back' );
 		await expect(
 			page.locator( '.cbuild-chips__apply' ),
 			'Apply is back for a page whose script never came'
@@ -4277,7 +4306,7 @@ test.describe( "The builder's styles", () => {
 		await radio.focus();
 		await page.keyboard.press( 'Shift+Tab' );
 		const hidden: string[] = [];
-		for ( let tab = 0; tab < 6; tab++ ) {
+		for ( let stop = 0; stop < 6; stop++ ) {
 			await page.keyboard.press( 'Tab' );
 			// The card that has focus, seen between whatever is stuck over the page: wholly where it fits, and over half
 			// the screen where it is taller (its radio covers it whole, so the radio is no smaller). With the stage and
@@ -8248,7 +8277,6 @@ test.describe( 'The board turned over', () => {
 	// ringed in focus.
 	test( 'marks the side shown on its button by more than colour, each a target of 24 px or more with a focus ring', async ( {
 		page,
-		browserName,
 	}, info ) => {
 		test.skip(
 			info.project.name === 'no-js',
@@ -8286,12 +8314,10 @@ test.describe( 'The board turned over', () => {
 		await expect.poll( () => look( topSide( page ) ) ).toEqual( pressed );
 		await expect.poll( () => look( underSide( page ) ) ).toEqual( plain );
 		await axe( page, 'the two sides, the top pressed', '#cbuild-picture' );
-		// WebKit on macOS moves to a button with Option and Tab, as a Safari user does.
-		const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
 		for ( const side of [ underSide( page ), topSide( page ) ] ) {
 			await side.focus();
-			await page.keyboard.press( `Shift+${ tab }` );
-			await page.keyboard.press( tab );
+			await tab( page, true );
+			await tab( page );
 			await expect( side ).toBeFocused();
 			await expect( side ).toHaveCSS( 'outline-style', 'solid' );
 		}
@@ -9509,7 +9535,7 @@ test.describe( 'The phone bar', () => {
 			}
 			await page.locator( '.cbuild__heading' ).focus();
 			const covered: string[] = [];
-			for ( let tab = 0; tab < 40; tab++ ) {
+			for ( let stop = 0; stop < 40; stop++ ) {
 				await page.keyboard.press( 'Tab' );
 				const seen = await page.evaluate( () => {
 					const own = document.querySelector( '.cbuild-bar' );
@@ -11600,9 +11626,7 @@ test.describe( 'The start button on a theme (#133)', () => {
 		const rest = await focusMark();
 		await page.locator( 'form.cart .single_add_to_cart_button' ).focus();
 		for ( let i = 0; i < 10; i++ ) {
-			await page.keyboard.press(
-				'webkit' === engine ? 'Alt+Tab' : 'Tab'
-			);
+			await tab( page );
 			if (
 				await start.evaluate(
 					( link ) => link === link.ownerDocument.activeElement
@@ -14764,7 +14788,6 @@ test.describe( 'A hostile theme', () => {
 			context,
 			baseURL,
 			javaScriptEnabled,
-			browserName,
 		} ) => {
 			test.skip(
 				! javaScriptEnabled,
@@ -14788,10 +14811,7 @@ test.describe( 'A hostile theme', () => {
 			// Tabbed to from Add to cart, under a theme whose focus is a dark fill eased in, and judged once it has
 			// eased: the outline keeps its words on its own ground (F34, #157).
 			await page.locator( '.single_add_to_cart_button' ).focus();
-			// WebKit tabs to a link with Option held, as Safari does with its setting off.
-			await page.keyboard.press(
-				'webkit' === browserName ? 'Alt+Tab' : 'Tab'
-			);
+			await tab( page );
 			const start = page.locator( '.cbuild-start__link' );
 			await expect( start ).toBeFocused();
 			await expect

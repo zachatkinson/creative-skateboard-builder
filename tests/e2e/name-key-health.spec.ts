@@ -7,6 +7,7 @@ import { axe } from './support/axe';
 import { wp } from './support/cli';
 import { login } from './support/login';
 import { answered, expect, test } from './support/test';
+import { tab } from './support/keys';
 
 const FIXTURE =
 	'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/name-key-mark.php';
@@ -19,11 +20,9 @@ test.describe( 'the key check in Site Health', () => {
 
 	test( "says a changed key is critical, with what to do, passing axe, and uses the site's key", async ( {
 		page,
-		browserName,
 	} ) => {
-		// Safari's Tab reaches text fields alone, buttons and links with Option-Tab, and Playwright's WebKit on macOS
-		// keeps that default (D-408): Site Health has no text field, so each Tab took focus out of the page (D-3090).
-		const tab = 'webkit' === browserName ? 'Alt+Tab' : 'Tab';
+		// Site Health has no text field, so a plain Tab in WebKit took focus out of the page (D-3090): tab() presses
+		// Option-Tab there (D-3202).
 		// Another key's mark in the folder, and the one there put back after.
 		const kept = wp( `${ FIXTURE } other` ).trim();
 		try {
@@ -47,7 +46,7 @@ test.describe( 'the key check in Site Health', () => {
 				) );
 				presses++
 			) {
-				await page.keyboard.press( tab );
+				await tab( page );
 			}
 			await expect( result ).toBeFocused();
 			await page.keyboard.press( 'Enter' );
@@ -66,7 +65,7 @@ test.describe( 'the key check in Site Health', () => {
 			const use = page.getByRole( 'button', {
 				name: /Use this site's key|Utiliser la clé de ce site/,
 			} );
-			await page.keyboard.press( tab );
+			await tab( page );
 			await expect( use ).toBeFocused();
 			// The page that answers the press is waited for (TEST-4, D-3001): the address was Site Health's before
 			// the press, so a wait for it was over at once. Then the check among the passed tests, which Site Health's

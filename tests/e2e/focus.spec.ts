@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, expect, Page, SITE } from './support/test';
+import { tab } from './support/keys';
 
 /**
  * Cowork's 0.8.0 review, F1 (#53; D-229): on the demo's dark Kadence, whose "contrast" preset is dark too, focus took
@@ -74,14 +75,8 @@ async function decks( on: Page ) {
  * @param selector What should come to have focus.
  */
 async function tabTo( on: Page, selector: string ) {
-	// Safari's Tab reaches only text fields and the like, the rest with Option-Tab, and Playwright's WebKit keeps
-	// that default (D-408), as guide.spec.ts and builder.spec.ts press it (ALL-M-18, D-3008).
-	const tab =
-		'webkit' === on.context().browser()?.browserType().name()
-			? 'Alt+Tab'
-			: 'Tab';
 	for ( let i = 0; i < 120; i++ ) {
-		await on.keyboard.press( tab );
+		await tab( on );
 		if (
 			await on.evaluate(
 				( s ) =>
@@ -177,13 +172,13 @@ test.describe( 'Focus on a dark theme whose contrast colour is dark', () => {
 					),
 				`${ check.name }: what moves as focus comes`
 			).toEqual( [] );
-			// The width is read as before, once the ring is drawn.
-			await expect
-				.poll( async () => ( await ring( on, check.drawn ) ).width, {
-					message: check.name,
-				} )
-				.toBe( 2 );
+			// Read once: the ring is the browser's `:focus-visible`, drawn as focus comes, and nothing moves on its way
+			// (above), so a poll of its width waited on nothing (TEST-3, D-3201).
+			await expect( on.locator( check.drawn ), check.name ).toHaveCount(
+				1
+			);
 			const seen = await ring( on, check.drawn );
+			expect( seen.width, check.name ).toBe( 2 );
 			expect( seen.outlineStyle, check.name ).toBe( 'solid' );
 			expect(
 				Math.max(

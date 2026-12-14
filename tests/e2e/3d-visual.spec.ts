@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { BrowserContext } from '@playwright/test';
+import { probing, still } from './support/probe';
 import { test, expect, Page, SITE } from './support/test';
 
 /**
@@ -26,35 +27,6 @@ const fixture = () =>
 	) as { parts: Record< string, number >; three: { page: string } };
 
 /**
- * Wait until the view draws nothing more, read through its probe.
- *
- * @param page The page.
- */
-async function still( page: Page ) {
-	let last = -2;
-	await expect
-		.poll(
-			async () => {
-				const now = await page.evaluate(
-					() =>
-						(
-							window as Window & {
-								cbuildProbe?: {
-									probe: () => { frames: number };
-								};
-							}
-						 ).cbuildProbe?.probe().frames ?? -1
-				);
-				const same = now === last && now > 0;
-				last = now;
-				return same;
-			},
-			{ intervals: [ 600 ], timeout: 20_000 }
-		)
-		.toBe( true );
-}
-
-/**
  * Open the 3D view on the 3D kit's page, with the probe on and reduced motion, and wait until it is still.
  *
  * @param page    The page.
@@ -72,17 +44,7 @@ async function opened(
 		{ name: 'cbuild_e2e_scene', value: scene, url: SITE },
 		{ name: 'cbuild_e2e_scheme', value: scheme, url: SITE },
 	] );
-	await page.addInitScript( () => {
-		const mark = () =>
-			document.documentElement?.setAttribute( 'data-cbuild-probe', '' );
-		if ( document.documentElement ) {
-			mark();
-		} else {
-			document.addEventListener( 'readystatechange', mark, {
-				once: true,
-			} );
-		}
-	} );
+	await probing( page );
 	await page.emulateMedia( { reducedMotion: 'reduce', colorScheme: scheme } );
 	await page.setViewportSize( { width: 1280, height: 900 } );
 	const url = new URL( fixture().three.page );

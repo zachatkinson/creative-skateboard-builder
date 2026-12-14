@@ -4,9 +4,11 @@ import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
-import { STATE, stateAnswered } from './support/state';
+import { frames, onScreen, probe, probing, still } from './support/probe';
+import { answerDrawn, stateAnswered } from './support/state';
 import { drawsWebGL } from './support/webgl';
 import { expect, test, Page, SITE } from './support/test';
+import { tab } from './support/keys';
 
 /**
  * Milestone 14, the 3D view (spec: Ready for 3D; #139). The 3D test kit is the builder kit with View in 3D on, and its
@@ -28,18 +30,6 @@ interface Fixture {
 		graphic: string;
 		first: string;
 	};
-}
-
-interface Probe {
-	frames: number;
-	geometries: number;
-	textures: number;
-	groups: Record< string, string >;
-	closed: boolean;
-	playing: boolean;
-	board: number[];
-	camera: number[];
-	maple: string;
 }
 
 const fixture = (): Fixture =>
@@ -82,56 +72,6 @@ async function scene( context: BrowserContext, value = 'fixture' ) {
 }
 
 /**
- * Turn the view's probe on, before the page's scripts run.
- *
- * @param page The page.
- */
-async function probing( page: Page ) {
-	await page.addInitScript( () => {
-		const mark = () =>
-			document.documentElement?.setAttribute( 'data-cbuild-probe', '' );
-		if ( document.documentElement ) {
-			mark();
-		} else {
-			document.addEventListener( 'readystatechange', mark, {
-				once: true,
-			} );
-		}
-	} );
-}
-
-const probe = ( page: Page ): Promise< Probe | null > =>
-	page.evaluate(
-		() =>
-			(
-				window as Window & { cbuildProbe?: { probe: () => Probe } }
-			 ).cbuildProbe?.probe() ?? null
-	);
-
-const frames = async ( page: Page ): Promise< number > =>
-	( await probe( page ) )?.frames ?? -1;
-
-/**
- * Wait until the view draws nothing more: its first frame, the room's lighting and the textures in, each drawn once.
- *
- * @param page The page.
- */
-async function still( page: Page ) {
-	let last = -2;
-	await expect
-		.poll(
-			async () => {
-				const now = await frames( page );
-				const same = now === last && now > 0;
-				last = now;
-				return same;
-			},
-			{ intervals: [ 600 ], timeout: 20_000 }
-		)
-		.toBe( true );
-}
-
-/**
  * Open the 3D view on the 3D kit's page and wait until it is still.
  *
  * @param page The page.
@@ -151,41 +91,23 @@ async function open( page: Page ) {
 }
 
 /**
- * The state route, which answers each pick and each Next.
- *
- * @param url A request's address.
- */
-const isRoute = ( url: string ): boolean => STATE.test( url );
-
-/**
- * Wait until the builder has done with a press: no answer awaited, so the next press lands on the step the shopper
- * sees, as theirs would (D-529). A press while a step still crosses over is taken since #178 (D-566).
- *
- * @param page The page.
- */
-async function settled( page: Page ) {
-	await expect( page.locator( '.cbuild' ) ).not.toHaveAttribute(
-		'aria-busy',
-		'true'
-	);
-}
-
-/**
- * Press Next and wait for what the press promises: the step after it and its answer drawn (D-529). Pressed sooner, a
- * pick or a Next could land on a step the answer was about to redraw.
+ * Press Next and wait for what the press promises: the step after it and its answer drawn (D-529), by the builder's
+ * own word, not by `aria-busy`, which a watch sets a frame late (TEST-2, D-3200). Pressed sooner, a pick or a Next
+ * could land on a step the answer was about to redraw.
  *
  * @param page The page.
  * @param step The next step's heading.
  */
 async function next( page: Page, step: RegExp ) {
-	await page.getByRole( 'button', { name: /^Next/ } ).click();
+	await answerDrawn( page, () =>
+		page.getByRole( 'button', { name: /^Next/ } ).click()
+	);
 	await expect( page.locator( '#cbuild-heading' ) ).toHaveText( step );
-	await settled( page );
 }
 
 /**
  * Pick a part on the step shown, and send the step with Next, waiting for the step after. The pick waits for what it
- * promises before Next is pressed: the radio checked, Next lit, and the route's answer to it in (D-529).
+ * promises before Next is pressed: the radio checked, Next lit, and the route's answer to it drawn (D-529).
  *
  * @param page The page.
  * @param name The part's product name.
@@ -196,15 +118,11 @@ async function onward( page: Page, name: string, step: RegExp ) {
 		name: `Choose ${ name }`,
 		exact: true,
 	} );
-	await Promise.all( [
-		page.waitForResponse( ( answer ) => isRoute( answer.url() ) ),
-		radio.check(),
-	] );
+	await answerDrawn( page, () => radio.check() );
 	await expect( radio ).toBeChecked();
 	await expect(
 		page.getByRole( 'button', { name: /^Next/ } )
 	).not.toHaveAttribute( 'aria-disabled', 'true' );
-	await settled( page );
 	await next( page, step );
 }
 
@@ -226,7 +144,6 @@ async function flat( page: Page ) {
 	await expect(
 		page.locator( '.cbuild__stage .cbuild-board' ).first()
 	).toBeVisible();
-	await settled( page );
 	await next( page, /bearings/i );
 	await onward( page, 'Builder test bearings', /hardware/i );
 	await onward( page, 'Builder test bolts 1', /grip/i );
@@ -323,7 +240,9 @@ test.describe( '3D view (milestone 14)', () => {
 			document.body.prepend( spacer );
 			window.scrollTo( 0, 0 );
 		} );
-		await page.waitForTimeout( 300 );
+		// The browser says the canvas left at its next look, not at the scroll: a key pressed before then was drawn
+		// (TEST-3, D-3201).
+		await onScreen( page, false );
 		const before = await frames( page );
 		await page.evaluate( () =>
 			document.querySelector( '.cbuild-3d__canvas' )?.dispatchEvent(
@@ -725,10 +644,7 @@ test.describe( '3D view (milestone 14)', () => {
 	// near side show with the truck and the riser between them. With reduced motion it goes there at once.
 	test( 'Side sends the camera level with the deck’s edge, turned a little (#171)', async ( {
 		page,
-		browserName,
 	} ) => {
-		// WebKit tabs to buttons only with Option held, as Safari does without Full Keyboard Access.
-		const tab = 'webkit' === browserName ? 'Alt+Tab' : 'Tab';
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await open( page );
 		const places = page.getByRole( 'group', {
@@ -744,12 +660,12 @@ test.describe( '3D view (milestone 14)', () => {
 		// The places are in the page's order, one Tab each, and the group's last hands on to what follows it.
 		await places.getByRole( 'button', { name: 'Reset view' } ).focus();
 		for ( const name of [ 'Top', 'Underside', 'Side', 'Close up' ] ) {
-			await page.keyboard.press( tab );
+			await tab( page );
 			await expect(
 				places.getByRole( 'button', { name, exact: true } )
 			).toBeFocused();
 		}
-		await page.keyboard.press( tab );
+		await tab( page );
 		await expect( places.locator( ':focus' ) ).toHaveCount( 0 );
 		await places
 			.getByRole( 'button', { name: 'Side', exact: true } )
@@ -1937,12 +1853,10 @@ test.describe( '3D view (milestone 14)', () => {
 			.click();
 		await expect.poll( () => frames( page ) ).toBeGreaterThan( before );
 		await kept( 'after a redraw' );
-		await page
-			.getByRole( 'radio', { name: 'Choose Builder test wheels 54' } )
-			.check();
-		await expect( page.locator( '.cbuild' ) ).not.toHaveAttribute(
-			'aria-busy',
-			'true'
+		await answerDrawn( page, () =>
+			page
+				.getByRole( 'radio', { name: 'Choose Builder test wheels 54' } )
+				.check()
 		);
 		await kept( 'after a part change' );
 		await page.getByRole( 'button', { name: /^Next/ } ).click();
@@ -2163,7 +2077,6 @@ test.describe( '3D view (milestone 14)', () => {
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the fallback tests cover it.'
 		);
-		await settled( page );
 		await next( page, /bearings/i );
 		await onward( page, 'Builder test bearings', /hardware/i );
 		await onward( page, 'Builder test bolts 1', /grip/i );
@@ -2171,11 +2084,7 @@ test.describe( '3D view (milestone 14)', () => {
 			name: 'Choose Builder test grip',
 			exact: true,
 		} );
-		await Promise.all( [
-			page.waitForResponse( ( answer ) => isRoute( answer.url() ) ),
-			grip.check(),
-		] );
-		await settled( page );
+		await answerDrawn( page, () => grip.check() );
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
 		await expect( page.locator( '.cbuild-picture--flat' ) ).toHaveCount(
 			0

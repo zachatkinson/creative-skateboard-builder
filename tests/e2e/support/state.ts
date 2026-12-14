@@ -30,3 +30,34 @@ export async function stateAnswered(
 		200
 	);
 }
+
+/**
+ * Press, and wait until the builder has drawn the answer: the `cbuild:rendered` it sends once a view is drawn (#143,
+ * D-376), heard after the press, for as long as the test runs. `aria-busy` read straight after a press said nothing: a watch sets it a frame late,
+ * and a pick asks the route only once the shopper stops picking, so it read "false" before the answer had begun
+ * (TEST-2, TEST-3, D-3200). An answer the builder holds ahead, as Next's, is drawn with no request, and heard the same.
+ *
+ * @param page  The page.
+ * @param press What asks for the answer: a pick, Next, a filter.
+ */
+export async function answerDrawn(
+	page: Page,
+	press: () => Promise< unknown >
+): Promise< void > {
+	await page.evaluate( () => {
+		const seen = window as Window & { cbuildDrawn?: number };
+		if ( undefined === seen.cbuildDrawn ) {
+			document.addEventListener( 'cbuild:rendered', () => {
+				seen.cbuildDrawn = ( seen.cbuildDrawn ?? 0 ) + 1;
+			} );
+		}
+		seen.cbuildDrawn = 0;
+	} );
+	await press();
+	// For as long as the test runs, as the route's own answer is waited for above (#227).
+	await page.waitForFunction(
+		() =>
+			( ( window as Window & { cbuildDrawn?: number } ).cbuildDrawn ??
+				0 ) > 0
+	);
+}
