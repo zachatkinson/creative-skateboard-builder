@@ -4,3 +4,7 @@
 - The deck's upload sentence after the status, and `wp cbuild specs import`'s summaries, are joined as the page's language joins two sentences, not by a space written in PHP (the 1.11.0 audit's ALL-D-2 and ALL-F-8, D-3402).
 - A step's search box is named by the step's label as the kit names it, so a step the shop calls Boards searches boards, where it said "Search decks" whatever the step was called (the 1.11.0 audit's ALL-D-12, D-3406).
 - The review's empty step carries the compact field a step's view has, so the cards' compact class is bound on every view (the 1.11.0 audit's ALL-D-6, D-3408).
+
+### Security
+
+- A form a visitor sends without `Sec-Fetch-Site` is taken only from an origin whose scheme is the site's too: an http page on the shop's host no longer passes for its https pages, and a default port written out is read as none (the 1.11.0 audit's ALL-D-10, D-3411).

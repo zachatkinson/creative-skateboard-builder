@@ -83,4 +83,21 @@ final class SameOriginTest extends TestCase {
 		$_SERVER['HTTP_ORIGIN']          = 'https://shop.test';
 		self::assertTrue( SameOrigin::is() );
 	}
+
+	// The 1.11.0 audit's ALL-D-10 (D-3411): an origin is its scheme, host and port. An http page on the shop's host is
+	// another origin, and a default port written out is the same as one left out.
+	public function test_the_scheme_counts_and_a_default_port_written_out_is_the_same_as_none(): void {
+		$GLOBALS['cbuild_test_home_url'] = 'https://shop.test';
+		$_SERVER['HTTP_ORIGIN']          = 'http://shop.test';
+		self::assertFalse( SameOrigin::is(), 'http beside https' );
+		$_SERVER['HTTP_ORIGIN'] = 'https://shop.test:443';
+		self::assertTrue( SameOrigin::is(), 'https\'s own port, written out' );
+		$_SERVER['HTTP_ORIGIN'] = 'http://shop.test:443';
+		self::assertFalse( SameOrigin::is(), 'http on 443' );
+		$GLOBALS['cbuild_test_home_url'] = 'http://shop.test:80/';
+		$_SERVER['HTTP_ORIGIN']          = 'http://shop.test';
+		self::assertTrue( SameOrigin::is(), 'http\'s own port, written out on the site' );
+		$_SERVER['HTTP_ORIGIN'] = 'https://shop.test:80';
+		self::assertFalse( SameOrigin::is() );
+	}
 }

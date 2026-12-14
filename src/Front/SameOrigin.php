@@ -21,8 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * session's cookie has no SameSite attribute, so a browser that sends it on another site's form would let that site
  * act for the shopper. A form the plugin takes from a visitor is taken only where the browser says it came from the
  * shop's own pages (audit SEC-1, D-2270): `Sec-Fetch-Site: same-origin` where the browser sends it; else an `Origin`
- * whose host and port are the site's; else, where there is no `Origin` or it is `null`, a `Referer` whose are. A
- * request that says none of these is refused: every browser the plugin supports sends `Origin` with a form's POST.
+ * whose scheme, host and port are the site's (the scheme from 1.11.0, D-3411); else, where there is no `Origin` or it
+ * is `null`, a `Referer` whose are. A request that says none of these is refused: every browser the plugin supports
+ * sends `Origin` with a form's POST.
  *
  * @since 1.9.0
  */
@@ -45,17 +46,34 @@ final class SameOrigin {
 	}
 
 	/**
-	 * An address's host, lower case, and port, or null where it names no host.
+	 * An address's origin: its scheme and host, lower case, and its port, the scheme's own where it is left out, or
+	 * null where it names no host. An http page on the shop's host is another origin, and `:443` written out on https
+	 * is the same as none (the 1.11.0 audit's ALL-D-10, D-3411).
 	 *
 	 * @param string $address The address.
-	 * @return array{string, int}|null
+	 * @return array{string, string, int}|null
 	 */
 	private static function host( string $address ): ?array {
 		$parts = wp_parse_url( $address );
 		if ( ! is_array( $parts ) || ! isset( $parts['host'] ) ) {
 			return null;
 		}
-		return array( strtolower( $parts['host'] ), Cast::int( $parts['port'] ?? null ) );
+		$scheme = strtolower( $parts['scheme'] ?? '' );
+		$port   = Cast::int( $parts['port'] ?? null );
+		return array( $scheme, strtolower( $parts['host'] ), 0 === $port ? self::port( $scheme ) : $port );
+	}
+
+	/**
+	 * A web scheme's own port, which an address may leave out, or 0 for another scheme.
+	 *
+	 * @param string $scheme The scheme, lower case.
+	 */
+	private static function port( string $scheme ): int {
+		return match ( $scheme ) {
+			'http'  => 80,
+			'https' => 443,
+			default => 0,
+		};
 	}
 
 	/**

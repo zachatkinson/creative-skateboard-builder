@@ -1965,6 +1965,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3408 · An empty view is held to its full view's shape by a test, and the review's step gains the compact field it lacked · 2026-12-14](#d-3408--an-empty-view-is-held-to-its-full-views-shape-by-a-test-and-the-reviews-step-gains-the-compact-field-it-lacked--2026-12-14)
 - [D-3409 · The 3D view's hint and moves group, and the review box's DPI sentence, are decided outside their templates · 2026-12-14](#d-3409--the-3d-views-hint-and-moves-group-and-the-review-boxs-dpi-sentence-are-decided-outside-their-templates--2026-12-14)
 - [D-3410 · The review box's decisions on a line are one list, which its buttons and its forms both read · 2026-12-14](#d-3410--the-review-boxs-decisions-on-a-line-are-one-list-which-its-buttons-and-its-forms-both-read--2026-12-14)
+- [D-3411 · SameOrigin compares the scheme too, and takes a scheme's own port written out as none · 2026-12-14](#d-3411--sameorigin-compares-the-scheme-too-and-takes-a-schemes-own-port-written-out-as-none--2026-12-14)
 
 ## The decisions
 
@@ -27444,5 +27445,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Order\ReviewForms::of()`, new in 1.11.0, lists a line's decisions: approve and refuse while it waits, again once approved, paid back while the shop owes the deck by hand. `GraphicReviewView` gives each line `forms`, with `prints` (D-3409), and both templates read it; each falls back to `ReviewForms::of()` over the line's own state where the previous release's view, which a request begun on it still runs, gives none (D-1611).
 
 **Tests.** `ReviewFormsTest`: each state's decisions, and both templates reading the one list. Red before: "Class "CreativeBranding\SkateboardBuilder\Order\ReviewForms" not found". `PrintsAtWordsTest` holds the DPI sentence; red before: "Class "CreativeBranding\SkateboardBuilder\Words\PrintsAtWords" not found". `GraphicReviewTest` holds the box's buttons and forms as they were.
+
+**Status:** Accepted.
+
+### D-3411 · SameOrigin compares the scheme too, and takes a scheme's own port written out as none · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-10. Where a browser sends no `Sec-Fetch-Site`, `SameOrigin` compared an `Origin`'s, or a `Referer`'s, host and port with the site's. An `Origin` of `http://shop` passed for a site at `https://shop`, though an http page on the same host is another origin; and `https://shop:443`, the scheme's own port written out, was refused, as 443 against 0. Every supported browser sends `Sec-Fetch-Site`, so the fallback seldom runs.
+
+**Decision.** An address's origin is its scheme, host and port, the scheme's own port (80 for http, 443 for https) where it leaves one out. The scheme's port is a private method's match, not a constant, as `SameOrigin` is a shipped class (D-1351).
+
+**Tests.** `SameOriginTest::test_the_scheme_counts_and_a_default_port_written_out_is_the_same_as_none`. Red before: "http beside https. Failed asserting that true is false."
 
 **Status:** Accepted.
