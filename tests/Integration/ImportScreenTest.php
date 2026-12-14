@@ -349,7 +349,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 				'row'     => '3',
 				'part'    => '',
 				'column'  => 'ID',
-				'problem' => 'No product is "999999".',
+				'problem' => 'No product is "999999". Check the id or sku in the row.',
 			),
 			$wrong['rows'][0] ?? null
 		);
@@ -636,7 +636,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The file was not read. Nothing has changed.</p></div>', $page );
 		self::assertStringContainsString( 'id="cbuild-file-problem"', $page );
 		self::assertStringContainsString( 'The file has no column for what parts are matched by.', $page );
-		self::assertStringContainsString( 'The file has no spec columns, so there is nothing to import.', $page );
+		self::assertStringContainsString( 'The file has no spec columns, so there is nothing to import. Add a column for each spec, and choose the file again.', $page );
 		self::assertMatchesRegularExpression( '#<input\s+type="file"\s+class="cbuild-import__file"\s+id="cbuild-file"\s+name="cbuild_file"\s+accept="\.csv,text/csv"\s+aria-describedby="cbuild-file-problem"\s+aria-invalid="true"#', $page );
 		self::assertStringContainsString( '<label for="cbuild-file">', $page );
 		self::assertStringContainsString( '<label for="cbuild-key">', $page );

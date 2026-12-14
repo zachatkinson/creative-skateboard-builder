@@ -138,8 +138,8 @@ final class LayerColumnTest extends IntegrationTestCase {
 
 		foreach ( array(
 			$name                                       => 'Layer image was not saved: more than one image in the Media Library has the file name "' . $name . '" (IDs ' . $first . ' and ' . $twin . '). Use the ID of the one you mean.',
-			'not-uploaded.png'                         => 'Layer image was not saved: no image in the Media Library has the file name "not-uploaded.png".',
-			$this->service( PartLayers::class )->fileName( $small ) => 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 420 pixels across or 1,626 along.',
+			'not-uploaded.png'                         => 'Layer image was not saved: no image in the Media Library has the file name "not-uploaded.png". Upload the image first, or check its file name.',
+			$this->service( PartLayers::class )->fileName( $small ) => 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 420 pixels across or 1,626 along. Upload a larger cut-out.',
 		) as $cell => $sentence ) {
 			$plan    = $this->import( "id,deck_width,layer_image\n{$deck->get_id()},8.5,{$cell}\n" );
 			self::assertNotSame( array(), $plan[0]['problems'], (string) $cell );

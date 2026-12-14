@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
@@ -82,7 +81,7 @@ final class BuilderGraphicTest extends TestCase {
 		$this->placed             = new InMemoryPlacedArts();
 		$this->graphics->offering = array( self::KIT );
 		$this->graphics->takers   = array( 101 );
-		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) ), Shop::parts() );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'view_3d' => true ) ), Shop::parts() );
 		// The 8.0 in deck, drawn by its layer image.
 		$this->layers->attachments = array( 101 => 11 );
 		$this->layers->images      = array( 11 => new ImageFacts( 'image/png', 420, 1626, true ) );

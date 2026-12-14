@@ -26,7 +26,6 @@ use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -45,6 +44,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecTables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryWheelPacks;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SpecImports;
 
 /**
  * Spec, Admin, Import and export: a row per part, keyed on the product or variation ID, or on the SKU. An import
@@ -75,7 +75,7 @@ final class SpecImportTest extends TestCase {
 		$this->queue  = new FakeQueue();
 		$this->clock  = new FakeClock();
 		$this->logger = new FakeLogger();
-		$this->import = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, new \CreativeBranding\SkateboardBuilder\Service\LayerNeeds( new \CreativeBranding\SkateboardBuilder\Service\SpecIndexer( new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource( array() ) ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits() ) );
+		$this->import = SpecImports::of( $this->parts, $this->tables, $this->store, $this->queue, $this->clock, $this->logger );
 		$this->chart  = $this->tables->create(
 			'Independent',
 			SpecTable::read(
@@ -924,7 +924,7 @@ final class SpecImportTest extends TestCase {
 		$indexer       = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source );
 		$check         = new LayerCheck( $images, $indexer, $kits );
 		$needs         = new LayerNeeds( $indexer, $kits );
-		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, $needs ) )->withLayers( $check, $layers, $together ? $layers : null );
+		$this->import  = SpecImports::of( $this->parts, $this->tables, $this->store, $this->queue, $this->clock, $this->logger, $needs )->withLayers( $check, $layers, $together ? $layers : null );
 		return array( $this->import, $layers, $images, $kits );
 	}
 
@@ -1148,7 +1148,7 @@ final class SpecImportTest extends TestCase {
 		$read  = ( new \ReflectionProperty( ImportPlan::class, 'column' ) )->getValue( $plan );
 		$check = ( new \ReflectionProperty( LayerColumn::class, 'check' ) )->getValue( $read );
 		self::assertInstanceOf( LayerCheck::class, $check );
-		$plain = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, new \CreativeBranding\SkateboardBuilder\Service\LayerNeeds( new \CreativeBranding\SkateboardBuilder\Service\SpecIndexer( new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource( array() ) ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits() ) );
+		$plain = SpecImports::of( $this->parts, $this->tables, $this->store, $this->queue, $this->clock, $this->logger );
 		self::assertNotSame( $plain, $plain->withLayers( $check, $layers ) );
 		self::assertNull( ( new \ReflectionProperty( SpecImport::class, 'layers' ) )->getValue( $plain ), 'the import it was called on reads no layer images' );
 	}

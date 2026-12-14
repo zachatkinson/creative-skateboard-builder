@@ -1460,7 +1460,7 @@ final class StateAnswerTest extends TestCase {
 		// Bolts sold in fours, so a build of eight takes two.
 		$parts                       = Shop::parts();
 		$parts[ SlotKey::HARDWARE ][0] = Shop::priced( Parts::of( array( 'bolt_length' => '1', 'set_size' => 4 ), 601 ), 200 );
-		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'lead_days' => '2-4' ) ), $parts );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'lead_days' => '2-4' ) ), $parts );
 		$seen                           = array();
 		$GLOBALS['cbuild_test_filters'] = array(
 			'cbuild_arrival_estimate' => static function ( string $said, array $context ) use ( &$seen ): string {

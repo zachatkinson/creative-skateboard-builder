@@ -74,6 +74,14 @@ final class Shop {
 	}
 
 	/**
+	 * A part of the usual kind with a count in stock, in stock while the count is above 0 (the 1.11.0 release audit's
+	 * ALL-K3-11: two tests wrote it of their own).
+	 */
+	public static function stocked( Part $part, int $stock ): Part {
+		return self::priced( $part, $part->price, $stock > 0, $stock );
+	}
+
+	/**
 	 * A small shop: three decks, four trucks, three wheels, two risers, and one each of the rest.
 	 *
 	 * @return array<string, list<Part>>

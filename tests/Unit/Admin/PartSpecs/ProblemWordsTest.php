@@ -29,7 +29,7 @@ final class ProblemWordsTest extends TestCase {
 
 	public function test_a_narrowest_deck_wider_than_the_widest_names_both(): void {
 		self::assertSame(
-			'Narrowest deck and Widest deck were not saved: the narrowest, 8.5 in, is wider than the widest, 8 in.',
+			'Narrowest deck and Widest deck were not saved: the narrowest, 8.5 in, is wider than the widest, 8 in. Check the two widths.',
 			ProblemWords::of( 'deck_min', SpecWriter::RANGE, "8.5\t8" )
 		);
 	}

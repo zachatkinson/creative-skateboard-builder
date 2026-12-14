@@ -296,7 +296,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertSame( array( 'bushing_colour' => 'blue' ), $saved->get_meta( Options::META_SPECS, true ) );
 		$saved = $this->send( $product, array( 'bushing_colour' => 'teal' ) );
 		self::assertSame( array( 'bushing_colour' => 'blue' ), $saved->get_meta( Options::META_SPECS, true ), 'kept as it was' );
-		self::assertSame( array( '<a href="#cbuild-spec-bushing-colour">Bushing colour was not saved: &quot;teal&quot; is not a value this field takes.</a>' ), \WC_Admin_Meta_Boxes::$meta_box_errors );
+		self::assertSame( array( '<a href="#cbuild-spec-bushing-colour">Bushing colour was not saved: &quot;teal&quot; is not a value this field takes. Use one of the choices it offers.</a>' ), \WC_Admin_Meta_Boxes::$meta_box_errors );
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		self::assertSame( '', $this->send( $product, array( 'bushing_colour' => '' ) )->get_meta( Options::META_SPECS, true ), 'blank removes it, and the meta it was alone in' );
 	}
@@ -540,7 +540,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertSame(
 			array(
 				'<a href="#cbuild-spec-deck-width">Deck width was not saved: &quot;wide&quot; is not a measurement. Use a number, or a fraction such as 8 1/4.</a>',
-				'<a href="#cbuild-spec-set-size">Number in a set was not saved: &quot;0&quot; must be more than 0.</a>',
+				'<a href="#cbuild-spec-set-size">Number in a set was not saved: &quot;0&quot; must be more than 0. Use a number above 0.</a>',
 				'<a href="#cbuild-spec-chart">The maker&#039;s chart was not saved: the chart has no size 169 now. Choose again.</a>',
 			),
 			\WC_Admin_Meta_Boxes::$meta_box_errors,
@@ -600,7 +600,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 			$saved->get_meta( Options::META_SPECS, true )
 		);
 		self::assertSame(
-			array( '<a href="#cbuild-spec-deck-min">Narrowest deck and Widest deck were not saved: the narrowest, 8.6 in, is wider than the widest, 8.375 in.</a>' ),
+			array( '<a href="#cbuild-spec-deck-min">Narrowest deck and Widest deck were not saved: the narrowest, 8.6 in, is wider than the widest, 8.375 in. Check the two widths.</a>' ),
 			\WC_Admin_Meta_Boxes::$meta_box_errors
 		);
 	}

@@ -86,7 +86,7 @@ final class BuilderTest extends TestCase {
 		$link  = BuildLink::read( array( 'deck' => '102' ) );
 		self::assertArrayNotHasKey( 'scene', ( $this->builder()->withScene( $scene )->show( self::KIT, $link, self::BASE ) ?? array() )['view'] ?? array(), 'a kit saved before 1.4.0' );
 
-		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) ), Shop::parts() );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'view_3d' => true ) ), Shop::parts() );
 		$view = ( $this->builder()->withScene( $scene )->show( self::KIT, $link, self::BASE ) ?? array() )['view'] ?? array();
 		self::assertSame( 102, $view['scene']['deck']['part'] ?? null );
 		self::assertArrayNotHasKey( 'scene', $this->show( $link )['view'], 'a builder given no scene' );
@@ -348,7 +348,7 @@ final class BuilderTest extends TestCase {
 	// Spec (configurator): Settings (D-255), the stage's side and the board's size on a desktop.
 	public function test_the_kits_layout_puts_the_stage_on_its_side_at_its_size(): void {
 		self::assertSame( array( 'stageRight' => false, 'balanced' => false, 'subtle' => false ), $this->show( new BuildLink() )['view']['layout'], 'left, large and playful unless the kit says' );
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, array( 'schema_version' => 1, 'stage_side' => 'right', 'board_size' => 'balanced', 'motion' => 'subtle' ) );
+		$kit = KitDocuments::kit( layout: array( 'schema_version' => 1, 'stage_side' => 'right', 'board_size' => 'balanced', 'motion' => 'subtle' ) );
 		$this->kits->add( self::KIT, $kit, Shop::parts() );
 		self::assertSame( array( 'stageRight' => true, 'balanced' => true, 'subtle' => true ), $this->show( new BuildLink() )['view']['layout'] );
 	}

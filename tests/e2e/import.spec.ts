@@ -273,8 +273,8 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 				.getByRole( 'region', { name: 'Rows that cannot be read' } )
 				.getByRole( 'row', {
 					name: phone
-						? 'No product is "no-such-part". SKU'
-						: '3 SKU No product is "no-such-part".',
+						? 'No product is "no-such-part". Check the id or sku in the row. SKU'
+						: '3 SKU No product is "no-such-part". Check the id or sku in the row.',
 				} )
 		).toBeVisible();
 		await expect( steps.locator( '[aria-current="step"]' ) ).toHaveText(

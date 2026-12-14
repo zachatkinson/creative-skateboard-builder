@@ -36,7 +36,7 @@ final class WheelClearanceRuleTest extends TestCase {
 	 * @return list<Finding>
 	 */
 	private static function check( array $parts, ?RuleSettings $settings = null ): array {
-		return ( new WheelClearanceRule() )->check( Parts::picks( array_filter( $parts ) ), $settings ?? RuleSettings::fromDocument( RuleSettings::DEFAULTS ) );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\Domain\RuleChecks::of( new WheelClearanceRule(), $parts, $settings );
 	}
 
 	private static function standard(): Part {

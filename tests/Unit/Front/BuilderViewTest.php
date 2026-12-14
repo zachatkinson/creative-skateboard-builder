@@ -1324,7 +1324,7 @@ final class BuilderViewTest extends TestCase {
 	// build can go to the cart: the add's own words, the kit's name and the total, each plain text for a URL's fragment.
 	public function test_quick_looks_banner_is_the_adds_words_the_kits_name_and_the_total_where_the_build_can_go_to_the_cart(): void {
 		$banner = function ( ?array $settings, array $answer, ?BuildLink $link = null ): mixed {
-			$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
+			$kit = KitDocuments::kit( settings: null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() );
 			$link ??= new BuildLink( array( SlotKey::DECK => 101 ), null, State::REVIEW );
 			$state  = ( Answers::buildState( $this->kits ) )->of( self::KIT, $link->picks, null, State::REVIEW );
