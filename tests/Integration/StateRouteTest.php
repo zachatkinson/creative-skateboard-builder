@@ -9,11 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 use CreativeBranding\SkateboardBuilder\Adapter\WooPartCards;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
+use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
@@ -21,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Port\Tally;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
@@ -34,18 +39,12 @@ use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use CreativeBranding\SkateboardBuilder\Front\Builder;
-use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector;
-use WC_Product_Simple;
 use WP_Locale_Switcher;
 use WP_REST_Request;
 use WP_REST_Response;
-use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 
 /**
  * `GET cbuild/v1/kits/<id>/state` (spec: How it fits; Security; French and other languages). Milestone 4's plan, the
@@ -53,6 +52,8 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
  * rate limit with its 429 and `Retry-After`.
  */
 final class StateRouteTest extends IntegrationTestCase {
+
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\StocksDecksAndTrucks;
 
 	/**
 	 * The rate limit's still clock: twenty seconds into a minute (ALL-L3-15).
@@ -105,47 +106,17 @@ final class StateRouteTest extends IntegrationTestCase {
 		$this->service( PrivateAnswers::class )->register();
 		$this->restRoutes();
 
-		$decks  = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
-		$trucks = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
-		$truck  = array(
-			'baseplate'     => 'new_school',
-			'max_wheel'     => '56.0000',
-			'axle_diameter' => '8.0000',
-			'set_size'      => '2',
-		);
-		$this->parts['deck 8.0']  = $this->part( 'Deck 8.0 & co', '60', array( 'deck_width' => '8.0000' ), $decks );
-		$this->parts['deck 8.5']  = $this->part( 'Deck 8.5', '70', array( 'deck_width' => '8.5000' ), $decks );
-		$this->parts['truck 139'] = $this->part(
-			'Truck 139',
-			'25',
-			array(
-				'axle_width' => '8.0000',
-				'deck_min'   => '7.8000',
-				'deck_max'   => '8.2000',
-			) + $truck,
-			$trucks
-		);
-		$this->parts['truck 149'] = $this->part(
-			'Truck 149',
-			'27',
-			array(
-				'axle_width' => '8.5000',
-				'deck_min'   => '8.3750',
-				'deck_max'   => '8.6000',
-			) + $truck,
-			$trucks
-		);
+		[ $decks, $trucks ] = self::deckAndTruckCategories();
+		$this->parts         = $this->decksAndTrucks( 'Deck 8.0 & co', $decks, $trucks );
 
-		$this->categories             = array(
+		$this->categories          = array(
 			'deck'   => $decks,
 			'trucks' => $trucks,
 		);
-		$slots                        = KitDocuments::slots();
-		$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
-		$slots['slots'][1]['sources'] = array( 'categories' => array( $trucks ) );
-		$slots['slots'][1]['help']    = 'Sold in pairs.';
-		$street                       = array_fill_keys( array( 'wheels', 'bearings', 'hardware', 'grip' ), $this->parts['deck 8.0'] );
-		$this->kit                    = KitFactory::kit(
+		$slots                     = self::deckAndTruckSlots( $decks, $trucks );
+		$slots['slots'][1]['help'] = 'Sold in pairs.';
+		$street                    = array_fill_keys( array( 'wheels', 'bearings', 'hardware', 'grip' ), $this->parts['deck 8.0'] );
+		$this->kit                 = KitFactory::kit(
 			'Complete',
 			array(
 				Options::META_KIT_SLOTS    => $slots,
@@ -177,23 +148,6 @@ final class StateRouteTest extends IntegrationTestCase {
 		remove_all_filters( 'get_available_languages' );
 		$GLOBALS['wp_locale_switcher'] = $this->switcher;
 		parent::tear_down();
-	}
-
-	/**
-	 * A published part in a category, indexed.
-	 *
-	 * @param array<string, string> $specs Its specs.
-	 */
-	private function part( string $name, string $price, array $specs, int $category ): int {
-		$product = new WC_Product_Simple();
-		$product->set_name( $name );
-		$product->set_status( 'publish' );
-		$product->set_regular_price( $price );
-		$product->update_meta_data( Options::META_SPECS, $specs );
-		$product->save();
-		wp_set_object_terms( $product->get_id(), array( $category ), 'product_cat' );
-		$this->service( SpecIndexer::class )->index( $product->get_id() );
-		return $product->get_id();
 	}
 
 	/**

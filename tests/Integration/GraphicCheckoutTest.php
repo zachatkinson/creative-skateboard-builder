@@ -13,8 +13,8 @@ use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
-use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
@@ -50,12 +50,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
-		wp_set_current_user( 0 );
-		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
-		WC()->session->set( GraphicKeys::PLACED, null );
-		$this->offer( true );
-		$this->takes( $this->parts['deck'] );
+		$this->visitorOnTheKit( self::VISITOR );
 		$owner = GraphicOwner::session( self::VISITOR )->key;
 		$this->graphic( self::TOKEN, $owner, 2550, 9600 );
 		$this->graphic( self::SOFT, $owner, 100, 400 );

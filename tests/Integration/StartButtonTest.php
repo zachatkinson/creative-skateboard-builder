@@ -10,16 +10,15 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\StartButton;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
-use WC_Product_Simple;
-use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 
 /**
  * Spec (configurator): Ways in that skip the hunt, "Build a complete with this deck" (D-253): a deck's own product page
@@ -28,6 +27,10 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
  * can choose the kit, move the button, change its words or turn it off.
  */
 final class StartButtonTest extends IntegrationTestCase {
+
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\StocksDecksAndTrucks {
+		part as private stocked;
+	}
 
 	private int $deck;
 
@@ -39,8 +42,7 @@ final class StartButtonTest extends IntegrationTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		$decks  = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
-		$trucks = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
+		[ $decks, $trucks ] = self::deckAndTruckCategories();
 
 		$this->deck  = $this->part( 'Deck 8.25', array( 'deck_width' => '8.2500' ), $decks );
 		$this->truck = $this->part(
@@ -57,9 +59,7 @@ final class StartButtonTest extends IntegrationTestCase {
 			$trucks
 		);
 
-		$slots                        = KitDocuments::slots();
-		$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
-		$slots['slots'][1]['sources'] = array( 'categories' => array( $trucks ) );
+		$slots = self::deckAndTruckSlots( $decks, $trucks );
 		// Made first, but second by menu order.
 		$this->second = KitFactory::kit( 'Street complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
 		$this->first  = KitFactory::kit( 'Cruiser complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
@@ -85,20 +85,12 @@ final class StartButtonTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * A published part in a category, indexed.
+	 * A published part in a category, indexed, at 50.
 	 *
 	 * @param array<string, string> $specs Its specs.
 	 */
 	private function part( string $name, array $specs, int $category ): int {
-		$product = new WC_Product_Simple();
-		$product->set_name( $name );
-		$product->set_status( 'publish' );
-		$product->set_regular_price( '50' );
-		$product->update_meta_data( Options::META_SPECS, $specs );
-		$product->save();
-		wp_set_object_terms( $product->get_id(), array( $category ), 'product_cat' );
-		$this->service( SpecIndexer::class )->index( $product->get_id() );
-		return $product->get_id();
+		return $this->stocked( $name, '50', $specs, $category );
 	}
 
 	/**

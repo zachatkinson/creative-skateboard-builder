@@ -2070,6 +2070,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3453 · A property a Vitest test gives the page is put back by its own descriptor, and the store's state starts each test from its first values · 2026-12-14](#d-3453--a-property-a-vitest-test-gives-the-page-is-put-back-by-its-own-descriptor-and-the-stores-state-starts-each-test-from-its-first-values--2026-12-14)
 - [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
 - [D-3501 · The part's stock anchor has one home, StockPlace::ANCHOR · 2026-12-14](#d-3501--the-parts-stock-anchor-has-one-home-stockplaceanchor--2026-12-14)
+- [D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14](#d-3510--savedbuildspagetest-is-split-by-job-and-its-customers-are-one-trait-comparebuildstest-shares--2026-12-14)
+- [D-3511 · WheelPackTest is split by job, and the clones it held are shared helpers · 2026-12-14](#d-3511--wheelpacktest-is-split-by-job-and-the-clones-it-held-are-shared-helpers--2026-12-14)
+- [D-3512 · BuilderPageTest is split by job, and the builder's parts are one trait four tests share · 2026-12-14](#d-3512--builderpagetest-is-split-by-job-and-the-builders-parts-are-one-trait-four-tests-share--2026-12-14)
+- [D-3513 · GraphicEditorTest is split by job, and a visitor with a graphic is set up in one place · 2026-12-14](#d-3513--graphiceditortest-is-split-by-job-and-a-visitor-with-a-graphic-is-set-up-in-one-place--2026-12-14)
+- [D-3514 · CheckScreenTest is split by job, and the check's screen is built in one place · 2026-12-14](#d-3514--checkscreentest-is-split-by-job-and-the-checks-screen-is-built-in-one-place--2026-12-14)
+- [D-3515 · GraphicRouteTest and PlacementRouteTest are split by job, and the graphics routes' tests send and stream in one place · 2026-12-14](#d-3515--graphicroutetest-and-placementroutetest-are-split-by-job-and-the-graphics-routes-tests-send-and-stream-in-one-place--2026-12-14)
+- [D-3516 · The Mixed pack's browser tests are a spec of their own, picked with the Part specs panel's · 2026-12-14](#d-3516--the-mixed-packs-browser-tests-are-a-spec-of-their-own-picked-with-the-part-specs-panels--2026-12-14)
 
 ## The decisions
 
@@ -28695,5 +28702,117 @@ A helper two specs use goes to `support/builder.ts`; one spec's own helper stays
 **Where else.** The slot's span is built only here. The Store API's fields (`LineShown::extension()`) give the slot as a key and the part's name as "Deck: …" (`LineWords::named()`), with no span, and an order's lines carry no "Part of" entry. No template prints the class.
 
 **Tests.** `LineShownTest::test_the_slots_span_holds_the_space_beside_it_so_hiding_the_slot_hides_its_space`, red on the old code: `Failed asserting that '<span class="cbuild-part">Street &lt;complete&gt; <span class="cbuild-part__slot">(Trucks &amp; co)</span></span>' contains "Street &lt;complete&gt;<span class="cbuild-part__slot">".` (LineShownTest.php:130). `…_takes_the_patterns_own_space_on_one_side_and_none_where_it_has_none` covers a no-break space, a space on both sides, none, the slot first with none, and no slot. `CartShowTest`'s three expectations of the display, one with the slot first, now expect the space inside the span. The browser's `cart.spec.ts` reads the summary's text, which is the same with the slot hidden or shown.
+
+**Status:** Accepted.
+
+### D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14
+
+**Context.** `tools/focused.sh` picks integration tests by whole class: a change to a class runs every test class that names it, or names a helper that does. `SavedBuildsPageTest` held 32 tests of five jobs, 71.9 s in CI, so a change to My builds' list, its account address or Undo ran all of them (`work/m21/SPLIT-CANDIDATES.md`, item 1).
+
+**Decision.** It is split by what each test proves, every test kept with its name and body:
+
+- `SaveBuildTest` (8): Save build on the review, its nonce, a kit that saves none, and the page holding a nonce kept out of page caches.
+- `SavedBuildOpenTest` (3): a saved build opened in the builder, checked again for its owner, and an address that names no UUID.
+- `SavedBuildChangesTest` (8): Rename, Delete and Undo, each by its own nonce, and another customer's or a guessed UUID.
+- `MyBuildsListTest` (10): the list's rows, controls, pictures, styles and queries.
+- `MyBuildsEndpointTest` (3): the account endpoint and its address in Account endpoints.
+
+What they share, the two customers, My builds' hooks, the posted form and the page read back, is one trait, `Tests\Support\PostsSavedBuildForms`. `CompareBuildsTest` set its customers up with a copy of the same lines, a clone the duplication gate listed; it now uses the trait, aliasing its `set_up()` under its own, and the clone is gone from the baseline. Each new class names only the plugin's classes its own tests use, so `focused.sh` picks it for those alone. `tools/integration-shards.json` gives each its share of the old 71.9 s by its count of tests; the next weighing (D-1539) measures them.
+
+**Tests.** 32 tests before and after (8 + 3 + 8 + 10 + 3), and `CompareBuildsTest` 10 before and after. The citations in `docs/SECURITY.md`, `docs/A11Y.md`, `docs/PRIVACY.md`, `infection.json5` and two unit tests' docblocks name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3511 · WheelPackTest is split by job, and the clones it held are shared helpers · 2026-12-14
+
+**Context.** `WheelPackTest` held nine tests of four jobs, 63.0 s in CI: the Mixed pack card on the product's panel, the specs sheet's `pack_wheels` column, the Catalogue check's finding, and a pack sold in sizes (`work/m21/SPLIT-CANDIDATES.md`, item 2). `focused.sh` ran all nine for a change to any of them. Two of its clones, listed in the duplication baseline against `BushingColourTest` and `WheelFaceCheckTest`, would have moved to a new file's name, which the gate reads as a new clone.
+
+**Decision.**
+
+- **Four classes by job**, each test kept with its name and body: `WheelPackCardTest` (4: the card drawn, saved in order, refused to a subscriber, and a thousand wheels posted), `WheelPackSheetTest` (3: the column exported and imported, a size's leftover pack, and an import page's queries), `WheelPackCheckTest` (1) and `WheelPackSizesTest` (1). Their shop manager, the posted fields cleared after, and the part and kit they make are one trait, `Tests\Support\MakesWheelPacks`.
+- **The moved clones are shared, not admitted.** The exported sheet's rows by ID are `Tests\Support\SheetRows::byId()`, which `BushingColourTest` and `WheelPackSheetTest` (twice) call; the check run from its form on the shop's own services is the trait `Tests\Support\RunsTheCheck`, which `WheelFaceCheckTest` and `WheelPackCheckTest` use. The three baseline entries against `WheelPackTest` are gone, and no entry is added.
+- `tools/integration-shards.json` gives each new class its share of the old 63.0 s by its count of tests.
+- **Merged with lane J (ALL-L3-12).** Lane J had written the same reader as `Tests\Support\ExportCsv::rows()`, with `cells()` for the header, and `FormDescription::one()` for a form's description. On the merge `SheetRows` is gone: `BushingColourTest` and `WheelPackSheetTest` call `ExportCsv::rows()`, and `WheelPackCardTest::form()` calls `FormDescription::one()`.
+
+**Tests.** 9 tests before and after (4 + 3 + 1 + 1); `WheelFaceCheckTest` 2 and `BushingColourTest` 1, before and after. `docs/SECURITY.md`, `docs/PRIVACY.md`, `infection.json5` and `PackFormTest`'s docblock name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3512 · BuilderPageTest is split by job, and the builder's parts are one trait four tests share · 2026-12-14
+
+**Context.** `BuilderPageTest` held 49 tests, 81.4 s in CI, the suite's longest class: the page as a whole, the step, the picture, the review and phone bar, the title, a failed render and where the builder is drawn (`work/m21/SPLIT-CANDIDATES.md`, item 3). `focused.sh` ran all 49 for a change to any class one of them named. Seven clones the duplication baseline listed against it, its kit's decks and trucks, its slots and its `part()`, were copies `StateRouteTest`, `BuildAbilitiesTest` and `StartButtonTest` also held, and `CartTestCase` made its parts with the same lines.
+
+**Decision.**
+
+- **Seven classes by job**, each test kept with its name and body: `BuilderPageTest` (6: regions, the store's state and nonce, queries, text printed as text, nofollow), `BuilderStepTest` (15), `BuilderPictureTest` (5), `BuilderReviewTest` (7), `BuilderTitleTest` (3), `BuilderFailureTest` (6) and `BuilderKitPageTest` (7: a hidden kit, the kit's page, its template, the redirect and the block). `BuilderPageTest` keeps its name for the page as a whole, so `tools/focused-selftest.sh`'s case for `Front\BuilderPage` still names a class that exists.
+- **What they share is one trait**, `Tests\Support\RendersTheBuilder`: the kit, its parts, the page and its reading.
+- **The parts are one trait the others share too**, `Tests\Support\StocksDecksAndTrucks`: `part()`, the two categories, the two decks and two trucks, and the slots that offer them. `RendersTheBuilder`, `StateRouteTest`, `BuildAbilitiesTest`, `StartButtonTest` (its `part()` at 50 now calls the trait's) and `CartTestCase` use it. Twelve baseline clones are gone and none is added; no fixture's value changes.
+- `tools/integration-shards.json` gives each new class its share of the old 81.4 s by its count of tests.
+
+**Tests.** 49 tests before and after (6 + 15 + 5 + 7 + 3 + 6 + 7); `StateRouteTest` 49, `StartButtonTest` 12 and `BuildAbilitiesTest` 9 test methods, before and after. `docs/A11Y.md`, `docs/PRIVACY.md`, `docs/SECURITY.md`, `infection.json5` and `RequestAddressesTest`'s docblock name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3513 · GraphicEditorTest is split by job, and a visitor with a graphic is set up in one place · 2026-12-14
+
+**Context.** `GraphicEditorTest` held 26 test methods, 28 tests with its data provider's rows, of four jobs, 46.9 s in CI: the editor's markup, the plain form's upload without the script, the build held out of the cart, and a saved build's graphic (`work/m21/SPLIT-CANDIDATES.md`, item 4). Its set-up, a visitor with a graphic on a kit offering one, was a clone the duplication baseline listed against `GraphicPlacementBenchmarkTest`, which `PlacementRouteTest`, `GraphicBuildShownTest`, `GraphicCheckoutTest` and `GraphicDisplayTest` wrote out too, though `PlacesGraphics::visitorWith()` already said it.
+
+**Decision.**
+
+- **Four classes by job**, each test kept with its name and body: `GraphicEditorTest` (9: where the editor shows, its markup and a placed graphic), `GraphicPlainFormTest` (11: the upload without the script and each refusal), `GraphicCartHoldTest` (5 methods, 7 tests: the build held out of the cart until confirmed) and `GraphicSavedBuildTest` (1). What they share, the visitor, the kit's switch, the deck, the graphic and the editor's view, is one trait, `Tests\Support\EditsAGraphic`, which uses `PlacesGraphics`.
+- **The visitor's set-up is said once.** `PlacesGraphics::visitorOnTheKit()` holds the visitor's session and the kit's offer, and `visitorWith()` calls it and keeps the graphic. `EditsAGraphic`, `GraphicPlacementBenchmarkTest`, `PlacementRouteTest` and `GraphicBuildShownTest` call `visitorWith()`; `GraphicCheckoutTest` and `GraphicDisplayTest`, which keep graphics of their own or none, call `visitorOnTheKit()`. Six baseline clones are gone and none is added; no fixture's value changes.
+- `tools/integration-shards.json` gives each new class its share of the old 46.9 s by its count of test methods.
+- **Merged with lane J (ALL-L2-6).** `GraphicPlainFormTest` sets `REMOTE_ADDR` and leaves it, as the test case puts `$_SERVER` back at `tear_down`.
+
+**Tests.** 26 test methods before and after (9 + 11 + 5 + 1), 28 tests with `unheld`'s three rows; the six other classes' methods are unchanged. `docs/A11Y.md`, `docs/PRIVACY.md`, `docs/SECURITY.md` and `infection.json5` name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3514 · CheckScreenTest is split by job, and the check's screen is built in one place · 2026-12-14
+
+**Context.** `CheckScreenTest` held 27 tests, 37.8 s in CI: the screen's tab and its run, the findings' lists and the kit's table, the actions (the reindex and Offer again) and the count Site Health and WP-CLI share (`work/m21/SPLIT-CANDIDATES.md`, item 5). `focused.sh` ran all 27 for a change to any finding's list. The check and its screen were built from the same long constructor in eleven and ten places, two baseline clones held a kit of one part a slot (against `SiteHealthTest`) and the shared card's looks.
+
+**Decision.**
+
+- **Four classes by job**, each test kept with its name and body: `CheckScreenTest` (5: the tab, the last run, the constructor of 1.4.0, and the table's queries), `CheckFindingsTest` (16: each list, the kit's table and where each Fix goes), `CheckActionsTest` (5: the reindex, Offer again, a hundred a press and a hostile offer) and `CheckCountTest` (1). `CheckScreenTest` keeps its name for the screen itself.
+- **What they share is one trait**, `Tests\Support\DrawsTheCheckScreen`: the role, the screen over the shop's kits or others, its run from the form, the page and table drawn, a kept-out part and `checkOf()`, with `screenOver()` for a check the test decorates and `keptOutScreens()` for the screens over a check of no kit that lists the parts kept out.
+- **The clones are shared.** `Tests\Support\Domain\Builds::slotsWith()` gives the usual kit's slots with the decks given, for `CheckFindingsTest` and `SiteHealthTest`; `CheckFindingsTest::oneCard()` and `twoDecks()` hold the shared card's fixture its two tests read. Two baseline entries are gone and none is added.
+- `tools/integration-shards.json` gives each new class its share of the old 37.8 s by its count of tests.
+- **Merged with lane J (ALL-L-2).** The trait's `as( $role )` is the test case's `signedInAs( $role )`, which lane J gave `IntegrationTestCase` in place of eleven copies, so the four check classes call that.
+
+**Tests.** 27 tests before and after (5 + 16 + 5 + 1); `SiteHealthTest`'s methods unchanged. `infection.json5`, `FindingRowsTest`'s and `RunResultTest`'s docblocks and `docs/SECURITY.md` name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3515 · GraphicRouteTest and PlacementRouteTest are split by job, and the graphics routes' tests send and stream in one place · 2026-12-14
+
+**Context.** `GraphicRouteTest` held 21 tests, 35.6 s in CI: the cleaning of hostile files under four editors, who may read a graphic, what an upload needs, and the rate, memory and disk limits (`work/m21/SPLIT-CANDIDATES.md`, item 6). `focused.sh` ran all 21 for a change to any one of them. `PlacementRouteTest`, named beside it, held 20 in 32.2 s.
+
+**Decision.**
+
+- **Three classes by job**, each test kept with its name and body: `GraphicRouteTest` (8: who reads, the nonce, a sixth upload, a file PHP did not receive, a site with no editor, the editor's log, a kit switched off and an unexpected failure), `GraphicCleaningTest` (6, with the four-editor provider: hostile files, colour profiles, the file's name and the folder's web rules) and `GraphicLimitsTest` (7: the rate limits, GD's memory room, a full site and a full disk).
+- **What they share is one trait**, `Tests\Support\UploadsGraphics`: the route on a REST server of the test's own, the visitor, the kit, a fixture copied as an upload and sent, and what was answered, kept and recorded.
+- **The clones are shared.** `streamed()`, written out in `GraphicRouteTest` and `GraphicSignedInTest`, is `ServesGraphics::streamed()`; `dispatched()`, in `GraphicDisplayTest`, `GraphicSignedInTest` and `PlacementRouteTest`, is `PlacesGraphics::dispatched()`; `GraphicLimitsTest`'s wide PNG and its new visitors past a count are one helper each. Four baseline entries are gone and none is added.
+- **`PlacementRouteTest` is split the same way**, 32.2 s in CI: `PlacementRouteTest` (8: whose graphic, which kit, the nonce, the rate limits and the caches), `PlacementResolutionTest` (7: the resolution against the shop's floor, a forged placement, the frames, the safe area and the guides) and `PlacementKeepingTest` (5: the placement with the visit, and a graphic removed or replaced unless something holds it), sharing the trait `Tests\Support\SendsPlacements`: the route, the visitor and their graphic, and a placement sent.
+- `tools/integration-shards.json` gives each new class its share of the old class's time by its count of tests.
+- **Merged with lane J (ALL-L-2, ALL-L2-6, ALL-L3-9, ALL-L3-19).** `dispatched()` is `IntegrationTestCase::dispatched()`, so neither `PlacesGraphics` nor `UploadsGraphics` keeps a copy. `PlacementKeepingTest` takes the cart away through `withoutCart()`, which puts it back in `finally`, and the split classes import the names they had written inline. `GraphicPlacementBenchmarkTest` uses `SendsPlacements` for the set-up and placement it had written again, the clone it held with `PlacementRouteTest` before the split, and `placed()` takes the nonce the benchmark makes once.
+
+**Tests.** 21 tests before and after (8 + 6 + 7), with the provider's four rows in `GraphicCleaningTest` as before; `PlacementRouteTest`'s 20 before and after (8 + 7 + 5); `GraphicSignedInTest` 2 and `GraphicDisplayTest` 9, unchanged. `infection.json5`, `docs/ASSURANCE.md`, `docs/PRIVACY.md` and `docs/SECURITY.md` name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3516 · The Mixed pack's browser tests are a spec of their own, picked with the Part specs panel's · 2026-12-14
+
+**Context.** `part-specs.spec.ts` held the Part specs panel's tests and, from 1.8.0, the Mixed pack card's three, some 188 s a project in CI (`work/m21/SPLIT-CANDIDATES.md`, item 7, which named the new file `wheel-pack.spec.ts`). Before a commit, `tools/browser-php.mjs` picks a spec for a PHP class by the class's name or its folder's, and `tools/focused.sh` picks one for an admin script by its name or an importer's. The pack's classes are `PackForm`, `PackCard` and `PackSave` under `src/Admin/PartSpecs/`, and its script `pack-order.ts` is imported by `part-specs.ts`: no name of theirs is `wheel-pack`, so a spec of that name would not be picked for a change to the pack's save or its script, and the reach the tools hold to, more than they must and never less (D-1531), would shrink.
+
+**Decision.**
+
+- **The three tests move to `tests/e2e/part-specs-mixed-pack.spec.ts`**, under `The Mixed pack card`, each with its title, body and comment; the panel's skip without a script goes with them.
+- **A spec split from another is picked with it.** `tools/browser-php.mjs` picks `<folder>-<x>.spec.ts` wherever a class's folder below its layer names `<folder>.spec.ts` (`src/Admin/PartSpecs/PackSave.php`: both specs; `src/Admin/X.php` picks no `admin-*.spec.ts`), and `tools/focused.sh` picks `<entry>-<x>.spec.ts` with `<entry>.spec.ts` for an admin script; a visual spec, which runs only in its container, is never picked so. `tests/js/browser-php.test.ts` holds both cases, each red with its rule broken.
+- **The product editor's helpers are one module**, `tests/e2e/support/product-editor.ts` (`edit`, `update`, `tab`, `kit`, `open`), which both specs import, so nothing is copied.
+- `tools/e2e-shards.json` gives the new spec three elevenths of the old spec's seconds in each project that ran it, and 1 s in no-js, where it skips. `tools/browser-map.json` is unchanged: no builder module reaches either spec, and `part-specs.spec.ts` now declares the tests and titles the map holds for it, so `--stale` no longer names it.
+- What it saves is the CI shards' balance and a spec of a third the length; a commit that changes a class or script of the panel still runs both, as it must.
+
+**Tests.** `npx playwright test --list`: 99 before in `part-specs.spec.ts`; 72 and 27 after (99), over the nine projects. `docs/A11Y.md`, the fixtures' comments and `tests/js/pack-order.test.ts` name the new spec.
 
 **Status:** Accepted.

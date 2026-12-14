@@ -756,9 +756,10 @@ if ( false === $cbuild_written ) {
 }
 
 // A product a test made and left (ALL-M-2, D-3003): one in a fixture's category, or with a SKU the tests' products
-// carry, that the fixture did not make. part-specs.spec.ts's wheel with a fixed SKU stopped the next run at "SKU already
-// in use"; a part left in a slot's category was offered in every build after. Deleted with its variations and its
-// index rows. A shop made by hand for a walkthrough (fixtures/sample-shop.php) has neither and is left.
+// carry, that the fixture did not make. The Mixed pack's spec's wheel with a fixed SKU (part-specs-mixed-pack.spec.ts)
+// stopped the next run at "SKU already in use"; a part left in a slot's category was offered in every build after.
+// Deleted with its variations and its index rows. A shop made by hand for a walkthrough (fixtures/sample-shop.php) has
+// neither and is left.
 $cbuild_any    = array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' );
 $cbuild_strays = wc_get_products(
 	array(

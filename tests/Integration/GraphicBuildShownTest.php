@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Order\BuildBox;
 use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
@@ -55,13 +54,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
-		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
-		wp_set_current_user( 0 );
-		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
-		WC()->session->set( GraphicKeys::PLACED, null );
-		$this->offer( true );
-		$this->takes( $this->parts['deck'] );
-		$this->graphic( self::TOKEN, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$this->visitorWith( self::VISITOR, self::TOKEN );
 		$kit = wc_get_product( $this->kit );
 		self::assertNotFalse( $kit );
 		KitDocuments::write(

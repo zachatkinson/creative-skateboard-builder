@@ -25,7 +25,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * TEST-1 (D-2140): `RequestedBuild`, `KitRedirect` and `StartAddress` need no more of WordPress than the unit suite's
- * shims, so they are mutated here. BuilderPageTest and BuilderAddressTest prove them in wp-env too.
+ * shims, so they are mutated here. BuilderKitPageTest, BuilderStepTest and BuilderAddressTest prove them in wp-env
+ * too.
  */
 final class RequestAddressesTest extends TestCase {
 

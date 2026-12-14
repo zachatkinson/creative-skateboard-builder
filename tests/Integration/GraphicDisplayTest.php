@@ -65,12 +65,7 @@ final class GraphicDisplayTest extends CartTestCase {
 		$this->service( GraphicRoute::class )->register();
 		$this->service( PlacementRoute::class )->register();
 		$this->restRoutes();
-		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
-		wp_set_current_user( 0 );
-		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
-		WC()->session->set( GraphicKeys::PLACED, null );
-		$this->offer( true );
-		$this->takes( $this->parts['deck'] );
+		$this->visitorOnTheKit( self::VISITOR );
 		// The runner's own output buffer, and the one `streamed()` captures with, are kept (PERF-9, D-2301).
 		$this->keepBuffers();
 		self::empty();

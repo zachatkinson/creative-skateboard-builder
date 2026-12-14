@@ -523,20 +523,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 	 */
 	private function catalogueOver( array $decks ): array {
 		$kits = new InMemoryKits();
-		$kits->add(
-			5,
-			KitDocuments::kit(),
-			array(
-				'deck'     => $decks,
-				'trucks'   => array( Builds::truck( '149' ) ),
-				'wheels'   => array( Builds::wheel( '54' ) ),
-				'bearings' => array( Builds::bearings() ),
-				'hardware' => array( Builds::bolts() ),
-				'grip'     => array( Builds::grip() ),
-				'risers'   => array( Builds::riser( '0.125' ) ),
-			),
-			'Complete'
-		);
+		$kits->add( 5, KitDocuments::kit(), Builds::slotsWith( $decks ), 'Complete' );
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new ShopFit() ) )->withLayers( $this->service( LayerImages::class ) );
 		return ( new SiteHealth(
 			fn (): Health => $this->service( Health::class ),

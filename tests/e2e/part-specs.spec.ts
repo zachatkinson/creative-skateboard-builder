@@ -1,10 +1,16 @@
 import { test, expect, Page, inLocale } from './support/test';
 import { core } from './support/admin-kit/core-words';
-import { editProduct, updateProduct } from './support/product-editor';
 import { axe } from './support/axe';
 import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
 import { forgetView } from './support/admin-kit/views';
+import {
+	editProduct,
+	kit,
+	open,
+	tab,
+	updateProduct,
+} from './support/product-editor';
 
 /**
  * The Part specs panel (milestone 3): a tab on a product and a group of fields in each variation. Filled in by
@@ -13,37 +19,6 @@ import { forgetView } from './support/admin-kit/views';
  * in cards, a measure with its unit after it, Not offered and Rank last in "In the builder", loaded once the tab or a
  * variation is opened. With no script, the server's form is the panel, as before (the no-js project, below).
  */
-
-// The product is found by its SKU, which the fixture sets; its ID differs from site to site.
-const edit = editProduct;
-const update = updateProduct;
-
-// WooCommerce binds its tabs when its script has run, which at phone width can be after the first click.
-async function tab( page: Page, target: string ) {
-	await expect( async () => {
-		await page.locator( `a[href="${ target }"]` ).click();
-		await expect( page.locator( target ) ).toBeVisible( {
-			timeout: 2000,
-		} );
-	} ).toPass();
-}
-
-// DataForm's drawing of a region's forms, once the kit has mounted there.
-function kit( page: Page, region: string ) {
-	return page.locator( `${ region } .cbuild-form__app` );
-}
-
-// A card of the kit is opened from the keyboard by its heading's button, where it is shut.
-async function open( page: Page, region: string, card: string ) {
-	const button = kit( page, region )
-		.getByRole( 'button', { name: card, exact: true } )
-		.first();
-	if ( ( await button.getAttribute( 'aria-expanded' ) ) === 'false' ) {
-		await button.focus();
-		await page.keyboard.press( 'Enter' );
-	}
-	await expect( button ).toHaveAttribute( 'aria-expanded', 'true' );
-}
 
 // The fields of the open cards, in the window, whose middle or lower edge something else covers: what a tap there
 // would miss.
@@ -90,7 +65,7 @@ test.describe( 'The Part specs panel', () => {
 	} ) => {
 		const PANEL = '#cbuild_part_specs';
 		await login( page );
-		await edit( page, 'smoke-test-deck', 'Smoke test deck' );
+		await editProduct( page, 'smoke-test-deck', 'Smoke test deck' );
 		await tab( page, PANEL );
 		await expect( page.locator( PANEL ) ).toBeVisible();
 
@@ -119,7 +94,7 @@ test.describe( 'The Part specs panel', () => {
 		await expect( length ).toBeFocused();
 		await page.keyboard.press( 'ControlOrMeta+a' );
 		await page.keyboard.type( 'long' );
-		await update( page );
+		await updateProduct( page );
 
 		// In WooCommerce's notice, whole, and in the kit's summary after the field's label.
 		await expect(
@@ -146,7 +121,7 @@ test.describe( 'The Part specs panel', () => {
 
 		// As the fixture left it.
 		await width.fill( '' );
-		await update( page );
+		await updateProduct( page );
 		await tab( page, PANEL );
 		await expect( width ).toHaveValue( '' );
 	} );
@@ -162,7 +137,7 @@ test.describe( 'The Part specs panel', () => {
 		} );
 		try {
 			await login( page );
-			await edit( page, 'smoke-test-deck', 'Smoke test deck' );
+			await editProduct( page, 'smoke-test-deck', 'Smoke test deck' );
 			await tab( page, PANEL );
 			// Last, in a card of its own that is shut while neither of its fields is set.
 			await open( page, PANEL, 'In the builder' );
@@ -181,7 +156,7 @@ test.describe( 'The Part specs panel', () => {
 				page.locator( '#cbuild-spec-not-offered' )
 			).toBeChecked();
 			await axe( page, 'the Part specs tab, Not offered ticked', PANEL );
-			await update( page );
+			await updateProduct( page );
 			await tab( page, PANEL );
 			// Open now, as the part is kept out.
 			await expect(
@@ -234,7 +209,7 @@ test.describe( 'The Part specs panel', () => {
 
 			// Unticked, as the fixture left it: the card is shut again, as neither of its fields is set.
 			await page.keyboard.press( 'Space' );
-			await update( page );
+			await updateProduct( page );
 			await tab( page, PANEL );
 			await open( page, PANEL, 'In the builder' );
 			await expect( box ).not.toBeChecked();
@@ -302,7 +277,7 @@ test.describe( 'The Part specs panel', () => {
 		};
 
 		await login( page );
-		await edit( page, 'panel-test-trucks', 'Panel test trucks' );
+		await editProduct( page, 'panel-test-trucks', 'Panel test trucks' );
 		await variations();
 		await expect(
 			page.getByRole( 'group', { name: 'Part specs' } ).first()
@@ -386,7 +361,7 @@ test.describe( 'The Part specs panel', () => {
 		};
 
 		await login( page );
-		await edit( page, 'panel-test-trucks', 'Panel test trucks' );
+		await editProduct( page, 'panel-test-trucks', 'Panel test trucks' );
 
 		// The product's own: changed, and left: the prompt, and the page stays.
 		await tab( page, PANEL );
@@ -407,7 +382,7 @@ test.describe( 'The Part specs panel', () => {
 		expect( page.isClosed() ).toBe( false );
 
 		// Update saves the variation first, then the product, and leaves without a word.
-		await update( page );
+		await updateProduct( page );
 		expect( prompts ).toEqual( [ 'beforeunload', 'beforeunload' ] );
 
 		// As the fixture left it.
@@ -416,7 +391,7 @@ test.describe( 'The Part specs panel', () => {
 			kit( page, FIELDS ).getByLabel( 'Axle width', { exact: true } )
 		).toHaveValue( '8' );
 		await type( FIELDS, '' );
-		await update( page );
+		await updateProduct( page );
 		expect( prompts ).toEqual( [ 'beforeunload', 'beforeunload' ] );
 	} );
 
@@ -424,7 +399,7 @@ test.describe( 'The Part specs panel', () => {
 		page,
 	} ) => {
 		await login( page );
-		await edit( page, 'panel-test-trucks', 'Panel test trucks' );
+		await editProduct( page, 'panel-test-trucks', 'Panel test trucks' );
 		await tab( page, '#variable_product_options' );
 		const first = page.locator( '.woocommerce_variation' ).first();
 		await expect( first ).toBeAttached();
@@ -466,7 +441,7 @@ test.describe( 'The Part specs panel', () => {
 						asked.method() === 'POST' &&
 						asked.url().includes( '/wp-admin/post.php' )
 				),
-				update( page ),
+				updateProduct( page ),
 			] );
 			return Array.from(
 				new URLSearchParams( request.postData() ?? '' ).keys()
@@ -474,7 +449,7 @@ test.describe( 'The Part specs panel', () => {
 		};
 
 		await login( page );
-		await edit( page, 'panel-test-trucks', 'Panel test trucks' );
+		await editProduct( page, 'panel-test-trucks', 'Panel test trucks' );
 		// With its variations loaded and one open, as a shop manager leaves them.
 		await tab( page, '#variable_product_options' );
 		await page
@@ -518,7 +493,11 @@ test.describe( 'The Part specs panel', () => {
 		page,
 	} ) => {
 		await login( page );
-		await edit( page, 'Builder test deck 8.0', 'Builder test deck 8.0' );
+		await editProduct(
+			page,
+			'Builder test deck 8.0',
+			'Builder test deck 8.0'
+		);
 		await tab( page, '#cbuild_part_specs' );
 		const app = kit( page, '#cbuild_part_specs' );
 		await open( page, '#cbuild_part_specs', 'Deck' );
@@ -579,242 +558,6 @@ test.describe( 'The Part specs panel', () => {
 			'#cbuild_part_specs'
 		);
 	} );
-
-	// The 1.8.0 release audit's UX-1 (D-2059): the Mixed pack's search had no name, as only the Build tab's searches
-	// were named.
-	test( "the Mixed pack's search is named", async ( { page } ) => {
-		const PANEL = '#cbuild_part_specs';
-		await login( page );
-		await edit( page, 'cart-test-wheels', 'Cart test wheels' );
-		await tab( page, PANEL );
-		await open( page, PANEL, 'Wheel pack' );
-		const panel = page.locator( PANEL );
-		// WooCommerce's search for several: a group named by its label, its search box too.
-		await expect(
-			panel.getByRole( 'group', { name: 'Wheels in this pack' } )
-		).toBeVisible();
-		await expect(
-			panel
-				.locator( '.select2-search__field' )
-				.and( page.getByLabel( 'Wheels in this pack' ) )
-		).toHaveCount( 1 );
-		// #261 (D-2174): the tick's help names the product photo the 3D view splits, as well as the gallery.
-		await expect(
-			panel.getByRole( 'checkbox', { name: 'Mixed pack', exact: true } )
-		).toHaveAccessibleDescription(
-			'Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row.'
-		);
-		await axe( page, "the Mixed pack's search", PANEL );
-	} );
-
-	// M18's walkthrough (D-2065): the search kept WooCommerce's classic field in its card, a box of half the row with its
-	// label beside it and the chips cut off, where the card's other fields have their label above and span the card;
-	// and on a phone each wheel's Move down wrapped onto a line of its own, apart from its Move up. Then (D-2067) a chip
-	// with a long name ran past the box's right edge on a 412 px phone; it wraps inside the box.
-	test( "the Mixed pack's search spans its card under its label, and each wheel's buttons keep together", async ( {
-		page,
-	} ) => {
-		const PANEL = '#cbuild_part_specs';
-		const id = ( sku: string ) =>
-			wp( `wc product list --sku=${ sku } --field=id --user=1` ).trim();
-		const pack = id( 'cart-test-wheels' );
-		// A wheel whose chip, "name (SKU)", is wider than the search on a phone.
-		const long = wp(
-			`wc product create --name="Pack test wheels in party yellow 54" --sku=pack-test-wheels-party-yellow-54 --regular_price=40 --status=publish --porcelain --user=1`
-		).trim();
-		const listed = [ '52', '56', '58' ]
-			.map( ( size ) => id( `builder-test-wheels-${ size }` ) )
-			.concat( long )
-			.join( ', ' );
-		wp(
-			`eval "update_post_meta( ${ pack }, '_cbuild_pack', array( 'wheels' => array( ${ listed } ), 'mixed' => false ) );"`
-		);
-		try {
-			await login( page );
-			await edit( page, 'cart-test-wheels', 'Cart test wheels' );
-			await tab( page, PANEL );
-			await open( page, PANEL, 'Wheel pack' );
-			const panel = page.locator( PANEL );
-			await expect(
-				panel.getByRole( 'group', { name: 'Wheels in this pack' } )
-			).toBeVisible();
-			const order = panel.getByRole( 'list', {
-				name: 'Order of the wheels in this pack',
-			} );
-			await expect( order.getByRole( 'listitem' ) ).toHaveCount( 4 );
-			const box = await panel
-				.locator( '.cbuild-pack__wheels' )
-				.evaluate( ( select ) => {
-					const rect = ( element: Element | null ) => {
-						const { top, bottom, width } = (
-							element as Element
-						 ).getBoundingClientRect();
-						return { top, bottom, width };
-					};
-					const row = select.parentElement as HTMLElement;
-					return {
-						label: rect( row.querySelector( 'label' ) ),
-						field: rect(
-							row.querySelector( '.select2-container' )
-						),
-						// The card's content: the box the kit draws the server's field in, inside the card's padding.
-						card: rect( row.closest( '.cbuild-form__drawn' ) ),
-						// The search's box, and the right edge of each wheel's chip in it: its box or its words, whichever
-						// reaches further, as words held on one line run out of a box held to the field.
-						right: (
-							row.querySelector( '.select2-selection' ) as Element
-						 ).getBoundingClientRect().right,
-						chips: Array.from(
-							row.querySelectorAll(
-								'.select2-selection__choice'
-							),
-							( chip ) => {
-								const words = document.createRange();
-								words.selectNodeContents( chip );
-								return {
-									name: chip.textContent?.trim() ?? '',
-									right: Math.max(
-										chip.getBoundingClientRect().right,
-										words.getBoundingClientRect().right
-									),
-								};
-							}
-						),
-					};
-				} );
-			expect(
-				box.label.bottom,
-				'the label above the field'
-			).toBeLessThanOrEqual( box.field.top );
-			expect(
-				box.field.width,
-				"the field across the card's content"
-			).toBeGreaterThanOrEqual( box.card.width - 1 );
-			expect( box.chips ).toHaveLength( 4 );
-			for ( const chip of box.chips ) {
-				expect(
-					chip.right,
-					`the chip "${ chip.name }" inside the search's box`
-				).toBeLessThanOrEqual( box.right );
-			}
-			// Each wheel's Move up and Move down on one row, however its name wraps.
-			const rows = await order
-				.getByRole( 'listitem' )
-				.evaluateAll( ( items ) =>
-					items.map( ( item ) =>
-						Array.from( item.querySelectorAll( 'button' ) ).map(
-							( button ) =>
-								Math.round( button.getBoundingClientRect().top )
-						)
-					)
-				);
-			expect( rows ).toHaveLength( 4 );
-			for ( const [ up, down ] of rows ) {
-				expect( down, 'Move down on the row of Move up' ).toBe( up );
-			}
-			await axe( page, "the Mixed pack's search across its card", PANEL );
-		} finally {
-			wp( `eval "delete_post_meta( ${ pack }, '_cbuild_pack' );"` );
-			wp( `wc product delete ${ long } --force=true --user=1` );
-		}
-	} );
-
-	// The 1.8.0 release audit's UX-2 (D-2059): the Mixed pack's wheels were put in order by dragging their chips alone
-	// (WCAG 2.5.7). Each wheel now has Move up and Move down, and the order they make is the one saved.
-	test( "the Mixed pack's wheels are put in order by keyboard", async ( {
-		page,
-	} ) => {
-		const PANEL = '#cbuild_part_specs';
-		const id = ( sku: string ) =>
-			wp( `wc product list --sku=${ sku } --field=id --user=1` ).trim();
-		const pack = id( 'cart-test-wheels' );
-		const [ w52, w56, w58 ] = [ '52', '56', '58' ].map( ( size ) =>
-			id( `builder-test-wheels-${ size }` )
-		);
-		const saved = () =>
-			JSON.parse(
-				wp(
-					`eval "echo wp_json_encode( get_post_meta( ${ pack }, '_cbuild_pack', true ) );"`
-				)
-			) as { wheels: number[] };
-		wp(
-			`eval "update_post_meta( ${ pack }, '_cbuild_pack', array( 'wheels' => array( ${ w52 }, ${ w56 }, ${ w58 } ), 'mixed' => false ) );"`
-		);
-		try {
-			await login( page );
-			await edit( page, 'cart-test-wheels', 'Cart test wheels' );
-			await tab( page, PANEL );
-			await open( page, PANEL, 'Wheel pack' );
-			const panel = page.locator( PANEL );
-			const order = panel.getByRole( 'list', {
-				name: 'Order of the wheels in this pack',
-			} );
-			const wheels = order.getByRole( 'listitem' );
-			await expect( wheels ).toHaveCount( 3 );
-			await expect( wheels.first() ).toContainText(
-				'Builder test wheels 52'
-			);
-			await expect(
-				order.getByRole( 'button', {
-					name: /^Move up Builder test wheels 52/,
-				} )
-			).toBeDisabled();
-			await axe( page, 'the Mixed pack, its wheels in order', PANEL );
-
-			// By keyboard alone: the first wheel down one place, and focus stays on it.
-			const down = order.getByRole( 'button', {
-				name: /^Move down Builder test wheels 52/,
-			} );
-			await down.focus();
-			await page.keyboard.press( 'Enter' );
-			await expect( wheels.nth( 1 ) ).toContainText(
-				'Builder test wheels 52'
-			);
-			await expect(
-				order.getByRole( 'button', {
-					name: /^Move down Builder test wheels 52/,
-				} )
-			).toBeFocused();
-			// The chips follow the order, which is the one posted.
-			await expect(
-				panel.locator( '.select2-selection__choice' ).first()
-			).toContainText( 'Builder test wheels 56' );
-			await update( page );
-			expect( saved().wheels ).toEqual( [
-				Number( w56 ),
-				Number( w52 ),
-				Number( w58 ),
-			] );
-
-			// In the plugin's own French (D-234), in the fr-ca project alone as french.spec.ts is: the compiled French is
-			// made when the lanes land (tools/land-i18n.sh), so the other projects would read the .mo before it.
-			if ( 'fr-ca' === test.info().project.name ) {
-				await page.setExtraHTTPHeaders( {
-					'x-cbuild-e2e-locale': 'fr_CA',
-					'x-cbuild-e2e-translated': '1',
-				} );
-				await page.reload();
-				await tab( page, PANEL );
-				await open( page, PANEL, 'Lot de roues' );
-				const ordre = panel.getByRole( 'list', {
-					name: 'Ordre des roues de ce lot',
-				} );
-				await expect( ordre.getByRole( 'listitem' ) ).toHaveCount( 3 );
-				await ordre
-					.getByRole( 'button', {
-						name: /^Monter Builder test wheels 52/,
-					} )
-					.focus();
-				await page.keyboard.press( 'Enter' );
-				await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
-					/^Builder test wheels 52\b.* est maintenant la roue 1 sur 3\.$/
-				);
-				await axe( page, 'the Mixed pack in French', PANEL );
-			}
-		} finally {
-			wp( `eval "delete_post_meta( ${ pack }, '_cbuild_pack' );"` );
-		}
-	} );
 } );
 
 test.describe( 'The Part specs panel with no script', () => {
@@ -829,7 +572,7 @@ test.describe( 'The Part specs panel with no script', () => {
 		const asked: string[] = [];
 		page.on( 'request', ( request ) => asked.push( request.url() ) );
 		await login( page );
-		await edit( page, 'smoke-test-deck', 'Smoke test deck' );
+		await editProduct( page, 'smoke-test-deck', 'Smoke test deck' );
 		const panel = page.locator( '#cbuild_part_specs' );
 		await expect( panel ).toBeAttached();
 		await expect(

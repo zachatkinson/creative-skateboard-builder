@@ -81,13 +81,23 @@ trait PlacesGraphics {
 	 * @param string $token   The graphic's token.
 	 */
 	protected function visitorWith( string $visitor, string $token ): void {
+		$this->visitorOnTheKit( $visitor );
+		$this->graphic( $token, GraphicOwner::session( $visitor )->key, 2550, 9600 );
+	}
+
+	/**
+	 * A visitor signed out, with a session of their own and nothing placed yet, on the kit offering a graphic and its
+	 * deck taking one (D-3513).
+	 *
+	 * @param string $visitor The visitor's session token.
+	 */
+	protected function visitorOnTheKit( string $visitor ): void {
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
 		wp_set_current_user( 0 );
 		WC()->session->set( GraphicKeys::SESSION, $visitor );
 		WC()->session->set( GraphicKeys::PLACED, null );
 		$this->offer( true );
 		$this->takes( $this->parts['deck'] );
-		$this->graphic( $token, GraphicOwner::session( $visitor )->key, 2550, 9600 );
 	}
 
 	/**
@@ -101,4 +111,5 @@ trait PlacesGraphics {
 	protected function graphic( string $token, string $owner, int $width, int $height ): void {
 		$this->service( GraphicStore::class )->add( new Graphic( $token, $owner, GraphicType::Png, $width, $height, 1000, new DateTimeImmutable( '2026-12-06 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );
 	}
+
 }

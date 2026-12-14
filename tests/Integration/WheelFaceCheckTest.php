@@ -10,12 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
-use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\WheelFace;
-use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
-use CreativeBranding\SkateboardBuilder\Port\Reindex;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
@@ -23,7 +18,6 @@ use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
@@ -33,6 +27,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
  * with why and what photo gives one, apart from the things to fix; Blotto's White 53, which 1.8.0 refused, is not named.
  */
 final class WheelFaceCheckTest extends IntegrationTestCase {
+
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\RunsTheCheck;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -93,14 +89,7 @@ final class WheelFaceCheckTest extends IntegrationTestCase {
 		self::assertSame( array(), ThingsToFix::among( $found ), 'not a thing to fix' );
 		self::assertSame( 'The wheel in its photo is seen at an angle, so the 3D view draws it with a plain face. Give it a photo taken straight at the wheel\'s face.', FindingSentence::of( $found[0] ) );
 
-		$screen = ( new CheckScreen( $this->service( CatalogueCheck::class ), $this->service( Kits::class ), $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) );
-		$_POST['cbuild_action'] = 'check';
-		$_REQUEST['_wpnonce']   = wp_create_nonce( CheckScreen::NONCE );
-		$screen->handle();
-		ob_start();
-		$screen->render();
-		$page = (string) ob_get_clean();
-		unset( $_POST['cbuild_action'], $_REQUEST['_wpnonce'] );
+		$page = $this->checkedPage();
 		self::assertStringContainsString( '<h2 id="cbuild-packs">Plain wheel faces in 3D</h2>', $page );
 		self::assertStringContainsString( 'post=' . $wheels['set']->get_id() . '&#038;action=edit#postimagediv">Set of four</a>', $page, 'a link to the product\'s photo' );
 	}

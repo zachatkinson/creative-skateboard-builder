@@ -15,13 +15,10 @@ use CreativeBranding\SkateboardBuilder\Abilities\PriceBuildAbility;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
-use WC_Product_Simple;
 use WP_Ability;
 use WP_Error;
 use WP_REST_Request;
@@ -32,6 +29,8 @@ use WP_REST_Request;
  * what an ability says is what the state route says.
  */
 final class BuildAbilitiesTest extends IntegrationTestCase {
+
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\StocksDecksAndTrucks;
 
 	/**
 	 * The kit.
@@ -58,8 +57,7 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 		$this->service( StateRoute::class )->register();
 		$this->restRoutes();
 
-		$decks  = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
-		$trucks = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
+		[ $decks, $trucks ] = self::deckAndTruckCategories();
 		$this->parts['deck 8.0']  = $this->part( 'Deck 8.0', '60', array( 'deck_width' => '8.0000' ), $decks );
 		$this->parts['deck 8.5']  = $this->part( 'Deck 8.5', '70', array( 'deck_width' => '8.5000' ), $decks );
 		$this->parts['truck 139'] = $this->part(
@@ -75,27 +73,7 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 			$trucks
 		);
 
-		$slots                        = KitDocuments::slots();
-		$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
-		$slots['slots'][1]['sources'] = array( 'categories' => array( $trucks ) );
-		$this->kit                    = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
-	}
-
-	/**
-	 * A published part in a category, indexed.
-	 *
-	 * @param array<string, string> $specs Its specs.
-	 */
-	private function part( string $name, string $price, array $specs, int $category ): int {
-		$product = new WC_Product_Simple();
-		$product->set_name( $name );
-		$product->set_status( 'publish' );
-		$product->set_regular_price( $price );
-		$product->update_meta_data( Options::META_SPECS, $specs );
-		$product->save();
-		wp_set_object_terms( $product->get_id(), array( $category ), 'product_cat' );
-		$this->service( SpecIndexer::class )->index( $product->get_id() );
-		return $product->get_id();
+		$this->kit = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => self::deckAndTruckSlots( $decks, $trucks ) ) )->get_id();
 	}
 
 	private static function ability( string $name ): WP_Ability {

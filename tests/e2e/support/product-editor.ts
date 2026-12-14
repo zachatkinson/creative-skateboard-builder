@@ -1,6 +1,7 @@
 /**
- * WooCommerce's product editor, opened on a product the fixture made and saved by Update. Two specs each held their
- * own, and a third opened it inline (the 1.11.0 audit's ALL-J-4, D-3437).
+ * WooCommerce's product editor, opened on a product the fixture made and saved by Update, with its tabs and the admin
+ * kit's cards. Two specs each held their own, and a third opened it inline (the 1.11.0 audit's ALL-J-4, D-3437); the
+ * Part specs panel's specs drive the tabs and cards (D-3516).
  */
 import { expect, type Page } from '@playwright/test';
 import { answered } from './test';
@@ -42,4 +43,31 @@ export async function editProduct(
  */
 export async function updateProduct( page: Page ): Promise< void > {
 	await answered( page, () => page.locator( '#publish' ).click() );
+}
+
+// WooCommerce binds its tabs when its script has run, which at phone width can be after the first click.
+export async function tab( page: Page, target: string ) {
+	await expect( async () => {
+		await page.locator( `a[href="${ target }"]` ).click();
+		await expect( page.locator( target ) ).toBeVisible( {
+			timeout: 2000,
+		} );
+	} ).toPass();
+}
+
+// DataForm's drawing of a region's forms, once the kit has mounted there.
+export function kit( page: Page, region: string ) {
+	return page.locator( `${ region } .cbuild-form__app` );
+}
+
+// A card of the kit is opened from the keyboard by its heading's button, where it is shut.
+export async function open( page: Page, region: string, card: string ) {
+	const button = kit( page, region )
+		.getByRole( 'button', { name: card, exact: true } )
+		.first();
+	if ( ( await button.getAttribute( 'aria-expanded' ) ) === 'false' ) {
+		await button.focus();
+		await page.keyboard.press( 'Enter' );
+	}
+	await expect( button ).toHaveAttribute( 'aria-expanded', 'true' );
 }
