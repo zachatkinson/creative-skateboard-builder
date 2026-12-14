@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-14T12:21:59+00:00\n"
+"PO-Revision-Date: 2026-12-14T13:01:53+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
@@ -16,7 +16,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: creative-skateboard-builder.php:3
 #: src/Abilities/CatalogueCheckAbility.php:66
-#: src/Health/SiteInfo.php:68
+#: src/Health/SiteInfo.php:69
 #: src/Privacy/PrivacyHooks.php:220
 msgid "Creative Skateboard Builder"
 msgstr "Creative Skateboard Builder"
@@ -732,7 +732,7 @@ msgstr "Choisir une photo pour %s"
 #: src/Admin/PartSpecs/Chart.php:88
 #: src/Front/BuilderView/ReviewRows.php:59
 #: src/Front/BuilderView/StepView.php:204
-#: src/Health/SiteInfo.php:200
+#: src/Health/SiteInfo.php:206
 #: templates/account/compare.php:53
 msgid "None"
 msgstr "Aucun"
@@ -1989,7 +1989,7 @@ msgstr "°"
 
 #: src/Admin/Labels.php:164
 #: src/Admin/PartSpecs/Groups.php:158
-#: src/Health/SiteInfo.php:205
+#: src/Health/SiteInfo.php:211
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/BuildExport.php:65
 msgid "Yes"
@@ -1997,7 +1997,7 @@ msgstr "Oui"
 
 #: src/Admin/Labels.php:164
 #: src/Admin/PartSpecs/Groups.php:159
-#: src/Health/SiteInfo.php:205
+#: src/Health/SiteInfo.php:211
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/BuildExport.php:65
 msgid "No"
@@ -2628,12 +2628,12 @@ msgstr[0] "%s demande par minute d’une même adresse"
 msgstr[1] "%s demandes par minute d’une même adresse"
 
 #: src/Admin/Settings/Choices.php:102
-#: src/Health/SiteInfo.php:190
+#: src/Health/SiteInfo.php:196
 msgid "The kit alone"
 msgstr "L’ensemble seulement"
 
 #: src/Admin/Settings/Choices.php:103
-#: src/Health/SiteInfo.php:190
+#: src/Health/SiteInfo.php:196
 msgid "The kit and every part"
 msgstr "L’ensemble et chaque pièce"
 
@@ -2695,7 +2695,7 @@ msgid "MP"
 msgstr "Mpx"
 
 #: src/Admin/Settings/GraphicTermFields.php:109
-#: src/Health/SiteInfo.php:96
+#: src/Health/SiteInfo.php:97
 msgid "Graphics a shopper keeps"
 msgstr "Images conservées par client"
 
@@ -2711,7 +2711,7 @@ msgid "One more upload replaces the oldest that no order holds."
 msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie d’aucune commande."
 
 #: src/Admin/Settings/GraphicTermFields.php:116
-#: src/Health/SiteInfo.php:97
+#: src/Health/SiteInfo.php:98
 msgid "Uploads an hour from one address"
 msgstr "Téléversements par heure d’une même adresse"
 
@@ -2727,7 +2727,7 @@ msgid "More uploads than this from one address in an hour are refused until the 
 msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure."
 
 #: src/Admin/Settings/GraphicTermFields.php:123
-#: src/Health/SiteInfo.php:98
+#: src/Health/SiteInfo.php:99
 msgid "Graphics the site keeps"
 msgstr "Images conservées par le site"
 
@@ -2743,7 +2743,7 @@ msgid "Once this many graphics no order holds are kept, a new upload is refused 
 msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à la suppression des plus anciennes."
 
 #: src/Admin/Settings/GraphicTermFields.php:130
-#: src/Health/SiteInfo.php:99
+#: src/Health/SiteInfo.php:100
 msgid "Days a graphic is kept"
 msgstr "Jours de conservation d’une image"
 
@@ -2766,7 +2766,7 @@ msgid "days"
 msgstr "jours"
 
 #: src/Admin/Settings/GraphicTermFields.php:137
-#: src/Health/SiteInfo.php:100
+#: src/Health/SiteInfo.php:101
 msgid "Days an ordered graphic is kept"
 msgstr "Jours de conservation d’une image commandée"
 
@@ -2816,6 +2816,21 @@ msgstr "Les pixels par pouce du fichier d’impression, comme le demande l’imp
 #: src/Admin/Settings/PrintTermFields.php:94
 msgid "DPI"
 msgstr "PPP"
+
+#: src/Admin/Settings/PrintTermFields.php:84
+msgid "Least resolution to order"
+msgstr "Résolution minimale pour commander"
+
+#. translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200.
+#: src/Admin/Settings/PrintTermFields.php:87
+#, php-format
+msgid "The fewest dots an inch a shopper's graphic may have at its printed size. Under it the cart refuses the graphic; from it to 199 the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d."
+msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait s’imprimer un peu floue. Un nombre entier de %1$d à %2$d."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:88
+msgid "Under it the cart refuses a graphic; from it to 199 the shopper confirms it may print a little soft."
+msgstr "En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait être un peu floue."
 
 #: src/Admin/Settings/PrintTermFields.php:97
 msgid "Days a one-off deck adds"
@@ -3098,7 +3113,7 @@ msgid "%1$s is now source %2$d of %3$d."
 msgstr "%1$s est maintenant la source %2$d sur %3$d."
 
 #: src/Admin/Settings/TabForm.php:150
-#: src/Health/SiteInfo.php:176
+#: src/Health/SiteInfo.php:182
 #: templates/admin/settings-order.php:20
 #: templates/admin/settings-order.php:23
 msgid "Which source wins"
@@ -3110,7 +3125,7 @@ msgid "Where two sources say different things, the one placed first is used, and
 msgstr "Quand deux sources ne disent pas la même chose, celle placée en premier est retenue, et la vérification du catalogue nomme la pièce."
 
 #: src/Admin/Settings/Terms.php:82
-#: src/Health/SiteInfo.php:185
+#: src/Health/SiteInfo.php:191
 msgid "Build discount (%)"
 msgstr "Rabais sur le montage (%)"
 
@@ -3124,7 +3139,7 @@ msgid "Taken off each part of a build. 0 for none."
 msgstr "Retiré de chaque pièce d’un montage. 0 pour aucun."
 
 #: src/Admin/Settings/Terms.php:98
-#: src/Health/SiteInfo.php:189
+#: src/Health/SiteInfo.php:195
 msgid "A fixed product discount coupon applies to"
 msgstr "Un code promo de remise fixe sur produit s’applique à"
 
@@ -3138,7 +3153,7 @@ msgid "Where a coupon that takes a fixed amount off a product comes off, when th
 msgstr "Où s’applique un code promo qui retire un montant fixe d’un produit, quand l’ensemble est un de ses produits."
 
 #: src/Admin/Settings/Terms.php:113
-#: src/Health/SiteInfo.php:210
+#: src/Health/SiteInfo.php:216
 msgid "Recommended order"
 msgstr "Ordre recommandé"
 
@@ -3152,7 +3167,7 @@ msgid "How a step lists its parts until a shopper sorts them. The step's recomme
 msgstr "Comment une étape liste ses pièces tant qu’un client ne les trie pas. La pièce recommandée de l’étape vient d’abord dans les deux cas."
 
 #: src/Admin/Settings/Terms.php:128
-#: src/Health/SiteInfo.php:194
+#: src/Health/SiteInfo.php:200
 msgid "Requests a minute from one address"
 msgstr "Demandes par minute d’une même adresse"
 
@@ -3168,7 +3183,7 @@ msgid "An address that asks more often is told to wait until its minute ends."
 msgstr "Une adresse qui demande plus souvent doit attendre la fin de sa minute."
 
 #: src/Admin/Settings/Terms.php:151
-#: src/Health/SiteInfo.php:199
+#: src/Health/SiteInfo.php:205
 msgid "Trusted proxy header"
 msgstr "En-tête de proxy de confiance"
 
@@ -5307,55 +5322,55 @@ msgstr "La vérification du catalogue du configurateur de planches à roulettes"
 msgid "The skateboard builder's composed pictures"
 msgstr "Les images composées du configurateur de planches à roulettes"
 
-#: src/Health/SiteInfo.php:71
+#: src/Health/SiteInfo.php:72
 msgid "Version"
 msgstr "Version"
 
-#: src/Health/SiteInfo.php:75
+#: src/Health/SiteInfo.php:76
 msgid "Database version"
 msgstr "Version de la base de données"
 
-#: src/Health/SiteInfo.php:94
+#: src/Health/SiteInfo.php:95
 msgid "Largest upload (MB)"
 msgstr "Fichier le plus lourd (Mo)"
 
-#: src/Health/SiteInfo.php:95
+#: src/Health/SiteInfo.php:96
 msgid "Most pixels (megapixels)"
 msgstr "Nombre maximal de pixels (mégapixels)"
 
-#: src/Health/SiteInfo.php:101
+#: src/Health/SiteInfo.php:102
 msgid "Free space to keep (MB)"
 msgstr "Espace libre à garder (Mo)"
 
-#: src/Health/SiteInfo.php:102
+#: src/Health/SiteInfo.php:103
 msgid "My builds endpoint"
 msgstr "Point de terminaison de Mes montages"
 
-#: src/Health/SiteInfo.php:134
+#: src/Health/SiteInfo.php:135
 msgid "Print resolution (DPI)"
 msgstr "Résolution d’impression (PPP)"
 
-#: src/Health/SiteInfo.php:144
+#: src/Health/SiteInfo.php:150
 msgid "Print bleed (in)"
 msgstr "Fond perdu (po)"
 
-#: src/Health/SiteInfo.php:149
+#: src/Health/SiteInfo.php:155
 msgid "Reasons to refuse a graphic, the shop's own"
 msgstr "Raisons de refuser une image, celles de la boutique"
 
-#: src/Health/SiteInfo.php:181
+#: src/Health/SiteInfo.php:187
 msgid "Attributes mapped to specs"
 msgstr "Attributs associés à des caractéristiques"
 
-#: src/Health/SiteInfo.php:204
+#: src/Health/SiteInfo.php:210
 msgid "A new kit starts with assembly chosen"
 msgstr "Un nouvel ensemble commence avec l’assemblage choisi"
 
-#: src/Health/SiteInfo.php:227
+#: src/Health/SiteInfo.php:233
 msgid "Specs index"
 msgstr "Index des caractéristiques"
 
-#: src/Health/SiteInfo.php:232
+#: src/Health/SiteInfo.php:238
 msgid "Failed background jobs"
 msgstr "Tâches en arrière-plan qui ont échoué"
 
@@ -5860,6 +5875,24 @@ msgstr "Cette mise à jour de Creative Skateboard Builder n’a pas pu être vé
 msgid "The Creative Skateboard Builder update did not match its published checksum, so it was not installed. Check for updates again, then update."
 msgstr "La mise à jour de Creative Skateboard Builder ne correspondait pas à sa somme de contrôle publiée, alors elle n’a pas été installée. Vérifiez de nouveau les mises à jour, puis mettez à jour."
 
+#. translators: %s: dots an inch, such as 309.
+#: src/Words/ArtWords.php:41
+#, php-format
+msgid "It will print sharp: %s DPI at print size."
+msgstr "L’impression sera nette : %s PPP à la taille d’impression."
+
+#. translators: %s: dots an inch, such as 150. "Smaller" and "Fit to deck" are the editor's buttons.
+#: src/Words/ArtWords.php:43
+#, php-format
+msgid "It may print a little soft: %s DPI at print size. Smaller or Fit to deck makes it sharper, or you can order it as it is."
+msgstr "L’impression pourrait être un peu floue : %s PPP à la taille d’impression. Plus petit ou Ajuster à la planche la rend plus nette, ou vous pouvez la commander telle quelle."
+
+#. translators: %s: dots an inch, such as 80. "Smaller" and "Fit to deck" are the editor's buttons.
+#: src/Words/ArtWords.php:45
+#, php-format
+msgid "It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller or Fit to deck."
+msgstr "C’est trop peu pour l’imprimer : %s PPP à la taille d’impression. Réduisez-la avec Plus petit ou Ajuster à la planche."
+
 #. translators: %s: the edges of the deck, such as "the nose and the left rail".
 #: src/Words/ArtWords.php:62
 #, php-format
@@ -5895,6 +5928,36 @@ msgstr "au rail droit"
 #, php-format
 msgid "Assembly time: %s"
 msgstr "Délai d’assemblage : %s"
+
+#. translators: %s: the edges of the deck, such as "the nose and the left rail". "Fill to edges" is the editor's button of that name.
+#: src/Words/BareWords.php:40
+#, php-format
+msgid "Your graphic leaves %s blank. Fill to edges covers the whole deck."
+msgstr "Votre image laisse %s en blanc. Remplir jusqu’aux bords couvre toute la planche."
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:54
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the nose"
+msgstr "le nez"
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:56
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the tail"
+msgstr "la queue"
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:58
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the left rail"
+msgstr "le rail gauche"
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:60
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the right rail"
+msgstr "le rail droit"
 
 #: src/Words/BushingWords.php:32
 msgid "Bushing colour"
@@ -6901,6 +6964,14 @@ msgstr "Le blanc de votre image n’est pas imprimé, donc le bois paraît, comm
 #: src/Words/ProofWords.php:145
 msgid "Your graphic isn't on this deck any more. Place it again on the deck step, or remove it."
 msgstr "Votre image n’est plus sur cette planche. Placez-la de nouveau à l’étape de la planche, ou retirez-la."
+
+#: src/Words/ProofWords.php:146
+msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck."
+msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. Réduisez-la à l’étape de la planche, avec Plus petit ou Ajuster à la planche."
+
+#: src/Words/ProofWords.php:147
+msgid "Check the proof, then tick each box under it to add this build to your cart."
+msgstr "Vérifiez l’épreuve, puis cochez chaque case en dessous pour ajouter ce montage à votre panier."
 
 #. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
 #: src/Words/RangeWords.php:35
@@ -8123,6 +8194,10 @@ msgstr "J’ai vérifié l’épreuve : où se trouve mon image, ce que la lign
 msgid "I own this graphic, or I have permission to print it."
 msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
 
+#: templates/builder/review.php:81
+msgid "I have seen that this image may print a little soft, and I want it printed as it is."
+msgstr "J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle."
+
 #: templates/builder/review.php:111
 msgid "View cart"
 msgstr "Voir le panier"
@@ -8372,78 +8447,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#: src/Admin/Settings/PrintTermFields.php:84
-msgid "Least resolution to order"
-msgstr "Résolution minimale pour commander"
-
-#. translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200.
-#: src/Admin/Settings/PrintTermFields.php:87
-#, php-format
-msgid "The fewest dots an inch a shopper's graphic may have at its printed size. Under it the cart refuses the graphic; from it to 199 the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d."
-msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait s’imprimer un peu floue. Un nombre entier de %1$d à %2$d."
-
-#. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:88
-msgid "Under it the cart refuses a graphic; from it to 199 the shopper confirms it may print a little soft."
-msgstr "En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait être un peu floue."
-
-#. translators: %s: dots an inch, such as 309.
-#: src/Words/ArtWords.php:41
-#, php-format
-msgid "It will print sharp: %s DPI at print size."
-msgstr "L’impression sera nette : %s PPP à la taille d’impression."
-
-#. translators: %s: dots an inch, such as 150. "Smaller" and "Fit to deck" are the editor's buttons.
-#: src/Words/ArtWords.php:43
-#, php-format
-msgid "It may print a little soft: %s DPI at print size. Smaller or Fit to deck makes it sharper, or you can order it as it is."
-msgstr "L’impression pourrait être un peu floue : %s PPP à la taille d’impression. Plus petit ou Ajuster à la planche la rend plus nette, ou vous pouvez la commander telle quelle."
-
-#. translators: %s: dots an inch, such as 80. "Smaller" and "Fit to deck" are the editor's buttons.
-#: src/Words/ArtWords.php:45
-#, php-format
-msgid "It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller or Fit to deck."
-msgstr "C’est trop peu pour l’imprimer : %s PPP à la taille d’impression. Réduisez-la avec Plus petit ou Ajuster à la planche."
-
-#. translators: %s: the edges of the deck, such as "the nose and the left rail". "Fill to edges" is the editor's button of that name.
-#: src/Words/BareWords.php:40
-#, php-format
-msgid "Your graphic leaves %s blank. Fill to edges covers the whole deck."
-msgstr "Votre image laisse %s en blanc. Remplir jusqu’aux bords couvre toute la planche."
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:54
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the nose"
-msgstr "le nez"
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:56
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the tail"
-msgstr "la queue"
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:58
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the left rail"
-msgstr "le rail gauche"
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:60
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the right rail"
-msgstr "le rail droit"
-
-#: src/Words/ProofWords.php:146
-msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck."
-msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. Réduisez-la à l’étape de la planche, avec Plus petit ou Ajuster à la planche."
-
-#: src/Words/ProofWords.php:147
-msgid "Check the proof, then tick each box under it to add this build to your cart."
-msgstr "Vérifiez l’épreuve, puis cochez chaque case en dessous pour ajouter ce montage à votre panier."
-
-#: templates/builder/review.php:81
-msgid "I have seen that this image may print a little soft, and I want it printed as it is."
-msgstr "J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle."
