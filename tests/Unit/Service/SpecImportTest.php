@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Hooks\ImportExpiryJob;
 use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
+use CreativeBranding\SkateboardBuilder\Service\Csv;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\LayerColumn;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
@@ -294,9 +295,11 @@ final class SpecImportTest extends TestCase {
 	}
 
 	public function test_a_file_with_too_many_rows_is_refused_without_reading_all_of_it(): void {
-		$start = hrtime( true );
-		self::assertSame( array( SpecImport::ROWS_MANY ), $this->import->read( "id,deck_width\n" . str_repeat( "7,8\n", 400000 ) ) );
-		self::assertLessThan( 2.0, ( hrtime( true ) - $start ) / 1e9, '1.6 MB of short rows; reading them all took over a minute' );
+		// Counted, not timed (the 1.11.0 release audit's ALL-K5-17): the reader asks for the heading, the most rows and one
+		// more, and the parse stops there however long the file, so 1.6 MB of short rows is never read whole.
+		$text = "id,deck_width\n" . str_repeat( "7,8\n", 400000 );
+		self::assertSame( array( SpecImport::ROWS_MANY ), $this->import->read( $text ) );
+		self::assertCount( SpecImport::MAX_ROWS + 2, Csv::parse( $text, ',', SpecImport::MAX_ROWS + 2 ), 'the rows read' );
 		self::assertSame( array( SpecImport::ROWS_MANY ), $this->import->read( "id,deck_width\n" . str_repeat( "7,8\n", SpecImport::MAX_ROWS + 1 ) ) );
 		self::assertNull( $this->store->state );
 	}
@@ -804,8 +807,10 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( array( SpecImport::JOB => 3 ), $this->queue->plainScheduled );
 		self::assertCount( 4, $this->logger->lines );
 
-		// The part written before the failure was written once, and counted as the same after.
+		// The part written before the failure was written once, and a batch that failed counts nothing; a retry that
+		// works counts it as the same (the next case). The counts are asserted, not only the write (ALL-K5-28).
 		self::assertSame( array( 7 ), $this->parts->written );
+		self::assertSame( array( 0, 0, 0 ), array( $state->changed, $state->same, count( $state->refused ) ) );
 	}
 
 	public function test_a_batch_that_works_after_one_that_failed_goes_on_and_clears_the_count(): void {
