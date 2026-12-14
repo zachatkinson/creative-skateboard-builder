@@ -15,6 +15,16 @@
 - For developers: every workflow runs its steps in bash with pipefail, Dependabot also updates the composite actions' pins, Infection's excludes name files that exist, and the pull request template asks for the assembled changelog, each held by a unit test (the 1.11.0 audit's ALL-I-2 to ALL-I-6 and ALL-I-14, D-3352).
 - For developers: a port's lane and the lane's lock are read from `tools/ports.sh` alone, not from four copies of the table (the 1.11.0 audit's ALL-I-7, D-3353).
 - For developers: the make-pot command, the JavaScript lint and format scope and the domain's PHPUnit run are each written once, so the branch report measures the floor's own tests (the 1.11.0 audit's ALL-I-10 and ALL-I-11, D-3355).
+- For developers: the merge drivers' functions have unit tests, and the .po driver's entry reader is named `cbuild_merge_po_entries()` (the 1.11.0 audit's ALL-I2-4 and ALL-I2-11, D-3360).
+- For developers: `php tools/changelog.php --assemble` refuses a version not x.y.z, a date not YYYY-MM-DD, and an [Unreleased] body under an unknown heading (ALL-I2-12, D-3361).
+- For developers: the i18n check reads every printf placeholder, `%.1f` and `%'*10s` among them (ALL-I2-8, D-3362).
+- For developers: the inline stylesheets' minifier leaves quoted strings as written (ALL-I2-15, D-3363).
+- For developers: the browser map follows any interface under src/, and its refresh finds its coverage run by GitHub's run numbers, not the local clock (ALL-I2-14, D-3364).
+- For developers: the tools read the plugin's version and schema through `tools/plugin-version.sh`, and gates 8 and 8b read the POT's and .po's strings through `tools/po-strings.awk` (ALL-I-8, ALL-I-9, D-3365).
+- For developers: gate 9 also holds a release.yml job to the gh-only list when its token can write, not only when it names a secret (ALL-I2-9, D-3366).
+- For developers: a gate whose php scanner dies says so and fails, and the gates after it still run (ALL-I2-2, D-3367).
+- For developers: the update's seed and call reader each do their work in one function (ALL-I-12, ALL-I2-7, D-3368).
+- For developers: the update's admin-screen check keeps a failed page as the upload check does, and says when its picture was not kept, and a self-test holds the integration and browser shard splitters to one plan (ALL-I2-3, ALL-I2-6, D-3369).
 - For developers: HOOKS.md lists Mark as paid back's `decision=paid_back` and the `cbuild_graphic_said` value `paid_back` (@since 1.11.0), and each `cbuild_graphic_review_*` and `cbuild_graphic_payback_*` code the order's screen can be told (the 1.11.0 audit's ALL-M-2, #330, #331, D-3252).
 - For developers: `_cbuild_graphic_review.by_hand` and `cbuild_graphic_refused` say that from 1.11.0 a refusal the payment method can't refund records no refund until staff mark it paid back, and `_cbuild_graphic_paid_back` says when (the 1.11.0 audit's ALL-M-3, D-3252).
 - For developers: the graphic review's actions and the order's Build box are documented with the rule they check, `edit_shop_order` for that order through `StaffSeesGraphic::may()`, in HOOKS.md, SECURITY.md, the spec and the classes' docblocks; tickets and the orders list keep `edit_shop_orders` (the 1.11.0 audit's ALL-M2-1, D-2832).
