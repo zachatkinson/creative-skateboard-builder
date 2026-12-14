@@ -35,7 +35,11 @@ check "a part that matches nothing fails and names the groups and parts" "! pick
 check "a part given to a job with no matrix fails" "! pick workflow_dispatch static lint > /dev/null && grep -q 'has no legs or parts' \"\$err\""
 
 # The marker (D-188), from a run that does all of it (#342, D-3223).
-marks() { pick "$@" | grep -qx 'marker=true'; }
+marks() {
+	local said
+	said="$(pick "$@")"
+	grep -qx 'marker=true' <<< "$said"
+}
 check "a pull request's full run leaves the marker" "marks pull_request '' ''"
 check "a push to main that runs everything leaves it" "marks push '' ''"
 check "a manual run of every job, whole and in full, leaves it" "marks workflow_dispatch all ''"
