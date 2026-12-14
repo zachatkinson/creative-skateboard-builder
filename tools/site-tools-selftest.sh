@@ -410,6 +410,49 @@ check "it says so when what it kept is not all back (ALL-N-8)" "grep -q 'zip lif
 : > "$work/zl.log"
 ZL_KITS=0 zl_run || true
 check "a site with no kit that reads, as CI's, has no shop to set again" "grep -q 'keep.php save ' '$work/zl.log' && ! grep -q -e '^e2e-site\$' -e 'keep.php put ' '$work/zl.log'"
+# The 1.11.0 audit's ALL-I-1 (D-3349): a run that goes through every step, on a site with kits, ends green and puts
+# back the file it kept. Step 5 named the preferences it read `kept`, the name of that file, so the trap asked keep.php
+# for a file named "core/edit-post" and a passing run ended red with nothing put back. Stand-ins answer each step's
+# reads in turn, and Docker's for the PHP 7.4 uninstall.
+cp tools/ports.sh "$zl/tools/"
+cat > "$zl/bin/npx" << 'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "$ZL_LOG"
+case "$*" in
+	*'keep.php save '*) echo 5 ;;
+	*'keep.php check '*) echo '0 5' ;;
+	*'test -d '*) exit 1 ;;
+	*'--field=status'*) echo active ;;
+	*'echo implode'*) echo core/edit-post ;;
+	*cbuild_db_version*)
+		n="$(wc -l < "$ZL_STATES")"
+		sed -n "$((n + 1))p" "$ZL_STEPS"
+		echo >> "$ZL_STATES"
+		;;
+esac
+STUB
+cat > "$zl/bin/docker" << 'STUB'
+#!/usr/bin/env bash
+case "$*" in
+	'ps -q --filter label=com.docker.compose.service=wordpress'*) echo site ;;
+	'ps -q --filter label=com.docker.compose.service=cli'*) echo cli ;;
+	*'.Mounts'*) echo "$ZL_HERE" ;;
+	*'com.docker.compose.project'*) echo project ;;
+	*'.NetworkSettings.Networks'*) echo network ;;
+	*'.Config.Env'*) echo WORDPRESS_DB_HOST=mysql ;;
+	*'.Config.User'*) echo 33 ;;
+	*'PHP_VERSION'*) echo 7.4.33 ;;
+	*'plugin uninstall'*) echo 'Success: Uninstalled 1 of 1 plugins.' ;;
+esac
+STUB
+chmod +x "$zl/bin/npx" "$zl/bin/docker"
+printf '%s\n' 'none|0|0|0|0' '12|3|3|2|0' '12|3|3|2|0' 'none|0|0|0|0' '12|3|3|2|0' 'none|0|0|0|0' > "$work/zl.steps"
+: > "$work/zl.log"
+: > "$work/zl.states"
+zl_whole=0
+( cd "$zl" && PATH="$zl/bin:$PATH" CBUILD_DOCKER=docker ZL_LOG="$work/zl.log" ZL_STEPS="$work/zl.steps" ZL_STATES="$work/zl.states" ZL_HERE="$(cd "$zl" && pwd)" bash tools/zip-lifecycle.sh ) > "$work/zl.out" 2>&1 || zl_whole=$?
+check "a run through every step on a site with kits ends green (ALL-I-1)" "[ '$zl_whole' = 0 ] && grep -q '^Zip lifecycle: ' '$work/zl.out'"
+check "and puts back the file it kept, not the preferences step 5 read (ALL-I-1)" "grep -qF 'keep.php put wp-content/plugins/creative-skateboard-builder/tmp/lifecycle-kept.txt' '$work/zl.log' && ! grep -qF 'keep.php put core/edit-post' '$work/zl.log'"
 check "upgrade.sh puts the site back through the same lines (ALL-N-8)" "grep -q '^source tools/site-kept.sh' tools/upgrade.sh && grep -q 'put_back ' tools/upgrade.sh && ! grep -q 'keep.php' tools/upgrade.sh tools/zip-lifecycle.sh"
 
 # The 1.9.0 audit's ALL-H-4 (D-2321): the SBOM tools are fetched at run time, after the zip is built and before it is

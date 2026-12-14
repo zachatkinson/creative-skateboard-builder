@@ -1952,6 +1952,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3346 · A fault in what the editor's chunk was asked is reported · 2026-12-14](#d-3346--a-fault-in-what-the-editors-chunk-was-asked-is-reported--2026-12-14)
 - [D-3347 · Every texture is asked for anonymously, as it already was · 2026-12-14](#d-3347--every-texture-is-asked-for-anonymously-as-it-already-was--2026-12-14)
 - [D-3348 · The block's kit chooser takes the kit's type from the server · 2026-12-14](#d-3348--the-blocks-kit-chooser-takes-the-kits-type-from-the-server--2026-12-14)
+- [D-3349 · The zip lifecycle's last step no longer takes the name of the file the run puts back · 2026-12-14](#d-3349--the-zip-lifecycles-last-step-no-longer-takes-the-name-of-the-file-the-run-puts-back--2026-12-14)
 
 ## The decisions
 
@@ -27292,5 +27293,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Admin\BlockLinks` hands the type in `cbuildBlockLinks`, the object it already prints before the block's editor script for the sidebar's links (D-3105), as `type`; the search reads it, and asks nothing where none was handed rather than every product. `ids()` is private, so the class gains no member. The global is not in HOOKS.md: it is the block's own, not offered to others. Lane G holds src/Admin this milestone; this touches `BlockLinks::ids()` alone.
 
 **Tests.** `block.test.ts` "searches the shop's published kits as the owner types" with a handed type and "asks for nothing where the server handed no kit type". Red before: the search asked `type=cbuild_kit` where `handed_kit` was handed. `BlockLinksTest` holds `Options::PRODUCT_TYPE_KIT` in the printed object.
+
+**Status:** Accepted.
+
+### D-3349 · The zip lifecycle's last step no longer takes the name of the file the run puts back · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-1 (should-fix). `tools/zip-lifecycle.sh` names the file `keep` saves the plugin's data to `kept`, and its EXIT trap puts the data back from it (D-2866). Step 5 then reused `kept` for the block editor's preferences it reads after the PHP 7.4 uninstall, `core/edit-post`, so on any site with kits (every lane; CI's fresh site has none) the trap asked keep.php for a file named `core/edit-post`, and a passing run ended red with the lane's kits and data not put back. The only self-test of the trap stopped the run at step 1.
+
+**Decision.** Step 5's value is `prefs_left`, with a comment saying why it must not be `kept`. `readonly` on `kept` was tried and refused: `put_back()` in `site-kept.sh` takes a local of the same name.
+
+**Tests.** `tools/site-tools-selftest.sh`: a stand-in run through all five steps, with WP-CLI's and Docker's answers in turn and five kits found, "ends green" and "puts back the file it kept, not the preferences step 5 read". Red before: "FAILED: and puts back the file it kept, not the preferences step 5 read (ALL-I-1)".
 
 **Status:** Accepted.
