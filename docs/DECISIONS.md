@@ -1920,6 +1920,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3223 · A manual CI run of every job leaves the passed-code marker · 2026-12-14](#d-3223--a-manual-ci-run-of-every-job-leaves-the-passed-code-marker--2026-12-14)
 - [D-3224 · PrintMemory asks an unturned graphic's lower figure, said in the nine-byte pixels the room counts · 2026-12-14](#d-3224--printmemory-asks-an-unturned-graphics-lower-figure-said-in-the-nine-byte-pixels-the-room-counts--2026-12-14)
 - [D-3225 · The shop manager's capability is asked in one place, Support\StaffCapability · 2026-12-14](#d-3225--the-shop-managers-capability-is-asked-in-one-place-supportstaffcapability--2026-12-14)
+- [D-3226 · Site Health's verdicts are each a class of their own, and SiteHealth registers them · 2026-12-14](#d-3226--site-healths-verdicts-are-each-a-class-of-their-own-and-sitehealth-registers-them--2026-12-14)
 
 ## The decisions
 
@@ -26873,5 +26874,15 @@ This amends D-2774's row for 21.
 **Decision.** `Support\StaffCapability::held()` (@since 1.11.0) asks it, written out once, as Plugin Check reads the capability a call names (D-2346); every layer may reach Support. `Admin\Capability::held()` asks it, and the abilities, the state route, the builder page, the ticket page, the graphic owners' adapter, the inline migrations' rule and `NameKeyAction` ask it in place of the literal. The two places that hand WordPress the capability's name rather than ask it, the menu's `add_submenu_page()` and the private post types' capabilities, keep it written out for the same reason. `NameKeyAction` keeps its own nonce check: it is an `admin-post.php` action with no `cbuild_action` field, and its refusal sends the shop back to Site Health in its own words, where `PostedAction`'s `check_admin_referer()` would die with WordPress's generic message; what it restated, the capability, it now asks of the one place.
 
 **Tests.** `StaffCapabilityTest`: no file of `src/` or `templates/` but `StaffCapability` asks the capability by name. Red: the nine files listed. Break: the literal written back in `WooGraphicOwners::isStaff()`, "+ 0 => 'src/Adapter/WooGraphicOwners.php'". `PostedActionTest`'s list of the Admin files that name it is `BuilderHooks.php` alone now.
+
+**Status:** Accepted.
+
+### D-3226 · Site Health's verdicts are each a class of their own, and SiteHealth registers them · 2026-12-14
+
+**Context.** The 1.10.0 audit's ALL-G-3 (should-fix): `Health\SiteHealth` was the registrar of the plugin's Site Health tests, its REST routes and its Info section, and held the five tests' verdicts in the shop's words besides, 494 lines.
+
+**Decision.** Split to cohesion, one job a class (D-1458): `IndexVerdict`, `JobsVerdict`, `NetworkVerdict`, `PicturesVerdict` (with the parts it names) and `CatalogueVerdict` each say one test's result, and `CheckLink` gives the link to the Catalogue check four of them share; all `@since 1.11.0`. `SiteHealth` keeps its constants, its `with…()` copies, `register()`, `routes()`, `tests()` and `info()`, and its public `index()`, `jobs()`, `network()`, `pictures()` and `catalogue()`, which Site Health, the routes and the tests call, each now asking its verdict; so nothing registered or answered changes, and a request begun on 1.10.0 that holds its `SiteHealth` reaches only what that class has. 333 lines are left in it.
+
+**Tests.** The suites that read the tests, unchanged: `SiteHealthTest` (23), `GraphicsUsedTest`, `GripRenditionsTest`, `GraphicNamesTest` and `StateRouteTest`, 132 in all, pass. `CountsInWordsTest` reads each count in words from the verdict's file now. Break: the pictures' good verdict given `TEST_INDEX`'s ID, two of `SiteHealthTest` fail ("Failed asserting that two arrays are identical", "Failed asserting that two strings are identical").
 
 **Status:** Accepted.
