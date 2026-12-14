@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Privacy;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
@@ -28,15 +27,6 @@ final class PrivacyHooksTest extends TestCase {
 
 	private const int KIT = 900;
 
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
-
 	private InMemorySavedBuilds $store;
 
 	private PrivacyHooks $hooks;
@@ -47,7 +37,7 @@ final class PrivacyHooksTest extends TestCase {
 		$this->store = new InMemorySavedBuilds();
 		$saved       = Answers::savedBuilds( $this->store, $kits, new FakeMoney() );
 		foreach ( array( 7, 8 ) as $user ) {
-			self::assertNotSame( '', $saved->save( $user, self::KIT, self::COMPLETE, false, '' )['uuid'] );
+			self::assertNotSame( '', $saved->save( $user, self::KIT, Shop::COMPLETE, false, '' )['uuid'] );
 		}
 		$this->hooks = new PrivacyHooks( static fn(): SavedBuilds => $saved, static fn(): never => throw new LogicException( 'nothing is erased' ) );
 	}

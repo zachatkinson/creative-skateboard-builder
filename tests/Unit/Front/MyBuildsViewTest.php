@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
@@ -56,15 +55,6 @@ final class MyBuildsViewTest extends TestCase {
 
 	private const string UUID = 'a0000000-0000-4000-8000-000000000001';
 
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
-
 	private InMemoryKits $kits;
 
 	private FakeMoney $pricing;
@@ -100,7 +90,7 @@ final class MyBuildsViewTest extends TestCase {
 		return new MyBuildsView( $saved, $state, $this->kits, new FakeMoney(), new ShareCard( $pictures, new InMemoryPartCards() ), $pictures );
 	}
 
-	private static function build( string $name = '', bool $assembly = true, array $picks = self::COMPLETE ): SavedBuild {
+	private static function build( string $name = '', bool $assembly = true, array $picks = Shop::COMPLETE ): SavedBuild {
 		$at = new DateTimeImmutable( '2026-11-01' );
 		return new SavedBuild( self::UUID, 7, self::KIT, $picks, $assembly, $name, $at, $at );
 	}
@@ -159,7 +149,7 @@ final class MyBuildsViewTest extends TestCase {
 		$graphics->records[ $token ] = new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 10, 10, 10, new DateTimeImmutable( '2026-12-06T12:00:00Z' ), 0 );
 		$line                        = new SavedGraphicLine( new GraphicUntil( new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, $graphics ) );
 		$at                          = new DateTimeImmutable( '2026-11-01' );
-		$build                       = new SavedBuild( self::UUID, 7, self::KIT, self::COMPLETE, true, '', $at, $at, null, new SavedArt( $token, '0,0,215900,0' ) );
+		$build                       = new SavedBuild( self::UUID, 7, self::KIT, Shop::COMPLETE, true, '', $at, $at, null, new SavedArt( $token, '0,0,215900,0' ) );
 		$view                        = $this->view();
 		$kept                        = $view->withKept( $line );
 		$photo                       = static fn(): string => '';
@@ -185,7 +175,7 @@ final class MyBuildsViewTest extends TestCase {
 		$at               = new DateTimeImmutable( '2026-11-01' );
 		$builds           = array( self::build() );
 		foreach ( $tokens as $token ) {
-			$builds[] = new SavedBuild( self::UUID, 7, self::KIT, self::COMPLETE, true, '', $at, $at, null, new SavedArt( $token, '0,0,215900,0' ) );
+			$builds[] = new SavedBuild( self::UUID, 7, self::KIT, Shop::COMPLETE, true, '', $at, $at, null, new SavedArt( $token, '0,0,215900,0' ) );
 		}
 		$photo = static fn(): string => '';
 		$view  = $this->view()->withGraphics( $own )->withKept( $line );
@@ -207,7 +197,7 @@ final class MyBuildsViewTest extends TestCase {
 		$graphics->records = array();
 		self::assertSame( $rows[1], $page->entry( $builds[1], null, '', $photo ), 'from the page\'s one read' );
 		self::assertCount( $reads, $graphics->orderReads );
-		$other = new SavedBuild( self::UUID, 7, self::KIT, self::COMPLETE, true, '', $at, $at, null, new SavedArt( str_repeat( 'd', 32 ), '0,0,215900,0' ) );
+		$other = new SavedBuild( self::UUID, 7, self::KIT, Shop::COMPLETE, true, '', $at, $at, null, new SavedArt( str_repeat( 'd', 32 ), '0,0,215900,0' ) );
 		self::assertSame( 'The shop no longer keeps this build\'s graphic. Open the build to upload it again.', $page->entry( $other, null, '', $photo )['graphic'], 'a build not of the page is read by itself' );
 	}
 
@@ -218,7 +208,7 @@ final class MyBuildsViewTest extends TestCase {
 		$line             = new SavedGraphicLine( new GraphicUntil( $own, $graphics, $graphics ) );
 		$at               = new DateTimeImmutable( '2026-11-01' );
 		$token            = str_repeat( 'a', 32 );
-		$with             = new SavedBuild( self::UUID, 7, self::KIT, self::COMPLETE, true, '', $at, $at, null, new SavedArt( $token, '0,0,215900,0' ) );
+		$with             = new SavedBuild( self::UUID, 7, self::KIT, Shop::COMPLETE, true, '', $at, $at, null, new SavedArt( $token, '0,0,215900,0' ) );
 		$view             = $this->view();
 		self::assertSame( $view, $view->withPage( array( $with ) ), 'no line to say of a graphic' );
 		$kept = $view->withKept( $line );

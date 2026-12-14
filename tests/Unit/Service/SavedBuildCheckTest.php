@@ -30,15 +30,6 @@ final class SavedBuildCheckTest extends TestCase {
 
 	private const int KIT = 900;
 
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
-
 	private InMemoryKits $kits;
 
 	private FakeMoney $money;
@@ -53,24 +44,24 @@ final class SavedBuildCheckTest extends TestCase {
 	}
 
 	public function test_the_build_is_priced_today_at_its_review_and_none_where_the_currency_cannot_price_it(): void {
-		$state = $this->check->priced( self::KIT, self::COMPLETE, false );
+		$state = $this->check->priced( self::KIT, Shop::COMPLETE, false );
 		self::assertNotNull( $state );
 		self::assertSame( State::REVIEW, $state->step );
 		self::assertTrue( $state->ready() );
-		self::assertNull( $this->check->priced( 404, self::COMPLETE, false ), 'no such kit' );
+		self::assertNull( $this->check->priced( 404, Shop::COMPLETE, false ), 'no such kit' );
 		$this->money->decimals = 99;
-		self::assertNull( $this->check->priced( self::KIT, self::COMPLETE, true ), 'more decimals than money is counted in, with the fee' );
+		self::assertNull( $this->check->priced( self::KIT, Shop::COMPLETE, true ), 'more decimals than money is counted in, with the fee' );
 	}
 
 	public function test_a_new_price_is_named_then_and_now_and_an_unchanged_build_is_none(): void {
-		$state = $this->check->priced( self::KIT, self::COMPLETE, true );
+		$state = $this->check->priced( self::KIT, Shop::COMPLETE, true );
 		self::assertNotNull( $state );
 		$lines = array();
 		foreach ( $state->quote->lines as $line ) {
 			$lines[ $line->slot ] = $line->total;
 		}
 		$at    = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
-		$build = new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, self::COMPLETE, true, '', $at, $at, new SavedPrices( 'CAD', $lines, $state->quote->total ) );
+		$build = new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, Shop::COMPLETE, true, '', $at, $at, new SavedPrices( 'CAD', $lines, $state->quote->total ) );
 		self::assertNull( $this->check->changed( $build ), 'nothing changed' );
 
 		$parts                    = Shop::parts();

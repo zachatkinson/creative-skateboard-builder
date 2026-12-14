@@ -20,6 +20,22 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 final class Shop {
 
 	/**
+	 * A complete build of these parts, each in its slot, that every rule takes: the 8.5 deck, the 149 trucks, the 54
+	 * wheels, and the bearings, bolts and grip. One home for the tests that build it (the 1.11.0 release audit's
+	 * ALL-K5-4).
+	 *
+	 * @var array<string, int>
+	 */
+	public const array COMPLETE = array(
+		SlotKey::DECK     => 103,
+		SlotKey::TRUCKS   => 149,
+		SlotKey::WHEELS   => 302,
+		SlotKey::BEARINGS => 501,
+		SlotKey::HARDWARE => 601,
+		SlotKey::GRIP     => 701,
+	);
+
+	/**
 	 * The usual kit, with a fee of 15.00 for assembly, off by default.
 	 *
 	 * @param array<string, int>                     $defaults The default part by slot key.

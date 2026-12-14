@@ -44,15 +44,6 @@ final class CompareViewTableTest extends TestCase {
 
 	private const int ANA = 7;
 
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
-
 	private InMemoryKits $kits;
 
 	private FakeMoney $money;
@@ -106,7 +97,7 @@ final class CompareViewTableTest extends TestCase {
 	 * @param array<string, int> $changes The picks changed from the complete build's.
 	 */
 	private function save( array $changes = array(), bool $assembly = false, string $name = '', int $user = self::ANA ): string {
-		$saved = $this->saved->save( $user, self::KIT, array_replace( self::COMPLETE, $changes ), $assembly, $name );
+		$saved = $this->saved->save( $user, self::KIT, array_replace( Shop::COMPLETE, $changes ), $assembly, $name );
 		self::assertIsString( $saved['uuid'] ?? null );
 		return $saved['uuid'];
 	}
@@ -276,7 +267,7 @@ final class CompareViewTableTest extends TestCase {
 	public function test_builds_assembled_at_different_fees_differ(): void {
 		$this->kits->add( 901, KitDocuments::kit( null, null, array( 'schema_version' => 1, 'presets' => array() ) ), Shop::parts() );
 		$one = $this->save( array(), true, 'One' );
-		$two = $this->saved->save( self::ANA, 901, self::COMPLETE, true, 'Two' )['uuid'] ?? '';
+		$two = $this->saved->save( self::ANA, 901, Shop::COMPLETE, true, 'Two' )['uuid'] ?? '';
 		self::assertIsString( $two );
 		$three = $this->save( array(), true, 'Three' );
 		$table = self::brief( $this->compare()->table( self::ANA, array( $one, $two, $three ) ) );
@@ -285,7 +276,7 @@ final class CompareViewTableTest extends TestCase {
 		$cent = KitDocuments::assembly();
 		$cent['fee'] = '0.01';
 		$this->kits->add( 902, KitDocuments::kit( null, null, array( 'schema_version' => 1, 'presets' => array() ), $cent ), Shop::parts() );
-		$four = $this->saved->save( self::ANA, 902, self::COMPLETE, true, 'Four' )['uuid'] ?? '';
+		$four = $this->saved->save( self::ANA, 902, Shop::COMPLETE, true, 'Four' )['uuid'] ?? '';
 		self::assertIsString( $four );
 		self::assertSame( array( 'Assembled | $15.00 |', 'Assembled | $0.01 |' ), self::brief( $this->compare()->table( self::ANA, array( $one, $four ) ) )['rows']['* Assembly'], 'a fee of a cent' );
 	}
