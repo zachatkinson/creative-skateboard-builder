@@ -100,6 +100,24 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * A variable product and a page of three variations of it, by ID.
+	 *
+	 * @return array{0: \WC_Product_Variable, 1: list<int>}
+	 */
+	private static function page(): array {
+		[ $parent, $first ] = self::variable();
+		$ids                = array( $first->get_id() );
+		foreach ( array( '31', '32' ) as $price ) {
+			$variation = new \WC_Product_Variation();
+			$variation->set_parent_id( $parent->get_id() );
+			$variation->set_regular_price( $price );
+			$variation->save();
+			$ids[] = $variation->get_id();
+		}
+		return array( $parent, $ids );
+	}
+
+	/**
 	 * A maker's chart with two sizes.
 	 *
 	 * @param string $name The maker.
@@ -407,15 +425,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	// Claude in Cowork's review of milestone 3, minor 5: each variation drawn resolved the three sources for itself,
 	// and each source loaded the variation and its parent again.
 	public function test_a_page_of_variations_asks_the_sources_once_for_all_of_them(): void {
-		[ $parent, $first ] = self::variable();
-		$ids                = array( $first->get_id() );
-		foreach ( array( '31', '32' ) as $price ) {
-			$variation = new \WC_Product_Variation();
-			$variation->set_parent_id( $parent->get_id() );
-			$variation->set_regular_price( $price );
-			$variation->save();
-			$ids[] = $variation->get_id();
-		}
+		[ $parent, $ids ] = self::page();
 		$counting = new class() implements \CreativeBranding\SkateboardBuilder\Port\SpecSource {
 			/** @var list<list<int>> */
 			public array $asked = array();
@@ -939,15 +949,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 	// The 1.11.0 audit's ALL-A-7 (D-3315): a page of variations asks the kits for their slots together, once.
 	public function test_a_page_of_variations_asks_the_kits_for_their_slots_together_once(): void {
-		[ $parent, $first ] = self::variable();
-		$ids                = array( $first->get_id() );
-		foreach ( array( '31', '32' ) as $price ) {
-			$variation = new \WC_Product_Variation();
-			$variation->set_parent_id( $parent->get_id() );
-			$variation->set_regular_price( $price );
-			$variation->save();
-			$ids[] = $variation->get_id();
-		}
+		[ $parent, $ids ] = self::page();
 		KitFactory::kit( 'Slots' );
 		$lookups = new \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups( $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) );
 		$queries = static function ( int $id ) use ( $lookups ): int {

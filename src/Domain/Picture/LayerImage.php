@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Picture;
 
 use function in_array;
-use function intdiv;
 
 /**
  * A layer image is a cut-out on a transparent background, a PNG, a WebP or an AVIF (`TYPES`), holding at least two pixels to each

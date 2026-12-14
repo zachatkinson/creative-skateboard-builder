@@ -1958,6 +1958,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3322 · The settings page reads the printing's settings through PrintTerms, the port its save goes through · 2026-12-14](#d-3322--the-settings-page-reads-the-printings-settings-through-printterms-the-port-its-save-goes-through--2026-12-14)
 - [D-3323 · A day's seconds and an inch's micrometres each have one home in the domain · 2026-12-14](#d-3323--a-days-seconds-and-an-inchs-micrometres-each-have-one-home-in-the-domain--2026-12-14)
 - [D-3324 · The floor read from settings that hold none is the band's own, and a plain size ends at the end of its text · 2026-12-14](#d-3324--the-floor-read-from-settings-that-hold-none-is-the-bands-own-and-a-plain-size-ends-at-the-end-of-its-text--2026-12-14)
+- [D-3325 · The domain imports no function it doesn't call, and UnusedImportsTest reads function imports too · 2026-12-14](#d-3325--the-domain-imports-no-function-it-doesnt-call-and-unusedimportstest-reads-function-imports-too--2026-12-14)
 
 ## The decisions
 
@@ -27351,5 +27352,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The floor falls back to `PrintBand::SOFT`, the band's own floor. The pattern is anchored with `\A` and `\z`, as the domain's others are.
 
 **Tests.** `PrintFloorTest::test_settings_that_hold_no_floor_read_as_the_bands_own`, the settings built without the key. Red before: "Failed asserting that 0 is identical to 100." with "Undefined array key "graphic_least_dpi"". `SpecTableTest::test_a_size_with_a_line_break_after_it_is_no_plain_number`. Red before: "Failed asserting that '8.25' is null.". Break: the fallback left out: the first red.
+
+**Status:** Accepted.
+
+### D-3325 · The domain imports no function it doesn't call, and UnusedImportsTest reads function imports too · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-9 (minor). Seven `use function` imports in the domain had no call: `array_keys` in `ReadyBuilds` and `Look`, `intdiv` in `LayerImage`, `max` in `Board`, `in_array` in `BuildTerms`, `array_column` in `DeckSize` and `is_array` in `GraphicRetention`. `UnusedImportsTest` skipped `use function` and `use const` by its pattern, so none failed. The report's sniff (SlevomatCodingStandard) would be a new dev tool, which this lane does not add.
+
+**Decision.** The seven go. `UnusedImportsTest` gains a case for function imports: a name called nowhere else in its file (not as a method or a static call) fails. Both cases share one walk of `src/` and `templates/`, and the Part specs panel's integration tests share one page of variations, so jscpd's baseline of the tests' clones is not passed.
+
+**Tests.** `UnusedImportsTest::test_each_imported_function_is_called_in_its_file`. Red before: the seven, "src/Domain/Guide/ReadyBuilds.php: array_keys" first. Break: `use function intdiv;` put back in `LayerImage`: "src/Domain/Picture/LayerImage.php: intdiv".
 
 **Status:** Accepted.

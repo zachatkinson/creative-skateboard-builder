@@ -12,8 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 use DateTimeImmutable;
 
-use function is_array;
-
 /**
  * An upload no order holds is deleted 7 days after it came; one an order holds is kept until the order is completed,
  * then for 90 days (spec: Your own graphic, Retention). Both are settings, read from the plugin's settings: one missing
