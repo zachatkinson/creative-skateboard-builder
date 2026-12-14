@@ -1972,6 +1972,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3416 · The folder's print files are listed by PrintFile::of() · 2026-12-14](#d-3416--the-folders-print-files-are-listed-by-printfileof--2026-12-14)
 - [D-3417 · A deck line's review is read from its meta in one place, Support\ReviewMeta · 2026-12-14](#d-3417--a-deck-lines-review-is-read-from-its-meta-in-one-place-supportreviewmeta--2026-12-14)
 - [D-3418 · Site Health's graphics section reads the settings card's labels · 2026-12-14](#d-3418--site-healths-graphics-section-reads-the-settings-cards-labels--2026-12-14)
+- [D-3419 · The build's fields are described once, Rest\BuildFieldWords · 2026-12-14](#d-3419--the-builds-fields-are-described-once-restbuildfieldwords--2026-12-14)
 
 ## The decisions
 
@@ -27521,5 +27522,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The five read `Terms::described()`'s label. The four whose Site Health label adds a unit the card says apart ("Largest upload (MB)", "Most pixels (megapixels)", "Free space to keep (MB)") or that no card holds ("My builds endpoint") keep their own. What Site Health shows is unchanged.
 
 **Tests.** `SiteInfoLabelsTest`: no label of `GraphicTermFields.php` is written in `SiteInfo.php`. Red before: "+0 => 'Graphics a shopper keeps', … +4 => 'Days an ordered graphic is kept'". `SiteHealthTest` holds what is shown.
+
+**Status:** Accepted.
+
+### D-3419 · The build's fields are described once, Rest\BuildFieldWords · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-7, graded minor. The descriptions of the kit, the picks and assembly in `BuildAbility::inputSchema()` were word for word those in `BuildArguments::build()`.
+
+**Decision.** `Rest\BuildFieldWords`, new in 1.11.0 since both are shipped classes (D-1351), holds the three; both read it. The strings are unchanged, so no translation changes.
+
+**Tests.** Three `OneReaderTest` cases, each string in `src/Rest/BuildFieldWords.php` alone. Red before: "+'src/Abilities/BuildAbility.php', +'src/Rest/BuildArguments.php'" for each.
 
 **Status:** Accepted.

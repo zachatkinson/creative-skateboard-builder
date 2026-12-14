@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Service\UserRateLimit;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_Error;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
+use CreativeBranding\SkateboardBuilder\Rest\BuildFieldWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -128,12 +129,12 @@ abstract class BuildAbility implements Hookable {
 				'kit'      => array(
 					'type'        => 'integer',
 					'minimum'     => 1,
-					'description' => __( 'The kit product\'s ID.', 'creative-skateboard-builder' ),
+					'description' => BuildFieldWords::kit(),
 				),
-				'picks'    => array( 'description' => __( 'The picks: each of the kit\'s slot keys to a part\'s ID.', 'creative-skateboard-builder' ) ) + BuildArguments::picks(),
+				'picks'    => array( 'description' => BuildFieldWords::picks() ) + BuildArguments::picks(),
 				'assembly' => array(
 					'type'        => 'boolean',
-					'description' => __( 'Whether the shop assembles the build. Left out, the kit\'s own default.', 'creative-skateboard-builder' ),
+					'description' => BuildFieldWords::assembly(),
 				),
 			),
 			'required'             => array( 'kit' ),

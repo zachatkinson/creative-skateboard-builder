@@ -60,6 +60,10 @@ final class OneReaderTest extends TestCase {
 		yield 'the staff rule, with the order\'s type' => array( '/StaffSeesGraphic::may\(/', array( 'src' ), 'src/Support/StaffSeesOrder.php' );
 		// ALL-F-5 (D-3417): a deck line's review is read from its meta in one place.
 		yield 'a deck line\'s review, from its meta' => array( '/get_meta\(\s*GraphicLineKeys::REVIEW/', array( 'src' ), 'src/Support/ReviewMeta.php' );
+		// ALL-F-7 (D-3419): the build's fields are described once, for the route and the ability.
+		yield 'the kit\'s field described' => array( '/The kit product\\\\\'s ID\./', array( 'src' ), 'src/Rest/BuildFieldWords.php' );
+		yield 'the picks\' field described' => array( '/The picks: each of the kit/', array( 'src' ), 'src/Rest/BuildFieldWords.php' );
+		yield 'assembly\'s field described' => array( '/Whether the shop assembles the build\. Left out/', array( 'src' ), 'src/Rest/BuildFieldWords.php' );
 		yield 'what is left of a line to refund' => array( '/array_sum\(\s*\$left\s*\)/', array( 'src' ), 'src/Adapter/LineRefund.php' );
 	}
 }

@@ -117,12 +117,12 @@ final class BuildArguments {
 		$picks = self::picks();
 		return array(
 			'id'       => array(
-				'description' => __( 'The kit product\'s ID.', 'creative-skateboard-builder' ),
+				'description' => BuildFieldWords::kit(),
 				'type'        => 'integer',
 				'minimum'     => 1,
 				'required'    => true,
 			),
-			'picks'    => array( 'description' => __( 'The picks: each of the kit\'s slot keys to a part\'s ID.', 'creative-skateboard-builder' ) ) + $picks,
+			'picks'    => array( 'description' => BuildFieldWords::picks() ) + $picks,
 			'previous' => array( 'description' => __( 'The picks as they were before the last change, for the change list.', 'creative-skateboard-builder' ) ) + $picks,
 			'step'     => array(
 				'description' => __( 'The key of the slot whose options are listed.', 'creative-skateboard-builder' ),
@@ -130,7 +130,7 @@ final class BuildArguments {
 				'pattern'     => self::KEY,
 			),
 			'assembly' => array(
-				'description' => __( 'Whether the shop assembles the build. Left out, the kit\'s own default.', 'creative-skateboard-builder' ),
+				'description' => BuildFieldWords::assembly(),
 				'type'        => 'boolean',
 			),
 			'locale'   => array(
