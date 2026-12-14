@@ -3277,26 +3277,58 @@ describe( 'measuring the bar and the stage', () => {
 		return root;
 	}
 
-	it( 'measures the bar and the stage again whenever either changes size', () => {
-		const root = builder();
-		const watched: Array< { element: Element; again: () => void } > = [];
+	/**
+	 * A resize observer that keeps what it watches and its callback, which a test calls with the elements resized.
+	 */
+	function observed(): {
+		watched: Element[];
+		resized: ( ...elements: Element[] ) => void;
+		heard: ( ...elements: Element[] ) => void;
+	} {
+		const watched: Element[] = [];
+		let again: ( entries: Array< { target: Element } > ) => void = () =>
+			undefined;
+		let made = 0;
 		vi.stubGlobal(
 			'ResizeObserver',
 			class {
-				constructor( private again: () => void ) {}
+				constructor(
+					callback: ( entries: Array< { target: Element } > ) => void
+				) {
+					made++;
+					again = callback;
+				}
 				observe( element: Element ): void {
-					watched.push( { element, again: this.again } );
+					watched.push( element );
 				}
 			}
 		);
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		expect( watched.map( ( one ) => one.element.className ) ).toEqual( [
+		// One observer for the bar and the stage, so their sizes are read before either is written (D-3170).
+		expect( made, 'observers made' ).toBe( 1 );
+		return {
+			watched,
+			heard: ( ...elements ) =>
+				again( elements.map( ( target ) => ( { target } ) ) ),
+			resized: ( ...elements ) => {
+				again( elements.map( ( target ) => ( { target } ) ) );
+				vi.advanceTimersToNextFrame();
+			},
+		};
+	}
+
+	it( 'measures the bar and the stage again whenever either changes size, and only the one that did', () => {
+		const root = builder();
+		const { watched, resized } = observed();
+		expect( watched.map( ( one ) => one.className ) ).toEqual( [
 			'cbuild-bar',
 			'cbuild__stage',
 		] );
 		const page = document.documentElement.style;
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
 		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
 		const stage = root.querySelector< HTMLElement >( '.cbuild__stage' )!;
 		for ( const element of [ bar, stage ] ) {
@@ -3307,11 +3339,143 @@ describe( 'measuring the bar and the stage', () => {
 		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
 			() => ( { position: 'sticky', top: '8px' } ) as CSSStyleDeclaration
 		);
-		watched[ 0 ]!.again();
-		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
-		watched[ 1 ]!.again();
+		resized( stage );
 		expect( page.getPropertyValue( '--cbuild-stage-size' ) ).toBe(
 			'129px'
+		);
+		expect(
+			page.getPropertyValue( '--cbuild-bar-size' ),
+			'the bar untouched'
+		).toBe( '' );
+		page.removeProperty( '--cbuild-stage-size' );
+		resized( bar );
+		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
+		expect(
+			page.getPropertyValue( '--cbuild-stage-size' ),
+			'the stage untouched'
+		).toBe( '' );
+		resized( bar, stage );
+		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+	} );
+
+	// D-3170: the sizes are kept in the frame after the one the resize is drawn in, so the press's own frame paints
+	// without the page's restyle, and resizes heard before that frame are kept once.
+	it( 'keeps the sizes in the next frame, once for every resize heard before it', () => {
+		const root = builder();
+		const { heard } = observed();
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		const stage = root.querySelector< HTMLElement >( '.cbuild__stage' )!;
+		for ( const element of [ bar, stage ] ) {
+			element.getClientRects = () => [ {} ] as unknown as DOMRectList;
+			element.getBoundingClientRect = () =>
+				( { top: 0, bottom: 80, height: 80 } ) as DOMRect;
+		}
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+		);
+		vi.advanceTimersToNextFrame();
+		const page = document.documentElement.style;
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+		const write = vi.spyOn( page, 'setProperty' );
+		const frames = vi.spyOn( window, 'requestAnimationFrame' );
+		heard( stage );
+		heard( bar );
+		expect( frames, 'one frame asked for' ).toHaveBeenCalledTimes( 1 );
+		expect(
+			write,
+			'nothing in the frame the resize is drawn in'
+		).not.toHaveBeenCalled();
+		vi.advanceTimersToNextFrame();
+		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '80px' );
+		expect( page.getPropertyValue( '--cbuild-stage-size' ) ).toBe( '80px' );
+		expect( write ).toHaveBeenCalledTimes( 2 );
+		vi.advanceTimersToNextFrame();
+		expect( write, 'nothing more without a resize' ).toHaveBeenCalledTimes(
+			2
+		);
+		heard( bar );
+		vi.advanceTimersToNextFrame();
+		expect( write, 'the bar alone, heard again' ).toHaveBeenCalledTimes(
+			3
+		);
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+	} );
+
+	// D-3170: a focus that comes while the sizes wait for their frame is brought clear with them kept first, so the
+	// scroll honours the bar as it is drawn.
+	it( 'keeps the sizes waiting for their frame before it brings the control focus comes to clear', () => {
+		const root = builder();
+		const { heard } = observed();
+		vi.advanceTimersToNextFrame();
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
+		bar.getBoundingClientRect = () =>
+			( { top: 700, bottom: 780, height: 80 } ) as DOMRect;
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+		);
+		const card = document.createElement( 'button' );
+		root.prepend( card );
+		card.getBoundingClientRect = () =>
+			( { top: 660, bottom: 740, height: 80 } ) as DOMRect;
+		const page = document.documentElement.style;
+		const kept: string[] = [];
+		card.scrollIntoView = () =>
+			kept.push( page.getPropertyValue( '--cbuild-bar-size' ) );
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+		heard( bar );
+		reveal( { target: card } as unknown as FocusEvent );
+		expect( kept ).toEqual( [ '80px' ] );
+		expect(
+			page.getPropertyValue( '--cbuild-stage-size' ),
+			'the stage, which did not change size, untouched'
+		).toBe( '' );
+		// Kept once: the frame has nothing left to write.
+		const write = vi.spyOn( page, 'setProperty' );
+		vi.advanceTimersToNextFrame();
+		expect( write ).not.toHaveBeenCalled();
+		reveal( { target: card } as unknown as FocusEvent );
+		expect( write, 'nothing waits' ).not.toHaveBeenCalled();
+		page.removeProperty( '--cbuild-bar-size' );
+		page.removeProperty( '--cbuild-stage-size' );
+	} );
+
+	// D-3170: a part's first press grows a bare stage as the bar changes (D-3150). Each size written is a custom
+	// property on the page's root, which the browser restyles whole at the next read: two observers, each reading after
+	// the other's write, restyled the page twice inside the press, about 28 ms at a CPU slowed four times.
+	it( 'reads the bar and the stage before it writes either, when both change size at once', () => {
+		const root = builder();
+		const { resized } = observed();
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		const stage = root.querySelector< HTMLElement >( '.cbuild__stage' )!;
+		const said: string[] = [];
+		for ( const element of [ bar, stage ] ) {
+			element.getClientRects = () => {
+				said.push( 'read' );
+				return [ {} ] as unknown as DOMRectList;
+			};
+			element.getBoundingClientRect = () => {
+				said.push( 'read' );
+				return { top: 0, bottom: 120, height: 120 } as DOMRect;
+			};
+		}
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation( () => {
+			said.push( 'read' );
+			return { position: 'sticky', top: '0px' } as CSSStyleDeclaration;
+		} );
+		const page = document.documentElement.style;
+		const write = vi
+			.spyOn( page, 'setProperty' )
+			.mockImplementation( () => said.push( 'write' ) );
+		resized( bar, stage );
+		expect( write ).toHaveBeenCalledTimes( 2 );
+		expect( said.indexOf( 'write' ), 'the first write' ).toBe(
+			said.lastIndexOf( 'read' ) + 1
 		);
 		page.removeProperty( '--cbuild-bar-size' );
 		page.removeProperty( '--cbuild-stage-size' );
@@ -3351,11 +3515,17 @@ describe( 'measuring the bar and the stage', () => {
 		const card = document.createElement( 'input' );
 		card.type = 'radio';
 		root.prepend( card );
-		const watched: Array< () => void > = [];
+		const watched: Array<
+			( entries: Array< { target: Element } > ) => void
+		> = [];
 		vi.stubGlobal(
 			'ResizeObserver',
 			class {
-				constructor( private again: () => void ) {}
+				constructor(
+					private again: (
+						entries: Array< { target: Element } >
+					) => void
+				) {}
 				observe(): void {
 					watched.push( this.again );
 				}
@@ -3373,29 +3543,48 @@ describe( 'measuring the bar and the stage', () => {
 		card.getBoundingClientRect = () =>
 			( { top: 560, bottom: 696, height: 136 } ) as DOMRect;
 		const scrolled: string[] = [];
-		card.scrollIntoView = ( options ) =>
+		// The bar sticks at the foot, as on a phone.
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+		);
+		const sizeAtScroll: string[] = [];
+		card.scrollIntoView = ( options ) => {
+			sizeAtScroll.push(
+				document.documentElement.style.getPropertyValue(
+					'--cbuild-bar-size'
+				)
+			);
 			scrolled.push( JSON.stringify( options ) );
+		};
 		// Focus said without a focus event, which another test's listener on the page could take.
 		let focused: Element = card;
 		Object.defineProperty( document, 'activeElement', {
 			get: () => focused,
 			configurable: true,
 		} );
-		watched[ 0 ]!();
+		watched[ 0 ]!( [ { target: line } ] );
+		vi.advanceTimersToNextFrame();
 		expect( scrolled, 'the line says nothing' ).toEqual( [] );
 		line.getBoundingClientRect = () =>
 			( { top: 630, bottom: 692, height: 62 } ) as DOMRect;
-		watched[ 0 ]!();
+		watched[ 0 ]!( [ { target: line } ] );
+		// At once, as the page is when the bar grew, and once the bar's size is kept for the scroll padding to honour
+		// (D-3170): a frame later the shopper may have scrolled the card away on purpose.
 		expect( scrolled ).toEqual( [ '{"block":"nearest"}' ] );
+		expect( sizeAtScroll ).toEqual( [ '150px' ] );
+		vi.advanceTimersToNextFrame();
+		expect( scrolled ).toHaveLength( 1 );
 		// Focus in the bar, or nowhere in the builder, is left where it is.
 		focused = bar.querySelector< HTMLElement >( '.in-bar' )!;
-		watched[ 0 ]!();
+		watched[ 0 ]!( [ { target: line } ] );
+		vi.advanceTimersToNextFrame();
 		const outside = document.createElement( 'button' );
 		document.body.append( outside );
 		outside.getBoundingClientRect = card.getBoundingClientRect;
 		outside.scrollIntoView = card.scrollIntoView;
 		focused = outside;
-		watched[ 0 ]!();
+		watched[ 0 ]!( [ { target: line } ] );
+		vi.advanceTimersToNextFrame();
 		expect( scrolled ).toHaveLength( 1 );
 		delete ( document as unknown as { activeElement?: Element } )
 			.activeElement;
