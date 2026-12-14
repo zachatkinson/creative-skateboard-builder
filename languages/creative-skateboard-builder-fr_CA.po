@@ -8567,3 +8567,33 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: %s: the most findings the ability answers with, such as 500.
+#: src/Abilities/CatalogueCheckAbility.php:124
+#, php-format
+msgid "The findings, the first %s where there are more."
+msgstr "Les constats, les %s premiers s’il y en a plus."
+
+#. translators: %s: a step's label inside a sentence, such as deck or grip tape.
+#: src/Front/BuilderView/ShelfView.php:151
+#, php-format
+msgid "Search %s"
+msgstr "Rechercher : %s"
+
+#. translators: %s: the row's number in the chart.
+#: templates/admin/spec-table.php:92
+#, php-format
+msgid "Row %s"
+msgstr "Ligne %s"
+
+#. translators: 1: the row's number in the chart. 2: a size in a truck maker's chart, such as 149.
+#: templates/admin/spec-table.php:95
+#, php-format
+msgid "Row %1$s: size %2$s"
+msgstr "Ligne %1$s : taille %2$s"
+
+#. translators: %s: the line's number in the attribute mapping.
+#: templates/admin/settings-mapping.php:56
+#, php-format
+msgid "Line %s"
+msgstr "Ligne %s"
