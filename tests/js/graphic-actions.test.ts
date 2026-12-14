@@ -12,7 +12,8 @@ import {
 import { hold } from '../../assets/src/builder/store-state';
 import type { State } from '../../assets/src/builder/shape';
 
-vi.mock( '../../assets/src/builder/graphic/index', () => ( {
+/** The editor's chunk as the tests stand it in, given again once a test made it fail (ALL-L-12). */
+const standIn = vi.hoisted( () => () => ( {
 	move: vi.fn(),
 	frame: vi.fn(),
 	upload: vi.fn(),
@@ -21,6 +22,8 @@ vi.mock( '../../assets/src/builder/graphic/index', () => ( {
 	drag: vi.fn(),
 	drop: vi.fn(),
 } ) );
+
+vi.mock( '../../assets/src/builder/graphic/index', standIn );
 
 const shop = { view: {} } as unknown as State;
 
@@ -46,9 +49,10 @@ beforeEach( () => {
 afterEach( () => {
 	vi.clearAllMocks();
 	setElement( null );
-	// A chunk a test made fail loads again for the next, passed or not (ALL-L-12).
+	// A chunk a test made fail loads again for the next, passed or not (ALL-L-12): the stand-in, not the real
+	// editor, which doUnmock would leave a later fresh import to load.
 	if ( failing ) {
-		vi.doUnmock( '../../assets/src/builder/graphic/index' );
+		vi.doMock( '../../assets/src/builder/graphic/index', standIn );
 		failing = false;
 	}
 } );
