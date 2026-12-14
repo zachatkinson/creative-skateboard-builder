@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-14T05:52:23+00:00\n"
+"PO-Revision-Date: 2026-12-14T11:02:29+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
@@ -2761,7 +2761,7 @@ msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombr
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:134
 #: src/Admin/Settings/GraphicTermFields.php:141
-#: src/Admin/Settings/PrintTermFields.php:90
+#: src/Admin/Settings/PrintTermFields.php:106
 msgid "days"
 msgstr "jours"
 
@@ -2796,116 +2796,132 @@ msgstr "Une image est refusée quand le disque garderait moins d’espace libre 
 msgid "A graphic is refused when the disk would have less free space than this after it."
 msgstr "Une image est refusée quand le disque garderait moins d’espace libre que ceci après elle."
 
-#: src/Admin/Settings/PrintTermFields.php:68
+#: src/Admin/Settings/PrintTermFields.php:70
 msgid "Print resolution"
 msgstr "Résolution d’impression"
 
 #. translators: 1: the least the setting may be, such as 150. 2: the most it may be, such as 600.
-#: src/Admin/Settings/PrintTermFields.php:71
+#: src/Admin/Settings/PrintTermFields.php:73
 #, php-format
 msgid "The pixels an inch of the print file, as the print supplier asks. A whole number from %1$d to %2$d."
 msgstr "Les pixels par pouce du fichier d’impression, comme le demande l’imprimeur. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:72
+#: src/Admin/Settings/PrintTermFields.php:74
 msgid "The pixels an inch of the print file, as the print supplier asks."
 msgstr "Les pixels par pouce du fichier d’impression, comme le demande l’imprimeur."
 
 #. translators: Dots an inch, shown after a number: 300 DPI.
-#: src/Admin/Settings/PrintTermFields.php:78
+#: src/Admin/Settings/PrintTermFields.php:80
+#: src/Admin/Settings/PrintTermFields.php:94
 msgid "DPI"
 msgstr "PPP"
 
-#: src/Admin/Settings/PrintTermFields.php:81
+#: src/Admin/Settings/PrintTermFields.php:84
+msgid "Least resolution to order"
+msgstr "Résolution minimale pour commander"
+
+#. translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200.
+#: src/Admin/Settings/PrintTermFields.php:87
+#, php-format
+msgid "The fewest dots an inch a shopper's graphic may have at its printed size. Under it the cart refuses the graphic; from it to 199 the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d."
+msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait s’imprimer un peu floue. Un nombre entier de %1$d à %2$d."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:88
+msgid "Under it the cart refuses a graphic; from it to 199 the shopper confirms it may print a little soft."
+msgstr "En dessous, le panier refuse l’image ; de ce nombre à 199, le client confirme qu’elle pourrait être un peu floue."
+
+#: src/Admin/Settings/PrintTermFields.php:97
 msgid "Days a one-off deck adds"
 msgstr "Jours ajoutés pour une planche unique"
 
 #. translators: 1: the least the setting may be, such as 0. 2: the most it may be, such as 120.
-#: src/Admin/Settings/PrintTermFields.php:84
+#: src/Admin/Settings/PrintTermFields.php:100
 #, php-format
 msgid "Added to the build's lead time where the shopper puts their own graphic on the deck, for approval and printing. A whole number from %1$d to %2$d."
 msgstr "Ajoutés au délai du montage quand le client met sa propre image sur la planche, pour l’approbation et l’impression. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:85
+#: src/Admin/Settings/PrintTermFields.php:101
 msgid "Added to the lead time of a build with the shopper's own graphic, for approval and printing."
 msgstr "Ajoutés au délai d’un montage avec l’image du client, pour l’approbation et l’impression."
 
-#: src/Admin/Settings/PrintTermFields.php:103
+#: src/Admin/Settings/PrintTermFields.php:119
 msgid "White in a graphic"
 msgstr "Le blanc dans une image"
 
-#: src/Admin/Settings/PrintTermFields.php:105
+#: src/Admin/Settings/PrintTermFields.php:121
 msgid "Whether the print supplier prints white areas white, or leaves them clear so the wood shows. The shopper's proof shows it the same way."
 msgstr "Si l’imprimeur imprime les zones blanches en blanc ou les laisse transparentes pour que le bois paraisse. L’épreuve du client le montre de la même façon."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:106
+#: src/Admin/Settings/PrintTermFields.php:122
 msgid "Whether white areas print white or show the wood. The proof shows it the same way."
 msgstr "Si les zones blanches s’impriment en blanc ou laissent voir le bois. L’épreuve le montre de la même façon."
 
-#: src/Admin/Settings/PrintTermFields.php:108
+#: src/Admin/Settings/PrintTermFields.php:124
 msgid "Shows the wood"
 msgstr "Laisse voir le bois"
 
-#: src/Admin/Settings/PrintTermFields.php:109
+#: src/Admin/Settings/PrintTermFields.php:125
 msgid "Prints white"
 msgstr "S’imprime en blanc"
 
-#: src/Admin/Settings/PrintTermFields.php:113
+#: src/Admin/Settings/PrintTermFields.php:129
 msgid "Print file type"
 msgstr "Type du fichier d’impression"
 
-#: src/Admin/Settings/PrintTermFields.php:115
+#: src/Admin/Settings/PrintTermFields.php:131
 msgid "The type of file made for the print supplier once a graphic is approved, in sRGB with its colour profile. A PNG loses nothing; a JPEG is smaller."
 msgstr "Le type de fichier pour l’imprimeur une fois l’image approuvée, en sRGB avec son profil. Le PNG ne perd rien ; le JPEG est plus léger."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:116
+#: src/Admin/Settings/PrintTermFields.php:132
 msgid "The file made for the print supplier once a graphic is approved."
 msgstr "Le fichier préparé pour l’imprimeur une fois l’image approuvée."
 
-#: src/Admin/Settings/PrintTermFields.php:118
+#: src/Admin/Settings/PrintTermFields.php:134
 msgid "PNG"
 msgstr "PNG"
 
-#: src/Admin/Settings/PrintTermFields.php:119
+#: src/Admin/Settings/PrintTermFields.php:135
 msgid "JPEG"
 msgstr "JPEG"
 
-#: src/Admin/Settings/PrintTermFields.php:133
+#: src/Admin/Settings/PrintTermFields.php:149
 msgid "Print bleed"
 msgstr "Fond perdu"
 
-#: src/Admin/Settings/PrintTermFields.php:135
+#: src/Admin/Settings/PrintTermFields.php:151
 msgid "How far the print file runs past the cut line on every side, in inches, such as 0.125 for 1/8 in. From 0 to 0.5, with up to three decimals."
 msgstr "Jusqu’où le fichier d’impression dépasse la ligne de coupe de chaque côté, en pouces, par exemple 0.125 pour 1/8 po. De 0 à 0.5, avec jusqu’à trois décimales."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:136
+#: src/Admin/Settings/PrintTermFields.php:152
 msgid "How far the print file runs past the cut line on every side, such as 0.125 for 1/8 in."
 msgstr "Jusqu’où le fichier d’impression dépasse la ligne de coupe de chaque côté, par exemple 0.125 pour 1/8 po."
 
 #. translators: Inches, shown after a number: 0.125 in.
-#: src/Admin/Settings/PrintTermFields.php:140
+#: src/Admin/Settings/PrintTermFields.php:156
 msgid "in"
 msgstr "po"
 
-#: src/Admin/Settings/PrintTermFields.php:143
+#: src/Admin/Settings/PrintTermFields.php:159
 msgid "Reasons to refuse a graphic"
 msgstr "Raisons de refuser une image"
 
-#: src/Admin/Settings/PrintTermFields.php:145
+#: src/Admin/Settings/PrintTermFields.php:161
 msgid "One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own: the shopper doesn't own the art, it is too soft to print, or it shows something the shop doesn't print."
 msgstr "Une raison par ligne, jusqu’à 10 lignes de 200 caractères. L’équipe en choisit une quand elle refuse une image, et le client en est informé. Laissé vide, l’équipe choisit parmi celles de l’extension : le client ne possède pas l’œuvre, elle est trop floue pour l’impression, ou elle montre quelque chose que la boutique n’imprime pas."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:146
+#: src/Admin/Settings/PrintTermFields.php:162
 msgid "One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin's own."
 msgstr "Une par ligne. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, celles de l’extension."
 
 #. translators: 1: the print file's dots an inch, such as 300. 2: the days a one-off deck adds to the lead time, such as 21.
-#: src/Admin/Settings/PrintTermFields.php:168
+#: src/Admin/Settings/PrintTermFields.php:184
 #, php-format
 msgid "Printed at %1$s DPI, %2$s day more"
 msgid_plural "Printed at %1$s DPI, %2$s days more"
@@ -2913,20 +2929,20 @@ msgstr[0] "Imprimé à %1$s PPP, %2$s jour de plus"
 msgstr[1] "Imprimé à %1$s PPP, %2$s jours de plus"
 
 #. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
-#: src/Admin/Settings/PrintTermFields.php:185
+#: src/Admin/Settings/PrintTermFields.php:201
 #, php-format
 msgid "Type a whole number from %1$d to %2$d."
 msgstr "Tapez un nombre entier de %1$d à %2$d."
 
-#: src/Admin/Settings/PrintTermFields.php:190
+#: src/Admin/Settings/PrintTermFields.php:206
 msgid "Choose one from the list."
 msgstr "Choisissez-en un dans la liste."
 
-#: src/Admin/Settings/PrintTermFields.php:194
+#: src/Admin/Settings/PrintTermFields.php:210
 msgid "Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125."
 msgstr "Tapez le fond perdu en pouces, de 0 à 0.5, avec jusqu’à trois décimales, par exemple 0.125."
 
-#: src/Admin/Settings/PrintTermFields.php:195
+#: src/Admin/Settings/PrintTermFields.php:211
 msgid "Type up to 10 reasons, one a line, each 200 characters or fewer."
 msgstr "Tapez jusqu’à 10 raisons, une par ligne, de 200 caractères ou moins chacune."
 
@@ -5860,49 +5876,49 @@ msgid "The Creative Skateboard Builder update did not match its published checks
 msgstr "La mise à jour de Creative Skateboard Builder ne correspondait pas à sa somme de contrôle publiée, alors elle n’a pas été installée. Vérifiez de nouveau les mises à jour, puis mettez à jour."
 
 #. translators: %s: dots an inch, such as 309.
-#: src/Words/ArtWords.php:40
+#: src/Words/ArtWords.php:41
 #, php-format
-msgid "%s DPI at print size. It will print sharp."
-msgstr "%s PPP à la taille d’impression. L’impression sera nette."
+msgid "It will print sharp: %s DPI at print size."
+msgstr "L’impression sera nette : %s PPP à la taille d’impression."
 
-#. translators: %s: dots an inch, such as 210.
-#: src/Words/ArtWords.php:42
+#. translators: %s: dots an inch, such as 150. "Smaller" and "Fit to deck" are the editor's buttons.
+#: src/Words/ArtWords.php:43
 #, php-format
-msgid "%s DPI at print size. It may print soft: make it smaller, or upload a larger image."
-msgstr "%s PPP à la taille d’impression. L’impression pourrait être floue : réduisez-la, ou téléversez une image plus grande."
+msgid "It may print a little soft: %s DPI at print size. Smaller or Fit to deck makes it sharper, or you can order it as it is."
+msgstr "L’impression pourrait être un peu floue : %s PPP à la taille d’impression. Plus petit ou Ajuster à la planche la rend plus nette, ou vous pouvez la commander telle quelle."
 
-#. translators: %s: dots an inch, such as 120.
-#: src/Words/ArtWords.php:44
+#. translators: %s: dots an inch, such as 80. "Smaller" and "Fit to deck" are the editor's buttons.
+#: src/Words/ArtWords.php:45
 #, php-format
-msgid "%s DPI at print size. That is too low to print: make it smaller, or upload a larger image."
-msgstr "%s PPP à la taille d’impression. C’est trop peu pour l’imprimer : réduisez-la, ou téléversez une image plus grande."
+msgid "It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller or Fit to deck."
+msgstr "C’est trop peu pour l’imprimer : %s PPP à la taille d’impression. Réduisez-la avec Plus petit ou Ajuster à la planche."
 
 #. translators: %s: the edges of the deck, such as "the nose and the left rail".
-#: src/Words/ArtWords.php:61
+#: src/Words/ArtWords.php:62
 #, php-format
 msgid "Part of your graphic is outside the safe area at %s. It may be cut off there."
 msgstr "Une partie de votre image dépasse la zone sûre %s. Elle pourrait y être coupée."
 
 #. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
-#: src/Words/ArtWords.php:76
+#: src/Words/ArtWords.php:77
 msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the nose"
 msgstr "au nez"
 
 #. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
-#: src/Words/ArtWords.php:78
+#: src/Words/ArtWords.php:79
 msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the tail"
 msgstr "à la queue"
 
 #. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
-#: src/Words/ArtWords.php:80
+#: src/Words/ArtWords.php:81
 msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the left rail"
 msgstr "au rail gauche"
 
 #. translators: An edge of the deck, completing "Part of your graphic is outside the safe area at %s".
-#: src/Words/ArtWords.php:82
+#: src/Words/ArtWords.php:83
 msgctxt "an edge of the deck, after \"outside the safe area at\""
 msgid "the right rail"
 msgstr "au rail droit"
@@ -5912,6 +5928,36 @@ msgstr "au rail droit"
 #, php-format
 msgid "Assembly time: %s"
 msgstr "Délai d’assemblage : %s"
+
+#. translators: %s: the edges of the deck, such as "the nose and the left rail". "Fill to edges" is the editor's button of that name.
+#: src/Words/BareWords.php:40
+#, php-format
+msgid "Your graphic leaves %s blank. Fill to edges covers the whole deck."
+msgstr "Votre image laisse %s en blanc. Remplir jusqu’aux bords couvre toute la planche."
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:54
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the nose"
+msgstr "le nez"
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:56
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the tail"
+msgstr "la queue"
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:58
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the left rail"
+msgstr "le rail gauche"
+
+#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
+#: src/Words/BareWords.php:60
+msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
+msgid "the right rail"
+msgstr "le rail droit"
 
 #: src/Words/BushingWords.php:32
 msgid "Bushing colour"
@@ -6920,12 +6966,12 @@ msgid "Your graphic isn't on this deck any more. Place it again on the deck step
 msgstr "Votre image n’est plus sur cette planche. Placez-la de nouveau à l’étape de la planche, ou retirez-la."
 
 #: src/Words/ProofWords.php:146
-msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, or use a larger image."
-msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. Réduisez-la à l’étape de la planche, ou utilisez une image plus grande."
+msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck."
+msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. Réduisez-la à l’étape de la planche, avec Plus petit ou Ajuster à la planche."
 
 #: src/Words/ProofWords.php:147
-msgid "Check the proof, then tick both boxes under it to add this build to your cart."
-msgstr "Vérifiez l’épreuve, puis cochez les deux cases en dessous pour ajouter ce montage à votre panier."
+msgid "Check the proof, then tick each box under it to add this build to your cart."
+msgstr "Vérifiez l’épreuve, puis cochez chaque case en dessous pour ajouter ce montage à votre panier."
 
 #. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
 #: src/Words/RangeWords.php:35
@@ -8108,19 +8154,19 @@ msgstr "Remplir jusqu’aux bords"
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: templates/builder/graphic.php:103
+#: templates/builder/graphic.php:104
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
 
-#: templates/builder/graphic.php:106
+#: templates/builder/graphic.php:107
 msgid "Rings: the truck holes"
 msgstr "Anneaux : les trous des trucks"
 
-#: templates/builder/graphic.php:113
+#: templates/builder/graphic.php:114
 msgid "Remove graphic"
 msgstr "Retirer l’image"
 
-#: templates/builder/graphic.php:115
+#: templates/builder/graphic.php:116
 msgid "You check the proof and confirm it at the review, before you add the build to your cart."
 msgstr "Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d’ajouter le montage à votre panier."
 
@@ -8148,7 +8194,11 @@ msgstr "J’ai vérifié l’épreuve : où se trouve mon image, ce que la lign
 msgid "I own this graphic, or I have permission to print it."
 msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
 
-#: templates/builder/review.php:109
+#: templates/builder/review.php:81
+msgid "I have seen that this image may print a little soft, and I want it printed as it is."
+msgstr "J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle."
+
+#: templates/builder/review.php:111
 msgid "View cart"
 msgstr "Voir le panier"
 
