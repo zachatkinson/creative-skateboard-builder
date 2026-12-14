@@ -70,7 +70,7 @@ final class PrintsOwed {
 			$held = array();
 			foreach ( $page->graphics as $graphic ) {
 				foreach ( HoldingOrders::of( $graphic ) as $order ) {
-					$held[ $order ][ $graphic->token ] = true;
+					$held[ $order ][ $graphic->token ] = $graphic->token;
 				}
 			}
 			foreach ( $held as $order => $tokens ) {
@@ -89,8 +89,8 @@ final class PrintsOwed {
 	/**
 	 * Queue the print job for an order's approved lines of the graphics it holds that have no print file. How many.
 	 *
-	 * @param int                 $order  The order's ID.
-	 * @param array<string, true> $tokens The tokens of the graphics it holds, as keys.
+	 * @param int                   $order  The order's ID.
+	 * @param array<string, string> $tokens The tokens of the graphics it holds, each by itself.
 	 */
 	private function owed( int $order, array $tokens ): int {
 		if ( $this->orders->ended( $order ) ) {

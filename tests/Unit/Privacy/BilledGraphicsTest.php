@@ -175,7 +175,8 @@ final class BilledGraphicsTest extends TestCase {
 	// so once, with the pages read, so a shop asked why an export is short can see why.
 	public function test_the_archive_says_once_where_it_stops_at_its_most_pages(): void {
 		$logger                                        = new FakeLogger();
-		$billed                                        = $this->billed()->withLogger( $logger );
+		$plain                                         = $this->billed();
+		$billed                                        = $plain->withLogger( $logger );
 		$this->orders->orders['shopper+1@example.com'] = range( 1, BilledGraphics::PAGE * BilledGraphics::PAGES );
 		$billed->files( 'shopper+1@example.com', 0 );
 		self::assertSame( array(), $logger->lines, 'exactly 1,000 orders: the last page is full, but the archive is whole' );
@@ -184,6 +185,8 @@ final class BilledGraphicsTest extends TestCase {
 		self::assertCount( 1, $logger->lines );
 		self::assertSame( Logger::WARNING, $logger->lines[0]['level'] );
 		self::assertSame( array( 'orders' => BilledGraphics::PAGE * BilledGraphics::PAGES ), $logger->lines[0]['context'], 'the orders read, and no address' );
+		$plain->files( 'shopper+1@example.com', 0 );
+		self::assertCount( 1, $logger->lines, 'the graphics given no logger say nothing, as 1.10.0\'s did' );
 	}
 
 	private function billed(): BilledGraphics {
