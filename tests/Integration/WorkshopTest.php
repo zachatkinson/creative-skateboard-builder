@@ -318,6 +318,19 @@ final class WorkshopTest extends CartTestCase {
 		self::assertStringContainsString( 'window.print()', $page );
 	}
 
+	// The 1.11.0 audit's ALL-L4-14: the shopper's note is their own text, printed as text, its lines kept and nothing
+	// else of it read as markup.
+	public function test_the_tickets_note_prints_markup_as_text_and_keeps_its_lines(): void {
+		$this->signedInAs( 'shop_manager' );
+		$order = $this->ordered();
+		$order->set_customer_note( "Tight <b>trucks</b>\n<script>alert(1)</script>" );
+		$order->save();
+		$page = self::tickets( array( $order->get_id() ) );
+		self::assertStringContainsString( 'Tight &lt;b&gt;trucks&lt;/b&gt;<br>' . "\n" . '&lt;script&gt;alert(1)&lt;/script&gt;', $page );
+		self::assertStringNotContainsString( '<b>trucks</b>', $page );
+		self::assertStringNotContainsString( '<script>alert(1)', $page );
+	}
+
 	public function test_the_ticket_filters_change_its_specs_and_steps(): void {
 		$this->signedInAs( 'shop_manager' );
 		$order = $this->ordered();
