@@ -251,4 +251,31 @@ describe( 'reset()', () => {
 		builder.dispatchEvent( settle );
 		expect( builder.getAttribute( 'data-picked' ) ).toBe( '12' );
 	} );
+
+	// ALL-L5-4: init run again, on a builder drawn afresh, forgets the listeners it put on the one before.
+	it( 'forgets the listeners an earlier init put on a builder no longer the page’s', () => {
+		document.body.innerHTML =
+			'<div class="cbuild" data-picked="12"></div><div class="cbuild" id="again"></div>';
+		const [ first, again ] =
+			document.querySelectorAll< HTMLElement >( '.cbuild' );
+		Object.defineProperty( document, 'elementsFromPoint', {
+			value: () => [],
+			configurable: true,
+		} );
+		const { init } = (
+			stores.get( NAME )!.definition as {
+				callbacks: { init: () => void };
+			}
+		 ).callbacks;
+		setElement( first! );
+		init();
+		setElement( again! );
+		init();
+		const settle = new Event( 'animationend', { bubbles: true } );
+		Object.defineProperty( settle, 'animationName', {
+			value: 'cbuild-settle',
+		} );
+		first!.dispatchEvent( settle );
+		expect( first!.getAttribute( 'data-picked' ) ).toBe( '12' );
+	} );
 } );

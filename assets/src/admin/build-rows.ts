@@ -103,7 +103,7 @@ export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 		// A row with no key, the guide's, is named by its legend.
 		const label =
 			rowName( row ) ||
-			row.querySelector( 'legend' )?.textContent?.trim() ||
+			row.querySelector( 'legend' )?.textContent.trim() ||
 			'';
 		speak(
 			placed( said, label, rowsOf( list ).indexOf( row ) + 1, all.length )
