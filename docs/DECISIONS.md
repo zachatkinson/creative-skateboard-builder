@@ -1974,6 +1974,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3418 · Site Health's graphics section reads the settings card's labels · 2026-12-14](#d-3418--site-healths-graphics-section-reads-the-settings-cards-labels--2026-12-14)
 - [D-3419 · The build's fields are described once, Rest\BuildFieldWords · 2026-12-14](#d-3419--the-builds-fields-are-described-once-restbuildfieldwords--2026-12-14)
 - [D-3420 · A lock kept as a row of the options table is taken by one rule, Repository\OptionLock · 2026-12-14](#d-3420--a-lock-kept-as-a-row-of-the-options-table-is-taken-by-one-rule-repositoryoptionlock--2026-12-14)
+- [D-3421 · A finding of the Catalogue check is one record for the command line and the ability · 2026-12-14](#d-3421--a-finding-of-the-catalogue-check-is-one-record-for-the-command-line-and-the-ability--2026-12-14)
 
 ## The decisions
 
@@ -27543,5 +27544,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Repository\OptionLock::take()`, new in 1.11.0, holds the rule; each caller passes its key, the value it writes and when a holder is stale. Each keeps its own age test as it was: a review's hold is stale at 300 seconds or more (`>=`, as `< HELD` held before), the migration's past the TTL (`>`, as `<= $ttl` held before). Releasing and refreshing stay each repository's own.
 
 **Tests.** `OneReaderTest`: `INSERT IGNORE INTO %i (option_name` in `src/Repository/OptionLock.php` alone. Red before: "+'src/Repository/MigrationRepository.php', +'src/Repository/ReviewLockRepository.php'". The integration suite's lock tests (`MigrationLockTest`, `GraphicReviewTest`'s holds) hold the behaviour.
+
+**Status:** Accepted.
+
+### D-3421 · A finding of the Catalogue check is one record for the command line and the ability · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-12, graded minor. `CatalogueCheckAbility::run()` and `CheckCommand::__invoke()` each built a finding's row (code, part, kit, slot, spec, and the sentence through `FindingSentence::of()`), and the command named its columns a third time: a field added could reach one surface and not the other.
+
+**Decision.** `Admin\Check\FindingRecord`, new in 1.11.0, builds the record, and its `FIELDS` names the command's columns. The ability takes the record and adds the finding's values after the spec, as before, so its answer and its schema are unchanged.
+
+**Tests.** `FindingRecordTest`: the record's keys are `FIELDS`, in order, with the finding's fields and a sentence. `OneReaderTest`: `'message' => FindingSentence::of(` in `FindingRecord.php` alone. Red before: "+'src/Abilities/CatalogueCheckAbility.php', +'src/Cli/CheckCommand.php'". `CliTest` and `AbilitiesTest` hold both surfaces.
 
 **Status:** Accepted.
