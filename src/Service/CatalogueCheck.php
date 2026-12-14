@@ -47,57 +47,57 @@ final class CatalogueCheck {
 	/**
 	 * Parts read at a time.
 	 */
-	public const BATCH = 100;
+	public const int BATCH = 100;
 
 	/**
 	 * What it finds without a kit: two sources that say different things of a part, a value a source holds that
 	 * cannot be read, and background work that failed.
 	 */
-	public const DISAGREE       = 'sources_disagree';
-	public const UNREAD         = 'value_unread';
-	public const REINDEX_FAILED = 'reindex_failed';
-	public const IMPORT_FAILED  = 'import_failed';
-	public const JOBS_FAILED    = 'jobs_failed';
+	public const string DISAGREE       = 'sources_disagree';
+	public const string UNREAD         = 'value_unread';
+	public const string REINDEX_FAILED = 'reindex_failed';
+	public const string IMPORT_FAILED  = 'import_failed';
+	public const string JOBS_FAILED    = 'jobs_failed';
 
 	/**
 	 * What it finds in a kit: settings that do not read (since 0.4.0), a slot with no parts or none in stock, a part that lacks a spec a rule needs, a part
 	 * a rule had to assume something of (from 1.4.0, or the 3D view), and a preset that can no longer be bought as it is.
 	 */
-	public const KIT_UNREAD    = 'kit_unread';
-	public const SLOT_EMPTY    = 'slot_empty';
-	public const SLOT_NO_STOCK = 'slot_out_of_stock';
-	public const SPEC_MISSING  = 'spec_missing';
-	public const ASSUMED       = 'spec_assumed';
-	public const PRESET        = 'preset_broken';
+	public const string KIT_UNREAD    = 'kit_unread';
+	public const string SLOT_EMPTY    = 'slot_empty';
+	public const string SLOT_NO_STOCK = 'slot_out_of_stock';
+	public const string SPEC_MISSING  = 'spec_missing';
+	public const string ASSUMED       = 'spec_assumed';
+	public const string PRESET        = 'preset_broken';
 
 	/**
 	 * A part of a slot the picture draws has no layer image, so the picture shows its labelled photo (since 0.7.0).
 	 */
-	public const LAYER_MISSING = 'layer_missing';
+	public const string LAYER_MISSING = 'layer_missing';
 
 	/**
 	 * A product's variations share a photo and a layer image, so the builder shows them as one card and asks what
 	 * tells them apart after the pick (since 1.0.0, D-281). Said, not a fix.
 	 */
-	public const LOOK_SHARED = 'look_shared';
+	public const string LOOK_SHARED = 'look_shared';
 
 	/**
 	 * The shop ticked "Not offered in the builder" on a part, or on a variation's product, so no kit offers it (since
 	 * 1.2.0, #116, D-351). Its `values` say whose box: `from` is `part` or `product`. Said, not a fix.
 	 */
-	public const NOT_OFFERED = 'part_not_offered';
+	public const string NOT_OFFERED = 'part_not_offered';
 
 
 	/**
 	 * The note on a deck or wheel the 3D view assumes a usual size for, where the kit's 3D view is on (1.4.0, #139,
 	 * D-473): its nose, tail, concave or kick, or its width. Said, not a fix: the part is offered and drawn.
 	 */
-	public const SCENE_ASSUMED = 'scene_assumed';
+	public const string SCENE_ASSUMED = 'scene_assumed';
 
 	/**
 	 * The engine's notes that mean a rule went without a spec and assumed the usual, each with the spec to fill in.
 	 */
-	private const NOTES = array(
+	private const array NOTES = array(
 		'pattern_assumed'  => 'hole_pattern',
 		'axle_assumed'     => 'axle_diameter',
 		'length_unchecked' => 'deck_length',

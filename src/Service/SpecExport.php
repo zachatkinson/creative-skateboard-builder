@@ -31,7 +31,7 @@ final class SpecExport {
 	/**
 	 * Products in one page.
 	 */
-	public const PAGE = 100;
+	public const int PAGE = 100;
 
 	/**
 	 * Constructor.

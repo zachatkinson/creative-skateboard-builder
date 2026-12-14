@@ -28,7 +28,7 @@ final class Csv {
 	/**
 	 * What a spreadsheet takes for the start of a formula.
 	 */
-	private const FORMULA = array( '=', '+', '-', '@', "\t", "\r" );
+	private const array FORMULA = array( '=', '+', '-', '@', "\t", "\r" );
 
 	/**
 	 * The rows of a text, each a list of cells. A row with nothing in any cell is left out.

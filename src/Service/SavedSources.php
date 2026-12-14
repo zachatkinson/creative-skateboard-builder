@@ -31,7 +31,7 @@ final class SavedSources {
 	/**
 	 * The properties a save may change without moving a source: what selling a product changes.
 	 */
-	private const BESIDE = array( 'stock_quantity', 'stock_status', 'total_sales', 'date_modified' );
+	private const array BESIDE = array( 'stock_quantity', 'stock_status', 'total_sales', 'date_modified' );
 
 	/**
 	 * The products being saved, each with whether its save changes a property that may be a source.

@@ -43,23 +43,23 @@ final class IndexJobs implements Reindex {
 	 * The jobs' actions. `Support\Options` lists the same names for deactivation and uninstall, and a test holds the
 	 * two together: a service may not reach the support layer (deptrac).
 	 */
-	public const JOB_PART    = 'cbuild_index_part';
-	public const JOB_REINDEX = 'cbuild_reindex';
+	public const string JOB_PART    = 'cbuild_index_part';
+	public const string JOB_REINDEX = 'cbuild_reindex';
 
 	/**
 	 * Parts in one batch of a reindex.
 	 */
-	public const BATCH = 100;
+	public const int BATCH = 100;
 
 	/**
 	 * How many times one part's job is tried again after it fails.
 	 */
-	public const RETRIES = 3;
+	public const int RETRIES = 3;
 
 	/**
 	 * Seconds before a failed job's first retry; each later one waits twice as long.
 	 */
-	public const RETRY_AFTER = 60;
+	public const int RETRY_AFTER = 60;
 
 	/**
 	 * Seconds after an update's step asks for a part's job before the job is due: longer than a queue runner that the
@@ -67,7 +67,7 @@ final class IndexJobs implements Reindex {
 	 * by default, WooCommerce 11.3.1, packages/action-scheduler/classes/abstracts/ActionScheduler_Abstract_QueueRunner.php:317),
 	 * with room for a host that raises it (D-378).
 	 */
-	public const AFTER_UPDATE = 300;
+	public const int AFTER_UPDATE = 300;
 
 	/**
 	 * Constructor.

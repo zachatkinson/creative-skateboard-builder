@@ -26,8 +26,8 @@ final class KitVisibility {
 	/**
 	 * The products' post type and the taxonomy WooCommerce keeps a product's type in.
 	 */
-	private const POST_TYPE = 'product';
-	private const TAXONOMY  = 'product_type';
+	private const string POST_TYPE = 'product';
+	private const string TAXONOMY  = 'product_type';
 
 	/**
 	 * Constructor.

@@ -39,7 +39,7 @@ final class PartsUpkeepJobs {
 	 *
 	 * @since 1.7.0
 	 */
-	public const PURGE_RUNS = 50;
+	public const int PURGE_RUNS = 50;
 
 	/**
 	 * Constructor.

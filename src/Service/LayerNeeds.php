@@ -29,7 +29,7 @@ final class LayerNeeds {
 	/**
 	 * The parts whose specs are resolved together, as a batch of the index's jobs.
 	 */
-	private const RESOLVED = 100;
+	private const int RESOLVED = 100;
 
 	/**
 	 * Constructor.

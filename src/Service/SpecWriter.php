@@ -36,21 +36,21 @@ final class SpecWriter {
 	/**
 	 * A problem's key when it is with the table or the size, not a spec.
 	 */
-	public const TABLE = 'spec_table';
+	public const string TABLE = 'spec_table';
 
 	/**
 	 * Problems with the table and the size. A value's problem carries the domain's own code.
 	 */
-	public const TABLE_MISSING = StoredSpecs::TABLE_MISSING;
-	public const SIZE_MISSING  = StoredSpecs::SIZE_MISSING;
-	public const SIZE_LONG     = 'size_long';
+	public const string TABLE_MISSING = StoredSpecs::TABLE_MISSING;
+	public const string SIZE_MISSING  = StoredSpecs::SIZE_MISSING;
+	public const string SIZE_LONG     = 'size_long';
 
 	/**
 	 * A narrowest deck wider than the widest. Each figure reads alone, and the two together fit no deck: R1 would
 	 * hide the truck from every one. The problem's text is the two figures as the index writes them, with a tab
 	 * between.
 	 */
-	public const RANGE = 'deck_range_reversed';
+	public const string RANGE = 'deck_range_reversed';
 
 	/**
 	 * Constructor.
