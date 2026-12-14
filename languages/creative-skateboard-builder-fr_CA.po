@@ -2229,8 +2229,8 @@ msgstr "Le tableau du fabricant n’a pas été enregistré. Choisissez de nouve
 #. translators: 1: the name of the narrowest deck a truck takes. 2: of the widest. 3: a deck's width with its unit, such as 8.6 in. 4: another, such as 8.375 in.
 #: src/Admin/PartSpecs/ProblemWords.php:52
 #, php-format
-msgid "%1$s and %2$s were not saved: the narrowest, %3$s, is wider than the widest, %4$s."
-msgstr "%1$s et %2$s n’ont pas été enregistrées : la plus étroite, %3$s, est plus large que la plus large, %4$s."
+msgid "%1$s and %2$s were not saved: the narrowest, %3$s, is wider than the widest, %4$s. Check the two widths."
+msgstr "%1$s et %2$s n’ont pas été enregistrées : la plus étroite, %3$s, est plus large que la plus large, %4$s. Vérifiez les deux largeurs."
 
 #. translators: 1: a spec's name. 2: why what was sent was refused, a sentence.
 #: src/Admin/PartSpecs/ProblemWords.php:57
@@ -2299,8 +2299,8 @@ msgid "A column is in the file twice. Keep one of each."
 msgstr "Une colonne figure deux fois dans le fichier. Gardez-en une de chaque."
 
 #: src/Admin/Sentences.php:75
-msgid "The file has no spec columns, so there is nothing to import."
-msgstr "Le fichier n’a aucune colonne de caractéristiques, donc il n’y a rien à importer."
+msgid "The file has no spec columns, so there is nothing to import. Add a column for each spec, and choose the file again."
+msgstr "Le fichier n’a aucune colonne de caractéristiques, donc il n’y a rien à importer. Ajoutez une colonne pour chaque caractéristique, et choisissez le fichier de nouveau."
 
 #: src/Admin/Sentences.php:76
 msgid "An import is running. Wait for it to finish."
@@ -2319,8 +2319,8 @@ msgstr "« %s » figure plus d’une fois dans le fichier. Gardez une seule li
 #. translators: %s: an ID or a SKU.
 #: src/Admin/Sentences.php:108
 #, php-format
-msgid "No product is \"%s\"."
-msgstr "Aucun produit ne correspond à « %s »."
+msgid "No product is \"%s\". Check the id or sku in the row."
+msgstr "Aucun produit ne correspond à « %s ». Vérifiez l’id ou le sku de la ligne."
 
 #. translators: %s: a SKU.
 #: src/Admin/Sentences.php:110
@@ -2358,8 +2358,8 @@ msgstr[1] "La taille est trop longue. Utilisez %s caractères ou moins."
 #. translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in.
 #: src/Admin/Sentences.php:120
 #, php-format
-msgid "The narrowest deck, %1$s, is wider than the widest deck, %2$s."
-msgstr "La planche la plus étroite, %1$s, est plus large que la planche la plus large, %2$s."
+msgid "The narrowest deck, %1$s, is wider than the widest deck, %2$s. Check the two widths on this row."
+msgstr "La planche la plus étroite, %1$s, est plus large que la planche la plus large, %2$s. Vérifiez les deux largeurs de cette ligne."
 
 #: src/Admin/Sentences.php:121
 msgid "That chart is no longer there. Choose another."
@@ -2374,14 +2374,14 @@ msgstr "Un lot se liste sur la ligne de son produit, pas sur celle d’une taill
 #. translators: %s: what was typed in the Layer image field.
 #: src/Admin/Sentences.php:143
 #, php-format
-msgid "Layer image was not saved: \"%s\" is not the ID of an image in the Media Library."
-msgstr "L’image de calque n’a pas été enregistrée : « %s » n’est pas l’ID d’une image de la médiathèque."
+msgid "Layer image was not saved: \"%s\" is not the ID of an image in the Media Library. Use the ID or the file name of an image there."
+msgstr "L’image de calque n’a pas été enregistrée : « %s » n’est pas l’ID d’une image de la médiathèque. Utilisez l’ID ou le nom de fichier d’une image qui s’y trouve."
 
 #. translators: %s: a file's name.
 #: src/Admin/Sentences.php:145
 #, php-format
-msgid "Layer image was not saved: no image in the Media Library has the file name \"%s\"."
-msgstr "L’image de calque n’a pas été enregistrée : aucune image de la médiathèque n’a le nom de fichier « %s »."
+msgid "Layer image was not saved: no image in the Media Library has the file name \"%s\". Upload the image first, or check its file name."
+msgstr "L’image de calque n’a pas été enregistrée : aucune image de la médiathèque n’a le nom de fichier « %s ». Téléversez d’abord l’image, ou vérifiez son nom de fichier."
 
 #. translators: 1: a file's name. 2: the attachment IDs of the images with that name, such as 12, 40.
 #: src/Admin/Sentences.php:147
@@ -2392,8 +2392,8 @@ msgstr "L’image de calque n’a pas été enregistrée : plusieurs images de 
 #. translators: %s: a file's media type, such as image/jpeg.
 #: src/Admin/Sentences.php:149
 #, php-format
-msgid "Layer image was not saved: it is %s, and a layer must be a PNG, WebP or AVIF with a transparent background."
-msgstr "L’image de calque n’a pas été enregistrée : elle est en %s, et un calque doit être un PNG, WebP ou AVIF à fond transparent."
+msgid "Layer image was not saved: it is %s, and a layer must be a PNG, WebP or AVIF with a transparent background. Export the cut-out as one of those."
+msgstr "L’image de calque n’a pas été enregistrée : elle est en %s, et un calque doit être un PNG, WebP ou AVIF à fond transparent. Exportez le détourage dans l’un de ces formats."
 
 #. translators: %s: a file's media type, such as image/avif.
 #: src/Admin/Sentences.php:151
@@ -2408,8 +2408,8 @@ msgstr "L’image de calque n’a pas été enregistrée : ses coins ne sont pa
 #. translators: 1: a number of pixels. 2: another.
 #: src/Admin/Sentences.php:154
 #, php-format
-msgid "Layer image was not saved: it is too small for the size the picture draws this part. It needs at least %1$s pixels across or %2$s along."
-msgstr "L’image de calque n’a pas été enregistrée : elle est trop petite pour la taille à laquelle l’illustration dessine cette pièce. Il lui faut au moins %1$s pixels en largeur ou %2$s en longueur."
+msgid "Layer image was not saved: it is too small for the size the picture draws this part. It needs at least %1$s pixels across or %2$s along. Upload a larger cut-out."
+msgstr "L’image de calque n’a pas été enregistrée : elle est trop petite pour la taille à laquelle l’illustration dessine cette pièce. Il lui faut au moins %1$s pixels en largeur ou %2$s en longueur. Téléversez un détourage plus grand."
 
 #. translators: %s: a field's name.
 #: src/Admin/Sentences.php:176
@@ -3273,8 +3273,8 @@ msgstr "« %s » est inférieur à zéro. Utilisez 0 ou plus."
 #. translators: %s: what was sent for a spec.
 #: src/Admin/SpecProblem.php:46
 #, php-format
-msgid "\"%s\" must be more than 0."
-msgstr "« %s » doit être supérieur à 0."
+msgid "\"%s\" must be more than 0. Use a number above 0."
+msgstr "« %s » doit être supérieur à 0. Utilisez un nombre plus grand que 0."
 
 #. translators: %s: what was sent for a spec.
 #: src/Admin/SpecProblem.php:48
@@ -3285,8 +3285,8 @@ msgstr "« %s » est un nombre trop grand. Utilisez-en un plus petit."
 #. translators: %s: what was sent for a spec.
 #: src/Admin/SpecProblem.php:50
 #, php-format
-msgid "\"%s\" is not a value this field takes."
-msgstr "« %s » n’est pas une valeur que ce champ accepte."
+msgid "\"%s\" is not a value this field takes. Use one of the choices it offers."
+msgstr "« %s » n’est pas une valeur que ce champ accepte. Utilisez l’un des choix qu’il propose."
 
 #: src/Admin/SpecTables/ChartForms.php:62
 msgid "Chart"
@@ -3453,8 +3453,8 @@ msgstr[0] "Un tableau contient %s taille au plus. Effacez des lignes."
 msgstr[1] "Un tableau contient %s tailles au plus. Effacez des lignes."
 
 #: src/Admin/SpecTables/ChartWords.php:72
-msgid "WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why."
-msgstr "WordPress n’a pas enregistré le tableau. Les lignes sont toujours là pour l’enregistrer de nouveau. Si cela se reproduit, la raison se trouve dans WooCommerce > État > Journaux."
+msgid "WordPress did not save the chart, and the rows are still here. Save them again, and if it happens again, look in WooCommerce > Status > Logs for why."
+msgstr "WordPress n’a pas enregistré le tableau, et les lignes sont toujours là. Enregistrez-les de nouveau, et si cela se reproduit, cherchez la raison dans WooCommerce > État > Journaux."
 
 #: src/Admin/SpecTables/ChartWords.php:88
 msgid "The narrowest deck is wider than the widest deck. Check the two figures on this row."
@@ -8544,3 +8544,79 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Admin/SpecTables/ChartWords.php:61
+msgid "That chart is no longer there. Choose another from the list."
+msgstr "Ce tableau n’existe plus. Choisissez-en un autre dans la liste."
+
+#. translators: %s: a field's name.
+#: src/Admin/Sentences.php:220
+#, php-format
+msgid "%s: the part chosen is not one its slot takes, or it cannot be bought now."
+msgstr "%s : la pièce choisie n’est pas une pièce que son emplacement accepte, ou elle ne peut pas être achetée en ce moment."
+
+#. translators: %s: a field's name.
+#: src/Admin/Sentences.php:245
+#, php-format
+msgid "%s: the part chosen lacks a spec that one of the kit's rules reads, so the builder does not offer it. Fill it in on its Part specs."
+msgstr "%s : il manque à la pièce choisie une caractéristique qu’une des règles de l’ensemble lit, donc le configurateur ne la propose pas. Remplissez-la dans ses caractéristiques de pièce."
+
+#. translators: %s: a field's name.
+#: src/Admin/Sentences.php:251
+#, php-format
+msgid "%s: the part chosen does not fit the preset's other parts. One of the kit's rules does not let them go together."
+msgstr "%s : la pièce choisie n’est pas compatible avec les autres pièces du modèle prêt. Une des règles de l’ensemble ne permet pas de les assembler."
+
+#. translators: %s: a file's name.
+#: src/Admin/Sentences.php:148
+#, php-format
+msgid "Layer image was not saved: more than one image in the Media Library has the file name \"%s\". Use the ID of the one you mean."
+msgstr "L’image de calque n’a pas été enregistrée : plusieurs images de la médiathèque ont le nom de fichier « %s ». Utilisez l’ID de celle que vous voulez."
+
+#. translators: 1: a spec's value with its unit, such as 8.5 in. 2: a truck maker's name, such as Independent.
+#: src/Admin/PartSpecs/InUseWords.php:58
+#, php-format
+msgid "In use: %1$s, from %2$s's chart."
+msgstr "En usage : %1$s, tiré du tableau du fabricant %2$s."
+
+#: src/Admin/PartSpecs/LayerPick.php:64
+msgid "Layer image was not saved. Choose the image again."
+msgstr "L’image de calque n’a pas été enregistrée. Choisissez l’image de nouveau."
+
+#. translators: %s: a spec's name.
+#: src/Admin/Check/FindingSentence.php:77
+#, php-format
+msgid "%s: two sources disagree. Correct the one that is wrong, or clear it."
+msgstr "%s : deux sources ne concordent pas. Corrigez celle qui est fausse, ou videz-la."
+
+#: src/Admin/Check/FindingSentence.php:87
+msgid "It names a size its maker's chart does not have. Choose another size on its Part specs, or add the size to the chart under Spec tables."
+msgstr "Elle nomme une taille absente du tableau de son fabricant. Choisissez une autre taille sous Caractéristiques de la pièce, ou ajoutez la taille au tableau sous Tableaux de caractéristiques."
+
+#. translators: 1: a spec's name. 2: a source.
+#: src/Admin/Check/FindingSentence.php:95
+#, php-format
+msgid "%1$s: %2$s holds a value that cannot be read. Correct it there."
+msgstr "%1$s : %2$s contient une valeur qui ne peut pas être lue. Corrigez-la à cet endroit."
+
+#: src/Admin/Check/FindingSentence.php:113
+msgid "Background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
+msgstr "Des tâches en arrière-plan du configurateur ont échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « Relire toutes les pièces » sur cette page."
+
+#. translators: %s: a slot's label.
+#: src/Admin/Check/FindingSentence.php:209
+#, php-format
+msgid "A preset names it for the slot \"%s\", and it is not one of that slot's parts now. Choose another on the kit's Build tab under Presets."
+msgstr "Un modèle prêt la nomme pour l’emplacement « %s », et elle ne fait plus partie des pièces de cet emplacement. Choisissez-en une autre dans l’onglet Montage de l’ensemble, sous Modèles prêts."
+
+#. translators: %s: a slot's label.
+#: src/Admin/Check/FindingSentence.php:211
+#, php-format
+msgid "A preset names it for the slot \"%s\", and it is sold out. Restock it, or choose another on the kit's Build tab under Presets."
+msgstr "Un modèle prêt la nomme pour l’emplacement « %s », et elle est en rupture de stock. Réapprovisionnez-la, ou choisissez-en une autre dans l’onglet Montage de l’ensemble, sous Modèles prêts."
+
+#. translators: %s: a slot's label.
+#: src/Admin/Check/FindingSentence.php:214
+#, php-format
+msgid "A preset names it for the slot \"%s\", and it no longer fits the preset's other parts. Choose parts that fit on the kit's Build tab under Presets."
+msgstr "Un modèle prêt la nomme pour l’emplacement « %s », et elle n’est plus compatible avec les autres pièces du modèle prêt. Choisissez des pièces compatibles dans l’onglet Montage de l’ensemble, sous Modèles prêts."
