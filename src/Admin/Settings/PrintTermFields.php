@@ -49,7 +49,7 @@ final class PrintTermFields {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}>
 	 */
 	public static function described(): array {
 		return self::wholeNumbers() + self::choices() + self::typed();
@@ -58,7 +58,7 @@ final class PrintTermFields {
 	/**
 	 * The resolution and the days, each a whole number in its range.
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}>
 	 */
 	private static function wholeNumbers(): array {
 		[ $dpi_least, $dpi_most ]   = PrintSettings::WHOLE[ PrintSettings::DPI_KEY ];
@@ -95,7 +95,7 @@ final class PrintTermFields {
 	/**
 	 * White and the file's type, each chosen from a list.
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}>
 	 */
 	private static function choices(): array {
 		return array(
@@ -125,7 +125,7 @@ final class PrintTermFields {
 	/**
 	 * The bleed and the reasons, typed.
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}>
 	 */
 	private static function typed(): array {
 		return array(
@@ -140,11 +140,13 @@ final class PrintTermFields {
 				'unit'  => __( 'in', 'creative-skateboard-builder' ),
 			),
 			PrintSettings::REASONS_KEY => array(
-				'label' => __( 'Reasons to refuse a graphic', 'creative-skateboard-builder' ),
-				'type'  => 'textarea',
-				'note'  => __( 'One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin\'s own: the shopper doesn\'t own the art, it is too soft to print, or it shows something the shop doesn\'t print.', 'creative-skateboard-builder' ),
-				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin\'s own.', 'creative-skateboard-builder' ),
-				'max'   => self::REASONS_LENGTH,
+				'label'       => __( 'Reasons to refuse a graphic', 'creative-skateboard-builder' ),
+				'type'        => 'textarea',
+				// From 1.11.0 the plugin's three, listed in the note and shown in the empty field (#353, D-3274).
+				'note'        => ReasonsShown::note(),
+				'help'        => /* translators: A field's help, 140 characters at most. */ __( 'One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin\'s own.', 'creative-skateboard-builder' ),
+				'max'         => self::REASONS_LENGTH,
+				'placeholder' => ReasonsShown::lines(),
 			),
 		);
 	}

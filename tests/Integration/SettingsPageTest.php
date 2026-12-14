@@ -475,6 +475,10 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/\smaxlength="3"\s/', $dpi[0] );
 		self::assertMatchesRegularExpression( '/\sinputmode="numeric"\s/', $dpi[0] );
 		self::assertStringNotContainsString( 'maxlength="0"', $defaults );
+		// Cowork's 1.10.0 review, #353 (D-3274): with no script the empty reasons show the plugin's three, one a line.
+		self::assertSame( 1, preg_match( '/<textarea[^>]*id="cbuild-terms-graphic_refusals"[^>]*>/s', $defaults, $reasons ) );
+		self::assertStringContainsString( 'placeholder="The graphic uses art you don&#039;t own or have permission to print.' . "\n" . 'The graphic is too low in resolution to print well on the deck.' . "\n" . 'The graphic shows something the shop doesn&#039;t print."', $reasons[0] );
+		self::assertSame( 1, substr_count( $defaults, 'placeholder=' ), 'the one field with a placeholder' );
 
 		$this->terms( 'shop_manager', $printing );
 		$stored = get_option( Options::SETTINGS );

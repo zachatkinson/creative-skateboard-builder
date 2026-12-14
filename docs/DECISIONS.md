@@ -1936,6 +1936,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3271 · A second file chosen while one uploads is refused in plain words · 2026-12-14](#d-3271--a-second-file-chosen-while-one-uploads-is-refused-in-plain-words--2026-12-14)
 - [D-3272 · The editor compares a file with the shop's byte limit before it sends it · 2026-12-14](#d-3272--the-editor-compares-a-file-with-the-shops-byte-limit-before-it-sends-it--2026-12-14)
 - [D-3273 · An order's email carries the graphic as its own type, PNG or JPEG, made as the mail is sent · 2026-12-14](#d-3273--an-orders-email-carries-the-graphic-as-its-own-type-png-or-jpeg-made-as-the-mail-is-sent--2026-12-14)
+- [D-3274 · The refusal reasons' setting shows the plugin's three it falls back to · 2026-12-14](#d-3274--the-refusal-reasons-setting-shows-the-plugins-three-it-falls-back-to--2026-12-14)
 
 ## The decisions
 
@@ -27062,5 +27063,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Order\GraphicMail::attach()` carries a WebP display copy as the graphic's own type, PNG or JPEG (the type the upload was saved as, so a PNG's transparency is kept and a photo stays a JPEG), made through a new port, `Port\MailImages` (@since 1.11.0), by `Adapter\WpMailImages`: `wp_get_image_editor()` on the display copy, no more than `MailImages::SIDE`, 600 px, on its longest side (twice the largest box an email draws, 300 CSS px), saved through `EditorSave` at the display copy's quality to a file of its own in `get_temp_dir()`, read through `WP_Filesystem_Direct` (`LocalDisk`) and deleted at once, the bytes given to PHPMailer's `addStringEmbeddedImage()`. Nothing more of the shopper's art is kept, so the eraser, the purge and uninstall have nothing new to find. Where no copy can be made the WebP goes as before, and a copy kept as PNG or JPEG goes as it is. Made at send time, not at upload: no stored file, and no work for a graphic no email carries. `GraphicMail` takes the port as an optional third argument, so 1.10.0's wiring, which passes two, still builds it (`constructions.json`); it gains no constant or static method (D-1351).
 
 **Tests.** `GraphicMailPartTest::test_the_email_carries_the_graphic_in_its_own_type_where_its_display_copy_is_webp`: a PNG and a JPEG graphic, each with a 425 by 1600 WebP display copy; the part is inline, named by its `cid`, a string said to be the graphic's type, decoded as that type at 159 by 600, its name ending in the type's ending, and the folder and the temporary folder hold nothing new. Red: "the part is said to be the graphic's own type, not WebP. Failed asserting that two strings are identical", `image/webp` for `image/png`. Break: the copy always made as PNG, "and is one. Failed asserting that two strings are identical." `::test_a_display_copy_already_in_the_graphics_own_type_is_carried_as_it_is` holds the PNG copy's path as before. `GraphicBuildShownTest`'s three email tests pass unchanged.
+
+**Status:** Accepted.
+
+### D-3274 · The refusal reasons' setting shows the plugin's three it falls back to · 2026-12-14
+
+**Context.** #353, Cowork's 1.10.0 review: an empty "Reasons to refuse a graphic" keeps the plugin's three (D-2694), and any reason typed there takes the place of all three, but the field's note only paraphrased them, so a shop adding a fourth had to find their words on an order to keep them.
+
+**Decision.** A new class, `Admin\Settings\ReasonsShown` (@since 1.11.0; `PrintTermFields`, a 1.10.0 class, gains no member, D-1351), gives the field's note, which quotes the three in the screen's language through `ReviewWords::reasons()` on the default settings, joined as a list, and says a reason typed takes the place of all three; and the three one a line as the field's placeholder, in the admin kit's form (`Terms::field()` passes a term's `placeholder`) and in the no-script table (`Terms::rows()` and `templates/admin/settings-terms.php`). The placeholder shows only while the field is empty, which is exactly when the three apply; the note keeps them readable once the shop has typed its own.
+
+**Tests.** `PrintTermFieldsTest::test_the_reasons_show_the_plugins_three_that_an_empty_field_keeps` (red: "listed under the field, to copy. Failed asserting that 'One reason a line, …' contains …"; break: the placeholder not passed in `Terms::field()`, "and shown in the empty field, one a line. Failed asserting that null is identical to …"). `SettingsPageTest::test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields` holds the no-script textarea's placeholder and that no other term has one.
 
 **Status:** Accepted.
