@@ -21,15 +21,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final readonly class ReindexState {
 
-	public const ROWS      = 'rows';
-	public const CATALOGUE = 'catalogue';
-	public const DONE      = 'done';
-	public const FAILED    = 'failed';
+	public const string ROWS      = 'rows';
+	public const string CATALOGUE = 'catalogue';
+	public const string DONE      = 'done';
+	public const string FAILED    = 'failed';
 
 	/**
 	 * How many times in a row a batch may fail before the reindex stops and waits to be asked again.
 	 */
-	public const MAX_FAILURES = 5;
+	public const int MAX_FAILURES = 5;
 
 	/**
 	 * Constructor.

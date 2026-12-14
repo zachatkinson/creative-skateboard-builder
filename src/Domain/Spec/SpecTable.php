@@ -99,7 +99,7 @@ final readonly class SpecTable {
 	 * @param string $size The size's name.
 	 */
 	private static function number( string $size ): ?string {
-		if ( 1 !== preg_match( '/^(\d+)(?:\.(\d+))?$/', $size, $digits ) ) {
+		if ( 1 !== preg_match( '/\A(\d+)(?:\.(\d+))?\z/', $size, $digits ) ) {
 			return null;
 		}
 		return ltrim( $digits[1], '0' ) . '.' . rtrim( $digits[2] ?? '', '0' );

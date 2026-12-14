@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use WC_Product;
@@ -43,7 +44,7 @@ final class Cards {
 	/**
 	 * The board's views that include the 3D view, as the admin kit names them for a field shown only with it (D-690).
 	 */
-	public const SOLID = array( '3d', 'both' );
+	public const SOLID = array( BoardView::Solid->value, BoardView::Both->value );
 
 	/**
 	 * The width guide's section, which is kept in the settings document (1.2.0, #114, D-354): its name after the prefix

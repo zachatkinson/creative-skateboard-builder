@@ -81,7 +81,7 @@ final readonly class GraphicSettings {
 		$wrong  = array();
 		foreach ( self::RANGES as $key => [ $least, $most ] ) {
 			$typed = $sent[ $key ] ?? null;
-			$value = null === $typed ? $stored->values[ $key ] : self::number( $typed, $least, $most );
+			$value = null === $typed ? $stored->values[ $key ] : TypedWhole::within( $typed, $least, $most );
 			if ( null === $value ) {
 				$wrong[ $key ] = $key . self::INVALID;
 				continue;
@@ -109,16 +109,5 @@ final readonly class GraphicSettings {
 			}
 		}
 		return null;
-	}
-
-	/**
-	 * Typed digits as a whole number in its range, or null.
-	 *
-	 * @param string $typed What was typed.
-	 * @param int    $least The least it may be.
-	 * @param int    $most  The most it may be.
-	 */
-	private static function number( string $typed, int $least, int $most ): ?int {
-		return TypedWhole::within( $typed, $least, $most );
 	}
 }

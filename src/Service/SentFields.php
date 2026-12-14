@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
@@ -109,7 +110,9 @@ final class SentFields {
 	 * @param string $text What was typed.
 	 */
 	public static function id( string $text ): ?int {
-		return 1 === preg_match( '/\A[1-9]\d{0,17}\z/', $text ) ? (int) $text : null;
+		// `Domain\Kit\PostId`'s rule, its one home (the 1.11.0 audit's ALL-C-2).
+		$id = PostId::of( $text );
+		return $id > 0 ? $id : null;
 	}
 
 	/**

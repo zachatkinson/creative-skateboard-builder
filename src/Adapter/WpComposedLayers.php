@@ -52,7 +52,7 @@ final class WpComposedLayers implements ComposedLayers {
 		 * @param string $purpose  The picture's use: `cart`, `share` or `email`, or from 1.4.0 `3d`, the 3D view's textures.
 		 */
 		$answer = apply_filters( 'cbuild_composed_layer', self::AS_IS, $part, $slot, $kit, $purpose );
-		// Handed on as it is: `ComposedPictures::answer()` alone reads it, and draws any other answer as it is.
+		// Handed on as it is: `BuildDrawings::answer()` alone reads it, and draws any other answer as it is.
 		return is_string( $answer ) ? $answer : self::AS_IS;
 	}
 }

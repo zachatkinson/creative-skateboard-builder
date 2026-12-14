@@ -186,11 +186,7 @@ final class LayerColumn {
 			return array(
 				SpecImport::KEEP_LAYER,
 				array_map(
-					static fn( array $problem ): array => array(
-						'key'  => SpecSheet::LAYER,
-						'code' => $problem['code'],
-						'text' => $problem['text'],
-					),
+					static fn( array $problem ): array => ImportProblem::of( SpecSheet::LAYER, $problem['code'], $problem['text'] ),
 					$wrong
 				),
 			);

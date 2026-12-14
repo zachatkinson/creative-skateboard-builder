@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\CardIntros;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\CardTitles;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fresh;
@@ -24,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PostedTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\NamedProducts;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\NamedTerms;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
@@ -285,6 +287,9 @@ final class BuildTab {
 		$known       = array_column( Cards::rows( $stored[ Codes::SLOTS ] ?? null, 'slots' ), 'key' );
 		// Every product the Slots and Presets cards name, read together before they draw (ALL-A-2, D-2970).
 		_prime_post_caches( NamedProducts::ids( $shown[ Codes::SLOTS ], $shown[ Codes::PRESETS ] ), true, true );
+		// And every term the Slots card names: a slot's one category, brand or value no longer asks a query of its own
+		// (the 1.11.0 audit's ALL-A-6, D-3313).
+		_prime_term_caches( NamedTerms::ids( $shown[ Codes::SLOTS ] ) );
 
 		$sections = array();
 		foreach ( $this->groups( $shown, $known, $product->get_id(), new Fields( $errors ) ) as $name => $section ) {
@@ -356,42 +361,42 @@ final class BuildTab {
 		return array(
 			Codes::SLOTS    => array(
 				CardTitles::of( Codes::SLOTS ),
-				__( 'The parts a build is made of, in the order the builder asks for them. The deck comes first, since every other part is checked against it. What may fill a slot: a product in every category and brand named here that also has each attribute value named, and any product named itself. A slot\'s key is made when it is first saved and does not change, since builds and orders store it.', 'creative-skateboard-builder' ),
+				CardIntros::of( Codes::SLOTS ),
 				( new Slots( $fields ) )->groups( $shown[ Codes::SLOTS ], $known, Presets::naming( $shown[ Codes::PRESETS ] ), self::questions( $settings ) ),
 			),
 			Codes::RULES    => array(
 				CardTitles::of( Codes::RULES ),
-				__( 'What the builder checks before it offers a part. A rule that is off checks nothing. A measurement takes a decimal or a fraction: 0.25 or 1/4.', 'creative-skateboard-builder' ),
+				CardIntros::of( Codes::RULES ),
 				( new Rules( $fields ) )->groups( $shown[ Codes::RULES ] ),
 			),
 			Codes::PRESETS  => array(
 				CardTitles::of( Codes::PRESETS ),
-				__( 'Up to six builds a shopper can start from. Each is saved only when its parts are ones its slots take and the rules let them go together. Leave a preset\'s name and parts empty to have none.', 'creative-skateboard-builder' ),
+				CardIntros::of( Codes::PRESETS ),
 				( new Presets( $fields ) )->groups( $shown[ Codes::PRESETS ], $shown[ Codes::SLOTS ], $shown[ Codes::LAYOUT ] ),
 			),
 			Codes::ASSEMBLY => array(
 				CardTitles::of( Codes::ASSEMBLY ),
-				__( 'What the shop charges to put a build together, and what the shopper is told of it.', 'creative-skateboard-builder' ),
+				CardIntros::of( Codes::ASSEMBLY ),
 				( new Assembly( $fields ) )->groups( $shown[ Codes::ASSEMBLY ], $settings ),
 			),
 			Codes::PICTURE  => array(
 				CardTitles::of( Codes::PICTURE ),
-				__( 'How the picture of a build stacks its parts, seen from underneath with the nose up. Layer 1 is drawn first, at the bottom. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ),
+				CardIntros::of( Codes::PICTURE ),
 				( new Picture( $fields ) )->groups( $shown[ Codes::PICTURE ], $shown[ Codes::SLOTS ] ),
 			),
 			Codes::LAYOUT   => array(
 				CardTitles::of( Codes::LAYOUT ),
-				__( 'How the builder is laid out on a desktop, which search its steps use, and where shoppers find it. A phone always shows the board above the step.', 'creative-skateboard-builder' ),
+				CardIntros::of( Codes::LAYOUT ),
 				$this->layout( $fields )->groups( $shown[ Codes::LAYOUT ], $settings, $kit ),
 			),
 			Cards::GUIDE    => array(
 				WidthGuideCard::title(),
-				__( 'Under the deck step\'s question "What width do you ride?", "Not sure of your width?" opens a table of shoe sizes and the deck widths each rides.', 'creative-skateboard-builder' ),
+				CardIntros::of( Cards::GUIDE ),
 				( new WidthGuideCard( $fields ) )->groups( $settings ),
 			),
 			Cards::WHEELS   => array(
 				WheelGuideCard::title(),
-				__( 'Before the first step, "Help me choose" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ),
+				CardIntros::of( Cards::WHEELS ),
 				( new WheelGuideCard( $fields ) )->groups( $settings ),
 			),
 		);

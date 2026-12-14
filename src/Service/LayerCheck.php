@@ -32,9 +32,9 @@ final class LayerCheck {
 	/**
 	 * Why a layer image is refused, beside the domain's `LayerError`s.
 	 */
-	public const NOT_IMAGE = 'layer_not_image';
-	public const NOT_FOUND = 'layer_not_found';
-	public const AMBIGUOUS = 'layer_ambiguous';
+	public const string NOT_IMAGE = 'layer_not_image';
+	public const string NOT_FOUND = 'layer_not_found';
+	public const string AMBIGUOUS = 'layer_ambiguous';
 
 	/**
 	 * Constructor.

@@ -25,7 +25,7 @@ final class SettingsAcceptance {
 	/**
 	 * The settings' fields refused alone where wrong (D-385). The start button is a box, which is never wrong.
 	 */
-	private const OWN_FIELDS = array( 'width_guide', 'wheel_guide', 'builder_page', 'lead_days', 'slot_questions' );
+	private const array OWN_FIELDS = array( 'width_guide', 'wheel_guide', 'builder_page', 'lead_days', 'slot_questions' );
 
 	/**
 	 * Constructor.

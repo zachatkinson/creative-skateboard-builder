@@ -53,7 +53,8 @@ final class FindingPlace {
 	 */
 	public static function named( string $name, string $sku, string $link ): array {
 		return array(
-			'about' => '' === $sku ? $name : $name . ' (' . $sku . ')',
+			/* translators: 1: a part's name. 2: its SKU. */
+			'about' => '' === $sku ? $name : sprintf( _x( '%1$s (%2$s)', 'a part\'s name and its SKU', 'creative-skateboard-builder' ), $name, $sku ),
 			'name'  => $name,
 			'sku'   => $sku,
 			'link'  => $link,

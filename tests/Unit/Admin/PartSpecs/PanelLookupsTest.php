@@ -50,8 +50,8 @@ final class PanelLookupsTest extends TestCase {
 		$this->settings   = new InMemoryShopSettings();
 	}
 
-	private function lookups( ?SpecTables $charts = null ): PanelLookups {
-		return new PanelLookups( new SpecIndexer( new InMemorySpecIndex(), $this->settings, new FakeClock(), $this->fields, $this->attributes ), $charts ?? new InMemorySpecTables(), $this->kits );
+	private function lookups( ?SpecTables $charts = null, ?\CreativeBranding\SkateboardBuilder\Port\Kits $kits = null ): PanelLookups {
+		return new PanelLookups( new SpecIndexer( new InMemorySpecIndex(), $this->settings, new FakeClock(), $this->fields, $this->attributes ), $charts ?? new InMemorySpecTables(), $kits ?? $this->kits );
 	}
 
 	private static function kit(): Kit {
@@ -87,6 +87,45 @@ final class PanelLookupsTest extends TestCase {
 		self::assertSame( array(), $lookups->slots( 8 ) );
 		self::assertSame( array( array( $kit, $kit ), array( $kit, $kit ) ), $this->kits->slotsAsked );
 		self::assertSame( 1, $this->kits->read );
+	}
+
+	// The 1.11.0 audit's ALL-A-7 (D-3315): one draw asks for a part's slots about five times; the kits are asked once
+	// a part until a save.
+	public function test_a_parts_slots_are_asked_once_until_a_save(): void {
+		$kit = self::kit();
+		$this->kits->add( 9, $kit, array() );
+		$this->kits->slotsOf[7] = array( 'deck' );
+		$lookups                = $this->lookups();
+		foreach ( range( 1, 5 ) as $time ) {
+			self::assertSame( array( 'deck' ), $lookups->slots( 7 ), 'time ' . $time );
+		}
+		self::assertCount( 1, $this->kits->slotsAsked );
+		$this->kits->slotsOf[7] = array( 'grip' );
+		$lookups->forget();
+		self::assertSame( array( 'grip' ), $lookups->slots( 7 ), 'a save may move the part' );
+		self::assertCount( 2, $this->kits->slotsAsked );
+	}
+
+	public function test_each_parts_slots_are_kept_beside_the_others(): void {
+		$this->kits->add( 9, self::kit(), array() );
+		$this->kits->slotsOf[7] = array( 'deck' );
+		$this->kits->slotsOf[8] = array( 'grip' );
+		$lookups                = $this->lookups();
+		self::assertSame( array( 'deck' ), $lookups->slots( 7 ) );
+		self::assertSame( array( 'grip' ), $lookups->slots( 8 ) );
+		self::assertSame( array( 'deck' ), $lookups->slots( 7 ), 'the first part\'s still kept' );
+		self::assertCount( 2, $this->kits->slotsAsked );
+	}
+
+	public function test_kits_that_say_several_parts_slots_together_are_asked_for_the_part(): void {
+		$this->kits->add( 9, self::kit(), array() );
+		$kits           = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartSlotKits( $this->kits );
+		$kits->slots[7] = array( 'deck' );
+		$lookups        = $this->lookups( null, $kits );
+		self::assertSame( array( 'deck' ), $lookups->slots( 7 ) );
+		self::assertSame( array(), $lookups->slots( 8 ) );
+		self::assertSame( array( 'deck' ), $lookups->slots( 7 ), 'kept beside the second' );
+		self::assertSame( array( array( 'slotsOfEach', array( array( 7 ), 1 ) ), array( 'slotsOfEach', array( array( 8 ), 1 ) ) ), $kits->calls, 'a part with no siblings alone, and once' );
 	}
 
 	public function test_a_part_is_in_sets_where_a_slot_it_fits_takes_more_than_one(): void {
