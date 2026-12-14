@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use DateTimeImmutable;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Hooks\InstallHooks;
 use CreativeBranding\SkateboardBuilder\Install\Activator;
@@ -228,7 +227,8 @@ final class ActivationTest extends IntegrationTestCase {
 	// cancels it and 1.6.0 never queued one, so the sender's ID stayed until someone opened the Import screen.
 	public function test_an_import_waiting_through_a_deactivation_gets_its_expiry_again_on_activation(): void {
 		Activator::activate();
-		$read = time() - 60;
+		// From the Clock, as the plugin reads it (the 1.11.0 audit's ALL-L2-5).
+		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Clock::class )->now()->getTimestamp() - 60;
 		$this->service( \CreativeBranding\SkateboardBuilder\Port\ImportStore::class )->save( array( 'status' => 'waiting', 'at' => $read, 'by' => 1 ) );
 		as_schedule_single_action( $read + 3601, ImportExpiry::JOB, array(), \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP, true );
 		Deactivator::deactivate();
@@ -255,7 +255,7 @@ final class ActivationTest extends IntegrationTestCase {
 		Deactivator::deactivate();
 		Activator::activate();
 		self::assertSame( array(), self::pendingJobs( GraphicJobs::PURGE ), 'no graphic, no job (D-2107)' );
-		$this->service( GraphicStore::class )->add( new Graphic( str_repeat( 'd4', 16 ), 'user:1', GraphicType::Png, 1, 1, 1, new DateTimeImmutable(), 0 ) );
+		$this->service( GraphicStore::class )->add( new Graphic( str_repeat( 'd4', 16 ), 'user:1', GraphicType::Png, 1, 1, 1, $this->service( \CreativeBranding\SkateboardBuilder\Port\Clock::class )->now(), 0 ) );
 		Deactivator::deactivate();
 		self::assertSame( array(), self::pendingJobs( GraphicJobs::PURGE ), 'deactivation cancels it' );
 		Activator::activate();
@@ -266,9 +266,9 @@ final class ActivationTest extends IntegrationTestCase {
 	}
 
 	public function test_the_update_queues_the_expiry_of_an_import_1_6_0_left_waiting_at_once_when_its_hour_has_passed(): void {
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\ImportStore::class )->save( array( 'status' => 'waiting', 'at' => time() - 7200, 'by' => 1 ) );
-		as_unschedule_all_actions( ImportExpiry::JOB );
 		$now = $this->service( \CreativeBranding\SkateboardBuilder\Port\Clock::class )->now()->getTimestamp();
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\ImportStore::class )->save( array( 'status' => 'waiting', 'at' => $now - 7200, 'by' => 1 ) );
+		as_unschedule_all_actions( ImportExpiry::JOB );
 
 		( new \CreativeBranding\SkateboardBuilder\Install\Migrations\UpkeepMigration( $this->service( \CreativeBranding\SkateboardBuilder\Install\UpkeepOwed::class ) ) )->run( \CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor::start() );
 
@@ -282,7 +282,7 @@ final class ActivationTest extends IntegrationTestCase {
 	// Action Scheduler fails it, and 1.6.0's Site Health counts every failed action of the plugin's group.
 	public function test_the_expiry_is_filed_in_a_group_the_previous_releases_failed_count_does_not_read(): void {
 		$queue = $this->service( \CreativeBranding\SkateboardBuilder\Port\Queue::class );
-		$queue->scheduleUnique( time() + 3601, ImportExpiry::JOB );
+		$queue->scheduleUnique( $this->service( \CreativeBranding\SkateboardBuilder\Port\Clock::class )->now()->getTimestamp() + 3601, ImportExpiry::JOB );
 		$ids = as_get_scheduled_actions( array( 'hook' => ImportExpiry::JOB, 'status' => '', 'per_page' => 5 ), 'ids' );
 		self::assertCount( 1, $ids );
 		$id = (string) $ids[0];
@@ -316,9 +316,15 @@ final class ActivationTest extends IntegrationTestCase {
 		update_option( Options::DB_VERSION, MigrationRegistry::VERSION );
 		restore_current_blog();
 
-		$wpdb->last_error = '';
+		// The third site has no Action Scheduler tables, as one never loaded hasn't.
+		self::assertNull( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->get_blog_prefix( $without ) . 'actionscheduler_actions' ) ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// Every query's error, not the last one's alone: `wpdb::flush()` clears `last_error` at each query, so an error
+		// on the third site was gone by the end (the 1.11.0 audit's ALL-L2-7). `print_error()` keeps each in this list.
+		$errors = $GLOBALS['EZSQL_ERROR'] ?? array();
+		$seen   = is_array( $errors ) ? count( $errors ) : 0;
 		Deactivator::deactivate( true );
-		self::assertSame( '', $wpdb->last_error, 'a site with no Action Scheduler tables raises nothing' );
+		$errors = $GLOBALS['EZSQL_ERROR'] ?? array();
+		self::assertSame( array(), array_slice( is_array( $errors ) ? $errors : array(), $seen ), 'a site with no Action Scheduler tables raises nothing' );
 
 		self::assertSame( array(), self::pendingJobs( Options::JOB_MIGRATE ), 'the first site' );
 		self::assertNull( $repo->lockValue(), 'the first site' );
@@ -330,7 +336,6 @@ final class ActivationTest extends IntegrationTestCase {
 		} finally {
 			restore_current_blog();
 		}
-		self::assertGreaterThan( 1, $without );
 	}
 
 	public function test_deactivating_one_site_of_a_network_leaves_the_others(): void {
