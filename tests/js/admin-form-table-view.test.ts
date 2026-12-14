@@ -612,12 +612,12 @@ describe( 'the row action that asks first', () => {
 		expect( submit ).toHaveBeenCalledOnce();
 	} );
 
+	// ALL-L4-9: the same table with and without its asks, so the check can see the action where it is there.
 	it( 'is not there where the table has none', () => {
-		expect(
-			drawn( without( 'picked' ) ).props.actions.map(
-				( action ) => action.id
-			)
-		).not.toContain( 'asks' );
+		const ids = ( description: TableDescription ) =>
+			drawn( description ).props.actions.map( ( action ) => action.id );
+		expect( ids( asking ) ).toContain( 'asks' );
+		expect( ids( without( 'picked' ) ) ).not.toContain( 'asks' );
 	} );
 } );
 
