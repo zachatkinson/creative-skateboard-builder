@@ -1892,6 +1892,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3120 · The update run's browser logs in only once the login page's own focus has landed · 2026-12-13](#d-3120--the-update-runs-browser-logs-in-only-once-the-login-pages-own-focus-has-landed--2026-12-13)
 - [D-3121 · The tests' wait for an answer's pictures leaves out a picture the browser is not rendering · 2026-12-13](#d-3121--the-tests-wait-for-an-answers-pictures-leaves-out-a-picture-the-browser-is-not-rendering--2026-12-13)
 - [D-3122 · gitleaks allows the tests' made-up hex tokens · 2026-12-13](#d-3122--gitleaks-allows-the-tests-made-up-hex-tokens--2026-12-13)
+- [D-3150 · A part's first press gives a bare stage the strip its answer makes it · 2026-12-13](#d-3150--a-parts-first-press-gives-a-bare-stage-the-strip-its-answer-makes-it--2026-12-13)
 
 ## The decisions
 
@@ -26546,5 +26547,19 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** `.gitleaks.toml` extends gitleaks' default rules and allows a secret made only of the counting digits, forwards or backwards, repeated whole, and nothing else; gitleaks reads it from the repository's root. It is on `.distignore` and export-ignored, as every tracked dotfile is (D-346). A list of fingerprints was tried first and dropped: each new test using the value would have needed one.
 
 **Evidence.** gitleaks 8.24.3 over origin/main..HEAD: 3 findings without the file, none with it; a made-up `ghp_` token in a scratch folder is still found with it.
+
+**Status:** Accepted.
+
+### D-3150 · A part's first press gives a bare stage the strip its answer makes it · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's N5: on Kadence and Storefront at 820 by 1180, a first deck pick whose answer came 1.2 s late pushed the panel down about 210 px and the footer out of view, 0.175 on the graphic kit, 0.134 on a kit with no graphic and 0.112 on Storefront. The walkthrough took it for a theme's rule, as Twenty Twenty-Five measured nothing.
+
+**Cause, measured.** No theme rule. Stacked, a bare stage (`cbuild__stage--bare`, `!view.picture.captioned`) is `position: static` with `block-size: auto` (#82, D-303): 192 px on Kadence, 199 on Storefront, 210 on Twenty Twenty-Five, as computed before the press. The answer captions the picture, the class goes, and the stage is the sticky strip at `--cbuild-stage-height`, 34svh, 401 px on each theme: about 200 px more, laid out at the answer, after the 500 ms CLS leaves out. Twenty Twenty-Five measured 0 only because its taller page put the stage's top 75 px above the screen with the card in the middle, and the browser's scroll anchoring took the growth up; with the stage's top 12 px under the screen's, Twenty Twenty-Five shifted 0.129 too (`cbuild__panel 295→486`). Phones shift as well (0.068 to 0.094), and so does Storefront at 1280, whose content is narrow enough to stack (0.018 to 0.020). D-356 measured a press-time stick at 0.000 on a phone, picked with the stage above the screen, and took it out; that reading held only there.
+
+**Decision.** At a part's press, while the picture is not captioned, `reserve()` sets `view.picture.held`, the store's, never the server's (`schema/state.json`), and the stage takes `cbuild__stage--held`: the bare rule, the turn's kept row and the root's scroll padding apply to `.cbuild__stage--bare:not(.cbuild__stage--held)` alone, so the stage is the strip from the press, the outline still in it, centred, until the answer draws the board. The press's own move is inside the 500 ms, as the editor's room is (D-3100). An answer that shows no part yet, as a refusal, keeps the room (`carry()`, whatever the step), and the next press gives it back (`roomGone()`), as the other held rooms do (D-2213). Leaving a slot empty holds nothing, as its answer shows no part. The page before any press is unchanged: a bare stage still scrolls with the page at its outline's height (#82).
+
+**Not chosen.** A stage at the strip's height from the first paint: it takes back the third of a phone's screen #82 freed for a shopper who has picked nothing, as D-356 said.
+
+**Tests.** Red, builder.spec.ts "a first deck’s answer a second late moves nothing on kadence, the stage in view" (and on storefront and twentytwentyfive; each kit, with no graphic and with one, the stage's top 12 px under the screen's): chromium-tablet "the kit with no graphic's layout shift on kadence: 0.134 [cbuild__panel 263→472; site-footer 926→1136]", "the kit that offers a graphic's layout shift on kadence: 0.147"; failing on chromium-tablet and -phone for all three themes and chromium-desktop for Storefront. Green on all nine. Break: the `holdStage()` call taken out of `reserve()`, and chromium-tablet on Kadence failed again with 0.134 and 0.147. `held-room.test.ts`'s "the stage’s room" holds the press, the carry and the give-back.
 
 **Status:** Accepted.

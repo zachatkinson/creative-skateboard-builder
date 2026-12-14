@@ -40,7 +40,7 @@
 
 /* Without the script, a stage that scrolls with the page has nothing to keep focus clear of (#82). */
 @include cbuild-at(stacked-screen) {
-	:root:has(.cbuild .cbuild__stage--bare) {
+	:root:has(.cbuild .cbuild__stage--bare:not(.cbuild__stage--held)) {
 		scroll-padding-block-start: calc(
 			var(--cbuild-stage-size, 0px) + 0.5rem
 		);

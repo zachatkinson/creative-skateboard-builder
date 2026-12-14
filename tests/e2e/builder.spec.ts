@@ -1616,7 +1616,9 @@ test.describe( 'The builder with JavaScript', () => {
 	// answer folds the widths and brings the picture in at a phone's width, so the step's end, and the bar's Next with
 	// it, move; the browser sends the click to the ancestor the press and its release share, and the store gives Next
 	// its press. The page's frames are held from the press to its release, so the release lands in that window every
-	// run, and the browser's scroll anchoring, which WebKit's older versions lack, is off.
+	// run, and the browser's scroll anchoring, which WebKit's older versions lack, is off. From 1.10.0 the stage takes
+	// its strip at the pick's press (D-3150), so the answer no longer grows it: the answer here brings a lead of a few
+	// lines above the cards, which moves the step's end as the stage did.
 	test( "moves on with a Next pressed before the pick's answer moved it and let go after", async ( {
 		page,
 	} ) => {
@@ -1628,7 +1630,21 @@ test.describe( 'The builder with JavaScript', () => {
 		} );
 		await page.route( isRoute, async ( route ) => {
 			await held;
-			await route.continue().catch( () => undefined );
+			const answer = await route.fetch().catch( () => null );
+			if ( ! answer ) {
+				await route.abort( 'failed' ).catch( () => undefined );
+				return;
+			}
+			const json = ( await answer.json() ) as {
+				view?: { step?: { hasLead?: boolean; lead?: string } };
+			};
+			if ( json.view?.step ) {
+				json.view.step.hasLead = true;
+				json.view.step.lead = 'A lead the answer brings. '.repeat( 12 );
+			}
+			await route
+				.fulfill( { response: answer, json } )
+				.catch( () => undefined );
 		} );
 		await page
 			.getByRole( 'radio', { name: 'Choose Builder test deck 8.25' } )
@@ -6987,6 +7003,86 @@ test.describe( 'Motion', () => {
 			description: measured.join( '\n' ),
 		} );
 	} );
+
+	// N5, the 1.10.0 walkthrough (D-3150): on a tablet, where the stage is a strip on top, a bare stage scrolls with the
+	// page at the height of its outline (#82, D-303), and the first pick's answer made it the sticky strip, about 200 px
+	// taller. A late answer pushed the panel and the theme's footer down: 0.134 on Kadence, 0.100 on Storefront and
+	// 0.129 on Twenty Twenty-Five, on the kit with no graphic and on the one that offers it, wherever the stage was in
+	// view. The test above had the stage above the screen on Twenty Twenty-Five, whose scroll anchoring took the growth
+	// up. Each theme here, with the stage in view as a tablet's shopper sees it over a short deck list.
+	for ( const theme of [ 'kadence', 'storefront', 'twentytwentyfive' ] ) {
+		test( `a first deck’s answer a second late moves nothing on ${ theme }, the stage in view`, async ( {
+			page,
+			context,
+			baseURL,
+		}, info ) => {
+			test.skip(
+				! info.project.name.startsWith( 'chromium' ),
+				'Only Chromium reports layout shift (the Layout Instability API).'
+			);
+			await context.addCookies( [
+				{
+					name: 'cbuild_e2e_theme',
+					value: theme,
+					url: baseURL || SITE,
+				},
+			] );
+			const builder = page.locator( '.cbuild' );
+			const kits: [ string, string ][] = [
+				[ 'the kit with no graphic', fixture().page ],
+				[ 'the kit that offers a graphic', fixture().graphic.page ],
+			];
+			const measured: string[] = [];
+			for ( const [ name, kit ] of kits ) {
+				await page.goto(
+					linkTo( { _width: '8in', step: 'deck' }, kit )
+				);
+				await expect( builder ).toHaveAttribute( 'data-ready', '' );
+				await emojiDone( page );
+				await holdAnswers( page );
+				const picked = builder.getByRole( 'radio', {
+					name: 'Choose Builder test deck 8.0',
+				} );
+				// The card in the middle of the screen, then, where the stage is above it, the stage's top a little
+				// under the screen's, so the stage is in view.
+				await picked.evaluate( ( input ) =>
+					( input.closest( 'li' ) ?? input ).scrollIntoView( {
+						block: 'center',
+					} )
+				);
+				await page.evaluate( () => {
+					const stage = document.querySelector( '.cbuild__stage' );
+					const top = stage?.getBoundingClientRect().top ?? 0;
+					window.scrollBy( 0, Math.min( 0, top - 12 ) );
+				} );
+				await watchShifts( page );
+				const from = await pageNow( page );
+				await stateAnswered( page, () => picked.check() );
+				await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
+				// The answer drawn, its pictures painted and its moves over, past the 500 ms CLS leaves out.
+				await painted( page, from, 600 );
+				const { counted, outside, said } = await shiftsSince(
+					page,
+					from
+				);
+				const all =
+					counted +
+					outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
+				measured.push( `${ name }: ${ said }` );
+				expect
+					.soft(
+						all,
+						`${ name }'s layout shift on ${ theme }: ${ said }`
+					)
+					.toBeLessThanOrEqual( 0.005 );
+				await page.unrouteAll( { behavior: 'ignoreErrors' } );
+			}
+			info.annotations.push( {
+				type: `layout shift, a first deck’s answer a second late on ${ theme }`,
+				description: measured.join( '\n' ),
+			} );
+		} );
+	}
 
 	// D-406 found the step's moment shifting with the answers held: Next pressed and its answer a second late, whether
 	// the press asked for it or took the answer asked ahead (D-355) still on its way, as a shopper who knows what they

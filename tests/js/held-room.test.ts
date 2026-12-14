@@ -274,6 +274,62 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		} );
 	} );
 
+	// N5 (D-3150): a bare stage scrolls with the page at its outline's height (#82), and the first part's answer made it
+	// the sticky strip, 200 px taller, which pushed the panel and the theme's footer down on a tablet by 0.134.
+	describe( 'the stage’s room', () => {
+		type Picture = { captioned: boolean; held?: boolean };
+		const pictured = ( captioned: boolean, slot = 'deck' ): Shown =>
+			( {
+				...viewOf( slot, [ { value: '8' } ], true ),
+				picture: { captioned },
+			} ) as unknown as Shown;
+		const pictureOf = ( view: Shown ): Picture =>
+			view.picture as unknown as Picture;
+
+		it( 'is kept at a part’s press while the stage is bare, on any step, and not where a part shows', () => {
+			const bare = pictured( false );
+			reserve( bare, '8' );
+			expect( pictureOf( bare ).held, 'bare' ).toBe( true );
+			const risers = pictured( false, 'risers' );
+			reserve( risers, '8' );
+			expect( pictureOf( risers ).held, 'another step' ).toBe( true );
+			const shown = pictured( true );
+			reserve( shown, '8' );
+			expect( pictureOf( shown ).held, 'a part shown' ).toBeUndefined();
+		} );
+
+		it( 'is not kept where the slot is left empty, whose answer shows no part, or where the view has no picture', () => {
+			const empty = pictured( false, 'risers' );
+			reserve( empty, '0' );
+			expect( pictureOf( empty ).held ).toBeUndefined();
+			const none = viewOf( 'deck', [ { value: '8' } ], true );
+			reserve( none, '8' );
+			expect( none.picture ).toBeUndefined();
+		} );
+
+		it( 'is kept through an answer that shows no part, on any step, and given back at the next press', () => {
+			const before = pictured( false );
+			reserve( before, '8' );
+			const refused = pictured( false, 'trucks' );
+			carry( before, refused );
+			expect( pictureOf( refused ).held, 'no part shown' ).toBe( true );
+			roomGone( refused );
+			expect( pictureOf( refused ).held, 'the next press' ).toBe( false );
+			// An answer that shows a part needs none, and a press that kept none keeps none.
+			const answered = pictured( true );
+			carry( before, answered );
+			expect( pictureOf( answered ).held ).toBeUndefined();
+			const kept = pictured( false );
+			carry( pictured( false ), kept );
+			expect( pictureOf( kept ).held ).toBeUndefined();
+			// Nor does a view with no picture, given back or carried to.
+			const blank = viewOf( 'deck', [] );
+			carry( before, blank );
+			roomGone( blank );
+			expect( blank.picture ).toBeUndefined();
+		} );
+	} );
+
 	it( 'keeps the change on cards that are not compact, whatever their step', () => {
 		const view = viewOf( 'deck', [ { value: '8' } ] );
 		reserve( view, '8' );

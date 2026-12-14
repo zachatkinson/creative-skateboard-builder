@@ -1029,6 +1029,10 @@ export interface CbuildState {
 			}[];
 			captioned: boolean;
 			/**
+			 * The store's, never the server's: whether a bare stage keeps the room of the stage a part shows, from the press of the first part to the next press, so the first pick's answer moves nothing on a tablet or a phone (1.10.0, N5, D-3150).
+			 */
+			held?: boolean;
+			/**
 			 * The build in a sentence, the caption's and the 3D canvas's name; from 1.9.0 it says the shopper's graphic where one is placed (the 1.9.0 audit's UX-11, D-2265).
 			 */
 			description: string;

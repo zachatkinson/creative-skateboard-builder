@@ -77,11 +77,10 @@ export const cardActions = {
 		if ( '0' === input.value ) {
 			leaveSlot( state.view );
 		}
-		// The picked card keeps a line for the swaps its answer may bring, and each card the room of its change (#228,
-		// D-2213, D-2616).
+		// The picked card keeps a line for the swaps its answer may bring, each card the room of its change (#228,
+		// D-2213, D-2616), and a bare stage the strip the answer makes it (D-3150).
 		reserve( state.view, input.value );
-		// The stylesheet settles the card picked under this mark alone, never as a page or a step is drawn. The
-		// phone's stage does not stick at this mark: it starts to stick at the answer (D-303, D-356).
+		// The stylesheet settles the card picked under this mark alone, never as a page or a step is drawn.
 		root?.setAttribute( 'data-picked', '' );
 		swap( state.view, input.value );
 		state.missing = '';
