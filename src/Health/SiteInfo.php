@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\SwitchTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
@@ -133,6 +134,11 @@ final class SiteInfo {
 			PrintSettings::DPI_KEY     => array(
 				'label' => __( 'Print resolution (DPI)', 'creative-skateboard-builder' ),
 				'value' => $print->dpi(),
+			),
+			// From 1.11.0 the floor, under the print file's resolution as the card holds it (#323, D-3182).
+			PrintFloor::KEY            => array(
+				'label' => $words[ PrintFloor::KEY ]['label'],
+				'value' => PrintFloor::of( $print ),
 			),
 			PrintSettings::LEAD_KEY    => array(
 				'label' => $words[ PrintSettings::LEAD_KEY ]['label'],

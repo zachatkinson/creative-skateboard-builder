@@ -27,7 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ArtWords {
 
 	/**
-	 * The resolution at print size and what it means.
+	 * The resolution at print size and what it means: from 1.11.0 the band first, and advice that names the editor's own
+	 * controls, not a larger image (#323, D-3182).
 	 *
 	 * @since 1.9.0
 	 *
@@ -37,11 +38,11 @@ final class ArtWords {
 		$dpi = number_format_i18n( $placed->dpi );
 		return match ( $placed->band ) {
 			/* translators: %s: dots an inch, such as 309. */
-			PrintBand::Sharp => sprintf( __( '%s DPI at print size. It will print sharp.', 'creative-skateboard-builder' ), $dpi ),
-			/* translators: %s: dots an inch, such as 210. */
-			PrintBand::Soft  => sprintf( __( '%s DPI at print size. It may print soft: make it smaller, or upload a larger image.', 'creative-skateboard-builder' ), $dpi ),
-			/* translators: %s: dots an inch, such as 120. */
-			PrintBand::Low   => sprintf( __( '%s DPI at print size. That is too low to print: make it smaller, or upload a larger image.', 'creative-skateboard-builder' ), $dpi ),
+			PrintBand::Sharp => sprintf( __( 'It will print sharp: %s DPI at print size.', 'creative-skateboard-builder' ), $dpi ),
+			/* translators: %s: dots an inch, such as 150. "Smaller" and "Fit to deck" are the editor's buttons. */
+			PrintBand::Soft  => sprintf( __( 'It may print a little soft: %s DPI at print size. Smaller or Fit to deck makes it sharper, or you can order it as it is.', 'creative-skateboard-builder' ), $dpi ),
+			/* translators: %s: dots an inch, such as 80. "Smaller" and "Fit to deck" are the editor's buttons. */
+			PrintBand::Low   => sprintf( __( 'It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller or Fit to deck.', 'creative-skateboard-builder' ), $dpi ),
 		};
 	}
 

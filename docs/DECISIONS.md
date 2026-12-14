@@ -1914,6 +1914,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3176 · A refusal paid back by hand records WooCommerce's refund only when staff mark it paid back · 2026-12-14](#d-3176--a-refusal-paid-back-by-hand-records-woocommerces-refund-only-when-staff-mark-it-paid-back--2026-12-14)
 - [D-3177 · The lanes' calls of 1.10.0 are kept, and PrintMemory asks by the turn · 2026-12-14](#d-3177--the-lanes-calls-of-1100-are-kept-and-printmemory-asks-by-the-turn--2026-12-14)
 - [D-3180 · The plugin moves to 1.11.0 on lane A's branch: the previous release's fixture is 1.10.0's, the removals wait for 1.12.0, and the release's documents are written as plans · 2026-12-14](#d-3180--the-plugin-moves-to-1110-on-lane-as-branch-the-previous-releases-fixture-is-1100s-the-removals-wait-for-1120-and-the-releases-documents-are-written-as-plans--2026-12-14)
+- [D-3181 · The covering rule keeps a placement within a micrometre and a half of covering, and its blank-edge warning names the edges and Fill to edges · 2026-12-14](#d-3181--the-covering-rule-keeps-a-placement-within-a-micrometre-and-a-half-of-covering-and-its-blank-edge-warning-names-the-edges-and-fill-to-edges--2026-12-14)
+- [D-3182 · The floor is a print setting of its own, the soft band's third box is its own key, and the advice names Smaller and Fit to deck · 2026-12-14](#d-3182--the-floor-is-a-print-setting-of-its-own-the-soft-bands-third-box-is-its-own-key-and-the-advice-names-smaller-and-fit-to-deck--2026-12-14)
+- [D-3183 · The copy past the bleed is drawn at 45 %, the art that stands out on the page standing out by 3:1 faint and from the full art · 2026-12-14](#d-3183--the-copy-past-the-bleed-is-drawn-at-45--the-art-that-stands-out-on-the-page-standing-out-by-31-faint-and-from-the-full-art--2026-12-14)
 - [D-3200 · The 3D view says when it is still, and a press waits for the builder's own word that its answer is drawn (TEST-2) · 2026-12-14](#d-3200--the-3d-view-says-when-it-is-still-and-a-press-waits-for-the-builders-own-word-that-its-answer-is-drawn-test-2--2026-12-14)
 - [D-3201 · TEST-3's nine fixed waits each wait for the moment they stood for · 2026-12-14](#d-3201--test-3s-nine-fixed-waits-each-wait-for-the-moment-they-stood-for--2026-12-14)
 - [D-3202 · One tab() for the browser tests, Option-Tab in WebKit · 2026-12-14](#d-3202--one-tab-for-the-browser-tests-option-tab-in-webkit--2026-12-14)
@@ -26821,6 +26824,47 @@ This amends D-2774's row for 21.
 - **The removals wait for 1.12.0.** Each of the 40 notes is "goes in 1.11.0 if 1.10.0's list no longer names it" or alike. No lane of M21 does that removal work, so by D-2110's rule each member stays and its note names 1.12.0, as D-2201 moved them from 1.10.0 to 1.11.0. readme.txt's 1.11.0 entry says so.
 - **The release's documents are plans until its audit.** readme's Features gain a "from 1.11.0" bullet naming what M21 brings. SECURITY.md has a `v1.11.0` line under each of A01 to A10 naming what the check must hold, each "(planned; walked at the release audit)". A11Y.md has "What 1.11.0 draws" with the planned controls and a results row "not yet walked". BENCHMARK.md's `v1.11.0` names what changes and says its measurements are taken at the audit. No result is written before it is taken; the release audit replaces each.
 - **The rest:** the header, `CBUILD_VERSION`, `package.json`, `package-lock.json`, the block's `block.json` and readme.txt's stable tag, changelog and upgrade notice say 1.11.0; the French `.po` header's `Project-Id-Version` says 1.11.0, as A3's lane moved it (b8d2aac8); `tools/upgrade-releases.sh` lists `1.10.0:12`, the v1.10.0 tag's schema.
+
+**Status:** Accepted.
+
+### D-3181 · The covering rule keeps a placement within a micrometre and a half of covering, and its blank-edge warning names the edges and Fill to edges · 2026-12-14
+
+**Context.** #343 and D-3172. D-3172 left the lane to say what the rule keeps when a placement is sent where the graphic does not cover the deck, and what the warning is where it can't. The legend's bleed line, "Fill to it so no edge is left blank" (`GraphicWords::bleed()`), says what the bleed is for but not where it is left bare. `Placement` and `ArtWords` shipped in 1.10.0, so a new member goes on a new class (D-1351).
+
+**Decision.**
+
+- `Domain\Graphic\Covering::kept()` keeps the middle of a placement 1.10.0 kept, on the bleed, as it was. Past that, it keeps a placement where the graphic, read along its own turned sides, covers the bleed with its round ends. The bleed reaches `(w/2 − r)|dx| + (l/2 − r)|dy| + r` along a direction, so along each side the middle may be at most half that side less that reach. A placement that does neither goes to the nearer of the covering place nearest it and the middle's old hold; where the two are as near, the hold, as 1.10.0 kept it. A graphic too small to cover the deck one way keeps the old hold. A kept middle is written whole and at most seven digits, as `Placement::PATTERN` reads it.
+- The rule reads a placement as covering within 1.5 µm. That is more than a middle written whole moves by rounding (at most 0.71 µm), so a kept placement is kept again as it is and leaves no edge bare. It is never a whole number, so a float's error never decides a placement on whole micrometres.
+- `PlacedArt::check()` keeps its 1.9.0 signature and calls the rule, so the state route, the proof, the order's line, the print file and the 3D board all draw the one placement.
+- **The blank-edge warning.** `Covering::bare()` names each edge of the bleed with a point the graphic doesn't reach: nose, tail, left rail, right rail. A rail's bare part reaches its ends' rounds, which are named with it. `Words\BareWords` says "Your graphic leaves %s blank. Fill to edges covers the whole deck.", each edge in that sentence's own context (D-2702). It is drawn under the safe area's line and announced with the resolution, as `ArtWords::safe()` is. It doesn't stop an order, as a bare edge prints as the shop prints white. Fit to deck, which fits the whole picture, leaves edges bare by design, and the line says so.
+- The test is a real pointer press, move and release of the tall fixture turned a quarter and filled. Its middle was dragged to 211,455 µm on the 8.0 in deck, past the 104,775 the old hold allowed, and the server keeps it. Red on the old hold: `Expected: "211455,0,806450,90"`, `Received: "104775,0,806450,90"`.
+
+**Status:** Accepted.
+
+### D-3182 · The floor is a print setting of its own, the soft band's third box is its own key, and the advice names Smaller and Fit to deck · 2026-12-14
+
+**Context.** #323 and D-3171: the owner's bands are 200 DPI and up sharp, from 100 to 199 ordered once the shopper confirms it may print a little soft, and under 100 refused, the floor a shop setting at most the sharp line, and the advice naming the editor's own controls, never a larger image. `PrintBand`, `PlacedArt`, `OrderRefusal`, `GraphicCheckout`, `PrintSettings` and `GraphicLineKeys` shipped in 1.10.0, so none takes a new constant or static method (D-1351), and an existing method takes only an optional trailing argument.
+
+**Decision.**
+
+- `PrintBand::SHARP` is 200 and `PrintBand::SOFT`, the floor's default, 100. `PrintBand::of()`, `PlacedArt::check()` and `OrderRefusal::of()` each take the new input as a last argument whose default is what 1.10.0 did with the new lines: the floor at 100, and the third box ticked. A floor past the sharp line reads as it, so the soft band is then empty.
+- **The floor** is `graphic_least_dpi` in `cbuild_settings`, with the other print settings in `PrintSettings::WHOLE`: a whole number from 50 to 200, 100 left out or stored wrong. Its key and least are on a new class, `Domain\Graphic\PrintFloor`. The least is 50, half the default, so a shop that wants to take softer graphics still has a floor; the owner's brief sets the most, the sharp line, and not the least, so this is the lane's call, and a shop can raise it. It sits in the printing card under the print file's resolution, labelled "Least resolution to order", as the two are different numbers. `ArtPlacing` reads it through the printing settings it already holds, so the state route, the placement route, the proof and the cart judge one band. Staff's review box still reads the default; #348 changes that line in wave 2.
+- **The third box** is `cbuild[soft]` on the plain form and `soft` in the Store API's `cbuild`, its key on a new class, `Support\GraphicSoftKey`. It is drawn only in the soft band, `view.proof.soft`, hidden and disabled otherwise, so it is neither sent nor required for a sharp graphic, with the script or without it. The server reads it only in the soft band and refuses without it as without the other two, `cbuild_graphic_unconfirmed`, so the refusal says "tick each box". A form from another site is read with all three unticked, as SEC-9 has it (D-2838). The box's words say what it confirms: "I have seen that this image may print a little soft, and I want it printed as it is."
+- **The words** say the band first, then the figure: "It will print sharp: 309 DPI at print size." The soft and low lines name Smaller and Fit to deck, the two controls that raise the figure, and the cart's refusal does the same. No advice buttons beside the line: the builder's script has 368 bytes left, and the controls are a line above.
+- The print file stays at the shop's `graphic_print_dpi`, 300 unless it sets another.
+
+**Status:** Accepted.
+
+### D-3183 · The copy past the bleed is drawn at 45 %, the art that stands out on the page standing out by 3:1 faint and from the full art · 2026-12-14
+
+**Context.** #324. The editor draws the part of the shopper's graphic past the bleed at 30 % (`.cbuild-graphic__outside`), so they see what the cut takes off. WCAG 1.4.11 asks 3:1 of what the shopper must see. The copy is the shopper's own art, so its tone is theirs; what the stylesheet sets is how faint it is over the page.
+
+**Decision.**
+
+- The browser test works the copy's tone out from the stylesheet's opacity and the page's own background, on Twenty Twenty-Five, Storefront and Kadence, each light, dark and in the demo's near-black scheme. On each, the art that stands out on the page (white on a dark one, black on a light one) must stand out faint by 3:1 or better, and be told from the full art beside it by 3:1 or better, so the copy still reads as faint.
+- Measured at 30 %, every theme failed the first: 2.11:1 on the light themes, 2.61 to 2.71:1 on the dark ones. Each light page holds black art only 2.1:1 faint, so the issue was not the dark theme's alone.
+- At 45 % the figures are 3.35:1 on the light pages and 4.37 to 4.51:1 on the dark ones, and 3.73 to 6.27:1 from the full art. 50 %, measured the same way, gives the light pages 3.98:1 but leaves the dark ones 3.22 to 3.69:1 from the full art. 45 % has the larger least margin of the two, 3.35:1 against 3.22:1.
+- Art the same tone as the page, black on a dark one, shows no more faint than it does full. That is the art against the page, not the copy; the cut line and the bleed's guides mark the edge on any art (D-2413).
 
 **Status:** Accepted.
 

@@ -30,6 +30,7 @@ export interface AddItem {
 		replace?: string;
 		proof?: boolean;
 		rights?: boolean;
+		soft?: boolean;
 	};
 }
 
@@ -38,6 +39,12 @@ export interface AddItem {
  * (`Domain\Kit\KeyPattern`), so the script holds no copy of the rule (JS-2, D-2023).
  */
 const PICK = /^cbuild\[picks\]\[([^\]]+)\]$/;
+
+/**
+ * A confirmation of the shopper's own graphic: from 1.10.0 the proof and the rights (A3, D-2204), from 1.11.0 that one
+ * that may print a little soft is wanted as it is (#323, D-3171).
+ */
+const SAID = /^cbuild\[(proof|rights|soft)\]$/;
 
 /**
  * The review form's fields as the Store API takes them: the kit, and under `cbuild` the picks, assembly where the
@@ -57,10 +64,13 @@ export function body( fields: Iterable< [ string, string ] > ): AddItem {
 			item.cbuild.assembly = '1' === value;
 		} else if ( 'cbuild[replace]' === name ) {
 			item.cbuild.replace = value;
-		} else if ( 'cbuild[proof]' === name || 'cbuild[rights]' === name ) {
-			// From 1.10.0 the confirmations of the shopper's own graphic (A3, D-2204), ticked or not sent at all.
-			item.cbuild[ 'cbuild[proof]' === name ? 'proof' : 'rights' ] =
-				'1' === value;
+		} else {
+			// The confirmations, ticked or not sent at all.
+			const said = SAID.exec( name )?.[ 1 ] as
+				'proof' | 'rights' | 'soft' | undefined;
+			if ( said ) {
+				item.cbuild[ said ] = '1' === value;
+			}
 		}
 	}
 	return item;

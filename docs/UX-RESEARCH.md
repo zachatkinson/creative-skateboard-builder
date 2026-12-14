@@ -166,7 +166,7 @@ Uploading a graphic changes what Skatehouse makes as well as how it sells, so it
 ### What the builder checks
 
 - JPEG and PNG only. Every file is re-saved on the server, which strips anything hidden in it; anything else is refused with the reason. No SVG or PDF, since they can carry scripts.
-- The resolution at print size, live as the shopper zooms. 300 or more passes; 150 to 299 warns that it may print soft; under 150 can't be ordered.
+- The resolution at print size, live as the shopper zooms. 300 or more passes; 150 to 299 warns that it may print soft; under 150 can't be ordered. From 1.11.0 the owner's bands replace these (#323, D-3171): 200 or more passes; from the shop's floor, 100 unless it sets another, to 199 may be ordered once the shopper confirms it may print a little soft; under the floor can't be ordered. The print file stays at 300.
 - The cut line, bleed, safe area and truck holes, drawn over the graphic.
 - Place, scale and rotate by buttons as well as by dragging, plus Fit to deck and Fill to edges.
 - A new width redraws the template and checks again.

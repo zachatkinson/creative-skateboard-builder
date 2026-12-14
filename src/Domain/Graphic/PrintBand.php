@@ -11,38 +11,40 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
 /**
  * The resolution at print size, in the bands `docs/UX-RESEARCH.md` sets from the printers' specs (spec: The editor
- * (A2); D-2079): 300 DPI or more passes, 150 to 299 may print soft, and under 150 can't be ordered.
+ * (A2); D-2079): from 1.11.0, 200 DPI or more passes, from the shop's floor to 199 may print a little soft and is ordered
+ * once the shopper confirms it, and under the floor can't be ordered (#323, D-3171, D-3182). Until 1.11.0 the lines
+ * were 300 and 150.
  *
  * @since 1.9.0
  */
 enum PrintBand: string {
 
 	/**
-	 * The fewest dots an inch that pass.
+	 * The fewest dots an inch that pass: 200 from 1.11.0, 300 before (D-3171).
 	 *
 	 * @since 1.9.0
 	 */
-	public const int SHARP = 300;
+	public const int SHARP = 200;
 
 	/**
-	 * The fewest that may be ordered.
+	 * The fewest that may be ordered unless the shop sets another floor: 100 from 1.11.0, 150 before (D-3171).
 	 *
 	 * @since 1.9.0
 	 */
-	public const int SOFT = 150;
+	public const int SOFT = 100;
 
 	/**
-	 * 300 DPI or more.
+	 * 200 DPI or more.
 	 */
 	case Sharp = 'sharp';
 
 	/**
-	 * 150 to 299: it may print soft.
+	 * From the floor to 199: it may print a little soft, and is ordered once the shopper confirms it.
 	 */
 	case Soft = 'soft';
 
 	/**
-	 * Under 150: it can't be ordered.
+	 * Under the floor: it can't be ordered.
 	 */
 	case Low = 'low';
 
@@ -51,13 +53,15 @@ enum PrintBand: string {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param int $dpi Dots an inch at print size.
+	 * @param int $dpi   Dots an inch at print size.
+	 * @param int $floor From 1.11.0, the fewest the shop takes, its `graphic_least_dpi`; one past the sharp line is
+	 *                   read as it. `SOFT` unless given.
 	 */
-	public static function of( int $dpi ): self {
+	public static function of( int $dpi, int $floor = self::SOFT ): self {
 		if ( $dpi >= self::SHARP ) {
 			return self::Sharp;
 		}
-		return $dpi >= self::SOFT ? self::Soft : self::Low;
+		return $dpi >= $floor ? self::Soft : self::Low;
 	}
 
 	/**

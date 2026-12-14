@@ -45,6 +45,9 @@ final class GraphicCheckoutTest extends CartTestCase {
 	/** A graphic too small to print on a deck: 100 by 400 pixels. */
 	private const SOFT = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
+	/** From 1.11.0, one in the soft band fitted to the deck: 1,300 by 5,000 pixels, about 150 DPI (#323). */
+	private const MID = 'cccccccccccccccccccccccccccccccc';
+
 	public function set_up(): void {
 		parent::set_up();
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
@@ -56,6 +59,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$owner = GraphicOwner::session( self::VISITOR )->key;
 		$this->graphic( self::TOKEN, $owner, 2550, 9600 );
 		$this->graphic( self::SOFT, $owner, 100, 400 );
+		$this->graphic( self::MID, $owner, 1300, 5000 );
 		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
 		WC()->payment_gateways()->init();
 	}
@@ -84,9 +88,11 @@ final class GraphicCheckoutTest extends CartTestCase {
 			array(
 				'proof'  => 'cbuild[proof]',
 				'rights' => 'cbuild[rights]',
+				'soft'   => 'cbuild[soft]',
 			),
 			$proof['fields']
 		);
+		self::assertFalse( $proof['soft'], 'sharp: no third box' );
 		self::assertFalse( $this->proof( 'deck' )['shown'], 'the proof is the review\'s' );
 		$this->settings( array( 'graphic_white' => 'white', 'graphic_lead_days' => 0 ) );
 		$proof = $this->proof();
@@ -98,11 +104,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 	public function test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed(): void {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		foreach ( array( array(), array( 'proof' => true ), array( 'rights' => true ), array( 'proof' => false, 'rights' => true ) ) as $ticked ) {
-			$answer = $this->store( $this->body( $ticked ) );
-			self::assertSame( 400, $answer->get_status() );
-			self::assertSame( 'cbuild_graphic_unconfirmed', $answer->get_data()['code'] ?? null );
-			self::assertStringContainsString( 'tick both boxes', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
-			self::assertSame( array(), self::builds() );
+			$this->unconfirmed( $ticked );
 		}
 		$added = $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) );
 		self::assertSame( 201, $added->get_status(), (string) wp_json_encode( $added->get_data() ) );
@@ -192,11 +194,61 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertArrayNotHasKey( GraphicLineKeys::CART, $this->deckLine() );
 	}
 
+	// #323 (D-3171, D-3182): from the shop's floor, 100 unless it sets another, to 199 DPI a graphic may be ordered once
+	// the shopper ticks the third box, that it may print a little soft; the server checks it, and a sharp graphic
+	// needs none. Under the floor it is refused, ticked or not.
+	public function test_a_soft_graphic_is_refused_until_the_third_box_is_ticked_and_the_shops_floor_moves_the_line(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::MID, Frame::Fit );
+		$proof = $this->proof();
+		self::assertSame( 'soft', $proof['band'] );
+		self::assertTrue( $proof['soft'], 'the third box is shown' );
+		self::assertStringStartsWith( 'It may print a little soft: ', $proof['resolution'] );
+		foreach ( array( array(), array( 'soft' => false ), array( 'proof' => true, 'rights' => true ), array( 'proof' => true, 'rights' => true, 'soft' => false ), array( 'soft' => true ) ) as $ticked ) {
+			$this->unconfirmed( $ticked );
+		}
+		$added = $this->store( $this->body( array( 'proof' => true, 'rights' => true, 'soft' => true ) ) );
+		self::assertSame( 201, $added->get_status(), (string) wp_json_encode( $added->get_data() ) );
+		self::assertSame( self::MID, $this->deckLine()[ GraphicLineKeys::CART ]['token'] );
+		self::assertLessThan( 200, $this->deckLine()[ GraphicLineKeys::CART ]['dpi'] );
+		self::assertArrayNotHasKey( 'soft', $this->deckLine()['cbuild'] ?? array(), 'the box is the request\'s, not the line\'s' );
+		WC()->cart->empty_cart();
+
+		$this->settings( array( 'graphic_least_dpi' => 199 ) );
+		$floored = $this->store( $this->body( array( 'proof' => true, 'rights' => true, 'soft' => true ) ) );
+		self::assertSame( 'cbuild_graphic_too_soft', $floored->get_data()['code'] ?? null, 'under the shop\'s floor, ticked or not' );
+		self::assertSame( 'low', $this->proof()['band'] );
+		self::assertFalse( $this->proof()['soft'] );
+		self::assertSame( array(), self::builds() );
+		$this->settings( array( 'graphic_least_dpi' => 100 ) );
+	}
+
+	public function test_the_form_without_the_script_needs_the_third_box_for_a_soft_graphic(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::MID, Frame::Fit );
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		$ticked = array(
+			'picks'  => array_map( 'strval', $this->picks() ),
+			'proof'  => '1',
+			'rights' => '1',
+		);
+		$this->form( $ticked );
+		self::assertSame( array(), self::builds() );
+		self::assertStringContainsString( 'tick each box', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
+		wc_clear_notices();
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
+		$this->form( $ticked + array( 'soft' => '1' ) );
+		self::assertSame( array(), self::builds(), 'another site\'s form confirms nothing, the third box too' );
+		wc_clear_notices();
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		$this->form( $ticked + array( 'soft' => '1' ) );
+		self::assertCount( 1, self::builds() );
+		self::assertSame( self::MID, $this->deckLine()[ GraphicLineKeys::CART ]['token'] );
+	}
+
 	public function test_the_form_without_the_script_is_refused_in_a_notice_and_added_once_ticked(): void {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$this->form( array( 'picks' => array_map( 'strval', $this->picks() ) ) );
 		self::assertSame( array(), self::builds() );
-		self::assertStringContainsString( 'tick both boxes', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
+		self::assertStringContainsString( 'tick each box', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
 		wc_clear_notices();
 		$ticked = array(
 			'picks'  => array_map( 'strval', $this->picks() ),
@@ -208,7 +260,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
 		$this->form( $ticked );
 		self::assertSame( array(), self::builds(), 'another site\'s form confirms nothing' );
-		self::assertStringContainsString( 'tick both boxes', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
+		self::assertStringContainsString( 'tick each box', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
 		wc_clear_notices();
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
 		$this->form( $ticked );
@@ -292,6 +344,19 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertNotNull( $shown );
 		self::assertIsArray( $shown['view']['proof'] ?? null );
 		return $shown['view']['proof'];
+	}
+
+	/**
+	 * The Store API refuses the usual build with the ticks given, in words, and nothing goes to the cart.
+	 *
+	 * @param array<string, bool> $ticked The confirmations.
+	 */
+	private function unconfirmed( array $ticked ): void {
+		$answer = $this->store( $this->body( $ticked ) );
+		self::assertSame( 400, $answer->get_status(), (string) wp_json_encode( $ticked ) );
+		self::assertSame( 'cbuild_graphic_unconfirmed', $answer->get_data()['code'] ?? null );
+		self::assertStringContainsString( 'tick each box', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
+		self::assertSame( array(), self::builds() );
 	}
 
 	/**
