@@ -5,3 +5,4 @@
 - An approved deck's line says the days it adds are for the shop to print the deck, where it still said they were to check it (D-3291).
 - The notice after a refusal staff pay back by hand says the refusal's sentence once: the box's line beneath it says what to do (D-3292).
 - The order's Your own graphic box says when the shopper confirmed the graphic may print a little soft, under 200 DPI (D-3293).
+- A refused deck's Build box and assembly ticket say the deck waits for the shopper to choose one of the shop's decks or order another graphic (D-3294).

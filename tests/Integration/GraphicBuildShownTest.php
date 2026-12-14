@@ -306,7 +306,8 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$deck = self::line( $order, 'deck' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ), true, true )?->toArray() );
 		$deck->save();
-		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back.';
+		// The pre-audit walkthrough's defect 15 (D-3294): and the deck waits for the shopper's choice.
+		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back. The deck waits for the shopper to choose one of the shop\'s decks or order another graphic.';
 		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
 			self::assertStringContainsString( $staff, self::words( $html ), 'the ' . $where );
 			self::assertStringNotContainsString( 'the deck refunded', self::words( $html ), 'the ' . $where );

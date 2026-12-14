@@ -1947,6 +1947,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3291 · An approved deck's line on an order not paid goes to print once the payment is received, and an approved line's days are the print's · 2026-12-14](#d-3291--an-approved-decks-line-on-an-order-not-paid-goes-to-print-once-the-payment-is-received-and-an-approved-lines-days-are-the-prints--2026-12-14)
 - [D-3292 · The notice after a refusal paid back by hand says only what was done, and the box's line says what to do · 2026-12-14](#d-3292--the-notice-after-a-refusal-paid-back-by-hand-says-only-what-was-done-and-the-boxs-line-says-what-to-do--2026-12-14)
 - [D-3293 · Staff's box says the shopper confirmed a graphic under 200 DPI may print a little soft · 2026-12-14](#d-3293--staffs-box-says-the-shopper-confirmed-a-graphic-under-200-dpi-may-print-a-little-soft--2026-12-14)
+- [D-3294 · A refused deck's Build box and assembly ticket say the deck waits for the shopper's choice · 2026-12-14](#d-3294--a-refused-decks-build-box-and-assembly-ticket-say-the-deck-waits-for-the-shoppers-choice--2026-12-14)
 
 ## The decisions
 
@@ -27235,5 +27236,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Under the sharp line, 200 DPI, the box's resolution line goes on: "The shopper confirmed it may print a little soft, and wants it printed as it is.", waiting and approved; refused, the box gives no resolution (D-3256) and so no confirmation. The line's kept resolution says it: from 1.11.0 the cart takes a graphic under the sharp line only with the box ticked, and refuses one under the floor, so no key is added. A deck ordered on 1.10.0 at 150 to 199 DPI was warned of but not asked the box; only the demo holds such orders (no outside shop runs the plugin), and it is said the same.
 
 **Tests.** `GraphicReviewTest::test_the_box_says_the_shopper_confirmed_a_graphic_that_may_print_a_little_soft`: 300 and 200 DPI say nothing, 199 and 126 say it waiting, 126 approved. Red before: "199 DPI. Failed asserting that false is identical to true." (GraphicReviewTest.php:367). Break: the band read to 200 inclusive: "200 DPI. Failed asserting that true is identical to false.".
+
+**Status:** Accepted.
+
+### D-3294 · A refused deck's Build box and assembly ticket say the deck waits for the shopper's choice · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 15. Order 186's ticket said "Refused. Paid back on December 14, 2026." and then listed the deck and "Lay the grip tape on the deck…", with no word on which deck the build goes on. The refusal email asks the shopper to choose one of the shop's decks or to order another graphic (D-3254), and the rest of the build stays sold (D-2206).
+
+**Decision.** A refused deck's line in the Build box and on the ticket (`ReviewWords::workshop()`) ends "The deck waits for the shopper to choose one of the shop's decks or order another graphic.", whether the deck was refunded, is owed by hand, paid back, or was never paid. The steps stay as they are: they hold for whichever deck the shopper chooses, and the line says to wait for it. No new member: the sentence is said inside the 1.10.0 method.
+
+**Tests.** `ReviewWordsTest::test_the_workshop_is_told_the_deck_is_custom_printed_and_where_its_review_stands`, each refused case; `GraphicBuildShownTest::test_a_refusal_the_shop_pays_back_by_hand_is_said_so_wherever_the_deck_is_named`, in the Build box and on the ticket. Red before: "Failed asserting that two strings are identical." (ReviewWordsTest.php:180). Break: the sentence said only where the deck was refunded: the same, at ReviewWordsTest.php:182, the unpaid case.
 
 **Status:** Accepted.

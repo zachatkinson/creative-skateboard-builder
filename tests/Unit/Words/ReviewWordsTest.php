@@ -171,15 +171,18 @@ final class ReviewWordsTest extends TestCase {
 	// The 1.10.0 walkthrough's D-3 (D-2818): the Build box and the assembly ticket said nothing of a deck to be printed.
 	public function test_the_workshop_is_told_the_deck_is_custom_printed_and_where_its_review_stands(): void {
 		$custom = 'The deck is custom printed with the shopper\'s own graphic. ';
+		// The pre-audit walkthrough's defect 15 (D-3294): a refused deck's ticket says the build's deck waits for the
+		// shopper's choice, as the refusal email asks them for it (D-3254).
+		$waits = ' The deck waits for the shopper to choose one of the shop\'s decks or order another graphic.';
 		self::assertSame( $custom . 'Waiting for approval. Nothing prints until you approve it.', ReviewWords::workshop( ReviewState::Pending, true, false ) );
 		self::assertSame( $custom . 'Waiting for approval. Nothing prints until you approve it.', ReviewWords::workshop( ReviewState::Pending, true, true ), 'a print file left by an earlier approval says nothing while it waits' );
 		self::assertSame( $custom . 'Approved for print. Its print file isn\'t made yet.', ReviewWords::workshop( ReviewState::Approved, true, false ) );
 		self::assertSame( $custom . 'Approved for print. Its print file is made.', ReviewWords::workshop( ReviewState::Approved, true, true ) );
-		self::assertSame( $custom . 'Refused, and the deck refunded.', ReviewWords::workshop( ReviewState::Refused, true, true ) );
-		self::assertSame( $custom . 'Refused. Nothing was refunded, as the order isn\'t paid.', ReviewWords::workshop( ReviewState::Refused, false, false ) );
+		self::assertSame( $custom . 'Refused, and the deck refunded.' . $waits, ReviewWords::workshop( ReviewState::Refused, true, true ) );
+		self::assertSame( $custom . 'Refused. Nothing was refunded, as the order isn\'t paid.' . $waits, ReviewWords::workshop( ReviewState::Refused, false, false ) );
 		// The walkthrough's D-7 (D-3133): a refund recorded but not sent, which staff pay back, as the Your own graphic box says.
-		self::assertSame( $custom . 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back.', ReviewWords::workshop( ReviewState::Refused, true, false, true ) );
-		self::assertSame( $custom . 'Refused. Paid back on 12 December 2026.', ReviewWords::workshop( ReviewState::Refused, true, false, true, '12 December 2026' ), 'the ticket says when (#331, D-3252)' );
-		self::assertSame( $custom . 'Refused, and the deck refunded.', ReviewWords::workshop( ReviewState::Refused, true, false, false ) );
+		self::assertSame( $custom . 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back.' . $waits, ReviewWords::workshop( ReviewState::Refused, true, false, true ) );
+		self::assertSame( $custom . 'Refused. Paid back on 12 December 2026.' . $waits, ReviewWords::workshop( ReviewState::Refused, true, false, true, '12 December 2026' ), 'the ticket says when (#331, D-3252)' );
+		self::assertSame( $custom . 'Refused, and the deck refunded.' . $waits, ReviewWords::workshop( ReviewState::Refused, true, false, false ) );
 	}
 }
