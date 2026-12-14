@@ -106,7 +106,7 @@ final class LayerPickTest extends TestCase {
 			array(
 				'Layer image was not saved: its corners are not transparent. Export the cut-out with a transparent background.',
 				'Layer image was not saved: "13" is not the ID of an image in the Media Library. Use the ID or the file name of an image there.',
-				'',
+				'Layer image was not saved. Choose the image again.',
 			),
 			$pick['refused']
 		);
