@@ -1946,6 +1946,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3310 · The admin's limits in words are held to their constants, and the floor's note says the soft band's top from the band · 2026-12-14](#d-3310--the-admins-limits-in-words-are-held-to-their-constants-and-the-floors-note-says-the-soft-bands-top-from-the-band--2026-12-14)
 - [D-3311 · The Catalogue check reads the fit engine's problem codes from Problem, not as literals · 2026-12-14](#d-3311--the-catalogue-check-reads-the-fit-engines-problem-codes-from-problem-not-as-literals--2026-12-14)
 - [D-3312 · The admin builds the 3D views, the Part specs groups and pairs, and the printing card's choices and bleed from the domain · 2026-12-14](#d-3312--the-admin-builds-the-3d-views-the-part-specs-groups-and-pairs-and-the-printing-cards-choices-and-bleed-from-the-domain--2026-12-14)
+- [D-3313 · The Build tab reads every term its Slots card names in one go · 2026-12-14](#d-3313--the-build-tab-reads-every-term-its-slots-card-names-in-one-go--2026-12-14)
 
 ## The decisions
 
@@ -27219,5 +27220,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Each reads its home: `BoardView::Solid->value`, `SlotKey::*`, `SpecKey::*->value`. The printing card's options come from `CHOICES` in its order through a private `offered()`, each with its words, and a choice with none yet offered under its key rather than left out. The bleed's length is the whole inches' digits of `BLEED_MOST`, a point and three decimals. The values are unchanged, so nothing a request on 1.10.0 reads moves.
 
 **Tests.** `Tests\Unit\Admin\DomainValuesTest`: a sweep of the three files for any `BoardView`, `SlotKey` or `SpecKey` value as a literal, the values read from their homes, and the printing card offering exactly `CHOICES` in words with the bleed's length from `BLEED_MOST`. Red before: `test_no_admin_file_writes_a_view_a_slot_or_a_spec_of_its_own`, "Failed asserting that two arrays are identical.". Break: `'3d'` written back in `Cards::SOLID`: the same red, `BuildTab/Cards.php: 3d`.
+
+**Status:** Accepted.
+
+### D-3313 · The Build tab reads every term its Slots card names in one go · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-6 (should-fix, plausible). `Cards::terms()` primed the term cache only for a list of two or more, and a slot's categories, brands and each attribute's values are often one term each, so each cost a `get_term()` query of its own and the tab's queries grew with its slots. The verifier noted that priming a list of one changes nothing, as one ID costs one query either way: the terms must be gathered across the slots first.
+
+**Decision.** A new `Admin\BuildTab\NamedTerms::ids()` gathers every term the slots document names, each once, whole numbers above 0 as `Cards::terms()` names them, and `BuildTab` primes them with `_prime_term_caches()` beside `NamedProducts`' products, before any card draws. A class of its own, as `Cards` is 1.9.0's (D-1351).
+
+**Tests.** `BuildTabTest::test_the_terms_every_slot_names_are_read_together_however_many_slots_name_one`: seven slots naming a category, a brand and an attribute value each ask what one slot naming one category asks, after a first draw that warms what every draw keeps in memory. Red before: "twenty-one terms ask what one asks. Failed asserting that 36 is identical to 19.". Break: the priming left out: "Failed asserting that 36 is identical to 16.". `NamedTermsTest` holds the gathering.
 
 **Status:** Accepted.
