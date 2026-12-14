@@ -63,15 +63,17 @@ final readonly class PrintSettings {
 
 	/**
 	 * Each whole number's key, with its least, its most and its default: 300 pixels an inch, as Boardpusher suggests,
-	 * and 21 days, the start of CustomSkateboards.com's three to four weeks for one to nine decks (D-2200).
+	 * and 21 days, the start of CustomSkateboards.com's three to four weeks for one to nine decks (D-2200); from 1.11.0
+	 * the floor, 100 dots an inch from 50 to the sharp line (`PrintFloor`, D-3182).
 	 *
 	 * @since 1.10.0
 	 *
 	 * @var array<string, array{0: int, 1: int, 2: int}>
 	 */
 	public const array WHOLE = array(
-		self::DPI_KEY  => array( 150, 600, 300 ),
-		self::LEAD_KEY => array( 0, 120, 21 ),
+		self::DPI_KEY   => array( 150, 600, 300 ),
+		PrintFloor::KEY => array( PrintFloor::LEAST, PrintBand::SHARP, PrintBand::SOFT ),
+		self::LEAD_KEY  => array( 0, 120, 21 ),
 	);
 
 	/**

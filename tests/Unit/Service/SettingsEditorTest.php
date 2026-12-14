@@ -302,6 +302,7 @@ final class SettingsEditorTest extends TestCase {
 		self::assertSame(
 			array(
 				'graphic_print_dpi'    => 600,
+				'graphic_least_dpi'    => 100,
 				'graphic_lead_days'    => 10,
 				'graphic_white'        => 'white',
 				'graphic_print_type'   => 'jpeg',

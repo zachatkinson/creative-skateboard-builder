@@ -50,7 +50,7 @@
 }
 
 /* Each box is a target the size of the builder's controls, its words wrapping beside it. */
-:where(.cbuild-proof__check) {
+:where(.cbuild-proof__check:not([hidden])) {
 	display: flex;
 	gap: var(--cbuild-gap-small);
 	align-items: flex-start;

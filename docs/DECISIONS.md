@@ -1915,6 +1915,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3177 · The lanes' calls of 1.10.0 are kept, and PrintMemory asks by the turn · 2026-12-14](#d-3177--the-lanes-calls-of-1100-are-kept-and-printmemory-asks-by-the-turn--2026-12-14)
 - [D-3180 · The plugin moves to 1.11.0 on lane A's branch: the previous release's fixture is 1.10.0's, the removals wait for 1.12.0, and the release's documents are written as plans · 2026-12-14](#d-3180--the-plugin-moves-to-1110-on-lane-as-branch-the-previous-releases-fixture-is-1100s-the-removals-wait-for-1120-and-the-releases-documents-are-written-as-plans--2026-12-14)
 - [D-3181 · The covering rule keeps a placement within a micrometre and a half of covering, and its blank-edge warning names the edges and Fill to edges · 2026-12-14](#d-3181--the-covering-rule-keeps-a-placement-within-a-micrometre-and-a-half-of-covering-and-its-blank-edge-warning-names-the-edges-and-fill-to-edges--2026-12-14)
+- [D-3182 · The floor is a print setting of its own, the soft band's third box is its own key, and the advice names Smaller and Fit to deck · 2026-12-14](#d-3182--the-floor-is-a-print-setting-of-its-own-the-soft-bands-third-box-is-its-own-key-and-the-advice-names-smaller-and-fit-to-deck--2026-12-14)
 
 ## The decisions
 
@@ -26818,5 +26819,19 @@ This amends D-2774's row for 21.
 - `PlacedArt::check()` keeps its 1.9.0 signature and calls the rule, so the state route, the proof, the order's line, the print file and the 3D board all draw the one placement.
 - **The blank-edge warning.** `Covering::bare()` names each edge of the bleed with a point the graphic doesn't reach: nose, tail, left rail, right rail. A rail's bare part reaches its ends' rounds, which are named with it. `Words\BareWords` says "Your graphic leaves %s blank. Fill to edges covers the whole deck.", each edge in that sentence's own context (D-2702). It is drawn under the safe area's line and announced with the resolution, as `ArtWords::safe()` is. It doesn't stop an order, as a bare edge prints as the shop prints white. Fit to deck, which fits the whole picture, leaves edges bare by design, and the line says so.
 - The test is a real pointer press, move and release of the tall fixture turned a quarter and filled. Its middle was dragged to 211,455 µm on the 8.0 in deck, past the 104,775 the old hold allowed, and the server keeps it. Red on the old hold: `Expected: "211455,0,806450,90"`, `Received: "104775,0,806450,90"`.
+
+**Status:** Accepted.
+
+### D-3182 · The floor is a print setting of its own, the soft band's third box is its own key, and the advice names Smaller and Fit to deck · 2026-12-14
+
+**Context.** #323 and D-3171: the owner's bands are 200 DPI and up sharp, from 100 to 199 ordered once the shopper confirms it may print a little soft, and under 100 refused, the floor a shop setting at most the sharp line, and the advice naming the editor's own controls, never a larger image. `PrintBand`, `PlacedArt`, `OrderRefusal`, `GraphicCheckout`, `PrintSettings` and `GraphicLineKeys` shipped in 1.10.0, so none takes a new constant or static method (D-1351), and an existing method takes only an optional trailing argument.
+
+**Decision.**
+
+- `PrintBand::SHARP` is 200 and `PrintBand::SOFT`, the floor's default, 100. `PrintBand::of()`, `PlacedArt::check()` and `OrderRefusal::of()` each take the new input as a last argument whose default is what 1.10.0 did with the new lines: the floor at 100, and the third box ticked. A floor past the sharp line reads as it, so the soft band is then empty.
+- **The floor** is `graphic_least_dpi` in `cbuild_settings`, with the other print settings in `PrintSettings::WHOLE`: a whole number from 50 to 200, 100 left out or stored wrong. Its key and least are on a new class, `Domain\Graphic\PrintFloor`. The least is 50, half the default, so a shop that wants to take softer graphics still has a floor; the owner's brief sets the most, the sharp line, and not the least, so this is the lane's call, and a shop can raise it. It sits in the printing card under the print file's resolution, labelled "Least resolution to order", as the two are different numbers. `ArtPlacing` reads it through the printing settings it already holds, so the state route, the placement route, the proof and the cart judge one band. Staff's review box still reads the default; #348 changes that line in wave 2.
+- **The third box** is `cbuild[soft]` on the plain form and `soft` in the Store API's `cbuild`, its key on a new class, `Support\GraphicSoftKey`. It is drawn only in the soft band, `view.proof.soft`, hidden and disabled otherwise, so it is neither sent nor required for a sharp graphic, with the script or without it. The server reads it only in the soft band and refuses without it as without the other two, `cbuild_graphic_unconfirmed`, so the refusal says "tick each box". A form from another site is read with all three unticked, as SEC-9 has it (D-2838). The box's words say what it confirms: "I have seen that this image may print a little soft, and I want it printed as it is."
+- **The words** say the band first, then the figure: "It will print sharp: 309 DPI at print size." The soft and low lines name Smaller and Fit to deck, the two controls that raise the figure, and the cart's refusal does the same. No advice buttons beside the line: the builder's script has 368 bytes left, and the controls are a line above.
+- The print file stays at the shop's `graphic_print_dpi`, 300 unless it sets another.
 
 **Status:** Accepted.

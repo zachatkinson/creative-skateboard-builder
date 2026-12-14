@@ -512,7 +512,7 @@ final class GraphicEditorTest extends CartTestCase {
 			)
 		);
 		self::assertGreaterThanOrEqual( 400, $answer->get_status() );
-		self::assertStringContainsString( 'tick both boxes under it', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
+		self::assertStringContainsString( 'tick each box under it', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
 		self::assertSame( array(), self::builds() );
 		$this->service( ArtPlacing::class )->remove( $this->kit );
 		$added = $this->store(

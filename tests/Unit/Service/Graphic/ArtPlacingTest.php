@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
@@ -349,6 +350,22 @@ final class ArtPlacingTest extends TestCase {
 		self::assertNotNull( $eighth );
 		self::assertSame( 215900 + 12700, $wider->size->bleed()->width );
 		self::assertSame( 215900 + 6350, $eighth->size->bleed()->width, 'the placing it came from, as it was' );
+	}
+
+	// #323 (D-3182): the band is read against the shop's floor, where it has its printing settings; 100 without.
+	public function test_the_graphic_is_checked_against_the_shops_floor_where_given(): void {
+		$terms           = new InMemoryPrintTerms();
+		$terms->settings = array( 'graphic_least_dpi' => 150 );
+		$floored         = $this->placing->withPrinting( $terms );
+		// 2,550 px over 21.25 in is 120 DPI.
+		$this->placed->keep( self::KIT, self::TOKEN, '0,0,539750,0' );
+		$held = $floored->placedOn( $this->state( self::DECK ) );
+		self::assertNotNull( $held );
+		self::assertSame( 120, $held->placed->dpi );
+		self::assertSame( PrintBand::Low, $held->placed->band, 'under the shop\'s 150' );
+		self::assertSame( PrintBand::Soft, $this->placing->placedOn( $this->state( self::DECK ) )?->placed->band, 'the placing it came from, on 100' );
+		self::assertSame( PrintBand::Low, $floored->place( self::KIT, self::DECK, self::TOKEN, new Placement( 0, 0, 539750, 0 ) )?->placed->band, 'placed by numbers' );
+		self::assertSame( PrintBand::Soft, $this->placing->withPrinting( new InMemoryPrintTerms() )->place( self::KIT, self::DECK, self::TOKEN, new Placement( 0, 0, 539750, 0 ) )?->placed->band, 'settings with no floor read as 100' );
 	}
 
 	private function state( int $deck ): State {

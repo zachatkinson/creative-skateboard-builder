@@ -67,23 +67,49 @@ final class PlacementRouteTest extends CartTestCase {
 		parent::tear_down();
 	}
 
+	// From 1.11.0 the bands are 200 and the shop's floor, 100 unless it sets another (#323, D-3171, D-3182).
 	public function test_the_server_works_out_the_resolution_of_the_placement_sent(): void {
-		// The deck is 8.5 in wide: 2,550 pixels across 8.5 in is 300 DPI.
+		// The deck is 8.5 in wide: 2,550 pixels across 8.5 in is 300 DPI, and across 12.75 in, 200.
 		$view = $this->placed( array( 'at' => '0,0,215900,0' ) );
 		self::assertSame( '0,0,215900,0', $view['at'] );
 		self::assertSame( 300, $view['dpi'] );
 		self::assertSame( 'sharp', $view['band'] );
 		self::assertTrue( $view['orderable'] );
-		self::assertSame( '300 DPI at print size. It will print sharp.', $view['resolution'] );
-		$soft = $this->placed( array( 'at' => '0,0,215901,0' ) );
-		self::assertSame( 299, $soft['dpi'] );
+		self::assertSame( 'It will print sharp: 300 DPI at print size.', $view['resolution'] );
+		self::assertSame( 'sharp', $this->placed( array( 'at' => '0,0,323850,0' ) )['band'], '200 DPI' );
+		$soft = $this->placed( array( 'at' => '0,0,323851,0' ) );
+		self::assertSame( 199, $soft['dpi'] );
 		self::assertSame( 'soft', $soft['band'] );
-		self::assertSame( '299 DPI at print size. It may print soft: make it smaller, or upload a larger image.', $soft['resolution'] );
-		$low = $this->placed( array( 'at' => '0,0,500000,0' ) );
-		self::assertSame( 129, $low['dpi'] );
+		self::assertTrue( $soft['orderable'], 'once the shopper confirms it' );
+		self::assertSame( 'It may print a little soft: 199 DPI at print size. Smaller or Fit to deck makes it sharper, or you can order it as it is.', $soft['resolution'] );
+		self::assertSame( 'soft', $this->placed( array( 'at' => '0,0,647700,0' ) )['band'], '100 DPI' );
+		$low = $this->placed( array( 'at' => '0,0,647701,0' ) );
+		self::assertSame( 99, $low['dpi'] );
 		self::assertSame( 'low', $low['band'] );
-		self::assertFalse( $low['orderable'], 'under 150 can\'t be ordered' );
-		self::assertSame( '129 DPI at print size. That is too low to print: make it smaller, or upload a larger image.', $low['resolution'] );
+		self::assertFalse( $low['orderable'], 'under 100 can\'t be ordered' );
+		self::assertSame( 'It is too low in resolution to print: 99 DPI at print size. Make it smaller with Smaller or Fit to deck.', $low['resolution'] );
+	}
+
+	public function test_the_shops_floor_moves_where_a_placement_is_too_low_to_order(): void {
+		update_option( Options::SETTINGS, array( 'graphic_least_dpi' => 150 ) );
+		// 2,550 pixels across 17 in is 150 DPI.
+		self::assertSame( array( 150, 'soft', true ), self::band( $this->placed( array( 'at' => '0,0,431800,0' ) ) ) );
+		self::assertSame( array( 149, 'low', false ), self::band( $this->placed( array( 'at' => '0,0,431801,0' ) ) ) );
+		update_option( Options::SETTINGS, array( 'graphic_least_dpi' => 200 ) );
+		self::assertSame( array( 199, 'low', false ), self::band( $this->placed( array( 'at' => '0,0,323851,0' ) ) ), 'a floor at the sharp line leaves no soft band' );
+		update_option( Options::SETTINGS, array( 'graphic_least_dpi' => 30 ) );
+		self::assertSame( array( 99, 'low', false ), self::band( $this->placed( array( 'at' => '0,0,647701,0' ) ) ), 'a floor stored out of its range reads as 100' );
+		delete_option( Options::SETTINGS );
+	}
+
+	/**
+	 * A placement's resolution, band and whether it may be ordered.
+	 *
+	 * @param array<string, mixed> $view The route's answer.
+	 * @return array{mixed, mixed, mixed}
+	 */
+	private static function band( array $view ): array {
+		return array( $view['dpi'], $view['band'], $view['orderable'] );
 	}
 
 	public function test_a_forged_placement_is_kept_on_the_deck_and_a_sent_resolution_is_never_read(): void {

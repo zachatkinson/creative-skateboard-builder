@@ -1470,6 +1470,10 @@ export interface CbuildState {
 			 */
 			band: 'sharp' | 'soft' | 'low' | '';
 			/**
+			 * From 1.11.0 (#323, D-3171): whether the graphic is in the soft band, so the third confirmation, that it may print a little soft, is shown and required.
+			 */
+			soft: boolean;
+			/**
 			 * How white prints, in words.
 			 */
 			prints: string;
@@ -1486,11 +1490,12 @@ export interface CbuildState {
 			 */
 			returns: string;
 			/**
-			 * The confirmations' field names, under the build's own `cbuild`.
+			 * The confirmations' field names, under the build's own `cbuild`; from 1.11.0 `soft`, the third's.
 			 */
 			fields: {
 				proof: string;
 				rights: string;
+				soft: string;
 			};
 		};
 		/**

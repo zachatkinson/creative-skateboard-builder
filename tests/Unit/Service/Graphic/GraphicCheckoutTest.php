@@ -85,6 +85,19 @@ final class GraphicCheckoutTest extends TestCase {
 		self::assertSame( 812800, $line->length, '32 in' );
 	}
 
+	// #323 (D-3171): a graphic in the soft band, 2,550 px over 12.75 in plus a micrometre, 199 DPI, goes with the third
+	// box ticked; a caller that sends none, as 1.10.0's did, is read as ticked.
+	public function test_a_soft_graphic_is_judged_on_the_third_box_and_one_not_sent_reads_as_ticked(): void {
+		$this->placed[ self::KIT ]['at'] = '0,0,323851,0';
+		$checkout                        = $this->checkout();
+		$placed                          = $checkout->placed( self::KIT, array( SlotKey::DECK => self::DECK ) );
+		self::assertNotNull( $placed );
+		self::assertSame( 199, $placed->placed->dpi );
+		self::assertSame( OrderRefusal::Unconfirmed, $checkout->refusal( $placed, self::DECK, true, true, false ) );
+		self::assertNull( $checkout->refusal( $placed, self::DECK, true, true, true ) );
+		self::assertNull( $checkout->refusal( $placed, self::DECK, true, true ) );
+	}
+
 	// The release audit's PERF-5 (D-3054): the cart's add worked the build out to learn it held a graphic, again to
 	// judge it and again for the deck's line. It is worked out once, and the judging and the line read what it gave.
 	public function test_the_build_is_worked_out_once_for_the_judging_and_the_line(): void {
