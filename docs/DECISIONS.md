@@ -1960,6 +1960,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3354 · One digest of the lock files, which verify.sh, full-set.sh and linux-lane.sh each keep · 2026-12-14](#d-3354--one-digest-of-the-lock-files-which-verifysh-full-setsh-and-linux-lanesh-each-keep--2026-12-14)
 - [D-3355 · The make-pot command, the JavaScript's scope and the domain's PHPUnit run are each written once · 2026-12-14](#d-3355--the-make-pot-command-the-javascripts-scope-and-the-domains-phpunit-run-are-each-written-once--2026-12-14)
 - [D-3360 · The merge drivers' functions under unit tests, and the .po driver's reader named its own · 2026-12-14](#d-3360--the-merge-drivers-functions-under-unit-tests-and-the-po-drivers-reader-named-its-own--2026-12-14)
+- [D-3361 · The changelog's assembly refuses a malformed version or date, and an [Unreleased] body under an unknown heading · 2026-12-14](#d-3361--the-changelogs-assembly-refuses-a-malformed-version-or-date-and-an-unreleased-body-under-an-unknown-heading--2026-12-14)
 
 ## The decisions
 
@@ -27388,5 +27389,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** merge-po.php's reader is `cbuild_merge_po_entries()`. `tests/Unit/Tools/MergeDriversTest.php` takes in both drivers beside i18n-lib.php and drives their functions: a .po entry changed on one side and on both, an obsolete entry kept apart, two decisions added on each side settled in number order, a number given twice left with its reason, and one twice in the merged text named. The guards' comments name that test.
 
 **Tests.** `MergeDriversTest`. Red before: "PHP Fatal error: Cannot redeclare function cbuild_po_entries() (previously declared in tools/i18n-lib.php:17) in tools/merge-po.php on line 32".
+
+**Status:** Accepted.
+
+### D-3361 · The changelog's assembly refuses a malformed version or date, and an [Unreleased] body under an unknown heading · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-12. `tools/changelog.php --assemble <version> <date>` checked only that both were given, though its usage says `<YYYY-MM-DD>`: `--assemble 1.11.0 14-12-2026` wrote a release heading no other tool reads. An existing [Unreleased] body under a heading Keep a Changelog doesn't name had its bullets turned into a preface above the known headings.
+
+**Decision.** `cbuild_changelog_refusal()` refuses a version not `x.y.z`, a date not a real day written `YYYY-MM-DD`, and an [Unreleased] body with a `###` heading the fragments' own check would refuse. The tool says why and writes nothing, the fragments kept. A body of plain text with no heading still becomes the preface, as before.
+
+**Tests.** `tests/Unit/Tools/ChangelogAssembleTest.php`, running the tool on a copy in a folder of its own. Red before: "test_a_date_written_another_way_is_refused_and_nothing_is_changed: Failed asserting that 0 is identical to 1." and the same for the unknown heading.
 
 **Status:** Accepted.
