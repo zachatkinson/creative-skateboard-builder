@@ -67,6 +67,20 @@
 }
 
 /*
+ * The layer's image keeps the size it is given on a theme that sizes every image, as the editor's two images do
+ * (D-2946). Kadence's `img{height:auto;max-width:100%}` and WooCommerce's `.woocommerce img` rule outweigh the rule
+ * above: a graphic filled to the edges, wider than the deck's box, was drawn no wider than the box with its height
+ * dropped, outside the box, and the deck showed bare wood (the 1.10.0 walkthrough's N3, D-3130). The geometry alone
+ * is held, at a class and an element more than WooCommerce's rule.
+ */
+.cbuild-board__layer--graphic > img.cbuild-board__image {
+	inline-size: var(--cbuild-layer-width);
+	block-size: var(--cbuild-layer-height);
+	max-inline-size: none;
+	max-block-size: none;
+}
+
+/*
  * The board's top (#46), the same board turned over about its length. Each layer is painted from its style, fitted
  * and centred in its box as the underside's images are: the deck maple inside its own layer image's outline, a mask;
  * the grip's sheet over that outline, cut by it; and each wheel and bolt head its own image.

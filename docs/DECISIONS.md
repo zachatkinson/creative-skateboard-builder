@@ -1892,6 +1892,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3120 · The update run's browser logs in only once the login page's own focus has landed · 2026-12-13](#d-3120--the-update-runs-browser-logs-in-only-once-the-login-pages-own-focus-has-landed--2026-12-13)
 - [D-3121 · The tests' wait for an answer's pictures leaves out a picture the browser is not rendering · 2026-12-13](#d-3121--the-tests-wait-for-an-answers-pictures-leaves-out-a-picture-the-browser-is-not-rendering--2026-12-13)
 - [D-3122 · gitleaks allows the tests' made-up hex tokens · 2026-12-13](#d-3122--gitleaks-allows-the-tests-made-up-hex-tokens--2026-12-13)
+- [D-3130 · The board picture's graphic keeps its given size on a theme that sizes every image · 2026-12-13](#d-3130--the-board-pictures-graphic-keeps-its-given-size-on-a-theme-that-sizes-every-image--2026-12-13)
 
 ## The decisions
 
@@ -26546,5 +26547,15 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** `.gitleaks.toml` extends gitleaks' default rules and allows a secret made only of the counting digits, forwards or backwards, repeated whole, and nothing else; gitleaks reads it from the repository's root. It is on `.distignore` and export-ignored, as every tracked dotfile is (D-346). A list of fingerprints was tried first and dropped: each new test using the value would have needed one.
 
 **Evidence.** gitleaks 8.24.3 over origin/main..HEAD: 3 findings without the file, none with it; a made-up `ghp_` token in a scratch folder is still found with it.
+
+**Status:** Accepted.
+
+### D-3130 · The board picture's graphic keeps its given size on a theme that sizes every image · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's N3 (blocker, the demo runs Kadence). After Fill to edges the stage's 2D board showed bare wood on Kadence and Storefront, while the editor showed the art. The board's graphic layer image (`.cbuild-board__layer--graphic > .cbuild-board__image`) is placed by `cbuild-placed-art` in a `:where()` rule at no weight. Kadence's `img{height:auto;max-width:100%}` and WooCommerce's `.woocommerce img` rule outweigh it, so a graphic wider than the deck's box was drawn no wider than the box with its height dropped, off the box: on Kadence at 1280 px 161 by 108 at -399 in a box 161 wide. D-2946 fixed the editor's two images and the proof, not this one.
+
+**Decision.** `.cbuild-board__layer--graphic > img.cbuild-board__image` holds `inline-size`, `block-size`, `max-inline-size: none` and `max-block-size: none`, at a class and an element more than WooCommerce's rule, as D-2946 holds the editor's. Only the geometry; the look stays at no weight. No `!important` (gate 34). The deck-photo variant (`.cbuild-picture__art > img`) already holds its size at two classes (D-2828).
+
+**Tests.** `graphic-editor.spec.ts` "draws the board picture's graphic at the size and place it is given on kadence, filled to the edges" and "on storefront": once the layer's width share is past 100 %, the image is laid out at the width, height and offset its percentages give against its box, within 1.5 px. Red without the rule, chromium-desktop: "the board's graphic's width: 129.719 drawn, 686.4298812919999 given" (Kadence), "122.188 drawn, 646.578329584 given" (Storefront).
 
 **Status:** Accepted.

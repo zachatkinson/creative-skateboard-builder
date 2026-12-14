@@ -926,6 +926,85 @@ test.describe( 'the graphic editor', () => {
 				}
 			}
 		} );
+
+		// The 1.10.0 walkthrough's N3 (D-3130): the board picture beside the editor lost to the same rule. Its graphic
+		// layer's image, a share of the deck's box, was drawn no wider than the box and its height dropped, so after Fill
+		// to edges it lay outside the box and the deck showed bare wood: on Kadence at 1280 px 161 by 108 at -399 in a
+		// box 161 wide. The layer's image must be drawn at the size and place its percentages give against its box.
+		test( `draws the board picture's graphic at the size and place it is given on ${ theme }, filled to the edges`, async ( {
+			page,
+			context,
+			baseURL,
+			javaScriptEnabled,
+		} ) => {
+			test.skip(
+				false === javaScriptEnabled,
+				'The controls need the script; the no-js test covers the form.'
+			);
+			await context.addCookies( [
+				{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
+			] );
+			await page.goto( deckStep() );
+			if (
+				! ( await page
+					.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+					.isVisible() )
+			) {
+				await upload( page, javaScriptEnabled );
+			}
+			await page
+				.getByRole( 'button', {
+					name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
+				} )
+				.click();
+			const layer = page.locator(
+				'.cbuild-board:not(.cbuild-board--top) .cbuild-board__layer--graphic > img'
+			);
+			// Filled, the graphic is wider than the deck's box: Fit gave it the box's width, 100%, which no rule clamps.
+			await expect
+				.poll( () =>
+					layer.evaluate( ( image: HTMLElement ) =>
+						parseFloat(
+							image.style.getPropertyValue(
+								'--cbuild-layer-width'
+							)
+						)
+					)
+				)
+				.toBeGreaterThan( 101 );
+			await expect( layer ).toBeVisible();
+			const drawn = await layer.evaluate( ( image: HTMLElement ) => {
+				const used = getComputedStyle( image );
+				const box = getComputedStyle( image.parentElement! );
+				const share = ( name: string ) =>
+					parseFloat( image.style.getPropertyValue( name ) ) / 100;
+				const wide = parseFloat( box.width );
+				const tall = parseFloat( box.height );
+				return {
+					width: parseFloat( used.width ),
+					height: parseFloat( used.height ),
+					left: parseFloat( used.left ),
+					top: parseFloat( used.top ),
+					given: {
+						width: wide * share( '--cbuild-layer-width' ),
+						height: tall * share( '--cbuild-layer-height' ),
+						left: wide * share( '--cbuild-layer-x' ),
+						top: tall * share( '--cbuild-layer-y' ),
+					},
+				};
+			} );
+			for ( const side of [
+				'width',
+				'height',
+				'left',
+				'top',
+			] as const ) {
+				expect(
+					Math.abs( drawn[ side ] - drawn.given[ side ] ),
+					`the board's graphic's ${ side }: ${ drawn[ side ] } drawn, ${ drawn.given[ side ] } given`
+				).toBeLessThanOrEqual( 1.5 );
+			}
+		} );
 	}
 
 	// #287: at 390 px, on a deck with no layer image, whose photo takes the board's place, View in 3D's lower edge sat
