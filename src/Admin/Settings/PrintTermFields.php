@@ -72,7 +72,7 @@ final class PrintTermFields {
 				'label' => __( 'Print resolution', 'creative-skateboard-builder' ),
 				'type'  => 'text',
 				/* translators: 1: the least the setting may be, such as 150. 2: the most it may be, such as 600. */
-				'note'  => sprintf( __( 'The pixels an inch of the print file, as the print supplier asks. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $dpi_least, $dpi_most ),
+				'note'  => sprintf( __( 'The pixels an inch of the print file, as the print supplier asks. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( $dpi_least ), number_format_i18n( $dpi_most ) ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'The pixels an inch of the print file, as the print supplier asks.', 'creative-skateboard-builder' ),
 				'max'   => strlen( (string) $dpi_most ),
 				'min'   => $dpi_least,
@@ -86,7 +86,7 @@ final class PrintTermFields {
 				'label' => __( 'Least resolution to order', 'creative-skateboard-builder' ),
 				'type'  => 'text',
 				/* translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200. 3: the most a graphic that may print a little soft has, such as 199. */
-				'note'  => sprintf( __( 'The fewest dots an inch a shopper\'s graphic may have at its printed size. Under it the cart refuses the graphic; from it to %3$s the shopper confirms that it may print a little soft. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $floor_least, $floor_most, $soft_most ),
+				'note'  => sprintf( __( 'The fewest dots an inch a shopper\'s graphic may have at its printed size. Under it the cart refuses the graphic; from it to %3$s the shopper confirms that it may print a little soft. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( $floor_least ), number_format_i18n( $floor_most ), $soft_most ),
 				/* translators: A field's help, 140 characters at most. %s: the most a graphic that may print a little soft has, such as 199. */
 				'help'  => sprintf( __( 'Under it the cart refuses a graphic; from it to %s the shopper confirms it may print a little soft.', 'creative-skateboard-builder' ), $soft_most ),
 				'max'   => strlen( (string) $floor_most ),
@@ -100,7 +100,7 @@ final class PrintTermFields {
 				'label' => __( 'Days a one-off deck adds', 'creative-skateboard-builder' ),
 				'type'  => 'text',
 				/* translators: 1: the least the setting may be, such as 0. 2: the most it may be, such as 120. */
-				'note'  => sprintf( __( 'Added to the build\'s lead time where the shopper puts their own graphic on the deck, for approval and printing. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $lead_least, $lead_most ),
+				'note'  => sprintf( __( 'Added to the build\'s lead time where the shopper puts their own graphic on the deck, for approval and printing. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( $lead_least ), number_format_i18n( $lead_most ) ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Added to the lead time of a build with the shopper\'s own graphic, for approval and printing.', 'creative-skateboard-builder' ),
 				'max'   => strlen( (string) $lead_most ),
 				'min'   => $lead_least,
@@ -224,7 +224,7 @@ final class PrintTermFields {
 		foreach ( PrintSettings::WHOLE as $key => [ $least, $most ] ) {
 			if ( $key . PrintSettings::INVALID === $code ) {
 				/* translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000. */
-				return sprintf( __( 'Type a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $least, $most );
+				return sprintf( __( 'Type a whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( $least ), number_format_i18n( $most ) );
 			}
 		}
 		foreach ( array_keys( PrintSettings::CHOICES ) as $key ) {

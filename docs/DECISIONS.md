@@ -1951,6 +1951,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3315 · The Part specs panel asks for a part's slots once a draw, and a page of variations together · 2026-12-14](#d-3315--the-part-specs-panel-asks-for-a-parts-slots-once-a-draw-and-a-page-of-variations-together--2026-12-14)
 - [D-3316 · The settings tab describes its terms once and draws each field from its description · 2026-12-14](#d-3316--the-settings-tab-describes-its-terms-once-and-draws-each-field-from-its-description--2026-12-14)
 - [D-3317 · The Build tab's card introductions sit beside their titles · 2026-12-14](#d-3317--the-build-tabs-card-introductions-sit-beside-their-titles--2026-12-14)
+- [D-3318 · A part's name and SKU are joined by a translatable pattern, and the printing card says its ranges as the other settings do · 2026-12-14](#d-3318--a-parts-name-and-sku-are-joined-by-a-translatable-pattern-and-the-printing-card-says-its-ranges-as-the-other-settings-do--2026-12-14)
 
 ## The decisions
 
@@ -27274,5 +27275,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new `Admin\BuildTab\CardIntros::of()` says each card's introduction by the document it edits or the guide it shows, beside `CardTitles`; `groups()` only orders the cards. A class of its own, `CardTitles` being 1.7.0's (D-1351). The words are unchanged, so the POT gains nothing; `CountsInWordsTest`'s presets case reads the new file.
 
 **Tests.** A move with no change of behaviour: `CardIntrosTest` holds each card's own introduction, and `BuildTabTest` draws the tab as before. The integration test of D-3313 now asserts each term it makes, with WordPress's message, and registers the attribute's taxonomy wherever it is missing, after one run of the class in a random order stopped with an error that three runs since did not repeat.
+
+**Status:** Accepted.
+
+### D-3318 · A part's name and SKU are joined by a translatable pattern, and the printing card says its ranges as the other settings do · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-10 and ALL-A-11 (minors). `FindingPlace::named()` joined a part's name and SKU as `$name . ' (' . $sku . ')'`, outside translation, though a language may space the brackets or order them otherwise. `PrintTermFields` wrote its three notes' ranges and its refusal with `%1$d` and `%2$d` and raw whole numbers, and its refusal was a second msgid, "Type a whole number from %1$d to %2$d.", beside `ProblemWords`' "Type a whole number from %1$s to %2$s." with `number_format_i18n()`.
+
+**Decision.** The name and SKU go through `_x( '%1$s (%2$s)', 'a part\'s name and its SKU' )` with a translator comment. The printing card's numbers go through `number_format_i18n()` into `%1$s` and `%2$s`, so its refusal is the settings' one sentence and a translator meets it once. Lane F's change to the floor's clamp message touches the same `problem()`; this change keeps to the placeholders.
+
+**Tests.** `FindingPlaceTest::test_the_name_and_its_sku_are_joined_as_the_language_writes_them` and `PrintTermFieldsTest::test_a_whole_number_out_of_its_range_is_said_in_the_settings_one_sentence`, each with a translation standing in. Red before: both "Failed asserting that two strings are identical.". Break: the name joined by concatenation again: the first red.
 
 **Status:** Accepted.

@@ -33,6 +33,17 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( FindingPlace::class )]
 final class FindingPlaceTest extends TestCase {
 
+	// The 1.11.0 audit's ALL-A-10 (D-3318): the name and its SKU are joined by a translatable pattern, as a language may
+	// order them or space the brackets otherwise.
+	public function test_the_name_and_its_sku_are_joined_as_the_language_writes_them(): void {
+		$GLOBALS['cbuild_test_translated'] = array( 'a part\'s name and its SKU' => array( '%1$s (%2$s)' => "%1\$s\u{a0}(%2\$s)" ) );
+		try {
+			self::assertSame( "Deck\u{a0}(DK-1)", FindingPlace::named( 'Deck', 'DK-1', '' )['about'] );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translated'] );
+		}
+	}
+
 	public function test_a_part_is_named_with_its_sku_in_brackets_where_it_has_one(): void {
 		self::assertSame(
 			array(
