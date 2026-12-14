@@ -83,6 +83,20 @@ final class SpecImport {
 	public const int KEEP_LAYER = -1;
 
 	/**
+	 * Reads a file into rows (D-1224).
+	 *
+	 * @var SheetReader
+	 */
+	private SheetReader $reader;
+
+	/**
+	 * Says what each row would do (D-1224).
+	 *
+	 * @var ImportPlan
+	 */
+	private ImportPlan $planner;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -110,20 +124,6 @@ final class SpecImport {
 		$this->reader  = new SheetReader( $parts, $clock );
 		$this->planner = new ImportPlan( $parts, $tables, $writer );
 	}
-
-	/**
-	 * Reads a file into rows (D-1224).
-	 *
-	 * @var SheetReader
-	 */
-	private SheetReader $reader;
-
-	/**
-	 * Says what each row would do (D-1224).
-	 *
-	 * @var ImportPlan
-	 */
-	private ImportPlan $planner;
 
 	/**
 	 * The parts' own layer images, which a batch assigns. Without them the `layer_image` column is passed over, as a
