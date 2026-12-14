@@ -73,7 +73,7 @@ final class PrivacyAnswersTest extends TestCase {
 
 	public function test_an_accounts_builds_are_exported_one_item_each_on_the_first_page(): void {
 		$first = $this->exported( 7, 1 );
-		self::assertSame( array( 'a', 'b' ), array_column( $first['data'], 'item_id' ) );
+		self::assertSame( array( 'b', 'a' ), array_column( $first['data'], 'item_id' ), 'saved at one moment, the last saved first, as the table orders them (ALL-K-4)' );
 		self::assertTrue( $first['done'] );
 		self::assertSame(
 			array(
