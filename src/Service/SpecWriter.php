@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\TextLength;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -260,7 +261,7 @@ final class SpecWriter {
 	 * @param SpecTable|null $found The table of that ID, null when there is none.
 	 */
 	private function refused( int $table, string $size, ?SpecTable $found ): ?string {
-		if ( strlen( $size ) > TableRow::MAX_SIZE ) {
+		if ( TextLength::over( $size, TableRow::MAX_SIZE ) ) {
 			return self::SIZE_LONG;
 		}
 		if ( $table <= 0 ) {

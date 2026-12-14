@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\TextLength;
 use DateTimeImmutable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -94,14 +95,14 @@ final readonly class TypedChart {
 		}
 		$code = match ( true ) {
 			'' === $size => SpecTableEditor::SIZE_MISSING,
-			strlen( $size ) > TableRow::MAX_SIZE => SpecTableEditor::SIZE_LONG,
+			TextLength::over( $size, TableRow::MAX_SIZE ) => SpecTableEditor::SIZE_LONG,
 			in_array( $size, $sizes, true ) => SpecTableEditor::SIZE_DUPLICATE,
 			default => null,
 		};
 		if ( null !== $code ) {
 			$problems[] = self::problem( $line, SpecTableEditor::SIZE, $code );
 		}
-		if ( strlen( $from ) > TableRow::MAX_SOURCE ) {
+		if ( TextLength::over( $from, TableRow::MAX_SOURCE ) ) {
 			$problems[] = self::problem( $line, SpecTableEditor::SOURCE, SpecTableEditor::SOURCE_LONG );
 		}
 		if ( '' !== $read && ! self::isDay( $read ) ) {

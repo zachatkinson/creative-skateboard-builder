@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Spec;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\TextLength;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -143,6 +144,27 @@ final class SpecTableTest extends TestCase {
 		$number = new \ReflectionMethod( SpecTable::class, 'number' );
 		self::assertSame( '8.25', $number->invoke( null, '8.25' ) );
 		self::assertNull( $number->invoke( null, "8.25\n" ) );
+	}
+
+	// The 1.11.0 audit's ALL-B-5 (D-3327): a size and a source are held to characters, as the form's maxLength and the
+	// copy count them, not to bytes, so a size in Cyrillic or Japanese the form takes is kept.
+	public function test_a_size_and_a_source_are_held_to_characters_not_bytes(): void {
+		$size = str_repeat( 'Ж', 30 );
+		self::assertSame( $size, TableRow::read( array( 'size' => $size ) )?->size, '30 letters in 60 bytes' );
+		self::assertNull( TableRow::read( array( 'size' => str_repeat( 'Ж', 41 ) ) ) );
+		$source = str_repeat( '表', 150 );
+		self::assertSame( $source, TableRow::read( array( 'size' => '8', 'source' => $source ) )?->source, '150 characters in 450 bytes' );
+		self::assertTrue( TextLength::over( str_repeat( 'é', 41 ), 40 ) );
+		self::assertFalse( TextLength::over( str_repeat( 'é', 40 ), 40 ) );
+		self::assertFalse( TextLength::over( '', 0 ) );
+		self::assertTrue( TextLength::over( "\xC3", 40 ), 'text that is not UTF-8 is never short enough' );
+		$copies = array();
+		foreach ( array( 'Domain/Spec/TableRow.php', 'Service/TypedChart.php', 'Service/SpecWriter.php' ) as $file ) {
+			if ( 1 === preg_match( '/strlen\([^)]*\)\)?\s*[<>]=?\s*(?:TableRow|self)::MAX_(?:SIZE|SOURCE)/', (string) file_get_contents( __DIR__ . '/../../../../src/' . $file ) ) ) {
+				$copies[] = $file;
+			}
+		}
+		self::assertSame( array(), $copies, 'a size or a source counted in bytes' );
 	}
 }
 

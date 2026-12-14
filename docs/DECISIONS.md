@@ -1960,6 +1960,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3324 · The floor read from settings that hold none is the band's own, and a plain size ends at the end of its text · 2026-12-14](#d-3324--the-floor-read-from-settings-that-hold-none-is-the-bands-own-and-a-plain-size-ends-at-the-end-of-its-text--2026-12-14)
 - [D-3325 · The domain imports no function it doesn't call, and UnusedImportsTest reads function imports too · 2026-12-14](#d-3325--the-domain-imports-no-function-it-doesnt-call-and-unusedimportstest-reads-function-imports-too--2026-12-14)
 - [D-3326 · A length's pixels at a density are worked out once, in whole numbers · 2026-12-14](#d-3326--a-lengths-pixels-at-a-density-are-worked-out-once-in-whole-numbers--2026-12-14)
+- [D-3327 · A chart's size and source are held to characters, not bytes · 2026-12-14](#d-3327--a-charts-size-and-source-are-held-to-characters-not-bytes--2026-12-14)
 
 ## The decisions
 
@@ -27372,6 +27373,16 @@ The builder's own script gains nothing: every signal was already there, or is th
 
 **Decision.** A new `Domain\Picture\PixelsAt::of( $length, $halves )` is `intdiv( $length * $halves + 19999, 20000 )`, which rounds up as `ceil()` did for any length of 0 or more. `LayerImage` calls it with `2 * DENSITY`, and `Renditions` with each of its `HALVES`; their private `pixels()` go, as they would only name it again (ALL-B-10). A class of its own, as both are older than 1.11.0 (D-1351).
 
-**Tests.** `PixelsAtTest`: every length up to 2 m in steps that cross each pixel's edge, at five densities, equals `ceil()` of the float. Red before: "Class "…\Domain\Picture\PixelsAt" not found". Break: the rounding up left out: "Failed asserting that 1 is identical to 0.".
+**Tests.** `PixelsAtTest`: every length up to 2 m in steps that cross each pixel's edge, at five densities, equals `ceil()` of the float. Red before: "Class "…\Domain\Picture\PixelsAt" not found". Break: the rounding up left out: "Failed asserting that 0 is identical to 1.".$
+
+**Status:** Accepted.
+
+### D-3327 · A chart's size and source are held to characters, not bytes · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-5 (minor; the verifier added `TypedChart`'s source). `TableRow::read()`, `TypedChart` and `SpecWriter` held a size to `TableRow::MAX_SIZE` and a source to `MAX_SOURCE` with `strlen()`, in bytes, while the copy says "40 characters or fewer" and the form's `maxLength` counts characters. A size of 21 to 40 Cyrillic letters, or 14 to 40 Japanese ones, passed the form and was refused or dropped. `Kit\Fields::sized()` in the same domain counts characters.
+
+**Decision.** A new `Domain\Spec\TextLength::over( $text, $most )` counts characters by a `/su` pattern, as `Fields` does, so the domain needs no mbstring, and text that is not UTF-8 is never short enough. The five checks call it. A class of its own, as `TableRow` is 0.3.0's (D-1351).
+
+**Tests.** `SpecTableTest::test_a_size_and_a_source_are_held_to_characters_not_bytes`: 30 Cyrillic letters and 150 Japanese characters are kept, 41 letters are not, and none of the three files compares `strlen()` with the two limits. Red before: "30 letters in 60 bytes. Failed asserting that null is identical to 'ЖЖЖ…'.". Break: `TableRow` counting the size with `strlen()` again: the same red.
 
 **Status:** Accepted.
