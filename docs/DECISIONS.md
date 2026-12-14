@@ -1943,6 +1943,19 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14](#d-3255--approve-for-print-stays-on-an-order-not-paid-with-a-warning-first-and-the-email-says-printing-waits-for-payment--2026-12-14)
 - [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
 - [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
+- [D-3270 · One box on the Build tab puts every feature of a kit on the shop's defaults, and the settings screen says why a kit isn't on them · 2026-12-14](#d-3270--one-box-on-the-build-tab-puts-every-feature-of-a-kit-on-the-shops-defaults-and-the-settings-screen-says-why-a-kit-isnt-on-them--2026-12-14)
+- [D-3271 · A second file chosen while one uploads is refused in plain words · 2026-12-14](#d-3271--a-second-file-chosen-while-one-uploads-is-refused-in-plain-words--2026-12-14)
+- [D-3272 · The editor compares a file with the shop's byte limit before it sends it · 2026-12-14](#d-3272--the-editor-compares-a-file-with-the-shops-byte-limit-before-it-sends-it--2026-12-14)
+- [D-3273 · An order's email carries the graphic as its own type, PNG or JPEG, made as the mail is sent · 2026-12-14](#d-3273--an-orders-email-carries-the-graphic-as-its-own-type-png-or-jpeg-made-as-the-mail-is-sent--2026-12-14)
+- [D-3274 · The refusal reasons' setting shows the plugin's three it falls back to · 2026-12-14](#d-3274--the-refusal-reasons-setting-shows-the-plugins-three-it-falls-back-to--2026-12-14)
+- [D-3275 · The graphic editor is a grid at the builder's weight, so its held room is its height on Storefront too · 2026-12-14](#d-3275--the-graphic-editor-is-a-grid-at-the-builders-weight-so-its-held-room-is-its-height-on-storefront-too--2026-12-14)
+- [D-3276 · A JPEG kept at its own quality may be a few hundred bytes larger than the one sent · 2026-12-14](#d-3276--a-jpeg-kept-at-its-own-quality-may-be-a-few-hundred-bytes-larger-than-the-one-sent--2026-12-14)
+- [D-3277 · A visual shot waits for the fonts after the page is laid out at its full height, and again while a face loads · 2026-12-14](#d-3277--a-visual-shot-waits-for-the-fonts-after-the-page-is-laid-out-at-its-full-height-and-again-while-a-face-loads--2026-12-14)
+- [D-3278 · The integration tests' eleven minors from the 1.10.0 audit, ALL-P-1 to ALL-P-11 · 2026-12-14](#d-3278--the-integration-tests-eleven-minors-from-the-1100-audit-all-p-1-to-all-p-11--2026-12-14)
+- [D-3279 · The editor's ghost check reads the editor's own ghost, and fails where none is drawn · 2026-12-14](#d-3279--the-editors-ghost-check-reads-the-editors-own-ghost-and-fails-where-none-is-drawn--2026-12-14)
+- [D-3280 · The import's running state is checked with the queue held · 2026-12-14](#d-3280--the-imports-running-state-is-checked-with-the-queue-held--2026-12-14)
+- [D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14](#d-3281--staffs-refusal-of-a-graphic-is-driven-in-a-browser-by-keyboard-with-its-notices-focus-and-axe--2026-12-14)
+- [D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14](#d-3282--a-first-decks-answer-is-checked-on-every-engine-by-where-the-themes-footer-stands--2026-12-14)
 - [D-3290 · Mark as paid back keeps its mark before WooCommerce records the refund, so the refund email says the deck is refunded · 2026-12-14](#d-3290--mark-as-paid-back-keeps-its-mark-before-woocommerce-records-the-refund-so-the-refund-email-says-the-deck-is-refunded--2026-12-14)
 - [D-3291 · An approved deck's line on an order not paid goes to print once the payment is received, and an approved line's days are the print's · 2026-12-14](#d-3291--an-approved-decks-line-on-an-order-not-paid-goes-to-print-once-the-payment-is-received-and-an-approved-lines-days-are-the-prints--2026-12-14)
 - [D-3292 · The notice after a refusal paid back by hand says only what was done, and the box's line says what to do · 2026-12-14](#d-3292--the-notice-after-a-refusal-paid-back-by-hand-says-only-what-was-done-and-the-boxs-line-says-what-to-do--2026-12-14)
@@ -27197,6 +27210,152 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **Creative Checkout** styles it in its own repository; the issue text is in lane D's handback.
 
 **Tests.** `GraphicCheckoutTest::test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the span in the classic cart's item data and in the Store API's `item_data[].display`. Red before: "the classic cart. Failed asserting that '`<dl class="variation">`…' contains '`<span class="cbuild-graphic-note">`Printed once the shop approves it.'". Break: the display left out, the same red.
+
+**Status:** Accepted.
+
+### D-3270 · One box on the Build tab puts every feature of a kit on the shop's defaults, and the settings screen says why a kit isn't on them · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, #347 (should-fix). D-2495 and D-2542 kept every kit set up before 1.10.0 on its own value for each of the twelve switches, on purpose, so no shop's builder changed on the update. On the demo that left the Kit features card reaching no kit, with no line saying so, and putting a kit on the shop's defaults took twelve lists on its Build tab.
+
+**Decision.** D-2495 and D-2542 stand: the update still writes each switch as the kit's own. The Build tab's Layout card gains one box, **Use the shop's defaults** (`cbuild_kit[settings][follow_shop]`), first in a group of its own, Kit features, with no script. It reads ticked while all twelve switches follow the shop. Ticked on a save, `Admin\BuildTab\FollowShop` (@since 1.11.0) sends every switch as Shop default before the kit's settings are drafted, whatever each list sends; unticked, the lists decide, as before. Nothing of the box is stored: the kit's `shop_switches` is what it reads. In the admin kit each of the twelve lists, in the Layout and 3D view cards, has `visibleWhen` `follow_shop` false, so it gives way to the box while it is ticked, and comes back on Shop default once the save has made it so. The Kit features card now says it sets the default for each feature a kit's Build tab sets to Shop default, and that a kit set up before these defaults keeps its own and is listed under the cards; the list's line names the box and the one-list way. A per-kit action on the settings screen, which the issue offered, is not built: the box does the same where the kit is edited, without a second form on the settings screen, and the list links to it. A class of its own, as `Layout`, `Switches` and `ShopChoice` gain no member (D-1351).
+
+**Tests.** `BuildTabFormTest::test_one_box_in_the_layout_card_puts_every_feature_on_the_shops_defaults` (first written as a class of its own, `KitFollowsShopTest`, folded in to share the tab's helpers): a kit as the update left it, two features off; the box is in the Layout card before the first feature, unticked, each list hidden while it is ticked, and drawn with no script; a save with it ticked and the lists at the kit's own values writes all twelve on `shop_switches` at the shop's values, the box not stored, and draws it ticked; a save without it puts one back as the kit's own and unticks it; a value other than `1` is not a tick. Red: "the Layout card has the box. Failed asserting that an array has the key 'follow_shop'." `SettingsPageTest::test_the_settings_screen_says_why_a_kit_is_not_on_the_defaults_and_where_to_put_it_on_them`, red: the card's old words. Break: `Save::save()` without `FollowShop::sent()`, "all twelve follow the shop. Failed asserting that two arrays are identical." `BuildTabFormTest`'s two `visibleWhen` assertions for the Trick buttons and See it at real size now name `follow_shop` too. Browser: `build-tab.spec.ts`, "Use the shop's defaults puts every feature on them in one save", with axe while ticked.
+
+**Status:** Accepted.
+
+### D-3271 · A second file chosen while one uploads is refused in plain words · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, #350. D-2254 sends one file at a time: a second press of Upload while one was on its way sent nothing. Since 1.10.0 a file uploads as it is chosen (D-2749), so the second press is a second file chosen, and it went unsent and unsaid. The issue offered three ways: cancel the first, send the second after, or disable the field while one is on its way.
+
+**Decision.** The second file is refused in words, "One image is uploading. Choose another once it is placed.", in the editor's refusal line (an alert), and not sent; the first is placed as before and its placement takes the line down. Cancelling the first would throw away an upload the shopper waited for and leave its file on the server until the purge, and sending the second after it would place two graphics in turn with one of them unseen. A disabled file field loses focus and its name to a screen reader mid-upload, and a field that cannot be chosen says nothing of why. The words are the view's (`view.graphic.busy`, from `Words\UploadBusyWords`, @since 1.11.0), as every word the builder's script says; the view is private (D-2883). The editor's chunk grows 38 B compressed with #354's check (2,291 of 5,120 B); the builder's script is 15,017 B of 15,360 B, 10 B more, its chunk's name.
+
+**Tests.** Vitest, `graphic-editor.test.ts`, "refuses a second file chosen while one is on its way, in plain words, and places the first". Red: "and is said: expected '' to be 'One image is uploading. Choose anothe…'". `BuilderShelfTest::test_the_editor_gives_its_marked_address_and_its_fallback_words_on_the_deck_step_alone` holds the three new view keys on the deck step and empty off it; red, the view without them: "Failed asserting that two arrays are identical", the words, 26214400 and the refusal expected. Browser: `graphic-editor.spec.ts`, "a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped", the first upload held by a route until the second is chosen.
+
+**Status:** Accepted.
+
+### D-3272 · The editor compares a file with the shop's byte limit before it sends it · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, #354: a 28.9 MB PNG was sent whole, about 2.5 s on a fast connection and far longer on a phone's data, and then refused 413 with "This file is over 25 MB. Save a smaller copy and upload that." The editor's lead already names the limit.
+
+**Decision.** The state route's private `view.graphic` gains `most`, the shop's byte limit (`graphic_max_mb` as `UploadLimits::$bytes` reads it, 0 off the deck step), and `over`, the route's own refusal for it (`GraphicWords::refused( UploadRefusal::Bytes )`), so the words are the server's once. The script compares `File.size` with `most` before it sends anything and says `over` at once; a file at the limit is sent. The server's check is unchanged: the browser never decides. A view without `most`, from a request begun before the update, compares with nothing and sends as before.
+
+**Tests.** Vitest, "refuses a file over the shop's limit before sending it, in the server's words": one byte over, nothing sent and `over` said; at the limit, sent. Red: "expected "vi.fn()" to not be called at all, but actually been called 1 times". Break: the size test taken out of `upload()`, the same line. The view's keys as D-3271. Browser: as D-3271, a 25 MB and 1 B file, no request sent, the alert in English or French.
+
+**Status:** Accepted.
+
+### D-3273 · An order's email carries the graphic as its own type, PNG or JPEG, made as the mail is sent · 2026-12-14
+
+**Context.** #336, from the 1.10.0 release audit's walkthrough: the order emails' inline graphic (`cid:`, D-2816) is the display copy as kept, WebP wherever the image editor writes it (D-2297), and Outlook for Windows desktop shows no WebP. Lane D changes the emails' words in the same wave, so this touches the attachment alone.
+
+**Decision.** `Order\GraphicMail::attach()` carries a WebP display copy as the graphic's own type, PNG or JPEG (the type the upload was saved as, so a PNG's transparency is kept and a photo stays a JPEG), made through a new port, `Port\MailImages` (@since 1.11.0), by `Adapter\WpMailImages`: `wp_get_image_editor()` on the display copy, no more than `MailImages::SIDE`, 600 px, on its longest side (twice the largest box an email draws, 300 CSS px), saved through `EditorSave` at the display copy's quality to a file of its own in `get_temp_dir()`, read through `WP_Filesystem_Direct` (`LocalDisk`) and deleted at once, the bytes given to PHPMailer's `addStringEmbeddedImage()`. Nothing more of the shopper's art is kept, so the eraser, the purge and uninstall have nothing new to find. Where no copy can be made the WebP goes as before, and a copy kept as PNG or JPEG goes as it is. Made at send time, not at upload: no stored file, and no work for a graphic no email carries. `GraphicMail` takes the port as an optional third argument, so 1.10.0's wiring, which passes two, still builds it (`constructions.json`); it gains no constant or static method (D-1351).
+
+**Tests.** `GraphicMailPartTest::test_the_email_carries_the_graphic_in_its_own_type_where_its_display_copy_is_webp`: a PNG and a JPEG graphic, each with a 425 by 1600 WebP display copy; the part is inline, named by its `cid`, a string said to be the graphic's type, decoded as that type at 159 by 600, its name ending in the type's ending, and the folder and the temporary folder hold nothing new. Red: "the part is said to be the graphic's own type, not WebP. Failed asserting that two strings are identical", `image/webp` for `image/png`. Break: the copy always made as PNG, "and is one. Failed asserting that two strings are identical." `::test_a_display_copy_already_in_the_graphics_own_type_is_carried_as_it_is` holds the PNG copy's path as before. `GraphicBuildShownTest`'s three email tests pass unchanged.
+
+**Status:** Accepted.
+
+### D-3274 · The refusal reasons' setting shows the plugin's three it falls back to · 2026-12-14
+
+**Context.** #353, Cowork's 1.10.0 review: an empty "Reasons to refuse a graphic" keeps the plugin's three (D-2694), and any reason typed there takes the place of all three, but the field's note only paraphrased them, so a shop adding a fourth had to find their words on an order to keep them.
+
+**Decision.** A new class, `Admin\Settings\ReasonsShown` (@since 1.11.0; `PrintTermFields`, a 1.10.0 class, gains no member, D-1351), gives the field's note, which quotes the three in the screen's language through `ReviewWords::reasons()` on the default settings, joined as a list, and says a reason typed takes the place of all three; and the three one a line as the field's placeholder, in the admin kit's form (`Terms::field()` passes a term's `placeholder`) and in the no-script table (`Terms::rows()` and `templates/admin/settings-terms.php`). The placeholder shows only while the field is empty, which is exactly when the three apply; the note keeps them readable once the shop has typed its own.
+
+**Tests.** `PrintTermFieldsTest::test_the_reasons_show_the_plugins_three_that_an_empty_field_keeps` (red: "listed under the field, to copy. Failed asserting that 'One reason a line, …' contains …"; break: the placeholder not passed in `Terms::field()`, "and shown in the empty field, one a line. Failed asserting that null is identical to …"). `SettingsPageTest::test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields` holds the no-script textarea's placeholder and that no other term has one.
+
+**Status:** Accepted.
+
+### D-3275 · The graphic editor is a grid at the builder's weight, so its held room is its height on Storefront too · 2026-12-14
+
+**Context.** #335, the 1.10.0 release audit's walk3, N5's residual: at 820 by 1180 on Storefront's graphic kit the footer rose 14 px as the deck's held answer landed. It was under the screen, so no layout shift counted it.
+
+**Cause, measured.** The room kept from the press (D-3100) is `.cbuild .cbuild-graphic--held[hidden]`, a grid. The drawn editor's grid was `:where(.cbuild-graphic)`, no weight, and Storefront's normalize rule `section { display: block }` outweighs it: there alone the drawn editor was a block, its gap gone and its pieces' margins collapsing (the upload form's 25.888 px under it), 255 px against the held room's 269. Kadence and Twenty Twenty-Five drew it as the grid, 248.875 and 246.047 px held and drawn. Holding the room as a block instead, the first thing tried, matched Storefront and broke the other two by 14 and 20 px, so the room was right and the editor wrong.
+
+**Decision.** The editor's `display: grid` moves to `.cbuild :where(.cbuild-graphic)`, one class of weight, over a theme's reset of a bare element; its gap and margin stay at no weight for a theme to restyle. The builder's `[hidden]` still outweighs it. Storefront's editor now has the gap between its pieces the other themes have had since 1.9.0. No visual baseline draws the editor.
+
+**Tests.** builder.spec.ts "a first deck’s answer a second late moves nothing on {theme}, the stage in view" now also holds the theme's footer, the last `footer` outside the builder, at its place in the page from a frame after the press to the drawn answer, as the layout shift can't under the screen. Red (chromium-desktop, -tablet and -phone): "the kit that offers a graphic's footer on storefront, from the press to the answer", 2029 expected and 2015 received at 820 by 1180 (1728 and 1714 on a desktop, 2241 and 2227 on a phone). The block room tried first: Kadence 1805 for 1819, Twenty Twenty-Five 1865 for 1885. Break: `holdStage()` holding nothing, "the kit with no graphic's footer on storefront, from the press to the answer" with its layout shift, 0.100. Green on the three Chromium widths for the three themes.
+
+**Status:** Accepted.
+
+### D-3276 · A JPEG kept at its own quality may be a few hundred bytes larger than the one sent · 2026-12-14
+
+**Context.** #332, walk2 in the 1.10.0 release audit: a JPEG at 85 is kept at 85 (D-3081) and came back 140 B larger than the upload. The owner asked for a fix only if it was small.
+
+**Decision.** Accepted and recorded, with no code. Saving a JPEG again decodes it and encodes it anew. Even at the source's quality the encoder writes its own headers, Huffman tables and segment markers (ImageMagick or libgd's, not the camera's), so the byte count moves by a little either way. D-3081 measured a 12 MP photo at 85 coming in 2,832 B smaller and a 30 MP one 56,666 B smaller, and walk2's was 140 B larger, about 0.01 % of a photo of a megabyte. Keeping the sent bytes would take a lossless path (no re-encode), which the plugin can't take: the save strips the file's metadata, its location among it (D-2100), and turns a profiled image to sRGB (D-2237). The byte cap holds the saved file whatever its size (D-2298), and `GraphicDisplayTest::test_a_jpeg_sent_at_80_is_saved_at_80_and_no_larger` already allows 2 %.
+
+**Status:** Accepted.
+
+### D-3277 · A visual shot waits for the fonts after the page is laid out at its full height, and again while a face loads · 2026-12-14
+
+**Context.** #317: Storefront dark's start shots at tablet and phone width differed in whole runs of `tools/visual.sh` (13,250 and 13,071 pixels, every word a shade off and every box in place), then passed alone. `still()` read `document.fonts.ready` once, after it grew the screen to the page's height. That promise holds the faces loading when it is read. A face the page first asks for at the next layout (Storefront loads Source Sans Pro at 300, 400, 600 and 700, each a face of its own, and a word lower on a page grown to its height can be the first to use one) is not among them, so on a loaded runner the shot could be taken with the fallback's metrics.
+
+**Decision.** `still()` reads the page's layout and lets two frames be drawn before it awaits `document.fonts.ready`, and does it again while `document.fonts.status` is still `loading`. A face the grown page needs has then been asked for before the wait. No timeout is raised and no baseline changes.
+
+**Tests.** A flake, with no red on demand: on a quiet lane every face Storefront dark's start uses was loaded at the first `ready` (probe, 14 December). The whole visual set, `bash tools/lane.sh 1 bash tools/visual.sh` on a freshly reset site, 38 of 38 passed with the change.
+
+**Status:** Accepted.
+
+### D-3278 · The integration tests' eleven minors from the 1.10.0 audit, ALL-P-1 to ALL-P-11 · 2026-12-14
+
+**Context.** #329: the 1.10.0 release audit left ALL-P's minors open (`docs/AUDIT-1.10.0.md`, dimension 9; the findings in the audit's ALL-P report). Each is a test that could pass with nothing checked, or leaves something behind.
+
+**Decision.**
+
+- **P-1.** `BuilderPageTest`'s markup check reads the render that lists the deck, and holds its name there, tags stripped and escaped (`Deck 8.0 &amp; co`). It read the first render, which lists no deck. Break: the earlier render's markup, "and is in this render, the one that lists the deck".
+- **P-2.** `CartAddTest`'s deck-price loop and `CartShowTest`'s blocks loop count the lines they check and assert one. Break: no line matched, "the kit's line was found … Failed asserting that 0 is identical to 1".
+- **P-3.** The Security (D-217) docblock moved onto `CompareBuildsTest::test_another_customers_builds_are_never_compared`.
+- **P-4.** `CompareBuildsTest`: three builds with the same picks, counted after one warm-up count, take exactly the queries two do (`assertSame`, where two more were allowed). The warm-up is there because the first count after a flush also pays for what the site makes again on its first read, the term counts' transient among them (D-3070): 44 against 39 without it. `OfferTest`: ten parts and thirty others, each from a cold cache, take the same queries, beside the existing bound of under 20.
+- **P-5.** `GripRenditionsTest`'s due time is bounded by the clock read before and after the update, with no tolerance, where a 5 s window read after it could fail on a loaded lane. The other `time()` calls the finding names are inputs to Action Scheduler, which stamps and compares with its own real clock, so a `FakeClock` cannot stand in for them and no window is involved.
+- **P-6.** A helper, `Tests\Support\InFrench` (`during()` and `listed()`), puts the switcher, the locale and the language list back in `finally`, where the tests' own French comes by a filter; `PluginFrench` stays for the plugin's catalogue. `OrderEmailTest`, `OrderTest` and `ShareCardTest` use it. `StateRouteTest`, whose three French tests leave the switch to the request, puts back the switcher it found in its tear-down.
+- **P-7.** `CliTest::test_reindex_reads_every_part_now_or_queues_it` no longer runs on real tables, as it makes and drops none; its writes roll back.
+- **P-8.** `InstallHooksTest`'s dropped specs table is put back in a `finally`, with the query filter and error suppression taken off, then asserted.
+- **P-9.** `LayerColumnTest` deletes the files it moved into an older month's folder in its tear-down.
+- **P-10.** `OrderEmailTest` makes the mailer again with `freshMailer()`.
+- **P-11.** `KitProductTest` names the kit's documents by `Options::kitDocuments()` (seven) where its words said four, and holds the keys read to them.
+
+**Found done at the tip.** ALL-M-15: both visual moments already wait through `drawn()` (D-2792). #322: both tests pass under Redis (`bash tools/lane.sh 1 bash tools/integration-object-cache.sh --filter 'LaneResetTest|SavedBuildsPageTest'`, 33 tests, 14 December), fixed by D-3070 in 1.10.0; the issue was left open.
+
+**Tests.** The fourteen classes touched, 254 tests, pass on lane 1.
+
+**Status:** Accepted.
+
+### D-3279 · The editor's ghost check reads the editor's own ghost, and fails where none is drawn · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's TEST-10: `graphic-editor.spec.ts`'s check that a turned graphic is cut at the deck's frame read `.cbuild-graphic__deck` and `.cbuild-graphic__outside` from the whole page, which the proof's copies also match, and never held that the ghost exists. Without one, its row was the page's top, where nothing is the deck, and the check passed.
+
+**Decision.** The check reads the deck and the ghost inside `#cbuild-graphic`, holds that the editor has one ghost, and answers "no deck or no ghost drawn" where either is missing or has no height, which the expected `[false, false]` refuses.
+
+**Tests.** "keeps a turned graphic inside the deck, …" on chromium-desktop. Break: the ghost hidden by the stylesheet, "the graphic drawn beside the deck", received "no deck or no ghost drawn"; before the change the same break passed. Green without it.
+
+**Status:** Accepted.
+
+### D-3280 · The import's running state is checked with the queue held · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's ALL-M-7: `import.spec.ts` checked the running import's page (no file field, the progress bar named by its sentence, axe on "an import, running") only when `Check again` was there, which held only when the queue had not yet run the job. On a fast site it never was checked, and an unnamed bar passed.
+
+**Decision.** A test fixture, `tests/e2e/mu-plugins/cbuild-e2e-hold-queue.php`, keeps Action Scheduler's runner from running in any web request (`action_scheduler_queue_runner_concurrent_batches` at 0 and `action_scheduler_allow_async_request_runner` false, both read in WooCommerce 11.3.1's Action Scheduler, `classes/abstracts/ActionScheduler_Abstract_QueueRunner.php`:298 and `classes/ActionScheduler_AsyncRequest_QueueRunner.php`:84) while the option `e2e_hold_queue_for_cbuild` is set; WP-CLI's run is left alone, so `finish()` still runs the job. The test sets the option before confirming, asserts the running state with no `if`, and deletes the option in a `finally`.
+
+**Tests.** "the sheet is downloaded, and a file is refused, shown, confirmed and written" on chromium-desktop. Break: the progress bar without its `aria-labelledby`, "getByRole('progressbar', { name: /rows? done\./ }) … element(s) not found". The break needed lane 1's web PHP reloaded (`apache2ctl -k graceful`) to be served: its opcache kept the template as it was before the edit.
+
+**Status:** Accepted.
+
+### D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's TEST-11: the order screen's refusal was held only by integration tests; no browser test chose a reason, sent it, or checked the notice's focus or the box's accessibility after it.
+
+**Decision.** proof.spec.ts gains "refuses the graphic with a reason by keyboard, its notice in focus, passing axe", beside the approval's test and on the same fixture order: the reason chosen in its select, the refusal sent with Enter from its button, the notice that comes back saying it was refused and holding focus, no refuse button left on the line, and axe on the box.
+
+**Tests.** Green on chromium-desktop. Break: the redirect without its `#cbuild-graphic-said` fragment (`GraphicReviewActions`), "expect(locator).toBeFocused() failed" at the notice.
+
+**Status:** Accepted.
+
+### D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's TEST-12: the layout tests run on Chromium alone, as only Chromium reports layout shift, so WebKit and Firefox had no check that an answer moves nothing.
+
+**Decision.** builder.spec.ts "a first deck's answer a second late moves nothing on {theme}, the stage in view" runs on every engine. The footer's place in the page, from a frame after the press to the drawn answer (D-3275), is read on each; the Layout Instability measure and `painted()`'s 600 ms stay Chromium's. Every engine waits for the drawn answer (`answerDrawn()`), and the others then for two frames, since Firefox on Kadence never settled `painted()`'s wait for a picture.
+
+**Not done.** The other layout-shift tests in builder.spec.ts and shelf.spec.ts still run on Chromium alone. Each measures a move inside the screen, which a sampled position would read only for the boxes a test names. They want a sampler of their own, which this lane did not write.
+
+**Tests.** Green on webkit-desktop, firefox-desktop, firefox-tablet and chromium-tablet, for the three themes. Break: the editor's grid back at no weight (D-3275 undone), "the kit that offers a graphic's footer on storefront, from the press to the answer", 1728 expected and 1714 received, on webkit-desktop and firefox-desktop.
 
 **Status:** Accepted.
 

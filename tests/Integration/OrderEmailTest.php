@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use WC_Email;
 use WC_Order;
-use WP_Locale_Switcher;
+use CreativeBranding\SkateboardBuilder\Tests\Support\InFrench;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 
 /**
@@ -45,10 +45,9 @@ final class OrderEmailTest extends CartTestCase {
 		// (includes/class-wc-emails.php:239, :246);
 		// the suite puts the hooks back as they were before each test, so a mailer made in an earlier test has lost
 		// them.
-		$mailer = WC()->mailer();
-		if ( false === has_action( 'woocommerce_email_order_details', array( $mailer, 'order_details' ) ) ) {
-			$mailer->__construct();
-		}
+		// The 1.10.0 audit's ALL-P-10 (D-3278): the suite's one way to make it again, where its constructor was called on
+		// the instance and added its hooks twice where they were not lost.
+		self::freshMailer();
 		update_option( 'woocommerce_ship_to_countries', 'disabled' );
 		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
 		WC()->payment_gateways()->init();
@@ -325,7 +324,6 @@ final class OrderEmailTest extends CartTestCase {
 		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
 		$deck->save();
 		$this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
 		$french = array(
 			'The build: %s.'      => 'La planche : %s.',
 			'The build, as drawn' => 'Le montage, tel que dessiné',
@@ -339,19 +337,16 @@ final class OrderEmailTest extends CartTestCase {
 		);
 		// A translation plugin's answer for the shop's own label, as it would give it in French.
 		add_filter( 'cbuild_slot_label', static fn( string $label, string $slot ): string => 'fr_CA' === determine_locale() && 'deck' === $slot ? 'Plateau' : $label, 10, 2 );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		try {
-			$text = self::email( $order, true );
-			$html = array();
-			foreach ( array( 'no', 'yes' ) as $improved ) {
-				update_option( 'woocommerce_feature_email_improvements_enabled', $improved );
-				$html[ $improved ] = self::email( $order, false );
+		[ $text, $html ] = InFrench::during(
+			static function () use ( $order ): array {
+				$html = array();
+				foreach ( array( 'no', 'yes' ) as $improved ) {
+					update_option( 'woocommerce_feature_email_improvements_enabled', $improved );
+					$html[ $improved ] = self::email( $order, false );
+				}
+				return array( self::email( $order, true ), $html );
 			}
-		} finally {
-			restore_previous_locale();
-		}
+		);
 		self::assertStringContainsString( 'La planche : Plateau : Deck; ', $text );
 		// The 1.6.0 audit's S4-1: the deck's own line is named by the same label as the build's description.
 		self::assertStringNotContainsString( 'Deck : Deck', $text, 'the line, as the description' );

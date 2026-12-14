@@ -512,104 +512,104 @@ msgstr "Place « Monter une planche complète à partir de celle-ci » sur la 
 msgid "On the review and on the chosen card, offers the same board for less and a part for less or a better one in each slot, each checked to fit the build. Off, the builder offers none."
 msgstr "Sur le récapitulatif et sur la carte choisie, propose la même planche pour moins cher et, dans chaque emplacement, une pièce moins chère ou une meilleure, chacune vérifiée pour convenir au montage. Désactivé, le configurateur n’en propose aucun."
 
-#: src/Admin/BuildTab/Layout.php:99
+#: src/Admin/BuildTab/Layout.php:101
 msgid "Where shoppers find it"
 msgstr "Où les clients le trouvent"
 
-#: src/Admin/BuildTab/Layout.php:100
+#: src/Admin/BuildTab/Layout.php:102
 msgid "Shown in the builder"
 msgstr "Affiché dans le configurateur"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Layout.php:134
+#: src/Admin/BuildTab/Layout.php:138
 msgid "On the page of each part the kit's first slot offers."
 msgstr "Sur la page de chaque pièce que le premier emplacement de l’ensemble offre."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Layout.php:136
+#: src/Admin/BuildTab/Layout.php:140
 msgid "Offers the same board for less, and a part for less or a better one, each checked to fit the build."
 msgstr "Offre la même planche pour moins, et une pièce pour moins ou une meilleure, chacune vérifiée pour convenir au montage."
 
-#: src/Admin/BuildTab/Layout.php:142
+#: src/Admin/BuildTab/Layout.php:146
 msgid "The 2D picture"
 msgstr "L’image 2D"
 
-#: src/Admin/BuildTab/Layout.php:143
+#: src/Admin/BuildTab/Layout.php:147
 msgid "Opens in 3D"
 msgstr "S’ouvre en 3D"
 
-#: src/Admin/BuildTab/Layout.php:144
+#: src/Admin/BuildTab/Layout.php:148
 msgid "The 2D picture and View in 3D"
 msgstr "L’image 2D et Voir en 3D"
 
-#: src/Admin/BuildTab/Layout.php:162
+#: src/Admin/BuildTab/Layout.php:166
 msgid "Stage side on a desktop"
 msgstr "Côté de la scène sur un ordinateur"
 
-#: src/Admin/BuildTab/Layout.php:163
+#: src/Admin/BuildTab/Layout.php:167
 msgid "Board size on a desktop"
 msgstr "Taille de la planche sur un ordinateur"
 
-#: src/Admin/BuildTab/Layout.php:164
+#: src/Admin/BuildTab/Layout.php:168
 msgid "Search in the steps"
 msgstr "Recherche dans les étapes"
 
-#: src/Admin/BuildTab/Layout.php:165
+#: src/Admin/BuildTab/Layout.php:169
 msgid "Motion"
 msgstr "Animation"
 
-#: src/Admin/BuildTab/Layout.php:166
+#: src/Admin/BuildTab/Layout.php:170
 msgid "Show \"Build a complete with this deck\" on its parts' pages"
 msgstr "Afficher « Monter une planche complète à partir de celle-ci » sur les pages de ses pièces"
 
-#: src/Admin/BuildTab/Layout.php:167
+#: src/Admin/BuildTab/Layout.php:171
 msgid "Offer smart swaps"
 msgstr "Proposer des remplacements futés"
 
-#: src/Admin/BuildTab/Layout.php:195
+#: src/Admin/BuildTab/Layout.php:199
 msgid "Left"
 msgstr "Gauche"
 
-#: src/Admin/BuildTab/Layout.php:196
+#: src/Admin/BuildTab/Layout.php:200
 msgid "Right"
 msgstr "Droite"
 
-#: src/Admin/BuildTab/Layout.php:199
+#: src/Admin/BuildTab/Layout.php:203
 msgid "Large, 60% of the width"
 msgstr "Grande, 60 % de la largeur"
 
-#: src/Admin/BuildTab/Layout.php:200
+#: src/Admin/BuildTab/Layout.php:204
 msgid "Balanced, 50% of the width"
 msgstr "Équilibrée, 50 % de la largeur"
 
-#: src/Admin/BuildTab/Layout.php:203
+#: src/Admin/BuildTab/Layout.php:207
 msgid "Creative Search where it is active, the builder's own otherwise"
 msgstr "Creative Search s’il est actif, sinon celle du configurateur"
 
-#: src/Admin/BuildTab/Layout.php:204
+#: src/Admin/BuildTab/Layout.php:208
 msgid "The builder's own always"
 msgstr "Toujours celle du configurateur"
 
-#: src/Admin/BuildTab/Layout.php:207
+#: src/Admin/BuildTab/Layout.php:211
 msgid "Playful: parts move onto the board"
 msgstr "Ludique : les pièces se posent sur la planche"
 
-#: src/Admin/BuildTab/Layout.php:208
+#: src/Admin/BuildTab/Layout.php:212
 msgid "Subtle: parts fade in, for every shopper"
 msgstr "Discrète : les pièces apparaissent en fondu, pour chaque client"
 
-#: src/Admin/BuildTab/Layout.php:222
+#: src/Admin/BuildTab/Layout.php:226
 msgid "Creative Search corrects typing errors and ranks matches by how well they match. The builder's own search matches the words as typed."
 msgstr "Creative Search corrige les fautes de frappe et classe les résultats selon leur pertinence. La recherche du configurateur cherche les mots tels qu’ils sont tapés."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Layout.php:223
-#: src/Admin/BuildTab/Layout.php:237
+#: src/Admin/BuildTab/Layout.php:227
+#: src/Admin/BuildTab/Layout.php:241
 msgid "A shopper whose device asks for less motion always sees fades."
 msgstr "Un client dont l’appareil demande moins d’animation voit toujours des fondus."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Layout.php:236
+#: src/Admin/BuildTab/Layout.php:240
 msgid "Creative Search corrects typing errors and ranks matches. The builder's own matches the words as typed."
 msgstr "Creative Search corrige les fautes de frappe et classe les résultats. Celle du configurateur trouve les mots tels que tapés."
 
@@ -961,7 +961,7 @@ msgstr[1] "La règle contient au plus %s suggestions."
 msgid "The suggestion for %1$s is now %2$d of %3$d."
 msgstr "La suggestion pour %1$s est maintenant en position %2$d sur %3$d."
 
-#: src/Admin/BuildTab/Save.php:122
+#: src/Admin/BuildTab/Save.php:124
 msgid "The Build tab was not saved, since only part of this product's form reached the server. PHP's max_input_vars setting caps how many fields one save may send. Ask the host to raise it, then save again."
 msgstr "L’onglet Montage n’a pas été enregistré, car une partie seulement du formulaire de ce produit a atteint le serveur. Le réglage max_input_vars de PHP limite le nombre de champs qu’un enregistrement peut envoyer. Demandez à l’hébergeur de l’augmenter, puis enregistrez de nouveau."
 
@@ -989,12 +989,12 @@ msgstr[1] "%1$d pièces que prend l’emplacement %2$s n’ont pas de taille de 
 msgid "Shop default (%s)"
 msgstr "Valeur de la boutique (%s)"
 
-#: src/Admin/BuildTab/ShopChoice.php:152
+#: src/Admin/BuildTab/ShopChoice.php:154
 msgctxt "a kit switch, the kit's own choice"
 msgid "On"
 msgstr "Activé"
 
-#: src/Admin/BuildTab/ShopChoice.php:153
+#: src/Admin/BuildTab/ShopChoice.php:155
 msgctxt "a kit switch, the kit's own choice"
 msgid "Off"
 msgstr "Désactivé"
@@ -1085,111 +1085,111 @@ msgstr "Valeurs de l’attribut %s"
 msgid "Search for a value"
 msgstr "Rechercher une valeur"
 
-#: src/Admin/BuildTab/Switches.php:132
+#: src/Admin/BuildTab/Switches.php:134
 #: src/Front/BuilderView/GuideView.php:66
 msgid "Help me choose"
 msgstr "Aidez-moi à choisir"
 
-#: src/Admin/BuildTab/Switches.php:133
+#: src/Admin/BuildTab/Switches.php:135
 msgid "Ready-build picks on cards"
 msgstr "Choix des modèles prêts sur les fiches"
 
-#: src/Admin/BuildTab/Switches.php:134
+#: src/Admin/BuildTab/Switches.php:136
 msgid "Ratings on cards"
 msgstr "Évaluations sur les fiches"
 
-#: src/Admin/BuildTab/Switches.php:135
+#: src/Admin/BuildTab/Switches.php:137
 msgid "Trick buttons"
 msgstr "Boutons de figures"
 
-#: src/Admin/BuildTab/Switches.php:136
+#: src/Admin/BuildTab/Switches.php:138
 #: src/Front/BuilderView/ReviewView.php:164
 msgid "Save build"
 msgstr "Enregistrer le montage"
 
-#: src/Admin/BuildTab/Switches.php:137
+#: src/Admin/BuildTab/Switches.php:139
 #: src/Front/BuilderView/ReviewView.php:158
 #: templates/builder/three-ar.php:46
 msgid "Link to this build"
 msgstr "Lien vers ce montage"
 
-#: src/Admin/BuildTab/Switches.php:138
+#: src/Admin/BuildTab/Switches.php:140
 #: src/Order/GraphicReviewBox.php:110
 #: src/Words/ProofWords.php:43
 #: templates/builder/graphic.php:26
 msgid "Your own graphic"
 msgstr "Votre propre image"
 
-#: src/Admin/BuildTab/Switches.php:140
+#: src/Admin/BuildTab/Switches.php:142
 msgid "The 3D view opens on"
 msgstr "La vue 3D s’ouvre sur"
 
-#: src/Admin/BuildTab/Switches.php:141
+#: src/Admin/BuildTab/Switches.php:143
 #: src/Admin/BuildTab/ThreeCard.php:165
 msgid "3D view"
 msgstr "Vue 3D"
 
-#: src/Admin/BuildTab/Switches.php:142
+#: src/Admin/BuildTab/Switches.php:144
 #: templates/builder/three-ar.php:37
 msgid "See it at real size"
 msgstr "La voir en vraie grandeur"
 
-#: src/Admin/BuildTab/Switches.php:186
+#: src/Admin/BuildTab/Switches.php:188
 msgid "To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save."
 msgstr "Pour choisir ses boutons de figures et l’endroit où elle s’ouvre, choisissez Vue 3D ou Les deux sous Vue de la planche, puis enregistrez."
 
-#: src/Admin/BuildTab/Switches.php:208
+#: src/Admin/BuildTab/Switches.php:210
 msgid "At the builder's start, offers a few optional questions that lead to suggested builds. Off, the builder starts at its first step with no questions."
 msgstr "Au début du configurateur, propose quelques questions facultatives qui mènent à des montages suggérés. Désactivé, le configurateur commence à sa première étape, sans questions."
 
-#: src/Admin/BuildTab/Switches.php:209
+#: src/Admin/BuildTab/Switches.php:211
 msgid "A card whose part a suggested build uses says which, such as \"Picked for Street\". Off, no card says it."
 msgstr "Une fiche dont la pièce sert à un montage suggéré l’indique, par exemple « Choisi pour Rue ». Désactivé, aucune fiche ne l’indique."
 
-#: src/Admin/BuildTab/Switches.php:210
+#: src/Admin/BuildTab/Switches.php:212
 msgid "A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce's star ratings are off."
 msgstr "Une fiche dont la pièce a des avis affiche son étoile et sa note. Désactivé, aucune fiche ne les affiche. Elles ne sont jamais affichées tant que les évaluations par étoiles de WooCommerce sont désactivées."
 
-#: src/Admin/BuildTab/Switches.php:211
+#: src/Admin/BuildTab/Switches.php:213
 msgid "A deck whose Part specs take your own graphic lets the shopper upload an image of their own and order it printed on that deck, once they confirm its proof."
 msgstr "Une planche dont les caractéristiques acceptent votre propre image permet au client de téléverser sa propre image et de la commander imprimée sur cette planche, une fois son épreuve confirmée."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:223
+#: src/Admin/BuildTab/Switches.php:225
 msgid "A few optional questions at the builder's start that lead to suggested builds."
 msgstr "Quelques questions facultatives au début du configurateur, qui mènent à des montages suggérés."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:224
+#: src/Admin/BuildTab/Switches.php:226
 msgid "A card whose part a suggested build uses says which, such as \"Picked for Street\"."
 msgstr "Une carte dont un montage suggéré utilise la pièce le dit, par exemple « Choisi pour Rue »."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:225
+#: src/Admin/BuildTab/Switches.php:227
 msgid "A card whose part has reviews shows its star and score, while WooCommerce's star ratings are on."
 msgstr "Une carte dont la pièce a des avis montre son étoile et sa note, tant que les notes par étoiles de WooCommerce sont activées."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:226
+#: src/Admin/BuildTab/Switches.php:228
 msgid "A deck that takes one lets the shopper upload an image of their own, printed on the deck once they confirm its proof."
 msgstr "Le client peut téléverser sa propre image sur une planche qui l’accepte, imprimée une fois son épreuve confirmée."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:227
+#: src/Admin/BuildTab/Switches.php:229
 msgid "At the review, saves the build to the shopper's My builds, or offers a way to sign in. Off, builds saved before stay."
 msgstr "Au récapitulatif, enregistre le montage dans Mes montages du client, ou propose de se connecter. Décoché, les montages enregistrés restent."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:228
+#: src/Admin/BuildTab/Switches.php:230
 msgid "At the review, the build's link with Copy link, to share it. Off, a link shared before still opens, and the QR code opens the builder."
 msgstr "Au récapitulatif, le lien du montage avec Copier le lien. Décoché, un lien déjà partagé s’ouvre encore et le code QR ouvre le configurateur."
 
-#: src/Admin/BuildTab/Switches.php:236
+#: src/Admin/BuildTab/Switches.php:238
 msgid "Board view"
 msgstr "Vue de la planche"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:243
+#: src/Admin/BuildTab/Switches.php:245
 msgid "The 3D view is drawn from the parts' sizes, true to scale with shapes simplified. Where a browser can't show it, the 2D picture stays."
 msgstr "La vue 3D suit les tailles des pièces, à l’échelle et aux formes simplifiées. Si un navigateur ne peut pas l’afficher, l’image 2D reste."
 
@@ -2587,13 +2587,10 @@ msgstr "Nouveaux ensembles"
 msgid "What the assembly settings of a new kit start from. A kit that is already set up keeps its own."
 msgstr "Le point de départ des réglages d’assemblage d’un nouvel ensemble. Un ensemble déjà configuré garde les siens."
 
+#: src/Admin/BuildTab/Layout.php:100
 #: src/Admin/Settings/Cards.php:82
 msgid "Kit features"
 msgstr "Fonctions des ensembles"
-
-#: src/Admin/Settings/Cards.php:83
-msgid "What each kit shows where its Build tab says Shop default. A new kit starts on these. A kit that sets a feature of its own keeps it."
-msgstr "Ce que montre chaque ensemble là où son onglet Montage indique Valeur de la boutique. Un nouvel ensemble part de ces valeurs. Un ensemble qui règle lui-même une fonction la garde."
 
 #: src/Admin/Settings/Cards.php:87
 msgid "Shoppers' own graphics"
@@ -2911,17 +2908,13 @@ msgstr "po"
 msgid "Reasons to refuse a graphic"
 msgstr "Raisons de refuser une image"
 
-#: src/Admin/Settings/PrintTermFields.php:161
-msgid "One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own: the shopper doesn't own the art, it is too soft to print, or it shows something the shop doesn't print."
-msgstr "Une raison par ligne, jusqu’à 10 lignes de 200 caractères. L’équipe en choisit une quand elle refuse une image, et le client en est informé. Laissé vide, l’équipe choisit parmi celles de l’extension : le client ne possède pas l’œuvre, elle est trop floue pour l’impression, ou elle montre quelque chose que la boutique n’imprime pas."
-
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:162
+#: src/Admin/Settings/PrintTermFields.php:163
 msgid "One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin's own."
 msgstr "Une par ligne. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, celles de l’extension."
 
 #. translators: 1: the print file's dots an inch, such as 300. 2: the days a one-off deck adds to the lead time, such as 21.
-#: src/Admin/Settings/PrintTermFields.php:184
+#: src/Admin/Settings/PrintTermFields.php:186
 #, php-format
 msgid "Printed at %1$s DPI, %2$s day more"
 msgid_plural "Printed at %1$s DPI, %2$s days more"
@@ -2929,20 +2922,20 @@ msgstr[0] "Imprimé à %1$s PPP, %2$s jour de plus"
 msgstr[1] "Imprimé à %1$s PPP, %2$s jours de plus"
 
 #. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
-#: src/Admin/Settings/PrintTermFields.php:201
+#: src/Admin/Settings/PrintTermFields.php:203
 #, php-format
 msgid "Type a whole number from %1$d to %2$d."
 msgstr "Tapez un nombre entier de %1$d à %2$d."
 
-#: src/Admin/Settings/PrintTermFields.php:206
+#: src/Admin/Settings/PrintTermFields.php:208
 msgid "Choose one from the list."
 msgstr "Choisissez-en un dans la liste."
 
-#: src/Admin/Settings/PrintTermFields.php:210
+#: src/Admin/Settings/PrintTermFields.php:212
 msgid "Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125."
 msgstr "Tapez le fond perdu en pouces, de 0 à 0.5, avec jusqu’à trois décimales, par exemple 0.125."
 
-#: src/Admin/Settings/PrintTermFields.php:211
+#: src/Admin/Settings/PrintTermFields.php:213
 msgid "Type up to 10 reasons, one a line, each 200 characters or fewer."
 msgstr "Tapez jusqu’à 10 raisons, une par ligne, de 200 caractères ou moins chacune."
 
@@ -3197,13 +3190,13 @@ msgid "Only behind a proxy that names the visitor's address, such as X-Forwarded
 msgstr "Seulement derrière un proxy qui donne l’adresse du visiteur, comme X-Forwarded-For. Un visiteur qui peut l’envoyer contourne la limite."
 
 #. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50.
-#: src/Admin/Settings/Terms.php:269
+#: src/Admin/Settings/Terms.php:273
 #, php-format
 msgid "%1$s From %2$s to %3$s."
 msgstr "%1$s De %2$s à %3$s."
 
 #. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days.
-#: src/Admin/Settings/Terms.php:272
+#: src/Admin/Settings/Terms.php:276
 #, php-format
 msgid "%1$s From %2$s to %3$s %4$s."
 msgstr "%1$s De %2$s à %3$s %4$s."
@@ -8010,10 +8003,6 @@ msgstr "%1$s : %2$s"
 msgid "Kits that set their own features"
 msgstr "Ensembles qui règlent leurs propres fonctions"
 
-#: templates/admin/settings-kits-own.php:20
-msgid "The shop's defaults do not reach these features. To have a kit follow them, choose Shop default on its Build tab."
-msgstr "Les valeurs de la boutique ne s’appliquent pas à ces fonctions. Pour qu’un ensemble les suive, choisissez Valeur de la boutique dans son onglet Montage."
-
 #. translators: 1: a kit's name, linked to its Build tab. 2: the features the kit sets itself, such as Help me choose and See it at real size.
 #: templates/admin/settings-kits-own.php:27
 #, php-format
@@ -8592,3 +8581,41 @@ msgid "Your own graphic adds %s day, for the shop to print the deck."
 msgid_plural "Your own graphic adds %s days, for the shop to print the deck."
 msgstr[0] "Votre propre image ajoute %s jour, le temps que la boutique imprime la planche."
 msgstr[1] "Votre propre image ajoute %s jours, le temps que la boutique imprime la planche."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/FollowShop.php:69
+msgid "Every feature in this card and the 3D view card follows the shop's defaults, set under WooCommerce > Settings > Builder."
+msgstr "Chaque fonction de cette carte et de la carte Vue 3D suit les valeurs de la boutique, réglées dans WooCommerce > Réglages > Configurateur."
+
+#: src/Admin/BuildTab/FollowShop.php:99
+msgid "Ticked, every feature in this card and the 3D view card follows the shop's defaults, whatever its own list says. The defaults are set under WooCommerce > Settings > Builder, in Kit features."
+msgstr "Cochée, chaque fonction de cette carte et de la carte Vue 3D suit les valeurs de la boutique, quoi qu’indique sa propre liste. Ces valeurs se règlent dans WooCommerce > Réglages > Configurateur, sous Fonctions des ensembles."
+
+#: src/Admin/BuildTab/FollowShop.php:107
+msgid "Use the shop's defaults"
+msgstr "Utiliser les valeurs de la boutique"
+
+#: src/Admin/Settings/Cards.php:83
+msgid "The default for each kit feature that its Build tab sets to Shop default. A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards."
+msgstr "La valeur de chaque fonction qu’un ensemble règle sur Valeur de la boutique dans son onglet Montage. Un nouvel ensemble part de ces valeurs. Un ensemble configuré avant ces valeurs garde ses propres fonctions et figure sous les cartes."
+
+#. translators: %s: a reason to refuse a graphic, quoted in the field's note, such as "The graphic shows something the shop doesn't print."
+#: src/Admin/Settings/ReasonsShown.php:39
+#, php-format
+msgctxt "a reason quoted"
+msgid "\"%s\""
+msgstr "« %s »"
+
+#. translators: %s: the plugin's own three reasons to refuse a graphic, each quoted, joined as a list.
+#: src/Admin/Settings/ReasonsShown.php:44
+#, php-format
+msgid "One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own three: %s. A reason typed here takes the place of all three, so type in any of them you want to keep."
+msgstr "Une raison par ligne, jusqu’à 10 lignes de 200 caractères. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, l’équipe choisit parmi les trois de l’extension : %s. Une raison saisie ici remplace les trois, alors saisissez aussi celles que vous voulez garder."
+
+#: src/Words/UploadBusyWords.php:32
+msgid "One image is uploading. Choose another once it is placed."
+msgstr "Une image est en cours de téléversement. Choisissez-en une autre une fois la première placée."
+
+#: templates/admin/settings-kits-own.php:20
+msgid "The shop's defaults do not reach these features. To put every feature of a kit on them, tick Use the shop's defaults in the Layout card of its Build tab, then update the kit. To put one feature on them, choose Shop default for it."
+msgstr "Les valeurs de la boutique ne s’appliquent pas à ces fonctions. Pour y mettre toutes les fonctions d’un ensemble, cochez Utiliser les valeurs de la boutique dans la carte Disposition de son onglet Montage, puis mettez l’ensemble à jour. Pour y mettre une seule fonction, choisissez Valeur de la boutique pour elle."

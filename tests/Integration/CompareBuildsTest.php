@@ -210,10 +210,6 @@ final class CompareBuildsTest extends CartTestCase {
 		self::assertSame( array( 'Price difference', 'Same total', 'Same total' ), self::row( $dom, 'Price difference' ) );
 	}
 
-	/**
-	 * Security (D-217): only the signed-in customer's own builds are read. Another's UUID, alone or beside their own,
-	 * shows nothing of it.
-	 */
 	public function test_a_build_the_shop_cannot_price_is_said_so_not_said_to_be_gone(): void {
 		$a = $this->saved( $this->ana, 'Ana street', $this->picks() );
 		$b = $this->saved( $this->ana, 'Ana park', array( 'wheels' => $this->wheels ) + $this->picks() );
@@ -246,6 +242,10 @@ final class CompareBuildsTest extends CartTestCase {
 		self::assertStringNotContainsString( 'The shop no longer sells this kit.', $html );
 	}
 
+	/**
+	 * Security (D-217): only the signed-in customer's own builds are read. Another's UUID, alone or beside their own,
+	 * shows nothing of it. Moved onto its own test (the 1.10.0 audit's ALL-P-3, D-3278).
+	 */
 	public function test_another_customers_builds_are_never_compared(): void {
 		$a = $this->saved( $this->ana, 'Ana street', $this->picks() );
 		$b = $this->saved( $this->ana, 'Ana park', array( 'wheels' => $this->wheels ) + $this->picks() );
@@ -346,8 +346,8 @@ final class CompareBuildsTest extends CartTestCase {
 		wp_set_current_user( $this->ana );
 		$uuids = array(
 			$this->saved( $this->ana, 'One', $this->picks() ),
-			$this->saved( $this->ana, 'Two', array( 'wheels' => $this->wheels ) + $this->picks() ),
-			$this->saved( $this->ana, 'Three', $this->picks() + array( 'risers' => $this->parts['risers'] ) ),
+			$this->saved( $this->ana, 'Two', $this->picks() ),
+			$this->saved( $this->ana, 'Three', $this->picks() ),
 		);
 		$count = function ( array $asked ): int {
 			$this->compare( $asked );
@@ -357,9 +357,14 @@ final class CompareBuildsTest extends CartTestCase {
 			$this->compare( $asked );
 			return get_num_queries() - $before;
 		};
+		// A first count pays once for what the site makes on its first read after a flush, the term counts' transient
+		// among them (D-3070), so both are counted after it.
+		$count( $uuids );
 		$two   = $count( array_slice( $uuids, 0, 2 ) );
 		$three = $count( $uuids );
-		self::assertLessThanOrEqual( $two + 2, $three, sprintf( '%d queries for two builds, %d for three', $two, $three ) );
+		// The 1.10.0 audit's ALL-P-4 (D-3278): the same picks in each build, so a third adds no part, and the count is
+		// held exactly where two more were allowed.
+		self::assertSame( $two, $three, sprintf( '%d queries for two builds, %d for three', $two, $three ) );
 	}
 
 	// C-79: a form sent by GET drops the query its action has, so the compare's form keeps it as fields of its own.

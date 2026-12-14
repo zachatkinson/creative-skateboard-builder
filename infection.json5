@@ -246,6 +246,9 @@
 			"Adapter/WooOrderStanding.php",
 			"Adapter/WooOrderLine.php",
 			"Adapter/WpPrintImages.php",
+			// #336 (D-3273): the email's copy of a graphic, through wp_get_image_editor(), EditorSave and the site's
+			// temporary folder. GraphicMailPartTest proves it in wp-env, with the break D-3273 names.
+			"Adapter/WpMailImages.php",
 			// Cowork's 1.9.0 review (D-2737, D-2739, D-2770): WooCommerce's cart, its session's graphic token, and the
 			// graphics' posts and decks through WP_Query and wc_get_products(). PlacementRouteTest, GraphicSignInTest,
 			// GraphicsUsedTest and SettingsPageTest prove them in wp-env; what they decide is Service\RemovedGraphics' and
@@ -752,7 +755,10 @@
 				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::items",
 				// Equivalent (D-2003): the list is read for its values alone, and ViewControls' tricks and views share no
 				// key, so spread with their keys they give the same values in the same order.
-				"CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\SettingsDocument::from"
+				"CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\SettingsDocument::from",
+				// Equivalent (#353, D-3274): the three are read for their values alone, imploded one a line and quoted
+				// through array_map(), and ListWords joins them by their values, so their keys change nothing said.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\ReasonsShown::three"
 			]
 		},
 		"UnwrapFinally": {

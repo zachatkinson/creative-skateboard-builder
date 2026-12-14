@@ -82,12 +82,14 @@ final class Switches {
 			$field = match ( $key ) {
 				// From 1.5.0 the board's view in place of the 3D view's switch (#156, D-690): the 2D picture, the 3D view or
 				// both, or from 1.10.0 the shop's default (D-2492).
-				'board_view'    => Field::of( 'board_view', Cards::name( 'settings.board_view' ), self::boardLabel(), 'text' )
-					->control( 'radio' )
-					->choices( ShopChoice::choices( 'board_view', self::boards() ) )
-					->help( self::boardHelp() )
-					->value( ShopChoice::value( $settings, 'board_view' ) )
-					->at( Cards::IDS . '-settings-board_view' ),
+				'board_view'    => FollowShop::hidden(
+					Field::of( 'board_view', Cards::name( 'settings.board_view' ), self::boardLabel(), 'text' )
+						->control( 'radio' )
+						->choices( ShopChoice::choices( 'board_view', self::boards() ) )
+						->help( self::boardHelp() )
+						->value( ShopChoice::value( $settings, 'board_view' ) )
+						->at( Cards::IDS . '-settings-board_view' )
+				),
 				default         => self::toggle( $key, $settings ),
 			};
 			$fields[] = $field;

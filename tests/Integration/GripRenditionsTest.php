@@ -193,7 +193,9 @@ final class GripRenditionsTest extends CartTestCase {
 		self::assertSame( array( $this->parts['grip'] ), $this->service( PartRenditions::class )->unrenderedParts() );
 
 		self::assertTrue( $runner->needed(), 'the update has a step to run' );
+		$from = time(); // phpcs:ignore -- the queue stamps the job with the site's clock, read about the update.
 		self::assertSame( RunResult::Finished, $runner->run() );
+		$to = time(); // phpcs:ignore -- as above.
 		self::assertSame( array( array( 'part' => $this->parts['grip'] ) ), self::waiting( Options::JOB_INDEX_PART ), 'the grip\'s own job, queued, nothing made in the update\'s request' );
 		self::assertSame( array(), self::made( $image ) );
 		// A runner the earlier release started before its files were replaced keeps that release's code, and claims what
@@ -202,7 +204,10 @@ final class GripRenditionsTest extends CartTestCase {
 		$job = as_get_scheduled_actions( array( 'hook' => Options::JOB_INDEX_PART, 'group' => Options::QUEUE_GROUP, 'status' => \ActionScheduler_Store::STATUS_PENDING ) );
 		$due = array_values( $job )[0]->get_schedule()->get_date();
 		self::assertInstanceOf( \DateTimeInterface::class, $due );
-		self::assertGreaterThanOrEqual( time() + IndexJobs::AFTER_UPDATE - 5, $due->getTimestamp(), 'due once such a runner has stopped' );
+		// The 1.10.0 audit's ALL-P-5 (D-3278): bounded by the clock read before and after the update, where a 5 s window
+		// read after it failed on a loaded lane.
+		self::assertGreaterThanOrEqual( $from + IndexJobs::AFTER_UPDATE, $due->getTimestamp(), 'due once such a runner has stopped' );
+		self::assertLessThanOrEqual( $to + IndexJobs::AFTER_UPDATE, $due->getTimestamp() );
 
 		self::workAll();
 		self::assertSame( self::SIZES, self::made( $image )['webp'] ?? array() );

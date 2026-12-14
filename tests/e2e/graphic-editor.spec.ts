@@ -387,18 +387,28 @@ test.describe( 'the graphic editor', () => {
 			'the page scrolls sideways'
 		).toBeLessThanOrEqual( 0 );
 		// Nor beside the deck: the turned graphic, wider than the deck's frame, is cut at the frame's edges.
-		const beside = await page.evaluate( () => {
-			document
-				.querySelector( '.cbuild-graphic__deck' )
-				?.scrollIntoView( { block: 'center' } );
-			const deck = document
+		// The 1.10.0 audit's TEST-10 (D-3279): the editor's own deck and ghost, never the proof's copies, and the ghost
+		// drawn, where a missing one read as a row at the page's top and passed.
+		const editor = page.locator( '#cbuild-graphic' );
+		await expect(
+			editor.locator( '.cbuild-graphic__outside' ),
+			'the ghost of what lies past the frame'
+		).toHaveCount( 1 );
+		const beside = await editor.evaluate( ( root ) => {
+			root.querySelector( '.cbuild-graphic__deck' )?.scrollIntoView( {
+				block: 'center',
+			} );
+			const deck = root
 				.querySelector( '.cbuild-graphic__deck' )
 				?.getBoundingClientRect();
-			const ghost = document
+			const ghost = root
 				.querySelector( '.cbuild-graphic__outside' )
 				?.getBoundingClientRect();
-			const y = ( ghost?.top ?? 0 ) + ( ghost?.height ?? 0 ) / 2;
-			return [ ( deck?.left ?? 0 ) - 4, ( deck?.right ?? 0 ) + 4 ].map(
+			if ( ! deck || ! ghost || 0 === ghost.height ) {
+				return [ 'no deck or no ghost drawn' ];
+			}
+			const y = ghost.top + ghost.height / 2;
+			return [ deck.left - 4, deck.right + 4 ].map(
 				( x ) =>
 					!! document
 						.elementFromPoint( x, y )
@@ -1618,6 +1628,66 @@ test.describe( 'the graphic editor', () => {
 		await axeInView(
 			page,
 			'the editor with a chosen file placed',
+			'#cbuild-graphic'
+		);
+	} );
+
+	// Cowork's 1.10.0 review: a file over the shop's limit is refused before it is sent (#354, D-3272), and a second
+	// file chosen while one is on its way is refused in words, the first placed (#350, D-3271).
+	test( "a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'The script checks before it sends' );
+		const editor = page.locator( '#cbuild-graphic' );
+		const file = editor.locator( '#cbuild-graphic-file' );
+		const words = editor.locator( '.cbuild-graphic__refused' );
+		const posted: string[] = [];
+		page.on( 'request', ( request ) => {
+			if (
+				'POST' === request.method() &&
+				/\/graphics(\?|$)/.test( request.url() )
+			) {
+				posted.push( request.url() );
+			}
+		} );
+		// The test site's limit is the plugin's, 25 MB.
+		await file.setInputFiles( {
+			name: 'large.png',
+			mimeType: 'image/png',
+			buffer: Buffer.alloc( 25 * 1024 * 1024 + 1 ),
+		} );
+		await expect( words ).toHaveText( /over 25 MB|dépasse 25 Mo/ );
+		await expect( words ).toHaveRole( 'alert' );
+		expect( posted, 'nothing sent' ).toEqual( [] );
+
+		// The first upload held on its way, a second file is chosen.
+		let release: () => void = () => undefined;
+		const held = new Promise< void >( ( done ) => ( release = done ) );
+		await page.route( /\/graphics(\?|$)/, async ( route ) => {
+			await held;
+			await route.continue();
+		} );
+		const fitted = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				( answer.request().postData() ?? '' ).includes(
+					'"frame":"fit"'
+				)
+		);
+		await file.setInputFiles( IMAGE );
+		await expect.poll( () => posted.length ).toBe( 1 );
+		await file.setInputFiles( BLACK );
+		await expect( words ).toHaveText(
+			/Choose another once it is placed|une fois la première placée/
+		);
+		release();
+		await fitted;
+		await expect( words ).toBeHidden();
+		expect( posted, 'one upload sent' ).toHaveLength( 1 );
+		await axeInView(
+			page,
+			'the editor after a second file was refused',
 			'#cbuild-graphic'
 		);
 	} );
