@@ -163,7 +163,6 @@ final class KitSettingsTest extends TestCase {
 		}
 	}
 
-	// #113: the Builder page, a page's ID, or none for the kit's own page. A kit saved before 1.2.0 has none.
 	public function test_smart_swaps_are_offered_unless_the_kit_turns_them_off(): void {
 		self::assertTrue( KitSettings::fromDocument( null )->swaps, 'a kit with no settings, as before 1.2.0' );
 		self::assertTrue( KitSettings::fromDocument( array( 'schema_version' => 1, 'start_button' => false ) )->swaps, 'settings saved before 1.3.0' );
@@ -173,6 +172,7 @@ final class KitSettingsTest extends TestCase {
 		self::assertTrue( $off->startButton, 'and nothing else changes' );
 	}
 
+	// #113: the Builder page, a page's ID, or none for the kit's own page. A kit saved before 1.2.0 has none.
 	public function test_the_builder_page_is_the_page_named_or_none(): void {
 		self::assertNull( KitSettings::fromDocument( null )->builderPage, 'a kit with no settings' );
 		self::assertNull( KitSettings::fromDocument( array( 'schema_version' => 1 ) )->builderPage, 'settings that name nothing' );
