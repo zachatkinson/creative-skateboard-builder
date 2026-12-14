@@ -1964,6 +1964,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3362 · The i18n check reads every printf placeholder · 2026-12-14](#d-3362--the-i18n-check-reads-every-printf-placeholder--2026-12-14)
 - [D-3363 · The inline stylesheets' minifier leaves a quoted string as written · 2026-12-14](#d-3363--the-inline-stylesheets-minifier-leaves-a-quoted-string-as-written--2026-12-14)
 - [D-3364 · The browser map follows every interface, and its refresh finds its run by GitHub's numbers · 2026-12-14](#d-3364--the-browser-map-follows-every-interface-and-its-refresh-finds-its-run-by-githubs-numbers--2026-12-14)
+- [D-3366 · Gate 9 holds a job whose token can write, not only one that names a secret · 2026-12-14](#d-3366--gate-9-holds-a-job-whose-token-can-write-not-only-one-that-names-a-secret--2026-12-14)
 
 ## The decisions
 
@@ -27432,5 +27433,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `usersOf()` reads each interface under `src/` by its short name, and gives a class that implements one that interface's users, a port or not. The refresh takes the newest manual run's number before it dispatches, then the newest run past it on the branch's pushed head; its `gh` is `CBUILD_GH` where set, as `canary-issue.sh`'s is, and its wait `CBUILD_REFRESH_WAIT`.
 
 **Tests.** `tests/js/browser-php.test.ts` "counts an interface outside src/Port as the user of each class that implements it" (red before: the adapter's users were empty). `tools/focused-selftest.sh`'s refresh case, with a stand-in gh that dates every run in 2000 and lists a newer run on another commit (red before: "No coverage run started on coverage within five minutes.").
+
+**Status:** Accepted.
+
+### D-3366 · Gate 9 holds a job whose token can write, not only one that names a secret · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-9. `tools/gate-release.awk` counted a job of release.yml as holding the token only where its text matched `secrets[.\[]`. A job given `${{ github.token }}` under a write scope, or a job-level `permissions:` granting one, was not held to gate 9's allow-list of gh and a few shell words. Nothing is live: release.yml's ci job reads CI's runs with `github.token` under `contents: read` and `actions: read`.
+
+**Decision.** A job holds the token where it names a secret (as before), where its own `permissions:` grant a write scope (`: write` or `write-all`), or where it names `github.token` and the workflow's permissions grant one. `github.token` under read scopes alone is not held: it can write nothing, and holding it would refuse the ci job's `sed` and `case`. The attest job holds `id-token: write` and `attestations: write` on purpose (D-299's signed provenance), so `actions/attest` joins `actions/download-artifact` as an action a holding job may use; it runs nothing of the repository's. The real release.yml passes as before.
+
+**Tests.** Three gates-selftest fixtures: `9-write-token-beside-a-script` (a job's `contents: write` with `github.token` and `php`), `9-workflow-write-token-beside-a-script` (the workflow's `contents: write`, `npm ci`) and `9-write-scope-beside-an-action` (`id-token: write` beside a checkout and a build). Red before: "Gates self-test: gate 9 did not reject 9-workflow-write-token-beside-a-script.yml." and the same for the other two.
 
 **Status:** Accepted.
