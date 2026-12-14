@@ -152,6 +152,50 @@ final class GraphicBuildShownTest extends CartTestCase {
 		self::assertStringNotContainsString( 'cid:', $email->get_content_plain() );
 	}
 
+	/**
+	 * The 1.10.0 walkthrough's N2 (D-3132): the deck line's thumbnail passes through WooCommerce's `wp_kses_post()`,
+	 * which took its `cid:` scheme off, so every mail app showed a broken image; and the inliner's `height:auto` with
+	 * `max-width:100%` drew the kit line's 300 px graphic 262 by 1008, as tall as the art is, past its box. Each picture
+	 * of the graphic is named by its inline part and given the art's own shape inside its box, so a mail app that sizes
+	 * images by their width draws it in the box, and one that reads no `object-fit` draws it unstretched.
+	 */
+	public function test_the_emails_pictures_name_their_inline_part_and_keep_the_graphics_shape(): void {
+		$order = $this->ordered();
+		$this->file();
+		reset_phpmailer_instance();
+		$shown = static fn( array $args ): array => array( 'show_image' => true ) + $args;
+		add_filter( 'woocommerce_email_order_items_args', $shown );
+		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+		self::assertInstanceOf( WC_Email::class, $email );
+		try {
+			$email->trigger( $order->get_id(), $order );
+		} finally {
+			remove_filter( 'woocommerce_email_order_items_args', $shown );
+		}
+		$sent = tests_retrieve_phpmailer_instance()->get_sent();
+		self::assertNotFalse( $sent );
+		$tags   = new \WP_HTML_Tag_Processor( (string) $sent->body );
+		$images = array();
+		while ( $tags->next_tag(
+			array(
+				'tag_name'   => 'IMG',
+				'class_name' => 'cbuild-email-graphic',
+			)
+		) ) {
+			$images[] = array( (string) $tags->get_attribute( 'src' ), (int) $tags->get_attribute( 'width' ), (int) $tags->get_attribute( 'height' ) );
+		}
+		self::assertCount( 2, $images, 'the kit line\'s picture and the deck line\'s thumbnail' );
+		self::assertSame( array_fill( 0, 2, 'cid:cbuild-graphic-' . self::TOKEN ), array_column( $images, 0 ), 'each named by its inline part' );
+		$boxes = array();
+		foreach ( $images as [ , $width, $height ] ) {
+			// The graphic is 2550 by 9600: in a square box, as tall as the box and as wide as its shape gives.
+			self::assertEqualsWithDelta( 2550 / 9600, $width / $height, 0.02, $width . ' by ' . $height );
+			$boxes[] = $height;
+		}
+		sort( $boxes );
+		self::assertSame( array( 48, 300 ), $boxes );
+	}
+
 	public function test_an_email_after_one_with_a_graphic_carries_none_of_it(): void {
 		$order = $this->ordered();
 		$this->file();

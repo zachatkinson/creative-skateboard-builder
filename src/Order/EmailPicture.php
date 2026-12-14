@@ -101,11 +101,13 @@ final class EmailPicture {
 	 * @param string|null $email The email being written, its ID; null outside an email.
 	 */
 	private function graphic( string $token, ?string $email ): void {
-		$src = null === $email ? GraphicShown::address( $token ) : ( null === $this->mail ? null : ( $this->mail )()->cid( $token ) );
-		if ( null === $src ) {
+		$img = null === $email
+			? GraphicShown::img( GraphicShown::address( $token ), ProofWords::own(), 'cbuild-email-graphic', 300, 300 )
+			: ( null === $this->mail ? null : ( $this->mail )()->img( $token, ProofWords::own(), 'cbuild-email-graphic', 300 ) );
+		if ( null === $img ) {
 			return;
 		}
-		echo '<div class="cbuild-email-picture" style="margin-top:8px">' . GraphicShown::img( $src, ProofWords::own(), 'cbuild-email-graphic', 300, 300 ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by GraphicShown::img().
+		echo '<div class="cbuild-email-picture" style="margin-top:8px">' . $img . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by GraphicShown::img().
 	}
 
 	/**

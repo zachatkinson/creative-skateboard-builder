@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
@@ -243,8 +242,7 @@ final class CustomerOrderHooks implements Hookable {
 		if ( null === $line ) {
 			return KitThumbnail::of( $image, $item );
 		}
-		$cid = null === $this->mail ? null : ( $this->mail )()->cid( $line->token );
-		return null === $cid ? '' : GraphicShown::img( $cid, ProofWords::own(), 'cbuild-email-graphic', 48, 48 );
+		return ( null === $this->mail ? null : ( $this->mail )()->img( $line->token, ProofWords::own(), 'cbuild-email-graphic', 48 ) ) ?? '';
 	}
 
 	/**

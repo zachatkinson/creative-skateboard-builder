@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -48,24 +49,44 @@ final class GraphicMail {
 	public function __construct( private Closure $store, private Closure $files ) {}
 
 	/**
-	 * The `cid:` address of a graphic's display copy, to be carried by the email being written, or null where the shop
-	 * keeps no display copy of it.
+	 * A graphic's picture for the email being written: its display copy, named by the inline part the email carries, in
+	 * a square box of the size given, at the art's own shape (the 1.10.0 walkthrough's N2, D-3132). The inliner gives
+	 * every image `height:auto` and `max-width:100%`, so a box of the art's shape is drawn whole in its box, and a mail
+	 * app that reads no `object-fit` draws it unstretched. Null where the shop keeps no display copy of it.
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param string $token The graphic's token.
+	 * @param string $token   The graphic's token.
+	 * @param string $alt     Its alt text.
+	 * @param string $classes Its classes.
+	 * @param int    $box     The box's side, in CSS pixels.
 	 */
-	public function cid( string $token ): ?string {
+	public function img( string $token, string $alt, string $classes, int $box ): ?string {
 		$graphic = ( $this->store )()->find( $token );
-		foreach ( null === $graphic ? array() : $graphic->views() as $type => $file ) {
+		if ( null === $graphic ) {
+			return null;
+		}
+		foreach ( $graphic->views() as $type => $file ) {
 			$path = ( $this->files )()->found( $file );
 			if ( null !== $path ) {
 				$name                 = 'cbuild-graphic-' . $token;
 				$this->parts[ $name ] = array( $path, $type, $file );
-				return 'cid:' . $name;
+				$long                 = max( $graphic->width, $graphic->height, 1 );
+				return GraphicShown::img( 'cid:' . $name, $alt, $classes, self::side( $graphic->width, $long, $box ), self::side( $graphic->height, $long, $box ) );
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * One side of the art fitted in a box, its longer side the box's: at least a pixel.
+	 *
+	 * @param int $side The art's side, in pixels.
+	 * @param int $long Its longer side.
+	 * @param int $box  The box's side.
+	 */
+	private static function side( int $side, int $long, int $box ): int {
+		return max( 1, (int) round( $box * $side / $long ) );
 	}
 
 	/**
@@ -82,6 +103,11 @@ final class GraphicMail {
 			return;
 		}
 		foreach ( $parts as $name => [ $path, $type, $file ] ) {
+			// WooCommerce prints a line's thumbnail through `wp_kses_post()` (templates/emails/email-order-items.php:80
+			// and :166, WooCommerce 11.3.1), which takes off a scheme not in `wp_allowed_protocols()`, a list no filter
+			// changes once `wp_loaded` has run (wp-includes/functions.php:7482): the part's name is left bare. The
+			// scheme goes back on the part's own name alone (D-3132).
+			$mailer->Body = str_replace( 'src="' . $name . '"', 'src="cid:' . $name . '"', $mailer->Body ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer's own.
 			if ( str_contains( $mailer->Body, 'cid:' . $name ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer's own.
 				$mailer->addEmbeddedImage( $path, $name, $file, PHPMailer::ENCODING_BASE64, $type );
 			}

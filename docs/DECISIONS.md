@@ -1894,6 +1894,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3122 · gitleaks allows the tests' made-up hex tokens · 2026-12-13](#d-3122--gitleaks-allows-the-tests-made-up-hex-tokens--2026-12-13)
 - [D-3130 · The board picture's graphic keeps its given size on a theme that sizes every image · 2026-12-13](#d-3130--the-board-pictures-graphic-keeps-its-given-size-on-a-theme-that-sizes-every-image--2026-12-13)
 - [D-3131 · The graphic's picture after the review keeps its box's shape by aspect-ratio · 2026-12-13](#d-3131--the-graphics-picture-after-the-review-keeps-its-boxs-shape-by-aspect-ratio--2026-12-13)
+- [D-3132 · An email's pictures of the graphic keep their `cid:` and the art's shape · 2026-12-13](#d-3132--an-emails-pictures-of-the-graphic-keep-their-cid-and-the-arts-shape--2026-12-13)
 
 ## The decisions
 
@@ -26568,5 +26569,19 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** The picture's own style holds the box's shape: `aspect-ratio:<width>/<height>` beside `object-fit:contain`. With a theme's `height:auto` the height follows the box's width at that ratio, and a theme's `max-width:100%` still narrows it, keeping the shape; the art is drawn whole inside. An inline style, not a sheet: the picture is printed on the order's pages, the cart and the admin, under several handles, and the attribute sizes are the box. A theme that sets an image's height outright still can.
 
 **Tests.** `proof.spec.ts` "the order shows the graphic, its deck line says it, and the Build box says the deck is custom printed": the 1300 by 5000 graphic on order received is drawn no larger than its 300 px box. Red without the style, chromium-desktop: "the order's graphic drawn 300 by 1153.84375 in a 300 px box". `GraphicShownTest` holds the markup.
+
+**Status:** Accepted.
+
+### D-3132 · An email's pictures of the graphic keep their `cid:` and the art's shape · 2026-12-13
+
+**Context.** The 1.10.0 walkthrough's N2 (should-fix), on every order email of an order with the shopper's own graphic. (a) The deck line's 48 px thumbnail had `src="cbuild-graphic-<token>"`, its `cid:` gone, so every mail app showed a broken image. WooCommerce prints a line's thumbnail through `wp_kses_post()` (templates/emails/email-order-items.php:80 and :166, WooCommerce 11.3.1), which strips a scheme not in `wp_allowed_protocols()`; that list takes the `kses_allowed_protocols` filter only until `wp_loaded` has run (wp-includes/functions.php:7482, WordPress 7.2), and an order's email is written after it. The kit line's 300 px picture is printed by an action, unfiltered, and kept it. (b) WooCommerce's inliner gives every image `height:auto` and `max-width:100%`, so the kit line's square box became 262 by 1008 and the thumbnail 48 by 96, as tall as the art.
+
+**Decision.**
+
+- `GraphicMail::img()` replaces `cid()`: it names the inline part and draws the picture at the art's own shape inside a square box of the side given, from the graphic's width and height, the longer side the box's. With the inliner's `height:auto` the height follows that shape, and a mail app that reads no `object-fit` or `aspect-ratio` (Gmail, Outlook) draws it unstretched.
+- At `phpmailer_init`, where the mail's parts are added, the scheme goes back on the attribute `src="<part name>"` for each part this email named, and on nothing else. The part's name holds the graphic's 32-digit token, so it matches no other attribute.
+- Considered and not taken: adding `cid` to `kses_allowed_protocols` for the whole site, which would change every `wp_kses()` call of every plugin to fix one email; dropping the thumbnail, which D-2815 shows; and a template override, which the plugin keeps none of.
+
+**Tests.** `GraphicBuildShownTest::test_the_emails_pictures_name_their_inline_part_and_keep_the_graphics_shape`: the on-hold email, sent with line images shown, has two pictures of the graphic, each `src="cid:cbuild-graphic-<token>"`, each at the 2550 by 9600 graphic's shape, 300 and 48 tall. Red without the fix: "each named by its inline part", the second `'cbuild-graphic-cccc…'`; with the scheme put back but the square box: "300 by 300, Failed asserting that 1 matches expected 0.265625". Each is a deliberate break of its half.
 
 **Status:** Accepted.
