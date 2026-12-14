@@ -591,7 +591,8 @@ final class StateAnswerTest extends TestCase {
 		self::assertCount( 7, array_filter( $asked, static fn( array $call ): bool => 'cbuild_slot_label' === $call[0] ), 'Each label is asked for once.' );
 	}
 
-	// The order's snapshot and the delivery line ask for the owner's words the same way (milestone 5).
+	// The forwarder kept for a caller of an earlier release: Words\OwnerWords says the owner's words, and no code of
+	// this release asks StateAnswer for them (StateAnswerForwardersTest; the 1.11.0 release audit's ALL-K4-9).
 	public function test_a_kits_text_may_be_asked_for_by_itself(): void {
 		self::assertSame( 'Ships in a week', StateAnswer::text( 'Ships in a week', 'lead_time', 77 ) );
 		$GLOBALS['cbuild_test_filters']['cbuild_kit_text'] = static fn( string $text, string $field, int $kit, string $of ): string => "{$text}|{$field}|{$kit}|{$of}";
@@ -1068,7 +1069,8 @@ final class StateAnswerTest extends TestCase {
 		);
 	}
 
-	// D-200: the share card names a part's size as the answer does, from outside it.
+	// D-200's forwarder, kept for a caller of an earlier release: StateAnswer\SizeWords names the size, and no code of
+	// this release asks StateAnswer for it (StateAnswerForwardersTest; the 1.11.0 release audit's ALL-K4-9).
 	public function test_a_parts_size_is_read_the_same_from_outside_the_answer(): void {
 		self::assertSame(
 			array(

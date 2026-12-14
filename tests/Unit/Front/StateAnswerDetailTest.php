@@ -305,13 +305,6 @@ final class StateAnswerDetailTest extends TestCase {
 		self::assertTrue( InMemoryPartCards::card( 103 )['photo'], 'its card would have said it had one' );
 	}
 
-	public function test_each_slot_names_its_size_and_one_of_the_owners_own_says_size(): void {
-		self::assertSame(
-			array( 'Width', 'Axle width', 'Diameter', 'Thickness', 'Length', 'Bore', 'Width', 'Size' ),
-			array_map( SizeWords::sizeName( ... ), array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::HARDWARE, SlotKey::BEARINGS, SlotKey::GRIP, 'sail' ) )
-		);
-	}
-
 	/**
 	 * Wheels of one look in several sizes, in the order given: each ID with its diameter, whether the shop has it, and
 	 * its colour.

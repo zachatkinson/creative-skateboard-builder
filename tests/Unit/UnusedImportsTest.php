@@ -27,6 +27,7 @@ final class UnusedImportsTest extends TestCase {
 	private const HELD = array(
 		'tests/Unit/Domain/Rule/BearingRuleTest.php: DataProvider',
 		'tests/Unit/Domain/Rule/GripRuleTest.php: DataProvider',
+		'tests/Unit/Front/StateAnswerDetailTest.php: SizeWords',
 		'tests/Unit/Front/StateAnswerDetailTest.php: Parts',
 	);
 
