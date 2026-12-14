@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -40,16 +41,6 @@ final class SizePickerTest extends TestCase {
 		return ( new SizePicker( FitEngine::standard() ) )->pick( KitDocuments::kit(), $slot, $parts, $build, $wanted )?->part->id;
 	}
 
-	/**
-	 * A part with a stock count.
-	 *
-	 * @param Part $part  The part.
-	 * @param int  $stock How many the shop holds.
-	 */
-	private static function stocked( Part $part, int $stock ): Part {
-		return new Part( $part->id, $part->brand, $part->specs, $part->price, $stock > 0, $stock );
-	}
-
 	public function test_a_deck_comes_in_the_width_asked(): void {
 		$decks = array( Builds::deck( '8', 101 ), Builds::deck( '8.25', 102 ), Builds::deck( '8.5', 103 ) );
 		self::assertSame( 102, self::pick( SlotKey::DECK, $decks, Picks::none(), Measure::inches( 82500 ) ) );
@@ -60,7 +51,7 @@ final class SizePickerTest extends TestCase {
 	}
 
 	public function test_a_deck_sold_out_in_the_width_asked_is_still_its_size_so_the_card_folds_with_the_sold_out(): void {
-		$decks = array( Builds::deck( '8', 101 ), self::stocked( Builds::deck( '8.25', 102 ), 0 ) );
+		$decks = array( Builds::deck( '8', 101 ), Shop::stocked( Builds::deck( '8.25', 102 ), 0 ) );
 		self::assertSame( 102, self::pick( SlotKey::DECK, $decks, Picks::none(), Measure::inches( 82500 ) ) );
 	}
 
@@ -74,7 +65,7 @@ final class SizePickerTest extends TestCase {
 	}
 
 	public function test_a_size_in_stock_comes_before_a_nearer_one_sold_out(): void {
-		$trucks = array( Builds::truck( '146' ), self::stocked( Builds::truck( '149' ), 0 ), Builds::truck( '151' ) );
+		$trucks = array( Builds::truck( '146' ), Shop::stocked( Builds::truck( '149' ), 0 ), Builds::truck( '151' ) );
 		self::assertSame( 146, self::pick( SlotKey::TRUCKS, $trucks, Parts::picks( array( SlotKey::DECK => Builds::deck( '8.5' ) ) ) ), '146 and 151 are as near; the narrower' );
 		$single = Builds::truck( '149' );
 		$trucks = array( new Part( 149, $single->brand, $single->specs->with( SpecKey::SetSize, 1 ), $single->price, true, 1 ), Builds::truck( '151' ) );
@@ -172,9 +163,9 @@ final class SizePickerTest extends TestCase {
 	}
 
 	public function test_where_nothing_is_wanted_the_smallest_that_fits_and_then_the_first_given(): void {
-		$bearings = array( self::stocked( Builds::bearings( '8', 501 ), 0 ), Builds::bearings( '8', 502 ), Builds::bearings( '10', 503 ) );
+		$bearings = array( Shop::stocked( Builds::bearings( '8', 501 ), 0 ), Builds::bearings( '8', 502 ), Builds::bearings( '10', 503 ) );
 		self::assertSame( 502, self::pick( SlotKey::BEARINGS, $bearings, self::rolling( '54' ) ) );
-		$bearings = array( self::stocked( Builds::bearings( '8', 501 ), 0 ), Builds::bearings( '8', 502 ), Builds::bearings( '8', 503 ) );
+		$bearings = array( Shop::stocked( Builds::bearings( '8', 501 ), 0 ), Builds::bearings( '8', 502 ), Builds::bearings( '8', 503 ) );
 		self::assertSame( 502, self::pick( SlotKey::BEARINGS, $bearings, self::rolling( '54' ) ), 'the same size: the first given' );
 	}
 
@@ -192,7 +183,7 @@ final class SizePickerTest extends TestCase {
 			'required' => false,
 			'units'    => 1,
 		);
-		$tools            = array( self::stocked( Parts::of( array(), 901 ), 0 ), Parts::of( array(), 902 ), Parts::of( array(), 903 ) );
+		$tools            = array( Shop::stocked( Parts::of( array(), 901 ), 0 ), Parts::of( array(), 902 ), Parts::of( array(), 903 ) );
 		$option           = ( new SizePicker( FitEngine::standard() ) )->pick( KitDocuments::kit( $slots ), 'tool', $tools, Builds::complete(), Measure::inches( 10000 ) );
 		self::assertSame( 902, $option?->part->id );
 	}

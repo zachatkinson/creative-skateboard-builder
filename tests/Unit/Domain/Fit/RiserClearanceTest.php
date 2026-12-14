@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,16 +49,6 @@ final class RiserClearanceTest extends TestCase {
 				SlotKey::TRUCKS => Builds::truck( '149' ),
 			)
 		);
-	}
-
-	/**
-	 * A part with a stock count.
-	 *
-	 * @param Part $part  The part.
-	 * @param int  $stock How many the shop holds.
-	 */
-	private static function stocked( Part $part, int $stock ): Part {
-		return new Part( $part->id, $part->brand, $part->specs, $part->price, $stock > 0, $stock );
 	}
 
 	/**
@@ -152,14 +143,14 @@ final class RiserClearanceTest extends TestCase {
 	}
 
 	public function test_wheels_go_when_no_riser_that_clears_them_is_in_stock(): void {
-		$cleared = self::cleared( array( Builds::riser( '0.25', 401 ), self::stocked( Builds::riser( '0.5', 402 ), 0 ) ), array( Builds::bolts( '1.5', 601 ) ) );
+		$cleared = self::cleared( array( Builds::riser( '0.25', 401 ), Shop::stocked( Builds::riser( '0.5', 402 ), 0 ) ), array( Builds::bolts( '1.5', 601 ) ) );
 		self::assertSame( array( 354, 357 ), $cleared['offered'] );
 		self::assertSame( array( 360 => 'riser_not_in_stock' ), $cleared['hidden'] );
 	}
 
 	// A riser in stock but too few for a board clears nothing (D-2371): sold one at a time, a board takes two.
 	public function test_a_riser_in_stock_but_too_few_for_a_board_clears_no_wheels(): void {
-		$cleared = self::cleared( array( self::stocked( Parts::of( array( 'riser_thickness' => '0.5', 'set_size' => 1 ), 406 ), 1 ) ), array( Builds::bolts( '1.5', 601 ) ) );
+		$cleared = self::cleared( array( Shop::stocked( Parts::of( array( 'riser_thickness' => '0.5', 'set_size' => 1 ), 406 ), 1 ) ), array( Builds::bolts( '1.5', 601 ) ) );
 		self::assertSame( array( 354 ), $cleared['offered'] );
 		self::assertSame( array( 357 => 'riser_not_in_stock', 360 => 'riser_not_in_stock' ), $cleared['hidden'] );
 	}
@@ -173,7 +164,7 @@ final class RiserClearanceTest extends TestCase {
 		$risers = array( Builds::riser( '0.25', 401 ), Builds::riser( '0.5', 402 ) );
 		self::assertSame( array( 357 => 'riser_no_bolts', 360 => 'riser_no_bolts' ), self::cleared( $risers, array( Builds::bolts( '1', 601 ) ) )['hidden'], '1 in is shorter than 1⅛ in, ⅞ in plus ¼ in' );
 		self::assertSame( array( 360 => 'riser_no_bolts' ), self::cleared( $risers, array( Builds::bolts( '1.25', 601 ) ) )['hidden'], '1¼ in reaches through ¼ in, and not ½ in' );
-		self::assertSame( array( 357 => 'riser_no_bolts', 360 => 'riser_no_bolts' ), self::cleared( $risers, array( self::stocked( Builds::bolts( '1.5', 601 ), 0 ) ) )['hidden'], 'long enough, and sold out' );
+		self::assertSame( array( 357 => 'riser_no_bolts', 360 => 'riser_no_bolts' ), self::cleared( $risers, array( Shop::stocked( Builds::bolts( '1.5', 601 ), 0 ) ) )['hidden'], 'long enough, and sold out' );
 	}
 
 	public function test_bolts_for_any_riser_that_clears_them_are_enough(): void {
@@ -292,7 +283,7 @@ final class RiserClearanceTest extends TestCase {
 	public function test_a_riser_goes_when_no_bolts_in_stock_reach_through_it(): void {
 		self::assertSame( array( 'offered' => array( 401 ), 'hidden' => array( 402 => 'riser_bolts_short' ) ), self::risers( array( Builds::bolts( '1.25', 601 ) ) ) );
 		self::assertSame( array( 'offered' => array( 401, 402 ), 'hidden' => array() ), self::risers( array( Builds::bolts( '1.25', 601 ), Builds::bolts( '1.5', 602 ) ) ) );
-		self::assertSame( array( 'offered' => array(), 'hidden' => array( 401 => 'riser_bolts_short', 402 => 'riser_bolts_short' ) ), self::risers( array( self::stocked( Builds::bolts( '1.5', 601 ), 0 ) ) ) );
+		self::assertSame( array( 'offered' => array(), 'hidden' => array( 401 => 'riser_bolts_short', 402 => 'riser_bolts_short' ) ), self::risers( array( Shop::stocked( Builds::bolts( '1.5', 601 ), 0 ) ) ) );
 	}
 
 	// D-289: the bolts are worked out once for each riser thickness, and the first in stock that R4 allows ends the
@@ -306,7 +297,7 @@ final class RiserClearanceTest extends TestCase {
 
 		$short = $clear->risers( $kit, $build, $risers, array( Builds::bolts( '1.25', 601 ) ) );
 		self::assertSame( array( 402, 403 ), $ids( $short->hidden ), 'both, for the one thickness' );
-		$long = $clear->risers( $kit, $build, $risers, array( self::stocked( Builds::bolts( '1.5', 601 ), 0 ), Builds::bolts( '1.5', 602 ) ) );
+		$long = $clear->risers( $kit, $build, $risers, array( Shop::stocked( Builds::bolts( '1.5', 601 ), 0 ), Builds::bolts( '1.5', 602 ) ) );
 		self::assertSame( array( 402, 403 ), $ids( $long->offered ) );
 		$bolt = Builds::bolts( '1.5', 603 );
 		$few  = $clear->risers( $kit, $build, $risers, array( new Part( $bolt->id, $bolt->brand, $bolt->specs, $bolt->price, true, 0 ) ) );
@@ -315,7 +306,7 @@ final class RiserClearanceTest extends TestCase {
 
 	// A sold-out riser is passed over, not the end of the search: one in stock after it can still clear the wheels.
 	public function test_a_sold_out_riser_is_passed_over_for_one_in_stock_after_it(): void {
-		$cleared = self::cleared( array( self::stocked( Builds::riser( '0.5', 402 ), 0 ), Builds::riser( '0.5', 404 ) ), array( Builds::bolts( '1.5', 601 ) ) );
+		$cleared = self::cleared( array( Shop::stocked( Builds::riser( '0.5', 402 ), 0 ), Builds::riser( '0.5', 404 ) ), array( Builds::bolts( '1.5', 601 ) ) );
 		self::assertSame( array( 354, 357, 360 ), $cleared['offered'] );
 	}
 
