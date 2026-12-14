@@ -19,8 +19,6 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use DateTimeImmutable;
 use DateTimeZone;
 use WC_Product_Simple;
-use WP_REST_Request;
-use WP_REST_Response;
 
 /**
  * For a CartTestCase: its kit and parts.
@@ -114,15 +112,4 @@ trait PlacesGraphics {
 		$this->service( GraphicStore::class )->add( new Graphic( $token, $owner, GraphicType::Png, $width, $height, 1000, new DateTimeImmutable( '2026-12-06 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );
 	}
 
-	/**
-	 * Dispatch a request as the server would, its headers added (D-3515).
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request The request.
-	 */
-	protected static function dispatched( WP_REST_Request $request ): WP_REST_Response {
-		$server   = rest_get_server();
-		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
-		self::assertInstanceOf( WP_REST_Response::class, $response );
-		return $response;
-	}
 }

@@ -110,6 +110,6 @@ final class WheelFaceCheckTest extends IntegrationTestCase {
 			return $wpdb->num_queries - $before;
 		};
 		$two = $asked( 2 );
-		self::assertSame( $two, $asked( 6 ) - 0, 'four more wheels, no more queries' );
+		self::assertSame( $two, $asked( 6 ), 'four more wheels, no more queries' );
 	}
 }

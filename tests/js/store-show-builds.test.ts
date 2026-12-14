@@ -12,6 +12,7 @@ import {
 	route,
 	settle,
 	state,
+	limited,
 } from './support/store';
 import { WAIT } from '../../assets/src/builder/navigate';
 
@@ -150,15 +151,11 @@ describe( 'Show builds overtaken', () => {
 		// Skip where the questions are gone already: the step's heading all the same.
 		ask.remove();
 		document.body.focus();
-		await expect(
-			( async () => {
-				actions.follow(
-					new MouseEvent( 'click', { cancelable: true, button: 0 } )
-				);
-				await settle();
-				vi.advanceTimersToNextFrame();
-			} )()
-		).resolves.toBeUndefined();
+		actions.follow(
+			new MouseEvent( 'click', { cancelable: true, button: 0 } )
+		);
+		await settle();
+		vi.advanceTimersToNextFrame();
 		expect( guide.ownerDocument.activeElement ).toBe(
 			document.querySelector( '.cbuild__heading' )
 		);
@@ -177,11 +174,7 @@ describe( 'Show builds overtaken', () => {
 
 	it( 'says the count of the pick after a press a limit answered', async () => {
 		const { guide, show, radio } = guided();
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Wait a moment.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Wait a moment.' );
 		press( guide, show );
 		await settle();
 		expect( state.limited ).toBe( 'Wait a moment.' );
@@ -191,11 +184,7 @@ describe( 'Show builds overtaken', () => {
 
 	it( 'takes Back after a press a limit answered to the step’s heading, not the builds', async () => {
 		const { guide, show } = guided();
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Wait a moment.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Wait a moment.' );
 		press( guide, show );
 		await settle();
 		route.reply = () => answer( BACK );

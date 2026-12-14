@@ -46,12 +46,6 @@ abstract class BuildTabCase extends IntegrationTestCase {
 		return new BuildTabHooks( static fn(): BuildTab => $tab );
 	}
 
-	protected function as( string $role ): int {
-		$user = self::factory()->user->create( array( 'role' => $role ) );
-		wp_set_current_user( $user );
-		return $user;
-	}
-
 	/**
 	 * The tab's panel as drawn for this product.
 	 *

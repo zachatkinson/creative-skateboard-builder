@@ -13,7 +13,7 @@ import {
 	withoutWebGL,
 } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
-import { expect, test } from './support/test';
+import { expect, expectedWarnings, test } from './support/test';
 
 /**
  * The 3D view (milestone 14) when it can't be shown: without WebGL, a lost context or an error, the board drawn flat
@@ -26,14 +26,18 @@ test.describe( '3D view (milestone 14)', () => {
 
 	test( 'without WebGL the board stays, with the message, and the build goes on', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The suite's net holds the warning to have come (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(webgl\)\./ );
 		await withoutWebGL( page );
 		await page.goto( build( fixture().three.page ) );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 		await flat( page );
 	} );
 
-	test( 'a lost context goes back to the board', async ( { page } ) => {
+	test( 'a lost context goes back to the board', async ( { page }, info ) => {
+		// The suite's net holds the warning to have come (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(lost\)\./ );
 		await hearFailures( page );
 		await open( page );
 		// The auditor's M14 review, F2: focus in the view, which hides, goes to View in 3D, not to the page.
@@ -57,7 +61,7 @@ test.describe( '3D view (milestone 14)', () => {
 
 	test( 'an error thrown in the view goes back to the board', async ( {
 		page,
-	} ) => {
+	}, info ) => {
 		await page.route( '**/build/builder/three.js*', ( route ) =>
 			route.fulfill( {
 				contentType: 'text/javascript',
@@ -65,20 +69,13 @@ test.describe( '3D view (milestone 14)', () => {
 			} )
 		);
 		await hearFailures( page );
-		const warned: string[] = [];
-		page.on( 'console', ( message ) => {
-			if ( 'warning' === message.type() ) {
-				warned.push( message.text() );
-			}
-		} );
+		// The suite's net holds the warning to have come (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(load\)\./ );
 		await page.goto( build( fixture().three.page ) );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 		await expect
 			.poll( () => failures( page ) )
 			.toEqual( [ { kit: fixture().three.kit, reason: 'load' } ] );
-		expect( warned ).toContainEqual(
-			expect.stringContaining( 'The 3D view stopped (load).' )
-		);
 		await flat( page );
 	} );
 
@@ -91,7 +88,9 @@ test.describe( '3D view (milestone 14)', () => {
 	] as const ) {
 		test( `on ${ name } the fallback’s message has a place of its own`, async ( {
 			page,
-		} ) => {
+		}, info ) => {
+			// The suite's net holds the warning to have come (D-3430).
+			expectedWarnings( info, /The 3D view stopped \(webgl\)\./ );
 			await page.setViewportSize( size );
 			await page.addInitScript( () => {
 				HTMLCanvasElement.prototype.getContext = ( () =>
@@ -148,15 +147,8 @@ test.describe( '3D view (milestone 14)', () => {
 	// art underneath, built to the grip, and a grip with its own texture picked. The view stays open and drawn.
 	test( 'stays in 3D through the build to a grip with its own texture', async ( {
 		page,
-		javaScriptEnabled,
 	} ) => {
-		test.skip( ! javaScriptEnabled, 'The 3D view needs the script.' );
-		const warned: string[] = [];
-		page.on( 'console', ( message ) => {
-			if ( 'warning' === message.type() ) {
-				warned.push( message.text() );
-			}
-		} );
+		// The suite's net fails the test on any warning the view gives, "The 3D view stopped" among them (D-3430).
 		await page.goto( build( fixture().three.first ) );
 		test.skip(
 			! ( await drawsWebGL( page ) ),
@@ -175,9 +167,6 @@ test.describe( '3D view (milestone 14)', () => {
 			0
 		);
 		await expect( page.locator( '.cbuild-3d__failed' ) ).toBeHidden();
-		expect(
-			warned.filter( ( text ) => text.includes( 'The 3D view stopped' ) )
-		).toEqual( [] );
 	} );
 } );
 

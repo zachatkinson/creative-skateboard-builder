@@ -1,5 +1,7 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { php } from './support/php';
+import { deleteOrdersPlaced, placeClassic } from './support/checkout';
+import { cartFixture } from './support/fixture';
+import { withLook } from './support/look';
 import {
 	test,
 	expect,
@@ -7,10 +9,8 @@ import {
 	builderReady,
 	Page,
 	type Locator,
-	SITE,
 } from './support/test';
 import { axe } from './support/axe';
-import { wp } from './support/cli';
 
 /**
  * Milestone 5: a build in the three carts (spec: Cart, checkout and orders, Showing it). The builder that sends a
@@ -18,18 +18,7 @@ import { wp } from './support/cli';
  * with the browser's own session.
  */
 
-interface Fixture {
-	kit: number;
-	picks: Record< string, number >;
-}
-
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-cart.json' ),
-			'utf8'
-		)
-	);
+const fixture = cartFixture;
 
 /**
  * Adds the fixture's build to the browser's cart through the Store API.
@@ -71,23 +60,6 @@ async function addWith( page: Page, picks: Record< string, number > ) {
 		}
 	);
 	expect( answer.status(), await answer.text() ).toBe( 201 );
-}
-
-/**
- * Runs PHP in the browser site, the plugin loaded, and gives what it echoes.
- *
- * @param code The PHP.
- */
-function php( code: string ): string {
-	// A file per worker: two workers writing one file could each run the other's code.
-	const name = `e2e-cart-eval-${ process.pid }.php`;
-	writeFileSync(
-		path.join( process.cwd(), 'tmp', name ),
-		`<?php\n${ code }\n`
-	);
-	return wp(
-		`eval-file wp-content/plugins/creative-skateboard-builder/tmp/${ name }`
-	).trim();
 }
 
 /**
@@ -294,15 +266,8 @@ test.describe( 'A build in the Cart block', () => {
 	test( "is grouped on its first drawing under Kadence, the plugin's script before the block's", async ( {
 		page,
 		context,
-		baseURL,
 	} ) => {
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_theme',
-				value: 'kadence',
-				url: baseURL || SITE,
-			},
-		] );
+		await withLook( context, { theme: 'kadence' } );
 		await page.goto( '/cart/' );
 		await add( page );
 		await page.route( /\/build\/cart\/lines\.js/, async ( route ) => {
@@ -459,14 +424,10 @@ test.describe( 'A build in the Mini-Cart', () => {
 } );
 
 test.describe( 'A build in a classic cart and checkout', () => {
-	test.beforeEach( async ( { context, baseURL } ) => {
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_classic',
-				value: '1',
-				url: baseURL || SITE,
-			},
-		] );
+	test.afterEach( () => deleteOrdersPlaced() );
+
+	test.beforeEach( async ( { context } ) => {
+		await withLook( context, { classic: '1' } );
 	} );
 
 	test( 'is grouped and locked, and is placed as an order with an offline method', async ( {
@@ -556,21 +517,7 @@ test.describe( 'A build in a classic cart and checkout', () => {
 				'.woocommerce-checkout-review-order-table'
 			);
 		}
-		for ( const [ field, value ] of Object.entries( {
-			billing_first_name: 'Sam',
-			billing_last_name: 'Shopper',
-			billing_address_1: '1 Test Street',
-			billing_city: 'Testville',
-			billing_postcode: '90210',
-			billing_phone: '5550100',
-			billing_email: 'shopper+1@example.com',
-		} ) ) {
-			await page.locator( `#${ field }` ).fill( value );
-		}
-		await page.locator( '#payment_method_cheque' ).check( { force: true } );
-		await page.locator( '#place_order' ).click();
-
-		await page.waitForURL( /order-received/ );
+		await placeClassic( page );
 		const order = page.locator( '.woocommerce-table--order-details' );
 		await expect( order ).toContainText( 'Trucks: Cart test trucks' );
 		// Claude in Cowork's recheck, N2 and N4: the kit's line says its assembly once, in its total, and does not

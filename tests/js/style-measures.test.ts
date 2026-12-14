@@ -23,13 +23,16 @@ function declarations( text: string ): string[] {
 describe( "the stylesheet's shared measures", () => {
 	it( 'are written by name in every partial but the tokens', () => {
 		const dir = 'assets/src/builder/style';
-		const literal = readdirSync( dir )
-			.filter( ( name ) => '_tokens.scss' !== name )
-			.flatMap( ( name ) =>
-				declarations( readFileSync( `${ dir }/${ name }`, 'utf8' ) )
-					.filter( ( line ) => SHARED.test( line ) )
-					.map( ( line ) => `${ name }: ${ line.trim() }` )
-			);
+		const partials = readdirSync( dir ).filter(
+			( name ) => '_tokens.scss' !== name
+		);
+		// A folder moved or emptied would check nothing (ALL-L5-3).
+		expect( partials.length ).toBeGreaterThan( 1 );
+		const literal = partials.flatMap( ( name ) =>
+			declarations( readFileSync( `${ dir }/${ name }`, 'utf8' ) )
+				.filter( ( line ) => SHARED.test( line ) )
+				.map( ( line ) => `${ name }: ${ line.trim() }` )
+		);
 		expect( literal ).toEqual( [] );
 	} );
 } );

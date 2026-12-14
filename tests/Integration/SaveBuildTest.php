@@ -10,12 +10,21 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\SaveBuildState;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
+use CreativeBranding\SkateboardBuilder\Plugin;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
 
 /**
  * Roadmap, milestone 8: "saved builds under My builds: save ... with nonces; owner-only" (D-217). Save build on the
@@ -24,9 +33,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
  */
 final class SaveBuildTest extends CartTestCase {
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
+	use PostsSavedBuildForms;
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+	use PlacesGraphics;
 
 	// #299 (D-2738): saving a build with the shopper's own graphic says until when the shop keeps the graphic, My builds
 	// gives the same date beside the build, and once the graphic is gone says so in place of "With your own graphic".
@@ -37,15 +46,15 @@ final class SaveBuildTest extends CartTestCase {
 		$this->offer( true );
 		$this->takes( $this->parts['deck'] );
 		// Uploaded 6 December 2026 at noon, UTC: on the unordered clock's 7 days, kept until the 13th.
-		$this->graphic( $token, \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner::signedIn( $this->ana )->key, 2550, 9600 );
-		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
+		$this->graphic( $token, GraphicOwner::signedIn( $this->ana )->key, 2550, 9600 );
+		WC()->session->set( GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Mine' ) );
 		self::assertSame( array( 'The build is saved. It is listed below.', 'Your graphic is kept until 13 December 2026 unless you order this build.' ), self::notices(), implode( ' | ', self::notices( 'error' ) ) );
-		$view = $this->service( \CreativeBranding\SkateboardBuilder\Front\MyBuildsView::class );
+		$view = $this->service( MyBuildsView::class );
 		self::assertSame( array( 'Your graphic is kept until 13 December 2026 unless you order this build.' ), array_column( $view->rows( $this->ana ), 'graphic' ), 'beside the build' );
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class )->remove( $token );
+		$this->service( GraphicStore::class )->remove( $token );
 		self::assertSame( array( 'The shop no longer keeps this build\'s graphic. Open the build to upload it again.' ), array_column( $view->rows( $this->ana ), 'graphic' ), 'once it is gone' );
-		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, null );
+		WC()->session->set( GraphicKeys::PLACED, null );
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Plain' ) );
 		self::assertSame( array( 'The build is saved. It is listed below.' ), self::notices(), 'a build with no graphic says nothing of one' );
 	}
@@ -126,8 +135,8 @@ final class SaveBuildTest extends CartTestCase {
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Before' ) );
 		self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ana ) );
 		$product = wc_get_product( $this->kit );
-		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-		KitDocuments::write( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
+		self::assertInstanceOf( KitProduct::class, $product );
+		KitDocuments::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
 		$product->save();
 
 		$link = BuildLink::read( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ) );
@@ -177,7 +186,7 @@ final class SaveBuildTest extends CartTestCase {
 		}
 		$said = self::wpEval(
 			'$before = defined( "DONOTCACHEPAGE" );' .
-			'$state = ( new \\' . SaveBuildState::class . '( \\' . \CreativeBranding\SkateboardBuilder\Plugin::class . '::container()->get( \\' . SavedBuilds::class . '::class ) ) )->of();' .
+			'$state = ( new \\' . SaveBuildState::class . '( \\' . Plugin::class . '::container()->get( \\' . SavedBuilds::class . '::class ) ) )->of();' .
 			'echo wp_json_encode( array( $before, "" !== $state["nonce"], defined( "DONOTCACHEPAGE" ) && true === DONOTCACHEPAGE ) );',
 			array( '--user=1' )
 		);

@@ -28,6 +28,10 @@ const CBUILD_E2E_KIT = 'e2e_admin_kit_for_cbuild';
 // the zip's lifecycle does not count them as the plugin's (ALL-M-8, D-3009).
 const CBUILD_E2E_KIT_REFUSED = 'e2e_admin_kit_refused_for_cbuild';
 
+// The guide's limit, and what the server and the rows' editor both say at it: held once (the 1.11.0 audit's ALL-J-7).
+const CBUILD_E2E_GUIDE_MOST = 3;
+const CBUILD_E2E_GUIDE_FULL = 'The guide holds 3 rows at most.';
+
 /**
  * The fixture's saved values, and the errors of the last refused save.
  *
@@ -86,8 +90,8 @@ add_action(
 				break;
 			}
 		}
-		if ( count( $values['guide'] ) > 3 ) {
-			$errors['guide'] = 'The guide holds 3 rows at most.';
+		if ( count( $values['guide'] ) > CBUILD_E2E_GUIDE_MOST ) {
+			$errors['guide'] = CBUILD_E2E_GUIDE_FULL;
 		}
 		if ( array() === $errors ) {
 			update_option( CBUILD_E2E_KIT, $values, false );
@@ -126,11 +130,11 @@ function cbuild_e2e_kit_page(): void {
 						Field::of( 'from', '[from]', 'From', 'number' ),
 						Field::of( 'to', '[to]', 'To', 'number' ),
 					),
-					3
+					CBUILD_E2E_GUIDE_MOST
 				)
 					->editedBy(
 						RowEdits::of()
-							->words( 'Add a row', 'Edit the row', 'No rows yet. Add the first shoe size.', 'The guide holds 3 rows at most.' )
+							->words( 'Add a row', 'Edit the row', 'No rows yet. Add the first shoe size.', CBUILD_E2E_GUIDE_FULL )
 							->ordered( 'Shoe size %1$s is now row %2$d of %3$d.' )
 					)
 					->listed( $values['guide'] ),

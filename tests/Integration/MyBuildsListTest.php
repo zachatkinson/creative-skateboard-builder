@@ -9,13 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\SaveBuildState;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
 
 /**
  * Roadmap, milestone 8: "saved builds under My builds" (D-217). The list as drawn: each row's name, total, controls
@@ -24,9 +31,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
  */
 final class MyBuildsListTest extends CartTestCase {
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
+	use PostsSavedBuildForms;
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+	use PlacesGraphics;
 
 	/**
 	 * The 1.10.0 audit's ALL-I-9: My builds' template says each key of a row it reads. A row as 1.9.0's caller passes
@@ -95,7 +102,7 @@ final class MyBuildsListTest extends CartTestCase {
 		// A part gone since: listed, and said to have changed (re-checked on opening, by the builder).
 		wp_set_current_user( $this->ana );
 		wp_trash_post( $this->parts['wheels'] );
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+		$this->service( Kits::class )->forget();
 		ob_start();
 		$this->service( SavedBuildHooks::class )->page();
 		self::assertStringContainsString( 'A part has changed since you saved it. Open the build to see which.', (string) ob_get_clean() );
@@ -212,15 +219,15 @@ final class MyBuildsListTest extends CartTestCase {
 	public function test_my_builds_asks_for_pictures_as_a_page_does(): void {
 		wp_set_current_user( $this->ana );
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Street' ) );
-		as_unschedule_all_actions( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::JOB, array(), Options::QUEUE_GROUP );
-		for ( $i = 1; $i <= \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::PAGE_MOST; $i++ ) {
-			as_enqueue_async_action( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::JOB, array( array( 'kit' => 9000 + $i, 'picks' => array( 'deck' => $i ) ) ), Options::QUEUE_GROUP );
+		as_unschedule_all_actions( ComposedPictures::JOB, array(), Options::QUEUE_GROUP );
+		for ( $i = 1; $i <= ComposedPictures::PAGE_MOST; $i++ ) {
+			as_enqueue_async_action( ComposedPictures::JOB, array( array( 'kit' => 9000 + $i, 'picks' => array( 'deck' => $i ) ) ), Options::QUEUE_GROUP );
 		}
 		try {
 			$this->page();
-			self::assertCount( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::PAGE_MOST, self::waiting( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::JOB ) );
+			self::assertCount( ComposedPictures::PAGE_MOST, self::waiting( ComposedPictures::JOB ) );
 		} finally {
-			as_unschedule_all_actions( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::JOB, array(), Options::QUEUE_GROUP );
+			as_unschedule_all_actions( ComposedPictures::JOB, array(), Options::QUEUE_GROUP );
 		}
 	}
 
@@ -238,7 +245,7 @@ final class MyBuildsListTest extends CartTestCase {
 		wp_cache_flush();
 		delete_transient( 'wc_term_counts' );
 		wp_metadata_lazyloader()->reset_queue( 'term' );
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+		$this->service( Kits::class )->forget();
 	}
 
 	/**
@@ -270,11 +277,11 @@ final class MyBuildsListTest extends CartTestCase {
 		wp_set_current_user( $this->ana );
 		$this->offer( true );
 		$this->takes( $this->parts['deck'] );
-		$owner = \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner::signedIn( $this->ana )->key;
+		$owner = GraphicOwner::signedIn( $this->ana )->key;
 		$save  = function ( int $n ) use ( $owner ): void {
 			$token = sprintf( '%032x', 0xab00 + $n );
 			$this->graphic( $token, $owner, 2550, 9600 );
-			WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
+			WC()->session->set( GraphicKeys::PLACED, array( $this->kit => array( 'token' => $token, 'at' => '0,0,150000,0' ) ) );
 			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Build ' . $n ) );
 		};
 		$count = function (): int {
@@ -290,7 +297,7 @@ final class MyBuildsListTest extends CartTestCase {
 			$save( $n );
 		}
 		$twenty = $count();
-		WC()->session->set( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::PLACED, null );
+		WC()->session->set( GraphicKeys::PLACED, null );
 		self::assertSame( 20, substr_count( $this->page(), 'Your graphic is kept until' ), 'each build says until when' );
 		self::assertLessThanOrEqual( $one + 2, $twenty, sprintf( '%d queries for one build with a graphic, %d for twenty', $one, $twenty ) );
 	}
@@ -298,7 +305,7 @@ final class MyBuildsListTest extends CartTestCase {
 	// Cowork's review of 1.0.0, F19 (#105; D-309): a deck another plugin blurs in the cart's picture, which My builds
 	// shows, is not shown by its photo while that picture is made.
 	public function test_my_builds_shows_no_photo_of_a_deck_another_plugin_blurs_while_its_picture_is_made(): void {
-		$photo = \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 400, 400, false, 'jpeg' );
+		$photo = LayerFiles::attachment( 400, 400, false, 'jpeg' );
 		$deck  = wc_get_product( $this->parts['deck'] );
 		$deck->set_image_id( $photo );
 		$deck->save();

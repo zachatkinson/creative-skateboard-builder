@@ -9,8 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SendsPlacements;
 
 /**
  * Spec: The editor (A2), The server decides. The placement the browser sends, its offset, scale and turn as numbers,
@@ -20,7 +22,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
  */
 final class PlacementResolutionTest extends CartTestCase {
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\SendsPlacements;
+	use SendsPlacements;
 
 	// From 1.11.0 the bands are 200 and the shop's floor, 100 unless it sets another (#323, D-3171, D-3182).
 	public function test_the_server_works_out_the_resolution_of_the_placement_sent(): void {
@@ -146,9 +148,9 @@ final class PlacementResolutionTest extends CartTestCase {
 		self::assertCount( 8, $view['styles']['holes'] );
 		// The display copy's address (PERF-3, D-2297), with the nonce for reading this graphic alone and no REST nonce
 		// (the release audit's SEC-10, D-2876).
-		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ) . '&size=view', rawurldecode( (string) remove_query_arg( \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::PARAM, $view['src'] ) ) );
+		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ) . '&size=view', rawurldecode( (string) remove_query_arg( GraphicReadNonce::PARAM, $view['src'] ) ) );
 		parse_str( (string) wp_parse_url( $view['src'], PHP_URL_QUERY ), $query );
 		self::assertArrayNotHasKey( '_wpnonce', $query );
-		self::assertNotFalse( wp_verify_nonce( (string) ( $query[ \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::PARAM ] ?? '' ), \CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce::action( self::TOKEN ) ), 'an image sends no header, so a signed-in shopper is known by the nonce for this graphic in its address' );
+		self::assertNotFalse( wp_verify_nonce( (string) ( $query[ GraphicReadNonce::PARAM ] ?? '' ), GraphicReadNonce::action( self::TOKEN ) ), 'an image sends no header, so a signed-in shopper is known by the nonce for this graphic in its address' );
 	}
 }

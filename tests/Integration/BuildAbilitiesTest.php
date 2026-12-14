@@ -76,11 +76,6 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 		$this->kit = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => self::deckAndTruckSlots( $decks, $trucks ) ) )->get_id();
 	}
 
-	public function tear_down(): void {
-		unset( $_SERVER['REMOTE_ADDR'] );
-		parent::tear_down();
-	}
-
 	private static function ability( string $name ): WP_Ability {
 		$ability = wp_get_ability( $name );
 		self::assertNotNull( $ability );

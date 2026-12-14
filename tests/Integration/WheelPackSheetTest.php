@@ -17,7 +17,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use CreativeBranding\SkateboardBuilder\Tests\Support\SheetRows;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ExportCsv;
 
 /**
  * M18's L2-3: the specs sheet's `pack_wheels` column reads and writes a mixed pack's wheels (D-1902), leaves a size's
@@ -72,7 +72,7 @@ final class WheelPackSheetTest extends IntegrationTestCase {
 
 		$export = $this->service( SpecExport::class );
 		self::assertStringEndsWith( ',pack_wheels', trim( $export->header() ) );
-		$rows = SheetRows::byId( $export->text() );
+		$rows = ExportCsv::rows( $export->text() );
 		self::assertSame( 'id:' . $blue->get_id() . ', RED', end( $rows[ (string) $pack->get_id() ] ), 'the export writes what the import reads' );
 		self::assertSame( '', end( $rows[ (string) $deck->get_id() ] ) );
 
@@ -138,7 +138,7 @@ final class WheelPackSheetTest extends IntegrationTestCase {
 		self::kit( array( $red->get_id(), $blue->get_id(), $id ) );
 
 		$text = $this->service( SpecExport::class )->text();
-		$rows = SheetRows::byId( $text );
+		$rows = ExportCsv::rows( $text );
 		self::assertSame( '', end( $rows[ (string) $id ] ), 'the size\'s leftover pack is not written' );
 		self::assertSame( 'RED, BLUE', end( $rows[ (string) $parent ] ), 'the product\'s pack is' );
 

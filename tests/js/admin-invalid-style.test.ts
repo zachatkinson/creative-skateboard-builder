@@ -3,7 +3,7 @@
  * error red and twice as thick (WCAG 1.4.1, 3.3.1; D-386), on every screen field.php marks one on, not the Build tab
  * alone: the rule is the kit's stylesheet's, which each of those screens loads.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -24,16 +24,49 @@ describe( 'a refused field in the admin', () => {
 		);
 	} );
 
+	// ALL-L4-8: the templates that print field.php are read from the templates, so a new one fails here until its
+	// screen is named; each screen's call is read outside its comments.
 	it( "is on a screen that loads the kit's stylesheet", () => {
-		for ( const screen of [
-			'src/Admin/BuildTab.php',
-			'src/Admin/ImportScreen.php',
-			'src/Admin/SettingsHooks.php',
-			'src/Admin/SpecTablesScreen.php',
-		] ) {
-			expect( [ screen, read( screen ) ] ).toEqual( [
+		const loads: Record< string, string > = {
+			'build-tab.php': 'src/Admin/BuildTab.php',
+			'checkbox-row.php': 'src/Admin/PartSpecs/Assets.php',
+			'import.php': 'src/Admin/ImportScreen.php',
+			'part-specs.php': 'src/Admin/PartSpecs/Assets.php',
+			'settings-mapping.php': 'src/Admin/SettingsHooks.php',
+			'settings-order.php': 'src/Admin/SettingsHooks.php',
+			'settings-terms.php': 'src/Admin/SettingsHooks.php',
+			'spec-table.php': 'src/Admin/SpecTablesScreen.php',
+			'spec-tables.php': 'src/Admin/SpecTablesScreen.php',
+		};
+		const folder = 'templates/admin';
+		const templates = readdirSync( join( ROOT, folder ) ).filter(
+			( file ) => file.endsWith( '.php' )
+		);
+		const prints = new Set( [ 'field.php' ] );
+		for ( let grew = true; grew; ) {
+			grew = false;
+			for ( const file of templates ) {
+				const source = read( `${ folder }/${ file }` );
+				if (
+					! prints.has( file ) &&
+					[ ...prints ].some( ( printed ) =>
+						source.includes( `require __DIR__ . '/${ printed }'` )
+					)
+				) {
+					prints.add( file );
+					grew = true;
+				}
+			}
+		}
+		prints.delete( 'field.php' );
+		expect( [ ...prints ].sort() ).toEqual( Object.keys( loads ) );
+		for ( const screen of new Set( Object.values( loads ) ) ) {
+			const code = read( screen )
+				.replace( /\/\*[\s\S]*?\*\//g, '' )
+				.replace( /^\s*(?:\/\/|#).*$/gm, '' );
+			expect( [ screen, code ] ).toEqual( [
 				screen,
-				expect.stringContaining( 'KitAssets::enqueue(' ),
+				expect.stringMatching( /KitAssets::(?:enqueue|later)\(/ ),
 			] );
 		}
 	} );

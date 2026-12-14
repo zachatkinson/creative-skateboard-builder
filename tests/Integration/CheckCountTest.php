@@ -43,7 +43,7 @@ final class CheckCountTest extends IntegrationTestCase {
 		$found = $check->run();
 		self::assertEqualsCanonicalizing( array( CatalogueCheck::REINDEX_FAILED, CatalogueCheck::NOT_OFFERED ), array_map( static fn ( $finding ): string => $finding->code, $found ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screenOver( $check, $kits ) );
 		self::assertStringContainsString( 'The check found 1 thing to fix.', $page, 'the Catalogue check' );
 		self::assertSame( 1, Health::catalogue( $found )['findings'], 'Site Health' );

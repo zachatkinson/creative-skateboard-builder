@@ -9,6 +9,11 @@ import { EVERY, follow } from '../../assets/src/admin/progress';
 const running = ( done: number, rows: number ) =>
 	`<progress id="cbuild-progress" max="${ rows }" value="${ done }"></progress><p id="cbuild-progress-said">${ done } of ${ rows } rows done.</p>`;
 
+// A test's fake clock goes back to the real one after it, passed or not (ALL-L4-1).
+afterEach( () => {
+	vi.useRealTimers();
+} );
+
 describe( 'a running import', () => {
 	beforeEach( () => {
 		vi.useFakeTimers();
@@ -80,6 +85,25 @@ describe( 'a running import', () => {
 } );
 
 describe( 'an answer that is not the page', () => {
+	/**
+	 * Follow the import with this fetch for two turns, the page not loaded again after the first.
+	 *
+	 * @param fetched The fetch the page asks with.
+	 * @return The page's reload, to read after.
+	 */
+	async function askedTwice(
+		fetched: ReturnType< typeof vi.fn >
+	): Promise< ReturnType< typeof vi.fn > > {
+		vi.stubGlobal( 'fetch', fetched );
+		const reload = vi.fn();
+		follow( document, undefined, reload );
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( reload ).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( fetched ).toHaveBeenCalledTimes( 2 );
+		return reload;
+	}
+
 	beforeEach( () => {
 		vi.useFakeTimers();
 		document.body.innerHTML = running( 0, 300 );
@@ -102,13 +126,7 @@ describe( 'an answer that is not the page', () => {
 			.mockResolvedValue(
 				new Response( running( 200, 300 ), { status: 200 } )
 			);
-		vi.stubGlobal( 'fetch', fetched );
-		const reload = vi.fn();
-		follow( document, undefined, reload );
-		await vi.advanceTimersByTimeAsync( EVERY );
-		expect( reload ).not.toHaveBeenCalled();
-		await vi.advanceTimersByTimeAsync( EVERY );
-		expect( fetched ).toHaveBeenCalledTimes( 2 );
+		const reload = await askedTwice( fetched );
 		expect( fetched ).toHaveBeenLastCalledWith( expect.any( String ), {
 			credentials: 'same-origin',
 		} );
@@ -137,13 +155,7 @@ describe( 'an answer that is not the page', () => {
 			.mockResolvedValue(
 				new Response( running( 250, 300 ), { status: 200 } )
 			);
-		vi.stubGlobal( 'fetch', fetched );
-		const reload = vi.fn();
-		follow( document, undefined, reload );
-		await vi.advanceTimersByTimeAsync( EVERY );
-		expect( reload ).not.toHaveBeenCalled();
-		await vi.advanceTimersByTimeAsync( EVERY );
-		expect( fetched ).toHaveBeenCalledTimes( 2 );
+		const reload = await askedTwice( fetched );
 		expect(
 			document
 				.getElementById( 'cbuild-progress' )
@@ -163,7 +175,6 @@ describe( 'a page with no import running', () => {
 		expect( ask ).not.toHaveBeenCalled();
 		expect( vi.getTimerCount() ).toBe( 0 );
 		expect( stop() ).toBeUndefined();
-		vi.useRealTimers();
 	} );
 } );
 

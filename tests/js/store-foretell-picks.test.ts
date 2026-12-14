@@ -337,6 +337,14 @@ describe( 'what a press foretells', () => {
 			expect( [ what, fetched.length ] ).toEqual( [ what, 1 ] );
 		}
 
+		await searched();
+		expect( fetched, 'a search asks nothing ahead' ).toHaveLength( 1 );
+	} );
+
+	/**
+	 * A search typed into the step's box, its answer drawn, with nothing fetched before it (ALL-L-1).
+	 */
+	async function searched(): Promise< void > {
 		const { sheet } = builder();
 		fetched.length = 0;
 		route.reply = () => answer( READY );
@@ -347,21 +355,11 @@ describe( 'what a press foretells', () => {
 		actions.narrow( { target: box } as unknown as Event );
 		await settle();
 		vi.advanceTimersToNextFrame();
-		expect( fetched, 'a search asks nothing ahead' ).toHaveLength( 1 );
-	} );
+	}
 
 	it( 'asks ahead again after a link, Back or a form sent, once a search went before', async () => {
 		for ( const move of [ 'follow', 'back', 'submit' ] as const ) {
-			const { sheet } = builder();
-			fetched.length = 0;
-			route.reply = () => answer( READY );
-			const box = document.createElement( 'input' );
-			box.type = 'search';
-			box.name = 'cbuild[_q]';
-			sheet.append( box );
-			actions.narrow( { target: box } as unknown as Event );
-			await settle();
-			vi.advanceTimersToNextFrame();
+			await searched();
 			expect( fetched ).toHaveLength( 1 );
 			if ( 'follow' === move ) {
 				const link = document.createElement( 'a' );

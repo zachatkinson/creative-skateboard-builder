@@ -41,10 +41,6 @@ trait DrawsTheCheckScreen {
 		parent::tear_down();
 	}
 
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-	}
-
 	/**
 	 * The screen, over the shop's own kits or these.
 	 *

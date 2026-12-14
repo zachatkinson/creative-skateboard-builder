@@ -118,10 +118,11 @@ trait UploadsGraphics {
 	/**
 	 * Upload a file through the route.
 	 *
-	 * @param string $path  The file.
-	 * @param string $name  The name sent with it.
-	 * @param string $nonce The nonce sent, a fresh one by default.
-	 * @param int    $kit   The kit named, the test's own by default.
+	 * @param string          $path  The file.
+	 * @param string          $name  The name sent with it.
+	 * @param string|null     $nonce The nonce sent, a fresh one by default.
+	 * @param int|string|null $kit   The kit named, the test's own by default.
+	 * @param bool            $noKit Whether the request names no kit at all.
 	 */
 	private function upload( string $path, string $name = 'graphic.png', ?string $nonce = null, int|string|null $kit = null, bool $noKit = false ): WP_REST_Response {
 		$request = new WP_REST_Request( 'POST', '/cbuild/v1/graphics' );
@@ -138,7 +139,7 @@ trait UploadsGraphics {
 				),
 			)
 		);
-		return self::dispatch( $request );
+		return self::dispatched( $request );
 	}
 
 	/**
@@ -151,20 +152,9 @@ trait UploadsGraphics {
 	private function ask( string $method, string $token, ?string $nonce = null ): WP_REST_Response {
 		$request = new WP_REST_Request( $method, '/cbuild/v1/graphics/' . $token );
 		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
-		return self::dispatch( $request );
+		return self::dispatched( $request );
 	}
 
-	/**
-	 * Dispatch a request as the server would, its headers added.
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request The request.
-	 */
-	private static function dispatch( WP_REST_Request $request ): WP_REST_Response {
-		$server   = rest_get_server();
-		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
-		self::assertInstanceOf( WP_REST_Response::class, $response );
-		return $response;
-	}
 
 	/**
 	 * Hold an answer to its status, and say what it answered where it is another: a refusal's code and words name

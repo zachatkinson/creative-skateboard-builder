@@ -1,11 +1,12 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { builderFixture } from './fixture';
+import { atWheels } from './builds';
+import { withLook } from './look';
 import type { BrowserContext } from '@playwright/test';
 import { addedToCart } from './cart';
 import { probing, still } from './probe';
 import { answerDrawn } from './state';
 import { drawsWebGL } from './webgl';
-import { expect, test, Page, SITE } from './test';
+import { expect, test, Page } from './test';
 
 /**
  * The 3D view's specs' shared ground (milestone 14, the 3D view; spec: Ready for 3D; #139): the test kits' fixture, a
@@ -18,47 +19,15 @@ import { expect, test, Page, SITE } from './test';
  * its root: `frames` is three.js's own count of renders, so a test reads what was drawn, not what was asked.
  */
 
-/** The fixture the global setup writes: the kits, their pages and the parts by SKU. */
-export interface Fixture {
-	kit: number;
-	page: string;
-	parts: Record< string, number >;
-	three: {
-		kit: number;
-		page: string;
-		quiet: string;
-		graphic: string;
-		first: string;
-	};
-}
-
 /** The fixture, read from tmp/e2e-builder.json. */
-export const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
+export const fixture = builderFixture;
 
 /**
  * A page's address with a build on the wheels step: a deck, trucks and wheels picked, so the scene has each part.
  *
  * @param page The page's address.
  */
-export const build = ( page: string ): string => {
-	const url = new URL( page );
-	const { parts } = fixture();
-	for ( const [ slot, sku ] of [
-		[ 'deck', 'builder-test-deck-8-0' ],
-		[ 'trucks', 'builder-test-trucks-139' ],
-		[ 'wheels', 'builder-test-wheels-52' ],
-	] as const ) {
-		url.searchParams.set( `cbuild[${ slot }]`, String( parts[ sku ] ) );
-	}
-	url.searchParams.set( 'cbuild[step]', 'wheels' );
-	return url.toString();
-};
+export const build = atWheels;
 
 /**
  * Give the page's requests the e2e scene.
@@ -67,9 +36,7 @@ export const build = ( page: string ): string => {
  * @param value   `fixture`, or `wheels` for the fixture with other wheels.
  */
 export async function scene( context: BrowserContext, value = 'fixture' ) {
-	await context.addCookies( [
-		{ name: 'cbuild_e2e_scene', value, url: SITE },
-	] );
+	await withLook( context, { scene: value } );
 }
 
 /**
@@ -233,102 +200,4 @@ export async function withoutWebGL( page: Page ) {
 					);
 		} as typeof made;
 	} );
-}
-
-/** The page's own reader of a PNG's pixels, which `pixels()` puts on the window. */
-export type Pixels = Window & {
-	cbuildPixels?: ( png: string ) => Promise< ImageData >;
-};
-
-/**
- * The canvas as a shopper sees it: still, in the screen's middle, and its screenshot as base64 PNG, with the page
- * given `window.cbuildPixels()` to read it back, so a test's own evaluate measures the pixels where they are.
- *
- * @param page The page.
- */
-export async function pixels( page: Page ): Promise< string > {
-	const canvas = page.locator( '.cbuild-3d__canvas' );
-	await still( page );
-	await canvas.evaluate( ( shown ) =>
-		shown.scrollIntoView( { block: 'center' } )
-	);
-	const shot = ( await canvas.screenshot() ).toString( 'base64' );
-	await page.evaluate( () => {
-		( window as Pixels ).cbuildPixels = async ( png ) => {
-			const image = await createImageBitmap(
-				await ( await fetch( `data:image/png;base64,${ png }` ) ).blob()
-			);
-			const paper = new OffscreenCanvas( image.width, image.height );
-			const pen = paper.getContext( '2d' )!;
-			pen.drawImage( image, 0, 0 );
-			return pen.getImageData( 0, 0, image.width, image.height );
-		};
-	} );
-	return shot;
-}
-
-/**
- * The canvas's middle pixel, as red, green and blue: on the underside, between the trucks.
- *
- * @param page The page.
- */
-export async function midpoint( page: Page ): Promise< number[] > {
-	const shot = await pixels( page );
-	return page.evaluate( async ( png ) => {
-		const { data, width, height } = await ( window as Pixels )
-			.cbuildPixels!( png );
-		const at =
-			( Math.floor( height / 2 ) * width + Math.floor( width / 2 ) ) * 4;
-		return [ data[ at ]!, data[ at + 1 ]!, data[ at + 2 ]! ];
-	}, shot );
-}
-
-/**
- * A PNG of one picture drawn in the page, as base64, for a route to serve as a texture.
- *
- * @param page   The page.
- * @param width  Its width.
- * @param height Its height.
- * @param fills  Each rectangle's colour and box, drawn in order; none leaves it transparent.
- */
-export function painted(
-	page: Page,
-	width: number,
-	height: number,
-	fills: [ string, number, number, number, number ][]
-): Promise< string > {
-	return page.evaluate(
-		async ( [ w, h, rects ] ) => {
-			const paper = new OffscreenCanvas( w, h );
-			const pen = paper.getContext( '2d' )!;
-			pen.clearRect( 0, 0, w, h );
-			for ( const [ colour, x, y, across, down ] of rects ) {
-				pen.fillStyle = colour;
-				pen.fillRect( x, y, across, down );
-			}
-			const bytes = new Uint8Array(
-				await ( await paper.convertToBlob() ).arrayBuffer()
-			);
-			let text = '';
-			for ( const byte of bytes ) {
-				text += String.fromCharCode( byte );
-			}
-			return btoa( text );
-		},
-		[ width, height, fills ] as const
-	);
-}
-
-/**
- * Press one of the places the view's camera goes to, and wait until it is still.
- *
- * @param page The page.
- * @param name The place's button.
- */
-export async function place( page: Page, name: string ) {
-	await page
-		.getByRole( 'group', { name: 'Views of the board' } )
-		.getByRole( 'button', { name, exact: true } )
-		.click();
-	await still( page );
 }

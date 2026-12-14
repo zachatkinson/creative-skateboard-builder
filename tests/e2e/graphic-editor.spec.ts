@@ -3,8 +3,10 @@
  * a graphic: the keyboard first, then drag; axe on each of its states; the plain form without the script; the cart
  * held while a graphic is placed; and the page in French and right to left.
  */
+import { builderFixture } from './support/fixture';
+import { withLook } from './support/look';
 import { expectGuidesShow, guideTones } from './support/guides';
-import { readFileSync } from 'node:fs';
+import { groundOf, luminance, over, ratio } from './support/contrast';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { axe } from './support/axe';
@@ -13,20 +15,9 @@ import { uncovered } from './support/covers';
 import { signedIn } from './support/login';
 import { drawsWebGL } from './support/webgl';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
-import { expect, test, Page, SITE } from './support/test';
+import { expect, expectedFailures, test, Page } from './support/test';
 
-interface Fixture {
-	parts: Record< string, number >;
-	graphic: { kit: number; page: string };
-}
-
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
+const fixture = builderFixture;
 
 const IMAGE = path.join(
 	process.cwd(),
@@ -41,6 +32,12 @@ const BLACK = path.join( path.dirname( IMAGE ), 'black.png' );
 
 /** A file that is no image, which the server refuses. */
 const DOCUMENT = path.join( path.dirname( IMAGE ), 'document.pdf' );
+
+/**
+ * The upload route's refusal of a file it does not take, which a test causes on purpose: the suites' net lets it
+ * through where the test declares it (D-3430).
+ */
+const REFUSED = { url: /\/wp-json\/cbuild\/v1\/graphics$/, status: 415 };
 
 /** A tall image, 30 by 110: turned 90°, it is wider than the deck. */
 const TALL = path.join(
@@ -93,16 +90,11 @@ async function upload( page: Page, scripted = true, image = IMAGE ) {
  * The deck step on a theme, the fixture's image uploaded if none is, and filled to the edges (#321, D-2946; the
  * walkthrough's N3, D-3130). Kadence and Storefront size every image, `img{height:auto;max-width:100%}`.
  *
- * @param page    The page.
- * @param theme   The theme, by the `cbuild_e2e_theme` cookie.
- * @param baseURL The site's address.
+ * @param page  The page.
+ * @param theme The theme, by the `cbuild_e2e_theme` cookie.
  */
-async function filledOn( page: Page, theme: string, baseURL?: string ) {
-	await page
-		.context()
-		.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
-		] );
+async function filledOn( page: Page, theme: string ) {
+	await withLook( page.context(), { theme } );
 	await page.goto( deckStep() );
 	if (
 		! ( await page
@@ -893,7 +885,10 @@ test.describe( 'the graphic editor', () => {
 			/permission to print|permission de l’imprimer/
 		);
 		await upload( page );
-		await expect( page.locator( '.cbuild-graphic__next' ) ).toBeVisible();
+		// Its words, not only its box (ALL-J2-3): the sentence is asserted nowhere else.
+		await expect( page.locator( '.cbuild-graphic__next' ) ).toHaveText(
+			/^(You check the proof and confirm it at the review, before you add the build to your cart\.|Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d’ajouter le montage à votre panier\.)$/
+		);
 	} );
 
 	// A3 lifts A2's cart hold (D-2156), and the held line goes with it (D-2258, D-2505): with a graphic placed, the
@@ -944,11 +939,8 @@ test.describe( 'the graphic editor', () => {
 	test( "keeps its heading's margins and its legend against a theme's rules for a bare heading and list", async ( {
 		page,
 		context,
-		baseURL,
 	} ) => {
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_hostile', value: '1', url: baseURL ?? '' },
-		] );
+		await withLook( context, { hostile: '1' } );
 		await page.goto( deckStep() );
 		await expect( page.locator( 'body.cbuild-e2e-hostile' ) ).toHaveCount(
 			1
@@ -980,17 +972,12 @@ test.describe( 'the graphic editor', () => {
 	test( "draws the file field and Upload as the editor's controls, readable on a dark theme", async ( {
 		page,
 		context,
-		baseURL,
 	}, info ) => {
 		test.skip(
 			info.project.name === 'no-js',
 			"The styles are the stylesheet's, the same without the script."
 		);
-		const url = baseURL ?? '';
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-			{ name: 'cbuild_e2e_scheme', value: 'demo-dark', url },
-		] );
+		await withLook( context, { theme: 'kadence', scheme: 'demo-dark' } );
 		await page.goto( deckStep() );
 		const look = ( shown: Element, part: string | null = null ) => {
 			const own = getComputedStyle( shown, part );
@@ -1038,12 +1025,9 @@ test.describe( 'the graphic editor', () => {
 	test( "keeps the editor inside the stage's edges on a narrow phone under Kadence", async ( {
 		page,
 		context,
-		baseURL,
 		javaScriptEnabled,
 	} ) => {
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url: baseURL ?? '' },
-		] );
+		await withLook( context, { theme: 'kadence' } );
 		for ( const width of [ 320, 360 ] ) {
 			await page.setViewportSize( { width, height: 800 } );
 			await page.goto( deckStep() );
@@ -1085,14 +1069,13 @@ test.describe( 'the graphic editor', () => {
 	for ( const theme of [ 'kadence', 'storefront' ] ) {
 		test( `draws the graphic at the size and place it is given on ${ theme }, filled to the edges`, async ( {
 			page,
-			baseURL,
 			javaScriptEnabled,
 		} ) => {
 			test.skip(
 				false === javaScriptEnabled,
 				'The controls need the script; the no-js test covers the form.'
 			);
-			await filledOn( page, theme, baseURL );
+			await filledOn( page, theme );
 			const art = page.locator( '.cbuild-graphic .cbuild-graphic__art' );
 			await expect( art ).toHaveAttribute(
 				'style',
@@ -1112,14 +1095,13 @@ test.describe( 'the graphic editor', () => {
 		// box 161 wide. The layer's image must be drawn at the size and place its percentages give against its box.
 		test( `draws the board picture's graphic at the size and place it is given on ${ theme }, filled to the edges`, async ( {
 			page,
-			baseURL,
 			javaScriptEnabled,
 		} ) => {
 			test.skip(
 				false === javaScriptEnabled,
 				'The controls need the script; the no-js test covers the form.'
 			);
-			await filledOn( page, theme, baseURL );
+			await filledOn( page, theme );
 			const selector =
 				'.cbuild-board:not(.cbuild-board--top) .cbuild-board__layer--graphic > img';
 			const layer = page.locator( selector );
@@ -1222,18 +1204,14 @@ test.describe( 'the graphic editor', () => {
 		test( `passes axe on ${ theme }, dark, with a resolution too low to print and with a refusal`, async ( {
 			page,
 			context,
-			baseURL,
 			javaScriptEnabled,
-		} ) => {
+		}, info ) => {
 			test.skip(
 				false === javaScriptEnabled,
 				"axe runs as a script in the page; the colours are the stylesheet's."
 			);
-			const url = baseURL || SITE;
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url },
-				{ name: 'cbuild_e2e_scheme', value: 'dark', url },
-			] );
+			expectedFailures( info, REFUSED );
+			await withLook( context, { theme, scheme: 'dark' } );
 			await page.goto( deckStep() );
 			await upload( page );
 			const editor = page.locator( '#cbuild-graphic' );
@@ -1269,46 +1247,27 @@ test.describe( 'the graphic editor', () => {
 	test( 'draws the copy past the bleed faint, yet seen by 3:1 or better on each theme, light and dark', async ( {
 		page,
 		context,
-		baseURL,
-		javaScriptEnabled,
-	} ) => {
+	}, info ) => {
+		// One run of them on a desktop and one on a phone, as the faint-copy rule's other measures run (ALL-J2-15,
+		// D-3436): nine page loads in each of the scripted projects bought nothing more.
 		test.skip(
-			false === javaScriptEnabled,
-			"The colours are the stylesheet's; one run of them is enough."
+			! [ 'chromium-desktop', 'webkit-phone' ].includes(
+				info.project.name
+			),
+			"The colours are the stylesheet's; one run of them on a desktop and one on a phone is enough."
 		);
-		const url = baseURL || SITE;
 		const seen: string[] = [];
 		for ( const theme of [ 'twentytwentyfive', 'storefront', 'kadence' ] ) {
 			for ( const scheme of [ 'light', 'dark', 'demo-dark' ] ) {
-				await context.addCookies( [
-					{ name: 'cbuild_e2e_theme', value: theme, url },
-					{ name: 'cbuild_e2e_scheme', value: scheme, url },
-				] );
+				await withLook( context, { theme, scheme } );
 				await page.goto( deckStep() );
-				const tones = await page
+				// The faded copy's opacity, as each element up from it fades it, and the grounds behind it, laid one
+				// over another by their alpha (support/contrast.ts, D-3434).
+				const read = await page
 					.locator( '.cbuild-graphic__outside' )
 					.evaluate( ( outside ) => {
-						const channels = ( colour: string ) =>
-							( colour.match( /[\d.]+/g ) ?? [] ).map( Number );
-						const luminance = ( rgb: number[] ) => {
-							const [ r, g, b ] = rgb.map( ( part ) => {
-								const c = part / 255;
-								return c <= 0.04045
-									? c / 12.92
-									: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-							} );
-							return (
-								0.2126 * ( r ?? 0 ) +
-								0.7152 * ( g ?? 0 ) +
-								0.0722 * ( b ?? 0 )
-							);
-						};
-						const ratio = ( a: number, b: number ) =>
-							( Math.max( a, b ) + 0.05 ) /
-							( Math.min( a, b ) + 0.05 );
 						let opacity = 1;
-						let ground = [ 255, 255, 255 ];
-						let found = false;
+						const grounds: string[] = [];
 						for (
 							let at: Element | null = outside;
 							at;
@@ -1316,28 +1275,23 @@ test.describe( 'the graphic editor', () => {
 						) {
 							const own = getComputedStyle( at );
 							opacity *= Number( own.opacity );
-							const back = channels( own.backgroundColor );
-							if ( ! found && 0 !== ( back[ 3 ] ?? 1 ) ) {
-								ground = back.slice( 0, 3 );
-								found = true;
-							}
+							grounds.push( own.backgroundColor );
 						}
-						const under = luminance( ground );
-						// The art that stands out on this page: white on a dark one, black on a light one.
-						const art = under < 0.18 ? 255 : 0;
-						const faded = luminance(
-							ground.map(
-								( part ) =>
-									opacity * art + ( 1 - opacity ) * part
-							)
-						);
-						const full = luminance( [ art, art, art ] );
-						return {
-							opacity,
-							page: ratio( faded, under ),
-							full: ratio( faded, full ),
-						};
+						return { opacity, grounds };
 					} );
+				const ground = groundOf( read.grounds );
+				const under = luminance( ground );
+				// The art that stands out on this page: white on a dark one, black on a light one.
+				const tone = under < 0.18 ? 1 : 0;
+				const art = { r: tone, g: tone, b: tone, a: 1 };
+				const faded = luminance(
+					over( { ...art, a: read.opacity }, ground )
+				);
+				const tones = {
+					opacity: read.opacity,
+					page: ratio( faded, under ),
+					full: ratio( faded, luminance( art ) ),
+				};
 				const where = `${ theme }, ${ scheme }: ${ JSON.stringify(
 					tones
 				) }`;
@@ -1376,7 +1330,6 @@ test.describe( 'the graphic editor', () => {
 		expectGuidesShow( guides );
 	} );
 
-	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.
 	// Spec (configurator): "Targets: 44 px on a phone"; A11Y.md says each state is opened in a test, and the sweep in
 	// builder.spec.ts never opened the editor, whose kit's switch is off there (the 1.9.0 audit's ALL-H5-3).
 	test( 'gives every control of the editor a target of at least 44 CSS pixels on a phone', async ( {
@@ -1416,6 +1369,7 @@ test.describe( 'the graphic editor', () => {
 		);
 	} );
 
+	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.
 	test( 'says, before the picker opens, that the image must be yours to print', async ( {
 		page,
 	} ) => {
@@ -1464,7 +1418,10 @@ test.describe( 'the graphic editor', () => {
 	test( 'says why a file is refused, at the editor, with and without the script', async ( {
 		page,
 		javaScriptEnabled,
-	} ) => {
+	}, info ) => {
+		if ( false !== javaScriptEnabled ) {
+			expectedFailures( info, REFUSED );
+		}
 		const editor = page.locator( '#cbuild-graphic' );
 		await choose(
 			page,
@@ -1585,7 +1542,7 @@ test.describe( 'the graphic editor', () => {
 	test( 'uploads as the file is chosen, focus kept on the field', async ( {
 		page,
 		javaScriptEnabled,
-	} ) => {
+	}, info ) => {
 		const editor = page.locator( '#cbuild-graphic' );
 		const send = editor.locator( '.cbuild-graphic__send' );
 		if ( false === javaScriptEnabled ) {
@@ -1593,6 +1550,7 @@ test.describe( 'the graphic editor', () => {
 			return;
 		}
 		await expect( send ).toBeHidden();
+		expectedFailures( info, REFUSED );
 		const file = editor.locator( '#cbuild-graphic-file' );
 		await file.focus();
 		const gif = path.join( path.dirname( IMAGE ), 'image.gif' );

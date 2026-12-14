@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\StartButton;
@@ -168,7 +169,7 @@ final class StartButtonTest extends IntegrationTestCase {
 	public function test_a_kit_turned_off_is_skipped_and_the_next_kit_by_menu_order_places_the_button(): void {
 		$off = static function ( int $kit ): void {
 			$product = wc_get_product( $kit );
-			self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
+			self::assertInstanceOf( KitProduct::class, $product );
 			StoredDocuments::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'start_button' => false ) );
 			$product->save();
 		};
@@ -207,7 +208,7 @@ final class StartButtonTest extends IntegrationTestCase {
 	// the same.
 	public function test_a_kit_with_no_setting_or_with_it_on_places_the_button_as_before(): void {
 		$product = wc_get_product( $this->first );
-		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
+		self::assertInstanceOf( KitProduct::class, $product );
 		self::assertNull( $product->documents()[ Options::META_KIT_SETTINGS ], 'saved before 1.2.0' );
 		$before = $this->shown( $this->deck );
 		self::assertStringStartsWith( BuilderUrl::of( $this->first ), html_entity_decode( (string) preg_replace( '/\A.*href="([^"]*)".*\z/s', '$1', $before ) ) );
@@ -228,7 +229,7 @@ final class StartButtonTest extends IntegrationTestCase {
 			)
 		);
 		$product = wc_get_product( $this->first );
-		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
+		self::assertInstanceOf( KitProduct::class, $product );
 		StoredDocuments::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'builder_page' => $page ) );
 		$product->save();
 		$href = static fn( string $html ): string => html_entity_decode( (string) preg_replace( '/\A.*href="([^"]*)".*\z/s', '$1', $html ) );

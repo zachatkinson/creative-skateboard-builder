@@ -11,12 +11,14 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
-use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
+use CreativeBranding\SkateboardBuilder\Adapter\WooPartCards;
+use CreativeBranding\SkateboardBuilder\Port\PartCards;
+use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 
 /**
  * Spec, Performance: the route asks the same number of queries however many parts a step has, a guest's
@@ -117,8 +119,8 @@ final class StateRouteQueriesTest extends StateRouteCase {
 		// The saves' own request ends, and forgets the cards they moved, before a shopper's comes: in one process, the
 		// first read of a card would forget them, and the looks read beside it, part way through the request counted.
 		$settled = function (): void {
-			$cards = $this->service( \CreativeBranding\SkateboardBuilder\Port\PartCards::class );
-			self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooPartCards::class, $cards );
+			$cards = $this->service( PartCards::class );
+			self::assertInstanceOf( WooPartCards::class, $cards );
 			$cards->settle();
 		};
 		$more = function ( int $upTo ) use ( $decks, $layered, $settled ): void {
@@ -344,11 +346,10 @@ final class StateRouteQueriesTest extends StateRouteCase {
 			WC()->customer = null;
 			WC()->session  = null;
 		};
-		$timed = function () use ( $fresh ): float {
+		// Timed no more: the three timings went to STDERR on every run and held nothing (the 1.11.0 audit's ALL-L3-20).
+		$timed = function () use ( $fresh ): void {
 			$fresh();
-			$started = hrtime( true );
 			self::assertSame( 200, $this->ask()->get_status() );
-			return ( hrtime( true ) - $started ) / 1e6;
 		};
 		$services = array( 'api64.ipify.org', 'ipecho.net', 'ident.me', 'tnedi.me' );
 		try {
@@ -360,22 +361,21 @@ final class StateRouteQueriesTest extends StateRouteCase {
 			// Shown with tax, and no MaxMind database: the first request asks one service, as any page would.
 			update_option( 'woocommerce_tax_display_shop', 'incl' );
 			delete_transient( 'external_ip_address_203.0.113.7' );
-			$first = $timed();
+			$timed();
 			self::assertCount( 1, $asked );
 			self::assertContains( $asked[0], $services );
 
 			$asked = array();
-			$next  = $timed();
+			$timed();
 			self::assertSame( array(), $asked, "the next: the address WooCommerce kept for this guest's" );
 
 			// With MaxMind's database, which answers WooCommerce's own filter: nothing goes out.
 			delete_transient( 'external_ip_address_203.0.113.7' );
 			$maxmind = static fn (): string => 'CA';
 			add_filter( 'woocommerce_geolocate_ip', $maxmind );
-			$local = $timed();
+			$timed();
 			remove_filter( 'woocommerce_geolocate_ip', $maxmind );
 			self::assertSame( array(), $asked, 'MaxMind: no request' );
-			fwrite( STDERR, sprintf( "\nGeolocation: a guest's first request %.1f ms with the service answering at once, the next %.1f ms, with MaxMind %.1f ms.\n", $first, $next, $local ) );
 		} finally {
 			remove_filter( 'pre_http_request', $answer, 10 );
 			delete_transient( 'external_ip_address_203.0.113.7' );
@@ -435,7 +435,7 @@ final class StateRouteQueriesTest extends StateRouteCase {
 		self::assertIsArray( $kept, 'the save\'s index job read the photo' );
 		self::assertSame( 'raw', $kept['answer']['finish'] ?? null );
 		if ( ! wp_using_ext_object_cache() ) {
-			self::assertGreaterThan( time() + 29 * DAY_IN_SECONDS, (int) get_option( '_transient_timeout_cbuild_part_colour_' . $photo ), 'kept as long as a wheel\'s face' );
+			self::assertGreaterThan( $this->now() + 29 * DAY_IN_SECONDS, (int) get_option( '_transient_timeout_cbuild_part_colour_' . $photo ), 'kept as long as a wheel\'s face' );
 		}
 
 		// The photo's bytes made black, the file's time kept: a decode would now read the trucks black.

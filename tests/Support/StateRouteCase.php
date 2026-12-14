@@ -16,6 +16,8 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use WP_REST_Request;
 use WP_REST_Response;
+use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
+use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
 
 /**
  * The fixture the state route's integration tests share (D-3466): the route and the filter that keeps its answers
@@ -69,13 +71,13 @@ abstract class StateRouteCase extends IntegrationTestCase {
 		$this->switcher = $GLOBALS['wp_locale_switcher'] ?? null;
 		parent::set_up();
 		// What keeps each slot's kept parts current (D-116).
-		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
+		$this->service( CardHooks::class )->register();
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 		// WordPress's test case puts the hooks back as they were after each test, and the plugin adds its own once.
 		rest_get_server();
 		$this->service( StateRoute::class )->register();
 		// Every route's answers kept out of caches by one filter (D-2287).
-		$this->service( \CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers::class )->register();
+		$this->service( PrivateAnswers::class )->register();
 		$this->restRoutes();
 
 		[ $decks, $trucks ] = self::deckAndTruckCategories();
@@ -117,7 +119,6 @@ abstract class StateRouteCase extends IntegrationTestCase {
 	}
 
 	public function tear_down(): void {
-		unset( $_SERVER['REMOTE_ADDR'] );
 		remove_all_filters( 'get_available_languages' );
 		$GLOBALS['wp_locale_switcher'] = $this->switcher;
 		parent::tear_down();
@@ -209,10 +210,7 @@ abstract class StateRouteCase extends IntegrationTestCase {
 		foreach ( $headers as $name => $value ) {
 			$request->set_header( $name, $value );
 		}
-		$server   = rest_get_server();
-		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
-		self::assertInstanceOf( WP_REST_Response::class, $response );
-		return $response;
+		return self::dispatched( $request );
 	}
 
 	/**

@@ -216,6 +216,8 @@ afterEach( () => {
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
+	// A test's config goes back after it, passed or not (ALL-L4-1).
+	setConfig( NAME, {} );
 } );
 
 describe( 'a move', () => {
@@ -390,7 +392,6 @@ describe( 'a signed-in shopper', () => {
 				'X-WP-Nonce': 'r3st',
 			} );
 		}
-		setConfig( NAME, {} );
 	} );
 } );
 

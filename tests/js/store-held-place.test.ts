@@ -149,13 +149,7 @@ describe( 'keeping the control in use where it was', () => {
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		// Two earlier tests drew the builder on the body itself, and their listener stays there: the press stops at the
-		// page's main, past this builder's own listener, as the page's other listeners are none of this test's.
-		document
-			.querySelector( 'main' )!
-			.addEventListener( 'mousedown', ( event ) =>
-				event.stopPropagation()
-			);
+
 		const prevented = ( element: Element ): boolean =>
 			! element.dispatchEvent(
 				new Event( 'mousedown', { bubbles: true, cancelable: true } )

@@ -1,6 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { builderFixture } from './support/fixture';
+import { STATE } from './support/state';
+import { withLook } from './support/look';
 import path from 'node:path';
-import { test, expect, settled } from './support/test';
+import { test, expect, expectedWarnings, settled } from './support/test';
 import { axe } from './support/axe';
 import { immersive } from './support/xr';
 import { uploadsCleared } from './support/uploads';
@@ -13,19 +15,7 @@ import { drawsWebGL } from './support/webgl';
  * French and walks a step with it, with axe.
  */
 
-const fixture = () =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	) as {
-		page: string;
-		widths: { page: string };
-		three: { page: string };
-		graphic: { page: string };
-		parts: Record< string, number >;
-	};
+const fixture = builderFixture;
 
 test.describe( 'The builder in French', () => {
 	// Its graphic test uploads: the hour's counts start empty, as the editor's file starts them (D-2260).
@@ -117,7 +107,7 @@ test.describe( 'The builder in French', () => {
 			state: 'attached',
 		} );
 		// Held past the store's 10 s, then let go.
-		await page.route( /cbuild\/v1\/kits\/\d+\/state/, async ( route ) => {
+		await page.route( STATE, async ( route ) => {
 			await new Promise( ( done ) => setTimeout( done, 12000 ) );
 			await route.continue().catch( () => undefined );
 		} );
@@ -267,16 +257,11 @@ test.describe( 'The builder in French', () => {
 		page,
 		context,
 		javaScriptEnabled,
-		baseURL,
-	} ) => {
+	}, info ) => {
 		test.skip( ! javaScriptEnabled, 'The 3D view is the store’s.' );
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_scene',
-				value: 'fixture',
-				url: baseURL ?? fixture().three.page,
-			},
-		] );
+		// The view gives up on a page with no WebGL, as this test makes it, and says so (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(webgl\)/ );
+		await withLook( context, { scene: 'fixture' } );
 		await withoutWebGL( page );
 		const url = new URL( fixture().three.page );
 		url.searchParams.set(

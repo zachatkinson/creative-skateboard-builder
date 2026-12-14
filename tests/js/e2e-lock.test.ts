@@ -121,11 +121,14 @@ describe( 'the lock around wp-env', () => {
 		mkdirSync( path.join( dir, 'lock' ) );
 		writeFileSync( path.join( dir, 'lock', 'owner' ), `${ gone } token` );
 
-		const started = Date.now();
-		expect( withLock( path.join( dir, 'lock' ), () => 'ran' ) ).toBe(
-			'ran'
-		);
-		expect( Date.now() - started ).toBeLessThan( 1000 );
+		// Taken at once, with no wait for the dead holder (ALL-L-11): what happened, not how long it took.
+		const waited = vi.spyOn( Atomics, 'wait' );
+		expect(
+			withLock( path.join( dir, 'lock' ), () =>
+				readFileSync( path.join( dir, 'lock', 'owner' ), 'utf8' )
+			)
+		).toMatch( new RegExp( `^${ process.pid } ` ) );
+		expect( waited ).not.toHaveBeenCalled();
 	} );
 
 	// #172: a holder that is slow, not dead, keeps its lock whatever its age; only a dead one's is taken.

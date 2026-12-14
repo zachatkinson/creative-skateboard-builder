@@ -1,11 +1,5 @@
-import {
-	test,
-	expect,
-	answered,
-	inLocale,
-	Locator,
-	Page,
-} from './support/test';
+import { test, expect, inLocale, Locator, Page } from './support/test';
+import { editProduct, updateProduct } from './support/product-editor';
 import { axe } from './support/axe';
 import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
@@ -21,27 +15,9 @@ import { login } from './support/login';
 const PANEL = '#cbuild_build';
 
 // The kit is found by its name, which the fixture sets; a kit has no SKU, and its ID differs from site to site.
-async function edit( page: Page ) {
-	await page.goto(
-		'/wp-admin/edit.php?post_type=product&s=Build+tab+test+kit'
-	);
-	await page
-		.locator( '#the-list' )
-		.getByRole( 'link', { name: 'Build tab test kit', exact: true } )
-		.first()
-		.click();
-	// The product editor is the heaviest admin page; Firefox on CI's runner took longer than five seconds to show it
-	// once (run 43832149023), with the page whole by the failure's snapshot. A page load's wait, not the check's.
-	await expect( page.locator( '#woocommerce-product-data' ) ).toBeVisible( {
-		timeout: 15_000,
-	} );
-}
-
-// The page that answers the save is waited for (TEST-4, D-3001): after a test's first Update the address already says
-// `message=`, so a wait for it was over at once, and what followed read the page the form was on.
-async function update( page: Page ) {
-	await answered( page, () => page.locator( '#publish' ).click() );
-}
+const edit = ( page: Page ) =>
+	editProduct( page, 'Build tab test kit', 'Build tab test kit' );
+const update = updateProduct;
 
 // WooCommerce binds its tabs when its script has run, which at phone width can be after the first click. A click that
 // lands on Product data's heading as the page moves shuts the box (#282, D-2454), so the box is opened first, on each
@@ -1450,17 +1426,7 @@ test.describe( 'The Build tab', () => {
 		page,
 	} ) => {
 		await login( page );
-		await page.goto(
-			'/wp-admin/edit.php?post_type=product&s=smoke-test-deck'
-		);
-		await page
-			.locator( '#the-list' )
-			.getByRole( 'link', { name: 'Smoke test deck', exact: true } )
-			.first()
-			.click();
-		await expect(
-			page.locator( '#woocommerce-product-data' )
-		).toBeVisible();
+		await editProduct( page, 'smoke-test-deck', 'Smoke test deck' );
 		await expect( page.locator( `a[href="${ PANEL }"]` ) ).toBeHidden();
 		await expect(
 			page.locator( '#post [name^="cbuild_kit"]' )

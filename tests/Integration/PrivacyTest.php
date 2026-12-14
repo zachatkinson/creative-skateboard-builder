@@ -159,8 +159,8 @@ final class PrivacyTest extends CartTestCase {
 		$sessions = $wpdb->prefix . 'woocommerce_sessions';
 		// As WooCommerce writes a session: each value serialized, then the whole (class-wc-session-handler.php, set()
 		// and save_data()), under the customer's user ID.
-		$wpdb->replace( $sessions, array( 'session_key' => (string) $this->ana, 'session_value' => serialize( array( 'cart' => '', 'cbuild_deleted' => serialize( array( 'uuid' => 'c0ffee', 'deleted' => time() ) ) ) ), 'session_expiry' => time() + 3600 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- WooCommerce's own table and format, for the test.
-		$wpdb->replace( $sessions, array( 'session_key' => (string) $this->ben, 'session_value' => serialize( array( 'cart' => '', 'cbuild_deleted' => null ) ), 'session_expiry' => time() + 3600 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- As above; Undo's drop leaves the key null.
+		$wpdb->replace( $sessions, array( 'session_key' => (string) $this->ana, 'session_value' => serialize( array( 'cart' => '', 'cbuild_deleted' => serialize( array( 'uuid' => 'c0ffee', 'deleted' => $this->now() ) ) ) ), 'session_expiry' => $this->now() + 3600 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- WooCommerce's own table and format, for the test.
+		$wpdb->replace( $sessions, array( 'session_key' => (string) $this->ben, 'session_value' => serialize( array( 'cart' => '', 'cbuild_deleted' => null ) ), 'session_expiry' => $this->now() + 3600 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- As above; Undo's drop leaves the key null.
 		wp_cache_flush();
 		try {
 			$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
@@ -223,7 +223,7 @@ final class PrivacyTest extends CartTestCase {
 
 			// A build saved and deleted after the erasure, a minute on, comes back as before, and the erasure's time is
 			// forgotten.
-			update_user_option( $this->ana, 'cbuild_erased', time() - 60 );
+			update_user_option( $this->ana, 'cbuild_erased', $this->now() - 60 );
 			$later = $this->save( $this->ana, 'Later' );
 			self::assertSame( array(), $this->send( SavedBuildHooks::DELETE, $later ) );
 			self::assertSame( array(), $this->send( SavedBuildHooks::RESTORE, $later ) );

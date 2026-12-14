@@ -178,8 +178,11 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		$first->save();
 		$second = $this->ordered();
 		$second->update_status( 'failed' );
-		self::assertSame( 0, $this->purge( time() + self::DAY ), 'kept the unordered days from the second\'s end' );
-		self::assertSame( 1, $this->purge( time() + 8 * self::DAY ) );
+		// To the second, from when the second let it go: a day off either way fails (the 1.11.0 audit's ALL-L-10).
+		$released = $this->service( GraphicStore::class )->find( self::TOKEN )?->released;
+		self::assertNotNull( $released );
+		self::assertSame( 0, $this->purge( $released->getTimestamp() + 7 * self::DAY - 1 ), 'kept the unordered days from the second\'s end' );
+		self::assertSame( 1, $this->purge( $released->getTimestamp() + 7 * self::DAY ) );
 	}
 
 	public function test_an_order_that_ended_where_the_plugin_never_heard_lets_its_graphic_go(): void {
@@ -188,8 +191,11 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		remove_all_actions( 'woocommerce_order_status_changed' );
 		$order->update_status( 'cancelled' );
 		self::assertSame( array( $order->get_id() ), $this->meta()['orders'] ?? null, 'the plugin never heard' );
-		self::assertSame( 0, $this->purge( time() + 6 * self::DAY ), 'kept the unordered days from its last change' );
-		self::assertSame( 1, $this->purge( time() + 8 * self::DAY ) );
+		// To the second, from WooCommerce's modified date (ALL-L-10).
+		$changed = wc_get_order( $order->get_id() )?->get_date_modified()?->getTimestamp();
+		self::assertIsInt( $changed );
+		self::assertSame( 0, $this->purge( $changed + 7 * self::DAY - 1 ), 'kept the unordered days from its last change' );
+		self::assertSame( 1, $this->purge( $changed + 7 * self::DAY ) );
 	}
 
 	/**

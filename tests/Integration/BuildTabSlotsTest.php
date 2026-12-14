@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuildTabCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 /**
  * Spec, Admin: each slot a card headed by its label and units, moved by named icon buttons, removed when ticked, its
@@ -25,7 +25,7 @@ final class BuildTabSlotsTest extends BuildTabCase {
 	// The M17 second pass's ADMIN-5 (D-1635): each arrow's hidden name was 'Move up' and the row's legend joined with a
 	// space, so a translation could not put the row's name first.
 	public function test_each_arrows_name_is_one_pattern_a_translation_can_reorder(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$reorder = static fn( string $translated, string $text ): string => match ( $text ) {
 			'Move up %s'   => '%s, up',
 			'Move down %s' => '%s, down',
@@ -43,7 +43,7 @@ final class BuildTabSlotsTest extends BuildTabCase {
 	}
 
 	public function test_each_slot_is_a_card_headed_by_its_label_and_units_and_moved_by_icon_buttons_named_with_it(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		// A slot has its attribute fold once the shop has an attribute. The row is rolled back after the test; the
 		// taxonomy registered in this process is not, and WooCommerce refuses a slug whose taxonomy is registered.
 		if ( 0 === wc_attribute_taxonomy_id_by_name( 'pa_cbuildfold' ) ) {
@@ -77,7 +77,7 @@ final class BuildTabSlotsTest extends BuildTabCase {
 	// The 1.6.0 audit's S3-30 (D-1176): a label with a unit takes the unit's sign from one place, so a translation that
 	// writes a sign its own way writes it so in every label, the Rules, Guides and Picture cards' among them.
 	public function test_every_label_with_a_unit_takes_the_units_sign_as_it_is_translated(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$signs = static function ( string $translation, string $text, string $context ): string {
 			$ours = array(
 				'inches, in the label of a field'      => 'IN-SIGN',
@@ -101,7 +101,7 @@ final class BuildTabSlotsTest extends BuildTabCase {
 	// Cowork's review of 1.5.0, F1 (#200): each search's label has an ID, which the tab's script names WooCommerce's
 	// box by, and no other field's label has one.
 	public function test_each_searchs_label_has_an_id_that_names_the_box_woocommerce_draws(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$panel = $this->panel( KitFactory::kit() );
 		foreach ( array( 'sources-categories' => 'Categories', 'sources-products' => 'Products', 'default' => 'Default part' ) as $field => $label ) {
 			self::assertSame( 1, preg_match_all( '#<label for="cbuild-kit-slots-1-' . $field . '" id="cbuild-kit-slots-1-' . $field . '-label">' . $label . '</label>#', $panel ), $field );
@@ -115,7 +115,7 @@ final class BuildTabSlotsTest extends BuildTabCase {
 	}
 
 	public function test_a_slot_is_removed_when_ticked_and_the_rows_keep_the_order_they_are_sent_in(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit  = KitFactory::kit();
 		$sent = self::form();
 		// Grip moved up to second, as the browser sends a moved row: its own index, in its new place.
@@ -150,7 +150,7 @@ final class BuildTabSlotsTest extends BuildTabCase {
 	}
 
 	public function test_saving_says_which_parts_of_a_slot_have_no_set_size(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$wheels = new \WC_Product_Simple();
 		$wheels->set_name( 'Wheels' );
 		$wheels->set_regular_price( '40' );
@@ -171,7 +171,7 @@ final class BuildTabSlotsTest extends BuildTabCase {
 	// The options audit's C1 (D-652): a Question in each slot's row, after its Label, kept in `_cbuild_settings` by the
 	// slot's key, so `_cbuild_slots` stays as 1.4.0 reads it; the builder's heading asks it. Saved through the product form.
 	public function test_a_slots_question_is_typed_in_its_row_and_kept_in_the_settings(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-slots-0-question">Question</label>#', $panel );

@@ -6,7 +6,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Texture, type Object3D } from 'three';
 import { scene } from './support/scene';
-import { frame, open } from './support/stage';
+import { frame, open, stages } from './support/stage';
 
 describe( 'stage', () => {
 	it( 'lights the room after the first frame, and gives the light back on close', () => {
@@ -144,6 +144,8 @@ describe( 'stage', () => {
 			other.shown.close();
 			expect( cancelled ).toEqual( [ 7 ] );
 		} finally {
+			// Closed while the window still has its idle callbacks, which the stage hands back.
+			stages.splice( 0 ).forEach( ( shown ) => shown.close() );
 			window.requestIdleCallback = was.request;
 			window.cancelIdleCallback = was.cancel;
 		}

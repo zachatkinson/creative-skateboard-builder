@@ -10,10 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
+use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 
 /**
  * Spec, Presets: the route offers whole ready builds alone, none with Show ready builds off, each with its place

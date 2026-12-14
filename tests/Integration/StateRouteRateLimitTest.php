@@ -9,9 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
 use WP_Locale_Switcher;
+use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Port\Tally;
+use CreativeBranding\SkateboardBuilder\Service\RateLimit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use WP_REST_Response;
+use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 
 /**
  * Spec, Security: an address over the limit is told to wait with a 429 and `Retry-After`, in the language asked for,
@@ -20,6 +25,11 @@ use WP_Locale_Switcher;
  * Through the route, {@see StateRoute}; from StateRouteTest, split by job (D-3466).
  */
 final class StateRouteRateLimitTest extends StateRouteCase {
+
+	/**
+	 * The rate limit's still clock: twenty seconds into a minute (ALL-L3-15).
+	 */
+	private const int STILL = 1_800_000_020;
 
 	/**
 	 * The statuses of so many requests in a row.
@@ -37,34 +47,21 @@ final class StateRouteRateLimitTest extends StateRouteCase {
 
 	public function test_an_address_over_the_limit_is_told_to_wait_and_another_address_is_not(): void {
 		$this->terms( 10 );
-
-		// The clock is the real one, so a minute may turn during the run: 25 requests cross at most one such turn,
-		// and a limit of 10 is passed on one side of it or the other.
-		$statuses = $this->statuses( 25 );
-		self::assertSame( array_fill( 0, 10, 200 ), array_slice( $statuses, 0, 10 ), 'The first ten are answered.' );
-		self::assertContains( 429, array_slice( $statuses, 10, 11 ), 'By the twenty-first at the latest, one is refused.' );
-
-		$refused = $this->ask();
-		if ( 429 !== $refused->get_status() ) {
-			// The minute turned just now: this one has ten more.
-			$this->statuses( 10 );
-			$refused = $this->ask();
-		}
-		self::assertSame( 429, $refused->get_status() );
+		[ $statuses, $refused ] = $this->onStillClock( 0, fn (): array => array( $this->statuses( 10 ), $this->ask() ) );
+		self::assertSame( array_fill( 0, 10, 200 ), $statuses, 'The first ten are answered.' );
+		self::assertSame( 429, $refused->get_status(), 'and the eleventh is refused' );
 		$wait = $refused->get_headers()['Retry-After'] ?? null;
-		self::assertIsString( $wait );
-		self::assertMatchesRegularExpression( '/\A[1-9][0-9]?\z/', $wait );
-		self::assertLessThanOrEqual( 60, (int) $wait );
+		self::assertSame( '40', $wait, 'the seconds left in the minute, twenty seconds in' );
 		self::assertSame( 'no-store', $refused->get_headers()['Cache-Control'] ?? null );
 		$body = self::body( $refused );
 		self::assertSame( array( 'code', 'message', 'data' ), array_keys( $body ), 'The shape of any REST error.' );
 		self::assertSame( 'cbuild_rate_limited', $body['code'] );
 		self::assertSame( 429, $body['data']['status'] );
 		// Spec (configurator): Search, "After a 429 the step keeps its last results and says when to try again."
-		self::assertSame( sprintf( 1 === (int) $wait ? 'Too many requests. Try again in %s second.' : 'Too many requests. Try again in %s seconds.', $wait ), $body['message'] );
+		self::assertSame( 'Too many requests. Try again in 40 seconds.', $body['message'] );
 
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.8';
-		self::assertSame( 200, $this->ask()->get_status() );
+		self::assertSame( 200, $this->onStillClock( 0, fn (): int => $this->ask()->get_status() ), 'another address, the same minute' );
 	}
 
 	// The 1.6.0 audit's S10-4: the limit's refusal is worded in the language asked for, as every other answer is.
@@ -78,15 +75,15 @@ final class StateRouteRateLimitTest extends StateRouteCase {
 			return $translation;
 		};
 		$this->terms( 10 );
-		$this->statuses( 21 );
-		// The refusal counts its seconds, so it is worded through _n().
-		add_filter( 'ngettext_creative-skateboard-builder', $spy );
-		$refused = $this->ask( array( 'locale' => 'fr_CA' ) );
-		if ( 429 !== $refused->get_status() ) {
-			$this->statuses( 10 );
-			$during  = array();
-			$refused = $this->ask( array( 'locale' => 'fr_CA' ) );
-		}
+		$refused = $this->onStillClock(
+			1,
+			function () use ( $spy ): WP_REST_Response {
+				$this->statuses( 10 );
+				// The refusal counts its seconds, so it is worded through _n().
+				add_filter( 'ngettext_creative-skateboard-builder', $spy );
+				return $this->ask( array( 'locale' => 'fr_CA' ) );
+			}
+		);
 		remove_filter( 'ngettext_creative-skateboard-builder', $spy );
 		self::assertSame( 429, $refused->get_status() );
 		self::assertSame( array( 'fr_CA' ), array_keys( $during ), 'the refusal was worded in French' );
@@ -95,12 +92,13 @@ final class StateRouteRateLimitTest extends StateRouteCase {
 
 	public function test_a_request_over_the_limit_reads_no_kit(): void {
 		$this->terms( 10 );
-		$this->statuses( 21 );
-		$refused = $this->ask( array(), 999999 );
-		if ( 429 !== $refused->get_status() ) {
-			$this->statuses( 10 );
-			$refused = $this->ask( array(), 999999 );
-		}
+		$refused = $this->onStillClock(
+			2,
+			function (): WP_REST_Response {
+				$this->statuses( 10 );
+				return $this->ask( array(), 999999 );
+			}
+		);
 		self::assertSame( 429, $refused->get_status(), 'Refused before the kit is looked for: a 404 would have cost a product read.' );
 	}
 
@@ -132,7 +130,7 @@ final class StateRouteRateLimitTest extends StateRouteCase {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_cbuild_rate_' ) . '%', $wpdb->esc_like( '_transient_timeout_cbuild_rate_' ) . '%' ) );
 		wp_cache_flush();
 		$this->terms( 10 );
-		$this->statuses( 3 );
+		$this->onStillClock( 3, fn (): array => $this->statuses( 3 ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the test reads what the route left behind.
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s OR option_value LIKE %s", '%203.0.113.7%', '%203.0.113.7%' ) );
@@ -155,14 +153,32 @@ final class StateRouteRateLimitTest extends StateRouteCase {
 					$counts[] = $entry[0];
 				}
 				$expires = (int) get_option( '_transient_timeout_' . substr( $name, strlen( '_transient_' ) ) );
-				self::assertLessThanOrEqual( time() + 120, $expires, 'Gone within two minutes.' );
-				self::assertGreaterThan( time(), $expires );
+				self::assertLessThanOrEqual( $this->now() + 120, $expires, 'Gone within two minutes.' );
+				self::assertGreaterThan( $this->now(), $expires );
 			}
-			// The three requests are counted under the minute each was made in (Service\RateLimit), and the clock is the
-			// real one: a minute that turns between them splits them over two keys, 2 and 1 (CI run 44174950072,
-			// hpos-off). Together the counts are the three requests, every one.
-			self::assertSame( 3, array_sum( $counts ) );
-			self::assertLessThanOrEqual( 2, count( $counts ), 'One minute, or two when one turns between the requests.' );
+			// The three requests are counted under the one minute the still clock is in (Service\RateLimit).
+			self::assertSame( array( 3 ), $counts, 'One key, counting the three requests' );
+		}
+	}
+
+	/**
+	 * Runs the work with the route's rate limit on a clock held still, twenty seconds into a minute of its own, so no
+	 * minute turns between the requests (the 1.11.0 audit's ALL-L3-15). Each test takes its own minute, so a count
+	 * another left is never this one's. The route builds its limit through the container each request; the limit
+	 * it had is put back after.
+	 *
+	 * @template T
+	 * @param int           $minute Which minute after the fixed clock's start.
+	 * @param callable(): T $work   The requests.
+	 * @return T
+	 */
+	private function onStillClock( int $minute, callable $work ): mixed {
+		$was = $this->service( RateLimit::class );
+		$this->container()->set( RateLimit::class, new RateLimit( $this->service( Tally::class ), new FakeClock( self::STILL + 60 * $minute ), $this->service( ShopSettings::class ) ) );
+		try {
+			return $work();
+		} finally {
+			$this->container()->set( RateLimit::class, $was );
 		}
 	}
 }

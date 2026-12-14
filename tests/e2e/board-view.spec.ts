@@ -1,7 +1,8 @@
 import { axe } from './support/axe';
-import { expect, test, Page } from './support/test';
+import { expect, expectedWarnings, test, Page } from './support/test';
 import { build, fixture, withoutWebGL } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
+import { shiftsOf, movedSaid, recordShifts } from './support/shifts';
 
 /**
  * Board view (1.5.0, #156, D-690): the kit's 2D picture, 3D view or both. The 3D view's kit is the 3D test kit's parts
@@ -14,8 +15,8 @@ import { drawsWebGL } from './support/webgl';
  */
 
 /**
- * Hold the page's idle callbacks until `cbuildIdle()` runs them, and count the layout shifts where the engine reports
- * them (Chromium), so a test reads the page before the view opens and what moved as it did.
+ * Hold the page's idle callbacks until `cbuildIdle()` runs them, and record the layout shifts where the engine reports
+ * them (Chromium, support/shifts.ts), so a test reads the page before the view opens and what moved as it did.
  *
  * @param page The page.
  */
@@ -24,29 +25,14 @@ async function holding( page: Page ) {
 		const held: Array< () => void > = [];
 		const win = window as Window & {
 			cbuildIdle?: () => void;
-			cbuildShifts?: Array< { at: number; value: number } >;
 		};
 		win.requestIdleCallback = ( ( go: () => void ) => {
 			held.push( go );
 			return held.length;
 		} ) as typeof window.requestIdleCallback;
 		win.cbuildIdle = () => held.splice( 0 ).forEach( ( go ) => go() );
-		win.cbuildShifts = [];
-		if (
-			PerformanceObserver.supportedEntryTypes?.includes( 'layout-shift' )
-		) {
-			new PerformanceObserver( ( list ) => {
-				for ( const entry of list.getEntries() as Array<
-					PerformanceEntry & { value: number }
-				> ) {
-					win.cbuildShifts!.push( {
-						at: entry.startTime,
-						value: entry.value,
-					} );
-				}
-			} ).observe( { type: 'layout-shift', buffered: true } );
-		}
 	} );
+	await page.addInitScript( recordShifts, [ '.cbuild' ] );
 }
 
 /**
@@ -126,15 +112,12 @@ test.describe( 'Board view (1.5.0)', () => {
 		await expect( page.locator( '.cbuild-picture__sides' ) ).toBeHidden();
 		await page.waitForTimeout( 500 );
 		expect( await boxes( page ) ).toEqual( before );
-		const shifts = await page.evaluate(
-			() =>
-				(
-					window as Window & {
-						cbuildShifts?: Array< { at: number; value: number } >;
-					}
-				 ).cbuildShifts ?? []
-		);
-		expect( shifts.filter( ( shift ) => shift.at >= at ) ).toEqual( [] );
+		// Every shift as it opened, one within 500 ms of an input too: the view opens on an idle callback, not a press.
+		const moved = await shiftsOf( page, { since: at, withInput: true } );
+		expect(
+			moved.map( ( shift ) => shift.value ),
+			movedSaid( moved )
+		).toEqual( [] );
 		// Nothing scrolled as it opened.
 		expect( await page.evaluate( () => window.scrollY ) ).toBe( 0 );
 		// As 3d.spec's open view is checked: on a phone the open view is taller than the screen, so its controls are
@@ -150,7 +133,9 @@ test.describe( 'Board view (1.5.0)', () => {
 
 	test( 'the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The suite's net lets the lost context's warning through (D-3430); this test holds it to once.
+		expectedWarnings( info, /The 3D view stopped \(lost\)/ );
 		const stopped: string[] = [];
 		page.on( 'console', ( message ) => {
 			if ( message.text().startsWith( 'The 3D view stopped' ) ) {
@@ -210,7 +195,9 @@ test.describe( 'Board view (1.5.0)', () => {
 
 	test( 'the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The suite's net holds the warning to have come (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(webgl\)\./ );
 		await withoutWebGL( page );
 		await page.goto( build( fixture().three.first ) );
 		await expect( page.locator( '.cbuild-3d__failed' ) ).toHaveText(

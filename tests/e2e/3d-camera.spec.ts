@@ -1,10 +1,9 @@
 import { axe } from './support/axe';
-import { wp } from './support/cli';
 import { tab } from './support/keys';
 import { frames, probe, still } from './support/probe';
-import { build, fixture, open, pixels, viewTests } from './support/three-d';
-import type { Pixels } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { build, fixture, open, viewTests } from './support/three-d';
+import { drawsWebGL, scanShot } from './support/webgl';
+import { readKitSettings, writeKitSettings } from './support/kit-settings';
 import { expect, test } from './support/test';
 
 /**
@@ -155,65 +154,28 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await open( page );
+		const canvas = page.locator( '.cbuild-3d__canvas' );
 		// The board's box in the canvas's picture: every pixel that is not the frame's ground, read at its top right
 		// corner, which no place draws on. Without the floor, a neutral grey pixel is not counted: the floor's shadow
 		// (D-2134) runs to the canvas's foot when the camera is down at the wheels, and the board's parts that matter
 		// there, the cream wheels and the coloured deck, are not grey.
 		const drawn = async ( floorless = false ) => {
-			const shot = await pixels( page );
-			return page.evaluate(
-				async ( [ png, bare ] ) => {
-					const image = await ( window as Pixels ).cbuildPixels!(
-						png
-					);
-					const { data } = image;
-					const at = ( image.width - 1 ) * 4;
-					const ground = [
-						data[ at ]!,
-						data[ at + 1 ]!,
-						data[ at + 2 ]!,
-					];
-					let [ left, top, right, bottom ] = [
-						image.width,
-						image.height,
-						-1,
-						-1,
-					];
-					const grey = ( i: number ) =>
-						Math.max( data[ i ]!, data[ i + 1 ]!, data[ i + 2 ]! ) -
-							Math.min(
-								data[ i ]!,
-								data[ i + 1 ]!,
-								data[ i + 2 ]!
-							) <=
-						8;
-					for ( let y = 0; y < image.height; y++ ) {
-						for ( let x = 0; x < image.width; x++ ) {
-							const i = ( y * image.width + x ) * 4;
-							if (
-								Math.abs( data[ i ]! - ground[ 0 ]! ) +
-									Math.abs( data[ i + 1 ]! - ground[ 1 ]! ) +
-									Math.abs( data[ i + 2 ]! - ground[ 2 ]! ) >
-									24 &&
-								! ( bare && grey( i ) )
-							) {
-								left = Math.min( left, x );
-								right = Math.max( right, x );
-								top = Math.min( top, y );
-								bottom = Math.max( bottom, y );
-							}
-						}
-					}
-					return {
-						height: image.height,
-						above: top,
-						below: image.height - 1 - bottom,
-						before: left,
-						after: image.width - 1 - right,
-					};
-				},
-				[ shot, floorless ] as const
+			await still( page );
+			await canvas.evaluate( ( shown ) =>
+				shown.scrollIntoView( { block: 'center' } )
 			);
+			const { height, width, box } = await scanShot(
+				page,
+				canvas,
+				floorless
+			);
+			return {
+				height,
+				above: box[ 1 ],
+				below: height - 1 - box[ 3 ],
+				before: box[ 0 ],
+				after: width - 1 - box[ 2 ],
+			};
 		};
 		const places = page.getByRole( 'group', {
 			name: 'Views of the board',
@@ -323,19 +285,9 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		const { kit } = fixture().three;
-		// The document is kept as JSON in the meta, which WP-CLI writes as JSON again.
-		const stored: unknown = JSON.parse(
-			wp( `post meta get ${ kit } _cbuild_settings --format=json` )
-		);
-		const settings = (
-			'string' === typeof stored ? JSON.parse( stored ) : stored
-		) as Record< string, unknown >;
+		const settings = readKitSettings( kit );
 		const keep = ( document: Record< string, unknown > ) =>
-			wp(
-				`eval '$kit = new \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( ${ kit } ); \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $kit, "_cbuild_settings", json_decode( base64_decode( "${ Buffer.from(
-					JSON.stringify( document )
-				).toString( 'base64' ) }" ), true ) ); $kit->save();'`
-			);
+			writeKitSettings( kit, document );
 		const off = Object.fromEntries(
 			[
 				'trick_ollie',
@@ -580,8 +532,14 @@ test.describe( '3D view (milestone 14)', () => {
 				'chromium' !== page.context().browser()?.browserType().name(),
 			'A touch swipe is synthesised through Chromium’s protocol, on a touch screen.'
 		);
-		// A control first: the same swipe over the page's heading. Linux's headless Chromium, CI's, scrolls no page with a
-		// synthesised touch swipe, over the canvas or not, so there the test has nothing to show (#173, D-540).
+		// Linux's headless Chromium, CI's, scrolls no page with a synthesised touch swipe, over the canvas or not, so
+		// there the test has nothing to show (#173, D-540). Skipped by that engine and platform, not by a 2 s race that
+		// a loaded runner lost and skipped where the swipe works (the 1.11.0 audit's ALL-J-10).
+		test.skip(
+			'linux' === process.platform,
+			'Linux’s headless Chromium scrolls no page with a synthesised touch swipe.'
+		);
+		// A control first: the same swipe over the page's heading, which must scroll the page.
 		const swipes = await page.context().newCDPSession( page );
 		await page.evaluate( () => window.scrollTo( 0, 0 ) );
 		const heading = ( await page.locator( 'h1' ).first().boundingBox() )!;
@@ -593,16 +551,11 @@ test.describe( '3D view (milestone 14)', () => {
 			gestureSourceType: 'touch',
 			speed: 600,
 		} );
-		const scrolled = await page
-			.waitForFunction( () => window.scrollY >= 40, undefined, {
-				timeout: 2000,
+		await expect
+			.poll( () => page.evaluate( () => window.scrollY ), {
+				message: 'the control swipe scrolls the page',
 			} )
-			.then( () => true )
-			.catch( () => false );
-		test.skip(
-			! scrolled,
-			'This browser’s synthesised touch swipe scrolls no page, over the canvas or not.'
-		);
+			.toBeGreaterThanOrEqual( 40 );
 		await canvas.evaluate( ( shown ) =>
 			shown.scrollIntoView( { block: 'center' } )
 		);

@@ -9,12 +9,18 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
+use CreativeBranding\SkateboardBuilder\Front\StartAddress;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
+use CreativeBranding\SkateboardBuilder\Port\ShopperSession;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
 
 /**
  * Roadmap, milestone 8: "IDOR tests, with another customer's ID and a guessed UUID" (D-217), and Delete's Undo (D-231,
@@ -22,7 +28,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
  */
 final class SavedBuildChangesTest extends CartTestCase {
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
+	use PostsSavedBuildForms;
 
 	public function test_another_customer_cannot_rename_or_delete_a_build_by_its_uuid_or_a_guessed_one(): void {
 		wp_set_current_user( $this->ana );
@@ -118,7 +124,7 @@ final class SavedBuildChangesTest extends CartTestCase {
 	 * Delete Ana's one build and give back the Undo form's fields, as the page after the delete draws them.
 	 *
 	 * @param string $name The build's name.
-	 * @return array{0: \CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild, 1: array<string, mixed>, 2: string}
+	 * @return array{0: SavedBuild, 1: array<string, mixed>, 2: string}
 	 */
 	private function deleteAndOfferUndo( string $name ): array {
 		WC()->initialize_session();
@@ -159,6 +165,18 @@ final class SavedBuildChangesTest extends CartTestCase {
 		$this->post( $fields );
 		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ) );
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ben ) );
+		// His own valid nonce for her UUID, as Rename and Delete are tried: the nonce passes, the owner check does not
+		// (the 1.11.0 audit's ALL-L-9).
+		$this->post(
+			array(
+				SavedBuildHooks::FIELD => SavedBuildHooks::RESTORE,
+				SavedBuildHooks::UUID  => $build->uuid,
+				SavedBuildHooks::NONCE => wp_create_nonce( SavedBuildHooks::RESTORE . '_' . $build->uuid ),
+			)
+		);
+		self::assertSame( array( 'That build can no longer be brought back.' ), self::notices( 'error' ) );
+		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ben ) );
+		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 		// No nonce at all.
 		wp_set_current_user( $this->ana );
 		$this->post( array( SavedBuildHooks::NONCE => '' ) + $fields );
@@ -191,8 +209,8 @@ final class SavedBuildChangesTest extends CartTestCase {
 				fn(): MyBuildsView => $this->service( MyBuildsView::class ),
 				$clock,
 				fn(): ErasedBuilds => $this->service( ErasedBuilds::class ),
-				fn(): \CreativeBranding\SkateboardBuilder\Front\StartAddress => $this->service( \CreativeBranding\SkateboardBuilder\Front\StartAddress::class )
-			) )->withSession( fn(): \CreativeBranding\SkateboardBuilder\Port\ShopperSession => $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopperSession::class ) )
+				fn(): StartAddress => $this->service( StartAddress::class )
+			) )->withSession( fn(): ShopperSession => $this->service( ShopperSession::class ) )
 		);
 		try {
 			[ , $fields, $page ] = $this->deleteAndOfferUndo( 'Street setup' );
@@ -218,7 +236,7 @@ final class SavedBuildChangesTest extends CartTestCase {
 	public function test_undo_brings_back_a_build_whose_part_went_since_as_it_was(): void {
 		[ $build, $fields ] = $this->deleteAndOfferUndo( 'Old wheels' );
 		wp_trash_post( $this->parts['wheels'] );
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->forget();
+		$this->service( Kits::class )->forget();
 		$this->post( $fields );
 		self::assertSame( array( 'The build is back in My builds.' ), self::notices() );
 		self::assertSame( array(), self::notices( 'error' ) );
@@ -241,10 +259,10 @@ final class SavedBuildChangesTest extends CartTestCase {
 
 	public function test_undo_on_a_full_account_says_so_and_keeps_nothing_over_the_most(): void {
 		[ , $fields ] = $this->deleteAndOfferUndo( 'One too many' );
-		$store = $this->service( \CreativeBranding\SkateboardBuilder\Port\SavedBuildStore::class );
+		$store = $this->service( SavedBuildStore::class );
 		$now   = new \DateTimeImmutable( '2026-11-18 03:00:00', new \DateTimeZone( 'UTC' ) );
 		for ( $i = 0; $i < SavedBuilds::MOST; $i++ ) {
-			$store->put( new \CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild( sprintf( '00000000-0000-4000-8000-%012d', $i ), $this->ana, $this->kit, $this->picks(), true, 'Full ' . $i, $now, $now ) );
+			$store->put( new SavedBuild( sprintf( '00000000-0000-4000-8000-%012d', $i ), $this->ana, $this->kit, $this->picks(), true, 'Full ' . $i, $now, $now ) );
 		}
 		$this->post( $fields );
 		self::assertSame( array( 'You have 100 saved builds, the most you can keep. Delete one to save another.' ), self::notices( 'error' ) );

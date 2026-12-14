@@ -9,10 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
 use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use WC_Email;
 use WC_Order;
 use CreativeBranding\SkateboardBuilder\Tests\Support\InFrench;
@@ -55,7 +57,7 @@ final class OrderEmailTest extends CartTestCase {
 
 	public function tear_down(): void {
 		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . \CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles::FOLDER . '/*' ) as $file ) {
+		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
 			wp_delete_file( (string) $file );
 		}
 		delete_option( 'woocommerce_feature_email_improvements_enabled' );
@@ -160,7 +162,7 @@ final class OrderEmailTest extends CartTestCase {
 		self::assertNotNull( $kit );
 		// A deck with a layer image, so there is a board to draw (as CartPictureTest).
 		$deck = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
+		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
 		$deck->save();
 		$pictures = $this->service( ComposedPictures::class );
 		$picks    = $this->picks();
@@ -209,7 +211,7 @@ final class OrderEmailTest extends CartTestCase {
 		self::assertSame( '', apply_filters( 'woocommerce_order_item_thumbnail', $placeholder, $lines[ Options::ROLE_KIT ][0] ), 'the build\'s picture follows it' );
 		self::assertSame( $placeholder, apply_filters( 'woocommerce_order_item_thumbnail', $placeholder, $lines[ Options::ROLE_PART ][0] ), 'a part keeps WooCommerce\'s' );
 		$kit = wc_get_product( $this->kit );
-		$kit->set_image_id( \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 300, 300 ) );
+		$kit->set_image_id( LayerFiles::attachment( 300, 300 ) );
 		$kit->save();
 		self::assertSame( '<img src="kit.png">', apply_filters( 'woocommerce_order_item_thumbnail', '<img src="kit.png">', $lines[ Options::ROLE_KIT ][0] ), 'a kit with a photo of its own keeps it' );
 		// phpcs:enable
@@ -217,7 +219,7 @@ final class OrderEmailTest extends CartTestCase {
 		$kit->set_image_id( 0 );
 		$kit->save();
 		$with  = substr_count( self::email( $order, false ), 'alt="Placeholder"' );
-		$hooks = $this->service( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class );
+		$hooks = $this->service( CustomerOrderHooks::class );
 		remove_filter( 'woocommerce_order_item_thumbnail', array( $hooks, 'thumbnail' ) );
 		$without = substr_count( self::email( $order, false ), 'alt="Placeholder"' );
 		add_filter( 'woocommerce_order_item_thumbnail', array( $hooks, 'thumbnail' ), 10, 2 );
@@ -238,7 +240,7 @@ final class OrderEmailTest extends CartTestCase {
 		$order = $this->order( false );
 		// A deck with a layer image, so there is a board to draw (as above).
 		$deck = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
+		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
 		$deck->save();
 		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE );
 		self::email( $order, false );
@@ -252,7 +254,7 @@ final class OrderEmailTest extends CartTestCase {
 	public function test_the_order_page_lists_parts_under_their_kit_with_the_builds_picture(): void {
 		$order = $this->order( true );
 		$deck  = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
+		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
 		$deck->save();
 		$this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
 		ob_start();
@@ -337,7 +339,7 @@ final class OrderEmailTest extends CartTestCase {
 	public function test_an_email_written_in_french_names_the_build_in_french_in_every_form(): void {
 		$order  = $this->order( true );
 		$deck   = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
+		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
 		$deck->save();
 		$this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
 		$french = array(

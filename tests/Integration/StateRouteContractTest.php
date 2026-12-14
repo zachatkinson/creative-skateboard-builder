@@ -22,6 +22,12 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
 use WP_REST_Request;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError;
+use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
+use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
+use CreativeBranding\SkateboardBuilder\Port\Cart;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector;
 
 /**
  * `GET cbuild/v1/kits/<id>/state` (spec: How it fits; Security): public and GET alone, each answer the published
@@ -112,7 +118,7 @@ final class StateRouteContractTest extends StateRouteCase {
 	// `cbuild_unavailable` and logged once, and a build the shop's currency cannot price keeps its own answer.
 	public function test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once(): void {
 		$unpriced = static function (): never {
-			throw \CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney::because( \CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError::TooManyDecimals );
+			throw InvalidMoney::because( MoneyError::TooManyDecimals );
 		};
 		add_filter( 'cbuild_price_context', $unpriced );
 		try {
@@ -126,7 +132,7 @@ final class StateRouteContractTest extends StateRouteCase {
 			throw new \RuntimeException( 'A plugin of the shop broke.' );
 		};
 		add_filter( 'cbuild_price_context', $broken );
-		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		LogCollector::$lines = array();
 		try {
 			$first  = $this->ask();
 			$second = $this->ask();
@@ -138,7 +144,7 @@ final class StateRouteContractTest extends StateRouteCase {
 			self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
 			self::assertSame( 'The builder could not answer just now. Try again in a moment.', $answer->get_data()['message'] ?? null, 'nothing of the failure' );
 		}
-		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		$logged = array_values( array_filter( LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
 		self::assertCount( 1, $logged, 'logged once' );
 		self::assertStringContainsString( 'RuntimeException', $logged[0] );
 		self::assertStringNotContainsString( 'A plugin of the shop broke.', $logged[0], 'the class and the code, not the message (SEC-4)' );
@@ -153,14 +159,14 @@ final class StateRouteContractTest extends StateRouteCase {
 			throw new \RuntimeException( 'no row for shopper+1@example.com from 203.0.113.7', 28 );
 		};
 		add_filter( 'cbuild_price_context', $broken );
-		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries = array();
+		LogCollector::$entries = array();
 		try {
 			$answer = $this->ask();
 		} finally {
 			remove_filter( 'cbuild_price_context', $broken );
 		}
 		self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
-		$entries = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries, static fn( array $entry ): bool => 'The state route could not answer.' === $entry['message'] ) );
+		$entries = array_values( array_filter( LogCollector::$entries, static fn( array $entry ): bool => 'The state route could not answer.' === $entry['message'] ) );
 		self::assertCount( 1, $entries, 'the failure is logged' );
 		self::assertSame( array( \RuntimeException::class, 28 ), array( $entries[0]['context']['class'] ?? null, $entries[0]['context']['code'] ?? null ) );
 		self::assertStringNotContainsString( 'example.com', (string) wp_json_encode( $entries[0] ), 'the message stays out of the log' );
@@ -176,7 +182,7 @@ final class StateRouteContractTest extends StateRouteCase {
 			throw new \RuntimeException( 'The limiter broke.' );
 		};
 		add_filter( 'pre_option_' . Options::SETTINGS, $broken );
-		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		LogCollector::$lines = array();
 		try {
 			foreach ( array( 900000001, 900000002, 900000003 ) as $kit ) {
 				$answer = $this->ask( array(), $kit );
@@ -192,7 +198,7 @@ final class StateRouteContractTest extends StateRouteCase {
 			$marks = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_cbuild_logged_route' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test reads the marks' rows.
 			self::assertSame( 1, $marks, 'one mark for the failure, not one for each ID a visitor names' );
 		}
-		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		$logged = array_values( array_filter( LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
 		self::assertCount( 1, $logged );
 		self::assertStringContainsString( '900000001', $logged[0], 'the kit asked about stays in the line' );
 	}
@@ -232,7 +238,7 @@ final class StateRouteContractTest extends StateRouteCase {
 		self::assertNotNull( $shown );
 		self::assertSame( json_decode( (string) wp_json_encode( $shown['view'] ), true ), $answer['view'], 'the kit\'s own builder, not the page with a password' );
 		self::assertNotContains( array( 'name' => 'page_id', 'value' => (string) $page ), $answer['view']['carry'] );
-		self::assertFalse( Plugin::container()->get( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class )->opens( $page, $this->kit ), 'nor is it offered on the Build tab' );
+		self::assertFalse( Plugin::container()->get( BuilderPlace::class )->opens( $page, $this->kit ), 'nor is it offered on the Build tab' );
 	}
 
 	public function test_the_schema_refuses_an_answer_that_is_not_its_own(): void {
@@ -320,9 +326,9 @@ final class StateRouteContractTest extends StateRouteCase {
 			},
 			fn (): StateAnswer => $this->service( StateAnswer::class ),
 			fn (): RateLimit => $this->service( RateLimit::class ),
-			fn (): \CreativeBranding\SkateboardBuilder\Port\Cart => $this->service( \CreativeBranding\SkateboardBuilder\Port\Cart::class ),
+			fn (): Cart => $this->service( Cart::class ),
 			fn (): Builder => $this->service( Builder::class ),
-			$this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class )
+			$this->service( BuilderPlace::class )
 		);
 		foreach ( array(
 			array( 'picks' => array( 'sail' => '5' ) ),
@@ -377,7 +383,7 @@ final class StateRouteContractTest extends StateRouteCase {
 		// Another plugin's route, and one of this plugin's own that is not the state route, are left as they are.
 		// The other route is registered here, not left to whichever test ran before, and on a network Site Health
 		// is the super admin's.
-		$this->service( \CreativeBranding\SkateboardBuilder\Health\SiteHealth::class )->register();
+		$this->service( SiteHealth::class )->register();
 		$this->restRoutes();
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		wp_set_current_user( $admin );
@@ -386,14 +392,12 @@ final class StateRouteContractTest extends StateRouteCase {
 		}
 		foreach ( array( '/wp/v2/types', '/cbuild/v1/site-health/catalogue-check' ) as $route ) {
 			$request  = new WP_REST_Request( 'GET', $route );
-			$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( rest_get_server()->dispatch( $request ) ), rest_get_server(), $request );
+			$response = self::dispatched( $request );
 			self::assertSame( 200, $response->get_status() );
 			self::assertArrayNotHasKey( 'Cache-Control', $response->get_headers(), $route );
 		}
 	}
 
-	// Spec review of milestone 7, should-fix: the picture's written description had no test in French. Spec, The
-	// picture: "a written description of the build"; Internationalisation: no sentence is built by joining words.
 	/**
 	 * #90: the route's own time and queries, in a Server-Timing header, to a signed-in user who can manage WooCommerce
 	 * alone, so the priming work can be measured on a real host (Zach, 22 November: shop managers only, no filter).

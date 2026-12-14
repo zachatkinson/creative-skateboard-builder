@@ -243,14 +243,34 @@ export function reveal( event: FocusEvent ): void {
 }
 
 /**
- * Bring a control clear of the bar and the stage where either covers it: the one focus comes to (D-383).
+ * Bring a control clear of the bar and the stage where either covers it, or onto the screen where the browser left
+ * it off (#355): the one focus comes to (D-383).
  *
  * @param target The control.
  */
 function clear( target: EventTarget | null ): void {
-	if ( covered( target ) ) {
+	if ( covered( target ) || offScreen( target ) ) {
 		target.scrollIntoView( { block: 'nearest' } );
 	}
+}
+
+/**
+ * Whether no pixel of a control of the builder's is on the screen: WebKit at 320 by 180, the stage and the bar
+ * static, left a card's radio reached by Tab wholly below it (#355). One partly seen, as a press lands on, is left
+ * where the shopper put it. Only for the focus that comes in: a control the shopper scrolled away keeps its place.
+ *
+ * @param target The control.
+ */
+function offScreen( target: EventTarget | null ): target is HTMLElement {
+	if ( ! ( target instanceof HTMLElement ) || ! root?.contains( target ) ) {
+		return false;
+	}
+	const place = target.getBoundingClientRect();
+	// A control with no box has no place to bring in.
+	if ( ! place.width && ! place.height ) {
+		return false;
+	}
+	return place.bottom <= 0 || place.top >= window.innerHeight;
 }
 
 /**

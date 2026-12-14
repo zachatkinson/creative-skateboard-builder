@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
+use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 
 /**
  * Spec, Smart swaps: each swap at the change it makes to the total, ranked by the shop or a plugin, a part sold out

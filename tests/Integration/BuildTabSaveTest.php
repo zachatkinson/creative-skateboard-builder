@@ -32,7 +32,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 final class BuildTabSaveTest extends BuildTabCase {
 
 	public function test_the_tab_is_on_the_product_data_box_and_shows_on_kits_alone(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->hooks()->register();
 		$tabs = apply_filters( 'woocommerce_product_data_tabs', array() );
 		self::assertSame( 'Build', $tabs[ BuildTab::PANEL ]['label'] );
@@ -44,7 +44,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 	}
 
 	public function test_a_product_that_is_not_a_kit_gets_no_fields_so_its_form_grows_by_nothing(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$simple = new \WC_Product_Simple();
 		$simple->set_name( 'Deck' );
 		$simple->save();
@@ -61,7 +61,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 	}
 
 	public function test_a_shop_manager_saves_each_section_through_the_kits_own_crud(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		update_option( 'woocommerce_price_decimal_sep', ',' );
 		$kit  = KitFactory::kit();
 		$sent = self::form(
@@ -117,7 +117,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 		$sent   = self::form( array( 'assembly' => array( 'fee' => '99' ) ) );
 
 		// May edit products, and may not manage the shop.
-		$user = new \WP_User( $this->as( 'author' ) );
+		$user = new \WP_User( $this->signedInAs( 'author' ) );
 		$user->add_cap( 'edit_products' );
 		$user->add_cap( 'edit_others_products' );
 		$this->send( $kit, $sent );
@@ -127,7 +127,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 		$this->send( $kit, $sent );
 		self::assertSame( $before, self::stored( $kit->get_id() ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		// What is not a product, and a tab that was not sent, change nothing.
 		$this->hooks()->save( 'not a product' );
 		unset( $_POST[ BuildTab::FIELD ] );
@@ -143,7 +143,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 	// link did nothing; the refusal was listed twice, in WooCommerce's notice and in the kit's summary under another
 	// label; and WordPress's "Product updated." said the save had all gone through (D-772).
 	public function test_a_refused_fee_is_named_once_its_sections_link_leads_to_it_and_the_update_is_said_to_be_partial(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->hooks()->register();
 		$kit = KitFactory::kit();
 		$this->send( $kit, self::form( array( 'assembly' => array( 'fee' => 'abc' ) ) ) );
@@ -168,7 +168,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 	}
 
 	public function test_a_save_with_nothing_refused_leaves_wordpress_message_as_it_is(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->hooks()->register();
 		$kit = KitFactory::kit();
 		$this->send( $kit, self::form( array( 'assembly' => array( 'fee' => '12' ) ) ) );
@@ -178,7 +178,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 	}
 
 	public function test_a_section_that_fails_is_not_saved_the_rest_is_and_each_problem_links_to_its_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit();
 		$before = self::stored( $kit->get_id() );
 		$sent   = self::form( array( 'assembly' => array( 'fee' => '12' ) ) );
@@ -219,7 +219,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 	}
 
 	public function test_what_one_person_typed_is_shown_to_that_person_alone(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit                       = KitFactory::kit();
 		$sent                      = self::form();
 		$sent['slots'][0]['units'] = '0';
@@ -227,7 +227,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 		self::assertStringContainsString( 'The Deck slot, Units per build: type a whole number from 1 to 99.', self::notices()[1] );
 
 		$typist = get_current_user_id();
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertStringNotContainsString( 'aria-invalid', $this->panel( $kit ) );
 		wp_set_current_user( $typist );
 		self::assertStringContainsString( 'aria-invalid', $this->panel( $kit ) );
@@ -244,7 +244,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 	// Claude in Cowork's review of milestone 4, should-fix 1: PHP drops the fields past max_input_vars with no error,
 	// and a field that is not sent read as a choice.
 	public function test_a_post_cut_short_saves_nothing_says_why_and_keeps_what_arrived(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit();
 		$before = self::stored( $kit->get_id() );
 		// Then the admin kit's mount closes, then the panel (D-609).
@@ -275,12 +275,12 @@ final class BuildTabSaveTest extends BuildTabCase {
 	// Minor 2 of the same review: the tab was drawn for anyone who may edit the product and saved for a manager alone.
 	public function test_the_tab_is_drawn_only_for_who_can_save_it(): void {
 		$kit  = KitFactory::kit();
-		$user = new \WP_User( $this->as( 'author' ) );
+		$user = new \WP_User( $this->signedInAs( 'author' ) );
 		$user->add_cap( 'edit_products' );
 		$user->add_cap( 'edit_others_products' );
 		self::assertArrayNotHasKey( BuildTab::PANEL, $this->hooks()->tab( array() ) );
 		self::assertSame( '', $this->panel( $kit ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertArrayHasKey( BuildTab::PANEL, $this->hooks()->tab( array() ) );
 		self::assertStringContainsString( 'id="cbuild_build"', $this->panel( $kit ) );
 	}
@@ -289,7 +289,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 	// kit, and each asked the editors of every type. They are asked once a panel, once a type the shop takes, and both
 	// forms say it.
 	public function test_the_editors_are_asked_once_a_panel_and_both_forms_say_what_they_cant_save(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit                  = KitFactory::kit();
 		$graphics             = new InMemoryGraphics();
 		$graphics->uneditable = array( GraphicType::Png );
@@ -306,7 +306,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 	// #115 and #113: the kit's settings go through WooCommerce's own product save, which checks its nonce and who may
 	// edit the product before the tab's hook fires (includes/admin/class-wc-admin-meta-boxes.php:228 and :238).
 	public function test_the_layout_is_saved_through_woocommerces_product_save_and_only_with_its_nonce(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit = KitFactory::kit();
 		$this->hooks()->register();
 		$page = $this->builderPage( $kit->get_id() );
@@ -359,20 +359,20 @@ final class BuildTabSaveTest extends BuildTabCase {
 			( new \WC_Admin_Meta_Boxes() )->save_meta_boxes( $kit->get_id(), get_post( $kit->get_id() ) );
 		};
 		try {
-			$this->as( 'shop_manager' );
+			$this->signedInAs( 'shop_manager' );
 			$save( null );
 			self::assertNull( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ], 'no nonce, nothing saved' );
 			$save( 'not-a-nonce' );
 			self::assertNull( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ], 'a wrong nonce, nothing saved' );
 
-			$user = new \WP_User( $this->as( 'author' ) );
+			$user = new \WP_User( $this->signedInAs( 'author' ) );
 			$user->add_cap( 'edit_products' );
 			$user->add_cap( 'edit_others_products' );
 			$user->add_cap( 'edit_published_products' );
 			$save( wp_create_nonce( 'woocommerce_save_data' ) );
 			self::assertNull( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ], 'who may edit products and not manage the shop saves nothing' );
 
-			$this->as( 'shop_manager' );
+			$this->signedInAs( 'shop_manager' );
 			$save( wp_create_nonce( 'woocommerce_save_data' ) );
 			self::assertSame( 'EU 40', self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['width_guide']['rows'][0]['shoe'] ?? null );
 		} finally {

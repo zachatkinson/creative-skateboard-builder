@@ -14,6 +14,7 @@ import {
 	route,
 	settle,
 	state,
+	limited,
 } from './support/store';
 import { builder } from './support/foretell';
 import { reset } from '../../assets/src/builder/reset';
@@ -144,11 +145,7 @@ describe( 'what a press foretells', () => {
 			};
 			view.step.hasLead = led;
 			state.view = view as unknown as typeof state.view;
-			route.reply = () =>
-				new Response( JSON.stringify( { message: 'Later.' } ), {
-					status: 429,
-					headers: { 'Content-Type': 'application/json' },
-				} );
+			route.reply = () => limited( 'Later.' );
 			actions.submit(
 				new SubmitEvent( 'submit', {
 					submitter: button,
@@ -168,11 +165,7 @@ describe( 'what a press foretells', () => {
 		// No guide: none is made.
 		const { width: button } = builder();
 		state.view = structuredClone( ASKING );
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
 		);
@@ -193,11 +186,7 @@ describe( 'what a press foretells', () => {
 				undo: { url: '/kit/?_undo[deck]=7', text: 'Undo swap' },
 			},
 		} as unknown as typeof state.view;
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
 		);
@@ -243,11 +232,7 @@ describe( 'what a press foretells', () => {
 	it( 'takes the deck step’s width line and its count away at the press of Next, and puts them back at a limit', async () => {
 		const { root, next } = builder();
 		state.view = structuredClone( CHOSEN ) as unknown as typeof state.view;
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
 		);
@@ -309,11 +294,7 @@ describe( 'what a press foretells', () => {
 	it( 'shows the next step’s Back at the press of the first step’s Next, and hides it again at a limit', async () => {
 		const { next } = builder();
 		state.view = structuredClone( FIRST ) as unknown as typeof state.view;
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
 		);
@@ -346,11 +327,7 @@ describe( 'what a press foretells', () => {
 		named.bar.next.value = 'trucks';
 		named.bar.next.ahead = { text: 'Next: Wheels', value: 'wheels' };
 		state.view = named as unknown as typeof state.view;
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		const words = (): string | undefined =>
 			( state.view as unknown as typeof named ).bar.next.text;
 		const to = (): string | undefined =>
@@ -478,12 +455,7 @@ describe( 'what a press foretells', () => {
 		const { root, width: button } = builder();
 		state.view = structuredClone( ASKING );
 		route.reply = () =>
-			new Response(
-				JSON.stringify( {
-					message: 'Too many searches. Try again in a minute.',
-				} ),
-				{ status: 429, headers: { 'Content-Type': 'application/json' } }
-			);
+			limited( 'Too many searches. Try again in a minute.' );
 		button.focus();
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
@@ -512,11 +484,7 @@ describe( 'what a press foretells', () => {
 		actions.back();
 		await settle();
 		state.view = structuredClone( ASKING );
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		actions.back();
 		await settle();
 		expect( width().asking ).toBe( true );
@@ -553,11 +521,7 @@ describe( 'what a press foretells', () => {
 			state.view = structuredClone(
 				view
 			) as unknown as typeof state.view;
-			route.reply = () =>
-				new Response( JSON.stringify( { message: 'Later.' } ), {
-					status: 429,
-					headers: { 'Content-Type': 'application/json' },
-				} );
+			route.reply = () => limited( 'Later.' );
 			actions.submit(
 				new SubmitEvent( 'submit', {
 					submitter: button,
@@ -654,11 +618,7 @@ describe( 'what a press foretells', () => {
 
 		// A press the limit stops leaves no fold to keep: the next answer folds them.
 		state.view = structuredClone( ASKING );
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
 		);
@@ -688,11 +648,7 @@ describe( 'what a press foretells', () => {
 		const elsewhere =
 			root.querySelector< HTMLElement >( '.cbuild-bar__next' )!;
 		elsewhere.focus();
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		setElement( root.querySelector( 'form' )! );
 		actions.submit( new SubmitEvent( 'submit', { cancelable: true } ) );
 		await settle();
@@ -726,11 +682,7 @@ describe( 'what a press foretells', () => {
 			...structuredClone( ASKING ),
 			swapped: { shown: false, text: '', undo: { url: '', text: '' } },
 		} as unknown as typeof state.view;
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
 		);
@@ -774,11 +726,7 @@ describe( 'what a press foretells', () => {
 			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
 		);
 		expect( width().asking ).toBe( false );
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
 		);
@@ -795,11 +743,7 @@ describe( 'what a press foretells', () => {
 		};
 		delete view.step.more.count;
 		state.view = view as unknown as typeof state.view;
-		route.reply = () =>
-			new Response( JSON.stringify( { message: 'Later.' } ), {
-				status: 429,
-				headers: { 'Content-Type': 'application/json' },
-			} );
+		route.reply = () => limited( 'Later.' );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
 		);

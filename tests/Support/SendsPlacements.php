@@ -11,12 +11,13 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
+use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use WP_REST_Request;
 use WP_REST_Response;
 
 /**
- * For a CartTestCase: the placement route registered, its answers kept out of caches, a visitor with a session and an
+ * For a CartTestCase, and the placement benchmark: the placement route registered, its answers kept out of caches, a visitor with a session and an
  * 8.5 by 32 in deck's art at 300 DPI of theirs, and a placement sent through the route (D-2076, D-2150).
  */
 trait SendsPlacements {
@@ -33,13 +34,12 @@ trait SendsPlacements {
 		parent::set_up();
 		$this->service( PlacementRoute::class )->register();
 		// Every route's answers kept out of caches by one filter (D-2287).
-		$this->service( \CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers::class )->register();
+		$this->service( PrivateAnswers::class )->register();
 		$this->restRoutes();
 		$this->visitorWith( self::VISITOR, self::TOKEN );
 	}
 
 	public function tear_down(): void {
-		unset( $_SERVER['REMOTE_ADDR'] );
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
 		parent::tear_down();
@@ -48,11 +48,12 @@ trait SendsPlacements {
 	/**
 	 * The editor's view of a placement sent.
 	 *
-	 * @param array<string, mixed> $sent The parameters.
+	 * @param array<string, mixed> $sent  The parameters.
+	 * @param string|null          $nonce The nonce, a fresh one by default.
 	 * @return array<string, mixed>
 	 */
-	private function placed( array $sent ): array {
-		$answer = $this->place( $sent );
+	private function placed( array $sent, ?string $nonce = null ): array {
+		$answer = $this->place( $sent, self::TOKEN, null, $nonce );
 		self::assertSame( 200, $answer->get_status(), (string) wp_json_encode( $answer->get_data() ) );
 		$view = $answer->get_data();
 		self::assertIsArray( $view );

@@ -14,9 +14,9 @@ use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ExportCsv;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
-use CreativeBranding\SkateboardBuilder\Tests\Support\SheetRows;
 
 /**
  * M18's plan, the public API (D-2011): `bushing_colour` is a column of the specs sheet, after the specs the rules read
@@ -92,10 +92,10 @@ final class BushingColourTest extends IntegrationTestCase {
 		self::assertArrayNotHasKey( 'bushing_colour', self::held( $clear->get_id() ) );
 
 		$export = $this->service( SpecExport::class );
-		$header = str_getcsv( trim( $export->header() ), ',', '"', '' );
+		$header = ExportCsv::cells( trim( $export->header() ) );
 		$at     = array_search( 'bushing_colour', $header, true );
 		self::assertIsInt( $at );
-		$rows = SheetRows::byId( $export->text() );
+		$rows = ExportCsv::rows( $export->text() );
 		self::assertSame( 'red', $rows[ (string) $red->get_id() ][ $at ], 'the export writes what the import reads' );
 		self::assertSame( '', $rows[ (string) $clear->get_id() ][ $at ] );
 	}

@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { COLOURS } from '../../assets/src/builder/three/materials';
 import { scene } from './support/scene';
+import { putBack } from './support/put-back';
 import {
 	disconnected,
 	frame,
@@ -223,6 +224,7 @@ describe( 'stage', () => {
 		Object.defineProperty( renderer.domElement, 'clientHeight', {
 			value: 300,
 		} );
+		putBack( window, 'devicePixelRatio' );
 		Object.defineProperty( window, 'devicePixelRatio', {
 			configurable: true,
 			value: 3,
@@ -230,10 +232,6 @@ describe( 'stage', () => {
 		resized!();
 		expect( renderer.sizes.at( -1 ) ).toEqual( [ 400, 300, false ] );
 		expect( renderer.ratios.at( -1 ) ).toBe( 1.5 );
-		Object.defineProperty( window, 'devicePixelRatio', {
-			configurable: true,
-			value: 1,
-		} );
 	} );
 
 	it( 'sizes nothing again for a size that has not changed', () => {

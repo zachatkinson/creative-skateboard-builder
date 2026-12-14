@@ -5,8 +5,12 @@
  * with an error that names it.
  */
 import fc from 'fast-check';
-import { describe, expect, it } from 'vitest';
-import { field as buildField, open } from '../../assets/src/admin/build-link';
+import { describe, expect, it, vi } from 'vitest';
+import {
+	field as buildField,
+	find,
+	open,
+} from '../../assets/src/admin/build-link';
 import { field as partField, named } from '../../assets/src/admin/part-link';
 import { described } from '../../assets/src/admin/form/printed';
 
@@ -96,16 +100,53 @@ describe( "an address's fragment, of any text", () => {
 		expect( named( '#cbuild_part_specs' ) ).toBe( 'panel' );
 	} );
 
+	// ALL-L4-7: the tab is opened and the field reached where the fragment names one on the page, and nothing moves
+	// where it names none.
 	it( 'opens the Build tab at it, or leaves the page, and never throws', () => {
 		document.body.innerHTML =
-			'<ul class="product_data_tabs"><li class="cbuild_build_options"><a href="#cbuild_build">Build</a></li></ul>' +
+			'<ul class="product_data_tabs wc-tabs"><li class="cbuild_build_options"><a href="#cbuild_build">Build</a></li></ul>' +
 			'<div id="cbuild_build"><p id="cbuild-kit-slots"><input id="cbuild-kit-slots-0-units"></p></div>';
-		fc.assert(
-			fc.property( hash, ( text ) => {
-				expect( () => open( document, text ) ).not.toThrow();
-			} )
-		);
-		document.body.innerHTML = '';
+		const input = document.querySelector( 'input' )!;
+		input.scrollIntoView = () => undefined;
+		const clicked = vi.fn();
+		document.querySelector( 'a' )!.addEventListener( 'click', ( event ) => {
+			event.preventDefault();
+			clicked();
+		} );
+		const seen = { reached: 0, left: 0 };
+		try {
+			fc.assert(
+				fc.property(
+					fc.oneof(
+						hash,
+						fc.constantFrom(
+							'#cbuild-kit-slots-0-units',
+							'#cbuild-kit-slots-0-units-x',
+							'#cbuild-kit-slots'
+						)
+					),
+					( text ) => {
+						clicked.mockClear();
+						input.blur();
+						expect( () => open( document, text ) ).not.toThrow();
+						const id = buildField( text );
+						const reached =
+							null !== id && null !== find( document, id );
+						seen[ reached ? 'reached' : 'left' ]++;
+						expect( clicked ).toHaveBeenCalledTimes(
+							reached ? 1 : 0
+						);
+						expect(
+							input.ownerDocument.activeElement === input
+						).toBe( reached );
+					}
+				)
+			);
+		} finally {
+			document.body.innerHTML = '';
+		}
+		expect( seen.reached ).toBeGreaterThan( 0 );
+		expect( seen.left ).toBeGreaterThan( 0 );
 	} );
 } );
 

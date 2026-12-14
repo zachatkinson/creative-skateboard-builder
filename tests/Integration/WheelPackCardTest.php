@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
 /**
@@ -84,10 +85,7 @@ final class WheelPackCardTest extends IntegrationTestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function form( string $page, string $id ): array {
-		self::assertSame( 1, preg_match( '#data-cbuild-form="' . preg_quote( $id, '#' ) . '">.*?<script type="application/json" class="cbuild-form__description">(.*?)</script>#s', $page, $found ), 'the mount and its description' );
-		$described = json_decode( $found[1], true );
-		self::assertIsArray( $described );
-		return $described;
+		return FormDescription::one( $page, $id );
 	}
 
 	public function test_a_wheels_panel_has_the_mixed_pack_card_with_its_wheels_in_order_and_a_deck_has_none(): void {

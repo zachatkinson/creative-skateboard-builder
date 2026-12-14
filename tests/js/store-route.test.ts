@@ -404,7 +404,11 @@ describe( 'narrowing the step', () => {
 
 	it( 'asks for the same step with a chip or a sort, at once, and replaces the history entry', async () => {
 		const replaced = vi.spyOn( window.history, 'replaceState' );
-		for ( const target of [ chips().chip, chips().sort ] ) {
+		// The page drawn afresh for each, so the chip is on it when it is changed, not
+		// taken off by the sort's page (ALL-L5-7).
+		for ( const which of [ 'chip', 'sort' ] as const ) {
+			const target = chips()[ which ];
+			expect( target.isConnected ).toBe( true );
 			fetched.length = 0;
 			state.view = START;
 			actions.narrow( { target } as unknown as Event );

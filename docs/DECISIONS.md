@@ -1243,6 +1243,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3469 · The update's call reader hands both passes each token's neighbours, and the clone it left goes · 2026-12-14](#d-3469--the-updates-call-reader-hands-both-passes-each-tokens-neighbours-and-the-clone-it-left-goes--2026-12-14)
 - [D-3470 · A clone that lies wholly in two files' heads is no clone · 2026-12-14](#d-3470--a-clone-that-lies-wholly-in-two-files-heads-is-no-clone--2026-12-14)
 - [D-3472 · The kses shim answers as WordPress 7.2, and the test holds 7.0 and 7.1 to their own answer · 2026-12-14](#d-3472--the-kses-shim-answers-as-wordpress-72-and-the-test-holds-70-and-71-to-their-own-answer--2026-12-14)
+- [D-3473 · The clones lane J's split moved or joined keep their place on the tests' list · 2026-12-14](#d-3473--the-clones-lane-js-split-moved-or-joined-keep-their-place-on-the-tests-list--2026-12-14)
 
 ### Releases and the repository
 
@@ -2065,6 +2066,21 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3422 · Hookables::of() and Bindings::of() are split by area · 2026-12-14](#d-3422--hookablesof-and-bindingsof-are-split-by-area--2026-12-14)
 - [D-3423 · The cart kept before a REST answer is saved on any session handler WooCommerce is given · 2026-12-14](#d-3423--the-cart-kept-before-a-rest-answer-is-saved-on-any-session-handler-woocommerce-is-given--2026-12-14)
 - [D-3424 · The deck's order line says the days its checkout promised, and D-3250's "Not changed" is corrected · 2026-12-14](#d-3424--the-decks-order-line-says-the-days-its-checkout-promised-and-d-3250s-not-changed-is-corrected--2026-12-14)
+- [D-3430 · The browser tests fail on the plugin's own failed requests and console warnings, and a test declares each one it expects · 2026-12-14](#d-3430--the-browser-tests-fail-on-the-plugins-own-failed-requests-and-console-warnings-and-a-test-declares-each-one-it-expects--2026-12-14)
+- [D-3431 · answerDrawn waits for the drawing of the last state answer asked since the press, not for any drawing · 2026-12-14](#d-3431--answerdrawn-waits-for-the-drawing-of-the-last-state-answer-asked-since-the-press-not-for-any-drawing--2026-12-14)
+- [D-3432 · The builder spec's shared picks wait for their drawn answer, and three tests that hold the answer on purpose pick without it · 2026-12-14](#d-3432--the-builder-specs-shared-picks-wait-for-their-drawn-answer-and-three-tests-that-hold-the-answer-on-purpose-pick-without-it--2026-12-14)
+- [D-3433 · The AR tests wait for the models made from the answer, not for any model · 2026-12-14](#d-3433--the-ar-tests-wait-for-the-models-made-from-the-answer-not-for-any-model--2026-12-14)
+- [D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14](#d-3434--contrast-and-layout-shifts-are-worked-out-once-in-the-tests-support-with-the-maths-in-node--2026-12-14)
+- [D-3435 · A read taken while the page may still be changing is polled · 2026-12-14](#d-3435--a-read-taken-while-the-page-may-still-be-changing-is-polled--2026-12-14)
+- [D-3436 · A test's skips, loads and assertions say what they mean · 2026-12-14](#d-3436--a-tests-skips-loads-and-assertions-say-what-they-mean--2026-12-14)
+- [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
+- [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
+- [D-3439 · builder.spec.ts is split by job into fourteen specs, each under 2,000 lines, its shared helpers in support/builder.ts · 2026-12-14](#d-3439--builderspects-is-split-by-job-into-fourteen-specs-each-under-2000-lines-its-shared-helpers-in-supportbuilderts--2026-12-14)
+- [D-3440 · The integration suite has one rule for ImageMagick: a test that needs it fails where it is missing · 2026-12-14](#d-3440--the-integration-suite-has-one-rule-for-imagemagick-a-test-that-needs-it-fails-where-it-is-missing--2026-12-14)
+- [D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14](#d-3450--the-builders-init-listeners-end-at-reset-and-the-tests-no-longer-step-around-them--2026-12-14)
+- [D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14](#d-3451--vitest-puts-back-each-tests-spies-globals-and-environment-and-what-it-cant-is-put-back-in-aftereach-or-finally--2026-12-14)
+- [D-3452 · A Build tab row is named one way, by its label trimmed or else its key, for its heading and its move · 2026-12-14](#d-3452--a-build-tab-row-is-named-one-way-by-its-label-trimmed-or-else-its-key-for-its-heading-and-its-move--2026-12-14)
+- [D-3453 · A property a Vitest test gives the page is put back by its own descriptor, and the store's state starts each test from its first values · 2026-12-14](#d-3453--a-property-a-vitest-test-gives-the-page-is-put-back-by-its-own-descriptor-and-the-stores-state-starts-each-test-from-its-first-values--2026-12-14)
 - [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
 - [D-3501 · The part's stock anchor has one home, StockPlace::ANCHOR · 2026-12-14](#d-3501--the-parts-stock-anchor-has-one-home-stockplaceanchor--2026-12-14)
 - [D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14](#d-3510--savedbuildspagetest-is-split-by-job-and-its-customers-are-one-trait-comparebuildstest-shares--2026-12-14)
@@ -28433,6 +28449,215 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 
 **Status:** Accepted.
 
+### D-3430 · The browser tests fail on the plugin's own failed requests and console warnings, and a test declares each one it expects · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-1. The `pluginErrors` fixture (TEST-2, D-2260) failed a test on a page error and on `console.error` from the plugin's scripts. A 4xx or 5xx from the plugin's own files or routes, a request of theirs that failed, and a `console.warn` passed unheard, so a test could pass with the state route refusing every pick.
+
+**Decision.** `tests/e2e/support/net.ts` holds the net:
+
+- A response of 400 or more, or a failed request that wasn't aborted, counts against the test, but only for the plugin's own files and routes (`isOurs()`) and only for a request that passed through the fixture's context route (`sentOn()`). A test's own route that fulfils or aborts never reaches it.
+- `console.warn` is heard as `console.error` is. A warning or error is the plugin's when the first frame of its stack in a file is the plugin's: what its own files log, three.js in its bundle among them. A library's notice on another script, jQuery Migrate's on WooCommerce's settings script or WordPress components' on a drag the admin kit set up, is not the plugin's, though a plugin file sits lower in the stack. CI's first full run found three tests failed by such notices.
+- A test that expects a failure declares it with `expectedFailures( info, { url, status } )` or `expectedWarnings( info, pattern )`. A declaration nothing answers fails a test that otherwise passed, so a declaration can't outlive its cause.
+- A test that skipped itself fails on nothing the net heard. A 3D test that skips where the browser has no WebGL 2 does so after the view has said it stopped.
+- `support.spec.ts` holds the net's own cases. Each case that must fail is a `test.fail()` that passed against the old fixture, and each rule above has a case that failed on the net before it.
+
+**Status:** Accepted.
+
+### D-3431 · answerDrawn waits for the drawing of the last state answer asked since the press, not for any drawing · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-9. `answerDrawn()` resolved on the first `cbuild:rendered` after a press. A render already on its way when the press came, an earlier step's or the hydration's, ended the wait before the press's own answer was drawn.
+
+**Decision.** The helper notes each state request sent from the press on and waits for each to finish. It then waits for a drawing whose time is at or after the end of the last answer that came back 200. Refused and failed requests are not waited for; where every request failed or was refused, it returns. The `support.spec.ts` case sends a stale `cbuild:rendered` 50 ms after a click whose answer takes 400 ms, and checks the press's own drawing came first.
+
+**Status:** Accepted.
+
+### D-3432 · The builder spec's shared picks wait for their drawn answer, and three tests that hold the answer on purpose pick without it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-1. `choose()` and `pickDeck()` checked a radio and returned, and some callers wrapped them in `answerDrawn()` while most did not. A check after the pick could read the step before the store drew the answer.
+
+**Decision.** `pickAnswered()` wraps the check in `answerDrawn()` with a script, and checks plainly without one. `choose()` and `pickDeck()` use it, so every caller gets the drawn answer. The three tests that hold or abort the state route on purpose call `pickDeckHeld()`, which doesn't wait: the two that route the pick to nothing, and the one that aborts it.
+
+**Status:** Accepted.
+
+### D-3433 · The AR tests wait for the models made from the answer, not for any model · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-2. Two AR tests read the page straight after letting a held answer go, and a third read the offer before the answer between a pick and its drawing was in.
+
+**Decision.** `madeModels( page, 2 )` follows each release, and `offered( page )` is polled in the "between a pick and its answer" test. The AR spec's shift test reads the shared recorder (D-3434) from its moment on.
+
+**Status:** Accepted.
+
+### D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-3 and ALL-J2-6.
+
+- Contrast was worked out in eight places in four specs, each in-page, with two sRGB thresholds (0.03928 and 0.04045). Some took the nearest painted ground and ignored its alpha, so a see-through ground read as black.
+- Layout shifts were recorded by six observers of their own, some unbuffered, each with its own filter.
+
+**Decision.**
+
+- `tests/e2e/support/contrast.ts` holds contrast. The page returns its colour strings (`paintOf()`), and Node parses them, lays the grounds from the root down over white with their alpha, and gives the WCAG ratio.
+- `tests/e2e/support/shifts.ts` holds shifts. `recordShifts()` is one buffered observer installed once, and each entry keeps its time, its input flag and the scopes its sources lie in. `shiftsOf()` filters by time, scope and input in Node.
+- `tests/js/e2e-contrast.test.ts` holds the maths: the see-through ground, half alpha, 21 and 1, and every colour form the browsers write. It also has a guard that no spec carries a threshold or a `layout-shift` observer of its own.
+
+**Status:** Accepted.
+
+### D-3435 · A read taken while the page may still be changing is polled · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-7. The radio's picked dot was read straight after `check()`, mid-transition. The drawing line was counted straight after `aria-busy` turned true, a frame before its animation starts. The 3D canvas's filter was read straight after Show, before the store's render.
+
+**Decision.** Each of the three is an `expect.poll`.
+
+**Status:** Accepted.
+
+### D-3436 · A test's skips, loads and assertions say what they mean · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-15, with ALL-J-8, ALL-J-10, ALL-J-11, ALL-J2-2, ALL-J2-3, ALL-J2-5, ALL-J2-16 and ALL-J2-18.
+
+- The graphic editor's faint-copy test skipped only the no-js project, though its reason said one run was enough: nine page loads in each scripted project. Other loads did nothing: a width ridden before a `goto` that replaced the page, a test's `goto` of the page its hook had just loaded, and the Motion hook's load before tests that open builds of their own.
+- A swipe test skipped itself when a 2 s wait for its control scroll ran out, so a loaded runner skipped it where the swipe works.
+- Two shelf tests swallowed every error of the fixture's `goto` to step past its ready wait.
+- The shop fixture made the smoke parts only where missing, so a stopped run's rename stayed.
+- Assertions could not fail where what they read was missing: a page size read as 0, `arrayContaining` on a cart, and an editor check behind an `if` on a kit with no editor.
+- Chromium's internal FailureReason bit was hard-coded.
+- One test ran twice in the no-js project.
+- Titles and comments said more than the tests held.
+
+**Decision.**
+
+- The faint-copy test runs on chromium-desktop and webkit-phone, as #81's does; the dead loads go, and `atStart()` loads the Motion tests' start for the three that begin there.
+- The swipe test skips on Linux, where headless Chromium scrolls no page with a synthesised swipe, and asserts its control scroll elsewhere.
+- `gotoAsServed()` loads a page with no ready wait, and its own errors still fail the test.
+- `shop.php` writes the smoke parts whole on every run, and `fixtures/reset-check.php` dirties and reads their name, price and status.
+- Each assertion that could not fail now names what it reads. The cart lines are compared whole and sorted, and the size test opens the graphic kit, where the editor is.
+- The 2**17 bit is checked against the Chromium major it was read in (159), so a newer major fails until the bit is read again.
+- 'The review with JavaScript' skips no-js.
+- The graphic editor's next-step sentence is asserted in full, and the hidden-parts title no longer claims the reason.
+- The B1 and sweep comments sit where they are true.
+- The test logs go.
+- The sold-out dimming is read from `--cbuild-dim`.
+
+**Status:** Accepted.
+
+### D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-4, ALL-J2-8 to ALL-J2-12, ALL-J-5 and ALL-J-7. Plumbing was copied between specs:
+
+- 19 reads of the fixture's JSON through 8 interfaces of their own;
+- three eval-in-a-file helpers that never removed their file;
+- three classic checkouts, none of which deleted its order;
+- the product editor's `edit` and `update` twice;
+- the missing-chart meta four times;
+- about 75 cookie blocks;
+- nine read-modify-writes of a kit's settings;
+- seven saved-build evals;
+- the state route's pattern beside its imported `STATE`;
+- the six-part build 36 times, with `idOf` and the variable deck twice;
+- the 3D pixel readers five times.
+
+**Decision.** Each has one home under `tests/e2e/support`:
+
+- `fixture.ts`, typed from what `shop.php` writes;
+- `php.ts`, which removes its file in a `finally`;
+- `checkout.ts`, whose orders an `afterEach` deletes;
+- `product-editor.ts`;
+- `spec-table.ts`;
+- `look.ts`;
+- `kit-settings.ts`;
+- `saved-builds.ts`;
+- `state.ts`'s `STATE` and `movesFrom()`;
+- `builds.ts`'s `STREET`, `fullBuild()`, `idOf()` and the variable deck;
+- `webgl.ts`'s `paperPng()`, `middlePixel()` and `scanShot()`.
+
+The admin kit fixture's guide limit and message are held once. jscpd's tests baseline is written again as the clones go, and it only shrinks.
+
+**Status:** Accepted.
+
+### D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-13. Two specs wrote `localhost:8898` as a fallback, and the 3D spec reached the integration site at a fixed `:8899`. In lane 2 or 3 they reached lane 1's sites.
+
+**Decision.** `testsSite()` in `support/site.ts` reads `CBUILD_TESTS_PORT`, or 8899 where neither port is set. It throws where `CBUILD_PORT` names another lane and the tests port is unset. The `localhost:8898` fallbacks go, as Playwright's `baseURL` is always set.
+
+**Status:** Accepted.
+
+### D-3439 · builder.spec.ts is split by job into fourteen specs, each under 2,000 lines, its shared helpers in support/builder.ts · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-12. builder.spec.ts had grown to some 15,300 lines and 204 tests. The focused runner and the browser map read a spec as one unit, so a change to one step ran the whole file. No reader could hold it whole, and the audit's own reader could not either. A first split into eight specs left four over the 2,000 lines lane M's gate 46 allows a test file.
+
+**Decision.** The describes go by what they test into fourteen specs:
+
+- `builder.spec.ts` keeps the steps from a shopper's side, with and without the script: every way in, the review, the width guide, the steps that appear only when needed, a deck in a new width, smart swaps and the review's thumbnails.
+- `builder-store.spec.ts` holds the steps with the store: picks, Next and Back answered in place.
+- `builder-hydration.spec.ts` holds the store before and while it hydrates, and the keyboard.
+- `builder-theme.spec.ts` holds the builder on a shop's theme, and `builder-hostile-theme.spec.ts` a hostile one.
+- `builder-layout.spec.ts` holds the stylesheet's states and the board's size on a desktop.
+- `builder-cards.spec.ts` holds the step's cards: the brand chips, compact cards, and cards side by side.
+- `builder-bar.spec.ts` holds the phone bar and the bar's and stage's sizes.
+- `builder-motion.spec.ts` holds the moments, and keeps the motion traces CI uploads.
+- `builder-late.spec.ts` holds what an answer a second late moves. These tests sat inside Motion's describe but share none of its helpers; they test layout shift, not motion. They now form a describe of their own, 'An answer a second late', with Motion's no-js skip.
+- `builder-deck.spec.ts` holds the deck swap, the deck drawn at its press, and the largest paint.
+- `builder-board.spec.ts` holds the board picture.
+- `builder-saved.spec.ts` holds saved builds.
+- `builder-kit.spec.ts` holds a kit's own settings.
+
+A helper two specs use goes to `support/builder.ts`; one spec's own helper stays in it. Scripts do the split: they join the specs back and split them again, and every line and test title is kept but the late-answer tests' describe. The state route held until a test lets it go, which the first split showed as a clone across two files, has one home in `support/state.ts`'s `holdState()`. The browser map's titles and the shards' seconds follow each describe to its file until the next coverage run makes the map again.
+
+**Clones.** jscpd's tests baseline holds 239, none new. Its keys moved with the code, and this decision admits the moved keys:
+
+- the builder specs' clones now name their new files, and one of them, inside the store's specs, is 14 lines where it was 15;
+- `3d.spec.ts` with `board-view.spec.ts` (22 lines, was 20) and with `french.spec.ts` (17, was 16) grew by the net's declaration (D-3430), written into both copies of the no-WebGL test.
+
+**Status:** Accepted.
+
+### D-3440 · The integration suite has one rule for ImageMagick: a test that needs it fails where it is missing · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-L3-8. Two rules stood: `PrintFileTest` asserted that the site has ImageMagick and failed without it, while `PrintOriginalTest` passed over its ImageMagick half with an `if` and `WheelFacesTest` skipped. A site that lost ImageMagick, or its JPEG coder, ran half of two tests' checks and said nothing.
+
+**Decision.** wp-env's integration site and CI's have ImageMagick with its JPEG coder (D-191), so a test that needs it fails where it is missing. One helper holds the rule, `Tests\Support\ImageMagick::required()`, and the three tests call it; the `if` and the skip are gone. A host without ImageMagick fails these tests by name, which is what it should learn.
+
+**Status:** Accepted.
+
+### D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14
+
+**Context.** ALL-L5-4 (the 1.11.0 release audit): init put seven listeners on the builder and two on its document, and `reset()` removed none. With Vitest's shuffle on, the listeners alive in a test depended on the tests before it, and two tests in `store.test.ts` stopped their events short to step around an earlier test's builder.
+
+**Decision.** init's listeners take the signal of an `AbortController` the module keeps. The next init aborts it first, and `reset()` aborts it through `forgetListeners()`, so a test's new page hears only its own builder. The two `stopPropagation` workarounds are gone. On a shopper's page init runs once, so nothing changes there; a second init no longer doubles the listeners.
+
+**Tests.** `reset.test.ts`, "forgets the listeners init put on the builder and its page". Red before the fix: "expected null to be '12'", the settle heard by the forgotten builder's listener.
+
+**Status:** Accepted.
+
+### D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14
+
+**Context.** ALL-L4-1, ALL-L4-2, ALL-L-12 and ALL-L5-6 (the 1.11.0 release audit): with `sequence.shuffle` on, a test that restored a spy, a stubbed global, a fake clock or an environment variable at the end of its body left it for the next test when an assertion above failed.
+
+**Decision.** `vitest.config.mts` sets `restoreMocks`, `unstubGlobals` and `unstubEnvs`, so every `vi.spyOn`, `vi.stubGlobal` and `vi.stubEnv` is put back after each test, passed or not. What those can't reach is put back in an `afterEach` or a `finally`: a hand-swapped frame becomes a `vi.spyOn`, and the page's language, the document's own properties, the builder's custom properties, fake timers, a mocked chunk, a process listener, a Quick Look left open and temporary folders go in the file's `afterEach`. The end-of-body copies are gone.
+
+**Tests.** The suite, 118 files, passes in three shuffled orders. This moves clean-up; no assertion changes, so there is no red run.
+
+**Status:** Accepted.
+
+### D-3452 · A Build tab row is named one way, by its label trimmed or else its key, for its heading and its move · 2026-12-14
+
+**Context.** ALL-L4-11 (the 1.11.0 release audit): `build-rows.ts` named a moved row by its label if the label was not empty, then trimmed it, so a label of spaces gave " is now slot 2 of 3." with no name. Its heading, in `build-headings.ts`, named the same row by its label trimmed or else its key. Two rules for one row's name, and a test held the empty announcement as right.
+
+**Decision.** One exported `rowName( row )` in `build-rows.ts`: the label trimmed, or the key where the label is empty or only spaces. The heading and the announcement both use it. A row with no key, the guide's, is still named by its legend in the announcement, as before. The test that pinned the two selectors to literals now reads `build-headings.ts` and holds that it imports both from `build-rows` and copies neither (ALL-L4-9).
+
+**Tests.** `build-tab.test.ts`, "names a row with no label by its key, as its heading does, …". Red before the fix: `expected "vi.fn()" to be called with arguments: [ 'k2 is now slot 2 of 3.' ]`, received `" is now slot 2 of 3."`. Break for the selectors' test: `build-headings.ts` writing `'.cbuild-kit-row'` itself, "expected '/**…' not to contain '.cbuild-kit-row'".
+
+**Status:** Accepted.
+
+### D-3453 · A property a Vitest test gives the page is put back by its own descriptor, and the store's state starts each test from its first values · 2026-12-14
+
+**Context.** ALL-L5-5 and ALL-L5-6 (the 1.11.0 release audit): the 3D, AR and start tests set `devicePixelRatio`, `matchMedia`, `scrollIntoView`, `toBlob`, `showModal`, `URL.createObjectURL`, the navigator's `clipboard` and `permissions` and the document's `currentScript` by hand, and put few of them back, some at the end of the body. `store.test.ts` reset five of the state's fields, so the rest carried from test to test under the shuffle, and `store-start.test.ts` handed every test one `START` the store changes in place.
+
+**Decision.** `tests/js/support/put-back.ts`'s `putBack( target, key )` keeps the property's own descriptor, or its absence, and puts it back with `onTestFinished`, from a test or its `beforeEach`. Each site above calls it before it writes. `start-match` deletes the document's own `currentScript`, so the browser's answers again, where it defined a second one. The AR tests' `cbuild:ar` listener and three-stage's stages end with their test, and three-open's canvases go in its `afterEach`. `store.test.ts` keeps the state's writable fields as the store starts them, before any test, and every test starts from a copy; `store-start.test.ts` gives each test its own copy of `START`.
+
+**Tests.** The suite passes in two shuffled runs. This puts state back and changes no assertion, so there is no red run.
+
+**Status:** Accepted.
+
 ### D-3460 · CLAUDE.md takes lane I's catch-up diff and this lane's gates and tools · 2026-12-14
 
 **Context.** The 1.11.0 release audit's ALL-M-4, ALL-M-10, ALL-M-11 and ALL-M-12 found CLAUDE.md behind the tree: "Continue the numbering from D-020", gates 16, 21, 22, 23, 32 and 45 missing from the gates list, the manual CI run's `all` job and its passed-code marker (D-3223) unmentioned, the browser shards' weigh (D-3350) and the editor's budget line (D-2157) left out. Lane I wrote the diff and left it, since CLAUDE.md is Zach's. Zach approved it on 14 December, with the lines this lane's own work adds.
@@ -28596,6 +28821,14 @@ The test's data sets now carry two more answers for the two cases where the vers
 
 **Status:** Accepted.
 
+### D-3473 · The clones lane J's split moved or joined keep their place on the tests' list · 2026-12-14
+
+**Context.** Lane M's landing merge of m21-ux 9689c614 (lane J). The tests' clone list's ratchet (D-3468) knows a clone by its two files and its length, and refuses one the list at the merge base with main does not hold, unless it only got shorter. Lane J's split of `builder.spec.ts` (D-3439) moved ten of the clones main lists as `builder.spec.ts` against itself or `graphic-editor.spec.ts` into the `builder-*.spec.ts` files: `builder-bar` (18 lines), `builder-cards` (8, 10 and 16), `builder-deck` (20), `builder-hydration` (15) and `builder-layout` (10, 13 and 23) against themselves, and `builder-layout` against `graphic-editor` (13). Each is the same code at a length main lists, and the old entries are gone from the code. Lane J's `signedInAs()` (ALL-L-2) also made the lines between two listed clones of `PartSpecsFormTest.php` and `PartSpecsPanelTest.php`, 40 and 9 lines, the same, so jscpd reads them as one of 45. Lane J's tree has no ratchet, so its list took them as they are; on the merged tree they read as new. A twelfth, the width-first test written in both `builder.spec.ts` and `builder-store.spec.ts`, 18 lines, was a real second copy.
+
+**Decision.** The eleven come onto the tests' list admitted by this decision, as the 3D split's re-paired entries did (D-3466, D-3468). None is new code; each goes as its file is next changed, as every first-read clone does. The width-first test is made one piece: `widthFirst()` in `tests/e2e/support/builder.ts`, which both specs call, each keeping its title.
+
+**Status:** Accepted.
+
 ### D-3500 · A step's cards read their parts' meta in one query · 2026-12-14
 
 **Context.** The 1.11.0 release audit's ALL-L4-4, found by lane J's integration fork (`work/m21/ALL-L4-4.md`). On a site with no persistent object cache, a whole-cache cold read of a step's cards cost a query a part: 16 queries for four parts and 36 for twenty-four. Each extra one was WooCommerce's own read of a product's meta, `WC_Data_Store_WP::read_meta()` (WooCommerce 11.3.1, includes/data-stores/class-wc-data-store-wp.php:83), a `SELECT meta_id, meta_key, meta_value` on one `post_id`, which `WC_Data::read_meta_data()` (includes/abstracts/abstract-wc-data.php:698) runs for each product whose meta is not in its cache. `WooPartCards::fresh()` reads a card's layer image with `PartMeta::drawn()`, so each missed card asked it. `WooPartCardsTest::test_a_steps_cards_cost_a_few_queries_however_many_and_none_once_kept` held only `< 24` at twenty-four parts.
@@ -28671,6 +28904,7 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 - **Four classes by job**, each test kept with its name and body: `WheelPackCardTest` (4: the card drawn, saved in order, refused to a subscriber, and a thousand wheels posted), `WheelPackSheetTest` (3: the column exported and imported, a size's leftover pack, and an import page's queries), `WheelPackCheckTest` (1) and `WheelPackSizesTest` (1). Their shop manager, the posted fields cleared after, and the part and kit they make are one trait, `Tests\Support\MakesWheelPacks`.
 - **The moved clones are shared, not admitted.** The exported sheet's rows by ID are `Tests\Support\SheetRows::byId()`, which `BushingColourTest` and `WheelPackSheetTest` (twice) call; the check run from its form on the shop's own services is the trait `Tests\Support\RunsTheCheck`, which `WheelFaceCheckTest` and `WheelPackCheckTest` use. The three baseline entries against `WheelPackTest` are gone, and no entry is added.
 - `tools/integration-shards.json` gives each new class its share of the old 63.0 s by its count of tests.
+- **Merged with lane J (ALL-L3-12).** Lane J had written the same reader as `Tests\Support\ExportCsv::rows()`, with `cells()` for the header, and `FormDescription::one()` for a form's description. On the merge `SheetRows` is gone: `BushingColourTest` and `WheelPackSheetTest` call `ExportCsv::rows()`, and `WheelPackCardTest::form()` calls `FormDescription::one()`.
 
 **Tests.** 9 tests before and after (4 + 3 + 1 + 1); `WheelFaceCheckTest` 2 and `BushingColourTest` 1, before and after. `docs/SECURITY.md`, `docs/PRIVACY.md`, `infection.json5` and `PackFormTest`'s docblock name the class that now holds each test.
 
@@ -28700,6 +28934,7 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 - **Four classes by job**, each test kept with its name and body: `GraphicEditorTest` (9: where the editor shows, its markup and a placed graphic), `GraphicPlainFormTest` (11: the upload without the script and each refusal), `GraphicCartHoldTest` (5 methods, 7 tests: the build held out of the cart until confirmed) and `GraphicSavedBuildTest` (1). What they share, the visitor, the kit's switch, the deck, the graphic and the editor's view, is one trait, `Tests\Support\EditsAGraphic`, which uses `PlacesGraphics`.
 - **The visitor's set-up is said once.** `PlacesGraphics::visitorOnTheKit()` holds the visitor's session and the kit's offer, and `visitorWith()` calls it and keeps the graphic. `EditsAGraphic`, `GraphicPlacementBenchmarkTest`, `PlacementRouteTest` and `GraphicBuildShownTest` call `visitorWith()`; `GraphicCheckoutTest` and `GraphicDisplayTest`, which keep graphics of their own or none, call `visitorOnTheKit()`. Six baseline clones are gone and none is added; no fixture's value changes.
 - `tools/integration-shards.json` gives each new class its share of the old 46.9 s by its count of test methods.
+- **Merged with lane J (ALL-L2-6).** `GraphicPlainFormTest` sets `REMOTE_ADDR` and leaves it, as the test case puts `$_SERVER` back at `tear_down`.
 
 **Tests.** 26 test methods before and after (9 + 11 + 5 + 1), 28 tests with `unheld`'s three rows; the six other classes' methods are unchanged. `docs/A11Y.md`, `docs/PRIVACY.md`, `docs/SECURITY.md` and `infection.json5` name the class that now holds each test.
 
@@ -28715,6 +28950,7 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 - **What they share is one trait**, `Tests\Support\DrawsTheCheckScreen`: the role, the screen over the shop's kits or others, its run from the form, the page and table drawn, a kept-out part and `checkOf()`, with `screenOver()` for a check the test decorates and `keptOutScreens()` for the screens over a check of no kit that lists the parts kept out.
 - **The clones are shared.** `Tests\Support\Domain\Builds::slotsWith()` gives the usual kit's slots with the decks given, for `CheckFindingsTest` and `SiteHealthTest`; `CheckFindingsTest::oneCard()` and `twoDecks()` hold the shared card's fixture its two tests read. Two baseline entries are gone and none is added.
 - `tools/integration-shards.json` gives each new class its share of the old 37.8 s by its count of tests.
+- **Merged with lane J (ALL-L-2).** The trait's `as( $role )` is the test case's `signedInAs( $role )`, which lane J gave `IntegrationTestCase` in place of eleven copies, so the four check classes call that.
 
 **Tests.** 27 tests before and after (5 + 16 + 5 + 1); `SiteHealthTest`'s methods unchanged. `infection.json5`, `FindingRowsTest`'s and `RunResultTest`'s docblocks and `docs/SECURITY.md` name the class that now holds each test.
 
@@ -28731,6 +28967,7 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 - **The clones are shared.** `streamed()`, written out in `GraphicRouteTest` and `GraphicSignedInTest`, is `ServesGraphics::streamed()`; `dispatched()`, in `GraphicDisplayTest`, `GraphicSignedInTest` and `PlacementRouteTest`, is `PlacesGraphics::dispatched()`; `GraphicLimitsTest`'s wide PNG and its new visitors past a count are one helper each. Four baseline entries are gone and none is added.
 - **`PlacementRouteTest` is split the same way**, 32.2 s in CI: `PlacementRouteTest` (8: whose graphic, which kit, the nonce, the rate limits and the caches), `PlacementResolutionTest` (7: the resolution against the shop's floor, a forged placement, the frames, the safe area and the guides) and `PlacementKeepingTest` (5: the placement with the visit, and a graphic removed or replaced unless something holds it), sharing the trait `Tests\Support\SendsPlacements`: the route, the visitor and their graphic, and a placement sent.
 - `tools/integration-shards.json` gives each new class its share of the old class's time by its count of tests.
+- **Merged with lane J (ALL-L-2, ALL-L2-6, ALL-L3-9, ALL-L3-19).** `dispatched()` is `IntegrationTestCase::dispatched()`, so neither `PlacesGraphics` nor `UploadsGraphics` keeps a copy. `PlacementKeepingTest` takes the cart away through `withoutCart()`, which puts it back in `finally`, and the split classes import the names they had written inline. `GraphicPlacementBenchmarkTest` uses `SendsPlacements` for the set-up and placement it had written again, the clone it held with `PlacementRouteTest` before the split, and `placed()` takes the nonce the benchmark makes once.
 
 **Tests.** 21 tests before and after (8 + 6 + 7), with the provider's four rows in `GraphicCleaningTest` as before; `PlacementRouteTest`'s 20 before and after (8 + 7 + 5); `GraphicSignedInTest` 2 and `GraphicDisplayTest` 9, unchanged. `infection.json5`, `docs/ASSURANCE.md`, `docs/PRIVACY.md` and `docs/SECURITY.md` name the class that now holds each test.
 

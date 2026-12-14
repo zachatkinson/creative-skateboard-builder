@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SendsPlacements;
 use WC_Product_Simple;
 use WP_REST_Request;
 
@@ -32,7 +33,7 @@ use WP_REST_Request;
  */
 final class PlacementRouteTest extends CartTestCase {
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\SendsPlacements;
+	use SendsPlacements;
 
 	public function test_another_shoppers_graphic_is_not_there(): void {
 		$this->graphic( 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', GraphicOwner::session( 'ffffffffffffffffffffffffffffffff' )->key, 100, 100 );

@@ -18,38 +18,39 @@ require_once __DIR__ . '/kit.php';
 // Every product the fixture makes, so a product a test made and left is told from them at the end.
 $cbuild_made = array();
 
-if ( 0 === wc_get_product_id_by_sku( 'smoke-test-deck' ) ) {
-	$cbuild_product = new WC_Product_Simple();
-	$cbuild_product->set_name( 'Smoke test deck' );
-	$cbuild_product->set_slug( 'smoke-test-deck' );
-	$cbuild_product->set_sku( 'smoke-test-deck' );
-	$cbuild_product->set_regular_price( '60' );
-	$cbuild_product->set_status( 'publish' );
-	$cbuild_product->save();
-}
+// Written whole on every run, not only made where missing (the 1.11.0 audit's ALL-J-8): a run that stopped after
+// renaming, repricing or unpublishing one left it so for every run after it on the lane.
+$cbuild_product = new WC_Product_Simple( wc_get_product_id_by_sku( 'smoke-test-deck' ) );
+$cbuild_product->set_name( 'Smoke test deck' );
+$cbuild_product->set_slug( 'smoke-test-deck' );
+$cbuild_product->set_sku( 'smoke-test-deck' );
+$cbuild_product->set_regular_price( '60' );
+$cbuild_product->set_sale_price( '' );
+$cbuild_product->set_status( 'publish' );
+$cbuild_product->save();
 
-// A variable product with two variations, for the Part specs panel inside a variation (milestone 3).
-if ( 0 === wc_get_product_id_by_sku( 'panel-test-trucks' ) ) {
-	$cbuild_size = new WC_Product_Attribute();
-	$cbuild_size->set_name( 'Size' );
-	$cbuild_size->set_options( array( '139', '149' ) );
-	$cbuild_size->set_visible( true );
-	$cbuild_size->set_variation( true );
-	$cbuild_trucks = new WC_Product_Variable();
-	$cbuild_trucks->set_name( 'Panel test trucks' );
-	$cbuild_trucks->set_slug( 'panel-test-trucks' );
-	$cbuild_trucks->set_sku( 'panel-test-trucks' );
-	$cbuild_trucks->set_attributes( array( $cbuild_size ) );
-	$cbuild_trucks->set_status( 'publish' );
-	$cbuild_trucks->save();
-	foreach ( array( '139', '149' ) as $cbuild_option ) {
-		$cbuild_variation = new WC_Product_Variation();
-		$cbuild_variation->set_parent_id( $cbuild_trucks->get_id() );
-		$cbuild_variation->set_attributes( array( 'size' => $cbuild_option ) );
-		$cbuild_variation->set_sku( 'panel-test-trucks-' . $cbuild_option );
-		$cbuild_variation->set_regular_price( '30' );
-		$cbuild_variation->save();
-	}
+// A variable product with two variations, for the Part specs panel inside a variation (milestone 3), written whole too.
+$cbuild_size = new WC_Product_Attribute();
+$cbuild_size->set_name( 'Size' );
+$cbuild_size->set_options( array( '139', '149' ) );
+$cbuild_size->set_visible( true );
+$cbuild_size->set_variation( true );
+$cbuild_trucks = new WC_Product_Variable( wc_get_product_id_by_sku( 'panel-test-trucks' ) );
+$cbuild_trucks->set_name( 'Panel test trucks' );
+$cbuild_trucks->set_slug( 'panel-test-trucks' );
+$cbuild_trucks->set_sku( 'panel-test-trucks' );
+$cbuild_trucks->set_attributes( array( $cbuild_size ) );
+$cbuild_trucks->set_status( 'publish' );
+$cbuild_trucks->save();
+foreach ( array( '139', '149' ) as $cbuild_option ) {
+	$cbuild_variation = new WC_Product_Variation( wc_get_product_id_by_sku( 'panel-test-trucks-' . $cbuild_option ) );
+	$cbuild_variation->set_parent_id( $cbuild_trucks->get_id() );
+	$cbuild_variation->set_attributes( array( 'size' => $cbuild_option ) );
+	$cbuild_variation->set_sku( 'panel-test-trucks-' . $cbuild_option );
+	$cbuild_variation->set_regular_price( '30' );
+	$cbuild_variation->set_sale_price( '' );
+	$cbuild_variation->set_status( 'publish' );
+	$cbuild_variation->save();
 }
 // The two as they were made, with none of the specs a Part specs test typed into them.
 foreach ( array( 'smoke-test-deck', 'panel-test-trucks', 'panel-test-trucks-139', 'panel-test-trucks-149' ) as $cbuild_sku ) {

@@ -92,7 +92,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		);
 		$lost->save();
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen() );
 		self::assertStringContainsString( 'The check found 3 things to fix.', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-found" tabindex="0"', $page );
@@ -118,7 +118,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		as_enqueue_async_action( Options::JOB_INDEX_PART, array( 'part' => 9 ), Options::QUEUE_GROUP );
 		self::assertSame( 2, $queue->failed(), 'the plugin\'s own failed actions, and no other\'s' );
 
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$page = self::checked( $this->screen() );
 		self::assertStringContainsString( 'The check found 3 things to fix.', $page );
 		self::assertStringContainsString( 'Reading every part again stopped after five failures.', $page );
@@ -159,7 +159,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		);
 		$kits->add( 5, KitDocuments::kit( presets: $presets ), $parts, 'Complete & co' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen( $kits ) );
 		self::assertStringNotContainsString( 'The shop has no kit yet.', $page );
 		self::assertStringContainsString( '<td>Complete &amp; co</td>', $page );
@@ -217,7 +217,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 			'Complete'
 		);
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen( $kits ) );
 		self::assertStringContainsString( 'It has no layer image, so the picture shows its labelled photo in the slot &quot;Deck&quot;. Add one on its Part specs, under Picture.', $page );
 		self::assertStringContainsString( 'It has no layer image, so the picture shows its labelled photo in the slot &quot;Trucks&quot;.', $page, 'an image no longer in the Media Library is none' );
@@ -259,7 +259,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		$kits->add( 5, KitDocuments::kit(), self::twoDecks() );
 		$check = $this->checkOf( $kits )->withLooks( self::oneCard() );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screenOver( $check, $kits ) );
 		self::assertStringContainsString( '<h2 id="cbuild-shared">Variations that share a card</h2>', $page );
 		self::assertStringContainsString( 'Its variations 11 and 12 share a photo, so the builder shows them as one card in the slot &quot;Deck&quot; and asks for the rest after the pick.', $page );
@@ -282,7 +282,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		$variation->set_parent_id( $parent->get_id() );
 		$variation->set_regular_price( '30' );
 		$variation->save();
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->keptOutScreens()() );
 		self::assertStringContainsString( '<h2 id="cbuild-kept">Parts kept out of the builder</h2>', $page );
 		self::assertStringContainsString( 'The check found nothing to fix.', $page );
@@ -300,7 +300,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 	// builder's cards decode it (PlainText::of()).
 	public function test_a_parts_name_is_plain_text_in_the_table_and_on_the_page(): void {
 		$kept  = self::keptPart( 'Philly&#8217;s deck' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->keptOutScreens()() );
 		$rows = array_column( is_array( self::table()['rows'] ?? null ) ? self::table()['rows'] : array(), null, 'id' );
 		self::assertSame( "Philly\u{2019}s deck", $rows[ (string) $kept->get_id() ]['part'] ?? null, 'the name as the builder\'s card reads it' );
@@ -320,7 +320,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		$kits->add( 5, $kit, array( 'deck' => array( Builds::deck( '8.0', 11 ), Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32', 'set_size' => 1, 'nose_length' => '7', 'tail_length' => '6.5', 'concave_depth' => '0.5', 'kick_angle' => 20 ), 12 ) ) ) );
 		$check = $this->checkOf( $kits );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screenOver( $check, $kits ) );
 		self::assertStringContainsString( 'The check found 1 thing to fix.', $page, 'the hole pattern, and not the 3D view\'s four sizes' );
 		self::assertSame( 1, Health::catalogue( $check->run() )['findings'], 'Site Health counts the same' );
@@ -340,7 +340,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		);
 		$kits->add( 5, Kit::fromDocuments( $deck, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) ), array( 'deck' => array( Builds::deck( '8.0', 11 ) ) ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen( $kits ) );
 		self::assertStringContainsString( '<h2 id="cbuild-scene">Sizes the 3D view assumes</h2>', $page );
 		self::assertDoesNotMatchRegularExpression( '/found (\d+ things?|nothing) to fix/', $page, 'no count, and no "nothing to fix" above a list to look at' );
@@ -364,7 +364,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		$kits->add( 5, KitDocuments::kit( $deck ), self::twoDecks() );
 		$check = $this->checkOf( $kits )->withLooks( self::oneCard() )->withKeptOut( $this->service( PartsKeptOut::class ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screenOver( $check, $kits ) );
 		self::assertStringContainsString( '<h2 id="cbuild-shared">Variations that share a card</h2>', $page );
 		self::assertStringContainsString( '<h2 id="cbuild-kept">Parts kept out of the builder</h2>', $page );
@@ -380,7 +380,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		}
 		$kits = new InMemoryKits();
 		$kits->add( 5, KitDocuments::kit(), Builds::slotsWith( $decks ), 'Complete' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page    = self::checked( $this->screen( $kits ) );
 		$section = substr( $page, (int) strpos( $page, 'id="cbuild-unlaid"' ) );
 		self::assertStringContainsString( number_format_i18n( CheckScreen::SHOWN + 2 + 3 ) . ' parts the picture draws have no layer image.', $section, 'the decks, then the trucks, wheels and grip' );
@@ -400,7 +400,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 				)
 			);
 		}
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen() );
 		self::assertStringContainsString( 'The check found ' . number_format_i18n( CheckScreen::SHOWN + 2 ) . ' things to fix.', $page );
 		self::assertSame( CheckScreen::SHOWN + 1, substr_count( $page, '<tr>' ) );
@@ -428,7 +428,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		// The first deck gives none of the 3D view's sizes; the second gives them all, and no hole pattern.
 		$kits->add( 5, self::deckKit( true ), array( 'deck' => array( Builds::deck( '8.0', 11 ), Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32', 'set_size' => 1, 'nose_length' => '7', 'tail_length' => '6.5', 'concave_depth' => '0.5', 'kick_angle' => 20 ), 12 ) ) ), 'Complete & co' );
 		$check = $this->checkOf( $kits )->withKeptOut( $this->service( PartsKeptOut::class ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$screen = ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock( 1795946520 ) ) )->withRuns( $this->service( CheckRuns::class ) );
 		self::drawn( $screen );
 		self::assertNull( self::table(), 'nothing to list before a run' );
@@ -536,7 +536,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 			),
 			'Complete'
 		);
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::checked( ( new CheckScreen( $this->checkOf( $kits ), $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
 		$rows  = is_array( self::table()['rows'] ?? null ) ? self::table()['rows'] : array();
 		$where = array();
@@ -556,7 +556,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 	public function test_a_parts_sizes_the_3d_view_assumes_are_one_row_that_names_them_all(): void {
 		$kits = new InMemoryKits();
 		$kits->add( 5, self::deckKit( true ), array( 'deck' => array( Builds::deck( '8.0', 11 ), Builds::deck( '8.25', 12 ) ) ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page    = self::checked( $this->screen( $kits ) );
 		$section = substr( $page, (int) strpos( $page, 'id="cbuild-scene"' ) );
 		self::assertSame( 2, substr_count( $section, 'are not filled in, so the 3D view draws the usual ones. The part is still offered.' ), 'a row a deck' );
@@ -573,7 +573,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		$said = 'The 3D view&#039;s images are on another host, cdn.example.com.';
 		$kits = new InMemoryKits();
 		$kits->add( 5, self::deckKit( true ), array( 'deck' => array() ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertStringNotContainsString( 'another host', self::drawn( $this->screen( $kits ) ), 'the shop\'s own host' );
 		$cdn = static function ( array $uploads ): array {
 			$uploads['baseurl'] = 'https://cdn.example.com/wp-content/uploads';

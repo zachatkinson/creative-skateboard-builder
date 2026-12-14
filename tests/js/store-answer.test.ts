@@ -19,6 +19,7 @@ import {
 	settle,
 	state,
 	wrapped,
+	limited,
 } from './support/store';
 import { NAME } from '../../assets/src/builder/name';
 import { reset } from '../../assets/src/builder/reset';
@@ -590,12 +591,7 @@ describe( 'the store', () => {
 	// Spec (configurator): Search, past the rate limit the step keeps what it shows and says when to try again.
 	it( "says the route's rate limit in its own words, and forgets it once a view comes", async () => {
 		route.reply = () =>
-			new Response(
-				JSON.stringify( {
-					message: 'Too many searches. Try again in a minute.',
-				} ),
-				{ status: 429, headers: { 'Content-Type': 'application/json' } }
-			);
+			limited( 'Too many searches. Try again in a minute.' );
 		actions.back();
 		await settle();
 		expect( state.limited ).toBe(

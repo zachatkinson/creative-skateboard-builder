@@ -68,7 +68,7 @@ describe( 'open', () => {
 		vi.spyOn( console, 'error' ).mockImplementation( () => undefined );
 		expect( () =>
 			open( { canvas, reduced: () => false, failed: () => undefined } )
-		).toThrow();
+		).toThrow( 'This browser cannot draw WebGL 2.' );
 		expect(
 			( window as Window & { cbuildProbe?: unknown } ).cbuildProbe
 		).toBeUndefined();

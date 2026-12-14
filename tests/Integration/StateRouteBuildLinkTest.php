@@ -13,8 +13,8 @@ use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Plugin;
-use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
+use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 
 /**
  * Spec, SEO and sharing: a build link is answered with the view the page would show, its shelf as the route's

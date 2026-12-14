@@ -9,13 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuildTabCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 /**
  * Spec, Presets: a preset saved only when its slots take its parts, its photo field, and presets that name a part
@@ -26,7 +26,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 final class BuildTabPresetsTest extends BuildTabCase {
 
 	public function test_a_preset_is_saved_only_when_its_slots_take_its_parts(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck = new \WC_Product_Simple();
 		$deck->set_name( 'Plain deck' );
 		$deck->set_regular_price( '60' );
@@ -111,7 +111,7 @@ final class BuildTabPresetsTest extends BuildTabCase {
 
 	// D-252: a preset's Photo, by its media library ID, with the modal's button where the page has it.
 	public function test_a_presets_photo_is_a_field_with_a_choose_button_and_its_preview(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$photo = LayerFiles::photo();
 		$kit   = KitFactory::kit(
 			'Complete',
@@ -144,7 +144,7 @@ final class BuildTabPresetsTest extends BuildTabCase {
 	 * A preset that was edited is still held to the slots.
 	 */
 	public function test_unchanged_presets_naming_a_part_the_shop_hides_are_kept_and_named_not_refused(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck = new \WC_Product_Simple();
 		$deck->set_name( 'Plain deck' );
 		$deck->set_regular_price( '60' );

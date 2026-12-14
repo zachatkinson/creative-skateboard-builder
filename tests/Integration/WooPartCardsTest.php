@@ -27,6 +27,12 @@ use WC_Product_Variation;
 final class WooPartCardsTest extends IntegrationTestCase {
 
 	/**
+	 * When something that fires none of WooCommerce's hooks saves the part: a fixed time later than any run's own
+	 * save, where `time() + 60` read the wall clock (the 1.11.0 audit's ALL-L4-5).
+	 */
+	private const string SAVED_SINCE = '2036-01-01 00:00:00';
+
+	/**
 	 * What a whole-cache cold read of a step's cards asks, however many parts the step has (ALL-L4-4, D-3500).
 	 */
 	private const int COLD_QUERIES = 8;
@@ -220,8 +226,12 @@ final class WooPartCardsTest extends IntegrationTestCase {
 		wp_cache_set( 'card_' . $deck, $entry, Options::CACHE_GROUP );
 		self::assertSame( self::price( 80 ), $this->cards()->cards( array( $deck ) )[ $deck ]['price'], 'read again, for its rating' );
 
+		// The price moved where no hook tells of it: the card is kept until forget() is told, and read again after,
+		// so the 85 below is forget()'s doing (the 1.11.0 audit's ALL-L4-3). The ids that are no part's are passed over.
+		self::quietly( $deck, '85' );
+		self::assertSame( self::price( 80 ), $this->cards()->cards( array( $deck ) )[ $deck ]['price'], 'kept while nothing says it moved' );
 		$this->cards()->forget( $deck, 0, -1 );
-		self::assertSame( self::price( 80 ), $this->cards()->cards( array( $deck ) )[ $deck ]['price'] );
+		self::assertSame( self::price( 85 ), $this->cards()->cards( array( $deck ) )[ $deck ]['price'], 'forgotten, and read again' );
 		$this->cards()->forget();
 	}
 
@@ -231,7 +241,7 @@ final class WooPartCardsTest extends IntegrationTestCase {
 		$this->cards()->cards( array( $deck ) );
 		self::quietly( $deck, '75' );
 		// Saved a minute later by something that fires none of WooCommerce's hooks.
-		$wpdb->update( $wpdb->posts, array( 'post_modified_gmt' => gmdate( 'Y-m-d H:i:s', time() + 60 ) ), array( 'ID' => $deck ) );
+		$wpdb->update( $wpdb->posts, array( 'post_modified_gmt' => self::SAVED_SINCE ), array( 'ID' => $deck ) );
 		clean_post_cache( $deck );
 		self::assertSame( self::price( 75 ), $this->cards()->cards( array( $deck ) )[ $deck ]['price'] );
 	}

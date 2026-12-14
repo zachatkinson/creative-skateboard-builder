@@ -1,18 +1,9 @@
 import { frames, probe, still } from './support/probe';
 import { answerDrawn } from './support/state';
-import {
-	build,
-	fixture,
-	midpoint,
-	open,
-	painted,
-	pixels,
-	place,
-	scene,
-	viewTests,
-} from './support/three-d';
-import type { Pixels } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { build, fixture, open, scene, viewTests } from './support/three-d';
+import { drawsWebGL, middlePixel, paperPng, scanShot } from './support/webgl';
+import { testsSite } from './support/site';
+import { withLook } from './support/look';
 import { expect, test, SITE } from './support/test';
 
 /**
@@ -36,18 +27,14 @@ test.describe( '3D view (milestone 14)', () => {
 				: 'in its colour where the host refuses it'
 		}`, async ( { page, context } ) => {
 			await scene( context, 'cdn' );
-			const elsewhere = `http://localhost:${
-				process.env.CBUILD_TESTS_PORT ?? '8899'
-			}/wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/layers/grip-sheet-printed.png`;
+			const elsewhere = `${ testsSite() }/wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/layers/grip-sheet-printed.png`;
 			if ( ! allowed ) {
-				await context.addCookies( [
-					{ name: 'cbuild_e2e_cdn', value: elsewhere, url: SITE },
-				] );
+				await withLook( context, { cdn: elsewhere } );
 			}
 			// A graphic of one blue, so the underside reads blue where it is drawn and maple where it is not.
 			await page.goto( SITE );
-			const blue = await painted( page, 40, 160, [
-				[ '#1040e0', 0, 0, 40, 160 ],
+			const blue = await paperPng( page, 40, 160, [
+				{ colour: '#1040e0', x: 0, y: 0, width: 40, height: 160 },
 			] );
 			const asked: ( string | null )[] = [];
 			page.on( 'request', ( request ) => {
@@ -69,7 +56,11 @@ test.describe( '3D view (milestone 14)', () => {
 			const failed: string[] = [];
 			page.on( 'pageerror', ( error ) => failed.push( error.message ) );
 			await open( page );
-			await place( page, 'Underside' );
+			await page
+				.getByRole( 'group', { name: 'Views of the board' } )
+				.getByRole( 'button', { name: 'Underside', exact: true } )
+				.click();
+			await still( page );
 			await expect
 				.poll( () => asked.length, {
 					message: 'the texture is asked for',
@@ -79,7 +70,10 @@ test.describe( '3D view (milestone 14)', () => {
 			expect( asked[ 0 ], 'a CORS request' ).toBe(
 				new URL( SITE ).origin
 			);
-			const [ r, , b ] = await midpoint( page );
+			const [ r, , b ] = await middlePixel(
+				page,
+				page.locator( '.cbuild-3d__canvas' )
+			);
 			if ( allowed ) {
 				// The graphic's blue, between the trucks.
 				expect( b!, 'the graphic, drawn' ).toBeGreaterThan( r! + 60 );
@@ -104,7 +98,7 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		await scene( context, 'pinned' );
 		// Nothing drawn: every pixel transparent, each storing black.
-		const clear = await painted( page, 40, 160, [] );
+		const clear = await paperPng( page, 40, 160 );
 		await page.route(
 			( url ) => /\/fixtures\/layers\/deck-/.test( url.pathname ),
 			( route ) =>
@@ -114,9 +108,16 @@ test.describe( '3D view (milestone 14)', () => {
 				} )
 		);
 		await open( page );
-		await place( page, 'Underside' );
+		await page
+			.getByRole( 'group', { name: 'Views of the board' } )
+			.getByRole( 'button', { name: 'Underside', exact: true } )
+			.click();
+		await still( page );
 		// The middle of the underside, between the trucks: the maple (#dcbf8f), lit, as with no texture at all.
-		const [ r, g, b ] = await midpoint( page );
+		const [ r, g, b ] = await middlePixel(
+			page,
+			page.locator( '.cbuild-3d__canvas' )
+		);
 		expect( r! + g! + b!, 'not the stored black' ).toBeGreaterThan(
 			3 * 110
 		);
@@ -133,9 +134,14 @@ test.describe( '3D view (milestone 14)', () => {
 			route.fulfill( { status: 404, body: '' } )
 		);
 		await open( page );
-		await place( page, 'Underside' );
+		await page
+			.getByRole( 'group', { name: 'Views of the board' } )
+			.getByRole( 'button', { name: 'Underside', exact: true } )
+			.click();
+		await still( page );
+		const canvas = page.locator( '.cbuild-3d__canvas' );
 		// The middle of the underside, between the trucks: the deck's bottom, in maple (#dcbf8f), lit.
-		const [ r, g, b ] = await midpoint( page );
+		const [ r, g, b ] = await middlePixel( page, canvas );
 		expect( r! + g! + b! ).toBeGreaterThan( 3 * 110 );
 		expect( r! ).toBeGreaterThan( b! );
 	} );
@@ -151,10 +157,10 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await scene( context, 'pinned' );
-		const art = await painted( page, 200, 800, [
-			[ '#ffffff', 0, 0, 200, 800 ],
-			[ '#ff0000', 0, 0, 50, 800 ],
-			[ '#0000ff', 50, 0, 150, 160 ],
+		const art = await paperPng( page, 200, 800, [
+			{ colour: '#ffffff', x: 0, y: 0, width: 200, height: 800 },
+			{ colour: '#ff0000', x: 0, y: 0, width: 50, height: 800 },
+			{ colour: '#0000ff', x: 50, y: 0, width: 150, height: 160 },
 		] );
 		await page.route(
 			( url ) =>
@@ -166,59 +172,16 @@ test.describe( '3D view (milestone 14)', () => {
 				} )
 		);
 		await open( page );
+		const canvas = page.locator( '.cbuild-3d__canvas' );
 		// Where the bar and the band fall, against the board's middle: the band's left of it is the nose on the left,
 		// and the bar below it is the image's left edge at the foot, as a quarter turn left puts it and a mirror can't.
 		const read = async () => {
-			const shot = await pixels( page );
-			return page.evaluate( async ( png ) => {
-				const image = await ( window as Pixels ).cbuildPixels!( png );
-				const { data } = image;
-				const corner = ( image.width - 1 ) * 4;
-				const ground = [ 0, 1, 2 ].map( ( c ) => data[ corner + c ]! );
-				const box = [ image.width, image.height, -1, -1 ];
-				const sums = { red: [ 0, 0, 0 ], blue: [ 0, 0, 0 ] };
-				for ( let y = 0; y < image.height; y++ ) {
-					for ( let x = 0; x < image.width; x++ ) {
-						const i = ( y * image.width + x ) * 4;
-						const [ r, g, b ] = [
-							data[ i ]!,
-							data[ i + 1 ]!,
-							data[ i + 2 ]!,
-						];
-						if (
-							Math.abs( r - ground[ 0 ]! ) +
-								Math.abs( g - ground[ 1 ]! ) +
-								Math.abs( b - ground[ 2 ]! ) >
-							24
-						) {
-							box[ 0 ] = Math.min( box[ 0 ]!, x );
-							box[ 1 ] = Math.min( box[ 1 ]!, y );
-							box[ 2 ] = Math.max( box[ 2 ]!, x );
-							box[ 3 ] = Math.max( box[ 3 ]!, y );
-						}
-						let colour: number[] | null = null;
-						if ( r > 100 && r > 2 * g && r > 2 * b ) {
-							colour = sums.red;
-						} else if ( b > 100 && b > 2 * r && b > 1.5 * g ) {
-							colour = sums.blue;
-						}
-						if ( colour ) {
-							colour[ 0 ]! += x;
-							colour[ 1 ]! += y;
-							colour[ 2 ]! += 1;
-						}
-					}
-				}
-				const middle = [
-					( box[ 0 ]! + box[ 2 ]! ) / 2,
-					( box[ 1 ]! + box[ 3 ]! ) / 2,
-				];
-				const from = ( [ x, y, n ]: number[] ) =>
-					n! > 0
-						? [ x! / n! - middle[ 0 ]!, y! / n! - middle[ 1 ]! ]
-						: null;
-				return { bar: from( sums.red ), band: from( sums.blue ) };
-			}, shot );
+			await still( page );
+			await canvas.evaluate( ( shown ) =>
+				shown.scrollIntoView( { block: 'center' } )
+			);
+			const { red, blue } = await scanShot( page, canvas );
+			return { bar: red, band: blue };
 		};
 		const places = page.getByRole( 'group', {
 			name: 'Views of the board',
@@ -359,13 +322,7 @@ test.describe( '3D view (milestone 14)', () => {
 			[ 'wheels', 'builder-test-wheels-52' ],
 		] as const ) {
 			await context.clearCookies( { name: 'cbuild_e2e_veil' } );
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_veil',
-					value: String( parts[ sku ] ),
-					url: SITE,
-				},
-			] );
+			await withLook( context, { veil: String( parts[ sku ] ) } );
 			const url = new URL( build( fixture().three.page ) );
 			url.searchParams.set(
 				'cbuild[grip]',
@@ -385,13 +342,9 @@ test.describe( '3D view (milestone 14)', () => {
 		page,
 		context,
 	} ) => {
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_veil',
-				value: String( fixture().parts[ 'builder-test-deck-8-0' ] ),
-				url: SITE,
-			},
-		] );
+		await withLook( context, {
+			veil: String( fixture().parts[ 'builder-test-deck-8-0' ] ),
+		} );
 		await open( page );
 		const canvas = page.locator( '.cbuild-3d__canvas' );
 		const veil = page.locator( '.cbuild-3d__frame > .cbuild-e2e-veil' );
@@ -451,10 +404,11 @@ test.describe( '3D view (milestone 14)', () => {
 			)
 		).toContain( 'blur' );
 		await page.getByRole( 'button', { name: 'Show', exact: true } ).click();
-		expect(
-			await canvas.evaluate(
-				( shown ) => getComputedStyle( shown ).filter
+		// Polled (ALL-J2-7): the class reaches the root in the store's next render, not in the click's own task.
+		await expect
+			.poll( () =>
+				canvas.evaluate( ( shown ) => getComputedStyle( shown ).filter )
 			)
-		).toBe( 'none' );
+			.toBe( 'none' );
 	} );
 } );

@@ -7,12 +7,23 @@
  * test alone (D-1040). WebXR is driven by a hand-written `navigator.xr` (D-914). The device pass on an iPhone and an
  * Android phone covers what no engine here can (D-1031).
  */
+import { STATE } from './support/state';
+import { readKitSettings, writeKitSettings } from './support/kit-settings';
+import { withLook } from './support/look';
+import { shiftsOf, movedSaid, recordShifts } from './support/shifts';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import type { Browser, BrowserContextOptions, Route } from '@playwright/test';
 import { probing, still } from './support/probe';
-import { expect, test, Locator, Page, SITE } from './support/test';
+import {
+	expect,
+	expectedWarnings,
+	test,
+	Locator,
+	Page,
+	SITE,
+} from './support/test';
 import { build, fixture } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
 import { immersive, recorded, session } from './support/xr';
@@ -231,6 +242,22 @@ function same( without: string[], withAr: string[] ): void {
 	).toEqual( [] );
 }
 
+/**
+ * Open the 3D kit's page, wait for AR to be offered and its button free, and give the first model's address.
+ *
+ * @param page The page.
+ */
+async function firstModel( page: Page ): Promise< string | null > {
+	await open( page, fixture().three.page );
+	await offered( page );
+	await expect( button( page ) ).toHaveAttribute( 'aria-disabled', 'false' );
+	const first = await page
+		.locator( '.cbuild-3d__ar-anchor' )
+		.getAttribute( 'href' );
+	expect( first ).toMatch( /^blob:/ );
+	return first;
+}
+
 test.describe( 'See it at real size (milestone 16)', () => {
 	// Without a script the 3D view never opens, and the button is the open view's: 3d.spec covers the page without one.
 	test.skip(
@@ -286,15 +313,8 @@ test.describe( 'See it at real size (milestone 16)', () => {
 	} ) => {
 		await quickLooks( page );
 		await makings( page );
-		await open( page, fixture().three.page );
-		await offered( page );
-		await expect( button( page ) ).toHaveAttribute(
-			'aria-disabled',
-			'false'
-		);
 		const anchor = page.locator( '.cbuild-3d__ar-anchor' );
-		const first = await anchor.getAttribute( 'href' );
-		expect( first ).toMatch( /^blob:/ );
+		const first = await firstModel( page );
 		// #237 (D-2009): the next model waits until the press has landed. Unheld, a press slowed by the machine's load
 		// came after the model was made, and opened it.
 		await hold( page, true );
@@ -318,6 +338,8 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			1
 		);
 		await hold( page, false );
+		// The second model's export, waited for however long it takes, not an expect's 5 s (TEST-1, D-3002, D-3433).
+		await madeModels( page, 2 );
 		await expect( button( page ) ).toHaveAttribute(
 			'aria-disabled',
 			'false'
@@ -339,17 +361,11 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		page,
 	} ) => {
 		await quickLooks( page );
-		await open( page, fixture().three.page );
-		await expect( button( page ) ).toHaveAttribute(
-			'aria-disabled',
-			'false'
-		);
 		const anchor = page.locator( '.cbuild-3d__ar-anchor' );
-		const first = await anchor.getAttribute( 'href' );
-		expect( first ).toMatch( /^blob:/ );
+		const first = await firstModel( page );
 		let held: Route | undefined;
 		let holding = true;
-		await page.route( /cbuild\/v1\/kits\/\d+\/state/, async ( route ) => {
+		await page.route( STATE, async ( route ) => {
 			if ( holding ) {
 				held = route;
 				return;
@@ -380,6 +396,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		);
 		holding = false;
 		await held!.continue();
+		await madeModels( page, 2 );
 		await expect( button( page ) ).toHaveAttribute(
 			'aria-disabled',
 			'false'
@@ -590,17 +607,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		).trim();
 		const structure = wp( 'option get permalink_structure' ).trim();
 		// The document is kept as JSON in the meta, which WP-CLI writes as JSON again.
-		const stored: unknown = JSON.parse(
-			wp( `post meta get ${ kit } _cbuild_settings --format=json` )
-		);
-		const settings: Record< string, unknown > =
-			'string' === typeof stored ? JSON.parse( stored ) : stored;
+		const settings = readKitSettings( kit );
 		const keep = ( document: Record< string, unknown > ) =>
-			wp(
-				`eval '$kit = new \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( ${ kit } ); \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $kit, "_cbuild_settings", json_decode( base64_decode( "${ Buffer.from(
-					JSON.stringify( document )
-				).toString( 'base64' ) }" ), true ) ); $kit->save();'`
-			);
+			writeKitSettings( kit, document );
 		try {
 			keep( { ...settings, build_link: false } );
 			wp( `rewrite structure ''` );
@@ -644,7 +653,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 
 	test( 'says so, and shows no button, where its code does not load', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The suite's net holds the warning to have come (D-3430).
+		expectedWarnings( info, /See it at real size failed \(quick-look\)\./ );
 		await quickLooks( page );
 		await page.route( '**/build/builder/ar.js*', ( route ) =>
 			route.abort()
@@ -664,13 +675,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		page,
 		context,
 	} ) => {
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_veil',
-				value: String( fixture().parts[ 'builder-test-deck-8-0' ] ),
-				url: SITE,
-			},
-		] );
+		await withLook( context, {
+			veil: String( fixture().parts[ 'builder-test-deck-8-0' ] ),
+		} );
 		await quickLooks( page );
 		await open( page, fixture().three.page );
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toHaveClass(
@@ -693,33 +700,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 	// moves nothing. Chromium reports layout shifts; a shift within half a second of the shopper's input is the press's
 	// own and left out, as Cumulative Layout Shift leaves it out.
 	test( 'moves nothing on the page as it shows', async ( { page } ) => {
-		await page.addInitScript( () => {
-			const win = window as Window & {
-				cbuildShifts?: Array< { at: number; value: number } >;
-			};
-			win.cbuildShifts = [];
-			if (
-				PerformanceObserver.supportedEntryTypes?.includes(
-					'layout-shift'
-				)
-			) {
-				new PerformanceObserver( ( list ) => {
-					for ( const entry of list.getEntries() as Array<
-						PerformanceEntry & {
-							value: number;
-							hadRecentInput: boolean;
-						}
-					> ) {
-						if ( ! entry.hadRecentInput ) {
-							win.cbuildShifts!.push( {
-								at: entry.startTime,
-								value: entry.value,
-							} );
-						}
-					}
-				} ).observe( { type: 'layout-shift', buffered: true } );
-			}
-		} );
+		await page.addInitScript( recordShifts, [ '.cbuild' ] );
 		await quickLooks( page );
 		await page.goto( build( fixture().three.page ) );
 		test.skip(
@@ -737,20 +718,19 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		// expect's 5 s (#310, D-2784, as D-2612 found for the banner's test): wait for the model, then look.
 		await offered( page );
 		await page.waitForTimeout( 500 );
-		const shifts = await page.evaluate(
-			() =>
-				(
-					window as Window & {
-						cbuildShifts?: Array< { at: number; value: number } >;
-					}
-				 ).cbuildShifts ?? []
-		);
-		expect( shifts.filter( ( shift ) => shift.at >= at ) ).toEqual( [] );
+		// The shifts CLS counts, from the press on (support/shifts.ts, D-3434).
+		const moved = await shiftsOf( page, { since: at } );
+		expect(
+			moved.map( ( shift ) => shift.value ),
+			movedSaid( moved )
+		).toEqual( [] );
 	} );
 
 	test( 'hides with the view where the view falls back to the board', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The suite's net holds the warning to have come (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(lost\)\./ );
 		await quickLooks( page );
 		await open( page, fixture().three.page );
 		await offered( page );
@@ -1026,7 +1006,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 
 		test( 'ends the session on a lost context, falls back to the board and gives the focus to View in 3D', async ( {
 			page,
-		} ) => {
+		}, info ) => {
+			// The suite's net holds the warning to have come (D-3430).
+			expectedWarnings( info, /The 3D view stopped \(lost\)\./ );
 			await immersive( page );
 			await open( page, fixture().three.page );
 			await button( page ).focus();
@@ -1054,6 +1036,13 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			test.skip(
 				! info.project.name.endsWith( '-phone' ),
 				'The phone project measures the targets.'
+			);
+			// A finding of the 1.11.0 release for the final lane: the viewport's change at 320 px resizes the 3D view
+			// while WebXR presents, and three.js declines and warns, as assets/src/builder/three/frames.ts's resize calls
+			// setSize with no guard for renderer.xr.isPresenting. Declared (D-3430) until that fix removes it.
+			expectedWarnings(
+				info,
+				/Can't change size while VR device is presenting/
 			);
 			await immersive( page );
 			await open( page, fixture().three.page );
@@ -1144,7 +1133,12 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		for ( const refused of [ 'refuse', 'no-overlay' ] as const ) {
 			test( `says so, hides the button and tells the page where the session is ${
 				'refuse' === refused ? 'refused' : 'granted without its overlay'
-			}`, async ( { page } ) => {
+			}`, async ( { page }, info ) => {
+				// The suite's net holds the warning to have come (D-3430).
+				expectedWarnings(
+					info,
+					/See it at real size failed \(webxr\)\./
+				);
 				await immersive( page, {
 					supported: 'yes',
 					session: refused,

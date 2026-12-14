@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
@@ -23,6 +22,8 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuildTabCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 /**
  * Spec, Admin: a new kit's parts, rules and assembly, each switch as the shop's default or the kit's own, what a kit
@@ -40,7 +41,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	 * @param string $key   The switch's key.
 	 */
 	private static function chosen( string $panel, string $key ): ?string {
-		$drawn = (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel );
+		$drawn = FormDescription::without( $panel );
 		if ( 1 !== preg_match( '#<select[^>]*id="cbuild-kit-settings-' . $key . '"[^>]*name="cbuild_kit\[settings\]\[' . $key . '\]".*?</select>#s', $drawn, $select ) ) {
 			return null;
 		}
@@ -66,7 +67,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// after a rollback (D-2541), and the tab's own cards read that stale value while the list said Shop default. No
 	// test posted `shop`, and none posted Your own graphic at all.
 	public function test_a_switch_saved_as_shop_default_is_written_and_drawn_with_the_shops_value(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$defaults = $this->service( ShopDefaults::class );
 		$kit      = KitFactory::kit(
 			'Kit with its own',
@@ -136,7 +137,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	}
 
 	public function test_a_new_kit_starts_from_the_seven_parts_of_a_complete_and_the_seeded_rules(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit = new KitProduct();
 		$kit->set_name( 'New kit' );
 		$kit->save();
@@ -178,7 +179,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	}
 
 	public function test_a_new_kits_assembly_starts_from_the_shops_settings_and_a_kit_that_has_its_own_keeps_it(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit = new KitProduct();
 		$kit->set_name( 'New kit' );
 		$kit->save();
@@ -219,7 +220,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// #104 (R1): Show ready builds, in the Presets section and kept in `_cbuild_layout`. Ticked on a kit saved before
 	// 1.1.0; unticked, the kit's ready builds are hidden and kept as they are. All from wp-admin, with no WP-CLI.
 	public function test_show_ready_builds_is_ticked_for_a_kit_saved_before_and_unticking_keeps_the_presets(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '/name="cbuild_kit\[layout\]\[show_presets\]"[^>]*checked/', $panel, 'a kit saved before 1.1.0 shows its ready builds' );
@@ -246,7 +247,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// saved before 1.3.0; the box sends 0 under its 1, so a form that sends neither, as another plugin's save may,
 	// keeps what the kit has.
 	public function test_offer_smart_swaps_is_ticked_for_a_kit_saved_before_and_unticked_turns_them_off(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertSame( '1', self::chosen( $panel, 'swaps' ), 'on, the kit\'s own; from 1.10.0 a list (D-2543)' );
@@ -275,7 +276,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// the builder", kept in `_cbuild_settings`. Each is ticked on a kit saved before 1.3.0, and sends 0 under its 1, so a
 	// form that sends neither, as another plugin's save may, keeps what the kit has.
 	public function test_the_three_switches_are_ticked_for_a_kit_saved_before_and_each_unticked_turns_its_feature_off(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#id="cbuild-kit-layout".*?<legend id="cbuild-kit-layout-shown-legend">Shown in the builder</legend>#s', $panel, 'a group of the Layout section' );
@@ -290,7 +291,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 			self::assertSame( '1', self::chosen( $panel, $key ), $key . ': on, the kit\'s own; from 1.10.0 a list (D-2543)' );
 			self::assertMatchesRegularExpression( '#<label for="' . $id . '">' . preg_quote( $label, '#' ) . '</label>#', $panel, $key . ': labelled' );
 			self::assertMatchesRegularExpression( '#id="' . $id . '"[^>]*aria-describedby="' . $id . '-note"#', $panel, $key . ': described' );
-			self::assertSame( 1, preg_match_all( '/name="cbuild_kit\[settings\]\[' . $key . '\]"/', (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel ) ), $key . ': one list' );
+			self::assertSame( 1, preg_match_all( '/name="cbuild_kit\[settings\]\[' . $key . '\]"/', FormDescription::without( $panel ) ), $key . ': one list' );
 		}
 		self::assertSame( array( true, true, true ), $on( $read() ), 'a kit saved before 1.3.0 shows all three' );
 
@@ -319,7 +320,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// first save stores it so. One saved before 1.4.0, with its slots stored and no settings at all, has the 2D picture,
 	// so an update changes no live page.
 	public function test_a_new_kit_has_both_views_and_one_saved_before_has_the_2d_picture(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$new   = KitFactory::kit(
 			'New kit',
 			array(
@@ -352,7 +353,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// no builder. Each save writes view_3d beside it, false only for the 2D picture, so a rollback to 1.4.0 reads the kit.
 	// The trick buttons show with no script once the view includes 3D; a form without the fields keeps the kit's.
 	public function test_the_board_view_is_read_from_the_3d_view_and_saved_with_it_and_its_tricks_show_once_it_has_3d(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit      = KitFactory::kit();
 		$panel    = $this->panel( $kit );
 		$read     = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings;
@@ -402,7 +403,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// Rollback (D-690): a kit saved in 1.5.0 is read by 1.4.0 from view_3d, which 1.5.0 writes beside board_view; one
 	// that 1.4.0 then saved, which writes view_3d alone and keeps no key it does not know, reads in 1.5.0 as 1.4.0 left it.
 	public function test_a_kit_saved_in_this_release_reads_after_a_rollback_and_back(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit  = KitFactory::kit();
 		$sent = self::form();
 		$sent['settings']['board_view'] = '3d';
@@ -427,7 +428,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// with no script once the 3D view is saved on. Only a place it offers is stored; a form without it keeps the kit's,
 	// and anything else sent is left out, so the kit opens on the build.
 	public function test_where_the_3d_view_opens_is_the_build_for_a_kit_saved_before_and_stores_only_a_place_it_offers(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit();
 		$panel  = $this->panel( $kit );
 		$opens  = fn(): ?string => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->view3dOpens;
@@ -466,7 +467,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// The options audit's S1 and S2 (D-650): Save build and Link to this build, in Shown in the builder, each ticked on a
 	// kit saved before 1.5.0 and sending 0 unticked, so a form without it keeps the kit's.
 	public function test_save_build_and_the_build_link_are_ticked_on_a_kit_saved_before_and_stored_as_sent(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel = $this->panel( $kit );
 		$read  = fn(): array => array(
@@ -504,7 +505,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// The options audit's B6 (D-651): Who chooses assembly, first in the Assembly section, the shopper's for a kit saved
 	// before 1.5.0, kept in `_cbuild_settings`; a choice it does not know keeps the kit's.
 	public function test_who_chooses_assembly_is_the_shoppers_on_a_kit_saved_before_and_stored_as_chosen(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel  = $this->panel( $kit );
 		$choice = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->assembly;
@@ -534,7 +535,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// saved before 1.2.0; unticked, the kit places no "Build a complete with this deck". Saved by who may manage the
 	// shop alone, through WooCommerce's product save, from wp-admin with no WP-CLI.
 	public function test_show_on_its_parts_pages_is_ticked_for_a_kit_saved_before_and_saved_by_who_may_manage_the_shop(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertSame( '1', self::chosen( $panel, 'start_button' ), 'a kit saved before 1.2.0 places the button; from 1.10.0 a list (D-2543)' );
@@ -544,7 +545,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		self::assertStringContainsString( 'lowest menu order', $panel, 'the note says which kit wins where several offer a part' );
 		// One switch, in the Layout section: a second, in Picture, sent `cbuild_kit[picture][start_button]` and did nothing (M12's walkthrough).
 		// Counted in the page with no script, not in the admin kit's description of it (D-609).
-		$drawn = (string) preg_replace( '#<script type="application/json" class="cbuild-form__description">.*?</script>#s', '', $panel );
+		$drawn = FormDescription::without( $panel );
 		self::assertSame( 1, preg_match_all( '/\[start_button\]"/', $drawn ), 'one Show on its parts\' pages' );
 		self::assertSame( 1, substr_count( $panel, 'Where shoppers find it' ), 'one Where shoppers find it' );
 
@@ -559,12 +560,12 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		self::assertSame( '0', self::chosen( $this->panel( $kit ), 'start_button' ) );
 
 		// A customer's post is not saved, whatever it says.
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		$sent['settings']['start_button'] = '1';
 		$this->send( $kit, $sent );
 		self::assertFalse( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['start_button'], 'not saved by a customer' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$sent['settings']['start_button'] = '<b>yes</b>';
 		$this->send( $kit, $sent );
 		self::assertTrue( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['start_button'], 'any value ticked is on, stored as true and never as what was sent' );
@@ -584,7 +585,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// `_cbuild_settings` (D-354). Each form an owner types is kept as "2-4"; left empty there is none; a kit saved
 	// before 1.2.0 shows it empty.
 	public function test_the_assembly_time_is_beside_the_lead_time_and_kept_as_business_days_in_the_settings(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertSame( '', self::daysField( $panel ), 'a kit saved before 1.2.0' );
@@ -611,7 +612,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 	// #142: an assembly time that is not business days from 0 to 60 is not saved; the notice leads to the field in
 	// the Assembly section, which shows it as typed, and the rest of the kit is saved.
 	public function test_an_assembly_time_that_is_not_business_days_is_not_saved_and_the_notice_names_its_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit = KitFactory::kit();
 		foreach ( array(
 			'61'       => 'Assembly time in business days: type business days from 0 to 60, such as 2 or 2-4.',

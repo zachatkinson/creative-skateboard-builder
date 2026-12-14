@@ -50,10 +50,6 @@ final class ImportScreenTest extends IntegrationTestCase {
 		parent::tear_down();
 	}
 
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-	}
-
 	/**
 	 * The screen, with this text as the file sent, or this reason for there being none.
 	 *
@@ -173,7 +169,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertContains( ImportHooks::class, $built( Scope::atBoot( false, false, false ) ) );
 		self::assertSame( 10, has_action( Options::JOB_IMPORT, array( $this->service( ImportHooks::class ), 'run' ) ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$hooks = $this->service( BuilderHooks::class );
 		ob_start();
 		$hooks->render();
@@ -226,7 +222,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 
 	public function test_the_import_is_three_named_steps_with_the_export_a_card_beside_them(): void {
 		$part = self::part( 'A' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::drawn( $this->screen() );
 		self::assertMatchesRegularExpression( '#<ol class="cbuild-steps" aria-label="Steps of an import">\s*<li aria-current="step">Choose the file</li>\s*<li>Check what changes</li>\s*<li>Import</li>\s*</ol>#', $page );
 		self::assertSame( 1, substr_count( $page, 'aria-current="step"' ) );
@@ -252,7 +248,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	}
 
 	public function test_the_file_form_is_drawn_in_a_card_of_the_kit_with_the_file_as_the_server_drew_it(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::drawn( $this->screen() );
 		$form = self::described( $page )['cbuild-import'] ?? array();
 		self::assertSame( $this->screen()::form()->toArray(), $form );
@@ -292,7 +288,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 
 	public function test_a_waiting_import_gives_the_kits_tables_every_change_and_every_row_it_cannot_read(): void {
 		$deck = self::part( 'DK-7750', array( 'deck_width' => '7.7500' ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->read( "id,deck_width,wheelbase\n{$deck->get_id()},8.25,14 1/4\n999999,8,\n" . str_repeat( "x,1,1\n", ImportScreen::SHOWN + 5 ) );
 		$tables = self::described( self::drawn( $this->screen() ) );
 
@@ -366,7 +362,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 
 	public function test_a_hostile_post_from_the_kits_form_reads_no_more_than_the_servers_form_sends(): void {
 		$part = self::part( 'SK-1' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		// What parts are matched by is a choice of two; anything else is read as the ID, the form's first choice.
 		foreach ( array( 'name', 'sku\' OR 1=1', '../id' ) as $key ) {
 			[ , $next ] = $this->read( "id,sku,wheelbase\n{$part->get_id()},SK-1,14\n", $key );
@@ -420,7 +416,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		);
 		$size->save();
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::post( array( 'cbuild_action' => 'export' ) );
 		$file = $this->screen()->download();
 		self::assertIsString( $file );
@@ -455,7 +451,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	 */
 	public function test_each_id_on_the_page_is_printed_once(): void {
 		$part = self::part( 'A' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$twice = static function ( string $page ): array {
 			preg_match_all( '/\sid="([^"]+)"/', $page, $ids );
 			return array_keys( array_filter( array_count_values( $ids[1] ), static fn( int $count ): bool => $count > 1 ) );
@@ -468,7 +464,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	public function test_a_file_is_shown_before_anything_is_written_and_written_once_confirmed(): void {
 		$deck  = self::part( 'DK-7750', array( 'deck_width' => '7.7500' ) );
 		$other = self::part( 'DK-8000', array(), 'Indy & "Co" <b>' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		update_option( 'woocommerce_price_decimal_sep', ',' );
 
 		[ $screen, $next ] = $this->read( "id;deck_width;wheelbase\n{$deck->get_id()};8,25;14 1/4\n{$other->get_id()};wide;\n999999;8;\n" );
@@ -549,7 +545,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	public function test_what_a_file_says_is_escaped_where_it_is_shown(): void {
 		$this->chart();
 		$part = self::part( 'A', array(), 'Indy & <b>Co</b>' );
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		[ $screen ] = $this->read( "id,spec_table,wheelbase\n{$part->get_id()},\"<script>alert(1)</script>\",14\n\"<img src=x>\",,1\n" );
 		$page       = self::drawn( $screen );
 		self::assertStringNotContainsString( '<script>alert', $page );
@@ -563,7 +559,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	public function test_rows_are_matched_by_sku_and_a_chart_is_named_by_its_name(): void {
 		$chart = $this->chart();
 		$part  = self::part( 'TR-149' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		[ $screen ] = $this->read( "sku,spec_table,spec_size\nTR-149,Independent,149\nTR-000,Independent,149\n", 'sku' );
 		$page       = self::drawn( $screen );
 		self::assertMatchesRegularExpression( '#<td>Maker&\#039;s chart</td>\s*<td>Nothing</td>\s*<td>Independent</td>#', $page );
@@ -588,7 +584,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	public function test_the_3d_views_specs_are_imported_and_read_back_from_the_index(): void {
 		$deck  = self::part( 'DK-8250', array( 'deck_width' => '8.2500' ) );
 		$wheel = self::part( 'WH-54', array( 'wheel_diameter' => '54.0000' ), 'Spitfire 54' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		[ $screen ] = $this->read( "id,nose_length,kick_angle,wheel_width\n{$deck->get_id()},7 1/4,21,\n{$wheel->get_id()},,,32\n" );
 		self::assertStringContainsString( '2 parts would change.', self::drawn( $screen ) );
 		$import = $this->service( SpecImport::class );
@@ -628,7 +624,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	}
 
 	public function test_a_file_that_is_refused_says_why_beside_the_field_and_nothing_waits(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		[ $screen, $next ] = $this->read( "sku,name\nA,B\n" );
 		self::assertNull( $next );
 		self::assertNull( $this->service( ImportStore::class )->load() );
@@ -667,7 +663,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	}
 
 	public function test_a_refused_file_is_named_in_the_kits_summary_and_keeps_what_parts_are_matched_by(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::post(
 			array(
 				'cbuild_action' => 'read',
@@ -700,7 +696,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 
 	public function test_a_waiting_import_is_put_away_and_one_that_runs_refuses_another_file(): void {
 		$part = self::part( 'A' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->read( "id,wheelbase\n{$part->get_id()},14\n" );
 		self::post( array( 'cbuild_action' => 'discard' ) );
 		self::assertSame( ImportScreen::url( array( 'notice' => 'discarded' ) ), $this->screen()->handle() );
@@ -725,7 +721,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	public function test_an_import_whose_job_was_lost_goes_on_when_the_page_is_opened_and_ends_as_one_never_stopped(): void {
 		$first  = self::part( 'A' );
 		$second = self::part( 'B' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->read( "id,wheelbase\n{$first->get_id()},14\n{$second->get_id()},14.25\n" );
 		$import = $this->service( SpecImport::class );
 		self::assertTrue( $import->confirm( (string) $import->state()?->token, get_current_user_id() ) );
@@ -751,7 +747,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	// D-1189: a row is counted once however many of its cells cannot be read, as each is listed apart.
 	public function test_a_row_with_two_cells_that_cannot_be_read_is_one_row_left_out(): void {
 		$deck = self::part( 'DK-7750', array( 'deck_width' => '7.7500' ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->read( "id,deck_width,wheelbase\n{$deck->get_id()},wide,long\n" );
 		$page = self::drawn( $this->screen() );
 		self::assertStringContainsString( '1 row cannot be read, and would be left out.', $page );
@@ -760,7 +756,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	}
 
 	public function test_an_import_that_stopped_says_so(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$state = new ImportState( ImportState::FAILED, 't', 'id', '.', 1, array( 'id' => 0 ), array(), 300, 100, 90, 10 );
 		$this->service( ImportStore::class )->save( $state->toArray() );
 		$page = self::drawn( $this->screen() );
@@ -771,7 +767,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	}
 
 	public function test_long_lists_are_cut_and_say_how_many_more_there_are(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$part = self::part( 'A' );
 		$this->read( "id,wheelbase,deck_width,deck_length\n{$part->get_id()},14,8,32\n" . str_repeat( "x,1,1,1\n", ImportScreen::SHOWN + 5 ) );
 		$page = self::drawn( $this->screen() );
@@ -783,7 +779,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 
 	public function test_who_cannot_manage_the_shop_does_nothing_and_sees_nothing_and_a_form_needs_its_nonce(): void {
 		$part = self::part( 'A' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->read( "id,wheelbase\n{$part->get_id()},14\n" );
 		$token = (string) $this->service( SpecImport::class )->state()?->token;
 		$owner = get_current_user_id();
@@ -791,7 +787,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'Another person', self::drawn( $this->screen() ) );
 
 		// Another manager sees the file and may put it away, and may not confirm what they did not send.
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::drawn( $this->screen() );
 		self::assertStringContainsString( 'Another person sent this file, and only they can confirm it.', $page );
 		self::assertStringContainsString( '1 part would change.', $page );
@@ -807,7 +803,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertSame( array(), self::waiting( Options::JOB_IMPORT ) );
 
 		// An editor can edit products, and still may not import or export.
-		$this->as( 'editor' );
+		$this->signedInAs( 'editor' );
 		foreach ( array( 'export', 'read', 'discard', 'confirm' ) as $action ) {
 			self::post(
 				array(

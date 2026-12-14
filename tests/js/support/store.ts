@@ -153,6 +153,48 @@ export function link( href: string ): HTMLAnchorElement {
 	return a;
 }
 
+/**
+ * The route's answer to too many requests in a minute, with its message (ALL-L5-8).
+ *
+ * @param message What the route says.
+ */
+export function limited( message: string ): Response {
+	return new Response( JSON.stringify( { message } ), {
+		status: 429,
+		headers: { 'Content-Type': 'application/json' },
+	} );
+}
+
+/**
+ * The phone bar shown, 70 pixels tall and stuck to the top, with nothing over it (ALL-L-1).
+ *
+ * @param root The builder.
+ */
+export function stuck( root: HTMLElement ): void {
+	const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+	bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
+	bar.getBoundingClientRect = () => ( { height: 70 } ) as DOMRect;
+	Object.defineProperty( document, 'elementsFromPoint', {
+		value: () => [],
+		configurable: true,
+	} );
+	vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+		() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+	);
+}
+
+/**
+ * The state's own fields as the store starts them, before any test: each test starts from them, not from what the
+ * tests before it left (ALL-L5-5). A field read through a getter is the store's to work out, and is left alone.
+ */
+const INITIAL = Object.entries(
+	Object.getOwnPropertyDescriptors( state )
+).flatMap( ( [ key, field ] ) =>
+	'value' in field && field.writable
+		? [ [ key, structuredClone( field.value ) ] as const ]
+		: []
+);
+
 beforeEach( () => {
 	vi.useFakeTimers();
 	reset();
@@ -163,11 +205,12 @@ beforeEach( () => {
 		locale: 'fr_CA',
 		title: TITLE,
 	} );
+	for ( const [ key, value ] of INITIAL ) {
+		( state as unknown as Record< string, unknown > )[ key ] =
+			structuredClone( value );
+	}
 	state.view = START;
-	state.pending = false;
-	state.status = '';
-	state.added = false;
-	state.missing = '';
+
 	document.title = 'Build a complete - Shop';
 	fetched = [];
 	route.reply = () => answer( NEXT );
@@ -188,4 +231,9 @@ afterEach( () => {
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 	setElement( null );
+	// What a test set on the page goes after it, passed or not (ALL-L-12, ALL-L5-6): the bar's and the stage's sizes,
+	// and the layout jsdom has none of.
+	document.documentElement.style.removeProperty( '--cbuild-bar-size' );
+	document.documentElement.style.removeProperty( '--cbuild-stage-size' );
+	delete ( document as { elementsFromPoint?: unknown } ).elementsFromPoint;
 } );

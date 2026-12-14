@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
 
 /**
  * Roadmap, milestone 8: "saved builds under My builds" (D-217). The account endpoint and its menu item, and its
@@ -21,7 +22,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
  */
 final class MyBuildsEndpointTest extends CartTestCase {
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
+	use PostsSavedBuildForms;
 
 	public function test_my_builds_is_an_account_endpoint_with_its_menu_item_before_log_out(): void {
 		self::assertSame( SavedBuildHooks::ENDPOINT, WC()->query->get_query_vars()['my-builds'] ?? null );

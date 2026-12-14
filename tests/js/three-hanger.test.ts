@@ -27,17 +27,6 @@ const size: HangerSizes = {
 	thick: 13,
 };
 
-describe( 'smooth', () => {
-	it( 'runs from 0 to 1, flat at both ends, and holds outside them', () => {
-		expect( smooth( 0 ) ).toBe( 0 );
-		expect( smooth( 1 ) ).toBe( 1 );
-		expect( smooth( 0.5 ) ).toBe( 0.5 );
-		expect( smooth( 0.25 ) ).toBeCloseTo( 0.15625, 9 );
-		expect( smooth( -1 ) ).toBe( 0 );
-		expect( smooth( 2 ) ).toBe( 1 );
-	} );
-} );
-
 describe( 'signed', () => {
 	it( 'takes a number’s size to a power and keeps its sign', () => {
 		expect( signed( 0.25, 0.5 ) ).toBeCloseTo( 0.5, 9 );

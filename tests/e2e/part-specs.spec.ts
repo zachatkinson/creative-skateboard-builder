@@ -4,7 +4,13 @@ import { axe } from './support/axe';
 import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
 import { forgetView } from './support/admin-kit/views';
-import { edit, kit, open, tab, update } from './support/product-editor';
+import {
+	editProduct,
+	kit,
+	open,
+	tab,
+	updateProduct,
+} from './support/product-editor';
 
 /**
  * The Part specs panel (milestone 3): a tab on a product and a group of fields in each variation. Filled in by
@@ -59,7 +65,7 @@ test.describe( 'The Part specs panel', () => {
 	} ) => {
 		const PANEL = '#cbuild_part_specs';
 		await login( page );
-		await edit( page, 'smoke-test-deck', 'Smoke test deck' );
+		await editProduct( page, 'smoke-test-deck', 'Smoke test deck' );
 		await tab( page, PANEL );
 		await expect( page.locator( PANEL ) ).toBeVisible();
 
@@ -88,7 +94,7 @@ test.describe( 'The Part specs panel', () => {
 		await expect( length ).toBeFocused();
 		await page.keyboard.press( 'ControlOrMeta+a' );
 		await page.keyboard.type( 'long' );
-		await update( page );
+		await updateProduct( page );
 
 		// In WooCommerce's notice, whole, and in the kit's summary after the field's label.
 		await expect(
@@ -115,7 +121,7 @@ test.describe( 'The Part specs panel', () => {
 
 		// As the fixture left it.
 		await width.fill( '' );
-		await update( page );
+		await updateProduct( page );
 		await tab( page, PANEL );
 		await expect( width ).toHaveValue( '' );
 	} );
@@ -131,7 +137,7 @@ test.describe( 'The Part specs panel', () => {
 		} );
 		try {
 			await login( page );
-			await edit( page, 'smoke-test-deck', 'Smoke test deck' );
+			await editProduct( page, 'smoke-test-deck', 'Smoke test deck' );
 			await tab( page, PANEL );
 			// Last, in a card of its own that is shut while neither of its fields is set.
 			await open( page, PANEL, 'In the builder' );
@@ -150,7 +156,7 @@ test.describe( 'The Part specs panel', () => {
 				page.locator( '#cbuild-spec-not-offered' )
 			).toBeChecked();
 			await axe( page, 'the Part specs tab, Not offered ticked', PANEL );
-			await update( page );
+			await updateProduct( page );
 			await tab( page, PANEL );
 			// Open now, as the part is kept out.
 			await expect(
@@ -203,7 +209,7 @@ test.describe( 'The Part specs panel', () => {
 
 			// Unticked, as the fixture left it: the card is shut again, as neither of its fields is set.
 			await page.keyboard.press( 'Space' );
-			await update( page );
+			await updateProduct( page );
 			await tab( page, PANEL );
 			await open( page, PANEL, 'In the builder' );
 			await expect( box ).not.toBeChecked();
@@ -271,7 +277,7 @@ test.describe( 'The Part specs panel', () => {
 		};
 
 		await login( page );
-		await edit( page, 'panel-test-trucks', 'Panel test trucks' );
+		await editProduct( page, 'panel-test-trucks', 'Panel test trucks' );
 		await variations();
 		await expect(
 			page.getByRole( 'group', { name: 'Part specs' } ).first()
@@ -355,7 +361,7 @@ test.describe( 'The Part specs panel', () => {
 		};
 
 		await login( page );
-		await edit( page, 'panel-test-trucks', 'Panel test trucks' );
+		await editProduct( page, 'panel-test-trucks', 'Panel test trucks' );
 
 		// The product's own: changed, and left: the prompt, and the page stays.
 		await tab( page, PANEL );
@@ -376,7 +382,7 @@ test.describe( 'The Part specs panel', () => {
 		expect( page.isClosed() ).toBe( false );
 
 		// Update saves the variation first, then the product, and leaves without a word.
-		await update( page );
+		await updateProduct( page );
 		expect( prompts ).toEqual( [ 'beforeunload', 'beforeunload' ] );
 
 		// As the fixture left it.
@@ -385,7 +391,7 @@ test.describe( 'The Part specs panel', () => {
 			kit( page, FIELDS ).getByLabel( 'Axle width', { exact: true } )
 		).toHaveValue( '8' );
 		await type( FIELDS, '' );
-		await update( page );
+		await updateProduct( page );
 		expect( prompts ).toEqual( [ 'beforeunload', 'beforeunload' ] );
 	} );
 
@@ -393,7 +399,7 @@ test.describe( 'The Part specs panel', () => {
 		page,
 	} ) => {
 		await login( page );
-		await edit( page, 'panel-test-trucks', 'Panel test trucks' );
+		await editProduct( page, 'panel-test-trucks', 'Panel test trucks' );
 		await tab( page, '#variable_product_options' );
 		const first = page.locator( '.woocommerce_variation' ).first();
 		await expect( first ).toBeAttached();
@@ -435,7 +441,7 @@ test.describe( 'The Part specs panel', () => {
 						asked.method() === 'POST' &&
 						asked.url().includes( '/wp-admin/post.php' )
 				),
-				update( page ),
+				updateProduct( page ),
 			] );
 			return Array.from(
 				new URLSearchParams( request.postData() ?? '' ).keys()
@@ -443,7 +449,7 @@ test.describe( 'The Part specs panel', () => {
 		};
 
 		await login( page );
-		await edit( page, 'panel-test-trucks', 'Panel test trucks' );
+		await editProduct( page, 'panel-test-trucks', 'Panel test trucks' );
 		// With its variations loaded and one open, as a shop manager leaves them.
 		await tab( page, '#variable_product_options' );
 		await page
@@ -487,9 +493,9 @@ test.describe( 'The Part specs panel', () => {
 		page,
 	} ) => {
 		await login( page );
-		await edit(
+		await editProduct(
 			page,
-			encodeURIComponent( 'Builder test deck 8.0' ),
+			'Builder test deck 8.0',
 			'Builder test deck 8.0'
 		);
 		await tab( page, '#cbuild_part_specs' );
@@ -566,7 +572,7 @@ test.describe( 'The Part specs panel with no script', () => {
 		const asked: string[] = [];
 		page.on( 'request', ( request ) => asked.push( request.url() ) );
 		await login( page );
-		await edit( page, 'smoke-test-deck', 'Smoke test deck' );
+		await editProduct( page, 'smoke-test-deck', 'Smoke test deck' );
 		const panel = page.locator( '#cbuild_part_specs' );
 		await expect( panel ).toBeAttached();
 		await expect(

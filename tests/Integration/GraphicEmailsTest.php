@@ -98,16 +98,37 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 		// A4's audit, F15 (D-2695): the approved and the refused email, each turned off in its settings.
 		$order = $this->ordered( true );
 		$item  = array_key_first( $order->get_items() );
-		// Sent while on: GraphicReviewTest's approval and refusal.
-		update_option( 'woocommerce_cbuild_graphic_approved_settings', array( 'enabled' => 'no' ) );
-		update_option( 'woocommerce_cbuild_graphic_refused_settings', array( 'enabled' => 'no' ) );
+		$send  = static function () use ( $order, $item ): void {
+			foreach ( array( 'approved', 'refused' ) as $email ) {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
+				do_action( 'cbuild_graphic_' . $email . '_notification', $order->get_id(), $item, 'Our own words.' );
+			}
+		};
+		// Sent while on, by the same path: without it, silence below proved nothing (the 1.11.0 audit's ALL-L2-11).
+		$this->turned( 'yes' );
 		self::freshMailer();
-		WC()->mailer();
-		foreach ( array( 'approved', 'refused' ) as $email ) {
-			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
-			do_action( 'cbuild_graphic_' . $email . '_notification', $order->get_id(), $item, 'Our own words.' );
-		}
+		$send();
+		self::assertCount( 2, $this->mails(), 'both sent while on' );
+		reset_phpmailer_instance();
+		$this->turned( 'no' );
+		self::freshMailer();
+		$send();
 		self::assertSame( array(), $this->mails() );
+	}
+
+	/**
+	 * Turns the approved and the refused email on or off, as their settings save it. Each email reads whether it is on
+	 * when WooCommerce builds it, once a request, so each is read again here.
+	 *
+	 * @param string $enabled 'yes' or 'no'.
+	 */
+	private function turned( string $enabled ): void {
+		foreach ( array( 'approved', 'refused' ) as $name ) {
+			update_option( 'woocommerce_cbuild_graphic_' . $name . '_settings', array( 'enabled' => $enabled ) );
+			$email = $this->email( 'cbuild_graphic_' . $name );
+			$email->init_settings();
+			$email->enabled = $email->get_option( 'enabled' );
+		}
 	}
 
 	/**

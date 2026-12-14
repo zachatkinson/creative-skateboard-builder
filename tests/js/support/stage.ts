@@ -87,6 +87,11 @@ export function pointer(
 }
 
 /**
+ * Each stage a test opened, closed after it, so its listener on the page goes with it (ALL-L5-6).
+ */
+export const stages: Array< { close: () => void } > = [];
+
+/**
  * The stage on a counting renderer.
  *
  * @param more What the test changes.
@@ -103,6 +108,7 @@ export function open( more: Partial< Needs > = {} ) {
 		failed,
 		...more,
 	} );
+	stages.push( shown );
 	return {
 		shown,
 		renderer,
@@ -163,6 +169,7 @@ beforeEach( () => {
 } );
 
 afterEach( () => {
+	stages.splice( 0 ).forEach( ( shown ) => shown.close() );
 	vi.useRealTimers();
 	document.body.innerHTML = '';
 	Object.defineProperty( document, 'hidden', {

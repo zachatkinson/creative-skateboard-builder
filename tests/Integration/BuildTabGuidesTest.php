@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuildTabCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 /**
  * Spec, Search: the width guide's and the wheel guide's rows, the shop's kept and the plugin's restored, and a row or
@@ -38,7 +38,7 @@ final class BuildTabGuidesTest extends BuildTabCase {
 	// the editor starts from; the shop's own rows are kept as plain text in `_cbuild_settings`, "Use the builder's rows"
 	// stores none again, and unticking Show takes the guide away. All from wp-admin, with no WP-CLI.
 	public function test_the_width_guide_section_keeps_the_shops_rows_restores_the_plugins_and_hides_the_guide(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#<div class="options_group" id="cbuild-kit-settings-width_guide"[^>]*>\s*<h3>Width guide</h3>#', $panel );
@@ -104,7 +104,7 @@ final class BuildTabGuidesTest extends BuildTabCase {
 	// M12's audit: without the script, rows typed while "Use the builder's rows" is ticked are not saved, and the tab
 	// says so with a link to the box. Rows sent as the tab drew them, the builder's own, say nothing.
 	public function test_rows_typed_while_the_builders_rows_are_ticked_are_not_saved_and_the_tab_says_so(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		update_option( 'woocommerce_price_decimal_sep', ',' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
@@ -142,7 +142,7 @@ final class BuildTabGuidesTest extends BuildTabCase {
 
 	// #114: a row that is wrong is named at its field, in the Width guide section, and the settings in force stay.
 	public function test_a_width_guide_row_that_is_wrong_is_not_saved_and_the_notice_names_its_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit                           = KitFactory::kit();
 		$sent                          = self::form();
 		$sent['settings']['width_guide'] = array(
@@ -190,7 +190,7 @@ final class BuildTabGuidesTest extends BuildTabCase {
 	// empty and its note says the builder's sizes; the shop's sizes are kept in `_cbuild_settings` with its separator,
 	// and a row emptied again is the builder's. All from wp-admin, with no WP-CLI.
 	public function test_the_wheel_guide_section_keeps_the_shops_sizes_a_style_and_the_builders_for_the_rest(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#<div class="options_group" id="cbuild-kit-settings-wheel_guide"[^>]*>\s*<h3>Wheel guide</h3>#', $panel );
@@ -234,7 +234,7 @@ final class BuildTabGuidesTest extends BuildTabCase {
 	// #134: a size that is wrong is named at its style's field in the Wheel guide section, and the guide alone is not
 	// saved (D-385).
 	public function test_a_wheel_guide_size_that_is_wrong_is_not_saved_and_the_notice_names_its_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit                              = KitFactory::kit();
 		$sent                             = self::form();
 		$sent['settings']['wheel_guide']  = array(

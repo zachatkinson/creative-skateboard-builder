@@ -12,8 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ImageMagick;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use Imagick;
 use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -137,7 +137,7 @@ final class WheelFacesTest extends IntegrationTestCase {
 		$grey = imagecreatetruecolor( 300, 300 );
 		imagefill( $grey, 0, 0, (int) imagecolorallocate( $grey, 128, 128, 128 ) );
 		imagejpeg( $grey, $read );
-		touch( $read, time() + 60 );
+		touch( $read, $this->now() + 60 );
 		clearstatcache();
 		self::assertArrayHasKey( 'refused', (array) ( new WpWheelFaces() )->of( $part ), 'the file written over is read again: no wheel in it' );
 	}
@@ -233,8 +233,8 @@ final class WheelFacesTest extends IntegrationTestCase {
 		self::assertSame( $photo, $log->lines[0]['context']['attachment'] ?? null );
 		if ( ! wp_using_ext_object_cache() ) {
 			$until = (int) get_option( '_transient_timeout_cbuild_wheel_face_seen_' . $photo );
-			self::assertGreaterThan( time(), $until );
-			self::assertLessThanOrEqual( time() + HOUR_IN_SECONDS, $until, 'for the hour' );
+			self::assertGreaterThan( $this->now(), $until );
+			self::assertLessThanOrEqual( $this->now() + HOUR_IN_SECONDS, $until, 'for the hour' );
 		}
 	}
 
@@ -291,9 +291,7 @@ final class WheelFacesTest extends IntegrationTestCase {
 	}
 
 	public function test_imagick_reads_it_where_gd_does_not(): void {
-		if ( ! class_exists( Imagick::class ) || array() === Imagick::queryFormats( 'JPEG' ) ) {
-			self::markTestSkipped( 'This site\'s Imagick has no JPEG coder (D-191).' );
-		}
+		ImageMagick::required();
 		self::assertRedWheel( ( new WpWheelFaces( array( 'imagick' ) ) )->of( self::wheel() ) );
 	}
 }

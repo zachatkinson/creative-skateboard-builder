@@ -75,7 +75,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | TBT, the same run | Under 200 ms | `npm run lhci` | Milestone 1 |
 | LCP, CLS and TBT on a build link's review, its deck, trucks and wheels drawn as layers, on Kadence | The same limits; its SEO score is not asserted, as the page says noindex (D-147) | `npm run lhci` | Milestone 7 |
 | LCP, CLS and TBT on a kit that opens in 3D, its 3D script loaded with the page, on Kadence | The same limits (PERF-2, D-2038) | `npm run lhci` | Milestone 18 |
-| A pick's own selected state painted, on a 4× slowed CPU | Within 100 ms on this Mac; in CI, 100 ms scaled by how much slower than this Mac the runner's browser does a fixed piece of work of the pick's kind (14.9 ms here), between 1 and 1.5 times, so at most 150 ms (D-2489) | Playwright (`builder.spec.ts`, `tests/e2e/support/runner-speed.ts`) | Milestone 6 |
+| A pick's own selected state painted, on a 4× slowed CPU | Within 100 ms on this Mac; in CI, 100 ms scaled by how much slower than this Mac the runner's browser does a fixed piece of work of the pick's kind (14.9 ms here), between 1 and 1.5 times, so at most 150 ms (D-2489) | Playwright (`builder-store.spec.ts`, `tests/e2e/support/runner-speed.ts`) | Milestone 6 |
 | Queries the plugin adds to a request with the schema current | 0 | The integration suite (`InstallHooksTest`) | Milestone 1 |
 | Requests for a file of the plugin's on a page without a builder | 0 | Playwright (`smoke.spec.ts`) | Milestone 1 |
 
@@ -279,7 +279,7 @@ The queries the board adds, three a cold request, are the parts' meta read toget
 | A build link's review with its layers drawn, Kadence: LCP, CLS, TBT | 1.97 s, 0.000, 9 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | 0.9 or more |
 | LCP and CLS, Twenty Twenty-Five (D-165) | 2.28 s and 0.012 | LCP 2.5 s; CLS a warning, not held |
-| The largest paint on a phone | The deck's layer (`builder.spec.ts`, The largest paint, D-204) | The deck's layer |
+| The largest paint on a phone | The deck's layer (`builder-deck.spec.ts`, The largest paint, D-204) | The deck's layer |
 | A pick's own selected state painted, 4× slowed CPU | Under 100 ms in Chromium, desktop and phone | 100 ms |
 
 Twenty Twenty-Five's shift measured 0.012 here, against 0.133 for 0.6.0; it stays a warning, not held, until a run shows why it moved; the page's LCP is held on both themes. The build link's review scores 0.61 for SEO, which is not asserted: the page says `noindex` (D-147).
@@ -446,7 +446,7 @@ Each moment answers a press within 200 ms at 4 times slower (INP from Event Timi
 
 ### A press with its answer held back (#118, #121)
 
-The route held back 800 ms after the request, as a slow host answers (Cowork's review of 1.1.0, F20), and the shifts counted (`hadRecentInput` false) for a second after the answer. Chromium only, as the Layout Instability API is. The fixture's builder page at 1280 by 720 (Desktop Chrome) and 412 by 839 (Pixel 7); `builder.spec.ts`, "what an answer 800 ms late moves is no layout shift: a width, a deck, Next and a truck", which now holds the answer back a second and is titled "what an answer a second late moves is no layout shift: a width, a deck, Next and a truck".
+The route held back 800 ms after the request, as a slow host answers (Cowork's review of 1.1.0, F20), and the shifts counted (`hadRecentInput` false) for a second after the answer. Chromium only, as the Layout Instability API is. The fixture's builder page at 1280 by 720 (Desktop Chrome) and 412 by 839 (Pixel 7); `builder-late.spec.ts`, "what an answer 800 ms late moves is no layout shift: a width, a deck, Next and a truck", which now holds the answer back a second and is titled "what an answer a second late moves is no layout shift: a width, a deck, Next and a truck".
 
 | Press | Desktop, 1.1.0 | Desktop, 1.2.0 | Phone, 1.1.0 | Phone, 1.2.0 | Held to |
 | --- | --- | --- | --- | --- | --- |

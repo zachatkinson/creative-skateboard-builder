@@ -88,6 +88,8 @@ describe( 'the store, to the letter', () => {
 		expect( document.body.ownerDocument.activeElement ).toBe(
 			document.querySelector( '.cbuild__heading' )
 		);
+		// Focus stays on Show builds (ALL-L5-1).
+		show.focus();
 		setElement( guide );
 		actions.submit(
 			new SubmitEvent( 'submit', { submitter: show, cancelable: true } )
@@ -95,6 +97,9 @@ describe( 'the store, to the letter', () => {
 		await settle();
 		reset();
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( show.ownerDocument.activeElement, 'the builder gone' ).toBe(
+			show
+		);
 		// Nor where the heading is gone.
 		document.querySelector( '.cbuild__heading' )!.remove();
 		setElement( document.querySelector< HTMLElement >( '.cbuild' ) );
@@ -105,6 +110,9 @@ describe( 'the store, to the letter', () => {
 		);
 		await settle();
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( show.ownerDocument.activeElement, 'the heading gone' ).toBe(
+			show
+		);
 	} );
 
 	it( 'says the total for a step’s own form that stays on the step, as no guide’s press', async () => {
@@ -137,28 +145,51 @@ describe( 'the store, to the letter', () => {
 			[ '#cbuild-swap-7', false ],
 		] as const ) {
 			const div = page( swaps );
+			// Focus stays on the link pressed (ALL-L5-1).
+			const link = div.querySelector< HTMLElement >( which )!;
+			link.focus();
 			route.reply = () =>
 				answer( { ...START, swapped: { shown: swapped } } );
-			await follow( div.querySelector( which )! );
+			await follow( link );
 			reset();
 			expect(
 				() => vi.advanceTimersToNextFrame(),
 				`${ which } ${ swapped }`
 			).not.toThrow();
+			expect(
+				link.ownerDocument.activeElement,
+				`${ which } ${ swapped }`
+			).toBe( link );
 		}
 		// A notice the view says but the page lacks, and no heading: focus stays where it was.
 		const div = page( swaps );
 		div.querySelector( '.cbuild__heading' )!.remove();
 		const swap = div.querySelector< HTMLElement >( '#cbuild-swap-7' )!;
+		swap.focus();
 		route.reply = () => answer( { ...START, swapped: { shown: true } } );
 		await follow( swap );
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( swap.ownerDocument.activeElement, 'no notice' ).toBe( swap );
 		route.reply = () => answer( { ...START, swapped: { shown: false } } );
 		await follow( swap );
 		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
+		expect( swap.ownerDocument.activeElement, 'no heading' ).toBe( swap );
 	} );
 
 	it( 'shows a view whose deck has no image without fetching one', async () => {
+		// Each image the store would fetch is counted (ALL-L5-1).
+		let fetchedImages = 0;
+		vi.stubGlobal(
+			'Image',
+			class {
+				constructor() {
+					fetchedImages++;
+				}
+				decode(): Promise< void > {
+					return Promise.resolve();
+				}
+			}
+		);
 		page();
 		const deck = ( src: string ) => ( {
 			board: { layers: [ { key: 'deck-1', src } ] },
@@ -168,6 +199,7 @@ describe( 'the store, to the letter', () => {
 			answer( { ...START, status: 'Bare.', picture: deck( '' ) } );
 		const assigned = vi.spyOn( browser, 'assign' );
 		await follow( document.querySelector( '.cbuild-plain' )! );
+		expect( fetchedImages ).toBe( 0 );
 		expect( assigned ).not.toHaveBeenCalled();
 		expect( state.view.status ).toBe( 'Bare.' );
 	} );

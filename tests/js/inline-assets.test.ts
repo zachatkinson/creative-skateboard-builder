@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 // eslint-disable-next-line import/no-extraneous-dependencies -- webpack comes with @wordpress/scripts, which builds this tree.
 import type { Configuration, Stats, WebpackPluginInstance } from 'webpack';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 
 const require = createRequire( import.meta.url );
 // Read through require, as webpack.config.js reads it.
@@ -108,13 +108,27 @@ it( "builds the start button's stylesheet as the rules it printed before", () =>
 
 it( 'builds every script in assets/src/inline with no less-than sign', () => {
 	const folder = path.resolve( __dirname, '../../assets/src/inline' );
-	for ( const file of fs
+	const files = fs
 		.readdirSync( folder )
-		.filter( ( each ) => each.endsWith( '.ts' ) ) ) {
+		.filter( ( each ) => each.endsWith( '.ts' ) );
+	// An empty folder, or a filter that matches nothing, would check nothing (ALL-L-8).
+	expect( files.length ).toBeGreaterThan( 0 );
+	for ( const file of files ) {
 		expect(
 			built( file, fs.readFileSync( path.join( folder, file ), 'utf8' ) )
 		).not.toContain( '<' );
 	}
+} );
+
+/**
+ * The temporary folders a test made, removed after it, passed or not (ALL-L4-1).
+ */
+const made: string[] = [];
+
+afterEach( () => {
+	made.splice( 0 ).forEach( ( folder ) =>
+		fs.rmSync( folder, { recursive: true, force: true } )
+	);
 } );
 
 /**
@@ -142,6 +156,7 @@ function compile( folder: string, sources: string ): Promise< Stats > {
 
 it( 'emits each source as build/inline/<file>.php in a build, and fails the build on a refused script', async () => {
 	const folder = fs.mkdtempSync( path.join( os.tmpdir(), 'cbuild-inline-' ) );
+	made.push( folder );
 	const sources = path.join( folder, 'src' );
 	const out = path.join( folder, 'out', 'inline' );
 	fs.mkdirSync( sources );
@@ -163,15 +178,14 @@ it( 'emits each source as build/inline/<file>.php in a build, and fails the buil
 	expect( refused.toJson().errors?.[ 0 ]?.message ).toContain(
 		'a.ts holds a "<" once built'
 	);
-	fs.rmSync( folder, { recursive: true, force: true } );
 }, 30000 );
 
 it( 'emits nothing where there is no folder of sources', async () => {
 	const folder = fs.mkdtempSync( path.join( os.tmpdir(), 'cbuild-inline-' ) );
+	made.push( folder );
 	const empty = await compile( folder, path.join( folder, 'none' ) );
 	expect( empty.hasErrors() ).toBe( false );
 	expect( fs.existsSync( path.join( folder, 'out', 'inline' ) ) ).toBe(
 		false
 	);
-	fs.rmSync( folder, { recursive: true, force: true } );
 }, 30000 );

@@ -343,8 +343,6 @@ describe( 'stage, to the letter', () => {
 		const off = controls.mock.calls.map( ( [ type ] ) => type );
 		expect( off ).toContain( 'start' );
 		expect( off ).toContain( 'change' );
-		page.mockRestore();
-		controls.mockRestore();
 	} );
 
 	it( 'keeps no part once closed, an empty slot among them, and draws none after', () => {
@@ -429,10 +427,17 @@ describe( 'stage, to the letter', () => {
 		expect( camera().length() ).toBeGreaterThan( square * 1.5 );
 	} );
 
+	// ALL-L5-2: the board's own parts are read, as well as the console.
 	it( 'adds nothing to the board for a slot left empty', () => {
 		const said = vi.spyOn( console, 'error' );
-		const { shown } = open();
+		const { shown, board } = open();
 		shown.show( { ...scene(), wheels: null }, false );
+		frame();
 		expect( said ).not.toHaveBeenCalled();
+		expect( board().children.map( ( child ) => child.name ) ).toEqual( [
+			'deck',
+			'trucks',
+			'bolts',
+		] );
 	} );
 } );

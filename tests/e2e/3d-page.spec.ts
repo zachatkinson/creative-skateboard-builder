@@ -3,6 +3,7 @@ import { wp } from './support/cli';
 import { still } from './support/probe';
 import { build, fixture, open, scene, viewTests } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
+import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
 import { expect, test } from './support/test';
 
 /**
@@ -351,14 +352,12 @@ test.describe( '3D view (milestone 14)', () => {
 				await expect(
 					page.locator( '.cbuild[data-ready]' )
 				).toBeVisible();
-				return page.evaluate(
+				const read = await page.evaluate(
 					() =>
 						new Promise< {
 							boxes: Record< string, number[] >;
 							turns: number[][];
 							inside: string[];
-							shifts: number;
-							moved: string[];
 						} >( ( done ) => {
 							const box = ( element: Element | null ) => {
 								const r = element?.getBoundingClientRect();
@@ -412,69 +411,6 @@ test.describe( '3D view (milestone 14)', () => {
 								.map( ( element ) =>
 									String( element.className )
 								);
-							// The builder's own layout shifts from the first paint to ready, and what moved in each, from where to
-							// where, for the failure's message (#253).
-							let shifts = 0;
-							const moved: string[] = [];
-							new PerformanceObserver( ( list ) => {
-								for ( const entry of list.getEntries() as ( PerformanceEntry & {
-									value: number;
-									hadRecentInput: boolean;
-									sources?: {
-										node?: Node | null;
-										previousRect: DOMRectReadOnly;
-										currentRect: DOMRectReadOnly;
-									}[];
-								} )[] ) {
-									const ours = ( entry.sources ?? [] ).some(
-										( source ) => {
-											const node = source.node;
-											const element =
-												node instanceof Element
-													? node
-													: ( node?.parentElement ??
-														null );
-											return (
-												null !==
-												element?.closest( '.cbuild' )
-											);
-										}
-									);
-									if ( entry.hadRecentInput || ! ours ) {
-										continue;
-									}
-									shifts += entry.value;
-									const rect = ( r: DOMRectReadOnly ) =>
-										[ r.x, r.y, r.width, r.height ]
-											.map( Math.round )
-											.join( ',' );
-									for ( const source of entry.sources ??
-										[] ) {
-										const node = source.node;
-										moved.push(
-											`${ entry.value.toFixed( 5 ) } at ${ Math.round(
-												entry.startTime
-											) } ms: ${
-												node instanceof Element
-													? `${ node.tagName.toLowerCase() }.${ String(
-															node.className
-														).replace(
-															/ /g,
-															'.'
-														) }`
-													: String( node?.nodeName )
-											} ${ rect(
-												source.previousRect
-											) } to ${ rect(
-												source.currentRect
-											) }`
-										);
-									}
-								}
-							} ).observe( {
-								type: 'layout-shift',
-								buffered: true,
-							} );
 							setTimeout(
 								() =>
 									done( {
@@ -496,13 +432,20 @@ test.describe( '3D view (milestone 14)', () => {
 											),
 										].map( box ),
 										inside,
-										shifts,
-										moved,
 									} ),
 								500
 							);
 						} )
 				);
+				// The builder's own layout shifts from the first paint to ready, and what moved in each, for the
+				// failure's message (#253; support/shifts.ts, D-3434).
+				await page.evaluate( recordShifts, [ '.cbuild' ] );
+				const ours = await shiftsOf( page, { within: '.cbuild' } );
+				return {
+					...read,
+					shifts: shiftTotal( ours ),
+					moved: ours.flatMap( ( shift ) => shift.moved ),
+				};
 			};
 			const off = await measured( fixture().page );
 			const on = await measured( fixture().three.page );
@@ -633,11 +576,11 @@ test.describe( '3D view (milestone 14)', () => {
 			page.on( 'response', heard );
 			await page.goto( address );
 			await page.waitForLoadState( 'networkidle' );
+			await page.evaluate( recordShifts, [ '.cbuild' ] );
 			const seen = await page.evaluate(
 				() =>
-					new Promise< { lcp: string; cls: number } >( ( done ) => {
+					new Promise< { lcp: string } >( ( done ) => {
 						let lcp = '';
-						let cls = 0;
 						new PerformanceObserver( ( list ) => {
 							for ( const entry of list.getEntries() as ( PerformanceEntry & {
 								element?: Element | null;
@@ -651,15 +594,7 @@ test.describe( '3D view (milestone 14)', () => {
 							type: 'largest-contentful-paint',
 							buffered: true,
 						} );
-						new PerformanceObserver( ( list ) => {
-							for ( const entry of list.getEntries() as ( PerformanceEntry & {
-								value: number;
-								hadRecentInput: boolean;
-							} )[] ) {
-								cls += entry.hadRecentInput ? 0 : entry.value;
-							}
-						} ).observe( { type: 'layout-shift', buffered: true } );
-						setTimeout( () => done( { lcp, cls } ), 500 );
+						setTimeout( () => done( { lcp } ), 500 );
 					} )
 			);
 			page.off( 'response', heard );
@@ -669,7 +604,12 @@ test.describe( '3D view (milestone 14)', () => {
 					size: await size,
 				} ) )
 			);
-			return { ...seen, sizes };
+			// The page's CLS, every shift with no recent input (support/shifts.ts, D-3434).
+			return {
+				...seen,
+				cls: shiftTotal( await shiftsOf( page ) ),
+				sizes,
+			};
 		};
 		// #196: a part's layer copies are made in the background, and one made between the two loads changes the
 		// board's sources, not the 3D view. Every missing copy is made first, so both pages are read with the same.
@@ -696,10 +636,17 @@ test.describe( '3D view (milestone 14)', () => {
 		const document = ( measured: typeof on, address: string ) =>
 			measured.sizes.find( ( { url } ) => url === page_( address ) )
 				?.size ?? 0;
-		const grew =
-			document( on, fixture().three.page ) -
-			document( off, fixture().page );
+		const [ withView, without ] = [
+			document( on, fixture().three.page ),
+			document( off, fixture().page ),
+		];
+		// Each page's own size found (ALL-J2-5): a size not found read 0, and the difference passed whatever it was.
+		expect( withView, "the 3D page's own size" ).toBeGreaterThan( 0 );
+		expect( without, "the page's own size" ).toBeGreaterThan( 0 );
+		const grew = withView - without;
 		expect( grew ).toBeLessThan( 6 * 1024 );
+		// A largest paint named (ALL-J2-5): '' on both sides was equal too.
+		expect( off.lcp, 'the largest paint' ).not.toBe( '' );
 		expect( on.lcp ).toBe( off.lcp );
 		expect( on.cls ).toBeLessThanOrEqual( off.cls + 0.001 );
 	} );

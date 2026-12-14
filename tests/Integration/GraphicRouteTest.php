@@ -51,7 +51,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( "default-src 'none'; sandbox", $headers['Content-Security-Policy'] ?? null );
 		$view = new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . $token );
 		$view->set_param( 'size', 'view' );
-		$viewed = self::dispatch( $view );
+		$viewed = self::dispatched( $view );
 		self::assertAnswered( 200, $viewed, 'its display copy' );
 		self::assertSame( "default-src 'none'; sandbox", $viewed->get_headers()['Content-Security-Policy'] ?? null, 'its display copy' );
 		self::assertSame( 'nosniff', $viewed->get_headers()['X-Content-Type-Options'] ?? null, 'its display copy' );

@@ -217,8 +217,10 @@ describe( 'play', () => {
 		expect( camera().distanceTo( landed ) ).toBeGreaterThan( 1 );
 	} );
 
-	// F14: Chrome hands the controls a swipe's first moves before it takes the page's pan.
-	it( 'turns the camera about its upright alone under one finger, and freely under two or a mouse', () => {
+	/**
+	 * A board shown, on a canvas the controls read pointers from, and a way to send them a pointer (ALL-L-1).
+	 */
+	const touched = () => {
 		const { shown, camera, renderer } = open();
 		shown.show( scene(), false );
 		frame();
@@ -240,6 +242,12 @@ describe( 'play', () => {
 			canvas.dispatchEvent(
 				pointer( type, pointerId, x, y, pointerType )
 			);
+		return { camera, send };
+	};
+
+	// F14: Chrome hands the controls a swipe's first moves before it takes the page's pan.
+	it( 'turns the camera about its upright alone under one finger, and freely under two or a mouse', () => {
+		const { camera, send } = touched();
 		const height = (): number => camera().y;
 		// One finger, down with a little drift sideways, as Chrome's swipe gives: the page's. The camera holds, its
 		// turn as well as its pitch, from the first move under `SWIPE` pixels to the last.
@@ -302,23 +310,7 @@ describe( 'play', () => {
 	} );
 
 	it( 'lets two fingers pinch the camera in, as before', () => {
-		const { shown, camera, renderer } = open();
-		shown.show( scene(), false );
-		frame();
-		const canvas = renderer.domElement as HTMLCanvasElement & {
-			setPointerCapture: () => void;
-			releasePointerCapture: () => void;
-		};
-		canvas.setPointerCapture = () => undefined;
-		canvas.releasePointerCapture = () => undefined;
-		// The controls turn by a drag's share of the canvas's height.
-		Object.defineProperty( canvas, 'clientHeight', { value: 600 } );
-		const send = (
-			type: string,
-			pointerId: number,
-			x: number,
-			y: number
-		) => canvas.dispatchEvent( pointer( type, pointerId, x, y, 'touch' ) );
+		const { camera, send } = touched();
 		// Spread up and down, which one finger's drag would leave to the page.
 		const before = camera().length();
 		send( 'pointerdown', 1, 100, 150 );

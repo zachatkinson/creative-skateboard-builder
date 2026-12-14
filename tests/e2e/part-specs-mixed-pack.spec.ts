@@ -2,7 +2,12 @@ import { test, expect } from './support/test';
 import { axe } from './support/axe';
 import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
-import { edit, open, tab, update } from './support/product-editor';
+import {
+	editProduct,
+	open,
+	tab,
+	updateProduct,
+} from './support/product-editor';
 
 /**
  * The Part specs panel's Mixed pack card (1.8.0, D-1901): a wheel pack's wheels chosen in WooCommerce's own product
@@ -26,7 +31,7 @@ test.describe( 'The Mixed pack card', () => {
 	test( "the Mixed pack's search is named", async ( { page } ) => {
 		const PANEL = '#cbuild_part_specs';
 		await login( page );
-		await edit( page, 'cart-test-wheels', 'Cart test wheels' );
+		await editProduct( page, 'cart-test-wheels', 'Cart test wheels' );
 		await tab( page, PANEL );
 		await open( page, PANEL, 'Wheel pack' );
 		const panel = page.locator( PANEL );
@@ -72,7 +77,7 @@ test.describe( 'The Mixed pack card', () => {
 		);
 		try {
 			await login( page );
-			await edit( page, 'cart-test-wheels', 'Cart test wheels' );
+			await editProduct( page, 'cart-test-wheels', 'Cart test wheels' );
 			await tab( page, PANEL );
 			await open( page, PANEL, 'Wheel pack' );
 			const panel = page.locator( PANEL );
@@ -183,7 +188,7 @@ test.describe( 'The Mixed pack card', () => {
 		);
 		try {
 			await login( page );
-			await edit( page, 'cart-test-wheels', 'Cart test wheels' );
+			await editProduct( page, 'cart-test-wheels', 'Cart test wheels' );
 			await tab( page, PANEL );
 			await open( page, PANEL, 'Wheel pack' );
 			const panel = page.locator( PANEL );
@@ -220,7 +225,7 @@ test.describe( 'The Mixed pack card', () => {
 			await expect(
 				panel.locator( '.select2-selection__choice' ).first()
 			).toContainText( 'Builder test wheels 56' );
-			await update( page );
+			await updateProduct( page );
 			expect( saved().wheels ).toEqual( [
 				Number( w56 ),
 				Number( w52 ),

@@ -37,18 +37,18 @@ final class CheckActionsTest extends IntegrationTestCase {
 		};
 		// A reindex that stopped for good: the check says where to start it again, and the page has the button.
 		$this->service( ReindexStore::class )->save( ( new ReindexState( ReindexState::FAILED, 0, 0, 1, null, false, ReindexState::MAX_FAILURES, 'gone' ) )->toArray() );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen() );
 		self::assertStringContainsString( 'Start it again with &quot;Read every part again&quot; on this page', $page );
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_action" value="reindex" />', $page );
 		self::assertStringContainsString( 'id="cbuild-reindex" class="button" value="Read every part again"', $page );
 		self::assertStringNotContainsString( 'Every part is being read again in the background', $page );
 
-		$this->as( 'editor' );
+		$this->signedInAs( 'editor' );
 		self::assertSame( '', $sent( $this->screen() ) );
 		self::assertSame( ReindexState::FAILED, get_option( Options::REINDEX )['phase'], 'not for who cannot manage the shop' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		try {
 			$sent( $this->screen(), false );
 			self::fail( 'The reindex was asked for without its nonce.' );
@@ -68,11 +68,11 @@ final class CheckActionsTest extends IntegrationTestCase {
 	}
 
 	public function test_who_cannot_manage_the_shop_runs_nothing_and_sees_nothing_and_the_form_needs_its_nonce(): void {
-		$this->as( 'editor' );
+		$this->signedInAs( 'editor' );
 		$screen = $this->screen();
 		self::assertSame( '', self::checked( $screen ) );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		try {
 			self::checked( $this->screen(), false );
 			self::fail( 'The check ran without its nonce.' );
@@ -106,7 +106,7 @@ final class CheckActionsTest extends IntegrationTestCase {
 		$free->save();
 		$screen = $this->keptOutScreens();
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $screen() );
 		self::assertMatchesRegularExpression( '#<input type="checkbox" name="cbuild_parts\[\]" value="' . $own->get_id() . '" id="cbuild-pick-' . $own->get_id() . '" />\s*<label for="cbuild-pick-' . $own->get_id() . '" class="screen-reader-text">Kept deck</label>#', $page );
 		self::assertStringContainsString( '<th scope="col">Pick</th>', $page );
@@ -142,7 +142,7 @@ final class CheckActionsTest extends IntegrationTestCase {
 			$parts[] = self::keptPart( sprintf( 'Kept part %03d', $n ) );
 		}
 		$screen = $this->keptOutScreens();
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 
 		self::assertSame( 100, Offer::LIMIT );
 		$page  = self::offered( $screen(), array_map( static fn( \WC_Product $part ): string => (string) $part->get_id(), $parts ) );
@@ -182,11 +182,11 @@ final class CheckActionsTest extends IntegrationTestCase {
 		$screen = $this->keptOutScreens();
 		$still  = static fn( \WC_Product $part ): string => (string) get_post_meta( $part->get_id(), Options::META_NOT_OFFERED, true );
 
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertSame( '', self::offered( $screen(), array( (string) $kept->get_id() ) ) );
 		self::assertSame( 'yes', $still( $kept ), 'not for who cannot manage the shop' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		try {
 			self::offered( $screen(), array( (string) $kept->get_id() ), false );
 			self::fail( 'The parts were offered without the nonce.' );

@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { builderFixture } from './support/fixture';
+import { withLook } from './support/look';
 import type { APIResponse, Route } from '@playwright/test';
 import { test, expect, Page, inLocale, settled } from './support/test';
 import { axe } from './support/axe';
-import { SITE } from './support/site';
-import { stateAnswered } from './support/state';
+import { stateAnswered, STATE } from './support/state';
 import {
 	holdAnswers,
 	now,
@@ -29,15 +28,7 @@ interface Shelf {
 	decks: number[];
 }
 
-const shelf = (): Shelf =>
-	(
-		JSON.parse(
-			readFileSync(
-				path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-				'utf8'
-			)
-		) as { shelf: Shelf }
-	 ).shelf;
+const shelf = (): Shelf => ( builderFixture() as { shelf: Shelf } ).shelf;
 
 /**
  * The shelf kit's page at a build link.
@@ -353,7 +344,7 @@ test.describe( 'A long step, with JavaScript', () => {
 		let held:
 			{ route: Route; response: Promise< APIResponse > } | undefined;
 		let holding = true;
-		await page.route( /cbuild\/v1\/kits\/\d+\/state/, async ( route ) => {
+		await page.route( STATE, async ( route ) => {
 			if ( ! holding ) {
 				await route.continue();
 				return;
@@ -369,7 +360,7 @@ test.describe( 'A long step, with JavaScript', () => {
 		const response = await held!.response;
 		await search.press( 'a' );
 		holding = false;
-		const answered = page.waitForResponse( /cbuild\/v1\/kits\/\d+\/state/ );
+		const answered = page.waitForResponse( STATE );
 		await held!.route.fulfill( { response } );
 		await answered;
 		await page.evaluate(
@@ -391,7 +382,7 @@ test.describe( 'A long step, with JavaScript', () => {
 	} ) => {
 		await page.goto( at() );
 		await expect( cards( page ) ).toHaveCount( 30 );
-		await page.route( /cbuild\/v1\/kits\/\d+\/state/, ( route ) =>
+		await page.route( STATE, ( route ) =>
 			route.fulfill( {
 				status: 429,
 				contentType: 'application/json',
@@ -466,16 +457,9 @@ test.describe( 'Compact deck cards (F14)', () => {
 		test( `keeps two decks to a row at 1440 and one on a phone on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			const phone = info.project.name.includes( 'phone' );
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			if ( ! phone ) {
 				await page.setViewportSize( { width: 1440, height: 900 } );
 			}
@@ -512,7 +496,6 @@ test.describe( 'Compact deck cards (F14)', () => {
 		test( `shows ${ held } whole decks in the first view after a width at 1440 by 900, under a 70 px notice, on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				/phone|tablet/.test( info.project.name ),
@@ -522,13 +505,7 @@ test.describe( 'Compact deck cards (F14)', () => {
 				'no-js' === info.project.name,
 				'Without the script every brand shows, with Apply, over several lines (D-314).'
 			);
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			await page.setViewportSize( { width: 1440, height: 900 } );
 			await page.goto( at() );
 			await expect( cards( page ) ).toHaveCount( 30 );
@@ -609,14 +586,7 @@ test.describe( 'Compact deck cards (F14)', () => {
 // stays near 1.1.0's height, and the first view under the header holds a whole one on each theme (D-399).
 test.describe( 'Deck cards after a width, under a theme header (F31)', () => {
 	const widths = (): Shelf =>
-		(
-			JSON.parse(
-				readFileSync(
-					path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-					'utf8'
-				)
-			) as { widths: Shelf }
-		 ).widths;
+		( builderFixture() as { widths: Shelf } ).widths;
 
 	/**
 	 * Puts the builder `height` px below the window's top, as a theme's header above it does: the page scrolled to it, or
@@ -646,16 +616,9 @@ test.describe( 'Deck cards after a width, under a theme header (F31)', () => {
 		test( `shows a whole deck under a 129 px header after a width is pressed, each card ${ tallest } px at most, on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			const phone = info.project.name.includes( 'phone' );
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			if ( ! phone ) {
 				await page.setViewportSize( { width: 1440, height: 900 } );
 			}
@@ -767,7 +730,6 @@ test.describe( 'A width pressed, its answer a second late (F30)', () => {
 		test( `moves nothing when the answer comes, on ${ theme }`, async ( {
 			page,
 			context,
-			baseURL,
 		}, info ) => {
 			test.skip(
 				! info.project.name.startsWith( 'chromium' ) ||
@@ -776,13 +738,7 @@ test.describe( 'A width pressed, its answer a second late (F30)', () => {
 			);
 			test.setTimeout( 90_000 );
 			const phone = info.project.name.includes( 'phone' );
-			await context.addCookies( [
-				{
-					name: 'cbuild_e2e_theme',
-					value: theme,
-					url: baseURL || SITE,
-				},
-			] );
+			await withLook( context, { theme } );
 			// An iPhone 13's window, where the lead takes two lines, or the desktop Cowork measured.
 			await page.setViewportSize(
 				phone

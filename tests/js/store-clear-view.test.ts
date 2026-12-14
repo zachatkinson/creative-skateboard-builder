@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { setElement } from './support/interactivity';
-import { actions, defined, state } from './support/store';
+import { actions, defined, state, stuck } from './support/store';
 import { reset } from '../../assets/src/builder/reset';
 import { reveal } from '../../assets/src/builder/clearance';
 
@@ -25,7 +25,7 @@ describe( 'keeping focus clear of the phone bar', () => {
 		 ).callbacks.init();
 		const scrolled: string[] = [];
 		const box = ( top: number, bottom: number ) => () =>
-			( { top, bottom } ) as DOMRect;
+			( { top, bottom, width: 320, height: bottom - top } ) as DOMRect;
 		const bar = document.querySelector< HTMLElement >( '.cbuild-bar' )!;
 		bar.getBoundingClientRect = box( barTop, barTop + 68 );
 		bar.getClientRects = () =>
@@ -41,6 +41,58 @@ describe( 'keeping focus clear of the phone bar', () => {
 		const { below, scrolled } = page( 632 );
 		reveal( { target: below } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [ '{"block":"nearest"}' ] );
+	} );
+
+	// #355: WebKit at 320 by 180, the stage and the bar static, left a card's radio reached by Tab wholly below the
+	// screen. Focus that lands on a control no pixel of which is on the screen brings it in; one partly seen, as a
+	// press lands on, is left where the shopper put it.
+	it( 'brings a control wholly off the screen into view where the browser has not, and leaves one partly seen', () => {
+		let { below, scrolled } = page( -1 );
+		const height = Object.getOwnPropertyDescriptor( window, 'innerHeight' );
+		Object.defineProperty( window, 'innerHeight', {
+			value: 180,
+			configurable: true,
+		} );
+		try {
+			reveal( { target: below } as unknown as FocusEvent );
+			expect( scrolled ).toEqual( [ '{"block":"nearest"}' ] );
+			( { below, scrolled } = page( -1 ) );
+			below.getBoundingClientRect = () =>
+				( {
+					top: 150,
+					bottom: 194,
+					width: 320,
+					height: 44,
+				} ) as DOMRect;
+			reveal( { target: below } as unknown as FocusEvent );
+			expect( scrolled, 'a control partly seen' ).toEqual( [] );
+			// The edges: a box that ends where the screen starts, or starts where it ends, has no pixel on it; a
+			// box with a height and no width still has a place.
+			for ( const [ top, bottom, width ] of [
+				[ -44, 0, 320 ],
+				[ 180, 224, 320 ],
+				[ 600, 644, 0 ],
+			] as const ) {
+				( { below, scrolled } = page( -1 ) );
+				below.getBoundingClientRect = () =>
+					( { top, bottom, width, height: bottom - top } ) as DOMRect;
+				reveal( { target: below } as unknown as FocusEvent );
+				expect( scrolled, `${ top } to ${ bottom }` ).toEqual( [
+					'{"block":"nearest"}',
+				] );
+			}
+			// A control off the screen that is not the builder's is left to its own page.
+			( { below, scrolled } = page( -1 ) );
+			document.body.append( below );
+			reveal( { target: below } as unknown as FocusEvent );
+			expect( scrolled, 'outside the builder' ).toEqual( [] );
+		} finally {
+			if ( height ) {
+				Object.defineProperty( window, 'innerHeight', height );
+			} else {
+				Reflect.deleteProperty( window, 'innerHeight' );
+			}
+		}
 	} );
 
 	it( 'leaves a control the bar does not cover, the bar itself, and a page with no bar alone', () => {
@@ -72,11 +124,7 @@ describe( 'keeping focus clear of the phone bar', () => {
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		// An earlier test's listener on the document would hear the focus after the builder: stopped short of it.
-		const stop = ( event: Event ) => event.stopPropagation();
-		document
-			.querySelector( '.cbuild' )!
-			.addEventListener( 'focusin', stop );
+
 		below.dispatchEvent( new FocusEvent( 'focusin', { bubbles: true } ) );
 		expect( scrolled.length ).toBeGreaterThan( 0 );
 		expect(
@@ -85,7 +133,7 @@ describe( 'keeping focus clear of the phone bar', () => {
 		// A focus outside the builder is no concern of its own.
 		const outside = document.createElement( 'button' );
 		const main = document.createElement( 'main' );
-		main.addEventListener( 'focusin', stop );
+
 		main.append( outside );
 		document.body.append( main );
 		outside.scrollIntoView = () => scrolled.push( 'outside' );
@@ -342,8 +390,6 @@ describe( 'measuring the bar and the stage', () => {
 		).toBe( '' );
 		resized( bar, stage );
 		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// #338 (D-3173, D-3221): the two sizes are registered not to inherit, so the graphic editor, whose room reads both
@@ -400,8 +446,6 @@ describe( 'measuring the bar and the stage', () => {
 			'0px',
 		] );
 		expect( kept( page ) ).toEqual( [ '', '0px' ] );
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-3170: the sizes are kept in the frame after the one the resize is drawn in, so the press's own frame paints
@@ -445,8 +489,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( write, 'the bar alone, heard again' ).toHaveBeenCalledTimes(
 			3
 		);
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-3170: a focus that comes while the sizes wait for their frame is brought clear with them kept first, so the
@@ -485,8 +527,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( write ).not.toHaveBeenCalled();
 		reveal( { target: card } as unknown as FocusEvent );
 		expect( write, 'nothing waits' ).not.toHaveBeenCalled();
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-3170: a part's first press grows a bare stage as the bar changes (D-3150). Each size written is a custom
@@ -521,8 +561,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( said.indexOf( 'write' ), 'the first write' ).toBe(
 			said.lastIndexOf( 'read' ) + 1
 		);
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'measures the bar again when what the dimmed Next says over it changes size', () => {
@@ -546,7 +584,6 @@ describe( 'measuring the bar and the stage', () => {
 			'cbuild-bar__missing',
 			'cbuild__stage',
 		] );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// The auditor's third pass on M12: the limit's line comes 10 s after a press, over a card picked with Space just
@@ -632,8 +669,6 @@ describe( 'measuring the bar and the stage', () => {
 		expect( scrolled ).toHaveLength( 1 );
 		delete ( document as unknown as { activeElement?: Element } )
 			.activeElement;
-		document.documentElement.style.removeProperty( '--cbuild-bar-size' );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'measures once, and watches nothing, where the browser has no resize observer', () => {
@@ -649,29 +684,17 @@ describe( 'measuring the bar and the stage', () => {
 				'--cbuild-stage-size'
 			)
 		).toBe( '0px' );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( "measures the bar's height once the script runs", () => {
 		const root = builder();
 		vi.stubGlobal( 'ResizeObserver', undefined );
-		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
-		bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
-		bar.getBoundingClientRect = () => ( { height: 70 } ) as DOMRect;
-		Object.defineProperty( document, 'elementsFromPoint', {
-			value: () => [],
-			configurable: true,
-		} );
-		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
-			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
-		);
+		stuck( root );
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
 		const page = document.documentElement.style;
 		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '70px' );
-		page.removeProperty( '--cbuild-bar-size' );
-		page.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'watches only the bar or the stage the page has', () => {
@@ -696,7 +719,6 @@ describe( 'measuring the bar and the stage', () => {
 			expect( () => init() ).not.toThrow();
 		}
 		expect( watched ).toEqual( [ 'cbuild__stage', 'cbuild-bar' ] );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	// D-163: a theme's `overflow: hidden` around the builder would keep the bar from sticking.
@@ -722,7 +744,6 @@ describe( 'measuring the bar and the stage', () => {
 		site.style.overflowX = 'hidden';
 		actions.fit();
 		expect( site.style.overflowX ).toBe( 'clip' );
-		document.documentElement.style.removeProperty( '--cbuild-stage-size' );
 	} );
 
 	it( 'fits nothing, and throws nothing, when the screen changes where no builder was found', () => {
@@ -734,22 +755,12 @@ describe( 'measuring the bar and the stage', () => {
 		(
 			defined.definition as { callbacks: { init: () => void } }
 		 ).callbacks.init();
-		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
-		bar.getClientRects = () => [ {} ] as unknown as DOMRectList;
-		bar.getBoundingClientRect = () => ( { height: 70 } ) as DOMRect;
-		Object.defineProperty( document, 'elementsFromPoint', {
-			value: () => [],
-			configurable: true,
-		} );
-		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
-			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
-		);
+		stuck( root );
 		actions.fit();
 		expect(
 			document.documentElement.style.getPropertyValue(
 				'--cbuild-bar-size'
 			)
 		).toBe( '70px' );
-		document.documentElement.style.removeProperty( '--cbuild-bar-size' );
 	} );
 } );

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REACH } from '../../assets/src/admin/reach-event';
 import { layers, type Chosen, type Media } from '../../assets/src/admin/media';
 import {
@@ -696,8 +696,14 @@ describe( 'a field a notice names, in a closed group', () => {
 
 // Issue #23: a closed group's fields are drawn disabled, so a part with no specs adds nothing to the product's form.
 describe( 'a closed group', () => {
+	// Each test's own page, which neither the script's import nor an earlier test has listened on, so what a test
+	// names as the listener is the one that hears (ALL-L4-10).
+	let page: Document;
+	beforeEach( () => {
+		page = document.implementation.createHTMLDocument( '' );
+	} );
 	const drawn = () => {
-		document.body.innerHTML = `
+		page.body.innerHTML = `
 			<div class="cbuild-part-specs">
 				<details id="deck"><summary>Deck</summary><input id="width" disabled><select id="pattern" disabled></select></details>
 				<details id="trucks"><summary>Trucks</summary><input id="axle" disabled></details>
@@ -705,9 +711,9 @@ describe( 'a closed group', () => {
 			<details id="other"><summary>Another plugin's</summary><input id="theirs" disabled></details>`;
 	};
 	const disabled = ( id: string ) =>
-		( document.getElementById( id ) as HTMLInputElement ).disabled;
+		( page.getElementById( id ) as HTMLInputElement ).disabled;
 	const toggle = ( id: string, isOpen: boolean ) => {
-		const group = document.getElementById( id ) as HTMLDetailsElement;
+		const group = page.getElementById( id ) as HTMLDetailsElement;
 		group.open = isOpen;
 		// The browser's own event does not bubble; the script hears it on its way down.
 		group.dispatchEvent( new Event( 'toggle' ) );
@@ -715,7 +721,7 @@ describe( 'a closed group', () => {
 
 	it( 'has its fields enabled when it opens, and no other group has', () => {
 		drawn();
-		groups( document );
+		groups( page );
 		toggle( 'deck', true );
 		expect( disabled( 'width' ) ).toBe( false );
 		expect( disabled( 'pattern' ) ).toBe( false );
@@ -724,7 +730,7 @@ describe( 'a closed group', () => {
 
 	it( 'keeps them enabled when it closes again, so what was typed is still sent', () => {
 		drawn();
-		groups( document );
+		groups( page );
 		toggle( 'deck', true );
 		toggle( 'deck', false );
 		expect( disabled( 'width' ) ).toBe( false );
@@ -732,7 +738,7 @@ describe( 'a closed group', () => {
 
 	it( 'is not touched while it stays closed, and nothing outside the panel is', () => {
 		drawn();
-		groups( document );
+		groups( page );
 		toggle( 'trucks', false );
 		toggle( 'other', true );
 		expect( disabled( 'axle' ) ).toBe( true );
@@ -740,8 +746,7 @@ describe( 'a closed group', () => {
 	} );
 
 	it( 'is heard in a variation WooCommerce loads later', () => {
-		document.body.innerHTML = '';
-		groups( document );
+		groups( page );
 		drawn();
 		toggle( 'trucks', true );
 		expect( disabled( 'axle' ) ).toBe( false );
@@ -749,7 +754,7 @@ describe( 'a closed group', () => {
 
 	it( 'can be enabled directly', () => {
 		drawn();
-		enable( document.getElementById( 'trucks' ) as Element );
+		enable( page.getElementById( 'trucks' ) as Element );
 		expect( disabled( 'axle' ) ).toBe( false );
 		expect( disabled( 'width' ) ).toBe( true );
 	} );
@@ -757,7 +762,7 @@ describe( 'a closed group', () => {
 	it( 'is listened for when the script starts, with or without jQuery', () => {
 		drawn();
 		start( {
-			document,
+			document: page,
 			location: { hash: '' },
 		} as unknown as Window );
 		toggle( 'deck', true );
@@ -766,7 +771,6 @@ describe( 'a closed group', () => {
 
 	// A page no other test has started the script on, so the listener is this start's own.
 	it( 'is listened for by each start, on the page it is given', () => {
-		const page = document.implementation.createHTMLDocument( '' );
 		page.body.innerHTML =
 			'<div class="cbuild-part-specs"><details id="deck"><input id="width" disabled></details></div>';
 		const group = page.getElementById( 'deck' ) as HTMLDetailsElement;
@@ -791,12 +795,30 @@ describe( 'a closed group', () => {
 			expect.any( Function ),
 			true
 		);
-		heard.mockRestore();
 	} );
 } );
 
 // Issue #23, seen once: the page moved after the jump, and the focused summary ended up above the viewport.
 describe( 'what was scrolled to', () => {
+	/**
+	 * The screen, with one element above the window, and the frames it waits on held to run by hand.
+	 *
+	 * @param id The element's id.
+	 */
+	const above = ( id: string ) => {
+		screen();
+		const frames: Array< () => void > = [];
+		const shown = document.getElementById( id ) as HTMLElement;
+		shown.getBoundingClientRect = () =>
+			( { top: -300, bottom: -270 } ) as DOMRect;
+		vi.spyOn(
+			document.defaultView as Window,
+			'requestAnimationFrame'
+		).mockImplementation( ( run: FrameRequestCallback ) =>
+			frames.push( () => run( 0 ) )
+		);
+		return { frames, shown };
+	};
 	const view = ( height: number ) => {
 		const frames: Array< () => void > = [];
 		return {
@@ -843,20 +865,9 @@ describe( 'what was scrolled to', () => {
 	} );
 
 	it( 'is the field, when the address names one', () => {
-		screen();
-		const frames: Array< () => void > = [];
-		const own = document.getElementById(
-			'cbuild-spec-deck-width'
-		) as HTMLElement;
-		own.getBoundingClientRect = () =>
-			( { top: -300, bottom: -270 } ) as DOMRect;
-		const win = document.defaultView as Window;
-		const real = win.requestAnimationFrame;
-		win.requestAnimationFrame = ( run: FrameRequestCallback ) =>
-			frames.push( () => run( 0 ) );
+		const { frames, shown: own } = above( 'cbuild-spec-deck-width' );
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-deck-width', $ );
-		win.requestAnimationFrame = real;
 		scrolled.length = 0;
 		frames[ 0 ]?.();
 		expect( scrolled ).toEqual( [ [ own, { block: 'center' } ] ] );
@@ -870,20 +881,11 @@ describe( 'what was scrolled to', () => {
 	} );
 
 	it( 'is the control focus moved to, when the address names the panel', () => {
-		screen();
-		const frames: Array< () => void > = [];
-		const first = document.getElementById( 'panel-first' ) as HTMLElement;
-		first.getBoundingClientRect = () =>
-			( { top: -300, bottom: -270 } ) as DOMRect;
-		const win = document.defaultView as Window;
-		const real = win.requestAnimationFrame;
-		win.requestAnimationFrame = ( run: FrameRequestCallback ) =>
-			frames.push( () => run( 0 ) );
+		const { frames, shown: first } = above( 'panel-first' );
 		const { $ } = jQuery();
 		open( document, '#cbuild_part_specs', $ );
 		scrolled.length = 0;
 		frames[ 0 ]?.();
-		win.requestAnimationFrame = real;
 		expect( scrolled ).toEqual( [ [ first, { block: 'center' } ] ] );
 	} );
 } );
@@ -1259,6 +1261,28 @@ describe( 'the Picture card', () => {
 } );
 
 describe( 'the admin kit', () => {
+	// The listeners a test puts on the page for the address handed on, taken off after it (ALL-L4-10).
+	let listening: AbortController;
+	beforeEach( () => {
+		listening = new AbortController();
+	} );
+	afterEach( () => {
+		listening.abort();
+	} );
+
+	/**
+	 * Each field handed on as the one the address names, heard on the page until the test ends.
+	 */
+	const reached = (): Element[] => {
+		const handed: Element[] = [];
+		document.addEventListener(
+			REACH,
+			( event ) => handed.push( event.target as Element ),
+			{ signal: listening.signal }
+		);
+		return handed;
+	};
+
 	// A window of its own, whose document is a copy of the page, with frames run at once: each loads the kit once.
 	function host(): Window {
 		const page = document.implementation.createHTMLDocument( '' );
@@ -1405,10 +1429,7 @@ describe( 'the admin kit', () => {
 	it( 'is handed a field the address names that it stands in front of, once drawn', async () => {
 		drawn();
 		const seen = clicks();
-		const handed: Element[] = [];
-		document.addEventListener( REACH, ( event ) =>
-			handed.push( event.target as Element )
-		);
+		const handed = reached();
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-deck-length', $, () =>
 			Promise.resolve( true )
@@ -1428,10 +1449,7 @@ describe( 'the admin kit', () => {
 				'afterbegin',
 				'<div class="cbuild-form__app"><input id="cbuild-spec-layer"></div>'
 			);
-		const handed: Element[] = [];
-		document.addEventListener( REACH, ( event ) =>
-			handed.push( event.target as Element )
-		);
+		const handed = reached();
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-layer', $, () =>
 			Promise.resolve( true )
@@ -1454,25 +1472,35 @@ describe( 'the admin kit', () => {
 		const app = document.querySelector( '.cbuild-form__app' )!;
 		const drawnLater = app.innerHTML;
 		app.innerHTML = '';
+		// Frames run by hand, so the wait is counted in frames and not in a real time (ALL-L4-6).
+		const frames: FrameRequestCallback[] = [];
+		vi.spyOn( window, 'requestAnimationFrame' ).mockImplementation(
+			( run: FrameRequestCallback ) => frames.push( run )
+		);
+		const flush = (): void =>
+			frames.splice( 0 ).forEach( ( run ) => run( 0 ) );
 		const { $ } = jQuery();
 		open( document, '#cbuild_part_specs', $, () =>
 			Promise.resolve( true )
 		);
 		// The kit draws its cards some frames after its script loads. Until then nothing is focused: the server's own
 		// control is hidden behind the kit, and is not taken in its place (ALL-L-5, D-2956).
-		await new Promise( ( done ) => setTimeout( done, 60 ) );
+		await vi.waitFor( () => expect( frames.length ).toBeGreaterThan( 0 ) );
+		for ( let frame = 0; frame < 5; frame++ ) {
+			flush();
+			await Promise.resolve();
+		}
+		expect( frames, 'still waiting for the cards' ).not.toHaveLength( 0 );
 		expect( focus() ).toBe( document.body );
 		app.innerHTML = drawnLater;
+		flush();
 		await vi.waitFor( () => expect( focus()?.id ).toBe( 'heading-deck' ) );
 	} );
 
 	it( "that did not load leaves the field to the server's control, as before", async () => {
 		drawn();
 		const { $ } = jQuery();
-		const handed: Element[] = [];
-		document.addEventListener( REACH, ( event ) =>
-			handed.push( event.target as Element )
-		);
+		const handed = reached();
 		open( document, '#cbuild-spec-deck-length', $, () =>
 			Promise.resolve( false )
 		);
@@ -1583,10 +1611,7 @@ describe( 'the admin kit', () => {
 		vi.stubGlobal( 'requestAnimationFrame', ( run: FrameRequestCallback ) =>
 			frames.push( run )
 		);
-		const handed: Element[] = [];
-		document.addEventListener( REACH, ( event ) =>
-			handed.push( event.target as Element )
-		);
+		const handed = reached();
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-deck-length', $, () =>
 			Promise.resolve( true )

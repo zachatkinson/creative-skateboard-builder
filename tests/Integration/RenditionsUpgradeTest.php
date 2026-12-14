@@ -13,7 +13,10 @@ use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
+use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
+use CreativeBranding\SkateboardBuilder\Service\RenditionBatch;
+use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
@@ -61,7 +64,7 @@ final class RenditionsUpgradeTest extends CartTestCase {
 				$copy->update_meta_data( Options::META_LAYER, (string) $image );
 				$copy->save();
 				wp_set_object_terms( $copy->get_id(), $category, 'product_cat' );
-				$this->service( \CreativeBranding\SkateboardBuilder\Service\SpecIndexer::class )->index( $copy->get_id() );
+				$this->service( SpecIndexer::class )->index( $copy->get_id() );
 			}
 		};
 		$asked    = function () use ( $wpdb ): array {
@@ -86,7 +89,7 @@ final class RenditionsUpgradeTest extends CartTestCase {
 				return $query;
 			};
 			add_filter( 'woocommerce_product_data_store_cpt_get_products_query', $load );
-			$this->service( \CreativeBranding\SkateboardBuilder\Service\LayerNeeds::class )->of( ...$parts );
+			$this->service( LayerNeeds::class )->of( ...$parts );
 			remove_filter( 'woocommerce_product_data_store_cpt_get_products_query', $load );
 			$counts[] = $loads;
 			// The renditions' update step reads two parts a run here, the deck and the trucks: only those are loaded, as
@@ -98,7 +101,7 @@ final class RenditionsUpgradeTest extends CartTestCase {
 				return $posts;
 			};
 			add_filter( 'posts_results', $spy );
-			$run = $this->service( \CreativeBranding\SkateboardBuilder\Service\RenditionBatch::class )->after( 0, 2 );
+			$run = $this->service( RenditionBatch::class )->after( 0, 2 );
 			remove_filter( 'posts_results', $spy );
 			as_unschedule_all_actions( Options::JOB_INDEX_PART, array(), Options::QUEUE_GROUP );
 			return array( ...$counts, $run['queued'], $read );

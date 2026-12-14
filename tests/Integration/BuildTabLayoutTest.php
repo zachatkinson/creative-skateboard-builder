@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuildTabCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 /**
  * Spec, The picture and Layout: the layer order, where the trucks sit and the wheelbase's range, the stage's side,
@@ -40,7 +40,7 @@ final class BuildTabLayoutTest extends BuildTabCase {
 	 * the kit needs to move." D-192.
 	 */
 	public function test_the_picture_section_sets_the_layer_order_and_where_the_trucks_sit_on_a_deck_with_no_wheelbase(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertStringContainsString( 'id="cbuild-kit-picture"', $panel );
@@ -87,7 +87,7 @@ final class BuildTabLayoutTest extends BuildTabCase {
 
 	// Spec (configurator): Settings (D-255): the Build tab's Layout section, kept in `_cbuild_layout`.
 	public function test_the_layout_section_sets_the_stage_side_the_board_size_and_the_search(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertStringContainsString( 'id="cbuild-kit-layout"', $panel );
@@ -119,7 +119,7 @@ final class BuildTabLayoutTest extends BuildTabCase {
 	// block, the kit's own page first and chosen on a kit saved before 1.2.0. Only a page it lists is saved; one that
 	// has since been taken down is shown as not in use, and kept while the owner leaves it.
 	public function test_the_builder_page_lists_the_pages_that_hold_the_kits_block_and_saves_only_one_of_them(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit     = KitFactory::kit();
 		$other   = KitFactory::kit( 'Cruiser complete' );
 		$listed  = $this->builderPage( $kit->get_id() );
@@ -190,7 +190,7 @@ final class BuildTabLayoutTest extends BuildTabCase {
 	}
 
 	public function test_a_wheelbase_outside_what_a_deck_has_is_not_saved_and_the_notice_says_the_range(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$kit                          = KitFactory::kit();
 		$sent                         = self::form();
 		$sent['picture']['wheelbase'] = '25';

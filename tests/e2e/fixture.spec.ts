@@ -40,6 +40,7 @@ test( 'the fixture takes off what a stopped run left on its kits, its parts and 
 		pack: false,
 		unlisted: '',
 		smoke: '',
+		parts: [ 'Smoke test deck', '60', 'publish', '30' ],
 	};
 	// Whatever the read finds, the fixture runs again, so a failure here leaves the site as the tests expect it.
 	try {
@@ -61,6 +62,7 @@ test( 'the fixture takes off what a stopped run left on its kits, its parts and 
 			pack: true,
 			unlisted: 'yes',
 			smoke: { deck_width: '9.0000' },
+			parts: [ 'Smoke test deck renamed', '61', 'draft', '31' ],
 		} );
 	} finally {
 		// As the global setup runs it.

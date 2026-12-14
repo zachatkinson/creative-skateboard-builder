@@ -1,4 +1,5 @@
 import { test, expect, Page, answered } from './support/test';
+import { tieToMissingChart } from './support/spec-table';
 import { core } from './support/admin-kit/core-words';
 import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
@@ -148,17 +149,7 @@ test.describe( "The admin kit's tables fit their box", () => {
 	test( "the Catalogue check's findings, an import's check and the spec tables, at 1,440 and 390 pixels", async ( {
 		page,
 	} ) => {
-		const deck = wp( `wc product list --sku=${ SKU } --field=id --user=1` );
-		wp(
-			`post meta update ${ deck } _cbuild_spec_table '{"table":999999,"size":"1"}' --format=json`
-		);
-		try {
-			await login( page );
-			await page.goto( CHECK );
-			await answered( page, () =>
-				page.getByRole( 'button', { name: /^Run the check/ } ).click()
-			);
-			await expect( page.getByRole( 'status' ) ).toBeVisible();
+		await withFinding( page, async () => {
 			// The findings are kept until the next run, so each width draws them (D-790).
 			await fitsAtEachWidth( page, CHECK, 1 );
 
@@ -205,9 +196,7 @@ test.describe( "The admin kit's tables fit their box", () => {
 				.getByRole( 'link', { name: 'Independent', exact: true } )
 				.getAttribute( 'href' );
 			await fitsAtEachWidth( page, chart!, 1 );
-		} finally {
-			wp( `eval "delete_post_meta( ${ deck }, '_cbuild_spec_table' );"` );
-		}
+		} );
 	} );
 
 	// The M15 walkthrough's #8 (D-793): the modal showed a range's presets over a calendar always open, and widened
@@ -523,9 +512,7 @@ async function looksAsCore(
  */
 async function withFinding( page: Page, body: () => Promise< void > ) {
 	const deck = wp( `wc product list --sku=${ SKU } --field=id --user=1` );
-	wp(
-		`post meta update ${ deck } _cbuild_spec_table '{"table":999999,"size":"1"}' --format=json`
-	);
+	tieToMissingChart( deck );
 	try {
 		await login( page );
 		await page.goto( CHECK );

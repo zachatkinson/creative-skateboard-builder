@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
 use WP_Locale_Switcher;
+use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 
 /**
  * Spec, French and other languages: the answer, the picture's description and the status in the language asked
@@ -21,6 +21,8 @@ use WP_Locale_Switcher;
  */
 final class StateRouteWordsTest extends StateRouteCase {
 
+	// Spec review of milestone 7, should-fix: the picture's written description had no test in French. Spec, The
+	// picture: "a written description of the build"; Internationalisation: no sentence is built by joining words.
 	public function test_the_pictures_description_and_the_status_after_it_are_in_the_language_asked_for(): void {
 		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
 		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();

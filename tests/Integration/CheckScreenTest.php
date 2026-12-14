@@ -33,7 +33,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	use \CreativeBranding\SkateboardBuilder\Tests\Support\DrawsTheCheckScreen;
 
 	public function test_the_check_is_the_pages_third_tab_and_runs_only_when_asked(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$_GET['tab'] = 'check';
 		ob_start();
 		$this->service( BuilderHooks::class )->render();
@@ -60,7 +60,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	public function test_the_last_runs_findings_stay_until_the_next_run_and_say_when_the_catalogue_changed(): void {
 		$kits = new InMemoryKits();
 		$kits->add( 5, KitDocuments::kit(), array( 'deck' => array( Builds::deck( '8.0', 11 ) ) ), 'Complete & co' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$screen = fn(): CheckScreen => ( new CheckScreen( $this->checkOf( $kits ), $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock( 1795946520 ) ) )->withRuns( $this->service( CheckRuns::class ) );
 		$first  = self::drawn( $screen() );
 		self::assertStringContainsString( 'value="Run the check"', $first );
@@ -106,7 +106,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	public function test_a_copy_built_with_the_constructor_of_1_4_0_keeps_and_shows_no_last_run(): void {
 		$kits = new InMemoryKits();
 		$kits->add( 5, KitDocuments::kit(), array( 'deck' => array( Builds::deck( '8.0', 11 ) ) ), 'Complete & co' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$runs = $this->service( CheckRuns::class );
 		$runs->keep( 1795946520, array( array( 'code' => CatalogueCheck::SLOT_EMPTY, 'part' => 0, 'kit' => 5, 'slot' => 'risers', 'spec' => '', 'values' => array() ) ) );
 		$before = new CheckScreen( $this->checkOf( $kits ), $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock( 1795950000 ) );
@@ -160,7 +160,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 	// The release audit's ALL-A-6 (D-3025): the page asks for a finding's row for its list and again for the kit's table,
 	// and each asking read the part and its links anew.
 	public function test_a_findings_row_is_built_once_however_often_it_is_asked_for(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$part = new \WC_Product_Simple();
 		$part->set_name( 'Deck once' );
 		$part->save();
