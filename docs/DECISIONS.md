@@ -1906,6 +1906,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3163 · 1.10.0 ships with the audit's open findings first in M21, and CI's runner judges the print budgets · 2026-12-14](#d-3163--1100-ships-with-the-audits-open-findings-first-in-m21-and-cis-runner-judges-the-print-budgets--2026-12-14)
 - [D-3164 · StrykerJS's sandbox carries the art's styles fixture its unit test reads · 2026-12-14](#d-3164--strykerjss-sandbox-carries-the-arts-styles-fixture-its-unit-test-reads--2026-12-14)
 - [D-3170 · The bar's and the stage's sizes are read together and kept in the frame after a press · 2026-12-13](#d-3170--the-bars-and-the-stages-sizes-are-read-together-and-kept-in-the-frame-after-a-press--2026-12-13)
+- [D-3171 · The graphic's resolution bands: sharp from 200, confirmed from 100, and a floor the shop sets · 2026-12-14](#d-3171--the-graphics-resolution-bands-sharp-from-200-confirmed-from-100-and-a-floor-the-shop-sets--2026-12-14)
+- [D-3172 · A moved graphic is kept covering the deck, not its middle on the bleed · 2026-12-14](#d-3172--a-moved-graphic-is-kept-covering-the-deck-not-its-middle-on-the-bleed--2026-12-14)
+- [D-3173 · The bar's and the stage's sizes are registered with inherits: false · 2026-12-14](#d-3173--the-bars-and-the-stages-sizes-are-registered-with-inherits-false--2026-12-14)
+- [D-3174 · Dependabot's css-what alert is met by an override, or dismissed with its reason · 2026-12-14](#d-3174--dependabots-css-what-alert-is-met-by-an-override-or-dismissed-with-its-reason--2026-12-14)
+- [D-3175 · Milestone 21 is the graphic's polish and 1.10.0's open findings; the owner's UX list is milestone 22 · 2026-12-14](#d-3175--milestone-21-is-the-graphics-polish-and-1100s-open-findings-the-owners-ux-list-is-milestone-22--2026-12-14)
 
 ## The decisions
 
@@ -26710,5 +26715,60 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Measured.** chromium-phone, the speed gate, 15 runs a side, base 86da5a1b and this change alternating in blocks of five on lane 2's site, the machine shared with two other lanes (load about 6). The moment's own number, the longest interaction, which for the deck counts the width's press before the pick: deck median 112 ms, worst 136, against 96 and 144; Next median 64, worst 80, against 32 and 40. The deck's pick alone, read from the test's interactions with a local probe that was not committed: median 112, worst 136, against 56 and 64. The deck's moment is now set by the width's press, which resizes neither the bar nor the stage and which this does not change (median 96 on both sides). In an earlier block of 15 a side, under heavier load (6 to 9), the base failed the 200 ms limit three times (272, 256 and 232 ms, each the width's press) and this change, without the two cases kept at once, none.
 
 **Tests.** Red on 86da5a1b, `store.test.ts` "measures the bar and the stage again whenever either changes size, and only the one that did", "keeps the sizes in the next frame, once for every resize heard before it" and "reads the bar and the stage before it writes either, when both change size at once": "observers made: expected 2 to be 1". With the observers merged but writing at once: "nothing in the frame the resize is drawn in: expected "setProperty" to not be called at all, but actually been called 2 times". Breaks: the stage read after the bar's write, "the first write: expected 4 to be 9"; `reveal()` not keeping the sizes that wait, "keeps the sizes waiting for their frame before it brings the control focus comes to clear": "expected [ '' ] to deeply equal [ '80px' ]"; the D-383 test with the control brought clear only in the frame after: "expected [] to deeply equal [ '{"block":"nearest"}' ]". A first form that brought the control clear a frame later failed builder.spec.ts's #251 test ("moves on with a Next pressed before the pick's answer moved it and let go after") six times in nine on the three Chromium widths, the base none: the test scrolls to the page's foot after the pick, and the late scroll took the page back to the card in focus before the press; and "never covers the control in focus, with what the dimmed Next says shown over the bar" once under load ("cbuild-card__control 605.921875 > 567.625"). Both cases above keep the sizes at once now, and both tests pass: the #251 test nine of nine, the focus set below green. Browser: "a first deck’s answer a second late moves nothing on {kadence,storefront,twentytwentyfive}, the stage in view" and "a pick’s answer a second late moves nothing on the page" on chromium-tablet, -phone and -desktop, three times each, 36 of 36; the focus, Next and late-answer tests of builder.spec.ts, graphic-editor.spec.ts and focus.spec.ts on chromium-phone and -tablet, 111 passed, 8 skipped.
+
+**Status:** Accepted.
+
+### D-3171 · The graphic's resolution bands: sharp from 200, confirmed from 100, and a floor the shop sets · 2026-12-14
+
+**Context.** #323. Since 1.9.0 the editor's bands are 300 DPI and up sharp, 150 to 299 "may print soft", and under 150 refused (`Domain\Graphic\PrintBand`, D-2079). A deck is about 1 to 3.75, so Fill to edges prints only the strip of a photo its length covers: a filled 12 MP phone photo reads about 123 DPI and is refused. The owner tried it on the demo: a poster of about 3,030 by 4,290 px, filled, read 131 DPI and was refused. The research of 12 and 13 December (`~/web-projects/deck-dpi-research.md`, 16 companies, 48 sources) found no custom deck seller whose own page refuses an order for resolution, none stating a minimum above 150, one printing every deck from a 200 DPI file, and HP, SAIC and Gelato putting 100 to 200 at the distance a deck is seen from. The owner, 14 December 2026.
+
+**Decision.**
+
+- 200 DPI and up prints sharp, with no warning.
+- 100 to 199 may be ordered once the shopper confirms that it may print a little soft: a confirmation at the proof beside the two there (D-2204), checked by the server, shown only in this band.
+- Under the floor it is refused. The floor is a shop setting, 100 by default, never above the sharp line.
+- The advice offers what a shopper can do with the image they have: fit the whole picture (Fit to deck) or make it a little smaller. It no longer says "upload a larger image", which a shopper rarely has.
+- The print file's resolution stays 300 by default (`graphic_print_dpi`).
+
+This amends D-2079's lines and the spec's The editor (A2) and A3's confirmations. The setting's key, range and the confirmation's field are named in M21's plan and recorded when built.
+
+**Status:** Accepted.
+
+### D-3172 · A moved graphic is kept covering the deck, not its middle on the bleed · 2026-12-14
+
+**Context.** #343, seen by the owner on the demo in Safari on 1.10.0: a poster-shaped graphic turned 90° and made larger cannot be dragged so its title sits on the deck. The editor follows the drag, then jumps back, and the 3D board shows the picture's middle. `Placement::within()` (src/Domain/Graphic/Placement.php:100) holds the graphic's middle inside the bleed, so the part of a large or turned picture far from its middle can never reach the deck. The owner, 14 December 2026.
+
+**Decision.** The server keeps a moved graphic covering the deck in place of holding its middle on the bleed: where the placed and turned graphic can cover the bleed, it may be moved anywhere it still does; where it can't (smaller than the deck that way), the edge it leaves bare is said by the blank-edge warning the editor already gives. Width and turn are held as now. The editor, the proof, the print file and the 3D board draw the placement the server keeps. The test is a real pointer drag and release of a large graphic turned 90°, so its far end covers the deck, with no jump back. This amends D-2380 where it relies on the middle's hold.
+
+**Status:** Accepted.
+
+### D-3173 · The bar's and the stage's sizes are registered with inherits: false · 2026-12-14
+
+**Context.** #338, the press-cost handback's flag 2 and D-3170's "Not chosen". `--cbuild-bar-size` and `--cbuild-stage-size` are written on the page's root, which every element inherits, so each write restyles the whole page. Both are public (docs/HOOKS.md); a theme may read the stage's size below the root. The owner, 14 December 2026: register them.
+
+**Decision.** Both are registered with `@property` and `inherits: false`, so a write restyles the root alone. What reads them below the root, the plugin's own `--cbuild-graphic-room` among them, is changed to read them where they are set. HOOKS.md and the changelog say it as a change to what a theme reads: from 1.11.0 a theme reads the two on the root, not inherited. This replaces D-3170's "Not chosen" on this point.
+
+**Status:** Accepted.
+
+### D-3174 · Dependabot's css-what alert is met by an override, or dismissed with its reason · 2026-12-14
+
+**Context.** Dependabot alert 17: css-what before 8.1.0, reached only in development through `@wordpress/scripts` 37.2.0, `@svgr/webpack` 8.1.0, `@svgr/plugin-svgo` 8.1.0, `svgo` 3.3.5 and `css-select` 5.2.2 (`npm ls css-what`: 6.2.2). Nothing the plugin ships carries it. The owner, 14 December 2026.
+
+**Decision.** An early item of M21: an npm `overrides` pin of css-what to 8.1, proven by the build, the budget and the JavaScript tests. If svgo breaks on it, the alert is dismissed as vulnerable code not used, with that reason, and the override is not kept.
+
+**Status:** Accepted.
+
+### D-3175 · Milestone 21 is the graphic's polish and 1.10.0's open findings; the owner's UX list is milestone 22 · 2026-12-14
+
+**Context.** D-3163 put the 1.10.0 audit's open findings first in M21. The roadmap's row "21 and on" (D-2774) had M21 take the owner's own UX list and Cowork's reviews. The owner, 14 December 2026, gave the overnight authority, then changed the scope at about 4:15.
+
+**Decision.**
+
+- M21 releases as 1.11.0. It holds the 27 issues of its GitHub milestone, the audit's open findings first (#325, #326, #327, #328, #329), the answers in D-3171 to D-3174, and Cowork's review of 1.10.0, which folds in as it arrives.
+- The owner's own UX tweaks are not in M21. They get milestone 22 of their own.
+- Overnight, Claude Code plans and builds M21. No merge and no tag until Cowork's 1.10.0 review is in and its findings are fixed; then merge and tag `v1.11.0` on a full green CI.
+- The roadmap's row is split to say so when M21's wave 0 lands.
+
+This amends D-2774's row for 21.
 
 **Status:** Accepted.
