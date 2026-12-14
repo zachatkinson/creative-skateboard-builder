@@ -13,7 +13,11 @@ use Automattic\WooCommerce\Utilities\OrderUtil;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Adapter\GraphicPosts;
+use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
+use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewBox;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewHooks;
@@ -22,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -313,6 +318,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		foreach ( array( 'a gateway that refunds' => array( 'cbuild_refunding', true ), 'an order not paid' => array( 'cheque', false ) ) as $case => [ $gateway, $paid ] ) {
 			$this->ordered( $gateway, false, $paid );
 			$this->sent( 'refuse', 1 );
+			self::assertNotContains( $this->order->get_id(), self::holders(), $case . ': the refusal lets the graphic go' );
 			self::assertStringNotContainsString( 'value="paid_back"', $this->box(), $case );
 			self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_payback_missing', $this->sent( 'paid_back' ), $case );
 		}
@@ -660,6 +666,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			self::assertSame( 9, wc_get_product( $deck )?->get_stock_quantity(), $case . ': the order took one' );
 			$this->sent( 'refuse', 1 );
 			self::assertSame( 'refused', $this->review()['state'], $case );
+			self::assertNotContains( $this->order->get_id(), self::holders(), $case . ': the refusal lets the graphic go' );
 			self::assertSame( 10, wc_get_product( $deck )?->get_stock_quantity(), $case . ': the blank is back on the shelf' );
 			self::assertContains( 'Item #' . $deck . ' stock increased from 9 to 10.', $this->notes( false ), $case . ': noted for staff' );
 			$item = wc_get_order( $this->order->get_id() )?->get_item( $this->item );
@@ -900,6 +907,26 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		if ( null === $this->service( GraphicStore::class )->find( self::TOKEN ) ) {
 			$this->service( GraphicStore::class )->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 1000, new DateTimeImmutable( '2026-12-06 12:00:00' ), $order->get_id() ) );
 		}
+		// Each order holds the graphic, as checkout's hook has it hold it: a second order in a test made its line name a
+		// graphic only the first held, so a refusal's release on it was never seen (the 1.11.0 audit's ALL-L-6).
+		// Read again, as checkout's hook reads the order it is handed: the line's meta saved above is in it.
+		$this->service( GraphicOrderHooks::class )->hold( wc_get_order( $order->get_id() ) );
+		self::assertContains( $order->get_id(), self::holders(), 'the order holds its graphic' );
+	}
+
+	/**
+	 * The orders that hold the graphic, as kept on its post.
+	 *
+	 * @return list<int>
+	 */
+	private static function holders(): array {
+		$posts = GraphicPosts::found( array( 'name' => self::TOKEN ) );
+		self::assertCount( 1, $posts );
+		wp_cache_delete( $posts[0]->ID, 'post_meta' );
+		$meta = get_post_meta( $posts[0]->ID, GraphicKeys::META, true );
+		self::assertIsArray( $meta );
+		// By the one rule the plugin reads them by: the list, or the first order alone where none is listed.
+		return HoldingOrders::from( is_array( $meta['orders'] ?? null ) ? array_map( 'intval', array_values( $meta['orders'] ) ) : array(), (int) ( $meta['order'] ?? 0 ) );
 	}
 
 	/**
