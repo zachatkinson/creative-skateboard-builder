@@ -51,7 +51,7 @@ final class Renditions {
 		}
 		$sizes = array();
 		foreach ( self::HALVES as $halves ) {
-			$size = self::fitted( self::pixels( $box[0], $halves ), self::pixels( $box[1], $halves ), $width, $height );
+			$size = self::fitted( PixelsAt::of( $box[0], $halves ), PixelsAt::of( $box[1], $halves ), $width, $height );
 			if ( array() === $sizes || $sizes[ count( $sizes ) - 1 ] !== $size ) {
 				$sizes[] = $size;
 			}
@@ -88,15 +88,5 @@ final class Renditions {
 	private static function fitted( int $across, int $along, int $width, int $height ): array {
 		$fit = BoxFit::into( $across, $along, $width, $height );
 		return array( min( $width, $fit[0] ), min( $height, $fit[1] ) );
-	}
-
-	/**
-	 * A length's pixels at a density, rounded up.
-	 *
-	 * @param int $length Ten-thousandths of a millimetre.
-	 * @param int $halves Half pixels to the millimetre.
-	 */
-	private static function pixels( int $length, int $halves ): int {
-		return (int) ceil( $length * $halves / 20000 );
 	}
 }

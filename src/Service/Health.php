@@ -29,32 +29,32 @@ final class Health {
 	/**
 	 * How bad: Site Health's own three words.
 	 */
-	public const GOOD        = 'good';
-	public const RECOMMENDED = 'recommended';
-	public const CRITICAL    = 'critical';
+	public const string GOOD        = 'good';
+	public const string RECOMMENDED = 'recommended';
+	public const string CRITICAL    = 'critical';
 
 	/**
 	 * What the index's test finds.
 	 */
-	public const INDEX_CURRENT  = 'index_current';
-	public const INDEX_BUILDING = 'index_building';
-	public const INDEX_STALLED  = 'index_stalled';
-	public const INDEX_FAILED   = 'index_failed';
+	public const string INDEX_CURRENT  = 'index_current';
+	public const string INDEX_BUILDING = 'index_building';
+	public const string INDEX_STALLED  = 'index_stalled';
+	public const string INDEX_FAILED   = 'index_failed';
 
 	/**
 	 * What the jobs' test finds.
 	 */
-	public const JOBS_FINE      = 'jobs_fine';
-	public const JOBS_FAILED    = 'jobs_failed';
-	public const IMPORT_FAILED  = 'import_failed';
-	public const IMPORT_STALLED = 'import_stalled';
+	public const string JOBS_FINE      = 'jobs_fine';
+	public const string JOBS_FAILED    = 'jobs_failed';
+	public const string IMPORT_FAILED  = 'import_failed';
+	public const string IMPORT_STALLED = 'import_stalled';
 
 	/**
 	 * What the Catalogue check's verdict can say.
 	 */
-	public const CHECK_CLEAR  = 'check_clear';
-	public const CHECK_FOUND  = 'check_found';
-	public const CHECK_LAYERS = 'check_layers';
+	public const string CHECK_CLEAR  = 'check_clear';
+	public const string CHECK_FOUND  = 'check_found';
+	public const string CHECK_LAYERS = 'check_layers';
 
 	/**
 	 * Constructor.

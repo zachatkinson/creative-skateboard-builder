@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Admin\IdList;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -279,5 +280,30 @@ final class FindingSentenceTest extends TestCase {
 				)
 			)
 		);
+	}
+
+	/**
+	 * The 1.11.0 release audit's ALL-A-3 (D-3311): the fit engine's problem codes have one home, `Problem`. The Catalogue
+	 * check's preset sentences and links key by its cases' values, so a renamed value fails here, not as the wrong
+	 * sentence and link on the page.
+	 */
+	public function test_no_admin_file_writes_a_fit_problems_code_of_its_own(): void {
+		$copies = array();
+		$root   = __DIR__ . '/../../../../src/Admin';
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$source = (string) file_get_contents( (string) $file );
+			foreach ( Problem::cases() as $problem ) {
+				if ( str_contains( $source, "'" . $problem->value . "'" ) ) {
+					$copies[] = substr( (string) $file, strlen( $root ) + 1 ) . ': ' . $problem->value;
+				}
+			}
+		}
+		self::assertSame( array(), $copies, 'read it as Problem::' . 'Case->value' );
+	}
+
+	public function test_a_preset_sold_out_or_out_of_its_slot_is_said_by_its_problem(): void {
+		foreach ( array( Problem::PartNotInSlot->value => 'is not one of that slot\'s parts now', Problem::PartSoldOut->value => 'it is sold out' ) as $problem => $words ) {
+			self::assertStringContainsString( $words, FindingSentence::of( new CheckFinding( CatalogueCheck::PRESET, 12, 3, 'deck', '', array( 'problem' => $problem, 'preset' => 'Street' ) ) ) );
+		}
 	}
 }

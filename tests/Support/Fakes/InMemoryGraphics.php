@@ -382,7 +382,15 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 		$this->records[ $graphic->token ] = $graphic;
 	}
 
+	/**
+	 * Each token find() was asked for, in order (the 1.11.0 audit's ALL-C-16).
+	 *
+	 * @var list<string>
+	 */
+	public array $finds = array();
+
 	public function find( string $token ): ?Graphic {
+		$this->finds[] = $token;
 		return $this->records[ $token ] ?? null;
 	}
 

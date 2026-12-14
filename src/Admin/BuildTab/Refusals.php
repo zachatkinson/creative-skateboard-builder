@@ -281,6 +281,8 @@ final class Refusals {
 			+ array(
 				'name'              => ControlLabels::preset( 'name' ),
 				'description'       => ControlLabels::preset( 'description' ),
+				// A preset's photo, as its field is labelled (the 1.11.0 audit's ALL-A-13, D-3320).
+				'image'             => ControlLabels::preset( 'photo' ),
 				'show_presets'      => ControlLabels::preset( 'show_presets' ),
 				'wheelbase'         => ControlLabels::picture( 'wheelbase' ),
 				'builder_page'      => ControlLabels::page(),

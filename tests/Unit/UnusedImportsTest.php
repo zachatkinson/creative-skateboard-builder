@@ -35,20 +35,39 @@ final class UnusedImportsTest extends TestCase {
 	 * docblock that names an import uses it.
 	 */
 	public function test_each_imported_class_is_named_in_its_file(): void {
+		self::assertSame( self::HELD, self::unused( '(?!function |const )', static fn( string $short ): string => '/(?<![\w$\\\\])' . $short . '(?!\w)/' ) );
+	}
+
+	/**
+	 * The 1.11.0 audit's ALL-B-9 (D-3325): the pattern above skips `use function`, so seven imported functions nothing
+	 * called passed. A function import whose name is called nowhere else in the file fails.
+	 */
+	public function test_each_imported_function_is_called_in_its_file(): void {
+		self::assertSame( array(), self::unused( 'function ', static fn( string $short ): string => '/(?<![\w$\\\\>:])' . $short . '\s*\(/' ) );
+	}
+
+	/**
+	 * Each import of a kind that its file names nowhere else, as `file: name`.
+	 *
+	 * @param string                   $kind  What follows `use ` for the kind: a lookahead for classes, `function ` for functions.
+	 * @param \Closure(string): string $named The pattern that finds a use of the short name in the rest of the file.
+	 * @return list<string>
+	 */
+	private static function unused( string $kind, \Closure $named ): array {
 		$unused = array();
 		foreach ( array( 'src', 'templates', 'tests' ) as $folder ) {
 			foreach ( SourceCode::files( $folder ) as $name ) {
 				$code = (string) file_get_contents( SourceCode::path( $name ) );
-				preg_match_all( '/^use (?!function |const )[\w\\\\]*?(\w+)(?: as (\w+))?;$/m', $code, $imports, PREG_SET_ORDER );
+				preg_match_all( '/^use ' . $kind . '[\w\\\\]*?(\w+)(?: as (\w+))?;$/m', $code, $imports, PREG_SET_ORDER );
 				$rest = (string) preg_replace( '/^use [^;]+;$/m', '', $code );
 				foreach ( $imports as $import ) {
 					$short = $import[2] ?? $import[1];
-					if ( 1 !== preg_match( '/(?<![\w$\\\\])' . $short . '(?!\w)/', $rest ) ) {
+					if ( 1 !== preg_match( $named( $short ), $rest ) ) {
 						$unused[] = $name . ': ' . $short;
 					}
 				}
 			}
 		}
-		self::assertSame( self::HELD, $unused );
+		return $unused;
 	}
 }

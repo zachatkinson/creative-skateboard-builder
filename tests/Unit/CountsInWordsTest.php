@@ -12,11 +12,15 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Adapter\PixelCap;
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards as SettingsCards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\PackFaces;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
@@ -70,6 +74,7 @@ final class CountsInWordsTest extends TestCase {
 		yield from self::measures();
 		yield from self::counts();
 		yield from self::printing();
+		yield from self::limits();
 	}
 
 	/**
@@ -141,6 +146,44 @@ final class CountsInWordsTest extends TestCase {
 		}
 		yield 'the bleed\'s note' => array( $file, 'From 0 to 0.5, with up to three decimals.', 500, PrintSettings::BLEED_MOST );
 		yield 'the bleed refused' => array( $file, 'Type the bleed in inches, from 0 to 0.5, with up to three decimals', 500, PrintSettings::BLEED_MOST );
+	}
+
+	/**
+	 * The 1.11.0 release audit's ALL-A-1 (D-3310): the presets' cap, the wheel faces' photos, the tricks after the two
+	 * named, and the board's share of the width, which the builder's stylesheet holds.
+	 *
+	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
+	 */
+	private static function limits(): iterable {
+		yield 'the presets\' card' => array( 'src/Admin/BuildTab/CardIntros.php', 'Up to six builds a shopper can start from.', 6, Kit::MAX_PRESETS );
+		yield 'the presets\' class' => array( 'src/Admin/BuildTab/Presets.php', 'Up to six builds a shopper can start from,', 6, Kit::MAX_PRESETS );
+		yield 'a mixed pack\'s photos' => array( 'src/Admin/PartSpecs/PackCard.php', 'faces come from the first four gallery photos, or from a product photo of all four', 4, PackFaces::WHEELS );
+		yield 'a pack with no faces' => array( 'src/Admin/Check/FindingSentence.php', 'add four photos to its gallery, one of each wheel, or give it a product photo of all four,', 4, PackFaces::WHEELS );
+		yield 'the tricks after the two named' => array( 'src/Admin/BuildTab/ThreeCard.php', 'an ollie, a kickflip and three more tricks.', 3, count( ViewControls::TRICKS ) - 2 );
+		yield 'the large board' => array( 'src/Admin/BuildTab/Layout.php', 'Large, 60% of the width', 60, 100 - self::panelShare( 'minmax(0, 1fr) max($-panel-min, ' ) );
+		yield 'the settings\' cards' => array( 'src/Admin/Settings/Cards.php', 'The tab\'s seven cards', 7, count( SettingsCards::all() ) );
+		yield 'the balanced board' => array( 'src/Admin/BuildTab/Layout.php', 'Balanced, 50% of the width', 50, 100 - self::panelShare( ':where(.cbuild--balanced .cbuild__layout) {' . "\n\t\tgrid-template-columns: minmax(0, 1fr) max($-panel-min, " ) );
+	}
+
+	/**
+	 * The panel's share of the width, in percent, the first after the rule's start in the builder's frame.
+	 *
+	 * @param string $rule The rule's text up to the share.
+	 */
+	private static function panelShare( string $rule ): int {
+		$style = (string) file_get_contents( __DIR__ . '/../../assets/src/builder/style/_frame.scss' );
+		self::assertSame( 1, preg_match( '/' . preg_quote( $rule, '/' ) . '(\d+)%\)/', $style, $share ), 'the frame\'s rule ' . $rule );
+		return (int) $share[1];
+	}
+
+	/**
+	 * ALL-A-1 (D-3310): the soft band's top is the sharp band's start less one, which the floor's note says through a
+	 * placeholder, so a floor at the top of its range is not told "from 200 to 199" by a number written in.
+	 */
+	public function test_the_floors_note_says_the_soft_bands_top_from_the_band(): void {
+		$source = (string) file_get_contents( __DIR__ . '/../../src/Admin/Settings/PrintTermFields.php' );
+		self::assertStringNotContainsString( ' to 199 ', $source, 'the soft band\'s top written as a number' );
+		self::assertStringContainsString( 'PrintBand::SHARP - 1', $source );
 	}
 
 	/**

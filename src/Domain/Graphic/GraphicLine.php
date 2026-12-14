@@ -21,7 +21,7 @@ final readonly class GraphicLine {
 	/**
 	 * The fewest micrometres a deck's width or length may be: 1 in.
 	 */
-	private const int LEAST = 25400;
+	private const int LEAST = ArtSize::INCH;
 
 	/**
 	 * The most truck holes a line keeps; more are read as none.

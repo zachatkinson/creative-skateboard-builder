@@ -25,7 +25,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingSlot;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
-use function array_keys;
 use function array_map;
 use function count;
 use function implode;

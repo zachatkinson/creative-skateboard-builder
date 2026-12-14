@@ -1967,6 +1967,36 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3298 · Where the graphic leaves an edge bare, the editor says it is blank, not also that it may be cut off · 2026-12-14](#d-3298--where-the-graphic-leaves-an-edge-bare-the-editor-says-it-is-blank-not-also-that-it-may-be-cut-off--2026-12-14)
 - [D-3299 · A placement past covering is brought back only along the axis that broke cover, not to the old hold sideways · 2026-12-14](#d-3299--a-placement-past-covering-is-brought-back-only-along-the-axis-that-broke-cover-not-to-the-old-hold-sideways--2026-12-14)
 - [D-3300 · The review says why a graphic under the floor can't go to the cart, and holds Add to cart · 2026-12-14](#d-3300--the-review-says-why-a-graphic-under-the-floor-cant-go-to-the-cart-and-holds-add-to-cart--2026-12-14)
+- [D-3310 · The admin's limits in words are held to their constants, and the floor's note says the soft band's top from the band · 2026-12-14](#d-3310--the-admins-limits-in-words-are-held-to-their-constants-and-the-floors-note-says-the-soft-bands-top-from-the-band--2026-12-14)
+- [D-3311 · The Catalogue check reads the fit engine's problem codes from Problem, not as literals · 2026-12-14](#d-3311--the-catalogue-check-reads-the-fit-engines-problem-codes-from-problem-not-as-literals--2026-12-14)
+- [D-3312 · The admin builds the 3D views, the Part specs groups and pairs, and the printing card's choices and bleed from the domain · 2026-12-14](#d-3312--the-admin-builds-the-3d-views-the-part-specs-groups-and-pairs-and-the-printing-cards-choices-and-bleed-from-the-domain--2026-12-14)
+- [D-3313 · The Build tab reads every term its Slots card names in one go · 2026-12-14](#d-3313--the-build-tab-reads-every-term-its-slots-card-names-in-one-go--2026-12-14)
+- [D-3314 · The Part specs panel's template prints its ID from PanelPlaces · 2026-12-14](#d-3314--the-part-specs-panels-template-prints-its-id-from-panelplaces--2026-12-14)
+- [D-3315 · The Part specs panel asks for a part's slots once a draw, and a page of variations together · 2026-12-14](#d-3315--the-part-specs-panel-asks-for-a-parts-slots-once-a-draw-and-a-page-of-variations-together--2026-12-14)
+- [D-3316 · The settings tab describes its terms once and draws each field from its description · 2026-12-14](#d-3316--the-settings-tab-describes-its-terms-once-and-draws-each-field-from-its-description--2026-12-14)
+- [D-3317 · The Build tab's card introductions sit beside their titles · 2026-12-14](#d-3317--the-build-tabs-card-introductions-sit-beside-their-titles--2026-12-14)
+- [D-3318 · A part's name and SKU are joined by a translatable pattern, and the printing card says its ranges as the other settings do · 2026-12-14](#d-3318--a-parts-name-and-sku-are-joined-by-a-translatable-pattern-and-the-printing-card-says-its-ranges-as-the-other-settings-do--2026-12-14)
+- [D-3319 · The import's filters sort translated labels in the reader's alphabet, and the discount's unit is translated · 2026-12-14](#d-3319--the-imports-filters-sort-translated-labels-in-the-readers-alphabet-and-the-discounts-unit-is-translated--2026-12-14)
+- [D-3320 · A refused preset photo is named by its field, and the import says "Nothing was changed." both times · 2026-12-14](#d-3320--a-refused-preset-photo-is-named-by-its-field-and-the-import-says-nothing-was-changed-both-times--2026-12-14)
+- [D-3321 · The settings' docblocks name all seven cards, and the Layout card and chart page build their IDs and form once · 2026-12-14](#d-3321--the-settings-docblocks-name-all-seven-cards-and-the-layout-card-and-chart-page-build-their-ids-and-form-once--2026-12-14)
+- [D-3322 · The settings page reads the printing's settings through PrintTerms, the port its save goes through · 2026-12-14](#d-3322--the-settings-page-reads-the-printings-settings-through-printterms-the-port-its-save-goes-through--2026-12-14)
+- [D-3323 · A day's seconds and an inch's micrometres each have one home in the domain · 2026-12-14](#d-3323--a-days-seconds-and-an-inchs-micrometres-each-have-one-home-in-the-domain--2026-12-14)
+- [D-3324 · The floor read from settings that hold none is the band's own, and a plain size ends at the end of its text · 2026-12-14](#d-3324--the-floor-read-from-settings-that-hold-none-is-the-bands-own-and-a-plain-size-ends-at-the-end-of-its-text--2026-12-14)
+- [D-3325 · The domain imports no function it doesn't call, and UnusedImportsTest reads function imports too · 2026-12-14](#d-3325--the-domain-imports-no-function-it-doesnt-call-and-unusedimportstest-reads-function-imports-too--2026-12-14)
+- [D-3326 · A length's pixels at a density are worked out once, in whole numbers · 2026-12-14](#d-3326--a-lengths-pixels-at-a-density-are-worked-out-once-in-whole-numbers--2026-12-14)
+- [D-3327 · A chart's size and source are held to characters, not bytes · 2026-12-14](#d-3327--a-charts-size-and-source-are-held-to-characters-not-bytes--2026-12-14)
+- [D-3328 · The domain's tables keyed by an enum read the enum's values · 2026-12-14](#d-3328--the-domains-tables-keyed-by-an-enum-read-the-enums-values--2026-12-14)
+- [D-3329 · The staff box's art is banded against the shop's floor · 2026-12-14](#d-3329--the-staff-boxs-art-is-banded-against-the-shops-floor--2026-12-14)
+- [D-3330 · The placement route's ceiling is worked out once · 2026-12-14](#d-3330--the-placement-routes-ceiling-is-worked-out-once--2026-12-14)
+- [D-3331 · A positive ID is read by PostId alone, and its sweep reads all of src/ · 2026-12-14](#d-3331--a-positive-id-is-read-by-postid-alone-and-its-sweep-reads-all-of-src--2026-12-14)
+- [D-3332 · A line's print job is queued in one place · 2026-12-14](#d-3332--a-lines-print-job-is-queued-in-one-place--2026-12-14)
+- [D-3333 · A refusal's effects are LineRefusal's, and GraphicApproval decides · 2026-12-14](#d-3333--a-refusals-effects-are-linerefusals-and-graphicapproval-decides--2026-12-14)
+- [D-3334 · A line's hold is taken in one place · 2026-12-14](#d-3334--a-lines-hold-is-taken-in-one-place--2026-12-14)
+- [D-3335 · ComposedPictures hands what a build's pictures hold to BuildDrawings and the folder's upkeep to PictureUpkeep · 2026-12-14](#d-3335--composedpictures-hands-what-a-builds-pictures-hold-to-builddrawings-and-the-folders-upkeep-to-pictureupkeep--2026-12-14)
+- [D-3336 · A chart's problem and an import's problem are each built in one place · 2026-12-14](#d-3336--a-charts-problem-and-an-imports-problem-are-each-built-in-one-place--2026-12-14)
+- [D-3337 · The services' constants are typed · 2026-12-14](#d-3337--the-services-constants-are-typed--2026-12-14)
+- [D-3338 · No line of the plugin's PHP ends in a space, and a unit test holds it · 2026-12-14](#d-3338--no-line-of-the-plugins-php-ends-in-a-space-and-a-unit-test-holds-it--2026-12-14)
+- [D-3339 · The billed graphics' export finds each graphic once an order, and says where its archive stops · 2026-12-14](#d-3339--the-billed-graphics-export-finds-each-graphic-once-an-order-and-says-where-its-archive-stops--2026-12-14)
 - [D-3340 · One placement rule for every placed layer and graphic, and one held geometry for every placed image · 2026-12-14](#d-3340--one-placement-rule-for-every-placed-layer-and-graphic-and-one-held-geometry-for-every-placed-image--2026-12-14)
 - [D-3341 · Logical properties held in every stylesheet, insets included · 2026-12-14](#d-3341--logical-properties-held-in-every-stylesheet-insets-included--2026-12-14)
 - [D-3342 · A hint's wording by the pointer in one mixin · 2026-12-14](#d-3342--a-hints-wording-by-the-pointer-in-one-mixin--2026-12-14)
@@ -1996,6 +2026,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3370 · The selftest's split case commits every tool it copies, new ones too · 2026-12-14](#d-3370--the-selftests-split-case-commits-every-tool-it-copies-new-ones-too--2026-12-14)
 - [D-3387 · The static job loads Imagick too, so the unit tests of Imagick's branch run on every push · 2026-12-14](#d-3387--the-static-job-loads-imagick-too-so-the-unit-tests-of-imagicks-branch-run-on-every-push--2026-12-14)
 - [D-3388 · The upload benchmark's budgets stand at 50 megapixels, measured again, and its images are seeded · 2026-12-14](#d-3388--the-upload-benchmarks-budgets-stand-at-50-megapixels-measured-again-and-its-images-are-seeded--2026-12-14)
+- [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
 
 ## The decisions
 
@@ -27507,6 +27538,306 @@ The builder's own script gains nothing: every signal was already there, or is th
 
 **Status:** Accepted. Owner flag: the brief asked that the cart say it too "if they get there". With Add to cart held they no longer get there with it; a notice WooCommerce keeps from a crafted add is printed where the theme prints WooCommerce's notices, which the lane's block cart doesn't. Nothing was added there.
 
+### D-3310 · The admin's limits in words are held to their constants, and the floor's note says the soft band's top from the band · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-1 (should-fix). Five sentences in the admin wrote a limit as a word or a number that `CountsInWordsTest` did not hold to its constant: "Up to six builds" (`Kit::MAX_PRESETS`) on the Build tab and in `Presets`' docblock, "four gallery photos" and "all four" (`PackFaces::WHEELS`) on the pack card and in the Catalogue check, "three more tricks" (`ViewControls::TRICKS` less the two named), and the Layout card's "60%" and "50%", which only the builder's stylesheet holds. The printing card's floor, new in 1.11.0, said "from it to 199" while the floor's own range reaches `PrintBand::SHARP` (200).
+
+**Decision.** Each sentence is a case of `CountsInWordsTest`, the widths read from `_frame.scss`' grid columns (the board's share is 100 less the panel's). The floor's note and help say the soft band's top through a placeholder filled with `PrintBand::SHARP - 1` and `number_format_i18n()`, so a band that moves moves the sentence; a test refuses the number written into the source.
+
+**Tests.** `CountsInWordsTest::test_the_floors_note_says_the_soft_bands_top_from_the_band`. Red before: "Failed asserting that '<?php …' does not contain " to 199 ".". Break: `Kit::MAX_PRESETS` set to 5: "src/Admin/BuildTab.php: "Up to six builds a shopper can start from." says 6, and the code holds 5".
+
+**Status:** Accepted.
+
+### D-3311 · The Catalogue check reads the fit engine's problem codes from Problem, not as literals · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-3 (should-fix). `FindingSentence::preset()` keyed its two sentences by `'part_not_in_slot'` and `'part_sold_out'`, and `FindingRows::row()` compared to `'part_sold_out'`: the values of `Domain\Fit\Problem::PartNotInSlot` and `::PartSoldOut`. A renamed value would have left a preset finding with the "no longer fits" sentence and the wrong link, and PHPStan can't see a string.
+
+**Decision.** Both read `Problem::PartNotInSlot->value` and `Problem::PartSoldOut->value`. A unit test sweeps `src/Admin` for any `Problem` case's value written as a literal. `CatalogueCheck::SLOT_EMPTY` shares a value with `Problem::SlotEmpty` but is a finding code, in `src/Service`, so the sweep stays in the admin.
+
+**Tests.** `FindingSentenceTest::test_no_admin_file_writes_a_fit_problems_code_of_its_own`. Red before: "Failed asserting that two arrays are identical." with FindingRows.php and FindingSentence.php listed. Break: `'part_sold_out'` written back in FindingRows: the same red, FindingRows.php alone.
+
+**Status:** Accepted.
+
+### D-3312 · The admin builds the 3D views, the Part specs groups and pairs, and the printing card's choices and bleed from the domain · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-5 (should-fix). `BuildTab\Cards::SOLID` wrote `BoardView`'s values `'3d'` and `'both'`; `PartSpecs\Groups::SLOTS` wrote spec keys and slot keys as strings; `SpecsForm::PAIRS` wrote spec keys; `PrintTermFields` keyed its two lists `'wood'`, `'white'`, `'png'` and `'jpeg'` beside `PrintSettings::CHOICES`, and gave the bleed's field `'max' => 5` beside `PrintSettings::BLEED_MOST`. A choice added to `CHOICES` would not have been offered.
+
+**Decision.** Each reads its home: `BoardView::Solid->value`, `SlotKey::*`, `SpecKey::*->value`. The printing card's options come from `CHOICES` in its order through a private `offered()`, each with its words, and a choice with none yet offered under its key rather than left out. The bleed's length is the whole inches' digits of `BLEED_MOST`, a point and three decimals. The values are unchanged, so nothing a request on 1.10.0 reads moves.
+
+**Tests.** `Tests\Unit\Admin\DomainValuesTest`: a sweep of the three files for any `BoardView`, `SlotKey` or `SpecKey` value as a literal, the values read from their homes, and the printing card offering exactly `CHOICES` in words with the bleed's length from `BLEED_MOST`. Red before: `test_no_admin_file_writes_a_view_a_slot_or_a_spec_of_its_own`, "Failed asserting that two arrays are identical.". Break: `'3d'` written back in `Cards::SOLID`: the same red, `BuildTab/Cards.php: 3d`.
+
+**Status:** Accepted.
+
+### D-3313 · The Build tab reads every term its Slots card names in one go · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-6 (should-fix, plausible). `Cards::terms()` primed the term cache only for a list of two or more, and a slot's categories, brands and each attribute's values are often one term each, so each cost a `get_term()` query of its own and the tab's queries grew with its slots. The verifier noted that priming a list of one changes nothing, as one ID costs one query either way: the terms must be gathered across the slots first.
+
+**Decision.** A new `Admin\BuildTab\NamedTerms::ids()` gathers every term the slots document names, each once, whole numbers above 0 as `Cards::terms()` names them, and `BuildTab` primes them with `_prime_term_caches()` beside `NamedProducts`' products, before any card draws. A class of its own, as `Cards` is 1.9.0's (D-1351).
+
+**Tests.** `BuildTabTest::test_the_terms_every_slot_names_are_read_together_however_many_slots_name_one`: seven slots naming a category, a brand and an attribute value each ask what one slot naming one category asks, after a first draw that warms what every draw keeps in memory. Red before: "twenty-one terms ask what one asks. Failed asserting that 36 is identical to 19.". Break: the priming left out: "Failed asserting that 36 is identical to 16.". `NamedTermsTest` holds the gathering.
+
+**Status:** Accepted.
+
+### D-3314 · The Part specs panel's template prints its ID from PanelPlaces · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-4, confirmed in part and graded minor. `templates/admin/part-specs.php` wrote the panel's `id="cbuild_part_specs"` as a literal beside `PanelPlaces::PANEL`, its one home (D-2345), and `FindingPlaceTest`'s sweep of copies did not read the template. The stock anchor's half, `'#cbuild_stock'`, is REPORT-H's ALL-H-3 and is left to that finding.
+
+**Decision.** The template prints `PanelPlaces::PANEL` through `esc_attr()`, and the sweep refuses the ID written into the template. `PanelPlaces::PANEL` shipped in 1.9.0, so a template rendered against 1.10.0's class finds it (D-1559).
+
+**Tests.** `FindingPlaceTest::test_each_anchor_is_the_place_its_screen_draws`. Red before: "the template writes the panel's ID. Failed asserting that '<?php …' does not contain "id="cbuild_part_specs"".". Break: the literal written back: the same red. `PartSpecsPanelTest` and the other Part specs integration tests pass as before.
+
+**Status:** Accepted.
+
+### D-3315 · The Part specs panel asks for a part's slots once a draw, and a page of variations together · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-7 (minor; the verifier corrected the line to `PanelLookups.php:98`). `PanelLookups::slots()` asked the kits each time, and one draw of a part asks about five times (`Groups`, `Layer`, `DrawnNeeds` twice and `PartSpecsPanel`), each a product load through `WooPartSlots::slotsOf()`. A page of variations did not use `slotsOfEach()` (1.10.0), though the same class batches the sources' readings for that page.
+
+**Decision.** `slots()` keeps each part's slots until `forget()`, which a save calls. Where the kits port is also `Port\PartSlots`, as `WooKits` is, a variation's slots are asked with its siblings', in the batches of `TOGETHER` that `kept()` uses, through `slotsOfEach()`; otherwise one part through `slotsOf()`, as before. Only private members are added: `PanelLookups` is 1.7.0's (D-1351, D-1352), and `slotsOfEach()` is on 1.10.0's interface.
+
+**Tests.** `PanelLookupsTest::test_a_parts_slots_are_asked_once_until_a_save`. Red before: "Failed asserting that actual size 5 matches expected size 1.". `PartSpecsPanelTest::test_a_page_of_variations_asks_the_kits_for_their_slots_together_once`: after the first variation, its siblings and a part asked again cost no query. Red before: "a sibling, or a part asked again. Failed asserting that 5 is identical to 0.". Break: the batch left out, the memo kept: the same integration red.
+
+**Status:** Accepted.
+
+### D-3316 · The settings tab describes its terms once and draws each field from its description · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-8 (minor). `Terms::field()` called `Terms::described()` for the one term it drew, and `described()` builds every term's description: the cards, the assembly fields, the graphics', printing's and switches' terms, each with its translation calls and `number_format_i18n()`. `TabForm::of()` draws about 35 fields, so the work grew with the square of the terms on every view of the settings tab.
+
+**Decision.** A new `Admin\Settings\TermField::of()` draws a field from a description it is given, with the range help (`ranged()`) that moved with it. `TabForm::of()` calls `Terms::described()` once and draws each field through it. `Terms::field()` stays, marked `@api`, as 1.10.0's tab reaches it (`reaches.json`), and draws through `TermField`. A memo of `described()` across the request was not chosen: its words follow the locale and the loaded translations, which a request may switch.
+
+**Tests.** `TermFieldTest`: every term drawn from its description is the field `Terms::field()` draws, with and without the site's upload cap, and the tab's source describes the terms once and calls no `Terms::field()`. Red before: "Class "…\TermField" not found" and "each Terms::field() describes every term again". Break: `TabForm` drawing through `Terms::field()` again: the second red.
+
+**Status:** Accepted.
+
+### D-3317 · The Build tab's card introductions sit beside their titles · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-9 (minor). `BuildTab::groups()` held every card's introduction beside `CardTitles::of()`, so the class both ordered the cards and worded them, and a card's words lived in two classes.
+
+**Decision.** A new `Admin\BuildTab\CardIntros::of()` says each card's introduction by the document it edits or the guide it shows, beside `CardTitles`; `groups()` only orders the cards. A class of its own, `CardTitles` being 1.7.0's (D-1351). The words are unchanged, so the POT gains nothing; `CountsInWordsTest`'s presets case reads the new file.
+
+**Tests.** A move with no change of behaviour: `CardIntrosTest` holds each card's own introduction, and `BuildTabTest` draws the tab as before. The integration test of D-3313 now asserts each term it makes, with WordPress's message, and registers the attribute's taxonomy wherever it is missing, after one run of the class in a random order stopped with an error that three runs since did not repeat.
+
+**Status:** Accepted.
+
+### D-3318 · A part's name and SKU are joined by a translatable pattern, and the printing card says its ranges as the other settings do · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-10 and ALL-A-11 (minors). `FindingPlace::named()` joined a part's name and SKU as `$name . ' (' . $sku . ')'`, outside translation, though a language may space the brackets or order them otherwise. `PrintTermFields` wrote its three notes' ranges and its refusal with `%1$d` and `%2$d` and raw whole numbers, and its refusal was a second msgid, "Type a whole number from %1$d to %2$d.", beside `ProblemWords`' "Type a whole number from %1$s to %2$s." with `number_format_i18n()`.
+
+**Decision.** The name and SKU go through `_x( '%1$s (%2$s)', 'a part\'s name and its SKU' )` with a translator comment. The printing card's numbers go through `number_format_i18n()` into `%1$s` and `%2$s`, so its refusal is the settings' one sentence and a translator meets it once. Lane F's change to the floor's clamp message touches the same `problem()`; this change keeps to the placeholders.
+
+**Tests.** `FindingPlaceTest::test_the_name_and_its_sku_are_joined_as_the_language_writes_them` and `PrintTermFieldsTest::test_a_whole_number_out_of_its_range_is_said_in_the_settings_one_sentence`, each with a translation standing in. Red before: both "Failed asserting that two strings are identical.". Break: the name joined by concatenation again: the first red.
+
+**Status:** Accepted.
+
+### D-3319 · The import's filters sort translated labels in the reader's alphabet, and the discount's unit is translated · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-12 (minor). `ReportTables` sorted the changes' spec filter with `sort()` and the refused rows' column filter with `ksort()`, both over labels `Cells::column()` translates, so by bytes: "Écartement" fell after every label from A to Z. The settings' discount showed its unit as a literal `'%'`, which French writes after a narrow no-break space.
+
+**Decision.** A new `Admin\Import\LabelOrder` sorts labels with the site's locale's `Collator` where the intl extension is loaded, and otherwise by `strcasecmp()` of their letters without accents (`remove_accents()`); both filters go through it. The unit is `_x( '%', 'the percent sign, shown after a number' )` with a translator comment. The unit tests' WordPress shims gain `remove_accents()`, dropping the letters' marks.
+
+**Tests.** `ReportTablesTest::test_the_filters_specs_are_in_the_readers_alphabetical_order`, with French labels standing in, and `LabelOrder` with and without a collator. Red before: "Failed asserting that two arrays are identical.". `TermsTest::test_the_discounts_unit_is_translated`. Red before: "Failed asserting that two strings are identical.". Break: `sort()` again: the first red.
+
+**Status:** Accepted.
+
+### D-3320 · A refused preset photo is named by its field, and the import says "Nothing was changed." both times · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-13, confirmed in part, and ALL-A-14 (minors). `Refusals::labels()` had no label for a preset's `image`, which `kit-presets.json` and `PresetsDocument` make refusable, so the kit's summary named a refused photo "Preset 2" alone. The `layers.<slot>` half was refuted: no preset field holds layers. The import screen said "The file was not read. Nothing has changed." and "The file was discarded. Nothing was changed." for the same outcome.
+
+**Decision.** `image` is labelled `ControlLabels::preset( 'photo' )`, the label its field already has, so the notice reads "Preset 2, Photo". The import says "Nothing was changed." both times.
+
+**Tests.** `BuildTabLabelsTest::test_each_field_of_a_preset_is_named_in_a_notice`, over every field the presets' schema holds but the picks, which their slots name. Red before: "image. Failed asserting that two strings are not identical.". `ImportScreenTest` and `import.spec.ts` assert the one wording; red before: "Failed asserting that '<div class="wrap">…' contains "…Nothing was changed."". Break: the label left out: the first red.
+
+**Status:** Accepted.
+
+### D-3321 · The settings' docblocks name all seven cards, and the Layout card and chart page build their IDs and form once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-16 and ALL-A-17 (minors). `SettingsPage`'s class docblock listed only the early terms, its `output_card()` docblock said a card is `pricing`, `requests` or `kits`, and `Settings\Cards` said "The tab's five cards" while `all()` returns seven. `BuildTab\Layout` built the start button's and smart swaps' IDs and names by hand where `Cards::at()` and `Cards::name()` make them (D-3105), and `SpecTablesScreen` built a chart's form expression twice, once in `editing()` and once in the `@api` `form()` kept for 1.10.0's container.
+
+**Decision.** The three docblocks name the seven cards, and `CountsInWordsTest` holds "The tab's seven cards" to `count( Cards::all() )`. Layout calls `Cards::at()` and `Cards::name()` with the setting's path. A private `chartForm()` builds the chart's form once for both. The IDs and names are unchanged.
+
+**Tests.** A tidy with no change of behaviour: `BuildTabTest` and `SpecTablesScreenTest` draw the same controls and form as before, and the new `CountsInWordsTest` case holds the count; no red run.
+
+**Status:** Accepted.
+
+### D-3322 · The settings page reads the printing's settings through PrintTerms, the port its save goes through · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-2, confirmed in part and graded minor. The `ShopChoice` half is decided (D-2985 P-4: the admin's static readers may not reach an adapter, so the two homes stay). What stood: `SettingsPage::graphicsShown()` read the printing's settings with `PrintSettings::read()` of the stored option, beside `Port\PrintTerms`, which `SettingsEditor` saves through (`withPrinting()`, D-2200). A filter on the port, or a change to the stored shape, would reach the save and not the page.
+
+**Decision.** `SettingsPage::withPrinting( PrintTerms )`, new in 1.11.0, is called only from the container's additions, as `withGraphics()` is (D-208); `src/Wiring` is boot-only (D-1352). The page reads the printing's settings through it, and a page built by 1.10.0's container, which has no such call, reads the stored settings as before.
+
+**Tests.** `SettingsPageTest::test_the_printing_card_shows_the_print_terms_as_their_port_reads_them`: a port reading 450 DPI draws 450; a page without it draws the stored default, 300. Red before: "Call to undefined method …\SettingsPage::withPrinting()". Break: `graphicsShown()` reading the stored settings again: "Failed asserting that '`<tr>`…' matches PCRE pattern".
+
+**Status:** Accepted.
+
+### D-3323 · A day's seconds and an inch's micrometres each have one home in the domain · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-3 and ALL-B-4 (minors). `UnorderedDays` and `GraphicRetention` each held `private const int DAY = 86400`, and `GraphicLine::LEAST` wrote 25400, "1 in", beside `ArtSize::INCH`.
+
+**Decision.** A new `Domain\Time\Day::SECONDS`, beside `Moment`, which both read; a class of its own, as `Moment` is 1.7.0's (D-1351), and not WordPress's `DAY_IN_SECONDS`, which the domain may not reach. `GraphicLine::LEAST` is `ArtSize::INCH`. The values are unchanged.
+
+**Tests.** `Tests\Unit\Domain\Time\DayTest`: no domain file but its home writes 86400 or 25400. Red before: "Class "…\Domain\Time\Day" not found". Break: `GraphicLine::LEAST` written as 25400 again: "Graphic/GraphicLine.php: 25400".
+
+**Status:** Accepted.
+
+### D-3324 · The floor read from settings that hold none is the band's own, and a plain size ends at the end of its text · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-2 and ALL-B-6 (minors). `PrintFloor::of()` read `$settings->values[ self::KEY ]` with no fallback. In the request that runs the update, 1.10.0's `PrintSettings`, whose `WHOLE` lacks the floor, may already be loaded when this release's `PrintFloor` is (D-1351's hazard), and the read then warned and gave 0, which takes every graphic. `SpecTable::number()` matched `'/^(\d+)(?:\.(\d+))?$/'`, whose `$` also matches before a last line break; both callers trim first, so nothing reached it.
+
+**Decision.** The floor falls back to `PrintBand::SOFT`, the band's own floor. The pattern is anchored with `\A` and `\z`, as the domain's others are.
+
+**Tests.** `PrintFloorTest::test_settings_that_hold_no_floor_read_as_the_bands_own`, the settings built without the key. Red before: "Failed asserting that 0 is identical to 100." with "Undefined array key "graphic_least_dpi"". `SpecTableTest::test_a_size_with_a_line_break_after_it_is_no_plain_number`. Red before: "Failed asserting that '8.25' is null.". Break: the fallback left out: the first red.
+
+**Status:** Accepted.
+
+### D-3325 · The domain imports no function it doesn't call, and UnusedImportsTest reads function imports too · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-9 (minor). Seven `use function` imports in the domain had no call: `array_keys` in `ReadyBuilds` and `Look`, `intdiv` in `LayerImage`, `max` in `Board`, `in_array` in `BuildTerms`, `array_column` in `DeckSize` and `is_array` in `GraphicRetention`. `UnusedImportsTest` skipped `use function` and `use const` by its pattern, so none failed. The report's sniff (SlevomatCodingStandard) would be a new dev tool, which this lane does not add.
+
+**Decision.** The seven go. `UnusedImportsTest` gains a case for function imports: a name called nowhere else in its file (not as a method or a static call) fails. Both cases share one walk of `src/` and `templates/`, and the Part specs panel's integration tests share one page of variations, so jscpd's baseline of the tests' clones is not passed.
+
+**Tests.** `UnusedImportsTest::test_each_imported_function_is_called_in_its_file`. Red before: the seven, "src/Domain/Guide/ReadyBuilds.php: array_keys" first. Break: `use function intdiv;` put back in `LayerImage`: "src/Domain/Picture/LayerImage.php: intdiv".
+
+**Status:** Accepted.
+
+### D-3326 · A length's pixels at a density are worked out once, in whole numbers · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-11 (minor). `LayerImage::pixels()` worked out `(int) ceil( $length * self::DENSITY / 10000 )` and `Renditions::pixels()` `(int) ceil( $length * $halves / 20000 )`: one rule in two homes, in floats, in a domain that otherwise keeps to whole numbers.
+
+**Decision.** A new `Domain\Picture\PixelsAt::of( $length, $halves )` is `intdiv( $length * $halves + 19999, 20000 )`, which rounds up as `ceil()` did for any length of 0 or more. `LayerImage` calls it with `2 * DENSITY`, and `Renditions` with each of its `HALVES`; their private `pixels()` go, as they would only name it again (ALL-B-10). A class of its own, as both are older than 1.11.0 (D-1351).
+
+**Tests.** `PixelsAtTest`: every length up to 2 m in steps that cross each pixel's edge, at five densities, equals `ceil()` of the float. Red before: "Class "…\Domain\Picture\PixelsAt" not found". Break: the rounding up left out: "Failed asserting that 0 is identical to 1.".$
+
+**Status:** Accepted.
+
+### D-3327 · A chart's size and source are held to characters, not bytes · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-5 (minor; the verifier added `TypedChart`'s source). `TableRow::read()`, `TypedChart` and `SpecWriter` held a size to `TableRow::MAX_SIZE` and a source to `MAX_SOURCE` with `strlen()`, in bytes, while the copy says "40 characters or fewer" and the form's `maxLength` counts characters. A size of 21 to 40 Cyrillic letters, or 14 to 40 Japanese ones, passed the form and was refused or dropped. `Kit\Fields::sized()` in the same domain counts characters.
+
+**Decision.** A new `Domain\Spec\TextLength::over( $text, $most )` counts characters by a `/su` pattern, as `Fields` does, so the domain needs no mbstring, and text that is not UTF-8 is never short enough. The five checks call it. A class of its own, as `TableRow` is 0.3.0's (D-1351).
+
+**Tests.** `SpecTableTest::test_a_size_and_a_source_are_held_to_characters_not_bytes`: 30 Cyrillic letters and 150 Japanese characters are kept, 41 letters are not, and none of the three files compares `strlen()` with the two limits. Red before: "30 letters in 60 bytes. Failed asserting that null is identical to 'ЖЖЖ…'.". Break: `TableRow` counting the size with `strlen()` again: the same red.
+
+**Status:** Accepted.
+
+### D-3328 · The domain's tables keyed by an enum read the enum's values · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-7 (minor). Six tables keyed each row by an enum's value written again as text: `MessageCode::VALUES`, `SpecKey::UNITS` and `KINDS`, `Severity::RANKS`, `Scene::HEIGHTS` (by `HeightClass`) and `WheelGuide::DEFAULTS` (by `RidingStyle`). A case renamed left an orphan key, and the lookup missed at run time with nothing in static analysis to say so.
+
+**Decision.** Each key is `Case->value`, a constant expression since PHP 8.2, so a renamed case fails analysis. The values do not change, and `WheelGuide::DEFAULTS`, which is public, keeps its keys. The tables in a class were typed already; the four in an enum stay untyped, as PHPCompatibility 9's ForbiddenNames sniff reads `const array` inside an enum as a constant named `array`, while `const string` passes (`BushingColour::KEY`).
+
+**Tests.** `Tests\Unit\Domain\EnumTablesTest`: no table writes any of its enum's values as a string. Red before: all six. Break: `WheelGuide::DEFAULTS` keyed `'bowl'` again: "+ 0 => 'bowl'".
+
+**Status:** Accepted.
+
+### D-3329 · The staff box's art is banded against the shop's floor · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-1 (minor, latent). `GraphicReviewView::line()` called `PlacedArt::check()` with no floor, so the staff box's `ArtView` worked out `band` and `orderable` against the plugin's 100, not the shop's `graphic_least_dpi` (D-3182). No template reads `band` there today; the stored `dpi` line, which #348 is about, is not this.
+
+**Decision.** `of()` reads the floor once with `PrintFloor::of()` from the print settings it already has and passes it to `line()`, private, which passes it to `check()`. The default on `check()` stays: 1.10.0's callers in the update's request still call it without one (D-1351). Lane F changes the staff box's words in the same file; this change keeps to the two lines that work out the art.
+
+**Tests.** `GraphicReviewTest::test_the_staff_boxs_art_is_banded_against_the_shops_floor`: a graphic placed at 120 DPI is soft against 100 and low against a floor of 150. Red before: "against the shop's floor of 150. Failed asserting that two arrays are identical. - 'low' + 'soft'". Break: the floor not passed to `check()`: the same red.
+
+**Status:** Accepted.
+
+### D-3330 · The placement route's ceiling is worked out once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-1 (should-fix). `PlacementRate::wait()` and `GraphicReadRate::wait()` each wrote `max( PlacementRate::LEAST, PlacementRate::TIMES * RouteTerms::read( … )->rateLimit )`; only the counter's prefix differed. A change to the read ceiling had two homes and nothing held them together.
+
+**Decision.** A new `Service\PlacementCeiling::of( ShopSettings )` works the ceiling out, and both counters call it. A class of its own, as `PlacementRate` is 1.9.0's and `GraphicReadRate` 1.10.0's (D-1351). The constants stay on `PlacementRate`, public since 1.9.0.
+
+**Tests.** `PlacementCeilingTest`: the ceiling at the least limit, 120, 121 and the most, and no file but the new class writes `TIMES *`. Red before: "Class "…\Service\PlacementCeiling" not found". Break: `PlacementRate` working it out again: "+ 0 => 'PlacementRate.php'".
+
+**Status:** Accepted.
+
+### D-3331 · A positive ID is read by PostId alone, and its sweep reads all of src/ · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-2 (should-fix). `SentFields::id()` wrote PostId's rule again as `'/\A[1-9]\d{0,17}\z/'`, and `Front\BuildLink::number()` as `'/\A(?:0|[1-9][0-9]{0,17})\z/'` (the verifier's addition). `PostIdTest`'s sweep read three files and matched `[0-9]` alone. `Support\PackMeta` keeps its copy: Support reaches WordPress alone under deptrac, and `PackMetaTest` holds the two equal (D-2020). `Rest\StateRoute`'s route pattern is read by WordPress, so it stays literal.
+
+**Decision.** `SentFields::id()`, public since 1.7.0, keeps its signature and calls `PostId::of()`. `BuildLink::number()` keeps its 0 for "0", which a shelf link sends for a slot left empty, and reads the rest through `PostId::of()`. The sweep reads every file in `src/`, `\d` as well as `[0-9]`, with the three kept named.
+
+**Tests.** `PostIdTest::test_no_file_in_src_writes_the_rule_of_its_own`. Red before: "+ 0 => 'Front/BuildLink.php', + 1 => 'Service/SentFields.php'". Break: `SentFields::id()` writing the pattern again: "+ 0 => 'Service/SentFields.php'". `SentFieldsTest` and `BuildLinkTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3332 · A line's print job is queued in one place · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-3 (should-fix). `GraphicApproval::approve()`, `again()` and `PrintsOwed::owed()` each wrote `enqueueDistinct( PRINT_JOB, array( 'order' => …, 'item' => … ) )`. `Order\PrintFileHooks::make()` reads those two arguments, and `enqueueDistinct` tells jobs apart by them, so a key renamed in one place would queue a job the hook can't read and could make the same file twice.
+
+**Decision.** A new `Service\PrintJob::queue( Queue, $order, $item )` holds the arguments, and the three call it. A class of its own, as `GraphicApproval` is 1.10.0's (D-1351); `PRINT_JOB` stays where it is, public since 1.10.0. The two calls in `GraphicApproval` also lose the trailing spaces ALL-C-10 counted.
+
+**Tests.** `PrintJobTest`: a line queued twice is queued once with its order and line, and no other file queues `PRINT_JOB`. Red before: "Class "…\Service\PrintJob" not found", and "+ 0 => 'GraphicApproval.php', + 1 => 'PrintsOwed.php'". Break: `PrintsOwed` queuing it itself again: "+ 0 => 'PrintsOwed.php'".
+
+**Status:** Accepted.
+
+### D-3333 · A refusal's effects are LineRefusal's, and GraphicApproval decides · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-4 (should-fix, plausible). `GraphicApproval` decided a line under its hold and said the decision, and `refused()` also carried out the refusal's effects: the refund or the by-hand note, keeping the decision, the restock (D-3251) and the release (D-2496). Each milestone has added one (D-2497, D-2693, D-3176, D-3251, D-3252), and a test of the decision had to fake them all. The refund's failure aborts the decision, so it must stay ahead of `decide()`.
+
+**Decision.** A new `Service\LineRefusal::carry( $order, $item, Review $refused, $byHand, $failed )` carries the effects out in that order, reading whether the order was paid and whether the refund goes by hand from the refusal itself. `GraphicApproval::refused()`, under the hold, builds it from its own collaborators and returns what it says; its constructor, `withStock()` and the container are unchanged, as the class is 1.10.0's (D-1351, D-1352). Lane F changes the refusal's words in the same class; this change keeps to `refused()`'s body after the decision and one docblock line.
+
+**Tests.** `LineRefusalTest`, without the approval: a paid line refunded, then kept, restocked and let go; one paid back by hand noted and not refunded; one not paid refunded nothing; a refund that fails keeps nothing. Red before: "Class "…\Service\LineRefusal" not found". Break: the refusal kept before the refund: "the line still waits. Failed asserting that two variables reference the same object.". `GraphicApprovalTest` and `GraphicReviewTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3334 · A line's hold is taken in one place · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-6 (minor). `GraphicPayBack::mark()` restated `GraphicApproval::held()`: take the line's lock at the clock's time, answer Busy where another request has it, and let go in a `finally`. Only the Busy case differed.
+
+**Decision.** A new `Service\ReviewHold::during( ReviewLocks, Clock, $order, $item, Closure $work, $busy )`, generic in the answer, is the one home; the approval's two decisions and the mark call it, and `GraphicApproval`'s private `held()` goes. A class of its own, as `GraphicApproval` is 1.10.0's (D-1351).
+
+**Tests.** `ReviewHoldTest`: the work runs held and the hold is let go after, even when it throws; a line another request holds is Busy and the work never runs; and no other service takes a line's hold. Red before: "Class "…\Service\ReviewHold" not found", and "+ 0 => 'GraphicApproval.php', + 1 => 'GraphicPayBack.php'". Break: the `finally` taken out: "let go after a failure. Failed asserting that two arrays are identical.". `GraphicApprovalTest`, `GraphicPayBackTest` and `GraphicReviewTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3335 · ComposedPictures hands what a build's pictures hold to BuildDrawings and the folder's upkeep to PictureUpkeep · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-5 (should-fix, plausible). `ComposedPictures`, 560 lines, asked for a build's pictures, drew them, found them and kept the folder: 19 methods in four groups, with its health already `PictureHealth`'s (D-1353). A split ends at one job per class, not at the size gate's ceiling (Zach, 2 Dec).
+
+**Decision.** Two new classes, each built by `ComposedPictures` from its own collaborators as `health()` builds `PictureHealth`'s answer, so its constructor, `withLayers()` and the container are unchanged (D-1351, D-1352). `BuildDrawings` works out a build's drawings for every use (`of()`), on given canvases (`on()`), and how the filter answers for a part (`answer()`), which the job, the finding and `shown()` read. `PictureUpkeep` prunes the folder and says whether it is at its cap. `ComposedPictures` keeps asking, the job's loop over the files and the finding, and its public members, which older containers call. It is 481 lines.
+
+**Tests.** `BuildDrawingsTest`: a valid build has a drawing for each use, a part the filter leaves out of one use is not in it, and a pick of a slot the kit has not or a kit there is none of has none. `PictureUpkeepTest`: the prune keeps 30 days under 200 MB, and the folder is full at its cap or while no prune has counted it. Red before: "Class "…\Service\BuildDrawings" not found" and "…\Service\PictureUpkeep" not found". Break: `full()` saying an uncounted folder is not full: "- 0 => true, + 0 => false". `ComposedPicturesTest`, `ShareCardTest` and the cart picture and Site Health integration tests pass unchanged.
+
+**Status:** Accepted.
+
+### D-3336 · A chart's problem and an import's problem are each built in one place · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-7 (minor). `SpecTableEditor::problem()` and `TypedChart::problem()` were the same private static, building `array{row, field, code}`. `SpecWriter` built `array{key, code, text}` inline four times, while `SpecRow::problem()` built the same shape; `PackColumn::problem()` and `LayerColumn` built it too, which the sweep found.
+
+**Decision.** Two new classes: `Service\ChartProblem::of( $row, $field, $code )`, which the editor and the typed chart call, and `Service\ImportProblem::of( $key, $code, $text )`, which `SpecWriter`, `SpecRow`, `PackColumn` and `LayerColumn` call. Classes of their own, as the callers are older than 1.11.0 (D-1351). `ImportState`'s refused row, which also holds the row and the part, is another shape and stays.
+
+**Tests.** `ProblemShapesTest`: each is built with its shape's keys, and no other service writes either shape out. Red before: "Class "…\Service\ChartProblem" not found", and the six files listed. Break: `LayerColumn` building its own again: "+ 0 => 'LayerColumn.php: ImportProblem.php'".
+
+**Status:** Accepted.
+
+### D-3337 · The services' constants are typed · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-11 (minor, a consistency point: STANDARDS.md asks for typed constants where they make the code clearer). `src/Service` held 151 untyped constants in 22 files beside 68 typed ones in its newer classes.
+
+**Decision.** Each is typed `string`, `int` or `array`, from its value or the constant it names; a type adds no member, so the public ones are safe under D-1351. An array in an enum would stay untyped, as PHPCompatibility's ForbiddenNames sniff reads `const array` there as a constant named `array` (D-3328); `src/Service`'s two enums hold none. Gate 39 reads only the files the main file and `uninstall.php` load, none of which is a service. The report's sniff would be a new dev tool; a unit test holds the folder instead.
+
+**Tests.** `Tests\Unit\Service\TypedConstantsTest`. Red before: the 151, "ArtPlacing.php" first, until the script's last six ("Csv.php: FORMULA" among them). Break: `ComposedPictures::DAY` untyped again: "+ 0 => 'ComposedPictures.php: DAY'". The API surface and the unit tests are unchanged.
+
+**Status:** Accepted.
+
+### D-3338 · No line of the plugin's PHP ends in a space, and a unit test holds it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-10 (minor). Nine lines in `src/` ended in a space after a closing parenthesis, and `composer lint` passed them. The report's sniff (`Squiz.WhiteSpace.SuperfluousWhitespace`) would change the ruleset this lane does not own.
+
+**Decision.** The lines are stripped: two went with `PrintJob` (D-3332), and the seven left in `PrivacyHooks`, `BuilderHooks`, `PostGraphicHandover`, `GraphicPurge` and `ComposedPictures` here. A unit test reads every PHP file under `src/` and `templates/`, as `UnusedImportsTest` does, so `composer check`, the pre-commit hook and CI each hold it.
+
+**Tests.** `Tests\Unit\TrailingSpaceTest::test_no_line_ends_in_a_space_or_a_tab`. Red before: the seven, "src/Privacy/PrivacyHooks.php:187" first. Break: a space put back after `GraphicPurge.php:104`: "+ 0 => 'src/Service/GraphicPurge.php:104'".
+
+**Status:** Accepted.
+
+### D-3339 · The billed graphics' export finds each graphic once an order, and says where its archive stops · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-16 and ALL-C-17 (minors). `BilledGraphics::page()` set `$seen[ $token ]` only for a graphic it listed, so one the asking account owns, or one already deleted, was found again on each line of an order. `files()` gathers the archive from at most 100 pages, 1,000 orders (D-2834, which decided the cap), and said nothing where it stopped.
+
+**Decision.** A token is seen once found, whoever owns it. `files()` logs one warning where it stops at the cap and an order lies past it: the next order alone is asked for, at the cap only, since a full last page may be the last; the log line gives the orders read and no address. The logger comes through a new `withLogger()`, which the container's additions call, as `GraphicApproval::withStock()` does on a class 1.10.0 shipped (src/Wiring is boot-only, D-1352); without it nothing is said, as in 1.10.0. The log line is for the shop's log, in English, as the plugin's other log lines are.
+
+**Tests.** `BilledGraphicsTest::test_a_graphic_on_two_lines_of_an_order_is_found_once_whoever_owns_it`, with the store's fake now keeping each token asked for. Red before: "+ 1 => 'dddd…'", the account's own found twice. `BilledGraphicsTest::test_the_archive_says_once_where_it_stops_at_its_most_pages`: nothing at exactly 1,000 orders, one warning at 1,001. Red before: "Call to undefined method …BilledGraphics::withLogger()". Break: `$seen` set inside the owner test again: the first red.
+
+**Status:** Accepted.
+
 ### D-3340 · One placement rule for every placed layer and graphic, and one held geometry for every placed image · 2026-12-14
 
 **Context.** The 1.11.0 release audit's ALL-H-1 (should-fix). A layer placed from `--cbuild-layer-x/y/width/height` at its inline start was written three times: `inline/board-layer.css` (the board's layers), the `cbuild-placed-art` mixin in `_tokens.scss` (the board's graphic and the deck's photo's place) and `inline/graphic-deck.css` (the editor's deck and staff's proof). The geometry a theme's `img{height:auto}` undoes was held twice, in `_board.scss` (D-3130) and `graphic-deck.css` (D-2946). 1.10.0's ALL-H-1 was one of those copies given a physical `left`.
@@ -27810,5 +28141,19 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 
 - Each image is drawn after `Imagick::setSeed()`, a seed of its own. On the integration site's ImageMagick 7.1.2, two processes seeded alike give the same pixel signature, and two unseeded give different ones.
 - Measured on lane 1 on 14 December 2026 with the seeded images, the median of three: 2,848 ms under Imagick at 50 megapixels (2,870 ms at 30 on 9 December) and 749 ms under GD at the 11.4 megapixels its memory holds (590 ms). Imagick's is 47 % of its 6,000 ms and GD's 62 % of its 1,200 ms, so neither budget moves; the docblock gives the new figures.
+
+**Status:** Accepted.
+
+### D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14
+
+**Context.** Lane I's change ran every workflow step in bash with `-o pipefail`. On 440c9d13, run 49356444133, twelve browser shards failed after their tests had passed: "The project's list of tests" counted the motion traces with `find tmp/motion-traces -type f 2>/dev/null | wc -l`, a shard that drew none has no folder, find exits 1, and pipefail fails the step though `2>/dev/null` said the failure was expected. The check that every shard passed has the same flaw: `cat` of two files of which one is always missing, piped into grep, read as "did not pass". Gate 24 (D-1035) only looked for an early reader. Found and reproduced by the coordinator: `bash -eo pipefail -c 'm="$(find /nonexistent -type f 2>/dev/null | wc -l)"'` exits 1.
+
+**Decision.**
+
+- **The two steps.** The motion count looks for the folder first and is 0 without it. The checks' answer is `grep -qsx passed` on both paths, so grep reads them itself, `-s` keeps the missing one quiet and `-q` answers on the match.
+- **The sweep.** Every pipe in the five workflows and in every tracked script under pipefail whose left side can fail without meaning failure: the canary's WordPress version (said by the step after, not ended by pipefail), `apt-mirror.sh`'s list of the files it read, `build-zip.sh`'s key without `build/` (the script ended with no word), `wp-env.sh`'s port of a container that publishes none (which ended `env:start`), `zip-lifecycle.sh`'s PHP probe (whose own message never showed), `tidy.sh`'s ps, `linux-lane-setup.sh`'s Composer version, `upgrade.sh`'s count of kept wiring, the pre-commit hook's search for a doc's readers, and a self-test's count. Each looks first (`[ ! -d dir ] || …`) or says the failure is no answer (`{ cmd 2>/dev/null || true; } | …`). The grep-led pipes left either must match (the version line of the main file, the files `uninstall.php` loads) or sit where a failure is not read (a `for` list, a process substitution).
+- **The gate.** Gate 24 also refuses, in a workflow step or a script under pipefail, a command whose errors go to `/dev/null` and whose output is piped on, unless the pipeline ends in `|| true` or `|| :` or the line says why in a `# pipe-safe:` comment. Sending the errors away is the sign the writer is expected to fail; it is the shape of both failed steps and of every one the sweep found.
+
+**Tests.** `tools/gates-selftest.sh`: a script and a step each counting a silenced find are refused, and a clean snippet with the folder looked for first, a silenced `docker port` ended `|| true` and a silenced find read whole passes. Red, with gate 24 as it was: "Gates self-test: gate 24 did not reject 24-a-silenced-find-into-a-count.sh." and "… 24-a-step-silenced-find.yml.". Gate 24 on the tree is clean; ShellCheck, the workflows' lint and the self-tests of the scripts changed (gates, lane-reset, apt-mirror, pre-commit, site-tools, canary-issue, tidy, wp-env-retry, upgrade-releases) pass.
 
 **Status:** Accepted.

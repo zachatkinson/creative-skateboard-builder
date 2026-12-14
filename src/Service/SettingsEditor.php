@@ -15,11 +15,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
@@ -30,9 +30,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * What a person sends from WooCommerce > Settings > Builder is checked here, line by line and field by field, and
- * saved only when nothing is wrong with any of it: a mapping half saved would index every part against settings nobody chose. The
- * screen, and anything else that edits the settings, calls this one service.
+ * What a person sends from WooCommerce > Settings > Builder is checked here, line by line and field by field, and saved
+ * only when nothing is wrong with any of it: a mapping half saved would index every part against settings nobody chose.
+ * The screen, and anything else that edits the settings, calls this one service.
  *
  * @since 0.3.0
  */
@@ -41,25 +41,25 @@ final class SettingsEditor {
 	/**
 	 * The most lines a mapping holds. A shop maps a handful; the cap bounds what one request can store.
 	 */
-	public const MAX_LINES = 50;
+	public const int MAX_LINES = 50;
 
-	public const ATTRIBUTE_MISSING = 'mapping_attribute_missing';
-	public const SPEC_MISSING      = 'mapping_spec_missing';
-	public const ATTRIBUTE_LONG    = 'mapping_attribute_long';
-	public const SPEC_UNKNOWN      = 'mapping_spec_unknown';
-	public const UNIT_UNKNOWN      = 'mapping_unit_unknown';
-	public const UNIT_NOT_MEASURE  = 'mapping_unit_not_measure';
-	public const DUPLICATE         = 'mapping_duplicate';
-	public const TOO_MANY          = 'mapping_too_many';
-	public const ORDER_INVALID     = 'order_invalid';
-	public const DISCOUNT_INVALID  = 'discount_invalid';
-	public const COUPONS_INVALID   = 'coupons_invalid';
-	public const RATE_INVALID      = 'rate_invalid';
-	public const HEADER_INVALID    = 'header_invalid';
-	public const FEE_INVALID       = 'fee_invalid';
-	public const LEAD_TIME_LONG    = 'lead_time_long';
-	public const RETURNS_LONG      = 'returns_notice_long';
-	public const ORDER_UNKNOWN     = 'recommended_order_unknown';
+	public const string ATTRIBUTE_MISSING = 'mapping_attribute_missing';
+	public const string SPEC_MISSING      = 'mapping_spec_missing';
+	public const string ATTRIBUTE_LONG    = 'mapping_attribute_long';
+	public const string SPEC_UNKNOWN      = 'mapping_spec_unknown';
+	public const string UNIT_UNKNOWN      = 'mapping_unit_unknown';
+	public const string UNIT_NOT_MEASURE  = 'mapping_unit_not_measure';
+	public const string DUPLICATE         = 'mapping_duplicate';
+	public const string TOO_MANY          = 'mapping_too_many';
+	public const string ORDER_INVALID     = 'order_invalid';
+	public const string DISCOUNT_INVALID  = 'discount_invalid';
+	public const string COUPONS_INVALID   = 'coupons_invalid';
+	public const string RATE_INVALID      = 'rate_invalid';
+	public const string HEADER_INVALID    = 'header_invalid';
+	public const string FEE_INVALID       = 'fee_invalid';
+	public const string LEAD_TIME_LONG    = 'lead_time_long';
+	public const string RETURNS_LONG      = 'returns_notice_long';
+	public const string ORDER_UNKNOWN     = 'recommended_order_unknown';
 
 	/**
 	 * The settings for shoppers' graphics, from 1.9.0; none in a copy the previous release's container built.

@@ -135,13 +135,13 @@ final class PresetCheck {
 		foreach ( $kit->presets as $at => $preset ) {
 			$picks = Picks::none();
 			foreach ( $preset->picks as $slot => $id ) {
-				$at_  = array_search( $id, $ids[ $slot ], true );
-				$path = 'presets[' . $at . '].picks.' . $slot;
-				if ( false === $at_ ) {
+				$place = array_search( $id, $ids[ $slot ], true );
+				$path  = 'presets[' . $at . '].picks.' . $slot;
+				if ( false === $place ) {
 					$found[] = DocumentProblems::problem( $key, Codes::NOT_IN_SLOT, $path, self::named( $preset->name, $slot, $id ) );
 					continue;
 				}
-				$picks = $picks->with( $slot, $parts[ $slot ][ $at_ ] );
+				$picks = $picks->with( $slot, $parts[ $slot ][ $place ] );
 			}
 			// The validator names a misfit from both sides, the deck and the trucks that do not fit it. It is said
 			// once, of the part picked later, as the builder's steps would meet it.
