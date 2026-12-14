@@ -322,12 +322,16 @@ describe( 'WebXR', () => {
 		 *
 		 * @param state What it answers, or a throw.
 		 */
+		// A camera permission as the browser gives it: an event target with its name and state, so the doubles are
+		// typed as the API is, with no cast (ALL-L5-9).
+		const status = ( name: string, state: PermissionState ) =>
+			Object.assign( new EventTarget(), { name, state, onchange: null } );
 		const permissions = ( state: PermissionState | Error ) => ( {
-			query: vi.fn( async ( asked: { name: string } ) => {
+			query: vi.fn( async ( asked: PermissionDescriptor ) => {
 				if ( state instanceof Error ) {
 					throw state;
 				}
-				return { name: asked.name, state };
+				return status( asked.name, state );
 			} ),
 		} );
 
@@ -345,7 +349,7 @@ describe( 'WebXR', () => {
 			const asked = permissions( 'denied' );
 			const { xr, needs, refuse } = open( {
 				permissions: asked,
-			} as unknown as unknown as Partial< Needs > );
+			} satisfies Partial< Needs > );
 			xr.press();
 			await refuse( new DOMException( 'no', 'NotSupportedError' ) );
 			expect( asked.query ).toHaveBeenCalledWith( { name: 'camera' } );
@@ -363,7 +367,7 @@ describe( 'WebXR', () => {
 			}`, async () => {
 				const { xr, needs, refuse } = open( {
 					permissions: permissions( state ),
-				} as unknown as unknown as Partial< Needs > );
+				} satisfies Partial< Needs > );
 				xr.press();
 				const why = new DOMException( 'no', 'NotSupportedError' );
 				await refuse( why );
@@ -376,7 +380,7 @@ describe( 'WebXR', () => {
 			const asked = permissions( 'denied' );
 			const { xr, needs, refuse } = open( {
 				permissions: asked,
-			} as unknown as unknown as Partial< Needs > );
+			} satisfies Partial< Needs > );
 			xr.press();
 			const why = new DOMException( 'policy', 'SecurityError' );
 			await refuse( why );
@@ -393,7 +397,7 @@ describe( 'WebXR', () => {
 			expect( bare.needs.failed ).toHaveBeenCalledWith( why );
 			const odd = open( {
 				permissions: permissions( 'denied' ),
-			} as unknown as unknown as Partial< Needs > );
+			} satisfies Partial< Needs > );
 			odd.xr.press();
 			const thrown = { name: 'NotSupportedError' };
 			await odd.refuse( thrown );
@@ -405,30 +409,27 @@ describe( 'WebXR', () => {
 			await expect(
 				declined(
 					new DOMException( 'no', 'NotSupportedError' ),
-					permissions(
-						new Error( 'no camera permission here' )
-					) as unknown as Pick< Permissions, 'query' >
+					permissions( new Error( 'no camera permission here' ) )
 				)
 			).resolves.toBe( false );
 		} );
 
 		it( 'says nothing once closed while the camera was asked', async () => {
-			let answer: ( state: { state: PermissionState } ) => void = () =>
-				undefined;
+			let answer: ( state: PermissionStatus ) => void = () => undefined;
 			const { xr, needs, refuse } = open( {
 				permissions: {
 					query: vi.fn(
 						() =>
-							new Promise( ( done ) => {
+							new Promise< PermissionStatus >( ( done ) => {
 								answer = done;
 							} )
 					),
 				},
-			} as unknown as unknown as Partial< Needs > );
+			} satisfies Partial< Needs > );
 			xr.press();
 			await refuse( new DOMException( 'no', 'NotSupportedError' ) );
 			xr.close();
-			answer( { state: 'denied' } );
+			answer( status( 'camera', 'denied' ) );
 			await flush();
 			expect( needs.denied ).not.toHaveBeenCalled();
 			expect( needs.failed ).not.toHaveBeenCalled();
