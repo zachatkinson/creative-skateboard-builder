@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T02:01:45+00:00\n"
+"POT-Creation-Date: 2026-12-14T02:35:06+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -169,7 +169,7 @@ msgstr ""
 #: src/Cart/KitLineEntries.php:94
 #: src/Order/BuildBox.php:85
 #: src/Order/OrderLineWords.php:200
-#: src/Order/WorkshopWords.php:246
+#: src/Order/WorkshopWords.php:250
 #: templates/account/my-builds.php:68
 #: templates/account/my-builds.php:79
 #: templates/admin/tickets.php:83
@@ -5558,7 +5558,7 @@ msgid "The build: %s."
 msgstr ""
 
 #. translators: %s: a number of boards.
-#: src/Order/WorkshopWords.php:232
+#: src/Order/WorkshopWords.php:234
 #, php-format
 msgid "%s board, assembled by the shop."
 msgid_plural "%s boards, assembled by the shop."
@@ -5566,7 +5566,15 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of boards.
-#: src/Order/WorkshopWords.php:233
+#: src/Order/WorkshopWords.php:235
+#, php-format
+msgid "%s deck, sold on its own, with nothing to assemble."
+msgid_plural "%s decks, sold on their own, with nothing to assemble."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: a number of decks, each sold alone, with no other part.
+#: src/Order/WorkshopWords.php:236
 #, php-format
 msgid "%s board, not assembled. The parts ship as they are."
 msgid_plural "%s boards, not assembled. The parts ship as they are."
@@ -5574,13 +5582,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: which build, from 1; 2: how many builds the order holds; 3: the kit's name.
-#: src/Order/WorkshopWords.php:251
+#: src/Order/WorkshopWords.php:255
 #, php-format
 msgid "Build %1$s of %2$s: %3$s"
 msgstr ""
 
 #. translators: 1: which board, from 1; 2: how many boards of the build.
-#: src/Order/WorkshopWords.php:264
+#: src/Order/WorkshopWords.php:268
 #, php-format
 msgid "Board %1$s of %2$s"
 msgstr ""
@@ -6874,45 +6882,49 @@ msgstr ""
 msgid "Printed once the shop approves it. %s"
 msgstr ""
 
-#: src/Words/ProofWords.php:80
+#: src/Words/ProofWords.php:82
+msgid "The shop can't print it, and will pay you back for the deck."
+msgstr ""
+
+#: src/Words/ProofWords.php:83
 msgid "The shop can't print it, and has refunded the deck."
 msgstr ""
 
-#: src/Words/ProofWords.php:81
+#: src/Words/ProofWords.php:84
 msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
 msgstr ""
 
 #. translators: %s: the returns notice, "A one-off deck can't be returned unless it arrives faulty."
-#: src/Words/ProofWords.php:85
+#: src/Words/ProofWords.php:89
 #, php-format
 msgid "The shop approved it, and it goes to print. %s"
 msgstr ""
 
 #. translators: %s: the days a deck with the shopper's own graphic adds, such as 21.
-#: src/Words/ProofWords.php:114
+#: src/Words/ProofWords.php:118
 #, php-format
 msgid "Your own graphic adds %s day, for the shop to check it and print the deck."
 msgid_plural "Your own graphic adds %s days, for the shop to check it and print the deck."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Words/ProofWords.php:128
+#: src/Words/ProofWords.php:132
 msgid "White in your graphic prints white."
 msgstr ""
 
-#: src/Words/ProofWords.php:129
+#: src/Words/ProofWords.php:133
 msgid "White in your graphic isn't printed, so the wood shows through, as the proof shows."
 msgstr ""
 
-#: src/Words/ProofWords.php:141
+#: src/Words/ProofWords.php:145
 msgid "Your graphic isn't on this deck any more. Place it again on the deck step, or remove it."
 msgstr ""
 
-#: src/Words/ProofWords.php:142
+#: src/Words/ProofWords.php:146
 msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, or use a larger image."
 msgstr ""
 
-#: src/Words/ProofWords.php:143
+#: src/Words/ProofWords.php:147
 msgid "Check the proof, then tick both boxes under it to add this build to your cart."
 msgstr ""
 
@@ -7034,144 +7046,144 @@ msgstr ""
 msgid "Refused, and the deck refunded."
 msgstr ""
 
-#: src/Words/ReviewWords.php:160
+#: src/Words/ReviewWords.php:162
 msgid "The deck is custom printed with the shopper's own graphic."
 msgstr ""
 
-#: src/Words/ReviewWords.php:163
+#: src/Words/ReviewWords.php:165
 msgid "Its print file is made."
 msgstr ""
 
-#: src/Words/ReviewWords.php:164
+#: src/Words/ReviewWords.php:166
 msgid "Its print file isn't made yet."
 msgstr ""
 
-#: src/Words/ReviewWords.php:178
+#: src/Words/ReviewWords.php:180
 msgid "This order has no such deck with a graphic. Reload the order and try again."
 msgstr ""
 
-#: src/Words/ReviewWords.php:179
+#: src/Words/ReviewWords.php:181
 msgid "This graphic was decided already. Reload the order to see how."
 msgstr ""
 
-#: src/Words/ReviewWords.php:180
+#: src/Words/ReviewWords.php:182
 msgid "Approve the graphic before its print file is made."
 msgstr ""
 
-#: src/Words/ReviewWords.php:181
+#: src/Words/ReviewWords.php:183
 msgid "Choose a reason to refuse the graphic."
 msgstr ""
 
-#: src/Words/ReviewWords.php:182
+#: src/Words/ReviewWords.php:184
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. Check the order's notes, then try again."
 msgstr ""
 
-#: src/Words/ReviewWords.php:183
+#: src/Words/ReviewWords.php:185
 msgid "This graphic is being approved or refused in another window. Reload the order in a moment to see how it went."
 msgstr ""
 
-#: src/Words/ReviewWords.php:184
+#: src/Words/ReviewWords.php:186
 msgid "This order is cancelled, failed or refunded, so its graphic isn't printed."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:197
+#: src/Words/ReviewWords.php:199
 #, php-format
 msgid "Your own graphic on %s is approved and goes to print."
 msgstr ""
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:213
+#: src/Words/ReviewWords.php:215
 #, php-format
 msgid "The shop can't print your own graphic on %1$s. Nothing was taken for the deck, so there is nothing to refund. %2$s"
 msgstr ""
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:217
+#: src/Words/ReviewWords.php:219
 #, php-format
 msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
 msgstr ""
 
 #. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:220
+#: src/Words/ReviewWords.php:222
 #, php-format
 msgid "The shop can't print your own graphic on %1$s, and has refunded the deck. %2$s"
 msgstr ""
 
-#: src/Words/ReviewWords.php:229
+#: src/Words/ReviewWords.php:231
 msgid "Nothing was refunded, as the order isn't paid. Take the deck off the order before it is paid."
 msgstr ""
 
 #. translators: %s: what WooCommerce or the payment method said, which may be empty.
-#: src/Words/ReviewWords.php:239
+#: src/Words/ReviewWords.php:241
 #, php-format
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. It said: %s"
 msgstr ""
 
-#: src/Words/ReviewWords.php:249
+#: src/Words/ReviewWords.php:251
 msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself."
 msgstr ""
 
-#: src/Words/ReviewWords.php:258
+#: src/Words/ReviewWords.php:260
 msgid "The deck's refund is recorded, but the payment method can't send it. Pay it back to the shopper yourself."
-msgstr ""
-
-#. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:272
-#, php-format
-msgid "The print file for %s is made. Download it from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
 #: src/Words/ReviewWords.php:274
 #, php-format
-msgid "No print file was made for %s, as its graphic isn't approved."
+msgid "The print file for %s is made. Download it from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
 #: src/Words/ReviewWords.php:276
 #, php-format
-msgid "No print file was made for %s: the shopper's graphic is gone from the server."
+msgid "No print file was made for %s, as its graphic isn't approved."
 msgstr ""
 
 #. translators: %s: the deck's name.
 #: src/Words/ReviewWords.php:278
 #, php-format
-msgid "No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box."
+msgid "No print file was made for %s: the shopper's graphic is gone from the server."
 msgstr ""
 
 #. translators: %s: the deck's name.
 #: src/Words/ReviewWords.php:280
 #, php-format
-msgid "No print file was made for %s: the server couldn't read the graphic or write the file. Make it again from the Your own graphic box."
+msgid "No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
 #: src/Words/ReviewWords.php:282
 #, php-format
-msgid "No print file was made for %s: the server hasn't the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
+msgid "No print file was made for %s: the server couldn't read the graphic or write the file. Make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
 #: src/Words/ReviewWords.php:284
 #, php-format
-msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
+msgid "No print file was made for %s: the server hasn't the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
 #: src/Words/ReviewWords.php:286
 #, php-format
-msgid "No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are."
+msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
 #: src/Words/ReviewWords.php:288
 #, php-format
+msgid "No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are."
+msgstr ""
+
+#. translators: %s: the deck's name.
+#: src/Words/ReviewWords.php:290
+#, php-format
 msgid "No print file was made for %s: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's memory and disk limits, then make it again from the Your own graphic box. Site Health says more."
 msgstr ""
 
 #. translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes.
-#: src/Words/ReviewWords.php:306
+#: src/Words/ReviewWords.php:308
 #, php-format
 msgid "No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr ""
