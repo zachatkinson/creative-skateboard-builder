@@ -10,6 +10,7 @@
 - The graphic editor's advice names Fit to deck only where it would make the graphic sharper: as uploaded, a graphic is at Fit to deck already, and the advice names Smaller alone (D-3297).
 - Where a graphic leaves an edge of the deck blank, as Fit to deck does each, the editor says so alone, not also that the same edge may be cut off (D-3298).
 - A graphic dragged past where it covers the deck comes back only along the axis that broke cover: dragged straight down, it no longer jumps sideways to the middle's old hold (#343, D-3299).
+- A build whose own graphic is under the shop's least resolution says why at the review, in its error summary linked to the deck step, and holds Add to cart, where Add to cart was refused with nothing said; 1.10.0 did the same under 150 DPI (D-3300).
 
 ### Changed
 

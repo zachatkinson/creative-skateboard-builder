@@ -558,6 +558,56 @@ test.describe( 'the proof at the review', () => {
 		await expect( kit ).toHaveCount( 0 );
 	} );
 
+	// The pre-audit walkthrough's defect 7 (D-3300): under the shop's floor the cart refuses the graphic. 1.10.0 and
+	// 1.11.0's lanes let Add to cart send it, the Store API answered 400, the page came back and nothing was said. The
+	// review now says why in its error summary, linked to the deck step, and holds Add to cart, with the script and
+	// without it.
+	test( 'says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'small.png',
+			mimeType: 'image/png',
+			buffer: png( 300, 1200 ),
+		} );
+		if ( false === javaScriptEnabled ) {
+			await editor
+				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+				.click();
+		}
+		await expect(
+			editor.locator( '.cbuild-graphic__resolution' )
+		).toHaveAttribute( 'data-band', 'low' );
+		await page.goto( at( 'review' ) );
+		const errors = page.locator( '.cbuild-errors' );
+		await expect( errors ).toBeVisible();
+		const why = errors.getByRole( 'link', {
+			name: /^(Your graphic is too low in resolution to print at this size\.|La résolution de votre image est trop basse) /,
+		} );
+		await expect( why ).toHaveAttribute(
+			'href',
+			/step%5D=deck|step\]=deck/
+		);
+		// The review's own and the bar's, whichever the width shows.
+		await expect(
+			page.locator( '.cbuild-review__form button[type=submit]' )
+		).toBeDisabled();
+		await expect(
+			page.locator( '.cbuild-bar__next[form="cbuild-review-form"]' )
+		).toBeDisabled();
+		await expect( page ).toHaveTitle( /^(Error|Erreur)/ );
+		if ( false !== javaScriptEnabled ) {
+			await axe(
+				page,
+				'the review held for a graphic under the floor',
+				'.cbuild'
+			);
+		}
+	} );
+
 	// The walkthrough's D-11 (D-2823): Add to cart with a confirmation unticked, the browser brings the first box into
 	// view to say it is required; its words wrap below it, and focus is never under the bar (#298), so the whole
 	// confirmation, words and all, ends above the bar's top, with the script and without it.

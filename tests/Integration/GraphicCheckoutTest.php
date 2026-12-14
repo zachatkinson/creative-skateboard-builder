@@ -207,6 +207,33 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertArrayNotHasKey( GraphicLineKeys::CART, $this->deckLine() );
 	}
 
+	// The pre-audit walkthrough's defect 7 (D-3300): a graphic under the floor was refused at Add to cart with a 400,
+	// the page reloaded and the shopper was told nothing; 1.10.0's under 150 DPI was the same. The review now says why
+	// in its error summary, linked to the deck step, the title says Error first, and Add to cart, the bar's and Quick
+	// Look's are held, with and without the script, while Save build is not.
+	public function test_the_review_says_why_a_graphic_under_the_floor_cant_go_to_the_cart_and_holds_add_to_cart(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::SOFT, Frame::Fill );
+		$view = $this->review();
+		self::assertSame( 'low', $view['proof']['band'] );
+		$said = 'Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck.';
+		self::assertSame( $said, $view['proof']['refused'] );
+		self::assertTrue( $view['errors']['shown'] );
+		self::assertSame( $said, end( $view['errors']['items'] )['text'] );
+		self::assertStringContainsString( 'cbuild%5Bstep%5D=deck', str_replace( 'cbuild[step]', 'cbuild%5Bstep%5D', end( $view['errors']['items'] )['url'] ), 'it links to the deck step' );
+		self::assertStringStartsWith( 'Error: ', $view['title'] );
+		self::assertFalse( $view['review']['addable'] );
+		self::assertTrue( $view['review']['ready'], 'Save build is not held' );
+		self::assertTrue( $view['bar']['next']['disabled'] );
+		self::assertNull( $view['review']['banner'] );
+		// Another graphic, which prints: nothing is said and Add to cart is not held.
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$fit = $this->review();
+		self::assertSame( '', $fit['proof']['refused'] );
+		self::assertFalse( $fit['errors']['shown'] );
+		self::assertTrue( $fit['review']['addable'] );
+		self::assertFalse( $fit['bar']['next']['disabled'] );
+	}
+
 	// #323 (D-3171, D-3182): from the shop's floor, 100 unless it sets another, to 199 DPI a graphic may be ordered once
 	// the shopper ticks the third box, that it may print a little soft; the server checks it, and a sharp graphic
 	// needs none. Under the floor it is refused, ticked or not.
@@ -376,6 +403,17 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertNotNull( $shown );
 		self::assertIsArray( $shown['view']['proof'] ?? null );
 		return $shown['view']['proof'];
+	}
+
+	/**
+	 * The builder's view of the usual build at the review.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function review(): array {
+		$shown = $this->service( Builder::class )->show( $this->kit, new BuildLink( $this->picks(), null, 'review' ), (string) get_permalink( $this->kit ) );
+		self::assertNotNull( $shown );
+		return $shown['view'];
 	}
 
 	/**

@@ -975,6 +975,10 @@ export interface CbuildState {
 			lead: string;
 			notice: string;
 			ready: boolean;
+			/**
+			 * From 1.11.0 (D-3300): whether Add to cart may be pressed: `ready`, unless the shopper's own graphic can't be ordered as placed. Save build keeps `ready`. Missing on a page a cache kept from 1.10.0.
+			 */
+			addable?: boolean;
 			replaces: string;
 			replacing: boolean;
 			save: string;
@@ -1473,6 +1477,10 @@ export interface CbuildState {
 			 * From 1.11.0 (#323, D-3171): whether the graphic is in the soft band, so the third confirmation, that it may print a little soft, is shown and required.
 			 */
 			soft: boolean;
+			/**
+			 * From 1.11.0 (D-3300): why the cart will refuse the graphic as placed, under the shop's floor, in the shopper's words, as the review's error summary says it; empty where it may be ordered. Missing on a page a cache kept from 1.10.0.
+			 */
+			refused?: string;
 			/**
 			 * How white prints, in words.
 			 */
