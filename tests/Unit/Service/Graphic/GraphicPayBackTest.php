@@ -60,6 +60,8 @@ final class GraphicPayBackTest extends TestCase {
 	}
 
 	public function test_a_line_not_owed_by_hand_is_not_marked(): void {
+		self::assertSame( PayBackRefusal::Missing, $this->payBack->mark( self::ORDER, 99, 4, self::NOTE, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->locks, 'a line the order hasn\'t takes no hold' );
 		$this->line( 8, Review::pending() );
 		$this->line( 9, Review::pending()->refuse( 'Too soft.', 1, self::at() ) );
 		foreach ( array( 'waiting' => 8, 'refunded by the gateway' => 9, 'not the order\'s' => 99 ) as $case => $item ) {
