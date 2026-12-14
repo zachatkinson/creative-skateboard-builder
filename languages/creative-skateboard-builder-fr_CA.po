@@ -7813,11 +7813,11 @@ msgstr "Refuser et rembourser la planche"
 
 #: src/Words/ReviewWords.php:184
 msgid "Refuse; pay the shopper back by hand"
-msgstr "Refuser ; remboursez le client vous-même"
+msgstr "Refuser ; remboursez le client vous-même"
 
 #: src/Words/ReviewWords.php:183
 msgid "Refuse; nothing to refund, as the order isn't paid"
-msgstr "Refuser ; rien à rembourser, car la commande n’est pas payée"
+msgstr "Refuser ; rien à rembourser, car la commande n’est pas payée"
 
 #: templates/admin/order-graphic.php:83
 msgid "Download the print file"
