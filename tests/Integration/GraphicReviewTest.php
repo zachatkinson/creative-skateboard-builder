@@ -176,9 +176,12 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$mails = $this->mails();
 		self::assertCount( 1, $mails, 'one email, not WooCommerce\'s customer note too: ' . implode( ' | ', array_column( $mails, 'subject' ) ) );
 		self::assertSame( 'Your graphic on order #' . $this->order->get_order_number() . ' is approved', $mails[0]['subject'] );
-		self::assertStringContainsString( 'Your own graphic on Deck to print is approved and goes to print.', $mails[0]['body'] );
-		self::assertStringContainsString( 'It adds 21 days to your order\'s lead time.', html_entity_decode( $mails[0]['body'], ENT_QUOTES ), 'the shop\'s lead days' );
-		self::assertStringContainsString( 'Deck to print', $mails[0]['body'], 'with the order\'s details' );
+		// #351 (D-3253): the email names the deck once, in the order's details, and says the days once, on its line.
+		$body = html_entity_decode( $mails[0]['body'], ENT_QUOTES );
+		self::assertStringContainsString( 'The shop approved your graphic, and your deck goes to print.', $body );
+		self::assertSame( 1, substr_count( $body, 'Deck to print' ), 'the deck named once, in the order\'s details' );
+		self::assertSame( 1, substr_count( $body, '21 days' ), 'the shop\'s lead days, said once' );
+		self::assertStringContainsString( 'Your own graphic adds 21 days, for the shop to check it and print the deck.', $body );
 		self::assertSame( array( array( 'cbuild_graphic_approved', array( $this->order->get_id(), $this->item ) ) ), $this->fired );
 		self::assertStringContainsString( 'Approved for print.', $this->box() );
 		self::assertStringNotContainsString( 'value="approve"', $this->box(), 'decided once' );
@@ -202,7 +205,8 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
 		self::assertCount( 1, $ours );
 		self::assertSame( 'The shop can\'t print your graphic on order #' . $this->order->get_order_number(), $ours[0]['subject'] );
-		self::assertStringContainsString( 'and will pay you back for the deck. The graphic is too low in resolution to print well on the deck.', $ours[0]['body'] );
+		self::assertStringContainsString( 'The shop can\'t print your graphic, and will pay you back for the deck. The graphic is too low in resolution to print well on the deck.', html_entity_decode( $ours[0]['body'], ENT_QUOTES ) );
+		self::assertSame( 1, substr_count( $ours[0]['body'], 'Deck to print' ), 'the deck named once, in the order\'s details (#351, D-3253)' );
 		self::assertCount( 1, $this->mails(), 'and not WooCommerce\'s refund email: nothing is refunded yet' );
 		self::assertSame( 'cbuild_graphic_refused', $this->fired[0][0] ?? null );
 		self::assertSame( array(), RefundingGateway::$refunds );

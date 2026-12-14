@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
+use CreativeBranding\SkateboardBuilder\Words\GraphicEmailLines;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
@@ -53,12 +54,12 @@ final class GraphicRefusedEmail extends GraphicEmail {
 		if ( ! $found instanceof WC_Order || ! $line instanceof WC_Order_Item || ! is_string( $reason ) ) {
 			return;
 		}
-		$deck     = $line->get_name();
 		$review   = Review::read( $line->get_meta( GraphicLineKeys::REVIEW, true ) );
 		$refunded = $review->refunded ?? true;
 		$byHand   = $review->byHand ?? false;
 		// The reason put in the email's language once WooCommerce has switched to it (A4's audit, F4, D-2694), and the
 		// refund said only where the order was paid (F3, D-2692).
-		$this->deliver( $found, static fn(): array => array( ReviewWords::refusedNote( $deck, ReviewWords::told( $reason ), $refunded, $byHand ) ) );
+		// The deck named once, in the order's details below (#351, D-3253).
+		$this->deliver( $found, static fn(): array => array( GraphicEmailLines::refused( ReviewWords::told( $reason ), $refunded, $byHand ) ) );
 	}
 }

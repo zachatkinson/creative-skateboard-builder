@@ -1925,6 +1925,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3250 · The deck's order line keeps the days its graphic adds, for a plugin that dates the order after checkout · 2026-12-14](#d-3250--the-decks-order-line-keeps-the-days-its-graphic-adds-for-a-plugin-that-dates-the-order-after-checkout--2026-12-14)
 - [D-3251 · Every refusal puts the blank deck back in stock, reversing D-2206's "never restocking" · 2026-12-14](#d-3251--every-refusal-puts-the-blank-deck-back-in-stock-reversing-d-2206s-never-restocking--2026-12-14)
 - [D-3252 · A refusal the gateway can't refund records no refund until staff mark it paid back · 2026-12-14](#d-3252--a-refusal-the-gateway-cant-refund-records-no-refund-until-staff-mark-it-paid-back--2026-12-14)
+- [D-3253 · The graphic's emails name the deck once and say the days once · 2026-12-14](#d-3253--the-graphics-emails-name-the-deck-once-and-say-the-days-once--2026-12-14)
 
 ## The decisions
 
@@ -26959,3 +26960,17 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Tests.** `GraphicReviewTest`: `test_a_refusal_the_gateway_cannot_refund_records_no_refund_until_marked_then_tells_the_shopper_why` (no refund, one email, the box offers the mark), `test_marking_a_refusal_paid_back_records_its_refund_then_and_the_box_says_when` (the refund of 80, not sent, WooCommerce's email, the mark, "Paid back on", once), `test_the_mark_needs_staff_the_lines_own_nonce_and_a_deck_owed_by_hand`, `test_a_refund_of_the_deck_made_on_the_order_screen_marks_it_paid_back`, and the deck's line and tax refunded the same both ways; `GraphicBuildShownTest`'s by-hand case reads "Paid back on" in the box and on the ticket. Unit: `PaidBackTest`, `GraphicPayBackTest`, `PaidBackWordsTest`, `GraphicApprovalTest`'s by-hand case. Red before: "no refund recorded while nothing has moved. Failed asserting that two arrays are identical." Break: the refund sent at a refusal by hand again, the same red.
 
 **Status:** Accepted. Supersedes D-2826's "recorded but not sent" for a refusal from 1.11.0; a 1.10.0 refusal by hand, whose refund was recorded then, is offered the mark too, and the press records nothing more, as nothing of the line is left to refund (`LineRefund::make`), and keeps the day staff say it was paid.
+
+### D-3253 · The graphic's emails name the deck once and say the days once · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F9 (#351). The approved email opened "Your own graphic on Blank deck, your own graphic - 8.25″ is approved and goes to print.", the refused one "The shop can't print your own graphic on Blank deck, your own graphic - 8.25″, …": the deck's name reads badly inside a sentence, and the order's details below name it again. The approved email then said the 21 days three times: its own "It adds 21 days to your order's lead time.", the deck's line, and the sentence after the order's details (D-2817).
+
+**Decision.**
+
+- **The deck named once.** The emails' lines come from a new class, `Words\GraphicEmailLines`: "The shop approved your graphic, and your deck goes to print." and "The shop can't print your graphic, and has refunded the deck." (or "will pay you back for the deck", or "Nothing was taken for the deck, so there is nothing to refund."), each with the reason. The deck is named in the order's details below. The order's notes for staff keep the deck's name, since a note stands alone on the order screen.
+- **The days said once, on the deck's line**, which every email of the order shows ("Your own graphic adds 21 days, for the shop to check it and print the deck."). The approved email drops its own line, and `CustomerOrderHooks::notes()` no longer adds the days after the assembly time under the order's details.
+- **1.10.0's members kept.** `GraphicEmailWords::lead()`, `GraphicLineSaid::leads()` and `GraphicEmailHooks::$terms` are read by nothing of this release and kept `@api` for a request that began on 1.10.0 (D-208); they go in 2.0.0.
+
+**Tests.** `GraphicReviewTest`'s approval and by-hand refusal: the new lines, the deck's name once and "21 days" once in the email. `GraphicBuildShownTest::test_the_emails_say_the_days_the_graphic_adds_once_on_the_decks_line`, in the HTML and plain-text emails. Unit: `GraphicEmailLinesTest`. Red before: the email body did not contain "The shop approved your graphic, and your deck goes to print.", and the on-hold email did not contain "Assembly time: Two business days An assembled board comes back as parts.". Break: the days passed to the notes again, the same red.
+
+**Status:** Accepted. D-2817's sentence after the assembly time is withdrawn from the emails.
