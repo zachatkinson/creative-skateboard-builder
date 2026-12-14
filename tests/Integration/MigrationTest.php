@@ -365,7 +365,7 @@ final class MigrationTest extends IntegrationTestCase {
 				$suppress  = $wpdb->suppress_errors( true );
 				$responses = array();
 				try {
-					// The route registered here, as StateRouteTest does: an earlier test may have left the plugin's hooks off.
+					// The route registered here, as StateRouteCase does: an earlier test may have left the plugin's hooks off.
 					$this->service( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class )->register();
 					$this->restRoutes();
 					foreach ( array( array(), array( 'picks' => array( 'deck' => $deck->get_id() ) ) ) as $query ) {

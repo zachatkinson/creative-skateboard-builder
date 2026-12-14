@@ -481,7 +481,7 @@ The "before" run's own shape was over its budget too, at 82.4 ms: the machine wa
 
 M14's audit, F12, asked that the query count and the benchmark be run with the kit's 3D view on, since an answer to a build with a deck then also measures the board's scene and looks up its textures (D-470, D-475). Since v1.3.0:
 
-- **The query count.** `StateRouteTest::test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has` runs twice, with the data sets "3D view off" and "3D view on", and with it on asserts that the step's answer and the review's carry a scene.
+- **The query count.** `StateRouteQueriesTest::test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has` runs twice, with the data sets "3D view off" and "3D view on", and with it on asserts that the step's answer and the review's carry a scene.
 - **The benchmark.** `StateRouteBenchmarkTest` makes a second kit, "Complete in 3D", the same slots and ready builds with `view_3d` true, as a kit saved from 1.4.0 has it (D-476), and times a sixth shape on it, a move with the 3D view on, cold and warm. It first asserts that the plain kit's move has no scene and the 3D kit's has one, so the shape measures what it says.
 
 `composer test:benchmark:integration`, p95 of 40 requests, with the queries at most:
@@ -700,7 +700,7 @@ CI's Lighthouse job runs on the release's pull request, with the budgets of v1.5
 Milestone 18 changed the server's work in three places the 1.8.0 audit named (D-2012):
 
 - the Store API's cart answer looks a cart's builds over once, where each kit line looked the whole cart over again: N builds cost N² + N re-checks, now 2N (`CartLinesTest` holds three builds to three times one);
-- a part's colour and a wheel's or pack's faces are read from the photos in the index job a save queues and kept 30 days, so a state route answer or a builder page reads what is kept and decodes no photo (`StateRouteTest`);
+- a part's colour and a wheel's or pack's faces are read from the photos in the index job a save queues and kept 30 days, so a state route answer or a builder page reads what is kept and decodes no photo (`StateRouteQueriesTest`);
 - a split pack's photo is loaded once in the browser, not once for each of its four wheels.
 
 ### The server's budgets

@@ -1,0 +1,168 @@
+<?php
+/**
+ * The state route's rate limit.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
+use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
+use WP_Locale_Switcher;
+
+/**
+ * Spec, Security: an address over the limit is told to wait with a 429 and `Retry-After`, in the language asked for,
+ * before any kit is read, and nothing kept for the limit names an address.
+ *
+ * Through the route, {@see StateRoute}; from StateRouteTest, split by job (D-3466).
+ */
+final class StateRouteRateLimitTest extends StateRouteCase {
+
+	/**
+	 * The statuses of so many requests in a row.
+	 *
+	 * @param array<string, string> $headers The requests' headers.
+	 * @return list<int>
+	 */
+	private function statuses( int $requests, array $headers = array() ): array {
+		$statuses = array();
+		for ( $request = 1; $request <= $requests; $request++ ) {
+			$statuses[] = $this->ask( array(), null, $headers )->get_status();
+		}
+		return $statuses;
+	}
+
+	public function test_an_address_over_the_limit_is_told_to_wait_and_another_address_is_not(): void {
+		$this->terms( 10 );
+
+		// The clock is the real one, so a minute may turn during the run: 25 requests cross at most one such turn,
+		// and a limit of 10 is passed on one side of it or the other.
+		$statuses = $this->statuses( 25 );
+		self::assertSame( array_fill( 0, 10, 200 ), array_slice( $statuses, 0, 10 ), 'The first ten are answered.' );
+		self::assertContains( 429, array_slice( $statuses, 10, 11 ), 'By the twenty-first at the latest, one is refused.' );
+
+		$refused = $this->ask();
+		if ( 429 !== $refused->get_status() ) {
+			// The minute turned just now: this one has ten more.
+			$this->statuses( 10 );
+			$refused = $this->ask();
+		}
+		self::assertSame( 429, $refused->get_status() );
+		$wait = $refused->get_headers()['Retry-After'] ?? null;
+		self::assertIsString( $wait );
+		self::assertMatchesRegularExpression( '/\A[1-9][0-9]?\z/', $wait );
+		self::assertLessThanOrEqual( 60, (int) $wait );
+		self::assertSame( 'no-store', $refused->get_headers()['Cache-Control'] ?? null );
+		$body = self::body( $refused );
+		self::assertSame( array( 'code', 'message', 'data' ), array_keys( $body ), 'The shape of any REST error.' );
+		self::assertSame( 'cbuild_rate_limited', $body['code'] );
+		self::assertSame( 429, $body['data']['status'] );
+		// Spec (configurator): Search, "After a 429 the step keeps its last results and says when to try again."
+		self::assertSame( sprintf( 1 === (int) $wait ? 'Too many requests. Try again in %s second.' : 'Too many requests. Try again in %s seconds.', $wait ), $body['message'] );
+
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.8';
+		self::assertSame( 200, $this->ask()->get_status() );
+	}
+
+	// The 1.6.0 audit's S10-4: the limit's refusal is worded in the language asked for, as every other answer is.
+	public function test_a_request_over_the_limit_is_refused_in_the_language_asked_for(): void {
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+		$during = array();
+		$spy    = static function ( string $translation ) use ( &$during ): string {
+			$during[ determine_locale() ] = true;
+			return $translation;
+		};
+		$this->terms( 10 );
+		$this->statuses( 21 );
+		// The refusal counts its seconds, so it is worded through _n().
+		add_filter( 'ngettext_creative-skateboard-builder', $spy );
+		$refused = $this->ask( array( 'locale' => 'fr_CA' ) );
+		if ( 429 !== $refused->get_status() ) {
+			$this->statuses( 10 );
+			$during  = array();
+			$refused = $this->ask( array( 'locale' => 'fr_CA' ) );
+		}
+		remove_filter( 'ngettext_creative-skateboard-builder', $spy );
+		self::assertSame( 429, $refused->get_status() );
+		self::assertSame( array( 'fr_CA' ), array_keys( $during ), 'the refusal was worded in French' );
+		self::assertFalse( is_locale_switched(), 'and the request is handed back in the language it came in' );
+	}
+
+	public function test_a_request_over_the_limit_reads_no_kit(): void {
+		$this->terms( 10 );
+		$this->statuses( 21 );
+		$refused = $this->ask( array(), 999999 );
+		if ( 429 !== $refused->get_status() ) {
+			$this->statuses( 10 );
+			$refused = $this->ask( array(), 999999 );
+		}
+		self::assertSame( 429, $refused->get_status(), 'Refused before the kit is looked for: a 404 would have cost a product read.' );
+	}
+
+	public function test_the_address_is_the_connections_own_unless_the_shop_names_a_header(): void {
+		$this->terms( 10 );
+		// No header is trusted: a visitor who sends one is still counted by the connection.
+		$statuses = array();
+		for ( $request = 1; $request <= 25; $request++ ) {
+			$statuses[] = $this->ask( array(), null, array( 'X-Forwarded-For' => "198.51.100.{$request}" ) )->get_status();
+		}
+		self::assertContains( 429, $statuses, 'A header nobody trusts gets nobody past the limit.' );
+
+		// The shop names its proxy's header: every request comes from the proxy, and each visitor has a count.
+		$this->terms( 10, 'X-Forwarded-For' );
+		$_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+		$statuses               = array();
+		for ( $request = 1; $request <= 25; $request++ ) {
+			$statuses[] = $this->ask( array(), null, array( 'X-Forwarded-For' => "192.0.2.1, 198.51.100.{$request}" ) )->get_status();
+		}
+		self::assertSame( array_fill( 0, 25, 200 ), $statuses );
+		self::assertContains( 429, $this->statuses( 25, array( 'X-Forwarded-For' => '192.0.2.77, 198.51.100.200' ) ), 'One visitor behind the proxy, whatever they put first in the list.' );
+	}
+
+	public function test_nothing_kept_for_the_limit_names_an_address(): void {
+		global $wpdb;
+		// Only this test's rows: a test that commits, as those on the real tables do, can leave a count whose two
+		// minutes have passed, which get_transient() then reads as gone.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- as below.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_cbuild_rate_' ) . '%', $wpdb->esc_like( '_transient_timeout_cbuild_rate_' ) . '%' ) );
+		wp_cache_flush();
+		$this->terms( 10 );
+		$this->statuses( 3 );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the test reads what the route left behind.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s OR option_value LIKE %s", '%203.0.113.7%', '%203.0.113.7%' ) );
+		self::assertSame( array(), $rows, 'No option, transient or setting holds the address.' );
+
+		if ( ! wp_using_ext_object_cache() ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- as above.
+			$kept = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_cbuild_rate_' ) . '%' ) );
+			self::assertNotSame( array(), $kept );
+			$counts = array();
+			foreach ( $kept as $name ) {
+				// One of a fixed number of rows (D-119). What it holds is a count and its end for each key, and a key
+				// is 40 characters of a keyed hash.
+				self::assertMatchesRegularExpression( '/\A_transient_cbuild_rate_[0-9]{1,4}\z/', $name );
+				$held = get_transient( substr( $name, strlen( '_transient_' ) ) );
+				self::assertIsArray( $held );
+				foreach ( $held as $key => $entry ) {
+					self::assertMatchesRegularExpression( '/\A[0-9a-f]{40}\z/', (string) $key );
+					self::assertTrue( is_int( $entry[0] ) && is_int( $entry[1] ) );
+					$counts[] = $entry[0];
+				}
+				$expires = (int) get_option( '_transient_timeout_' . substr( $name, strlen( '_transient_' ) ) );
+				self::assertLessThanOrEqual( time() + 120, $expires, 'Gone within two minutes.' );
+				self::assertGreaterThan( time(), $expires );
+			}
+			// The three requests are counted under the minute each was made in (Service\RateLimit), and the clock is the
+			// real one: a minute that turns between them splits them over two keys, 2 and 1 (CI run 44174950072,
+			// hpos-off). Together the counts are the three requests, every one.
+			self::assertSame( 3, array_sum( $counts ) );
+			self::assertLessThanOrEqual( 2, count( $counts ), 'One minute, or two when one turns between the requests.' );
+		}
+	}
+}

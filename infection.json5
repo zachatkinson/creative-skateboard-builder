@@ -117,9 +117,9 @@
 			// past PlacementRate's count among them (D-2235); ArtPlacing and PlacementRate, which it asks, are mutated.
 			"Rest/PlacementRoute.php",
 			// The graphics routes' guard (1.10.0, D-2698): RouteGuard, with their mark and line. GraphicRouteTest and
-			// PlacementRouteTest prove each callback's answer; RouteGuard's own failure answer is StateRouteTest's.
+			// PlacementRouteTest prove each callback's answer; RouteGuard's own failure answer is StateRouteContractTest's.
 			"Rest/GraphicGuard.php",
-			// The routes' boundary answers with WordPress's WP_Error: StateRouteTest and GraphicRouteTest prove it, each
+			// The routes' boundary answers with WordPress's WP_Error: StateRouteContractTest and GraphicRouteTest prove it, each
 			// failure answered and logged once by its class and code (D-2284).
 			"Rest/RouteGuard.php",
 			// The one no-store filter on WordPress's REST response (WP_HTTP_Response, rest_post_dispatch):
@@ -579,7 +579,7 @@
 			// The Store API's registration and a part line read from WC()->cart: CartShowTest.
 			"CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension::extend",
 			"CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension::extension",
-			// WP_Error: StateRouteTest.
+			// WP_Error: StateRouteContractTest.
 			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::unknownSlot",
 			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::noKit",
 			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::noPrice",
