@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -216,6 +217,29 @@ final class GraphicBuildShownTest extends CartTestCase {
 			$html = self::read( $html );
 			self::assertMatchesRegularExpression( '#<img[^>]+src="[^"]*/graphics/' . self::TOKEN . '#', $html, 'the ' . $where );
 			self::assertStringNotContainsString( '<div class="cbuild-order__board"', $html, 'no stock picture in the ' . $where );
+		}
+	}
+
+	/**
+	 * The 1.11.0 audit's ALL-F-1 (D-3401): staff who edit orders without managing WooCommerce are let into the Build box
+	 * and onto the ticket, and the graphic each shows asks on the order's behalf, so the route serves it to them as it
+	 * does the review box's (D-2832).
+	 */
+	public function test_the_build_box_and_the_tickets_graphic_load_for_a_role_that_edits_orders_without_managing_woocommerce(): void {
+		$order = $this->ordered();
+		$this->file();
+		add_role( 'cbuild_order_clerk', 'Order clerk', array_fill_keys( array( 'read', 'edit_shop_orders', 'edit_others_shop_orders', 'edit_published_shop_orders', 'edit_private_shop_orders', 'read_shop_order', 'read_private_shop_orders' ), true ) );
+		try {
+			wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'cbuild_order_clerk' ) ) );
+			self::assertFalse( current_user_can( 'manage_woocommerce' ) );
+			foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+				self::assertSame( 1, preg_match( '#<img[^>]+src="([^"]*/graphics/' . self::TOKEN . '[^"]*)"#', self::read( $html ), $img ), 'the ' . $where . ' shows the graphic' );
+				parse_str( (string) wp_parse_url( $img[1], PHP_URL_QUERY ), $query );
+				self::assertSame( (string) $order->get_id(), $query[ OrderGraphics::ORDER ] ?? null, 'the ' . $where . '\'s graphic asks on the order\'s behalf' );
+				self::assertNotNull( $this->service( OrderGraphics::class )->served( self::TOKEN, (int) $query[ OrderGraphics::ORDER ], true ), 'and the route serves it to the ' . $where );
+			}
+		} finally {
+			remove_role( 'cbuild_order_clerk' );
 		}
 	}
 

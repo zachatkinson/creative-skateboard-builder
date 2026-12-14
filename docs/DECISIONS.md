@@ -1957,6 +1957,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14](#d-3281--staffs-refusal-of-a-graphic-is-driven-in-a-browser-by-keyboard-with-its-notices-focus-and-axe--2026-12-14)
 - [D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14](#d-3282--a-first-decks-answer-is-checked-on-every-engine-by-where-the-themes-footer-stands--2026-12-14)
 - [D-3400 · A link made from another is built in one place, BuildLink::with(), which leaves the request's own fields behind · 2026-12-14](#d-3400--a-link-made-from-another-is-built-in-one-place-buildlinkwith-which-leaves-the-requests-own-fields-behind--2026-12-14)
+- [D-3401 · The Build box's and the ticket's graphic asks on the order's behalf, as the review box's does · 2026-12-14](#d-3401--the-build-boxs-and-the-tickets-graphic-asks-on-the-orders-behalf-as-the-review-boxs-does--2026-12-14)
 - [D-3402 · The upload's sentence after the status, and the specs command's summaries, are joined as the language joins sentences · 2026-12-14](#d-3402--the-uploads-sentence-after-the-status-and-the-specs-commands-summaries-are-joined-as-the-language-joins-sentences--2026-12-14)
 - [D-3403 · What is left of a line to refund is added up in LineRefund::owed() alone · 2026-12-14](#d-3403--what-is-left-of-a-line-to-refund-is-added-up-in-linerefundowed-alone--2026-12-14)
 - [D-3404 · The graphics' walk asks GraphicFileNames for the folder, and one class says which of its files are old · 2026-12-14](#d-3404--the-graphics-walk-asks-graphicfilenames-for-the-folder-and-one-class-says-which-of-its-files-are-old--2026-12-14)
@@ -24793,7 +24794,7 @@ The graphic is the shopper's art whole, not cut to the deck: the proof in the Yo
 - One rule, `Support\StaffSeesGraphic::may( $order )`: the order type's own edit capability for this order, `edit_shop_order`. It is what WooCommerce asks before it shows the order's screen (src/Internal/Admin/Orders/PageController.php:67 in 11.3.1), it is the narrowest capability that already lets someone refund the order, and it is the one a plugin that gives staff some orders alone answers (D-2695). The `manage_woocommerce` half of WooCommerce's own check is left out of the rule on purpose: with it, a shop manager such a plugin keeps from an order would still decide its graphic, which `GraphicReviewTest::test_the_print_file_goes_to_staff_who_may_edit_the_order_alone_with_its_lines_own_nonce` refuses.
 - It is asked by the review box (`GraphicReviewBox`), the decisions and the print file's download (`GraphicReviewActions`), the build's box (`BuildBox`), and the image's route, through `Port\GraphicStaff` (`Adapter\WooGraphicStaff`).
 - The route's read takes `order`, the order on whose behalf staff ask. `Service\OrderGraphics`, a class of its own since `OwnGraphics` is 1.9.0's (D-1351), finds the graphic where the rule passes for that order and one of its lines holds the graphic's token, read from the lines and not from the graphic's list of orders, so a refused line's image is still shown in its box. The box's two addresses carry the order (`GraphicShown::address()`'s second argument).
-- What stays beside the rule: who has `manage_woocommerce` reads any graphic by its token with no order named, as since 1.9.0 (D-2102). They can read the database and the folder too, and no screen lists tokens. The ticket keeps WooCommerce's whole check; it prints no graphic.
+- What stays beside the rule: who has `manage_woocommerce` reads any graphic by its token with no order named, as since 1.9.0 (D-2102). They can read the database and the folder too, and no screen lists tokens. The ticket keeps WooCommerce's whole check. Since D-2815 it prints the graphic in the board's place, and from 1.11.0 that graphic, and the Build box's, asks on the order's behalf as the review box's does (D-3401; until then this line said the ticket prints no graphic, which D-2815 had made untrue).
 - docs/PRIVACY.md's "Who sees it" and the print file's line say the rule.
 
 **Tests.**
@@ -27376,6 +27377,16 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** One private `with()` builds every copy. It keeps the picks, `_was`, the step, assembly, the preset, the filters, Show more, `_replace`, the slots left empty and the shelf unless the wither names them, and leaves behind what belongs to the request that sent the link: the step asked by name, the saved build, the guided start's answers and a swap's Undo, unless the wither names the last two. Each wither names only what it changes. `with()` is an instance method and private, so D-1351's rule on a shipped class's constants and static methods is kept. `shared()` and `read()` still call the constructor, as each builds a link from nothing.
 
 **Tests.** `BuildLinkTest::test_no_link_made_from_another_carries_the_saved_build_or_the_asked_step`. Red before: "guided. Failed asserting that two strings are identical. -'' +'0f8fad5b-d9cb-469f-a165-70867728950e'" at `BuildLinkTest.php:644`.
+
+**Status:** Accepted.
+
+### D-3401 · The Build box's and the ticket's graphic asks on the order's behalf, as the review box's does · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-1. `WorkshopView` gave the graphic it shows in the Build box and on the assembly ticket (`order-picture.php`, D-2815) the address `GraphicShown::address( $token )`, with no order. The graphics route serves staff only on an order's behalf (`OrderGraphics::served()`, D-2832), or anyone with `manage_woocommerce` by the token alone. A role that edits orders without managing WooCommerce is let into the Build box and onto the ticket, and got a broken image in both. Nothing leaked: the route refused. D-2832 fixed the same defect for the review box and said the ticket prints no graphic, which D-2815 had made untrue.
+
+**Decision.** `WorkshopView` passes `$order->get_id()`, as `GraphicReviewView` does. D-2832's line on the ticket is corrected in place and points here.
+
+**Tests.** `GraphicBuildShownTest::test_the_build_box_and_the_tickets_graphic_load_for_a_role_that_edits_orders_without_managing_woocommerce`, as an order clerk with `edit_shop_orders` and `edit_others_shop_orders` but no `manage_woocommerce`: each image names the order, and `OrderGraphics::served()` serves it. Red before: "Failed asserting that null is identical to '22'", `GraphicBuildShownTest.php:238`.
 
 **Status:** Accepted.
 
