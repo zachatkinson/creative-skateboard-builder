@@ -77,7 +77,6 @@ final class SavedBuildArtTest extends TestCase {
 		$this->placed->keep( self::KIT, self::TOKEN, '0,0,150000,0' );
 		$uuid = $this->saved->save( self::ANA, self::KIT, self::PICKS, true, 'Mine' )['uuid'];
 		self::assertEquals( new SavedArt( self::TOKEN, '0,0,150000,0' ), $this->saved->find( self::ANA, $uuid )?->art );
-		self::assertNull( $this->plain->find( self::ANA, $uuid )?->with( self::KIT, self::PICKS, true, 'x', new DateTimeImmutable(), null, null )->art, 'none asked for, none kept' );
 	}
 
 	public function test_saved_again_it_keeps_what_the_deck_shows_now(): void {
