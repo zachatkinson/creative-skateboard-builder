@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REACH } from '../../assets/src/admin/reach-event';
 import { layers, type Chosen, type Media } from '../../assets/src/admin/media';
 import {
@@ -696,8 +696,14 @@ describe( 'a field a notice names, in a closed group', () => {
 
 // Issue #23: a closed group's fields are drawn disabled, so a part with no specs adds nothing to the product's form.
 describe( 'a closed group', () => {
+	// Each test's own page, which neither the script's import nor an earlier test has listened on, so what a test
+	// names as the listener is the one that hears (ALL-L4-10).
+	let page: Document;
+	beforeEach( () => {
+		page = document.implementation.createHTMLDocument( '' );
+	} );
 	const drawn = () => {
-		document.body.innerHTML = `
+		page.body.innerHTML = `
 			<div class="cbuild-part-specs">
 				<details id="deck"><summary>Deck</summary><input id="width" disabled><select id="pattern" disabled></select></details>
 				<details id="trucks"><summary>Trucks</summary><input id="axle" disabled></details>
@@ -705,9 +711,9 @@ describe( 'a closed group', () => {
 			<details id="other"><summary>Another plugin's</summary><input id="theirs" disabled></details>`;
 	};
 	const disabled = ( id: string ) =>
-		( document.getElementById( id ) as HTMLInputElement ).disabled;
+		( page.getElementById( id ) as HTMLInputElement ).disabled;
 	const toggle = ( id: string, isOpen: boolean ) => {
-		const group = document.getElementById( id ) as HTMLDetailsElement;
+		const group = page.getElementById( id ) as HTMLDetailsElement;
 		group.open = isOpen;
 		// The browser's own event does not bubble; the script hears it on its way down.
 		group.dispatchEvent( new Event( 'toggle' ) );
@@ -715,7 +721,7 @@ describe( 'a closed group', () => {
 
 	it( 'has its fields enabled when it opens, and no other group has', () => {
 		drawn();
-		groups( document );
+		groups( page );
 		toggle( 'deck', true );
 		expect( disabled( 'width' ) ).toBe( false );
 		expect( disabled( 'pattern' ) ).toBe( false );
@@ -724,7 +730,7 @@ describe( 'a closed group', () => {
 
 	it( 'keeps them enabled when it closes again, so what was typed is still sent', () => {
 		drawn();
-		groups( document );
+		groups( page );
 		toggle( 'deck', true );
 		toggle( 'deck', false );
 		expect( disabled( 'width' ) ).toBe( false );
@@ -732,7 +738,7 @@ describe( 'a closed group', () => {
 
 	it( 'is not touched while it stays closed, and nothing outside the panel is', () => {
 		drawn();
-		groups( document );
+		groups( page );
 		toggle( 'trucks', false );
 		toggle( 'other', true );
 		expect( disabled( 'axle' ) ).toBe( true );
@@ -740,8 +746,7 @@ describe( 'a closed group', () => {
 	} );
 
 	it( 'is heard in a variation WooCommerce loads later', () => {
-		document.body.innerHTML = '';
-		groups( document );
+		groups( page );
 		drawn();
 		toggle( 'trucks', true );
 		expect( disabled( 'axle' ) ).toBe( false );
@@ -749,7 +754,7 @@ describe( 'a closed group', () => {
 
 	it( 'can be enabled directly', () => {
 		drawn();
-		enable( document.getElementById( 'trucks' ) as Element );
+		enable( page.getElementById( 'trucks' ) as Element );
 		expect( disabled( 'axle' ) ).toBe( false );
 		expect( disabled( 'width' ) ).toBe( true );
 	} );
@@ -757,7 +762,7 @@ describe( 'a closed group', () => {
 	it( 'is listened for when the script starts, with or without jQuery', () => {
 		drawn();
 		start( {
-			document,
+			document: page,
 			location: { hash: '' },
 		} as unknown as Window );
 		toggle( 'deck', true );
@@ -766,7 +771,6 @@ describe( 'a closed group', () => {
 
 	// A page no other test has started the script on, so the listener is this start's own.
 	it( 'is listened for by each start, on the page it is given', () => {
-		const page = document.implementation.createHTMLDocument( '' );
 		page.body.innerHTML =
 			'<div class="cbuild-part-specs"><details id="deck"><input id="width" disabled></details></div>';
 		const group = page.getElementById( 'deck' ) as HTMLDetailsElement;
@@ -1242,6 +1246,15 @@ describe( 'the Picture card', () => {
 } );
 
 describe( 'the admin kit', () => {
+	// The listeners a test puts on the page for the address handed on, taken off after it (ALL-L4-10).
+	let listening: AbortController;
+	beforeEach( () => {
+		listening = new AbortController();
+	} );
+	afterEach( () => {
+		listening.abort();
+	} );
+
 	// A window of its own, whose document is a copy of the page, with frames run at once: each loads the kit once.
 	function host(): Window {
 		const page = document.implementation.createHTMLDocument( '' );
@@ -1389,8 +1402,10 @@ describe( 'the admin kit', () => {
 		drawn();
 		const seen = clicks();
 		const handed: Element[] = [];
-		document.addEventListener( REACH, ( event ) =>
-			handed.push( event.target as Element )
+		document.addEventListener(
+			REACH,
+			( event ) => handed.push( event.target as Element ),
+			{ signal: listening.signal }
 		);
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-deck-length', $, () =>
@@ -1412,8 +1427,10 @@ describe( 'the admin kit', () => {
 				'<div class="cbuild-form__app"><input id="cbuild-spec-layer"></div>'
 			);
 		const handed: Element[] = [];
-		document.addEventListener( REACH, ( event ) =>
-			handed.push( event.target as Element )
+		document.addEventListener(
+			REACH,
+			( event ) => handed.push( event.target as Element ),
+			{ signal: listening.signal }
 		);
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-layer', $, () =>
@@ -1466,8 +1483,10 @@ describe( 'the admin kit', () => {
 		drawn();
 		const { $ } = jQuery();
 		const handed: Element[] = [];
-		document.addEventListener( REACH, ( event ) =>
-			handed.push( event.target as Element )
+		document.addEventListener(
+			REACH,
+			( event ) => handed.push( event.target as Element ),
+			{ signal: listening.signal }
 		);
 		open( document, '#cbuild-spec-deck-length', $, () =>
 			Promise.resolve( false )
@@ -1580,8 +1599,10 @@ describe( 'the admin kit', () => {
 			frames.push( run )
 		);
 		const handed: Element[] = [];
-		document.addEventListener( REACH, ( event ) =>
-			handed.push( event.target as Element )
+		document.addEventListener(
+			REACH,
+			( event ) => handed.push( event.target as Element ),
+			{ signal: listening.signal }
 		);
 		const { $ } = jQuery();
 		open( document, '#cbuild-spec-deck-length', $, () =>
