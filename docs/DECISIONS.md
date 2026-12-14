@@ -2025,6 +2025,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3368 · The update's seed gives a part its photo in one function, and the update's call reader walks the tokens once · 2026-12-14](#d-3368--the-updates-seed-gives-a-part-its-photo-in-one-function-and-the-updates-call-reader-walks-the-tokens-once--2026-12-14)
 - [D-3369 · The update's admin screens keep a failed page as the upload does, and the two shard splitters are held to one plan · 2026-12-14](#d-3369--the-updates-admin-screens-keep-a-failed-page-as-the-upload-does-and-the-two-shard-splitters-are-held-to-one-plan--2026-12-14)
 - [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
+- [D-3501 · The part's stock anchor has one home, StockPlace::ANCHOR · 2026-12-14](#d-3501--the-parts-stock-anchor-has-one-home-stockplaceanchor--2026-12-14)
 
 ## The decisions
 
@@ -28138,5 +28139,15 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 - **A part alone.** `ProductMeta::prime()` reads nothing for a single cold product, which costs one query either way.
 
 **Tests.** `WooPartCardsTest::test_a_steps_cards_cost_a_few_queries_however_many_and_none_once_kept` reads four parts and twenty-four with the plugin's cards, WordPress's posts and meta and WooCommerce's products' meta all cold, and holds each to the same fixed count. `ContainerTest` holds that 1.11.0's container gives the cards the port and that `withMeta()` leaves the copy it was called on without it.
+
+**Status:** Accepted.
+
+### D-3501 · The part's stock anchor has one home, StockPlace::ANCHOR · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-4, its stock half (REPORT-H's ALL-H-3), left by D-3314. The Catalogue check sends a preset's sold-out part to `#cbuild_stock` on the product's screen, and the screen's script opens WooCommerce's Inventory tab at that address. `FindingPlace::anchor()` wrote `'#cbuild_stock'` and `assets/src/admin/part-link.ts` wrote `'cbuild_stock'`, two literals with nothing holding them together, as the panel's and the variations' anchors were before D-2345.
+
+**Decision.** `Admin\PartSpecs\StockPlace::ANCHOR` is the anchor's one home in PHP, and `FindingPlace` builds the link from it. It is a class of its own beside `PanelPlaces`, not a third constant there: a release adds no constant to a class the previous release shipped (D-1351), and `PreviousMembersTest` refused `PanelPlaces::STOCK` as 'admin\check\findingplace reaches admin\partspecs\panelplaces::STOCK'. The script keeps its own constant, since TypeScript can't read PHP's, and `FindingPlaceTest` holds it to `StockPlace::ANCHOR`, as it holds `part-kit.ts`' `PANEL`. The sweep of the admin's PHP refuses `'#cbuild_stock'` written again. The anchor names no element: the script reads it from the address alone, so no template prints it.
+
+**Tests.** `FindingPlaceTest::test_each_anchor_is_the_place_its_screen_draws`. Red before: "Check/FindingPlace.php writes the stock's anchor. Failed asserting that '<?php …' does not contain "'#cbuild_stock'"." (FindingPlaceTest.php:167). Breaks: the literal written back into `FindingPlace` gives the same red, and `part-link.ts`' constant changed to `cbuild_stocks` fails the pin at FindingPlaceTest.php:170. `tests/js/part-specs.test.ts` and the address properties still open `#cbuild_stock` as before.
 
 **Status:** Accepted.
