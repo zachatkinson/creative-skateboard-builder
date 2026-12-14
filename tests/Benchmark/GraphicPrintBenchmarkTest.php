@@ -265,6 +265,8 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		// A photo's content (PERF-2, D-3050), as the upload's benchmark has it (D-2959): clouds of colour with grain,
 		// made a quarter of the size and enlarged. It is written straight into the folder, as an original stored
 		// before the shop lowered its size cap, so the cap does not hold it.
+		// Seeded, so each run draws the same photo (ALL-K2-11).
+		Imagick::setSeed( 3 );
 		$image = new Imagick();
 		$image->newPseudoImage( intdiv( self::WIDTH, 4 ), intdiv( self::HEIGHT, 4 ), 'plasma:fractal' );
 		$image->addNoiseImage( Imagick::NOISE_GAUSSIAN );

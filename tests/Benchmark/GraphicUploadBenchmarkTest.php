@@ -32,7 +32,7 @@ use ImagickPixel;
  * `composer test:benchmark:integration`, with Xdebug off.
  *
  * The time is held near what each editor measured, the median of three uploads, scaled on a shared runner as the
- * other budgets are (D-124, D-171), and never past 10 seconds; and the queries everywhere (A4, D-2681). Under GD the request runs as a shop's would, in WordPress's own limit for image work,
+ * other budgets are (D-124, D-171), and never past `BUDGET`'s 15 seconds; and the queries everywhere (A4, D-2681). Under GD the request runs as a shop's would, in WordPress's own limit for image work,
  * `WP_MAX_MEMORY_LIMIT`'s 256 MB: there the cap is what that memory leaves room for (`GdMemory`, D-2238), an image at
  * the setting's 50 megapixels is refused with its own reason, and one at the held cap is saved with PHP's peak inside
  * the 256 MB (D-2236). Imagick's memory is ImageMagick's, outside PHP's count, so it takes the setting's full size and
@@ -121,9 +121,10 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	}
 
 	/**
-	 * Each editor, with its budget in milliseconds: measured on lane 2 on 9 December 2026 at a median of 590 ms under GD
-	 * (at the cap its memory holds, about 12 megapixels) and 2,870 ms under Imagick (30 megapixels), each held to about
-	 * twice that (D-2681).
+	 * Each editor, with its budget in milliseconds, each about twice its median (D-2681). Measured again at the 50
+	 * megapixels' default (D-3080) on lane 1 on 14 December 2026, with the images seeded: 749 ms under GD (at the cap its
+	 * memory holds, 11.4 megapixels) and 2,848 ms under Imagick (50 megapixels), where 9 December's were 590 ms and
+	 * 2,870 ms at 30; so each budget stands (the 1.11.0 release audit's ALL-K2-10, D-3388).
 	 *
 	 * @return iterable<string, array{string, float}>
 	 */
@@ -288,6 +289,8 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 		// D-2959): clouds of colour with grain over them, megabytes on disk. The grain is made an eighth of the size
 		// and enlarged: grain in every pixel of 30 megapixels, saved again at print quality, was past the size cap,
 		// and the upload refuses it as saved too large (D-2298), which is not what this test times.
+		// Seeded, so each run draws the same clouds and grain and the file weighs the same (ALL-K2-11).
+		Imagick::setSeed( 1 );
 		$image = new Imagick();
 		$image->newPseudoImage( intdiv( self::HEIGHT, 8 ), intdiv( self::WIDTH, 8 ), 'plasma:fractal' );
 		$image->addNoiseImage( Imagick::NOISE_GAUSSIAN );
@@ -377,6 +380,8 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	 * @param int $height Its height.
 	 */
 	private function noise( int $width, int $height ): Imagick {
+		// Seeded, as the photo's grain is (ALL-K2-11).
+		Imagick::setSeed( 2 );
 		$noise = new Imagick();
 		$noise->newPseudoImage( $width, $height, 'xc:gray50' );
 		$noise->addNoiseImage( Imagick::NOISE_RANDOM );
