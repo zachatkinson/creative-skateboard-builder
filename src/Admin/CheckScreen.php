@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\CheckActions;
 use CreativeBranding\SkateboardBuilder\Admin\Check\CheckAnswer;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRows;
 use CreativeBranding\SkateboardBuilder\Admin\Check\Findings;
-use CreativeBranding\SkateboardBuilder\Admin\Check\RunResult;
+use CreativeBranding\SkateboardBuilder\Admin\Check\FoundResult;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingsTable;
 use CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords;
 use CreativeBranding\SkateboardBuilder\Admin\Check\ImageHost;
@@ -161,7 +161,7 @@ final class CheckScreen {
 		$unlaid    = $found->unlaid();
 		$table     = $ran && array() !== $all ? FindingsTable::of( $found, $listed ) : null;
 		$others    = $found->others();
-		$result    = RunResult::of( $count, $others - count( $found->out ) );
+		$result    = FoundResult::of( $count, $others, $lists );
 		$tabs      = BuilderHooks::tabs( BuilderHooks::TAB_CHECK );
 		$nonce     = self::NONCE;
 		$back      = self::url();
