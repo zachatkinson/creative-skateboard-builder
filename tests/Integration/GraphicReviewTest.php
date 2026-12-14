@@ -270,7 +270,12 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertIsArray( $kept );
 		self::assertSame( get_current_user_id(), $kept['by'] ?? null );
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
-		self::assertStringContainsString( 'Refused. Paid back on ' . wc_format_datetime( new \WC_DateTime() ) . '.', $box );
+		// The day the mark kept, not the wall clock's after it: a run across midnight read the next day (ALL-L-5).
+		$at = Moment::read( $kept['at'] ?? null );
+		self::assertNotNull( $at );
+		$day = new \WC_DateTime( '@' . $at->getTimestamp() );
+		$day->setTimezone( wp_timezone() );
+		self::assertStringContainsString( 'Refused. Paid back on ' . wc_format_datetime( $day ) . '.', $box );
 		self::assertStringNotContainsString( 'Pay the shopper back yourself', $box );
 		self::assertStringNotContainsString( 'value="paid_back"', $box, 'marked once' );
 		self::assertStringNotContainsString( '-paid_back"', $this->forms() );
