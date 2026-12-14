@@ -1978,6 +1978,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3420 · A lock kept as a row of the options table is taken by one rule, Repository\OptionLock · 2026-12-14](#d-3420--a-lock-kept-as-a-row-of-the-options-table-is-taken-by-one-rule-repositoryoptionlock--2026-12-14)
 - [D-3421 · A finding of the Catalogue check is one record for the command line and the ability · 2026-12-14](#d-3421--a-finding-of-the-catalogue-check-is-one-record-for-the-command-line-and-the-ability--2026-12-14)
 - [D-3422 · Hookables::of() and Bindings::of() are split by area · 2026-12-14](#d-3422--hookablesof-and-bindingsof-are-split-by-area--2026-12-14)
+- [D-3423 · The cart kept before a REST answer is saved on any session handler WooCommerce is given · 2026-12-14](#d-3423--the-cart-kept-before-a-rest-answer-is-saved-on-any-session-handler-woocommerce-is-given--2026-12-14)
 
 ## The decisions
 
@@ -27587,5 +27588,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Each `of()` joins private lists by area, in the order they were: `Hookables` the store's (install, index, import, picture, kit, cart), the order's and wp-admin's (order, privacy, admin, WP-CLI, Site Health, REST), and the pages' (the shopper's pages and the abilities); `Bindings` the catalogue's and the shop's. The keys are unique, so `+` keeps the order. `Additions::of()`, 58 lines, is left as it is: lane F's work adds to it in this wave, and a split there now would only move its lines under theirs.
 
 **Tests.** None new: the lists and their order are unchanged, held by `ContainerTest` and the previous release's container tests (D-1450).
+
+**Status:** Accepted.
+
+### D-3423 · The cart kept before a REST answer is saved on any session handler WooCommerce is given · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-E-1, a should-fix. `WooCart::keep()` saved the session only where it was a `WC_Session_Handler` or the Store API's `SessionHandler`. D-2976 had taken the same check out elsewhere, because a site may put a handler of its own in WooCommerce's place that extends `WC_Session` alone; there the cart a REST answer reports (#51, #108) was never written.
+
+**Decision.** `keep()` saves any `WC_Session` that has `save_data()`, the method both of WooCommerce's handlers have and `WC_Session` itself does not declare. It sets no cookie, as before.
+
+**Tests.** `SessionKeptTest::test_a_kept_cart_saves_a_handler_of_another_class_and_sets_no_cookie`, with the suite's recording handler, which extends `WC_Session` alone, in WooCommerce's place: `keep()` saves it once and sets no cookie. Red before: "Failed asserting that two arrays are identical.", `SessionKeptTest.php:80`.
 
 **Status:** Accepted.

@@ -5,6 +5,7 @@
 - A step's search box is named by the step's label as the kit names it, so a step the shop calls Boards searches boards, where it said "Search decks" whatever the step was called (the 1.11.0 audit's ALL-D-12, D-3406).
 - The review's empty step carries the compact field a step's view has, so the cards' compact class is bound on every view (the 1.11.0 audit's ALL-D-6, D-3408).
 - Staff who edit orders without managing WooCommerce see the shopper's graphic in the Build box and on the assembly ticket, where they were shown a broken image (the 1.11.0 audit's ALL-F-1, D-3401).
+- A site whose session handler is its own, extending WooCommerce's base class alone, keeps the cart a builder's answer reports, which was not written there (the 1.11.0 audit's ALL-E-1, D-3423).
 
 ### Security
 
