@@ -51,6 +51,18 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 	private const QUERIES = 3;
 
 	/**
+	 * The most queries the first placement of a visit makes, with every cache emptied: what a shopper's first touch
+	 * after a cache flush pays once, before the drag's `QUERIES` each. 30 measured on lane 3 on 14 December
+	 * 2026, and a margin of two (the 1.10.0 audit's ALL-L-3, D-3462).
+	 */
+	private const COLD_QUERIES = 32;
+
+	/**
+	 * The cold first placements measured, each after the caches are emptied.
+	 */
+	private const COLD_RUNS = 5;
+
+	/**
 	 * The placements timed, as a drag of four and a half seconds sends.
 	 */
 	private const PLACEMENTS = 30;
@@ -90,13 +102,7 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 		$queries = array();
 		for ( $step = 1; $step <= self::PLACEMENTS; ++$step ) {
 			// A drag toward the tail with a slow turn: each placement differs, so nothing is answered from the last.
-			$at        = sprintf( '%d,%d,%d,%d', 254 * $step, 2540 * $step, 215900 - 1270 * $step, $step % 360 );
-			$before    = get_num_queries();
-			$started   = hrtime( true );
-			$view      = $this->place( $at, $nonce );
-			$times[]   = ( hrtime( true ) - $started ) / 1e6;
-			$queries[] = get_num_queries() - $before;
-			self::assertSame( $at, $view['at'], 'each placement kept as sent' );
+			[ $times[], $queries[] ] = $this->timed( sprintf( '%d,%d,%d,%d', 254 * $step, 2540 * $step, 215900 - 1270 * $step, $step % 360 ), $nonce );
 		}
 		sort( $times );
 		$p95 = $times[ (int) ceil( 0.95 * self::PLACEMENTS ) - 1 ];
@@ -104,6 +110,40 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 		self::say( sprintf( 'A placement, %d in a drag: p95 %.1f ms, median %.1f ms, at most %d queries', self::PLACEMENTS, $p95, $times[ intdiv( self::PLACEMENTS, 2 ) ], max( $queries ) ) );
 		self::assertLessThanOrEqual( self::QUERIES, max( $queries ), 'a placement\'s queries' );
 		self::assertLessThanOrEqual( $limit, $p95, sprintf( 'the p95 %.1f ms is over the %.0f ms budget', $p95, $limit ) );
+	}
+
+	// The 1.10.0 audit's ALL-L-3 (D-3462): the warm cap above holds a drag's placements, each after one that filled the
+	// caches. The first placement of a visit after the caches are emptied reads the kit, the deck and the graphic again,
+	// and is held to a cap of its own, so a read added on the cold path is seen too. Its time is printed, not held: it is
+	// paid once, not every 150 ms.
+	public function test_the_first_placement_with_every_cache_empty_is_held_to_its_own_cap(): void {
+		$nonce   = wp_create_nonce( GraphicAnswers::NONCE );
+		$times   = array();
+		$queries = array();
+		for ( $run = 1; $run <= self::COLD_RUNS; ++$run ) {
+			wp_cache_flush();
+			[ $times[], $queries[] ] = $this->timed( sprintf( '%d,%d,%d,%d', 254 * $run, 2540 * $run, 215900 - 1270 * $run, $run ), $nonce );
+		}
+		sort( $times );
+		self::say( sprintf( 'The first placement with every cache empty, %d runs: median %.1f ms, slowest %.1f ms, at most %d queries', self::COLD_RUNS, $times[ intdiv( self::COLD_RUNS, 2 ) ], max( $times ), max( $queries ) ) );
+		self::assertLessThanOrEqual( self::COLD_QUERIES, max( $queries ), 'the first placement\'s queries, with every cache empty' );
+	}
+
+	/**
+	 * Send a placement, check it was kept as sent, and say how long it took and how many queries it asked.
+	 *
+	 * @param string $at    The placement.
+	 * @param string $nonce The nonce.
+	 * @return array{0: float, 1: int} The milliseconds and the queries.
+	 */
+	private function timed( string $at, string $nonce ): array {
+		$before  = get_num_queries();
+		$started = hrtime( true );
+		$view    = $this->place( $at, $nonce );
+		$took    = ( hrtime( true ) - $started ) / 1e6;
+		$asked   = get_num_queries() - $before;
+		self::assertSame( $at, $view['at'], 'each placement kept as sent' );
+		return array( $took, $asked );
 	}
 
 	/**

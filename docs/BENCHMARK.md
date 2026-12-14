@@ -872,16 +872,18 @@ The print file's art is a 30-megapixel original (2,800 by 10,714 px) fitted to a
 
 ## v1.11.0
 
-Milestone 21. One budget moved: the state route's query caps, tightened by the owner (D-3461). Each measure below was taken on lane 1 on 14 December with `composer test:benchmark:integration`, at the load it names; the times are the machine's as much as the code's.
+Milestone 21. One budget moved: the state route's query caps, tightened by the owner (D-3461). One was added: the first graphic placement with every cache empty (D-3462). Each measure below was taken on lane 1 on 14 December with `composer test:benchmark:integration`, at the load it names; the times are the machine's as much as the code's.
 
 | What | Where | Measured | Budget | Queries (budget) | Decision |
 | --- | --- | --- | --- | --- | --- |
 | The state route on a kit whose seven slots each find parts, cold and warm | `StateRouteBenchmarkTest` | 38 queries cold and 14 warm at most, where it made 44 and 20: a build's state reads its slots' kept parts in one query. The cold p95 is the load's: 81.7 ms before the change at a load of 7 to 11, 68.0 ms with it at a load of 5 to 11 | p95 80 ms | 38 (40) cold, 14 (16) warm | D-3228, D-3461 |
+| The first graphic placement with every cache empty, five runs, each after a flush | `GraphicPlacementBenchmarkTest` | 30 queries at most in each of three runs on lane 3, a median of 7.2 to 8.9 ms at a load of 10 to 13; the time is recorded, not held | recorded | 30 (32) | D-3462 |
 | The graphics' purge, a page of 200 graphics each held by an order, half cancelled, HPOS on | `GraphicPurgeBenchmarkTest` | 31 to 33 ms, 18 queries, at a load of 9 to 11, where it made 20: the page's orders are read once, by `held()` | the orders read once | 18 | D-3227 |
 | A print file from a photo, 300 DPI, GD with the memory it asks | `GraphicPrintBenchmarkTest` | 3,137 ms and PHP's memory up 240.9 MB at a load of 5 to 7; it asks 267 MB, where it asked 693 MB before | 4 s; memory up 266 MB and no more than it asks | 17 (17) | D-3177, D-3224 |
 | A print file from a photo, 600 DPI, GD with the memory it asks | `GraphicPrintBenchmarkTest` | 9,328 ms and PHP's memory up 768.1 MB at a load of 5 to 7; it asks 788 MB, where it asked 1,998 MB before | 12 s; memory up 787 MB and no more than it asks | 17 (17) | D-3177, D-3224 |
 
 - **GD's print job asks for what it uses** (D-3177, D-3224): an unturned graphic asks the measured bound, the original and the sheet or the sheet and the PNG writer's rows, where it asked for a turned graphic's four images.
 - **A build's state reads the parts table once** (PERF-6, D-3228): seven reads became one on a kit whose seven slots find parts. Zach tightened the caps on 14 December from 45 cold and 20 warm to 40 and 16, the measured 38 and 14 with two queries of margin each (D-3461).
+- **The first placement after a cache flush has its own cap** (ALL-L-3, #329, D-3462): the drag's placements were held to 3 queries each, but only after one that filled the caches. The cold first placement reads the kit, the deck and the graphic again, 30 queries, and is now held to 32.
 - **The purge's page reads its orders once** (PERF-7, D-3227): two queries fewer a page of 200 held graphics.
 - **The placement keeps a moved graphic covering the deck** (D-3172): a few sums more a placement, inside the placement route's p95 of 10 ms, which `GraphicPlacementBenchmarkTest` holds.

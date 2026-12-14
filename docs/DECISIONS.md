@@ -1231,6 +1231,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
 - [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
 - [D-3461 · The state route's query caps are 40 cold and 16 warm · 2026-12-14](#d-3461--the-state-routes-query-caps-are-40-cold-and-16-warm--2026-12-14)
+- [D-3462 · The first graphic placement with every cache empty has its own query cap · 2026-12-14](#d-3462--the-first-graphic-placement-with-every-cache-empty-has-its-own-query-cap--2026-12-14)
 - [D-3464 · slevomat/coding-standard types every class constant, puts constants first and sorts the use lines · 2026-12-14](#d-3464--slevomatcoding-standard-types-every-class-constant-puts-constants-first-and-sorts-the-use-lines--2026-12-14)
 - [D-3465 · Each wp-env site checks its PHP files on every request · 2026-12-14](#d-3465--each-wp-env-site-checks-its-php-files-on-every-request--2026-12-14)
 - [D-3466 · The six test files over 2,000 lines are split by what they test, each test keeping its name · 2026-12-14](#d-3466--the-six-test-files-over-2000-lines-are-split-by-what-they-test-each-test-keeping-its-name--2026-12-14)
@@ -28139,6 +28140,16 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** The state route's caps are 40 queries cold and 16 warm, two over each measure. They hold every shape that reads `QUERIES` (a step, the review with one more, the aged rows read again, the first request after a reindex). The caps that are their own (a part moved, the 3D shapes, the graphic placed, a placement) stand as they were. docs/BENCHMARK.md's 1.11.0 table says so.
 
 **Tests.** `StateRouteBenchmarkTest` on lane 3 at the new caps: 38 cold and 14 warm at most, 38 after the aged rows and after a reindex (the run is in the commit). Break: the cold cap at 37, under the measure, fails it.
+
+**Status:** Accepted.
+
+### D-3462 · The first graphic placement with every cache empty has its own query cap · 2026-12-14
+
+**Context.** The 1.10.0 audit's ALL-L-3 (#329). `GraphicPlacementBenchmarkTest` holds a placement to 3 queries, but only the drag's placements, each after one that filled WordPress's and WooCommerce's caches. The first placement of a visit after a cache flush reads the kit, the deck and the graphic again, and nothing held it: a read added on the cold path would go unseen. Zach, 14 December: keep the warm cap, and hold the cold first read to a cap of its own, set from a measured run with a small margin.
+
+**Decision.** `GraphicPlacementBenchmarkTest` keeps `QUERIES` (3) for the drag, and `test_the_first_placement_with_every_cache_empty_is_held_to_its_own_cap` empties every cache before each of five placements and holds the most any asks to `COLD_QUERIES`: the measured count and two more. Its time is printed, not held: it is paid once, not every 150 ms. docs/BENCHMARK.md records the measure.
+
+**Tests.** The new test on lane 3: 30 queries at most in three runs, against a cap of 32 (the run is in the commit). Break: the cap one under the measure fails it.
 
 **Status:** Accepted.
 
