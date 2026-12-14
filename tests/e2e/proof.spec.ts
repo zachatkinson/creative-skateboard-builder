@@ -366,9 +366,11 @@ test.describe( 'the proof at the review', () => {
 				{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
 			] );
 			await page.goto( '/cart/' );
-			const kit = page.locator(
-				'.wc-block-cart-items__row.cbuild-kit img'
-			);
+			// WooCommerce 11.2's blocks can draw a line twice while they settle, so the first is read; square() below
+			// still measures every image on a build's lines (D-3162).
+			const kit = page
+				.locator( '.wc-block-cart-items__row.cbuild-kit img' )
+				.first();
 			await expect( kit ).toHaveAttribute( 'src', graphic );
 			square(
 				await thumbs(
@@ -385,9 +387,11 @@ test.describe( 'the proof at the review', () => {
 			if ( await folded.isVisible() ) {
 				await folded.click();
 			}
-			const line = page.locator(
-				'.wc-block-components-order-summary-item.cbuild-kit img'
-			);
+			const line = page
+				.locator(
+					'.wc-block-components-order-summary-item.cbuild-kit img'
+				)
+				.first();
 			await expect( line ).toBeVisible();
 			await expect( line ).toHaveAttribute( 'src', graphic );
 			square(

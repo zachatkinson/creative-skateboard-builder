@@ -1902,6 +1902,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3150 · A part's first press gives a bare stage the strip its answer makes it · 2026-12-13](#d-3150--a-parts-first-press-gives-a-bare-stage-the-strip-its-answer-makes-it--2026-12-13)
 - [D-3160 · A build's lines in the Cart and Checkout blocks draw their image in a square box · 2026-12-13](#d-3160--a-builds-lines-in-the-cart-and-checkout-blocks-draw-their-image-in-a-square-box--2026-12-13)
 - [D-3161 · Staff's refusal button says how the deck is paid back · 2026-12-13](#d-3161--staffs-refusal-button-says-how-the-deck-is-paid-back--2026-12-13)
+- [D-3162 · The Cart and Checkout thumbnail test reads the first copy of the kit's line · 2026-12-14](#d-3162--the-cart-and-checkout-thumbnail-test-reads-the-first-copy-of-the-kits-line--2026-12-14)
 
 ## The decisions
 
@@ -26666,5 +26667,13 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Decision.** `GraphicApproval::payBack()` answers, before any press, the two things `refused()` decides with: whether the order is paid, and whether its refund would be paid back by hand; `refused()` now asks it too, so the button and the refusal cannot part. `GraphicReviewView` gives each undecided line `ReviewWords::refuse()` of that answer, and the template prints it: "Refuse and refund the deck" where the gateway sends the refund, "Refuse; pay the shopper back by hand" where it can't (the owner's wording), and "Refuse; nothing to refund, as the order isn't paid" on an order not paid. The order not paid is mine to decide, as the brief named the cheque case: its button said the same untrue thing, in the same place. WooCommerce's own manual refund record and its "partially refunded" email are left as they are, for M21.
 
 **Tests.** `GraphicReviewTest::test_the_refusal_button_says_how_the_deck_is_paid_back`: a paid cheque order, the refunding gateway, and an unpaid cheque order. Red: "a paid cheque order, whose gateway sends no refunds", expected 'Refuse; pay the shopper back by hand', actual 'Refuse and refund the deck'. Break: `refuse()`'s by-hand arm never taken, the same line. Unit: `ReviewWordsTest::test_the_refusal_button_says_how_the_deck_is_paid_back`, `GraphicApprovalTest::test_how_a_refusal_would_pay_the_deck_back_is_asked_before_it`.
+
+**Status:** Accepted.
+
+### D-3162 · The Cart and Checkout thumbnail test reads the first copy of the kit's line · 2026-12-14
+
+**Context.** D-3160's test failed on CI's oldest leg (WordPress 7.0, WooCommerce 11.2.0), on chromium-desktop and webkit-phone: "strict mode violation: locator('.wc-block-components-order-summary-item.cbuild-kit img') resolved to 2 elements", both 48 by 48 with the graphic's address. On an oldest-versions site on lane 3 the same test passed, and a probe at that line found one summary, each image 48 by 48 and visible: the second copy is the blocks drawing the line again while they settle, not a second summary a shopper sees.
+
+**Decision.** The test checks the graphic's address on the first copy of the kit's line in the Cart and the Checkout summary. `square()` still measures every image on a build's lines in both, so no image escapes the square check.
 
 **Status:** Accepted.
