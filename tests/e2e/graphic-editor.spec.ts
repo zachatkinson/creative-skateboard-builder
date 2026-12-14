@@ -90,6 +90,98 @@ async function upload( page: Page, scripted = true, image = IMAGE ) {
 }
 
 /**
+ * The deck step on a theme, the fixture's image uploaded if none is, and filled to the edges (#321, D-2946; the
+ * walkthrough's N3, D-3130). Kadence and Storefront size every image, `img{height:auto;max-width:100%}`.
+ *
+ * @param page    The page.
+ * @param theme   The theme, by the `cbuild_e2e_theme` cookie.
+ * @param baseURL The site's address.
+ */
+async function filledOn( page: Page, theme: string, baseURL?: string ) {
+	await page
+		.context()
+		.addCookies( [
+			{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
+		] );
+	await page.goto( deckStep() );
+	if (
+		! ( await page
+			.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+			.isVisible() )
+	) {
+		await upload( page );
+	}
+	await page
+		.getByRole( 'button', {
+			name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
+		} )
+		.click();
+}
+
+interface Placed {
+	name: string;
+	width: number;
+	height: number;
+	left: number;
+	top: number;
+	given: { width: number; height: number; left: number; top: number };
+}
+
+/**
+ * Each image the selector finds, as laid out, against the box its percentages are of, its parent's, in the used sizes
+ * the browser lays out, which are fractional: a rounded box's width times a share past 1 would be off by more than a
+ * pixel.
+ *
+ * @param page     The page.
+ * @param selector The images.
+ */
+const drawnBoxes = ( page: Page, selector: string ): Promise< Placed[] > =>
+	page.evaluate(
+		( images ) =>
+			[ ...document.querySelectorAll< HTMLElement >( images ) ].map(
+				( image ) => {
+					const used = getComputedStyle( image );
+					const box = getComputedStyle( image.parentElement! );
+					const share = ( name: string ) =>
+						parseFloat( image.style.getPropertyValue( name ) ) /
+						100;
+					const wide = parseFloat( box.width );
+					const tall = parseFloat( box.height );
+					return {
+						name: image.className,
+						width: parseFloat( used.width ),
+						height: parseFloat( used.height ),
+						left: parseFloat( used.left ),
+						top: parseFloat( used.top ),
+						given: {
+							width: wide * share( '--cbuild-layer-width' ),
+							height: tall * share( '--cbuild-layer-height' ),
+							left: wide * share( '--cbuild-layer-x' ),
+							top: tall * share( '--cbuild-layer-y' ),
+						},
+					};
+				}
+			),
+		selector
+	);
+
+/**
+ * Each image drawn at the size and place it is given, within 1.5 px.
+ *
+ * @param drawn The images, as `drawnBoxes()` read them.
+ */
+function drawnAsGiven( drawn: Placed[] ) {
+	for ( const image of drawn ) {
+		for ( const side of [ 'width', 'height', 'left', 'top' ] as const ) {
+			expect(
+				Math.abs( image[ side ] - image.given[ side ] ),
+				`${ image.name }'s ${ side }: ${ image[ side ] } drawn, ${ image.given[ side ] } given`
+			).toBeLessThanOrEqual( 1.5 );
+		}
+	}
+}
+
+/**
  * Choose a file in the editor: with the script it is sent as it is chosen (D-2749); without it, Upload sends the form.
  *
  * @param page     The page.
@@ -852,7 +944,6 @@ test.describe( 'the graphic editor', () => {
 	for ( const theme of [ 'kadence', 'storefront' ] ) {
 		test( `draws the graphic at the size and place it is given on ${ theme }, filled to the edges`, async ( {
 			page,
-			context,
 			baseURL,
 			javaScriptEnabled,
 		} ) => {
@@ -860,71 +951,18 @@ test.describe( 'the graphic editor', () => {
 				false === javaScriptEnabled,
 				'The controls need the script; the no-js test covers the form.'
 			);
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
-			] );
-			await page.goto( deckStep() );
-			if (
-				! ( await page
-					.locator( '.cbuild-graphic .cbuild-graphic__deck' )
-					.isVisible() )
-			) {
-				await upload( page, javaScriptEnabled );
-			}
-			await page
-				.getByRole( 'button', {
-					name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
-				} )
-				.click();
+			await filledOn( page, theme, baseURL );
 			const art = page.locator( '.cbuild-graphic .cbuild-graphic__art' );
 			await expect( art ).toHaveAttribute(
 				'style',
 				/--cbuild-layer-width: ?[1-9]\d{2,}(\.\d+)?%/
 			);
-			// Each image of the graphic against the box its percentages are of, its parent's, in the used sizes the browser
-			// lays out, which are fractional: a rounded box's width times a share past 1 would be off by more than a pixel.
-			const drawn = await page.evaluate( () =>
-				[
-					...document.querySelectorAll< HTMLElement >(
-						'#cbuild-graphic .cbuild-graphic__art, #cbuild-graphic .cbuild-graphic__outside'
-					),
-				].map( ( image ) => {
-					const used = getComputedStyle( image );
-					const box = getComputedStyle( image.parentElement! );
-					const share = ( name: string ) =>
-						parseFloat( image.style.getPropertyValue( name ) ) /
-						100;
-					const wide = parseFloat( box.width );
-					const tall = parseFloat( box.height );
-					return {
-						name: image.className,
-						width: parseFloat( used.width ),
-						height: parseFloat( used.height ),
-						left: parseFloat( used.left ),
-						top: parseFloat( used.top ),
-						given: {
-							width: wide * share( '--cbuild-layer-width' ),
-							height: tall * share( '--cbuild-layer-height' ),
-							left: wide * share( '--cbuild-layer-x' ),
-							top: tall * share( '--cbuild-layer-y' ),
-						},
-					};
-				} )
+			const drawn = await drawnBoxes(
+				page,
+				'#cbuild-graphic .cbuild-graphic__art, #cbuild-graphic .cbuild-graphic__outside'
 			);
 			expect( drawn ).toHaveLength( 2 );
-			for ( const image of drawn ) {
-				for ( const side of [
-					'width',
-					'height',
-					'left',
-					'top',
-				] as const ) {
-					expect(
-						Math.abs( image[ side ] - image.given[ side ] ),
-						`${ image.name }'s ${ side }: ${ image[ side ] } drawn, ${ image.given[ side ] } given`
-					).toBeLessThanOrEqual( 1.5 );
-				}
-			}
+			drawnAsGiven( drawn );
 		} );
 
 		// The 1.10.0 walkthrough's N3 (D-3130): the board picture beside the editor lost to the same rule. Its graphic
@@ -933,7 +971,6 @@ test.describe( 'the graphic editor', () => {
 		// box 161 wide. The layer's image must be drawn at the size and place its percentages give against its box.
 		test( `draws the board picture's graphic at the size and place it is given on ${ theme }, filled to the edges`, async ( {
 			page,
-			context,
 			baseURL,
 			javaScriptEnabled,
 		} ) => {
@@ -941,25 +978,10 @@ test.describe( 'the graphic editor', () => {
 				false === javaScriptEnabled,
 				'The controls need the script; the no-js test covers the form.'
 			);
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
-			] );
-			await page.goto( deckStep() );
-			if (
-				! ( await page
-					.locator( '.cbuild-graphic .cbuild-graphic__deck' )
-					.isVisible() )
-			) {
-				await upload( page, javaScriptEnabled );
-			}
-			await page
-				.getByRole( 'button', {
-					name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
-				} )
-				.click();
-			const layer = page.locator(
-				'.cbuild-board:not(.cbuild-board--top) .cbuild-board__layer--graphic > img'
-			);
+			await filledOn( page, theme, baseURL );
+			const selector =
+				'.cbuild-board:not(.cbuild-board--top) .cbuild-board__layer--graphic > img';
+			const layer = page.locator( selector );
 			// Filled, the graphic is wider than the deck's box: Fit gave it the box's width, 100%, which no rule clamps.
 			await expect
 				.poll( () =>
@@ -973,37 +995,9 @@ test.describe( 'the graphic editor', () => {
 				)
 				.toBeGreaterThan( 101 );
 			await expect( layer ).toBeVisible();
-			const drawn = await layer.evaluate( ( image: HTMLElement ) => {
-				const used = getComputedStyle( image );
-				const box = getComputedStyle( image.parentElement! );
-				const share = ( name: string ) =>
-					parseFloat( image.style.getPropertyValue( name ) ) / 100;
-				const wide = parseFloat( box.width );
-				const tall = parseFloat( box.height );
-				return {
-					width: parseFloat( used.width ),
-					height: parseFloat( used.height ),
-					left: parseFloat( used.left ),
-					top: parseFloat( used.top ),
-					given: {
-						width: wide * share( '--cbuild-layer-width' ),
-						height: tall * share( '--cbuild-layer-height' ),
-						left: wide * share( '--cbuild-layer-x' ),
-						top: tall * share( '--cbuild-layer-y' ),
-					},
-				};
-			} );
-			for ( const side of [
-				'width',
-				'height',
-				'left',
-				'top',
-			] as const ) {
-				expect(
-					Math.abs( drawn[ side ] - drawn.given[ side ] ),
-					`the board's graphic's ${ side }: ${ drawn[ side ] } drawn, ${ drawn.given[ side ] } given`
-				).toBeLessThanOrEqual( 1.5 );
-			}
+			const drawn = await drawnBoxes( page, selector );
+			expect( drawn ).toHaveLength( 1 );
+			drawnAsGiven( drawn );
 		} );
 	}
 
