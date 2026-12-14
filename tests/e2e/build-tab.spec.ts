@@ -1278,6 +1278,39 @@ test.describe( 'The Build tab', () => {
 		await expect( save ).toHaveValue( '1' );
 	} );
 
+	// Cowork's 1.10.0 review, #347 (D-3270): a kit that sets its own features is put on the shop's defaults by one box,
+	// and each feature's list gives way to it while it is ticked.
+	test( "Use the shop's defaults puts every feature on them in one save, and its lists give way while it is ticked", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		const follow = kit( page ).getByLabel( "Use the shop's defaults", {
+			exact: true,
+		} );
+		const save = kit( page ).getByLabel( 'Save build', { exact: true } );
+		await expect( follow ).not.toBeChecked();
+		await expect( follow ).toHaveAccessibleDescription(
+			/follows the shop's defaults/
+		);
+		await expect( save ).toHaveValue( '1' );
+		await follow.check();
+		await expect( save ).toHaveCount( 0 );
+		await axe( page, "the Build tab on the shop's defaults", PANEL );
+		await update( page );
+		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( follow ).toBeChecked();
+		await follow.uncheck();
+		await expect( save, 'Shop default, as saved' ).toHaveValue( 'shop' );
+		await expect( save.locator( 'option[value="shop"]' ) ).toHaveText(
+			'Shop default (On)'
+		);
+	} );
+
 	// The options audit's B6 (D-651): who chooses assembly, first in the Assembly card, the shopper's for a kit saved
 	// before; the start's choice shows only while the shopper chooses, and the choice is kept as saved.
 	test( "who chooses assembly is the first choice in Assembly, and the start's choice shows only for the shopper", async ( {

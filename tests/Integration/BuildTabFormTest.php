@@ -333,7 +333,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 
 		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, 'drawn, hidden, on a kit whose 3D view is off' );
 		$described = self::described( $panel );
-		self::assertSame( array( 'board_view' => array( '3d', 'both', 'shop' ) ), self::field( $described, 'tricks' )['visibleWhen'], 'F53: shown the moment the board\'s view includes 3D (D-690), the shop\'s default both among them (D-2543)' );
+		self::assertSame( array( 'follow_shop' => array( 'false' ), 'board_view' => array( '3d', 'both', 'shop' ) ), self::field( $described, 'tricks' )['visibleWhen'], 'F53: shown the moment the board\'s view includes 3D (D-690), the shop\'s default both among them (D-2543), while the kit sets its own (#347, D-3270)' );
 		self::assertSame( 'The 2D picture', self::field( $described, 'layout_said' )['value'] );
 
 		foreach ( array(
@@ -411,7 +411,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( 'See it at real size', $field['label'] );
 		self::assertSame( 'On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone.', $field['description'] ?? null );
 		self::assertSame( '1', $field['value'] ?? null, 'on, for a kit saved before 1.6.0' );
-		self::assertSame( array( 'board_view' => array( '3d', 'both', 'shop' ) ), $field['visibleWhen'] );
+		self::assertSame( array( 'follow_shop' => array( 'false' ), 'board_view' => array( '3d', 'both', 'shop' ) ), $field['visibleWhen'], 'with 3D, while the kit sets its own (#347, D-3270)' );
 		$three = self::card( $described, 'three_card' )['fields'];
 		self::assertSame( array_search( 'view_3d_opens', $three, true ) + 1, array_search( 'ar', $three, true ), 'after where the 3D view opens' );
 		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*<select[^>]*id="cbuild-kit-settings-ar"(?:(?!</select>).)*<option value="1"\s+selected#s', $panel, 'drawn hidden and on with no script, on a kit whose 3D view is off; from 1.10.0 a list (D-2543)' );
