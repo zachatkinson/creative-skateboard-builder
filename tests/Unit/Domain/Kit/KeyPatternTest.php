@@ -48,6 +48,47 @@ final class KeyPatternTest extends TestCase {
 		self::assertSame( KeyPattern::SCHEMA, $schema['properties']['slots']['items']['properties']['key']['pattern'] ?? null );
 	}
 
+	/**
+	 * ALL-K3-2 (the 1.11.0 release audit): every pattern in `schema/` that reads a key, a `pattern` or a
+	 * `patternProperties` name, is the domain's whole, the newline guard included.
+	 */
+	public function test_every_schema_reads_a_key_by_the_domains_pattern(): void {
+		$found = array();
+		foreach ( glob( dirname( __DIR__, 4 ) . '/schema/*.json' ) ?: array() as $path ) {
+			$schema = json_decode( (string) file_get_contents( $path ), true, 512, JSON_THROW_ON_ERROR );
+			foreach ( self::patterns( $schema ) as $pattern ) {
+				if ( str_contains( $pattern, KeyPattern::BODY ) ) {
+					$found[] = basename( $path ) . ': ' . $pattern;
+				}
+			}
+		}
+		self::assertNotSame( array(), $found );
+		self::assertSame( array(), array_values( array_filter( $found, static fn( string $line ): bool => ! str_ends_with( $line, ': ' . KeyPattern::SCHEMA ) ) ) );
+	}
+
+	/**
+	 * Every pattern a schema holds: each `pattern` and each name under `patternProperties`, at any depth.
+	 *
+	 * @param mixed $node A part of a schema.
+	 * @return list<string>
+	 */
+	private static function patterns( mixed $node ): array {
+		if ( ! is_array( $node ) ) {
+			return array();
+		}
+		$found = array();
+		foreach ( $node as $key => $value ) {
+			if ( 'pattern' === $key && is_string( $value ) ) {
+				$found[] = $value;
+			}
+			if ( 'patternProperties' === $key && is_array( $value ) ) {
+				$found = array_merge( $found, array_map( 'strval', array_keys( $value ) ) );
+			}
+			$found = array_merge( $found, self::patterns( $value ) );
+		}
+		return $found;
+	}
+
 	public function test_no_class_but_the_pattern_writes_the_rule(): void {
 		$found = array();
 		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 4 ) . '/src', \FilesystemIterator::SKIP_DOTS ) );
