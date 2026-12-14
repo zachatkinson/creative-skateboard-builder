@@ -1942,6 +1942,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3277 · A visual shot waits for the fonts after the page is laid out at its full height, and again while a face loads · 2026-12-14](#d-3277--a-visual-shot-waits-for-the-fonts-after-the-page-is-laid-out-at-its-full-height-and-again-while-a-face-loads--2026-12-14)
 - [D-3278 · The integration tests' eleven minors from the 1.10.0 audit, ALL-P-1 to ALL-P-11 · 2026-12-14](#d-3278--the-integration-tests-eleven-minors-from-the-1100-audit-all-p-1-to-all-p-11--2026-12-14)
 - [D-3279 · The editor's ghost check reads the editor's own ghost, and fails where none is drawn · 2026-12-14](#d-3279--the-editors-ghost-check-reads-the-editors-own-ghost-and-fails-where-none-is-drawn--2026-12-14)
+- [D-3280 · The import's running state is checked with the queue held · 2026-12-14](#d-3280--the-imports-running-state-is-checked-with-the-queue-held--2026-12-14)
 
 ## The decisions
 
@@ -27142,5 +27143,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The check reads the deck and the ghost inside `#cbuild-graphic`, holds that the editor has one ghost, and answers "no deck or no ghost drawn" where either is missing or has no height, which the expected `[false, false]` refuses.
 
 **Tests.** "keeps a turned graphic inside the deck, …" on chromium-desktop. Break: the ghost hidden by the stylesheet, "the graphic drawn beside the deck", received "no deck or no ghost drawn"; before the change the same break passed. Green without it.
+
+**Status:** Accepted.
+
+### D-3280 · The import's running state is checked with the queue held · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's ALL-M-7: `import.spec.ts` checked the running import's page (no file field, the progress bar named by its sentence, axe on "an import, running") only when `Check again` was there, which held only when the queue had not yet run the job. On a fast site it never was checked, and an unnamed bar passed.
+
+**Decision.** A test fixture, `tests/e2e/mu-plugins/cbuild-e2e-hold-queue.php`, keeps Action Scheduler's runner from running in any web request (`action_scheduler_queue_runner_concurrent_batches` at 0 and `action_scheduler_allow_async_request_runner` false, both read in WooCommerce 11.3.1's Action Scheduler, `classes/abstracts/ActionScheduler_Abstract_QueueRunner.php`:298 and `classes/ActionScheduler_AsyncRequest_QueueRunner.php`:84) while the option `cbuild_e2e_hold_queue` is set; WP-CLI's run is left alone, so `finish()` still runs the job. The test sets the option before confirming, asserts the running state with no `if`, and deletes the option in a `finally`.
+
+**Tests.** "the sheet is downloaded, and a file is refused, shown, confirmed and written" on chromium-desktop. Break: the progress bar without its `aria-labelledby`, "getByRole('progressbar', { name: /rows? done\./ }) … element(s) not found". The break needed lane 1's web PHP reloaded (`apache2ctl -k graceful`) to be served: its opcache kept the template as it was before the edit.
 
 **Status:** Accepted.
