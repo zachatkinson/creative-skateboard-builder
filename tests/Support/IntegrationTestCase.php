@@ -188,6 +188,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		// The test's server goes with it, and its routes with the server (#274, D-2603).
 		$GLOBALS['wp_rest_server'] = null;
 		$this->leftoversRemoved();
+		LayerFiles::removeMade();
 		// WooCommerce's mark that a product's boxes were saved is a static, kept for the process: a save by a later test
 		// would do nothing and say nothing (ALL-T-9, D-2968).
 		if ( class_exists( \WC_Admin_Meta_Boxes::class, false ) ) {
