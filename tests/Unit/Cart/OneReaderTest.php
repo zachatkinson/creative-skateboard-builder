@@ -58,6 +58,8 @@ final class OneReaderTest extends TestCase {
 		// asked with the order's own type in one place.
 		yield 'the order type\'s edit capability' => array( '/get_post_type_object\(/', array( 'src' ), 'src/Support/StaffSeesGraphic.php' );
 		yield 'the staff rule, with the order\'s type' => array( '/StaffSeesGraphic::may\(/', array( 'src' ), 'src/Support/StaffSeesOrder.php' );
+		// ALL-F-5 (D-3417): a deck line's review is read from its meta in one place.
+		yield 'a deck line\'s review, from its meta' => array( '/get_meta\(\s*GraphicLineKeys::REVIEW/', array( 'src' ), 'src/Support/ReviewMeta.php' );
 		yield 'what is left of a line to refund' => array( '/array_sum\(\s*\$left\s*\)/', array( 'src' ), 'src/Adapter/LineRefund.php' );
 	}
 }

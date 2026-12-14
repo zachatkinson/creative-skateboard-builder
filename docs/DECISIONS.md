@@ -1970,6 +1970,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3413 · One call with PHP's warnings held off the page is Support\Quietly::run() · 2026-12-14](#d-3413--one-call-with-phps-warnings-held-off-the-page-is-supportquietlyrun--2026-12-14)
 - [D-3414 · The staff rule is asked with the order's own type everywhere, and the ticket reads the type's capability through it · 2026-12-14](#d-3414--the-staff-rule-is-asked-with-the-orders-own-type-everywhere-and-the-ticket-reads-the-types-capability-through-it--2026-12-14)
 - [D-3416 · The folder's print files are listed by PrintFile::of() · 2026-12-14](#d-3416--the-folders-print-files-are-listed-by-printfileof--2026-12-14)
+- [D-3417 · A deck line's review is read from its meta in one place, Support\ReviewMeta · 2026-12-14](#d-3417--a-deck-lines-review-is-read-from-its-meta-in-one-place-supportreviewmeta--2026-12-14)
 
 ## The decisions
 
@@ -27499,5 +27500,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The listing is keyed by `PrintFile::of( $name ) ?? ''`; a name that is no print file's goes under the empty key, which no prefix reads. `prints()` checks each name by `PrintFile::of()` as before, so what it answers is unchanged.
 
 **Tests.** None new: a tidy with no change of what is answered, held by `GraphicPrintFilesTest` and the integration tests of the batch's listing (D-2729).
+
+**Status:** Accepted.
+
+### D-3417 · A deck line's review is read from its meta in one place, Support\ReviewMeta · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-5, graded minor. `Review::read( $item->get_meta( GraphicLineKeys::REVIEW, true ) )` was written in `BuildGraphic`, `GraphicRefusedEmail` and `WooGraphicReviews`: a change to how the review is kept had three places to find.
+
+**Decision.** `Support\ReviewMeta::of()`, new in 1.11.0, reads the key; the three call it and judge what it answers with `Review::read()`, as before. The report's other route, `Port\GraphicReviews`, is not taken: the refusal email is built by WooCommerce, not the container, and `BuildGraphic::review()` is static. Support may not read the domain (deptrac), so `Review::read()` stays with each caller.
+
+**Tests.** `OneReaderTest`: `get_meta( GraphicLineKeys::REVIEW` in `src/Support/ReviewMeta.php` alone. Red before: "+'src/Adapter/WooGraphicReviews.php', +'src/Order/BuildGraphic.php', +'src/Order/Email/GraphicRefusedEmail.php'".
 
 **Status:** Accepted.
