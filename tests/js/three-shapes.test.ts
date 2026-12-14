@@ -421,7 +421,9 @@ describe( 'profile', () => {
 	} );
 } );
 
-describe( 'the scene’s trucks', () => {
+// ALL-L5-11: these read the scene fixture the 3D tests draw, not shapes.ts; they hold the fixture to the server's
+// answer (the trucks on the deck's holes and their wheels' axles), so a test drawing it starts from a true scene.
+describe( 'the scene fixture’s trucks', () => {
 	it( 'meet the deck’s own holes', () => {
 		const { deck: board, trucks } = scene();
 		expect( trucks!.holes ).toEqual( board.holes.points );
