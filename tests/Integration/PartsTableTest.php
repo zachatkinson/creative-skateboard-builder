@@ -156,12 +156,15 @@ final class PartsTableTest extends IntegrationTestCase {
 
 	public function test_a_part_is_a_row_once_a_builds_state_has_asked_for_it(): void {
 		self::assertSame( array(), $this->rows( $this->deck ) );
+		$before = $this->now();
 		$this->decks();
-		$rows = $this->rows( $this->deck );
+		$after = $this->now();
+		$rows  = $this->rows( $this->deck );
 		self::assertSame( array( $this->deck ), array_keys( $rows ) );
 		$row = $rows[ $this->deck ];
 		self::assertSame( array( 0, true, '', 6000, true, null, array() ), array( $row->of, $row->sellable, $row->brand, $row->price, $row->inStock, $row->stock, $row->attributes ) );
-		self::assertEqualsWithDelta( time(), $row->readAt, 5 );
+		self::assertGreaterThanOrEqual( $before, $row->readAt );
+		self::assertLessThanOrEqual( $after, $row->readAt, 'read when the state asked, by the Clock' );
 	}
 
 	public function test_one_part_that_moves_is_read_again_and_no_other(): void {
@@ -327,7 +330,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		$other = $this->part( 'Deck 8.5', '65' );
 		$this->decks();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test ages a row, as time would.
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = %d WHERE part_id = %d', \CreativeBranding\SkateboardBuilder\Support\Tables::parts(), time() - DAY_IN_SECONDS - 60, $other ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = %d WHERE part_id = %d', \CreativeBranding\SkateboardBuilder\Support\Tables::parts(), $this->now() - DAY_IN_SECONDS - 60, $other ) );
 
 		do_action( PartsUpkeep::PURGE ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
 

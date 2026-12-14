@@ -137,7 +137,7 @@ final class WheelFacesTest extends IntegrationTestCase {
 		$grey = imagecreatetruecolor( 300, 300 );
 		imagefill( $grey, 0, 0, (int) imagecolorallocate( $grey, 128, 128, 128 ) );
 		imagejpeg( $grey, $read );
-		touch( $read, time() + 60 );
+		touch( $read, $this->now() + 60 );
 		clearstatcache();
 		self::assertArrayHasKey( 'refused', (array) ( new WpWheelFaces() )->of( $part ), 'the file written over is read again: no wheel in it' );
 	}
@@ -233,8 +233,8 @@ final class WheelFacesTest extends IntegrationTestCase {
 		self::assertSame( $photo, $log->lines[0]['context']['attachment'] ?? null );
 		if ( ! wp_using_ext_object_cache() ) {
 			$until = (int) get_option( '_transient_timeout_cbuild_wheel_face_seen_' . $photo );
-			self::assertGreaterThan( time(), $until );
-			self::assertLessThanOrEqual( time() + HOUR_IN_SECONDS, $until, 'for the hour' );
+			self::assertGreaterThan( $this->now(), $until );
+			self::assertLessThanOrEqual( $this->now() + HOUR_IN_SECONDS, $until, 'for the hour' );
 		}
 	}
 

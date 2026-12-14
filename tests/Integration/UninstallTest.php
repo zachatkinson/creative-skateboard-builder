@@ -219,7 +219,7 @@ final class UninstallTest extends IntegrationTestCase {
 	}
 
 	public function test_delete_jobs_removes_the_import_expirys_group_too(): void {
-		as_schedule_single_action( time() + 3600, \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, array(), \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP );
+		as_schedule_single_action( $this->now() + 3600, \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, array(), \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP );
 		Uninstaller::deleteJobs();
 		global $wpdb;
 		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE slug = %s', $wpdb->prefix . 'actionscheduler_groups', \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP ) ), 'its group gone' ); // phpcs:ignore
@@ -428,8 +428,8 @@ final class UninstallTest extends IntegrationTestCase {
 	// shoppers' images with no plugin left to remove them. The folder goes first, and a row gone is passed over.
 	public function test_an_action_gone_while_uninstall_clears_the_queue_is_passed_over_and_the_uploads_still_go(): void {
 		global $wpdb;
-		$first  = as_schedule_single_action( time() + HOUR_IN_SECONDS, 'cbuild_index_part', array( 'product' => 1 ), Options::QUEUE_GROUP );
-		$second = as_schedule_single_action( time() + HOUR_IN_SECONDS, 'cbuild_index_part', array( 'product' => 2 ), Options::QUEUE_GROUP );
+		$first  = as_schedule_single_action( $this->now() + HOUR_IN_SECONDS, 'cbuild_index_part', array( 'product' => 1 ), Options::QUEUE_GROUP );
+		$second = as_schedule_single_action( $this->now() + HOUR_IN_SECONDS, 'cbuild_index_part', array( 'product' => 2 ), Options::QUEUE_GROUP );
 		$folder = wp_get_upload_dir()['basedir'] . '/' . Options::UPLOADS_FOLDER . '/graphics';
 		wp_mkdir_p( $folder );
 		file_put_contents( $folder . '/left.png', 'a shopper\'s image' );

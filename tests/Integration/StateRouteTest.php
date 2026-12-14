@@ -1530,8 +1530,8 @@ final class StateRouteTest extends IntegrationTestCase {
 					$counts[] = $entry[0];
 				}
 				$expires = (int) get_option( '_transient_timeout_' . substr( $name, strlen( '_transient_' ) ) );
-				self::assertLessThanOrEqual( time() + 120, $expires, 'Gone within two minutes.' );
-				self::assertGreaterThan( time(), $expires );
+				self::assertLessThanOrEqual( $this->now() + 120, $expires, 'Gone within two minutes.' );
+				self::assertGreaterThan( $this->now(), $expires );
 			}
 			// The three requests are counted under the minute each was made in (Service\RateLimit), and the clock is the
 			// real one: a minute that turns between them splits them over two keys, 2 and 1 (CI run 44174950072,
@@ -2433,7 +2433,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertIsArray( $kept, 'the save\'s index job read the photo' );
 		self::assertSame( 'raw', $kept['answer']['finish'] ?? null );
 		if ( ! wp_using_ext_object_cache() ) {
-			self::assertGreaterThan( time() + 29 * DAY_IN_SECONDS, (int) get_option( '_transient_timeout_cbuild_part_colour_' . $photo ), 'kept as long as a wheel\'s face' );
+			self::assertGreaterThan( $this->now() + 29 * DAY_IN_SECONDS, (int) get_option( '_transient_timeout_cbuild_part_colour_' . $photo ), 'kept as long as a wheel\'s face' );
 		}
 
 		// The photo's bytes made black, the file's time kept: a decode would now read the trucks black.

@@ -269,6 +269,14 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Now, in seconds, from the Clock the plugin reads (UTC), not the wall clock's `time()` (the 1.11.0 audit's
+	 * ALL-L3-14).
+	 */
+	protected function now(): int {
+		return $this->service( \CreativeBranding\SkateboardBuilder\Port\Clock::class )->now()->getTimestamp();
+	}
+
+	/**
 	 * Registers a taxonomy for this test alone: WordPress's test case takes back what core's tests register, not a
 	 * plugin's, so a taxonomy taken back at the end of a test's body stayed for every later test once an assertion
 	 * before it failed (the 1.11.0 audit's ALL-L2-6).
