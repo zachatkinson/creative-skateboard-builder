@@ -23,6 +23,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * dry run, and again for each batch that writes. A cell is checked by `SpecWriter`, as the Part specs panel's fields
  * are; a row with anything wrong in it changes nothing (the cohesion review's C-45, D-1224). Nothing is written here.
  *
+ * A row of the plan, written once here and imported by `SpecImport` (the 1.11.0 audit's ALL-C-8, D-3337):
+ *
+ * @phpstan-type PlanRow array{
+ *     row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string,
+ *     layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>,
+ *     problems: list<array{key: string, code: string, text: string}>
+ * }
+ *
  * @since 1.7.0
  */
 final class ImportPlan {
@@ -73,7 +81,7 @@ final class ImportPlan {
 	 * @param PackColumn|null $column The `pack_wheels` column's reader, since 1.8.0; without it the column is passed over
 	 *                             (D-1902). An argument, not a copy's, as a request that began on 1.7.0 may hold its
 	 *                             ImportPlan (D-1352).
-	 * @return list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>
+	 * @return list<PlanRow>
 	 *         A row is counted from 2: the heading is row 1.
 	 */
 	public function plan( ImportState $state, int $from, int $count, ?PackColumn $column = null ): array {
@@ -130,7 +138,7 @@ final class ImportPlan {
 	 * @param array<int, array{name: string, table: mixed}>                                             $charts The charts, by ID.
 	 * @param LayerColumn|null                                                                          $layers The layer image column, or null.
 	 * @param PackColumn|null                                                                           $packs  The pack column, or null.
-	 * @return array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}
+	 * @return PlanRow
 	 */
 	private function written( ImportState $state, array $row, int $at, int $part, array $now, array $charts, ?LayerColumn $layers, ?PackColumn $packs ): array {
 		$sent = array();
@@ -185,8 +193,8 @@ final class ImportPlan {
 	 *
 	 * @since 1.7.0 From SpecImport (0.4.0)
 	 *
-	 * @param list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}> $plan Rows, as `plan()` gives them.
-	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
+	 * @param list<PlanRow> $plan Rows, as `plan()` gives them.
+	 * @return array{changed: list<PlanRow>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
 	 *         `rows` is how many rows the problems are about.
 	 */
 	public static function summary( array $plan ): array {
@@ -275,7 +283,7 @@ final class ImportPlan {
 	 * @param int                                                                                            $part     The part's ID, 0 for none.
 	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string}|null $now      What the part holds.
 	 * @param list<array{key: string, code: string, text: string}>                                           $problems What is wrong.
-	 * @return array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}
+	 * @return PlanRow
 	 */
 	private static function outcome( int $at, int $part, ?array $now, array $problems ): array {
 		return array(
