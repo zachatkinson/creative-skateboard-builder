@@ -2,6 +2,18 @@
     "CreativeBranding\\SkateboardBuilder\\Abilities\\CatalogueCheckAbility": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\GraphicFileNames": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\GraphicFolderKey": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\GraphicPrintFiles": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\GraphicRecordsRead": [
+        0
+    ],
     "CreativeBranding\\SkateboardBuilder\\Adapter\\KeptByStamp": [
         1
     ],
@@ -23,8 +35,17 @@
     "CreativeBranding\\SkateboardBuilder\\Adapter\\StampedKeep": [
         3
     ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitCache": [
+        5
+    ],
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers": [
         7
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooNamedLayers": [
+        0
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartSlots": [
+        1
     ],
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPriceContext": [
         0
@@ -43,7 +64,7 @@
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Layout": [
-        2
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Page": [
         2
@@ -64,7 +85,7 @@
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Switches": [
-        1
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\ThreeCard": [
         1
@@ -284,17 +305,27 @@
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\ArtSize": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\DeckSize": [
+        4
+    ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\Graphic": [
-        8
+        8,
+        10
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\GraphicHeader": [
         3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\GraphicKept": [
+        4
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\Outline": [
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\Placement": [
         4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\SiteCount": [
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\ReadyBuild": [
         2
@@ -434,6 +465,9 @@
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\BuilderView\\GraphicView": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuilderView\\ProofView": [
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\Delivery": [
@@ -461,10 +495,10 @@
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildActs": [
-        3
+        4
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildForms": [
-        2
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks": [
         5
@@ -499,14 +533,29 @@
     "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\ReopenedAnswer": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\GraphicHealth": [
+        4
+    ],
     "CreativeBranding\\SkateboardBuilder\\Health\\GraphicMemoryHealth": [
         1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\NameKeyAction": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\NameKeyHealth": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\PrintHealth": [
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Health\\SiteHealth": [
         6
     ],
     "CreativeBranding\\SkateboardBuilder\\Health\\SiteInfo": [
         3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\SpaceHealth": [
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Hooks\\CardHooks": [
         3
@@ -560,13 +609,49 @@
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Order\\EmailPicture": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\Email\\GraphicApprovedEmail": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\Email\\GraphicRefusedEmail": [
+        0
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\Email\\GraphicWaitingEmail": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\GraphicEmailHooks": [
         2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\GraphicLineSaid": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\GraphicMail": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\GraphicOrderHooks": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\GraphicReviewActions": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\GraphicReviewHooks": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\GraphicReviewView": [
+        5
     ],
     "CreativeBranding\\SkateboardBuilder\\Order\\OrderHooks": [
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Order\\OrderLineWords": [
         1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\PrintFileHooks": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\PrintFileJob": [
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Order\\WorkshopHooks": [
         3
@@ -646,6 +731,12 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\ImportState": [
         10
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\IndexTriggers": [
+        6
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\KeptUntil": [
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\KitDraft": [
         5
@@ -760,8 +851,14 @@
     "CreativeBranding\\SkateboardBuilder\\Service\\UndoStore": [
         3
     ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\UploadAdmission": [
+        9
+    ],
     "CreativeBranding\\SkateboardBuilder\\Support\\PluginException": [
         1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Support\\SrgbFile": [
+        0
     ],
     "CreativeBranding\\SkateboardBuilder\\Updates\\HttpManifestSource": [
         1

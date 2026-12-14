@@ -32,7 +32,19 @@ final class PreviousReachesTest extends TestCase {
 	public function test_the_previous_releases_code_reaches_no_member_this_releases_class_lacks(): void {
 		$fixture = self::fixture();
 		self::assertGreaterThan( 1000, count( $fixture['members'] ), 'the previous release\'s reaches' );
-		self::assertSame( array(), PreviousReaches::unanswered( $fixture['members'] ), self::RULE );
+		$previous = (array) json_decode( (string) file_get_contents( __DIR__ . '/../Fixtures/previous-release/members.json' ), true );
+		self::assertSame( array(), PreviousReaches::unanswered( $fixture['members'], $previous ), self::RULE );
+	}
+
+	// D-3180: 1.10.0's `NameKeyHolds` calls `$files->adopt()` on a `Port\GraphicFiles` it has narrowed to
+	// `GraphicStems`, which the scan reads as a reach on `GraphicFiles`. A reach the previous release's own copy of the
+	// class could not answer was narrowed there, and is not held against this release's; one it could answer is.
+	public function test_a_call_the_previous_releases_own_class_could_not_answer_is_not_held(): void {
+		$files = 'CreativeBranding\\SkateboardBuilder\\Port\\GraphicFiles';
+		$reach = array( 'Port\\GraphicFiles->adopt()' => array( 'Service\\NameKeyHolds' ) );
+		self::assertSame( array(), PreviousReaches::unanswered( $reach, array( $files => array( 'methods' => array( 'found' ) ) ) ) );
+		self::assertSame( array( 'Port\\GraphicFiles->adopt() (Service\\NameKeyHolds)' ), PreviousReaches::unanswered( $reach, array( $files => array( 'methods' => array( 'adopt' ) ) ) ), 'one its copy had is held' );
+		self::assertSame( array( 'Port\\GraphicFiles->adopt() (Service\\NameKeyHolds)' ), PreviousReaches::unanswered( $reach ), 'with no members given, as before' );
 	}
 
 	public function test_a_method_both_releases_have_takes_the_same_arguments_in_both(): void {

@@ -867,3 +867,7 @@ The print file's art is a 30-megapixel original (2,800 by 10,714 px) fitted to a
 - **A cart add with a graphic worked the build out three more times** (PERF-5, D-3054): 56 queries after a process's first add and 58 ms at the median, now 42 and about 40 ms. The first add, which pays WooCommerce's own first-time work, went from 71 to 57.
 - **The benchmarks run with HPOS on** (D-3056), and the purge's 17 queries a graphic are WooCommerce's four reads of its orders' table for each post deleted. No other count moved.
 - **Three single cold requests of the state route** are each the median of three (D-3057).
+
+## v1.11.0
+
+Milestone 21. The release's measurements are taken at its audit and written here then; none is taken yet. What changes, and so what the audit measures: `PrintMemory` asks for the memory a graphic needs by its turn, the unturned figure where it isn't turned (D-3177), held by a benchmark; and the placement's check, which keeps a moved graphic covering the deck (D-3172), costs each placement a few more sums, against the placement route's budget.
