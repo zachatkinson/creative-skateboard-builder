@@ -1922,6 +1922,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3225 · The shop manager's capability is asked in one place, Support\StaffCapability · 2026-12-14](#d-3225--the-shop-managers-capability-is-asked-in-one-place-supportstaffcapability--2026-12-14)
 - [D-3226 · Site Health's verdicts are each a class of their own, and SiteHealth registers them · 2026-12-14](#d-3226--site-healths-verdicts-are-each-a-class-of-their-own-and-sitehealth-registers-them--2026-12-14)
 - [D-3227 · The purge's page reads its orders once: what ended is said from what held() read · 2026-12-14](#d-3227--the-purges-page-reads-its-orders-once-what-ended-is-said-from-what-held-read--2026-12-14)
+- [D-3228 · A build's state reads its slots' kept parts in one query, inside work done together · 2026-12-14](#d-3228--a-builds-state-reads-its-slots-kept-parts-in-one-query-inside-work-done-together--2026-12-14)
 
 ## The decisions
 
@@ -26895,5 +26896,15 @@ This amends D-2774's row for 21.
 **Decision.** No port changes (D-1351 holds the shipped interfaces as they are). `WooGraphicOrders` keeps the orders its last `held()` asked for and the `WC_Order`s it found; an `ended()` for orders that were all among them answers from those, by `OrderEnd::is()` on each one's status and its modified date, as its own query would (`held()` reads every status and the bin's, a superset of the ended ones), and reads WooCommerce only for an order `held()` was not asked. Each `ended()` lets the kept orders go, so nothing is held past the page or answered stale later in the request.
 
 **Tests.** `GraphicReleaseTest::test_the_orders_a_page_holds_are_read_once_for_both_questions`: an open, a cancelled and a binned order; after `held()`, `ended()` makes no query, says what a fresh adapter's `ended()` says, the cancelled order alone, and an order `held()` wasn't asked is read. Red: "what ended is read from the orders just read. Failed asserting that 1 is identical to 0." Break: the kept orders not filtered by status, "and says what a read of its own says. Failed asserting that two arrays are equal." `GraphicPurgeBenchmarkTest::test_a_page_of_graphics_held_by_orders_reads_its_orders_once`, new: 200 graphics each held by an order, half cancelled; the orders are asked by `held()` alone. Red: "+ 1 => 'ended'". On lane 1 at a load of 9 to 11: 31 to 33 ms, 18 queries where it made 20.
+
+**Status:** Accepted.
+
+### D-3228 · A build's state reads its slots' kept parts in one query, inside work done together · 2026-12-14
+
+**Context.** The 1.10.0 audit's PERF-6: `BuildState::candidates()` asked `Kits::offered()` slot by slot, and `WooKitOffers` read each slot's kept parts from the parts table with a query of its own, seven for a kit whose seven slots find parts.
+
+**Decision.** No port changes (D-1351). `BuildState::candidates()` runs its slots inside `Kits::together()`, which `WooKits` has had since 1.8.0. Inside it, the first `offered()` for a kit reads every stored slot of that kit: each slot's finds as before, then the kept parts of them all in one `KeptPartFacts::fresh()`, so one parts-table read, and each slot's parts from it by `WooSlotParts::of()`, which chooses by the slot's own finds. A slot whose sources are not the stored ones, as a draft's, is read alone as before. What is read together is held for the work's length and let go with `drop()`, as the held slots are, so a part that moves inside is still seen.
+
+**Tests.** `PartsTableTest::test_a_builds_state_reads_its_slots_kept_parts_in_one_query`: a kit whose seven slots each find parts; a build's state reads the parts table once and offers what it did. Red: "the slots' kept parts are read once. Failed asserting that 7 is identical to 1." Break: no slot taken as the stored one, "Failed asserting that 8 is identical to 1." The parts and state suites (218 integration tests) pass. `StateRouteBenchmarkTest` on lane 1, 14 December: 38 queries cold and 14 warm at most where it asked 44 and 20; its times are the machine's load's (the cold p95 over its 80 ms with and without this change, 81.7 ms before it at a load of 7 to 11, and 68.0 ms with it at a load of 5 to 11).
 
 **Status:** Accepted.

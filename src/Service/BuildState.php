@@ -117,16 +117,21 @@ final class BuildState {
 	 * @return array{array<string, list<Part>>, array<string, array<int, Part>>} The parts as listed, and by ID.
 	 */
 	private function candidates( int $id, Kit $kit ): array {
-		$candidates = array();
-		$parts      = array();
-		foreach ( $kit->slots->all() as $slot ) {
-			$candidates[ $slot->key ] = $this->kits->offered( $id, $slot );
-			$parts[ $slot->key ]      = array();
-			foreach ( $candidates[ $slot->key ] as $part ) {
-				$parts[ $slot->key ][ $part->id ] = $part;
+		// Read together, so the slots' kept parts are one read, not one a slot (the 1.10.0 audit's PERF-6).
+		return $this->kits->together(
+			function () use ( $id, $kit ): array {
+				$candidates = array();
+				$parts      = array();
+				foreach ( $kit->slots->all() as $slot ) {
+					$candidates[ $slot->key ] = $this->kits->offered( $id, $slot );
+					$parts[ $slot->key ]      = array();
+					foreach ( $candidates[ $slot->key ] as $part ) {
+						$parts[ $slot->key ][ $part->id ] = $part;
+					}
+				}
+				return array( $candidates, $parts );
 			}
-		}
-		return array( $candidates, $parts );
+		);
 	}
 
 	/**

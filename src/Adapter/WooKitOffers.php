@@ -41,6 +41,15 @@ final class WooKitOffers implements KitOffers {
 	private ?array $held = null;
 
 	/**
+	 * Each of a kit's stored slots' sources and offered parts, read together while work is done together, by kit and
+	 * price context, so a build's slots read their kept parts in one query, not one a slot (the 1.10.0 audit's
+	 * PERF-6); null outside it.
+	 *
+	 * @var array<int, array<string, array<string, array{SlotSources, list<Part>}>>>|null
+	 */
+	private ?array $batch = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.8.0
@@ -75,7 +84,8 @@ final class WooKitOffers implements KitOffers {
 	 */
 	public function drop(): void {
 		if ( null !== $this->held ) {
-			$this->held = array();
+			$this->held  = array();
+			$this->batch = array();
 		}
 	}
 
@@ -123,7 +133,11 @@ final class WooKitOffers implements KitOffers {
 		if ( null !== $this->held ) {
 			$price = $this->prices->key();
 			if ( ! isset( $this->held[ $kit ][ $slot->key ][ $price ] ) ) {
-				$this->held[ $kit ][ $slot->key ][ $price ] = $this->offeredNow( $slot );
+				$this->batch[ $kit ][ $price ] ??= $this->kitNow( $kit );
+				$read                            = $this->batch[ $kit ][ $price ][ $slot->key ] ?? null;
+				// The kit's stored slot, read with the others; a slot whose sources are not the stored ones, as a draft's,
+				// is read alone.
+				$this->held[ $kit ][ $slot->key ][ $price ] = null !== $read && self::alike( $read[0], $slot->sources ) ? $read[1] : $this->offeredNow( $slot );
 			}
 			return $this->held[ $kit ][ $slot->key ][ $price ];
 		}
@@ -143,12 +157,51 @@ final class WooKitOffers implements KitOffers {
 		if ( null !== $this->held ) {
 			return $work();
 		}
-		$this->held = array();
+		$this->held  = array();
+		$this->batch = array();
 		try {
 			return $work();
 		} finally {
-			$this->held = null;
+			$this->held  = null;
+			$this->batch = null;
 		}
+	}
+
+	/**
+	 * Whether two slots' sources name the same products, field by field.
+	 *
+	 * @param SlotSources $one   One.
+	 * @param SlotSources $other The other.
+	 */
+	private static function alike( SlotSources $one, SlotSources $other ): bool {
+		return array( $one->categories, $one->brands, $one->products, $one->attributes ) === array( $other->categories, $other->brands, $other->products, $other->attributes );
+	}
+
+	/**
+	 * Each of a stored kit's slots' sources and parts, read now, the kept parts of them all in one read (PERF-6).
+	 *
+	 * @param int $kit The kit product's ID.
+	 * @return array<string, array{SlotSources, list<Part>}>
+	 */
+	private function kitNow( int $kit ): array {
+		$product = $this->products->load( $kit )[ $kit ] ?? null;
+		$slots   = null === $product ? null : WooKitReading::of( $product, $this->schemas )?->slots->all();
+		$found   = array();
+		$ids     = array();
+		foreach ( $slots ?? array() as $one ) {
+			$found[ $one->key ] = WooSourceFinds::found( $one->sources );
+			array_push( $ids, ...$found[ $one->key ], ...$one->sources->products );
+		}
+		if ( array() === $ids ) {
+			return array();
+		}
+		$now  = $this->clock->now()->getTimestamp();
+		$kept = $this->kept->fresh( $this->prices->key(), $now, array_values( array_unique( $ids ) ), fn( array $missing ): array => $this->says( $now, ...$missing ) );
+		$read = array();
+		foreach ( $slots ?? array() as $one ) {
+			$read[ $one->key ] = array( $one->sources, WooSlotParts::of( $one->sources, $found[ $one->key ], $kept ) );
+		}
+		return $read;
 	}
 
 	/**
