@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,11 +35,7 @@ final class ThreeCardTest extends TestCase {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private static function form( array $settings ): array {
-		$fields = array();
-		foreach ( ThreeCard::form( $settings )['fields'] as $field ) {
-			$fields[ (string) $field->toArray()['id'] ] = $field->toArray() + array( 'at' => $field->controlId() );
-		}
-		return $fields;
+		return FormFields::byId( ThreeCard::form( $settings )['fields'] );
 	}
 
 	/**

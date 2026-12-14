@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeBuilderPosts;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,13 +35,9 @@ final class LayoutTest extends TestCase {
 	 * @return array{fields: array<string, array<string, mixed>>, card: array<string, mixed>}
 	 */
 	private static function form( array $document, array $settings ): array {
-		$form   = ( new Layout( new Fields(), null ) )->form( $document, $settings, 7 );
-		$fields = array();
-		foreach ( $form['fields'] as $field ) {
-			$fields[ (string) $field->toArray()['id'] ] = $field->toArray() + array( 'at' => $field->controlId() );
-		}
+		$form = ( new Layout( new Fields(), null ) )->form( $document, $settings, 7 );
 		return array(
-			'fields' => $fields,
+			'fields' => FormFields::byId( $form['fields'] ),
 			'card'   => $form['card']->toArray(),
 		);
 	}
@@ -50,11 +47,8 @@ final class LayoutTest extends TestCase {
 	public function test_where_no_editor_saves_a_type_the_card_says_so_under_your_own_graphic(): void {
 		$layout = new Layout( new Fields(), null, array( GraphicType::Png ) );
 		$form   = $layout->form( array(), array(), 7 );
-		$fields = array();
-		foreach ( $form['fields'] as $field ) {
-			$fields[ (string) $field->toArray()['id'] ] = $field->toArray();
-		}
-		$said = 'No image editor on this site can save a PNG image, so a shopper who uploads one as their own graphic is refused every time. Ask your host to turn on PHP\'s Imagick or GD extension. An image plugin\'s own editor is used only where it extends WordPress\'s Imagick or GD editor.';
+		$fields = FormFields::byId( $form['fields'] );
+		$said   = 'No image editor on this site can save a PNG image, so a shopper who uploads one as their own graphic is refused every time. Ask your host to turn on PHP\'s Imagick or GD extension. An image plugin\'s own editor is used only where it extends WordPress\'s Imagick or GD editor.';
 		self::assertSame( array( ...Switches::ids(), 'graphic_editor_said', 'layout_said' ), array_slice( array_keys( $fields ), 6 ) );
 		self::assertSame( array( 'Image editor', $said, true ), array( $fields['graphic_editor_said']['label'], $fields['graphic_editor_said']['value'] ?? null, $fields['graphic_editor_said']['readOnly'] ?? null ) );
 		self::assertContains( 'graphic_editor_said', $form['card']->toArray()['fields'] );

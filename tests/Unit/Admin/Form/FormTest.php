@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\FieldId;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -264,19 +265,6 @@ final class FormTest extends TestCase {
 		self::assertTrue( $host->leftToHost()->failed( Errors::none()->with( 'a', 'No.' ) )->listed, 'kept with the refusals' );
 	}
 
-	/**
-	 * The width guide's columns: a shoe size and the board widths it takes.
-	 *
-	 * @return list<Field>
-	 */
-	private static function columns(): array {
-		return array(
-			Field::of( 'size', '[size]', 'Shoe size', 'text' )->rules( required: true, maxLength: 8 ),
-			Field::of( 'from', '[from]', 'From', 'number' )->suffix( 'in' ),
-			Field::of( 'to', '[widths][to]', 'To', 'number' ),
-		);
-	}
-
 	public function test_a_field_names_its_own_control_where_a_screen_keeps_the_id_it_had(): void {
 		$form = Form::of(
 			'cbuild-settings',
@@ -319,7 +307,7 @@ final class FormTest extends TestCase {
 			$says->toArray(),
 			"a closed card's summary: words, read-only, with no control to write to"
 		);
-		$guide = RowsField::of( Rows::of( 'guide', self::columns(), 12 ), 'cbuild[guide]', 'Width guide' )->visibleWhen( 'plugins', array( 'false' ) );
+		$guide = RowsField::of( Rows::of( 'guide', FormFields::columns(), 12 ), 'cbuild[guide]', 'Width guide' )->visibleWhen( 'plugins', array( 'false' ) );
 		$card  = Card::of( 'rules', 'Rules', array( 'slots' ) )->help( 'Quantities are always checked.' )->closed( 'rules_on' );
 		$form  = Form::of( 'f', array( $drawn, $says, Field::of( 'plugins', 'p', 'Use the rows', 'boolean' ), $guide ), array( $card ) );
 
