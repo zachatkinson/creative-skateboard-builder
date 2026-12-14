@@ -1,4 +1,10 @@
 <?php
+/**
+ * The spec import's store, in memory.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
 declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;

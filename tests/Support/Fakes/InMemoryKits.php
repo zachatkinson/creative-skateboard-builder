@@ -1,4 +1,10 @@
 <?php
+/**
+ * Kits made from documents, as the tests give them.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
 declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
