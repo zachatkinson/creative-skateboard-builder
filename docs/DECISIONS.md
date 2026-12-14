@@ -1955,6 +1955,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3349 · The zip lifecycle's last step no longer takes the name of the file the run puts back · 2026-12-14](#d-3349--the-zip-lifecycles-last-step-no-longer-takes-the-name-of-the-file-the-run-puts-back--2026-12-14)
 - [D-3350 · The shard times are weighed again, the browser's by a tool of their own, and a plan fails once they are a quarter stale · 2026-12-14](#d-3350--the-shard-times-are-weighed-again-the-browsers-by-a-tool-of-their-own-and-a-plan-fails-once-they-are-a-quarter-stale--2026-12-14)
 - [D-3351 · The API snapshot reads the graphic's refusal codes and emails, and the layer's place where it is now written · 2026-12-14](#d-3351--the-api-snapshot-reads-the-graphics-refusal-codes-and-emails-and-the-layers-place-where-it-is-now-written--2026-12-14)
+- [D-3352 · Every workflow runs its steps in bash with pipefail, Dependabot reads the composite actions, Infection's excludes exist, and the pull request asks for the changelog · 2026-12-14](#d-3352--every-workflow-runs-its-steps-in-bash-with-pipefail-dependabot-reads-the-composite-actions-infections-excludes-exist-and-the-pull-request-asks-for-the-changelog--2026-12-14)
 
 ## The decisions
 
@@ -27333,5 +27334,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 - A test that every `cbuild_graphic_*` literal in `src` is in the snapshot was weighed and not built: two thirds of them are nonce names, form fields, options and meta that no group is for, so the list of exceptions would be longer than the rule.
 
 **Tests.** `ApiSurfaceTest::test_each_public_name_of_the_graphics_and_the_wheel_faces_is_in_the_snapshot` gains five rows: the editor's refusal, the order refusals, the review's and the pay-back's refusals, and the emails. Red before: five failures, the first "the editor's refusal with data ('rest_error_codes', ['cbuild_graphic_no_editor']) Failed asserting that two arrays are identical." `composer api:check`: 491 items.
+
+**Status:** Accepted.
+
+### D-3352 · Every workflow runs its steps in bash with pipefail, Dependabot reads the composite actions, Infection's excludes exist, and the pull request asks for the changelog · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-2, ALL-I-3, ALL-I-4, ALL-I-5, ALL-I-6 and ALL-I-14 (minors). No workflow set `defaults: run: shell: bash`, so a step without a shell ran in `bash -e` without pipefail: release.yml's plan piped into `tee -a "$GITHUB_OUTPUT"` could fail green, and gate 24 skipped the workflows because its comment said ci.yml's defaults set pipefail. `tools/wp-env-site.sh` piped `docker inspect` into `head -n 1` inside an assignment its callers run under pipefail. Dependabot's github-actions entry read `/` alone, so `.github/actions/playwright`'s pinned `actions/cache` was never offered an update. `infection.json5` left out three files that are gone. The pull request template asked nowhere for the changelog.
+
+**Decision.** `defaults: run: shell: bash` in all five workflows (`bash --noprofile --norc -eo pipefail`), which makes gate 24's reading true; the two steps that set pipefail by hand drop it. `sed -n 1p` in wp-env-site.sh reads the whole stream. Dependabot's entry takes `directories: ["/", "/.github/actions/*"]`. The three stale excludes go. The template gains a "Before ready" checkbox for the assembled changelog. A unit test, `tests/Unit/Tools/RepositoryConfigTest.php`, holds each of them, the excludes against `src/` so a stale one cannot later hide a new file of its name.
+
+**Tests.** `RepositoryConfigTest`: red before with eight failures, the first "test_every_file_infection_leaves_out_exists: Failed asserting that two arrays are identical" (`Admin/Settings/Said.php`, `Admin/PartSpecs/Part.php`, `Admin/PartSpecs/InBuilder.php`), then dependabot's, each workflow's and the template's. `tools/workflow-lint.sh` (actionlint, zizmor): no findings.
 
 **Status:** Accepted.
