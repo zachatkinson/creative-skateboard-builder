@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
+use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use CreativeBranding\SkateboardBuilder\Words\UnpaidWords;
 use WC_Order;
@@ -107,6 +108,8 @@ final class GraphicReviewView {
 			'state'     => ReviewWords::state( $review->state, $review->refunded, $review->byHand, PaidBackLine::day( $product ) ),
 			// The mark is offered while the shop owes the deck by hand (#330, D-3176).
 			'owed'      => PaidBack::owed( $review, PaidBackLine::of( $product ) ),
+			// Ticked before the mark is sent, as WooCommerce's own refund asks first (D-3295).
+			'confirm'   => PaidBackWords::confirm(),
 			'reason'    => ReviewWords::told( $review->reason ),
 			'decided'   => $decided,
 			// The refusal button says how the deck is paid back, asked only while it is offered (D-3161).
