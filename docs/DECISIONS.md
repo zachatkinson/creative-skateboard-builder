@@ -673,6 +673,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2816 · An order's email carries the shopper's graphic as an inline part, since a mail app can open no private address · 2026-12-10](#d-2816--an-orders-email-carries-the-shoppers-graphic-as-an-inline-part-since-a-mail-app-can-open-no-private-address--2026-12-10)
 - [D-2817 · The order's deck line says the graphic, where its review stands, the returns notice and the days it adds, and the emails' notes say the days · 2026-12-11](#d-2817--the-orders-deck-line-says-the-graphic-where-its-review-stands-the-returns-notice-and-the-days-it-adds-and-the-emails-notes-say-the-days--2026-12-11)
 - [D-2818 · The Build box and the assembly ticket say the deck is custom printed and where its review stands · 2026-12-11](#d-2818--the-build-box-and-the-assembly-ticket-say-the-deck-is-custom-printed-and-where-its-review-stands--2026-12-11)
+- [D-3463 · No setting cancels the whole build when its graphic is refused · 2026-12-14](#d-3463--no-setting-cancels-the-whole-build-when-its-graphic-is-refused--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -27784,6 +27785,16 @@ And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greed
 **Decision.** `tools/upgrade/capture.mjs`'s `keepFailed()` keeps the picture, on CBUILD_CAPTURE_TIMEOUT, and the HTML, and says where, or that the picture was not kept and why. Both scripts call it. The splitters keep their own keys, a class's name and a spec's path, as each suite's reports name them; a self-test gives both the same eight files and weights, with ties, a file not weighed and a weight at the median, and compares their plans. Their name-order tie-break differs on mixed case (PHP's byte order against `localeCompare()`), which no class or spec name of the suites meets; the case uses names in one case.
 
 **Tests.** `tools/site-tools-selftest.sh`: screens.mjs on the busy page, with a 500 ms wait for its picture. Red before: "FAILED: screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)". And the two plans compared; with e2e-shards.mjs's name order reversed in a copy, its plan put EchoTest in shard 1 where the PHP plan puts DeltaTest, so the case fails on a drift.
+
+**Status:** Accepted.
+
+### D-3463 · No setting cancels the whole build when its graphic is refused · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F3 (#346), suggested a setting for a shop that would cancel the whole build when staff refuse its graphic. D-3254 made the refusal email say what the plugin does and left the setting to the owner. Zach answered on 14 December: no setting.
+
+**Decision.** No "cancel the whole build" setting. A refused graphic refunds the deck's line and never cancels the rest of the order (D-2206): the trucks, wheels, grip and assembly ship as sold. The refusal email says so, and tells the shopper how to get a deck (D-3254). A shop that wants to cancel an order still does it by hand on WooCommerce's order screen, which refunds and restocks as WooCommerce does. #346 closes on this.
+
+**Tests.** None: no code changes. The email's lines are held by `GraphicReviewTest` and `GraphicEmailLinesTest` (D-3254).
 
 **Status:** Accepted.
 
