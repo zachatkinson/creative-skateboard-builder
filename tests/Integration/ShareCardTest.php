@@ -155,10 +155,16 @@ final class ShareCardTest extends CartTestCase {
 		self::assertSame( array(), $short, 'a build with a part sold out keeps the kit\'s own card, as the clean page' );
 		self::assertSame( array(), self::waiting( Options::JOB_COMPOSE_PICTURE ), 'and no picture is asked for until it could go to the cart' );
 
+		// Back in stock, so the build has a card to print: the SEO plugin is what is read now, through what the hooks
+		// print, not their private seoPlugin(). With a part sold out, the empty head below said nothing of it (the
+		// 1.11.0 audit's ALL-L3-13).
+		$sold->set_stock_status( 'instock' );
+		$sold->save();
+		$this->service( Kits::class )->forget( $this->parts['wheels'] );
+		$review = array_map( 'strval', $this->picks() ) + array( 'step' => 'review' );
+		self::assertNotSame( array(), $this->head( $review ), 'none in this site: the plugin prints its card' );
 		define( 'CBUILD_TEST_OTHER_SEO', '1' );
-		self::assertSame( array(), $this->head( array_map( 'strval', $this->picks() ), $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ), 'another SEO plugin prints its own tags, and the plugin no second set' );
-		self::assertSame( 'other', ( new \ReflectionMethod( ShareHooks::class, 'seoPlugin' ) )->invoke( $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ) );
-		self::assertNull( ( new \ReflectionMethod( ShareHooks::class, 'seoPlugin' ) )->invoke( $this->hooks() ), 'none in this site' );
+		self::assertSame( array(), $this->head( $review, $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ), 'another SEO plugin prints its own tags, and the plugin no second set' );
 	}
 
 	public function test_a_build_links_page_is_kept_out_of_page_caches_while_its_card_falls_back_and_not_after(): void {
