@@ -82,7 +82,17 @@ final class RiserClearanceTest extends TestCase {
 	private static function cleared( array $risers, array $bolts, ?Kit $kit = null ): array {
 		$kit     = $kit ?? KitDocuments::kit();
 		$options = ( new RiserClearance( FitEngine::standard() ) )->wheels( $kit, self::build(), self::wheels( $kit ), $risers, $bolts );
-		$hidden  = array();
+		return self::said( $options );
+	}
+
+	/**
+	 * The options offered, and the hidden ones with their reason's code (the 1.11.0 release audit's ALL-K3-11).
+	 *
+	 * @param SlotOptions $options The options.
+	 * @return array{offered: list<int>, hidden: array<int, string>}
+	 */
+	private static function said( SlotOptions $options ): array {
+		$hidden = array();
 		foreach ( $options->hidden as $option ) {
 			$hidden[ $option->part->id ] = $option->reason()?->code->value ?? '';
 		}
@@ -92,34 +102,31 @@ final class RiserClearanceTest extends TestCase {
 		);
 	}
 
-	// D-289: the wheels are worked out once for each thing R3 says of them, which holds while R3 is the only rule that
-	// reads the wheels with the risers. A rule that also did would make two wheels R3 says the same of differ.
-	public function test_r3_is_the_only_standard_rule_that_reads_the_wheels_with_the_risers(): void {
-		$rules = ( new \ReflectionProperty( RuleSet::class, 'rules' ) )->getValue( RuleSet::standard() );
-		self::assertIsArray( $rules );
-		$both = array();
-		foreach ( $rules as $rule ) {
-			self::assertInstanceOf( Rule::class, $rule );
-			if ( in_array( SlotKey::WHEELS, $rule->slots(), true ) && in_array( SlotKey::RISERS, $rule->slots(), true ) ) {
-				$both[] = $rule->id();
-			}
-		}
-		self::assertSame( array( RuleId::R3 ), $both );
+	/**
+	 * D-289: the wheels are worked out once for each thing R3 says of them, which holds while R3 is the only rule that
+	 * reads the wheels with the risers; a rule that also did would make two wheels R3 says the same of differ. The bolts
+	 * are worked out once for each riser thickness, which holds while R4 is the only rule that reads the risers with
+	 * the bolts, and reads their thickness alone.
+	 *
+	 * @return iterable<string, array{string, string, RuleId}>
+	 */
+	public static function pairs(): iterable {
+		yield 'the wheels with the risers' => array( SlotKey::WHEELS, SlotKey::RISERS, RuleId::R3 );
+		yield 'the risers with the bolts' => array( SlotKey::RISERS, SlotKey::HARDWARE, RuleId::R4 );
 	}
 
-	// D-289: the bolts are worked out once for each riser thickness, which holds while R4 is the only rule that reads
-	// the risers with the bolts, and reads their thickness alone.
-	public function test_r4_is_the_only_standard_rule_that_reads_the_risers_with_the_bolts(): void {
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'pairs' )]
+	public function test_one_standard_rule_alone_reads_each_pair_clearance_works_out_once( string $one, string $other, RuleId $only ): void {
 		$rules = ( new \ReflectionProperty( RuleSet::class, 'rules' ) )->getValue( RuleSet::standard() );
 		self::assertIsArray( $rules );
 		$both = array();
 		foreach ( $rules as $rule ) {
 			self::assertInstanceOf( Rule::class, $rule );
-			if ( in_array( SlotKey::RISERS, $rule->slots(), true ) && in_array( SlotKey::HARDWARE, $rule->slots(), true ) ) {
+			if ( in_array( $one, $rule->slots(), true ) && in_array( $other, $rule->slots(), true ) ) {
 				$both[] = $rule->id();
 			}
 		}
-		self::assertSame( array( RuleId::R4 ), $both );
+		self::assertSame( array( $only ), $both );
 	}
 
 	public function test_wheels_r3_says_the_same_of_get_the_same_answer_whatever_else_they_differ_in(): void {
@@ -238,12 +245,7 @@ final class RiserClearanceTest extends TestCase {
 		$bolts  = array( Builds::bolts( '1.5', 601 ) );
 		$answer = static function ( Kit $kit, Picks $build, array $risers ) use ( $bolts ): array {
 			$options = FitEngine::standard()->options( $kit, SlotKey::WHEELS, $build, array( Builds::wheel( '54', 354 ), Builds::wheel( '57', 357 ), Builds::wheel( '60', 360 ) ) );
-			$cleared = ( new RiserClearance( FitEngine::standard() ) )->wheels( $kit, $build, $options, $risers, $bolts );
-			$hidden  = array();
-			foreach ( $cleared->hidden as $option ) {
-				$hidden[ $option->part->id ] = $option->reason()?->code->value ?? '';
-			}
-			return array( array_map( static fn( Option $option ): int => $option->part->id, $cleared->offered ), $hidden );
+			return array_values( self::said( ( new RiserClearance( FitEngine::standard() ) )->wheels( $kit, $build, $options, $risers, $bolts ) ) );
 		};
 		$none = array( array( 354 ), array( 357 => 'riser_not_in_stock', 360 => 'riser_not_in_stock' ) );
 		self::assertSame( $none, $answer( $usual, self::build(), array( $thin ) ), 'the usual order: ⅛ in clears none' );
@@ -270,14 +272,7 @@ final class RiserClearanceTest extends TestCase {
 		$build   = self::build()->with( SlotKey::WHEELS, Builds::wheel( '57' ) );
 		$options = FitEngine::standard()->options( $kit, SlotKey::RISERS, $build, array( Builds::riser( '0.25', 401 ), Builds::riser( '0.5', 402 ) ) );
 		$options = ( new RiserClearance( FitEngine::standard() ) )->risers( $kit, $build, $options, $bolts );
-		$hidden  = array();
-		foreach ( $options->hidden as $option ) {
-			$hidden[ $option->part->id ] = $option->reason()?->code->value ?? '';
-		}
-		return array(
-			'offered' => array_map( static fn( Option $option ): int => $option->part->id, $options->offered ),
-			'hidden'  => $hidden,
-		);
+		return self::said( $options );
 	}
 
 	public function test_a_riser_goes_when_no_bolts_in_stock_reach_through_it(): void {
