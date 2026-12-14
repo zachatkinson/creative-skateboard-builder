@@ -122,7 +122,9 @@
     ],
     "order_item_keys": [
         "_cbuild_children",
+        "_cbuild_graphic_lead_days",
         "_cbuild_graphic_line",
+        "_cbuild_graphic_paid_back",
         "_cbuild_graphic_print",
         "_cbuild_graphic_review",
         "_cbuild_id",
@@ -307,6 +309,7 @@
         "cbuild-chips__more--idle",
         "cbuild-chips__options--row",
         "cbuild-edit",
+        "cbuild-graphic-note",
         "cbuild-guide__above-builds",
         "cbuild-kit",
         "cbuild-part",

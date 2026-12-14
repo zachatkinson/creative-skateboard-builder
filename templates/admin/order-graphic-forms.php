@@ -26,6 +26,9 @@ foreach ( $shown as $cbuild_order => $cbuild_lines ) :
 		if ( $cbuild_line['printable'] ) {
 			$cbuild_forms[] = 'again';
 		}
+		if ( ! empty( $cbuild_line['owed'] ) ) {
+			$cbuild_forms[] = 'paid_back';
+		}
 		foreach ( $cbuild_forms as $cbuild_form ) :
 			?>
 			<form id="<?php echo esc_attr( 'cbuild-review-graphic-' . $cbuild_item . '-' . $cbuild_form ); ?>" method="post" action="<?php echo esc_url( (string) $cbuild_line['action'] ); ?>" hidden>

@@ -1935,6 +1935,14 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3228 · A build's state reads its slots' kept parts in one query, inside work done together · 2026-12-14](#d-3228--a-builds-state-reads-its-slots-kept-parts-in-one-query-inside-work-done-together--2026-12-14)
 - [D-3240 · The update keeps a graphic's file under the name the old release wrote, its token's or its stem's · 2026-12-14](#d-3240--the-update-keeps-a-graphics-file-under-the-name-the-old-release-wrote-its-tokens-or-its-stems--2026-12-14)
 - [D-3241 · PHPCS runs with 512 MB, since its cache outgrew PHP's default · 2026-12-14](#d-3241--phpcs-runs-with-512-mb-since-its-cache-outgrew-phps-default--2026-12-14)
+- [D-3250 · The deck's order line keeps the days its graphic adds, for a plugin that dates the order after checkout · 2026-12-14](#d-3250--the-decks-order-line-keeps-the-days-its-graphic-adds-for-a-plugin-that-dates-the-order-after-checkout--2026-12-14)
+- [D-3251 · Every refusal puts the blank deck back in stock, reversing D-2206's "never restocking" · 2026-12-14](#d-3251--every-refusal-puts-the-blank-deck-back-in-stock-reversing-d-2206s-never-restocking--2026-12-14)
+- [D-3252 · A refusal the gateway can't refund records no refund until staff mark it paid back · 2026-12-14](#d-3252--a-refusal-the-gateway-cant-refund-records-no-refund-until-staff-mark-it-paid-back--2026-12-14)
+- [D-3253 · The graphic's emails name the deck once and say the days once · 2026-12-14](#d-3253--the-graphics-emails-name-the-deck-once-and-say-the-days-once--2026-12-14)
+- [D-3254 · The refusal email says the rest of the order goes ahead, and how to get a deck · 2026-12-14](#d-3254--the-refusal-email-says-the-rest-of-the-order-goes-ahead-and-how-to-get-a-deck--2026-12-14)
+- [D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14](#d-3255--approve-for-print-stays-on-an-order-not-paid-with-a-warning-first-and-the-email-says-printing-waits-for-payment--2026-12-14)
+- [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
+- [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
 
 ## The decisions
 
@@ -27062,5 +27070,121 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Context.** On the landing tree with lane C's work, `composer lint` died in `PHP_CodeSniffer\Util\Cache::save()` with "Allowed memory size of 134217728 bytes exhausted" whenever `tmp/cache/phpcs.json` (10.7 MB) was there to read: a cold run passed and every warm run failed. CI starts cold, so only the lanes, the landing tree and the pre-commit hook met it.
 
 **Decision.** `phpcs.xml` sets `memory_limit` to 512M through its `<ini>` element, which PHPCS applies to its own run; the rules and what they find are unchanged. Plugin Check doesn't read `phpcs.xml` and is unaffected.
+
+**Status:** Accepted.
+
+### D-3250 · The deck's order line keeps the days its graphic adds, for a plugin that dates the order after checkout · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F1 (#344). Orders 5297 and 5298 on the demo, placed on 14 December with a graphic on the deck, said "Arrives Wed, Dec 16" on the order-received page, whose "What happens next" is Creative Checkout's. 1.10.0 gives `graphic_lead_days` to `cbuild_arrival_estimate` and `cbuild_delivery_line`, which date a build before it is ordered (D-2904); once the order is placed nothing the builder keeps on it says the days, so a plugin dating the order can't add them.
+
+**Decision.**
+
+- **The key.** The deck's order line that keeps `_cbuild_graphic_line` keeps `_cbuild_graphic_lead_days` too: the shop's `graphic_lead_days` as the checkout reads it when the line is made (`woocommerce_checkout_create_order_line_item`, `Order\GraphicLineLead`), a whole number from 0, 0 kept where the shop's decks add none, so a reader adds nothing. WooCommerce reads a number back as a numeric string, so HOOKS.md says to read it with `(int)`. A later change of the setting leaves an order's days as they were: they are the days the shopper was promised.
+- **A key of its own**, on a new class (`Support\DeckLineKeys`), not a field of `_cbuild_graphic_line`: a reader takes one scalar, and `GraphicLineKeys` is 1.10.0's, which a request that began on 1.10.0 still holds (D-1351). `GraphicOrderHooks` takes `GraphicLead` through `withLead()`, which only this release's container calls (D-208).
+- **Not changed.** The order's own words, the deck's line and the emails, still read the shop's setting as it is when the order is read (D-2510); only a reader after checkout needs the promise kept. Creative Checkout reads the key in its own repository: the issue text is in lane D's handback.
+- **Documented** in HOOKS.md (the key, how to read it, and an order placed before 1.11.0 that has none), PRIVACY.md (nothing about a person), `Options::orderItemKeys()` and the API snapshot.
+
+**Tests.** `GraphicCheckoutTest::test_the_decks_order_line_keeps_the_days_its_graphic_adds_as_promised_at_checkout`: 21 on the deck's line alone, 0 for a shop that adds none, and the first order's 21 kept after the setting changed; the key list of `test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it` gains it. Red before: "the shop's days at checkout, 21 unless it sets another. Failed asserting that '' is identical to 21." Break: the days written as 0, the same test red at the first assertion ("Failed asserting that two strings are identical").
+
+**Status:** Accepted.
+
+### D-3251 · Every refusal puts the blank deck back in stock, reversing D-2206's "never restocking" · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F2 (#345). On the demo, variation 5273 ("Blank deck, your own graphic", 8.25″) went from 10 to 8 over two test orders and stayed at 8 after a refusal with its refund recorded, and the deck's card said "8 in stock". `WooLineRefunds` passed `'restock_items' => false`, after D-2206's "never restocking the blank deck", a lane's call flagged to Zach that gives no reason. Nothing in the box, the notice or the notes said the blank stays out of stock.
+
+**Decision.**
+
+- **Restocked at every refusal.** Nothing prints before approval (D-2206), so a refused deck is still a blank on the shelf. Each refusal kept puts back what the order took for the deck's line: through a gateway that refunds, a refusal the shop pays back by hand, and one on an order not paid whose stock was taken on hold. A refusal not taken (no reason, decided before, a refund WooCommerce didn't make) puts nothing back.
+- **WooCommerce's own restock.** `Adapter\WooLineStock` calls `wc_restock_refunded_items()` (includes/wc-order-functions.php:828 in WooCommerce 11.3.1) with the line's `_reduced_stock`, as the order screen's refund with "Restock refunded items" ticked does: the product's stock raised, WooCommerce's note "Item #N stock increased from 9 to 10." for staff, and `_reduced_stock` lowered to 0, so taking the line off the order later (the unpaid order's note says to) adds none back (`wc_maybe_adjust_line_item_product_stock()`, includes/admin/wc-admin-functions.php:232). The spec's "the plugin never writes stock" holds: WooCommerce writes it, per line.
+- **One path, not the refund's flag.** The restock runs after the refusal is kept, apart from the refund, because a refusal paid back by hand records no refund at the refusal from 1.11.0 (D-3176) and one on an order not paid records none at all. The refund keeps `restock_items` false.
+- **Wiring.** `GraphicApproval::withStock()`, called only by this release's container (D-208): an approval an earlier release's container built restocks nothing, as 1.10.0's did. `Port\LineStock` is new.
+- **Why D-2206 is reversed.** It gave no reason, and the shop's count was then one short with every refusal, with nothing saying so. The reason to keep a blank out of stock would be a deck already printed, which approval alone allows, and an approved line is never refused (each line is decided once).
+
+**Tests.** `GraphicReviewTest::test_every_refusal_puts_the_blank_deck_back_in_stock`: the three cases, the stock from 9 back to 10, WooCommerce's note, `_reduced_stock` 0, and once. Red: "a gateway that refunds: the blank is back on the shelf. Failed asserting that 9 is identical to 10." (GraphicReviewTest.php:457). Unit: `GraphicApprovalTest::test_each_refusal_kept_puts_the_blank_deck_back_and_one_not_taken_nothing`. Break: the restock call left out of `GraphicApproval::refused()`, the same red in both.
+
+**Status:** Accepted. Reverses D-2206's restock clause; the rest of D-2206 stands.
+
+### D-3252 · A refusal the gateway can't refund records no refund until staff mark it paid back · 2026-12-14
+
+**Context.** #330 and #331, with the owner's answer (D-3176). From 1.10.0 a refusal on an order whose payment method can't send refunds (a cheque, a bank transfer) recorded WooCommerce's refund at once, "recorded but not sent" (D-2826). WooCommerce then showed the deck as refunded and emailed the shopper "Your order has been partially refunded" while no money had moved, and nothing let staff say when it had.
+
+**Decision.**
+
+- **No refund at the refusal.** `GraphicApproval::refused()` sends the refund only where the gateway can; by hand, it records none and notes for staff: "The deck isn't refunded yet, as the payment method can't send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund." The review keeps `refunded` and `by_hand` true, as 1.10.0's did, so every reader of a review is unchanged. Where the gateway refunds, nothing changes.
+- **Mark as paid back.** The box offers the press while a refusal is owed by hand and unmarked (`Domain\Graphic\PaidBack::owed`). It posts through the review's own handler, with `StaffSeesGraphic::may` (`edit_shop_orders` on that order), the line's own nonce and the line's ID, as Approve and Refuse do. `Service\GraphicPayBack::mark()` holds the line (`ReviewLocks`), checks it is owed, records WooCommerce's refund for what is left of the line and its tax (`Adapter\LineRefund`, moved out of `WooLineRefunds` so both refunds are made the one way), never sent through the gateway and not restocked (the refusal restocked it, D-3251), then keeps the mark and notes it. WooCommerce's refund row and its email now follow the money. A refund WooCommerce won't record is noted with what it said and leaves the line owed.
+- **The mark.** `_cbuild_graphic_paid_back` on the deck's line (`Support\DeckLineKeys::PAID_BACK`), `{by, at}`: who and when. The box and the assembly ticket read "Refused. Paid back on" with the date (`Words\PaidBackWords`, `Order\PaidBackLine`, the shop's date format), and the shopper's deck line says the deck is refunded.
+- **A refund made another way.** Staff who use WooCommerce's own Refund on the order screen, or the REST API, have paid it back too: on `woocommerce_order_refunded` (includes/wc-order-functions.php:763 in WooCommerce 11.3.1) a refund that leaves nothing of an owed line marks it, so the box stops asking. It runs in `GraphicOrderHooks` through `withPayBack()`, not a hookable of its own, so the boot's ceiling holds (D-2498).
+- **New classes for new behaviour**, as the previous-release checks need: `PaidBack`, `PayBackRefusal`, `Port\PaidBackLines`, `Adapter\WooPaidBackLines`, `Adapter\LineRefund`, `Service\GraphicPayBack`, `Order\PaidBackLine`, `Words\PaidBackWords`; `GraphicReviewActions::withPayBack()` and `GraphicOrderHooks::withPayBack()` are called only from this release's container (D-208). `ReviewWords::state()`, `workshop()` and `ProofWords::ordered()` gain trailing defaulted parameters.
+- **Documented** in HOOKS.md (the key), PRIVACY.md (a staff ID and a time), SECURITY.md's v1.11.0 A01 line, the spec's Approval paragraph and the API snapshot.
+
+**Tests.** `GraphicReviewTest`: `test_a_refusal_the_gateway_cannot_refund_records_no_refund_until_marked_then_tells_the_shopper_why` (no refund, one email, the box offers the mark), `test_marking_a_refusal_paid_back_records_its_refund_then_and_the_box_says_when` (the refund of 80, not sent, WooCommerce's email, the mark, "Paid back on", once), `test_the_mark_needs_staff_the_lines_own_nonce_and_a_deck_owed_by_hand`, `test_a_refund_of_the_deck_made_on_the_order_screen_marks_it_paid_back`, and the deck's line and tax refunded the same both ways; `GraphicBuildShownTest`'s by-hand case reads "Paid back on" in the box and on the ticket. Unit: `PaidBackTest`, `GraphicPayBackTest`, `PaidBackWordsTest`, `GraphicApprovalTest`'s by-hand case. Red before: "no refund recorded while nothing has moved. Failed asserting that two arrays are identical." Break: the refund sent at a refusal by hand again, the same red.
+
+**Status:** Accepted. Supersedes D-2826's "recorded but not sent" for a refusal from 1.11.0; a 1.10.0 refusal by hand, whose refund was recorded then, is offered the mark too, and the press records nothing more, as nothing of the line is left to refund (`LineRefund::make`), and keeps the day staff say it was paid.
+
+### D-3253 · The graphic's emails name the deck once and say the days once · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F9 (#351). The approved email opened "Your own graphic on Blank deck, your own graphic - 8.25″ is approved and goes to print.", the refused one "The shop can't print your own graphic on Blank deck, your own graphic - 8.25″, …": the deck's name reads badly inside a sentence, and the order's details below name it again. The approved email then said the 21 days three times: its own "It adds 21 days to your order's lead time.", the deck's line, and the sentence after the order's details (D-2817).
+
+**Decision.**
+
+- **The deck named once.** The emails' lines come from a new class, `Words\GraphicEmailLines`: "The shop approved your graphic, and your deck goes to print." and "The shop can't print your graphic, and has refunded the deck." (or "will pay you back for the deck", or "Nothing was taken for the deck, so there is nothing to refund."), each with the reason. The deck is named in the order's details below. The order's notes for staff keep the deck's name, since a note stands alone on the order screen.
+- **The days said once, on the deck's line**, which every email of the order shows ("Your own graphic adds 21 days, for the shop to check it and print the deck."). The approved email drops its own line, and `CustomerOrderHooks::notes()` no longer adds the days after the assembly time under the order's details.
+- **1.10.0's members kept.** `GraphicEmailWords::lead()`, `GraphicLineSaid::leads()` and `GraphicEmailHooks::$terms` are read by nothing of this release and kept `@api` for a request that began on 1.10.0 (D-208); they go in 2.0.0.
+
+**Tests.** `GraphicReviewTest`'s approval and by-hand refusal: the new lines, the deck's name once and "21 days" once in the email. `GraphicBuildShownTest::test_the_emails_say_the_days_the_graphic_adds_once_on_the_decks_line`, in the HTML and plain-text emails. Unit: `GraphicEmailLinesTest`. Red before: the email body did not contain "The shop approved your graphic, and your deck goes to print.", and the on-hold email did not contain "Assembly time: Two business days An assembled board comes back as parts.". Break: the days passed to the notes again, the same red.
+
+**Status:** Accepted. D-2817's sentence after the assembly time is withdrawn from the emails.
+
+### D-3254 · The refusal email says the rest of the order goes ahead, and how to get a deck · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F3 (#346, should-fix). A shopper who ordered a complete board read only that the deck won't be printed. D-2206 keeps the rest of the build as sold, and the shop refunds more by hand if it chooses, but nothing told the shopper whether the trucks, wheels and grip still ship, or how to get a deck.
+
+**Decision.**
+
+- **Two lines after the refusal's**, above the order's details (`GraphicEmailLines::next()`): "The rest of your order goes ahead as ordered." where the order holds more than the deck, and "To get a deck, reply to this email to choose one of the shop's decks, or upload another graphic in the builder and order the deck again." A deck ordered alone gets the second only.
+- **Reply, not a link.** WooCommerce sends the email from the shop's own address, so a reply reaches the shop, which can swap a stock deck onto the order; a new graphic is a new order of the deck, as the builder takes one only before checkout.
+- **No setting yet.** The review suggests a setting for a shop that cancels the whole build on a refusal. The plugin never cancels the rest (D-2206), so the line says what it does; a shop that wants other words needs an owner call (flagged in lane D's handback).
+
+**Tests.** `GraphicReviewTest::test_the_refusal_email_says_the_rest_of_the_order_goes_ahead_and_how_to_get_a_deck` (a whole order: both lines, above the details), and the by-hand refusal of a deck alone (the deck line, no rest). Unit: `GraphicEmailLinesTest::test_the_refused_email_says_what_comes_next`. Red before: the email did not contain "The rest of your order goes ahead as ordered.". Break: the rest never said, the same red.
+
+**Status:** Accepted.
+
+### D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review (#349). Order 5297, on hold and unpaid, offered Approve for print as the primary button beside "Refuse; nothing to refund, as the order isn't paid". Pressing it made the print file and told the shopper the deck "goes to print". A one-off deck printed for an order never paid can't be sold to anyone else.
+
+**Decision.**
+
+- **Still offered.** A shop may print before payment, for a customer it trusts or an order paid offline, so the plugin doesn't refuse it.
+- **Warned first.** On an order not paid, the box shows a warning before the button, "This order isn't paid yet. A deck printed for an order that is never paid can't be sold to anyone else.", in WooCommerce's inline warning notice, and the button reads "Approve for print; the order isn't paid yet", as the refusal button says how it pays back (D-3161). Paid is what the refusal reads (`GraphicApproval::payBack()`), asked once for both buttons.
+- **The shopper told printing waits.** The approved email reads "The shop approved your graphic. Your deck goes to print once your payment is received." where WooCommerce says the order isn't paid (`WC_Order::is_paid()`), and the email's line of D-3253 where it is.
+- **Words on a new class** (`Words\UnpaidWords`), as `ReviewWords` is 1.10.0's (D-1351).
+
+**Tests.** `GraphicReviewTest::test_approving_an_order_not_paid_warns_staff_first_and_tells_the_shopper_printing_waits_for_payment`: a paid order's plain button and no warning; an unpaid one's warning before the button, the button's words, approval still taken, and the email's line. Unit: `UnpaidWordsTest`. Red before: the box did not contain the warning. Break: the email taking every order as paid: red at its line.
+
+**Status:** Accepted.
+
+### D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review (#348). The Your own graphic box said "Printed at 309 DPI at its placed size." while the graphic waited and after a refusal, which read as if the deck had been printed.
+
+**Decision.** Approved: "Prints at 309 DPI at its placed size." Waiting: "Would print at 309 DPI at its placed size, once approved.", labelled as what it would be. Refused: no resolution, as nothing prints; the Open the original link stays, so staff can still look at what was refused. The review's own state words lead the box, as before.
+
+**Tests.** `GraphicReviewTest::test_the_box_gives_the_print_resolution_once_approved_what_it_would_be_while_waiting_and_none_refused`. Red before: the box did not contain "Would print at 300 DPI at its placed size, once approved.". Break: the resolution said for every state not approved: "refused: no resolution. Failed asserting that 1 is identical to 0.".
+
+**Status:** Accepted.
+
+### D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review (#352). In Creative Checkout's order summary the deck's "Your own graphic:" label stood as a column three words high beside five lines of its note. The Cart and Checkout blocks class an item-data row by its label's words (`wc-block-components-product-details__your-own-graphic`), which change with the language, so neither a theme nor Checkout had a steady hook to style it by.
+
+**Decision.**
+
+- **The note's display** is `<span class="cbuild-graphic-note">…</span>`, the note escaped, its `value` the plain words as before. The classic cart prints `display` through `wp_kses_post()`, and the Store API's `item_data[].display` keeps a span with its class for the blocks' product details, so one class reaches both.
+- **The label stays the builder's words.** A shorter label would say less; the line's layout is the stylesheet's, so the fix in Creative Checkout is a style on the row holding the span (`li:has(> .cbuild-graphic-note)` or the span itself). The builder's own styles add none: a classic cart already shows the note on full lines.
+- **A class of its own** on a new class, `Support\GraphicNoteClass::NOTE`, as `ThemeClasses` is 1.10.0's (D-1351); `ThemeClasses::all()` lists it, so the API snapshot and HOOKS.md's class table hold it, and `OptionsTest`'s check that every promised class is printed reads it.
+- **Creative Checkout** styles it in its own repository; the issue text is in lane D's handback.
+
+**Tests.** `GraphicCheckoutTest::test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the span in the classic cart's item data and in the Store API's `item_data[].display`. Red before: "the classic cart. Failed asserting that '`<dl class="variation">`…' contains '`<span class="cbuild-graphic-note">`Printed once the shop approves it.'". Break: the display left out, the same red.
 
 **Status:** Accepted.

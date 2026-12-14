@@ -8447,3 +8447,113 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: templates/admin/order-graphic.php
+msgid "Mark as paid back"
+msgstr "Marquer comme remboursée"
+
+#: templates/admin/order-graphic.php
+msgid "Press it once you have paid the shopper back for the deck. It records the deck's refund in WooCommerce."
+msgstr "Appuyez une fois que vous avez remboursé la planche au client. Le remboursement de la planche est alors enregistré dans WooCommerce."
+
+#. translators: %s: the graphic's resolution at its printed size, such as 300.
+#: templates/admin/order-graphic.php
+#, php-format
+msgid "Prints at %s DPI at its placed size."
+msgstr "S’imprime à %s PPP à la taille où elle est placée."
+
+#. translators: %s: the graphic's resolution at its printed size, such as 300.
+#: templates/admin/order-graphic.php
+#, php-format
+msgid "Would print at %s DPI at its placed size, once approved."
+msgstr "S’imprimerait à %s PPP à la taille où elle est placée, une fois approuvée."
+
+#: src/Words/ReviewWords.php
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis marquez-la comme remboursée."
+
+#: src/Order/GraphicReviewBox.php
+msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back. The shopper is emailed why."
+msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis marquez-la comme remboursée. Le client reçoit un courriel qui dit pourquoi."
+
+#: src/Words/ReviewWords.php
+msgid "The deck isn't refunded yet, as the payment method can't send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund."
+msgstr "La planche n’est pas encore remboursée, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis appuyez sur Marquer comme remboursée dans la boîte Votre propre image, ce qui enregistre le remboursement."
+
+#. translators: %s: the day staff marked the deck paid back, as the shop writes a date.
+#: src/Words/PaidBackWords.php
+#, php-format
+msgid "Refused. Paid back on %s."
+msgstr "Refusée. Remboursée le %s."
+
+#: src/Words/PaidBackWords.php
+msgid "The shopper was paid back for the deck by hand, and its refund is recorded."
+msgstr "Le client a été remboursé de la planche à la main, et son remboursement est enregistré."
+
+#. translators: %s: what WooCommerce said, which may be empty.
+#: src/Words/PaidBackWords.php
+#, php-format
+msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. It said: %s"
+msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée. Son message : %s"
+
+#: src/Words/PaidBackWords.php
+msgid "Marked as paid back. The deck's refund is recorded in WooCommerce."
+msgstr "Marquée comme remboursée. Le remboursement de la planche est enregistré dans WooCommerce."
+
+#: src/Words/PaidBackWords.php
+msgid "This deck isn't one the shop pays back by hand. Reload the order to see where it stands."
+msgstr "Cette planche n’est pas à rembourser à la main par la boutique. Rechargez la commande pour voir où elle en est."
+
+#: src/Words/PaidBackWords.php
+msgid "This deck was marked as paid back already. Reload the order to see when."
+msgstr "Cette planche est déjà marquée comme remboursée. Rechargez la commande pour voir quand."
+
+#: src/Words/PaidBackWords.php
+msgid "This deck is being marked or decided in another window. Reload the order in a moment to see how it went."
+msgstr "Cette planche est en train d’être marquée ou décidée dans une autre fenêtre. Rechargez la commande dans un instant pour voir le résultat."
+
+#: src/Words/PaidBackWords.php
+msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. Check the order's notes, then try again."
+msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée. Consultez les notes de la commande, puis réessayez."
+
+#: src/Words/GraphicEmailLines.php
+msgid "The shop approved your graphic, and your deck goes to print."
+msgstr "La boutique a approuvé votre image, et votre planche part à l’impression."
+
+#. translators: %s: why the shop refused the graphic, a sentence.
+#: src/Words/GraphicEmailLines.php
+#, php-format
+msgid "The shop can't print your graphic. Nothing was taken for the deck, so there is nothing to refund. %s"
+msgstr "La boutique ne peut pas imprimer votre image. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser. %s"
+
+#. translators: %s: why the shop refused the graphic, a sentence.
+#: src/Words/GraphicEmailLines.php
+#, php-format
+msgid "The shop can't print your graphic, and will pay you back for the deck. %s"
+msgstr "La boutique ne peut pas imprimer votre image, et vous remboursera la planche. %s"
+
+#. translators: %s: why the shop refused the graphic, a sentence.
+#: src/Words/GraphicEmailLines.php
+#, php-format
+msgid "The shop can't print your graphic, and has refunded the deck. %s"
+msgstr "La boutique ne peut pas imprimer votre image, et a remboursé la planche. %s"
+
+#: src/Words/GraphicEmailLines.php
+msgid "To get a deck, reply to this email to choose one of the shop's decks, or upload another graphic in the builder and order the deck again."
+msgstr "Pour obtenir une planche, répondez à ce courriel pour choisir l’une des planches de la boutique, ou téléversez une autre image dans le configurateur et commandez la planche de nouveau."
+
+#: src/Words/GraphicEmailLines.php
+msgid "The rest of your order goes ahead as ordered."
+msgstr "Le reste de votre commande suit son cours comme commandé."
+
+#: src/Words/UnpaidWords.php
+msgid "Approve for print; the order isn't paid yet"
+msgstr "Approuver pour l’impression ; la commande n’est pas encore payée"
+
+#: src/Words/UnpaidWords.php
+msgid "This order isn't paid yet. A deck printed for an order that is never paid can't be sold to anyone else."
+msgstr "Cette commande n’est pas encore payée. Une planche imprimée pour une commande jamais payée ne peut être vendue à personne d’autre."
+
+#: src/Words/UnpaidWords.php
+msgid "The shop approved your graphic. Your deck goes to print once your payment is received."
+msgstr "La boutique a approuvé votre image. Votre planche part à l’impression une fois votre paiement reçu."

@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNoteClass;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -238,9 +239,13 @@ final class GraphicCartHooks implements Hookable {
 		if ( ! is_array( $data ) || ! is_array( $item ) || null === GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null ) ) {
 			return $data;
 		}
+		$note   = ProofWords::line( null === $this->lead ? 0 : ( $this->lead )()->shop() );
 		$data[] = array(
-			'key'   => ProofWords::own(),
-			'value' => ProofWords::line( null === $this->lead ? 0 : ( $this->lead )()->shop() ),
+			'key'     => ProofWords::own(),
+			'value'   => $note,
+			// Marked up with a class of the builder's own, which a theme or Creative Checkout may style whatever the
+			// label's language: the classic cart and the Store API keep a span with its class (#352, D-3257).
+			'display' => '<span class="' . GraphicNoteClass::NOTE . '">' . esc_html( $note ) . '</span>',
 		);
 		return $data;
 	}

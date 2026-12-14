@@ -1,0 +1,132 @@
+<?php
+/**
+ * Staff mark a refused graphic's deck paid back by hand.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Service;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
+use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
+use CreativeBranding\SkateboardBuilder\Port\PaidBackLines;
+use CreativeBranding\SkateboardBuilder\Port\ReviewLocks;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Where the payment method can't send a refund, a refusal records none: WooCommerce's refund row and its "partially
+ * refunded" email would say money moved that hasn't (#330). Staff pay the shopper back themselves, then mark it, and
+ * the refund is recorded then, so the row and the email follow the money, and the box and the ticket say when it was
+ * paid back (#331; Zach, D-3176). A refund of the line made another way, on the order screen or through the REST API,
+ * marks it too. Each line is marked once (D-3252).
+ *
+ * @since 1.11.0
+ */
+final class GraphicPayBack {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param GraphicReviews $reviews The orders' graphics and their reviews.
+	 * @param PaidBackLines  $lines   The lines' marks, and the refund recorded with one.
+	 * @param ReviewLocks    $locks   One decision or mark on a line at a time (D-2830).
+	 * @param Clock          $clock   The time.
+	 * @param OrderNotes     $notes   The order's notes for staff.
+	 */
+	public function __construct( private GraphicReviews $reviews, private PaidBackLines $lines, private ReviewLocks $locks, private Clock $clock, private OrderNotes $notes ) {}
+
+	/**
+	 * Whether a line's deck is the shop's to pay back by hand, and not marked yet: what the box offers the mark on.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param int $order The order's ID.
+	 * @param int $item  The line's ID.
+	 */
+	public function owed( int $order, int $item ): bool {
+		$found = $this->reviews->lines( $order )[ $item ] ?? null;
+		return null !== $found && PaidBack::owed( $found['review'], $this->lines->paidBack( $order, $item ) );
+	}
+
+	/**
+	 * Mark a line paid back by hand, recording its refund; or say why not.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param int    $order  The order's ID.
+	 * @param int    $item   The line's ID.
+	 * @param int    $by     Who marks it.
+	 * @param string $note   The note for staff once it is marked.
+	 * @param string $failed The note for staff where WooCommerce didn't record the refund: `%s` is what it said.
+	 */
+	public function mark( int $order, int $item, int $by, string $note, string $failed ): ?PayBackRefusal {
+		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
+			return PayBackRefusal::Missing;
+		}
+		// Under the line's hold, so a double press records the refund once.
+		if ( ! $this->locks->lock( $order, $item, $this->clock->now()->getTimestamp() ) ) {
+			return PayBackRefusal::Busy;
+		}
+		try {
+			return $this->marked( $order, $item, $by, $note, $failed );
+		} finally {
+			$this->locks->unlock( $order, $item );
+		}
+	}
+
+	/**
+	 * A refund of an order's lines made another way than the mark: each line it left nothing to refund of, that the
+	 * shop was to pay back by hand, is marked paid back then, so the box and the ticket stop asking for it.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param int $order  The order's ID.
+	 * @param int $refund The refund's ID.
+	 * @param int $by     Who made it, or 0.
+	 */
+	public function settled( int $order, int $refund, int $by ): void {
+		foreach ( $this->lines->settled( $order, $refund ) as $item ) {
+			if ( $this->owed( $order, $item ) ) {
+				$this->lines->keep( $order, $item, new PaidBack( $by, $this->clock->now() ) );
+			}
+		}
+	}
+
+	/**
+	 * Mark a line held for it, read again now it is held.
+	 *
+	 * @param int    $order  The order's ID.
+	 * @param int    $item   The line's ID.
+	 * @param int    $by     Who marks it.
+	 * @param string $note   The note once marked.
+	 * @param string $failed The note where the refund wasn't recorded.
+	 */
+	private function marked( int $order, int $item, int $by, string $note, string $failed ): ?PayBackRefusal {
+		$found = $this->reviews->lines( $order )[ $item ] ?? null;
+		if ( null === $found ) {
+			return PayBackRefusal::Missing;
+		}
+		$paid = $this->lines->paidBack( $order, $item );
+		if ( ! PaidBack::owed( $found['review'], $paid ) ) {
+			return null === $paid ? PayBackRefusal::Missing : PayBackRefusal::Paid;
+		}
+		$failure = $this->lines->record( $order, $item, $found['review']->reason );
+		if ( null !== $failure ) {
+			$this->notes->note( $order, sprintf( $failed, $failure ), false );
+			return PayBackRefusal::NotRecorded;
+		}
+		$this->lines->keep( $order, $item, new PaidBack( $by, $this->clock->now() ) );
+		$this->notes->note( $order, $note, false );
+		return null;
+	}
+}

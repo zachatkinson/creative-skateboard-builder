@@ -268,14 +268,18 @@ final class GraphicBuildShownTest extends CartTestCase {
 		self::assertStringNotContainsString( 'adds 21 days', $said(), 'a deck that isn\'t printed adds no days' );
 	}
 
-	public function test_the_emails_say_the_days_the_graphic_adds_after_the_assembly_time(): void {
+	// Cowork's 1.10.0 review, F9 (#351, D-3253): the days were said on the deck's line and again under the order's
+	// details. They are said once, on the deck's line, which every email shows.
+	public function test_the_emails_say_the_days_the_graphic_adds_once_on_the_decks_line(): void {
 		$order = $this->ordered();
 		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
 		self::assertInstanceOf( WC_Email::class, $email );
 		$email->object = $order;
-		$notes         = 'Assembly time: Two business days Your own graphic adds 21 days, for the shop to check it and print the deck. An assembled board comes back as parts.';
-		self::assertStringContainsString( $notes, self::words( $email->get_content_html() ), 'the HTML email' );
-		self::assertStringContainsString( $notes, self::words( $email->get_content_plain() ), 'the plain-text email' );
+		$notes         = 'Assembly time: Two business days An assembled board comes back as parts.';
+		foreach ( array( 'the HTML email' => self::words( $email->get_content_html() ), 'the plain-text email' => self::words( $email->get_content_plain() ) ) as $where => $words ) {
+			self::assertStringContainsString( $notes, $words, $where );
+			self::assertSame( 1, substr_count( $words, 'Your own graphic adds 21 days, for the shop to check it and print the deck.' ), $where );
+		}
 		$deck = self::line( $order, 'deck' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ) )?->toArray() );
 		$deck->save();
@@ -297,7 +301,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$deck = self::line( $order, 'deck' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ), true, true )?->toArray() );
 		$deck->save();
-		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.';
+		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back.';
 		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
 			self::assertStringContainsString( $staff, self::words( $html ), 'the ' . $where );
 			self::assertStringNotContainsString( 'the deck refunded', self::words( $html ), 'the ' . $where );
@@ -319,6 +323,19 @@ final class GraphicBuildShownTest extends CartTestCase {
 			self::assertStringContainsString( $shopper, $words, $where );
 			self::assertStringNotContainsString( 'has refunded the deck', $words, $where );
 		}
+		// #331 (D-3176): once staff mark it paid back, the box and the ticket say when, and stop asking; the shopper's
+		// line says the deck is refunded, as WooCommerce's refund now says.
+		$deck = self::line( wc_get_order( $order->get_id() ) ?: $order, 'deck' );
+		$deck->update_meta_data( '_cbuild_graphic_paid_back', array( 'by' => 1, 'at' => '2026-12-12 15:00:00' ) );
+		$deck->save();
+		$paid = 'The deck is custom printed with the shopper\'s own graphic. Refused. Paid back on December 12, 2026.';
+		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+			self::assertStringContainsString( $paid, self::words( $html ), 'the ' . $where . ', marked' );
+			self::assertStringNotContainsString( 'Pay the shopper back yourself', self::words( $html ), 'the ' . $where . ', marked' );
+		}
+		ob_start();
+		woocommerce_order_details_table( $order->get_id() );
+		self::assertStringContainsString( 'Your own graphic: The shop can\'t print it, and has refunded the deck.', self::words( (string) ob_get_clean() ), 'the shopper\'s line, marked' );
 	}
 
 	/**

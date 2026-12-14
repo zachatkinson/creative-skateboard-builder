@@ -1,0 +1,36 @@
+<?php
+/**
+ * PaidBackWords.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
+use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * #330 and #331 (D-3252): what staff are told of a deck paid back by hand.
+ */
+final class PaidBackWordsTest extends TestCase {
+
+	public function test_staff_are_told_when_a_deck_was_paid_back_and_why_a_mark_was_not_taken(): void {
+		self::assertSame( 'Refused. Paid back on 12 December 2026.', PaidBackWords::state( '12 December 2026' ) );
+		self::assertSame( 'The shopper was paid back for the deck by hand, and its refund is recorded.', PaidBackWords::note() );
+		self::assertSame( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce.', PaidBackWords::done() );
+		self::assertSame( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back. It said: The amount is too much.', sprintf( PaidBackWords::failed(), 'The amount is too much.' ) );
+		self::assertSame(
+			array(
+				'This deck isn\'t one the shop pays back by hand. Reload the order to see where it stands.',
+				'This deck was marked as paid back already. Reload the order to see when.',
+				'This deck is being marked or decided in another window. Reload the order in a moment to see how it went.',
+				'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back. Check the order\'s notes, then try again.',
+			),
+			array_map( static fn( PayBackRefusal $refusal ): string => PaidBackWords::refused( $refusal ), PayBackRefusal::cases() )
+		);
+	}
+}
