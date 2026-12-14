@@ -58,6 +58,7 @@ final class TextShimsTest extends IntegrationTestCase {
 	public static function posts(): iterable {
 		yield 'markup a post allows' => array( '<p><b>Wax</b> the <a href="#rails">rails</a></p>' );
 		yield 'a script' => array( "<script>alert('x')</script>Grip" );
+		yield 'a style' => array( '<style>b { color: red; }</style><b>Wax</b>' );
 		yield 'a handler' => array( '<b onclick="steal()">Wax</b>' );
 		yield 'a handler in single quotes' => array( "<a href=\"#\" onmouseover='steal()'>Rails</a>" );
 		yield 'a script address' => array( '<a href="javascript:steal()">Rails</a>' );

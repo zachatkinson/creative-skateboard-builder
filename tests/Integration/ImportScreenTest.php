@@ -486,7 +486,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '#<td>2</td>\s*<td>Katie 7\.75</td>\s*<td>Deck width</td>\s*<td>7\.75 in</td>\s*<td>8\.25 in</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>2</td>\s*<td>Katie 7\.75</td>\s*<td>Wheelbase</td>\s*<td>Nothing</td>\s*<td>14\.25 in</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td>Indy &amp; &quot;Co&quot; &lt;b&gt;</td>\s*<td>Deck width</td>\s*<td>&quot;wide&quot; is not a measurement\. Use a number, or a fraction such as 8 1/4\.</td>#', $page );
-		self::assertMatchesRegularExpression( '#<td>4</td>\s*<td></td>\s*<td>ID</td>\s*<td>No product is &quot;999999&quot;\.</td>#', $page );
+		self::assertMatchesRegularExpression( '#<td>4</td>\s*<td></td>\s*<td>ID</td>\s*<td>No product is &quot;999999&quot;\. Check the id or sku in the row\.</td>#', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-wrong" tabindex="0"', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-changes" tabindex="0"', $page );
 		// The check alone, with no second file form under it (the M15 walkthrough's #16, D-795): its own form and the export's.
@@ -568,7 +568,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$page       = self::drawn( $screen );
 		self::assertMatchesRegularExpression( '#<td>Maker&\#039;s chart</td>\s*<td>Nothing</td>\s*<td>Independent</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>Size in the chart</td>\s*<td>Nothing</td>\s*<td>149</td>#', $page );
-		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td></td>\s*<td>SKU</td>\s*<td>No product is &quot;TR-000&quot;\.</td>#', $page );
+		self::assertMatchesRegularExpression( '#<td>3</td>\s*<td></td>\s*<td>SKU</td>\s*<td>No product is &quot;TR-000&quot;\. Check the id or sku in the row\.</td>#', $page );
 
 		$import = $this->service( SpecImport::class );
 		self::assertTrue( $import->confirm( (string) $import->state()?->token, get_current_user_id() ) );
