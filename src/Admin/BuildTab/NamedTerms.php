@@ -35,15 +35,24 @@ final class NamedTerms {
 	public static function ids( mixed $slots ): array {
 		$ids = array();
 		foreach ( Cards::rows( $slots, 'slots' ) as $slot ) {
-			$sources = is_array( $slot['sources'] ?? null ) ? $slot['sources'] : array();
-			$lists   = array( $sources['categories'] ?? null, $sources['brands'] ?? null );
-			foreach ( is_array( $sources['attributes'] ?? null ) ? $sources['attributes'] : array() as $attribute ) {
-				$lists[] = is_array( $attribute ) ? ( $attribute['terms'] ?? null ) : null;
-			}
-			foreach ( $lists as $list ) {
+			foreach ( self::lists( is_array( $slot['sources'] ?? null ) ? $slot['sources'] : array() ) as $list ) {
 				$ids = array( ...$ids, ...array_values( is_array( $list ) ? $list : array() ) );
 			}
 		}
 		return array_values( array_unique( array_filter( $ids, static fn( mixed $id ): bool => is_int( $id ) && $id > 0 ) ) );
+	}
+
+	/**
+	 * A slot's lists of terms: its categories, its brands and each attribute's values, as stored.
+	 *
+	 * @param array<mixed> $sources The slot's sources.
+	 * @return list<mixed>
+	 */
+	private static function lists( array $sources ): array {
+		$lists = array( $sources['categories'] ?? null, $sources['brands'] ?? null );
+		foreach ( is_array( $sources['attributes'] ?? null ) ? $sources['attributes'] : array() as $attribute ) {
+			$lists[] = is_array( $attribute ) ? ( $attribute['terms'] ?? null ) : null;
+		}
+		return $lists;
 	}
 }
