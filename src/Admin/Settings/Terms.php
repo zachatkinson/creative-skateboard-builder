@@ -84,7 +84,8 @@ final class Terms {
 			'note'  => __( 'A percentage taken off each part of a build. 0 for none. Below 100, with up to two decimals.', 'creative-skateboard-builder' ),
 			'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Taken off each part of a build. 0 for none.', 'creative-skateboard-builder' ),
 			'max'   => self::DISCOUNT_LENGTH,
-			'unit'  => '%',
+			/* translators: The percent sign, shown after a number: 10 %. */
+			'unit'  => _x( '%', 'the percent sign, shown after a number', 'creative-skateboard-builder' ),
 		);
 	}
 

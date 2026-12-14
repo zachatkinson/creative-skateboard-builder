@@ -474,6 +474,12 @@ if ( ! function_exists( 'wp_check_filetype' ) ) {
 
 // The adapters' WordPress lookups a unit test answers (TEST-1, D-2140): each reads what the test put under its global,
 // as wc_get_products above does, and the transients are a plain store with no expiry.
+if ( ! function_exists( 'remove_accents' ) ) {
+	function remove_accents( string $text ): string {
+		// WordPress's own maps each accented letter to its plain one; the letters' marks are dropped here alike.
+		return (string) preg_replace( '/\p{Mn}/u', '', (string) \Normalizer::normalize( $text, \Normalizer::FORM_D ) );
+	}
+}
 if ( ! function_exists( 'determine_locale' ) ) {
 	function determine_locale(): string {
 		return $GLOBALS['cbuild_test_locale'] ?? 'en_US';

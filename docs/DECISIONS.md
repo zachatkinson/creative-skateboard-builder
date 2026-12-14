@@ -1952,6 +1952,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3316 · The settings tab describes its terms once and draws each field from its description · 2026-12-14](#d-3316--the-settings-tab-describes-its-terms-once-and-draws-each-field-from-its-description--2026-12-14)
 - [D-3317 · The Build tab's card introductions sit beside their titles · 2026-12-14](#d-3317--the-build-tabs-card-introductions-sit-beside-their-titles--2026-12-14)
 - [D-3318 · A part's name and SKU are joined by a translatable pattern, and the printing card says its ranges as the other settings do · 2026-12-14](#d-3318--a-parts-name-and-sku-are-joined-by-a-translatable-pattern-and-the-printing-card-says-its-ranges-as-the-other-settings-do--2026-12-14)
+- [D-3319 · The import's filters sort translated labels in the reader's alphabet, and the discount's unit is translated · 2026-12-14](#d-3319--the-imports-filters-sort-translated-labels-in-the-readers-alphabet-and-the-discounts-unit-is-translated--2026-12-14)
 
 ## The decisions
 
@@ -27285,5 +27286,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** The name and SKU go through `_x( '%1$s (%2$s)', 'a part\'s name and its SKU' )` with a translator comment. The printing card's numbers go through `number_format_i18n()` into `%1$s` and `%2$s`, so its refusal is the settings' one sentence and a translator meets it once. Lane F's change to the floor's clamp message touches the same `problem()`; this change keeps to the placeholders.
 
 **Tests.** `FindingPlaceTest::test_the_name_and_its_sku_are_joined_as_the_language_writes_them` and `PrintTermFieldsTest::test_a_whole_number_out_of_its_range_is_said_in_the_settings_one_sentence`, each with a translation standing in. Red before: both "Failed asserting that two strings are identical.". Break: the name joined by concatenation again: the first red.
+
+**Status:** Accepted.
+
+### D-3319 · The import's filters sort translated labels in the reader's alphabet, and the discount's unit is translated · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-12 (minor). `ReportTables` sorted the changes' spec filter with `sort()` and the refused rows' column filter with `ksort()`, both over labels `Cells::column()` translates, so by bytes: "Écartement" fell after every label from A to Z. The settings' discount showed its unit as a literal `'%'`, which French writes after a narrow no-break space.
+
+**Decision.** A new `Admin\Import\LabelOrder` sorts labels with the site's locale's `Collator` where the intl extension is loaded, and otherwise by `strcasecmp()` of their letters without accents (`remove_accents()`); both filters go through it. The unit is `_x( '%', 'the percent sign, shown after a number' )` with a translator comment. The unit tests' WordPress shims gain `remove_accents()`, dropping the letters' marks.
+
+**Tests.** `ReportTablesTest::test_the_filters_specs_are_in_the_readers_alphabetical_order`, with French labels standing in, and `LabelOrder` with and without a collator. Red before: "Failed asserting that two arrays are identical.". `TermsTest::test_the_discounts_unit_is_translated`. Red before: "Failed asserting that two strings are identical.". Break: `sort()` again: the first red.
 
 **Status:** Accepted.

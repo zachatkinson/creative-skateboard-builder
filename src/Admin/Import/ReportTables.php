@@ -44,9 +44,9 @@ final class ReportTables {
 	 * @param list<array{row: int, part: string, column: string, from: string, to: string}> $changes The changes.
 	 */
 	private static function changes( array $changes ): Table {
-		$specs = array_column( $changes, 'column' );
-		sort( $specs );
-		$rows = array();
+		// In the reader's alphabet, not by bytes (the 1.11.0 audit's ALL-A-12, D-3319).
+		$specs = LabelOrder::sorted( array_values( array_unique( array_column( $changes, 'column' ) ) ) );
+		$rows  = array();
 		foreach ( $changes as $at => $change ) {
 			$rows[] = array(
 				'id'   => (string) $at,
@@ -95,7 +95,8 @@ final class ReportTables {
 				'row' => (string) $entry['row'],
 			) + $entry;
 		}
-		ksort( $columns );
+		$columns = LabelOrder::sorted( array_values( $columns ) );
+		$columns = array_combine( $columns, $columns );
 		return Table::of(
 			'cbuild-wrong',
 			__( 'Rows that cannot be read', 'creative-skateboard-builder' ),
