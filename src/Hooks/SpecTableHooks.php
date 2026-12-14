@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Hooks;
 
-use CreativeBranding\SkateboardBuilder\Support\PrivatePostType;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PrivatePostType;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {

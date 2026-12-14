@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Hooks;
 
-use CreativeBranding\SkateboardBuilder\Cart\LineRoles;
 use Closure;
+use CreativeBranding\SkateboardBuilder\Cart\LineRoles;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;

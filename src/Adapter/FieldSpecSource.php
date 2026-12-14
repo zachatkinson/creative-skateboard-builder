@@ -35,7 +35,7 @@ final class FieldSpecSource implements SpecSource {
 	 *
 	 * @since 0.3.0
 	 */
-	public const PARENT = 'parent';
+	public const string PARENT = 'parent';
 
 	/**
 	 * Constructor.

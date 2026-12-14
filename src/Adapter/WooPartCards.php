@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
-use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
+use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;

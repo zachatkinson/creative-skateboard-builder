@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;

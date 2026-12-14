@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\BuilderPosts;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PublicPost;
 use WP_Post;
 use WP_Query;
@@ -31,7 +31,7 @@ final class WpBuilderPosts implements BuilderPosts {
 	 * The most pages a kit's Build tab lists, by title, of those that hold the block or a synced pattern. Each is read
 	 * for its blocks when the tab is drawn or saved.
 	 */
-	private const PAGES = 500;
+	private const int PAGES = 500;
 
 	/**
 	 * A post's blocks, parsed: none where there is no such post.

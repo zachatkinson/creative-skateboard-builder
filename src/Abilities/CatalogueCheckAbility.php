@@ -31,9 +31,9 @@ final class CatalogueCheckAbility implements Hookable {
 	/**
 	 * The category the plugin's abilities sit in, and the most findings one answer lists.
 	 */
-	public const CATEGORY = 'creative-skateboard-builder';
-	public const NAME     = 'creative-skateboard-builder/catalogue-check';
-	public const MOST     = 500;
+	public const string CATEGORY = 'creative-skateboard-builder';
+	public const string NAME     = 'creative-skateboard-builder/catalogue-check';
+	public const int MOST        = 500;
 
 	/**
 	 * Constructor.

@@ -13,8 +13,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use WP_Query;
 use CreativeBranding\SkateboardBuilder\Support\SpecsMeta;
+use WP_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,8 +32,8 @@ final class WooPartSpecs implements PartSpecs {
 	 * The most products one query reads, and the SKUs it looks up: one fewer, so a page that fills has two products
 	 * sharing a SKU, or more, and its SKUs are asked again one at a time.
 	 */
-	private const PAGE = 100;
-	private const SKUS = self::PAGE - 1;
+	private const int PAGE = 100;
+	private const int SKUS = self::PAGE - 1;
 
 	/**
 	 * Constructor.

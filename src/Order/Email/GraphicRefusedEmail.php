@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
-use CreativeBranding\SkateboardBuilder\Words\GraphicEmailLines;
-use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Words\GraphicEmailLines;
+use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
 use WC_Order_Item;
 

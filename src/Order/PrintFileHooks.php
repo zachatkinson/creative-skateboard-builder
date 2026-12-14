@@ -11,8 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
 use CreativeBranding\SkateboardBuilder\Service\PrintsOwed;

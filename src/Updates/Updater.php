@@ -28,15 +28,15 @@ final class Updater {
 	/**
 	 * The manifest's address; its hostname must be the `Update URI` header's.
 	 */
-	public const MANIFEST_URL = 'https://raw.githubusercontent.com/zachatkinson/creative-releases/main/creative-skateboard-builder/info.json'; // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- The update manifest, read server side; no asset is loaded from it.
+	public const string MANIFEST_URL = 'https://raw.githubusercontent.com/zachatkinson/creative-releases/main/creative-skateboard-builder/info.json'; // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- The update manifest, read server side; no asset is loaded from it.
 
-	public const SLUG = 'creative-skateboard-builder';
+	public const string SLUG = 'creative-skateboard-builder';
 
 	/**
 	 * Where this plugin's release zips are published: a package under it is this plugin's to check, and the only
 	 * kind the manifest may name. A sibling's package is left to its own updater.
 	 */
-	public const RELEASES = Manifest::RELEASES;
+	public const string RELEASES = Manifest::RELEASES;
 
 	/**
 	 * How a package is downloaded to a temporary file.

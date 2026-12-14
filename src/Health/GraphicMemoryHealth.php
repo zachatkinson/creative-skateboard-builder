@@ -10,10 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
-use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 

@@ -35,14 +35,14 @@ final class WpLayerRenditions implements LayerRenditions {
 	/**
 	 * The folder in the uploads folder.
 	 */
-	public const FOLDER = Options::UPLOADS_FOLDER . '/layers';
+	public const string FOLDER = Options::UPLOADS_FOLDER . '/layers';
 
 	/**
 	 * The quality every rendition is saved at, WordPress's own default. WordPress asks `wp_editor_set_quality` again on
 	 * each resize and each save to another type, over a quality set on the editor, so the renditions answer it last
 	 * while they are made: neither the shop's setting nor another plugin's reaches them (Cowork's 1.0.0 report; D-286).
 	 */
-	public const QUALITY = 82;
+	public const int QUALITY = 82;
 
 	/**
 	 * How many days Site Health names the logs after a copy fails: the logs keep 30 (D-214). Site Health's sentence

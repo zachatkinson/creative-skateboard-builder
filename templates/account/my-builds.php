@@ -21,8 +21,8 @@ defined( 'ABSPATH' ) || exit;
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildNonce;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
 ?>
 <?php if ( null !== $said ) : ?>

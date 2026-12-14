@@ -40,27 +40,27 @@ final class WpWheelFaces implements WheelFaces, FacePrimer {
 	/**
 	 * The grid's samples a side.
 	 */
-	public const SIDE = 64;
+	public const int SIDE = 64;
 
 	/**
 	 * The most pixels a file read may hold: 4,096 by 4,096, some 64 MB once GD decodes it.
 	 */
-	public const MOST_PIXELS = PixelCap::MOST;
+	public const int MOST_PIXELS = PixelCap::MOST;
 
 	/**
 	 * Why a file was not decoded: it holds more than the most pixels.
 	 */
-	public const TOO_LARGE = 'too_large';
+	public const string TOO_LARGE = 'too_large';
 
 	/**
 	 * Why a file was not decoded: neither it nor WordPress gives its size, so the cap can't be held (D-1090).
 	 */
-	public const UNSIZED = 'unsized';
+	public const string UNSIZED = 'unsized';
 
 	/**
 	 * Why a file gave no grid: no library could read it.
 	 */
-	public const UNREADABLE = 'unreadable';
+	public const string UNREADABLE = 'unreadable';
 
 	/**
 	 * The libraries, in the order tried, and where a file refused is logged.

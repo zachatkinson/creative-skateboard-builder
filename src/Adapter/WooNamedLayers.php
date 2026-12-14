@@ -32,13 +32,13 @@ final class WooNamedLayers implements NamedLayers {
 	/**
 	 * The most images with one name read: two are already ambiguous, and are refused so.
 	 */
-	private const LOOKED = 20;
+	private const int LOOKED = 20;
 
 	/**
 	 * The names one query looks up, and the most images it reads: a page that fills is asked again a name at a time.
 	 */
-	private const NAMES = 40;
-	private const PAGE  = 100;
+	private const int NAMES = 40;
+	private const int PAGE  = 100;
 
 	/**
 	 * The images whose file has this name.

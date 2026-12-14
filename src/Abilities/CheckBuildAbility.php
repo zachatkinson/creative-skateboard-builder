@@ -29,7 +29,7 @@ final class CheckBuildAbility extends BuildAbility {
 	 *
 	 * @since 0.4.0
 	 */
-	public const NAME = 'creative-skateboard-builder/check-build';
+	public const string NAME = 'creative-skateboard-builder/check-build';
 
 	/**
 	 * Register the ability.

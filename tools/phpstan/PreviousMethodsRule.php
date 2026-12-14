@@ -16,11 +16,11 @@ use PhpParser\Node\Identifier;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\MethodCallableNode;
 use PHPStan\Reflection\ClassReflection;
-use PHPStan\Type\Type;
-use PHPStan\Type\UnionType;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use PHPStan\Type\Type;
+use PHPStan\Type\UnionType;
 
 /**
  * D-1352, the instance half of D-1351. A request that began on the previous release holds that release's copy of each
@@ -33,9 +33,9 @@ use PHPStan\Rules\RuleErrorBuilder;
  */
 final class PreviousMethodsRule implements Rule {
 
-	public const RULE = 'A release adds no method that its code calls on an object of a class the previous release shipped; the method goes on a new class, named for its one job (docs/STANDARDS.md, D-1351, D-1352).';
+	public const string RULE = 'A release adds no method that its code calls on an object of a class the previous release shipped; the method goes on a new class, named for its one job (docs/STANDARDS.md, D-1351, D-1352).';
 
-	private const PLUGIN = 'creativebranding\\skateboardbuilder\\';
+	private const string PLUGIN = 'creativebranding\\skateboardbuilder\\';
 
 	/**
 	 * Each class the previous release declared, lower case, with its methods, lower case.

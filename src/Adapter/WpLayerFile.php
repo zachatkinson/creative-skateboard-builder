@@ -36,12 +36,12 @@ final class WpLayerFile {
 	/**
 	 * The libraries, in the order tried.
 	 */
-	public const LIBRARIES = PictureRaster::LIBRARIES;
+	public const array LIBRARIES = PictureRaster::LIBRARIES;
 
 	/**
 	 * The coder Imagick names each type by.
 	 */
-	private const CODERS = array(
+	private const array CODERS = array(
 		'image/png'  => 'PNG',
 		'image/webp' => 'WEBP',
 		'image/avif' => 'AVIF',

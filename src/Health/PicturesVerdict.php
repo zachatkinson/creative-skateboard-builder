@@ -33,7 +33,7 @@ final class PicturesVerdict {
 	/**
 	 * How many of the parts with no resized copies the test names.
 	 */
-	private const NAMED = 5;
+	private const int NAMED = 5;
 
 	/**
 	 * Constructor.

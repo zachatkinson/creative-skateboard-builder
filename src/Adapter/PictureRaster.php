@@ -34,26 +34,26 @@ final class PictureRaster {
 	 *
 	 * @since 1.7.0
 	 */
-	public const LIBRARIES = array( 'gd', 'imagick' );
+	public const array LIBRARIES = array( 'gd', 'imagick' );
 
 	/**
 	 * The quality of the JPEGs and WebPs written.
 	 *
 	 * @since 1.7.0
 	 */
-	public const QUALITY = 82;
+	public const int QUALITY = 82;
 
 	/**
 	 * How many cells a blurred layer is averaged down to across its shorter side (D-309).
 	 */
-	private const CELLS = 6;
+	private const int CELLS = 6;
 
 
 	/**
 	 * The layer types a library must read to be counted able to compose at all, for Site Health: PNG and WebP. A
 	 * composition with an AVIF layer is drawn by a library that reads AVIF too (D-210).
 	 */
-	private const LAYERS = array( 'image/png', 'image/webp' );
+	private const array LAYERS = array( 'image/png', 'image/webp' );
 
 	/**
 	 * Constructor.

@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use RuntimeException;
@@ -31,31 +31,31 @@ final class SpecTableEditor {
 	/**
 	 * The longest name a chart takes, and the most rows.
 	 */
-	public const MAX_NAME = 190;
-	public const MAX_ROWS = 100;
+	public const int MAX_NAME = 190;
+	public const int MAX_ROWS = 100;
 
 	/**
 	 * The fields of a row that are not spec keys, and of the table.
 	 */
-	public const NAME   = 'name';
-	public const SIZE   = 'size';
-	public const SOURCE = 'source';
-	public const READ   = 'read_on';
+	public const string NAME   = 'name';
+	public const string SIZE   = 'size';
+	public const string SOURCE = 'source';
+	public const string READ   = 'read_on';
 
 	/**
 	 * What can be wrong. A figure's problem carries the domain's own code.
 	 */
-	public const NAME_MISSING   = 'name_missing';
-	public const NAME_LONG      = 'name_long';
-	public const NAME_TAKEN     = 'name_taken';
-	public const TABLE_MISSING  = StoredSpecs::TABLE_MISSING;
-	public const SIZE_MISSING   = StoredSpecs::SIZE_MISSING;
-	public const SIZE_LONG      = 'size_long';
-	public const SIZE_DUPLICATE = 'size_duplicate';
-	public const SOURCE_LONG    = 'source_long';
-	public const DATE_INVALID   = 'date_invalid';
-	public const TOO_MANY       = 'rows_too_many';
-	public const RANGE          = SpecWriter::RANGE;
+	public const string NAME_MISSING   = 'name_missing';
+	public const string NAME_LONG      = 'name_long';
+	public const string NAME_TAKEN     = 'name_taken';
+	public const string TABLE_MISSING  = StoredSpecs::TABLE_MISSING;
+	public const string SIZE_MISSING   = StoredSpecs::SIZE_MISSING;
+	public const string SIZE_LONG      = 'size_long';
+	public const string SIZE_DUPLICATE = 'size_duplicate';
+	public const string SOURCE_LONG    = 'source_long';
+	public const string DATE_INVALID   = 'date_invalid';
+	public const string TOO_MANY       = 'rows_too_many';
+	public const string RANGE          = SpecWriter::RANGE;
 
 	/**
 	 * Constructor.

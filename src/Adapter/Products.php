@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
-use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use WC_Product;
 use WP_Term;
 use WP_Term_Query;

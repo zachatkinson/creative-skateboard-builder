@@ -28,9 +28,9 @@ use PHPStan\Rules\RuleErrorBuilder;
  */
 final class DomainFunctionsRule implements Rule {
 
-	public const RULE = 'The domain calls PHP\'s own functions and its own, never WordPress\'s or WooCommerce\'s: an adapter behind a port does that (CLAUDE.md: Layout, D-1556).';
+	public const string RULE = 'The domain calls PHP\'s own functions and its own, never WordPress\'s or WooCommerce\'s: an adapter behind a port does that (CLAUDE.md: Layout, D-1556).';
 
-	private const DOMAIN = 'creativebranding\\skateboardbuilder\\domain\\';
+	private const string DOMAIN = 'creativebranding\\skateboardbuilder\\domain\\';
 
 	/**
 	 * Takes PHPStan's reflection.

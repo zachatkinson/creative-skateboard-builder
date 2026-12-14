@@ -31,7 +31,7 @@ final class CartLineExtension {
 	 *
 	 * @since 1.7.0 From 0.5.0, `ShowHooks::SPACE`.
 	 */
-	public const SPACE = 'creative-skateboard-builder';
+	public const string SPACE = 'creative-skateboard-builder';
 
 	/**
 	 * Constructor.

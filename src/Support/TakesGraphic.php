@@ -29,7 +29,7 @@ final class TakesGraphic {
 	 *
 	 * @since 1.9.0
 	 */
-	public const YES = 'yes';
+	public const string YES = 'yes';
 
 	/**
 	 * Whether the product, or a variation's parent, takes one.

@@ -25,14 +25,12 @@ final class MigrationRegistry {
 	/**
 	 * The schema version `cbuild_db_version` holds once every migration below is done.
 	 */
-	public const VERSION = '12';
+	public const string VERSION = '12';
 
 	/**
 	 * The migrations, oldest first.
-	 *
-	 * @var list<class-string<Migration>>
 	 */
-	public const CLASSES = array(
+	public const array CLASSES = array(
 		SchemaMigration::class,
 		NoopMigration::class,
 		SpecTablesMigration::class,

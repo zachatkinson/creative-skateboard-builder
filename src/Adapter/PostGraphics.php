@@ -42,6 +42,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PostGraphics implements GraphicStore, GraphicRecordNames {
 
 	/**
+	 * The most graphics one owner's list reads.
+	 */
+	private const int MOST = 100;
+
+	/**
 	 * What this request has read of the records: each one's stem, for the folder, and its post, for a delete.
 	 *
 	 * @var GraphicRecordsRead
@@ -59,11 +64,6 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 	public function __construct( ?GraphicRecordsRead $read = null ) {
 		$this->read = $read ?? new GraphicRecordsRead();
 	}
-
-	/**
-	 * The most graphics one owner's list reads.
-	 */
-	private const int MOST = 100;
 
 	/**
 	 * {@inheritDoc}

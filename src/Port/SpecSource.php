@@ -31,7 +31,7 @@ interface SpecSource {
 	 *
 	 * @since 0.3.0
 	 */
-	public const PARENT_ATTRIBUTE = '^';
+	public const string PARENT_ATTRIBUTE = '^';
 
 	/**
 	 * What the source holds for each of these parts: a reading per value it can read, and what it holds and cannot.

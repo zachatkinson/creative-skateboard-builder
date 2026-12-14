@@ -14,8 +14,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
-use WC_Order;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
+use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

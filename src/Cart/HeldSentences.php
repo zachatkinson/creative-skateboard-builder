@@ -15,10 +15,10 @@ use CreativeBranding\SkateboardBuilder\Port\CartLine;
 use CreativeBranding\SkateboardBuilder\Port\PartNames;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
-use CreativeBranding\SkateboardBuilder\Service\Tidied;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
+use CreativeBranding\SkateboardBuilder\Service\Tidied;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

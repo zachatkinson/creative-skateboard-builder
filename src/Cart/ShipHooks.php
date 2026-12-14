@@ -31,7 +31,7 @@ final class ShipHooks implements Hookable {
 	/**
 	 * After a shop's own code has split the cart.
 	 */
-	private const LATE = 100;
+	private const int LATE = 100;
 
 	/**
 	 * Attach hooks.

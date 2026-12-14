@@ -33,7 +33,7 @@ final class OptionImportStore implements ImportStore {
 	/**
 	 * What of an import is kept with its rows.
 	 */
-	private const HELD = array( 'rows', 'found' );
+	private const array HELD = array( 'rows', 'found' );
 
 	/**
 	 * The token of the import whose rows this request has read or written, so it does not write them again.

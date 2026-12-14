@@ -25,8 +25,8 @@ final class UploadRefused extends RuntimeException {
 	/**
 	 * Why.
 	 */
-	public const MISSING = 'upload_missing';
-	public const FAILED  = 'upload_failed';
-	public const BIG     = 'file_too_big';
-	public const NOT_CSV = 'upload_not_csv';
+	public const string MISSING = 'upload_missing';
+	public const string FAILED  = 'upload_failed';
+	public const string BIG     = 'file_too_big';
+	public const string NOT_CSV = 'upload_not_csv';
 }

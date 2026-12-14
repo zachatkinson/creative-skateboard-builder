@@ -32,7 +32,7 @@ final class PostSpecTables implements SpecTables {
 	/**
 	 * The most tables listed at once. A shop keeps a chart per truck maker; this is far past any.
 	 */
-	public const MOST = 200;
+	public const int MOST = 200;
 
 
 	/**

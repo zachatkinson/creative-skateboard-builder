@@ -28,7 +28,7 @@ final class PixelCap {
 	 *
 	 * @since 1.7.0
 	 */
-	public const MOST = 4096 * 4096;
+	public const int MOST = 4096 * 4096;
 
 	/**
 	 * The pixels a file's header gives, or 0 where it gives no size.

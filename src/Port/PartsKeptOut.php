@@ -26,14 +26,14 @@ interface PartsKeptOut {
 	 *
 	 * @since 1.2.0
 	 */
-	public const OWN = 'part';
+	public const string OWN = 'part';
 
 	/**
 	 * A variation's product's box is ticked.
 	 *
 	 * @since 1.2.0
 	 */
-	public const PRODUCT = 'product';
+	public const string PRODUCT = 'product';
 
 	/**
 	 * Which of these parts the shop keeps out, and by whose box, read together.

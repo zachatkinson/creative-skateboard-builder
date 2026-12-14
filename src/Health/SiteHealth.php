@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Health;
 
-use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
@@ -41,22 +41,22 @@ final class SiteHealth implements Hookable {
 	/**
 	 * The tests' identifiers, and the Info tab's section.
 	 */
-	public const TEST_INDEX     = 'cbuild_index';
-	public const TEST_JOBS      = 'cbuild_jobs';
-	public const TEST_CATALOGUE = 'cbuild_catalogue';
-	public const TEST_PICTURES  = 'cbuild_pictures';
-	public const TEST_NETWORK   = 'cbuild_network';
-	public const SECTION        = 'creative-skateboard-builder';
+	public const string TEST_INDEX     = 'cbuild_index';
+	public const string TEST_JOBS      = 'cbuild_jobs';
+	public const string TEST_CATALOGUE = 'cbuild_catalogue';
+	public const string TEST_PICTURES  = 'cbuild_pictures';
+	public const string TEST_NETWORK   = 'cbuild_network';
+	public const string SECTION        = 'creative-skateboard-builder';
 
 	/**
 	 * The Catalogue check's route, for Site Health's page, under `RestNamespace::NAME`.
 	 */
-	private const ROUTE = '/site-health/catalogue-check';
+	private const string ROUTE = '/site-health/catalogue-check';
 
 	/**
 	 * The pictures' test's route, written out in `routes()` too for the API's snapshot (D-1234; COH-B4-10, D-2342).
 	 */
-	private const PICTURES_ROUTE = '/site-health/composed-pictures';
+	private const string PICTURES_ROUTE = '/site-health/composed-pictures';
 
 	/**
 	 * Constructor.

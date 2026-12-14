@@ -9,13 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
-use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
@@ -38,47 +38,61 @@ final class SpecImport {
 	/**
 	 * The job's action. `Support\Options` lists the same name, and a test holds the two together.
 	 */
-	public const JOB = 'cbuild_import';
+	public const string JOB = 'cbuild_import';
 
 	/**
 	 * Rows in one batch, the most a file may hold, its most bytes, and how long one waits to be confirmed.
 	 */
-	public const BATCH     = 100;
-	public const MAX_ROWS  = 5000;
-	public const MAX_BYTES = 2097152;
-	public const KEEP      = ImportExpiry::KEEP;
+	public const int BATCH     = 100;
+	public const int MAX_ROWS  = 5000;
+	public const int MAX_BYTES = 2097152;
+	public const int KEEP      = ImportExpiry::KEEP;
 
 	/**
 	 * Seconds before a failed batch's first retry; each later one waits twice as long.
 	 */
-	public const RETRY_AFTER = 60;
+	public const int RETRY_AFTER = 60;
 
 	/**
 	 * Why a file is not read.
 	 */
-	public const FILE_BIG     = 'file_too_big';
-	public const FILE_NOT_UTF = 'file_not_utf8';
-	public const FILE_EMPTY   = 'file_empty';
-	public const ROWS_MANY    = 'rows_too_many';
-	public const KEY_COLUMN   = 'key_column_missing';
-	public const COLUMN_TWICE = 'column_twice';
-	public const NO_SPECS     = 'no_spec_columns';
-	public const BUSY         = 'import_running';
+	public const string FILE_BIG     = 'file_too_big';
+	public const string FILE_NOT_UTF = 'file_not_utf8';
+	public const string FILE_EMPTY   = 'file_empty';
+	public const string ROWS_MANY    = 'rows_too_many';
+	public const string KEY_COLUMN   = 'key_column_missing';
+	public const string COLUMN_TWICE = 'column_twice';
+	public const string NO_SPECS     = 'no_spec_columns';
+	public const string BUSY         = 'import_running';
 
 	/**
 	 * Why a row is not written. A cell's problem carries `SpecWriter`'s code or the domain's.
 	 */
-	public const KEY_MISSING   = 'key_missing';
-	public const KEY_TWICE     = 'key_twice';
-	public const PART_MISSING  = 'part_missing';
-	public const SKU_MISMATCH  = 'sku_mismatch';
-	public const TABLE_UNKNOWN = 'table_unknown';
-	public const TABLE_TWICE   = 'table_ambiguous';
+	public const string KEY_MISSING   = 'key_missing';
+	public const string KEY_TWICE     = 'key_twice';
+	public const string PART_MISSING  = 'part_missing';
+	public const string SKU_MISMATCH  = 'sku_mismatch';
+	public const string TABLE_UNKNOWN = 'table_unknown';
+	public const string TABLE_TWICE   = 'table_ambiguous';
 
 	/**
 	 * A row's `layer` that leaves the part's Layer image as it is.
 	 */
-	public const KEEP_LAYER = -1;
+	public const int KEEP_LAYER = -1;
+
+	/**
+	 * Reads a file into rows (D-1224).
+	 *
+	 * @var SheetReader
+	 */
+	private SheetReader $reader;
+
+	/**
+	 * Says what each row would do (D-1224).
+	 *
+	 * @var ImportPlan
+	 */
+	private ImportPlan $planner;
 
 	/**
 	 * Constructor.
@@ -108,20 +122,6 @@ final class SpecImport {
 		$this->reader  = new SheetReader( $parts, $clock );
 		$this->planner = new ImportPlan( $parts, $tables, $writer );
 	}
-
-	/**
-	 * Reads a file into rows (D-1224).
-	 *
-	 * @var SheetReader
-	 */
-	private SheetReader $reader;
-
-	/**
-	 * Says what each row would do (D-1224).
-	 *
-	 * @var ImportPlan
-	 */
-	private ImportPlan $planner;
 
 	/**
 	 * The parts' own layer images, which a batch assigns. Without them the `layer_image` column is passed over, as a

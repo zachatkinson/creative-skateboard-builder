@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder;
 
-use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use Closure;
+use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use ReflectionClass;
 use ReflectionNamedType;
 

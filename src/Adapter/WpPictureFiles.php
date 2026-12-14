@@ -35,12 +35,12 @@ final class WpPictureFiles implements PictureFiles, PictureFailure, PictureBytes
 	/**
 	 * The folder in the uploads folder.
 	 */
-	public const FOLDER = Options::UPLOADS_FOLDER . '/pictures';
+	public const string FOLDER = Options::UPLOADS_FOLDER . '/pictures';
 
 	/**
 	 * The libraries, in the order tried.
 	 */
-	public const LIBRARIES = PictureRaster::LIBRARIES;
+	public const array LIBRARIES = PictureRaster::LIBRARIES;
 
 	/**
 	 * Constructor.
