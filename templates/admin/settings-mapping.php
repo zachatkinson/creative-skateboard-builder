@@ -52,8 +52,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<fieldset class="cbuild-mapping-line">
 				<legend>
 					<?php
-					/* translators: %d: the line's number in the attribute mapping. */
-					echo esc_html( sprintf( __( 'Line %d', 'creative-skateboard-builder' ), $cbuild_number ) );
+					/* translators: %s: the line's number in the attribute mapping. */
+					echo esc_html( sprintf( __( 'Line %s', 'creative-skateboard-builder' ), number_format_i18n( $cbuild_number ) ) );
 					?>
 				</legend>
 				<?php if ( array() !== $cbuild_wrong ) : ?>

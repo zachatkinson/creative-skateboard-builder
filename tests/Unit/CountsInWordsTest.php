@@ -118,7 +118,6 @@ final class CountsInWordsTest extends TestCase {
 		yield 'a reindex running, in Site Health' => array( 'src/Health/IndexVerdict.php', 'in the background, 100 at a time: %s so far.', 100, IndexJobs::BATCH );
 		yield 'a reindex asked for, on the check' => array( 'templates/admin/check.php', 'in the background, 100 at a time. Tools > Site Health', 100, IndexJobs::BATCH );
 		yield 'a reindex queued, in WP-CLI' => array( 'src/Cli/ReindexCommand.php', 'in the background, 100 parts at a time.', 100, IndexJobs::BATCH );
-		yield 'the check ability\'s findings' => array( 'src/Abilities/CatalogueCheckAbility.php', 'The findings, the first 500 where there are more.', 500, CatalogueCheckAbility::MOST );
 	}
 
 	/**
@@ -246,5 +245,19 @@ final class CountsInWordsTest extends TestCase {
 		$value = ( new \ReflectionClassConstant( $owner, $name ) )->getValue();
 		self::assertIsInt( $value );
 		return $value;
+	}
+
+	// The 1.11.0 audit's ALL-F-9: the check ability's "the first 500" is one pattern with the number put in from its
+	// constant, in the asker's numbers, not a number written into the words.
+	public function test_the_check_abilitys_findings_say_their_most_from_its_constant(): void {
+		try {
+			$GLOBALS['cbuild_test_translations'] = array( 'The findings, the first %s where there are more.' => 'Les %s premiers constats, au plus.' );
+			$findings                            = CatalogueCheckAbility::outputSchema()['properties']['findings'] ?? null;
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+		self::assertIsArray( $findings );
+		self::assertSame( 'Les ' . number_format_i18n( CatalogueCheckAbility::MOST ) . ' premiers constats, au plus.', $findings['description'] ?? null );
+		self::assertSame( CatalogueCheckAbility::MOST, $findings['maxItems'] ?? null );
 	}
 }

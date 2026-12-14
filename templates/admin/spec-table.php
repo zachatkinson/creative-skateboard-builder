@@ -88,11 +88,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<legend>
 					<?php
 					if ( '' === $cbuild_row['size'] ) {
-						/* translators: %d: the row's number in the chart. */
-						echo esc_html( sprintf( __( 'Row %d', 'creative-skateboard-builder' ), $cbuild_number ) );
+						/* translators: %s: the row's number in the chart. */
+						echo esc_html( sprintf( __( 'Row %s', 'creative-skateboard-builder' ), number_format_i18n( $cbuild_number ) ) );
 					} else {
 						/* translators: 1: the row's number in the chart. 2: a size in a truck maker's chart, such as 149. */
-						echo esc_html( sprintf( __( 'Row %1$d: size %2$s', 'creative-skateboard-builder' ), $cbuild_number, $cbuild_row['size'] ) );
+						echo esc_html( sprintf( __( 'Row %1$s: size %2$s', 'creative-skateboard-builder' ), number_format_i18n( $cbuild_number ), $cbuild_row['size'] ) );
 					}
 					?>
 				</legend>

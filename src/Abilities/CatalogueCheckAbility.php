@@ -120,7 +120,8 @@ final class CatalogueCheckAbility implements Hookable {
 				'findings' => array(
 					'type'        => 'array',
 					'maxItems'    => self::MOST,
-					'description' => __( 'The findings, the first 500 where there are more.', 'creative-skateboard-builder' ),
+					/* translators: %s: the most findings the ability answers with, such as 500. */
+					'description' => sprintf( __( 'The findings, the first %s where there are more.', 'creative-skateboard-builder' ), number_format_i18n( self::MOST ) ),
 					'items'       => array(
 						'type'                 => 'object',
 						'properties'           => array(
