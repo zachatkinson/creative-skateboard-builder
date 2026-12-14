@@ -37,7 +37,7 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 };
 ?>
 <?php if ( $whole ) : ?>
-<div id="cbuild_part_specs" class="panel woocommerce_options_panel hidden"<?php echo array() === $scripts ? '' : ' data-cbuild-kit="' . esc_attr( implode( ' ', array_map( 'esc_url', $scripts ) ) ) . '"'; ?>>
+<div id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces::PANEL ); ?>" class="panel woocommerce_options_panel hidden"<?php echo array() === $scripts ? '' : ' data-cbuild-kit="' . esc_attr( implode( ' ', array_map( 'esc_url', $scripts ) ) ) . '"'; ?>>
 	<div class="options_group">
 <?php endif; ?>
 <?php if ( $whole ) : ?>

@@ -1947,6 +1947,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3311 · The Catalogue check reads the fit engine's problem codes from Problem, not as literals · 2026-12-14](#d-3311--the-catalogue-check-reads-the-fit-engines-problem-codes-from-problem-not-as-literals--2026-12-14)
 - [D-3312 · The admin builds the 3D views, the Part specs groups and pairs, and the printing card's choices and bleed from the domain · 2026-12-14](#d-3312--the-admin-builds-the-3d-views-the-part-specs-groups-and-pairs-and-the-printing-cards-choices-and-bleed-from-the-domain--2026-12-14)
 - [D-3313 · The Build tab reads every term its Slots card names in one go · 2026-12-14](#d-3313--the-build-tab-reads-every-term-its-slots-card-names-in-one-go--2026-12-14)
+- [D-3314 · The Part specs panel's template prints its ID from PanelPlaces · 2026-12-14](#d-3314--the-part-specs-panels-template-prints-its-id-from-panelplaces--2026-12-14)
 
 ## The decisions
 
@@ -27230,5 +27231,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new `Admin\BuildTab\NamedTerms::ids()` gathers every term the slots document names, each once, whole numbers above 0 as `Cards::terms()` names them, and `BuildTab` primes them with `_prime_term_caches()` beside `NamedProducts`' products, before any card draws. A class of its own, as `Cards` is 1.9.0's (D-1351).
 
 **Tests.** `BuildTabTest::test_the_terms_every_slot_names_are_read_together_however_many_slots_name_one`: seven slots naming a category, a brand and an attribute value each ask what one slot naming one category asks, after a first draw that warms what every draw keeps in memory. Red before: "twenty-one terms ask what one asks. Failed asserting that 36 is identical to 19.". Break: the priming left out: "Failed asserting that 36 is identical to 16.". `NamedTermsTest` holds the gathering.
+
+**Status:** Accepted.
+
+### D-3314 · The Part specs panel's template prints its ID from PanelPlaces · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-4, confirmed in part and graded minor. `templates/admin/part-specs.php` wrote the panel's `id="cbuild_part_specs"` as a literal beside `PanelPlaces::PANEL`, its one home (D-2345), and `FindingPlaceTest`'s sweep of copies did not read the template. The stock anchor's half, `'#cbuild_stock'`, is REPORT-H's ALL-H-3 and is left to that finding.
+
+**Decision.** The template prints `PanelPlaces::PANEL` through `esc_attr()`, and the sweep refuses the ID written into the template. `PanelPlaces::PANEL` shipped in 1.9.0, so a template rendered against 1.10.0's class finds it (D-1559).
+
+**Tests.** `FindingPlaceTest::test_each_anchor_is_the_place_its_screen_draws`. Red before: "the template writes the panel's ID. Failed asserting that '<?php …' does not contain "id="cbuild_part_specs"".". Break: the literal written back: the same red. `PartSpecsPanelTest` and the other Part specs integration tests pass as before.
 
 **Status:** Accepted.

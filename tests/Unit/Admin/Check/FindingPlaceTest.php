@@ -149,5 +149,7 @@ final class FindingPlaceTest extends TestCase {
 				self::assertStringNotContainsString( $copy, $code, $file . ' writes ' . $copy );
 			}
 		}
+		// The 1.11.0 audit's ALL-A-4 (D-3314): the panel's template prints the ID it is opened by from its home too.
+		self::assertStringNotContainsString( 'id="' . PanelPlaces::PANEL . '"', (string) file_get_contents( $root . '/templates/admin/part-specs.php' ), 'the template writes the panel\'s ID' );
 	}
 }
