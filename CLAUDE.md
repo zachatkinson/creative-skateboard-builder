@@ -48,7 +48,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
   - `readme.txt`'s Features naming no feature of the release's minor version (gate 21);
   - SQL on WordPress's or WooCommerce's own tables in `src/Repository/` or `src/Install/`, unless `tools/core-tables-allowed.txt` lists the file with its decision (gate 22);
   - a word written into a field's suffix, where the unit is the shop's language's (gate 23);
-  - a command that streams piped into `grep -q`, `grep -m` or `head` under `pipefail` (D-1035);
+  - under `pipefail`, a command that streams piped into `grep -q`, `grep -m` or `head` (D-1035), or one whose errors go to `/dev/null` piped on (D-3471);
   - a commit since `origin/main` not headed `i18n:` that carries the POT, a `.mo`, a `.l10n.php` or `languages/*.json` (D-922, D-1080);
   - ShellCheck 0.11.0 on every tracked shell script, with `.shellcheckrc` (`tools/shellcheck.sh`, pinned as actionlint is; D-467);
   - a job of `release.yml` that holds the token and runs anything but `gh`, and the release plan's cases.
