@@ -1964,6 +1964,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3328 · The domain's tables keyed by an enum read the enum's values · 2026-12-14](#d-3328--the-domains-tables-keyed-by-an-enum-read-the-enums-values--2026-12-14)
 - [D-3329 · The staff box's art is banded against the shop's floor · 2026-12-14](#d-3329--the-staff-boxs-art-is-banded-against-the-shops-floor--2026-12-14)
 - [D-3330 · The placement route's ceiling is worked out once · 2026-12-14](#d-3330--the-placement-routes-ceiling-is-worked-out-once--2026-12-14)
+- [D-3331 · A positive ID is read by PostId alone, and its sweep reads all of src/ · 2026-12-14](#d-3331--a-positive-id-is-read-by-postid-alone-and-its-sweep-reads-all-of-src--2026-12-14)
 
 ## The decisions
 
@@ -27417,5 +27418,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new `Service\PlacementCeiling::of( ShopSettings )` works the ceiling out, and both counters call it. A class of its own, as `PlacementRate` is 1.9.0's and `GraphicReadRate` 1.10.0's (D-1351). The constants stay on `PlacementRate`, public since 1.9.0.
 
 **Tests.** `PlacementCeilingTest`: the ceiling at the least limit, 120, 121 and the most, and no file but the new class writes `TIMES *`. Red before: "Class "…\Service\PlacementCeiling" not found". Break: `PlacementRate` working it out again: "+ 0 => 'PlacementRate.php'".
+
+**Status:** Accepted.
+
+### D-3331 · A positive ID is read by PostId alone, and its sweep reads all of src/ · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-2 (should-fix). `SentFields::id()` wrote PostId's rule again as `'/\A[1-9]\d{0,17}\z/'`, and `Front\BuildLink::number()` as `'/\A(?:0|[1-9][0-9]{0,17})\z/'` (the verifier's addition). `PostIdTest`'s sweep read three files and matched `[0-9]` alone. `Support\PackMeta` keeps its copy: Support reaches WordPress alone under deptrac, and `PackMetaTest` holds the two equal (D-2020). `Rest\StateRoute`'s route pattern is read by WordPress, so it stays literal.
+
+**Decision.** `SentFields::id()`, public since 1.7.0, keeps its signature and calls `PostId::of()`. `BuildLink::number()` keeps its 0 for "0", which a shelf link sends for a slot left empty, and reads the rest through `PostId::of()`. The sweep reads every file in `src/`, `\d` as well as `[0-9]`, with the three kept named.
+
+**Tests.** `PostIdTest::test_no_file_in_src_writes_the_rule_of_its_own`. Red before: "+ 0 => 'Front/BuildLink.php', + 1 => 'Service/SentFields.php'". Break: `SentFields::id()` writing the pattern again: "+ 0 => 'Service/SentFields.php'". `SentFieldsTest` and `BuildLinkTest` pass unchanged.
 
 **Status:** Accepted.
