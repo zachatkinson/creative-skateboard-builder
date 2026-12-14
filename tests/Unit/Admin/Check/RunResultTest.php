@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The 1.8.0 release audit's COH-12 (D-2057): the tab's template said what a run found from the lists it counted
  * itself. A run is said by its things to fix and its notes; a part kept out on purpose is no note, as
- * `CheckScreenTest::test_parts_kept_out_are_said_in_a_list_of_their_own_with_a_link_to_their_box` holds on the tab.
+ * `CheckFindingsTest::test_parts_kept_out_are_said_in_a_list_of_their_own_with_a_link_to_their_box` holds on the tab.
  */
 final class RunResultTest extends TestCase {
 

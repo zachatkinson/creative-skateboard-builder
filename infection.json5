@@ -76,7 +76,7 @@
 			// The specs' form and the In the builder card read the product through WooCommerce's CRUD and hand its values to
 			// SpecsFields and InBuilderFields, which are mutated; the Catalogue check's Offer asks WordPress which parts the
 			// user may edit, and Owners primes the posts' cache, after PickedParts, mutated, has read the form. PartSpecsFormTest,
-			// PartRankTest, OfferTest and CheckScreenTest prove them (TEST-1, D-2141).
+			// PartRankTest, OfferTest and CheckActionsTest prove them (TEST-1, D-2141).
 			"Admin/PartSpecs/SpecsForm.php",
 			"Admin/PartSpecs/InBuilderForm.php",
 			"Admin/Check/Offer.php",
@@ -324,7 +324,7 @@
 			"Order/GraphicLineSaid.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
 			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,
-			// WooPartCardsTest, KitSchemasTest, CheckScreenTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,
+			// WooPartCardsTest, KitSchemasTest, CheckFindingsTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,
 			// WooPartLooksTest, WheelPacksTest, ShopperTest, PictureFilesTest, LayerRenditionsTest, BushingColourTest,
 			// WooKitsTest, NotOfferedTest, CartPriceTest, CartShippingTest, DeliveryTest, OrderTest, PrivacyTest, PackSaveTest,
 			// LayerImageFieldTest, GripRenditionsTest, RenditionsUpgradeTest, PictureJobTest, CartPictureTest and
@@ -553,7 +553,7 @@
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PanelLookups::siblings",
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::named",
 			// A finding's part read through WooCommerce's CRUD, named and placed by FindingPlace, which is mutated; its one
-			// branch is whether WooCommerce answered with a product. CheckScreenTest (D-2141).
+			// branch is whether WooCommerce answered with a product. CheckFindingsTest (D-2141).
 			"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::about",
 			// My builds' hooks: the account endpoint's rewrite and page, its styles, and the request's forms and Undo.
 			// SaveBuildTest, SavedBuildChangesTest, MyBuildsListTest and MyBuildsEndpointTest; vars(), menu() and title() are

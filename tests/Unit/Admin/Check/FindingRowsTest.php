@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * TEST-1 (D-2018, D-2140). A finding about a product is named and linked from the product itself, through
- * WooCommerce's CRUD (about() and fixedAt(), left out of Infection), which CheckScreenTest proves in wp-env.
+ * WooCommerce's CRUD (about() and fixedAt(), left out of Infection), which CheckFindingsTest proves in wp-env.
  */
 #[CoversClass( FindingRows::class )]
 final class FindingRowsTest extends TestCase {

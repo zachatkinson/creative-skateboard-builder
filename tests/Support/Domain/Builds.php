@@ -95,4 +95,22 @@ final class Builds {
 			)
 		);
 	}
+
+	/**
+	 * Each slot's parts for the usual kit: these decks, and one of each other part, none with a layer image (D-3514).
+	 *
+	 * @param list<Part> $decks The decks.
+	 * @return array<string, list<Part>>
+	 */
+	public static function slotsWith( array $decks ): array {
+		return array(
+			'deck'     => $decks,
+			'trucks'   => array( self::truck( '149' ) ),
+			'wheels'   => array( self::wheel( '54' ) ),
+			'bearings' => array( self::bearings() ),
+			'hardware' => array( self::bolts() ),
+			'grip'     => array( self::grip() ),
+			'risers'   => array( self::riser( '0.125' ) ),
+		);
+	}
 }

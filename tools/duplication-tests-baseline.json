@@ -28,8 +28,6 @@
 		"tests/Integration/CartPictureTest.php <-> tests/Integration/PictureJobTest.php (18 lines)",
 		"tests/Integration/CartPriceTest.php <-> tests/Integration/OrderTest.php (12 lines)",
 		"tests/Integration/CartPriceTest.php <-> tests/Integration/WorkshopTest.php (12 lines)",
-		"tests/Integration/CheckScreenTest.php <-> tests/Integration/CheckScreenTest.php (6 lines)",
-		"tests/Integration/CheckScreenTest.php <-> tests/Integration/SiteHealthTest.php (16 lines)",
 		"tests/Integration/GraphicBuildShownTest.php <-> tests/Integration/WorkshopTest.php (17 lines)",
 		"tests/Integration/GraphicDisplayTest.php <-> tests/Integration/GraphicSignedInTest.php (18 lines)",
 		"tests/Integration/GraphicEditorTest.php <-> tests/Integration/GraphicEditorTest.php (9 lines)",

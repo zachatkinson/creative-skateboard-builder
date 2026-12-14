@@ -2028,6 +2028,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3511 · WheelPackTest is split by job, and the clones it held are shared helpers · 2026-12-14](#d-3511--wheelpacktest-is-split-by-job-and-the-clones-it-held-are-shared-helpers--2026-12-14)
 - [D-3512 · BuilderPageTest is split by job, and the builder's parts are one trait four tests share · 2026-12-14](#d-3512--builderpagetest-is-split-by-job-and-the-builders-parts-are-one-trait-four-tests-share--2026-12-14)
 - [D-3513 · GraphicEditorTest is split by job, and a visitor with a graphic is set up in one place · 2026-12-14](#d-3513--graphiceditortest-is-split-by-job-and-a-visitor-with-a-graphic-is-set-up-in-one-place--2026-12-14)
+- [D-3514 · CheckScreenTest is split by job, and the check's screen is built in one place · 2026-12-14](#d-3514--checkscreentest-is-split-by-job-and-the-checks-screen-is-built-in-one-place--2026-12-14)
 
 ## The decisions
 
@@ -28188,5 +28189,20 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 - `tools/integration-shards.json` gives each new class its share of the old 46.9 s by its count of test methods.
 
 **Tests.** 26 test methods before and after (9 + 11 + 5 + 1), 28 tests with `unheld`'s three rows; the six other classes' methods are unchanged. `docs/A11Y.md`, `docs/PRIVACY.md`, `docs/SECURITY.md` and `infection.json5` name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3514 · CheckScreenTest is split by job, and the check's screen is built in one place · 2026-12-14
+
+**Context.** `CheckScreenTest` held 27 tests, 37.8 s in CI: the screen's tab and its run, the findings' lists and the kit's table, the actions (the reindex and Offer again) and the count Site Health and WP-CLI share (`work/m21/SPLIT-CANDIDATES.md`, item 5). `focused.sh` ran all 27 for a change to any finding's list. The check and its screen were built from the same long constructor in eleven and ten places, two baseline clones held a kit of one part a slot (against `SiteHealthTest`) and the shared card's looks.
+
+**Decision.**
+
+- **Four classes by job**, each test kept with its name and body: `CheckScreenTest` (5: the tab, the last run, the constructor of 1.4.0, and the table's queries), `CheckFindingsTest` (16: each list, the kit's table and where each Fix goes), `CheckActionsTest` (5: the reindex, Offer again, a hundred a press and a hostile offer) and `CheckCountTest` (1). `CheckScreenTest` keeps its name for the screen itself.
+- **What they share is one trait**, `Tests\Support\DrawsTheCheckScreen`: the role, the screen over the shop's kits or others, its run from the form, the page and table drawn, a kept-out part and `checkOf()`, with `screenOver()` for a check the test decorates and `keptOutScreens()` for the screens over a check of no kit that lists the parts kept out.
+- **The clones are shared.** `Tests\Support\Domain\Builds::slotsWith()` gives the usual kit's slots with the decks given, for `CheckFindingsTest` and `SiteHealthTest`; `CheckFindingsTest::oneCard()` and `twoDecks()` hold the shared card's fixture its two tests read. Two baseline entries are gone and none is added.
+- `tools/integration-shards.json` gives each new class its share of the old 37.8 s by its count of tests.
+
+**Tests.** 27 tests before and after (5 + 16 + 5 + 1); `SiteHealthTest`'s methods unchanged. `infection.json5`, `FindingRowsTest`'s and `RunResultTest`'s docblocks and `docs/SECURITY.md` name the class that now holds each test.
 
 **Status:** Accepted.
