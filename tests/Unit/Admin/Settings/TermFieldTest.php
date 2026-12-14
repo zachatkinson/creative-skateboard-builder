@@ -35,4 +35,16 @@ final class TermFieldTest extends TestCase {
 		self::assertStringNotContainsString( 'Terms::field(', $source, 'each Terms::field() describes every term again' );
 		self::assertSame( 1, substr_count( $source, 'Terms::described()' ) );
 	}
+
+	public function test_a_box_is_a_toggle_and_a_whole_number_is_ranged_from_none_and_required(): void {
+		$box = TermField::of( 'box', array( 'label' => 'Box', 'type' => 'checkbox', 'note' => '', 'help' => 'Tick it.' ), '1' )->toArray();
+		self::assertSame( 'boolean', $box['type'] );
+		$days = TermField::of( 'days', array( 'label' => 'Days', 'type' => 'number', 'note' => '', 'help' => 'How long.', 'most' => 9 ), '3' )->toArray();
+		self::assertSame( 'integer', $days['type'] );
+		self::assertSame( 'How long. From 0 to 9.', $days['description'], 'a range with no least starts at none' );
+		self::assertSame( array( 'required' => true, 'max' => 9 ), $days['rules'] );
+		$text = TermField::of( 'name', array( 'label' => 'Name', 'type' => 'text', 'note' => '', 'help' => 'Its name.', 'max' => 12 ), 'a' )->toArray();
+		self::assertSame( 'text', $text['type'] );
+		self::assertSame( array( 'maxLength' => 12 ), $text['rules'] );
+	}
 }

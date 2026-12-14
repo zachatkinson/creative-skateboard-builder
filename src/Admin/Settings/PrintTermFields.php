@@ -175,8 +175,8 @@ final class PrintTermFields {
 				'type'  => 'text',
 				'note'  => __( 'How far the print file runs past the cut line on every side, in inches, such as 0.125 for 1/8 in. From 0 to 0.5, with up to three decimals.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'How far the print file runs past the cut line on every side, such as 0.125 for 1/8 in.', 'creative-skateboard-builder' ),
-				// A whole number of inches, a point and three decimals: thousandths, as the bleed is kept.
-				'max'   => strlen( (string) intdiv( PrintSettings::BLEED_MOST, 1000 ) ) + 4,
+				// The longest bleed typed, under 1/2 in: a nought, a point and three decimals, thousandths as it is kept.
+				'max'   => strlen( '0.000' ),
 				'mode'  => 'decimal',
 				/* translators: Inches, shown after a number: 0.125 in. */
 				'unit'  => __( 'in', 'creative-skateboard-builder' ),
