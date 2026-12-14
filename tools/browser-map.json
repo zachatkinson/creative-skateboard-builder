@@ -15,7 +15,12 @@
 		"assets/src/builder/wordpress.d.ts"
 	],
 	"specs": {
-		"tests/e2e/3d.spec.ts": 53,
+		"tests/e2e/3d-camera.spec.ts": 10,
+		"tests/e2e/3d-drawing.spec.ts": 6,
+		"tests/e2e/3d-fallback.spec.ts": 6,
+		"tests/e2e/3d-look.spec.ts": 10,
+		"tests/e2e/3d-page.spec.ts": 16,
+		"tests/e2e/3d-tricks.spec.ts": 4,
 		"tests/e2e/admin-header.spec.ts": 6,
 		"tests/e2e/admin-kit.spec.ts": 8,
 		"tests/e2e/admin-layout.spec.ts": 6,
@@ -40,7 +45,12 @@
 	},
 	"modules": {
 		"assets/src/builder/ar-actions.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > both: the 2D picture with View in 3D, which opens nothing by itself",
@@ -49,14 +59,24 @@
 			]
 		},
 		"assets/src/builder/ar-offered.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
 		"assets/src/builder/ar-view.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > both: the 2D picture with View in 3D, which opens nothing by itself",
@@ -65,7 +85,12 @@
 			]
 		},
 		"assets/src/builder/bar.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
@@ -74,12 +99,16 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/board-image.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -201,7 +230,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/board-moments.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -354,12 +388,16 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/board-swap.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -481,7 +519,7 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/boxes.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
@@ -502,7 +540,12 @@
 			]
 		},
 		"assets/src/builder/builder-callbacks.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
@@ -511,12 +554,16 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/card-actions.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/builder.spec.ts": [
 				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show",
@@ -598,7 +645,7 @@
 			]
 		},
 		"assets/src/builder/cart-actions.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
@@ -617,7 +664,7 @@
 			]
 		},
 		"assets/src/builder/cart.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
@@ -636,7 +683,12 @@
 			]
 		},
 		"assets/src/builder/chip-actions.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": [
@@ -758,7 +810,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/chips.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": [
@@ -880,7 +937,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/clearance.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
@@ -897,7 +959,12 @@
 			]
 		},
 		"assets/src/builder/count.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -1050,7 +1117,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/cut.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -1203,7 +1275,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/early-press.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -1372,7 +1449,12 @@
 			]
 		},
 		"assets/src/builder/early-scroll.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
@@ -1381,13 +1463,7 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/failure.ts": {
-			"tests/e2e/3d.spec.ts": [
-				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > an error thrown in the view goes back to the board",
-				"3D view (milestone 14) > on a desktop the fallback’s message has a place of its own",
-				"3D view (milestone 14) > on a phone the fallback’s message has a place of its own",
-				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
-			],
+			"tests/e2e/3d-fallback.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": [
 				"See it at real size (milestone 16) > hides with the view where the view falls back to the board",
 				"See it at real size (milestone 16) > says so, and shows no button, where its code does not load",
@@ -1401,7 +1477,12 @@
 			]
 		},
 		"assets/src/builder/form-actions.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
@@ -1410,12 +1491,16 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/forms.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -1544,7 +1629,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/held-control.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -1715,12 +1805,16 @@
 			]
 		},
 		"assets/src/builder/moments.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -1827,12 +1921,16 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/money.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/builder.spec.ts": [
 				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show",
@@ -1919,7 +2017,12 @@
 			]
 		},
 		"assets/src/builder/motion.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -2072,12 +2175,16 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/nav.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -2204,12 +2311,16 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/navigate.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -2346,12 +2457,16 @@
 			]
 		},
 		"assets/src/builder/pick-mark.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/builder.spec.ts": [
 				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show",
@@ -2424,7 +2539,12 @@
 			]
 		},
 		"assets/src/builder/picture.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > both: the 2D picture with View in 3D, which opens nothing by itself",
@@ -2433,12 +2553,16 @@
 			]
 		},
 		"assets/src/builder/press-fold.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -2544,11 +2668,13 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/press-onward.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -2647,12 +2773,16 @@
 			]
 		},
 		"assets/src/builder/press-undo.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -2778,12 +2908,16 @@
 			]
 		},
 		"assets/src/builder/route-client.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -2910,7 +3044,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/row.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": [
@@ -3049,12 +3188,16 @@
 			]
 		},
 		"assets/src/builder/say.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -3180,7 +3323,12 @@
 			]
 		},
 		"assets/src/builder/show.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
@@ -3189,7 +3337,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/steady.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -3336,7 +3489,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/tell.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
@@ -3345,7 +3503,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/three-actions.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > both: the 2D picture with View in 3D, which opens nothing by itself",
@@ -3354,7 +3517,12 @@
 			]
 		},
 		"assets/src/builder/three-view.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
@@ -3363,7 +3531,12 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/three/aim.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
@@ -3408,7 +3581,12 @@
 			"tests/e2e/ar.spec.ts": "whole"
 		},
 		"assets/src/builder/three/assembly.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3416,7 +3594,12 @@
 			]
 		},
 		"assets/src/builder/three/director.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3424,11 +3607,21 @@
 			]
 		},
 		"assets/src/builder/three/environment.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole"
 		},
 		"assets/src/builder/three/frames.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3436,14 +3629,24 @@
 			]
 		},
 		"assets/src/builder/three/images.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
 		"assets/src/builder/three/index.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3451,7 +3654,12 @@
 			]
 		},
 		"assets/src/builder/three/input.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3459,14 +3667,24 @@
 			]
 		},
 		"assets/src/builder/three/lighting.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
 		"assets/src/builder/three/maple.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3474,7 +3692,12 @@
 			]
 		},
 		"assets/src/builder/three/materials.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3482,7 +3705,12 @@
 			]
 		},
 		"assets/src/builder/three/needs.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3490,14 +3718,24 @@
 			]
 		},
 		"assets/src/builder/three/parts.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
 		"assets/src/builder/three/player.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3505,7 +3743,12 @@
 			]
 		},
 		"assets/src/builder/three/scene.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3513,14 +3756,24 @@
 			]
 		},
 		"assets/src/builder/three/shapes.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
 		"assets/src/builder/three/stage.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3528,7 +3781,12 @@
 			]
 		},
 		"assets/src/builder/three/steps.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3536,7 +3794,12 @@
 			]
 		},
 		"assets/src/builder/three/tricks.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -3544,14 +3807,24 @@
 			]
 		},
 		"assets/src/builder/three/world.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			]
 		},
 		"assets/src/builder/turn-actions.ts": {
-			"tests/e2e/3d.spec.ts": "whole",
+			"tests/e2e/3d-camera.spec.ts": "whole",
+			"tests/e2e/3d-drawing.spec.ts": "whole",
+			"tests/e2e/3d-fallback.spec.ts": "whole",
+			"tests/e2e/3d-look.spec.ts": "whole",
+			"tests/e2e/3d-page.spec.ts": "whole",
+			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
@@ -3560,12 +3833,16 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		},
 		"assets/src/builder/turn.ts": {
-			"tests/e2e/3d.spec.ts": [
+			"tests/e2e/3d-drawing.spec.ts": [
+				"3D view (milestone 14) > a part changed swaps that part’s group alone"
+			],
+			"tests/e2e/3d-fallback.spec.ts": [
 				"3D view (milestone 14) > a lost context goes back to the board",
-				"3D view (milestone 14) > a part changed swaps that part’s group alone",
-				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change",
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
+			],
+			"tests/e2e/3d-look.spec.ts": [
+				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on"
@@ -3703,7 +3980,12 @@
 		"assets/src/builder/three/turned.ts"
 	],
 	"declared": {
-		"tests/e2e/3d.spec.ts": 62,
+		"tests/e2e/3d-camera.spec.ts": 12,
+		"tests/e2e/3d-drawing.spec.ts": 7,
+		"tests/e2e/3d-fallback.spec.ts": 8,
+		"tests/e2e/3d-look.spec.ts": 10,
+		"tests/e2e/3d-page.spec.ts": 19,
+		"tests/e2e/3d-tricks.spec.ts": 6,
 		"tests/e2e/admin-header.spec.ts": 6,
 		"tests/e2e/admin-kit.spec.ts": 16,
 		"tests/e2e/admin-layout.spec.ts": 2,
@@ -3727,55 +4009,68 @@
 		"tests/e2e/workshop.spec.ts": 2
 	},
 	"titles": {
-		"tests/e2e/3d.spec.ts": [
+		"tests/e2e/3d-camera.spec.ts": [
+			"'3D view (milestone 14)'",
+			"'Side sends the camera level with the deck’s edge, turned a little (#171)'",
+			"'on a touch screen a vertical swipe over the canvas scrolls the page and leaves the camera'",
+			"'on a touch screen a vertical swipe scrolls the page'",
+			"'the wheel scrolls the page over the view until the view has focus'",
+			"'turns and zooms from its own buttons, and the hint names the gestures the device has'",
+			"'turns and zooms from the keyboard, with focus shown, and its buttons move the camera'",
+			"'with reduced motion the camera goes at once and nothing moves on its own'",
+			"`opens on ${ place } where the kit says so, as ${ button } sends it`"
+		],
+		"tests/e2e/3d-drawing.spec.ts": [
+			"'3D view (milestone 14)'",
+			"'a part changed swaps that part’s group alone'",
+			"'closing gives back every geometry and texture'",
+			"'draws nothing over 5 s left alone'",
+			"'draws nothing while off the screen, and the change once it is back'",
+			"'draws nothing while the tab is hidden, and the change once it shows'",
+			"'opens only on the press: its script and nothing else of it loads before'"
+		],
+		"tests/e2e/3d-fallback.spec.ts": [
 			"'3D view (milestone 14)'",
 			"'3D view without JavaScript (milestone 14)'",
-			"'Side puts the board in the canvas’s middle, and the close-up holds the whole nose (walkthrough #5, #6)'",
-			"'Side sends the camera level with the deck’s edge, turned a little (#171)'",
 			"'a lost context goes back to the board'",
-			"'a part changed swaps that part’s group alone'",
+			"'an error thrown in the view goes back to the board'",
+			"'the board is drawn and View in 3D is not offered'",
+			"'without WebGL the board stays, with the message, and the build goes on'",
+			"( { javaScriptEnabled } ) => false !== javaScriptEnabled",
+			"`on ${ name } the fallback’s message has a place of its own`"
+		],
+		"tests/e2e/3d-look.spec.ts": [
+			"'3D view (milestone 14)'",
 			"'a plugin’s class for the grip or the wheels reaches the canvas, as the deck’s does'",
 			"'a plugin’s class stays on the canvas and its veil in the frame through every change'",
 			"'a shop’s maple colours the flat board’s top and the 3D deck alike'",
 			"'a texture that fails to load leaves the part in its colour'",
 			"'a texture’s transparent pixels show the part’s colour beneath them'",
-			"'a trick is played from the keyboard, and keeps focus on its button'",
-			"'a trick plays on its press alone, its buttons disabled, and lands where it took off'",
-			"'an error thrown in the view goes back to the board'",
-			"'closing gives back every geometry and texture'",
-			"'draws nothing over 5 s left alone'",
-			"'draws nothing while off the screen, and the change once it is back'",
-			"'draws nothing while the tab is hidden, and the change once it shows'",
-			"'hides the side line while the view is open, and shows it again once it closes'",
 			"'its ground is the builder’s, and a theme’s own where it sets one'",
+			"'shows the graphic and the grip the right way round, with the nose where the flat board has it (F43)'",
+			"'the frame and canvas round their corners at half the builder’s radius'",
+			"`a texture on another host is drawn ${\n\t\t\tallowed\n\t\t\t\t? 'where the host allows it'\n\t\t\t\t: 'in its colour where the host refuses it'\n\t\t}`"
+		],
+		"tests/e2e/3d-page.spec.ts": [
+			"'3D view (milestone 14)'",
+			"'hides the side line while the view is open, and shows it again once it closes'",
 			"'keeps focus on View in 3D after a press that gave it none, opened and closed'",
 			"'meets WCAG 2.2 AA open'",
-			"'offers no trick where the kit’s Trick buttons is off'",
 			"'on a phone held sideways, a board that opens in 3D is beside the heading before and after it opens'",
-			"'on a touch screen a vertical swipe over the canvas scrolls the page and leaves the camera'",
-			"'on a touch screen a vertical swipe scrolls the page'",
-			"'opens only on the press: its script and nothing else of it loads before'",
-			"'shows the graphic and the grip the right way round, with the nose where the flat board has it (F43)'",
-			"'the board is drawn and View in 3D is not offered'",
 			"'the caption leaves out the side it is seen from while the view is open'",
-			"'the frame and canvas round their corners at half the builder’s radius'",
-			"'the wheel scrolls the page over the view until the view has focus'",
-			"'turns and zooms from its own buttons, and the hint names the gestures the device has'",
-			"'turns and zooms from the keyboard, with focus shown, and its buttons move the camera'",
 			"'while open, one Top and one Underside show, the view’s, and the board’s come back on close as they were'",
 			"'with 3D on, the page before the press is the page with it off'",
-			"'with reduced motion the camera goes at once and nothing moves on its own'",
-			"'with reduced motion, or Motion subtle, no trick is offered and none plays'",
-			"'without WebGL the board stays, with the message, and the build goes on'",
-			"( { javaScriptEnabled } ) => false !== javaScriptEnabled",
-			"( { javaScriptEnabled } ) => false === javaScriptEnabled",
-			"`a texture on another host is drawn ${\n\t\t\tallowed\n\t\t\t\t? 'where the host allows it'\n\t\t\t\t: 'in its colour where the host refuses it'\n\t\t}`",
 			"`in French at ${ name }, View in 3D covers nothing, the board keeps its size and the strip holds it all`",
-			"`on ${ name } the fallback’s message has a place of its own`",
 			"`on a phone a tap on View in 3D, ${ from } px down the page, leaves the canvas on the screen`",
 			"`on a phone held sideways in ${ language }, the board is the size before the store runs that it is after, with 3D off and on`",
-			"`on a phone held sideways in ${ language }, the open view covers none of the controls, and View in 3D closes it`",
-			"`opens on ${ place } where the kit says so, as ${ button } sends it`"
+			"`on a phone held sideways in ${ language }, the open view covers none of the controls, and View in 3D closes it`"
+		],
+		"tests/e2e/3d-tricks.spec.ts": [
+			"'3D view (milestone 14)'",
+			"'a trick is played from the keyboard, and keeps focus on its button'",
+			"'a trick plays on its press alone, its buttons disabled, and lands where it took off'",
+			"'offers no trick where the kit’s Trick buttons is off'",
+			"'with reduced motion, or Motion subtle, no trick is offered and none plays'"
 		],
 		"tests/e2e/admin-header.spec.ts": [
 			"\"WooCommerce > Builder's header\"",

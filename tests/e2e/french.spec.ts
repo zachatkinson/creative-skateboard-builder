@@ -4,6 +4,7 @@ import { test, expect, settled } from './support/test';
 import { axe } from './support/axe';
 import { immersive } from './support/xr';
 import { uploadsCleared } from './support/uploads';
+import { withoutWebGL } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
 
 /*
@@ -276,22 +277,7 @@ test.describe( 'The builder in French', () => {
 				url: baseURL ?? fixture().three.page,
 			},
 		] );
-		await page.addInitScript( () => {
-			const made = HTMLCanvasElement.prototype.getContext;
-			HTMLCanvasElement.prototype.getContext = function (
-				this: HTMLCanvasElement,
-				kind: string,
-				...rest: unknown[]
-			) {
-				return kind.startsWith( 'webgl' )
-					? null
-					: ( made as ( ...a: unknown[] ) => unknown ).call(
-							this,
-							kind,
-							...rest
-						);
-			} as typeof made;
-		} );
+		await withoutWebGL( page );
 		const url = new URL( fixture().three.page );
 		url.searchParams.set(
 			'cbuild[deck]',

@@ -20,7 +20,12 @@
 	],
 	"seconds": {
 		"chromium-desktop": {
-			"tests/e2e/3d.spec.ts": 274,
+			"tests/e2e/3d-camera.spec.ts": 58,
+			"tests/e2e/3d-drawing.spec.ts": 29,
+			"tests/e2e/3d-fallback.spec.ts": 34,
+			"tests/e2e/3d-look.spec.ts": 48,
+			"tests/e2e/3d-page.spec.ts": 77,
+			"tests/e2e/3d-tricks.spec.ts": 29,
 			"tests/e2e/admin-header.spec.ts": 34,
 			"tests/e2e/admin-kit.spec.ts": 54,
 			"tests/e2e/admin-layout.spec.ts": 34,
@@ -48,7 +53,12 @@
 			"tests/e2e/workshop.spec.ts": 10
 		},
 		"chromium-phone": {
-			"tests/e2e/3d.spec.ts": 297,
+			"tests/e2e/3d-camera.spec.ts": 63,
+			"tests/e2e/3d-drawing.spec.ts": 31,
+			"tests/e2e/3d-fallback.spec.ts": 36,
+			"tests/e2e/3d-look.spec.ts": 52,
+			"tests/e2e/3d-page.spec.ts": 83,
+			"tests/e2e/3d-tricks.spec.ts": 31,
 			"tests/e2e/admin-header.spec.ts": 30,
 			"tests/e2e/admin-kit.spec.ts": 52,
 			"tests/e2e/admin-layout.spec.ts": 10,
@@ -83,7 +93,12 @@
 			"tests/e2e/smoke.spec.ts": 8
 		},
 		"firefox-desktop": {
-			"tests/e2e/3d.spec.ts": 89,
+			"tests/e2e/3d-camera.spec.ts": 19,
+			"tests/e2e/3d-drawing.spec.ts": 9,
+			"tests/e2e/3d-fallback.spec.ts": 11,
+			"tests/e2e/3d-look.spec.ts": 16,
+			"tests/e2e/3d-page.spec.ts": 25,
+			"tests/e2e/3d-tricks.spec.ts": 9,
 			"tests/e2e/admin-header.spec.ts": 47,
 			"tests/e2e/admin-kit.spec.ts": 80,
 			"tests/e2e/admin-layout.spec.ts": 12,
@@ -111,7 +126,12 @@
 			"tests/e2e/workshop.spec.ts": 10
 		},
 		"firefox-phone": {
-			"tests/e2e/3d.spec.ts": 64,
+			"tests/e2e/3d-camera.spec.ts": 13,
+			"tests/e2e/3d-drawing.spec.ts": 7,
+			"tests/e2e/3d-fallback.spec.ts": 8,
+			"tests/e2e/3d-look.spec.ts": 11,
+			"tests/e2e/3d-page.spec.ts": 18,
+			"tests/e2e/3d-tricks.spec.ts": 7,
 			"tests/e2e/admin-header.spec.ts": 34,
 			"tests/e2e/admin-kit.spec.ts": 59,
 			"tests/e2e/admin-layout.spec.ts": 9,
@@ -146,7 +166,12 @@
 			"tests/e2e/smoke.spec.ts": 10
 		},
 		"fr-ca": {
-			"tests/e2e/3d.spec.ts": 281,
+			"tests/e2e/3d-camera.spec.ts": 59,
+			"tests/e2e/3d-drawing.spec.ts": 30,
+			"tests/e2e/3d-fallback.spec.ts": 35,
+			"tests/e2e/3d-look.spec.ts": 49,
+			"tests/e2e/3d-page.spec.ts": 79,
+			"tests/e2e/3d-tricks.spec.ts": 30,
 			"tests/e2e/admin-header.spec.ts": 35,
 			"tests/e2e/admin-kit.spec.ts": 57,
 			"tests/e2e/admin-layout.spec.ts": 11,
@@ -174,7 +199,12 @@
 			"tests/e2e/workshop.spec.ts": 7
 		},
 		"no-js": {
-			"tests/e2e/3d.spec.ts": 1,
+			"tests/e2e/3d-camera.spec.ts": 1,
+			"tests/e2e/3d-drawing.spec.ts": 1,
+			"tests/e2e/3d-fallback.spec.ts": 1,
+			"tests/e2e/3d-look.spec.ts": 1,
+			"tests/e2e/3d-page.spec.ts": 1,
+			"tests/e2e/3d-tricks.spec.ts": 1,
 			"tests/e2e/admin-header.spec.ts": 11,
 			"tests/e2e/admin-kit.spec.ts": 14,
 			"tests/e2e/admin-layout.spec.ts": 8,
@@ -202,7 +232,12 @@
 			"tests/e2e/workshop.spec.ts": 1
 		},
 		"rtl": {
-			"tests/e2e/3d.spec.ts": 275,
+			"tests/e2e/3d-camera.spec.ts": 58,
+			"tests/e2e/3d-drawing.spec.ts": 29,
+			"tests/e2e/3d-fallback.spec.ts": 34,
+			"tests/e2e/3d-look.spec.ts": 48,
+			"tests/e2e/3d-page.spec.ts": 77,
+			"tests/e2e/3d-tricks.spec.ts": 29,
 			"tests/e2e/admin-header.spec.ts": 35,
 			"tests/e2e/admin-kit.spec.ts": 41,
 			"tests/e2e/admin-layout.spec.ts": 11,
@@ -230,7 +265,12 @@
 			"tests/e2e/workshop.spec.ts": 7
 		},
 		"webkit-desktop": {
-			"tests/e2e/3d.spec.ts": 186,
+			"tests/e2e/3d-camera.spec.ts": 39,
+			"tests/e2e/3d-drawing.spec.ts": 20,
+			"tests/e2e/3d-fallback.spec.ts": 23,
+			"tests/e2e/3d-look.spec.ts": 33,
+			"tests/e2e/3d-page.spec.ts": 52,
+			"tests/e2e/3d-tricks.spec.ts": 20,
 			"tests/e2e/admin-header.spec.ts": 27,
 			"tests/e2e/admin-kit.spec.ts": 60,
 			"tests/e2e/admin-layout.spec.ts": 8,
@@ -258,7 +298,12 @@
 			"tests/e2e/workshop.spec.ts": 10
 		},
 		"webkit-phone": {
-			"tests/e2e/3d.spec.ts": 275,
+			"tests/e2e/3d-camera.spec.ts": 58,
+			"tests/e2e/3d-drawing.spec.ts": 29,
+			"tests/e2e/3d-fallback.spec.ts": 34,
+			"tests/e2e/3d-look.spec.ts": 48,
+			"tests/e2e/3d-page.spec.ts": 77,
+			"tests/e2e/3d-tricks.spec.ts": 29,
 			"tests/e2e/admin-header.spec.ts": 34,
 			"tests/e2e/admin-kit.spec.ts": 66,
 			"tests/e2e/admin-layout.spec.ts": 13,

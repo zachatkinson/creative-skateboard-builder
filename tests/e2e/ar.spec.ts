@@ -7,49 +7,15 @@
  * test alone (D-1040). WebXR is driven by a hand-written `navigator.xr` (D-914). The device pass on an iPhone and an
  * Android phone covers what no engine here can (D-1031).
  */
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import type { Browser, BrowserContextOptions, Route } from '@playwright/test';
 import { probing, still } from './support/probe';
 import { expect, test, Locator, Page, SITE } from './support/test';
+import { build, fixture } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
 import { immersive, recorded, session } from './support/xr';
-
-interface Fixture {
-	page: string;
-	parts: Record< string, number >;
-	three: { kit: number; page: string; quiet: string };
-}
-
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
-
-/**
- * A 3D kit's page with a deck, trucks and wheels picked, on the wheels' step.
- *
- * @param page The kit's page.
- */
-const build = ( page: string ): string => {
-	const url = new URL( page );
-	const { parts } = fixture();
-	for ( const [ slot, sku ] of [
-		[ 'deck', 'builder-test-deck-8-0' ],
-		[ 'trucks', 'builder-test-trucks-139' ],
-		[ 'wheels', 'builder-test-wheels-52' ],
-	] as const ) {
-		url.searchParams.set( `cbuild[${ slot }]`, String( parts[ sku ] ) );
-	}
-	url.searchParams.set( 'cbuild[step]', 'wheels' );
-	return url.toString();
-};
 
 /**
  * Tell the page its anchors support `rel="ar"`, as Safari on an iPhone does, and count the models made and the

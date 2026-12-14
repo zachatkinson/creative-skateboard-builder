@@ -533,7 +533,7 @@ Not measured here: Lighthouse on the builder page, and the route with Redis. Mil
 | `build/builder/view.js`, the store, Brotli 11 | 10,022 B (7,760 B in 1.2.0) | 15,360 B |
 | The styles, and their RTL twin, Brotli 11 | 7,823 B and 7,828 B | 10,240 B |
 
-The chunk is held to its budget with gzip, as a server without Brotli sends it; the Brotli budgets of the store and the styles do not move. It loads only on the press of View in 3D: before it, the page with the 3D view on fetches the same files at the same sizes as with it off, three.js not among them, and its HTML is larger only by the view's elements and the scene, under 6 kB (D-498; `3d.spec.ts`, "with 3D on, the page before the press is the page with it off", and "opens only on the press: its script and nothing else of it loads before"). Once open, the view draws a frame only when something changes, none off the screen or with the tab hidden (D-492; `3d.spec.ts`, "draws nothing over 5 s left alone").
+The chunk is held to its budget with gzip, as a server without Brotli sends it; the Brotli budgets of the store and the styles do not move. It loads only on the press of View in 3D: before it, the page with the 3D view on fetches the same files at the same sizes as with it off, three.js not among them, and its HTML is larger only by the view's elements and the scene, under 6 kB (D-498; `3d-page.spec.ts`, "with 3D on, the page before the press is the page with it off", and `3d-drawing.spec.ts`, "opens only on the press: its script and nothing else of it loads before"). Once open, the view draws a frame only when something changes, none off the screen or with the tab hidden (D-492; `3d-drawing.spec.ts`, "draws nothing over 5 s left alone").
 
 ## v1.5.0
 

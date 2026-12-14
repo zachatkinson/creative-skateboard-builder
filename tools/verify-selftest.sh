@@ -28,9 +28,9 @@ printf '%s\n' '{
 		"assets/src/builder/ar-view.ts": { "tests/e2e/ar.spec.ts": "whole" },
 		"assets/src/builder/nav.ts": { "tests/e2e/builder.spec.ts": [ "Steps > picks a deck" ] },
 		"assets/src/builder/qr-dialog.ts": { "tests/e2e/ar.spec.ts": "whole" },
-		"assets/src/builder/three-view.ts": { "tests/e2e/3d.spec.ts": "whole" },
+		"assets/src/builder/three-view.ts": { "tests/e2e/3d-drawing.spec.ts": "whole" },
 		"assets/src/builder/three/ar/webxr.ts": { "tests/e2e/ar.spec.ts": "whole" },
-		"assets/src/builder/three/stage.ts": { "tests/e2e/3d.spec.ts": "whole" }
+		"assets/src/builder/three/stage.ts": { "tests/e2e/3d-drawing.spec.ts": "whole" }
 	}
 }' > "$CBUILD_BROWSER_MAP"
 

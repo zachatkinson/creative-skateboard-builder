@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { axe } from './support/axe';
 import { expect, test, Page } from './support/test';
+import { build, fixture, withoutWebGL } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
 
 /**
@@ -13,39 +12,6 @@ import { drawsWebGL } from './support/webgl';
  * its place once the page is idle. The tests hold the page's idle callback until the page is measured, then let it
  * run, so what moved as the view opened is read whatever the engine's timing.
  */
-
-interface Fixture {
-	page: string;
-	parts: Record< string, number >;
-	three: { page: string; first: string };
-}
-
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
-
-/**
- * A page's address with a build on the wheels step: a deck, trucks and wheels picked, so the scene has each part.
- *
- * @param page The page's address.
- */
-const build = ( page: string ): string => {
-	const url = new URL( page );
-	const { parts } = fixture();
-	for ( const [ slot, sku ] of [
-		[ 'deck', 'builder-test-deck-8-0' ],
-		[ 'trucks', 'builder-test-trucks-139' ],
-		[ 'wheels', 'builder-test-wheels-52' ],
-	] as const ) {
-		url.searchParams.set( `cbuild[${ slot }]`, String( parts[ sku ] ) );
-	}
-	url.searchParams.set( 'cbuild[step]', 'wheels' );
-	return url.toString();
-};
 
 /**
  * Hold the page's idle callbacks until `cbuildIdle()` runs them, and count the layout shifts where the engine reports
@@ -245,22 +211,7 @@ test.describe( 'Board view (1.5.0)', () => {
 	test( 'the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on', async ( {
 		page,
 	} ) => {
-		await page.addInitScript( () => {
-			const made = HTMLCanvasElement.prototype.getContext;
-			HTMLCanvasElement.prototype.getContext = function (
-				this: HTMLCanvasElement,
-				kind: string,
-				...rest: unknown[]
-			) {
-				return kind.startsWith( 'webgl' )
-					? null
-					: ( made as ( ...a: unknown[] ) => unknown ).call(
-							this,
-							kind,
-							...rest
-						);
-			} as typeof made;
-		} );
+		await withoutWebGL( page );
 		await page.goto( build( fixture().three.first ) );
 		await expect( page.locator( '.cbuild-3d__failed' ) ).toHaveText(
 			"The 3D view can't be shown here, so the board is drawn flat."
