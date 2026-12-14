@@ -74,14 +74,7 @@ final class GraphicPayBack {
 			return PayBackRefusal::Missing;
 		}
 		// Under the line's hold, so a double press records the refund once.
-		if ( ! $this->locks->lock( $order, $item, $this->clock->now()->getTimestamp() ) ) {
-			return PayBackRefusal::Busy;
-		}
-		try {
-			return $this->marked( $order, $item, $by, $note, $failed );
-		} finally {
-			$this->locks->unlock( $order, $item );
-		}
+		return ReviewHold::during( $this->locks, $this->clock, $order, $item, fn (): ?PayBackRefusal => $this->marked( $order, $item, $by, $note, $failed ), PayBackRefusal::Busy );
 	}
 
 	/**

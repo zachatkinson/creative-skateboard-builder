@@ -1967,6 +1967,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3331 · A positive ID is read by PostId alone, and its sweep reads all of src/ · 2026-12-14](#d-3331--a-positive-id-is-read-by-postid-alone-and-its-sweep-reads-all-of-src--2026-12-14)
 - [D-3332 · A line's print job is queued in one place · 2026-12-14](#d-3332--a-lines-print-job-is-queued-in-one-place--2026-12-14)
 - [D-3333 · A refusal's effects are LineRefusal's, and GraphicApproval decides · 2026-12-14](#d-3333--a-refusals-effects-are-linerefusals-and-graphicapproval-decides--2026-12-14)
+- [D-3334 · A line's hold is taken in one place · 2026-12-14](#d-3334--a-lines-hold-is-taken-in-one-place--2026-12-14)
 
 ## The decisions
 
@@ -27450,5 +27451,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new `Service\LineRefusal::carry( $order, $item, Review $refused, $byHand, $failed )` carries the effects out in that order, reading whether the order was paid and whether the refund goes by hand from the refusal itself. `GraphicApproval::refused()`, under the hold, builds it from its own collaborators and returns what it says; its constructor, `withStock()` and the container are unchanged, as the class is 1.10.0's (D-1351, D-1352). Lane F changes the refusal's words in the same class; this change keeps to `refused()`'s body after the decision and one docblock line.
 
 **Tests.** `LineRefusalTest`, without the approval: a paid line refunded, then kept, restocked and let go; one paid back by hand noted and not refunded; one not paid refunded nothing; a refund that fails keeps nothing. Red before: "Class "…\Service\LineRefusal" not found". Break: the refusal kept before the refund: "the line still waits. Failed asserting that two variables reference the same object.". `GraphicApprovalTest` and `GraphicReviewTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3334 · A line's hold is taken in one place · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-6 (minor). `GraphicPayBack::mark()` restated `GraphicApproval::held()`: take the line's lock at the clock's time, answer Busy where another request has it, and let go in a `finally`. Only the Busy case differed.
+
+**Decision.** A new `Service\ReviewHold::during( ReviewLocks, Clock, $order, $item, Closure $work, $busy )`, generic in the answer, is the one home; the approval's two decisions and the mark call it, and `GraphicApproval`'s private `held()` goes. A class of its own, as `GraphicApproval` is 1.10.0's (D-1351).
+
+**Tests.** `ReviewHoldTest`: the work runs held and the hold is let go after, even when it throws; a line another request holds is Busy and the work never runs; and no other service takes a line's hold. Red before: "Class "…\Service\ReviewHold" not found", and "+ 0 => 'GraphicApproval.php', + 1 => 'GraphicPayBack.php'". Break: the `finally` taken out: "let go after a failure. Failed asserting that two arrays are identical.". `GraphicApprovalTest`, `GraphicPayBackTest` and `GraphicReviewTest` pass unchanged.
 
 **Status:** Accepted.
