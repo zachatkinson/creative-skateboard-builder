@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -52,14 +53,14 @@ final class PostIdTest extends TestCase {
 		self::assertSame( $id, PostId::of( $value ) );
 	}
 
-	public function test_the_service_the_check_and_the_kit_type_write_no_copy_of_it(): void {
-		$copies = array();
-		foreach ( array( 'Service/BuildCheck.php', 'Admin/Check/Offer.php', 'Support/KitType.php' ) as $file ) {
-			if ( 1 === preg_match( '/\\[1-9\\]\\[0-9\\]\\{0,1[78]\\}|PositiveId::/', (string) file_get_contents( __DIR__ . '/../../../../src/' . $file ) ) ) {
-				$copies[] = $file;
-			}
-		}
-		self::assertSame( array(), $copies, 'COH-3, COH-10: Domain\\Kit\\PostId::of()' );
+	public function test_no_file_but_the_rule_writes_a_copy_of_it(): void {
+		// Every file of src/ but the rule's own, read by SourceCode, where a hand list of three was (the 1.11.0 release
+		// audit's ALL-K3-12).
+		// Each other file that writes the pattern does another job, named: a sent 0 is a slot left empty in the build's
+		// link; the state route's path is a pattern WordPress matches; PackMeta cannot reach the domain, and PackMetaTest
+		// holds it equal.
+		$copies = array_values( array_diff( SourceCode::matching( '/\\[1-9\\]\\[0-9\\]\\{0,1[78]\\}|PositiveId::/' ), array( 'Domain/Kit/PostId.php' ) ) );
+		self::assertSame( array( 'Front/BuildLink.php', 'Rest/StateRoute.php', 'Support/PackMeta.php' ), $copies, 'COH-3, COH-10: Domain\\Kit\\PostId::of()' );
 		self::assertFileDoesNotExist( __DIR__ . '/../../../../src/Support/PositiveId.php', 'the rule\'s copy in Support, which no service could reach' );
 	}
 }
