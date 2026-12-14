@@ -38,6 +38,7 @@ hook() { # runs this checkout's hook on what is staged in the worktree; echoes i
 	# Copied each time: a reset puts the worktree's own copy back to the commit's.
 	cp "$here/.githooks/pre-commit" "$tree/.githooks/pre-commit"
 	cp "$here/tools/gates.sh" "$tree/tools/gates.sh"
+	cp "$here/tools/js-scope.sh" "$tree/tools/js-scope.sh"
 	set +e
 	( cd "$tree" && unset CBUILD_PRE_COMMIT_READERS && bash .githooks/pre-commit ) > "$tree.out" 2>&1
 	echo $?

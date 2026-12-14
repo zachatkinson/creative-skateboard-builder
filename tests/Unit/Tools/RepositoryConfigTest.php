@@ -71,6 +71,19 @@ final class RepositoryConfigTest extends TestCase {
 	}
 
 	/**
+	 * ALL-I-11 (D-3355): the branch report and the floor run one list of the domain's tests. domain-branches.sh wrote
+	 * its own flags, which had drifted from coverage.sh's.
+	 */
+	public function test_the_domains_branch_report_runs_the_floors_own_tests(): void {
+		foreach ( array( 'tools/coverage.sh', 'tools/domain-branches.sh' ) as $script ) {
+			$code = (string) file_get_contents( self::ROOT . $script );
+			self::assertStringContainsString( 'source tools/domain-phpunit.sh', $code, $script );
+			self::assertStringContainsString( '"${domain_phpunit[@]}"', $code, $script );
+			self::assertStringNotContainsString( 'phpunit-domain.xml.dist', $code, $script );
+		}
+	}
+
+	/**
 	 * ALL-I-14: a pull request is asked for its changelog, as CLAUDE.md's step 4 and D-464 ask of each milestone's.
 	 */
 	public function test_the_pull_request_template_asks_for_the_changelog(): void {
