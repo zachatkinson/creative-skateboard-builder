@@ -47,5 +47,7 @@ final class OneReaderTest extends TestCase {
 		yield 'a line\'s build' => array( '/Build::read\(\s*is_array\(/', array( 'src/Cart', 'src/Hooks' ), 'src/Cart/LineRoles.php' );
 		yield 'the form\'s build' => array( '/\$_POST\[\s*(CartHooks|self)::REQUEST/', array( 'src' ), 'src/Cart/PostedBuild.php' );
 		yield 'the shop\'s session' => array( '/initialize_session\(/', array( 'src' ), 'src/Adapter/ShopSession.php' );
+		// The 1.11.0 audit's ALL-E-2 (D-3403): what is left of a line to refund is added up in LineRefund::owed() alone.
+		yield 'what is left of a line to refund' => array( '/array_sum\(\s*\$left\s*\)/', array( 'src' ), 'src/Adapter/LineRefund.php' );
 	}
 }

@@ -1958,6 +1958,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14](#d-3282--a-first-decks-answer-is-checked-on-every-engine-by-where-the-themes-footer-stands--2026-12-14)
 - [D-3400 · A link made from another is built in one place, BuildLink::with(), which leaves the request's own fields behind · 2026-12-14](#d-3400--a-link-made-from-another-is-built-in-one-place-buildlinkwith-which-leaves-the-requests-own-fields-behind--2026-12-14)
 - [D-3402 · The upload's sentence after the status, and the specs command's summaries, are joined as the language joins sentences · 2026-12-14](#d-3402--the-uploads-sentence-after-the-status-and-the-specs-commands-summaries-are-joined-as-the-language-joins-sentences--2026-12-14)
+- [D-3403 · What is left of a line to refund is added up in LineRefund::owed() alone · 2026-12-14](#d-3403--what-is-left-of-a-line-to-refund-is-added-up-in-linerefundowed-alone--2026-12-14)
 
 ## The decisions
 
@@ -27367,5 +27368,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** Both go through `ListWords::sentencesOf()`. The upload's sentence stands alone where the status is empty, as before. The gate also refuses a space written beside a `…Words::` call, and an `implode(` whose `' '` separator is on the next line, outside the domain.
 
 **Tests.** `UploadLinkTest::test_the_status_and_the_uploads_sentence_are_joined_as_the_language_joins_two_sentences`, with `%1$s %2$s` translated as `%1$s%2$s`. Red before: "-'Deck picked.This deck takes your own graphic: upload it under the list of decks.' +'Deck picked. This deck takes…'" at `UploadLinkTest.php:126`. `JoinedSentencesTest` red before: `src/Cli/SpecsCommand.php:161`, `:183` and `src/Front/BuilderView/UploadLink.php:75`.
+
+**Status:** Accepted.
+
+### D-3403 · What is left of a line to refund is added up in LineRefund::owed() alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-E-2. The rule "anything of the line left to refund", its total plus its tax left at each rate, compared with 0, was written in four places: `LineRefund::make()`, `WooLineRefunds::byHand()` and `::refund()`, and `WooPaidBackLines::settled()`. A copy that drifted would offer staff "paid back by hand" for a line the refund then treats as settled, or the reverse.
+
+**Decision.** `LineRefund::owed()` returns the sum, and the four callers compare it with 0. `LineRefund` is new in 1.11.0, so a static member may still be added to it (D-1351). `make()` still reads `left()` for the refund's own line items.
+
+**Tests.** `OneReaderTest`'s new case, "what is left of a line to refund": `array_sum( $left )` in `src/Adapter/LineRefund.php` alone. Red before: "+'src/Adapter/WooLineRefunds.php', +'src/Adapter/WooPaidBackLines.php'" at `OneReaderTest.php:40`. The refusals' and the paid-back marks' integration tests (`GraphicReviewTest`, `ReviewAdaptersTest`) hold the behaviour.
 
 **Status:** Accepted.
