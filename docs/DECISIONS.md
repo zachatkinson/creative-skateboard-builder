@@ -1940,6 +1940,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3275 · The graphic editor is a grid at the builder's weight, so its held room is its height on Storefront too · 2026-12-14](#d-3275--the-graphic-editor-is-a-grid-at-the-builders-weight-so-its-held-room-is-its-height-on-storefront-too--2026-12-14)
 - [D-3276 · A JPEG kept at its own quality may be a few hundred bytes larger than the one sent · 2026-12-14](#d-3276--a-jpeg-kept-at-its-own-quality-may-be-a-few-hundred-bytes-larger-than-the-one-sent--2026-12-14)
 - [D-3277 · A visual shot waits for the fonts after the page is laid out at its full height, and again while a face loads · 2026-12-14](#d-3277--a-visual-shot-waits-for-the-fonts-after-the-page-is-laid-out-at-its-full-height-and-again-while-a-face-loads--2026-12-14)
+- [D-3278 · The integration tests' eleven minors from the 1.10.0 audit, ALL-P-1 to ALL-P-11 · 2026-12-14](#d-3278--the-integration-tests-eleven-minors-from-the-1100-audit-all-p-1-to-all-p-11--2026-12-14)
 
 ## The decisions
 
@@ -27106,5 +27107,29 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `still()` reads the page's layout and lets two frames be drawn before it awaits `document.fonts.ready`, and does it again while `document.fonts.status` is still `loading`. A face the grown page needs has then been asked for before the wait. No timeout is raised and no baseline changes.
 
 **Tests.** A flake, with no red on demand: on a quiet lane every face Storefront dark's start uses was loaded at the first `ready` (probe, 14 December). The whole visual set, `bash tools/lane.sh 1 bash tools/visual.sh` on a freshly reset site, 38 of 38 passed with the change.
+
+**Status:** Accepted.
+
+### D-3278 · The integration tests' eleven minors from the 1.10.0 audit, ALL-P-1 to ALL-P-11 · 2026-12-14
+
+**Context.** #329: the 1.10.0 release audit left ALL-P's minors open (`docs/AUDIT-1.10.0.md`, dimension 9; the findings in the audit's ALL-P report). Each is a test that could pass with nothing checked, or leaves something behind.
+
+**Decision.**
+
+- **P-1.** `BuilderPageTest`'s markup check reads the render that lists the deck, and holds its name there, tags stripped and escaped (`Deck 8.0 &amp; co`). It read the first render, which lists no deck. Break: the earlier render's markup, "and is in this render, the one that lists the deck".
+- **P-2.** `CartAddTest`'s deck-price loop and `CartShowTest`'s blocks loop count the lines they check and assert one. Break: no line matched, "the kit's line was found … Failed asserting that 0 is identical to 1".
+- **P-3.** The Security (D-217) docblock moved onto `CompareBuildsTest::test_another_customers_builds_are_never_compared`.
+- **P-4.** `CompareBuildsTest`: three builds with the same picks, counted after one warm-up count, take exactly the queries two do (`assertSame`, where two more were allowed). The warm-up is there because the first count after a flush also pays for what the site makes again on its first read, the term counts' transient among them (D-3070): 44 against 39 without it. `OfferTest`: ten parts and thirty others, each from a cold cache, take the same queries, beside the existing bound of under 20.
+- **P-5.** `GripRenditionsTest`'s due time is bounded by the clock read before and after the update, with no tolerance, where a 5 s window read after it could fail on a loaded lane. The other `time()` calls the finding names are inputs to Action Scheduler, which stamps and compares with its own real clock, so a `FakeClock` cannot stand in for them and no window is involved.
+- **P-6.** A helper, `Tests\Support\InFrench` (`during()` and `listed()`), puts the switcher, the locale and the language list back in `finally`, where the tests' own French comes by a filter; `PluginFrench` stays for the plugin's catalogue. `OrderEmailTest`, `OrderTest` and `ShareCardTest` use it. `StateRouteTest`, whose three French tests leave the switch to the request, puts back the switcher it found in its tear-down.
+- **P-7.** `CliTest::test_reindex_reads_every_part_now_or_queues_it` no longer runs on real tables, as it makes and drops none; its writes roll back.
+- **P-8.** `InstallHooksTest`'s dropped specs table is put back in a `finally`, with the query filter and error suppression taken off, then asserted.
+- **P-9.** `LayerColumnTest` deletes the files it moved into an older month's folder in its tear-down.
+- **P-10.** `OrderEmailTest` makes the mailer again with `freshMailer()`.
+- **P-11.** `KitProductTest` names the kit's documents by `Options::kitDocuments()` (seven) where its words said four, and holds the keys read to them.
+
+**Found done at the tip.** ALL-M-15: both visual moments already wait through `drawn()` (D-2792). #322: both tests pass under Redis (`bash tools/lane.sh 1 bash tools/integration-object-cache.sh --filter 'LaneResetTest|SavedBuildsPageTest'`, 33 tests, 14 December), fixed by D-3070 in 1.10.0; the issue was left open.
+
+**Tests.** The fourteen classes touched, 254 tests, pass on lane 1.
 
 **Status:** Accepted.

@@ -14,3 +14,4 @@
 - The "Reasons to refuse a graphic" setting lists the plugin's three reasons an empty field keeps, in quotation marks to copy, and shows them in the empty field, one a line; a reason typed there takes the place of all three, and its note now says so (Cowork's 1.10.0 review, #353, D-3274).
 - On Storefront the graphic editor is laid out as on every other theme, a grid with its gap, where the theme's reset of `section` made it a block; the room kept for it from a deck's press was 14 px taller than the editor the answer drew, so the theme's footer rose under the screen as the answer came (walk3, #335, D-3275).
 - The visual snapshots wait for every font face the page asks for once it is laid out at its full height, where a face first asked for then could be missing from the shot (#317, D-3277).
+- Eleven integration tests from the 1.10.0 audit's minors check what they name, leave nothing behind and put the language switcher back, through one helper (#329, D-3278).

@@ -58,6 +58,17 @@ final class OfferTest extends IntegrationTestCase {
 		self::assertSame( array( 'offered' => 40, 'left' => 0 ), $done );
 		self::assertSame( array_map( 'intval', $ids ), $asked, 'each part the manager may edit, in the order picked' );
 		self::assertLessThan( 20, $took, 'the parts and their products read together, not a query a part' );
+		// The 1.10.0 audit's ALL-P-4 (D-3278): under 20 let a query a part back in up to 19 parts. Ten parts and thirty
+		// others, each from a cold cache, take the same queries.
+		$count = static function ( array $some ) use ( $kept ): int {
+			wp_cache_flush();
+			$before = get_num_queries();
+			( new Offer( $kept ) )->picked( $some );
+			return get_num_queries() - $before;
+		};
+		$ten    = $count( array_slice( $ids, 0, 10 ) );
+		$thirty = $count( array_slice( $ids, 10 ) );
+		self::assertSame( $ten, $thirty, sprintf( '%d queries for ten parts, %d for thirty', $ten, $thirty ) );
 
 		$asked = array();
 		self::assertSame( array( 'offered' => 0, 'left' => 0 ), ( new Offer( $kept ) )->picked( array( $ids[0] . "\n", ' ' . $ids[1], '0', 'x' ) ), 'an ID with anything after its last digit is no part (S2-14)' );

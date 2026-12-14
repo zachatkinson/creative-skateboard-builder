@@ -23,7 +23,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
-use WP_Locale_Switcher;
+use CreativeBranding\SkateboardBuilder\Tests\Support\InFrench;
 
 /**
  * Spec, SEO: "A build link's page carries Open Graph and X card tags with the build's composed picture, its name and
@@ -238,7 +238,6 @@ final class ShareCardTest extends CartTestCase {
 	}
 
 	public function test_the_cards_name_and_total_are_in_the_pages_language(): void {
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
 		$french = array(
 			'%1$s complete: %2$s' => 'Planche complète de %1$s : %2$s',
 			'Total: %s'           => 'Total : %s',
@@ -249,11 +248,7 @@ final class ShareCardTest extends CartTestCase {
 			10,
 			2
 		);
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		$tags = $this->head( array_map( 'strval', $this->picks() ) );
-		restore_previous_locale();
+		$tags = InFrench::during( fn() => $this->head( array_map( 'strval', $this->picks() ) ) );
 		self::assertStringStartsWith( 'Planche complète de 8.5″ : ', $tags['og:title'][0], 'the name from the pattern in the page\'s language' );
 		self::assertSame( array( 'Total : $183.00' ), $tags['og:description'] );
 	}

@@ -286,29 +286,27 @@ final class CliTest extends IntegrationTestCase {
 	}
 
 	public function test_reindex_reads_every_part_now_or_queues_it(): void {
-		$this->withRealTables(
-			function (): void {
-				$decks = array();
-				for ( $at = 0; $at < 3; $at++ ) {
-					$decks[] = self::deck( 'RX-' . $at, '8.0000' )->get_id();
-				}
-				$index = $this->service( SpecIndex::class );
-				$index->forget( ...$decks );
-				$reindex = $this->service( ReindexCommand::class );
+		// The 1.10.0 audit's ALL-P-7 (D-3278): no table is made or dropped here, so the test's writes roll back as
+		// every other's do, where real tables committed them.
+		$decks = array();
+		for ( $at = 0; $at < 3; $at++ ) {
+			$decks[] = self::deck( 'RX-' . $at, '8.0000' )->get_id();
+		}
+		$index = $this->service( SpecIndex::class );
+		$index->forget( ...$decks );
+		$reindex = $this->service( ReindexCommand::class );
 
-				$reindex( array(), array( 'background' => true ) );
-				self::assertSame( array( 'success: The reindex is queued. It runs in the background, 100 parts at a time.' ), WP_CLI::$lines );
-				self::assertCount( 1, self::waiting( Options::JOB_REINDEX ) );
-				self::assertSame( array(), $index->specsOf( ...$decks ) );
+		$reindex( array(), array( 'background' => true ) );
+		self::assertSame( array( 'success: The reindex is queued. It runs in the background, 100 parts at a time.' ), WP_CLI::$lines );
+		self::assertCount( 1, self::waiting( Options::JOB_REINDEX ) );
+		self::assertSame( array(), $index->specsOf( ...$decks ) );
 
-				WP_CLI::reset();
-				$reindex( array() );
-				self::assertCount( 1, WP_CLI::$lines );
-				self::assertMatchesRegularExpression( '/^success: [\d,]+ parts read into the index\.$/', WP_CLI::$lines[0] );
-				self::assertCount( 3, $index->specsOf( ...$decks ) );
-				self::assertFalse( $this->service( IndexJobs::class )->state()?->isRunning() );
-			}
-		);
+		WP_CLI::reset();
+		$reindex( array() );
+		self::assertCount( 1, WP_CLI::$lines );
+		self::assertMatchesRegularExpression( '/^success: [\d,]+ parts read into the index\.$/', WP_CLI::$lines[0] );
+		self::assertCount( 3, $index->specsOf( ...$decks ) );
+		self::assertFalse( $this->service( IndexJobs::class )->state()?->isRunning() );
 	}
 
 	public function test_a_batch_that_fails_exits_1_and_is_left_to_the_queue(): void {

@@ -70,7 +70,13 @@ final class StateRouteTest extends IntegrationTestCase {
 	 */
 	private static ?array $schema = null;
 
+	/**
+	 * The locale switcher there before the test, put back after it (the 1.10.0 audit's ALL-P-6, D-3278).
+	 */
+	private ?\WP_Locale_Switcher $switcher = null;
+
 	public function set_up(): void {
+		$this->switcher = $GLOBALS['wp_locale_switcher'] ?? null;
 		parent::set_up();
 		// What keeps each slot's kept parts current (D-116).
 		$this->service( \CreativeBranding\SkateboardBuilder\Hooks\CardHooks::class )->register();
@@ -153,8 +159,7 @@ final class StateRouteTest extends IntegrationTestCase {
 	public function tear_down(): void {
 		unset( $_SERVER['REMOTE_ADDR'] );
 		remove_all_filters( 'get_available_languages' );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
+		$GLOBALS['wp_locale_switcher'] = $this->switcher;
 		parent::tear_down();
 	}
 
