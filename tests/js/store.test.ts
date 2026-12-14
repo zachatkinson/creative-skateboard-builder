@@ -2984,6 +2984,26 @@ describe( 'keeping focus clear of the phone bar', () => {
 				} ) as DOMRect;
 			reveal( { target: below } as unknown as FocusEvent );
 			expect( scrolled, 'a control partly seen' ).toEqual( [] );
+			// The edges: a box that ends where the screen starts, or starts where it ends, has no pixel on it; a
+			// box with a height and no width still has a place.
+			for ( const [ top, bottom, width ] of [
+				[ -44, 0, 320 ],
+				[ 180, 224, 320 ],
+				[ 600, 644, 0 ],
+			] as const ) {
+				( { below, scrolled } = page( -1 ) );
+				below.getBoundingClientRect = () =>
+					( { top, bottom, width, height: bottom - top } ) as DOMRect;
+				reveal( { target: below } as unknown as FocusEvent );
+				expect( scrolled, `${ top } to ${ bottom }` ).toEqual( [
+					'{"block":"nearest"}',
+				] );
+			}
+			// A control off the screen that is not the builder's is left to its own page.
+			( { below, scrolled } = page( -1 ) );
+			document.body.append( below );
+			reveal( { target: below } as unknown as FocusEvent );
+			expect( scrolled, 'outside the builder' ).toEqual( [] );
 		} finally {
 			if ( height ) {
 				Object.defineProperty( window, 'innerHeight', height );
