@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

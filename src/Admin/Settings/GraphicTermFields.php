@@ -12,8 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

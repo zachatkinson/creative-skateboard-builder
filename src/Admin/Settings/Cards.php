@@ -30,28 +30,28 @@ final class Cards {
 	 *
 	 * @since 1.7.0
 	 */
-	public const SPECS = 'specs';
+	public const string SPECS = 'specs';
 
 	/**
 	 * Builds: what every build is sold on.
 	 *
 	 * @since 1.7.0
 	 */
-	public const PRICING = 'pricing';
+	public const string PRICING = 'pricing';
 
 	/**
 	 * New kits: what a new kit's assembly starts from.
 	 *
 	 * @since 1.7.0
 	 */
-	public const KITS = 'kits';
+	public const string KITS = 'kits';
 
 	/**
 	 * Advanced: visitor requests.
 	 *
 	 * @since 1.7.0
 	 */
-	public const REQUESTS = 'requests';
+	public const string REQUESTS = 'requests';
 
 
 	/**

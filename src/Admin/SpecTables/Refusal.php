@@ -12,9 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Service\TableDraft;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

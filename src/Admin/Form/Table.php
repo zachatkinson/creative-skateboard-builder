@@ -35,12 +35,12 @@ final class Table {
 	/**
 	 * The most rows a table carries to the script. The server's own table may list fewer.
 	 */
-	public const ROWS_LIMIT = 5000;
+	public const int ROWS_LIMIT = 5000;
 
 	/**
 	 * The rows a page shows, unless the screen says otherwise.
 	 */
-	private const PER_PAGE = 20;
+	private const int PER_PAGE = 20;
 
 	/**
 	 * The rows, each its id and a value by column id.

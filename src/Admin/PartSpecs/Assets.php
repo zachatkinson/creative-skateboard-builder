@@ -36,18 +36,18 @@ final class Assets {
 	 *
 	 * @since 1.7.0
 	 */
-	public const KIT = 'part-specs-form';
+	public const string KIT = 'part-specs-form';
 
 	/**
 	 * The panel's script's handle and where it is built.
 	 */
-	private const SCRIPT = 'cbuild-part-specs';
-	private const BUILT  = 'build/admin/part-specs';
+	private const string SCRIPT = 'cbuild-part-specs';
+	private const string BUILT  = 'build/admin/part-specs';
 
 	/**
 	 * The panel's style handle, the plugin's own (D-450).
 	 */
-	private const STYLE = 'cbuild-part-specs';
+	private const string STYLE = 'cbuild-part-specs';
 
 	/**
 	 * Load the style, and the script where it was built.

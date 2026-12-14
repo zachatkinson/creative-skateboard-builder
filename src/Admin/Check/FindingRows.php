@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
-use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {

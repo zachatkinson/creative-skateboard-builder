@@ -13,9 +13,9 @@ use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\FindingParts;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
-use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use CreativeBranding\SkateboardBuilder\Service\SceneOnly;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

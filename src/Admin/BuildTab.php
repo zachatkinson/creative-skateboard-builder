@@ -16,24 +16,24 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fresh;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\HeldDocuments;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\KeptRefusal;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\NamedProducts;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PostedTab;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\NamedProducts;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Save;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Slots;
-use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
-use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
@@ -74,21 +74,21 @@ final class BuildTab {
 	 *
 	 * @since 0.4.0
 	 */
-	public const PANEL = 'cbuild_build';
+	public const string PANEL = 'cbuild_build';
 
 	/**
 	 * The name the tab's fields are sent under.
 	 *
 	 * @since 0.4.0
 	 */
-	public const FIELD = 'cbuild_kit';
+	public const string FIELD = 'cbuild_kit';
 
 	/**
 	 * The panel's last field. PHP keeps the first `max_input_vars` fields of a form and drops the rest with no error,
 	 * and a field that is not sent reads as a choice: a rule off, a slot or a preset gone. A post without this one was
 	 * cut short, and none of it is saved (Claude in Cowork's review of milestone 4, D-122).
 	 */
-	public const END = 'end';
+	public const string END = 'end';
 
 	/**
 	 * The tab's script, built from assets/src/admin/build-tab.ts, runs after these of the product screen's: jQuery UI's
@@ -96,17 +96,17 @@ final class BuildTab {
 	 * WooCommerce's product screen shows the tabs, and the media library's modal chooses a preset's photo (D-252). The
 	 * admin kit loads it, on a kit's screen alone (D-609).
 	 */
-	private const SCRIPT_AFTER = array( 'jquery', 'jquery-ui-sortable', 'wp-a11y', 'wc-enhanced-select', 'wc-admin-product-meta-boxes', 'media-views' );
+	private const array SCRIPT_AFTER = array( 'jquery', 'jquery-ui-sortable', 'wp-a11y', 'wc-enhanced-select', 'wc-admin-product-meta-boxes', 'media-views' );
 
 	/**
 	 * The form's id, which the admin kit's mount carries.
 	 */
-	private const FORM = 'cbuild-kit-build';
+	private const string FORM = 'cbuild-kit-build';
 
 	/**
 	 * The tab's style handle, the plugin's own (D-450).
 	 */
-	private const STYLE = 'cbuild-build-tab';
+	private const string STYLE = 'cbuild-build-tab';
 
 	/**
 	 * The kit's documents as the tab shows them, by name, once sections() has read them.

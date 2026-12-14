@@ -31,7 +31,7 @@ final class Layer {
 	 * The preview's scale: pixels on the screen to the millimetre of the part, so a 32 in deck is drawn 406 pixels long.
 	 * From 0.7.0 to 1.6.0, `PartSpecsPanel::PREVIEW`.
 	 */
-	private const PREVIEW = 0.5;
+	private const float PREVIEW = 0.5;
 
 	/**
 	 * Constructor.

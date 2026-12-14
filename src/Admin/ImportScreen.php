@@ -9,20 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportActions;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -41,30 +41,30 @@ final class ImportScreen {
 	/**
 	 * The forms' nonce action, and the file field's name.
 	 */
-	public const NONCE = 'cbuild_import';
-	public const FILE  = 'cbuild_file';
+	public const string NONCE = 'cbuild_import';
+	public const string FILE  = 'cbuild_file';
 
 	/**
 	 * The most rows of changes, and of problems, the page lists.
 	 */
-	public const SHOWN = 200;
+	public const int SHOWN = 200;
 
 	/**
 	 * The screen's style handle, the plugin's own (D-450).
 	 */
-	private const STYLE = 'cbuild-import';
+	private const string STYLE = 'cbuild-import';
 
 	/**
 	 * The step a waiting import is at, and a running one's, and every other's (D-631).
 	 */
-	public const STEP_CHOOSE = 'choose';
-	public const STEP_CHECK  = 'check';
-	public const STEP_IMPORT = 'import';
+	public const string STEP_CHOOSE = 'choose';
+	public const string STEP_CHECK  = 'check';
+	public const string STEP_IMPORT = 'import';
 
 	/**
 	 * The file field's own part of the form, which the kit shows as the server drew it.
 	 */
-	private const FILE_PART = 'cbuild-file-field';
+	private const string FILE_PART = 'cbuild-file-field';
 
 	/**
 	 * Why the file sent with this request was not read.

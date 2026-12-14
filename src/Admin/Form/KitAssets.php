@@ -31,29 +31,29 @@ final class KitAssets {
 	 *
 	 * @since 1.7.0
 	 */
-	public const STYLE = 'cbuild-admin-kit';
+	public const string STYLE = 'cbuild-admin-kit';
 
 	/**
 	 * The handle of the script every screen shares (D-681). A script's handle, beside the stylesheet's of the same name.
 	 *
 	 * @since 1.7.0
 	 */
-	public const SCRIPT = 'cbuild-admin-kit';
+	public const string SCRIPT = 'cbuild-admin-kit';
 
 	/**
 	 * The kit's stylesheet, which every screen shares.
 	 */
-	private const KIT_STYLE = 'build/admin/kit.css';
+	private const string KIT_STYLE = 'build/admin/kit.css';
 
 	/**
 	 * The script every screen shares, named in full, so the zip's check finds it (tools/build-zip.sh, D-086).
 	 */
-	private const KIT = 'build/admin/kit';
+	private const string KIT = 'build/admin/kit';
 
 	/**
 	 * The screens' builds, each named in full, so the zip's check finds every one (tools/build-zip.sh, D-086).
 	 */
-	private const SCREENS = array(
+	private const array SCREENS = array(
 		'settings'        => 'build/admin/settings',
 		'import'          => 'build/admin/import',
 		'check'           => 'build/admin/check',

@@ -34,7 +34,7 @@ final class Save {
 	/**
 	 * How long a refused section is kept as typed, in seconds: until the screen is next shown, and an hour at most.
 	 */
-	private const KEPT = 3600;
+	private const int KEPT = 3600;
 
 	/**
 	 * Constructor.

@@ -24,25 +24,25 @@ final class NoticeFields {
 	/**
 	 * The rules' section: R1's switch.
 	 */
-	public const RULES = 'r1_on';
+	public const string RULES = 'r1_on';
 
 	/**
 	 * The Assembly section: whether it is chosen at the start.
 	 */
-	public const ASSEMBLY = 'default_on';
+	public const string ASSEMBLY = 'default_on';
 
 	/**
 	 * The Picture section: its layers.
 	 */
-	public const PICTURE = 'layers';
+	public const string PICTURE = 'layers';
 
 	/**
 	 * The Layout section, and the settings': the stage's side.
 	 */
-	public const LAYOUT = 'stage_side';
+	public const string LAYOUT = 'stage_side';
 
 	/**
 	 * The risers' list, which a refused riser is summed up on.
 	 */
-	public const RISERS = 'r3_risers';
+	public const string RISERS = 'r3_risers';
 }

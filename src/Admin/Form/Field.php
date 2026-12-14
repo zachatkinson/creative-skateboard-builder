@@ -30,18 +30,18 @@ final class Field {
 	/**
 	 * The field types DataForm 12.0.1 knows (`FieldTypeName`, D-553).
 	 */
-	public const TYPES = array( 'text', 'integer', 'number', 'datetime', 'date', 'media', 'boolean', 'email', 'password', 'telephone', 'color', 'url', 'array' );
+	public const array TYPES = array( 'text', 'integer', 'number', 'datetime', 'date', 'media', 'boolean', 'email', 'password', 'telephone', 'color', 'url', 'array' );
 
 	/**
 	 * The controls DataForm 12.0.1 registers (`dataform-controls/index.tsx`, D-553).
 	 */
-	public const CONTROLS = array( 'adaptiveSelect', 'array', 'checkbox', 'color', 'combobox', 'datetime', 'date', 'email', 'telephone', 'url', 'integer', 'number', 'password', 'radio', 'select', 'text', 'toggle', 'textarea', 'toggleGroup' );
+	public const array CONTROLS = array( 'adaptiveSelect', 'array', 'checkbox', 'color', 'combobox', 'datetime', 'date', 'email', 'telephone', 'url', 'integer', 'number', 'password', 'radio', 'select', 'text', 'toggle', 'textarea', 'toggleGroup' );
 
 	/**
 	 * The longest help a field or card may carry (M15's principle 4). Held in CI over the plugin's own words and its
 	 * shipped translations (`HelpLengthTest`), not at run time: a translation from elsewhere is drawn whole (D-740).
 	 */
-	public const HELP_LIMIT = 140;
+	public const int HELP_LIMIT = 140;
 
 	/**
 	 * What the field says of itself beyond its id, name, label and type, keyed as the script reads it.

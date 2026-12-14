@@ -9,20 +9,17 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards as KitCards;
-use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
-use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
-use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
-use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
-use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards as KitCards;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ShopChoice;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Controls;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Refused;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\SwitchTermFields;
@@ -31,19 +28,22 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\UploadCap;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
 use WC_Admin_Settings;
 use WC_Settings_Page;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ShopChoice;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -73,7 +73,7 @@ final class SettingsPage extends WC_Settings_Page {
 	/**
 	 * How many blank lines the mapping ends with. More appear after each save, so the form needs no script.
 	 */
-	public const BLANK_LINES = 3;
+	public const int BLANK_LINES = 3;
 
 	/**
 	 * What was sent and refused, to show again; null when nothing was.

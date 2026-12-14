@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartAddress;
-use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartActions;
+use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartAddress;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartForms;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartList;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
@@ -51,12 +51,12 @@ final class SpecTablesScreen {
 	/**
 	 * The forms' nonce action.
 	 */
-	public const NONCE = 'cbuild_spec_tables';
+	public const string NONCE = 'cbuild_spec_tables';
 
 	/**
 	 * The screen's style handle, the plugin's own (D-450).
 	 */
-	private const STYLE = 'cbuild-spec-tables';
+	private const string STYLE = 'cbuild-spec-tables';
 
 	/**
 	 * A save or an add that was refused, kept to draw again as it was typed.

@@ -33,7 +33,7 @@ final class WheelGuideCard {
 	/**
 	 * The card's first field, which a notice of its section leads to (C-92).
 	 */
-	public const FIRST = 'wheels_' . RidingStyle::Street->value . '_from';
+	public const string FIRST = 'wheels_' . RidingStyle::Street->value . '_from';
 
 	/**
 	 * Constructor.

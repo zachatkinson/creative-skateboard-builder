@@ -9,17 +9,17 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
 use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 
@@ -38,7 +38,7 @@ final class FindingPlace {
 	/**
 	 * Failed background work is seen on Action Scheduler's list of failed jobs, where it names no page of its own.
 	 */
-	private const FAILED_JOBS = 'admin.php?page=wc-status&tab=action-scheduler&status=failed';
+	private const string FAILED_JOBS = 'admin.php?page=wc-status&tab=action-scheduler&status=failed';
 
 	/**
 	 * A part's row: its name with its SKU in brackets on the page with no script, its name and SKU apart in the kit's

@@ -24,5 +24,5 @@ final class RowsType {
 	/**
 	 * A list's type: rows of columns, drawn as a table with a modal (docs/ADMIN-KIT.md), not one of DataForm's.
 	 */
-	public const NAME = 'rows';
+	public const string NAME = 'rows';
 }

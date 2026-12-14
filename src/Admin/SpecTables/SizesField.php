@@ -9,17 +9,17 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
-use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
-use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowEdits;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
+use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowsTable;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
-use CreativeBranding\SkateboardBuilder\Words\RangeWords;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
+use CreativeBranding\SkateboardBuilder\Words\RangeWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -36,7 +36,7 @@ final class SizesField {
 	/**
 	 * The figures a row shows, in the order the spec names them.
 	 */
-	public const KEYS = array( SpecKey::AxleWidth, SpecKey::DeckMin, SpecKey::DeckMax, SpecKey::TruckHeight, SpecKey::MaxWheel, SpecKey::Baseplate );
+	public const array KEYS = array( SpecKey::AxleWidth, SpecKey::DeckMin, SpecKey::DeckMax, SpecKey::TruckHeight, SpecKey::MaxWheel, SpecKey::Baseplate );
 
 	/**
 	 * A chart's sizes as a list of the admin kit, and the place each row typed has in it: a blank row is left out, so

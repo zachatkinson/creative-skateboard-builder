@@ -31,12 +31,12 @@ final class Rules {
 	/**
 	 * How many empty rows the riser suggestions end with.
 	 */
-	private const SPARE = 2;
+	private const int SPARE = 2;
 
 	/**
 	 * The rules a switch turns on, in order.
 	 */
-	private const KEYS = array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' );
+	private const array KEYS = array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' );
 
 	/**
 	 * Constructor.

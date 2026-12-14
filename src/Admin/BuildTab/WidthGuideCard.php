@@ -32,12 +32,12 @@ final class WidthGuideCard {
 	/**
 	 * The card's first field, which a notice of its section leads to (C-92).
 	 */
-	public const FIRST = 'guide_shown';
+	public const string FIRST = 'guide_shown';
 
 	/**
 	 * The card's list of rows, which a refused row is summed up on.
 	 */
-	public const ROWS = 'guide_rows';
+	public const string ROWS = 'guide_rows';
 
 	/**
 	 * Constructor.

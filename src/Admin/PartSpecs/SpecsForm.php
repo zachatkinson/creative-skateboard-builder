@@ -35,8 +35,6 @@ final class SpecsForm {
 	 * width and length (the admin styling research's Should 6, D-1066).
 	 *
 	 * @since 1.7.0 In 1.6.0, a constant of the panel's layout class.
-	 *
-	 * @var list<array{string, string}>
 	 */
 	public const array PAIRS = array(
 		array( 'deck_width', 'deck_length' ),

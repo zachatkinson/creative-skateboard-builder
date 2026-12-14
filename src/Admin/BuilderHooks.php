@@ -29,28 +29,28 @@ final class BuilderHooks implements Hookable {
 	 *
 	 * @since 0.3.0
 	 */
-	public const PAGE = 'cbuild';
+	public const string PAGE = 'cbuild';
 
 	/**
 	 * The Import and export tab: `admin.php?page=cbuild&tab=import`.
 	 *
 	 * @since 0.3.0
 	 */
-	public const TAB_IMPORT = 'import';
+	public const string TAB_IMPORT = 'import';
 
 	/**
 	 * The Catalogue check's tab: `admin.php?page=cbuild&tab=check`.
 	 *
 	 * @since 0.3.0
 	 */
-	public const TAB_CHECK = 'check';
+	public const string TAB_CHECK = 'check';
 
 	/**
 	 * The header's style handle, the plugin's own, printed inline with no file (D-450, D-1020).
 	 *
 	 * @since 1.5.0
 	 */
-	public const STYLE = 'cbuild-builder';
+	public const string STYLE = 'cbuild-builder';
 
 	/**
 	 * What a request to the page leads to (D-1219).

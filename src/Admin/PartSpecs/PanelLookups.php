@@ -35,7 +35,7 @@ final class PanelLookups {
 	 *
 	 * @since 1.7.0
 	 */
-	public const TOGETHER = 50;
+	public const int TOGETHER = 50;
 
 	/**
 	 * What the sources come to for the parts drawn so far, by part. Emptied by a save.

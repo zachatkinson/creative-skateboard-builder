@@ -26,21 +26,21 @@ final class Controls {
 	 *
 	 * @since 1.7.0
 	 */
-	public const MAPPING = 'cbuild_mapping';
+	public const string MAPPING = 'cbuild_mapping';
 
 	/**
 	 * Which source wins, as the page sends it.
 	 *
 	 * @since 1.7.0
 	 */
-	public const ORDER = 'cbuild_order';
+	public const string ORDER = 'cbuild_order';
 
 	/**
 	 * The terms, as the page sends them.
 	 *
 	 * @since 1.7.0
 	 */
-	public const TERMS = 'cbuild_terms';
+	public const string TERMS = 'cbuild_terms';
 
 
 	/**

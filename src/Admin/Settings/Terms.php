@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
-use CreativeBranding\SkateboardBuilder\Words\CountWords;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
+use CreativeBranding\SkateboardBuilder\Words\CountWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,12 +32,12 @@ final class Terms {
 	/**
 	 * The longest a build discount may be typed, "99.99".
 	 */
-	private const DISCOUNT_LENGTH = 5;
+	private const int DISCOUNT_LENGTH = 5;
 
 	/**
 	 * The longest a proxy header's name may be.
 	 */
-	private const HEADER_LENGTH = 64;
+	private const int HEADER_LENGTH = 64;
 
 	/**
 	 * Each of the terms, by name: its label, its control on the page (`text`, `select`, `checkbox` or `textarea`), its note on the page, its help in

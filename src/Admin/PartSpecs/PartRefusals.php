@@ -28,7 +28,7 @@ final class PartRefusals {
 	/**
 	 * How long what was refused is kept.
 	 */
-	private const KEPT = HOUR_IN_SECONDS;
+	private const int KEPT = HOUR_IN_SECONDS;
 
 	/**
 	 * Keep what a save refused, or let go of what an earlier one did where this one refused nothing.

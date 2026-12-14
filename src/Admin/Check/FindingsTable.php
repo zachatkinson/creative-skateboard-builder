@@ -30,33 +30,33 @@ final class FindingsTable {
 	 * The kinds of finding the table filters by (D-633), and the kinds it opens on: the things to fix, which the notice
 	 * counts as Site Health does (D-532).
 	 */
-	public const KIND_OUT      = 'out';
-	public const KIND_DISAGREE = 'disagree';
-	public const KIND_LAYER    = 'layer';
-	public const KIND_SHARED   = 'shared';
-	public const KIND_KEPT     = 'kept';
-	public const KIND_SCENE    = 'scene';
+	public const string KIND_OUT      = 'out';
+	public const string KIND_DISAGREE = 'disagree';
+	public const string KIND_LAYER    = 'layer';
+	public const string KIND_SHARED   = 'shared';
+	public const string KIND_KEPT     = 'kept';
+	public const string KIND_SCENE    = 'scene';
 
 	/**
 	 * A rule went without a spec and assumed the usual: the part is offered, so the kind says so, not that it is kept
 	 * out. Still a thing to fix, as the notice counts it (#242, D-485, D-2008).
 	 */
-	private const KIND_ASSUMED = 'assumed';
+	private const string KIND_ASSUMED = 'assumed';
 
 	/**
 	 * The id of the button that offers the parts picked in the builder again, which the kit's action presses (D-633).
 	 */
-	public const OFFER = 'cbuild-offer';
+	public const string OFFER = 'cbuild-offer';
 
 	/**
 	 * A mixed pack whose faces fall back (D-1903), or from 1.9.0 a wheel whose photo gives no face (D-2197).
 	 */
-	private const KIND_PACK = 'pack';
+	private const string KIND_PACK = 'pack';
 
 	/**
 	 * The kind of every finding in a list but the things to fix.
 	 */
-	private const LIST_KINDS = array(
+	private const array LIST_KINDS = array(
 		Findings::LAYERS => self::KIND_LAYER,
 		Findings::SCENES => self::KIND_SCENE,
 		Findings::LOOKS  => self::KIND_SHARED,
@@ -67,7 +67,7 @@ final class FindingsTable {
 	/**
 	 * The kind of a thing to fix that keeps no part out, by its code: every other keeps one out.
 	 */
-	private const FIX_KINDS = array(
+	private const array FIX_KINDS = array(
 		CatalogueCheck::DISAGREE => self::KIND_DISAGREE,
 		CatalogueCheck::ASSUMED  => self::KIND_ASSUMED,
 	);

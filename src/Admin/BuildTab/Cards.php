@@ -33,35 +33,35 @@ final class Cards {
 	 * The prefix of every control's ID. After it come the document's name and the field's path in the document, so
 	 * a problem's path leads to its field.
 	 */
-	public const IDS = 'cbuild-kit';
+	public const string IDS = 'cbuild-kit';
 
 	/**
 	 * The name the tab's fields are sent under.
 	 */
-	public const FIELD = BuildTab::FIELD;
+	public const string FIELD = BuildTab::FIELD;
 
 	/**
 	 * The board's views that include the 3D view, as the admin kit names them for a field shown only with it (D-690).
 	 */
-	public const SOLID = array( '3d', 'both' );
+	public const array SOLID = array( '3d', 'both' );
 
 	/**
 	 * The width guide's section, which is kept in the settings document (1.2.0, #114, D-354): its name after the prefix
 	 * of every control's ID, as a problem's path gives it.
 	 */
-	public const GUIDE = 'settings-width_guide';
+	public const string GUIDE = 'settings-width_guide';
 
 	/**
 	 * The wheel guide's section, kept in the settings document (1.3.0, #134): its name after the prefix of every
 	 * control's ID, as a problem's path gives it.
 	 */
-	public const WHEELS = 'settings-wheel_guide';
+	public const string WHEELS = 'settings-wheel_guide';
 
 	/**
 	 * The assembly time's field, kept in the settings document (1.2.0, #142) and shown in the Assembly section beside
 	 * the lead time: its name after the prefix of every control's ID.
 	 */
-	public const DAYS = 'settings-lead_days';
+	public const string DAYS = 'settings-lead_days';
 
 	/**
 	 * A group of a section's fields, as the template draws it.

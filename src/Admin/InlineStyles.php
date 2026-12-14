@@ -29,14 +29,14 @@ final class InlineStyles {
 	 *
 	 * @since 1.7.0
 	 */
-	public const HEADER = 'admin-header.css';
+	public const string HEADER = 'admin-header.css';
 
 	/**
 	 * A wide table that scrolls inside its own box: the Catalogue check's and the import's.
 	 *
 	 * @since 1.7.0
 	 */
-	public const SCROLL = 'admin-scroll.css';
+	public const string SCROLL = 'admin-scroll.css';
 
 	/**
 	 * The Catalogue check's run, whose markup 1.7.0's one table of findings left: no rule of it styles anything the
@@ -46,35 +46,35 @@ final class InlineStyles {
 	 * @api For a request that began on 1.8.0, whose `CheckScreen` adds it (D-1351). It stays while a release a shop
 	 *      updates from reads it.
 	 */
-	public const CHECK = 'admin-check.css';
+	public const string CHECK = 'admin-check.css';
 
 	/**
 	 * The import's steps, its file control and its export.
 	 *
 	 * @since 1.7.0
 	 */
-	public const IMPORT = 'admin-import.css';
+	public const string IMPORT = 'admin-import.css';
 
 	/**
 	 * A maker's chart's form with no script.
 	 *
 	 * @since 1.7.0
 	 */
-	public const SPEC_TABLES = 'admin-spec-tables.css';
+	public const string SPEC_TABLES = 'admin-spec-tables.css';
 
 	/**
 	 * A kit's Build tab.
 	 *
 	 * @since 1.7.0
 	 */
-	public const BUILD_TAB = 'admin-build-tab.css';
+	public const string BUILD_TAB = 'admin-build-tab.css';
 
 	/**
 	 * A part's Part specs panel.
 	 *
 	 * @since 1.7.0
 	 */
-	public const PART_SPECS = 'admin-part-specs.css';
+	public const string PART_SPECS = 'admin-part-specs.css';
 
 	/**
 	 * Register a handle with no file, add the stylesheets to it in order, and enqueue it.

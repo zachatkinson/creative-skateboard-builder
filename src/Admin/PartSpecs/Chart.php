@@ -31,14 +31,14 @@ final class Chart {
 	 *
 	 * @since 1.7.0 From 0.3.0 to 1.6.0, `PartSpecsPanel::KEEP`.
 	 */
-	public const KEEP = 'keep';
+	public const string KEEP = 'keep';
 
 	/**
 	 * The maker's chart field's id in the kit's form.
 	 *
 	 * @since 1.7.0
 	 */
-	public const KEY = 'chart';
+	public const string KEY = 'chart';
 
 	/**
 	 * Constructor.

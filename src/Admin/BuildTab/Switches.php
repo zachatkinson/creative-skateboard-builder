@@ -37,7 +37,7 @@ final class Switches {
 	 * review's C-94). From 1.8.0 the trick buttons, where the 3D view opens and See it at real size are the 3D view
 	 * card's (`ThreeCard`, D-1904).
 	 */
-	private const KEYS = array( 'guide', 'picks', 'ratings', 'board_view', 'save_build', 'build_link', GraphicSwitch::KEY );
+	private const array KEYS = array( 'guide', 'picks', 'ratings', 'board_view', 'save_build', 'build_link', GraphicSwitch::KEY );
 
 	/**
 	 * Constructor.

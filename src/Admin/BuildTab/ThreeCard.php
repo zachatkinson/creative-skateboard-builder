@@ -35,7 +35,7 @@ final class ThreeCard {
 	 *
 	 * @since 1.8.0
 	 */
-	public const GROUP = 'settings-three';
+	public const string GROUP = 'settings-three';
 
 	/**
 	 * Constructor.
