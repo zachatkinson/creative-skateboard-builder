@@ -187,6 +187,7 @@
         "cbuild_graphic_memory",
         "cbuild_graphic_memory_short",
         "cbuild_graphic_missing",
+        "cbuild_graphic_no_editor",
         "cbuild_graphic_no_session",
         "cbuild_graphic_nonce",
         "cbuild_graphic_off",
@@ -201,6 +202,29 @@
         "cbuild_no_price",
         "cbuild_rate_limited",
         "cbuild_unavailable"
+    ],
+    "graphic_order_refusals": [
+        "cbuild_graphic_not_on_deck",
+        "cbuild_graphic_too_soft",
+        "cbuild_graphic_unconfirmed"
+    ],
+    "graphic_review_refusals": [
+        "cbuild_graphic_payback_busy",
+        "cbuild_graphic_payback_missing",
+        "cbuild_graphic_payback_not_recorded",
+        "cbuild_graphic_payback_paid",
+        "cbuild_graphic_review_busy",
+        "cbuild_graphic_review_decided",
+        "cbuild_graphic_review_ended",
+        "cbuild_graphic_review_missing",
+        "cbuild_graphic_review_no_reason",
+        "cbuild_graphic_review_not_approved",
+        "cbuild_graphic_review_not_refunded"
+    ],
+    "emails": [
+        "cbuild_graphic_approved",
+        "cbuild_graphic_refused",
+        "cbuild_graphic_waiting"
     ],
     "abilities": [
         "creative-skateboard-builder/catalogue-check",

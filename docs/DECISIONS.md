@@ -1954,6 +1954,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3348 · The block's kit chooser takes the kit's type from the server · 2026-12-14](#d-3348--the-blocks-kit-chooser-takes-the-kits-type-from-the-server--2026-12-14)
 - [D-3349 · The zip lifecycle's last step no longer takes the name of the file the run puts back · 2026-12-14](#d-3349--the-zip-lifecycles-last-step-no-longer-takes-the-name-of-the-file-the-run-puts-back--2026-12-14)
 - [D-3350 · The shard times are weighed again, the browser's by a tool of their own, and a plan fails once they are a quarter stale · 2026-12-14](#d-3350--the-shard-times-are-weighed-again-the-browsers-by-a-tool-of-their-own-and-a-plan-fails-once-they-are-a-quarter-stale--2026-12-14)
+- [D-3351 · The API snapshot reads the graphic's refusal codes and emails, and the layer's place where it is now written · 2026-12-14](#d-3351--the-api-snapshot-reads-the-graphics-refusal-codes-and-emails-and-the-layers-place-where-it-is-now-written--2026-12-14)
 
 ## The decisions
 
@@ -27318,5 +27319,19 @@ The builder's own script gains nothing: every signal was already there, or is th
 - **A quarter stale fails the plan.** `integration-shards.php plan`, which CI's suite job runs, and `e2e-shards.mjs plan`, which its self-test runs in `composer gates`, fail where more than a quarter of the classes, or of the spec files, have no time, saying to weigh a green run. A milestone's lanes add fewer than that (about 15 % a milestone since November), so the lapse D-1539 forbids is caught at the next milestone, not three later.
 
 **Tests.** `site-tools-selftest.sh` "the plan fails where more than a quarter of the classes have no time" (red before: "FAILED: the plan fails where more than a quarter of the classes have no time, saying to weigh a green run (ALL-I2-1)") and its passing case. `e2e-shards-selftest.sh`: weigh writes each file's seconds, the longest leg kept; a run missing a project writes nothing; the plan fails a quarter unlisted. Red before: three "FAILED" lines, the first "the plan fails where more than a quarter of the specs are listed by no project, saying to weigh (ALL-I2-1)".
+
+**Status:** Accepted.
+
+### D-3351 · The API snapshot reads the graphic's refusal codes and emails, and the layer's place where it is now written · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-M-1 (should-fix), the 1.10.0 audit's DOCS-1 still partly open. HOOKS.md says `composer api:check` fails when an item is missing, but `tools/api-surface.php` read none of the graphic's codes HOOKS.md publishes outside `Rest`, `Abilities` and `UploadRefusal`: `OrderRefusal`'s three Store API codes, `EditorRefused::CODE`, `ReviewRefusal`'s seven and 1.11.0's `PayBackRefusal`'s four, sent as `cbuild_graphic_said`, and the three emails' IDs. A rename of any passed the check.
+
+**Decision.**
+
+- **`rest_error_codes`** reads `EditorRefused::CODE`; three groups join the snapshot: `graphic_order_refusals` (`OrderRefusal`), `graphic_review_refusals` (`ReviewRefusal` and `PayBackRefusal`), and `emails` (each `WC_Email` ID in `src/Order/Email`). The groups joined at 1.11.0, so items released in 1.10.0 keep their released changelog entries (`$cbuild_joined`, D-2316), and `cbuild_graphic_no_editor` alike; the 1.11.0 fragment names each item HOOKS.md dates to 1.11.0.
+- **`css_properties`** also reads the inline sheets the builder's stylesheet takes in (`@use "../../inline/…"`): D-3340 left `--cbuild-layer-x/y/width/height` read in `board-layer.css` alone, and the check named them removed. Other inline sheets are the admin's and the order screens', not a theme's to set.
+- A test that every `cbuild_graphic_*` literal in `src` is in the snapshot was weighed and not built: two thirds of them are nonce names, form fields, options and meta that no group is for, so the list of exceptions would be longer than the rule.
+
+**Tests.** `ApiSurfaceTest::test_each_public_name_of_the_graphics_and_the_wheel_faces_is_in_the_snapshot` gains five rows: the editor's refusal, the order refusals, the review's and the pay-back's refusals, and the emails. Red before: five failures, the first "the editor's refusal with data ('rest_error_codes', ['cbuild_graphic_no_editor']) Failed asserting that two arrays are identical." `composer api:check`: 491 items.
 
 **Status:** Accepted.
