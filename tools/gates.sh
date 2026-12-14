@@ -72,6 +72,9 @@ php_files=(src "$main" uninstall.php)
 # D-2433). A comment there can follow `<?php`.
 gate_files=(src templates "$main" uninstall.php)
 comment='^[^:]+:[0-9]+:\s*(<\?php\s+)?(\*|//|#)'
+# A grep hit on a line of TypeScript or a stylesheet that is a comment. Each gate's grep reads its hits past the one of
+# its language, said here once (the 1.11.0 audit's ALL-I-9, D-3365).
+ts_comment='^[^:]+:[0-9]+:\s*(\*|//|/\*)'
 # CBUILD_GATES_ONLY=<gate> runs that gate alone, named as the self-test's snippets name it (1, 1c, 8b, 24): the self-test
 # proves each gate can fail, and needs no other gate beside it (D-1551). Several gates are given with spaces between
 # them, and `docs` stands for the gates that read a document: the Docs workflow and the pre-commit hook run those on a
@@ -143,7 +146,7 @@ fi
 #    URL as readily as a path, so they are refused too: a class that must read a local file is exempted here by name.
 if gate 5; then
 	hits="$(grep -rnE 'wp_(safe_)?remote_(get|post|request|head|fopen)|WP_Http|WpOrg.Requests|Requests::|curl_(init|exec|multi_init)|fsockopen|pfsockopen|stream_socket_client|download_url\(|copy\(\s*["'"'"']https?:|(^|[^a-zA-Z_>$])(file_get_contents|fopen|readfile|file|getimagesize|exif_read_data|get_headers|simplexml_load_file|wp_oembed_get|wp_get_http_headers|fetch_feed|_wp_http_get_object)\s*\(' "${gate_files[@]}" --include='*.php' \
-		| grep -vE '^src/Updates/HttpManifestSource\.php:[0-9]+:.*wp_safe_remote_get\(|^src/Updates/Updater\.php:[0-9]+:.*return download_url\(|^src/Adapter/GraphicFolder\.php:[0-9]+:.*readfile\( \$path \)' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+		| grep -vE '^src/Updates/HttpManifestSource\.php:[0-9]+:.*wp_safe_remote_get\(|^src/Updates/Updater\.php:[0-9]+:.*return download_url\(|^src/Adapter/GraphicFolder\.php:[0-9]+:.*readfile\( \$path \)' | grep -vE "$comment" || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 5: outbound request:"; echo "$hits"; status=1
 	fi
@@ -154,7 +157,7 @@ fi
 # PHP resolves it (D-1556).
 if gate 6; then
 	if [ -d src/Domain ]; then
-		hits="$(grep -rnE '(^|[^a-zA-Z_\\>$])\\?(wp_[a-z_]+|wc_[a-z_]+|get_option|update_option|add_option|delete_option|apply_filters|do_action|add_filter|add_action|__|_e|_x|_n|_nx|esc_[a-z_]+|sanitize_[a-z_]+|get_post[a-z_]*|get_user[a-z_]*|current_user_can|is_admin|absint|WC|wp_cache_[a-z_]+)\s*\(|\\?(WP_[A-Za-z_]+|WC_[A-Za-z_]+|wpdb|WooCommerce|Automattic\\\\WooCommerce|ActionScheduler)\b|ABSPATH' src/Domain --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+		hits="$(grep -rnE '(^|[^a-zA-Z_\\>$])\\?(wp_[a-z_]+|wc_[a-z_]+|get_option|update_option|add_option|delete_option|apply_filters|do_action|add_filter|add_action|__|_e|_x|_n|_nx|esc_[a-z_]+|sanitize_[a-z_]+|get_post[a-z_]*|get_user[a-z_]*|current_user_can|is_admin|absint|WC|wp_cache_[a-z_]+)\s*\(|\\?(WP_[A-Za-z_]+|WC_[A-Za-z_]+|wpdb|WooCommerce|Automattic\\\\WooCommerce|ActionScheduler)\b|ABSPATH' src/Domain --include='*.php' | grep -vE "$comment" || true)"
 		if [ -n "$hits" ]; then
 			echo "Gate 6: WordPress or WooCommerce in src/Domain:"; echo "$hits"; status=1
 		fi
@@ -175,7 +178,7 @@ fi
 #     never has to match a message (docs/AUDIT.md: Resilience; D-062).
 if gate 12; then
 	if [ -d src/Domain ]; then
-		hits="$(grep -rnE 'new[[:space:]]+\\?([A-Za-z]*Exception|Error|[A-Z][A-Za-z]*Error)[[:space:]]*\(' src/Domain --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+		hits="$(grep -rnE 'new[[:space:]]+\\?([A-Za-z]*Exception|Error|[A-Z][A-Za-z]*Error)[[:space:]]*\(' src/Domain --include='*.php' | grep -vE "$comment" || true)"
 		if [ -n "$hits" ]; then
 			echo "Gate 12: an untyped throw in src/Domain:"; echo "$hits"; status=1
 		fi
@@ -206,14 +209,14 @@ if gate 14 || gate 15; then
 	done
 	if [ "${#front[@]}" -gt 0 ]; then
 		# 14. No markup is built in JavaScript: one template per piece, rendered by the server and re-rendered by the store.
-		hits="$(grep -nHE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|createElement(NS)?\(|DOMParser|createContextualFragment|parseHTML|setHTML|['"'"'"`]\s*<[a-zA-Z/!]' "${front[@]}" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		hits="$(grep -nHE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|createElement(NS)?\(|DOMParser|createContextualFragment|parseHTML|setHTML|['"'"'"`]\s*<[a-zA-Z/!]' "${front[@]}" | grep -vE "$ts_comment" || true)"
 		if [ -n "$hits" ]; then
 			echo "Gate 14: markup built in the builder's script; put it in a template:"; echo "$hits"; status=1
 		fi
 		# 15. No words in the store: two words or more in a string literal are text the shopper would read, which the
 		#     server gives, translated, in the view. A template literal is read part by part, its ${…} taken out; a line
 		#     keyed `warning:` is failure()'s console warning, a developer's (D-1071, D-1563).
-		hits="$(grep -nHE '['"'"'"`][a-zA-Z]{2,}( [a-zA-Z]{2,})+[.?:,]?['"'"'"`]' "${front[@]}" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		hits="$(grep -nHE '['"'"'"`][a-zA-Z]{2,}( [a-zA-Z]{2,})+[.?:,]?['"'"'"`]' "${front[@]}" | grep -vE "$ts_comment" || true)"
 		hits+="$(awk '
 			/^[[:space:]]*(\*|\/\/|\/\*)/ || /^[[:space:]]*warning: `/ { next }
 			{
@@ -248,8 +251,8 @@ fi
 if gate 8; then
 	pot=languages/creative-skateboard-builder.pot
 	if [ -f "$pot" ]; then
-		# Each string whole: a long one is wrapped over lines that each start with a quote.
-		strings="$(awk '/^(msgid|msgid_plural|msgstr(\[[0-9]+\])?) "/ { if ( text != "" ) print text; sub( /^[a-z_]+(\[[0-9]+\])? "/, "" ); sub( /"$/, "" ); text = $0; open = 1; next } open && /^"/ { sub( /^"/, "" ); sub( /"$/, "" ); text = text $0; next } { if ( text != "" ) print text; text = ""; open = 0 } END { if ( text != "" ) print text }' "$pot")"
+		# Each string whole (tools/po-strings.awk, which gate 8b reads the translations with).
+		strings="$(awk -v fields='msgid|msgid_plural|msgstr' -f "$tools/po-strings.awk" "$pot")"
 		if printf '%s\n' "$strings" | grep -n '—' ; then
 			echo "Gate 8: an em dash in the POT."; status=1
 		fi
@@ -277,7 +280,7 @@ fi
 if gate 8b; then
 	for po in languages/*.po; do
 		[ -f "$po" ] || continue
-		translated="$(awk '/^msgstr(\[[0-9]+\])? "/ { if ( text != "" ) print text; sub( /^msgstr(\[[0-9]+\])? "/, "" ); sub( /"$/, "" ); text = $0; open = 1; next } open && /^"/ { sub( /^"/, "" ); sub( /"$/, "" ); text = text $0; next } { if ( text != "" ) print text; text = ""; open = 0 } END { if ( text != "" ) print text }' "$po")"
+		translated="$(awk -v fields='msgstr' -f "$tools/po-strings.awk" "$po")"
 		if printf '%s\n' "$translated" | grep -n '—' ; then
 			echo "Gate 8b: an em dash in $po."; status=1
 		fi
@@ -403,7 +406,7 @@ if gate 22; then
 	core='\$wpdb->(posts|postmeta|users|usermeta|comments|commentmeta|options)([^a-z_]|$)|prefix\}?['"'"'".[:space:]]*(posts|postmeta|users|usermeta|comments|commentmeta|options)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
 	hits=""
 	if [ -d src/Repository ] || [ -d src/Install ]; then
-		hits="$(grep -rnE "$core" src/Repository src/Install --include='*.php' 2> /dev/null | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+		hits="$(grep -rnE "$core" src/Repository src/Install --include='*.php' 2> /dev/null | grep -vE "$comment" || true)"
 	fi
 	unlisted=""
 	while IFS= read -r hit; do
@@ -424,7 +427,7 @@ fi
 # Admin\Labels::sign() or a translated string, as fr_CA writes "po" for inches. A sign with no letter, such as %, is
 # the same in every language (M15's audit, D-802).
 if gate 23; then
-	hits="$(grep -rnE "suffix\(\s*['\"][^'\"]*[A-Za-z]" "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	hits="$(grep -rnE "suffix\(\s*['\"][^'\"]*[A-Za-z]" "${php_files[@]}" --include='*.php' | grep -vE "$comment" || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 23: a word written into a field's suffix; use Labels::sign() or a translated string:"; echo "$hits"; status=1
 	fi
@@ -491,7 +494,7 @@ fi
 # inline renderer, the 3D view's: no `<model>` element in a template or in src/ (D-901). Comments are left out.
 if gate 28; then
 	if [ -d assets/src ]; then
-		hits="$(grep -rnE '\buserAgent(Data)?\b|navigator\??\.platform\b|navigator\??\.?\[[[:space:]]*['"'"'"`]platform|\{[^}]*\bplatform\b[^}]*\}[[:space:]]*=[[:space:]]*navigator\b' assets/src --include='*.ts' --include='*.tsx' --include='*.js' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		hits="$(grep -rnE '\buserAgent(Data)?\b|navigator\??\.platform\b|navigator\??\.?\[[[:space:]]*['"'"'"`]platform|\{[^}]*\bplatform\b[^}]*\}[[:space:]]*=[[:space:]]*navigator\b' assets/src --include='*.ts' --include='*.tsx' --include='*.js' | grep -vE "$ts_comment" || true)"
 		if [ -n "$hits" ]; then
 			echo "Gate 28: the user agent or the platform read; ask the device by feature (D-903):"; echo "$hits"; status=1
 		fi
@@ -503,7 +506,7 @@ if gate 29; then
 		if [ -d "$dir" ]; then model_dirs+=( "$dir" ); fi
 	done
 	if [ "${#model_dirs[@]}" -gt 0 ]; then
-		hits="$(grep -rnE '<model([[:space:]>/]|$)' "${model_dirs[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+		hits="$(grep -rnE '<model([[:space:]>/]|$)' "${model_dirs[@]}" --include='*.php' | grep -vE "$comment" || true)"
 		if [ -n "$hits" ]; then
 			echo "Gate 29: a <model> element; the 3D view is the board's one inline renderer (D-901):"; echo "$hits"; status=1
 		fi
@@ -618,7 +621,7 @@ fi
 # state route's schema, so the compiler checks it (the 1.6.0 audit's S5-3). Comments are left out.
 if gate 33; then
 	if [ -d assets/src ]; then
-		hits="$(grep -rnE '\bas[[:space:]]+unknown[[:space:]]+as\b' assets/src --include='*.ts' --include='*.tsx' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//)' || true)"
+		hits="$(grep -rnE '\bas[[:space:]]+unknown[[:space:]]+as\b' assets/src --include='*.ts' --include='*.tsx' | grep -vE "$ts_comment" || true)"
 		if [ -n "$hits" ]; then
 			echo "Gate 33: a cast through unknown; describe the shape in its type:"; echo "$hits"; status=1
 		fi
@@ -736,10 +739,10 @@ if gate 39; then
 			hits+="$(grep -nHE '^\s*((public|protected|private|final)\s+)*const\s+[A-Za-z_\\?|]+\s+[A-Za-z_][A-Za-z0-9_]*\s*=' "$file" || true)"
 			# mixed, never and the standalone null, false and true parse on PHP 7.4 as class names, then fail when the
 			# value comes back: 1.9.0's QueueGroups::clear() broke the zip's uninstall on PHP 7.4 that way.
-			hits+="$(grep -nHE '\)\s*:\s*\??(mixed|never|null|false|true)\s*([{;]|=>)|[(,]\s*\??(mixed|never|null|false|true)\s+&?(\.\.\.)?\$' "$file" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+			hits+="$(grep -nHE '\)\s*:\s*\??(mixed|never|null|false|true)\s*([{;]|=>)|[(,]\s*\??(mixed|never|null|false|true)\s+&?(\.\.\.)?\$' "$file" | grep -vE "$comment" || true)"
 			# A catch that names no variable is PHP 8's: 1.10.0's QueuePages::drain() failed CI's PHP 7.4 parse of what
 			# uninstall.php loads that way (D-2942).
-			hits+="$(grep -nHE 'catch\s*\(\s*[A-Za-z_\\|[:space:]]+\)' "$file" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+			hits+="$(grep -nHE 'catch\s*\(\s*[A-Za-z_\\|[:space:]]+\)' "$file" | grep -vE "$comment" || true)"
 		fi
 	done
 	if [ -n "$hits" ]; then
@@ -775,7 +778,7 @@ if gate 41; then
 	done
 	hits=""
 	if [ "${#front[@]}" -gt 0 ]; then
-		hits="$(grep -rnE 'documentElement|document\.body|parentElement' "${front[@]}" --include='*.ts' --include='*.tsx' 2> /dev/null | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		hits="$(grep -rnE 'documentElement|document\.body|parentElement' "${front[@]}" --include='*.ts' --include='*.tsx' 2> /dev/null | grep -vE "$ts_comment" || true)"
 		hits+=$'\n'"$(grep -rnE '^\s*(:root|html|body)([][[:space:].:#{,>~+]|$)' "${front[@]}" --include='*.scss' --include='*.css' 2> /dev/null || true)"
 	fi
 	unlisted=""
