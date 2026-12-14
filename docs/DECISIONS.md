@@ -1941,6 +1941,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3276 · A JPEG kept at its own quality may be a few hundred bytes larger than the one sent · 2026-12-14](#d-3276--a-jpeg-kept-at-its-own-quality-may-be-a-few-hundred-bytes-larger-than-the-one-sent--2026-12-14)
 - [D-3277 · A visual shot waits for the fonts after the page is laid out at its full height, and again while a face loads · 2026-12-14](#d-3277--a-visual-shot-waits-for-the-fonts-after-the-page-is-laid-out-at-its-full-height-and-again-while-a-face-loads--2026-12-14)
 - [D-3278 · The integration tests' eleven minors from the 1.10.0 audit, ALL-P-1 to ALL-P-11 · 2026-12-14](#d-3278--the-integration-tests-eleven-minors-from-the-1100-audit-all-p-1-to-all-p-11--2026-12-14)
+- [D-3279 · The editor's ghost check reads the editor's own ghost, and fails where none is drawn · 2026-12-14](#d-3279--the-editors-ghost-check-reads-the-editors-own-ghost-and-fails-where-none-is-drawn--2026-12-14)
 
 ## The decisions
 
@@ -27131,5 +27132,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Found done at the tip.** ALL-M-15: both visual moments already wait through `drawn()` (D-2792). #322: both tests pass under Redis (`bash tools/lane.sh 1 bash tools/integration-object-cache.sh --filter 'LaneResetTest|SavedBuildsPageTest'`, 33 tests, 14 December), fixed by D-3070 in 1.10.0; the issue was left open.
 
 **Tests.** The fourteen classes touched, 254 tests, pass on lane 1.
+
+**Status:** Accepted.
+
+### D-3279 · The editor's ghost check reads the editor's own ghost, and fails where none is drawn · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's TEST-10: `graphic-editor.spec.ts`'s check that a turned graphic is cut at the deck's frame read `.cbuild-graphic__deck` and `.cbuild-graphic__outside` from the whole page, which the proof's copies also match, and never held that the ghost exists. Without one, its row was the page's top, where nothing is the deck, and the check passed.
+
+**Decision.** The check reads the deck and the ghost inside `#cbuild-graphic`, holds that the editor has one ghost, and answers "no deck or no ghost drawn" where either is missing or has no height, which the expected `[false, false]` refuses.
+
+**Tests.** "keeps a turned graphic inside the deck, …" on chromium-desktop. Break: the ghost hidden by the stylesheet, "the graphic drawn beside the deck", received "no deck or no ghost drawn"; before the change the same break passed. Green without it.
 
 **Status:** Accepted.

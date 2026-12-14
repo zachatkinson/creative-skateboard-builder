@@ -387,18 +387,28 @@ test.describe( 'the graphic editor', () => {
 			'the page scrolls sideways'
 		).toBeLessThanOrEqual( 0 );
 		// Nor beside the deck: the turned graphic, wider than the deck's frame, is cut at the frame's edges.
-		const beside = await page.evaluate( () => {
-			document
-				.querySelector( '.cbuild-graphic__deck' )
-				?.scrollIntoView( { block: 'center' } );
-			const deck = document
+		// The 1.10.0 audit's TEST-10 (D-3279): the editor's own deck and ghost, never the proof's copies, and the ghost
+		// drawn, where a missing one read as a row at the page's top and passed.
+		const editor = page.locator( '#cbuild-graphic' );
+		await expect(
+			editor.locator( '.cbuild-graphic__outside' ),
+			'the ghost of what lies past the frame'
+		).toHaveCount( 1 );
+		const beside = await editor.evaluate( ( root ) => {
+			root.querySelector( '.cbuild-graphic__deck' )?.scrollIntoView( {
+				block: 'center',
+			} );
+			const deck = root
 				.querySelector( '.cbuild-graphic__deck' )
 				?.getBoundingClientRect();
-			const ghost = document
+			const ghost = root
 				.querySelector( '.cbuild-graphic__outside' )
 				?.getBoundingClientRect();
-			const y = ( ghost?.top ?? 0 ) + ( ghost?.height ?? 0 ) / 2;
-			return [ ( deck?.left ?? 0 ) - 4, ( deck?.right ?? 0 ) + 4 ].map(
+			if ( ! deck || ! ghost || 0 === ghost.height ) {
+				return [ 'no deck or no ghost drawn' ];
+			}
+			const y = ghost.top + ghost.height / 2;
+			return [ deck.left - 4, deck.right + 4 ].map(
 				( x ) =>
 					!! document
 						.elementFromPoint( x, y )
