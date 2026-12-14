@@ -7086,10 +7086,44 @@ test.describe( 'Motion', () => {
 				} );
 				await watchShifts( page );
 				const from = await pageNow( page );
-				await stateAnswered( page, () => picked.check() );
+				// #335 (D-3275): walk3 saw Storefront's footer rise 14 px under the screen as the graphic kit's answer
+				// landed, which no layout shift counts. Its place in the page is held from the press to the answer.
+				const footer = () =>
+					page.evaluate( () => {
+						// The theme's own footer, the last outside the builder.
+						const found = [
+							...document.querySelectorAll( 'footer' ),
+						]
+							.filter( ( one ) => ! one.closest( '.cbuild' ) )
+							.pop();
+						return Math.round(
+							( found?.getBoundingClientRect().top ?? 0 ) +
+								window.scrollY
+						);
+					} );
+				let pressed = 0;
+				await stateAnswered( page, async () => {
+					await picked.check();
+					// A frame after the press, its answer still held.
+					await page.evaluate(
+						() =>
+							new Promise( ( done ) =>
+								requestAnimationFrame( () =>
+									requestAnimationFrame( done )
+								)
+							)
+					);
+					pressed = await footer();
+				} );
 				await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
 				// The answer drawn, its pictures painted and its moves over, past the 500 ms CLS leaves out.
 				await painted( page, from, 600 );
+				expect
+					.soft(
+						await footer(),
+						`${ name }'s footer on ${ theme }, from the press to the answer`
+					)
+					.toBe( pressed );
 				const { counted, outside, said } = await shiftsSince(
 					page,
 					from

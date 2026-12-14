@@ -1937,6 +1937,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3272 · The editor compares a file with the shop's byte limit before it sends it · 2026-12-14](#d-3272--the-editor-compares-a-file-with-the-shops-byte-limit-before-it-sends-it--2026-12-14)
 - [D-3273 · An order's email carries the graphic as its own type, PNG or JPEG, made as the mail is sent · 2026-12-14](#d-3273--an-orders-email-carries-the-graphic-as-its-own-type-png-or-jpeg-made-as-the-mail-is-sent--2026-12-14)
 - [D-3274 · The refusal reasons' setting shows the plugin's three it falls back to · 2026-12-14](#d-3274--the-refusal-reasons-setting-shows-the-plugins-three-it-falls-back-to--2026-12-14)
+- [D-3275 · The graphic editor is a grid at the builder's weight, so its held room is its height on Storefront too · 2026-12-14](#d-3275--the-graphic-editor-is-a-grid-at-the-builders-weight-so-its-held-room-is-its-height-on-storefront-too--2026-12-14)
+- [D-3276 · A JPEG kept at its own quality may be a few hundred bytes larger than the one sent · 2026-12-14](#d-3276--a-jpeg-kept-at-its-own-quality-may-be-a-few-hundred-bytes-larger-than-the-one-sent--2026-12-14)
 
 ## The decisions
 
@@ -27073,5 +27075,25 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** A new class, `Admin\Settings\ReasonsShown` (@since 1.11.0; `PrintTermFields`, a 1.10.0 class, gains no member, D-1351), gives the field's note, which quotes the three in the screen's language through `ReviewWords::reasons()` on the default settings, joined as a list, and says a reason typed takes the place of all three; and the three one a line as the field's placeholder, in the admin kit's form (`Terms::field()` passes a term's `placeholder`) and in the no-script table (`Terms::rows()` and `templates/admin/settings-terms.php`). The placeholder shows only while the field is empty, which is exactly when the three apply; the note keeps them readable once the shop has typed its own.
 
 **Tests.** `PrintTermFieldsTest::test_the_reasons_show_the_plugins_three_that_an_empty_field_keeps` (red: "listed under the field, to copy. Failed asserting that 'One reason a line, …' contains …"; break: the placeholder not passed in `Terms::field()`, "and shown in the empty field, one a line. Failed asserting that null is identical to …"). `SettingsPageTest::test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields` holds the no-script textarea's placeholder and that no other term has one.
+
+**Status:** Accepted.
+
+### D-3275 · The graphic editor is a grid at the builder's weight, so its held room is its height on Storefront too · 2026-12-14
+
+**Context.** #335, the 1.10.0 release audit's walk3, N5's residual: at 820 by 1180 on Storefront's graphic kit the footer rose 14 px as the deck's held answer landed. It was under the screen, so no layout shift counted it.
+
+**Cause, measured.** The room kept from the press (D-3100) is `.cbuild .cbuild-graphic--held[hidden]`, a grid. The drawn editor's grid was `:where(.cbuild-graphic)`, no weight, and Storefront's normalize rule `section { display: block }` outweighs it: there alone the drawn editor was a block, its gap gone and its pieces' margins collapsing (the upload form's 25.888 px under it), 255 px against the held room's 269. Kadence and Twenty Twenty-Five drew it as the grid, 248.875 and 246.047 px held and drawn. Holding the room as a block instead, the first thing tried, matched Storefront and broke the other two by 14 and 20 px, so the room was right and the editor wrong.
+
+**Decision.** The editor's `display: grid` moves to `.cbuild :where(.cbuild-graphic)`, one class of weight, over a theme's reset of a bare element; its gap and margin stay at no weight for a theme to restyle. The builder's `[hidden]` still outweighs it. Storefront's editor now has the gap between its pieces the other themes have had since 1.9.0. No visual baseline draws the editor.
+
+**Tests.** builder.spec.ts "a first deck’s answer a second late moves nothing on {theme}, the stage in view" now also holds the theme's footer, the last `footer` outside the builder, at its place in the page from a frame after the press to the drawn answer, as the layout shift can't under the screen. Red (chromium-desktop, -tablet and -phone): "the kit that offers a graphic's footer on storefront, from the press to the answer", 2029 expected and 2015 received at 820 by 1180 (1728 and 1714 on a desktop, 2241 and 2227 on a phone). The block room tried first: Kadence 1805 for 1819, Twenty Twenty-Five 1865 for 1885. Break: `holdStage()` holding nothing, "the kit with no graphic's footer on storefront, from the press to the answer" with its layout shift, 0.100. Green on the three Chromium widths for the three themes.
+
+**Status:** Accepted.
+
+### D-3276 · A JPEG kept at its own quality may be a few hundred bytes larger than the one sent · 2026-12-14
+
+**Context.** #332, walk2 in the 1.10.0 release audit: a JPEG at 85 is kept at 85 (D-3081) and came back 140 B larger than the upload. The owner asked for a fix only if it was small.
+
+**Decision.** Accepted and recorded, with no code. Saving a JPEG again decodes it and encodes it anew. Even at the source's quality the encoder writes its own headers, Huffman tables and segment markers (ImageMagick or libgd's, not the camera's), so the byte count moves by a little either way. D-3081 measured a 12 MP photo at 85 coming in 2,832 B smaller and a 30 MP one 56,666 B smaller, and walk2's was 140 B larger, about 0.01 % of a photo of a megabyte. Keeping the sent bytes would take a lossless path (no re-encode), which the plugin can't take: the save strips the file's metadata, its location among it (D-2100), and turns a profiled image to sRGB (D-2237). The byte cap holds the saved file whatever its size (D-2298), and `GraphicDisplayTest::test_a_jpeg_sent_at_80_is_saved_at_80_and_no_larger` already allows 2 %.
 
 **Status:** Accepted.
