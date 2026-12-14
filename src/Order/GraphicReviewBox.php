@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
@@ -181,7 +181,7 @@ final class GraphicReviewBox {
 	 * @param WC_Order $order The order.
 	 */
 	private static function allowed( WC_Order $order ): bool {
-		return StaffSeesGraphic::may( $order->get_id(), $order->get_type() );
+		return StaffSeesOrder::of( $order );
 	}
 
 	/**

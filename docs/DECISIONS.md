@@ -1968,6 +1968,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3411 · SameOrigin compares the scheme too, and takes a scheme's own port written out as none · 2026-12-14](#d-3411--sameorigin-compares-the-scheme-too-and-takes-a-schemes-own-port-written-out-as-none--2026-12-14)
 - [D-3412 · The editor's plain form is taken by GraphicFormAnswer, and GraphicForm's hook calls it · 2026-12-14](#d-3412--the-editors-plain-form-is-taken-by-graphicformanswer-and-graphicforms-hook-calls-it--2026-12-14)
 - [D-3413 · One call with PHP's warnings held off the page is Support\Quietly::run() · 2026-12-14](#d-3413--one-call-with-phps-warnings-held-off-the-page-is-supportquietlyrun--2026-12-14)
+- [D-3414 · The staff rule is asked with the order's own type everywhere, and the ticket reads the type's capability through it · 2026-12-14](#d-3414--the-staff-rule-is-asked-with-the-orders-own-type-everywhere-and-the-ticket-reads-the-types-capability-through-it--2026-12-14)
 
 ## The decisions
 
@@ -27477,5 +27478,15 @@ The builder's own script gains nothing: every signal was already there, or is th
 **Decision.** `Support\Quietly::run()`, new in 1.11.0, holds `GdPrintSheet::quietly()`'s body, and the four call it; `GdPrintSheet`'s private copy goes. The one `phpcs:ignore` and its reason are in it.
 
 **Tests.** `QuietlyTest`: a warning held off with the answer back, the site's handler put back after an answer and after a throw, and `set_error_handler(` in `src/Support/Quietly.php` alone. Red before: "Error: Class "CreativeBranding\SkateboardBuilder\Support\Quietly" not found". The adapters' own tests hold their reads.
+
+**Status:** Accepted.
+
+### D-3414 · The staff rule is asked with the order's own type everywhere, and the ticket reads the type's capability through it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-3 and ALL-F-4. `TicketPage::mayOpen()` restated `StaffSeesGraphic::may()`'s lookup (`get_post_type_object()`, then `cap->edit_post`) with another fallback, `edit_shop_orders` against `edit_shop_order`. `GraphicReviewActions` and `WooGraphicStaff` asked `StaffSeesGraphic::may()` by the order's ID alone, so as a `shop_order`, while the boxes passed the order's type: for an order type whose edit capability differs, the box could offer Approve and the action judge it by another rule.
+
+**Decision.** `Support\StaffSeesOrder`, new in 1.11.0 since `StaffSeesGraphic` is shipped (D-1351), asks `StaffSeesGraphic::may()` with the order's own type: `of()` from an order, `byId()` from an ID, false where there is no such order. The boxes, the decisions, the graphics' staff port and the ticket ask it; the ticket keeps `manage_woocommerce` beside it, as WooCommerce does (PageController.php:67).
+
+**Tests.** Two `OneReaderTest` cases: `get_post_type_object(` in `StaffSeesGraphic.php` alone, and `StaffSeesGraphic::may(` in `StaffSeesOrder.php` alone. Red before: "+'src/Order/TicketPage.php'" and "+'src/Adapter/WooGraphicStaff.php', +'src/Order/BuildBox.php', +'src/Order/GraphicReviewActions.php', +'src/Order/GraphicReviewBox.php'". `GraphicReviewTest`'s order clerk case and `WorkshopTest`'s hold the behaviour.
 
 **Status:** Accepted.

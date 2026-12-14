@@ -54,6 +54,10 @@ final class OneReaderTest extends TestCase {
 		// ALL-D-4 and ALL-D-5 (D-3407): the list's separator and the brand facet's legend are each written once.
 		yield 'the list\'s separator' => array( "/_x\\( ', ', 'between values in a list'/", array( 'src', 'templates' ), 'src/Words/Listed.php' );
 		yield 'the brand facet\'s legend' => array( "/__\\( 'Brand', /", array( 'src', 'templates' ), 'src/Words/BrandWords.php' );
+		// ALL-F-3 and ALL-F-4 (D-3414): the order type's edit capability is read in one place, and the staff rule is
+		// asked with the order's own type in one place.
+		yield 'the order type\'s edit capability' => array( '/get_post_type_object\(/', array( 'src' ), 'src/Support/StaffSeesGraphic.php' );
+		yield 'the staff rule, with the order\'s type' => array( '/StaffSeesGraphic::may\(/', array( 'src' ), 'src/Support/StaffSeesOrder.php' );
 		yield 'what is left of a line to refund' => array( '/array_sum\(\s*\$left\s*\)/', array( 'src' ), 'src/Adapter/LineRefund.php' );
 	}
 }
