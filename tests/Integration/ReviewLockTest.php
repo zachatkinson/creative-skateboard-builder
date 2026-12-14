@@ -45,6 +45,13 @@ final class ReviewLockTest extends IntegrationTestCase {
 		self::assertSame( (string) ( self::NOW + 2 ), get_option( self::KEY ), 'the options API reads the table\'s' );
 	}
 
+	// The boundary itself (the 1.11.0 audit's ALL-L3-6): five minutes to the second is stale, so `<` and `<=` differ here.
+	public function test_a_hold_left_exactly_300_seconds_ago_is_taken_over(): void {
+		self::insertRow( (string) ( self::NOW - 300 ) );
+		self::assertTrue( ( new ReviewLockRepository() )->lock( self::ORDER, self::ITEM, self::NOW ), 'left five minutes ago' );
+		self::assertSame( (string) self::NOW, self::stored() );
+	}
+
 	public function test_of_two_requests_that_find_a_hold_stale_one_takes_it_over(): void {
 		self::insertRow( (string) ( self::NOW - 400 ) );
 		// The other request takes it over just before this one's compare-and-swap reaches MySQL.
