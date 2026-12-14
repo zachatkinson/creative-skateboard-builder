@@ -8397,3 +8397,41 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Admin/BuildTab/FollowShop.php:107
+msgid "Use the shop's defaults"
+msgstr "Utiliser les valeurs de la boutique"
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/FollowShop.php:69
+msgid "Every feature in this card and the 3D view card follows the shop's defaults, set under WooCommerce > Settings > Builder."
+msgstr "Chaque fonction de cette carte et de la carte Vue 3D suit les valeurs de la boutique, réglées dans WooCommerce > Réglages > Configurateur."
+
+#: src/Admin/BuildTab/FollowShop.php:99
+msgid "Ticked, every feature in this card and the 3D view card follows the shop's defaults, whatever its own list says. The defaults are set under WooCommerce > Settings > Builder, in Kit features."
+msgstr "Cochée, chaque fonction de cette carte et de la carte Vue 3D suit les valeurs de la boutique, quoi qu’indique sa propre liste. Ces valeurs se règlent dans WooCommerce > Réglages > Configurateur, sous Fonctions des ensembles."
+
+#: src/Words/UploadBusyWords.php:32
+msgid "One image is uploading. Choose another once it is placed."
+msgstr "Une image est en cours de téléversement. Choisissez-en une autre une fois la première placée."
+
+#. translators: %s: a reason to refuse a graphic, quoted in the field's note, such as "The graphic shows something the shop doesn't print."
+#: src/Admin/Settings/ReasonsShown.php:39
+#, php-format
+msgctxt "a reason quoted"
+msgid "\"%s\""
+msgstr "« %s »"
+
+#. translators: %s: the plugin's own three reasons to refuse a graphic, each quoted, joined as a list.
+#: src/Admin/Settings/ReasonsShown.php:44
+#, php-format
+msgid "One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own three: %s. A reason typed here takes the place of all three, so type in any of them you want to keep."
+msgstr "Une raison par ligne, jusqu’à 10 lignes de 200 caractères. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, l’équipe choisit parmi les trois de l’extension : %s. Une raison saisie ici remplace les trois, alors saisissez aussi celles que vous voulez garder."
+
+#: src/Admin/Settings/Cards.php:83
+msgid "The default for each kit feature that its Build tab sets to Shop default. A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards."
+msgstr "La valeur de chaque fonction qu’un ensemble règle sur Valeur de la boutique dans son onglet Montage. Un nouvel ensemble part de ces valeurs. Un ensemble configuré avant ces valeurs garde ses propres fonctions et figure sous les cartes."
+
+#: templates/admin/settings-kits-own.php:20
+msgid "The shop's defaults do not reach these features. To put every feature of a kit on them, tick Use the shop's defaults in the Layout card of its Build tab, then update the kit. To put one feature on them, choose Shop default for it."
+msgstr "Les valeurs de la boutique ne s’appliquent pas à ces fonctions. Pour y mettre toutes les fonctions d’un ensemble, cochez Utiliser les valeurs de la boutique dans la carte Disposition de son onglet Montage, puis mettez l’ensemble à jour. Pour y mettre une seule fonction, choisissez Valeur de la boutique pour elle."
