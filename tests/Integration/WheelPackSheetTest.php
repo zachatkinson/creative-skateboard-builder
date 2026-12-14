@@ -137,7 +137,8 @@ final class WheelPackSheetTest extends IntegrationTestCase {
 		$id = $size->save();
 		self::kit( array( $red->get_id(), $blue->get_id(), $id ) );
 
-		$rows = SheetRows::byId( $this->service( SpecExport::class )->text() );
+		$text = $this->service( SpecExport::class )->text();
+		$rows = SheetRows::byId( $text );
 		self::assertSame( '', end( $rows[ (string) $id ] ), 'the size\'s leftover pack is not written' );
 		self::assertSame( 'RED, BLUE', end( $rows[ (string) $parent ] ), 'the product\'s pack is' );
 
