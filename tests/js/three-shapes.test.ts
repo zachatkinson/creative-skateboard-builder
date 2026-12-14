@@ -28,6 +28,7 @@ import {
 import { aim } from '../../assets/src/builder/three/aim';
 import { Euler, PerspectiveCamera, Vector3 } from 'three';
 import { scene } from './support/scene';
+import { area } from './support/area';
 
 const deck = scene().deck;
 
@@ -539,11 +540,6 @@ describe( 'a bearing', () => {
 
 	it( 'winds both counter-clockwise, so their faces look out', () => {
 		const wheel = scene().wheels!;
-		const area = ( points: [ number, number ][] ) =>
-			points.reduce( ( sum, [ r, y ], at ) => {
-				const [ r2, y2 ] = points[ ( at + 1 ) % points.length ]!;
-				return sum + r * y2 - r2 * y;
-			}, 0 );
 		expect( area( bearingRaces( wheel ) ) ).toBeGreaterThan( 0 );
 		expect( area( bearingRing( wheel ) ) ).toBeGreaterThan( 0 );
 	} );

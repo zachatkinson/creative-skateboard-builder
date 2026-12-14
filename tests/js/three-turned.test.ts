@@ -19,19 +19,7 @@ import {
 	type Profile,
 } from '../../assets/src/builder/three/turned';
 import { inwardByRay } from './support/outward';
-
-/**
- * A profile's signed area, closed back to its first point along the axis: positive where it runs counter-clockwise,
- * the radius across and the height up.
- *
- * @param points The profile.
- */
-function area( points: Profile ): number {
-	return points.reduce( ( sum, [ r, y ], at ) => {
-		const [ r2, y2 ] = points[ ( at + 1 ) % points.length ]!;
-		return sum + r * y2 - r2 * y;
-	}, 0 );
-}
+import { area } from './support/area';
 
 /**
  * A profile's extent: its widest radius, and its lowest and highest points.
