@@ -865,6 +865,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3500 · A step's cards read their parts' meta in one query · 2026-12-14](#d-3500--a-steps-cards-read-their-parts-meta-in-one-query--2026-12-14)
 - [D-3527 · The state route's series times the runner beside each request · 2026-12-14](#d-3527--the-state-routes-series-times-the-runner-beside-each-request--2026-12-14)
 - [D-3541 · The early scroll listener comes off once every builder on the page is ready · 2026-12-14](#d-3541--the-early-scroll-listener-comes-off-once-every-builder-on-the-page-is-ready--2026-12-14)
+- [D-3555 · An order's emails make the graphic's copy once a request · 2026-12-14](#d-3555--an-orders-emails-make-the-graphics-copy-once-a-request--2026-12-14)
 
 ### Compatibility, upgrades and uninstall
 
@@ -29315,5 +29316,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `PrintsAtWords::of()` takes whether the line is soft and gives both sentences, put together by `ListWords::sentences()`, while a resolution is said at all (none once refused). `GraphicReviewView` works out `soft` once and gives it to both. The template prints `prints`; where a view without it is given, it words the resolution alone, as 1.10.0's box did.
 
 **Tests.** `PrintsAtWordsTest`: soft and waiting, soft and approved say the confirmation after the resolution; refused says nothing; sharp says no confirmation. Red on the code before the fix: the old `of()` ignored the fourth argument, "expected '… once approved. The shopper confirmed …' received '… once approved.'" (PrintsAtWordsTest.php:32); and `test_the_box_template_words_none_of_it_itself` found the sentence in the template (:39). `GraphicReviewTest::test_the_box_says_the_shopper_confirmed_a_graphic_that_may_print_a_little_soft` holds the box's words unchanged, green on lane 2.
+
+**Status:** Accepted.
+
+### D-3555 · An order's emails make the graphic's copy once a request · 2026-12-14
+
+**Context.** The 1.11.0 release audit's P-4: an order's emails, the shopper's and the shop's, each carry the graphic; where its display copy is WebP, `Adapter\WpMailImages::copy()` opened it in the image editor, resized it and encoded it again for every email of the request (#336, D-3273).
+
+**Decision.** The adapter keeps each copy it made, or that it could not, by type and path, for the request: the container gives one adapter a request. Nothing is kept on the disk, as before, and the next request makes it again.
+
+**Tests.** `GraphicMailPartTest::test_the_copy_is_made_once_for_every_email_of_the_request`: two emails, one image editor opened (counted on `wp_image_editors`), the same bytes, in the graphic's own type. Red on the code before the fix: "2 is identical to 1" (GraphicMailPartTest.php:119). The break, the memo taken out, fails the same. It counts the editor opened, not the time taken.
 
 **Status:** Accepted.
