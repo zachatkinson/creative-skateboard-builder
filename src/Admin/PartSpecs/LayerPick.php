@@ -60,7 +60,9 @@ final class LayerPick {
 				'text' => $text,
 			),
 		) : $problems( $id ) as $problem ) {
-			$refused[] = (string) Sentences::layer( $problem['code'], LayerCheck::NOT_IMAGE === $problem['code'] ? $text : $problem['text'] );
+			// A code with no sentence of its own is still said, never as an empty notice (the 1.11.0 release audit's ALL-K3-7).
+			$refused[] = Sentences::layer( $problem['code'], LayerCheck::NOT_IMAGE === $problem['code'] ? $text : $problem['text'] )
+				?? __( 'Layer image was not saved. Choose the image again.', 'creative-skateboard-builder' );
 		}
 		return array(
 			'write'   => array() === $refused ? (string) $id : null,

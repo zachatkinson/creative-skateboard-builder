@@ -36,6 +36,7 @@ export function searches( doc: Document, panel: string = PANEL ): void {
 		const value = box.querySelector( '.select2-selection__rendered' );
 		box.setAttribute(
 			'aria-labelledby',
+			// Not words: aria-labelledby's list of two IDs, which the screen reader reads in turn.
 			value ? `${ label.id } ${ value.id }` : label.id
 		);
 		value?.setAttribute( 'aria-labelledby', label.id );

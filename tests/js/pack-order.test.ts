@@ -2,9 +2,9 @@
  * The Mixed pack's order by keyboard (the 1.8.0 release audit's UX-2, D-2059): WooCommerce's search orders its wheels
  * by dragging its chips alone, so each wheel has Move up and Move down, as the Build tab's rows do (WCAG 2.5.7). A
  * move reorders the select's options, which the form posts in order, and redraws the chips. The browser tests press
- * them on the real screen and read the order saved (tests/e2e/part-specs.spec.ts).
+ * them on the real screen and read the order saved (tests/e2e/part-specs-mixed-pack.spec.ts).
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { order, type PackQuery } from '../../assets/src/admin/pack-order';
 
 const SAID = '%1$s is now wheel %2$d of %3$d.';
@@ -108,7 +108,12 @@ describe( "the Mixed pack's order", () => {
 		const { $ } = jQuery();
 		const speak = vi.fn();
 		const changed = vi.fn();
-		document.body.addEventListener( 'change', changed );
+		// The test's own listener, taken off after it, passed or not (ALL-L4-10).
+		const heard = new AbortController();
+		onTestFinished( () => heard.abort() );
+		document.body.addEventListener( 'change', changed, {
+			signal: heard.signal,
+		} );
 		order( document, $, speak );
 		button( 0, 'down' ).click();
 		expect( posted() ).toEqual( [ '11', '10', '12' ] );
@@ -133,6 +138,18 @@ describe( "the Mixed pack's order", () => {
 		expect( list().ownerDocument.activeElement ).toBe(
 			button( 0, 'down' )
 		);
+	} );
+
+	// ALL-H-6 (D-3344): the wheel moved is found again by its value, whatever the value holds: a quote in it made the
+	// selector throw, and the press left focus nowhere.
+	it( 'keeps focus on the wheel moved, whatever its value holds', () => {
+		field( [ 'Retna 52', 'Retna 54' ] );
+		document
+			.querySelectorAll< HTMLOptionElement >( '#pack option' )
+			.forEach( ( option ) => ( option.value = `"${ option.value }\\` ) );
+		order( document, undefined, vi.fn() );
+		expect( () => button( 0, 'down' ).click() ).not.toThrow();
+		expect( list().ownerDocument.activeElement ).toBe( button( 1, 'up' ) );
 	} );
 
 	it( 'moves without jQuery, telling the form of the change', () => {

@@ -13,15 +13,17 @@ use CreativeBranding\SkateboardBuilder\Admin\IdList;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\AnyValueFindings;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
 use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\UnreadKitWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -70,6 +72,11 @@ final class FindingSentence {
 		$values = $finding->values;
 		$value  = static fn( string $name ): string => '' === ( $values[ $name ] ?? '' ) ? '' : SpecByName::value( $finding->spec, $values[ $name ] );
 		$source = static fn( string $name ): string => Labels::source( Origin::tryFrom( $values[ $name ] ?? '' ) ?? Origin::Field );
+		// A value left out is not named, so no sentence has a hole (the 1.11.0 release audit's ALL-K2-8).
+		if ( CatalogueCheck::DISAGREE === $finding->code && in_array( '', array( $value( 'kept' ), $value( 'other' ) ), true ) ) {
+			/* translators: %s: a spec's name. */
+			return sprintf( __( '%s: two sources disagree. Correct the one that is wrong, or clear it.', 'creative-skateboard-builder' ), $spec );
+		}
 		if ( CatalogueCheck::DISAGREE === $finding->code ) {
 			/* translators: 1: a spec's name. 2: a source, such as "The maker's chart". 3: a value. 4: another source. 5: its value. */
 			return sprintf( __( '%1$s: two sources disagree. %2$s says %3$s, which is used. %4$s says %5$s. Correct the one that is wrong, or clear it.', 'creative-skateboard-builder' ), $spec, $source( 'kept_from' ), $value( 'kept' ), $source( 'other_from' ), $value( 'other' ) );
@@ -77,9 +84,16 @@ final class FindingSentence {
 		if ( StoredSpecs::TABLE_MISSING === ( $values['reason'] ?? '' ) ) {
 			return __( 'It names a maker\'s chart that is no longer there. Choose another on its Part specs.', 'creative-skateboard-builder' );
 		}
+		if ( StoredSpecs::SIZE_MISSING === ( $values['reason'] ?? '' ) && '' === ( $values['text'] ?? '' ) ) {
+			return __( 'It names a size its maker\'s chart does not have. Choose another size on its Part specs, or add the size to the chart under Spec tables.', 'creative-skateboard-builder' );
+		}
 		if ( StoredSpecs::SIZE_MISSING === ( $values['reason'] ?? '' ) ) {
 			/* translators: %s: a size in a maker's chart. */
 			return sprintf( __( 'It names the size "%s", which its maker\'s chart does not have. Choose another size on its Part specs, or add this one to the chart under Spec tables.', 'creative-skateboard-builder' ), $values['text'] ?? '' );
+		}
+		if ( '' === ( $values['text'] ?? '' ) ) {
+			/* translators: 1: a spec's name. 2: a source. */
+			return sprintf( __( '%1$s: %2$s holds a value that cannot be read. Correct it there.', 'creative-skateboard-builder' ), $spec, $source( 'from' ) );
 		}
 		/* translators: 1: a spec's name. 2: a source. 3: what the source holds. */
 		return sprintf( __( '%1$s: %2$s holds "%3$s", which cannot be read as a value. Correct it there.', 'creative-skateboard-builder' ), $spec, $source( 'from' ), $values['text'] ?? '' );
@@ -95,9 +109,10 @@ final class FindingSentence {
 		return match ( $finding->code ) {
 			CatalogueCheck::REINDEX_FAILED => __( 'Reading every part again stopped after five failures. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ),
 			CatalogueCheck::IMPORT_FAILED => __( 'The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ),
-			/* translators: %s: a number of jobs. */
-			CatalogueCheck::JOBS_FAILED => sprintf( _n( '%s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', '%s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) ),
-			default => __( 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.', 'creative-skateboard-builder' ),
+			CatalogueCheck::JOBS_FAILED => 0 === $count
+				? __( 'Background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', 'creative-skateboard-builder' )
+				: /* translators: %s: a number of jobs. */ sprintf( _n( '%s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', '%s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) ),
+			default => UnreadKitWords::sentence(),
 		};
 	}
 
@@ -187,14 +202,27 @@ final class FindingSentence {
 	 * @param string       $slot    The slot's label, or its key.
 	 */
 	private static function preset( CheckFinding $finding, string $slot ): string {
+		$name = $finding->values['preset'] ?? '';
+		if ( '' === $name ) {
+			// A preset with no name is not named, so the sentence has no hole (the 1.11.0 release audit's ALL-K2-8).
+			$problems = array(
+				/* translators: %s: a slot's label. */
+				Problem::PartNotInSlot->value => __( 'A preset names it for the slot "%s", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
+				/* translators: %s: a slot's label. */
+				Problem::PartSoldOut->value   => __( 'A preset names it for the slot "%s", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
+			);
+			/* translators: %s: a slot's label. */
+			$fits = __( 'A preset names it for the slot "%s", and it no longer fits the preset\'s other parts. Choose parts that fit on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' );
+			return sprintf( $problems[ $finding->values['problem'] ?? '' ] ?? $fits, $slot );
+		}
 		$problems = array(
 			/* translators: 1: a preset's name. 2: a slot's label. */
-			'part_not_in_slot' => __( 'The preset "%1$s" names it for the slot "%2$s", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
+			Problem::PartNotInSlot->value => __( 'The preset "%1$s" names it for the slot "%2$s", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
 			/* translators: 1: a preset's name. 2: a slot's label. */
-			'part_sold_out'    => __( 'The preset "%1$s" names it for the slot "%2$s", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
+			Problem::PartSoldOut->value   => __( 'The preset "%1$s" names it for the slot "%2$s", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
 		);
 		/* translators: 1: a preset's name. 2: a slot's label. */
 		$fits = __( 'The preset "%1$s" names it for the slot "%2$s", and it no longer fits the preset\'s other parts. Choose parts that fit on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' );
-		return sprintf( $problems[ $finding->values['problem'] ?? '' ] ?? $fits, $finding->values['preset'] ?? '', $slot );
+		return sprintf( $problems[ $finding->values['problem'] ?? '' ] ?? $fits, $name, $slot );
 	}
 }

@@ -14,6 +14,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
@@ -103,7 +105,7 @@ final class ArtPlacing {
 		$kept   = $this->placed->of( $kit );
 		$was    = null !== $kept && $kept['token'] === $token ? Placement::read( $kept['at'] ) : null;
 		$sent   = $how instanceof Frame ? $how->placed( $size, $art, $was ) : $how;
-		$placed = PlacedArt::check( $size, $art, $sent );
+		$placed = PlacedArt::check( $size, $art, $sent, $this->floor() );
 		$this->placed->keep( $kit, $token, $placed->placement->written() );
 		if ( null !== $kept && $kept['token'] !== $token ) {
 			// "Use another image": the one it replaces is let go as Remove graphic lets one go, deleted where no saved
@@ -190,7 +192,7 @@ final class ArtPlacing {
 			return null;
 		}
 		$art = new ArtSize( $graphic->width, $graphic->height );
-		return new PlacedGraphic( $state->id, $deck, $graphic, $size, PlacedArt::check( $size, $art, Placement::read( $kept['at'] ) ?? Frame::Fit->placed( $size, $art, null ) ) );
+		return new PlacedGraphic( $state->id, $deck, $graphic, $size, PlacedArt::check( $size, $art, Placement::read( $kept['at'] ) ?? Frame::Fit->placed( $size, $art, null ), $this->floor() ) );
 	}
 
 	/**
@@ -203,7 +205,7 @@ final class ArtPlacing {
 	 * @since 1.9.0
 	 * @api Nothing of this release calls it: `GraphicCheckout::placed()` works the build out once and answers what is
 	 *      placed, where this answered only whether (PERF-5, D-3054). 1.9.0's `Cart\GraphicCartHooks` calls it, and a
-	 *      request that began on 1.9.0 still runs that (D-208). It goes in 1.11.0, with 1.9.0's other removals (D-2201).
+	 *      request that began on 1.9.0 still runs that (D-208). It goes in 1.12.0, with 1.9.0's other removals (D-2201).
 	 *
 	 * @param int          $kit   The kit product's ID.
 	 * @param array<mixed> $picks The build's picks: slot key to part ID.
@@ -329,6 +331,14 @@ final class ArtPlacing {
 		}
 		$part = $state?->counted()[ SlotKey::DECK ] ?? null;
 		return null === $state || null === $part || $part->id !== $deck ? null : $this->sizeOf( $part, $state->kit->picture );
+	}
+
+	/**
+	 * The fewest dots an inch the shop takes, its `graphic_least_dpi` from 1.11.0 (#323, D-3182); without its printing
+	 * settings, the default.
+	 */
+	private function floor(): int {
+		return null === $this->printing ? PrintBand::SOFT : PrintFloor::of( $this->printing->settings() );
 	}
 
 	/**

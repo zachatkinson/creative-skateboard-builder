@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
@@ -27,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\SummaryView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\SwapsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeSwitches;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 

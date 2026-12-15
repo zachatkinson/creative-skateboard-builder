@@ -15,27 +15,64 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintMemory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The print file and memory (M20's plan; D-2504): GD holds every image it draws the file from at once, the original
- * decoded, the graphic at its placed size, the same turned where it is turned, and the sheet, each at the bytes a pixel
- * `GdMemory` measured (D-2238). An 8.5 by 32.5 in deck with its 1/8 in bleed at 300 DPI is about 25.8 megapixels, and
- * with a 30-megapixel original the job needs about 500 million bytes.
+ * The print file and memory (M20's plan; D-2504, D-3177): GD holds the images it draws the file from at once, each at
+ * the bytes a pixel `GdMemory` measured (D-2238). An unturned graphic is resampled straight onto the sheet, so the job
+ * holds the original and the sheet, or the sheet and the PNG writer's rows; a turned one holds the original, the graphic
+ * at its placed size, the same turned, and the sheet. An 8.5 by 32.5 in deck with its 1/8 in bleed at 300 DPI is about
+ * 25.8 megapixels, and with a 30-megapixel original an unturned graphic's job asks 267 MB.
  */
 final class PrintMemoryTest extends TestCase {
 
-	private static function layout( int $turn, int $dpi = 300, int $width = 215900, int $length = 825500, int $placed = 215900 ): PrintLayout {
-		$layout = PrintLayout::of( new GraphicLine( str_repeat( 'a', 32 ), 1, 2, new Placement( 0, 0, $placed, $turn ), 300, $width, $length ), new ArtSize( 2000, 4000 ), $dpi, 125 );
-		self::assertNotNull( $layout );
-		return $layout;
+	/**
+	 * A layout of the graphic placed the deck's full width.
+	 *
+	 * @param int $turn Its turn.
+	 * @param int $dpi  The print's DPI.
+	 */
+	private static function layout( int $turn, int $dpi = 300 ): PrintLayout {
+		return Decks::layout( 215900, $turn, $dpi );
 	}
 
-	public function test_an_unturned_graphic_needs_the_original_the_placed_graphic_and_the_sheet(): void {
-		$layout = self::layout( 0 );
+	/**
+	 * D-3177: an unturned graphic is resampled straight onto the sheet (D-3061), so GD holds the original and the sheet
+	 * at five bytes a pixel, or the sheet and the PNG writer's three more, whichever is more; the pixels are said at
+	 * `GdMemory`'s nine bytes each, rounded up.
+	 *
+	 * @param int $turn A turn that leaves it straight.
+	 */
+	#[DataProvider( 'straight' )]
+	public function test_an_unturned_graphic_needs_the_original_and_the_sheet_or_the_sheet_and_the_writers_rows( int $turn ): void {
+		$layout = self::layout( $turn );
 		self::assertSame( array( 2625, 9825, 2550, 5100 ), array( $layout->width, $layout->height, $layout->artWidth, $layout->artHeight ), '8.5 by 32.5 in and the bleed, at 300' );
-		self::assertSame( 2000 * 4000 + 2550 * 5100 + 2625 * 9825, PrintMemory::pixels( $layout, new ArtSize( 2000, 4000 ) ) );
+		// The original and the sheet: 5 * (20,000,000 + 25,790,625) bytes, 25,439,237 pixels at nine bytes, rounded up.
+		self::assertSame( 25439237, PrintMemory::pixels( $layout, new ArtSize( 4000, 5000 ) ) );
+		// A small original: the sheet and the writer's rows, 8 * 25,790,625 bytes, 22,925,000 pixels at nine bytes.
+		self::assertSame( 22925000, PrintMemory::pixels( $layout, new ArtSize( 100, 100 ) ) );
+	}
+
+	/**
+	 * @return array<string, array{int}>
+	 */
+	public static function straight(): array {
+		return array(
+			'none'        => array( 0 ),
+			'a full turn' => array( 360 ),
+		);
+	}
+
+	/**
+	 * D-3177's figures: the 30-megapixel original on the 8.5 by 32.5 in deck asks 267 MB at 300 DPI and 788 MB at
+	 * 600 DPI, where 1.10.0 asked 693 MB and 1,998 MB; 1.10.0's benchmarks measured 241 MB and 768 MB.
+	 */
+	public function test_the_benchmarks_unturned_files_ask_the_lower_figure(): void {
+		$art = new ArtSize( 2800, 10714 );
+		self::assertSame( 267, PrintMemory::megabytes( PrintMemory::pixels( self::layout( 0, 300 ), $art ) ) );
+		self::assertSame( 788, PrintMemory::megabytes( PrintMemory::pixels( self::layout( 0, 600 ), $art ) ) );
 	}
 
 	/**
@@ -48,7 +85,6 @@ final class PrintMemoryTest extends TestCase {
 			'three quarters'          => array( 270, 5100, 2550 ),
 			'an eighth: its diagonal' => array( 45, 5410, 5410 ),
 			'a degree'                => array( 1, 2639, 5144 ),
-			'a full turn is none'     => array( 360, 0, 0 ),
 		);
 	}
 
@@ -91,8 +127,8 @@ final class PrintMemoryTest extends TestCase {
 		self::assertSame( 9, PrintMemory::megabytes( 1048576 ) );
 		self::assertSame( 10, PrintMemory::megabytes( 1048577 ) );
 		self::assertSame( 0, PrintMemory::megabytes( 0 ) );
-		// The plan's figure: the 25.8-megapixel sheet and a 30-megapixel original, 502 million bytes, 479 MB as PHP counts.
-		$layout = self::layout( 0, 300 );
-		self::assertSame( 479, PrintMemory::megabytes( PrintMemory::pixels( $layout, new ArtSize( 5000, 6000 ) ) - 2550 * 5100 ) );
+		// The plan's figure: the 25.8-megapixel sheet and a 30-megapixel original at nine bytes, 502 million bytes, 479 MB
+		// as PHP counts.
+		self::assertSame( 479, PrintMemory::megabytes( 25790625 + 30000000 ) );
 	}
 }

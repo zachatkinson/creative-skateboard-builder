@@ -11,14 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
 use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Adapter\PixelCap;
+use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards as SettingsCards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\PackFaces;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
@@ -32,6 +34,9 @@ use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -61,14 +66,15 @@ final class CountsInWordsTest extends TestCase {
 		yield 'the returns notice' => array( 'src/Admin/Settings/ProblemWords.php', 'Use 1,000 characters or fewer.', 1000, Assembly::MAX_RETURNS_NOTICE );
 		yield 'the proxy header' => array( 'src/Admin/Settings/ProblemWords.php', '64 characters at most.', 64, self::headerLength() );
 		yield 'a reindex stopped, on the check' => array( 'src/Admin/Check/FindingSentence.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
-		yield 'a reindex stopped, in Site Health' => array( 'src/Health/SiteHealth.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
-		yield 'a copy failed, in Site Health' => array( 'src/Health/SiteHealth.php', 'Making a copy failed in the last 30 days.', 30, self::held( WpLayerRenditions::class, 'FAILED_DAYS' ) );
+		yield 'a reindex stopped, in Site Health' => array( 'src/Health/IndexVerdict.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
+		yield 'a copy failed, in Site Health' => array( 'src/Health/PicturesVerdict.php', 'Making a copy failed in the last 30 days.', 30, self::held( WpLayerRenditions::class, 'FAILED_DAYS' ) );
 		// UX-10 of the 1.9.0 release audit (D-2293): the wheel face's refusal on the Catalogue check names the pixel cap.
 		yield 'a wheel photo read, on the check' => array( 'src/Admin/Check/FaceSentence.php', 'no larger than 4,096 by 4,096 pixels', 4096 * 4096, PixelCap::MOST );
-		yield 'a picture kept, in Site Health' => array( 'src/Health/SiteHealth.php', 'Pictures not shown for 30 days are deleted.', 30, ComposedPictures::KEPT_DAYS );
+		yield 'a picture kept, in Site Health' => array( 'src/Health/PicturesVerdict.php', 'Pictures not shown for 30 days are deleted.', 30, ComposedPictures::KEPT_DAYS );
 		yield from self::measures();
 		yield from self::counts();
 		yield from self::printing();
+		yield from self::limits();
 	}
 
 	/**
@@ -102,7 +108,7 @@ final class CountsInWordsTest extends TestCase {
 		yield 'the assembly days\' note' => array( 'src/Admin/BuildTab/AssemblyFields.php', 'such as 2-4, from 0 to 60.', 60, LeadDays::MAX );
 		yield 'the assembly days\' help' => array( 'src/Admin/BuildTab/AssemblyFields.php', 'such as 2 or 2-4, from 0 to 60,', 60, LeadDays::MAX );
 		yield 'an import stopped, on its screen' => array( 'src/Admin/ImportScreen.php', 'a batch failed four times.', 4, ImportState::MAX_FAILURES );
-		yield 'an import stopped, in Site Health' => array( 'src/Health/SiteHealth.php', 'A batch of the import failed four times,', 4, ImportState::MAX_FAILURES );
+		yield 'an import stopped, in Site Health' => array( 'src/Health/JobsVerdict.php', 'A batch of the import failed four times,', 4, ImportState::MAX_FAILURES );
 		yield 'an import started' => array( 'src/Admin/ImportScreen.php', 'in the background, 100 rows at a time.', 100, SpecImport::BATCH );
 		foreach ( array( 'src/Admin/Settings/ProblemWords.php' => 'Type a percentage below 100 with up to two decimals', 'src/Admin/Settings/Terms.php' => 'Below 100, with up to two decimals.' ) as $file => $words ) {
 			yield 'the discount in ' . $file . ', below' => array( $file, $words, 100, self::percentBelow() );
@@ -112,13 +118,12 @@ final class CountsInWordsTest extends TestCase {
 		yield 'a pack\'s wheels' => array( 'src/Admin/PartSpecs/PackCard.php', 'in order, four at most.', 4, PackWheels::MOST );
 		yield 'the graphics\' settings keys (COH-B-13, D-2339)' => array( 'src/Support/Options.php', '@since 1.10.0 The graphics\' eight', 8, count( GraphicSettings::RANGES ) );
 		yield 'the graphics\' settings keys listed' => array( 'src/Support/Options.php', '@since 1.10.0 The graphics\' eight', 8, count( GraphicKeys::SETTINGS ) );
-		yield 'the printing\'s settings keys listed' => array( 'src/Support/Options.php', '@since 1.10.0 Their printing\'s six', 6, count( GraphicLineKeys::PRINTING ) );
+		yield 'the printing\'s settings keys listed' => array( 'src/Support/Options.php', '@since 1.11.0 Their printing\'s seven', 7, count( GraphicLineKeys::PRINTING ) );
 		yield 'the sources\' order refused' => array( 'src/Admin/Settings/ProblemWords.php', 'Put each source in one place: first, second and third.', 3, count( Origin::cases() ) );
 		// COH-B-3, with ALL-B-6 and ALL-D-3 (D-2449): the reindex's batch and the check ability's cut.
-		yield 'a reindex running, in Site Health' => array( 'src/Health/SiteHealth.php', 'in the background, 100 at a time: %s so far.', 100, IndexJobs::BATCH );
+		yield 'a reindex running, in Site Health' => array( 'src/Health/IndexVerdict.php', 'in the background, 100 at a time: %s so far.', 100, IndexJobs::BATCH );
 		yield 'a reindex asked for, on the check' => array( 'templates/admin/check.php', 'in the background, 100 at a time. Tools > Site Health', 100, IndexJobs::BATCH );
 		yield 'a reindex queued, in WP-CLI' => array( 'src/Cli/ReindexCommand.php', 'in the background, 100 parts at a time.', 100, IndexJobs::BATCH );
-		yield 'the check ability\'s findings' => array( 'src/Abilities/CatalogueCheckAbility.php', 'The findings, the first 500 where there are more.', 500, CatalogueCheckAbility::MOST );
 	}
 
 	/**
@@ -129,16 +134,55 @@ final class CountsInWordsTest extends TestCase {
 	 */
 	private static function printing(): iterable {
 		$file    = 'src/Admin/Settings/PrintTermFields.php';
+		// From 1.11.0 the reasons' note is ReasonsShown's (#353, D-3274).
 		$reasons = array(
-			'the reasons\' note'   => 'up to 10 lines of 200 characters.',
-			'the reasons refused' => 'Type up to 10 reasons, one a line, each 200 characters or fewer.',
+			'the reasons\' note'   => array( 'src/Admin/Settings/ReasonsShown.php', 'up to 10 lines of 200 characters.' ),
+			'the reasons refused' => array( $file, 'Type up to 10 reasons, one a line, each 200 characters or fewer.' ),
 		);
-		foreach ( $reasons as $name => $words ) {
-			yield $name . ', its lines' => array( $file, $words, 10, PrintSettings::REASONS_MOST );
-			yield $name . ', a line\'s length' => array( $file, $words, 200, PrintSettings::REASON_LONGEST );
+		foreach ( $reasons as $name => [ $in, $words ] ) {
+			yield $name . ', its lines' => array( $in, $words, 10, PrintSettings::REASONS_MOST );
+			yield $name . ', a line\'s length' => array( $in, $words, 200, PrintSettings::REASON_LONGEST );
 		}
 		yield 'the bleed\'s note' => array( $file, 'From 0 to 0.5, with up to three decimals.', 500, PrintSettings::BLEED_MOST );
 		yield 'the bleed refused' => array( $file, 'Type the bleed in inches, from 0 to 0.5, with up to three decimals', 500, PrintSettings::BLEED_MOST );
+	}
+
+	/**
+	 * The 1.11.0 release audit's ALL-A-1 (D-3310): the presets' cap, the wheel faces' photos, the tricks after the two
+	 * named, and the board's share of the width, which the builder's stylesheet holds.
+	 *
+	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
+	 */
+	private static function limits(): iterable {
+		yield 'the presets\' card' => array( 'src/Admin/BuildTab/CardIntros.php', 'Up to six builds a shopper can start from.', 6, Kit::MAX_PRESETS );
+		yield 'the presets\' class' => array( 'src/Admin/BuildTab/Presets.php', 'Up to six builds a shopper can start from,', 6, Kit::MAX_PRESETS );
+		yield 'a mixed pack\'s photos' => array( 'src/Admin/PartSpecs/PackCard.php', 'faces come from the first four gallery photos, or from a product photo of all four', 4, PackFaces::WHEELS );
+		yield 'a pack with no faces' => array( 'src/Admin/Check/FindingSentence.php', 'add four photos to its gallery, one of each wheel, or give it a product photo of all four,', 4, PackFaces::WHEELS );
+		yield 'the tricks after the two named' => array( 'src/Admin/BuildTab/ThreeCard.php', 'an ollie, a kickflip and three more tricks.', 3, count( ViewControls::TRICKS ) - 2 );
+		yield 'the large board' => array( 'src/Admin/BuildTab/Layout.php', 'Large, 60% of the width', 60, 100 - self::panelShare( 'minmax(0, 1fr) max($-panel-min, ' ) );
+		yield 'the settings\' cards' => array( 'src/Admin/Settings/Cards.php', 'The tab\'s seven cards', 7, count( SettingsCards::all() ) );
+		yield 'the balanced board' => array( 'src/Admin/BuildTab/Layout.php', 'Balanced, 50% of the width', 50, 100 - self::panelShare( ':where(.cbuild--balanced .cbuild__layout) {' . "\n\t\tgrid-template-columns: minmax(0, 1fr) max($-panel-min, " ) );
+	}
+
+	/**
+	 * The panel's share of the width, in percent, the first after the rule's start in the builder's frame.
+	 *
+	 * @param string $rule The rule's text up to the share.
+	 */
+	private static function panelShare( string $rule ): int {
+		$style = (string) file_get_contents( __DIR__ . '/../../assets/src/builder/style/_frame.scss' );
+		self::assertSame( 1, preg_match( '/' . preg_quote( $rule, '/' ) . '(\d+)%\)/', $style, $share ), 'the frame\'s rule ' . $rule );
+		return (int) $share[1];
+	}
+
+	/**
+	 * ALL-A-1 (D-3310): the soft band's top is the sharp band's start less one, which the floor's note says through a
+	 * placeholder, so a floor at the top of its range is not told "from 200 to 199" by a number written in.
+	 */
+	public function test_the_floors_note_says_the_soft_bands_top_from_the_band(): void {
+		$source = (string) file_get_contents( __DIR__ . '/../../src/Admin/Settings/PrintTermFields.php' );
+		self::assertStringNotContainsString( ' to 199 ', $source, 'the soft band\'s top written as a number' );
+		self::assertStringContainsString( 'PrintBand::SHARP - 1', $source );
 	}
 
 	/**
@@ -199,18 +243,12 @@ final class CountsInWordsTest extends TestCase {
 	 * is held by a case above, so the next one cannot be missed.
 	 */
 	public function test_each_batch_or_cut_written_in_words_has_its_case(): void {
-		$root     = __DIR__ . '/../../';
 		$cases    = iterator_to_array( self::written() );
 		$unheld   = array();
 		$sentence = "/\\b(?:__|_e|_n|_x|esc_html__|esc_html_e|esc_attr__|esc_attr_e)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/";
 		foreach ( array( 'src', 'templates' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $found ) {
-				$path = (string) $found;
-				if ( ! str_ends_with( $path, '.php' ) ) {
-					continue;
-				}
-				$file = substr( $path, strlen( $root ) );
-				preg_match_all( $sentence, (string) file_get_contents( $path ), $said );
+			foreach ( SourceCode::files( $folder ) as $file ) {
+				preg_match_all( $sentence, (string) file_get_contents( SourceCode::path( $file ) ), $said );
 				foreach ( $said[1] as $words ) {
 					if ( 1 !== preg_match( '/\\b\\d[\\d,]* (?:[a-z]+ )?at a time\\b|\\bthe first \\d/', $words ) ) {
 						continue;
@@ -245,5 +283,19 @@ final class CountsInWordsTest extends TestCase {
 		$value = ( new \ReflectionClassConstant( $owner, $name ) )->getValue();
 		self::assertIsInt( $value );
 		return $value;
+	}
+
+	// The 1.11.0 audit's ALL-F-9: the check ability's "the first 500" is one pattern with the number put in from its
+	// constant, in the asker's numbers, not a number written into the words.
+	public function test_the_check_abilitys_findings_say_their_most_from_its_constant(): void {
+		try {
+			$GLOBALS['cbuild_test_translations'] = array( 'The findings, the first %s where there are more.' => 'Les %s premiers constats, au plus.' );
+			$findings                            = CatalogueCheckAbility::outputSchema()['properties']['findings'] ?? null;
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+		self::assertIsArray( $findings );
+		self::assertSame( 'Les ' . number_format_i18n( CatalogueCheckAbility::MOST ) . ' premiers constats, au plus.', $findings['description'] ?? null );
+		self::assertSame( CatalogueCheckAbility::MOST, $findings['maxItems'] ?? null );
 	}
 }

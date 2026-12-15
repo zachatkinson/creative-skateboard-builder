@@ -2,33 +2,18 @@
 /**
  * The views the store foretells at a press, as JSON fixtures the server writes and the store's own test reads.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
-use CreativeBranding\SkateboardBuilder\Front\Builder;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Delivery;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
-use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
-use CreativeBranding\SkateboardBuilder\Port\LookFact;
-use CreativeBranding\SkateboardBuilder\Port\TextFolding;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
-use CreativeBranding\SkateboardBuilder\Service\StepShelf;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeRanking;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -74,11 +59,7 @@ final class PressContractTest extends TestCase {
 			),
 			$parts
 		);
-		foreach ( $parts as $list ) {
-			foreach ( $list as $part ) {
-				$this->looks->facts[ $part->id ] = new LookFact( $part->id, $part->id, 0, 'Part ' . $part->id, array(), array(), false, 0, 0 );
-			}
-		}
+		$this->looks->plainEach( $parts );
 	}
 
 	/**
@@ -123,17 +104,7 @@ final class PressContractTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function view( array $query ): array {
-		$folding  = new class() implements TextFolding {
-			public function fold( string $text ): string {
-				return strtolower( $text );
-			}
-		};
-		$settings = new InMemoryShopSettings();
-		$cards    = new InMemoryPartCards();
-		$shelf    = new StepShelf( $this->looks, $cards, new FakeRanking(), $folding, $settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$answer   = ( new StateAnswer( $cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
-			->withShelf( $shelf );
-		$shown    = ( new Builder( new BuildState( $this->kits, $settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), $answer, new BuilderView() ) )->withShelf( $shelf )->show( self::KIT, BuildLink::read( $query ), self::BASE );
+		$shown = Answers::shelvedBuilder( $this->kits, $this->looks )->show( self::KIT, BuildLink::read( $query ), self::BASE );
 		self::assertNotNull( $shown );
 		$view = $shown['view'];
 		self::assertIsArray( $view );

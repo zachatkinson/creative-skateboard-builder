@@ -400,6 +400,14 @@ describe( 'a press while a step crosses over', () => {
  * given here.
  */
 describe( 'a press that went down before the script ran', () => {
+	const added: Array<
+		[
+			Document | Window,
+			string,
+			EventListenerOrEventListenerObject,
+			unknown,
+		]
+	> = [];
 	let button: HTMLButtonElement;
 	let clicks: number;
 
@@ -416,6 +424,19 @@ describe( 'a press that went down before the script ran', () => {
 				selector.endsWith( ':active' ) ? pressed : find( selector )
 			);
 		vi.resetModules();
+		// What this load puts on the page and its window, taken off after the test, so each start is heard alone
+		// (ALL-L4-10).
+		const heard = ( on: Document | Window ) => {
+			const add = on.addEventListener.bind( on );
+			vi.spyOn( on, 'addEventListener' ).mockImplementation(
+				( type, listener, options ) => {
+					added.push( [ on, type, listener, options ] );
+					add( type, listener, options );
+				}
+			);
+		};
+		heard( document );
+		heard( window );
 		await import( '../../assets/src/builder/view' );
 		expect( asked ).toHaveBeenCalledWith(
 			'.cbuild :is(button, a, summary, label, input[type="radio"], input[type="checkbox"], input[type="submit"]):active'
@@ -452,6 +473,15 @@ describe( 'a press that went down before the script ran', () => {
 	afterEach( () => {
 		vi.useRealTimers();
 		document.body.innerHTML = '';
+		added
+			.splice( 0 )
+			.forEach( ( [ on, type, listener, options ] ) =>
+				on.removeEventListener(
+					type,
+					listener,
+					options as EventListenerOptions
+				)
+			);
 	} );
 
 	it( 'clicks the control already pressed once the press comes up over it, once', async () => {

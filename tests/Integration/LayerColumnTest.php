@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ExportCsv;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
@@ -25,12 +26,24 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
  */
 final class LayerColumnTest extends IntegrationTestCase {
 
+	/**
+	 * The files a test moved into an older month's folder, which a rollback does not take back (the 1.10.0 audit's
+	 * ALL-P-9, D-3278).
+	 *
+	 * @var list<string>
+	 */
+	private array $moved = array();
+
 	public function set_up(): void {
 		parent::set_up();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 	}
 
 	public function tear_down(): void {
+		foreach ( $this->moved as $file ) {
+			wp_delete_file( $file );
+		}
+		$this->moved = array();
 		delete_option( Options::IMPORT );
 		parent::tear_down();
 	}
@@ -70,6 +83,8 @@ final class LayerColumnTest extends IntegrationTestCase {
 		for ( $batch = 0; $batch < 5 && 'done' !== $import->state()?->status; ++$batch ) {
 			$import->run();
 		}
+		// Run to its end, or a test of what it left reads a shop it never touched (the 1.11.0 audit's ALL-L2-9).
+		self::assertSame( 'done', $import->state()?->status, 'the import ran to its end' );
 		return $plan;
 	}
 
@@ -90,11 +105,7 @@ final class LayerColumnTest extends IntegrationTestCase {
 		$name = wp_basename( (string) wp_get_original_image_path( $image ) );
 		self::assertNotSame( '', $name );
 
-		$rows = array();
-		foreach ( array_slice( explode( "\n", trim( $this->service( SpecExport::class )->text() ) ), 1 ) as $line ) {
-			$cells              = str_getcsv( $line, ',', '"', '' );
-			$rows[ $cells[0] ] = $cells;
-		}
+		$rows = ExportCsv::rows( $this->service( SpecExport::class )->text() );
 		self::assertStringStartsWith( 'id,sku,name,spec_table,spec_size,layer_image,deck_width,', $this->service( SpecExport::class )->header() );
 		self::assertSame( $name, $rows[ (string) $deck->get_id() ][5] );
 	}
@@ -132,14 +143,15 @@ final class LayerColumnTest extends IntegrationTestCase {
 		$older = wp_upload_dir()['basedir'] . '/2025/01/' . $name;
 		wp_mkdir_p( dirname( $older ) );
 		rename( (string) get_attached_file( $twin ), $older );
+		$this->moved[] = $older;
 		update_attached_file( $twin, $older );
 		self::assertSame( array( $first, $twin ), $this->service( PartLayers::class )->named( $name ), 'two images uploaded with one name' );
 		$small = LayerFiles::attachment( 419, 1625 );
 
 		foreach ( array(
 			$name                                       => 'Layer image was not saved: more than one image in the Media Library has the file name "' . $name . '" (IDs ' . $first . ' and ' . $twin . '). Use the ID of the one you mean.',
-			'not-uploaded.png'                         => 'Layer image was not saved: no image in the Media Library has the file name "not-uploaded.png".',
-			$this->service( PartLayers::class )->fileName( $small ) => 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 420 pixels across or 1,626 along.',
+			'not-uploaded.png'                         => 'Layer image was not saved: no image in the Media Library has the file name "not-uploaded.png". Upload the image first, or check its file name.',
+			$this->service( PartLayers::class )->fileName( $small ) => 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least 420 pixels across or 1,626 along. Upload a larger cut-out.',
 		) as $cell => $sentence ) {
 			$plan    = $this->import( "id,deck_width,layer_image\n{$deck->get_id()},8.5,{$cell}\n" );
 			self::assertNotSame( array(), $plan[0]['problems'], (string) $cell );
@@ -171,6 +183,7 @@ final class LayerColumnTest extends IntegrationTestCase {
 		$named = wp_upload_dir()['basedir'] . '/2025/04/cbuild-crowded.png';
 		wp_mkdir_p( dirname( $named ) );
 		rename( (string) get_attached_file( $image ), $named );
+		$this->moved[] = $named;
 		update_attached_file( $image, $named );
 		self::assertSame( array( $image ), $this->service( PartLayers::class )->named( 'cbuild-crowded.png' ) );
 		self::assertSame( array(), $this->service( PartLayers::class )->named( 'crowded.png' ), 'a name is the whole name' );
@@ -190,6 +203,7 @@ final class LayerColumnTest extends IntegrationTestCase {
 		$older = wp_upload_dir()['basedir'] . '/2025/02/' . $name;
 		wp_mkdir_p( dirname( $older ) );
 		rename( (string) get_attached_file( $twin ), $older );
+		$this->moved[] = $older;
 		update_attached_file( $twin, $older );
 		self::assertCount( 2, $this->service( PartLayers::class )->named( $name ) );
 

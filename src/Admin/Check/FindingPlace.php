@@ -9,19 +9,21 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\StockPlace;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
 use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
+use CreativeBranding\SkateboardBuilder\Support\FailedJobs;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -36,11 +38,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class FindingPlace {
 
 	/**
-	 * Failed background work is seen on Action Scheduler's list of failed jobs, where it names no page of its own.
-	 */
-	private const FAILED_JOBS = 'admin.php?page=wc-status&tab=action-scheduler&status=failed';
-
-	/**
 	 * A part's row: its name with its SKU in brackets on the page with no script, its name and SKU apart in the kit's
 	 * table, and where it is put right.
 	 *
@@ -53,7 +50,8 @@ final class FindingPlace {
 	 */
 	public static function named( string $name, string $sku, string $link ): array {
 		return array(
-			'about' => '' === $sku ? $name : $name . ' (' . $sku . ')',
+			/* translators: 1: a part's name. 2: its SKU. */
+			'about' => '' === $sku ? $name : sprintf( _x( '%1$s (%2$s)', 'a part\'s name and its SKU', 'creative-skateboard-builder' ), $name, $sku ),
 			'name'  => $name,
 			'sku'   => $sku,
 			'link'  => $link,
@@ -84,7 +82,7 @@ final class FindingPlace {
 		// Each field by the ID its panel draws it with (COH-B-10, D-2345).
 		$inputs = Inputs::product();
 		return match ( true ) {
-			CatalogueCheck::PRESET === $finding->code => '#cbuild_stock',
+			CatalogueCheck::PRESET === $finding->code => '#' . StockPlace::ANCHOR,
 			CatalogueCheck::LAYER_MISSING === $finding->code => '#' . $inputs->id( PanelFields::LAYER ),
 			CatalogueCheck::NOT_OFFERED === $finding->code => '#' . $inputs->id( PanelFields::NOT_OFFERED ),
 			PackFaces::FALLS_BACK === $finding->code => '#' . $inputs->id( PackForm::WHEELS ),
@@ -122,7 +120,7 @@ final class FindingPlace {
 				// Started again from this page, by its own button.
 				CatalogueCheck::REINDEX_FAILED => $back . '#cbuild-reindex',
 				CatalogueCheck::IMPORT_FAILED  => ImportScreen::url(),
-			)[ $finding->code ] ?? admin_url( self::FAILED_JOBS );
+			)[ $finding->code ] ?? admin_url( FailedJobs::ADDRESS );
 		} else {
 			// A slot with no parts, or none in stock: what fills it is chosen on the kit's Slots card (the walkthrough's #6).
 			$row['about'] = __( 'The kit\'s slots', 'creative-skateboard-builder' );

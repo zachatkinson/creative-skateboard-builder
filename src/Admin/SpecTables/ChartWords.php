@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
-use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
+use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Service\ChartNotSaved;
@@ -58,10 +58,9 @@ final class ChartWords {
 			/* translators: %s: the most characters a maker's name holds, 190. */
 			SpecTableEditor::NAME_LONG      => sprintf( _n( 'The maker\'s name is too long. Use %s character or fewer.', 'The maker\'s name is too long. Use %s characters or fewer.', SpecTableEditor::MAX_NAME, 'creative-skateboard-builder' ), number_format_i18n( SpecTableEditor::MAX_NAME ) ),
 			SpecTableEditor::NAME_TAKEN     => __( 'Another chart has this name. Give this one a name of its own.', 'creative-skateboard-builder' ),
-			SpecTableEditor::TABLE_MISSING  => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
+			SpecTableEditor::TABLE_MISSING  => __( 'That chart is no longer there. Choose another from the list.', 'creative-skateboard-builder' ),
 			SpecTableEditor::SIZE_MISSING   => __( 'Type the size this row is for, or clear the row.', 'creative-skateboard-builder' ),
-			/* translators: %s: the most characters a size holds, 40. */
-			SpecTableEditor::SIZE_LONG      => sprintf( _n( 'The size is too long. Use %s character or fewer.', 'The size is too long. Use %s characters or fewer.', TableRow::MAX_SIZE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SIZE ) ),
+			SpecTableEditor::SIZE_LONG      => SizeWords::tooLong(),
 			SpecTableEditor::SIZE_DUPLICATE => __( 'This size is on a row above. Clear one of the two.', 'creative-skateboard-builder' ),
 			/* translators: %s: the most characters a source holds, 200. */
 			SpecTableEditor::SOURCE_LONG    => sprintf( _n( 'The source is too long. Use %s character or fewer.', 'The source is too long. Use %s characters or fewer.', TableRow::MAX_SOURCE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SOURCE ) ),
@@ -69,7 +68,7 @@ final class ChartWords {
 			/* translators: %s: the most sizes a maker's chart holds, 100. */
 			SpecTableEditor::TOO_MANY       => sprintf( _n( 'A chart holds %s size at most. Clear some rows.', 'A chart holds %s sizes at most. Clear some rows.', SpecTableEditor::MAX_ROWS, 'creative-skateboard-builder' ), number_format_i18n( SpecTableEditor::MAX_ROWS ) ),
 			// WordPress refused the save, as a plugin's filter can (the 1.9.0 audit's ALL-E1, D-2378).
-			ChartNotSaved::CODE             => __( 'WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why.', 'creative-skateboard-builder' ),
+			ChartNotSaved::CODE             => __( 'WordPress did not save the chart, and the rows are still here. Save them again, and if it happens again, look in WooCommerce > Status > Logs for why.', 'creative-skateboard-builder' ),
 		);
 		return $problems[ $code ] ?? $code;
 	}

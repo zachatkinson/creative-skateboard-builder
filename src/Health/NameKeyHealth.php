@@ -11,8 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
-use CreativeBranding\SkateboardBuilder\Service\NameKeyHolds;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Service\NameKeyHolds;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

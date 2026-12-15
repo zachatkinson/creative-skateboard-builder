@@ -41,7 +41,10 @@ Don't start one until Zach approves the last. Milestones 1 to 9 are tagged `v0.1
 - [Milestone 11: The motion (1.1.0)](#milestone-11-the-motion-110)
   - [Tests that must pass](#tests-that-must-pass-9)
 - [After 1.0](#after-10)
+  - [Milestones 12 to 22, and 2.0.0](#milestones-12-to-22-and-200)
+  - [Before the first outside shop](#before-the-first-outside-shop)
   - [Companion releases](#companion-releases)
+  - [The siblings' admins, after milestone 15](#the-siblings-admins-after-milestone-15)
   - [Skatehouse's setup](#skatehouses-setup)
   - [Module A: your own graphic](#module-a-your-own-graphic)
   - [Module B: 3D on a tap](#module-b-3d-on-a-tap)
@@ -532,7 +535,7 @@ Planned as 1.0.0. On 18 November 2026 Zach moved 1.0.0 to milestone 10, the conf
 
 ## After 1.0
 
-### Milestones 12 to 19
+### Milestones 12 to 22, and 2.0.0
 
 Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own here (Zach, 24 Nov 2026):
 
@@ -547,7 +550,8 @@ Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own
 | 18 | 1.8.0 | 3D realism: the detailed truck, colours from photos, mixed wheel packs; Cowork's 1.6.0 and 1.7.0 reviews |
 | 19 | 1.9.0 | Module A's A1 and A2, the shopper's own graphic on settings with defaults (D-2074), and Cowork's 1.8.0 review |
 | 20 | 1.10.0 | A3, ordering a deck with the shopper's own graphic; shop-wide defaults for the kit switches; A4 and the 1.10.0 removals; Cowork's 1.9.0 review (D-2491 to D-2497) |
-| 21 and on | 1.11.0 and on | UX edits, a milestone or two, from Zach's own list and Cowork's reviews (D-2774) |
+| 21 | 1.11.0 | The graphic's polish (the print bands, placement that covers the deck, the faded copy), the 1.10.0 audit's open findings, and Cowork's 1.10.0 review (D-3163, D-3175) |
+| 22 | 1.12.0 | Zach's own UX tweaks, from going over 1.10.0, with Cowork's 1.11.0 review (D-2774, D-3175) |
 | Last before the first outside shop | 2.0.0 | Every item deprecated in 1.x removed (hooks, settings and meta keys, CSS custom properties, aliases); migrations older than the new update floor dropped, and the floor set to 2.0.0's predecessor; an upgrade guide for code built on 1.x, the agency's plugins first (D-2774) |
 
 ### Before the first outside shop

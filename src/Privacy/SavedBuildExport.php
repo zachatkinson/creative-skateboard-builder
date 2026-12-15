@@ -49,7 +49,6 @@ final class SavedBuildExport {
 		);
 	}
 
-
 	/**
 	 * A product's name, or its ID where the shop no longer has it.
 	 *

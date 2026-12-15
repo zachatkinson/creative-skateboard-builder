@@ -18,9 +18,15 @@ if ( ! function_exists( 'esc_html' ) ) {
 		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::escaped( $text );
 	}
 }
+if ( ! function_exists( 'esc_textarea' ) ) {
+	function esc_textarea( string $text ): string {
+		return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
+	}
+}
+// As WordPress's for what a test can see (WordPressText::posted(), ALL-K2-21).
 if ( ! function_exists( 'wp_kses_post' ) ) {
 	function wp_kses_post( string $html ): string {
-		return $html;
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::posted( $html );
 	}
 }
 if ( ! function_exists( '__' ) ) {
@@ -182,7 +188,7 @@ if ( ! function_exists( 'sanitize_html_class' ) ) {
 }
 if ( ! function_exists( 'wp_login_url' ) ) {
 	function wp_login_url( string $redirect = '', bool $force_reauth = false ): string {
-		return 'https://shop.test/wp-login.php' . ( '' === $redirect ? '' : '?redirect_to=' . rawurlencode( $redirect ) );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME . '/wp-login.php' . ( '' === $redirect ? '' : '?redirect_to=' . rawurlencode( $redirect ) );
 	}
 }
 
@@ -221,6 +227,13 @@ if ( ! function_exists( 'wp_add_inline_script' ) ) {
 	function wp_add_inline_script( string $handle, string $data, string $position = 'after' ): bool {
 		$GLOBALS['cbuild_test_script_calls'][] = array( $handle, $data, $position );
 		return true;
+	}
+}
+// A script printed in the page, for Front\StartPrint (D-3647): its text inside a tag, as WordPress's own prints one
+// with no attributes.
+if ( ! function_exists( 'wp_print_inline_script_tag' ) ) {
+	function wp_print_inline_script_tag( string $data, array $attributes = array() ): void {
+		echo '<script>' . $data . '</script>';
 	}
 }
 if ( ! function_exists( 'wp_enqueue_style' ) ) {
@@ -335,7 +348,7 @@ if ( ! function_exists( 'wc_get_page_id' ) ) {
 if ( ! function_exists( 'home_url' ) ) {
 	function home_url( string $path = '' ): string {
 		// A test names the site's address; the unit suite's shop otherwise.
-		return ( $GLOBALS['cbuild_test_home_url'] ?? 'https://shop.test' ) . $path;
+		return ( $GLOBALS['cbuild_test_home_url'] ?? \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME ) . $path;
 	}
 }
 if ( ! function_exists( 'rest_url' ) ) {
@@ -406,6 +419,12 @@ if ( ! function_exists( 'sanitize_key' ) ) {
 		return is_scalar( $key ) ? (string) preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ) : '';
 	}
 }
+// Accents gone as WordPressAddress takes them, by Unicode decomposition (WpTextFoldingTest, the 1.11.0 audit's ALL-K-3).
+if ( ! function_exists( 'remove_accents' ) ) {
+	function remove_accents( string $text, string $locale = '' ): string {
+		return 1 === preg_match( '//u', $text ) ? (string) preg_replace( '/\p{Mn}+/u', '', (string) \Normalizer::normalize( $text, \Normalizer::FORM_D ) ) : $text;
+	}
+}
 // A slug as WordPress makes one (Support\MyBuildsAddress, #208).
 if ( ! function_exists( 'sanitize_title' ) ) {
 	// As WordPress's in its save context (WordPressAddress, ALL-H4-8, D-2440).
@@ -444,6 +463,12 @@ if ( ! function_exists( 'esc_url' ) ) {
 		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::url( $url, $protocols );
 	}
 }
+if ( ! function_exists( 'esc_url_raw' ) ) {
+	// As WordPress's in its database context, which leaves an ampersand and a quote as they are.
+	function esc_url_raw( string $url, ?array $protocols = null ): string {
+		return str_replace( array( '&#038;', '&#039;' ), array( '&', "'" ), esc_url( $url, $protocols ) );
+	}
+}
 if ( ! function_exists( 'wp_timezone' ) ) {
 	// The site's zone: UTC unless a test names one.
 	function wp_timezone(): \DateTimeZone {
@@ -474,6 +499,18 @@ if ( ! function_exists( 'wp_check_filetype' ) ) {
 
 // The adapters' WordPress lookups a unit test answers (TEST-1, D-2140): each reads what the test put under its global,
 // as wc_get_products above does, and the transients are a plain store with no expiry.
+if ( ! function_exists( 'remove_accents' ) ) {
+	function remove_accents( string $text ): string {
+		// WordPress's own maps each accented letter to its plain one; the letters' marks are dropped here alike.
+		return (string) preg_replace( '/\p{Mn}/u', '', (string) \Normalizer::normalize( $text, \Normalizer::FORM_D ) );
+	}
+}
+// WooCommerce's product by its ID: none unless a test puts one under its global.
+if ( ! function_exists( 'wc_get_product' ) ) {
+	function wc_get_product( mixed $product = false ): mixed {
+		return $GLOBALS['cbuild_test_wc_products'][ $product ] ?? false;
+	}
+}
 if ( ! function_exists( 'determine_locale' ) ) {
 	function determine_locale(): string {
 		return $GLOBALS['cbuild_test_locale'] ?? 'en_US';
@@ -537,7 +574,7 @@ if ( ! function_exists( 'get_permalink' ) ) {
 	// A test names a post's address under its ID; any other is WordPress's plain one.
 	function get_permalink( mixed $post = 0 ): string|false {
 		$id = is_object( $post ) && isset( $post->ID ) ? (int) $post->ID : (int) $post;
-		return $GLOBALS['cbuild_test_permalinks'][ $id ] ?? 'https://shop.test/?p=' . $id;
+		return $GLOBALS['cbuild_test_permalinks'][ $id ] ?? \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME . '/?p=' . $id;
 	}
 }
 if ( ! function_exists( 'wp_validate_redirect' ) ) {
@@ -590,7 +627,7 @@ if ( ! function_exists( 'wp_date' ) ) {
 // (Admin\BuilderHooks, Check\ImageHost, FindingsTable, BuildTab\KeptRefusal and Form\Mount; TEST-1, D-2140).
 if ( ! function_exists( 'admin_url' ) ) {
 	function admin_url( string $path = '' ): string {
-		return 'https://shop.test/wp-admin/' . ltrim( $path, '/' );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME . '/wp-admin/' . ltrim( $path, '/' );
 	}
 }
 if ( ! function_exists( 'get_edit_post_link' ) ) {
@@ -599,13 +636,13 @@ if ( ! function_exists( 'get_edit_post_link' ) ) {
 		if ( in_array( $post, $GLOBALS['cbuild_test_gone_posts'] ?? array(), true ) ) {
 			return null;
 		}
-		return 'https://shop.test/wp-admin/post.php?post=' . $post . ( 'display' === $context ? '&amp;' : '&' ) . 'action=edit';
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME . '/wp-admin/post.php?post=' . $post . ( 'display' === $context ? '&amp;' : '&' ) . 'action=edit';
 	}
 }
 if ( ! function_exists( 'wp_get_upload_dir' ) ) {
 	// A test names the uploads' address; WordPress's usual one otherwise.
 	function wp_get_upload_dir(): array {
-		return array( 'baseurl' => $GLOBALS['cbuild_test_uploads_url'] ?? 'https://shop.test/wp-content/uploads' );
+		return array( 'baseurl' => $GLOBALS['cbuild_test_uploads_url'] ?? \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::HOME . '/wp-content/uploads' );
 	}
 }
 if ( ! function_exists( 'delete_transient' ) ) {

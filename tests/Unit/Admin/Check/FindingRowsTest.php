@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * TEST-1 (D-2018, D-2140). A finding about a product is named and linked from the product itself, through
- * WooCommerce's CRUD (about() and fixedAt(), left out of Infection), which CheckScreenTest proves in wp-env.
+ * WooCommerce's CRUD (about() and fixedAt(), left out of Infection), which CheckFindingsTest proves in wp-env.
  */
 #[CoversClass( FindingRows::class )]
 final class FindingRowsTest extends TestCase {
@@ -61,8 +61,8 @@ final class FindingRowsTest extends TestCase {
 		self::assertSame(
 			array(
 				'kit'   => 'Street kit',
-				'about' => 'The kit\'s slots',
-				'name'  => 'The kit\'s slots',
+				'about' => 'The kit\'s presets',
+				'name'  => 'The kit\'s presets',
 				'sku'   => '',
 				'link'  => 'https://shop.test/wp-admin/post.php?post=3&action=edit#cbuild-kit-presets',
 				'says'  => FindingSentence::of( $broken ),
@@ -70,7 +70,7 @@ final class FindingRowsTest extends TestCase {
 			),
 			$first
 		);
-		self::assertSame( 'https://shop.test/wp-admin/post.php?post=3&action=edit#cbuild-kit-slots', $second['link'] );
+		self::assertSame( array( 'The kit\'s slots', 'https://shop.test/wp-admin/post.php?post=3&action=edit#cbuild-kit-slots' ), array( $second['about'], $second['link'] ), 'the words name where the link leads (ALL-K2-2)' );
 		self::assertSame( '', $this->rows->of( array( new CheckFinding( CatalogueCheck::PRESET ) ) )[0]['sku'] );
 	}
 

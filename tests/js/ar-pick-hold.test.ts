@@ -53,10 +53,17 @@ async function opened() {
 		() => true,
 		{} as never
 	);
+	opens.push( state );
 	return { quick, state, given };
 }
 
+/**
+ * Each state a test opened Quick Look on, closed after it, passed or not (ALL-L4-1).
+ */
+const opens: State[] = [];
+
 afterEach( () => {
+	opens.splice( 0 ).forEach( ( state ) => unreal( state ) );
 	rooted( null );
 } );
 
@@ -83,13 +90,15 @@ describe( 'See it at real size and a pick (#257)', () => {
 		expect( given.needs?.behind?.() ).toBe( true );
 		arDrawn( state.view );
 		expect( given.needs?.behind?.() ).toBe( false );
-		unreal( state );
 	} );
 
-	it( 'does nothing where no Quick Look is open', () => {
-		expect( () => {
-			arPicked();
-			arAnswered();
-		} ).not.toThrow();
+	// ALL-L4-9: a Quick Look closed is no longer handed the pick or its answer.
+	it( 'does nothing where no Quick Look is open', async () => {
+		const { quick, state } = await opened();
+		unreal( state );
+		arPicked();
+		arAnswered();
+		expect( quick.hold ).not.toHaveBeenCalled();
+		expect( quick.answered ).not.toHaveBeenCalled();
 	} );
 } );

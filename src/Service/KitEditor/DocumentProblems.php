@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
-use CreativeBranding\SkateboardBuilder\Service\SentFields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
@@ -21,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
+use CreativeBranding\SkateboardBuilder\Service\SentFields;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

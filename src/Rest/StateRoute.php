@@ -15,8 +15,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
-use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
@@ -31,6 +31,7 @@ use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PublicPost;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use Throwable;
 use WP_Error;
 use WP_REST_Request;
@@ -200,7 +201,7 @@ final class StateRoute implements Hookable {
 		// host (#90): `cbuild-route` in milliseconds, from the callback's start, and `cbuild-queries`. Then each phase
 		// of the answer that ran, in milliseconds, in the order it first ran: the shelf, the cards and the decks'
 		// boards (#125, D-365).
-		if ( null !== $this->clock && null !== $start && $answer instanceof WP_REST_Response && current_user_can( 'manage_woocommerce' ) ) {
+		if ( null !== $this->clock && null !== $start && $answer instanceof WP_REST_Response && StaffCapability::held() ) {
 			$timing = sprintf( 'cbuild-route;dur=%.1F, cbuild-queries;desc="%d"', Phases::between( $start, $this->clock->now() ), get_num_queries() - $queries );
 			foreach ( $this->phases?->took() ?? array() as $phase => $took ) {
 				$timing .= sprintf( ', cbuild-%s;dur=%.1F', $phase, $took );

@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\RowEdits;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowsTable;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -42,19 +43,6 @@ final class RowsFieldTest extends TestCase {
 	}
 
 	/**
-	 * A range's words.
-	 *
-	 * @return array<string, string>
-	 */
-	private static function spans(): array {
-		return array(
-			'both' => '%1$s to %2$s',
-			'from' => 'From %s',
-			'to'   => 'Up to %s',
-		);
-	}
-
-	/**
 	 * Rows a list holds.
 	 *
 	 * @return list<array<string, string>>
@@ -69,13 +57,13 @@ final class RowsFieldTest extends TestCase {
 	public function test_a_list_made_from_its_rows_is_the_list_1_6_0s_calls_make(): void {
 		$rows = Rows::of( 'sizes', self::columns(), 10 )
 			->carries( array( 'note' ) )
-			->range( 'span', 'Span', 'from', 'to', 'Ends before it starts.', self::spans(), ',' )
+			->range( 'span', 'Span', 'from', 'to', 'Ends before it starts.', FormFields::spans(), ',' )
 			->editedBy( RowEdits::of()->words( 'Add', 'Edit', 'None yet.', 'Full.' )->distinct( array( 'size' ), 'Twice.' )->fixed( 'Moved.' ) )
 			->drawnBy( RowsTable::of()->titled( 'size' )->headed( array( 'size' => 'Size' ) )->figures( array( 'span' ) )->linking( array( 'size' ) )->compact()->narrow( 'size', array( 'span' ) ) )
 			->listed( self::listed() );
 		$then = Field::rows( 'sizes', 'cbuild_rows', 'Sizes', self::columns(), 10 )
 			->carries( array( 'note' ) )
-			->range( 'span', 'Span', 'from', 'to', 'Ends before it starts.', self::spans(), ',' )
+			->range( 'span', 'Span', 'from', 'to', 'Ends before it starts.', FormFields::spans(), ',' )
 			->words( 'Add', 'Edit', 'None yet.', 'Full.' )
 			->distinct( array( 'size' ), 'Twice.' )
 			->fixed( 'Moved.' )

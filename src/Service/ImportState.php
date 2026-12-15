@@ -24,15 +24,15 @@ final readonly class ImportState {
 	/**
 	 * Where an import is.
 	 */
-	public const WAITING = 'waiting';
-	public const RUNNING = 'running';
-	public const DONE    = 'done';
-	public const FAILED  = 'failed';
+	public const string WAITING = 'waiting';
+	public const string RUNNING = 'running';
+	public const string DONE    = 'done';
+	public const string FAILED  = 'failed';
 
 	/**
 	 * How many times a batch is tried before the import stops.
 	 */
-	public const MAX_FAILURES = 4;
+	public const int MAX_FAILURES = 4;
 
 	/**
 	 * Constructor.

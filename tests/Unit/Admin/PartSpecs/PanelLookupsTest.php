@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
@@ -50,21 +49,8 @@ final class PanelLookupsTest extends TestCase {
 		$this->settings   = new InMemoryShopSettings();
 	}
 
-	private function lookups( ?SpecTables $charts = null ): PanelLookups {
-		return new PanelLookups( new SpecIndexer( new InMemorySpecIndex(), $this->settings, new FakeClock(), $this->fields, $this->attributes ), $charts ?? new InMemorySpecTables(), $this->kits );
-	}
-
-	private static function kit(): Kit {
-		return Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), array( 'schema_version' => 1, 'presets' => array() ), KitDocuments::assembly() );
-	}
-
-	/**
-	 * The variations of one product.
-	 *
-	 * @return list<int>
-	 */
-	private static function range( int $from, int $to ): array {
-		return range( $from, $to );
+	private function lookups( ?SpecTables $charts = null, ?\CreativeBranding\SkateboardBuilder\Port\Kits $kits = null ): PanelLookups {
+		return new PanelLookups( new SpecIndexer( new InMemorySpecIndex(), $this->settings, new FakeClock(), $this->fields, $this->attributes ), $charts ?? new InMemorySpecTables(), $kits ?? $this->kits );
 	}
 
 	public function test_no_kits_reads_the_kits_once(): void {
@@ -72,13 +58,13 @@ final class PanelLookupsTest extends TestCase {
 		self::assertTrue( $lookups->noKits() );
 		self::assertTrue( $lookups->noKits() );
 		self::assertSame( 1, $this->kits->read );
-		$this->kits->add( 9, self::kit(), array() );
+		$this->kits->add( 9, KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) ), array() );
 		$with = $this->lookups();
 		self::assertFalse( $with->noKits() );
 	}
 
 	public function test_a_parts_slots_are_asked_of_every_kit(): void {
-		$kit = self::kit();
+		$kit = KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) );
 		$this->kits->add( 9, $kit, array() );
 		$this->kits->add( 10, $kit, array() );
 		$this->kits->slotsOf[7] = array( 'deck', 'grip' );
@@ -89,8 +75,47 @@ final class PanelLookupsTest extends TestCase {
 		self::assertSame( 1, $this->kits->read );
 	}
 
+	// The 1.11.0 audit's ALL-A-7 (D-3315): one draw asks for a part's slots about five times; the kits are asked once
+	// a part until a save.
+	public function test_a_parts_slots_are_asked_once_until_a_save(): void {
+		$kit = KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) );
+		$this->kits->add( 9, $kit, array() );
+		$this->kits->slotsOf[7] = array( 'deck' );
+		$lookups                = $this->lookups();
+		foreach ( range( 1, 5 ) as $time ) {
+			self::assertSame( array( 'deck' ), $lookups->slots( 7 ), 'time ' . $time );
+		}
+		self::assertCount( 1, $this->kits->slotsAsked );
+		$this->kits->slotsOf[7] = array( 'grip' );
+		$lookups->forget();
+		self::assertSame( array( 'grip' ), $lookups->slots( 7 ), 'a save may move the part' );
+		self::assertCount( 2, $this->kits->slotsAsked );
+	}
+
+	public function test_each_parts_slots_are_kept_beside_the_others(): void {
+		$this->kits->add( 9, KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) ), array() );
+		$this->kits->slotsOf[7] = array( 'deck' );
+		$this->kits->slotsOf[8] = array( 'grip' );
+		$lookups                = $this->lookups();
+		self::assertSame( array( 'deck' ), $lookups->slots( 7 ) );
+		self::assertSame( array( 'grip' ), $lookups->slots( 8 ) );
+		self::assertSame( array( 'deck' ), $lookups->slots( 7 ), 'the first part\'s still kept' );
+		self::assertCount( 2, $this->kits->slotsAsked );
+	}
+
+	public function test_kits_that_say_several_parts_slots_together_are_asked_for_the_part(): void {
+		$this->kits->add( 9, KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) ), array() );
+		$kits           = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartSlotKits( $this->kits );
+		$kits->slots[7] = array( 'deck' );
+		$lookups        = $this->lookups( null, $kits );
+		self::assertSame( array( 'deck' ), $lookups->slots( 7 ) );
+		self::assertSame( array(), $lookups->slots( 8 ) );
+		self::assertSame( array( 'deck' ), $lookups->slots( 7 ), 'kept beside the second' );
+		self::assertSame( array( array( 'slotsOfEach', array( array( 7 ), 1 ) ), array( 'slotsOfEach', array( array( 8 ), 1 ) ) ), $kits->calls, 'a part with no siblings alone, and once' );
+	}
+
 	public function test_a_part_is_in_sets_where_a_slot_it_fits_takes_more_than_one(): void {
-		$this->kits->add( 9, self::kit(), array() );
+		$this->kits->add( 9, KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) ), array() );
 		$lookups = $this->lookups();
 		self::assertFalse( $lookups->inSets( array() ) );
 		self::assertFalse( $lookups->inSets( array( 'deck', 'grip' ) ), 'a slot of one' );
@@ -129,18 +154,18 @@ final class PanelLookupsTest extends TestCase {
 		$asked                      = 0;
 		$siblings                   = static function () use ( &$asked ): array {
 			++$asked;
-			return self::range( 1, 120 );
+			return range( 1, 120 );
 		};
 		self::assertSame( array( 'deck_width' ), array_keys( $lookups->kept( 75, $siblings ) ) );
-		self::assertSame( array( self::range( 51, 100 ) ), $this->fields->asked, 'the second batch of fifty' );
+		self::assertSame( array( range( 51, 100 ) ), $this->fields->asked, 'the second batch of fifty' );
 		self::assertSame( array(), $lookups->kept( 51, $siblings ), 'read from the batch' );
 		self::assertSame( array(), $lookups->kept( 100, $siblings ) );
 		self::assertSame( 1, $asked );
 		self::assertCount( 1, $this->fields->asked );
 		self::assertSame( array(), $lookups->kept( 120, $siblings ) );
-		self::assertSame( self::range( 101, 120 ), $this->fields->asked[1], 'the last batch, short' );
+		self::assertSame( range( 101, 120 ), $this->fields->asked[1], 'the last batch, short' );
 		$lookups->kept( 1, $siblings );
-		self::assertSame( self::range( 1, 50 ), $this->fields->asked[2] );
+		self::assertSame( range( 1, 50 ), $this->fields->asked[2] );
 	}
 
 	public function test_a_part_with_no_siblings_or_none_that_hold_it_is_asked_alone(): void {

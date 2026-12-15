@@ -24,19 +24,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class SeedSpecTables {
 
-	private const INDEPENDENT = 'Independent, https://independenttrucks.com/trucks';
-	private const THUNDER     = 'Thunder, https://www.thundertrucks.com/sizing/';
-	private const VENTURE     = 'Venture, https://venturetrucks.net/sizes/';
+	private const string INDEPENDENT = 'Independent, https://independenttrucks.com/trucks';
+	private const string THUNDER     = 'Thunder, https://www.thundertrucks.com/sizing/';
+	private const string VENTURE     = 'Venture, https://venturetrucks.net/sizes/';
 
 	/**
 	 * Where Independent's baseplates were read, and when: its own shop's product pages (NHS makes Independent), since
 	 * its size chart gives no holes (issue #39, D-189). Thunder's and Venture's sites give none.
 	 */
-	private const PLATES_READ = 'baseplate 2026-11-14: ';
+	private const string PLATES_READ = 'baseplate 2026-11-14: ';
 
-	private const STAGE_11 = 'https://nhsskatedirect.com/products/stage-11-polished-standard-skateboard-trucks-independent';
-	private const STAGE_4  = 'https://nhsskatedirect.com/products/stage-4-polished-skateboard-trucks-independent';
-	private const INDY_215 = 'https://nhsskatedirect.com/products/polished-215-standard-independent-skateboard-trucks';
+	private const string STAGE_11 = 'https://nhsskatedirect.com/products/stage-11-polished-standard-skateboard-trucks-independent';
+	private const string STAGE_4  = 'https://nhsskatedirect.com/products/stage-4-polished-skateboard-trucks-independent';
+	private const string INDY_215 = 'https://nhsskatedirect.com/products/polished-215-standard-independent-skateboard-trucks';
 
 	/**
 	 * Each seed's baseplates, by size, with the page each was read from. The Stage 11 page says "Baseplate Pattern 4
@@ -46,10 +46,8 @@ final class SeedSpecTables {
 	 * names old school only on its 6-hole plates.
 	 *
 	 * A size that is a whole number, such as 139, is an integer key, as PHP keeps it; it is looked up by the row's text.
-	 *
-	 * @var array<string, array<int|string, array{0: string, 1: string}>>
 	 */
-	public const BASEPLATES = array(
+	public const array BASEPLATES = array(
 		'independent' => array(
 			'109' => array( 'new_school', self::STAGE_11 ),
 			'129' => array( 'new_school', self::STAGE_11 ),
@@ -68,10 +66,8 @@ final class SeedSpecTables {
 	/**
 	 * Each seed's rows: the size, the axle, the narrowest deck, the widest deck, the source, the day read. '' where
 	 * the maker gives none.
-	 *
-	 * @var array<string, array{name: string, rows: list<array{0: string, 1: string, 2: string, 3: string, 4: string, 5: string}>}>
 	 */
-	private const SEEDS = array(
+	private const array SEEDS = array(
 		'independent' => array(
 			'name' => 'Independent',
 			'rows' => array(

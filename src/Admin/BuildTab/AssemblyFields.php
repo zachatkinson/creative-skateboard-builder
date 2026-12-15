@@ -36,6 +36,12 @@ final class AssemblyFields {
 	 * @return array<string, array{path: string, label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, class?: string}>
 	 */
 	public static function all(): array {
+		// The fee's and the returns notice's note and help say the same, written once (the 1.11.0 release audit's D-11,
+		// D-3565).
+		/* translators: A field's help, 140 characters at most. */
+		$fee = __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' );
+		/* translators: A field's help, 140 characters at most. */
+		$returns = __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' );
 		return array(
 			// From 1.5.0, who decides it (B6, D-651).
 			'assembly'       => array(
@@ -58,8 +64,8 @@ final class AssemblyFields {
 				/* translators: %s: the shop's currency symbol. */
 				'label' => sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ),
 				'type'  => 'text',
-				'note'  => __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ),
-				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ),
+				'note'  => $fee,
+				'help'  => $fee,
 				'max'   => AssemblyShown::FEE_LENGTH,
 			),
 			'lead_time'      => array(
@@ -82,8 +88,8 @@ final class AssemblyFields {
 				'path'  => 'assembly.returns_notice',
 				'label' => __( 'Returns notice', 'creative-skateboard-builder' ),
 				'type'  => 'textarea',
-				'note'  => __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ),
-				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ),
+				'note'  => $returns,
+				'help'  => $returns,
 				'max'   => KitAssembly::MAX_RETURNS_NOTICE,
 			),
 		);

@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ReviewMeta;
 use WC_Order;
 use WC_Order_Item_Product;
 
@@ -67,7 +68,7 @@ final class BuildGraphic {
 		if ( ! $item instanceof WC_Order_Item_Product || null === GraphicLine::read( $item->get_meta( GraphicLineKeys::LINE, true ) ) ) {
 			return null;
 		}
-		return Review::read( $item->get_meta( GraphicLineKeys::REVIEW, true ) );
+		return Review::read( ReviewMeta::of( $item ) );
 	}
 
 	/**

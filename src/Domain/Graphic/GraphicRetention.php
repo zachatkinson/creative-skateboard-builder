@@ -9,9 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 use DateTimeImmutable;
-
-use function is_array;
 
 /**
  * An upload no order holds is deleted 7 days after it came; one an order holds is kept until the order is completed,
@@ -40,11 +39,6 @@ final readonly class GraphicRetention {
 	public const int ORDERED_DEFAULT   = 90;
 	public const int ORDERED_MAX       = 3650;
 	public const int DAYS_MIN          = 1;
-
-	/**
-	 * Seconds in a day.
-	 */
-	private const int DAY = 86400;
 
 	/**
 	 * Constructor.
@@ -81,7 +75,7 @@ final readonly class GraphicRetention {
 			// The unordered clock, worked out in its one place (ALL-C-2, D-2973).
 			return UnorderedDays::end( $this, $uploaded );
 		}
-		return $completed?->setTimestamp( $completed->getTimestamp() + $this->orderedDays * self::DAY );
+		return $completed?->setTimestamp( $completed->getTimestamp() + $this->orderedDays * Day::SECONDS );
 	}
 
 	/**
@@ -95,7 +89,7 @@ final readonly class GraphicRetention {
 	 * @param DateTimeImmutable      $now       The Clock's now.
 	 * @api Nothing of this release calls it: the purge asks `GraphicKept`, which counts every order holding a graphic
 	 *      and when they let it go (D-2507). 1.9.0's `Service\GraphicPurge` does (`tests/Fixtures/previous-release/
-	 *      reaches.json`), and a request that began on 1.9.0 still runs it (D-208). It goes in 1.11.0, with 1.9.0's
+	 *      reaches.json`), and a request that began on 1.9.0 still runs it (D-208). It goes in 1.12.0, with 1.9.0's
 	 *      other removals (D-2201).
 	 */
 	public function due( DateTimeImmutable $uploaded, bool $ordered, ?DateTimeImmutable $completed, DateTimeImmutable $now ): bool {

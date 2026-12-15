@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
@@ -68,7 +67,7 @@ final class AdminFormPairsTest extends IntegrationTestCase {
 			++$seen;
 			self::assertStringContainsString( 'id="' . $control . '"', $html, $id . ' goes to a control the page drew' );
 		}
-		self::assertSame( 37, $seen, 'the mapping, the order, the nine terms, from 1.9.0 the graphics\' seven, the hourly and site counts among them (D-2220), and from 1.10.0 the print\'s six (D-2503), the kits\' twelve features (D-2544) and the free space to keep (D-2546)' );
+		self::assertSame( 38, $seen, 'the mapping, the order, the nine terms, from 1.9.0 the graphics\' seven, the hourly and site counts among them (D-2220), from 1.10.0 the print\'s six (D-2503), the kits\' twelve features (D-2544) and the free space to keep (D-2546), and from 1.11.0 the floor (D-3182)' );
 	}
 
 	public function test_the_assembly_card_is_the_same_controls_on_the_tab_and_in_the_kit(): void {

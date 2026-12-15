@@ -9,30 +9,22 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\WooGraphicOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
-use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
-use CreativeBranding\SkateboardBuilder\Port\Logger;
-use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
-use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
-use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product_Simple;
-use WP_Query;
 
 /**
  * The unordered clock from an order's end and from a refusal (D-2448, D-2496, D-2507), on WooCommerce's orders: a
@@ -41,6 +33,8 @@ use WP_Query;
  * line lets its graphic go at the refusal. A held graphic is held in the indexed column the site's count reads.
  */
 final class GraphicReleaseTest extends IntegrationTestCase {
+
+	use GraphicRetention;
 
 	private const string TOKEN = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
 
@@ -177,8 +171,11 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		$first->save();
 		$second = $this->ordered();
 		$second->update_status( 'failed' );
-		self::assertSame( 0, $this->purge( time() + self::DAY ), 'kept the unordered days from the second\'s end' );
-		self::assertSame( 1, $this->purge( time() + 8 * self::DAY ) );
+		// To the second, from when the second let it go: a day off either way fails (the 1.11.0 audit's ALL-L-10).
+		$released = $this->service( GraphicStore::class )->find( self::TOKEN )?->released;
+		self::assertNotNull( $released );
+		self::assertSame( 0, $this->purge( $released->getTimestamp() + 7 * self::DAY - 1 ), 'kept the unordered days from the second\'s end' );
+		self::assertSame( 1, $this->purge( $released->getTimestamp() + 7 * self::DAY ) );
 	}
 
 	public function test_an_order_that_ended_where_the_plugin_never_heard_lets_its_graphic_go(): void {
@@ -187,8 +184,42 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		remove_all_actions( 'woocommerce_order_status_changed' );
 		$order->update_status( 'cancelled' );
 		self::assertSame( array( $order->get_id() ), $this->meta()['orders'] ?? null, 'the plugin never heard' );
-		self::assertSame( 0, $this->purge( time() + 6 * self::DAY ), 'kept the unordered days from its last change' );
-		self::assertSame( 1, $this->purge( time() + 8 * self::DAY ) );
+		// To the second, from WooCommerce's modified date (ALL-L-10).
+		$changed = wc_get_order( $order->get_id() )?->get_date_modified()?->getTimestamp();
+		self::assertIsInt( $changed );
+		self::assertSame( 0, $this->purge( $changed + 7 * self::DAY - 1 ), 'kept the unordered days from its last change' );
+		self::assertSame( 1, $this->purge( $changed + 7 * self::DAY ) );
+	}
+
+	/**
+	 * The 1.10.0 audit's PERF-7: the purge's page asked WooCommerce for its orders twice, once for what holds the
+	 * graphics and once again for those that ended (D-2690). The orders `held()` read answer `ended()` for the same
+	 * orders, with no query of their own, and say the same as a read of their own.
+	 */
+	public function test_the_orders_a_page_holds_are_read_once_for_both_questions(): void {
+		$open  = $this->ordered()->get_id();
+		$ended = $this->ordered();
+		$ended->update_status( 'cancelled' );
+		$binned = $this->ordered();
+		$bin    = $binned->get_id();
+		$binned->delete( false );
+		$asked = array( $open, $ended->get_id(), $bin );
+		$fresh = new WooGraphicOrders();
+		$alone = $fresh->ended( $asked );
+		$read  = new WooGraphicOrders();
+		wp_cache_flush();
+		$held = $read->held( $asked );
+		$found = array_keys( $held );
+		sort( $found );
+		self::assertSame( $asked, $found, 'each order is found, the bin\'s too' );
+		$before = get_num_queries();
+		$said   = $read->ended( $asked );
+		self::assertSame( 0, get_num_queries() - $before, 'what ended is read from the orders just read' );
+		self::assertEquals( $alone, $said, 'and says what a read of its own says' );
+		self::assertSame( array( $ended->get_id() ), array_keys( $said ), 'the cancelled order alone, not the bin\'s' );
+		$before = get_num_queries();
+		$read->ended( array( $open, $ended->get_id(), PHP_INT_MAX ) );
+		self::assertGreaterThan( 0, get_num_queries() - $before, 'an order held() was not asked is read' );
 	}
 
 	public function test_a_refused_line_lets_its_graphic_go_from_the_refusal(): void {
@@ -220,11 +251,7 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 	 * @param bool $wheels Whether a line of wheels comes too, so refunding the deck leaves the order going.
 	 */
 	private function ordered( bool $wheels = false ): WC_Order {
-		$deck = new WC_Product_Simple();
-		$deck->set_name( 'Deck to print' );
-		$deck->set_status( 'publish' );
-		$deck->set_regular_price( '80' );
-		$deck->save();
+		$deck = DeckOrder::deck();
 		$order = wc_create_order();
 		$id    = (int) $order->add_product( $deck, 1 );
 		if ( $wheels ) {
@@ -241,20 +268,7 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		$order->save();
 		$item = $order->get_item( $id );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
-		$item->update_meta_data(
-			GraphicLineKeys::LINE,
-			array(
-				'token'  => self::TOKEN,
-				'kit'    => 1,
-				'deck'   => $deck->get_id(),
-				'at'     => '0,0,203200,0',
-				'dpi'    => 300,
-				'width'  => 215900,
-				'length' => 812800,
-			)
-		);
-		$item->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
-		$item->save();
+		DeckOrder::carries( $item, self::TOKEN, $deck->get_id() );
 		// Read again, as checkout's hook gets it: the saved line with its graphic.
 		$saved = wc_get_order( $order->get_id() );
 		self::assertInstanceOf( WC_Order::class, $saved );
@@ -285,16 +299,7 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 	 * The graphic's post.
 	 */
 	private function post(): int {
-		$found = new WP_Query(
-			array(
-				'post_type'   => GraphicKeys::POST_TYPE,
-				'post_status' => 'private',
-				'name'        => self::TOKEN,
-				'fields'      => 'ids',
-			)
-		);
-		self::assertCount( 1, $found->posts );
-		return (int) $found->posts[0];
+		return $this->postOfToken( self::TOKEN );
 	}
 
 	/**
@@ -303,15 +308,6 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 	 * @param int $at When.
 	 */
 	private function purge( int $at ): int {
-		return ( new GraphicPurge(
-			$this->service( GraphicStore::class ),
-			$this->service( GraphicOrders::class ),
-			$this->service( GraphicTerms::class ),
-			$this->service( GraphicRemoval::class ),
-			new FakeClock( $at ),
-			$this->service( Queue::class ),
-			$this->service( GraphicLeftovers::class ),
-			$this->service( Logger::class )
-		) )->run( 0 );
+		return $this->retention( $at )->run( 0 );
 	}
 }

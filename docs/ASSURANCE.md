@@ -1,6 +1,6 @@
 # Assurance case
 
-Why Creative Skateboard Builder's security requirements are met: what it defends against, where trust changes hands, how the design keeps it safe, how each common class of weakness is countered, and the evidence for each claim. It is the OpenSSF Best Practices silver criterion `assurance_case` (D-2645). The rules themselves are in [SECURITY.md](SECURITY.md)'s policy and [docs/SECURITY.md](SECURITY.md#rules-the-code-is-held-to-spec-security-performance-and-compatibility); the per-release walk of the OWASP Top 10 is in [docs/SECURITY.md](SECURITY.md#walk-per-tag).
+Why Creative Skateboard Builder's security requirements are met: what it defends against, where trust changes hands, how the design keeps it safe, how each common class of weakness is countered, and the evidence for each claim. It is the OpenSSF Best Practices silver criterion `assurance_case` (D-2645). The rules themselves are in [SECURITY.md](../SECURITY.md)'s policy and [docs/SECURITY.md](SECURITY.md#rules-the-code-is-held-to-spec-security-performance-and-compatibility); the per-release walk of the OWASP Top 10 is in [docs/SECURITY.md](SECURITY.md#walk-per-tag).
 
 ## Contents
 
@@ -33,7 +33,7 @@ A shop that runs a released zip of the plugin on a supported WordPress and WooCo
 2. **A shopper to another shopper.** Saved builds and graphics belong to an account or a WooCommerce session, checked on every request; anyone else is answered 404 as though there were nothing there (`OwnGraphics::find()`, docs/SECURITY.md A01).
 3. **The shop's front to wp-admin.** Every admin action checks a capability and a nonce; input is sanitised where it arrives and output escaped where it is printed.
 4. **The plugin to the database and the files.** SQL only in `src/Repository/` and `src/Install/`, always prepared; products and orders only through WooCommerce's CRUD. Files only under `uploads/creative-skateboard-builder/`, named by the server's tokens and hashes, never by anything sent, and on a network one must-use file the plugin writes itself, `creative-skateboard-builder-network.php` in `wp-content/mu-plugins` (D-220).
-5. **The server to the network.** One outbound request, the update manifest, and the release zip it names, over HTTPS with no redirect followed, the zip's SHA-256 checked before WordPress installs it (gate 5).
+5. **The server to the network.** One outbound request, the update manifest, over HTTPS with no redirect followed (`HttpManifestSource`); the release zip it names is fetched by WordPress's `download_url()`, with WordPress's own redirects, and checked against the manifest's SHA-256 before WordPress installs it (gate 5).
 6. **The repository to the shop.** A change reaches `main` only through a pull request with every required CI job green; a release is built by `release.yml` from the tag, signed with SLSA provenance on a runner with no secret, and published to `zachatkinson/creative-releases` (docs/SECURITY.md, The repository).
 
 ## Secure design principles, applied
@@ -59,7 +59,7 @@ Each class is mapped to the CWE Top 25 and OWASP's Top 10, with where the code c
 | Cross-site scripting (CWE-79) | Output escaped where it is printed; no markup built in the shopper's JavaScript; a graphic served sandboxed | PHPCS `WordPress.Security.EscapeOutput`, Plugin Check, the template contract tests |
 | Cross-site request forgery (CWE-352) | A nonce on every admin action and every graphics write; the plain form checks its origin (`SameOrigin`) | Integration tests per route and form (docs/SECURITY.md A01, A07) |
 | Missing or broken authorization (CWE-862, CWE-863) | `permission_callback` on every route; ownership checked in each callback; a capability on each admin action | Integration tests that another shopper's and a visitor's requests are answered 404 |
-| Unrestricted upload (CWE-434) | JPEG or PNG by content and header, size and pixel caps before decoding, saved again by WordPress's editor with metadata stripped, named by a hash of a random token under the site's own key (D-2700), served sandboxed | `GraphicRouteTest`, `GraphicUploadsTest`, the upload benchmarks |
+| Unrestricted upload (CWE-434) | JPEG or PNG by content and header, size and pixel caps before decoding, saved again by WordPress's editor with metadata stripped, named by a hash of a random token under the site's own key (D-2700), served sandboxed | `GraphicCleaningTest`, `GraphicLimitsTest`, `GraphicRouteTest`, `GraphicUploadsTest`, the upload benchmarks |
 | Path traversal (CWE-22) | A file's name is the server's token, and the folder refuses a name that is not its own base name | `GraphicFolder::path()`, `GraphicFileNames::one()` and their tests |
 | Deserialization and code injection (CWE-502, CWE-94) | `unserialize`, `eval`, `extract` and the shell functions banned; no PHP object stored | Gate 2 |
 | Resource exhaustion (CWE-400, CWE-770) | Rate limits per address on every public route, capped queues and folders, memory checked before an image decodes | Integration tests of each limit; the benchmarks |

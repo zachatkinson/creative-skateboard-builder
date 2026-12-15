@@ -17,7 +17,8 @@ check() {
 }
 # shellcheck disable=SC2016 # The line is matched as it is written, not expanded.
 unset_line='^[[:space:]]*unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES$'
-makes='(^|[[:space:];&|(`])git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+(init|clone|worktree)([[:space:]]|$)'
+# tools/lib/selftest.sh's selftest_repo runs git init, so a call to it makes a repository as the call itself does.
+makes='(^|[[:space:];&|(`])(git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+(init|clone|worktree)|selftest_repo)([[:space:]]|$)'
 # The line of the first match of a pattern in a file outside its comments, or 0.
 first() { awk -v re="$1" '!/^[[:space:]]*#/ && $0 ~ re { print FNR; found = 1; exit } END { if (!found) print 0 }' "$2"; }
 
@@ -49,6 +50,8 @@ if [ -z "${CBUILD_HOOK_ENV_DIR:-}" ]; then
 	check 'a self-test that makes a repository and never clears git'"'"'s variables is refused' '! run'
 	printf '#!/usr/bin/env bash\ngit -C "$1" worktree add -q x\n%s\n' "$line" > "$probe/bare-selftest.sh"
 	check 'and one that clears them only after its first git worktree' '! run'
+	printf '#!/usr/bin/env bash\nsource tools/lib/selftest.sh\nselftest_repo\n%s\ngit clone -q "$1" x\n' "$line" > "$probe/bare-selftest.sh"
+	check 'and one that makes its repository with tools/lib/selftest.sh'"'"'s selftest_repo before it clears them' '! run'
 	printf '#!/usr/bin/env bash\n%s\ngit clone -q "$1" x\n' "$line" > "$probe/bare-selftest.sh"
 	check 'and one that clears them first passes' 'run'
 fi

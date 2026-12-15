@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,8 +41,8 @@ final class BuilderRequest {
 	 * @since 1.7.0
 	 */
 	public function screen(): SpecTablesScreen|ImportScreen|CheckScreen {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Chooses what is shown and changes nothing.
-		$tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+		// Chooses what is shown and changes nothing.
+		$tab = Queried::key( 'tab' );
 		if ( BuilderHooks::TAB_CHECK === $tab ) {
 			return ( $this->check )();
 		}

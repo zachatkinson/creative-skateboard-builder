@@ -52,34 +52,32 @@ enum SpecKey: string {
 	/**
 	 * Each measure's unit. A key that is not here is not a measure.
 	 */
-	private const UNITS = array(
-		'deck_width'      => Unit::Inch,
-		'deck_length'     => Unit::Inch,
-		'wheelbase'       => Unit::Inch,
-		'axle_width'      => Unit::Inch,
-		'deck_min'        => Unit::Inch,
-		'deck_max'        => Unit::Inch,
-		'truck_height'    => Unit::Millimetre,
-		'max_wheel'       => Unit::Millimetre,
-		'axle_diameter'   => Unit::Millimetre,
-		'wheel_diameter'  => Unit::Millimetre,
-		'riser_thickness' => Unit::Inch,
-		'bolt_length'     => Unit::Inch,
-		'bearing_bore'    => Unit::Millimetre,
-		'grip_width'      => Unit::Inch,
-		'grip_length'     => Unit::Inch,
-		'nose_length'     => Unit::Inch,
-		'tail_length'     => Unit::Inch,
-		'concave_depth'   => Unit::Inch,
-		'wheel_width'     => Unit::Millimetre,
+	private const array UNITS = array(
+		self::DeckWidth->value      => Unit::Inch,
+		self::DeckLength->value     => Unit::Inch,
+		self::Wheelbase->value      => Unit::Inch,
+		self::AxleWidth->value      => Unit::Inch,
+		self::DeckMin->value        => Unit::Inch,
+		self::DeckMax->value        => Unit::Inch,
+		self::TruckHeight->value    => Unit::Millimetre,
+		self::MaxWheel->value       => Unit::Millimetre,
+		self::AxleDiameter->value   => Unit::Millimetre,
+		self::WheelDiameter->value  => Unit::Millimetre,
+		self::RiserThickness->value => Unit::Inch,
+		self::BoltLength->value     => Unit::Inch,
+		self::BearingBore->value    => Unit::Millimetre,
+		self::GripWidth->value      => Unit::Inch,
+		self::GripLength->value     => Unit::Inch,
+		self::NoseLength->value     => Unit::Inch,
+		self::TailLength->value     => Unit::Inch,
+		self::ConcaveDepth->value   => Unit::Inch,
+		self::WheelWidth->value     => Unit::Millimetre,
 	);
 
 	/**
 	 * Each choice's enum, whose values are the choice's. A key that is not here is not a choice.
-	 *
-	 * @var array<string, class-string<HolePattern>|class-string<HeightClass>>
 	 */
-	private const CHOICES = array(
+	private const array CHOICES = array(
 		'hole_pattern' => HolePattern::class,
 		'baseplate'    => HolePattern::class,
 		'height_class' => HeightClass::class,
@@ -88,33 +86,33 @@ enum SpecKey: string {
 	/**
 	 * Each key's kind. A table, as the units and the choices are (D-052).
 	 */
-	private const KINDS = array(
-		'deck_width'        => SpecKind::Measure,
-		'deck_length'       => SpecKind::Measure,
-		'wheelbase'         => SpecKind::Measure,
-		'hole_pattern'      => SpecKind::Choice,
-		'axle_width'        => SpecKind::Measure,
-		'deck_min'          => SpecKind::Measure,
-		'deck_max'          => SpecKind::Measure,
-		'truck_height'      => SpecKind::Measure,
-		'height_class'      => SpecKind::Choice,
-		'max_wheel'         => SpecKind::Measure,
-		'baseplate'         => SpecKind::Choice,
-		'axle_diameter'     => SpecKind::Measure,
-		'wheel_diameter'    => SpecKind::Measure,
-		'riser_thickness'   => SpecKind::Measure,
-		'bolt_length'       => SpecKind::Measure,
-		'bearing_bore'      => SpecKind::Measure,
-		'spacers_built_in'  => SpecKind::Flag,
-		'bearings_included' => SpecKind::Flag,
-		'grip_width'        => SpecKind::Measure,
-		'grip_length'       => SpecKind::Measure,
-		'set_size'          => SpecKind::Count,
-		'nose_length'       => SpecKind::Measure,
-		'tail_length'       => SpecKind::Measure,
-		'concave_depth'     => SpecKind::Measure,
-		'kick_angle'        => SpecKind::Count,
-		'wheel_width'       => SpecKind::Measure,
+	private const array KINDS = array(
+		self::DeckWidth->value        => SpecKind::Measure,
+		self::DeckLength->value       => SpecKind::Measure,
+		self::Wheelbase->value        => SpecKind::Measure,
+		self::HolePattern->value      => SpecKind::Choice,
+		self::AxleWidth->value        => SpecKind::Measure,
+		self::DeckMin->value          => SpecKind::Measure,
+		self::DeckMax->value          => SpecKind::Measure,
+		self::TruckHeight->value      => SpecKind::Measure,
+		self::HeightClass->value      => SpecKind::Choice,
+		self::MaxWheel->value         => SpecKind::Measure,
+		self::Baseplate->value        => SpecKind::Choice,
+		self::AxleDiameter->value     => SpecKind::Measure,
+		self::WheelDiameter->value    => SpecKind::Measure,
+		self::RiserThickness->value   => SpecKind::Measure,
+		self::BoltLength->value       => SpecKind::Measure,
+		self::BearingBore->value      => SpecKind::Measure,
+		self::SpacersBuiltIn->value   => SpecKind::Flag,
+		self::BearingsIncluded->value => SpecKind::Flag,
+		self::GripWidth->value        => SpecKind::Measure,
+		self::GripLength->value       => SpecKind::Measure,
+		self::SetSize->value          => SpecKind::Count,
+		self::NoseLength->value       => SpecKind::Measure,
+		self::TailLength->value       => SpecKind::Measure,
+		self::ConcaveDepth->value     => SpecKind::Measure,
+		self::KickAngle->value        => SpecKind::Count,
+		self::WheelWidth->value       => SpecKind::Measure,
 	);
 
 	/**

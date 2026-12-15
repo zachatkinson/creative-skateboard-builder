@@ -39,6 +39,13 @@ concurrency:
   group: release-${{ github.event.workflow_run.head_sha || github.sha }}
   cancel-in-progress: false
 
+# Every step's script runs in bash with -e and -o pipefail: GitHub's default for a step without a shell is bash -e
+# alone, so a failing command piped into tee or grep left the step green (the 1.11.0 audit's ALL-I-2 and ALL-I-3,
+# D-3352). Gate 24 reads the workflows as running so.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   ci:
     name: CI passed on the tagged commit
@@ -154,7 +161,8 @@ jobs:
           ref: ${{ needs.ci.outputs.sha }}
       - name: Check the tag matches the plugin version
         run: |
-          version="$(grep -E '^ \* Version:' "${SLUG}.php" | awk '{print $3}')"
+          # The header's version, read as every tool reads it (D-3602).
+          version="$(. tools/plugin-version.sh && plugin_header_version "${SLUG}.php")"
           test "v${version}" = "${TAG}" || { echo "Tag ${TAG} is not v${version}"; exit 1; }
       - name: What is left to do
         id: plan

@@ -19,7 +19,12 @@
 //       project named is there once, every one listed the same tests, each of those tests ran in exactly one shard
 //       with none failed or flaky, and no shard ran a test the list doesn't hold. It prints each project's passed,
 //       skipped and failed counts. Each project named by --motion= must have kept a motion trace in some shard (D-306).
-import { readFileSync, readdirSync } from 'node:fs';
+//   node tools/e2e-shards.mjs weigh <dir>
+//       Reads the same folders' reports and writes each project's files' seconds into tools/e2e-shards.json: a file's
+//       tests' results summed, the longest of the legs that ran the project kept. It fails, writing nothing, unless
+//       every project has a report. Run it on a green run's artifacts once a milestone, and commit the file (ALL-I2-1,
+//       D-3350). The plan fails where more than a quarter of the spec files are listed by no project.
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const fail = ( message ) => {
@@ -121,7 +126,9 @@ const tests = ( path ) => {
 					spec.title,
 				].join( ' › ' );
 				const last = test.results.at( -1 )?.status;
-				found.set( key, { status: test.status, last } );
+				// What the test expects of its last run: passed, or failed for a test.fail(), as the net's own cases are.
+				const wants = test.expectedStatus ?? 'passed';
+				found.set( key, { status: test.status, last, wants } );
 			}
 		}
 		for ( const child of suite.suites ?? [] ) {
@@ -140,8 +147,12 @@ const tests = ( path ) => {
 	return found;
 };
 
-const verify = ( dir, projects, traced ) => {
-	const errors = [];
+/**
+ * Each shard job's folder in a run's artifacts, with its meta.json: its project and shard.
+ *
+ * @param {string} dir Where the artifacts were downloaded.
+ */
+const metasIn = ( dir ) => {
 	// download-artifact puts each artifact in a folder of its name, but a lone match straight into <dir>.
 	const folders = [
 		dir,
@@ -149,7 +160,7 @@ const verify = ( dir, projects, traced ) => {
 			.filter( ( entry ) => entry.isDirectory() )
 			.map( ( entry ) => join( dir, entry.name ) ),
 	];
-	const metas = folders.flatMap( ( folder ) => {
+	return folders.flatMap( ( folder ) => {
 		try {
 			return [
 				{
@@ -163,6 +174,11 @@ const verify = ( dir, projects, traced ) => {
 			return [];
 		}
 	} );
+};
+
+const verify = ( dir, projects, traced ) => {
+	const errors = [];
+	const metas = metasIn( dir );
 	for ( const project of projects ) {
 		const n = count( project );
 		const mine = metas.filter( ( meta ) => meta.project === project );
@@ -208,7 +224,10 @@ const verify = ( dir, projects, traced ) => {
 				errors.push( `${ key } ran in no shard.` );
 			} else if ( test.status === 'skipped' ) {
 				counts.skipped++;
-			} else if ( test.status === 'expected' && test.last === 'passed' ) {
+			} else if (
+				test.status === 'expected' &&
+				test.last === test.wants
+			) {
 				counts.passed++;
 			} else {
 				counts.failed++;
@@ -243,6 +262,85 @@ const verify = ( dir, projects, traced ) => {
 	}
 };
 
+/**
+ * Each project's spec files' milliseconds in one report: each file's tests' results summed.
+ *
+ * @param {string} path The report.
+ */
+const timed = ( path ) => {
+	const found = {};
+	const walk = ( suite ) => {
+		for ( const spec of suite.specs ?? [] ) {
+			const file = `tests/e2e/${ spec.file }`;
+			for ( const test of spec.tests ) {
+				const own = ( found[ test.projectName ] ??= {} );
+				own[ file ] =
+					( own[ file ] ?? 0 ) +
+					test.results.reduce(
+						( sum, result ) => sum + ( result.duration ?? 0 ),
+						0
+					);
+			}
+		}
+		( suite.suites ?? [] ).forEach( walk );
+	};
+	( JSON.parse( readFileSync( path, 'utf8' ) ).suites ?? [] ).forEach( walk );
+	return found;
+};
+
+/**
+ * The times in tools/e2e-shards.json made again from a green run's shard reports (ALL-I2-1, D-3350): the longest of the
+ * legs that ran each project, as the first times were taken, in whole seconds, none under one.
+ *
+ * @param {string} dir Where the artifacts were downloaded.
+ */
+const weigh = ( dir ) => {
+	const ms = {};
+	for ( const meta of metasIn( dir ) ) {
+		for ( const [ project, files ] of Object.entries(
+			timed( join( meta.folder, 'report.json' ) )
+		) ) {
+			const own = ( ms[ project ] ??= {} );
+			for ( const [ file, took ] of Object.entries( files ) ) {
+				own[ file ] = Math.max( own[ file ] ?? 0, took );
+			}
+		}
+	}
+	const missing = Object.keys( config.shards ).filter(
+		( project ) => ! ms[ project ]
+	);
+	if ( missing.length ) {
+		fail(
+			`No report in ${ dir } for: ${ missing.join( ', ' ) }. Nothing was written: weigh a whole run.`
+		);
+	}
+	const seconds = Object.fromEntries(
+		Object.keys( config.shards ).map( ( project ) => [
+			project,
+			Object.fromEntries(
+				Object.keys( ms[ project ] )
+					.sort()
+					.map( ( file ) => [
+						file,
+						Math.max(
+							1,
+							Math.round( ms[ project ][ file ] / 1000 )
+						),
+					] )
+			),
+		] )
+	);
+	const about =
+		"Each browser project's spec files, with each one's seconds: the longest of the legs that ran the project in a green CI run's shard reports (node tools/e2e-shards.mjs weigh). Only the ratios matter: tools/e2e-shards.mjs splits each project's files into its count of shards by them (D-1479). A spec file no project lists counts as each project's median; a file listed for other projects only is not one this project runs.";
+	writeFileSync(
+		'tools/e2e-shards.json',
+		JSON.stringify( { ...config, about, seconds }, null, '\t' ) + '\n'
+	);
+	console.log(
+		`Weighed ${ Object.keys( seconds ).length } projects into tools/e2e-shards.json.`
+	);
+};
+
 const [ command, ...args ] = process.argv.slice( 2 );
 if ( command === 'count' && args.length === 1 ) {
 	console.log( count( args[ 0 ] ) );
@@ -257,7 +355,21 @@ if ( command === 'count' && args.length === 1 ) {
 	for ( const file of shard.files ) {
 		console.log( `/${ file.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }$` );
 	}
+} else if ( command === 'weigh' && args.length === 1 ) {
+	weigh( args[ 0 ] );
 } else if ( command === 'plan' && args.length === 0 ) {
+	// Past a quarter at the median the split is a guess: four of the specs went unlisted for eleven days with nothing
+	// saying so (the 1.11.0 audit's ALL-I2-1, D-3350).
+	const listed = new Set( [
+		...config.elsewhere,
+		...Object.values( config.seconds ).flatMap( Object.keys ),
+	] );
+	const unlisted = specs().filter( ( file ) => ! listed.has( file ) );
+	if ( unlisted.length * 4 > specs().length ) {
+		fail(
+			`${ unlisted.length } of ${ specs().length } spec files are listed by no project in tools/e2e-shards.json, more than a quarter: weigh a green run's shard reports (node tools/e2e-shards.mjs weigh <folder>) and commit the file. Unlisted: ${ unlisted.join( ', ' ) }.`
+		);
+	}
 	for ( const project of Object.keys( config.shards ) ) {
 		const shards = split( project );
 		const files = specs().filter( ( file ) =>
@@ -292,6 +404,6 @@ if ( command === 'count' && args.length === 1 ) {
 	verify( dir, projects, traced );
 } else {
 	fail(
-		'Usage: node tools/e2e-shards.mjs count <project> | filters <project> <k> | plan | verify <dir> [--motion=<project>]... <project>...'
+		'Usage: node tools/e2e-shards.mjs count <project> | filters <project> <k> | plan | verify <dir> [--motion=<project>]... <project>... | weigh <dir>'
 	);
 }

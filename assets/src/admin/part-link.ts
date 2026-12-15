@@ -34,6 +34,7 @@ export interface Query {
 // How many frames focus waits for a field to be drawn: half a second at 60 a second.
 const FRAMES = 30;
 
+// The part's stock's anchor: `StockPlace::ANCHOR`, which FindingPlaceTest holds this to (ALL-A-4, D-3501).
 const STOCK = 'cbuild_stock';
 
 const INVENTORY = 'inventory_product_data';
@@ -189,13 +190,17 @@ function reachField( at: Opening, own: HTMLElement ): void {
  */
 function reachStock( doc: Document ): void {
 	openTab( doc, INVENTORY );
-	reachServer(
-		doc,
+	// A screen with no Inventory panel, as a product type that hides it, is left as it is (the 1.10.0 audit's
+	// ALL-I-13).
+	const stock =
 		STOCKS.map( ( one ) =>
+			// Not words: a selector, the stock field inside the Inventory panel.
 			doc.querySelector< HTMLElement >( `#${ INVENTORY } ${ one }` )
 		).find( ( one ) => null !== one && shown( one ) ) ??
-			( doc.getElementById( INVENTORY ) as HTMLElement )
-	);
+		doc.getElementById( INVENTORY );
+	if ( stock ) {
+		reachServer( doc, stock );
+	}
 }
 
 /**

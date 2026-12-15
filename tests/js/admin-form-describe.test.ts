@@ -177,11 +177,11 @@ describe( 'the fields', () => {
 		} );
 	} );
 
-	it( "keeps min and max for numbers, and puts a text field's limits in rules DataForm applies to text", () => {
-		expect( field( 'lead_days' ).isValid ).toEqual( {
+	// The pre-audit walkthrough's defect 11 (D-3296): DataForm's number control brings a number within its min and max
+	// as it is left, unsaid. They are left to the server, which refuses a number past them on its field.
+	it( "leaves a number's min and max to the server, and puts a text field's limits in rules DataForm applies to text", () => {
+		expect( field( 'lead_days' ).isValid ).toStrictEqual( {
 			required: true,
-			min: 0,
-			max: 30,
 		} );
 		expect( field( 'width' ).isValid ).toEqual( { pattern: '^[0-9.]+$' } );
 		const [ text ] = fieldsOf( {
@@ -463,7 +463,7 @@ describe( 'what each field gives DataForm, and nothing more', () => {
 		] );
 	} );
 
-	it( "keeps only the limits a number's rules name", () => {
+	it( "keeps the limits a number's rules name, but its min and max", () => {
 		const [ field ] = fieldsOf( {
 			...description,
 			fields: [ { ...at( 0 ), rules: { required: true } } ],
@@ -477,7 +477,7 @@ describe( 'what each field gives DataForm, and nothing more', () => {
 			cards: [],
 			errors: {},
 		} );
-		expect( max!.isValid ).toStrictEqual( { max: 9 } );
+		expect( max!.isValid, 'a most alone: none left' ).toBeUndefined();
 		const [ none ] = fieldsOf( {
 			...description,
 			fields: [ { ...at( 0 ), rules: {} } ],
@@ -524,12 +524,16 @@ describe( 'what each field gives DataForm, and nothing more', () => {
 		expect( helped!.description ).toBe( 'Shoe sizes.' );
 	} );
 
+	// ALL-L4-7: both halves of the name, each refused alone.
 	it( 'refuses a list with nothing to draw it, or no words to draw it with', () => {
+		const refused =
+			'The form cbuild-settings has the list guide, and nothing to draw it with.';
+		expect( () =>
+			fieldsOf( { ...description, fields: [ list ], kit: {} as never } )
+		).toThrow( refused );
 		expect( () =>
 			fieldsOf( { ...description, fields: [ list ] }, () => () => null )
-		).toThrow(
-			'The form cbuild-settings has the list guide, and nothing to draw it with.'
-		);
+		).toThrow( refused );
 	} );
 
 	it( "reads a row's column it lacks as empty", () => {

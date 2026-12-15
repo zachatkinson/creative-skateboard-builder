@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
 use CreativeBranding\SkateboardBuilder\Service\PrintOutcome;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;

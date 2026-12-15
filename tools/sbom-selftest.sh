@@ -9,7 +9,9 @@
 # shellcheck disable=SC2034 # code is read by check's eval.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version="$(grep -E '^ \* Version:' creative-skateboard-builder.php | awk '{print $3}')"
+# shellcheck source=tools/plugin-version.sh
+. tools/plugin-version.sh
+version="$(plugin_header_version)"
 fixtures="$PWD/tests/Fixtures/sbom"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

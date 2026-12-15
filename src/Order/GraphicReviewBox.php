@@ -9,13 +9,19 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
-use CreativeBranding\SkateboardBuilder\Support\Inline;
-use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicRefusedEmail;
+use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
+use CreativeBranding\SkateboardBuilder\Support\Sheets;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
+use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
+use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Email;
+use WC_Email_Customer_Refunded_Order;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -60,7 +66,8 @@ final class GraphicReviewBox {
 	private const string SHEET = 'order-graphic.css';
 
 	/**
-	 * The proof's deck and guides, the shopper's own sheet, which the builder's stylesheet takes in (D-2827).
+	 * The proof's deck and guides, the shopper's own sheet, which the builder's stylesheet takes in (D-2827). Its pieces
+	 * are placed by the one placement rule, `Sheets::BOARD_LAYER`, printed before it (ALL-H-1, D-3340).
 	 */
 	private const string DECK = 'graphic-deck.css';
 
@@ -107,7 +114,7 @@ final class GraphicReviewBox {
 		$this->shown[ $order->get_id() ] = $lines;
 		add_meta_box( self::ID, __( 'Your own graphic', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'high' );
 		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, Inline::text( self::DECK ) . Inline::text( self::SHEET ) );
+		wp_add_inline_style( self::STYLE, Inline::text( Sheets::BOARD_LAYER ) . Inline::text( self::DECK ) . Inline::text( self::SHEET ) );
 		wp_enqueue_style( self::STYLE );
 	}
 
@@ -150,17 +157,24 @@ final class GraphicReviewBox {
 	 * @return array{text: string, error: bool}
 	 */
 	private static function said(): array {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a code to put in words, which changes nothing.
-		$code    = isset( $_GET[ GraphicReviewActions::SAID ] ) && is_string( $_GET[ GraphicReviewActions::SAID ] ) ? sanitize_key( wp_unslash( $_GET[ GraphicReviewActions::SAID ] ) ) : '';
-		$refusal = ReviewRefusal::tryFrom( $code );
+		// A code to put in words, which changes nothing.
+		$code    = Queried::key( GraphicReviewActions::SAID );
+		$refusal = ReviewRefusal::tryFrom( $code ) ?? PayBackRefusal::tryFrom( $code );
 		// Each says the shopper is emailed only where the shop sends that email (A4's audit, F10, D-2695).
 		$text = match ( $code ) {
-			'approve'        => self::emailed( GraphicApprovedEmail::class ) ? __( 'Approved. The print file is being made, and the shopper is emailed.', 'creative-skateboard-builder' ) : __( 'Approved. The print file is being made.', 'creative-skateboard-builder' ),
-			'refuse'         => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The deck is refunded, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. The deck is refunded.', 'creative-skateboard-builder' ),
-			'refuse_by_hand' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself. The shopper is emailed why.', 'creative-skateboard-builder' ) : ReviewWords::paidBack(),
-			'refuse_unpaid'  => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. Nothing was refunded, as the order isn\'t paid.', 'creative-skateboard-builder' ),
-			'again'          => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
-			default          => null === $refusal ? '' : ReviewWords::refused( $refusal ),
+			ReviewForms::APPROVE   => self::emailed( GraphicApprovedEmail::class ) ? __( 'Approved. The print file is being made, and the shopper is emailed.', 'creative-skateboard-builder' ) : __( 'Approved. The print file is being made.', 'creative-skateboard-builder' ),
+			ReviewForms::REFUSE    => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The deck is refunded, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. The deck is refunded.', 'creative-skateboard-builder' ),
+			// The box's line beneath says it is not paid back and what to do, so the notice says only what was done (the
+			// pre-audit walkthrough's defect 13, D-3292).
+			'refuse_by_hand'       => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused.', 'creative-skateboard-builder' ),
+			'refuse_unpaid'        => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : ReviewWords::state( ReviewState::Refused, false ),
+			ReviewForms::AGAIN     => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
+			ReviewForms::PAID_BACK => PaidBackWords::done( self::emailed( WC_Email_Customer_Refunded_Order::class ) ),
+			default                => match ( true ) {
+				$refusal instanceof ReviewRefusal  => ReviewWords::refused( $refusal ),
+				$refusal instanceof PayBackRefusal => PaidBackWords::refused( $refusal ),
+				default                            => '',
+			},
 		};
 		return array(
 			'text'  => $text,
@@ -174,7 +188,7 @@ final class GraphicReviewBox {
 	 * @param WC_Order $order The order.
 	 */
 	private static function allowed( WC_Order $order ): bool {
-		return StaffSeesGraphic::may( $order->get_id(), $order->get_type() );
+		return StaffSeesOrder::of( $order );
 	}
 
 	/**

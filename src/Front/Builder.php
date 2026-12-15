@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
-use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
@@ -18,23 +17,25 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicHeld;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
-use CreativeBranding\SkateboardBuilder\Words\TitleWords;
+use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
-use CreativeBranding\SkateboardBuilder\Service\StepStop;
-use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
+use CreativeBranding\SkateboardBuilder\Service\StepStop;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
+use CreativeBranding\SkateboardBuilder\Words\TitleWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -265,9 +266,10 @@ final class Builder {
 				$view['title'] = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
 			}
 		}
-		// The proof of the shopper's own graphic, at the review where one is placed (A3, D-2203).
+		// The proof of the shopper's own graphic (A3, D-2203); under the shop's floor it holds Add to cart, saying why (D-3300).
 		if ( null !== $this->proof ) {
 			$view['proof'] = $this->proof->of( $state );
+			$view          = GraphicHeld::onto( $view, $link->at( SlotKey::DECK )->address( $base, $state->kit->slots ) );
 		}
 		return array(
 			'state'  => $state,

@@ -9,19 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
-use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
-use CreativeBranding\SkateboardBuilder\Words\CountWords;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
-use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowEdits;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
+use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
+use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
+use CreativeBranding\SkateboardBuilder\Words\CountWords;
+use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -57,11 +58,13 @@ final class TabForm {
 	 * @param bool                                                       $unused From 1.10.0, whether no deck takes a shopper's graphic and none is stored: the graphics' cards then say so in their summaries (D-2770).
 	 */
 	public static function of( array $terms, array $lines, array $order, Errors $errors, ?UploadCap $cap = null, ?SiteCount $kept = null, bool $unused = false ): Form {
-		$cards  = Cards::all();
-		$fields = array( self::mapping( $lines ), self::order( $order ) );
+		$cards     = Cards::all();
+		$fields    = array( self::mapping( $lines ), self::order( $order ) );
+		$described = Terms::described();
 		foreach ( $cards as $card ) {
 			foreach ( $card['terms'] as $name ) {
-				$fields[] = Terms::field( $name, $terms[ $name ] ?? '', $cap );
+				// Each from the terms described once, not described again a field (the 1.11.0 audit's ALL-A-8, D-3316).
+				$fields[] = TermField::of( $name, $described[ $name ], $terms[ $name ] ?? '', $cap );
 			}
 		}
 		// What a shut card says it holds, in words with their units (the walkthrough of M15, finding 10).
@@ -69,7 +72,7 @@ final class TabForm {
 		$fields[] = Field::says( 'switches_said', $cards[ SwitchTermFields::CARD ]['title'], SwitchTermFields::summary( $terms ) );
 		$fields[] = Field::says( 'graphics_said', $cards[ GraphicTermFields::CARD ]['title'], $unused ? NoGraphicDeckWords::line() : GraphicTermFields::summary( $terms ) );
 		$fields[] = Field::says( 'printing_said', $cards[ PrintTermFields::CARD ]['title'], $unused ? NoGraphicDeckWords::line() : PrintTermFields::summary( $terms ) );
-		$fields[] = Field::says( 'requests_said', $cards[ Cards::REQUESTS ]['title'], CardSummaries::requests( $terms['rate'] ?? '' ) );
+		$fields[] = Field::says( 'requests_said', $cards[ Cards::REQUESTS ]['title'], CardSummaries::requests( $terms[ SettingsFields::RATE ] ?? '' ) );
 		$graphics = $cards[ GraphicTermFields::CARD ]['terms'];
 		if ( null !== $kept ) {
 			// Read-only, after the field it counts against (#297, D-2732).
@@ -147,7 +150,7 @@ final class TabForm {
 					->fixed( /* translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are. */ __( '%1$s is now source %2$d of %3$d.', 'creative-skateboard-builder' ) )
 			)
 			->listed( array_map( static fn( string $name ): array => array( 'source' => $name ), $order ) );
-		return RowsField::of( $rows, Controls::ORDER, __( 'Which source wins', 'creative-skateboard-builder' ) )
+		return RowsField::of( $rows, Controls::ORDER, SourceOrderWords::label() )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'Where two sources say different things, the one placed first is used, and the Catalogue check lists the part.', 'creative-skateboard-builder' ) )
 			->at( Controls::order( 0 ) );
 	}

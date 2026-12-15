@@ -81,7 +81,8 @@ if second; then
 	bash tools/object-cache.sh down
 	# Yoast SEO in the site's plugins, loaded for its own tests alone (tools/yoast.sh, D-102).
 	if bash tools/yoast.sh up; then
-		only=(--filter "$(bash tools/yoast.sh tests)")
+		# A skip fails it: its tests skip where Yoast is not loaded (ALL-L2-17).
+		only=(--filter "$(bash tools/yoast.sh tests)" --fail-on-skipped)
 		variant yoast CBUILD_YOAST=1
 		only=()
 	else

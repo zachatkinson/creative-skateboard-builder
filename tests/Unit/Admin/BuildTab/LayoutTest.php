@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeBuilderPosts;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,13 +35,9 @@ final class LayoutTest extends TestCase {
 	 * @return array{fields: array<string, array<string, mixed>>, card: array<string, mixed>}
 	 */
 	private static function form( array $document, array $settings ): array {
-		$form   = ( new Layout( new Fields(), null ) )->form( $document, $settings, 7 );
-		$fields = array();
-		foreach ( $form['fields'] as $field ) {
-			$fields[ (string) $field->toArray()['id'] ] = $field->toArray() + array( 'at' => $field->controlId() );
-		}
+		$form = ( new Layout( new Fields(), null ) )->form( $document, $settings, 7 );
 		return array(
-			'fields' => $fields,
+			'fields' => FormFields::byId( $form['fields'] ),
 			'card'   => $form['card']->toArray(),
 		);
 	}
@@ -50,15 +47,12 @@ final class LayoutTest extends TestCase {
 	public function test_where_no_editor_saves_a_type_the_card_says_so_under_your_own_graphic(): void {
 		$layout = new Layout( new Fields(), null, array( GraphicType::Png ) );
 		$form   = $layout->form( array(), array(), 7 );
-		$fields = array();
-		foreach ( $form['fields'] as $field ) {
-			$fields[ (string) $field->toArray()['id'] ] = $field->toArray();
-		}
-		$said = 'No image editor on this site can save a PNG image, so a shopper who uploads one as their own graphic is refused every time. Ask your host to turn on PHP\'s Imagick or GD extension. An image plugin\'s own editor is used only where it extends WordPress\'s Imagick or GD editor.';
-		self::assertSame( array( ...Switches::ids(), 'graphic_editor_said', 'layout_said' ), array_slice( array_keys( $fields ), 6 ) );
+		$fields = FormFields::byId( $form['fields'] );
+		$said   = 'No image editor on this site can save a PNG image, so a shopper who uploads one as their own graphic is refused every time. Ask your host to turn on PHP\'s Imagick or GD extension. An image plugin\'s own editor is used only where it extends WordPress\'s Imagick or GD editor.';
+		self::assertSame( array( ...Switches::ids(), 'graphic_editor_said', 'layout_said' ), array_slice( array_keys( $fields ), 7 ), 'from 1.11.0 after Use the shop\'s defaults (#347, D-3270)' );
 		self::assertSame( array( 'Image editor', $said, true ), array( $fields['graphic_editor_said']['label'], $fields['graphic_editor_said']['value'] ?? null, $fields['graphic_editor_said']['readOnly'] ?? null ) );
 		self::assertContains( 'graphic_editor_said', $form['card']->toArray()['fields'] );
-		$switches = $layout->groups( array(), array(), 7 )[2]['fields'];
+		$switches = $layout->groups( array(), array(), 7 )[3]['fields'];
 		self::assertSame( 'A deck whose Part specs take your own graphic lets the shopper upload an image of their own and order it printed on that deck, once they confirm its proof. ' . $said, $switches[6]['note'] );
 		self::assertSame( 'A card whose part a suggested build uses says which, such as "Picked for Street". Off, no card says it.', $switches[1]['note'], 'said under Your own graphic alone' );
 		self::assertNotContains( 'graphic_editor_said', self::form( array(), array() )['card']['fields'], 'nothing where each type is saved' );
@@ -73,10 +67,11 @@ final class LayoutTest extends TestCase {
 
 	public function test_the_card_holds_the_layout_the_start_button_swaps_and_the_switches(): void {
 		$form = self::form( array(), array() );
-		self::assertSame( array( 'stage_side', 'board_size', 'search', 'motion', 'start_button', 'swaps', ...Switches::ids(), 'layout_said' ), array_keys( $form['fields'] ) );
+		// From 1.11.0 Use the shop's defaults before the first feature (#347, D-3270).
+		self::assertSame( array( 'stage_side', 'board_size', 'search', 'motion', 'follow_shop', 'start_button', 'swaps', ...Switches::ids(), 'layout_said' ), array_keys( $form['fields'] ) );
 		self::assertSame( 'layout_card', $form['card']['id'] );
 		self::assertSame( 'Layout', $form['card']['label'] );
-		self::assertSame( array( 'stage_side', 'board_size', 'search', 'motion', 'start_button', 'swaps', ...Switches::ids() ), $form['card']['fields'] );
+		self::assertSame( array( 'stage_side', 'board_size', 'search', 'motion', 'follow_shop', 'start_button', 'swaps', ...Switches::ids() ), $form['card']['fields'] );
 		self::assertSame( 'layout_said', $form['card']['summary'] );
 		self::assertSame( 'Layout', $form['fields']['layout_said']['label'] );
 	}
@@ -146,8 +141,11 @@ final class LayoutTest extends TestCase {
 			),
 			7
 		);
-		self::assertSame( array( 'cbuild-kit-layout-fields', 'cbuild-kit-layout-found', 'cbuild-kit-layout-shown', 'cbuild-kit-settings-three' ), array_column( $groups, 'id' ) );
-		self::assertSame( array( '', 'Where shoppers find it', 'Shown in the builder', '3D view' ), array_column( $groups, 'legend' ) );
+		// From 1.11.0 Use the shop's defaults in a group of its own (#347, D-3270).
+		self::assertSame( array( 'cbuild-kit-layout-fields', 'cbuild-kit-layout-shop', 'cbuild-kit-layout-found', 'cbuild-kit-layout-shown', 'cbuild-kit-settings-three' ), array_column( $groups, 'id' ) );
+		self::assertSame( array( '', 'Kit features', 'Where shoppers find it', 'Shown in the builder', '3D view' ), array_column( $groups, 'legend' ) );
+		self::assertSame( array( array( 'cbuild-kit-settings-follow_shop', 'cbuild_kit[settings][follow_shop]', 'checkbox', '' ) ), array_map( static fn( array $box ): array => array( $box['id'], $box['name'], $box['type'], $box['value'] ), $groups[1]['fields'] ), 'unticked: the kit sets its own' );
+		$groups = array( $groups[0], ...array_slice( $groups, 2 ) );
 
 		$layout = $groups[0]['fields'];
 		self::assertSame( array( 'cbuild-kit-layout-stage-side', 'cbuild-kit-layout-board-size', 'cbuild-kit-layout-search', 'cbuild-kit-layout-motion' ), array_column( $layout, 'id' ) );
@@ -174,17 +172,17 @@ final class LayoutTest extends TestCase {
 
 		self::assertSame( ( new Switches( new Fields() ) )->groups( array( 'start_button' => false, 'board_view' => 'both' ) ), $groups[2]['fields'] );
 		self::assertSame( ( new ThreeCard( new Fields() ) )->group( array( 'start_button' => false, 'board_view' => 'both' ) ), $groups[3], 'the 3D view\'s controls in a group of their own, as the admin kit\'s card (D-1904)' );
-		self::assertSame( array( '1', '0' ), array_column( ( new Layout( new Fields(), null ) )->groups( array(), array( 'swaps' => false ), 7 )[1]['fields'], 'value' ), 'swaps off' );
+		self::assertSame( array( '1', '0' ), array_column( ( new Layout( new Fields(), null ) )->groups( array(), array( 'swaps' => false ), 7 )[2]['fields'], 'value' ), 'swaps off' );
 	}
 
 	public function test_the_builders_page_comes_first_where_shoppers_find_the_builder(): void {
 		$layout = new Layout( new Fields(), new Page( new Fields(), new BuilderPlace( new FakeBuilderPosts( array() ) ) ) );
-		$found  = $layout->groups( array(), array( 'builder_page' => '' ), 7 )[1]['fields'];
+		$found  = $layout->groups( array(), array( 'builder_page' => '' ), 7 )[2]['fields'];
 		self::assertSame( array( 'cbuild-kit-settings-builder_page', 'cbuild-kit-settings-start_button', 'cbuild-kit-settings-swaps' ), array_column( $found, 'id' ) );
 		self::assertSame( array( '' => 'The kit\'s own page' ), $found[0]['options'] );
 
 		$form = $layout->form( array(), array( 'builder_page' => '' ), 7 );
 		self::assertSame( 'builder_page', $form['fields'][4]->toArray()['id'] );
-		self::assertSame( array( 'stage_side', 'board_size', 'search', 'motion', 'builder_page', 'start_button', 'swaps', ...Switches::ids() ), $form['card']->toArray()['fields'] );
+		self::assertSame( array( 'stage_side', 'board_size', 'search', 'motion', 'builder_page', 'follow_shop', 'start_button', 'swaps', ...Switches::ids() ), $form['card']->toArray()['fields'] );
 	}
 }

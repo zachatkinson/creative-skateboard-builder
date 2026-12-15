@@ -16,7 +16,8 @@
  * - it hooks WooCommerce's cart, checkout or order: cart.spec.ts and the specs that add to the cart
  *   (tests/e2e/support/cart.ts);
  * - its name, less a Page, Screen, Hooks, Tab, View, Panel or Layout ending, or the folder it is in, names a spec:
- *   SettingsPage and Settings/Submission, settings.spec.ts; CheckScreen, check.spec.ts.
+ *   SettingsPage and Settings/Submission, settings.spec.ts; CheckScreen, check.spec.ts; and a folder below a layer's
+ *   names the specs split from its own too: PartSpecs/PackSave, part-specs-mixed-pack.spec.ts (D-3516).
  *
  * A reach this wide picks more than it must, never less: tools/focused.sh caps the browser run at the whole step's
  * cost (D-1532).
@@ -106,6 +107,21 @@ export function usersOf( files, read ) {
 		const dir = path.posix.dirname( file );
 		byDir.set( dir, [ ...( byDir.get( dir ) ?? [] ), file ] );
 	}
+	// Each interface under src/, by its short name.
+	const interfaces = new Map();
+	for ( const file of files ) {
+		const name = path.posix.basename( file, '.php' );
+		if (
+			new RegExp( `\\binterface\\s+${ escaped( name ) }\\b` ).test(
+				read( file )
+			)
+		) {
+			interfaces.set( name, [
+				...( interfaces.get( name ) ?? [] ),
+				file,
+			] );
+		}
+	}
 	for ( const file of files ) {
 		if ( WIRES.test( file ) ) {
 			continue;
@@ -119,16 +135,16 @@ export function usersOf( files, read ) {
 				users.get( used ).add( file );
 			}
 		}
-		// An adapter is reached through the port it implements: the port's users are its users.
+		// A class is reached through each interface it implements, a port or any other under src/ (ALL-I2-14,
+		// D-3364): the interface's users are its users.
 		for ( const [ , list ] of code.matchAll(
 			/\bclass\s+\w+[^{]*\bimplements\s+([\w\s,\\]+)/g
 		) ) {
 			for ( const name of list
 				.split( ',' )
 				.map( ( part ) => part.trim().split( '\\' ).pop() ) ) {
-				const port = `src/Port/${ name }.php`;
-				if ( users.has( port ) ) {
-					users.get( file ).add( port );
+				for ( const contract of interfaces.get( name ) ?? [] ) {
+					users.get( file ).add( contract );
 				}
 			}
 		}
@@ -223,6 +239,25 @@ export function servedBy( file, code, specs ) {
 		if ( spec ) {
 			found.push( [ spec, `${ file } is named after it` ] );
 		}
+	}
+	// A spec split from its folder's, <folder>-<x>.spec.ts, is picked with it (D-3516): part-specs-mixed-pack.spec.ts
+	// with part-specs.spec.ts for every class under src/Admin/PartSpecs/. A layer's own folder, src/<Layer>/, has no
+	// family: src/Admin/X.php is not every admin-*.spec.ts's.
+	const folder = path.posix.dirname( file );
+	if ( folder.split( '/' ).length > 2 ) {
+		const head = `${ E2E }/${ kebab( path.posix.basename( folder ) ) }-`;
+		specs.all
+			.filter(
+				( spec ) =>
+					spec.startsWith( head ) &&
+					! /visual\.spec\.ts$/.test( spec )
+			)
+			.forEach( ( spec ) =>
+				found.push( [
+					spec,
+					`${ file } is in the folder it is split from`,
+				] )
+			);
 	}
 	return found;
 }

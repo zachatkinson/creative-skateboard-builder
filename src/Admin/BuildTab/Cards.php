@@ -1,6 +1,6 @@
 <?php
 /**
- * What the Build tab's cards share: the names of their controls, and how a document's values are shown.
+ * The helpers every card of the Build tab draws a document's field with.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -12,10 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
-use WC_Product;
-use WP_Term;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,7 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The Build tab's shared helpers (D-895, D-1061): each card of the tab is a class of its own in this folder, and what
- * more than one of them reads is here, once.
+ * more than one of them reads is here, once. One job, drawing a document's field on a card (the 1.11.0 audit 2's N2-6,
+ * D-3665): its name in the form, its control's ID and section, the admin kit's field written into that control, and
+ * its value as the control shows it. `typed()` and `toggle()` take a name and a value both.
  *
  * @since 1.6.0
  */
@@ -33,35 +34,35 @@ final class Cards {
 	 * The prefix of every control's ID. After it come the document's name and the field's path in the document, so
 	 * a problem's path leads to its field.
 	 */
-	public const IDS = 'cbuild-kit';
+	public const string IDS = 'cbuild-kit';
 
 	/**
 	 * The name the tab's fields are sent under.
 	 */
-	public const FIELD = BuildTab::FIELD;
+	public const string FIELD = BuildTab::FIELD;
 
 	/**
 	 * The board's views that include the 3D view, as the admin kit names them for a field shown only with it (D-690).
 	 */
-	public const SOLID = array( '3d', 'both' );
+	public const array SOLID = array( BoardView::Solid->value, BoardView::Both->value );
 
 	/**
 	 * The width guide's section, which is kept in the settings document (1.2.0, #114, D-354): its name after the prefix
 	 * of every control's ID, as a problem's path gives it.
 	 */
-	public const GUIDE = 'settings-width_guide';
+	public const string GUIDE = 'settings-width_guide';
 
 	/**
 	 * The wheel guide's section, kept in the settings document (1.3.0, #134): its name after the prefix of every
 	 * control's ID, as a problem's path gives it.
 	 */
-	public const WHEELS = 'settings-wheel_guide';
+	public const string WHEELS = 'settings-wheel_guide';
 
 	/**
 	 * The assembly time's field, kept in the settings document (1.2.0, #142) and shown in the Assembly section beside
 	 * the lead time: its name after the prefix of every control's ID.
 	 */
-	public const DAYS = 'settings-lead_days';
+	public const string DAYS = 'settings-lead_days';
 
 	/**
 	 * A group of a section's fields, as the template draws it.
@@ -242,39 +243,28 @@ final class Cards {
 	/**
 	 * The names of the terms a list of IDs holds, by ID; one that is gone shows its number.
 	 *
+	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class (D-208, D-1610); the tab's own classes ask
+	 *      `ChosenNames`, which reads the names (D-3641).
+	 *
 	 * @param mixed $ids The IDs.
 	 * @return array<int, string>
 	 */
 	public static function terms( mixed $ids ): array {
-		$names = array();
-		$ids   = is_array( $ids ) ? array_values( array_filter( $ids, static fn( mixed $id ): bool => is_int( $id ) && $id > 0 ) ) : array();
-		if ( count( $ids ) > 1 ) {
-			_prime_term_caches( $ids );
-		}
-		foreach ( $ids as $id ) {
-			$term         = get_term( $id );
-			$names[ $id ] = $term instanceof WP_Term ? $term->name : '#' . $id;
-		}
-		return $names;
+		return ChosenNames::terms( $ids );
 	}
 
 	/**
 	 * The names of the products a list of IDs holds, by ID; one that is gone shows its number.
 	 *
+	 * @since 1.6.0
+	 * @api The previous release calls it from outside the class (D-208, D-1610); the tab's own classes ask
+	 *      `ChosenNames`, which reads the names (D-3641).
+	 *
 	 * @param mixed $ids The IDs.
 	 * @return array<int, string>
 	 */
 	public static function products( mixed $ids ): array {
-		$names = array();
-		$ids   = is_array( $ids ) ? array_values( array_filter( $ids, static fn( mixed $id ): bool => is_int( $id ) && $id > 0 ) ) : array();
-		// Read together, so a slot's long list of products asks no query a product (the M9 audit's minor 11).
-		if ( count( $ids ) > 1 ) {
-			_prime_post_caches( $ids, true, true );
-		}
-		foreach ( $ids as $id ) {
-			$product      = wc_get_product( $id );
-			$names[ $id ] = $product instanceof WC_Product ? wp_strip_all_tags( $product->get_formatted_name() ) : '#' . $id;
-		}
-		return $names;
+		return ChosenNames::products( $ids );
 	}
 }

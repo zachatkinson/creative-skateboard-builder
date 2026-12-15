@@ -28,9 +28,9 @@ printf '%s\n' '{
 		"assets/src/builder/ar-view.ts": { "tests/e2e/ar.spec.ts": "whole" },
 		"assets/src/builder/nav.ts": { "tests/e2e/builder.spec.ts": [ "Steps > picks a deck" ] },
 		"assets/src/builder/qr-dialog.ts": { "tests/e2e/ar.spec.ts": "whole" },
-		"assets/src/builder/three-view.ts": { "tests/e2e/3d.spec.ts": "whole" },
+		"assets/src/builder/three-view.ts": { "tests/e2e/3d-drawing.spec.ts": "whole" },
 		"assets/src/builder/three/ar/webxr.ts": { "tests/e2e/ar.spec.ts": "whole" },
-		"assets/src/builder/three/stage.ts": { "tests/e2e/3d.spec.ts": "whole" }
+		"assets/src/builder/three/stage.ts": { "tests/e2e/3d-drawing.spec.ts": "whole" }
 	}
 }' > "$CBUILD_BROWSER_MAP"
 
@@ -169,14 +169,15 @@ stub_tree() { # <dir> <failing script…>
 	shift
 	fails="$(printf '%s\n' "$@" | jq -R . | jq -sc 'map(select(. != ""))')"
 	git worktree add -q --detach "$dir" HEAD
-	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh "$dir/tools/"
+	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh tools/deps-digest.sh "$dir/tools/"
 	for json in composer.json package.json; do
 		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"" end))' \
 			"$dir/$json" > "$dir/$json.new"
 		mv "$dir/$json.new" "$dir/$json"
 	done
 	mkdir -p "$dir/tmp"
-	( cd "$dir" && cat composer.lock package-lock.json | shasum | cut -d' ' -f1 > tmp/verify-locks )
+	# shellcheck source=tools/deps-digest.sh
+	( cd "$dir" && source tools/deps-digest.sh && deps_digest > tmp/verify-locks )
 }
 stub_run() { # <dir> <log> <verify.sh's arguments…>; echoes the exit code
 	local dir="$1" log="$2"
@@ -226,6 +227,10 @@ check "a failing focused browser step keeps its traces (F4)" '[ "$focused" = 1 ]
 # is taken. Lane 2 is held here by another command; the run, whose own sites are down, fails and stops its other half,
 # which is still waiting for the lane: the partner checkout stands where it stood, under whatever runs in it.
 stub_tree "$work/g"
+# Every copied tool is committed, new ones too: a tool this checkout adds and has not committed yet (a merge's, as
+# deps-digest.sh was lane I's) is no file of HEAD's, so `commit -a` left it untracked, and the run refused a tree with
+# changes before its split (D-3370).
+git -C "$work/g" add -A
 git -C "$work/g" -c user.name=selftest -c user.email=selftest@example.com commit -q -a -m "selftest: stand-in gates" --no-verify
 git worktree add -q --detach "$work/h" HEAD
 # shellcheck disable=SC2034 # read by check's eval.

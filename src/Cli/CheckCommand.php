@@ -9,7 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cli;
 
-use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
+use CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords;
+use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRecord;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 use WP_CLI;
@@ -74,30 +75,20 @@ final class CheckCommand {
 		unset( $args );
 		$format = is_string( $assoc['format'] ?? null ) ? $assoc['format'] : 'table';
 		$found  = $this->check->run();
-		$items  = array();
-		foreach ( $found as $finding ) {
-			$items[] = array(
-				'code'    => $finding->code,
-				'part'    => $finding->part,
-				'kit'     => $finding->kit,
-				'slot'    => $finding->slot,
-				'spec'    => $finding->spec,
-				'message' => FindingSentence::of( $finding ),
-			);
-		}
+		// Each finding's fields as the catalogue check ability answers them, less the values (ALL-F-12, D-3421).
+		$items = array_map( FindingRecord::of( ... ), $found );
 		if ( array() !== $items || 'table' !== $format ) {
-			WP_CLI\Utils\format_items( $format, $items, array( 'code', 'part', 'kit', 'slot', 'spec', 'message' ) );
+			WP_CLI\Utils\format_items( $format, $items, FindingRecord::FIELDS );
 		}
 		// A thing to fix by the rule the Catalogue check and Site Health count by (the 1.6.0 audit's S3-4, D-1168): what
 		// is listed beside them, a part the shop keeps out among it, is said and is no failure.
 		$fixes = count( ThingsToFix::among( $found ) );
 		if ( 0 === $fixes ) {
 			if ( 'table' === $format ) {
-				WP_CLI::success( __( 'The check found nothing to fix.', 'creative-skateboard-builder' ) );
+				WP_CLI::success( CheckResultWords::nothing() );
 			}
 			return;
 		}
-		/* translators: %s: a number of findings. */
-		WP_CLI::error( sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', $fixes, 'creative-skateboard-builder' ), number_format_i18n( $fixes ) ) );
+		WP_CLI::error( CheckResultWords::found( $fixes ) );
 	}
 }

@@ -7,7 +7,10 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    # The composite actions too: Dependabot reads an action.yml only in a folder it is given (ALL-I-5, D-3352).
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: monthly
     cooldown:

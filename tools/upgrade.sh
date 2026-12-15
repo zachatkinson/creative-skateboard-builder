@@ -14,6 +14,8 @@
 # the newest release below this one is downloaded from the releases repository with gh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# shellcheck source=tools/ports.sh
+source tools/ports.sh
 slug=creative-skateboard-builder
 # Every queue group the plugin files jobs in, as Install\QueueGroups::all() names them: its own and, from 1.7.0, the
 # upkeep jobs' (D-1767), and from 1.10.0 the print files' (D-2835). The update runs and checks each; it read the
@@ -21,22 +23,19 @@ slug=creative-skateboard-builder
 groups=(creative-skateboard-builder creative-skateboard-builder-upkeep creative-skateboard-builder-print)
 copy=cbuild-zip
 releases=zachatkinson/creative-releases
-version="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "$slug.php")"
-schema="$(sed -n "s/.*const VERSION = '\([0-9]*\)';.*/\1/p" src/Install/Migrations/MigrationRegistry.php)"
+# shellcheck source=tools/plugin-version.sh
+. tools/plugin-version.sh
+version="$(plugin_version "$slug.php")"
+schema="$(plugin_schema)"
 [ -n "$version" ] && [ -n "$schema" ] || { echo "upgrade: the version or the schema was not found" >&2; exit 1; }
 
 previous="${1:-}"
 if [ -z "$previous" ]; then
 	# The newest published release a shop could be on: this version itself once it is published, as the tree after a
 	# release's tag is past it until the next milestone moves the version (D-1037), and otherwise the newest below it, by
-	# version, not by date.
+	# version, not by date. It is the release the update is made live from, so --live answers both (G-7, D-3603).
 	published="$(bash tools/upgrade-releases.sh --published)"
-	if grep -qx "$version" <<< "$published"; then
-		tag="$version"
-	else
-		tag="$(printf '%s\n%s\n' "$published" "$version" | sort -V | uniq | grep -B1 -x "$version" | sed -n 1p)"
-		[ -n "$tag" ] && [ "$tag" != "$version" ] || { echo "upgrade: no release below $version" >&2; exit 1; }
-	fi
+	tag="$(printf '%s\n' "$published" | bash tools/upgrade-releases.sh --live "$version")" || { echo "upgrade: no release below $version" >&2; exit 1; }
 	mkdir -p tmp/releases
 	gh release download "$slug-$tag" -R "$releases" -p "$slug-$tag.zip" -D tmp/releases --clobber
 	previous="tmp/releases/$slug-$tag.zip"
@@ -53,7 +52,7 @@ unzip -q "$zip" -d tmp/upgrade/new
 mv "tmp/upgrade/new/$slug" "tmp/upgrade/new/$copy"
 upload="$copy-$version.zip"
 ( cd tmp/upgrade/new && zip -qr "../$upload" "$copy" )
-from="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "tmp/upgrade/old/$copy/$slug.php")"
+from="$(plugin_version "tmp/upgrade/old/$copy/$slug.php")"
 
 here=wp-content/plugins/$slug
 noise_file="tmp/upgrade-noise.txt"
@@ -202,7 +201,8 @@ case "$said" in *Success:*) ;; *) fail "the services were not listed" ;; esac
 same_wiring() {
 	local old="tmp/upgrade/old/$copy/src/Wiring" kept=tests/Fixtures/previous-release/Wiring file
 	[ -d "$old" ] || { [ ! -d "$kept" ] && return 0; return 1; }
-	[ "$(find "$old" -name '*.php' | wc -l)" -eq "$(find "$kept" -name '*.php.txt' 2>/dev/null | wc -l)" ] || return 1
+	[ -d "$kept" ] || return 1
+	[ "$(find "$old" -name '*.php' | wc -l)" -eq "$(find "$kept" -name '*.php.txt' | wc -l)" ] || return 1
 	for file in "$old"/*.php; do
 		cmp -s "$file" "$kept/$(basename "$file").txt" || return 1
 	done
@@ -286,6 +286,14 @@ wheel="${wheel#wheel:}"
 graphic="$(wp eval-file "$here/tools/upgrade/seed.php" graphic | tail -n 1)"
 case "$graphic" in graphic:none | "graphic:"[0-9a-f]*) ;; *) fail "the graphic was not recorded on $from: $graphic" ;; esac
 graphic="${graphic#graphic:}"
+# From 1.10.0, a graphic placed, saved and ordered, each at one placement, and 1.11.0's floor in the settings the old
+# release reads, as after a rollback (the 1.11.0 spec review's SR-2, D-3608): the old release reads its own print
+# settings as before, and the update reads back both placements as written and the floor.
+art_kept="$(wp eval-file "$here/tools/upgrade/seed.php" graphic-kept | tail -n 1)"
+case "$art_kept" in graphic-kept:none | "graphic-kept:"[0-9a-f]*" "*) ;; *) fail "the placed, saved and ordered graphic was not kept on $from: $art_kept" ;; esac
+art_kept="${art_kept#graphic-kept:}"
+floor="$(wp eval-file "$here/tools/upgrade/seed.php" least-dpi | tail -n 1)"
+case "$floor" in least-dpi:none | least-dpi:kept) ;; *) fail "$from read its print settings otherwise with 1.11.0's floor beside them: $floor" ;; esac
 # From here to the update, the classes of the old release's that its requests load are recorded (D-1352): its queue
 # run, a request to its state route for each published kit, its admin screens (B11, D-1540), and the update's own
 # request (tools/upgrade/loaded.php).
@@ -324,7 +332,7 @@ if [ "$clean" = 1 ]; then
 	case "$kit_ids" in kit-ids:*) kit_ids="${kit_ids#kit-ids:}" ;; *) fail "the kits $from reads could not be listed: '$kit_ids'" ;; esac
 	[ -n "$kit_ids" ] || fail "$from reads no published kit to ask its state route of"
 	for kit in $kit_ids; do
-		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT:-8898}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
+		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
 	done
 	# The admin screens that build the admin's form on the old release, opened as the shop's admin while the recorder
 	# hears them (B11, D-1540): the Builder page's tabs (Spec tables and a table's own page, Import and export, the
@@ -402,11 +410,25 @@ if [ "$wheel" != none ]; then
 	[ "$again" = "wheel-read:781,1250,8281,#e2dcd9" ] || fail "after the update, the pale wheel $from read as ${wheel#* * } is $again, not its face: a refusal an older reader kept was used (#266)"
 	echo "   pale wheel: ${wheel#* * } on $from, ${again#wheel-read:} after the update."
 fi
-# The old release's graphic is read and served by its token's name, and expires with its file (D-2700).
+# The old release's graphic is read and served by the name it wrote it under, its token's up to 1.9.0 and its stem's from
+# 1.10.0, and expires with its file (D-2700, D-3240).
 if [ "$graphic" != none ]; then
-	again="$(wp eval-file "$here/tools/upgrade/seed.php" graphic-read "$graphic" | tail -n 1)"
-	[ "$again" = "graphic-read:found by its token, no new name, served, expired" ] || fail "after the update, $from's graphic $graphic was not read, served and expired by its name: $again"
+	read -r graphic_token graphic_name <<< "$graphic"
+	again="$(wp eval-file "$here/tools/upgrade/seed.php" graphic-read "$graphic_token" "$graphic_name" | tail -n 1)"
+	[ "$again" = "graphic-read:found by its name, no new name, served, expired" ] || fail "after the update, $from's graphic $graphic was not read, served and expired by the name $from wrote: $again"
 	echo "   graphic: $graphic, ${again#graphic-read:}."
+fi
+# The placements 1.10.0 saved and ordered are read as written, and the floor written beside its settings is read (SR-2).
+if [ "$art_kept" != none ]; then
+	read -r kept_token kept_uuid kept_order kept_at <<< "$art_kept"
+	again="$(wp eval-file "$here/tools/upgrade/seed.php" graphic-kept-read "$kept_token" "$kept_uuid" "$kept_order" "$kept_at" | tail -n 1)"
+	[ "$again" = "graphic-kept-read:saved kept, ordered kept" ] || fail "after the update, $from's saved and ordered placement $kept_at was not read as written: $again"
+	echo "   placed, saved and ordered graphic: $kept_at, ${again#graphic-kept-read:}."
+fi
+if [ "$floor" != least-dpi:none ]; then
+	again="$(wp eval-file "$here/tools/upgrade/seed.php" least-dpi-read | tail -n 1)"
+	[ "$again" = "least-dpi-read:150" ] || fail "after the update, the floor $from kept beside its settings is not read: $again"
+	echo "   floor beside $from's settings: ${floor#least-dpi:} there, ${again#least-dpi-read:} after the update."
 fi
 # My builds keeps its address: a shop that never saved the 1.9.0 field is at /my-builds/, its rules in place (#208,
 # D-2192).

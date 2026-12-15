@@ -9,17 +9,18 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Health;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Health\GraphicHealth;
 use CreativeBranding\SkateboardBuilder\Health\PrintHealth;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePrintImages;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
+use CreativeBranding\SkateboardBuilder\Tests\Support\AddsDirectTests;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePrintImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use CreativeBranding\SkateboardBuilder\Words\CountWords;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( GraphicCount::class )]
 final class GraphicHealthTest extends TestCase {
 
+	use AddsDirectTests;
+
 	private InMemoryGraphics $graphics;
 
 	private FakePrintImages $images;
@@ -56,14 +59,12 @@ final class GraphicHealthTest extends TestCase {
 
 	public function test_the_test_is_added_to_the_direct_ones(): void {
 		$health = $this->health();
-		$tests  = $health->tests( array( 'direct' => array( 'theirs' => array( 'label' => 'x' ) ) ) );
-		self::assertIsArray( $tests );
-		self::assertSame( array( 'theirs', 'cbuild_graphic_editor', 'cbuild_graphic_count' ), array_keys( $tests['direct'] ) );
-		self::assertSame( array( $health, 'editor' ), $tests['direct']['cbuild_graphic_editor']['test'] );
-		self::assertSame( 'An image editor for shoppers\' graphics', $tests['direct']['cbuild_graphic_editor']['label'] );
-		self::assertSame( array( $health, 'count' ), $tests['direct']['cbuild_graphic_count']['test'] );
-		self::assertSame( 'How many shoppers\' graphics the site keeps', $tests['direct']['cbuild_graphic_count']['label'] );
-		self::assertSame( array( 'direct' => array( 'cbuild_graphic_editor' => $tests['direct']['cbuild_graphic_editor'], 'cbuild_graphic_count' => $tests['direct']['cbuild_graphic_count'] ) ), $health->tests( array() ) );
+		$direct = self::addedAfterTheirs( $health, array( 'cbuild_graphic_editor', 'cbuild_graphic_count' ) );
+		self::assertSame( array( $health, 'editor' ), $direct['cbuild_graphic_editor']['test'] );
+		self::assertSame( 'An image editor for shoppers\' graphics', $direct['cbuild_graphic_editor']['label'] );
+		self::assertSame( array( $health, 'count' ), $direct['cbuild_graphic_count']['test'] );
+		self::assertSame( 'How many shoppers\' graphics the site keeps', $direct['cbuild_graphic_count']['label'] );
+		self::assertSame( array( 'direct' => array( 'cbuild_graphic_editor' => $direct['cbuild_graphic_editor'], 'cbuild_graphic_count' => $direct['cbuild_graphic_count'] ) ), $health->tests( array() ) );
 		self::assertSame( 'not tests', $health->tests( 'not tests' ) );
 	}
 

@@ -1,5 +1,6 @@
 import { test, expect, Page, answered } from './support/test';
 import { axe } from './support/axe';
+import { moveRow } from './support/admin-kit/rows';
 import { login } from './support/login';
 import { wp } from './support/cli';
 
@@ -34,35 +35,9 @@ function cells( page: Page, list: string ) {
 		.locator( 'td:first-of-type' );
 }
 
-// A fixed set's row moved by its own arrow button, which it shows in place of a menu (Should 2, D-1063). At a phone's
-// width DataViews puts every action of a row in its menu, the arrows with them.
+// A fixed set's row moved by its own arrow button (support/admin-kit/rows.ts).
 async function move( page: Page, list: string, first: string, action: string ) {
-	const row = page
-		.getByRole( 'group', { name: list } )
-		.getByRole( 'row' )
-		.filter( {
-			has: page.getByRole( 'cell', { name: first, exact: true } ),
-		} );
-	const menu = row.getByRole( 'button', { name: `Actions for ${ first }` } );
-	if ( ( page.viewportSize()?.width ?? 0 ) < 768 ) {
-		await menu.click();
-		await page.getByRole( 'menuitem', { name: action } ).click();
-		return;
-	}
-	await expect(
-		menu,
-		'a fixed set has no menu: its moves are its buttons'
-	).toHaveCount( 0 );
-	// Each arrow names its row, so the tab's buttons tell the rows apart (S9-7).
-	await expect(
-		page.getByRole( 'button', {
-			name: `${ action } ${ first }`,
-			exact: true,
-		} )
-	).toHaveCount( 1 );
-	await row
-		.getByRole( 'button', { name: `${ action } ${ first }`, exact: true } )
-		.click();
+	await moveRow( page, page, list, first, action );
 }
 
 test.describe( 'WooCommerce > Settings > Builder', () => {
@@ -210,6 +185,44 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 			.getByRole( 'button', { name: 'Advanced: visitor requests' } )
 			.click();
 		await expect( rate ).toHaveValue( '60' );
+	} );
+
+	// The pre-audit walkthrough's defect 11 (D-3296): DataForm's number control brought 250 down to 200 as it was left,
+	// and the save said only "Your settings have been saved.". A whole number past its range is now sent as typed, and
+	// the server refuses it on its field, as the form with no script has it.
+	test( 'a whole number past its range is refused on its field, not brought within it unsaid', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await page.goto( TAB );
+		const kit = page.locator( '.cbuild-form__app' );
+		await kit
+			.getByRole( 'button', { name: 'Proofs, approval and printing' } )
+			.click();
+		const least = kit.getByLabel( 'Least resolution to order' );
+		await least.fill( '250' );
+		await least.blur();
+		await expect( least, 'kept as typed' ).toHaveValue( '250' );
+		await save( page );
+		const refusal = 'Type a whole number from 50 to 200.';
+		const summary = page.locator( '.cbuild-form__summary' );
+		await expect( summary ).toBeFocused();
+		await expect( summary ).toContainText(
+			'1 field needs a change before the form can be saved.'
+		);
+		await expect( kit.getByText( refusal ) ).toBeVisible();
+		await expect( least ).toHaveValue( '250' );
+		expect(
+			wp( 'option list --search=cbuild_settings --format=count' ).trim()
+		).toBe( '0' );
+		await least.fill( '120' );
+		await expect( kit.getByText( refusal ) ).toHaveCount( 0 );
+		await save( page );
+		await expect( page.locator( '#message.updated' ) ).toBeVisible();
+		expect(
+			JSON.parse( wp( 'option get cbuild_settings --format=json' ) )
+				.graphic_least_dpi
+		).toBe( 120 );
 	} );
 
 	// ALL-M-3 (D-2930): the three cards 1.10.0 added had no browser test, so axe never read them open, nothing saved

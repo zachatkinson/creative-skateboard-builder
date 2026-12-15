@@ -4,10 +4,14 @@
  */
 import { openTab, reachControl } from './product-tab';
 
-/** The Build tab's panel. */
+/** The Build tab's panel, `BuildTab::PANEL` (BuildLinkTest holds the two together). */
 export const PANEL = 'cbuild_build';
 
+/** The start of every ID on the tab, `Cards::IDS` (BuildLinkTest). */
 const IDS = 'cbuild-kit';
+
+/** An address that names one of the tab's IDs. */
+const NAMED = new RegExp( `^#(${ IDS }(?:-[a-z0-9_]+)+)$` );
 
 const CONTROLS =
 	'input:not([type="hidden"]), select, textarea, button:not(:disabled)';
@@ -18,7 +22,7 @@ const CONTROLS =
  * @param hash The address's fragment, with its #.
  */
 export function field( hash: string ): string | null {
-	return hash.match( /^#(cbuild-kit(?:-[a-z0-9_]+)+)$/ )?.[ 1 ] ?? null;
+	return hash.match( NAMED )?.[ 1 ] ?? null;
 }
 
 /**

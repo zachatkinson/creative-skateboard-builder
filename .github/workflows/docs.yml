@@ -22,6 +22,13 @@ concurrency:
   group: docs-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Every step's script runs in bash with -e and -o pipefail: GitHub's default for a step without a shell is bash -e
+# alone, so a failing command piped into tee or grep left the step green (the 1.11.0 audit's ALL-I-2 and ALL-I-3,
+# D-3352). Gate 24 reads the workflows as running so.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   markdown:
     name: Markdown lint (markdownlint-cli2)
@@ -46,6 +53,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # Gate 50 holds SECURITY.md's walk to each release's diff, from the tags (D-3600).
+          fetch-depth: 0
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'

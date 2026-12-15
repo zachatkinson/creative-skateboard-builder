@@ -10,11 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\PlacementRate;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;

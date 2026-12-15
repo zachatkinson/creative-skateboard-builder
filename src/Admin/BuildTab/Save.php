@@ -34,7 +34,7 @@ final class Save {
 	/**
 	 * How long a refused section is kept as typed, in seconds: until the screen is next shown, and an hour at most.
 	 */
-	private const KEPT = 3600;
+	private const int KEPT = 3600;
 
 	/**
 	 * Constructor.
@@ -64,6 +64,8 @@ final class Save {
 			$sent['picture']['layers'] = Picture::layers( $sent['picture']['layers'] ?? null );
 		}
 
+		// From 1.11.0 the Layout card's Use the shop's defaults sends every feature as Shop default (#347, D-3270).
+		$sent  = FollowShop::sent( $sent );
 		$whole = '1' === ( $sent[ BuildTab::END ] ?? '' );
 		unset( $sent[ BuildTab::END ] );
 
@@ -190,7 +192,7 @@ final class Save {
 			$part = (int) ( $kept['values']['part'] ?? 0 );
 			RefusalPlaces::notice(
 				Cards::id( Codes::PRESETS, $kept['path'] ),
-				SaveNotices::unoffered( $kept['values']['preset'] ?? '', Cards::products( array( $part ) )[ $part ] ?? '', Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' ) )
+				SaveNotices::unoffered( $kept['values']['preset'] ?? '', ChosenNames::products( array( $part ) )[ $part ] ?? '', Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' ) )
 			);
 		}
 	}

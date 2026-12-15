@@ -54,6 +54,12 @@ It is built by [Creative Branding](https://creativebranding.ca). Skatehouse is t
 - **The total in view,** with an estimate for the parts still to pick.
 - **Ways in.** A deck's own page opens the builder with that deck picked, a rider build can be a starting point, and a build can be shared as a link.
 - **Saved builds.** A signed-in customer can save a build and open it again from My account. If a part has changed since, the builder says what changed and offers the closest parts.
+- **Motion.** The parts move into place as they are picked, and the total counts to its new amount; a shopper whose device asks for less motion gets fades.
+- **Help me choose.** At the start, a shoe size, where they skate and a budget, each optional, give up to three ready builds from parts in stock that fit, with why.
+- **Smart swaps and compare.** The review offers the same board for less, or a part a step up, each checked to fit and in stock, with Undo; under My builds a customer can see up to three saved builds side by side at today's prices.
+- **The 3D view,** where a kit turns it on: turn, zoom and move the build, drawn to scale from the parts' sizes, with the trucks in detail and mixed wheel packs given each wheel's own face.
+- **See it at real size.** On an iPhone or iPad the board is shown in the room at its real size, on Android with WebXR it is placed on the floor, and on a computer a QR code opens it on a phone.
+- **Your own graphic.** A shopper can upload their own image for the deck, kept private to them and the shop's staff, place it, see its proof at the review and confirm it before the build goes to the cart; a graphic that may print a little soft is confirmed once more, and the shop's own floor refuses one too soft to print.
 - **For everyone.** It works by keyboard and with a screen reader, on a phone, without JavaScript, in English and French (Canada), and right to left.
 
 ### For the shop
@@ -64,6 +70,10 @@ It is built by [Creative Branding](https://creativebranding.ca). Skatehouse is t
 - **Kits,** a product type with a Build tab: the steps and where their parts come from, the presets, the layout and the assembly fee.
 - **The shop's own choices,** on the same tab: the page the builder is on, whether a deck's page offers "Build a complete with this deck", and the width guide's rows. A part or a variation can be kept out of the builder and still sold on its own.
 - **For the workshop,** each order's build in a box on the order screen, and an assembly ticket to print.
+- **The admin,** drawn as WordPress's own cards and tables over the server's form: rare settings wait in shut cards, lists are edited in a modal, a change that can't be saved is named on its field, and long tables filter, search and keep each user's view.
+- **Each kit's switches.** A kit's Build tab turns each optional feature on or off, or leaves it to the shop's own default.
+- **Proofs, approval and the print file.** Staff approve a shopper's graphic on the order, or refuse it with a reason and refund the deck, marking it paid back where the payment method can't send the refund; the print file is made in the background at the shop's resolution and bleed.
+- **Order emails and SEO.** The order emails keep the build's lead time, and a shared build's page is kept out of search results under Yoast SEO, Rank Math, SEOPress and All in One SEO.
 
 ## Screenshots
 
@@ -151,7 +161,7 @@ You need PHP 8.5, Composer, Node.js and Docker.
 composer install && npm ci
 npm run env:start          # the site at http://localhost:8898, and the integration site at :8899
 composer check             # lint, static analysis, layers, grep gates, unit tests and the API check
-npm run check              # ESLint, Stylelint, Prettier, TypeScript and Vitest
+npm run check              # ESLint, Stylelint, markdownlint, Prettier, TypeScript, the private-API, size, duplication and browser-map checks, and Vitest
 composer test:integration  # the integration suite, in the integration site
 npx playwright test        # the browser suite
 ```

@@ -9,12 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
-use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -99,8 +100,14 @@ final class FindingRows {
 		$row   = $this->about( $finding, $build );
 		// A preset that names a part no longer in its slot, or that no longer fits, is put right on the kit's Presets
 		// card; one that names a part sold out, on the part's stock (#5).
-		if ( CatalogueCheck::PRESET === $finding->code && 'part_sold_out' !== ( $finding->values['problem'] ?? '' ) && '' !== $build ) {
+		if ( CatalogueCheck::PRESET === $finding->code && Problem::PartSoldOut->value !== ( $finding->values['problem'] ?? '' ) && '' !== $build ) {
 			$row['link'] = $build . '#' . Cards::IDS . '-' . Codes::PRESETS;
+			if ( 0 === $finding->part ) {
+				// With no part to name, the words name where the link leads, as FindingPlace's name the Slots card (the
+				// 1.11.0 release audit's ALL-K2-2).
+				$row['about'] = __( 'The kit\'s presets', 'creative-skateboard-builder' );
+				$row['name']  = '';
+			}
 		}
 		$kit = $this->kits[ $finding->kit ]['name'] ?? '';
 		if ( 0 !== $finding->kit && '' === $kit ) {

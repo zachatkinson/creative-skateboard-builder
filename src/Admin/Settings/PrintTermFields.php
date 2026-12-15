@@ -9,8 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -49,26 +53,28 @@ final class PrintTermFields {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}>
 	 */
 	public static function described(): array {
 		return self::wholeNumbers() + self::choices() + self::typed();
 	}
 
 	/**
-	 * The resolution and the days, each a whole number in its range.
+	 * The resolution, from 1.11.0 the floor, and the days, each a whole number in its range.
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}>
 	 */
 	private static function wholeNumbers(): array {
-		[ $dpi_least, $dpi_most ]   = PrintSettings::WHOLE[ PrintSettings::DPI_KEY ];
-		[ $lead_least, $lead_most ] = PrintSettings::WHOLE[ PrintSettings::LEAD_KEY ];
+		[ $dpi_least, $dpi_most ]     = PrintSettings::WHOLE[ PrintSettings::DPI_KEY ];
+		[ $floor_least, $floor_most ] = PrintSettings::WHOLE[ PrintFloor::KEY ];
+		[ $lead_least, $lead_most ]   = PrintSettings::WHOLE[ PrintSettings::LEAD_KEY ];
+		$soft_most                    = number_format_i18n( PrintBand::SHARP - 1 );
 		return array(
 			PrintSettings::DPI_KEY  => array(
 				'label' => __( 'Print resolution', 'creative-skateboard-builder' ),
 				'type'  => 'text',
 				/* translators: 1: the least the setting may be, such as 150. 2: the most it may be, such as 600. */
-				'note'  => sprintf( __( 'The pixels an inch of the print file, as the print supplier asks. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $dpi_least, $dpi_most ),
+				'note'  => sprintf( __( 'The pixels an inch of the print file, as the print supplier asks. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( $dpi_least ), number_format_i18n( $dpi_most ) ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'The pixels an inch of the print file, as the print supplier asks.', 'creative-skateboard-builder' ),
 				'max'   => strlen( (string) $dpi_most ),
 				'min'   => $dpi_least,
@@ -77,11 +83,26 @@ final class PrintTermFields {
 				/* translators: Dots an inch, shown after a number: 300 DPI. */
 				'unit'  => __( 'DPI', 'creative-skateboard-builder' ),
 			),
+			// From 1.11.0, beside the print file's resolution, which it is not (#323, D-3182).
+			PrintFloor::KEY         => array(
+				'label' => __( 'Least resolution to order', 'creative-skateboard-builder' ),
+				'type'  => 'text',
+				/* translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200. 3: the most a graphic that may print a little soft has, such as 199. */
+				'note'  => sprintf( __( 'The fewest dots an inch a shopper\'s graphic may have at its printed size. Under it the cart refuses the graphic; from it to %3$s the shopper confirms that it may print a little soft. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( $floor_least ), number_format_i18n( $floor_most ), $soft_most ),
+				/* translators: A field's help, 140 characters at most. %s: the most a graphic that may print a little soft has, such as 199. */
+				'help'  => sprintf( __( 'Under it the cart refuses a graphic; from it to %s the shopper confirms it may print a little soft.', 'creative-skateboard-builder' ), $soft_most ),
+				'max'   => strlen( (string) $floor_most ),
+				'min'   => $floor_least,
+				'most'  => $floor_most,
+				'mode'  => 'numeric',
+				/* translators: Dots an inch, shown after a number: 300 DPI. */
+				'unit'  => __( 'DPI', 'creative-skateboard-builder' ),
+			),
 			PrintSettings::LEAD_KEY => array(
 				'label' => __( 'Days a one-off deck adds', 'creative-skateboard-builder' ),
 				'type'  => 'text',
 				/* translators: 1: the least the setting may be, such as 0. 2: the most it may be, such as 120. */
-				'note'  => sprintf( __( 'Added to the build\'s lead time where the shopper puts their own graphic on the deck, for approval and printing. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $lead_least, $lead_most ),
+				'note'  => sprintf( __( 'Added to the build\'s lead time where the shopper puts their own graphic on the deck, for approval and printing. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( $lead_least ), number_format_i18n( $lead_most ) ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Added to the lead time of a build with the shopper\'s own graphic, for approval and printing.', 'creative-skateboard-builder' ),
 				'max'   => strlen( (string) $lead_most ),
 				'min'   => $lead_least,
@@ -95,7 +116,7 @@ final class PrintTermFields {
 	/**
 	 * White and the file's type, each chosen from a list.
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}>
 	 */
 	private static function choices(): array {
 		return array(
@@ -104,9 +125,12 @@ final class PrintTermFields {
 				'type'    => 'select',
 				'note'    => __( 'Whether the print supplier prints white areas white, or leaves them clear so the wood shows. The shopper\'s proof shows it the same way.', 'creative-skateboard-builder' ),
 				'help'    => /* translators: A field's help, 140 characters at most. */ __( 'Whether white areas print white or show the wood. The proof shows it the same way.', 'creative-skateboard-builder' ),
-				'options' => array(
-					'wood'  => __( 'Shows the wood', 'creative-skateboard-builder' ),
-					'white' => __( 'Prints white', 'creative-skateboard-builder' ),
+				'options' => self::offered(
+					PrintSettings::WHITE_KEY,
+					array(
+						'wood'  => __( 'Shows the wood', 'creative-skateboard-builder' ),
+						'white' => __( 'Prints white', 'creative-skateboard-builder' ),
+					)
 				),
 			),
 			PrintSettings::TYPE_KEY  => array(
@@ -114,18 +138,37 @@ final class PrintTermFields {
 				'type'    => 'select',
 				'note'    => __( 'The type of file made for the print supplier once a graphic is approved, in sRGB with its colour profile. A PNG loses nothing; a JPEG is smaller.', 'creative-skateboard-builder' ),
 				'help'    => /* translators: A field's help, 140 characters at most. */ __( 'The file made for the print supplier once a graphic is approved.', 'creative-skateboard-builder' ),
-				'options' => array(
-					'png'  => __( 'PNG', 'creative-skateboard-builder' ),
-					'jpeg' => __( 'JPEG', 'creative-skateboard-builder' ),
+				'options' => self::offered(
+					PrintSettings::TYPE_KEY,
+					array(
+						'png'  => __( 'PNG', 'creative-skateboard-builder' ),
+						'jpeg' => __( 'JPEG', 'creative-skateboard-builder' ),
+					)
 				),
 			),
 		);
 	}
 
 	/**
+	 * A choice's options, in the order and with the keys `PrintSettings::CHOICES` holds (the 1.11.0 audit's ALL-A-5,
+	 * D-3312): a choice the settings add is offered under its own key until it has words here.
+	 *
+	 * @param string                $key   The choice's key.
+	 * @param array<string, string> $words Each option's words, by its key.
+	 * @return array<string, string>
+	 */
+	private static function offered( string $key, array $words ): array {
+		$options = array();
+		foreach ( PrintSettings::CHOICES[ $key ] ?? array() as $choice ) {
+			$options[ $choice ] = $words[ $choice ] ?? $choice;
+		}
+		return $options;
+	}
+
+	/**
 	 * The bleed and the reasons, typed.
 	 *
-	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}>
 	 */
 	private static function typed(): array {
 		return array(
@@ -134,17 +177,19 @@ final class PrintTermFields {
 				'type'  => 'text',
 				'note'  => __( 'How far the print file runs past the cut line on every side, in inches, such as 0.125 for 1/8 in. From 0 to 0.5, with up to three decimals.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'How far the print file runs past the cut line on every side, such as 0.125 for 1/8 in.', 'creative-skateboard-builder' ),
-				'max'   => 5,
+				// The longest bleed typed, under 1/2 in: a nought, a point and three decimals, thousandths as it is kept.
+				'max'   => strlen( '0.000' ),
 				'mode'  => 'decimal',
-				/* translators: Inches, shown after a number: 0.125 in. */
-				'unit'  => __( 'in', 'creative-skateboard-builder' ),
+				'unit'  => Labels::sign( Unit::Inch ),
 			),
 			PrintSettings::REASONS_KEY => array(
-				'label' => __( 'Reasons to refuse a graphic', 'creative-skateboard-builder' ),
-				'type'  => 'textarea',
-				'note'  => __( 'One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin\'s own: the shopper doesn\'t own the art, it is too soft to print, or it shows something the shop doesn\'t print.', 'creative-skateboard-builder' ),
-				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin\'s own.', 'creative-skateboard-builder' ),
-				'max'   => self::REASONS_LENGTH,
+				'label'       => __( 'Reasons to refuse a graphic', 'creative-skateboard-builder' ),
+				'type'        => 'textarea',
+				// From 1.11.0 the plugin's three, listed in the note and shown in the empty field (#353, D-3274).
+				'note'        => ReasonsShown::note(),
+				'help'        => /* translators: A field's help, 140 characters at most. */ __( 'One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin\'s own.', 'creative-skateboard-builder' ),
+				'max'         => self::REASONS_LENGTH,
+				'placeholder' => ReasonsShown::lines(),
 			),
 		);
 	}
@@ -181,8 +226,7 @@ final class PrintTermFields {
 	public static function problem( string $code ): ?string {
 		foreach ( PrintSettings::WHOLE as $key => [ $least, $most ] ) {
 			if ( $key . PrintSettings::INVALID === $code ) {
-				/* translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000. */
-				return sprintf( __( 'Type a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $least, $most );
+				return WholeNumberWords::problem( $least, $most );
 			}
 		}
 		foreach ( array_keys( PrintSettings::CHOICES ) as $key ) {

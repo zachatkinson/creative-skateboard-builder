@@ -31,12 +31,14 @@ final class PreviousContainerTest extends TestCase {
 
 	/**
 	 * The classes that extend WooCommerce's and so cannot load without it. Their constructors are WooCommerce's or have
-	 * not changed since 1.4.0, and `npm run upgrade` builds them on a site.
+	 * not changed since 1.4.0, and `npm run upgrade` builds them on a site. From 1.10.0's list, the refusal's email,
+	 * which extends `WC_Email` through `GraphicEmail` (D-3180).
 	 */
 	private const WOOCOMMERCE_BOUND = array(
 		'CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct',
 		'CreativeBranding\\SkateboardBuilder\\Admin\\SettingsPage',
 		'CreativeBranding\\SkateboardBuilder\\Cart\\LinesIntegration',
+		'CreativeBranding\\SkateboardBuilder\\Order\\Email\\GraphicRefusedEmail',
 	);
 
 	/**
@@ -220,7 +222,7 @@ final class PreviousContainerTest extends TestCase {
 	}
 
 	public function test_a_widened_or_rewritten_type_still_takes_what_the_previous_releases_callers_pass(): void {
-		$accepts = static fn( string $is, string $was ): bool => (bool) ( new \ReflectionMethod( self::class, 'accepts' ) )->invoke( null, $is, $was );
+		$accepts = static fn( string $is, string $was ): bool => self::accepts( $is, $was );
 		self::assertTrue( $accepts( 'int|string', 'int' ), 'a widened type takes what the narrower took (D-1569)' );
 		self::assertTrue( $accepts( 'Foo|null', '?Foo' ), 'and `Foo|null` is `?Foo`' );
 		self::assertTrue( $accepts( '?\\A\\Foo', 'A\\Foo' ), 'a nullable type takes its type' );

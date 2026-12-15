@@ -229,7 +229,7 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		);
 		await check( page, 'specs.csv', 'sku,name\nA,B\n' );
 		await expect(
-			page.getByText( 'The file was not read. Nothing has changed.' )
+			page.getByText( 'The file was not read. Nothing was changed.' )
 		).toBeVisible();
 		// Said beside the file, and in the summary.
 		await expect(
@@ -273,8 +273,8 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 				.getByRole( 'region', { name: 'Rows that cannot be read' } )
 				.getByRole( 'row', {
 					name: phone
-						? 'No product is "no-such-part". SKU'
-						: '3 SKU No product is "no-such-part".',
+						? 'No product is "no-such-part". Check the id or sku in the row. SKU'
+						: '3 SKU No product is "no-such-part". Check the id or sku in the row.',
 				} )
 		).toBeVisible();
 		await expect( steps.locator( '[aria-current="step"]' ) ).toHaveText(
@@ -314,26 +314,32 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 			page.getByRole( 'button', { name: 'Import these changes' } )
 		).toBeVisible();
 
-		// Confirmed by keyboard: it runs in the background.
-		await page
-			.getByRole( 'button', { name: 'Import these changes' } )
-			.focus();
-		await Promise.all( [
-			page.waitForURL( /notice=started/ ),
-			page.keyboard.press( 'Enter' ),
-		] );
-		await expect(
-			page.getByText( 'The import has started.' )
-		).toBeVisible();
-		// The shop's own requests start the queue, so the job may have run by now; when it has not, the page says so.
-		const running = page.getByRole( 'link', { name: 'Check again' } );
-		if ( ( await running.count() ) > 0 ) {
+		// Confirmed by keyboard: it runs in the background. The shop's own requests start the queue, so the job is
+		// held until its running state is checked, which sat behind an `if` the job's speed decided (the 1.10.0 audit's
+		// ALL-M-7, D-3280); `finish()` runs it from WP-CLI, which the hold leaves alone.
+		wp( 'option update e2e_hold_queue_for_cbuild 1' );
+		try {
+			await page
+				.getByRole( 'button', { name: 'Import these changes' } )
+				.focus();
+			await Promise.all( [
+				page.waitForURL( /notice=started/ ),
+				page.keyboard.press( 'Enter' ),
+			] );
+			await expect(
+				page.getByText( 'The import has started.' )
+			).toBeVisible();
+			await expect(
+				page.getByRole( 'link', { name: 'Check again' } )
+			).toBeVisible();
 			await expect( page.getByLabel( /^CSV file/ ) ).toHaveCount( 0 );
 			// A bar, named by the sentence that says how far it is.
 			await expect(
 				page.getByRole( 'progressbar', { name: /rows? done\./ } )
 			).toBeVisible();
 			await clean( 'an import, running' );
+		} finally {
+			wp( 'option delete e2e_hold_queue_for_cbuild' );
 		}
 
 		await finish( page );

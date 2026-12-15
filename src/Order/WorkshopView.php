@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
@@ -167,10 +167,11 @@ final class WorkshopView {
 			'problems'    => $problems,
 			// The graphic stands in the board's place: the board draws the stock deck (#288, D-2815).
 			'board'       => $build->read && null === $graphic ? $this->board( $build, $kit?->picture ) : null,
-			// What the workshop is told of it: custom printed, and where its review stands (D-2818).
+			// What the workshop is told of it: custom printed, and where its review stands (D-2818), paid back by hand
+			// on a day once marked (#331, D-3252).
 			'graphic'     => null === $graphic ? null : array(
-				'src'  => GraphicShown::address( $graphic['line']->token ),
-				'said' => ReviewWords::workshop( $graphic['review']->state, $graphic['review']->refunded, '' !== $graphic['print'], $graphic['review']->byHand ),
+				'src'  => GraphicShown::address( $graphic['line']->token, $order->get_id() ),
+				'said' => ReviewWords::workshop( $graphic['review']->state, $graphic['review']->refunded, '' !== $graphic['print'], $graphic['review']->byHand, PaidBackLine::dayOf( $order, $build ) ),
 			),
 			'description' => WorkshopWords::described( $this->named( $build ) ),
 			'steps'       => WorkshopWords::steps( $parts, $build->assembly, $build->kit, $order->get_id() ),

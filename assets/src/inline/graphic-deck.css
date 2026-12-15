@@ -5,39 +5,16 @@
  * audit's COH-T-10, D-2827). Outside the builder its tokens are not set, so each has the builder's own as a fallback.
  *
  * The deck is a picture of the board, drawn the same way whatever the page's direction, as the board is: its
- * template gives it `dir="ltr"`, and its pieces are placed from its inline start, not its left, which the
- * right-to-left stylesheet would turn into its right (D-203; the 1.9.0 audit's COH-D-3). What lies past its frame is
- * not drawn, so a turned graphic never widens the page (WCAG 1.4.10; the 1.9.0 audit's D-4).
+ * template gives it `dir="ltr"`, and its pieces, the art and its guides, are placed by the one placement rule in
+ * board-layer.css, which comes first (D-203; the 1.9.0 audit's COH-D-3; the 1.11.0 audit's ALL-H-1, D-3340), with the
+ * images' held geometry. What lies past its frame is not drawn, so a turned graphic never widens the page (WCAG
+ * 1.4.10; the 1.9.0 audit's D-4).
  */
 :where(.cbuild-graphic__deck) {
 	position: relative;
 	overflow: clip;
 	max-inline-size: 100%;
 	touch-action: none;
-}
-
-:where(.cbuild-graphic__deck > *, .cbuild-graphic__art) {
-	position: absolute;
-	inset-block-start: var(--cbuild-layer-y);
-	inset-inline-start: var(--cbuild-layer-x);
-	inline-size: var(--cbuild-layer-width, auto);
-	block-size: var(--cbuild-layer-height, auto);
-	box-sizing: border-box;
-	max-inline-size: none;
-}
-
-/*
- * The graphic's two images keep the size they are given on a theme that sizes every image. Kadence's
- * `img{display:block;height:auto;max-width:100%}` and WooCommerce's `.woocommerce img{height:auto;max-width:100%}`
- * outweigh the rule above, which `:where()` leaves at no weight so a theme may restyle the builder: a graphic filled
- * to the edges, wider than its box, was drawn no wider than the box, at the offset of the wider one. These three are
- * the picture's geometry, not its look, so they are held with a class more than WooCommerce's rule has (D-2946).
- */
-.cbuild-graphic__deck img:is(.cbuild-graphic__outside, .cbuild-graphic__art) {
-	inline-size: var(--cbuild-layer-width, auto);
-	block-size: var(--cbuild-layer-height, auto);
-	max-inline-size: none;
-	max-block-size: none;
 }
 
 :where(.cbuild-graphic__bleed) {

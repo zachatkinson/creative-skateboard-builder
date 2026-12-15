@@ -25,7 +25,8 @@ import type { Group, Object3D } from 'three';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
 import type { Slot } from '../scene';
 import { MOVE } from '../director';
-import { exportRoot, waiting } from './export';
+import { exportRoot } from './export';
+import { waiting } from '../materials';
 import { fragment, type Offer } from './fragment';
 
 /** How long the view stays unchanged before the USDZ is made, in milliseconds: the camera's move, so none is cut. */

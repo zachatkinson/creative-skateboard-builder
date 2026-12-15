@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\BudgetCover;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuilds;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;

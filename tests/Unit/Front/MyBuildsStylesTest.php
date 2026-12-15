@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,9 +23,9 @@ final class MyBuildsStylesTest extends TestCase {
 
 	public function test_no_front_class_writes_its_styles_in_php(): void {
 		$written = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src/Front', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( 1 === preg_match( '/const (?:string )?STYLES\b/', (string) file_get_contents( (string) $file ) ) ) {
-				$written[] = basename( (string) $file );
+		foreach ( SourceCode::files( 'src/Front' ) as $file ) {
+			if ( 1 === preg_match( '/const (?:string )?STYLES\b/', SourceCode::code( $file ) ) ) {
+				$written[] = basename( $file );
 			}
 		}
 		self::assertSame( array(), $written );

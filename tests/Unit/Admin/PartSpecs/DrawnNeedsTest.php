@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\DrawnNeeds;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
@@ -40,7 +39,7 @@ final class DrawnNeedsTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->kits = new InMemoryKits();
-		$this->kits->add( 9, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), array( 'schema_version' => 1, 'presets' => array() ), KitDocuments::assembly() ), array() );
+		$this->kits->add( 9, KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) ), array() );
 		$this->fields = new InMemorySpecSource(
 			array(
 				7 => array(

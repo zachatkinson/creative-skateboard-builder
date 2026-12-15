@@ -42,12 +42,13 @@ final readonly class PlacedArt {
 	 *
 	 * @param DeckSize  $deck The deck.
 	 * @param ArtSize   $art  The graphic.
-	 * @param Placement $sent The placement sent.
+	 * @param Placement $sent  The placement sent.
+	 * @param int       $floor From 1.11.0, the fewest dots an inch the shop takes (`PrintBand::of()`).
 	 */
-	public static function check( DeckSize $deck, ArtSize $art, Placement $sent ): self {
-		$placement = $sent->within( $deck );
+	public static function check( DeckSize $deck, ArtSize $art, Placement $sent, int $floor = PrintBand::SOFT ): self {
+		$placement = Covering::kept( $deck, $art, $sent );
 		$dpi       = $art->dpi( $placement->width );
-		return new self( $placement, $dpi, PrintBand::of( $dpi ), self::edges( $deck, $art, $placement ) );
+		return new self( $placement, $dpi, PrintBand::of( $dpi, $floor ), self::edges( $deck, $art, $placement ) );
 	}
 
 	/**

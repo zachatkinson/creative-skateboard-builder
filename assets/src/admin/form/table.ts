@@ -87,6 +87,7 @@ export type TableDescription = {
 	picked?: Picked;
 	/** From 1.7.0: a row action that asks first (D-1826). */
 	asks?: Asks;
+	/** The view's scope in core's preferences, in full (`Table::kept()`): from 1.11.0 the plugin's and the screen's. */
 	kept?: string;
 	empty?: string;
 	/** From 1.7.0: what the table offers where it is empty (D-1826). */

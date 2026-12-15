@@ -247,10 +247,6 @@ final class PackColumn {
 	 * @return array{key: string, code: string, text: string}
 	 */
 	private static function problem( string $code, string $text ): array {
-		return array(
-			'key'  => self::NAME,
-			'code' => $code,
-			'text' => $text,
-		);
+		return ImportProblem::of( self::NAME, $code, $text );
 	}
 }

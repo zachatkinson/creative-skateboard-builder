@@ -35,7 +35,8 @@ runs:
           # `timeout` stops npx, not the apt-get it started as root, so a try waits up to five minutes for the last
           # one's apt-get to let go of dpkg's lock before it starts (CI run 44194833317, oldest; D-224).
           timeout 300 bash -c 'while pgrep -x apt-get > /dev/null || pgrep -x dpkg > /dev/null; do sleep 5; done' || true
-          if timeout "$limit" "${install[@]}"; then exit 0; fi
+          tried="$RUNNER_TEMP/playwright-try-${try}.log"
+          if timeout "$limit" "${install[@]}" 2>&1 | tee "$tried"; then exit 0; fi
           echo "::warning::Try ${try} of ${what} did not finish."
           # What the try left can keep dpkg's lock for the next to fail on (#64): stop it, and finish any package it
           # left half set up.
@@ -45,7 +46,8 @@ runs:
           # Only after a try has failed: the hosted runners use their cloud's regional mirror, Azure's or EC2's, and
           # Ubuntu's own may answer when it does not (D-126, #290, D-2604). When no source names Ubuntu's archive at
           # all, as on image 20261207 on EC2, it writes Ubuntu's own sources first (#306, D-2772).
-          bash tools/apt-mirror.sh || true
+          # And a source the try could not fetch is set aside, as packages.microsoft.com's on run 49605071222 (D-3681).
+          bash tools/apt-mirror.sh "$tried" || true
           sleep 30
         done
         exit 1

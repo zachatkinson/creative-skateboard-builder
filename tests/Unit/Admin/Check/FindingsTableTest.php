@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\FindingsTable;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -89,6 +90,14 @@ final class FindingsTableTest extends TestCase {
 		self::assertSame( array( 'Part', 'SKU', 'Kit', 'Slot', 'Kind', 'What to fix' ), array_column( self::table()->toArray()['columns'], 'label' ) );
 	}
 
+	/**
+	 * The 1.10.0 audit's ALL-I-10: the view is kept under the plugin's scope of core's preferences, which the
+	 * uninstaller takes out, named in full by the server, so the script keeps no copy of it.
+	 */
+	public function test_the_view_is_kept_under_the_plugins_scope_the_uninstaller_takes_out(): void {
+		self::assertSame( Options::PREFERENCES_SCOPE . '/check', self::table()->toArray()['kept'] ?? null );
+	}
+
 	public function test_the_table_is_drawn_and_its_parts_kept_out_are_offered_again(): void {
 		$table = self::table()->toArray();
 		self::assertSame( 'cbuild-findings', $table['id'] );
@@ -142,7 +151,7 @@ final class FindingsTableTest extends TestCase {
 			),
 			$table['picked']
 		);
-		self::assertSame( 'check', $table['kept'] );
+		self::assertSame( Options::PREFERENCES_SCOPE . '/check', $table['kept'] );
 		self::assertSame( 50, $table['perPage'] );
 		self::assertSame( 'No finding matches. Change the filters to see the others.', $table['empty'] );
 	}

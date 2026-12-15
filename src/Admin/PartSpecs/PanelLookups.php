@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\PartSlots;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -35,7 +36,7 @@ final class PanelLookups {
 	 *
 	 * @since 1.7.0
 	 */
-	public const TOGETHER = 50;
+	public const int TOGETHER = 50;
 
 	/**
 	 * What the sources come to for the parts drawn so far, by part. Emptied by a save.
@@ -50,6 +51,13 @@ final class PanelLookups {
 	 * @var array<int, array{name: string, table: \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable}>|null
 	 */
 	private ?array $tables = null;
+
+	/**
+	 * The slots that take each part drawn so far, by part (the 1.11.0 audit's ALL-A-7, D-3315). Emptied by a save.
+	 *
+	 * @var array<int, list<string>>
+	 */
+	private array $slotted = array();
 
 	/**
 	 * The shop's kits, once read.
@@ -76,6 +84,7 @@ final class PanelLookups {
 	 */
 	public function forget(): void {
 		$this->sourced = array();
+		$this->slotted = array();
 	}
 
 	/**
@@ -88,7 +97,9 @@ final class PanelLookups {
 	}
 
 	/**
-	 * The slots, in any kit, that take this product. The kits are read once for a screen of variations.
+	 * The slots, in any kit, that take this product. The kits are read once for a screen of variations, and a part's
+	 * slots once a draw, which asks for them five times: a variation's with its siblings', in batches of TOGETHER,
+	 * where the kits can say them for several parts together (the 1.11.0 audit's ALL-A-7, D-3315).
 	 *
 	 * @since 1.7.0
 	 *
@@ -96,7 +107,41 @@ final class PanelLookups {
 	 * @return list<string>
 	 */
 	public function slots( int $product ): array {
-		return $this->kits->slotsOf( $product, ...$this->kits() );
+		if ( ! isset( $this->slotted[ $product ] ) ) {
+			$kits          = $this->kits();
+			$this->slotted = $this->kits instanceof PartSlots
+				? array_replace( $this->slotted, $this->kits->slotsOfEach( self::page( $product ), ...$kits ) )
+				: array_replace( $this->slotted, array( $product => $this->kits->slotsOf( $product, ...$kits ) ) );
+		}
+		return $this->slotted[ $product ] ?? array();
+	}
+
+	/**
+	 * The batch of a variation's siblings that holds it, or the part alone.
+	 *
+	 * @param int $product The product's or variation's ID.
+	 * @return list<int>
+	 */
+	private static function page( int $product ): array {
+		$found = wc_get_product( $product );
+		return self::batch( $product, $found instanceof WC_Product ? self::siblings( $found ) : array() );
+	}
+
+	/**
+	 * The batch of TOGETHER among a part's siblings that holds it, or the part alone.
+	 *
+	 * @param int       $id       The product's or variation's ID.
+	 * @param list<int> $siblings The variations of its product, or none.
+	 * @return list<int>
+	 */
+	private static function batch( int $id, array $siblings ): array {
+		$together = array( $id );
+		foreach ( array_chunk( $siblings, self::TOGETHER ) as $batch ) {
+			if ( in_array( $id, $batch, true ) ) {
+				$together = $batch;
+			}
+		}
+		return $together;
 	}
 
 	/**
@@ -158,13 +203,7 @@ final class PanelLookups {
 			return array();
 		}
 		if ( ! isset( $this->sourced[ $id ] ) ) {
-			$together = array( $id );
-			foreach ( array_chunk( $siblings(), self::TOGETHER ) as $batch ) {
-				if ( in_array( $id, $batch, true ) ) {
-					$together = $batch;
-				}
-			}
-			$this->sourced = array_replace( $this->sourced, $this->indexer->resolve( ...$together ) );
+			$this->sourced = array_replace( $this->sourced, $this->indexer->resolve( ...self::batch( $id, $siblings() ) ) );
 		}
 		$found = array();
 		foreach ( $this->sourced[ $id ]->resolution->kept as $reading ) {

@@ -9,12 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
-use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\NameWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -49,9 +50,11 @@ final class ShelfView {
 	 * @param list<array<string, mixed>> $folded The sold-out looks' cards.
 	 * @param int                        $kit    The kit product's ID, for the width guide's filter.
 	 * @param SizeGuide|null             $sizes  The kit's width guide (1.2.0); none where there is no step.
+	 * @param string                     $label  From 1.11.0, the step's label as the kit names it, for the search box's
+	 *                                           name; empty where there is no step.
 	 * @return array<string, mixed>
 	 */
-	public static function shelf( array $shelf, string $slot, array $folded, int $kit, ?SizeGuide $sizes = null ): array {
+	public static function shelf( array $shelf, string $slot, array $folded, int $kit, ?SizeGuide $sizes = null, string $label = '' ): array {
 		$offered            = Cast::int( $shelf['offered'] ?? null );
 		$groups             = ChipsView::chips( $shelf, $slot );
 		[ $width, $asking ] = WidthQuestion::question( $shelf, $kit, $sizes );
@@ -60,7 +63,7 @@ final class ShelfView {
 			'width'   => $width,
 			'search'  => array(
 				'shown'  => $offered > self::SEARCHED,
-				'label'  => self::searchLabel( $slot ),
+				'label'  => self::searchLabel( $label ),
 				'hint'   => self::hint( $slot, $groups ),
 				'name'   => LinkKeys::field( LinkKeys::QUERY ),
 				'value'  => Cast::str( $shelf['query'] ?? null ),
@@ -138,20 +141,16 @@ final class ShelfView {
 	}
 
 	/**
-	 * What a step's search box is called.
+	 * What a step's search box is called: by the step's label as the kit names it, as its legend, Next and Back and the
+	 * review's Change are, so a step the shop calls Boards searches boards (the 1.11.0 audit's ALL-D-12, D-3406).
 	 *
-	 * @param string $slot The step's slot.
+	 * @param string $label The step's label, or empty where there is no step.
 	 */
-	private static function searchLabel( string $slot ): string {
-		return match ( $slot ) {
-			SlotKey::DECK     => __( 'Search decks', 'creative-skateboard-builder' ),
-			SlotKey::TRUCKS   => __( 'Search trucks', 'creative-skateboard-builder' ),
-			SlotKey::WHEELS   => __( 'Search wheels', 'creative-skateboard-builder' ),
-			SlotKey::BEARINGS => __( 'Search bearings', 'creative-skateboard-builder' ),
-			SlotKey::RISERS   => __( 'Search risers', 'creative-skateboard-builder' ),
-			SlotKey::HARDWARE => __( 'Search hardware', 'creative-skateboard-builder' ),
-			SlotKey::GRIP     => __( 'Search grip tape', 'creative-skateboard-builder' ),
-			default           => __( 'Search parts', 'creative-skateboard-builder' ),
-		};
+	private static function searchLabel( string $label ): string {
+		if ( '' === $label ) {
+			return __( 'Search parts', 'creative-skateboard-builder' );
+		}
+		/* translators: %s: a step's label inside a sentence, such as deck or grip tape. */
+		return sprintf( __( 'Search %s', 'creative-skateboard-builder' ), NameWords::inSentence( $label ) );
 	}
 }

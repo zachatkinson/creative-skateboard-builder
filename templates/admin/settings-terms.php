@@ -8,7 +8,7 @@
  * @var list<array<string, mixed>> $rows The fields: `id`, `name`, `label`, `type` (`text`, `select`, `checkbox` or
  *                                       `textarea`), `value`, `note`, `problem`, and where it has them `capped`
  *                                       (what the site's upload limit holds it to, D-2486), `kept` (how many
- *                                       graphics the site keeps, D-2732), `options`, `max` and `mode`.
+ *                                       graphics the site keeps, D-2732), `options`, `max`, `mode` and, from 1.11.0, `placeholder` (#353, D-3274).
  */
 
 declare( strict_types=1 );
@@ -27,6 +27,7 @@ foreach ( $rows as $cbuild_row ) :
 	$cbuild_capped    = is_string( $cbuild_row['capped'] ?? null ) ? $cbuild_row['capped'] : '';
 	$cbuild_kept      = is_string( $cbuild_row['kept'] ?? null ) ? $cbuild_row['kept'] : '';
 	$cbuild_max       = is_int( $cbuild_row['max'] ?? null ) ? $cbuild_row['max'] : 0;
+	$cbuild_holder    = is_string( $cbuild_row['placeholder'] ?? null ) ? $cbuild_row['placeholder'] : '';
 	$cbuild_options   = is_array( $cbuild_row['options'] ?? null ) ? $cbuild_row['options'] : array();
 	$cbuild_describes = \CreativeBranding\SkateboardBuilder\Admin\Described::by( '' !== $cbuild_note ? $cbuild_id . '-note' : '', '' !== $cbuild_kept ? $cbuild_id . '-kept' : '', '' !== $cbuild_capped ? $cbuild_id . '-capped' : '', '' !== $cbuild_problem ? $cbuild_id . '-problem' : '' );
 	?>
@@ -64,7 +65,12 @@ foreach ( $rows as $cbuild_row ) :
 					name="<?php echo esc_attr( $cbuild_name ); ?>"
 					class="large-text"
 					rows="4"
-					maxlength="<?php echo esc_attr( (string) $cbuild_max ); ?>"
+					<?php if ( $cbuild_max > 0 ) : ?>
+						maxlength="<?php echo esc_attr( (string) $cbuild_max ); ?>"
+					<?php endif; ?>
+					<?php if ( '' !== $cbuild_holder ) : ?>
+						placeholder="<?php echo esc_attr( $cbuild_holder ); ?>"
+					<?php endif; ?>
 					<?php
 					$cbuild_invalid = '' !== $cbuild_problem;
 					require __DIR__ . '/field.php';

@@ -13,9 +13,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
-use CreativeBranding\SkateboardBuilder\Words\SpecWords;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\UnitSigns;
+use CreativeBranding\SkateboardBuilder\Words\SpecWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

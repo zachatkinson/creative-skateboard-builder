@@ -13,14 +13,15 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\LineRefunds;
+use CreativeBranding\SkateboardBuilder\Port\LineStock;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\OrderStanding;
 use CreativeBranding\SkateboardBuilder\Port\ReviewLocks;
 
 /**
- * Each order's lines by ID, the refunds asked for, whether they are made, and the notes added.
+ * Each order's lines by ID, the refunds asked for, whether they are made, the lines restocked, and the notes added.
  */
-final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineRefunds, OrderNotes, OrderStanding {
+final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineRefunds, LineStock, OrderNotes, OrderStanding {
 
 	/**
 	 * Each order's graphic lines, by the line's ID.
@@ -28,6 +29,13 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 	 * @var array<int, array<int, array{line: GraphicLine, review: Review, print: string}>>
 	 */
 	public array $orders = array();
+
+	/**
+	 * Each line put back in stock: the order and the line.
+	 *
+	 * @var list<array{int, int}>
+	 */
+	public array $restocked = array();
 
 	/**
 	 * Each refund asked for: the order, the line, the reason and the note for staff where it goes by hand.
@@ -49,9 +57,10 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 	public array $notes = array();
 
 	/**
-	 * The lines a refusal holds, as `order:item` (D-2691).
+	 * The lines a refusal holds, as `order:item` (D-2691): when it was taken, or true for a hold another request keeps
+	 * whatever its age.
 	 *
-	 * @var array<string, true>
+	 * @var array<string, int|true>
 	 */
 	public array $locked = array();
 
@@ -79,7 +88,15 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 	 */
 	public string $leaves = '';
 
+	/**
+	 * Each order lines() read, in order (the 1.11.0 audit's ALL-C-18).
+	 *
+	 * @var list<int>
+	 */
+	public array $read = array();
+
 	public function lines( int $order ): array {
+		$this->read[] = $order;
 		return $this->orders[ $order ] ?? array();
 	}
 
@@ -92,16 +109,23 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 		return $this->refunding ? null : 'The gateway refused.';
 	}
 
+	public function restock( int $order, int $item ): void {
+		$this->restocked[] = array( $order, $item );
+	}
+
 	public function byHand( int $order, int $item ): bool {
 		return ! $this->sends;
 	}
 
 	public function lock( int $order, int $item, int $now ): bool {
 		$this->locks[] = 'lock';
-		if ( isset( $this->locked[ $order . ':' . $item ] ) ) {
+		$held          = $this->locked[ $order . ':' . $item ] ?? null;
+		// A hold older than ReviewLockRepository's five minutes was left by a request that stopped, and is taken over
+		// (the 1.11.0 release audit's ALL-K2-20).
+		if ( true === $held || ( is_int( $held ) && $now - $held < 300 ) ) {
 			return false;
 		}
-		$this->locked[ $order . ':' . $item ] = true;
+		$this->locked[ $order . ':' . $item ] = $now;
 		if ( $order . ':' . $item === $this->leaves ) {
 			unset( $this->orders[ $order ][ $item ] );
 		}

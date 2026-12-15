@@ -10,13 +10,18 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
+use CreativeBranding\SkateboardBuilder\Support\Posted;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
+use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
 
@@ -25,9 +30,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Each action is a form or a link to admin-post.php, with a nonce for the order's line and `edit_shop_orders` checked
- * (D-2206). A decision taken is noted on the order for staff, and announced to other plugins, whose actions the
- * graphic's emails tell the shopper by (D-2510):
+ * Each action is a form or a link to admin-post.php, with a nonce for the order's line and the staff rule checked:
+ * `StaffSeesGraphic::may()`, the order type's own `edit_post` (`edit_shop_order`) for that order (D-2206, D-2832);
+ * from 1.11.0 Mark as paid back is one more, on the same terms (D-3252). A decision taken is noted on the order for
+ * staff, and announced to other plugins, whose actions the graphic's emails tell the shopper by (D-2510):
  * `cbuild_graphic_approved` and `cbuild_graphic_refused`. The answer goes back to the order, which says how it went.
  *
  * @since 1.10.0
@@ -67,6 +73,27 @@ final class GraphicReviewActions {
 	 * @param Closure(): PrintTerms      $terms    The shop's printing settings.
 	 */
 	public function __construct( private Closure $approval, private Closure $reviews, private Closure $files, private Closure $terms ) {}
+
+	/**
+	 * Marks a refusal paid back by hand, from 1.11.0, given by the container through `withPayBack()` (#330, #331,
+	 * D-3252). Without it the mark is refused as missing.
+	 *
+	 * @var (Closure(): GraphicPayBack)|null
+	 */
+	private ?Closure $payBack = null;
+
+	/**
+	 * These actions, with Mark as paid back (#330, #331, D-3176).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param Closure(): GraphicPayBack $payBack Marks a refusal paid back, asked only on a press.
+	 */
+	public function withPayBack( Closure $payBack ): self {
+		$actions          = clone $this;
+		$actions->payBack = $payBack;
+		return $actions;
+	}
 
 	/**
 	 * The nonce's action for one of an order's lines.
@@ -110,18 +137,18 @@ final class GraphicReviewActions {
 	public function decide(): void {
 		$order = isset( $_POST['order'] ) && is_string( $_POST['order'] ) ? absint( $_POST['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the line's own nonce is checked next, and needs its IDs.
 		$item  = isset( $_POST['item'] ) && is_string( $_POST['item'] ) ? absint( $_POST['item'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
-		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce itself.
+		$nonce = Posted::text( '_wpnonce' );
 		self::allowed( $order );
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
 			self::expired();
 		}
-		[ $decision, $key ] = self::sent();
-		$found              = wc_get_order( $order );
-		$settings           = ( $this->terms )()->settings();
+		[ $decision, $key, $confirmed ] = self::sent();
+		$found                          = wc_get_order( $order );
+		$settings                       = ( $this->terms )()->settings();
 		// The reason as kept: the shop's own words, or the plugin's own in English, which each reader translates; a key
 		// from a form drawn before the shop changed its reasons names none (A4's audit, F4 and F9, D-2694).
 		$reason  = ReviewWords::chosen( $settings, $key );
-		$refusal = $this->taken( $decision, $order, $item, $reason, ReviewWords::kept( $settings ) );
+		$refusal = $this->taken( $decision, $order, $item, $reason, ReviewWords::kept( $settings ), $confirmed );
 		$said    = null === $refusal ? $this->told( $decision, $order, $item ) : $refusal->value;
 		$back    = $found instanceof WC_Order ? $found->get_edit_order_url() : admin_url();
 		wp_safe_redirect( add_query_arg( self::SAID, $said, $back ) . '#' . GraphicReviewBox::SAID_ID );
@@ -134,9 +161,10 @@ final class GraphicReviewActions {
 	 * @since 1.10.0
 	 */
 	public function deliver(): void {
-		$order = isset( $_GET['order'] ) && is_string( $_GET['order'] ) ? absint( $_GET['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the line's own nonce is checked next, and needs its IDs.
-		$item  = isset( $_GET['item'] ) && is_string( $_GET['item'] ) ? absint( $_GET['item'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- as above.
-		$nonce = isset( $_GET['_wpnonce'] ) && is_string( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the nonce itself.
+		// The line's own nonce is checked next, and needs its IDs.
+		$order = Queried::number( 'order' );
+		$item  = Queried::number( 'item' );
+		$nonce = Queried::text( '_wpnonce' );
 		self::allowed( $order );
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
 			self::expired();
@@ -157,34 +185,41 @@ final class GraphicReviewActions {
 	}
 
 	/**
-	 * The decision sent, and the key of the reason chosen, or empty for none. Called once the nonce is checked.
+	 * The decision sent, the key of the reason chosen, or empty for none, and from 1.11.0 whether staff ticked that
+	 * they paid the shopper back (D-3295). Called once the nonce is checked.
 	 *
-	 * @return array{string, string}
+	 * @return array{string, string, bool}
 	 */
 	private static function sent(): array {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- decide() checks the line's nonce before it calls this.
 		$decision = isset( $_POST['decision'] ) && is_string( $_POST['decision'] ) ? sanitize_key( wp_unslash( $_POST['decision'] ) ) : '';
 		$key      = isset( $_POST['reason'] ) && is_string( $_POST['reason'] ) ? sanitize_key( wp_unslash( $_POST['reason'] ) ) : '';
+		$paid     = isset( $_POST['paid'] ) && '1' === $_POST['paid'];
 		// phpcs:enable
-		return array( $decision, $key );
+		return array( $decision, $key, $paid );
 	}
 
 	/**
 	 * Take a decision: the reason it was not taken, or null.
 	 *
-	 * @param string       $decision `approve`, `refuse` or `again`.
+	 * @param string       $decision `approve`, `refuse`, `again` or, from 1.11.0, `paid_back`.
 	 * @param int          $order    The order's ID.
 	 * @param int          $item     The line's ID.
 	 * @param string       $reason   The reason chosen, as kept, for a refusal.
 	 * @param list<string> $reasons  The reasons offered, as kept.
+	 * @param bool         $paid     Whether staff ticked that they paid the shopper back, which a mark needs (D-3295):
+	 *                               the mark's own rule, from 1.11.0's release audit (A-8, D-3548).
 	 */
-	private function taken( string $decision, int $order, int $item, string $reason, array $reasons ): ?ReviewRefusal {
+	private function taken( string $decision, int $order, int $item, string $reason, array $reasons, bool $paid ): ReviewRefusal|PayBackRefusal|null {
+		if ( ReviewForms::PAID_BACK === $decision ) {
+			return null === $this->payBack ? PayBackRefusal::Missing : ( $this->payBack )()->mark( $order, $item, get_current_user_id(), $paid, PaidBackWords::note(), PaidBackWords::failed( ... ) );
+		}
 		$approval = ( $this->approval )();
 		return match ( $decision ) {
-			'approve' => $approval->approve( $order, $item, get_current_user_id() ),
-			'refuse'  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand(), ReviewWords::notRefunded() ),
-			'again'   => $approval->again( $order, $item ),
-			default   => ReviewRefusal::Missing,
+			ReviewForms::APPROVE => $approval->approve( $order, $item, get_current_user_id() ),
+			ReviewForms::REFUSE  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand(), ReviewWords::notRefunded() ),
+			ReviewForms::AGAIN   => $approval->again( $order, $item ),
+			default              => ReviewRefusal::Missing,
 		};
 	}
 
@@ -197,7 +232,7 @@ final class GraphicReviewActions {
 	 * @param int    $item     The line's ID.
 	 */
 	private function told( string $decision, int $order, int $item ): string {
-		if ( 'refuse' !== $decision ) {
+		if ( ReviewForms::REFUSE !== $decision ) {
 			return $decision;
 		}
 		// Refunded unless the order wasn't paid, when nothing was taken (A4's audit, F3, D-2692).
@@ -206,18 +241,19 @@ final class GraphicReviewActions {
 		return match ( true ) {
 			null !== $review && ! $review->refunded => 'refuse_unpaid',
 			null !== $review && $review->byHand     => 'refuse_by_hand',
-			default                                 => 'refuse',
+			default                                 => ReviewForms::REFUSE,
 		};
 	}
 
 	/**
 	 * Refuse anyone but staff who may see this order's graphics, by the one rule (SEC-4, D-2832): the order's own edit
-	 * capability, which a plugin that gives staff some orders alone answers (A4's audit, F8, D-2695).
+	 * capability, which a plugin that gives staff some orders alone answers (A4's audit, F8, D-2695), asked with the
+	 * order's own type, as the box asks it (the 1.11.0 audit's ALL-F-4, D-3414).
 	 *
 	 * @param int $order The order's ID.
 	 */
 	private static function allowed( int $order ): void {
-		if ( ! StaffSeesGraphic::may( $order ) ) {
+		if ( ! StaffSeesOrder::byId( $order ) ) {
 			wp_die( esc_html__( 'You are not allowed to review shoppers\' graphics.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
 	}

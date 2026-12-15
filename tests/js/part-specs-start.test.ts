@@ -4,6 +4,7 @@
  * the screen and settled there. The kit's own parts are stood in for; each is tested in its own file.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { REACH } from '../../assets/src/admin/reach-event';
 
 const seen = vi.hoisted( () => ( {
 	mounted: [] as unknown[],
@@ -27,7 +28,20 @@ vi.mock( '../../assets/src/admin/settle', () => ( {
 	settle: ( ...args: unknown[] ) => seen.settled.push( args ),
 } ) );
 
+/**
+ * The listeners each load puts on the page, taken off after the test, so a test hears only its own load (ALL-L4-10).
+ */
+const added: Array< [ string, EventListenerOrEventListenerObject, unknown ] > =
+	[];
+
 beforeEach( () => {
+	const add = document.addEventListener.bind( document );
+	vi.spyOn( document, 'addEventListener' ).mockImplementation(
+		( type, listener, options ) => {
+			added.push( [ type, listener, options ] );
+			add( type, listener, options );
+		}
+	);
 	seen.mounted.length = 0;
 	seen.watched.length = 0;
 	seen.reached.length = 0;
@@ -38,6 +52,15 @@ beforeEach( () => {
 
 afterEach( () => {
 	document.body.innerHTML = '';
+	added
+		.splice( 0 )
+		.forEach( ( [ type, listener, options ] ) =>
+			document.removeEventListener(
+				type,
+				listener,
+				options as EventListenerOptions
+			)
+		);
 } );
 
 /** Loads the script, as the product screen does. */
@@ -71,15 +94,12 @@ describe( "Part specs' script", () => {
 		found.scrollIntoView = scroll;
 		seen.found = found;
 		const server = document.getElementById( 'cbuild-spec-deck-width' )!;
-		server.dispatchEvent( new Event( 'cbuild-reach', { bubbles: true } ) );
-		// Each test loads the script again, and the page keeps each load's listener: every one answers alike.
-		await vi.waitFor( () =>
-			expect( seen.settled.length ).toBe( seen.reached.length )
-		);
-		expect( seen.reached.length ).toBeGreaterThan( 0 );
-		expect( seen.reached.every( ( one ) => one === server ) ).toBe( true );
+		server.dispatchEvent( new Event( REACH, { bubbles: true } ) );
+		// The load's own listener alone answers: an earlier test's is taken off after it.
+		await vi.waitFor( () => expect( seen.settled ).toHaveLength( 1 ) );
+		expect( seen.reached ).toEqual( [ server ] );
 		expect( scroll ).toHaveBeenCalledWith( { block: 'center' } );
-		expect( seen.settled[ 0 ] ).toEqual( [ window, found ] );
+		expect( seen.settled ).toEqual( [ [ window, found ] ] );
 	} );
 
 	it( 'settles nothing where no control was reached', async () => {
@@ -87,16 +107,14 @@ describe( "Part specs' script", () => {
 		await load();
 		document
 			.getElementById( 'cbuild-spec-deck-width' )!
-			.dispatchEvent( new Event( 'cbuild-reach', { bubbles: true } ) );
-		await vi.waitFor( () =>
-			expect( seen.settled.length ).toBeGreaterThan( 0 )
-		);
-		expect( seen.settled[ 0 ] ).toEqual( [ window, null ] );
+			.dispatchEvent( new Event( REACH, { bubbles: true } ) );
+		await vi.waitFor( () => expect( seen.settled ).toHaveLength( 1 ) );
+		expect( seen.settled ).toEqual( [ [ window, null ] ] );
 	} );
 
 	it( 'hears no address handed to the page itself', async () => {
 		await load();
-		document.dispatchEvent( new Event( 'cbuild-reach' ) );
+		document.dispatchEvent( new Event( REACH ) );
 		await Promise.resolve();
 		expect( seen.reached ).toEqual( [] );
 	} );

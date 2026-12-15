@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Health;
 
 use CreativeBranding\SkateboardBuilder\Health\WhileGraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -39,10 +40,15 @@ final class WhileGraphicsUsedTest extends TestCase {
 	}
 
 	public function test_both_of_site_healths_classes_ask_here(): void {
-		foreach ( array( 'SiteHealth', 'GraphicMemoryHealth' ) as $class ) {
-			$code = (string) file_get_contents( __DIR__ . '/../../../src/Health/' . $class . '.php' );
-			self::assertStringContainsString( 'WhileGraphicsUsed::holds(', $code, $class );
-			self::assertStringNotContainsString( 'inUse()', $code, $class );
-		}
+		// Every file of src/, read by SourceCode, where a hand list of two was (the 1.11.0 release audit's ALL-K4-10).
+		self::assertSame( array( 'Health/GraphicMemoryHealth.php', 'Health/SiteHealth.php' ), SourceCode::holding( 'WhileGraphicsUsed::holds(' ) );
+		$asked = array_values( array_filter( SourceCode::holding( 'inUse()' ), static fn( string $file ): bool => str_starts_with( $file, 'Health/' ) ) );
+		self::assertSame( array( 'Health/WhileGraphicsUsed.php' ), $asked, 'Site Health asks whether graphics are used here alone' );
+	}
+
+	public function test_site_health_asks_it_once_for_every_test_it_adds_while_graphics_are_used(): void {
+		// The 1.11.0 audit's N2-1 (D-3660): spaceTests, graphicsTests and nameKeyTests each wrote the whole question,
+		// differing only in the property they called. A fourth such test calls the one private method too.
+		self::assertSame( 1, substr_count( SourceCode::code( 'src/Health/SiteHealth.php' ), 'WhileGraphicsUsed::holds(' ), 'SiteHealth asks WhileGraphicsUsed in one method' );
 	}
 }

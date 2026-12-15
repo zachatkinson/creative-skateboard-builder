@@ -23,7 +23,7 @@ enum Unit: string {
 	 * the case that cannot happen, and the domain's branch floor counts it (D-052). Untyped: PHPCompatibility reads a typed
 	 * constant in an enum as a constant named `array`.
 	 */
-	private const BASE = array(
+	private const array BASE = array(
 		'in' => 254,
 		'mm' => 10,
 	);

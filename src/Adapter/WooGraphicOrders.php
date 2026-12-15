@@ -28,6 +28,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WooGraphicOrders implements GraphicOrders, GraphicOrderEnds {
 
 	/**
+	 * The orders the last `held()` asked for, and those it found by ID, so `ended()` for the same orders reads none
+	 * again: the purge asks both of a page's orders, one after the other (the 1.10.0 audit's PERF-7). Each `ended()`
+	 * lets them go.
+	 *
+	 * @var array{list<int>, array<int, WC_Order>}|null
+	 */
+	private ?array $read = null;
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * One query for all through `wc_get_orders()`, every status a shop's order may hold, the bin's among them, as
@@ -53,12 +62,15 @@ final class WooGraphicOrders implements GraphicOrders, GraphicOrderEnds {
 			)
 		);
 		$held  = array();
+		$read  = array();
 		foreach ( is_array( $found ) ? $found : array() as $order ) {
 			if ( $order instanceof WC_Order ) {
 				$date                     = $order->get_date_completed();
 				$held[ $order->get_id() ] = null === $date ? null : DateTimeImmutable::createFromInterface( $date );
+				$read[ $order->get_id() ] = $order;
 			}
 		}
+		$this->read = array( $orders, $read );
 		return $held;
 	}
 
@@ -75,8 +87,15 @@ final class WooGraphicOrders implements GraphicOrders, GraphicOrderEnds {
 	 * @return array<int, DateTimeImmutable>
 	 */
 	public function ended( array $orders ): array {
+		[ $asked, $read ] = $this->read ?? array( array(), array() );
+		$this->read       = null;
 		if ( array() === $orders ) {
 			return array(); // As held(): WooCommerce drops an empty `post__in`.
+		}
+		if ( array() === array_diff( $orders, $asked ) ) {
+			// Each was asked of held() just now, so what it found answers; one it did not find is no order (PERF-7).
+			$found = array_filter( array_intersect_key( $read, array_flip( $orders ) ), static fn( WC_Order $order ): bool => OrderEnd::is( $order->get_status() ) );
+			return self::changed( $found );
 		}
 		$found = wc_get_orders(
 			array(
@@ -86,8 +105,18 @@ final class WooGraphicOrders implements GraphicOrders, GraphicOrderEnds {
 				'limit'    => count( $orders ),
 			)
 		);
+		return self::changed( is_array( $found ) ? $found : array() );
+	}
+
+	/**
+	 * When each ended order was last changed, by its ID.
+	 *
+	 * @param array<mixed> $found The orders.
+	 * @return array<int, DateTimeImmutable>
+	 */
+	private static function changed( array $found ): array {
 		$ended = array();
-		foreach ( is_array( $found ) ? $found : array() as $order ) {
+		foreach ( $found as $order ) {
 			$changed = $order instanceof WC_Order ? $order->get_date_modified() : null;
 			if ( null !== $changed ) {
 				$ended[ $order->get_id() ] = DateTimeImmutable::createFromInterface( $changed );

@@ -5,48 +5,47 @@
  * (walkthrough D-8, D-2827).
  */
 import { expect } from './test';
+import { contrastOf } from './contrast';
 
 export interface GuideTones {
 	guide: string;
-	black: number;
-	white: number;
+	/** The two lines' colours, as computed: the border's and the outline's. */
+	tones: string[];
 	same: boolean;
 	wide: boolean;
 }
 
 /**
- * Each guide's tones against black art and white, run in the page by `evaluateAll()`, so it holds all it needs.
+ * Each guide's two tones, run in the page by `evaluateAll()`, so it holds all it needs. The contrast is worked out
+ * after, by the browser tests' one rule (support/contrast.ts, D-3434).
  *
  * @param found The guides.
- * @return Each guide's better contrast on black and on white, and whether its two lines share a style and width.
+ * @return Each guide's two tones, and whether its two lines share a style and width.
  */
 export function guideTones( found: Element[] ): GuideTones[] {
-	const luminance = ( colour: string ) => {
-		const scale = colour.startsWith( 'color(' ) ? 1 : 255;
-		const [ r, g, b ] = ( colour.match( /[\d.]+/g ) ?? [] )
-			.slice( 0, 3 )
-			.map( ( part ) => {
-				const c = Number( part ) / scale;
-				return c <= 0.04045
-					? c / 12.92
-					: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-			} );
-		return 0.2126 * ( r ?? 0 ) + 0.7152 * ( g ?? 0 ) + 0.0722 * ( b ?? 0 );
-	};
-	const ratio = ( a: number, b: number ) =>
-		( Math.max( a, b ) + 0.05 ) / ( Math.min( a, b ) + 0.05 );
 	return found.map( ( guide ) => {
 		const own = getComputedStyle( guide );
-		const tones = [ own.borderTopColor, own.outlineColor ].map( luminance );
 		return {
 			guide: guide.className,
-			// On the black art, and on white, the better of the two tones.
-			black: Math.max( ...tones.map( ( t ) => ratio( t, 0 ) ) ),
-			white: Math.max( ...tones.map( ( t ) => ratio( t, 1 ) ) ),
+			tones: [ own.borderTopColor, own.outlineColor ],
 			same: own.outlineStyle === own.borderTopStyle,
 			wide: parseFloat( own.outlineWidth ) >= 2,
 		};
 	} );
+}
+
+/**
+ * The better of a guide's two tones on art of one colour, each laid over the art by its alpha.
+ *
+ * @param tones The guide's two tones.
+ * @param art   The art's colour.
+ */
+function better( tones: string[], art: string ): number {
+	return Math.max(
+		...tones.map( ( tone ) =>
+			contrastOf( { colour: tone, grounds: [ art ] } )
+		)
+	);
 }
 
 /**
@@ -57,12 +56,14 @@ export function guideTones( found: Element[] ): GuideTones[] {
 export function expectGuidesShow( guides: GuideTones[] ): void {
 	expect( guides.length ).toBeGreaterThanOrEqual( 3 );
 	for ( const one of guides ) {
-		expect( one.black, `${ one.guide } on black` ).toBeGreaterThanOrEqual(
-			3
-		);
-		expect( one.white, `${ one.guide } on white` ).toBeGreaterThanOrEqual(
-			3
-		);
+		expect(
+			better( one.tones, 'rgb(0, 0, 0)' ),
+			`${ one.guide } on black`
+		).toBeGreaterThanOrEqual( 3 );
+		expect(
+			better( one.tones, 'rgb(255, 255, 255)' ),
+			`${ one.guide } on white`
+		).toBeGreaterThanOrEqual( 3 );
 		expect( one.same, `${ one.guide }: one line style` ).toBe( true );
 		expect( one.wide, `${ one.guide }: its light line drawn` ).toBe( true );
 	}

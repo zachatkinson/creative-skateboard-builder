@@ -79,19 +79,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	// The admin styling research's Should 1 (D-1063): one notice, the result with when it ran and, where the catalogue
 	// changed since, the stale run's sentence, not a notice each.
 	if ( $ran ) {
-		// What the run found is RunResult::of()'s to say, the screen's own; null, which 1.9.0's template declared, is
-		// worked out here as the screen would, the parts kept out on purpose left out of the notes (D-2311).
-		$cbuild_ran = $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::of( $count, $others - count( $lists['out']['rows'] ?? array() ) );
+		// What the run found is the screen's to say; null, which 1.9.0's template declared, is worked out from the lists
+		// by the screen's own rule, every part kept out on purpose left out of the notes, listed or not (D-2311, the
+		// 1.11.0 release audit's ALL-K2-4).
+		$cbuild_ran = $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\FoundResult::of( $count, $others, $lists );
 		if ( \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::NOTHING === $cbuild_ran ) {
 			$cbuild_kind   = 'success';
-			$cbuild_result = __( 'The check found nothing to fix.', 'creative-skateboard-builder' );
+			$cbuild_result = \CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords::nothing();
 		} elseif ( \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::NOTES === $cbuild_ran ) {
 			$cbuild_kind   = 'success';
 			$cbuild_result = __( 'Nothing the check found keeps a part out of the builder.', 'creative-skateboard-builder' );
 		} else {
-			$cbuild_kind = 'warning';
-			/* translators: %s: a number of findings. */
-			$cbuild_result = sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) );
+			$cbuild_kind   = 'warning';
+			$cbuild_result = \CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords::found( $count );
 			if ( $others > 0 ) {
 				$cbuild_result = \CreativeBranding\SkateboardBuilder\Words\ListWords::sentences(
 					$cbuild_result,
@@ -121,8 +121,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		array(
 			'cbuild-unlaid',
 			__( 'Parts with no layer image', 'creative-skateboard-builder' ),
-			/* translators: %s: a number of parts. */
-			sprintf( _n( '%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', '%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', $unlaid, 'creative-skateboard-builder' ), number_format_i18n( $unlaid ) ),
+			\CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords::unlaid( $unlaid ),
 			$lists['layers']['rows'],
 			$lists['layers']['more'],
 			$cbuild_fix,

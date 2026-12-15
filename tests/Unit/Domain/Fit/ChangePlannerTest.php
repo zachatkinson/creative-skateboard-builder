@@ -62,6 +62,28 @@ final class ChangePlannerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The plan for a build with an 8.25 in deck on 144 trucks, its deck changed to an 8.5 in one, part 101.
+	 *
+	 * @param array<string, list<Part>> $candidates Each slot's parts on offer.
+	 */
+	private static function widened( array $candidates ): ChangeList {
+		$before = Builds::complete( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
+		return self::plan( $before, SlotKey::DECK, Builds::deck( '8.5', 101 ), $candidates );
+	}
+
+	/**
+	 * Wheels sold with their bearings took the bearings out: the one change, why, nothing in their place.
+	 *
+	 * @param ChangeList $list The plan.
+	 */
+	private static function assertBearingsTakenOut( ChangeList $list ): void {
+		self::assertSame( array( SlotKey::BEARINGS ), array_column( $list->changes, 'slot' ) );
+		self::assertSame( array( MessageCode::BearingsIncluded ), array_column( $list->changes[0]->findings, 'code' ) );
+		self::assertNull( $list->changes[0]->closest, 'no bearing goes with them' );
+		self::assertNull( $list->proposed->part( SlotKey::BEARINGS ) );
+	}
+
 	public function test_p8_a_wider_deck_names_what_is_kept_what_no_longer_fits_and_the_closest_part_that_does(): void {
 		$before = Builds::complete( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
 		$wider  = Builds::deck( '8.5', 101 );
@@ -99,26 +121,18 @@ final class ChangePlannerTest extends TestCase {
 	public function test_wheels_that_come_with_their_bearings_take_the_bearing_picked_out(): void {
 		$included = Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 301 );
 		$list     = self::plan( Builds::complete(), SlotKey::WHEELS, $included, array( SlotKey::BEARINGS => array( Builds::bearings( '8', 501 ) ) ) );
-		self::assertSame( array( SlotKey::BEARINGS ), array_column( $list->changes, 'slot' ) );
-		self::assertSame( array( MessageCode::BearingsIncluded ), array_column( $list->changes[0]->findings, 'code' ) );
-		self::assertNull( $list->changes[0]->closest, 'no bearing goes with them' );
-		self::assertNull( $list->proposed->part( SlotKey::BEARINGS ) );
+		self::assertBearingsTakenOut( $list );
 	}
 
 	// The 1.9.0 audit's ALL-A3-2: the planner walked only the slots after the change, so in a kit that asks for the
 	// bearings before the wheels, wheels sold with bearings left the bearings picked before them, which the cart
 	// refuses. It walks the picks before the change too.
 	public function test_wheels_that_come_with_their_bearings_take_out_the_bearings_picked_before_them(): void {
-		$document          = KitDocuments::slots();
-		$rows              = array_column( $document['slots'], null, 'key' );
-		$document['slots'] = array( $rows['deck'], $rows['trucks'], $rows['bearings'], $rows['wheels'], $rows['risers'], $rows['hardware'], $rows['grip'] );
+		$document          = KitDocuments::slotsIn( 'deck', 'trucks', 'bearings', 'wheels', 'risers', 'hardware', 'grip' );
 		$kit               = KitDocuments::kit( $document );
 		$included          = Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 301 );
 		$list              = ( new ChangePlanner( FitEngine::standard() ) )->plan( $kit, Builds::complete(), SlotKey::WHEELS, $included, array( SlotKey::BEARINGS => array( Builds::bearings( '8', 501 ) ) ) );
-		self::assertSame( array( SlotKey::BEARINGS ), array_column( $list->changes, 'slot' ) );
-		self::assertSame( array( MessageCode::BearingsIncluded ), array_column( $list->changes[0]->findings, 'code' ) );
-		self::assertNull( $list->changes[0]->closest, 'no bearing goes with them' );
-		self::assertNull( $list->proposed->part( SlotKey::BEARINGS ) );
+		self::assertBearingsTakenOut( $list );
 		self::assertSame( array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::HARDWARE, SlotKey::GRIP ), $list->kept, 'in step order, the bearings out' );
 		self::assertSame( 301, $list->proposed->part( SlotKey::WHEELS )?->id );
 
@@ -130,9 +144,7 @@ final class ChangePlannerTest extends TestCase {
 	public function test_a_pick_before_the_change_that_no_longer_fits_gets_the_closest_part_that_fits_the_whole_build(): void {
 		// A kit that asks for the bearings before the trucks: trucks with a 10 mm axle take 10 mm bearings out of the
 		// 8 mm ones picked first, and an 8 mm bearing in stock is no swap.
-		$document          = KitDocuments::slots();
-		$rows              = array_column( $document['slots'], null, 'key' );
-		$document['slots'] = array( $rows['deck'], $rows['bearings'], $rows['trucks'], $rows['wheels'], $rows['risers'], $rows['hardware'], $rows['grip'] );
+		$document          = KitDocuments::slotsIn( 'deck', 'bearings', 'trucks', 'wheels', 'risers', 'hardware', 'grip' );
 		$kit               = KitDocuments::kit( $document );
 		$ten               = Parts::indy( '149', array( 'baseplate' => 'new_school', 'axle_diameter' => '10', 'set_size' => 2 ) );
 		$list              = ( new ChangePlanner( FitEngine::standard() ) )->plan( $kit, Builds::complete(), SlotKey::TRUCKS, $ten, array( SlotKey::BEARINGS => array( Builds::bearings( '8', 502 ), Builds::bearings( '10', 503 ) ) ) );
@@ -148,9 +160,7 @@ final class ChangePlannerTest extends TestCase {
 	public function test_a_changes_findings_are_a_list_when_a_note_comes_before_the_block(): void {
 		// A kit that asks for trucks after wheels and bearings: the truck's note about its wheel limit comes first, and
 		// its 10 mm axle, which the bearings do not fit, second.
-		$document          = KitDocuments::slots();
-		$rows              = array_column( $document['slots'], null, 'key' );
-		$document['slots'] = array( $rows['deck'], $rows['wheels'], $rows['risers'], $rows['bearings'], $rows['trucks'], $rows['hardware'], $rows['grip'] );
+		$document          = KitDocuments::slotsIn( 'deck', 'wheels', 'risers', 'bearings', 'trucks', 'hardware', 'grip' );
 		$before            = Builds::complete( array( SlotKey::TRUCKS => Parts::indy( '149', array( 'baseplate' => 'new_school', 'axle_diameter' => '10', 'set_size' => 2 ) ) ) );
 		$list              = ( new ChangePlanner( FitEngine::standard() ) )->plan( KitDocuments::kit( $document ), $before, SlotKey::DECK, Builds::deck( '8.5', 101 ), array() );
 
@@ -227,11 +237,7 @@ final class ChangePlannerTest extends TestCase {
 	}
 
 	public function test_closest_is_the_nearest_spec_before_brand_or_price(): void {
-		$before = Builds::complete( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
-		$list   = self::plan(
-			$before,
-			SlotKey::DECK,
-			Builds::deck( '8.5', 101 ),
+		$list = self::widened(
 			array(
 				SlotKey::TRUCKS => array(
 					self::truck( 1, '8.75', 'independent', 2999 ),
@@ -244,22 +250,12 @@ final class ChangePlannerTest extends TestCase {
 	}
 
 	public function test_closest_is_measured_both_ways(): void {
-		$before = Builds::complete( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
-		$list = self::plan(
-			$before,
-			SlotKey::DECK,
-			Builds::deck( '8.5', 101 ),
-			array( SlotKey::TRUCKS => array( self::truck( 1, '8.75' ), self::truck( 2, '8.3' ), self::truck( 3, '8.9' ) ) )
-		);
+		$list = self::widened( array( SlotKey::TRUCKS => array( self::truck( 1, '8.75' ), self::truck( 2, '8.3' ), self::truck( 3, '8.9' ) ) ) );
 		self::assertSame( 2, $list->changes[0]->closest?->part->id, '8.3 in is 0.2 under the 8.5 in deck; 8.75 is 0.25 over' );
 	}
 
 	public function test_closest_then_prefers_the_same_brand(): void {
-		$before = Builds::complete( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
-		$list   = self::plan(
-			$before,
-			SlotKey::DECK,
-			Builds::deck( '8.5', 101 ),
+		$list = self::widened(
 			array(
 				SlotKey::TRUCKS => array(
 					self::truck( 1, '8.5', 'thunder', 2999 ),
@@ -272,40 +268,31 @@ final class ChangePlannerTest extends TestCase {
 	}
 
 	public function test_closest_then_prefers_the_nearest_price_and_then_the_first_given(): void {
-		$before = Builds::complete( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
-		$plan   = static fn( array $trucks ): ?int => self::plan( $before, SlotKey::DECK, Builds::deck( '8.5', 101 ), array( SlotKey::TRUCKS => $trucks ) )->changes[0]->closest?->part->id;
+		$plan = static fn( array $trucks ): ?int => self::widened( array( SlotKey::TRUCKS => $trucks ) )->changes[0]->closest?->part->id;
 		self::assertSame( 3, $plan( array( self::truck( 1, '8.5', 'thunder', 3600 ), self::truck( 2, '8.5', 'thunder', 2300 ), self::truck( 3, '8.5', 'thunder', 3500 ) ) ), '501 dearer is nearer than 699 cheaper' );
 		self::assertSame( 2, $plan( array( self::truck( 1, '8.5', 'thunder', 3600 ), self::truck( 2, '8.5', 'thunder', 2500 ), self::truck( 3, '8.5', 'thunder', 3500 ) ) ), '499 cheaper is nearer than 501 dearer' );
 		self::assertSame( 1, $plan( array( self::truck( 1, '8.5', 'thunder', 3499 ), self::truck( 2, '8.5', 'thunder', 2499 ), self::truck( 3, '8.5', 'thunder', 3499 ) ) ), 'all three tie: the first given' );
 	}
 
 	public function test_closest_is_in_stock(): void {
-		$before = Builds::complete( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
-		$list   = self::plan(
-			$before,
-			SlotKey::DECK,
-			Builds::deck( '8.5', 101 ),
-			array( SlotKey::TRUCKS => array( self::truck( 1, '8.25', 'independent', 2999, false ), self::truck( 2, '8.75', 'thunder', 9999 ) ) )
-		);
+		$list = self::widened( array( SlotKey::TRUCKS => array( self::truck( 1, '8.25', 'independent', 2999, false ), self::truck( 2, '8.75', 'thunder', 9999 ) ) ) );
 		self::assertSame( 2, $list->changes[0]->closest?->part->id );
 	}
 
 	public function test_closest_is_one_the_shop_holds_enough_of(): void {
 		// The nearest truck is sold singly with one left, and the build takes two (issue #14).
-		$before = Builds::complete( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
 		$near   = self::truck( 1, '8.5' );
 		$single = static fn( int $stock ): Part => new Part( 1, 'independent', $near->specs->with( SpecKey::SetSize, 1 ), 2999, true, $stock );
 		$far    = self::truck( 2, '8.75', 'thunder', 9999 );
-		self::assertSame( 2, self::plan( $before, SlotKey::DECK, Builds::deck( '8.5', 101 ), array( SlotKey::TRUCKS => array( $single( 1 ), $far ) ) )->changes[0]->closest?->part->id );
-		self::assertSame( 1, self::plan( $before, SlotKey::DECK, Builds::deck( '8.5', 101 ), array( SlotKey::TRUCKS => array( $single( 2 ), $far ) ) )->changes[0]->closest?->part->id );
+		self::assertSame( 2, self::widened( array( SlotKey::TRUCKS => array( $single( 1 ), $far ) ) )->changes[0]->closest?->part->id );
+		self::assertSame( 1, self::widened( array( SlotKey::TRUCKS => array( $single( 2 ), $far ) ) )->changes[0]->closest?->part->id );
 	}
 
 	public function test_a_part_with_no_figure_on_the_slots_spec_is_the_furthest(): void {
-		$before  = Builds::complete( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
 		$unsized = Parts::of( array( 'deck_min' => '8.4', 'deck_max' => '9.0', 'baseplate' => 'new_school', 'max_wheel' => '56', 'set_size' => 2 ), 1, 2999, 'independent' );
-		$list    = self::plan( $before, SlotKey::DECK, Builds::deck( '8.5', 101 ), array( SlotKey::TRUCKS => array( $unsized, self::truck( 2, '9.0', 'thunder', 9999 ) ) ) );
+		$list    = self::widened( array( SlotKey::TRUCKS => array( $unsized, self::truck( 2, '9.0', 'thunder', 9999 ) ) ) );
 		self::assertSame( 2, $list->changes[0]->closest?->part->id, 'a range and no axle fits, and is nearest to nothing' );
-		$list = self::plan( $before, SlotKey::DECK, Builds::deck( '8.5', 101 ), array( SlotKey::TRUCKS => array( $unsized ) ) );
+		$list = self::widened( array( SlotKey::TRUCKS => array( $unsized ) ) );
 		self::assertSame( 1, $list->changes[0]->closest?->part->id, 'and is still better than an empty slot' );
 	}
 

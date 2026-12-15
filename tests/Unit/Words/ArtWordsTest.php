@@ -22,10 +22,24 @@ use PHPUnit\Framework\TestCase;
  */
 final class ArtWordsTest extends TestCase {
 
-	public function test_each_band_says_its_resolution_and_what_it_means(): void {
-		self::assertSame( '1,309 DPI at print size. It will print sharp.', ArtWords::resolution( self::placed( 1309, PrintBand::Sharp ) ) );
-		self::assertSame( '210 DPI at print size. It may print soft: make it smaller, or upload a larger image.', ArtWords::resolution( self::placed( 210, PrintBand::Soft ) ) );
-		self::assertSame( '120 DPI at print size. That is too low to print: make it smaller, or upload a larger image.', ArtWords::resolution( self::placed( 120, PrintBand::Low ) ) );
+	// #323 (D-3171, D-3182): the band first, the figure after, and the advice names the editor's own controls; nothing
+	// tells the shopper to find a larger image.
+	public function test_each_band_says_what_it_means_then_its_resolution_and_names_the_editors_controls(): void {
+		self::assertSame( 'It will print sharp: 1,309 DPI at print size.', ArtWords::resolution( self::placed( 1309, PrintBand::Sharp ) ) );
+		self::assertSame( 'It may print a little soft: 199 DPI at print size. Smaller or Fit to deck makes it sharper, or you can order it as it is.', ArtWords::resolution( self::placed( 199, PrintBand::Soft ) ) );
+		self::assertSame( 'It is too low in resolution to print: 99 DPI at print size. Smaller or Fit to deck makes it sharper.', ArtWords::resolution( self::placed( 99, PrintBand::Low ) ) );
+		foreach ( PrintBand::cases() as $band ) {
+			self::assertStringNotContainsString( 'larger image', ArtWords::resolution( self::placed( 150, $band ) ) );
+		}
+	}
+
+	// The pre-audit walkthrough's defect 10 (D-3297): a graphic already at Fit to deck, or smaller, is made no sharper by
+	// it, so the advice names Smaller alone.
+	public function test_the_advice_names_fit_to_deck_only_where_it_would_make_the_graphic_sharper(): void {
+		self::assertSame( 'It may print a little soft: 126 DPI at print size. Smaller makes it sharper, or you can order it as it is.', ArtWords::resolution( self::placed( 126, PrintBand::Soft ), false ) );
+		self::assertSame( 'It is too low in resolution to print: 62 DPI at print size. Smaller makes it sharper.', ArtWords::resolution( self::placed( 62, PrintBand::Low ), false ) );
+		self::assertSame( 'It will print sharp: 309 DPI at print size.', ArtWords::resolution( self::placed( 309, PrintBand::Sharp ), false ) );
+		self::assertSame( ArtWords::resolution( self::placed( 126, PrintBand::Soft ) ), ArtWords::resolution( self::placed( 126, PrintBand::Soft ), true ), 'named unless said' );
 	}
 
 	public function test_a_graphic_inside_the_safe_area_says_nothing_and_one_past_it_names_each_edge(): void {

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Health;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
 use CreativeBranding\SkateboardBuilder\Health\PrintHealth;
+use CreativeBranding\SkateboardBuilder\Tests\Support\AddsDirectTests;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePrintImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use PHPUnit\Framework\TestCase;
@@ -21,6 +22,8 @@ use PHPUnit\Framework\TestCase;
  * and what to ask the host. Where GD makes the file there is no test.
  */
 final class PrintHealthTest extends TestCase {
+
+	use AddsDirectTests;
 
 	private const MIB = 1048576;
 
@@ -43,11 +46,9 @@ final class PrintHealthTest extends TestCase {
 
 	public function test_the_test_is_added_to_the_direct_ones_where_imagemagick_makes_the_file(): void {
 		$health = $this->health();
-		$tests  = $health->tests( array( 'direct' => array( 'theirs' => array( 'label' => 'x' ) ) ) );
-		self::assertIsArray( $tests );
-		self::assertSame( array( 'theirs', 'cbuild_graphic_print' ), array_keys( $tests['direct'] ) );
-		self::assertSame( array( $health, 'limited' ), $tests['direct']['cbuild_graphic_print']['test'] );
-		self::assertSame( 'The skateboard builder\'s print files and ImageMagick\'s limits', $tests['direct']['cbuild_graphic_print']['label'] );
+		$direct = self::addedAfterTheirs( $health, array( 'cbuild_graphic_print' ) );
+		self::assertSame( array( $health, 'limited' ), $direct['cbuild_graphic_print']['test'] );
+		self::assertSame( 'The skateboard builder\'s print files and ImageMagick\'s limits', $direct['cbuild_graphic_print']['label'] );
 		self::assertSame( 'not tests', $health->tests( 'not tests' ) );
 		self::assertSame( array( 'png', 'png' ), $this->images->limited, 'asked, each time, of the library that makes the shop\'s type' );
 		$this->terms->settings = array( 'graphic_print_type' => 'jpeg' );

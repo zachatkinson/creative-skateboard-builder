@@ -13,10 +13,14 @@ use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
+use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
+use CreativeBranding\SkateboardBuilder\Service\RenditionBatch;
+use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RenditionsHistory;
 
 /**
  * Cowork's recheck of 0.7.0, N1 (D-214): six layer images set under 0.7.0-rc.1 had no resized copies on the demo, and
@@ -61,7 +65,7 @@ final class RenditionsUpgradeTest extends CartTestCase {
 				$copy->update_meta_data( Options::META_LAYER, (string) $image );
 				$copy->save();
 				wp_set_object_terms( $copy->get_id(), $category, 'product_cat' );
-				$this->service( \CreativeBranding\SkateboardBuilder\Service\SpecIndexer::class )->index( $copy->get_id() );
+				$this->service( SpecIndexer::class )->index( $copy->get_id() );
 			}
 		};
 		$asked    = function () use ( $wpdb ): array {
@@ -86,7 +90,7 @@ final class RenditionsUpgradeTest extends CartTestCase {
 				return $query;
 			};
 			add_filter( 'woocommerce_product_data_store_cpt_get_products_query', $load );
-			$this->service( \CreativeBranding\SkateboardBuilder\Service\LayerNeeds::class )->of( ...$parts );
+			$this->service( LayerNeeds::class )->of( ...$parts );
 			remove_filter( 'woocommerce_product_data_store_cpt_get_products_query', $load );
 			$counts[] = $loads;
 			// The renditions' update step reads two parts a run here, the deck and the trucks: only those are loaded, as
@@ -98,7 +102,7 @@ final class RenditionsUpgradeTest extends CartTestCase {
 				return $posts;
 			};
 			add_filter( 'posts_results', $spy );
-			$run = $this->service( \CreativeBranding\SkateboardBuilder\Service\RenditionBatch::class )->after( 0, 2 );
+			$run = $this->service( RenditionBatch::class )->after( 0, 2 );
 			remove_filter( 'posts_results', $spy );
 			as_unschedule_all_actions( Options::JOB_INDEX_PART, array(), Options::QUEUE_GROUP );
 			return array( ...$counts, $run['queued'], $read );
@@ -120,14 +124,7 @@ final class RenditionsUpgradeTest extends CartTestCase {
 		update_option( Options::DB_VERSION, '0', true );
 		self::assertSame( RunResult::Finished, $runner->run() );
 		self::work();
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
-		$states = get_option( Options::MIGRATIONS );
-		self::assertIsArray( $states );
-		unset( $states['layer_renditions_1'] );
-		update_option( Options::MIGRATIONS, $states, false );
-		update_option( Options::DB_VERSION, '5', true );
+		RenditionsHistory::leftBefore( 'layer_renditions_1', '5' );
 
 		self::assertTrue( $runner->needed() );
 		self::assertSame( RunResult::Finished, $runner->run() );

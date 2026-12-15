@@ -21,6 +21,7 @@ final class PrintSettingsTest extends TestCase {
 
 	private const DEFAULTS = array(
 		'graphic_print_dpi'   => 300,
+		'graphic_least_dpi'   => 100,
 		'graphic_lead_days'   => 21,
 		'graphic_white'       => 'wood',
 		'graphic_print_type'  => 'png',
@@ -49,6 +50,7 @@ final class PrintSettingsTest extends TestCase {
 		self::assertSame(
 			array(
 				'graphic_print_dpi' => array( 150, 600, 300 ),
+				'graphic_least_dpi' => array( 50, 200, 100 ),
 				'graphic_lead_days' => array( 0, 120, 21 ),
 			),
 			PrintSettings::WHOLE
@@ -60,7 +62,7 @@ final class PrintSettingsTest extends TestCase {
 			),
 			PrintSettings::CHOICES
 		);
-		self::assertSame( array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), PrintSettings::keys() );
+		self::assertSame( array( 'graphic_print_dpi', 'graphic_least_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), PrintSettings::keys() );
 		self::assertSame( 500, PrintSettings::BLEED_MOST );
 		self::assertSame( 10, PrintSettings::REASONS_MOST );
 		self::assertSame( 200, PrintSettings::REASON_LONGEST );
@@ -70,6 +72,7 @@ final class PrintSettingsTest extends TestCase {
 		$kept = PrintSettings::read(
 			array(
 				'graphic_print_dpi'    => 600,
+				'graphic_least_dpi'    => 150,
 				'graphic_lead_days'    => 0,
 				'graphic_white'        => 'white',
 				'graphic_print_type'   => 'jpeg',
@@ -82,6 +85,7 @@ final class PrintSettingsTest extends TestCase {
 		self::assertSame(
 			array(
 				'graphic_print_dpi'   => 600,
+				'graphic_least_dpi'   => 150,
 				'graphic_lead_days'   => 0,
 				'graphic_white'       => 'white',
 				'graphic_print_type'  => 'jpeg',
@@ -93,6 +97,7 @@ final class PrintSettingsTest extends TestCase {
 		$wrong = PrintSettings::read(
 			array(
 				'graphic_print_dpi'    => 149,
+				'graphic_least_dpi'    => 201,
 				'graphic_lead_days'    => '5',
 				'graphic_white'        => 'grey',
 				'graphic_print_type'   => 1,

@@ -27,7 +27,7 @@ final class PartlySaved {
 	/**
 	 * The message's number: past WooCommerce's product and order messages, 1 to 11.
 	 */
-	public const MESSAGE = 71;
+	public const int MESSAGE = 71;
 
 	/**
 	 * Says the save that is running was partial: its redirect names the plugin's message.

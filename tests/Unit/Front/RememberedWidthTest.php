@@ -13,16 +13,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\RememberedWidth;
 use CreativeBranding\SkateboardBuilder\Port\LastSavedBuild;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
-use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -42,10 +34,9 @@ final class RememberedWidthTest extends TestCase {
 	private RememberedWidth $remembered;
 
 	protected function setUp(): void {
-		$kits = new InMemoryKits();
-		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
+		$kits = Answers::shopKits( self::KIT );
 		$this->store      = new InMemorySavedBuilds();
-		$saved            = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), null, $kits );
+		$saved            = Answers::savedBuilds( $this->store, $kits, null );
 		$this->remembered = new RememberedWidth( $saved, $kits );
 		$GLOBALS['cbuild_test_user'] = self::USER;
 	}

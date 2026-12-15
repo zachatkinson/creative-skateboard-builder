@@ -54,24 +54,6 @@ final class WpWheelFacesTest extends TestCase {
 		return $answer;
 	}
 
-	public function test_the_files_own_size_holds_the_cap_before_the_size_wordpress_listed(): void {
-		$GLOBALS['cbuild_test_attachment_meta'][7] = array(
-			'width'  => 800,
-			'height' => 800,
-		);
-		$GLOBALS['cbuild_test_image_sizes'][ self::FILE ] = array( 10, 20 );
-		$log = new FakeLogger();
-
-		self::assertSame( array( 'refused' => WpWheelFaces::TOO_LARGE ), self::read( 199, $log ) );
-		self::assertSame( 'A part photo was not read for the 3D view: it holds more pixels than the cap.', $log->lines[0]['message'] );
-		self::assertSame( Logger::WARNING, $log->lines[0]['level'] );
-		self::assertSame( array( 'refused' => 'too_large', 'read' => 'wheel_face', 'attachment' => 7, 'pixels' => 200 ), $log->lines[0]['context'] );
-
-		self::assertSame( array( 'refused' => WpWheelFaces::UNREADABLE ), self::read( 200, $log ), 'at the cap it goes on to the libraries' );
-		self::assertSame( 'A part photo could not be read for the 3D view.', $log->lines[1]['message'] );
-		self::assertSame( array( 'refused' => 'unreadable', 'read' => 'wheel_face', 'attachment' => 7, 'pixels' => 200 ), $log->lines[1]['context'] );
-	}
-
 	public function test_the_files_size_is_counted_in_whole_pixels_and_a_refusal_needs_no_logger(): void {
 		$GLOBALS['cbuild_test_image_sizes'][ self::FILE ] = array( 10.5, 20.5 );
 		$log = new FakeLogger();

@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install;
 
+use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
 use CreativeBranding\SkateboardBuilder\Support\ReviewLockKey;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
-use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

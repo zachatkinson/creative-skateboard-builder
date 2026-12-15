@@ -9,26 +9,26 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\ChangeList;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\ChangePlanner;
-use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedCheck;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Fit\RiserClearance;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Recommender;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\RiserClearance;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotOptions;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Validation;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Quote;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedCheck;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Money;
@@ -117,16 +117,21 @@ final class BuildState {
 	 * @return array{array<string, list<Part>>, array<string, array<int, Part>>} The parts as listed, and by ID.
 	 */
 	private function candidates( int $id, Kit $kit ): array {
-		$candidates = array();
-		$parts      = array();
-		foreach ( $kit->slots->all() as $slot ) {
-			$candidates[ $slot->key ] = $this->kits->offered( $id, $slot );
-			$parts[ $slot->key ]      = array();
-			foreach ( $candidates[ $slot->key ] as $part ) {
-				$parts[ $slot->key ][ $part->id ] = $part;
+		// Read together, so the slots' kept parts are one read, not one a slot (the 1.10.0 audit's PERF-6).
+		return $this->kits->together(
+			function () use ( $id, $kit ): array {
+				$candidates = array();
+				$parts      = array();
+				foreach ( $kit->slots->all() as $slot ) {
+					$candidates[ $slot->key ] = $this->kits->offered( $id, $slot );
+					$parts[ $slot->key ]      = array();
+					foreach ( $candidates[ $slot->key ] as $part ) {
+						$parts[ $slot->key ][ $part->id ] = $part;
+					}
+				}
+				return array( $candidates, $parts );
 			}
-		}
-		return array( $candidates, $parts );
+		);
 	}
 
 	/**

@@ -11,7 +11,8 @@
  *
  * Commands:
  *   count            The number of shards.
- *   plan             Each shard's classes and estimated seconds; fails unless every class is in exactly one shard.
+ *   plan             Each shard's classes and estimated seconds; fails unless every class is in exactly one shard, and
+ *                    where more than a quarter of the classes have no time (ALL-I2-1, D-3350).
  *   config <k>       Writes tmp/phpunit-integration-shard.xml: the suite's config with only shard k's files, and
  *                    prints its path. tools/integration.sh runs it when CBUILD_SHARD is set.
  *   verify <dir>     Reads the JUnit report of each shard's job from <dir>/integration-shard-<k>/integration-junit.xml
@@ -274,6 +275,11 @@ if ( 'plan' === $cbuild_command ) {
 	printf( "%d classes in %d shards, each exactly once.\n", count( $cbuild_files ), $cbuild_n );
 	if ( array() !== $cbuild_unweighed ) {
 		echo 'Counted as the median, with no time in tools/integration-shards.json: ', implode( ', ', $cbuild_unweighed ), "\n";
+	}
+	// Past a quarter at the median the split is a guess, and the slowest shard sets CI's wall clock: the weights went
+	// three weeks unweighed, 85 of 146 classes, with nothing saying so (the 1.11.0 audit's ALL-I2-1, D-3350).
+	if ( count( $cbuild_unweighed ) * 4 > count( $cbuild_files ) ) {
+		cbuild_shards_fail( sprintf( '%d of %d classes have no time in tools/integration-shards.json, more than a quarter: weigh a green run\'s shard reports (php tools/integration-shards.php weigh <folder>, D-1539) and commit the file.', count( $cbuild_unweighed ), count( $cbuild_files ) ) );
 	}
 	exit( 0 );
 }

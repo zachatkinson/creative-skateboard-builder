@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuideRow;
@@ -31,7 +30,7 @@ final class KitSettingsTest extends TestCase {
 		self::assertTrue( $defaults->startButton );
 		self::assertNull( $defaults->builderPage );
 		self::assertEquals( SizeGuide::plugins(), $defaults->guide );
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, array( 'schema_version' => 1, 'stage_side' => 'right' ) );
+		$kit = KitDocuments::kit( layout: array( 'schema_version' => 1, 'stage_side' => 'right' ) );
 		self::assertEquals( $defaults, $kit->settings, 'and so does a kit saved before 1.2.0' );
 		// A later release adds its settings to this document, and a rollback to this one still reads the kit.
 		self::assertEquals( $defaults, KitSettings::fromDocument( array( 'schema_version' => 1, 'a_later_setting' => array( 'on' => true ) ) ) );
@@ -46,7 +45,7 @@ final class KitSettingsTest extends TestCase {
 		self::assertTrue( KitSettings::fromDocument( array( 'schema_version' => 1, 'start_button' => true ) )->startButton );
 		self::assertFalse( KitSettings::fromDocument( array( 'schema_version' => 1, 'start_button' => false ) )->startButton );
 		self::assertNull( KitSettings::fromDocument( array( 'schema_version' => 1, 'start_button' => false ) )->builderPage, 'and nothing else changes' );
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'start_button' => false ) );
+		$kit = KitDocuments::kit( settings: array( 'schema_version' => 1, 'start_button' => false ) );
 		self::assertFalse( $kit->settings->startButton );
 	}
 
@@ -72,7 +71,7 @@ final class KitSettingsTest extends TestCase {
 			self::assertSame( $expected, array( $off->guided, $off->cardPicks, $off->cardRatings ), $key . ' off, and the others not' );
 			self::assertTrue( $off->startButton, $key . ' off, and nothing else changes' );
 		}
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'guide' => false ) );
+		$kit = KitDocuments::kit( settings: array( 'schema_version' => 1, 'guide' => false ) );
 		self::assertFalse( $kit->settings->guided );
 	}
 
@@ -96,7 +95,7 @@ final class KitSettingsTest extends TestCase {
 			self::assertSame( $expected, array( $settings->view3d, $settings->tricks ), $case );
 			self::assertSame( array( true, true, true, true ), array( $settings->swaps, $settings->guided, $settings->cardPicks, $settings->cardRatings ), $case . ', and nothing else changes' );
 		}
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
+		$kit = KitDocuments::kit( settings: array( 'schema_version' => 1, 'view_3d' => true ) );
 		self::assertTrue( $kit->settings->view3d );
 	}
 
@@ -119,7 +118,7 @@ final class KitSettingsTest extends TestCase {
 			self::assertSame( $expected, array( $off->saves, $off->shares ), $key . ' off, and the other not' );
 			self::assertSame( array( true, true, true, true, true ), array( $off->startButton, $off->swaps, $off->guided, $off->cardPicks, $off->tricks ), $key . ' off, and nothing else changes' );
 		}
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'build_link' => false ) );
+		$kit = KitDocuments::kit( settings: array( 'schema_version' => 1, 'build_link' => false ) );
 		self::assertFalse( $kit->settings->shares );
 	}
 
@@ -163,7 +162,6 @@ final class KitSettingsTest extends TestCase {
 		}
 	}
 
-	// #113: the Builder page, a page's ID, or none for the kit's own page. A kit saved before 1.2.0 has none.
 	public function test_smart_swaps_are_offered_unless_the_kit_turns_them_off(): void {
 		self::assertTrue( KitSettings::fromDocument( null )->swaps, 'a kit with no settings, as before 1.2.0' );
 		self::assertTrue( KitSettings::fromDocument( array( 'schema_version' => 1, 'start_button' => false ) )->swaps, 'settings saved before 1.3.0' );
@@ -173,12 +171,13 @@ final class KitSettingsTest extends TestCase {
 		self::assertTrue( $off->startButton, 'and nothing else changes' );
 	}
 
+	// #113: the Builder page, a page's ID, or none for the kit's own page. A kit saved before 1.2.0 has none.
 	public function test_the_builder_page_is_the_page_named_or_none(): void {
 		self::assertNull( KitSettings::fromDocument( null )->builderPage, 'a kit with no settings' );
 		self::assertNull( KitSettings::fromDocument( array( 'schema_version' => 1 ) )->builderPage, 'settings that name nothing' );
 		self::assertSame( 42, KitSettings::fromDocument( array( 'schema_version' => 1, 'builder_page' => 42 ) )->builderPage );
 		self::assertSame( 1, KitSettings::fromDocument( array( 'schema_version' => 1, 'builder_page' => 1 ) )->builderPage );
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'builder_page' => 42 ) );
+		$kit = KitDocuments::kit( settings: array( 'schema_version' => 1, 'builder_page' => 42 ) );
 		self::assertSame( 42, $kit->settings->builderPage );
 	}
 
@@ -221,7 +220,7 @@ final class KitSettingsTest extends TestCase {
 		self::assertNull( $own->rows[1]->to, 'an empty widest is none' );
 		self::assertNull( $own->rows[2]->to, 'and so is one left out' );
 
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'width_guide' => array( 'shown' => false ) ) );
+		$kit = KitDocuments::kit( settings: array( 'schema_version' => 1, 'width_guide' => array( 'shown' => false ) ) );
 		self::assertFalse( $kit->settings->guide->shown );
 	}
 
@@ -275,7 +274,7 @@ final class KitSettingsTest extends TestCase {
 		self::assertSame( array( 2, 4, '2-4' ), array( $range?->from, $range?->to, $range?->stored() ) );
 		self::assertSame( '0', KitSettings::fromDocument( array( 'schema_version' => 1, 'lead_days' => '0' ) )->leadDays?->stored(), 'none to wait is a time' );
 		self::assertSame( '3', KitSettings::fromDocument( array( 'schema_version' => 1, 'lead_days' => '3', 'start_button' => false ) )->leadDays?->stored() );
-		$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'lead_days' => '60' ) );
+		$kit = KitDocuments::kit( settings: array( 'schema_version' => 1, 'lead_days' => '60' ) );
 		self::assertSame( '60', $kit->settings->leadDays?->stored() );
 		self::assertTrue( $kit->settings->startButton, 'and nothing else changes' );
 	}

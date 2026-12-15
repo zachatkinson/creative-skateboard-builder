@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Ticked;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,19 +29,14 @@ final class TickedTest extends TestCase {
 	}
 
 	public function test_each_box_is_read_by_it(): void {
-		$root = dirname( __DIR__, 4 ) . '/src/Admin/PartSpecs/';
-		foreach ( array( 'PackSave.php', 'GraphicBox.php', 'InBuilderSave.php' ) as $file ) {
-			$code = (string) file_get_contents( $root . $file );
-			self::assertStringContainsString( 'Ticked::sent(', $code, $file );
-			self::assertStringNotContainsString( "'1' === sanitize_text_field(", $code, $file );
-		}
+		// Every file of src/, read by SourceCode, where a hand list of three was (the 1.11.0 release audit's ALL-K3-12).
+		self::assertSame( array( 'Admin/PartSpecs/GraphicBox.php', 'Admin/PartSpecs/InBuilderSave.php', 'Admin/PartSpecs/PackSave.php' ), SourceCode::holding( 'Ticked::sent(' ) );
+		self::assertSame( array(), SourceCode::holding( "'1' === sanitize_text_field(" ) );
 	}
 
 	public function test_each_box_posts_what_it_reads(): void {
 		$root = dirname( __DIR__, 4 );
-		foreach ( array( 'InBuilderFields.php', 'PackForm.php' ) as $file ) {
-			self::assertStringContainsString( "['checked'] ? Ticked::ON : ''", (string) file_get_contents( $root . '/src/Admin/PartSpecs/' . $file ), $file );
-		}
+		self::assertSame( array( 'Admin/PartSpecs/InBuilderFields.php', 'Admin/PartSpecs/PackForm.php' ), SourceCode::holding( "['checked'] ? Ticked::ON : ''" ) );
 		// The page with no script writes the value out; GraphicBox's box is drawn through the same template, whose three
 		// boxes are one partial (COH-D-13, D-2363).
 		$template = (string) file_get_contents( $root . '/templates/admin/part-specs.php' );

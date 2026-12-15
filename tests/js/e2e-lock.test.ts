@@ -121,11 +121,14 @@ describe( 'the lock around wp-env', () => {
 		mkdirSync( path.join( dir, 'lock' ) );
 		writeFileSync( path.join( dir, 'lock', 'owner' ), `${ gone } token` );
 
-		const started = Date.now();
-		expect( withLock( path.join( dir, 'lock' ), () => 'ran' ) ).toBe(
-			'ran'
-		);
-		expect( Date.now() - started ).toBeLessThan( 1000 );
+		// Taken at once, with no wait for the dead holder (ALL-L-11): what happened, not how long it took.
+		const waited = vi.spyOn( Atomics, 'wait' );
+		expect(
+			withLock( path.join( dir, 'lock' ), () =>
+				readFileSync( path.join( dir, 'lock', 'owner' ), 'utf8' )
+			)
+		).toMatch( new RegExp( `^${ process.pid } ` ) );
+		expect( waited ).not.toHaveBeenCalled();
 	} );
 
 	// #172: a holder that is slow, not dead, keeps its lock whatever its age; only a dead one's is taken.
@@ -261,14 +264,24 @@ describe( 'the lock around wp-env', () => {
 	it( 'waits while a holder still running has it, past its limit, and takes it once let go', async () => {
 		const lock = path.join( dir, 'lock' );
 		// Another process takes the lock, holds it 600 ms, past the limit of 500 and short of the 1,000 the wait gives up
-		// at, and lets it go.
+		// at, and lets it go. It says when it took the lock and when it was done, by its own clock, before it lets go:
+		// this process's run is held to those times, not to a wall-clock span read after the other had the lock for a
+		// while (the 1.11.0 release audit's T-5, D-3585).
 		const child = spawn( process.execPath, [
 			'--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
 			'--input-type=module',
 			'-e',
 			`const { withLock } = await import( ${ JSON.stringify( LOCK ) } );
-			withLock( ${ JSON.stringify( lock ) }, () => Atomics.wait( new Int32Array( new SharedArrayBuffer( 4 ) ), 0, 0, 600 ), 200 );`,
+			withLock( ${ JSON.stringify( lock ) }, () => {
+				const held = Date.now();
+				Atomics.wait( new Int32Array( new SharedArrayBuffer( 4 ) ), 0, 0, 600 );
+				process.stdout.write( JSON.stringify( { held, done: Date.now() } ) );
+			}, 200 );`,
 		] );
+		let said = '';
+		child.stdout.on( 'data', ( chunk: Buffer ) => {
+			said += chunk.toString();
+		} );
 		const exited = new Promise( ( done ) => child.on( 'exit', done ) );
 		await vi.waitFor( () => {
 			expect(
@@ -277,10 +290,17 @@ describe( 'the lock around wp-env', () => {
 			).toBe( true );
 		} );
 
-		const started = Date.now();
-		expect( withLock( lock, () => 'ran', 500 ) ).toBe( 'ran' );
-		expect( Date.now() - started ).toBeGreaterThanOrEqual( 300 );
+		const ran = withLock( lock, () => Date.now(), 500 );
 		await exited;
+		const other = JSON.parse( said ) as { held: number; done: number };
+		expect(
+			other.done - other.held,
+			'the other held it past the limit'
+		).toBeGreaterThanOrEqual( 500 );
+		expect(
+			ran,
+			'this one ran once the other was done'
+		).toBeGreaterThanOrEqual( other.done );
 	} );
 
 	it( 'lets the lock go when what it runs throws', () => {

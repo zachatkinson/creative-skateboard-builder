@@ -17,7 +17,10 @@
 # - tools/full-set.sh splits the release's project set over the lanes given, runs each lane's share in its checkout at
 #   this commit, and fails with the failed lane's reason (G1);
 # - tools/integration-shards.php weighs each class from the shards' JUnit reports, and writes nothing from a part run
-#   (S9).
+#   (S9);
+# - tools/opcache-revalidate.sh makes each of the lane's own sites check its PHP files on every request (D-3465);
+# - tools/plugin-version.sh reads this tree's version and schema, and a schema constant with or without its type
+#   (D-3474).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -90,6 +93,26 @@ chmod +x "$sc/bin/docker"
 sc_run() { ( cd "$sc" && PATH="$sc/bin:$PATH" SC_LOG="$work/sc.log" CBUILD_TESTS_PORT=8901 bash "tools/$1" ) > /dev/null 2>&1; }
 check "imagick-coders.sh adds the coders to lane 2's cli container (ALL-J-4)" "sc_run imagick-coders.sh && grep -qx 'exec -u root cli-8901 apk add --no-cache --quiet imagemagick imagemagick-webp imagemagick-jpeg' '$work/sc.log'"
 check "pcov.sh loads pcov in lane 2's cli container (ALL-J-4)" "sc_run pcov.sh && grep -q '^exec cli-8901 php -d extension=pcov.so ' '$work/sc.log'"
+
+# D-3465: a start makes each site's web PHP check its files on every request, in that lane's own container, as root,
+# and reloads Apache; a site that is not this checkout's is left alone.
+oq="$work/oq"
+mkdir -p "$oq/tools" "$oq/bin"
+cp tools/opcache-revalidate.sh tools/ports.sh "$oq/tools/"
+cat > "$oq/bin/docker" << 'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "$OQ_LOG"
+case "$1 $2" in
+	'ps -q') case "$*" in *"publish=8900"*) printf 'other-8900\nsite-8900\n' ;; *"publish=8901"*) echo site-8901 ;; esac ;;
+	'inspect site-'*) pwd ;;
+	'inspect other-'*) echo /somewhere/else ;;
+esac
+STUB
+chmod +x "$oq/bin/docker"
+oq_run() { ( cd "$oq" && PATH="$oq/bin:$PATH" OQ_LOG="$work/oq.log" CBUILD_PORT=8900 CBUILD_TESTS_PORT=8901 bash tools/opcache-revalidate.sh "$1" ) > /dev/null 2>&1; }
+check "opcache-revalidate.sh sets lane 2's browser site to check its PHP on every request, and reloads it (D-3465)" "oq_run browser && grep -q '^exec -u root site-8900 sh -c .*opcache.validate_timestamps=1.*opcache.revalidate_freq=0.*conf.d/zz-cbuild-revalidate.ini' '$work/oq.log' && grep -qx 'exec -u root site-8900 apache2ctl -k graceful' '$work/oq.log' && ! grep -q 'exec .*other-8900' '$work/oq.log'"
+check "and lane 2's integration site, by its own port (D-3465)" "oq_run tests && grep -qx 'exec -u root site-8901 apache2ctl -k graceful' '$work/oq.log'"
+check "and both sites' starts run it (D-3465)" "grep -q 'opcache-revalidate.sh browser\"' .wp-env.json && grep -q 'opcache-revalidate.sh tests\"' .wp-env.tests.json"
 check "the integration site is looked for in wp-env-site.sh alone (ALL-J-4)" "[ \"\$(grep -l 'com.docker.compose.service=wordpress --filter \"publish=\$CBUILD_TESTS_PORT\"' tools/*.sh | tr '\n' ' ')\" = 'tools/wp-env-site.sh ' ]"
 
 # ALL-N-12 (D-2867): the Lighthouse summary's gates are lighthouserc.cjs's own, read from it, not a second copy: with
@@ -97,12 +120,19 @@ check "the integration site is looked for in wp-env-site.sh alone (ALL-J-4)" "[ 
 lh="$work/lh"
 mkdir -p "$lh/tmp/lhci/builder"
 sed 's/maxNumericValue: 2500,/maxNumericValue: 3000,/' lighthouserc.cjs > "$lh/lighthouserc.cjs"
-echo '{"audits":{"largest-contentful-paint":{"numericValue":2800},"total-blocking-time":{"numericValue":250},"cumulative-layout-shift":{"numericValue":0.02}}}' > "$lh/tmp/lhci/builder/1.report.json"
+echo '{"audits":{"largest-contentful-paint":{"numericValue":2800},"total-blocking-time":{"numericValue":250},"cumulative-layout-shift":{"numericValue":0.02}},"categories":{"seo":{"score":0.92}}}' > "$lh/tmp/lhci/builder/1.report.json"
+mkdir -p "$lh/tmp/lhci/review"
+echo '{"audits":{"largest-contentful-paint":{"numericValue":2000},"total-blocking-time":{"numericValue":0},"cumulative-layout-shift":{"numericValue":0},"is-crawlable":{"score":0}},"categories":{"seo":{"score":0.61}}}' > "$lh/tmp/lhci/review/1.report.json"
+# A page that can be indexed and scores under the floor is marked under it (the 1.11.0 audit 2's N2-4, D-3663).
+mkdir -p "$lh/tmp/lhci/shop"
+echo '{"audits":{"largest-contentful-paint":{"numericValue":2000},"total-blocking-time":{"numericValue":0},"cumulative-layout-shift":{"numericValue":0},"is-crawlable":{"score":1}},"categories":{"seo":{"score":0.85}}}' > "$lh/tmp/lhci/shop/1.report.json"
 php tools/lhci-summary.php "$lh/tmp/lhci" "$lh/lighthouserc.cjs" > "$work/lh.out" 2>&1 || true
-check "the Lighthouse summary marks a median against the config's own gate (ALL-N-12)" "grep -qF '| builder | 1 | 2,800 ms | 250 ms (over) | 0.020 |' '$work/lh.out' && grep -qF 'Gates: LCP 3,000 ms, TBT 200 ms, CLS 0.1' '$work/lh.out'"
+check "the Lighthouse summary marks a median against the config's own gate (ALL-N-12)" "grep -qF '| builder | 1 | 2,800 ms | 250 ms (over) | 0.020 | 0.92 |' '$work/lh.out' && grep -qF 'Gates: LCP 3,000 ms, TBT 200 ms, CLS 0.1, SEO 0.9 or more' '$work/lh.out'"
+check "and says each page's SEO score, marked under its floor (NF-4, D-3643)" "grep -qF '| SEO |' '$work/lh.out' && grep -qF '| shop | 1 | 2,000 ms | 0 ms | 0.000 | 0.85 (under) |' '$work/lh.out'"
+check "but a page that says noindex is not held to it, and says so (N2-4, D-3663)" "grep -qF '| review | 1 | 2,000 ms | 0 ms | 0.000 | 0.61 (not held: noindex) |' '$work/lh.out'"
 echo 'module.exports = {};' > "$lh/lighthouserc.cjs"
 check "and fails where the config names no gate for a metric (ALL-N-12)" "! php tools/lhci-summary.php '$lh/tmp/lhci' '$lh/lighthouserc.cjs' > '$work/lh.out' 2>&1 && grep -q 'lighthouserc.cjs names no maxNumericValue for largest-contentful-paint' '$work/lh.out'"
-check "with the real config it says today's gates" "php tools/lhci-summary.php '$lh/tmp/lhci' > '$work/lh.out' && grep -qF 'Gates: LCP 2,500 ms, TBT 200 ms, CLS 0.1, each on the median of the runs.' '$work/lh.out'"
+check "with the real config it says today's gates" "php tools/lhci-summary.php '$lh/tmp/lhci' > '$work/lh.out' && grep -qF 'Gates: LCP 2,500 ms, TBT 200 ms, CLS 0.1, SEO 0.9 or more, each on the median of the runs.' '$work/lh.out'"
 
 # F7: forty requests record at once, each with a class of its own, through loaded.php with WordPress's few calls stood in.
 lp="$work/lp"
@@ -227,9 +257,16 @@ kept=$?
 ( cd "$stall/short" && CBUILD_UPLOAD_TIMEOUT=2000 CBUILD_CAPTURE_TIMEOUT=500 node "$root/tools/upgrade/upload.mjs" "$stall/none.zip" "http://127.0.0.1:$(cat "$stall/port")" ) > "$stall/short/out" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 short=$?
+# screens.mjs on the same busy page, with too short a wait for its picture: it says the picture was not kept, and does
+# not say it is in place (ALL-I2-3, D-3369).
+mkdir -p "$stall/screens"
+( cd "$stall/screens" && CBUILD_PORT="$(cat "$stall/port")" CBUILD_UPLOAD_TIMEOUT=2000 CBUILD_CAPTURE_TIMEOUT=500 node "$root/tools/upgrade/screens.mjs" plugins.php ) > "$stall/screens/out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+screens=$?
 set -e
 kill "$busy" 2> /dev/null || true
 wait "$busy" 2> /dev/null || true
+check "screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)" "[ \"\$screens\" != 0 ] && [ ! -e '$stall/screens/tmp/upgrade/screens-failure.png' ] && grep -q 'The failed page.s picture was not kept' '$stall/screens/out' && ! grep -q 'its picture and HTML are in' '$stall/screens/out'"
 check "upload.mjs keeps the picture of a page busy past the step's wait, on a wait of its own (#275)" "[ \"\$kept\" != 0 ] && [ -s '$stall/kept/tmp/upgrade/upload-failure.png' ] && grep -q 'A busy page' '$stall/kept/tmp/upgrade/upload-failure.html'"
 check "and says why when the picture's own wait runs out, and still fails (#275)" "[ \"\$short\" != 0 ] && [ ! -e '$stall/short/tmp/upgrade/upload-failure.png' ] && grep -q 'The failed page.s picture was not kept' '$stall/short/out'"
 fi
@@ -238,7 +275,7 @@ fi
 bz="$work/bz"
 git init -q -b main "$bz"
 mkdir -p "$bz/tools" "$bz/bin" "$bz/src" "$bz/build"
-cp tools/build-zip.sh "$bz/tools/"
+cp tools/build-zip.sh tools/plugin-version.sh "$bz/tools/"
 printf '<?php\n/**\n * Version: 1.0.0\n */\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.0.0'"'"' );\n' > "$bz/creative-skateboard-builder.php"
 printf 'Stable tag: 1.0.0\n' > "$bz/readme.txt"
 printf '{ "version": "1.0.0" }\n' > "$bz/package.json"
@@ -368,6 +405,8 @@ for script in tools/upgrade/*; do
 	name="$(basename "$script")"
 	# A module another of these scripts imports is run by that script (D-3120).
 	if grep -qF "upgrade/$name" tools/*.sh tools/upgrade/*.sh tools/*.mjs tests/Support/*.php tests/Unit/Tools/*.php package.json composer.json .github/workflows/*.yml 2> /dev/null; then continue; fi
+	# And a PHP file another of them requires, as graph.php and straddle.php require replace.php.
+	grep -qF "require_once __DIR__ . '/$name';" tools/upgrade/*.php 2> /dev/null && continue
 	grep -qF "from './$name'" tools/upgrade/*.mjs 2> /dev/null || unrun="$unrun $name"
 done
 check "nothing in tools/upgrade/ is left for a hand to run:${unrun:- none} (ALL-N-6)" '[ -z "$unrun" ]'
@@ -379,7 +418,7 @@ check "upgrade.sh draws the straddling page on a kit with a deck step, before th
 # stops at its first step and what it does on the way out is all there is to read.
 zl="$work/zl"
 mkdir -p "$zl/tools/upgrade" "$zl/bin" "$zl/src/Install/Migrations" "$zl/tmp"
-cp tools/zip-lifecycle.sh tools/docker-retry.sh "$zl/tools/"
+cp tools/zip-lifecycle.sh tools/docker-retry.sh tools/plugin-version.sh "$zl/tools/"
 cp tools/upgrade/wp.sh "$zl/tools/upgrade/"
 [ ! -f tools/site-kept.sh ] || cp tools/site-kept.sh "$zl/tools/"
 printf "<?php\nconst VERSION = '12';\n" > "$zl/src/Install/Migrations/MigrationRegistry.php"
@@ -410,6 +449,49 @@ check "it says so when what it kept is not all back (ALL-N-8)" "grep -q 'zip lif
 : > "$work/zl.log"
 ZL_KITS=0 zl_run || true
 check "a site with no kit that reads, as CI's, has no shop to set again" "grep -q 'keep.php save ' '$work/zl.log' && ! grep -q -e '^e2e-site\$' -e 'keep.php put ' '$work/zl.log'"
+# The 1.11.0 audit's ALL-I-1 (D-3349): a run that goes through every step, on a site with kits, ends green and puts
+# back the file it kept. Step 5 named the preferences it read `kept`, the name of that file, so the trap asked keep.php
+# for a file named "core/edit-post" and a passing run ended red with nothing put back. Stand-ins answer each step's
+# reads in turn, and Docker's for the PHP 7.4 uninstall.
+cp tools/ports.sh "$zl/tools/"
+cat > "$zl/bin/npx" << 'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "$ZL_LOG"
+case "$*" in
+	*'keep.php save '*) echo 5 ;;
+	*'keep.php check '*) echo '0 5' ;;
+	*'test -d '*) exit 1 ;;
+	*'--field=status'*) echo active ;;
+	*'echo implode'*) echo core/edit-post ;;
+	*cbuild_db_version*)
+		n="$(wc -l < "$ZL_STATES")"
+		sed -n "$((n + 1))p" "$ZL_STEPS"
+		echo >> "$ZL_STATES"
+		;;
+esac
+STUB
+cat > "$zl/bin/docker" << 'STUB'
+#!/usr/bin/env bash
+case "$*" in
+	'ps -q --filter label=com.docker.compose.service=wordpress'*) echo site ;;
+	'ps -q --filter label=com.docker.compose.service=cli'*) echo cli ;;
+	*'.Mounts'*) echo "$ZL_HERE" ;;
+	*'com.docker.compose.project'*) echo project ;;
+	*'.NetworkSettings.Networks'*) echo network ;;
+	*'.Config.Env'*) echo WORDPRESS_DB_HOST=mysql ;;
+	*'.Config.User'*) echo 33 ;;
+	*'PHP_VERSION'*) echo 7.4.33 ;;
+	*'plugin uninstall'*) echo 'Success: Uninstalled 1 of 1 plugins.' ;;
+esac
+STUB
+chmod +x "$zl/bin/npx" "$zl/bin/docker"
+printf '%s\n' 'none|0|0|0|0' '12|3|3|2|0' '12|3|3|2|0' 'none|0|0|0|0' '12|3|3|2|0' 'none|0|0|0|0' > "$work/zl.steps"
+: > "$work/zl.log"
+: > "$work/zl.states"
+zl_whole=0
+( cd "$zl" && PATH="$zl/bin:$PATH" CBUILD_DOCKER=docker ZL_LOG="$work/zl.log" ZL_STEPS="$work/zl.steps" ZL_STATES="$work/zl.states" ZL_HERE="$(cd "$zl" && pwd)" bash tools/zip-lifecycle.sh ) > "$work/zl.out" 2>&1 || zl_whole=$?
+check "a run through every step on a site with kits ends green (ALL-I-1)" "[ '$zl_whole' = 0 ] && grep -q '^Zip lifecycle: ' '$work/zl.out'"
+check "and puts back the file it kept, not the preferences step 5 read (ALL-I-1)" "grep -qF 'keep.php put wp-content/plugins/creative-skateboard-builder/tmp/lifecycle-kept.txt' '$work/zl.log' && ! grep -qF 'keep.php put core/edit-post' '$work/zl.log'"
 check "upgrade.sh puts the site back through the same lines (ALL-N-8)" "grep -q '^source tools/site-kept.sh' tools/upgrade.sh && grep -q 'put_back ' tools/upgrade.sh && ! grep -q 'keep.php' tools/upgrade.sh tools/zip-lifecycle.sh"
 
 # The 1.9.0 audit's ALL-H-4 (D-2321): the SBOM tools are fetched at run time, after the zip is built and before it is
@@ -532,7 +614,7 @@ check "Playwright's config makes no Firefox home in \$TMPDIR (F10)" '[ "$made" =
 # G1: a throwaway repository with two checkouts; stand-ins for curl, npm, npx and composer note each lane's commands.
 fs="$work/fs"
 mkdir -p "$fs/main/tools" "$fs/bin"
-cp tools/full-set.sh tools/lane.sh tools/lock.sh tools/ports.sh "$fs/main/tools/"
+cp tools/full-set.sh tools/lane.sh tools/lock.sh tools/ports.sh tools/deps-digest.sh "$fs/main/tools/"
 echo '{}' > "$fs/main/composer.lock" && echo '{}' > "$fs/main/package-lock.json" && printf 'tmp/\n' > "$fs/main/.gitignore"
 for tool in npx npm composer; do
 	printf '#!/usr/bin/env bash\necho "%s $* :${CBUILD_PORT}:${CBUILD_BUILT:-}:$(basename "$PWD")" >> "%s/calls.log"\n[ "$*" != "${CBUILD_STUB_FAIL:-}" ]\n' "$tool" "$fs" > "$fs/bin/$tool"
@@ -599,6 +681,60 @@ junit 2 BTest=1
 cp "$sh9/tools/integration-shards.json" "$sh9/before.json"
 check "a part run's reports write nothing, naming the class with no time (S9)" \
 	'! php "$sh9/tools/integration-shards.php" weigh "$sh9/f" 2> "$sh9/err" && grep -q "tests/Integration/CTest.php" "$sh9/err" && cmp -s "$sh9/before.json" "$sh9/tools/integration-shards.json"'
+
+# The 1.11.0 audit's ALL-I2-1 (D-3350): the weights went stale for three weeks, 85 of 146 classes at the median, and
+# nothing said so. The plan, which CI's suite job runs, fails where more than a quarter of the classes have no time.
+sh10="$work/stale"
+cp -R "$sh9" "$sh10"
+printf '<?php\n' > "$sh10/tests/Integration/DTest.php"
+printf '{ "about": "old", "shards": 2, "seconds": { "ATest": 1, "BTest": 1 } }\n' > "$sh10/tools/integration-shards.json"
+check "the plan fails where more than a quarter of the classes have no time, saying to weigh a green run (ALL-I2-1)" \
+	'! php "$sh10/tools/integration-shards.php" plan > "$sh10/out" 2>&1 && grep -q "2 of 4 classes have no time" "$sh10/out" && grep -q "weigh" "$sh10/out"'
+printf '{ "about": "old", "shards": 2, "seconds": { "ATest": 1, "BTest": 1, "CTest": 1 } }\n' > "$sh10/tools/integration-shards.json"
+check "and passes with a quarter or fewer, naming those counted as the median (ALL-I2-1)" \
+	'php "$sh10/tools/integration-shards.php" plan > "$sh10/out" 2>&1 && grep -q "DTest" "$sh10/out"'
+
+# ALL-I2-6 (D-3369): the integration suite's splitter and the browser projects' are the same greedy split, written once
+# in PHP and once in JavaScript. Given the same files and the same weights, a class not weighed among them, ties in
+# weight and a weight that is the median, they place each file in the same shard, so one cannot drift from the other.
+xs="$work/cross"
+mkdir -p "$xs/tools" "$xs/tests/Integration" "$xs/tests/e2e"
+cp tools/integration-shards.php tools/e2e-shards.mjs "$xs/tools/"
+printf '<phpunit><testsuites><testsuite name="integration"><directory suffix="Test.php">tests/Integration</directory></testsuite></testsuites></phpunit>\n' > "$xs/phpunit-integration.xml.dist"
+weights='{"AlphaTest":30,"BravoTest":20,"CharlieTest":20,"DeltaTest":10,"EchoTest":10,"GolfTest":5,"HotelTest":15}'
+for class in AlphaTest BravoTest CharlieTest DeltaTest EchoTest FoxtrotTest GolfTest HotelTest; do
+	printf '<?php\n' > "$xs/tests/Integration/$class.php"
+	: > "$xs/tests/e2e/$class.spec.ts"
+done
+jq -n --argjson w "$weights" '{shards: 3, seconds: $w}' > "$xs/tools/integration-shards.json"
+jq -n --argjson w "$weights" '{shards: {p: 3}, elsewhere: [], seconds: {p: ($w | with_entries(.key = "tests/e2e/" + .key + ".spec.ts"))}}' > "$xs/tools/e2e-shards.json"
+# shellcheck disable=SC2034 # read by check's eval.
+php_plan="$(php "$xs/tools/integration-shards.php" plan | awk '/^Shard / { k = $2 } /^  / { sub( /.*\//, "" ); sub( /\.php$/, "" ); print k, $0 }')"
+# shellcheck disable=SC2034 # read by check's eval.
+js_plan="$(cd "$xs" && for k in 1 2 3; do node tools/e2e-shards.mjs filters p "$k" | sed -e 's|.*/||' -e 's|\\.*||' -e "s|^|$k |"; done)"
+check "the two shard splitters place the same files in the same shards on the same weights (ALL-I2-6)" \
+	'[ -n "$php_plan" ] && [ "$(sort <<< "$php_plan")" = "$(sort <<< "$js_plan")" ]'
+
+# D-3474: the schema constant took its type (D-3464), which the reader's pattern didn't allow, so the update check
+# found no schema. The tree's own files, then each form a constant may take.
+pv="$work/pv"
+mkdir -p "$pv"
+pv_schema() { printf '<?php\nfinal class MigrationRegistry {\n\t%s\n}\n' "$1" > "$pv/registry.php" && ( . tools/plugin-version.sh && plugin_schema "$pv/registry.php" ); }
+check "plugin-version.sh reads this tree's version and schema (D-3474)" "( . tools/plugin-version.sh && [ -n \"\$(plugin_release)\" ] && [ -n \"\$(plugin_schema)\" ] )"
+check "and a schema constant typed string (D-3474)" "[ \"\$(pv_schema \"public const string VERSION = '13';\")\" = 13 ]"
+check "and one untyped, as 1.10.0 wrote it (D-3474)" "[ \"\$(pv_schema \"public const VERSION = '12';\")\" = 12 ]"
+check "and no other constant (D-3474)" "[ -z \"\$(pv_schema \"public const string NOT_VERSION = '9';\")\" ]"
+
+# G-6 (the 1.11.0 audit, D-3602): the header's Version was read by three greps of their own, release.yml's, the zip's
+# build and the SBOM's self-test, beside plugin-version.sh. plugin_header_version reads the header's line alone, not a
+# constant or a docblock's other line; and no tool or workflow reads the header past it.
+pv_header() { printf '%s' "$1" > "$pv/main.php" && ( . tools/plugin-version.sh && plugin_header_version "$pv/main.php" ); }
+check "plugin-version.sh reads the header's version (G-6, D-3602)" "[ \"\$(pv_header \$'<?php\\n/**\\n * Plugin Name: X\\n * Version:           1.2.3\\n */\\ndefine( \\'CBUILD_VERSION\\', \\'9.9.9\\' );\\n')\" = 1.2.3 ]"
+check "and nothing where the header has no Version line (G-6)" "[ -z \"\$(pv_header \$'<?php\\n/**\\n * Requires PHP: 8.5\\n * @since Version: 1.0.0\\n */\\n')\" ]"
+check "and this tree's header is its release (G-6)" "( . tools/plugin-version.sh && [ \"\$(plugin_header_version)\" = \"\$(plugin_release)\" ] )"
+# shellcheck disable=SC2034 # read by check's eval.
+header_readers="$(git grep -nE "Version:' " -- tools .github ':!tools/plugin-version.sh' ':!tools/site-tools-selftest.sh' || true)"
+check "and no tool or workflow reads the header by a grep of its own (G-6)" '[ -z "$header_readers" ] || { echo "$header_readers"; false; }'
 
 if [ "$fail" -ne 0 ]; then
 	echo "site-tools selftest: FAILED"

@@ -32,12 +32,12 @@ final class WidthGuideCard {
 	/**
 	 * The card's first field, which a notice of its section leads to (C-92).
 	 */
-	public const FIRST = 'guide_shown';
+	public const string FIRST = 'guide_shown';
 
 	/**
 	 * The card's list of rows, which a refused row is summed up on.
 	 */
-	public const ROWS = 'guide_rows';
+	public const string ROWS = 'guide_rows';
 
 	/**
 	 * Constructor.
@@ -114,8 +114,8 @@ final class WidthGuideCard {
 				match ( true ) {
 					! $shownOn => __( 'Hidden', 'creative-skateboard-builder' ),
 					$plugins   => __( 'The builder\'s rows', 'creative-skateboard-builder' ),
-					/* translators: %d: how many rows of its own the width guide has. */
-					default    => sprintf( _n( '%d row of your own', '%d rows of your own', count( $rows ), 'creative-skateboard-builder' ), count( $rows ) ),
+					/* translators: %s: how many rows of its own the width guide has. */
+					default    => sprintf( _n( '%s row of your own', '%s rows of your own', count( $rows ), 'creative-skateboard-builder' ), number_format_i18n( count( $rows ) ) ),
 				}
 			),
 		);
@@ -216,7 +216,7 @@ final class WidthGuideCard {
 					UnitLabel::of( self::label( 'to' ), Labels::sign( Unit::Inch ) ),
 					'text',
 					Cards::measure( $row['to'] ?? '' ),
-					array( 'note' => __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) )
+					array( 'note' => self::widest() )
 				),
 			),
 			$legend
@@ -240,7 +240,7 @@ final class WidthGuideCard {
 			array(
 				Field::of( 'shoe', '[shoe]', self::label( 'shoe' ), 'text' )->rules( required: true, maxLength: SizeGuide::MAX_SHOE ),
 				Field::of( 'from', '[from]', self::label( 'from' ), 'text' )->suffix( $inches )->rules( required: true ),
-				Field::of( 'to', '[to]', self::label( 'to' ), 'text' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) ),
+				Field::of( 'to', '[to]', self::label( 'to' ), 'text' )->suffix( $inches )->help( self::widest() ),
 			),
 			SizeGuide::MAX_ROWS
 		)
@@ -291,5 +291,13 @@ final class WidthGuideCard {
 	 */
 	private static function shownHelp(): string {
 		return /* translators: A field's help, 140 characters at most. */ __( 'Off, the guide is left out of the page, and its rows are kept.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What the last row's To field leaves empty, the same beside it with no script and under it in the admin kit (the
+	 * 1.11.0 release audit's D-11, D-3565).
+	 */
+	private static function widest(): string {
+		return /* translators: A field's help, 140 characters at most. */ __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' );
 	}
 }

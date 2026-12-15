@@ -31,12 +31,13 @@ function found( pattern: RegExp ): string[] {
 
 describe( "the builder's stylesheets and its custom properties", () => {
 	it( 'dims what cannot be used now by --cbuild-dim alone', () => {
-		// The shopper's art outside the deck, shown faint in the editor, is no control that can't be used.
+		// The shopper's art outside the deck, shown faint in the editor, is no control that can't be used: that one
+		// declaration, its value and its file, is the only one let through (ALL-L5-10), not the whole partial.
 		expect(
-			found( /opacity:\s*0?\.\d/ ).filter(
-				( line ) => ! line.startsWith( '_graphic.scss:' )
+			found( /opacity:\s*0?\.\d/ ).map( ( line ) =>
+				line.replace( /:\d+:/, ':' )
 			)
-		).toEqual( [] );
+		).toEqual( [ '_graphic.scss: opacity: 0.45;' ] );
 	} );
 
 	it( "gives a link that is a control --cbuild-control's height", () => {

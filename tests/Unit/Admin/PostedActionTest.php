@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,17 +26,9 @@ final class PostedActionTest extends TestCase {
 	 * @return array<string, string>
 	 */
 	private static function code(): array {
-		$root  = dirname( __DIR__, 3 ) . '/src/Admin/';
 		$files = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( 'php' !== $file->getExtension() ) {
-				continue;
-			}
-			$code = '';
-			foreach ( token_get_all( (string) file_get_contents( $file->getPathname() ) ) as $token ) {
-				$code .= is_array( $token ) && in_array( $token[0], array( T_COMMENT, T_DOC_COMMENT ), true ) ? '' : ( is_array( $token ) ? $token[1] : $token );
-			}
-			$files[ substr( $file->getPathname(), strlen( $root ) ) ] = $code;
+		foreach ( SourceCode::files( 'src/Admin' ) as $file ) {
+			$files[ substr( $file, strlen( 'src/Admin/' ) ) ] = SourceCode::code( $file );
 		}
 		return $files;
 	}
@@ -63,8 +56,9 @@ final class PostedActionTest extends TestCase {
 			}
 		}
 		sort( $naming );
-		// The menu's own argument stays written out: Plugin Check reads the capability a page is added with.
-		self::assertSame( array( 'BuilderHooks.php', 'Capability.php' ), $naming );
+		// The menu's own argument stays written out: Plugin Check reads the capability a page is added with. The
+		// capability asked is written once, in `Support\StaffCapability`, which `Capability::held()` asks (ALL-G-7).
+		self::assertSame( array( 'BuilderHooks.php' ), $naming );
 		self::assertSame( 1, substr_count( self::code()['BuilderHooks.php'], "'manage_woocommerce'" ) );
 	}
 }

@@ -14,11 +14,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRoom;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 
 /**
  * A session keeps at most five graphics, a setting; a sixth replaces the oldest unordered one (spec: Your own graphic,
@@ -134,6 +134,6 @@ final class GraphicRoomTest extends TestCase {
 	}
 
 	private static function graphic( string $token, string $uploaded, int $order = 0 ): Graphic {
-		return new Graphic( $token, 'user:1', GraphicType::Png, 20, 30, 100, new DateTimeImmutable( $uploaded, new DateTimeZone( 'UTC' ) ), $order );
+		return KeptGraphics::png( $token, 'user:1', 20, 30, 100, uploaded: new DateTimeImmutable( $uploaded, new DateTimeZone( 'UTC' ) ), order: $order );
 	}
 }

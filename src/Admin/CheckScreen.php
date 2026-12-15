@@ -13,12 +13,12 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\CheckActions;
 use CreativeBranding\SkateboardBuilder\Admin\Check\CheckAnswer;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRows;
 use CreativeBranding\SkateboardBuilder\Admin\Check\Findings;
-use CreativeBranding\SkateboardBuilder\Admin\Check\RunResult;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingsTable;
-use CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords;
+use CreativeBranding\SkateboardBuilder\Admin\Check\FoundResult;
 use CreativeBranding\SkateboardBuilder\Admin\Check\ImageHost;
 use CreativeBranding\SkateboardBuilder\Admin\Check\LastRun;
 use CreativeBranding\SkateboardBuilder\Admin\Check\Offer;
+use CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
@@ -48,17 +48,17 @@ final class CheckScreen {
 	/**
 	 * The form's nonce action.
 	 */
-	public const NONCE = 'cbuild_check';
+	public const string NONCE = 'cbuild_check';
 
 	/**
 	 * The most findings each list shows.
 	 */
-	public const SHOWN = 500;
+	public const int SHOWN = 500;
 
 	/**
 	 * The screen's style handle, the plugin's own (D-450).
 	 */
-	private const STYLE = 'cbuild-check';
+	private const string STYLE = 'cbuild-check';
 
 	/**
 	 * What this request's form came to, or null when none was sent (the cohesion review's C-48, D-1228).
@@ -161,7 +161,7 @@ final class CheckScreen {
 		$unlaid    = $found->unlaid();
 		$table     = $ran && array() !== $all ? FindingsTable::of( $found, $listed ) : null;
 		$others    = $found->others();
-		$result    = RunResult::of( $count, $others - count( $found->out ) );
+		$result    = FoundResult::of( $count, $others, $lists );
 		$tabs      = BuilderHooks::tabs( BuilderHooks::TAB_CHECK );
 		$nonce     = self::NONCE;
 		$back      = self::url();

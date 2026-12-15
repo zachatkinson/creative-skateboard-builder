@@ -551,6 +551,9 @@ describe( 'the detailed truck', () => {
 		const [ top, bottom ] = pieces.filter(
 			( one ) => 'washer' === one.name
 		);
+		// Each washer has a floor to read, or every() holds on nothing (ALL-L5-3).
+		expect( floor( top! ).length ).toBeGreaterThan( 0 );
+		expect( floor( bottom! ).length ).toBeGreaterThan( 0 );
 		expect( floor( top! ).every( ( z ) => z > 0 ) ).toBe( true );
 		expect( floor( bottom! ).every( ( z ) => z < 0 ) ).toBe( true );
 		for ( const name of [ 'nut', 'axle-nut' ] ) {
@@ -638,6 +641,9 @@ describe( 'the detailed truck', () => {
 					return [ foot - points[ 1 ]!.x, tall ] as const;
 				} );
 		};
+		// Both bushings, the top's and the bottom's (ALL-L5-3).
+		expect( rounds( -50000 ) ).toHaveLength( 2 );
+		expect( rounds( -110000 ) ).toHaveLength( 2 );
 		// A 33 mm drop: both bushings under 13.4 mm tall, so 30 % of each.
 		for ( const [ round, tall ] of rounds( -50000 ) ) {
 			expect( tall ).toBeLessThan( 13.4 );

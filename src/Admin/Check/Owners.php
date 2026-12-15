@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
+use CreativeBranding\SkateboardBuilder\Support\Primed;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -46,7 +48,7 @@ final class Owners {
 		if ( array() === $ids ) {
 			return;
 		}
-		_prime_post_caches( $ids, true, true );
+		Primed::posts( $ids, true, true );
 		$parents = array();
 		foreach ( $ids as $id ) {
 			$post = get_post( $id );
@@ -54,6 +56,6 @@ final class Owners {
 				$parents[ $post->post_parent ] = $post->post_parent;
 			}
 		}
-		_prime_post_caches( array_values( $parents ), true, true );
+		Primed::posts( array_values( $parents ), true, true );
 	}
 }

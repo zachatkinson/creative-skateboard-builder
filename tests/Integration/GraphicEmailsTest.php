@@ -9,13 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicRefusedEmail;
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicWaitingEmail;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Email;
 use WC_Order;
 use WC_Order_Item_Product;
-use WC_Product_Simple;
 
 /**
  * Spec: the emails (M20's plan, D-2510). Three `WC_Email`s through `woocommerce_email_classes`, each on and off and
@@ -35,12 +36,13 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 	public function test_the_three_are_woocommerces_emails_each_worded_and_turned_on_or_off_in_its_settings(): void {
 		self::freshMailer();
 		$expected = array(
-			'cbuild_graphic_approved' => array( 'Graphic approved', true ),
-			'cbuild_graphic_refused'  => array( 'Graphic refused', true ),
-			'cbuild_graphic_waiting'  => array( 'Graphic waiting for approval', false ),
+			'cbuild_graphic_approved' => array( 'Graphic approved', true, GraphicApprovedEmail::class ),
+			'cbuild_graphic_refused'  => array( 'Graphic refused', true, GraphicRefusedEmail::class ),
+			'cbuild_graphic_waiting'  => array( 'Graphic waiting for approval', false, GraphicWaitingEmail::class ),
 		);
-		foreach ( $expected as $id => [ $title, $customer ] ) {
+		foreach ( $expected as $id => [ $title, $customer, $class ] ) {
 			$email = $this->email( $id );
+			self::assertInstanceOf( $class, $email, $id . ' is the plugin\'s own' );
 			self::assertSame( array( $title, $customer, true ), array( $email->get_title(), $email->is_customer_email(), $email->is_enabled() ), $id );
 			$fields = array_keys( $email->get_form_fields() );
 			foreach ( array( 'enabled', 'subject', 'heading', 'additional_content', 'email_type' ) as $field ) {
@@ -98,16 +100,37 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 		// A4's audit, F15 (D-2695): the approved and the refused email, each turned off in its settings.
 		$order = $this->ordered( true );
 		$item  = array_key_first( $order->get_items() );
-		// Sent while on: GraphicReviewTest's approval and refusal.
-		update_option( 'woocommerce_cbuild_graphic_approved_settings', array( 'enabled' => 'no' ) );
-		update_option( 'woocommerce_cbuild_graphic_refused_settings', array( 'enabled' => 'no' ) );
+		$send  = static function () use ( $order, $item ): void {
+			foreach ( array( 'approved', 'refused' ) as $email ) {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
+				do_action( 'cbuild_graphic_' . $email . '_notification', $order->get_id(), $item, 'Our own words.' );
+			}
+		};
+		// Sent while on, by the same path: without it, silence below proved nothing (the 1.11.0 audit's ALL-L2-11).
+		$this->turned( 'yes' );
 		self::freshMailer();
-		WC()->mailer();
-		foreach ( array( 'approved', 'refused' ) as $email ) {
-			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
-			do_action( 'cbuild_graphic_' . $email . '_notification', $order->get_id(), $item, 'Our own words.' );
-		}
+		$send();
+		self::assertCount( 2, $this->mails(), 'both sent while on' );
+		reset_phpmailer_instance();
+		$this->turned( 'no' );
+		self::freshMailer();
+		$send();
 		self::assertSame( array(), $this->mails() );
+	}
+
+	/**
+	 * Turns the approved and the refused email on or off, as their settings save it. Each email reads whether it is on
+	 * when WooCommerce builds it, once a request, so each is read again here.
+	 *
+	 * @param string $enabled 'yes' or 'no'.
+	 */
+	private function turned( string $enabled ): void {
+		foreach ( array( 'approved', 'refused' ) as $name ) {
+			update_option( 'woocommerce_cbuild_graphic_' . $name . '_settings', array( 'enabled' => $enabled ) );
+			$email = $this->email( 'cbuild_graphic_' . $name );
+			$email->init_settings();
+			$email->enabled = $email->get_option( 'enabled' );
+		}
 	}
 
 	/**
@@ -130,11 +153,7 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 	 * @param bool $graphic Whether the deck carries one.
 	 */
 	private function ordered( bool $graphic ): WC_Order {
-		$deck = new WC_Product_Simple();
-		$deck->set_name( 'Deck to print' );
-		$deck->set_status( 'publish' );
-		$deck->set_regular_price( '80' );
-		$deck->save();
+		$deck = DeckOrder::deck();
 		$order = wc_create_order();
 		$id    = (int) $order->add_product( $deck, 1 );
 		$order->set_billing_email( 'shopper+3@example.com' );
@@ -143,20 +162,7 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 		$item = $order->get_item( $id );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
 		if ( $graphic ) {
-			$item->update_meta_data(
-				GraphicLineKeys::LINE,
-				array(
-					'token'  => self::TOKEN,
-					'kit'    => 1,
-					'deck'   => $deck->get_id(),
-					'at'     => '0,0,203200,0',
-					'dpi'    => 300,
-					'width'  => 215900,
-					'length' => 812800,
-				)
-			);
-			$item->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
-			$item->save();
+			DeckOrder::carries( $item, self::TOKEN, $deck->get_id() );
 		}
 		$saved = wc_get_order( $order->get_id() );
 		self::assertInstanceOf( WC_Order::class, $saved );

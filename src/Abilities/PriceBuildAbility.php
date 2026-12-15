@@ -28,7 +28,7 @@ final class PriceBuildAbility extends BuildAbility {
 	 *
 	 * @since 0.4.0
 	 */
-	public const NAME = 'creative-skateboard-builder/price-build';
+	public const string NAME = 'creative-skateboard-builder/price-build';
 
 	/**
 	 * Register the ability.

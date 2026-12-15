@@ -3,7 +3,10 @@
  * Your own graphic (Module A), Proof, rights, approval and the print file (A3); D-2203, D-2204, D-2206): axe on each,
  * the confirmations by keyboard, and a picture of each for the milestone's review, at the project's width.
  */
-import { mkdirSync, readFileSync } from 'node:fs';
+import { deleteOrdersPlaced, placeClassic } from './support/checkout';
+import { builderFixture } from './support/fixture';
+import { withLook } from './support/look';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { axe } from './support/axe';
@@ -13,19 +16,9 @@ import { wp } from './support/cli';
 import { login } from './support/login';
 import { expect, test, Page } from './support/test';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
+import { tab } from './support/keys';
 
-interface Fixture {
-	parts: Record< string, number >;
-	graphic: { kit: number; page: string };
-}
-
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
+const fixture = builderFixture;
 
 const IMAGE = path.join(
 	process.cwd(),
@@ -134,22 +127,25 @@ async function placedLeft( page: Page, javaScriptEnabled: boolean ) {
 	const left = editor.getByRole( 'button', {
 		name: /^(Move graphic left|Déplacer l’image à gauche)$/,
 	} );
-	for ( let press = 0; press < 3; press++ ) {
+	// Each press sends its placement once the editor's pause has passed, so each waits for its own answer before the
+	// next: none is left in flight for the reload to cut off, which WebKit logs as an error (CI run 49295406512).
+	for ( let press = 0; press < 4; press++ ) {
+		const kept = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				'PUT' === answer.request().method()
+		);
 		await left.click();
+		expect( ( await kept ).status(), `press ${ press + 1 } kept` ).toBe(
+			200
+		);
 	}
-	const kept = page.waitForResponse(
-		( answer ) =>
-			answer.url().includes( '/placement' ) &&
-			'PUT' === answer.request().method()
-	);
-	await left.click();
-	expect( ( await kept ).status() ).toBe( 200 );
-	await page.waitForLoadState( 'networkidle' );
 }
 
 /**
- * A whole build on the 8.0 in deck with a tall graphic, 1300 by 5000, sharp enough to order fitted to the deck (over
- * 150 DPI), confirmed at the review and added to the cart from there.
+ * A whole build on the 8.0 in deck with a tall graphic, 1300 by 5000, which may be ordered fitted to the deck: about 160
+ * DPI, so from 1.11.0 in the soft band, and confirmed with all three boxes at the review (#323, D-3171), then added to
+ * the cart from there.
  *
  * @param page The page.
  */
@@ -166,8 +162,10 @@ async function graphicInCart( page: Page ) {
 	const boxes = page
 		.locator( '.cbuild-proof__confirm' )
 		.getByRole( 'checkbox' );
+	await expect( boxes ).toHaveCount( 3 );
 	await boxes.nth( 0 ).check();
 	await boxes.nth( 1 ).check();
+	await boxes.nth( 2 ).check();
 	await addedToCart( page, () =>
 		page
 			.locator( '.cbuild' )
@@ -248,11 +246,12 @@ function square( drawn: Thumb[], where: string ) {
 test.beforeAll( () => uploadsCleared() );
 
 test.describe( 'the proof at the review', () => {
+	test.afterEach( () => deleteOrdersPlaced() );
+
 	test.afterEach( () => graphicsRemoved() );
 
 	test( 'shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard', async ( {
 		page,
-		browserName,
 		javaScriptEnabled,
 	}, info ) => {
 		await page.goto( at( 'deck' ) );
@@ -304,10 +303,8 @@ test.describe( 'the proof at the review', () => {
 		);
 		await boxes.nth( 0 ).focus();
 		await page.keyboard.press( 'Space' );
-		// WebKit on macOS moves to a checkbox by Tab only with Option held, as Safari does.
-		await page.keyboard.press(
-			'webkit' === browserName ? 'Alt+Tab' : 'Tab'
-		);
+		// WebKit on macOS moves to a checkbox by Tab only with Option held, as Safari does (D-3202).
+		await tab( page );
 		await page.keyboard.press( 'Space' );
 		await expect( boxes.nth( 0 ) ).toBeChecked();
 		await expect( boxes.nth( 1 ) ).toBeChecked();
@@ -355,16 +352,13 @@ test.describe( 'the proof at the review', () => {
 	test( 'the Cart and Checkout blocks draw the graphic in a square thumbnail on each theme', async ( {
 		page,
 		context,
-		baseURL,
 		javaScriptEnabled,
 	} ) => {
 		test.skip( ! javaScriptEnabled, 'The Cart block needs its script.' );
 		await graphicInCart( page );
 		const graphic = /graphics(\/|%2F)[0-9a-f]{32}/;
 		for ( const theme of [ 'twentytwentyfive', 'kadence', 'storefront' ] ) {
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
-			] );
+			await withLook( context, { theme } );
 			await page.goto( '/cart/' );
 			// WooCommerce 11.2's blocks can draw a line twice while they settle, so the first is read; square() below
 			// still measures every image on a build's lines (D-3162).
@@ -410,20 +404,13 @@ test.describe( 'the proof at the review', () => {
 	test( 'the order shows the graphic, its deck line says it, and the Build box says the deck is custom printed', async ( {
 		page,
 		context,
-		baseURL,
 		javaScriptEnabled,
 	} ) => {
 		test.skip(
 			! javaScriptEnabled,
 			'The add from the review needs the script, as the cart test above.'
 		);
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_classic',
-				value: '1',
-				url: baseURL || 'http://localhost:8898',
-			},
-		] );
+		await withLook( context, { classic: '1' } );
 		await graphicInCart( page );
 		const redrawn = page.waitForResponse( /wc-ajax=update_order_review/ );
 		await page.goto( '/cart-test-classic-checkout/' );
@@ -431,20 +418,7 @@ test.describe( 'the proof at the review', () => {
 		await expect(
 			page.locator( '.woocommerce-checkout .blockUI' )
 		).toHaveCount( 0 );
-		for ( const [ field, value ] of Object.entries( {
-			billing_first_name: 'Sam',
-			billing_last_name: 'Shopper',
-			billing_address_1: '1 Test Street',
-			billing_city: 'Testville',
-			billing_postcode: '90210',
-			billing_phone: '5550100',
-			billing_email: 'shopper+1@example.com',
-		} ) ) {
-			await page.locator( `#${ field }` ).fill( value );
-		}
-		await page.locator( '#payment_method_cheque' ).check( { force: true } );
-		await page.locator( '#place_order' ).click();
-		await page.waitForURL( /order-received/ );
+		const id = await placeClassic( page );
 		const order = page.locator( '.woocommerce-table--order-details' );
 		await expect(
 			order.locator( 'img.cbuild-email-graphic' )
@@ -474,7 +448,6 @@ test.describe( 'the proof at the review', () => {
 		await expect( order ).toContainText(
 			/A one-off deck can’t be returned|A one-off deck can't be returned|Une planche unique/
 		);
-		const id = Number( /order-received\/(\d+)/.exec( page.url() )?.[ 1 ] );
 		expect( id ).toBeGreaterThan( 0 );
 		await login( page );
 		await page.goto(
@@ -489,6 +462,122 @@ test.describe( 'the proof at the review', () => {
 		).toHaveAttribute( 'src', /graphics(\/|%2F)[0-9a-f]{32}/ );
 		await axe( page, 'the Build box with a graphic', '.cbuild-order' );
 	} );
+	// #323 (D-3171, D-3182): from the shop's floor to 199 DPI the graphic may be ordered once the shopper confirms, in a
+	// third box, that it may print a little soft. The box is shown only then, a field of the form the browser asks for
+	// before it sends, with the script and without it; the server checks it too (GraphicCheckoutTest).
+	test( 'asks for a third confirmation where the graphic may print a little soft, and adds the build once it is ticked', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'deck.png',
+			mimeType: 'image/png',
+			buffer: png( 1300, 5000 ),
+		} );
+		if ( false === javaScriptEnabled ) {
+			await editor
+				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+				.click();
+		}
+		await expect(
+			editor.locator( '.cbuild-graphic__resolution' )
+		).toHaveAttribute( 'data-band', 'soft' );
+		await expect(
+			editor.locator( '.cbuild-graphic__resolution' )
+		).toHaveText(
+			// As uploaded it is at Fit to deck, which makes it no sharper: Smaller alone (D-3297).
+			/^(It may print a little soft: \d+ DPI at print size\. Smaller makes it sharper, or you can order it as it is\.|L’impression pourrait être un peu floue\s:\s\d+\sPPP à la taille d’impression\. Plus petit la rend plus nette, ou vous pouvez la commander telle quelle\.)$/
+		);
+		await page.goto( at( 'review' ) );
+		const boxes = page
+			.locator( '.cbuild-proof__confirm' )
+			.getByRole( 'checkbox' );
+		await expect( boxes ).toHaveCount( 3 );
+		const third = page.locator( '.cbuild-proof__check' ).nth( 2 );
+		await expect( third ).toHaveText(
+			/^\s*(I have seen that this image may print a little soft, and I want it printed as it is\.|J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle\.)$/
+		);
+		await expect( boxes.nth( 2 ) ).toHaveAttribute(
+			'name',
+			'cbuild[soft]'
+		);
+		await expect( boxes.nth( 2 ) ).toHaveAttribute( 'required', '' );
+		await expect( boxes.nth( 2 ) ).toBeEnabled();
+		if ( ! javaScriptEnabled ) {
+			return;
+		}
+		await boxes.nth( 0 ).check();
+		await boxes.nth( 1 ).check();
+		const add = page.locator( '.cbuild' ).getByRole( 'button', {
+			name: /^(Add to cart|Ajouter au panier)$/,
+		} );
+		await add.click();
+		await expect(
+			boxes.nth( 2 ),
+			'the browser asks for the third before it sends'
+		).toBeFocused();
+		await boxes.nth( 2 ).check();
+		expect( await addedToCart( page, () => add.click() ) ).not.toHaveLength(
+			0
+		);
+		await page.goto( '/cart/' );
+		const kit = page.locator( '.wc-block-cart-items__row.cbuild-kit' );
+		await kit.locator( '.wc-block-cart-item__remove-link' ).click();
+		await expect( kit ).toHaveCount( 0 );
+	} );
+
+	// The pre-audit walkthrough's defect 7 (D-3300): under the shop's floor the cart refuses the graphic. 1.10.0 and
+	// 1.11.0's lanes let Add to cart send it, the Store API answered 400, the page came back and nothing was said. The
+	// review now says why in its error summary, linked to the deck step, and holds Add to cart, with the script and
+	// without it.
+	test( 'says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'small.png',
+			mimeType: 'image/png',
+			buffer: png( 300, 1200 ),
+		} );
+		if ( false === javaScriptEnabled ) {
+			await editor
+				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+				.click();
+		}
+		await expect(
+			editor.locator( '.cbuild-graphic__resolution' )
+		).toHaveAttribute( 'data-band', 'low' );
+		await page.goto( at( 'review' ) );
+		const errors = page.locator( '.cbuild-errors' );
+		await expect( errors ).toBeVisible();
+		const why = errors.getByRole( 'link', {
+			name: /^(Your graphic is too low in resolution to print at this size\.|La résolution de votre image est trop basse) /,
+		} );
+		await expect( why ).toHaveAttribute(
+			'href',
+			/step%5D=deck|step\]=deck/
+		);
+		// The review's own and the bar's, whichever the width shows.
+		await expect(
+			page.locator( '.cbuild-review__form button[type=submit]' )
+		).toBeDisabled();
+		await expect(
+			page.locator( '.cbuild-bar__next[form="cbuild-review-form"]' )
+		).toBeDisabled();
+		await expect( page ).toHaveTitle( /^(Error|Erreur)/ );
+		if ( false !== javaScriptEnabled ) {
+			await axe(
+				page,
+				'the review held for a graphic under the floor',
+				'.cbuild'
+			);
+		}
+	} );
+
 	// The walkthrough's D-11 (D-2823): Add to cart with a confirmation unticked, the browser brings the first box into
 	// view to say it is required; its words wrap below it, and focus is never under the bar (#298), so the whole
 	// confirmation, words and all, ends above the bar's top, with the script and without it.
@@ -498,7 +587,12 @@ test.describe( 'the proof at the review', () => {
 	} ) => {
 		await page.goto( at( 'deck' ) );
 		const editor = page.locator( '#cbuild-graphic' );
-		await editor.locator( 'input[type=file]' ).setInputFiles( IMAGE );
+		// One that prints sharp: under the floor, Add to cart is held, and never sent to be refused (D-3300).
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'sharp.png',
+			mimeType: 'image/png',
+			buffer: png( 1800, 7200 ),
+		} );
 		if ( false === javaScriptEnabled ) {
 			await editor
 				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
@@ -596,6 +690,33 @@ test.describe( "the graphic on the deck's photo", () => {
 	} );
 } );
 
+const GRAPHIC_ORDER =
+	'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/graphic-order.php';
+
+/**
+ * An order with a graphic waiting for staff, made by the fixture: its ID and its deck's.
+ */
+function graphicOrder(): [ number, number ] {
+	const [ order = 0, deck = 0 ] = wp( GRAPHIC_ORDER )
+		.split( ' ' )
+		.map( Number );
+	expect( order ).toBeGreaterThan( 0 );
+	return [ order, deck ];
+}
+
+/**
+ * The order's screen, signed in as the administrator.
+ *
+ * @param page  The page.
+ * @param order The order's ID.
+ */
+async function onOrder( page: Page, order: number ): Promise< void > {
+	await login( page );
+	await page.goto(
+		`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
+	);
+}
+
 test.describe( 'the approval on the order', () => {
 	test.skip(
 		( { javaScriptEnabled } ) => ! javaScriptEnabled,
@@ -605,16 +726,10 @@ test.describe( 'the approval on the order', () => {
 	test( 'shows the proof to staff and approves it, passing axe', async ( {
 		page,
 	}, info ) => {
-		const ORDER =
-			'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/graphic-order.php';
-		const [ order = 0, deck = 0 ] = wp( ORDER ).split( ' ' ).map( Number );
-		expect( order ).toBeGreaterThan( 0 );
+		const [ order, deck ] = graphicOrder();
 		// The order, its deck and its graphic go once they are read, however the test ends (ALL-M-9, D-3006).
 		try {
-			await login( page );
-			await page.goto(
-				`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
-			);
+			await onOrder( page, order );
 			const box = page.locator( '#cbuild-graphic-review' );
 			await expect( box ).toBeVisible();
 			await expect(
@@ -684,7 +799,50 @@ test.describe( 'the approval on the order', () => {
 			).toBeVisible();
 			await shot( page, 'approved', info.project.name );
 		} finally {
-			wp( `${ ORDER } gone ${ order } ${ deck }` );
+			wp( `${ GRAPHIC_ORDER } gone ${ order } ${ deck }` );
+		}
+	} );
+
+	// The 1.10.0 audit's TEST-11 (D-3281): staff's refusal, driven by keyboard as the approval is by pointer. A reason is
+	// chosen, the refusal sent, and the notice that comes back takes focus and says it; the box after passes axe.
+	test( 'refuses the graphic with a reason by keyboard, its notice in focus, passing axe', async ( {
+		page,
+	} ) => {
+		const [ order, deck ] = graphicOrder();
+		try {
+			await onOrder( page, order );
+			const box = page.locator( '#cbuild-graphic-review' );
+			const reason = box.getByRole( 'combobox', {
+				name: /Reason to refuse|Raison du refus/,
+			} );
+			await reason.focus();
+			await reason.selectOption( { index: 1 } );
+			expect( await reason.inputValue() ).not.toBe( '' );
+			const refuse = box.getByRole( 'button', {
+				name: /^(Refuse|Refuser)\b.*\S$/,
+			} );
+			await refuse.focus();
+			await Promise.all( [
+				page.waitForURL( /cbuild_graphic_said=refuse/, {
+					waitUntil: 'load',
+				} ),
+				page.keyboard.press( 'Enter' ),
+			] );
+			const said = page.locator( '#cbuild-graphic-said' );
+			await expect( said ).toContainText( /^\s*(Refused|Refusée)/ );
+			await expect( said ).toBeFocused();
+			await expect(
+				page
+					.locator( '#cbuild-graphic-review' )
+					.getByRole( 'button', { name: /^(Refuse|Refuser)\b/ } )
+			).toHaveCount( 0 );
+			await axe(
+				page,
+				'the Your own graphic box, refused',
+				'#cbuild-graphic-review'
+			);
+		} finally {
+			wp( `${ GRAPHIC_ORDER } gone ${ order } ${ deck }` );
 		}
 	} );
 } );

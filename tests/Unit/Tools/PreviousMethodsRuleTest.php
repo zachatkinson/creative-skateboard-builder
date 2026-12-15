@@ -14,9 +14,9 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /**
- * D-1352: `SavedBuild::toArray()` is no method of the previous release's, `WooPartLooks::withPrices()` was new in
- * 1.7.0, and `with()` and `looks()` were 1.6.0's. With 1.7.0 the previous release (D-1950) its members hold
- * `withPrices()`, so the rule reads 1.7.0's members with the two methods the cases call as new taken out.
+ * D-1352: `SavedBuild::toArray()` is no method of the previous release's, and `with()` and `looks()` are. The
+ * previous release's members (1.10.0's since D-3180) hold `withPrices()`, new in 1.7.0, so the rule reads them with
+ * the two methods the cases call as new taken out.
  *
  * @extends RuleTestCase<PreviousMethodsRule>
  */
@@ -44,9 +44,23 @@ final class PreviousMethodsRuleTest extends RuleTestCase {
 			$found['methods']  = array_values( array_diff( (array) $found['methods'], array( strtolower( $method ) ) ) );
 			$members[ $class ] = $found;
 		}
-		$file = sys_get_temp_dir() . '/cbuild-members-' . getmypid() . '.json';
+		$file = self::membersFile();
 		file_put_contents( $file, (string) json_encode( $members ) );
 		return $file;
+	}
+
+	private static function membersFile(): string {
+		return sys_get_temp_dir() . '/cbuild-members-' . getmypid() . '.json';
+	}
+
+	// The members file and a never-loaded list are removed whether a case passes or fails (ALL-K5-26).
+	protected function tearDown(): void {
+		foreach ( array( self::membersFile(), $this->never ) as $file ) {
+			if ( '' !== $file && is_file( $file ) ) {
+				unlink( $file );
+			}
+		}
+		parent::tearDown();
 	}
 
 	protected function getRule(): Rule {
@@ -89,6 +103,5 @@ final class PreviousMethodsRuleTest extends RuleTestCase {
 		$this->never = (string) tempnam( sys_get_temp_dir(), 'never' );
 		file_put_contents( $this->never, '{"CreativeBranding\\\\SkateboardBuilder\\\\Domain\\\\Saved\\\\SavedBuild": "measured", "CreativeBranding\\\\SkateboardBuilder\\\\Adapter\\\\WooPartLooks": "measured"}' );
 		$this->analyse( array( __DIR__ . '/data/Caller.php' ), array() );
-		unlink( $this->never );
 	}
 }

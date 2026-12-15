@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * TEST-1 (D-2140): what `MyBuildsPage` decides, with each piece it asks standing in for My builds' view, its compare,
- * its Undo and its start. SavedBuildsPageTest and CompareBuildsTest draw the page in wp-env.
+ * its Undo and its start. MyBuildsListTest, SavedBuildChangesTest and CompareBuildsTest draw the page in wp-env.
  */
 final class MyBuildsPageTest extends TestCase {
 

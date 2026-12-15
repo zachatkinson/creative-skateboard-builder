@@ -28,7 +28,7 @@ final class Offer {
 	 * The most parts one press offers again. Each is checked, saved through WooCommerce's CRUD and said changed, then
 	 * the check runs again, all in the request (D-803).
 	 */
-	public const LIMIT = 100;
+	public const int LIMIT = 100;
 
 	/**
 	 * Constructor.

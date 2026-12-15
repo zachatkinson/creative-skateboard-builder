@@ -97,7 +97,7 @@ export const cardActions = {
 			{
 				fields: [
 					...fields( input.form ),
-					[ 'cbuild[step]', state.view.step.slot ],
+					[ state.view.step.stepName, state.view.step.slot ],
 				],
 				history: 'replace',
 				// The radio stays picked, and the form's Next sends it.

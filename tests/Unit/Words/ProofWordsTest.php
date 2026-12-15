@@ -48,7 +48,8 @@ final class ProofWordsTest extends TestCase {
 		$returns = 'A one-off deck can\'t be returned unless it arrives faulty.';
 		$days    = 'Your own graphic adds 21 days, for the shop to check it and print the deck.';
 		self::assertSame( 'Printed once the shop approves it. ' . $returns . ' ' . $days, ProofWords::ordered( ReviewState::Pending, true, 21 ) );
-		self::assertSame( 'The shop approved it, and it goes to print. ' . $returns . ' ' . $days, ProofWords::ordered( ReviewState::Approved, true, 21 ) );
+		// The pre-audit walkthrough's defect 14 (D-3291): once approved, the check is done, and the days are the print's.
+		self::assertSame( 'The shop approved it, and it goes to print. ' . $returns . ' Your own graphic adds 21 days, for the shop to print the deck.', ProofWords::ordered( ReviewState::Approved, true, 21 ) );
 		self::assertSame( 'Printed once the shop approves it. ' . $returns, ProofWords::ordered( ReviewState::Pending, true, 0 ), 'no days, and no space after' );
 		self::assertSame( 'The shop can\'t print it, and has refunded the deck.', ProofWords::ordered( ReviewState::Refused, true, 21 ), 'a refused deck isn\'t printed: no days and nothing to return' );
 		self::assertSame( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', ProofWords::ordered( ReviewState::Refused, false, 21 ) );
@@ -61,6 +62,17 @@ final class ProofWordsTest extends TestCase {
 		self::assertSame( ProofWords::line( 21 ), ProofWords::ordered( ReviewState::Pending, true, 21, true ) );
 	}
 
+	// The pre-audit walkthrough's defect 6 (D-3291): an approval on an order not paid said "it goes to print" on the deck's
+	// line, under the email's "once your payment is received". The line says the same as the email's lead.
+	public function test_an_approved_deck_on_an_order_not_paid_goes_to_print_once_paid(): void {
+		$returns = 'A one-off deck can\'t be returned unless it arrives faulty.';
+		self::assertSame( 'The shop approved it. It goes to print once your payment is received. ' . $returns . ' Your own graphic adds 21 days, for the shop to print the deck.', ProofWords::ordered( ReviewState::Approved, true, 21, false, false, false ) );
+		self::assertSame( 'The shop approved it. It goes to print once your payment is received. ' . $returns, ProofWords::ordered( ReviewState::Approved, true, 0, false, false, false ) );
+		self::assertSame( ProofWords::ordered( ReviewState::Approved, true, 21 ), ProofWords::ordered( ReviewState::Approved, true, 21, false, false, true ), 'paid unless said' );
+		self::assertSame( ProofWords::line( 21 ), ProofWords::ordered( ReviewState::Pending, true, 21, false, false, false ), 'waiting: the same paid or not' );
+		self::assertSame( 'The shop can\'t print it, and has refunded the deck.', ProofWords::ordered( ReviewState::Refused, true, 21, false, false, false ) );
+	}
+
 	public function test_how_white_prints(): void {
 		self::assertSame( 'White in your graphic prints white.', ProofWords::white( true ) );
 		self::assertSame( 'White in your graphic isn\'t printed, so the wood shows through, as the proof shows.', ProofWords::white( false ) );
@@ -68,7 +80,8 @@ final class ProofWordsTest extends TestCase {
 
 	public function test_each_refusal_says_what_to_do(): void {
 		self::assertStringStartsWith( 'Your graphic isn\'t on this deck any more.', ProofWords::refused( OrderRefusal::NotOnDeck ) );
-		self::assertStringStartsWith( 'Your graphic is too low in resolution', ProofWords::refused( OrderRefusal::TooSoft ) );
-		self::assertStringContainsString( 'tick both boxes', ProofWords::refused( OrderRefusal::Unconfirmed ) );
+		// #323 (D-3182): the editor's own controls, never a larger image; and the boxes are two or three.
+		self::assertSame( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper.', ProofWords::refused( OrderRefusal::TooSoft ) );
+		self::assertSame( 'Check the proof, then tick each box under it to add this build to your cart.', ProofWords::refused( OrderRefusal::Unconfirmed ) );
 	}
 }

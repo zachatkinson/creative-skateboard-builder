@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SeoHooks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\VisitsBuilds;
 
 /**
  * Spec, SEO and sharing: the clean builder page is indexable with its own canonical; a page carrying a build in its
@@ -21,6 +22,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
  * builds are shared. Without an SEO plugin, WordPress prints both; `BuilderYoastTest` runs the same with Yoast SEO.
  */
 final class BuilderSeoTest extends IntegrationTestCase {
+
+	use VisitsBuilds;
 
 	/**
 	 * A page holding the Builder block.
@@ -56,21 +59,6 @@ final class BuilderSeoTest extends IntegrationTestCase {
 		remove_all_filters( 'get_canonical_url' );
 		add_filter( 'wp_robots', 'wp_robots_max_image_preview_large' );
 		parent::tear_down();
-	}
-
-	/**
-	 * Visits a page, with a build in its address or none.
-	 *
-	 * @param int                       $post  The page.
-	 * @param array<string, string>|null $build The build, under `cbuild`.
-	 */
-	private function visit( int $post, ?array $build = null ): void {
-		$url = (string) get_permalink( $post );
-		$this->go_to( null === $build ? $url : add_query_arg( array( BuildLink::PARAM => $build ), $url ) );
-		unset( $_GET[ BuildLink::PARAM ] );
-		if ( null !== $build ) {
-			$_GET[ BuildLink::PARAM ] = $build;
-		}
 	}
 
 	/**
@@ -174,7 +162,12 @@ final class BuilderSeoTest extends IntegrationTestCase {
 			)
 		);
 		$this->visit( $plain, array( 'deck' => '12' ) );
-		self::assertStringNotContainsString( 'noindex', self::robots() );
+		$robots = self::robots();
+		self::assertStringNotContainsString( 'noindex', $robots );
+		// What WordPress says of any public page is still said: with nothing printed, the line above passed too (ALL-L-7).
+		self::assertStringContainsString( 'max-image-preview:large', $robots );
+		self::assertSame( '<link rel="canonical" href="' . get_permalink( $plain ) . '" />' . "
+", self::canonical() );
 	}
 
 	public function test_the_hooks_say_the_same_to_another_seo_plugins_canonical_through_wordpress(): void {

@@ -9,13 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
 use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use WC_Email;
 use WC_Order;
-use WP_Locale_Switcher;
+use CreativeBranding\SkateboardBuilder\Tests\Support\InFrench;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 
 /**
@@ -45,10 +47,9 @@ final class OrderEmailTest extends CartTestCase {
 		// (includes/class-wc-emails.php:239, :246);
 		// the suite puts the hooks back as they were before each test, so a mailer made in an earlier test has lost
 		// them.
-		$mailer = WC()->mailer();
-		if ( false === has_action( 'woocommerce_email_order_details', array( $mailer, 'order_details' ) ) ) {
-			$mailer->__construct();
-		}
+		// The 1.10.0 audit's ALL-P-10 (D-3278): the suite's one way to make it again, where its constructor was called on
+		// the instance and added its hooks twice where they were not lost.
+		self::freshMailer();
 		update_option( 'woocommerce_ship_to_countries', 'disabled' );
 		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
 		WC()->payment_gateways()->init();
@@ -56,7 +57,7 @@ final class OrderEmailTest extends CartTestCase {
 
 	public function tear_down(): void {
 		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . \CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles::FOLDER . '/*' ) as $file ) {
+		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
 			wp_delete_file( (string) $file );
 		}
 		delete_option( 'woocommerce_feature_email_improvements_enabled' );
@@ -106,6 +107,22 @@ final class OrderEmailTest extends CartTestCase {
 		return $plain ? $email->get_content_plain() : $email->get_content_html();
 	}
 
+	/**
+	 * CI's HPOS sync leg on f7f23ac9 (D-3415): where the mailer the suite began with kept its hooks, `freshMailer()` left
+	 * them on beside the new mailer's, so the order's details, and the notes after them, were said twice. A mailer made
+	 * again within a test stands for it on every leg.
+	 */
+	public function test_the_mailer_made_again_hooks_the_orders_details_once(): void {
+		self::freshMailer();
+		$hooked = 0;
+		foreach ( $GLOBALS['wp_filter']['woocommerce_email_order_details']->callbacks ?? array() as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$hooked += is_array( $callback['function'] ) && $callback['function'][0] instanceof \WC_Emails && 'order_details' === $callback['function'][1] ? 1 : 0;
+			}
+		}
+		self::assertSame( 1, $hooked );
+	}
+
 	public function test_a_plain_text_email_says_the_build_in_words_and_its_lead_time_and_notice_once(): void {
 		$order = $this->order( true );
 		$text  = self::email( $order, true );
@@ -145,7 +162,7 @@ final class OrderEmailTest extends CartTestCase {
 		self::assertNotNull( $kit );
 		// A deck with a layer image, so there is a board to draw (as CartPictureTest).
 		$deck = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
+		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
 		$deck->save();
 		$pictures = $this->service( ComposedPictures::class );
 		$picks    = $this->picks();
@@ -194,7 +211,7 @@ final class OrderEmailTest extends CartTestCase {
 		self::assertSame( '', apply_filters( 'woocommerce_order_item_thumbnail', $placeholder, $lines[ Options::ROLE_KIT ][0] ), 'the build\'s picture follows it' );
 		self::assertSame( $placeholder, apply_filters( 'woocommerce_order_item_thumbnail', $placeholder, $lines[ Options::ROLE_PART ][0] ), 'a part keeps WooCommerce\'s' );
 		$kit = wc_get_product( $this->kit );
-		$kit->set_image_id( \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 300, 300 ) );
+		$kit->set_image_id( LayerFiles::attachment( 300, 300 ) );
 		$kit->save();
 		self::assertSame( '<img src="kit.png">', apply_filters( 'woocommerce_order_item_thumbnail', '<img src="kit.png">', $lines[ Options::ROLE_KIT ][0] ), 'a kit with a photo of its own keeps it' );
 		// phpcs:enable
@@ -202,7 +219,7 @@ final class OrderEmailTest extends CartTestCase {
 		$kit->set_image_id( 0 );
 		$kit->save();
 		$with  = substr_count( self::email( $order, false ), 'alt="Placeholder"' );
-		$hooks = $this->service( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class );
+		$hooks = $this->service( CustomerOrderHooks::class );
 		remove_filter( 'woocommerce_order_item_thumbnail', array( $hooks, 'thumbnail' ) );
 		$without = substr_count( self::email( $order, false ), 'alt="Placeholder"' );
 		add_filter( 'woocommerce_order_item_thumbnail', array( $hooks, 'thumbnail' ), 10, 2 );
@@ -223,7 +240,7 @@ final class OrderEmailTest extends CartTestCase {
 		$order = $this->order( false );
 		// A deck with a layer image, so there is a board to draw (as above).
 		$deck = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
+		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
 		$deck->save();
 		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE );
 		self::email( $order, false );
@@ -236,10 +253,7 @@ final class OrderEmailTest extends CartTestCase {
 
 	public function test_the_order_page_lists_parts_under_their_kit_with_the_builds_picture(): void {
 		$order = $this->order( true );
-		$deck  = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
-		$deck->save();
-		$this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
+		$this->drawPicture();
 		ob_start();
 		woocommerce_order_details_table( $order->get_id() );
 		$html = (string) ob_get_clean();
@@ -320,12 +334,8 @@ final class OrderEmailTest extends CartTestCase {
 	 * chooses there; the plugin's words and the slots' labels follow it, the part names are as sold.
 	 */
 	public function test_an_email_written_in_french_names_the_build_in_french_in_every_form(): void {
-		$order  = $this->order( true );
-		$deck   = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
-		$deck->save();
-		$this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$order = $this->order( true );
+		$this->drawPicture();
 		$french = array(
 			'The build: %s.'      => 'La planche : %s.',
 			'The build, as drawn' => 'Le montage, tel que dessiné',
@@ -339,19 +349,16 @@ final class OrderEmailTest extends CartTestCase {
 		);
 		// A translation plugin's answer for the shop's own label, as it would give it in French.
 		add_filter( 'cbuild_slot_label', static fn( string $label, string $slot ): string => 'fr_CA' === determine_locale() && 'deck' === $slot ? 'Plateau' : $label, 10, 2 );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		try {
-			$text = self::email( $order, true );
-			$html = array();
-			foreach ( array( 'no', 'yes' ) as $improved ) {
-				update_option( 'woocommerce_feature_email_improvements_enabled', $improved );
-				$html[ $improved ] = self::email( $order, false );
+		[ $text, $html ] = InFrench::during(
+			static function () use ( $order ): array {
+				$html = array();
+				foreach ( array( 'no', 'yes' ) as $improved ) {
+					update_option( 'woocommerce_feature_email_improvements_enabled', $improved );
+					$html[ $improved ] = self::email( $order, false );
+				}
+				return array( self::email( $order, true ), $html );
 			}
-		} finally {
-			restore_previous_locale();
-		}
+		);
 		self::assertStringContainsString( 'La planche : Plateau : Deck; ', $text );
 		// The 1.6.0 audit's S4-1: the deck's own line is named by the same label as the build's description.
 		self::assertStringNotContainsString( 'Deck : Deck', $text, 'the line, as the description' );
@@ -359,5 +366,15 @@ final class OrderEmailTest extends CartTestCase {
 			self::assertStringContainsString( 'alt="Le montage, tel que dessiné"', $page, 'layout ' . $improved );
 			self::assertStringNotContainsString( 'Deck : Deck', $page, 'the line, layout ' . $improved );
 		}
+	}
+
+	/**
+	 * Give the deck a layer image and draw the build's picture, as the job does once an order is placed.
+	 */
+	private function drawPicture(): void {
+		$deck = wc_get_product( $this->parts['deck'] );
+		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
+		$deck->save();
+		$this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
 	}
 }

@@ -1,9 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { builderFixture, threeKitAtWheels } from './support/fixture';
+import { STATE } from './support/state';
+import { withLook } from './support/look';
 import path from 'node:path';
-import { test, expect, settled } from './support/test';
+import { test, expect, expectedWarnings, settled } from './support/test';
 import { axe } from './support/axe';
 import { immersive } from './support/xr';
 import { uploadsCleared } from './support/uploads';
+import { withoutWebGL } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
 
 /*
@@ -12,19 +15,7 @@ import { drawsWebGL } from './support/webgl';
  * French and walks a step with it, with axe.
  */
 
-const fixture = () =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	) as {
-		page: string;
-		widths: { page: string };
-		three: { page: string };
-		graphic: { page: string };
-		parts: Record< string, number >;
-	};
+const fixture = builderFixture;
 
 test.describe( 'The builder in French', () => {
 	// Its graphic test uploads: the hour's counts start empty, as the editor's file starts them (D-2260).
@@ -79,7 +70,9 @@ test.describe( 'The builder in French', () => {
 		await expect(
 			editor.locator( '.cbuild-graphic__resolution' )
 		).toHaveText(
-			/^\d+\sPPP à la taille d’impression\. C’est trop peu pour l’imprimer\s:\sréduisez-la, ou téléversez une image plus grande\.$/
+			// As uploaded it is at Fit to deck, which makes it no sharper: Plus petit alone (D-3297), said as what it does
+			// (D-3552).
+			/^C’est trop peu pour l’imprimer\s:\s\d+\sPPP à la taille d’impression\. Plus petit la rend plus nette\.$/
 		);
 		await expect(
 			editor.getByText( /^Ligne pleine\s:\sla ligne de coupe/ )
@@ -115,7 +108,7 @@ test.describe( 'The builder in French', () => {
 			state: 'attached',
 		} );
 		// Held past the store's 10 s, then let go.
-		await page.route( /cbuild\/v1\/kits\/\d+\/state/, async ( route ) => {
+		await page.route( STATE, async ( route ) => {
 			await new Promise( ( done ) => setTimeout( done, 12000 ) );
 			await route.continue().catch( () => undefined );
 		} );
@@ -265,32 +258,12 @@ test.describe( 'The builder in French', () => {
 		page,
 		context,
 		javaScriptEnabled,
-		baseURL,
-	} ) => {
+	}, info ) => {
 		test.skip( ! javaScriptEnabled, 'The 3D view is the store’s.' );
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_scene',
-				value: 'fixture',
-				url: baseURL ?? fixture().three.page,
-			},
-		] );
-		await page.addInitScript( () => {
-			const made = HTMLCanvasElement.prototype.getContext;
-			HTMLCanvasElement.prototype.getContext = function (
-				this: HTMLCanvasElement,
-				kind: string,
-				...rest: unknown[]
-			) {
-				return kind.startsWith( 'webgl' )
-					? null
-					: ( made as ( ...a: unknown[] ) => unknown ).call(
-							this,
-							kind,
-							...rest
-						);
-			} as typeof made;
-		} );
+		// The view gives up on a page with no WebGL, as this test makes it, and says so (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(webgl\)/ );
+		await withLook( context, { scene: 'fixture' } );
+		await withoutWebGL( page );
 		const url = new URL( fixture().three.page );
 		url.searchParams.set(
 			'cbuild[deck]',
@@ -320,19 +293,7 @@ test.describe( 'The builder in French', () => {
 	} ) => {
 		test.skip( ! javaScriptEnabled, 'See it at real size is the store’s.' );
 		await immersive( page );
-		const url = new URL( fixture().three.page );
-		for ( const [ slot, sku ] of [
-			[ 'deck', 'builder-test-deck-8-0' ],
-			[ 'trucks', 'builder-test-trucks-139' ],
-			[ 'wheels', 'builder-test-wheels-52' ],
-		] as const ) {
-			url.searchParams.set(
-				`cbuild[${ slot }]`,
-				String( fixture().parts[ sku ] )
-			);
-		}
-		url.searchParams.set( 'cbuild[step]', 'wheels' );
-		await page.goto( url.toString() );
+		await page.goto( threeKitAtWheels() );
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here.'

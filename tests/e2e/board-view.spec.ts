@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { axe } from './support/axe';
-import { expect, test, Page } from './support/test';
+import { expect, expectedWarnings, test, Page } from './support/test';
+import { build, fixture, withoutWebGL } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
+import { shiftsOf, movedSaid, recordShifts, twoFrames } from './support/shifts';
 
 /**
  * Board view (1.5.0, #156, D-690): the kit's 2D picture, 3D view or both. The 3D view's kit is the 3D test kit's parts
@@ -14,42 +14,9 @@ import { drawsWebGL } from './support/webgl';
  * run, so what moved as the view opened is read whatever the engine's timing.
  */
 
-interface Fixture {
-	page: string;
-	parts: Record< string, number >;
-	three: { page: string; first: string };
-}
-
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
-
 /**
- * A page's address with a build on the wheels step: a deck, trucks and wheels picked, so the scene has each part.
- *
- * @param page The page's address.
- */
-const build = ( page: string ): string => {
-	const url = new URL( page );
-	const { parts } = fixture();
-	for ( const [ slot, sku ] of [
-		[ 'deck', 'builder-test-deck-8-0' ],
-		[ 'trucks', 'builder-test-trucks-139' ],
-		[ 'wheels', 'builder-test-wheels-52' ],
-	] as const ) {
-		url.searchParams.set( `cbuild[${ slot }]`, String( parts[ sku ] ) );
-	}
-	url.searchParams.set( 'cbuild[step]', 'wheels' );
-	return url.toString();
-};
-
-/**
- * Hold the page's idle callbacks until `cbuildIdle()` runs them, and count the layout shifts where the engine reports
- * them (Chromium), so a test reads the page before the view opens and what moved as it did.
+ * Hold the page's idle callbacks until `cbuildIdle()` runs them, and record the layout shifts where the engine reports
+ * them (Chromium, support/shifts.ts), so a test reads the page before the view opens and what moved as it did.
  *
  * @param page The page.
  */
@@ -57,30 +24,20 @@ async function holding( page: Page ) {
 	await page.addInitScript( () => {
 		const held: Array< () => void > = [];
 		const win = window as Window & {
-			cbuildIdle?: () => void;
-			cbuildShifts?: Array< { at: number; value: number } >;
+			cbuildIdle?: () => number;
 		};
 		win.requestIdleCallback = ( ( go: () => void ) => {
 			held.push( go );
 			return held.length;
 		} ) as typeof window.requestIdleCallback;
-		win.cbuildIdle = () => held.splice( 0 ).forEach( ( go ) => go() );
-		win.cbuildShifts = [];
-		if (
-			PerformanceObserver.supportedEntryTypes?.includes( 'layout-shift' )
-		) {
-			new PerformanceObserver( ( list ) => {
-				for ( const entry of list.getEntries() as Array<
-					PerformanceEntry & { value: number }
-				> ) {
-					win.cbuildShifts!.push( {
-						at: entry.startTime,
-						value: entry.value,
-					} );
-				}
-			} ).observe( { type: 'layout-shift', buffered: true } );
-		}
+		// How many it ran, so a test reads whether anything waited on the page's idle time (D-3592).
+		win.cbuildIdle = () => {
+			const ran = held.splice( 0 );
+			ran.forEach( ( go ) => go() );
+			return ran.length;
+		};
 	} );
+	await page.addInitScript( recordShifts, [ '.cbuild' ] );
 }
 
 /**
@@ -158,17 +115,23 @@ test.describe( 'Board view (1.5.0)', () => {
 		).toBeVisible();
 		// No View in 2D, and no board turn beside the view's own Top and Underside.
 		await expect( page.locator( '.cbuild-picture__sides' ) ).toBeHidden();
-		await page.waitForTimeout( 500 );
-		expect( await boxes( page ) ).toEqual( before );
-		const shifts = await page.evaluate(
-			() =>
-				(
-					window as Window & {
-						cbuildShifts?: Array< { at: number; value: number } >;
-					}
-				 ).cbuildShifts ?? []
-		);
-		expect( shifts.filter( ( shift ) => shift.at >= at ) ).toEqual( [] );
+		// Once the page's boxes stop moving from one drawn frame to the next, not after half a second (D-3592).
+		await expect
+			.poll(
+				async () => {
+					const now = await boxes( page );
+					await twoFrames( page );
+					return now;
+				},
+				{ message: 'the boxes as they settle' }
+			)
+			.toEqual( before );
+		// Every shift as it opened, one within 500 ms of an input too: the view opens on an idle callback, not a press.
+		const moved = await shiftsOf( page, { since: at, withInput: true } );
+		expect(
+			moved.map( ( shift ) => shift.value ),
+			movedSaid( moved )
+		).toEqual( [] );
 		// Nothing scrolled as it opened.
 		expect( await page.evaluate( () => window.scrollY ) ).toBe( 0 );
 		// As 3d.spec's open view is checked: on a phone the open view is taller than the screen, so its controls are
@@ -184,7 +147,9 @@ test.describe( 'Board view (1.5.0)', () => {
 
 	test( 'the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The suite's net lets the lost context's warning through (D-3430); this test holds it to once.
+		expectedWarnings( info, /The 3D view stopped \(lost\)/ );
 		const stopped: string[] = [];
 		page.on( 'console', ( message ) => {
 			if ( message.text().startsWith( 'The 3D view stopped' ) ) {
@@ -244,23 +209,10 @@ test.describe( 'Board view (1.5.0)', () => {
 
 	test( 'the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on', async ( {
 		page,
-	} ) => {
-		await page.addInitScript( () => {
-			const made = HTMLCanvasElement.prototype.getContext;
-			HTMLCanvasElement.prototype.getContext = function (
-				this: HTMLCanvasElement,
-				kind: string,
-				...rest: unknown[]
-			) {
-				return kind.startsWith( 'webgl' )
-					? null
-					: ( made as ( ...a: unknown[] ) => unknown ).call(
-							this,
-							kind,
-							...rest
-						);
-			} as typeof made;
-		} );
+	}, info ) => {
+		// The suite's net holds the warning to have come (D-3430).
+		expectedWarnings( info, /The 3D view stopped \(webgl\)\./ );
+		await withoutWebGL( page );
 		await page.goto( build( fixture().three.first ) );
 		await expect( page.locator( '.cbuild-3d__failed' ) ).toHaveText(
 			"The 3D view can't be shown here, so the board is drawn flat."
@@ -298,10 +250,18 @@ test.describe( 'Board view (1.5.0)', () => {
 	} ) => {
 		await holding( page );
 		await page.goto( build( fixture().three.page ) );
-		await page.evaluate( () =>
-			( window as Window & { cbuildIdle?: () => void } ).cbuildIdle?.()
-		);
-		await page.waitForTimeout( 500 );
+		// The builder ready, its first view shown: had it asked to open the 3D view once idle, it would have asked by
+		// now. Nothing waits on the idle time, which is the answer, not a span after it (T-8, D-3592).
+		await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount( 1 );
+		expect(
+			await page.evaluate(
+				() =>
+					(
+						window as Window & { cbuildIdle?: () => number }
+					 ).cbuildIdle?.() ?? -1
+			),
+			'nothing asked to open the view once the page is idle'
+		).toBe( 0 );
 		await expect(
 			page.getByRole( 'button', { name: 'View in 3D' } )
 		).toBeVisible();

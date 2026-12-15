@@ -9,16 +9,16 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Hooks;
 
-use CreativeBranding\SkateboardBuilder\Support\PrivatePostType;
 use Closure;
+use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
-use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\SignInGraphics;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\PrivatePostType;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -54,29 +54,40 @@ final class GraphicHooks implements Hookable {
 		add_action( 'init', array( $this, 'registerType' ), 10, 0 );
 		add_action( GraphicJobs::PURGE, array( $this, 'purge' ), 10, 1 );
 		add_action( 'before_delete_post', array( $this, 'deleted' ), 10, 2 );
-		$sign_in = $this->signIn;
-		if ( null !== $sign_in ) {
+		if ( null !== $this->signIn ) {
 			// wp-includes/user.php:138 (WordPress 7.2): the request that signs in, before WooCommerce moves the session
 			// on the next. One another site sent carries nothing (the release audit's SEC-2, D-2831).
-			add_action(
-				'wp_login',
-				static function () use ( $sign_in ): void {
-					$sign_in()->signedIn( SameOrigin::is() );
-				},
-				10,
-				0
-			);
+			add_action( 'wp_login', array( $this, 'signedIn' ), 10, 0 );
 			// includes/class-wc-session-handler.php:254 (WooCommerce 11.3.1, since 8.8.0): a guest's session moved to the
 			// account they signed in to, on the first request that finds them signed in (#296, D-2739).
-			add_action(
-				'woocommerce_guest_session_to_user_id',
-				static function ( mixed $guest, mixed $user = '' ) use ( $sign_in ): void {
-					unset( $guest );
-					$sign_in()->carry( Cast::int( $user ) );
-				},
-				10,
-				2
-			);
+			add_action( 'woocommerce_guest_session_to_user_id', array( $this, 'carried' ), 10, 2 );
+		}
+	}
+
+	/**
+	 * A visitor signed in: their graphics go with them, unless the request came from another site. A named callback,
+	 * not a closure (the 1.11.0 audit's NF-6, D-3645).
+	 *
+	 * @since 1.11.0
+	 */
+	public function signedIn(): void {
+		if ( null !== $this->signIn ) {
+			( $this->signIn )()->signedIn( SameOrigin::is() );
+		}
+	}
+
+	/**
+	 * A guest's session moved to the account they signed in to.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $guest The guest's session key, not read.
+	 * @param mixed $user  The account's ID.
+	 */
+	public function carried( mixed $guest, mixed $user = '' ): void {
+		unset( $guest );
+		if ( null !== $this->signIn ) {
+			( $this->signIn )()->carry( Cast::int( $user ) );
 		}
 	}
 

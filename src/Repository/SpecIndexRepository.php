@@ -35,6 +35,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SpecIndexRepository implements SpecIndex {
 
 	/**
+	 * The reindex's walk: the next parts with rows, by ID.
+	 */
+	private const string AFTER = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
+
+	/**
+	 * The write's head: every column the table has. The two source columns, unused from 1.7.0 (D-1344), were dropped
+	 * by 1.8.0's schema 5.
+	 */
+	private const string REPLACE = 'REPLACE INTO %i (part_id, spec, number, text, indexed_at) VALUES ';
+
+	/**
 	 * What `specsOf()` read in this request, by the parts asked for. The cart asks for a build's parts once for its
 	 * prices and again for each line's picture (D-202), so an answer is kept until this index is written.
 	 *
@@ -139,17 +150,6 @@ final class SpecIndexRepository implements SpecIndex {
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is the constant below, a literal with placeholders.
 		return self::ids( $wpdb->get_col( $wpdb->prepare( self::AFTER, Tables::specs(), $after, $limit ) ) );
 	}
-
-	/**
-	 * The reindex's walk: the next parts with rows, by ID.
-	 */
-	private const string AFTER = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
-
-	/**
-	 * The write's head: every column the table has. The two source columns, unused from 1.7.0 (D-1344), were dropped
-	 * by 1.8.0's schema 5.
-	 */
-	private const string REPLACE = 'REPLACE INTO %i (part_id, spec, number, text, indexed_at) VALUES ';
 
 	/**
 	 * What a query returned, as rows.

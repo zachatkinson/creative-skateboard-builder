@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 use CreativeBranding\SkateboardBuilder\Adapter\Products;
 use CreativeBranding\SkateboardBuilder\Adapter\WooPartLooks;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
-use CreativeBranding\SkateboardBuilder\Port\PriceContext;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePriceContext;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
@@ -25,18 +25,8 @@ use PHPUnit\Framework\TestCase;
 final class WooPartLooksTest extends TestCase {
 
 	public function test_each_copy_reads_its_own_price_context_and_leaves_the_looks_it_came_from_as_they_were(): void {
-		$context = static fn( string $key ): PriceContext => new class( $key ) implements PriceContext {
-			public int $asked = 0;
-
-			public function __construct( private string $key ) {}
-
-			public function key(): string {
-				++$this->asked;
-				return $this->key;
-			}
-		};
-		$retail    = $context( 'retail' );
-		$wholesale = $context( 'wholesale' );
+		$retail    = new FakePriceContext( 'retail' );
+		$wholesale = new FakePriceContext( 'wholesale' );
 		$looks     = ( new WooPartLooks( new Products(), $this->createStub( ProductMeta::class ), $this->createStub( PartFacts::class ) ) )->withPrices( $retail );
 		$trade     = $looks->withPrices( $wholesale );
 

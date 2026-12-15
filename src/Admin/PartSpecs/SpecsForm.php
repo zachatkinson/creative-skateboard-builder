@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,16 +36,14 @@ final class SpecsForm {
 	 * width and length (the admin styling research's Should 6, D-1066).
 	 *
 	 * @since 1.7.0 In 1.6.0, a constant of the panel's layout class.
-	 *
-	 * @var list<array{string, string}>
 	 */
 	public const array PAIRS = array(
-		array( 'deck_width', 'deck_length' ),
-		array( 'nose_length', 'tail_length' ),
-		array( 'deck_min', 'deck_max' ),
-		array( 'truck_height', 'height_class' ),
-		array( 'wheel_diameter', 'wheel_width' ),
-		array( 'grip_width', 'grip_length' ),
+		array( SpecKey::DeckWidth->value, SpecKey::DeckLength->value ),
+		array( SpecKey::NoseLength->value, SpecKey::TailLength->value ),
+		array( SpecKey::DeckMin->value, SpecKey::DeckMax->value ),
+		array( SpecKey::TruckHeight->value, SpecKey::HeightClass->value ),
+		array( SpecKey::WheelDiameter->value, SpecKey::WheelWidth->value ),
+		array( SpecKey::GripWidth->value, SpecKey::GripLength->value ),
 	);
 
 	/**
@@ -55,7 +54,6 @@ final class SpecsForm {
 	 * @param PanelLookups $part What the panel looks up for the parts it draws.
 	 */
 	public function __construct( private PanelLookups $part ) {}
-
 
 	/**
 	 * The specs' form, or null where the panel draws none of its fields. Where no slot says what kind of part it is,

@@ -11,10 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Picture;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
-
 use function hash;
-use function intdiv;
 use function implode;
+use function intdiv;
 use function min;
 use function substr;
 

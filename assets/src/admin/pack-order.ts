@@ -107,7 +107,7 @@ function move(
 	// Its Move up, then its Move down, as drawn: the one pressed first.
 	const buttons = Array.from(
 		list.querySelectorAll< HTMLButtonElement >(
-			`button[data-cbuild-wheel="${ wheel.value }"]`
+			`button[data-cbuild-wheel="${ CSS.escape( wheel.value ) }"]`
 		)
 	);
 	for ( const button of up ? buttons : buttons.reverse() ) {

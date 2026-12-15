@@ -29,15 +29,8 @@ final class CartLinesTest extends CartTestCase {
 	 * @param int $quantity How many.
 	 */
 	private function added( int $quantity = 1 ): string {
-		$before   = array_keys( WC()->cart->get_cart() );
-		$response = $this->store(
-			array(
-				'id'       => $this->kit,
-				'quantity' => $quantity,
-				'cbuild'   => array( 'picks' => $this->picks() ),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$before = array_keys( WC()->cart->get_cart() );
+		$this->addBuild( array(), $quantity );
 		foreach ( WC()->cart->get_cart() as $key => $item ) {
 			if ( isset( $item[ Options::CART_BUILD ] ) && ! in_array( $key, $before, true ) ) {
 				return $key;
@@ -286,18 +279,7 @@ final class CartLinesTest extends CartTestCase {
 		$key = $this->added();
 
 		// The deck's spec changes after the build is in the cart: it is now too wide for the trucks.
-		$deck = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data(
-			Options::META_SPECS,
-			array(
-				'deck_width'   => '9.5000',
-				'deck_length'  => '32.0000',
-				'hole_pattern' => 'new_school',
-			)
-		);
-		$deck->save();
-		// The job a save queues, run.
-		$this->service( SpecIndexer::class )->index( $deck->get_id() );
+		$this->deckTooWide();
 		$this->stock( 'grip', 0 );
 
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
@@ -439,17 +421,7 @@ final class CartLinesTest extends CartTestCase {
 	 */
 	public function test_a_part_that_no_longer_fits_after_the_build_was_carted_is_named_by_both_carts(): void {
 		$this->added();
-		$deck = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data(
-			Options::META_SPECS,
-			array(
-				'deck_width'   => '9.5000',
-				'deck_length'  => '32.0000',
-				'hole_pattern' => 'new_school',
-			)
-		);
-		$deck->save();
-		$this->service( SpecIndexer::class )->index( $deck->get_id() );
+		$this->deckTooWide();
 		$named = array(
 			'Deck: Deck does not fit the rest of the build. Choose another part, or change the parts it does not fit.',
 			'Trucks: Trucks does not fit the rest of the build. Choose another part, or change the parts it does not fit.',
@@ -493,5 +465,23 @@ final class CartLinesTest extends CartTestCase {
 		$this->added();
 		self::assertGreaterThan( 0, $one, 'one build, re-checked' );
 		self::assertSame( 3 * $one, $asked(), 'three builds, each re-checked as often as one alone' );
+	}
+
+	/**
+	 * The deck's spec changes after the build is in the cart: it is now too wide for the trucks. The job a save
+	 * queues, run.
+	 */
+	private function deckTooWide(): void {
+		$deck = wc_get_product( $this->parts['deck'] );
+		$deck->update_meta_data(
+			Options::META_SPECS,
+			array(
+				'deck_width'   => '9.5000',
+				'deck_length'  => '32.0000',
+				'hole_pattern' => 'new_school',
+			)
+		);
+		$deck->save();
+		$this->service( SpecIndexer::class )->index( $deck->get_id() );
 	}
 }

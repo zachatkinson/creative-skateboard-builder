@@ -33,11 +33,21 @@ trait PlacesGraphics {
 	 * @param bool $on Whether it is on.
 	 */
 	protected function offer( bool $on ): void {
+		$this->setting( 'own_graphic', $on );
+	}
+
+	/**
+	 * Write one of the kit's settings, keeping the rest.
+	 *
+	 * @param string $key   The setting.
+	 * @param mixed  $value Its value.
+	 */
+	protected function setting( string $key, mixed $value ): void {
 		$kit = wc_get_product( $this->kit );
 		self::assertNotFalse( $kit );
-		$settings                = json_decode( (string) $kit->get_meta( Options::META_KIT_SETTINGS ), true );
-		$settings                = is_array( $settings ) ? $settings : array( 'schema_version' => 1 );
-		$settings['own_graphic'] = $on;
+		$settings         = json_decode( (string) $kit->get_meta( Options::META_KIT_SETTINGS ), true );
+		$settings         = is_array( $settings ) ? $settings : array( 'schema_version' => 1 );
+		$settings[ $key ] = $value;
 		$kit->update_meta_data( Options::META_KIT_SETTINGS, (string) wp_json_encode( $settings ) );
 		$kit->save();
 	}
@@ -81,13 +91,23 @@ trait PlacesGraphics {
 	 * @param string $token   The graphic's token.
 	 */
 	protected function visitorWith( string $visitor, string $token ): void {
+		$this->visitorOnTheKit( $visitor );
+		$this->graphic( $token, GraphicOwner::session( $visitor )->key, 2550, 9600 );
+	}
+
+	/**
+	 * A visitor signed out, with a session of their own and nothing placed yet, on the kit offering a graphic and its
+	 * deck taking one (D-3513).
+	 *
+	 * @param string $visitor The visitor's session token.
+	 */
+	protected function visitorOnTheKit( string $visitor ): void {
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
 		wp_set_current_user( 0 );
 		WC()->session->set( GraphicKeys::SESSION, $visitor );
 		WC()->session->set( GraphicKeys::PLACED, null );
 		$this->offer( true );
 		$this->takes( $this->parts['deck'] );
-		$this->graphic( $token, GraphicOwner::session( $visitor )->key, 2550, 9600 );
 	}
 
 	/**
@@ -101,4 +121,5 @@ trait PlacesGraphics {
 	protected function graphic( string $token, string $owner, int $width, int $height ): void {
 		$this->service( GraphicStore::class )->add( new Graphic( $token, $owner, GraphicType::Png, $width, $height, 1000, new DateTimeImmutable( '2026-12-06 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );
 	}
+
 }

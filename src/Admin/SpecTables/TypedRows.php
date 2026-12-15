@@ -31,7 +31,7 @@ final class TypedRows {
 	/**
 	 * The blank rows the form shows after a chart's own, for sizes to add with no script.
 	 */
-	public const BLANK = 3;
+	public const int BLANK = 3;
 
 	/**
 	 * A chart's rows, each figure as a person types it, and blank ones after.

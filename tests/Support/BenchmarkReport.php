@@ -10,7 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 /**
- * A benchmark's line for docs/BENCHMARK.md and its 95th percentile, once (ALL-L-7, D-2958).
+ * A benchmark's line for docs/BENCHMARK.md, its 95th percentile, its median and the limit a budget is held to here,
+ * each once (ALL-L-7, D-2958; the 1.11.0 release audit's ALL-K-2).
  */
 trait BenchmarkReport {
 
@@ -31,5 +32,35 @@ trait BenchmarkReport {
 	private static function p95( array $times ): float {
 		sort( $times );
 		return $times[ (int) ceil( 0.95 * count( $times ) ) - 1 ];
+	}
+
+	/**
+	 * The middle of times in milliseconds: the upper of the two middles where there is an even number.
+	 *
+	 * @param list<float> $times The times.
+	 */
+	private static function median( array $times ): float {
+		sort( $times );
+		return $times[ intdiv( count( $times ), 2 ) ];
+	}
+
+	/**
+	 * The runner timed once beside a request of the series being run, on a shared runner, so the series' limit reads
+	 * the runner as it was while the series ran (D-3527).
+	 */
+	private static function beside(): void {
+		RunnerSpeed::beside();
+	}
+
+	/**
+	 * The time a budget is held to here, with the runner's line said once. Asked right after the series it holds, as
+	 * D-187 times a shared runner again then.
+	 *
+	 * @param float $budget The budget, in milliseconds.
+	 */
+	private static function limit( float $budget ): float {
+		$limit = RunnerSpeed::limit( $budget );
+		self::say( RunnerSpeed::line( $budget ) );
+		return $limit;
 	}
 }

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -54,7 +55,7 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 		// export's column and the import's own-image check) asks no query of its own (the 1.9.0 audit's ALL-A2-2).
 		$images = array_values( array_unique( array_filter( array_column( $owned, 'own' ), static fn( int $image ): bool => $image > 0 ) ) );
 		if ( array() !== $images ) {
-			_prime_post_caches( $images, false, true );
+			Primed::posts( $images, false, true );
 		}
 		return $owned;
 	}
@@ -78,7 +79,7 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 	 * @api Nothing of this release asks it here: the container answers `Port\NamedLayers` with `WooNamedLayers` (the
 	 *      1.10.0 audit's ALL-E5, D-2983). 1.9.0's container answers that port with this class
 	 *      (`tests/Fixtures/previous-release/services.json`), and a request that began on 1.9.0 still does (D-208). It
-	 *      goes in 1.11.0 if 1.10.0's list no longer names it (D-2584).
+	 *      goes in 1.12.0 if 1.10.0's list no longer names it (D-2584).
 	 *
 	 * @param string ...$files Files' names.
 	 * @return array<string, list<int>>

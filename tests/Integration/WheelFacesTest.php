@@ -12,8 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ImageMagick;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use Imagick;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -43,10 +44,7 @@ final class WheelFacesTest extends IntegrationTestCase {
 		imagefilledellipse( $image, 400, 400, $across, $down, (int) imagecolorallocate( $image, 200, 30, 40 ) );
 		imagefilledellipse( $image, 400, 400, intdiv( $across * 6, 10 ), intdiv( $down * 6, 10 ), (int) imagecolorallocate( $image, 60, 60, 60 ) );
 		imagefilledellipse( $image, 400, 400, intdiv( $across, 5 ), intdiv( $down, 5 ), (int) imagecolorallocate( $image, 255, 255, 255 ) );
-		$path = sys_get_temp_dir() . '/cbuild-wheel-' . wp_generate_password( 8, false ) . '.' . $type;
-		'png' === $type ? imagepng( $image, $path ) : imagejpeg( $image, $path, 90 );
-		$photo = (int) self::factory()->attachment->create_upload_object( $path );
-		unlink( $path );
+		$photo = LayerFiles::uploadedImage( $image, 'wheel', $type );
 		$product = new WC_Product_Simple();
 		$product->set_name( 'Wheel ' . wp_generate_password( 4, false ) );
 		$product->set_image_id( $photo );
@@ -137,7 +135,7 @@ final class WheelFacesTest extends IntegrationTestCase {
 		$grey = imagecreatetruecolor( 300, 300 );
 		imagefill( $grey, 0, 0, (int) imagecolorallocate( $grey, 128, 128, 128 ) );
 		imagejpeg( $grey, $read );
-		touch( $read, time() + 60 );
+		touch( $read, $this->now() + 60 );
 		clearstatcache();
 		self::assertArrayHasKey( 'refused', (array) ( new WpWheelFaces() )->of( $part ), 'the file written over is read again: no wheel in it' );
 	}
@@ -233,8 +231,8 @@ final class WheelFacesTest extends IntegrationTestCase {
 		self::assertSame( $photo, $log->lines[0]['context']['attachment'] ?? null );
 		if ( ! wp_using_ext_object_cache() ) {
 			$until = (int) get_option( '_transient_timeout_cbuild_wheel_face_seen_' . $photo );
-			self::assertGreaterThan( time(), $until );
-			self::assertLessThanOrEqual( time() + HOUR_IN_SECONDS, $until, 'for the hour' );
+			self::assertGreaterThan( $this->now(), $until );
+			self::assertLessThanOrEqual( $this->now() + HOUR_IN_SECONDS, $until, 'for the hour' );
 		}
 	}
 
@@ -291,9 +289,7 @@ final class WheelFacesTest extends IntegrationTestCase {
 	}
 
 	public function test_imagick_reads_it_where_gd_does_not(): void {
-		if ( ! class_exists( Imagick::class ) || array() === Imagick::queryFormats( 'JPEG' ) ) {
-			self::markTestSkipped( 'This site\'s Imagick has no JPEG coder (D-191).' );
-		}
+		ImageMagick::required();
 		self::assertRedWheel( ( new WpWheelFaces( array( 'imagick' ) ) )->of( self::wheel() ) );
 	}
 }

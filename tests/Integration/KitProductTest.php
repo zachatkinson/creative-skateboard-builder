@@ -18,8 +18,8 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 
 /**
  * A kit is a product of the type `cbuild_kit` (spec: Data model). It is virtual, cannot be bought outside the
- * builder, keeps its fee out of WooCommerce's price fields, and holds four documents as product meta, read and
- * written through the product's own CRUD (roadmap, milestone 4: "The kit: saves and loads through CRUD").
+ * builder, keeps its fee out of WooCommerce's price fields, and holds its documents as product meta (`Options::kitDocuments()`), read
+ * and written through the product's own CRUD (roadmap, milestone 4: "The kit: saves and loads through CRUD").
  */
 final class KitProductTest extends IntegrationTestCase {
 
@@ -127,10 +127,11 @@ final class KitProductTest extends IntegrationTestCase {
 			),
 			$read->documents()
 		);
-		self::assertNull( $read->document( '_price' ), 'only the kit\'s own four keys are documents' );
+		self::assertNull( $read->document( '_price' ), 'only the kit\'s own keys are documents (the 1.10.0 audit\'s ALL-P-11, D-3278)' );
+		self::assertSame( Options::kitDocuments(), array_keys( $read->documents() ), 'its seven' );
 	}
 
-	public function test_only_the_kits_four_keys_take_a_document(): void {
+	public function test_only_the_kits_own_keys_take_a_document(): void {
 		$kit = self::kit();
 		StoredDocuments::write( $kit, '_price', array( 'schema_version' => 1 ) );
 		StoredDocuments::write( $kit, Options::META_SPECS, array( 'deck_width' => '8.2500' ) );

@@ -11,15 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * The tab's five cards (the graphics' since 1.9.0, D-2396), each described once: its title, what the page says under
- * it, and the terms it holds in their order. The page's sections and the admin kit's cards are both drawn from it (the
- * 1.6.0 cohesion review's §1.3, D-1181).
+ * The tab's seven cards (the graphics' since 1.9.0, D-2396, the kits' features and printing since 1.10.0), each
+ * described once: its title, what the page says under it, and the terms it holds in their order. The page's sections
+ * and the admin kit's cards are both drawn from it (the 1.6.0 cohesion review's §1.3, D-1181).
  *
  * @since 1.7.0
  */
@@ -30,29 +31,28 @@ final class Cards {
 	 *
 	 * @since 1.7.0
 	 */
-	public const SPECS = 'specs';
+	public const string SPECS = 'specs';
 
 	/**
 	 * Builds: what every build is sold on.
 	 *
 	 * @since 1.7.0
 	 */
-	public const PRICING = 'pricing';
+	public const string PRICING = 'pricing';
 
 	/**
 	 * New kits: what a new kit's assembly starts from.
 	 *
 	 * @since 1.7.0
 	 */
-	public const KITS = 'kits';
+	public const string KITS = 'kits';
 
 	/**
 	 * Advanced: visitor requests.
 	 *
 	 * @since 1.7.0
 	 */
-	public const REQUESTS = 'requests';
-
+	public const string REQUESTS = 'requests';
 
 	/**
 	 * Each card, by its key, in the order the tab draws them.
@@ -71,7 +71,7 @@ final class Cards {
 			self::PRICING           => array(
 				'title' => __( 'Builds', 'creative-skateboard-builder' ),
 				'desc'  => __( 'What every build is sold on, and the order each step lists its parts in.', 'creative-skateboard-builder' ),
-				'terms' => array( 'discount', 'coupons', 'recommended' ),
+				'terms' => array( SettingsFields::DISCOUNT, SettingsFields::COUPONS, SettingsFields::RECOMMENDED ),
 			),
 			self::KITS              => array(
 				'title' => __( 'New kits', 'creative-skateboard-builder' ),
@@ -80,7 +80,7 @@ final class Cards {
 			),
 			SwitchTermFields::CARD  => array(
 				'title' => __( 'Kit features', 'creative-skateboard-builder' ),
-				'desc'  => __( 'What each kit shows where its Build tab says Shop default. A new kit starts on these. A kit that sets a feature of its own keeps it.', 'creative-skateboard-builder' ),
+				'desc'  => __( 'The default for each kit feature that its Build tab sets to Shop default. A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards.', 'creative-skateboard-builder' ),
 				'terms' => SwitchTermFields::names(),
 			),
 			GraphicTermFields::CARD => array(
@@ -96,7 +96,7 @@ final class Cards {
 			self::REQUESTS          => array(
 				'title' => __( 'Advanced: visitor requests', 'creative-skateboard-builder' ),
 				'desc'  => __( 'The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
-				'terms' => array( 'rate', 'header' ),
+				'terms' => array( SettingsFields::RATE, SettingsFields::HEADER ),
 			),
 		);
 	}

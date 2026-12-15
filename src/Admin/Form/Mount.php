@@ -103,9 +103,9 @@ final class Mount {
 		}
 		$count = count( $refused );
 		$lead  = sprintf(
-			/* translators: %d: how many fields were refused. */
-			_n( '%d field needs a change before the form can be saved.', '%d fields need a change before the form can be saved.', $count, 'creative-skateboard-builder' ),
-			$count
+			/* translators: %s: how many fields were refused. */
+			_n( '%s field needs a change before the form can be saved.', '%s fields need a change before the form can be saved.', $count, 'creative-skateboard-builder' ),
+			number_format_i18n( $count )
 		);
 		return wp_get_admin_notice(
 			'<p>' . esc_html( $lead ) . '</p><ul>' . $items . '</ul>',

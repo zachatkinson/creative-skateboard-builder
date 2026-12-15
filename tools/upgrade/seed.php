@@ -7,7 +7,7 @@
  * upgrade.sh runs. `placed` places a build through the old release's own cart, from 0.5.0 (S14-8).
  * `bolts` gives a 3D kit's hardware a photo of brass bolts and asks for its state, from 1.8.0, and `bolts-read` asks
  * again after the update (#259); `wheel` and `wheel-read` do the same with a 3D kit's wheels and a pale wheel's photo,
- * from 1.5.0 (#266); `graphic` and `graphic-read` a graphic 1.9.0 recorded, from 1.9.0 (D-2700). `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
+ * from 1.5.0 (#266); `graphic` and `graphic-read` a graphic 1.9.0 recorded, from 1.9.0 (D-2700); `graphic-kept` and `graphic-kept-read` a graphic placed, saved and ordered, and `least-dpi` and `least-dpi-read` 1.11.0's floor under the old release, from 1.10.0 (SR-2, D-3608). `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -17,6 +17,56 @@ declare( strict_types=1 );
 // phpcs:ignoreFile -- a test tool outside the plugin, run by WP-CLI.
 
 $cbuild_args = $args ?? array();
+
+if ( ! function_exists( 'cbuild_seed_photo' ) ) {
+	/**
+	 * Gives one part of the first preset of the first kit with the 3D view on a photo from tests/Fixtures/photos/, as
+	 * the plugin samples it, keeping the part's own image ID in `_upgrade_<name>_had` for `clean`. `bolts` and `wheel`
+	 * each run it (the 1.11.0 audit's ALL-I-12, D-3368).
+	 *
+	 * @param object $kits    The release's kits.
+	 * @param string $role    The part's role in a preset's picks.
+	 * @param string $fixture The photo's fixture, without `.rgba.b64`.
+	 * @param string $name    The name the upload and its meta key take.
+	 * @return array{0: int, 1: WC_Product, 2: object}|string The kit's ID, the part and the preset, or `none`, or why
+	 *                                                         the upload was refused.
+	 */
+	function cbuild_seed_photo( object $kits, string $role, string $fixture, string $name ) {
+		foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
+			$kit = $kits->kit( (int) $id );
+			if ( null === $kit || ! $kit->settings->view3d ) {
+				continue;
+			}
+			foreach ( $kit->presets as $preset ) {
+				$part = wc_get_product( (int) ( $preset->picks[ $role ] ?? 0 ) );
+				if ( ! $part instanceof WC_Product ) {
+					continue;
+				}
+				$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/tests/Fixtures/photos/' . $fixture . '.rgba.b64' ), true );
+				$image = imagecreatetruecolor( 64, 64 );
+				imagealphablending( $image, false );
+				imagesavealpha( $image, true );
+				foreach ( str_split( (string) $bytes, 4 ) as $at => $pixel ) {
+					imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) ) );
+				}
+				ob_start();
+				imagepng( $image );
+				$upload = wp_upload_bits( 'cbuild-upgrade-' . $name . '.png', null, (string) ob_get_clean() );
+				if ( ! empty( $upload['error'] ) ) {
+					return 'refused ' . $upload['error'];
+				}
+				require_once ABSPATH . 'wp-admin/includes/image.php';
+				$attachment = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'cbuild-upgrade-' . $name, 'post_status' => 'inherit' ), $upload['file'] );
+				wp_update_attachment_metadata( $attachment, wp_generate_attachment_metadata( $attachment, $upload['file'] ) );
+				$part->update_meta_data( '_upgrade_' . $name . '_had', (string) $part->get_image_id() );
+				$part->set_image_id( $attachment );
+				$part->save();
+				return array( (int) $id, $part, $preset );
+			}
+		}
+		return 'none';
+	}
+}
 if ( 'read' === ( $cbuild_args[0] ?? '' ) ) {
 	$order = wc_get_order( (int) ( $cbuild_args[1] ?? 0 ) );
 	if ( ! $order instanceof WC_Order ) {
@@ -274,41 +324,13 @@ if ( 'bolts' === ( $cbuild_args[0] ?? '' ) || 'bolts-read' === ( $cbuild_args[0]
 		echo "bolts:none\n";
 		return;
 	}
-	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
-		$kit = $kits->kit( (int) $id );
-		if ( null === $kit || ! $kit->settings->view3d ) {
-			continue;
-		}
-		foreach ( $kit->presets as $preset ) {
-			$hardware = wc_get_product( (int) ( $preset->picks['hardware'] ?? 0 ) );
-			if ( ! $hardware instanceof WC_Product ) {
-				continue;
-			}
-			$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/tests/Fixtures/photos/hardware-brass.rgba.b64' ), true );
-			$image = imagecreatetruecolor( 64, 64 );
-			imagealphablending( $image, false );
-			imagesavealpha( $image, true );
-			foreach ( str_split( (string) $bytes, 4 ) as $at => $pixel ) {
-				imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) ) );
-			}
-			ob_start();
-			imagepng( $image );
-			$upload = wp_upload_bits( 'cbuild-upgrade-bolts.png', null, (string) ob_get_clean() );
-			if ( ! empty( $upload['error'] ) ) {
-				echo "bolts:refused {$upload['error']}\n";
-				return;
-			}
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-			$attachment = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'cbuild-upgrade-bolts', 'post_status' => 'inherit' ), $upload['file'] );
-			wp_update_attachment_metadata( $attachment, wp_generate_attachment_metadata( $attachment, $upload['file'] ) );
-			$hardware->update_meta_data( '_upgrade_bolts_had', (string) $hardware->get_image_id() );
-			$hardware->set_image_id( $attachment );
-			$hardware->save();
-			echo 'bolts:' . $id . ' ' . $hardware->get_id() . ' ' . $colour( (int) $id, $preset->picks ) . "\n";
-			return;
-		}
+	$found = cbuild_seed_photo( $kits, 'hardware', 'hardware-brass', 'bolts' );
+	if ( is_string( $found ) ) {
+		echo "bolts:{$found}\n";
+		return;
 	}
-	echo "bolts:none\n";
+	[ $id, $hardware, $preset ] = $found;
+	echo 'bolts:' . $id . ' ' . $hardware->get_id() . ' ' . $colour( $id, $preset->picks ) . "\n";
 	return;
 }
 
@@ -335,23 +357,30 @@ if ( 'graphic' === ( $cbuild_args[0] ?? '' ) || 'graphic-read' === ( $cbuild_arg
 		$token   = bin2hex( random_bytes( 16 ) );
 		$admin   = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 		$graphic = new CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic( $token, 'user:' . (int) ( $admin[0] ?? 1 ), CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType::Png, 40, 30, (int) filesize( $plain ), new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ), 0 );
-		copy( $plain, (string) $files->path( $graphic->fileName() ) );
+		$path    = (string) $files->path( $graphic->fileName() );
+		copy( $plain, $path );
 		$store->add( $graphic );
-		echo is_file( $folder . $token . '.png' ) ? 'graphic:' . $token . "\n" : "graphic:not written by its token\n";
+		// Up to 1.9.0 the file is named by its token; from 1.10.0 by its stem, the token keyed by the site's name key
+		// (D-2807), so the name the old release wrote is what the update must keep (D-3240).
+		$name = basename( $path );
+		echo is_file( $folder . $name ) && str_starts_with( $path, $folder ) ? 'graphic:' . $token . ' ' . $name . "\n" : "graphic:not written in the folder\n";
 		return;
 	}
 	$token   = (string) ( $cbuild_args[1] ?? '' );
+	$name    = (string) ( $cbuild_args[2] ?? $token . '.png' );
 	$graphic = $store->find( $token );
 	if ( null === $graphic ) {
 		echo "graphic-read:no record\n";
 		return;
 	}
 	$said = array();
-	$said[] = $files->found( $graphic->fileName() ) === $folder . $token . '.png' ? 'found by its token' : 'not found by its token';
+	$said[] = $files->found( $graphic->fileName() ) === $folder . $name ? 'found by its name' : 'not found by its name';
 	$key    = CreativeBranding\SkateboardBuilder\Support\GraphicNameKey::current();
 	$stem   = null === $key ? null : CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem::of( $token, $key );
-	// From D-2807 the update makes no key; one is made by the first file stored, so none is here yet, and no new name.
-	$said[] = null === $stem || ! is_file( $folder . $stem . '.png' ) ? 'no new name' : 'renamed';
+	// From D-2807 the update makes no key and renames no file: a 1.9.0 file keeps its token's name, a 1.10.0 file the
+	// stem it was written under, and no copy under another name appears (D-3240).
+	$other  = array_filter( array( $token . '.png', null === $stem ? null : $stem . '.png' ), static fn ( ?string $one ): bool => null !== $one && $one !== $name );
+	$said[] = array() === array_filter( $other, static fn ( string $one ): bool => is_file( $folder . $one ) ) ? 'no new name' : 'renamed';
 	wp_set_current_user( (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 0 ) );
 	$own    = $container->get( CreativeBranding\SkateboardBuilder\Service\OwnGraphics::class );
 	$served = $own->served( $token );
@@ -369,8 +398,102 @@ if ( 'graphic' === ( $cbuild_args[0] ?? '' ) || 'graphic-read' === ( $cbuild_arg
 	$gmt    = gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS );
 	wp_update_post( array( 'ID' => (int) ( $posts[0] ?? 0 ), 'post_date_gmt' => $gmt, 'post_date' => get_date_from_gmt( $gmt ) ) );
 	$container->get( CreativeBranding\SkateboardBuilder\Service\GraphicPurge::class )->run( 0 );
-	$said[] = null === $store->find( $token ) && ! is_file( $folder . $token . '.png' ) ? 'expired' : 'not expired';
+	$said[] = null === $store->find( $token ) && ! is_file( $folder . $name ) ? 'expired' : 'not expired';
 	echo 'graphic-read:' . implode( ', ', $said ) . "\n";
+	return;
+}
+
+// From 1.10.0, a graphic placed, saved and ordered on the old release (the 1.11.0 spec review's SR-2, D-3608; the plan's
+// "npm run upgrade with a placed, saved and ordered graphic", reviews/M21.md): `graphic-kept` records a graphic, keeps
+// it on a saved build of the administrator's, through the old release's own store, and on a deck's order line, through
+// its own `GraphicLine`, each at one placement. It prints `graphic-kept:<token> <uuid> <order> <placement>`, or
+// `graphic-kept:none` before 1.10.0. `graphic-kept-read` reads both back with this release, by its own readers, and
+// says whether each placement is the one written; then deletes the order and the build.
+if ( 'graphic-kept' === ( $cbuild_args[0] ?? '' ) || 'graphic-kept-read' === ( $cbuild_args[0] ?? '' ) ) {
+	$container = CreativeBranding\SkateboardBuilder\Plugin::container();
+	$builds    = $container->get( CreativeBranding\SkateboardBuilder\Port\SavedBuildStore::class );
+	$admin     = (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 1 );
+	if ( 'graphic-kept-read' === $cbuild_args[0] ) {
+		[ , $token, $uuid, $order_id, $at ] = array_pad( $cbuild_args, 5, '' );
+		$said  = array();
+		$build = $builds->find( $admin, $uuid );
+		$said[] = null !== $build && null !== $build->art && $token === $build->art->token && $at === $build->art->at ? 'saved kept' : 'saved moved';
+		$order = wc_get_order( (int) $order_id );
+		$line  = null;
+		foreach ( $order instanceof WC_Order ? $order->get_items() : array() as $item ) {
+			$line = $line ?? CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine::read( $item->get_meta( CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::LINE, true ) );
+		}
+		$said[] = null !== $line && $token === $line->token && $at === $line->placement->written() ? 'ordered kept' : 'ordered moved';
+		if ( $order instanceof WC_Order ) {
+			$order->delete( true );
+		}
+		$builds->delete( $admin, $uuid );
+		echo 'graphic-kept-read:' . implode( ', ', $said ) . "\n";
+		return;
+	}
+	if ( ! class_exists( CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine::class ) || ! class_exists( CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt::class ) ) {
+		echo "graphic-kept:none\n";
+		return;
+	}
+	$kits   = $container->get( CreativeBranding\SkateboardBuilder\Port\Kits::class );
+	$picked = null;
+	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
+		foreach ( $kits->kit( (int) $id )?->presets ?? array() as $preset ) {
+			if ( wc_get_product( (int) ( $preset->picks['deck'] ?? 0 ) ) instanceof WC_Product ) {
+				$picked = array( (int) $id, $preset->picks );
+				break 2;
+			}
+		}
+	}
+	if ( null === $picked ) {
+		echo "graphic-kept:no kit with a deck\n";
+		return;
+	}
+	[ $kit, $picks ] = $picked;
+	$deck  = (int) $picks['deck'];
+	$plain = dirname( __DIR__, 2 ) . '/tests/Fixtures/graphics/plain.png';
+	$token = bin2hex( random_bytes( 16 ) );
+	$graphic = new CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic( $token, 'user:' . $admin, CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType::Png, 40, 30, (int) filesize( $plain ), new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ), 0 );
+	copy( $plain, (string) $container->get( CreativeBranding\SkateboardBuilder\Port\GraphicFiles::class )->path( $graphic->fileName() ) );
+	$container->get( CreativeBranding\SkateboardBuilder\Port\GraphicStore::class )->add( $graphic );
+	// Off the deck's middle and turned, so a placement read back as any other is seen: the deck 8.5 by 32 in.
+	$placement = new CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement( 1500, -2500, 215900, 90 );
+	$at        = $placement->written();
+	$now       = new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) );
+	$uuid      = wp_generate_uuid4();
+	$saved     = $builds->put( new CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild( $uuid, $admin, $kit, array_map( 'intval', $picks ), false, 'Upgrade check', $now, $now, null, new CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt( $token, $at ) ) );
+	$order     = wc_create_order( array( 'customer_id' => $admin ) );
+	$item      = $order->get_item( $order->add_product( wc_get_product( $deck ), 1 ) );
+	$item->add_meta_data( CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::LINE, ( new CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine( $token, $kit, $deck, $placement, 300, 215900, 812800 ) )->toArray(), true );
+	$item->save();
+	$order->calculate_totals();
+	$order->save();
+	echo $saved ? 'graphic-kept:' . $token . ' ' . $uuid . ' ' . $order->get_id() . ' ' . $at . "\n" : "graphic-kept:the build was not saved\n";
+	return;
+}
+
+// From 1.10.0, a rollback (SR-2, D-3608): the old release, running, finds 1.11.0's floor in `cbuild_settings`, as a shop
+// that went back to it after saving the floor would. `least-dpi` writes it beside the old release's print settings and
+// asks the old release's own reader: it prints `least-dpi:kept` where every setting the old release knows reads as it
+// did before, or what changed, or `least-dpi:none` before 1.10.0. `least-dpi-read` asks this release for the floor.
+if ( 'least-dpi' === ( $cbuild_args[0] ?? '' ) || 'least-dpi-read' === ( $cbuild_args[0] ?? '' ) ) {
+	$terms = CreativeBranding\SkateboardBuilder\Port\PrintTerms::class;
+	if ( ! interface_exists( $terms ) ) {
+		echo "least-dpi:none\n";
+		return;
+	}
+	$read = static fn(): array => CreativeBranding\SkateboardBuilder\Plugin::container()->get( $terms )->settings()->values;
+	if ( 'least-dpi-read' === $cbuild_args[0] ) {
+		echo 'least-dpi-read:' . (string) ( $read()['graphic_least_dpi'] ?? 'none' ) . "\n";
+		return;
+	}
+	$before   = $read();
+	$settings = (array) get_option( 'cbuild_settings', array() );
+	update_option( 'cbuild_settings', array_merge( $settings, array( 'graphic_least_dpi' => 150 ) ) );
+	wp_cache_flush();
+	$after = $read();
+	unset( $after['graphic_least_dpi'] );
+	echo $before === $after ? "least-dpi:kept\n" : 'least-dpi:' . wp_json_encode( array( $before, $after ) ) . "\n";
 	return;
 }
 
@@ -399,41 +522,13 @@ if ( 'wheel' === ( $cbuild_args[0] ?? '' ) || 'wheel-read' === ( $cbuild_args[0]
 		echo "wheel:none\n";
 		return;
 	}
-	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
-		$kit = $kits->kit( (int) $id );
-		if ( null === $kit || ! $kit->settings->view3d ) {
-			continue;
-		}
-		foreach ( $kit->presets as $preset ) {
-			$wheels = wc_get_product( (int) ( $preset->picks['wheels'] ?? 0 ) );
-			if ( ! $wheels instanceof WC_Product ) {
-				continue;
-			}
-			$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/tests/Fixtures/photos/wheel-white-53.rgba.b64' ), true );
-			$image = imagecreatetruecolor( 64, 64 );
-			imagealphablending( $image, false );
-			imagesavealpha( $image, true );
-			foreach ( str_split( (string) $bytes, 4 ) as $at => $pixel ) {
-				imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) ) );
-			}
-			ob_start();
-			imagepng( $image );
-			$upload = wp_upload_bits( 'cbuild-upgrade-wheel.png', null, (string) ob_get_clean() );
-			if ( ! empty( $upload['error'] ) ) {
-				echo "wheel:refused {$upload['error']}\n";
-				return;
-			}
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-			$attachment = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'cbuild-upgrade-wheel', 'post_status' => 'inherit' ), $upload['file'] );
-			wp_update_attachment_metadata( $attachment, wp_generate_attachment_metadata( $attachment, $upload['file'] ) );
-			$wheels->update_meta_data( '_upgrade_wheel_had', (string) $wheels->get_image_id() );
-			$wheels->set_image_id( $attachment );
-			$wheels->save();
-			echo 'wheel:' . $id . ' ' . $wheels->get_id() . ' ' . $face( (int) $id, $preset->picks ) . "\n";
-			return;
-		}
+	$found = cbuild_seed_photo( $kits, 'wheels', 'wheel-white-53', 'wheel' );
+	if ( is_string( $found ) ) {
+		echo "wheel:{$found}\n";
+		return;
 	}
-	echo "wheel:none\n";
+	[ $id, $wheels, $preset ] = $found;
+	echo 'wheel:' . $id . ' ' . $wheels->get_id() . ' ' . $face( $id, $preset->picks ) . "\n";
 	return;
 }
 

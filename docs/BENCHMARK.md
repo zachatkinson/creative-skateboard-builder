@@ -44,6 +44,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 - [v1.10.0](#v1100)
   - [Module A's budgets](#module-as-budgets)
   - [What the measures changed](#what-the-measures-changed)
+- [v1.11.0](#v1110)
 
 ## Budgets (spec: Quality bar, Performance)
 
@@ -74,7 +75,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | TBT, the same run | Under 200 ms | `npm run lhci` | Milestone 1 |
 | LCP, CLS and TBT on a build link's review, its deck, trucks and wheels drawn as layers, on Kadence | The same limits; its SEO score is not asserted, as the page says noindex (D-147) | `npm run lhci` | Milestone 7 |
 | LCP, CLS and TBT on a kit that opens in 3D, its 3D script loaded with the page, on Kadence | The same limits (PERF-2, D-2038) | `npm run lhci` | Milestone 18 |
-| A pick's own selected state painted, on a 4× slowed CPU | Within 100 ms on this Mac; in CI, 100 ms scaled by how much slower than this Mac the runner's browser does a fixed piece of work of the pick's kind (14.9 ms here), between 1 and 1.5 times, so at most 150 ms (D-2489) | Playwright (`builder.spec.ts`, `tests/e2e/support/runner-speed.ts`) | Milestone 6 |
+| A pick's own selected state painted, on a 4× slowed CPU | Within 100 ms on this Mac; in CI, 100 ms scaled by how much slower than this Mac the runner's browser does a fixed piece of work of the pick's kind (14.9 ms here), between 1 and 1.5 times, so at most 150 ms (D-2489) | Playwright (`builder-store.spec.ts`, `tests/e2e/support/runner-speed.ts`) | Milestone 6 |
 | Queries the plugin adds to a request with the schema current | 0 | The integration suite (`InstallHooksTest`) | Milestone 1 |
 | Requests for a file of the plugin's on a page without a builder | 0 | Playwright (`smoke.spec.ts`) | Milestone 1 |
 
@@ -278,7 +279,7 @@ The queries the board adds, three a cold request, are the parts' meta read toget
 | A build link's review with its layers drawn, Kadence: LCP, CLS, TBT | 1.97 s, 0.000, 9 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | 0.9 or more |
 | LCP and CLS, Twenty Twenty-Five (D-165) | 2.28 s and 0.012 | LCP 2.5 s; CLS a warning, not held |
-| The largest paint on a phone | The deck's layer (`builder.spec.ts`, The largest paint, D-204) | The deck's layer |
+| The largest paint on a phone | The deck's layer (`builder-deck.spec.ts`, The largest paint, D-204) | The deck's layer |
 | A pick's own selected state painted, 4× slowed CPU | Under 100 ms in Chromium, desktop and phone | 100 ms |
 
 Twenty Twenty-Five's shift measured 0.012 here, against 0.133 for 0.6.0; it stays a warning, not held, until a run shows why it moved; the page's LCP is held on both themes. The build link's review scores 0.61 for SEO, which is not asserted: the page says `noindex` (D-147).
@@ -445,7 +446,7 @@ Each moment answers a press within 200 ms at 4 times slower (INP from Event Timi
 
 ### A press with its answer held back (#118, #121)
 
-The route held back 800 ms after the request, as a slow host answers (Cowork's review of 1.1.0, F20), and the shifts counted (`hadRecentInput` false) for a second after the answer. Chromium only, as the Layout Instability API is. The fixture's builder page at 1280 by 720 (Desktop Chrome) and 412 by 839 (Pixel 7); `builder.spec.ts`, "what an answer 800 ms late moves is no layout shift: a width, a deck, Next and a truck", which now holds the answer back a second and is titled "what an answer a second late moves is no layout shift: a width, a deck, Next and a truck".
+The route held back 800 ms after the request, as a slow host answers (Cowork's review of 1.1.0, F20), and the shifts counted (`hadRecentInput` false) for a second after the answer. Chromium only, as the Layout Instability API is. The fixture's builder page at 1280 by 720 (Desktop Chrome) and 412 by 839 (Pixel 7); `builder-late.spec.ts`, "what an answer 800 ms late moves is no layout shift: a width, a deck, Next and a truck", which now holds the answer back a second and is titled "what an answer a second late moves is no layout shift: a width, a deck, Next and a truck".
 
 | Press | Desktop, 1.1.0 | Desktop, 1.2.0 | Phone, 1.1.0 | Phone, 1.2.0 | Held to |
 | --- | --- | --- | --- | --- | --- |
@@ -480,7 +481,7 @@ The "before" run's own shape was over its budget too, at 82.4 ms: the machine wa
 
 M14's audit, F12, asked that the query count and the benchmark be run with the kit's 3D view on, since an answer to a build with a deck then also measures the board's scene and looks up its textures (D-470, D-475). Since v1.3.0:
 
-- **The query count.** `StateRouteTest::test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has` runs twice, with the data sets "3D view off" and "3D view on", and with it on asserts that the step's answer and the review's carry a scene.
+- **The query count.** `StateRouteQueriesTest::test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has` runs twice, with the data sets "3D view off" and "3D view on", and with it on asserts that the step's answer and the review's carry a scene.
 - **The benchmark.** `StateRouteBenchmarkTest` makes a second kit, "Complete in 3D", the same slots and ready builds with `view_3d` true, as a kit saved from 1.4.0 has it (D-476), and times a sixth shape on it, a move with the 3D view on, cold and warm. It first asserts that the plain kit's move has no scene and the 3D kit's has one, so the shape measures what it says.
 
 `composer test:benchmark:integration`, p95 of 40 requests, with the queries at most:
@@ -532,7 +533,7 @@ Not measured here: Lighthouse on the builder page, and the route with Redis. Mil
 | `build/builder/view.js`, the store, Brotli 11 | 10,022 B (7,760 B in 1.2.0) | 15,360 B |
 | The styles, and their RTL twin, Brotli 11 | 7,823 B and 7,828 B | 10,240 B |
 
-The chunk is held to its budget with gzip, as a server without Brotli sends it; the Brotli budgets of the store and the styles do not move. It loads only on the press of View in 3D: before it, the page with the 3D view on fetches the same files at the same sizes as with it off, three.js not among them, and its HTML is larger only by the view's elements and the scene, under 6 kB (D-498; `3d.spec.ts`, "with 3D on, the page before the press is the page with it off", and "opens only on the press: its script and nothing else of it loads before"). Once open, the view draws a frame only when something changes, none off the screen or with the tab hidden (D-492; `3d.spec.ts`, "draws nothing over 5 s left alone").
+The chunk is held to its budget with gzip, as a server without Brotli sends it; the Brotli budgets of the store and the styles do not move. It loads only on the press of View in 3D: before it, the page with the 3D view on fetches the same files at the same sizes as with it off, three.js not among them, and its HTML is larger only by the view's elements and the scene, under 6 kB (D-498; `3d-page.spec.ts`, "with 3D on, the page before the press is the page with it off", and `3d-drawing.spec.ts`, "opens only on the press: its script and nothing else of it loads before"). Once open, the view draws a frame only when something changes, none off the screen or with the tab hidden (D-492; `3d-drawing.spec.ts`, "draws nothing over 5 s left alone").
 
 ## v1.5.0
 
@@ -699,7 +700,7 @@ CI's Lighthouse job runs on the release's pull request, with the budgets of v1.5
 Milestone 18 changed the server's work in three places the 1.8.0 audit named (D-2012):
 
 - the Store API's cart answer looks a cart's builds over once, where each kit line looked the whole cart over again: N builds cost N² + N re-checks, now 2N (`CartLinesTest` holds three builds to three times one);
-- a part's colour and a wheel's or pack's faces are read from the photos in the index job a save queues and kept 30 days, so a state route answer or a builder page reads what is kept and decodes no photo (`StateRouteTest`);
+- a part's colour and a wheel's or pack's faces are read from the photos in the index job a save queues and kept 30 days, so a state route answer or a builder page reads what is kept and decodes no photo (`StateRouteQueriesTest`);
 - a split pack's photo is loaded once in the browser, not once for each of its four wheels.
 
 ### The server's budgets
@@ -839,17 +840,18 @@ The release audit's performance findings (PERF-1 to PERF-5) and the owner's thre
 | --- | --- | --- | --- | --- | --- |
 | An upload under GD, at the cap its 256 MB holds (11.9 MP), heavy art (D-2959) | `GraphicUploadBenchmarkTest` | median 590 to 612 ms on flat bands, 753 ms on heavy art, PHP peak 215 MB; 13 Dec with the setting at 50 MP (D-3080), held to 11.6 to 11.9 MP: median 777 to 895 ms, PHP peak 225 MB (789 to 1,262 ms at 30 MP the same hour) | 1,200 ms | 19 (24) | D-2681, D-2696, D-2727, D-2959 |
 | An upload under Imagick, at the setting's 50 MP from 1.10.0 (30 before, D-3080), heavy art | `GraphicUploadBenchmarkTest` | at 30 MP median 2,819 to 2,911 ms, PHP peak 123 MB (3,168 to 3,333 ms on 13 Dec); at 50 MP, 13 Dec, median 3,213, 4,101 and 5,068 ms, PHP peak 125 MB | 6,000 ms | 22 (24) | D-2681, D-2696, D-2727, D-2959 |
-| A rotated Display P3 JPEG at the setting's pixels, a photo, under Imagick | `GraphicUploadBenchmarkTest` | at 30 MP median 5,947 to 6,312 ms (6,533 to 7,100 ms on 13 Dec); at 50 MP, 13 Dec, median 9,915, 11,485 and 11,315 ms, two of three over the budget, which is the owner's call (D-3082) | 10,000 ms | 22 (24) | D-2681, D-2696, D-2727, D-2959 |
+| A rotated Display P3 JPEG at the setting's pixels, a photo, under Imagick | `GraphicUploadBenchmarkTest` | at 30 MP median 5,947 to 6,312 ms (6,533 to 7,100 ms on 13 Dec); at 50 MP, 13 Dec, median 9,915, 11,485 and 11,315 ms, each inside the 15 s the owner set for 50 MP (D-3082) | 15,000 ms (10,000 ms before 1.10.0, D-3082) | 22 (24) | D-2681, D-2696, D-2727, D-2959 |
 | A shop's first upload, which makes the graphics' name key | `GraphicUploadBenchmarkTest` | not timed | none | 24 or 25 (26), 2 of them the key's | D-2813 |
 | A placement by the route, 30 in a drag, on a kit of seven parts | `GraphicPlacementBenchmarkTest` | p95 5.7 to 6.6 ms, median 4.2 to 5.2 ms (4.1 to 5.0 and 3.9 to 4.3 ms on 9 Dec, quiet) | p95 10 ms | 3 (3); 10 (10) until the one deck was read | D-2682, D-3055 |
 | A placement on a kit of 2,000 parts, the first cold and 30 after it | `StateRouteBenchmarkTest` | the first 15 to 44 ms, the rest 2.2 to 6.1 ms at the median; before, 70 to 127 ms, then 53 to 81 ms | recorded | 25 and 1 (25 and 1); before, 35 and 8 | D-3055 |
 | A cart add with the graphic, the parts' rows kept | `CartBenchmarkTest` | median 35 to 43 ms; before, 58 ms | p95 300 ms | 42 after the process's first add (42); before, 56 | D-3054, D-3059 |
 | A print file from a photo, 300 DPI (2,625 by 9,825 px), ImageMagick | `GraphicPrintBenchmarkTest` | 6.5 s, PHP's memory up 1.2 MB, 39.7 MB on disk; before, 11.1 to 13.4 s and up 103.5 MB | 8 s; memory up 4 MB | 17 (17) | D-2683, D-3050, D-3051, D-3053 |
 | A print file from a photo, 600 DPI (5,250 by 19,650 px), ImageMagick | `GraphicPrintBenchmarkTest` | 26.7 s, PHP's memory up 1.1 MB, 121.5 MB on disk; before, 75.2 s, and the job ended at PHP's 256 MB | 30 s; memory up 4 MB | 17 (17) | D-2683, D-3050, D-3051, D-3053 |
-| A print file from a photo, 300 DPI, GD with the 693 MB it asks for | `GraphicPrintBenchmarkTest` | 3.5 to 4.1 s on lane 2 at a load of 9 to 10 (3,505, 3,497, 4,096 and 3,793 ms), PHP's memory up 241 MB, 38.5 to 39.6 MB on disk; before, 8.7 to 9.0 s and up 454 to 493 MB | 4 s; memory up 266 MB (the original and the sheet, D-3061) and no more than the 693 MB it asks for | 17 (17) | D-2683, D-3050, D-3060, D-3061 |
-| A print file from a photo, 600 DPI, GD with the 1,998 MB it asks for | `GraphicPrintBenchmarkTest` | 10.0 to 11.9 s on lane 2 at a load of 9 to 10 (10,937, 9,978, 11,883 and 11,006 ms), PHP's memory up 768 MB, 116.6 to 120.5 MB on disk; before, 47.6 to 58.4 s and up 1,361 to 1,400 MB | 12 s; memory up 787 MB (the sheet and the PNG writer's rows, D-3061) and no more than the 1,998 MB it asks for | 17 (17) | D-2683, D-3050, D-3060, D-3061 |
+| A print file from a photo, 300 DPI, GD with the 267 MB it asks for (693 MB before D-3177) | `GraphicPrintBenchmarkTest` | 3.5 to 4.1 s on lane 2 at a load of 9 to 10 (3,505, 3,497, 4,096 and 3,793 ms), PHP's memory up 241 MB, 38.5 to 39.6 MB on disk; before, 8.7 to 9.0 s and up 454 to 493 MB | 4 s; memory up 266 MB (the original and the sheet, D-3061) and no more than the 267 MB it asks, the same figure rounded up (D-3177); on lane 1 on 14 December at a load of 5 to 7, 3,137 ms and up 240.9 MB | 17 (17) | D-2683, D-3050, D-3060, D-3061, D-3177, D-3224 |
+| A print file from a photo, 600 DPI, GD with the 788 MB it asks for (1,998 MB before D-3177) | `GraphicPrintBenchmarkTest` | 10.0 to 11.9 s on lane 2 at a load of 9 to 10 (10,937, 9,978, 11,883 and 11,006 ms), PHP's memory up 768 MB, 116.6 to 120.5 MB on disk; before, 47.6 to 58.4 s and up 1,361 to 1,400 MB | 12 s; memory up 787 MB (the sheet and the PNG writer's rows, D-3061) and no more than the 788 MB it asks, the same figure rounded up (D-3177); on lane 1 on 14 December at a load of 5 to 7, 9,328 ms and up 768.1 MB | 17 (17) | D-2683, D-3050, D-3060, D-3061, D-3177, D-3224 |
 | The print job refusing GD in a 256 MB shop, either resolution | `GraphicPrintBenchmarkTest` | 1.8 to 4.2 ms | 10 ms | 15 (15) | D-2683 |
 | The graphics' purge, 2,000 due, HPOS on | `GraphicPurgeBenchmarkTest` | 5.8 to 7.0 s, 34,017 to 34,023 queries | 15 s | 34,023 (34,030) | D-3056 |
+| The graphics' purge, a page of 200 graphics each held by an order, half cancelled, HPOS on | `GraphicPurgeBenchmarkTest` | 31 to 33 ms, 18 queries, on lane 1 on 14 December at a load of 9 to 11; before PERF-7, 20 queries with the orders read again for what ended | the orders read once, by `held()` | 18 | D-3227 |
 
 The print file's art is a 30-megapixel original (2,800 by 10,714 px) fitted to an 8.5 by 32.5 in deck, from a cold cache as the job's own request has it. From the release audit it is a photo, clouds of colour with grain in every pixel, where it was flat bands that deflate to tens of kilobytes: the file is tens of megabytes, as a shopper's photo makes it, and the time and the memory are what such a file costs (D-3050). How far PHP's memory rises while the file is made is asserted, from `memory_reset_peak_usage()` at the job's start.
 
@@ -867,3 +869,70 @@ The print file's art is a 30-megapixel original (2,800 by 10,714 px) fitted to a
 - **A cart add with a graphic worked the build out three more times** (PERF-5, D-3054): 56 queries after a process's first add and 58 ms at the median, now 42 and about 40 ms. The first add, which pays WooCommerce's own first-time work, went from 71 to 57.
 - **The benchmarks run with HPOS on** (D-3056), and the purge's 17 queries a graphic are WooCommerce's four reads of its orders' table for each post deleted. No other count moved.
 - **Three single cold requests of the state route** are each the median of three (D-3057).
+
+## v1.11.0
+
+Milestone 21. One budget moved: the state route's query caps, tightened by the owner (D-3461). One was added: the first graphic placement with every cache empty (D-3462). Each measure below was taken on lane 1 on 14 December with `composer test:benchmark:integration`, at the load it names; the times are the machine's as much as the code's.
+
+| What | Where | Measured | Budget | Queries (budget) | Decision |
+| --- | --- | --- | --- | --- | --- |
+| The state route on a kit whose seven slots each find parts, cold and warm | `StateRouteBenchmarkTest` | 38 queries cold and 14 warm at most, where it made 44 and 20: a build's state reads its slots' kept parts in one query. The cold p95 is the load's: 81.7 ms before the change at a load of 7 to 11, 68.0 ms with it at a load of 5 to 11 | p95 80 ms | 38 (40) cold, 14 (16) warm | D-3228, D-3461 |
+| The first graphic placement with every cache empty, five runs, each after a flush | `GraphicPlacementBenchmarkTest` | 30 queries at most in each of three runs on lane 3, a median of 7.2 to 8.9 ms at a load of 10 to 13; the time is recorded, not held | recorded | 30 (32) | D-3462 |
+| The graphics' purge, a page of 200 graphics each held by an order, half cancelled, HPOS on | `GraphicPurgeBenchmarkTest` | 31 to 33 ms, 18 queries, at a load of 9 to 11, where it made 20: the page's orders are read once, by `held()` | the orders read once | 18 | D-3227 |
+| A print file from a photo, 300 DPI, GD with the memory it asks | `GraphicPrintBenchmarkTest` | 3,137 ms and PHP's memory up 240.9 MB at a load of 5 to 7; it asks 267 MB, where it asked 693 MB before | 4 s; memory up 266 MB and no more than it asks | 17 (17) | D-3177, D-3224 |
+| A print file from a photo, 600 DPI, GD with the memory it asks | `GraphicPrintBenchmarkTest` | 9,328 ms and PHP's memory up 768.1 MB at a load of 5 to 7; it asks 788 MB, where it asked 1,998 MB before | 12 s; memory up 787 MB and no more than it asks | 17 (17) | D-3177, D-3224 |
+
+- **GD's print job asks for what it uses** (D-3177, D-3224): an unturned graphic asks the measured bound, the original and the sheet or the sheet and the PNG writer's rows, where it asked for a turned graphic's four images.
+- **A build's state reads the parts table once** (PERF-6, D-3228): seven reads became one on a kit whose seven slots find parts. Zach tightened the caps on 14 December from 45 cold and 20 warm to 40 and 16, the measured 38 and 14 with two queries of margin each (D-3461).
+- **The first placement after a cache flush has its own cap** (ALL-L-3, #329, D-3462): the drag's placements were held to 3 queries each, but only after one that filled the caches. The cold first placement reads the kit, the deck and the graphic again, 30 queries, and is now held to 32.
+- **The purge's page reads its orders once** (PERF-7, D-3227): two queries fewer a page of 200 held graphics.
+- **The placement keeps a moved graphic covering the deck** (D-3172): a few sums more a placement, inside the placement route's p95 of 10 ms, which `GraphicPlacementBenchmarkTest` holds.
+
+### The builder's files
+
+`npm run budget` on 14 December 2026, after `npm run build` on m21-lane-t, whose assets are `m21-ux`'s at 692a5508. Sizes are Brotli 11 unless said (the 1.11.0 audit's P-1, D-3606):
+
+| File | Result | Budget |
+| --- | --- | --- |
+| `build/builder/view.js`, the builder's script | 15,082 B | 15,360 B |
+| `build/builder/index.js` | 1,556 B | 15,360 B |
+| `build/builder/graphic.js`, the editor | 2,286 B | 5,120 B |
+| `build/builder/qr.js` | 3,750 B | 15,360 B |
+| `build/builder/style-index.css` and its RTL twin | 10,006 B each | 10,240 B |
+| `build/builder/three.js`, gzip | 161,501 B (133,097 B with Brotli) | 204,800 B |
+| `build/builder/three.js` with `build/builder/ar.js`, gzip | 174,596 B | 204,800 B |
+| The admin's heaviest page as it loads (the Spec tables) | 136,851 B | 174,080 B |
+
+The builder's script has 278 B left and the styles 234 B. The next milestone's changes to either must pay for what they add.
+
+### Lighthouse on the builder page
+
+CI's Lighthouse job (newest) in run 49460120618 on 0a80685a, mobile profile, five runs each, medians (`tools/lhci-summary.php`). The SEO scores are from the Lighthouse leg run alone, run 49529764857 on de456dc5 (4c589190, lane V's tree, with `tools/lhci-summary.php` printing the SEO category, which it left out before; the 1.11.0 audit's NF-4, D-3643); that run's LCP, TBT and CLS were within 41 ms, 1 ms and 0.000 of these:
+
+| Page | LCP | TBT | CLS | SEO | Held to |
+| --- | --- | --- | --- | --- | --- |
+| The builder page, Kadence | 2,253 ms | 0 ms | 0.000 | 0.92 | LCP 2.5 s, TBT 200 ms, CLS 0.1, SEO 0.9 |
+| A kit that opens in 3D, Kadence | 2,248 ms | 0 ms | 0.000 | 0.92 | The same |
+| A build link's review, Kadence | 2,305 ms | 0 ms | 0.000 | 0.61 | The same; SEO not asserted, as the page says noindex (D-147) |
+| The builder page, Twenty Twenty-Five | 2,375 ms | 0 ms | 0.012 | 0.92 | LCP, TBT and SEO the same; CLS a warning (D-165) |
+
+### With Redis
+
+Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), on lane 3 at 60df8732, 15 December 2026, at a load of 7 to 9 while other lanes ran. `StateRouteBenchmarkTest` ran twice, first without the cache and then with it, both with the time budget lifted for these runs alone, so every row ran, as in v1.7.0 (S14-7, O21). Each cell gives the p95 and the most queries:
+
+| Request | Cold, no cache | Cold, Redis | Warm, no cache | Warm, Redis |
+| --- | --- | --- | --- | --- |
+| The step | 72.6 ms (38) | 112.5 ms (33) | 60.3 ms (14) | 64.3 ms (11) |
+| A move | 76.7 ms | 104.3 ms | 64.3 ms | 67.6 ms |
+| A search with a chip and a sort | 72.5 ms | 111.7 ms | 63.5 ms | 67.3 ms |
+| The review with six slots picked and their swaps | 68.9 ms | 79.0 ms (34) | 59.9 ms (15) | 60.9 ms (11) |
+| The trucks step with a truck picked and its swaps | 80.1 ms | 115.3 ms (34) | 67.7 ms | 69.2 ms |
+| A move with the 3D view on | 78.0 ms | 121.2 ms | 63.5 ms | 68.1 ms |
+| The wheels step with a pack of four listed wheels | 84.2 ms (43) | 152.6 ms (40) | 92.6 ms | 69.6 ms (10) |
+| The deck step with the shopper's graphic placed | 104.1 ms (40) | 158.0 ms (36) | 82.8 ms (9) | 97.7 ms (5) |
+| The first request after one part moves | 72.7 ms (38) | 98.0 ms (34) | | |
+
+- **The cold rows are over the budget with Redis, as they have been since 0.9.0 (O21).** "Cold" empties the whole cache before each request. A Redis site meets that only after a flush, and each miss is then a round trip to Redis. Every warm row stays inside the 80 ms budget except the deck step with a graphic placed, which is 97.7 ms at this load against 82.8 ms without the cache. Redis saves queries on every row: 5 fewer cold and 3 or 4 fewer warm.
+- The first request after two idle hours took 1,694 ms and 48 queries, against 707 ms and 46 without the cache. A request with nothing kept took 1,581 ms and 55 queries, against 713 ms and 50.
+- **The first graphic placement with nothing kept asks two more queries under Redis, 27, and its cap now holds both measures** (D-3630). Without the cache it asks 25, and the 30 placements after it ask 1 each, as before. The two are WordPress's and WooCommerce's, not the plugin's: with a persistent cache, WP_Query fetches the graphic's post by its ID, apart from the query that found it, and WooCommerce works out its term counts from the terms' meta once the flush has emptied the transient that holds them. `StateRouteBenchmarkTest` allows those two under a persistent cache. `PlacementColdQueriesTest` runs in the integration suite, and so under Redis in CI's object-cache leg. It holds the plugin's own queries on that path to one count under both caches.
+- **`GraphicPlacementBenchmarkTest` under Redis** (lane 2 at 36fb1911 with lane V's changes, 15 December 2026; the 1.11.0 audit's NF-5, D-3644): the first placement with every cache empty, on the cart's kit, asks 27 queries at most over five runs, median 14.0 ms, against 30 and 6.3 ms without the cache; a drag's placements ask 1 each, p95 4.8 ms, against 3 and 3.9 ms. Its cold cap is now held to each measure and two, 32 without a persistent cache and 29 with one, so three reads added on that path fail it under Redis too, where the one cap of 32 let them through.

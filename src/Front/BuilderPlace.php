@@ -29,7 +29,7 @@ final class BuilderPlace {
 	/**
 	 * The synced pattern's block, whose `ref` names the pattern's post.
 	 */
-	private const SYNCED = 'core/block';
+	private const string SYNCED = 'core/block';
 
 	/**
 	 * Constructor.

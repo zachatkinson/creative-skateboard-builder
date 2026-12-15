@@ -1,4 +1,5 @@
 import { test, expect, Page } from './support/test';
+import { tieToMissingChart } from './support/spec-table';
 import { core } from './support/admin-kit/core-words';
 import { axe } from './support/axe';
 import { openProductBoxes, wp } from './support/cli';
@@ -53,9 +54,7 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		page,
 		javaScriptEnabled,
 	} ) => {
-		wp(
-			`post meta update ${ deck } _cbuild_spec_table '{"table":999999,"size":"1"}' --format=json`
-		);
+		tieToMissingChart( deck );
 		await login( page );
 		await page.goto( TAB );
 		await expect(
@@ -119,9 +118,7 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		page,
 		javaScriptEnabled,
 	} ) => {
-		wp(
-			`post meta update ${ deck } _cbuild_spec_table '{"table":999999,"size":"1"}' --format=json`
-		);
+		tieToMissingChart( deck );
 		// A SKU the shop's fixture knows as a test's own, so one left by a stopped run is gone by the next (D-3003).
 		const kept = wp(
 			`wc product create --name="Kept for the check" --sku=check-test-kept --regular_price=40 --status=publish --meta_data='[{"key":"_cbuild_not_offered","value":"yes"}]' --porcelain --user=1`

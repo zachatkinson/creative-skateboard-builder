@@ -9,11 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Spec;
 
-use CreativeBranding\SkateboardBuilder\Domain\Measure\UnitMarks;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
-
+use CreativeBranding\SkateboardBuilder\Domain\Measure\UnitMarks;
 use function in_array;
 use function preg_match;
 

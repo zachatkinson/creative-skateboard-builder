@@ -9,19 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Port\LayerImages;
-use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 
 /**
  * Spec: Your own graphic. A deck's Part spec "Takes your own graphic", off unless ticked (D-2111): drawn in the "In the
@@ -29,6 +24,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
  * saved by who may edit the product, only `1` ticking it.
  */
 final class TakesGraphicTest extends IntegrationTestCase {
+
+	use PartSpecsPanels;
 
 	/**
 	 * The deck slot's category.
@@ -124,21 +121,15 @@ final class TakesGraphicTest extends IntegrationTestCase {
 		return $product->get_id();
 	}
 
-	private function hooks(): PartSpecsHooks {
-		$panel = ( new PartSpecsPanel( $this->service( SpecWriter::class ), $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) ) )->withImages( $this->service( LayerImages::class ) );
-		return new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
-	}
-
 	/**
 	 * The product's panel as its tab draws it.
 	 *
 	 * @param int $id The product.
 	 */
 	private function drawn( int $id ): string {
-		$GLOBALS['product_object'] = wc_get_product( $id );
-		ob_start();
-		$this->hooks()->product();
-		return (string) ob_get_clean();
+		$product = wc_get_product( $id );
+		self::assertInstanceOf( \WC_Product::class, $product );
+		return $this->panel( $product );
 	}
 
 	/**

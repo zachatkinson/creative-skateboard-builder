@@ -302,6 +302,7 @@ final class SettingsEditorTest extends TestCase {
 		self::assertSame(
 			array(
 				'graphic_print_dpi'    => 600,
+				'graphic_least_dpi'    => 100,
 				'graphic_lead_days'    => 10,
 				'graphic_white'        => 'white',
 				'graphic_print_type'   => 'jpeg',
@@ -419,7 +420,6 @@ final class SettingsEditorTest extends TestCase {
 		yield 'a discount of everything' => array( array( 'discount' => '100' ), array( 'discount_invalid@0 discount' ) );
 		yield 'a discount in words' => array( array( 'discount' => 'five' ), array( 'discount_invalid@0 discount' ) );
 		yield 'a discount with three places' => array( array( 'discount' => '5,125' ), array( 'discount_invalid@0 discount' ) );
-		yield 'a discount that is no text' => array( array( 'discount' => array( '5' ) ), array() );
 		yield 'coupons somewhere else' => array( array( 'coupons' => 'cart' ), array( 'coupons_invalid@0 coupons' ) );
 		yield 'no coupons choice' => array( array( 'coupons' => '' ), array( 'coupons_invalid@0 coupons' ) );
 		yield 'a rate below the least' => array( array( 'rate' => '9' ), array( 'rate_invalid@0 rate' ) );
@@ -452,8 +452,17 @@ final class SettingsEditorTest extends TestCase {
 	 */
 	#[DataProvider( 'wrongTerms' )]
 	public function test_a_term_that_is_wrong_is_named_and_nothing_is_saved( array $terms, array $problems ): void {
+		self::assertNotSame( array(), $problems, 'every case here is wrong' );
 		self::assertSame( $problems, $this->wrong( $terms ) );
-		self::assertSame( array() === $problems ? 1 : 0, $this->settings->saves );
+		self::assertSame( 0, $this->settings->saves );
+	}
+
+	// Not a wrong term but none: a discount sent as no text is read as empty, nothing is named and the terms are saved
+	// (its own case, out of the wrong terms' list, whose title says nothing is saved: ALL-K5-12).
+	public function test_a_discount_that_is_no_text_is_read_as_none_and_saved(): void {
+		self::assertSame( array(), $this->wrong( array( 'discount' => array( '5' ) ) ) );
+		self::assertSame( 1, $this->settings->saves );
+		self::assertSame( 0, $this->settings->terms()->discount );
 	}
 
 	/**

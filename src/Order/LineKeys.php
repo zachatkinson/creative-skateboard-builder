@@ -26,10 +26,10 @@ final class LineKeys {
 	/**
 	 * Whether the build is assembled, `yes` or `no`.
 	 */
-	public const ASSEMBLY = '_cbuild_line_assembly';
+	public const string ASSEMBLY = '_cbuild_line_assembly';
 
 	/**
 	 * The build as placed.
 	 */
-	public const TOLD = '_cbuild_line_build';
+	public const string TOLD = '_cbuild_line_build';
 }

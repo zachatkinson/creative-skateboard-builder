@@ -11,10 +11,11 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\LineWords;
+use CreativeBranding\SkateboardBuilder\Words\NameWords;
+use CreativeBranding\SkateboardBuilder\Words\PriceWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -59,7 +60,7 @@ final class SummaryView {
 			'heading'        => __( 'Your build', 'creative-skateboard-builder' ),
 			'rows'           => $rows,
 			'empty'          => array() === $rows,
-			'emptyText'      => __( 'Nothing is chosen yet.', 'creative-skateboard-builder' ),
+			'emptyText'      => NameWords::built( array() ),
 			'hasAssembly'    => 'unsaid' !== $said,
 			'assembly'       => $assembly,
 			// A button in a GET form, not a link (spec: SEO and sharing): a crawler never enters a state. From 1.5.0 shown

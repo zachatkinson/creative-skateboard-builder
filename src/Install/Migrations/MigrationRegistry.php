@@ -25,14 +25,12 @@ final class MigrationRegistry {
 	/**
 	 * The schema version `cbuild_db_version` holds once every migration below is done.
 	 */
-	public const VERSION = '12';
+	public const string VERSION = '12';
 
 	/**
 	 * The migrations, oldest first.
-	 *
-	 * @var list<class-string<Migration>>
 	 */
-	public const CLASSES = array(
+	public const array CLASSES = array(
 		SchemaMigration::class,
 		NoopMigration::class,
 		SpecTablesMigration::class,
@@ -89,7 +87,7 @@ final class MigrationRegistry {
 	 * The keys, oldest first.
 	 *
 	 * @since 0.1.0
-	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.6.0 calls `keys()` by name, on
+	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.10.0 calls `keys()` by name, on
 	 *      a kit's slots.
 	 *
 	 * @return list<string>

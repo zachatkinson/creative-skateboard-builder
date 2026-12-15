@@ -10,20 +10,21 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Variant;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfLook;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Variant;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
+use CreativeBranding\SkateboardBuilder\Words\BrandWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -82,7 +83,6 @@ final class ShelfAnswer {
 			'hidden_matching' => $view->hidden,
 		);
 	}
-
 
 	/**
 	 * A look on the shelf: its product, brand, name, part, sizes and choices.
@@ -146,7 +146,7 @@ final class ShelfAnswer {
 			$groups[] = array(
 				'name'  => $group->name,
 				'label' => match ( $group->name ) {
-					Shelf::BRAND => __( 'Brand', 'creative-skateboard-builder' ),
+					Shelf::BRAND => BrandWords::legend(),
 					$sized       => SizeWords::sizeName( $slot ),
 					default      => $view->groups[ $group->name ] ?? $group->name,
 				},

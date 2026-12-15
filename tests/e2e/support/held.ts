@@ -1,5 +1,6 @@
 import { STATE } from './state';
 import type { Page, Route } from '@playwright/test';
+import { shiftsOf, recordShifts } from './shifts';
 
 /**
  * A press measured as the demo answers it (D-406). On the demo the state route answers 0.9 to 1.3 s after a press,
@@ -145,51 +146,8 @@ export async function watchShifts( page: Page ): Promise< void > {
 				requestAnimationFrame( () => requestAnimationFrame( done ) )
 			)
 	);
-	await page.evaluate( () => {
-		const seen = window as unknown as { cbuildShifts: unknown[] };
-		seen.cbuildShifts = [];
-		new PerformanceObserver( ( list ) => {
-			for ( const entry of list.getEntries() as unknown as {
-				value: number;
-				hadRecentInput: boolean;
-				startTime: number;
-				sources?: {
-					node?: Node | null;
-					previousRect: DOMRectReadOnly;
-					currentRect: DOMRectReadOnly;
-				}[];
-			}[] ) {
-				if ( entry.hadRecentInput ) {
-					continue;
-				}
-				const sources = entry.sources ?? [];
-				seen.cbuildShifts.push( {
-					at: entry.startTime,
-					value: entry.value,
-					builder: sources.some( ( source ) => {
-						const node = source.node;
-						const element =
-							node instanceof Element
-								? node
-								: ( node?.parentElement ?? null );
-						return null !== element?.closest( '.cbuild' );
-					} ),
-					sources: sources.map(
-						( source ) =>
-							`${
-								source.node instanceof Element
-									? String( source.node.className ).split(
-											' '
-										)[ 0 ]
-									: ( source.node?.nodeName ?? '?' )
-							} ${ Math.round(
-								source.previousRect.y
-							) }→${ Math.round( source.currentRect.y ) }`
-					),
-				} );
-			}
-		} ).observe( { type: 'layout-shift' } );
-	} );
+	// The one recorder (support/shifts.ts, D-3434); what came before is left out by the time a test reads from.
+	await page.evaluate( recordShifts, [ '.cbuild' ] );
 }
 
 /**
@@ -217,12 +175,13 @@ export async function shiftsSince(
 				requestAnimationFrame( () => requestAnimationFrame( done ) )
 			)
 	);
-	const all = await page.evaluate(
-		( since ) =>
-			(
-				window as unknown as { cbuildShifts: Shift[] }
-			 ).cbuildShifts.filter( ( shift ) => shift.at >= since ),
-		from
+	const all = ( await shiftsOf( page, { since: from } ) ).map(
+		( shift ): Shift => ( {
+			at: shift.at,
+			value: shift.value,
+			sources: shift.moved,
+			builder: shift.within.includes( '.cbuild' ),
+		} )
 	);
 	const shifts = all.filter( ( shift ) => shift.builder );
 	const outside = all.filter( ( shift ) => ! shift.builder );
@@ -235,12 +194,12 @@ export async function shiftsSince(
 					) } [${ shift.sources.join( '; ' ) }]`
 			)
 			.join( ' | ' );
-	const counted = shifts.reduce( ( sum, shift ) => sum + shift.value, 0 );
+	const total = shifts.reduce( ( sum, shift ) => sum + shift.value, 0 );
 	return {
-		counted,
+		counted: total,
 		shifts,
 		outside,
-		said: `${ counted.toFixed( 3 ) } ${ words( shifts ) }${
+		said: `${ total.toFixed( 3 ) } ${ words( shifts ) }${
 			outside.length
 				? ` (outside the builder, not counted: ${ words( outside ) })`
 				: ''

@@ -9,8 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use WC_Coupon;
 use WC_Order;
 use WC_Order_Item_Product;
@@ -18,7 +20,6 @@ use WC_Product_Simple;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
-use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 
 /**
  * Spec, Cart, checkout and orders, Orders; Data model, Order items. Roadmap, milestone 5: both checkouts write the
@@ -29,21 +30,15 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
  */
 final class OrderTest extends CartTestCase {
 
+	use ChequeCheckout;
+
 	public function set_up(): void {
 		parent::set_up();
-		update_option( 'woocommerce_ship_to_countries', 'disabled' );
-		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
-		WC()->payment_gateways()->init();
-		// One part with a SKU, for the snapshot; the rest have none.
-		$trucks = wc_get_product( $this->parts['trucks'] );
-		$trucks->set_sku( 'TRK-149' );
-		$trucks->save();
+		$this->takeCheques();
 	}
 
 	public function tear_down(): void {
-		delete_option( 'woocommerce_ship_to_countries' );
-		delete_option( 'woocommerce_cheque_settings' );
-		WC()->payment_gateways()->init();
+		$this->stopCheques();
 		WC()->session->set( 'store_api_draft_order', null );
 		WC()->session->set( 'order_awaiting_payment', null );
 		parent::tear_down();
@@ -56,17 +51,7 @@ final class OrderTest extends CartTestCase {
 	 * @param int  $quantity How many.
 	 */
 	private function added( bool $assembly = false, int $quantity = 1 ): void {
-		$response = $this->store(
-			array(
-				'id'       => $this->kit,
-				'quantity' => $quantity,
-				'cbuild'   => array(
-					'picks'    => $this->picks(),
-					'assembly' => $assembly,
-				),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->addBuild( array( 'assembly' => $assembly ), $quantity );
 	}
 
 	/**
@@ -116,7 +101,7 @@ final class OrderTest extends CartTestCase {
 				)
 			)
 		);
-		$response = self::dispatched( $request );
+		$response = self::dispatchedThroughStore( $request );
 		self::assertSame( 'cheque' === $gateway ? 200 : 400, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
 		$order = wc_get_order( 'cheque' === $gateway ? $response->get_data()['order_id'] : WC()->session->get( 'store_api_draft_order' ) );
 		self::assertInstanceOf( WC_Order::class, $order );
@@ -131,7 +116,7 @@ final class OrderTest extends CartTestCase {
 	 *
 	 * @param WP_REST_Request<array<string, mixed>> $request The request.
 	 */
-	private static function dispatched( WP_REST_Request $request ): WP_REST_Response {
+	private static function dispatchedThroughStore( WP_REST_Request $request ): WP_REST_Response {
 		$previous = null;
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- one upstream deprecation, for one request (D-332).
 		$previous = set_error_handler(
@@ -481,7 +466,6 @@ final class OrderTest extends CartTestCase {
 	// The 1.6.0 audit's S10-5 (D-1177): the kit's line keeps its assembly and its build under keys that are codes, and
 	// words them as it is shown, so an order placed in French reads in English on a screen in English.
 	public function test_an_order_placed_under_french_reads_in_english_under_english(): void {
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
 		$french = array(
 			'Assembly' => 'Assemblage',
 			'Build'    => 'Montage',
@@ -490,15 +474,8 @@ final class OrderTest extends CartTestCase {
 		);
 		$words  = static fn( string $translation, string $text ): string => 'fr_CA' === determine_locale() ? ( $french[ $text ] ?? $translation ) : $translation;
 		add_filter( 'gettext_creative-skateboard-builder', $words, 10, 2 );
-		$GLOBALS['wp_locale_switcher'] = new \WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
 		$this->added( true );
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		try {
-			$order = $this->classic();
-		} finally {
-			restore_previous_locale();
-		}
+		$order = \CreativeBranding\SkateboardBuilder\Tests\Support\InFrench::during( fn() => $this->classic() );
 		$item = self::told( wc_get_order( $order->get_id() ) )[0]['item'];
 		self::assertSame( 'en_US', determine_locale() );
 		$shown = self::screen( $item );
@@ -655,6 +632,6 @@ final class OrderTest extends CartTestCase {
 	public function test_the_order_screen_neither_lists_nor_edits_the_plugins_keys(): void {
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its order screen applies it.
 		$hidden = apply_filters( 'woocommerce_hidden_order_itemmeta', array( '_qty' ) );
-		self::assertSame( array( '_qty', '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot', '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_print' ), $hidden );
+		self::assertSame( array( '_qty', '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot', '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_print', '_cbuild_graphic_lead_days', '_cbuild_graphic_paid_back' ), $hidden );
 	}
 }

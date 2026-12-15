@@ -9,19 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Privacy;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
@@ -33,26 +26,16 @@ final class PrivacyHooksTest extends TestCase {
 
 	private const int KIT = 900;
 
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
-
 	private InMemorySavedBuilds $store;
 
 	private PrivacyHooks $hooks;
 
 	protected function setUp(): void {
-		$kits = new InMemoryKits();
-		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
+		$kits = Answers::shopKits( self::KIT );
 		$this->store = new InMemorySavedBuilds();
-		$saved       = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $kits );
+		$saved       = Answers::savedBuilds( $this->store, $kits, new FakeMoney() );
 		foreach ( array( 7, 8 ) as $user ) {
-			self::assertNotSame( '', $saved->save( $user, self::KIT, self::COMPLETE, false, '' )['uuid'] );
+			self::assertNotSame( '', $saved->save( $user, self::KIT, Shop::COMPLETE, false, '' )['uuid'] );
 		}
 		$this->hooks = new PrivacyHooks( static fn(): SavedBuilds => $saved, static fn(): never => throw new LogicException( 'nothing is erased' ) );
 	}

@@ -10,11 +10,16 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Covering;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Outline;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Words\ArtWords;
+use CreativeBranding\SkateboardBuilder\Words\BareWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -53,39 +58,37 @@ final class ArtView {
 		$bleed  = $size->bleed();
 		$frame  = array( $bleed->width + 2 * self::MARGIN, $bleed->length + 2 * self::MARGIN );
 		return array(
-			'shown'      => true,
-			'kit'        => $placed->kit,
-			'deck'       => $placed->deck,
-			'token'      => $placed->graphic->token,
-			'src'        => self::shown( $placed->graphic->token ),
-			'at'         => $at->written(),
-			'place'      => array(
+			'shown'     => true,
+			'kit'       => $placed->kit,
+			'deck'      => $placed->deck,
+			'token'     => $placed->graphic->token,
+			'src'       => self::shown( $placed->graphic->token ),
+			'at'        => $at->written(),
+			'place'     => array(
 				'x'      => $at->x,
 				'y'      => $at->y,
 				'width'  => $at->width,
 				'height' => $height,
 				'turn'   => $at->turn,
 			),
-			'pixels'     => array(
+			'pixels'    => array(
 				'width'  => $art->width,
 				'height' => $art->height,
 			),
-			'dpi'        => $placed->placed->dpi,
-			'band'       => $placed->placed->band->value,
-			'orderable'  => $placed->placed->band->orderable(),
-			'resolution' => ArtWords::resolution( $placed->placed ),
-			'edges'      => array_map( static fn( $edge ): string => $edge->value, $placed->placed->edges ),
-			'safe'       => ArtWords::safe( $placed->placed ),
-			'box'        => sprintf( '%d %d %d %d', -intdiv( $frame[0], 2 ), -intdiv( $frame[1], 2 ), $frame[0], $frame[1] ),
-			'image'      => array(
+			'dpi'       => $placed->placed->dpi,
+			'band'      => $placed->placed->band->value,
+			'orderable' => $placed->placed->band->orderable(),
+		) + self::said( $placed, $art ) + array(
+			'box'    => sprintf( '%d %d %d %d', -intdiv( $frame[0], 2 ), -intdiv( $frame[1], 2 ), $frame[0], $frame[1] ),
+			'image'  => array(
 				'x'         => -intdiv( $at->width, 2 ),
 				'y'         => -intdiv( $height, 2 ),
 				'width'     => $at->width,
 				'height'    => $height,
 				'transform' => sprintf( 'translate(%d %d) rotate(%d)', $at->x, $at->y, $at->turn ),
 			),
-			'styles'     => self::styles( $frame, $size, $at->x, $at->y, $at->width, $height, $at->turn ),
-			'guides'     => array(
+			'styles' => self::styles( $frame, $size, $at->x, $at->y, $at->width, $height, $at->turn ),
+			'guides' => array(
 				'cut'   => self::rect( $size->cut() ),
 				'bleed' => self::rect( $bleed ),
 				'safe'  => self::rect( $size->safe() ),
@@ -100,6 +103,51 @@ final class ArtView {
 				),
 			),
 		);
+	}
+
+	/**
+	 * What the editor says of a placed graphic: its resolution and the advice that would help, and of the deck's edges,
+	 * those past the safe area, those it may be cut off at and those it leaves bare; and from 1.11.0 what the editor says
+	 * aloud once a move is placed, those sentences put together here, not by the script (the 1.11.0 release audit's U-1,
+	 * D-3545).
+	 *
+	 * @param PlacedGraphic $placed The graphic on its deck.
+	 * @param ArtSize       $art    Its size.
+	 * @return array{resolution: string, edges: list<string>, safe: string, bare: string, spoken: string}
+	 */
+	private static function said( PlacedGraphic $placed, ArtSize $art ): array {
+		$at    = $placed->placed->placement;
+		$bare  = Covering::bare( $placed->size, $art, $at );
+		$words = array(
+			// Fit to deck named only where it makes the graphic smaller, and so sharper (D-3297).
+			'resolution' => ArtWords::resolution( $placed->placed, Framing::fit( $placed->size, $art, $at->turn )->width < $at->width ),
+			// The safe area's edges it covers: at one it leaves bare, the blank is said alone (D-3298).
+			'safe'       => ArtWords::safe( new PlacedArt( $at, $placed->placed->dpi, $placed->placed->band, Covering::cutOff( $placed->placed->edges, $bare ) ) ),
+			// From 1.11.0, the edges the graphic leaves bare, which the covering rule may now leave (#343, D-3181).
+			'bare'       => BareWords::of( $bare ),
+		);
+		return array(
+			'resolution' => $words['resolution'],
+			'edges'      => array_map( static fn( $edge ): string => $edge->value, $placed->placed->edges ),
+			'safe'       => $words['safe'],
+			'bare'       => $words['bare'],
+			'spoken'     => self::spoken( $words ),
+		);
+	}
+
+	/**
+	 * The sentences said, those not empty, put together as the shop's language puts sentences together (U-1, D-3545).
+	 *
+	 * @param array<string, string> $words The sentences, by field.
+	 */
+	private static function spoken( array $words ): string {
+		$said = array();
+		foreach ( $words as $sentence ) {
+			if ( '' !== $sentence ) {
+				$said[] = $sentence;
+			}
+		}
+		return ListWords::sentencesOf( $said );
 	}
 
 	/**
@@ -122,13 +170,14 @@ final class ArtView {
 	 * @return array<string, mixed>
 	 */
 	public static function none(): array {
-		$rect = array(
+		// The placement's box and turn, and the image's box and transform: the guides' rectangle without its rx.
+		$box  = array(
 			'x'      => 0,
 			'y'      => 0,
 			'width'  => 0,
 			'height' => 0,
-			'rx'     => 0,
 		);
+		$rect = $box + array( 'rx' => 0 );
 		return array(
 			'shown'      => false,
 			'kit'        => 0,
@@ -136,13 +185,7 @@ final class ArtView {
 			'token'      => '',
 			'src'        => '',
 			'at'         => '',
-			'place'      => array(
-				'x'      => 0,
-				'y'      => 0,
-				'width'  => 0,
-				'height' => 0,
-				'turn'   => 0,
-			),
+			'place'      => $box + array( 'turn' => 0 ),
 			'pixels'     => array(
 				'width'  => 0,
 				'height' => 0,
@@ -153,14 +196,10 @@ final class ArtView {
 			'resolution' => '',
 			'edges'      => array(),
 			'safe'       => '',
+			'bare'       => '',
+			'spoken'     => '',
 			'box'        => '0 0 0 0',
-			'image'      => array(
-				'x'         => 0,
-				'y'         => 0,
-				'width'     => 0,
-				'height'    => 0,
-				'transform' => '',
-			),
+			'image'      => $box + array( 'transform' => '' ),
 			'styles'     => array(
 				'frame'   => '',
 				'outside' => '',

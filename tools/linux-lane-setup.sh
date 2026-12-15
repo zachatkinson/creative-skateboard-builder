@@ -46,4 +46,4 @@ with tarfile.open(source) as archive:
         members.append(member)
     archive.extractall(target, members=members, filter='data')
 PY
-echo "linux-lane-setup: $(php -r 'echo PHP_VERSION;'), Composer $(composer --version 2> /dev/null | awk '{ print $3 }'), Node $(node --version), $(docker --version)"
+echo "linux-lane-setup: $(php -r 'echo PHP_VERSION;'), Composer $({ composer --version 2> /dev/null || true; } | awk '{ print $3 }'), Node $(node --version), $(docker --version)"

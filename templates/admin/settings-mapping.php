@@ -35,7 +35,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php
 		// The help, and the problem with the whole mapping, describe each line's first control, after its own problem (the
 		// M17 second pass's ADMIN-10, D-1637).
-		$cbuild_mapping_words = isset( $problems[0] ) ? 'cbuild-mapping-problem cbuild-mapping-help' : 'cbuild-mapping-help';
+		$cbuild_mapping_words = \CreativeBranding\SkateboardBuilder\Admin\Described::by( isset( $problems[0] ) ? 'cbuild-mapping-problem' : '', 'cbuild-mapping-help' );
 		?>
 		<datalist id="cbuild-attributes">
 			<?php foreach ( $attributes as $cbuild_name => $cbuild_label ) : ?>
@@ -52,8 +52,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<fieldset class="cbuild-mapping-line">
 				<legend>
 					<?php
-					/* translators: %d: the line's number in the attribute mapping. */
-					echo esc_html( sprintf( __( 'Line %d', 'creative-skateboard-builder' ), $cbuild_number ) );
+					/* translators: %s: the line's number in the attribute mapping. */
+					echo esc_html( sprintf( __( 'Line %s', 'creative-skateboard-builder' ), number_format_i18n( $cbuild_number ) ) );
 					?>
 				</legend>
 				<?php if ( array() !== $cbuild_wrong ) : ?>
@@ -75,7 +75,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						autocomplete="off"
 						<?php
 						$cbuild_invalid   = array() !== $cbuild_wrong;
-						$cbuild_describes = $cbuild_invalid ? $cbuild_note . ' ' . $cbuild_mapping_words : $cbuild_mapping_words;
+						$cbuild_describes = \CreativeBranding\SkateboardBuilder\Admin\Described::by( $cbuild_invalid ? $cbuild_note : '', $cbuild_mapping_words );
 						require __DIR__ . '/field.php';
 						?>
 					/>

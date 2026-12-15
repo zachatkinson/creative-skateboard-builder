@@ -10,36 +10,38 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\KitSwitchesMigration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Migration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationState;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationStatus;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\ReservedSlotKeysMigration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\SpecColumnsMigration;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
-use CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository;
-use DateTimeImmutable;
-use DateTimeZone;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\KitMeta;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
+use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Repository\MigrationRepository;
+use CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationState;
-use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationStatus;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\BatchMigration;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ThrowingMigration;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\WcLogSpy;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use DateTimeImmutable;
+use DateTimeZone;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
 
 /**
  * The repository's lock and versions as rows (D-021), and the runner over the real store, clock, queue and log: a
@@ -47,6 +49,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
  * WooCommerce's log under the plugin's source (docs/ROADMAP.md, milestone 1: Migrations).
  */
 final class MigrationTest extends IntegrationTestCase {
+
+	use RunsWpCli;
 
 	private MigrationRepository $store;
 
@@ -152,9 +156,7 @@ final class MigrationTest extends IntegrationTestCase {
 		$parts = Tables::parts();
 		$this->withRealTables(
 			function () use ( $wpdb, $parts ): void {
-				delete_option( Options::DB_VERSION );
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$this->freshInstall();
 
 				// As 0.3.1 left the site.
 				$wpdb->query( 'DROP TABLE IF EXISTS ' . $parts ); // phpcs:ignore
@@ -192,9 +194,7 @@ final class MigrationTest extends IntegrationTestCase {
 		$parts = Tables::parts();
 		$this->withRealTables(
 			function () use ( $wpdb, $parts ): void {
-				delete_option( Options::DB_VERSION );
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$this->freshInstall();
 
 				// As 0.9.0 left the site, with one part's row kept.
 				$wpdb->query( 'ALTER TABLE ' . $parts . ' DROP COLUMN look, DROP COLUMN card' ); // phpcs:ignore
@@ -240,9 +240,7 @@ final class MigrationTest extends IntegrationTestCase {
 		$specs = Tables::specs();
 		$this->withRealTables(
 			function () use ( $wpdb, $specs ): void {
-				delete_option( Options::DB_VERSION );
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$this->freshInstall();
 				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'indexed_at' ), $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ), 'a new site never has them' ); // phpcs:ignore
 
 				// As 1.7.0 left the site: its table (v1.7.0's src/Install/Schema.php), each source with an empty default,
@@ -297,9 +295,7 @@ final class MigrationTest extends IntegrationTestCase {
 		$specs = Tables::specs();
 		$this->withRealTables(
 			function () use ( $wpdb, $specs ): void {
-				delete_option( Options::DB_VERSION );
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$this->freshInstall();
 				$wpdb->query( 'ALTER TABLE ' . $specs . " ADD COLUMN source varchar(16) NOT NULL DEFAULT '', ADD COLUMN source_ref varchar(191) NOT NULL DEFAULT ''" ); // phpcs:ignore
 				$states = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $states );
@@ -337,9 +333,7 @@ final class MigrationTest extends IntegrationTestCase {
 		$this->withRealTables(
 			function () use ( $wpdb, $parts ): void {
 				global $EZSQL_ERROR;
-				delete_option( Options::DB_VERSION );
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$this->freshInstall();
 				$wpdb->query( 'ALTER TABLE ' . $parts . ' DROP COLUMN look, DROP COLUMN card' ); // phpcs:ignore
 				$states = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $states );
@@ -365,7 +359,7 @@ final class MigrationTest extends IntegrationTestCase {
 				$suppress  = $wpdb->suppress_errors( true );
 				$responses = array();
 				try {
-					// The route registered here, as StateRouteTest does: an earlier test may have left the plugin's hooks off.
+					// The route registered here, as StateRouteCase does: an earlier test may have left the plugin's hooks off.
 					$this->service( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class )->register();
 					$this->restRoutes();
 					foreach ( array( array(), array( 'picks' => array( 'deck' => $deck->get_id() ) ) ) as $query ) {
@@ -775,26 +769,7 @@ final class MigrationTest extends IntegrationTestCase {
 
 	public function test_a_failure_is_logged_under_the_plugin_source_and_leaves_the_version_behind(): void {
 		delete_option( Options::DB_VERSION );
-		$entries = array();
-		$logger  = new class( $entries ) implements \WC_Logger_Interface {
-			/**
-			 * @param array<int, array<string, mixed>> $entries By reference.
-			 */
-			public function __construct( public array &$entries ) {}
-			public function add( $handle, $message, $level = \WC_Log_Levels::NOTICE ) {}
-			public function log( $level, $message, $context = array() ) {
-				$this->entries[] = array( 'level' => $level, 'message' => $message, 'context' => $context );
-			}
-			public function emergency( $message, $context = array() ) {}
-			public function alert( $message, $context = array() ) {}
-			public function critical( $message, $context = array() ) {}
-			public function error( $message, $context = array() ) {}
-			public function warning( $message, $context = array() ) {}
-			public function notice( $message, $context = array() ) {}
-			public function info( $message, $context = array() ) {}
-			public function debug( $message, $context = array() ) {}
-		};
-		add_filter( 'woocommerce_logging_class', static fn() => $logger );
+		$logger = WcLogSpy::given();
 
 		self::assertSame( RunResult::Failed, $this->runner( new ThrowingMigration() )->run() );
 
@@ -837,5 +812,14 @@ final class MigrationTest extends IntegrationTestCase {
 		$now = $this->service( Clock::class )->now();
 		self::assertSame( 'UTC', $now->getTimezone()->getName() );
 		self::assertEqualsWithDelta( time(), $now->getTimestamp(), 2 );
+	}
+
+	/**
+	 * Install the schema from nothing, every migration run: a new site, before a test rewinds it to a release's.
+	 */
+	private function freshInstall(): void {
+		delete_option( Options::DB_VERSION );
+		delete_option( Options::MIGRATIONS );
+		self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
 	}
 }

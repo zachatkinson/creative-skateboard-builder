@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\BuiltScript;
 use Automattic\WooCommerce\Blocks\Integrations\IntegrationRegistry;
-use CreativeBranding\SkateboardBuilder\Support\ShopCart;
+use CreativeBranding\SkateboardBuilder\Admin\Form\BuiltScript;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,8 +33,8 @@ final class CartAssets {
 	 *
 	 * @since 1.7.0 From 0.5.0, `ShowHooks::HANDLE`.
 	 */
-	public const HANDLE = 'cbuild-cart';
-	private const BUILT = 'build/cart/lines';
+	public const string HANDLE = 'cbuild-cart';
+	private const string BUILT = 'build/cart/lines';
 
 	/**
 	 * The Cart or Checkout block is being registered: the script that groups a build becomes a dependency of the

@@ -36,6 +36,15 @@ const UNSAVED =
 /** What the editor says while an upload is on its way (D-2254). */
 const UPLOADING = 'Uploading your image.';
 
+/** What the editor says of a second file chosen while one is on its way (#350, D-3271). */
+const BUSY_WORDS = 'One image is uploading. Choose another once it is placed.';
+
+/** What the editor says of a file over the shop's limit, before it is sent (#354, D-3272). */
+const OVER = 'This file is over 10 MB. Save a smaller copy and upload that.';
+
+/** The shop's limit, in bytes. */
+const MOST = 10 * 1024 * 1024;
+
 /** What Remove graphic says once (D-2226). */
 const REMOVED = 'Graphic removed from the deck. You can upload another image.';
 
@@ -88,6 +97,9 @@ function art(
 		resolution: words,
 		edges: [] as string[],
 		safe: '',
+		bare: '',
+		// What the server says aloud, its sentences put together in the shopper's language (U-1, D-3545).
+		spoken: words,
 		box: '-123825 -422275 247650 844550',
 		image: { x: 0, y: 0, width: 0, height: 0, transform: '' },
 		styles: {
@@ -138,6 +150,9 @@ function state( shown = true ): State {
 				failed: FAILED,
 				unsaved: UNSAVED,
 				uploading: UPLOADING,
+				busy: BUSY_WORDS,
+				most: MOST,
+				over: OVER,
 				lead: '',
 				accept: 'image/jpeg,image/png',
 				bleed: '',
@@ -203,6 +218,8 @@ afterEach( () => {
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
+	// A test's config goes back after it, passed or not (ALL-L4-1).
+	setConfig( NAME, {} );
 } );
 
 describe( 'a move', () => {
@@ -377,7 +394,6 @@ describe( 'a signed-in shopper', () => {
 				'X-WP-Nonce': 'r3st',
 			} );
 		}
-		setConfig( NAME, {} );
 	} );
 } );
 
@@ -392,6 +408,42 @@ describe( 'what the editor says', () => {
 		);
 	} );
 
+	it( "says the server's sentences as it sends them, not joined by the script (U-1, D-3545)", async () => {
+		const shop = state();
+		// A language may put two sentences together with another space, or none: the server's pattern decides.
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art( '0,0,203200,0', 'Première phrase.' ),
+				safe: 'Deuxième phrase.',
+				bare: 'Troisième phrase.',
+				spoken: 'Première phrase.\u00a0Deuxième phrase.\u00a0Troisième phrase.',
+			} )
+		);
+		await frame( shop, 'fit' );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( shop.graphicSaid ).toBe(
+			'Première phrase.\u00a0Deuxième phrase.\u00a0Troisième phrase.'
+		);
+	} );
+
+	it( 'says the edges the graphic leaves blank after the safe area (#343, D-3181)', async () => {
+		const shop = state();
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art( '0,0,203200,0' ),
+				safe: 'Part of your graphic is outside the safe area at the nose.',
+				bare: 'Your graphic leaves the tail blank. Fill to edges covers the whole deck.',
+				// As ArtView puts the three together (D-3545): the script says it, and joins nothing itself.
+				spoken: '300 DPI at print size. It will print sharp. Part of your graphic is outside the safe area at the nose. Your graphic leaves the tail blank. Fill to edges covers the whole deck.',
+			} )
+		);
+		await frame( shop, 'fit' );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( shop.graphicSaid ).toBe(
+			'300 DPI at print size. It will print sharp. Part of your graphic is outside the safe area at the nose. Your graphic leaves the tail blank. Fill to edges covers the whole deck.'
+		);
+	} );
+
 	it( 'says the resolution and the safe area, at most once a second, the last of them', async () => {
 		const shop = state();
 		sent.mockResolvedValue(
@@ -401,6 +453,7 @@ describe( 'what the editor says', () => {
 					'296 DPI at print size. It may print soft.'
 				),
 				safe: 'Part of your graphic is outside the safe area at the nose.',
+				spoken: '296 DPI at print size. It may print soft. Part of your graphic is outside the safe area at the nose.',
 			} )
 		);
 		await frame( shop, 'fill' );
@@ -607,6 +660,62 @@ describe( 'the upload', () => {
 		await vi.advanceTimersByTimeAsync( BUSY );
 		expect( editor( shop ).sending ).toBe( '' );
 		expect( shop.graphicSending ).toBe( false );
+	} );
+
+	// Cowork's 1.10.0 review, #350 (D-3271): since 1.10.0 a file uploads as it is chosen (D-2749), so a second press is
+	// a second file chosen, which went unsent and unsaid.
+	it( 'refuses a second file chosen while one is on its way, in plain words, and places the first', async () => {
+		const shop = state( false );
+		let answered: ( value: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		).mockResolvedValueOnce( answer( 200, art() ) );
+		const first = upload( shop, form( new File( [ 'png' ], 'deck.png' ) ) );
+		await upload( shop, form( new File( [ 'png' ], 'other.png' ) ) );
+		expect( sent, 'the second is not sent' ).toHaveBeenCalledTimes( 1 );
+		expect( editor( shop ).said, 'and is said' ).toBe( BUSY_WORDS );
+		answered( answer( 201, { token: 'b'.repeat( 32 ) } ) );
+		await first;
+		expect( editor( shop ).art.shown ).toBe( true );
+		expect( editor( shop ).said, 'gone once the first is placed' ).toBe(
+			''
+		);
+	} );
+
+	// Cowork's 1.10.0 review, #354 (D-3272): a file over the shop's limit was sent whole before the server refused it.
+	it( "refuses a file over the shop's limit before sending it, in the server's words", async () => {
+		const shop = state( false );
+		const over = new File( [ 'x' ], 'big.png' );
+		Object.defineProperty( over, 'size', { value: MOST + 1 } );
+		const overForm = form( over );
+		const control = document.createElement( 'button' );
+		overForm.append( control );
+		document.body.append( overForm );
+		const brought = vi.fn();
+		control.scrollIntoView = brought;
+		control.focus();
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( drawn: FrameRequestCallback ) => drawn( 0 )
+		);
+		await upload( shop, overForm );
+		expect( sent ).not.toHaveBeenCalled();
+		expect( editor( shop ).said ).toBe( OVER );
+		expect( shop.graphicSending ).toBe( false );
+		// The refusal is drawn above the form as the server's is, so the control in focus is brought clear (D-2428).
+		expect(
+			brought,
+			'the control in focus is brought clear'
+		).toHaveBeenCalledWith( { block: 'nearest' } );
+		overForm.remove();
+		const most = new File( [ 'x' ], 'most.png' );
+		Object.defineProperty( most, 'size', { value: MOST } );
+		sent.mockResolvedValueOnce(
+			answer( 201, { token: 'b'.repeat( 32 ) } )
+		).mockResolvedValueOnce( answer( 200, art() ) );
+		await upload( shop, form( most ) );
+		expect( sent, 'one at the limit is sent' ).toHaveBeenCalledTimes( 2 );
+		expect( editor( shop ).said ).toBe( '' );
 	} );
 
 	// #302: once a slow upload's answer comes, "Uploading your image." goes from the polite status, so the next one is

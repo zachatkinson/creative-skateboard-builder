@@ -11,17 +11,12 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 
 /**
  * M15's "3. Part specs" (#156, D-621; docs/research/admin-ux-2026.md): the panel's server form, drawn inside the admin
@@ -30,6 +25,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
  * more than the server's form does (issue #23).
  */
 final class PartSpecsFormTest extends IntegrationTestCase {
+
+	use PartSpecsPanels;
 
 	private ?PartSpecsHooks $hooks = null;
 
@@ -47,53 +44,8 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	}
 
 	private function hooks(): PartSpecsHooks {
-		if ( null === $this->hooks ) {
-			$panel       = ( new PartSpecsPanel( $this->service( SpecWriter::class ), $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) ) )->withImages( $this->service( LayerImages::class ) );
-			$this->hooks = new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
-		}
+		$this->hooks ??= $this->freshHooks();
 		return $this->hooks;
-	}
-
-	private function as( string $role ): int {
-		$user = self::factory()->user->create( array( 'role' => $role ) );
-		wp_set_current_user( $user );
-		return $user;
-	}
-
-	/**
-	 * A simple product with these fields of its own.
-	 *
-	 * @param array<string, string> $fields The fields.
-	 */
-	private static function simple( array $fields = array() ): \WC_Product_Simple {
-		$product = new \WC_Product_Simple();
-		$product->set_name( 'Part' );
-		$product->set_regular_price( '10' );
-		if ( array() !== $fields ) {
-			$product->update_meta_data( Options::META_SPECS, $fields );
-		}
-		$product->save();
-		return $product;
-	}
-
-	/**
-	 * A variable product and one variation of it.
-	 *
-	 * @param array<string, string> $fields The parent's own fields.
-	 * @return array{0: \WC_Product_Variable, 1: \WC_Product_Variation}
-	 */
-	private static function variable( array $fields = array() ): array {
-		$parent = new \WC_Product_Variable();
-		$parent->set_name( 'Trucks' );
-		if ( array() !== $fields ) {
-			$parent->update_meta_data( Options::META_SPECS, $fields );
-		}
-		$parent->save();
-		$variation = new \WC_Product_Variation();
-		$variation->set_parent_id( $parent->get_id() );
-		$variation->set_regular_price( '30' );
-		$variation->save();
-		return array( $parent, $variation );
 	}
 
 	private function chart(): int {
@@ -115,48 +67,12 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * A kit whose trucks slot takes the Trucks category, and the category.
-	 */
-	private static function trucks(): int {
-		$trucks                       = self::factory()->term->create(
-			array(
-				'taxonomy' => 'product_cat',
-				'name'     => 'Trucks',
-			)
-		);
-		$slots                        = KitDocuments::slots();
-		$slots['slots'][1]['sources'] = array( 'categories' => array( $trucks ) );
-		KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) );
-		return $trucks;
-	}
-
-	private function panel( \WC_Product $product ): string {
-		$GLOBALS['product_object'] = wc_get_product( $product->get_id() );
-		ob_start();
-		$this->hooks()->product();
-		return (string) ob_get_clean();
-	}
-
-	private function fields( \WC_Product $variation, int $loop = 0 ): string {
-		ob_start();
-		$this->hooks()->variation( $loop, array(), get_post( $variation->get_id() ) );
-		return (string) ob_get_clean();
-	}
-
-	/**
 	 * The kit's forms in what was drawn, by id, as the script reads them.
 	 *
 	 * @return array<string, array{id: string, fields: list<array<string, mixed>>, cards: list<array<string, mixed>>, errors: array<string, string>, leave: bool}>
 	 */
 	private static function forms( string $html ): array {
-		preg_match_all( '#<script type="application/json" class="cbuild-form__description">(.*?)</script>#s', $html, $found );
-		$forms = array();
-		foreach ( $found[1] as $json ) {
-			$form = json_decode( $json, true );
-			self::assertIsArray( $form );
-			$forms[ $form['id'] ] = $form;
-		}
-		return $forms;
+		return FormDescription::byId( $html );
 	}
 
 	/**
@@ -172,23 +88,6 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 			}
 		}
 		self::fail( 'No field ' . $id );
-	}
-
-	/**
-	 * The names of the controls a browser would send: those not disabled, and no box that is not ticked.
-	 *
-	 * @return list<string>
-	 */
-	private static function sent( string $html ): array {
-		preg_match_all( '#<(?:input|select|textarea)\b[^>]*>#s', $html, $controls );
-		$names = array();
-		foreach ( $controls[0] as $control ) {
-			$unticked = 1 === preg_match( '#\stype="checkbox"#', $control ) && 1 !== preg_match( '#\schecked=#', $control );
-			if ( 1 === preg_match( '#\sname="([^"]+)"#', $control, $name ) && 1 !== preg_match( '#\sdisabled\b#', $control ) && ! $unticked ) {
-				$names[] = $name[1];
-			}
-		}
-		return $names;
 	}
 
 	/**
@@ -375,7 +274,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	}
 
 	public function test_a_refusal_is_shown_on_its_field_when_the_panel_is_next_drawn_for_who_sent_it_once(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck                  = self::simple( array( 'deck_width' => '8.2500' ) );
 		$_POST['cbuild_specs'] = wp_slash( array( 'deck_length' => '<b>long</b>' ) );
 		$product               = wc_get_product( $deck->get_id() );
@@ -394,7 +293,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 
 		// Kept for who sent it alone.
 		$this->hooks()->saveProduct( wc_get_product( $deck->get_id() ) );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertSame( array(), self::forms( $this->panel( $deck ) )['cbuild-part-specs']['errors'] );
 
 		// A chart that is gone is refused on the chart's field, and a save that refuses nothing keeps nothing.
@@ -417,7 +316,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	}
 
 	public function test_a_hostile_post_saves_nothing_it_should_not_and_keeps_only_words_it_wrote(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$deck                       = self::simple( array( 'deck_width' => '8.2500' ) );
 		$_POST['product-type']      = 'simple';
 		$_POST['cbuild_specs']      = wp_slash(
@@ -450,7 +349,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		self::assertSame( array(), self::forms( $this->panel( $deck ) )['cbuild-part-specs']['errors'] );
 
 		// Who cannot edit products saves nothing, and has nothing kept.
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		$_POST['cbuild_specs'] = wp_slash( array( 'deck_width' => 'wide' ) );
 		$product               = wc_get_product( $deck->get_id() );
 		$this->hooks()->saveProduct( $product );
@@ -462,7 +361,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	// The kit turns on only the control it writes into (D-620), so a chart chosen in a closed group is sent alone, with
 	// none of its group's fields beside it, as the server's form never sent it.
 	public function test_a_chart_sent_without_its_groups_fields_is_saved_for_a_part_and_a_variation(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$chart                      = $this->chart();
 		$deck                       = self::simple( array( 'deck_width' => '8.2500' ) );
 		$_POST['cbuild_spec_table'] = $chart . ':149';

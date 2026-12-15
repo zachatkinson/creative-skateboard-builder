@@ -26,5 +26,5 @@ final class ReleaseAgent {
 	 *
 	 * @since 1.7.0
 	 */
-	public const NAME = 'Creative Skateboard Builder/' . CBUILD_VERSION;
+	public const string NAME = 'Creative Skateboard Builder/' . CBUILD_VERSION;
 }

@@ -27,6 +27,29 @@ export function above( bar: Element ): number {
 	return rise;
 }
 
+/**
+ * Keep one of the two sizes where it is read: on the page's root, for its scroll padding, and on the graphic editor,
+ * whose room reads both (`--cbuild-graphic-room`, D-2251). Both are registered not to inherit, so a write restyles
+ * those two alone, not the page under them (#338, D-3173, D-3221). None takes it away: CSSOM's setProperty() removes a
+ * property given no value.
+ *
+ * @param builder The builder's element.
+ * @param name    The size's custom property.
+ * @param value   Its value, or none.
+ */
+function keepSize(
+	builder: Element,
+	name: string,
+	value: string | null
+): void {
+	for ( const at of [
+		builder.ownerDocument.documentElement,
+		builder.querySelector< HTMLElement >( '.cbuild-graphic__editor' ),
+	] ) {
+		at?.style.setProperty( name, value );
+	}
+}
+
 /** The bar's room, as read: what the bar says over itself, and its height on the page, none where it covers nothing. */
 interface BarRoom {
 	rise: number;
@@ -68,7 +91,6 @@ function barRoom( builder: Element ): BarRoom {
  * @param room    The bar's room, as read.
  */
 function keepBar( builder: Element, room: BarRoom ): void {
-	const page = builder.ownerDocument.documentElement;
 	// Under the panel on a desktop, the lines lie over the foot of the panel, which scrolls inside itself: its own
 	// scroll padding keeps focus clear of them, sticky or not (D-383).
 	const panel = builder.querySelector< HTMLElement >( '.cbuild__body' );
@@ -77,8 +99,7 @@ function keepBar( builder: Element, room: BarRoom ): void {
 	} else if ( panel ) {
 		panel.style.removeProperty( 'scroll-padding-block-end' );
 	}
-	// None takes it away: CSSOM's setProperty() removes a property given no value.
-	page.style.setProperty( '--cbuild-bar-size', room.height );
+	keepSize( builder, '--cbuild-bar-size', room.height );
 }
 
 /**
@@ -123,10 +144,7 @@ function stageRoom( builder: Element ): string {
  * @param builder The builder's element.
  */
 export function stage( builder: Element ): void {
-	builder.ownerDocument.documentElement.style.setProperty(
-		'--cbuild-stage-size',
-		stageRoom( builder )
-	);
+	keepSize( builder, '--cbuild-stage-size', stageRoom( builder ) );
 }
 
 /** The sizes the builder's observer heard change and keeps at the next frame, while they wait for it (D-3170). */
@@ -186,10 +204,7 @@ function heard(
 		staged = false;
 		barred = false;
 		if ( null !== stageNow ) {
-			element.ownerDocument.documentElement.style.setProperty(
-				'--cbuild-stage-size',
-				stageNow
-			);
+			keepSize( element, '--cbuild-stage-size', stageNow );
 		}
 		if ( barNow ) {
 			keepBar( element, barNow );
@@ -228,14 +243,34 @@ export function reveal( event: FocusEvent ): void {
 }
 
 /**
- * Bring a control clear of the bar and the stage where either covers it: the one focus comes to (D-383).
+ * Bring a control clear of the bar and the stage where either covers it, or onto the screen where the browser left
+ * it off (#355): the one focus comes to (D-383).
  *
  * @param target The control.
  */
 function clear( target: EventTarget | null ): void {
-	if ( covered( target ) ) {
+	if ( covered( target ) || offScreen( target ) ) {
 		target.scrollIntoView( { block: 'nearest' } );
 	}
+}
+
+/**
+ * Whether no pixel of a control of the builder's is on the screen: WebKit at 320 by 180, the stage and the bar
+ * static, left a card's radio reached by Tab wholly below it (#355). One partly seen, as a press lands on, is left
+ * where the shopper put it. Only for the focus that comes in: a control the shopper scrolled away keeps its place.
+ *
+ * @param target The control.
+ */
+function offScreen( target: EventTarget | null ): target is HTMLElement {
+	if ( ! ( target instanceof HTMLElement ) || ! root?.contains( target ) ) {
+		return false;
+	}
+	const place = target.getBoundingClientRect();
+	// A control with no box has no place to bring in.
+	if ( ! place.width && ! place.height ) {
+		return false;
+	}
+	return place.bottom <= 0 || place.top >= window.innerHeight;
 }
 
 /**

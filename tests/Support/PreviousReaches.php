@@ -35,9 +35,9 @@ final class PreviousReaches {
 	public const FIXTURE = __DIR__ . '/../Fixtures/previous-release/reaches.json';
 
 	/**
-	 * The plugin's namespace, lower case, as the scanner resolves names.
+	 * The plugin's namespace, as written: the scanners here and in `MethodSignatures` read it from this one place.
 	 */
-	private const SPACE = 'creativebranding\\skateboardbuilder\\';
+	public const ROOT = 'CreativeBranding\\SkateboardBuilder\\';
 
 	/**
 	 * The types that name no class.
@@ -109,15 +109,23 @@ final class PreviousReaches {
 	 * call on a method no longer static. A class this release removed is reported where it is named with `::`; with
 	 * `->`, only the previous release's own copy of it can be the object, so the call runs its own code.
 	 *
-	 * @param array<string, list<string>> $reaches The previous release's reaches, as `of()` gives them.
+	 * @param array<string, list<string>>                                        $reaches  The previous release's reaches, as `of()` gives them.
+	 * @param array<string, array{constants?: list<string>, methods?: list<string>}> $previous The previous release's members (`members.json`), by class.
 	 * @return list<string> Each, with what reaches it.
 	 */
-	public static function unanswered( array $reaches ): array {
+	public static function unanswered( array $reaches, array $previous = array() ): array {
 		$missing = array();
 		foreach ( $reaches as $reach => $from ) {
 			preg_match( '/^(.+?)(::|->)(\w+)(\(\))?$/', $reach, $parts );
-			$class  = 'CreativeBranding\\SkateboardBuilder\\' . $parts[1];
+			$class  = self::ROOT . $parts[1];
 			$method = isset( $parts[4] );
+			// A call on an object whose type, in the previous release itself, had no such method: that release's code
+			// narrowed the object first (`$files instanceof GraphicStems && $files->adopt()`), which the scan does not
+			// follow, and PHPStan held, so the call is on the narrower type's method, not this one's (D-3180).
+			$was = $previous[ $class ] ?? null;
+			if ( $method && '->' === $parts[2] && is_array( $was ) && ! in_array( strtolower( $parts[3] ), (array) ( $was['methods'] ?? array() ), true ) ) {
+				continue;
+			}
 			$answer = self::answers( $class, $parts[3], $method, '::' === $parts[2] );
 			if ( null === $answer && '::' === $parts[2] ) {
 				$missing[] = $reach . ': the class is gone (' . implode( ', ', $from ) . ')';
@@ -186,7 +194,7 @@ final class PreviousReaches {
 	 *     class.
 	 */
 	public static function calls( string $code, array $fluent = array() ): array {
-		$tokens  = array_values( array_filter( PhpToken::tokenize( $code ), static fn( PhpToken $t ): bool => ! $t->isIgnorable() && ! $t->is( array( T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) );
+		$tokens  = cbuild_calls_tokens( $code );
 		$count   = count( $tokens );
 		$space   = '';
 		$uses    = array();
@@ -362,7 +370,8 @@ final class PreviousReaches {
 	 * @param int                   $open   The list's `(`.
 	 * @param string                $space  The file's namespace.
 	 * @param array<string, string> $uses   The file's `use` aliases.
-	 * @return array{types: array<string, string>, promoted: array<string, string>}
+	 * @return array{types: array<string, string>, promoted: array<string, string>, close: int} `close` is the list's
+	 *     `)`.
 	 */
 	private static function parameters( array $tokens, int $open, string $space, array $uses ): array {
 		$types    = array();
@@ -450,7 +459,7 @@ final class PreviousReaches {
 		for ( $i = $at - 1; $i >= 0 && $tokens[ $i ]->is( array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE, '?', '|', T_ARRAY, T_CALLABLE, T_STATIC, T_ELLIPSIS, '&', T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG, T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG ) ); $i-- ) {
 			if ( $tokens[ $i ]->is( array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE ) ) && ! in_array( strtolower( $tokens[ $i ]->text ), self::BUILT_IN, true ) ) {
 				$class = cbuild_calls_resolve( $tokens[ $i ], $space, $uses );
-				if ( str_starts_with( $class, self::SPACE ) ) {
+				if ( str_starts_with( $class, strtolower( self::ROOT ) ) ) {
 					$found[] = $class;
 				}
 			}
@@ -464,6 +473,6 @@ final class PreviousReaches {
 	 * @param string $class The class, in full.
 	 */
 	private static function short( string $class ): string {
-		return str_ireplace( 'CreativeBranding\\SkateboardBuilder\\', '', $class );
+		return str_ireplace( self::ROOT, '', $class );
 	}
 }

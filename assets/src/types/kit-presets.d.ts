@@ -32,7 +32,7 @@ export interface CbuildPresets {
 		picks: {
 			/**
 			 * This interface was referenced by `undefined`'s JSON-Schema definition
-			 * via the `patternProperty` "^[a-z][a-z0-9_]{0,31}$".
+			 * via the `patternProperty` "^[a-z][a-z0-9_]{0,31}(?!\n)$".
 			 */
 			[k: string]: number;
 		};

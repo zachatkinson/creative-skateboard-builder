@@ -34,22 +34,22 @@ final class MigrationRunner {
 	/**
 	 * Seconds after which a held lock counts as abandoned by a crashed request.
 	 */
-	public const LOCK_TTL = 300;
+	public const int LOCK_TTL = 300;
 
 	/**
 	 * Seconds a run works before queuing the rest. Well under PHP's default execution time and Action Scheduler's.
 	 */
-	public const BUDGET = 20;
+	public const int BUDGET = 20;
 
 	/**
 	 * Seconds an inline run on a manager's admin page works before queuing the rest.
 	 */
-	public const INLINE_BUDGET = 2;
+	public const int INLINE_BUDGET = 2;
 
 	/**
 	 * Seconds to wait after a failed attempt, by attempt; the last holds for every attempt after it.
 	 */
-	public const RETRY_DELAYS = array( 60, 300, 1800, 3600 );
+	public const array RETRY_DELAYS = array( 60, 300, 1800, 3600 );
 
 	/**
 	 * Constructor.

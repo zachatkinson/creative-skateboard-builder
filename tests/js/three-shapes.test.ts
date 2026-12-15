@@ -28,6 +28,7 @@ import {
 import { aim } from '../../assets/src/builder/three/aim';
 import { Euler, PerspectiveCamera, Vector3 } from 'three';
 import { scene } from './support/scene';
+import { area } from './support/area';
 
 const deck = scene().deck;
 
@@ -420,7 +421,9 @@ describe( 'profile', () => {
 	} );
 } );
 
-describe( 'the scene’s trucks', () => {
+// ALL-L5-11: these read the scene fixture the 3D tests draw, not shapes.ts; they hold the fixture to the server's
+// answer (the trucks on the deck's holes and their wheels' axles), so a test drawing it starts from a true scene.
+describe( 'the scene fixture’s trucks', () => {
 	it( 'meet the deck’s own holes', () => {
 		const { deck: board, trucks } = scene();
 		expect( trucks!.holes ).toEqual( board.holes.points );
@@ -539,11 +542,6 @@ describe( 'a bearing', () => {
 
 	it( 'winds both counter-clockwise, so their faces look out', () => {
 		const wheel = scene().wheels!;
-		const area = ( points: [ number, number ][] ) =>
-			points.reduce( ( sum, [ r, y ], at ) => {
-				const [ r2, y2 ] = points[ ( at + 1 ) % points.length ]!;
-				return sum + r * y2 - r2 * y;
-			}, 0 );
 		expect( area( bearingRaces( wheel ) ) ).toBeGreaterThan( 0 );
 		expect( area( bearingRing( wheel ) ) ).toBeGreaterThan( 0 );
 	} );

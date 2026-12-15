@@ -9,14 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cli;
 
+use CreativeBranding\SkateboardBuilder\Admin\Import\DryRunWords;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\Files;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use WP_CLI;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -158,12 +159,10 @@ final class SpecsCommand {
 			$refused = $summary['refused'];
 			$this->import->discard();
 			self::listRefused( $refused, $format );
-			$said = implode(
-				' ',
+			$said = ListWords::sentencesOf(
 				array(
 					__( 'Dry run: nothing was written.', 'creative-skateboard-builder' ),
-					/* translators: %s: a number of parts. */
-					sprintf( _n( '%s part would change.', '%s parts would change.', $changed, 'creative-skateboard-builder' ), number_format_i18n( $changed ) ),
+					DryRunWords::changed( $changed ),
 					/* translators: %s: how many parts the file would leave as they are. */
 					sprintf( _n( '%s part would stay as it is.', '%s parts would stay as they are.', $same, 'creative-skateboard-builder' ), number_format_i18n( $same ) ),
 					/* translators: %s: how many of the file's rows cannot be read. */
@@ -180,8 +179,7 @@ final class SpecsCommand {
 		}
 		self::listRefused( $state->refused, $format );
 		$unwritten = self::rows( $state->refused );
-		$said      = implode(
-			' ',
+		$said      = ListWords::sentencesOf(
 			array(
 				__( 'Imported.', 'creative-skateboard-builder' ),
 				/* translators: %s: how many parts the import changed. */

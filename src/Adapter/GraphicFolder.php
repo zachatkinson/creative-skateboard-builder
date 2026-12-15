@@ -15,9 +15,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStems;
-use DirectoryIterator;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
+use DirectoryIterator;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -211,7 +211,7 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 			return $names;
 		}
 		foreach ( new DirectoryIterator( $folder ) as $entry ) {
-			if ( $entry->isFile() && null !== GraphicToken::ofFile( $entry->getFilename() ) && $entry->getMTime() < $before ) {
+			if ( OldGraphicFile::is( $entry, $before ) ) {
 				$names[] = $entry->getFilename();
 				if ( count( $names ) >= $most ) {
 					break;

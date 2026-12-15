@@ -9,15 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\Inline;
-use CreativeBranding\SkateboardBuilder\Support\Sheets;
-use Closure;
 use WC_Product;
-use WP_Post;
-
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -60,6 +56,13 @@ final class PageHooks implements Hookable {
 	 * @var OwnTitle|null
 	 */
 	private ?OwnTitle $own = null;
+
+	/**
+	 * The step's title, once asked for.
+	 *
+	 * @var StepTitle|null
+	 */
+	private ?StepTitle $titles = null;
 
 	/**
 	 * Constructor.
@@ -140,42 +143,18 @@ final class PageHooks implements Hookable {
 	}
 
 	/**
-	 * Print the builder's script module before every other module on the page, so the Interactivity API runs as part
-	 * of the builder's module and the builder's store is there before the first region is hydrated (#93, D-2080).
-	 *
-	 * The runtime hydrates on DOMContentLoaded, or at once where the page's navigation timing says the event has been
-	 * dispatched (WordPress 7.1.5, wp-includes/js/dist/script-modules/interactivity/index.js:1288, `onDOMReady`, called
-	 * at :3355). Firefox sometimes gives a `domContentLoadedEventStart` of 1 ms, not 0, before the event, and the
-	 * runtime then hydrates as soon as the first module that imports it runs: a theme's or WooCommerce's, in the head.
-	 * The builder's module, printed in the footer (wp-includes/blocks.php:212), ran after, and each of its
-	 * `data-wp-init` and `data-wp-watch` found no callback.
-	 *
-	 * Module scripts run in the order they are printed, each once its imports have loaded. With the builder's first,
-	 * the runtime runs in its graph, and the store is registered in the same job as the runtime ends, before
-	 * hydration's first `scheduler.yield()` returns. WordPress prints the queue in the order modules were enqueued
-	 * (class-wp-script-modules.php:537 and :564 in 7.2, D-2399), in the head for a block theme and in the footer for a classic one,
-	 * so the modules enqueued before the builder's are enqueued again after it, and the builder's goes in the head.
-	 * Every module still loads, and none runs before its turn.
+	 * Print the builder's script module before every other module on the page, so the builder's store is there before
+	 * the first region is hydrated (#93, D-2080), as `ModuleOrder` does it (the 1.11.0 release audit's D-15, D-3547).
 	 *
 	 * @since 1.9.0
 	 */
 	public function storeFirst(): void {
-		$modules = wp_script_modules();
-		$queue   = $modules->get_queue();
-		$at      = array_search( BuilderPage::MODULE, $queue, true );
-		if ( false === $at ) {
-			return;
-		}
-		$modules->set_in_footer( BuilderPage::MODULE, false );
-		foreach ( array_slice( $queue, 0, (int) $at ) as $before ) {
-			wp_dequeue_script_module( $before );
-			wp_enqueue_script_module( $before );
-		}
+		ModuleOrder::builderFirst();
 	}
 
 	/**
 	 * The page's title on a page with a build in its address: the builder's step before the page's own. The clean
-	 * page keeps its own, for search.
+	 * page keeps its own, for search. `StepTitle` works it out (D-15, D-3547).
 	 *
 	 * @since 0.6.0
 	 *
@@ -183,32 +162,13 @@ final class PageHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function title( mixed $title ): mixed {
-		$sent = RequestedBuild::sent();
-		if ( $this->own()->asking() || PageTitle::asking() || ! is_array( $sent ) || array() === $sent || ! is_singular() ) {
-			return $title;
-		}
-		$post = get_queried_object();
-		if ( ! $post instanceof WP_Post ) {
-			return $title;
-		}
-		$kit = $this->place->kit( $post->ID, $post->post_type );
-		if ( $kit < 1 ) {
-			return $title;
-		}
-		$step = $this->page()->title( $kit, RequestedBuild::link(), (string) get_permalink( $post ) );
-		if ( null === $step || '' === $step ) {
-			return $title;
-		}
-		$around = PageTitle::around( $this->own()->read() );
-		return esc_html( $around['before'] . $step . $around['after'] );
+		$this->titles ??= new StepTitle( $this->place, $this->page( ... ), $this->own( ... ) );
+		return $this->titles->of( $title );
 	}
 
 	/**
-	 * A kit's own page, where its builder is: the builder takes the content's width (Cowork's review, should-fix 2,
-	 * D-174). A kit has no photo of its own, so a classic template's gallery and sale badge go, and the price under
-	 * its title, which is the assembly fee and read as the board's (should-fix 3). The body class lets the page's
-	 * styles widen the summary column, or a block template's column, and the builder's stylesheet goes in the head
-	 * with them, so that nothing moves as the builder arrives.
+	 * A kit's own page, where its builder is, laid out for it by `KitPageLayout` (D-174, D-238), with the builder drawn
+	 * full width before a classic theme's summary (the 1.11.0 release audit's after-fixes AP-1, D-3626).
 	 *
 	 * @since 0.6.0
 	 */
@@ -217,34 +177,7 @@ final class PageHooks implements Hookable {
 		if ( $kit < 1 || null !== $this->elsewhere() ) {
 			return;
 		}
-		// WooCommerce 11.3.0, includes/wc-template-hooks.php:40, :127 and :153.
-		remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_sale_flash', 10 );
-		remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20 );
-		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_price', 10 );
-		// A classic theme's product page: the builder takes the page's width before the summary, and prints the
-		// product's name as the page's h1 in place of the summary's title; the summary's form goes with it (spec:
-		// Where it renders; D-238). WooCommerce 11.3.0, includes/wc-template-hooks.php:126 and :131.
-		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_title', 5 );
-		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30 );
-		add_action( 'woocommerce_before_single_product_summary', array( $this, 'kitWide' ), 5, 0 );
-		add_filter(
-			'body_class',
-			static function ( mixed $classes ): mixed {
-				return is_array( $classes ) ? array( ...$classes, 'cbuild-kit-page' ) : $classes;
-			}
-		);
-		// A block template prints the price through the Product Price block, which asks the product the same.
-		add_filter(
-			'woocommerce_get_price_html',
-			static function ( mixed $html, mixed $product = null ) use ( $kit ): mixed {
-				return $product instanceof WC_Product && $kit === $product->get_id() ? '' : $html;
-			},
-			10,
-			2
-		);
-		wp_enqueue_style( BuilderPage::STYLE );
-		// The page's own rules, around the builder: the theme's and WooCommerce's classes (D-174).
-		wp_add_inline_style( BuilderPage::STYLE, Inline::text( Sheets::KIT_PAGE ) );
+		( new KitPageLayout( $kit ) )->apply( array( $this, 'kitWide' ) );
 	}
 
 	/**
@@ -324,32 +257,12 @@ final class PageHooks implements Hookable {
 	}
 
 	/**
-	 * Register the template kits take in a block theme: the theme's header, the builder at the page's width with the
-	 * product's name as the h1, the product's description, specs and reviews, and the theme's footer. The shop can
-	 * edit it in the Site Editor (spec: Where it renders).
+	 * Register the template kits take in a block theme, as `KitTemplate` makes it (spec: Where it renders; D-3626).
 	 *
 	 * @since 1.0.0
 	 */
 	public function template(): void {
-		// WordPress 7.1.5, wp-includes/block-template.php:506.
-		register_block_template(
-			'creative-skateboard-builder//' . self::TEMPLATE,
-			array(
-				'title'       => __( 'Builder kit', 'creative-skateboard-builder' ),
-				'description' => __( 'A kit product: its builder at the page\'s width, then its description, specs and reviews.', 'creative-skateboard-builder' ),
-				'post_types'  => array( 'product' ),
-				'content'     => self::markup(),
-			)
-		);
-	}
-
-	/**
-	 * The kit template's block markup, from the plugin's own file.
-	 */
-	private static function markup(): string {
-		ob_start();
-		require CBUILD_PATH . 'templates/block/kit.php';
-		return (string) ob_get_clean();
+		KitTemplate::register( self::TEMPLATE );
 	}
 
 	/**
@@ -362,14 +275,8 @@ final class PageHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function hierarchy( mixed $templates ): mixed {
-		if ( ! is_array( $templates ) || ! wp_is_block_theme() ) {
-			return $templates;
-		}
 		$kit = $this->ownKit();
-		if ( $kit < 1 || null !== $this->elsewhere() ) {
-			return $templates;
-		}
-		return array( self::TEMPLATE, ...$templates );
+		return $kit < 1 || null !== $this->elsewhere() ? $templates : KitTemplate::first( $templates, self::TEMPLATE );
 	}
 
 	/**

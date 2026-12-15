@@ -1,5 +1,7 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { php } from './support/php';
+import { deleteOrdersPlaced, placeClassic } from './support/checkout';
+import { cartFixture } from './support/fixture';
+import { withLook } from './support/look';
 import {
 	test,
 	expect,
@@ -7,10 +9,8 @@ import {
 	builderReady,
 	Page,
 	type Locator,
-	SITE,
 } from './support/test';
 import { axe } from './support/axe';
-import { wp } from './support/cli';
 
 /**
  * Milestone 5: a build in the three carts (spec: Cart, checkout and orders, Showing it). The builder that sends a
@@ -18,18 +18,7 @@ import { wp } from './support/cli';
  * with the browser's own session.
  */
 
-interface Fixture {
-	kit: number;
-	picks: Record< string, number >;
-}
-
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-cart.json' ),
-			'utf8'
-		)
-	);
+const fixture = cartFixture;
 
 /**
  * Adds the fixture's build to the browser's cart through the Store API.
@@ -71,23 +60,6 @@ async function addWith( page: Page, picks: Record< string, number > ) {
 		}
 	);
 	expect( answer.status(), await answer.text() ).toBe( 201 );
-}
-
-/**
- * Runs PHP in the browser site, the plugin loaded, and gives what it echoes.
- *
- * @param code The PHP.
- */
-function php( code: string ): string {
-	// A file per worker: two workers writing one file could each run the other's code.
-	const name = `e2e-cart-eval-${ process.pid }.php`;
-	writeFileSync(
-		path.join( process.cwd(), 'tmp', name ),
-		`<?php\n${ code }\n`
-	);
-	return wp(
-		`eval-file wp-content/plugins/creative-skateboard-builder/tmp/${ name }`
-	).trim();
 }
 
 /**
@@ -140,6 +112,28 @@ async function editable( kit: Locator, part: Locator ) {
 	).toHaveCount( 0 );
 }
 
+/**
+ * A part's line under its kit's: the kit's line shows no price of its own, the part is indented under it on whichever
+ * side the language starts, and only the kit's line edits the build.
+ *
+ * @param kit  The kit's line.
+ * @param part One of its parts' lines.
+ */
+async function groupedUnder( kit: Locator, part: Locator ) {
+	await expect( kit.locator( '.wc-block-cart-item__total' ) ).toBeHidden();
+	await expect( kit.locator( '.wc-block-cart-item__prices' ) ).toBeHidden();
+	const indent = ( row: Locator ) =>
+		row.locator( '> :first-child' ).evaluate( ( cell ) => {
+			const style = getComputedStyle( cell );
+			return (
+				parseFloat( style.paddingInlineStart ) +
+				parseFloat( style.borderInlineStartWidth )
+			);
+		} );
+	expect( await indent( part ) ).toBeGreaterThan( await indent( kit ) );
+	await editable( kit, part );
+}
+
 test.describe( 'A build in the Cart block', () => {
 	test.beforeEach( ( {}, info ) => {
 		test.skip(
@@ -189,24 +183,8 @@ test.describe( 'A build in the Cart block', () => {
 		// no label before it (Cowork should-fix 3, minor 12).
 		await expect( kit.locator( '.cbuild-assembly' ) ).toBeVisible();
 		await expect( kit ).toContainText( /Assembly: (free|not added|\$\d)/ );
-		await expect(
-			kit.locator( '.wc-block-cart-item__total' )
-		).toBeHidden();
-		await expect(
-			kit.locator( '.wc-block-cart-item__prices' )
-		).toBeHidden();
+		await groupedUnder( kit, trucks );
 		await expect( kit ).not.toContainText( 'Build:' );
-		// The part is indented under its kit, on whichever side the language starts.
-		const indent = ( row: typeof kit ) =>
-			row.locator( '> :first-child' ).evaluate( ( cell ) => {
-				const style = getComputedStyle( cell );
-				return (
-					parseFloat( style.paddingInlineStart ) +
-					parseFloat( style.borderInlineStartWidth )
-				);
-			} );
-		expect( await indent( trucks ) ).toBeGreaterThan( await indent( kit ) );
-		await editable( kit, trucks );
 		await axe( page, 'a build in the Cart block', '.wc-block-cart-items' );
 
 		// The kit's line has the one quantity and the one remove link, and takes the build with it.
@@ -221,6 +199,7 @@ test.describe( 'A build in the Cart block', () => {
 		await expect( notices ).toHaveText( [
 			'Cart test kit was removed from your cart.',
 		] );
+		// Fixed wait: that no second notice comes is a span with none in it; the block's own answer is in by now.
 		await page.waitForTimeout( 500 );
 		await expect( notices, 'and none comes after it' ).toHaveCount( 1 );
 	} );
@@ -294,15 +273,8 @@ test.describe( 'A build in the Cart block', () => {
 	test( "is grouped on its first drawing under Kadence, the plugin's script before the block's", async ( {
 		page,
 		context,
-		baseURL,
 	} ) => {
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_theme',
-				value: 'kadence',
-				url: baseURL || SITE,
-			},
-		] );
+		await withLook( context, { theme: 'kadence' } );
 		await page.goto( '/cart/' );
 		await add( page );
 		await page.route( /\/build\/cart\/lines\.js/, async ( route ) => {
@@ -415,22 +387,7 @@ test.describe( 'A build in the Mini-Cart', () => {
 		await expect(
 			kit.locator( '.cbuild-edit' ).filter( { visible: true } )
 		).toHaveCount( 1 );
-		await expect(
-			kit.locator( '.wc-block-cart-item__total' )
-		).toBeHidden();
-		await expect(
-			kit.locator( '.wc-block-cart-item__prices' )
-		).toBeHidden();
-		const indent = ( row: typeof kit ) =>
-			row.locator( '> :first-child' ).evaluate( ( cell ) => {
-				const style = getComputedStyle( cell );
-				return (
-					parseFloat( style.paddingInlineStart ) +
-					parseFloat( style.borderInlineStartWidth )
-				);
-			} );
-		expect( await indent( trucks ) ).toBeGreaterThan( await indent( kit ) );
-		await editable( kit, trucks );
+		await groupedUnder( kit, trucks );
 		// A part's quantity is a number nobody can change: its buttons are hidden and its field is locked
 		// (src/Blocks/BlockTypes/MiniCartProductsTableBlock.php:179, :191 and :200).
 		await expect(
@@ -459,14 +416,10 @@ test.describe( 'A build in the Mini-Cart', () => {
 } );
 
 test.describe( 'A build in a classic cart and checkout', () => {
-	test.beforeEach( async ( { context, baseURL } ) => {
-		await context.addCookies( [
-			{
-				name: 'cbuild_e2e_classic',
-				value: '1',
-				url: baseURL || SITE,
-			},
-		] );
+	test.afterEach( () => deleteOrdersPlaced() );
+
+	test.beforeEach( async ( { context } ) => {
+		await withLook( context, { classic: '1' } );
 	} );
 
 	test( 'is grouped and locked, and is placed as an order with an offline method', async ( {
@@ -556,21 +509,7 @@ test.describe( 'A build in a classic cart and checkout', () => {
 				'.woocommerce-checkout-review-order-table'
 			);
 		}
-		for ( const [ field, value ] of Object.entries( {
-			billing_first_name: 'Sam',
-			billing_last_name: 'Shopper',
-			billing_address_1: '1 Test Street',
-			billing_city: 'Testville',
-			billing_postcode: '90210',
-			billing_phone: '5550100',
-			billing_email: 'shopper+1@example.com',
-		} ) ) {
-			await page.locator( `#${ field }` ).fill( value );
-		}
-		await page.locator( '#payment_method_cheque' ).check( { force: true } );
-		await page.locator( '#place_order' ).click();
-
-		await page.waitForURL( /order-received/ );
+		await placeClassic( page );
 		const order = page.locator( '.woocommerce-table--order-details' );
 		await expect( order ).toContainText( 'Trucks: Cart test trucks' );
 		// Claude in Cowork's recheck, N2 and N4: the kit's line says its assembly once, in its total, and does not

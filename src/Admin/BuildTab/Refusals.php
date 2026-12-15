@@ -14,9 +14,8 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
-use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
-
+use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -61,7 +60,7 @@ final class Refusals {
 			array(
 				'preset'  => $values['preset'] ?? '',
 				'slot'    => Cards::slotLabel( $shown, $values['slot'] ?? '' ),
-				'part'    => $part > 0 ? ( Cards::products( array( $part ) )[ $part ] ?? '' ) : '',
+				'part'    => $part > 0 ? ( ChosenNames::products( array( $part ) )[ $part ] ?? '' ) : '',
 				'rule'    => $values['rule'] ?? '',
 				'message' => $values['message'] ?? '',
 			)
@@ -281,6 +280,8 @@ final class Refusals {
 			+ array(
 				'name'              => ControlLabels::preset( 'name' ),
 				'description'       => ControlLabels::preset( 'description' ),
+				// A preset's photo, as its field is labelled (the 1.11.0 audit's ALL-A-13, D-3320).
+				'image'             => ControlLabels::preset( 'photo' ),
 				'show_presets'      => ControlLabels::preset( 'show_presets' ),
 				'wheelbase'         => ControlLabels::picture( 'wheelbase' ),
 				'builder_page'      => ControlLabels::page(),

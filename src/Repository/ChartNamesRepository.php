@@ -30,7 +30,7 @@ final class ChartNamesRepository implements ChartNames {
 	/**
 	 * What comes before the chart's ID in the stored meta.
 	 */
-	private const TABLE_KEY = 's:5:"table";i:';
+	private const string TABLE_KEY = 's:5:"table";i:';
 
 	/**
 	 * How many parts name each chart asked for, by the chart's ID.

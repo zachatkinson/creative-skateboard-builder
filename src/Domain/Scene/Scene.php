@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Scene;
 
-use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengths;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -18,10 +17,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Board;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\WheelSide;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengths;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\HeightClass;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
-
 use function abs;
 use function array_map;
 use function intdiv;
@@ -94,9 +93,9 @@ final class Scene {
 	 * micrometres (D-473).
 	 */
 	private const array HEIGHTS = array(
-		'low'  => 49000,
-		'mid'  => 52000,
-		'high' => 55000,
+		HeightClass::Low->value  => 49000,
+		HeightClass::Mid->value  => 52000,
+		HeightClass::High->value => 55000,
 	);
 
 	/**

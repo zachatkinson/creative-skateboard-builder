@@ -21,6 +21,7 @@ import {
 } from '../../assets/src/admin/form/table-view';
 import { post } from '../../assets/src/admin/form/table-actions';
 import { mount, roots, type Element } from './support/editor';
+import { FINDINGS, FINDINGS_TABLE } from './support/findings';
 
 const picked = {
 	name: 'cbuild_parts[]',
@@ -36,28 +37,10 @@ const picked = {
 	},
 };
 
-const rows: Record_[] = [
-	{ id: '1', part: 'Katie (DK-1)', link: '/a', kind: 'out', says: 'A' },
-	{ id: '2', part: 'Indy (TR-2)', link: '/b', kind: 'kept', says: 'B' },
-	{ id: '3', part: 'Spitfire', link: '', kind: 'out', says: 'C' },
-];
+const rows: Record_[] = FINDINGS;
 
 const table: TableDescription = {
-	id: 'cbuild-findings',
-	label: 'What the check found',
-	columns: [
-		{ id: 'part', label: 'Part', search: true, link: 'link' },
-		{
-			id: 'kind',
-			label: 'Kind',
-			search: false,
-			elements: [
-				{ value: 'out', label: 'Keeps a part out' },
-				{ value: 'kept', label: 'Kept out on purpose' },
-			],
-		},
-		{ id: 'says', label: 'What to fix', search: false },
-	],
+	...FINDINGS_TABLE,
 	rows,
 	perPage: 2,
 	search: 'Search by name or SKU',
@@ -257,7 +240,11 @@ describe( 'drawing and giving back', () => {
 			page: 1,
 			perPage: 2,
 		} );
-		expect( () => props.onView( props.start ) ).not.toThrow();
+		// With no view kept, a view chosen is kept nowhere: the next drawing opens on the server's again (the 1.11.0
+		// release audit's T-6, D-3586).
+		const chosen = { ...props.start, page: 2, perPage: 1 } as View;
+		expect( props.onView( chosen ) ).toBeUndefined();
+		expect( drawn( table ).props.start ).toEqual( props.start );
 	} );
 
 	it( "opens on the user's kept view, and keeps each they choose", () => {
@@ -275,6 +262,26 @@ describe( 'drawing and giving back', () => {
 			save: vi.fn(),
 		} );
 		expect( props.start ).toMatchObject( { perPage: 2 } );
+	} );
+
+	// ALL-H-7 (D-3345): one table that can't be read costs that table alone, and why is reported; the tables after it
+	// mount.
+	it( 'mounts the tables after one that throws, and reports why', () => {
+		const reported = vi.fn();
+		vi.stubGlobal( 'reportError', reported );
+		const kit = ( id: string, json = JSON.stringify( { ...table, id } ) ) =>
+			`<div class="cbuild-table" data-cbuild-table="${ id }"><script type="application/json" class="cbuild-table__description">${ json }</script><div class="cbuild-table__server"></div></div>`;
+		document.body.innerHTML = `${ kit( 'a', '{' ) }${ kit( 'b' ) }`;
+		const back = mountTables();
+		expect( back ).toHaveLength( 1 );
+		expect( reported ).toHaveBeenCalledOnce();
+		expect(
+			document
+				.querySelector( '.cbuild-table__app' )
+				?.closest< HTMLElement >( '.cbuild-table' )?.dataset.cbuildTable
+		).toBe( 'b' );
+		back.forEach( ( one ) => one() );
+		vi.unstubAllGlobals();
 	} );
 
 	it( 'mounts every described table inside a part of the page, and gives each back', () => {
@@ -596,12 +603,28 @@ describe( 'the row action that asks first', () => {
 		);
 	} );
 
+	// The 1.10.0 audit's ALL-I-12: the field is found by its name, whatever it holds, not by a selector built from it.
+	it( 'posts the row through a field whose name a selector would read as its own syntax', () => {
+		const submit = vi.fn();
+		const named = { ...asks, field: 'cbuild_rows["7"]' };
+		document.body.innerHTML = `<form id="cbuild-chart-delete"><input name='cbuild_rows["7"]'></form>`;
+		post( named, chart, submit );
+		expect( submit ).toHaveBeenCalledExactlyOnceWith(
+			document.querySelector( 'form' )
+		);
+		expect( document.querySelector( 'input' )!.value ).toBe( '7' );
+		// A control of that name that is no field the row's id can be written into posts nothing.
+		document.body.innerHTML = `<form id="cbuild-chart-delete"><fieldset name='cbuild_rows["7"]'></fieldset></form>`;
+		post( named, chart, submit );
+		expect( submit ).toHaveBeenCalledOnce();
+	} );
+
+	// ALL-L4-9: the same table with and without its asks, so the check can see the action where it is there.
 	it( 'is not there where the table has none', () => {
-		expect(
-			drawn( without( 'picked' ) ).props.actions.map(
-				( action ) => action.id
-			)
-		).not.toContain( 'asks' );
+		const ids = ( description: TableDescription ) =>
+			drawn( description ).props.actions.map( ( action ) => action.id );
+		expect( ids( asking ) ).toContain( 'asks' );
+		expect( ids( without( 'picked' ) ) ).not.toContain( 'asks' );
 	} );
 } );
 

@@ -5,7 +5,8 @@
  * module, else by the titles of those that do (D-1247).
  *
  *   node tools/browser-map.mjs [<records folder>…]   the map, from tmp/coverage-map/ or the folders named
- *   node tools/browser-map.mjs --check               fails while a module is in neither of the map's lists
+ *   node tools/browser-map.mjs --check               fails while a module is in neither of the map's lists, or a spec or
+ *                                                    an integration test is unmapped and unlisted (D-3528)
  *   node tools/browser-map.mjs --stale               names the specs that declare more tests, or a title, than the map knows
  *   node tools/browser-map.mjs --grown <spec>…       of the specs given, those that do (focused.sh)
  *   node tools/browser-map.mjs --declared <spec>…    "<spec><TAB><its declared tests>" a line (focused.sh's cost, S2)
@@ -23,6 +24,13 @@ import ts from 'typescript';
 
 // CBUILD_BROWSER_MAP names another map, for the self-tests.
 const MAP = process.env.CBUILD_BROWSER_MAP || 'tools/browser-map.json';
+// The specs and integration tests no map picks, each with its reason (D-3528).
+const UNMAPPED =
+	process.env.CBUILD_BROWSER_UNMAPPED || 'tools/browser-map-unmapped.json';
+// The plugin's own classes, by the namespace's first part below the root, as an integration test names them.
+const SOURCE = new RegExp(
+	String.raw`CreativeBranding\\{1,2}SkateboardBuilder\\{1,2}(?!Tests\b)[A-Z]`
+);
 const BUILDER = 'assets/src/builder';
 
 /**
@@ -345,6 +353,75 @@ export function uncounted( map, dir = 'tests/e2e' ) {
 }
 
 /**
+ * What no map picks, and nothing names (D-3528): a browser spec the map counts no tests for, which focused.sh runs whole
+ * with any builder module (ALL-J-1), or picks for no change; and an integration test that names none of the plugin's
+ * classes in full, which focused.sh picks for no class's change (tools/focused.sh's tests_naming()). Each is listed
+ * with its reason, or the map is made again; a listed entry that is gone, or that the map now picks, is named too.
+ *
+ * @param {{specs?: Record<string, number>}}                                       map    The map.
+ * @param {{specs?: Record<string, string>, integration?: Record<string, string>}} listed The named list.
+ * @param {string[]}                                                               specs  The browser specs.
+ * @param {Record<string, string>}                                                 tests  Each integration test's code, by its path.
+ * @return {string[]} One sentence a problem.
+ */
+export function unmapped( map, listed, specs, tests ) {
+	const named = listed.specs ?? {};
+	const left = listed.integration ?? {};
+	const counted = map.specs ?? {};
+	const picked = ( file ) => SOURCE.test( tests[ file ] ?? '' );
+	return [
+		...specs
+			.filter( ( spec ) => ! ( spec in counted ) && ! ( spec in named ) )
+			.map(
+				( spec ) =>
+					`${ spec } is in neither the browser map nor its list of the specs no map picks.`
+			),
+		...Object.keys( named )
+			.filter( ( spec ) => ! specs.includes( spec ) || spec in counted )
+			.map(
+				( spec ) =>
+					`${ spec } is listed as a spec no map picks, but it is ${ specs.includes( spec ) ? 'in the map' : 'gone' }.`
+			),
+		...Object.keys( tests )
+			.filter( ( file ) => ! picked( file ) && ! ( file in left ) )
+			.map(
+				( file ) =>
+					`${ file } names none of the plugin's classes, so focused.sh picks it for no change, and is not listed.`
+			),
+		...Object.keys( left )
+			.filter( ( file ) => ! ( file in tests ) || picked( file ) )
+			.map(
+				( file ) =>
+					`${ file } is listed as a test no class picks, but it is ${ file in tests ? 'picked by a class it names' : 'gone' }.`
+			),
+	];
+}
+
+/**
+ * The browser specs and the integration tests' code, from their folders.
+ *
+ * @return {{specs: string[], tests: Record<string, string>}} The files.
+ */
+function suites() {
+	const listed = ( dir, end ) =>
+		existsSync( dir )
+			? readdirSync( dir )
+					.filter( ( name ) => name.endsWith( end ) )
+					.map( ( name ) => `${ dir }/${ name }` )
+					.sort()
+			: [];
+	return {
+		specs: listed( 'tests/e2e', '.spec.ts' ),
+		tests: Object.fromEntries(
+			listed( 'tests/Integration', 'Test.php' ).map( ( file ) => [
+				file,
+				readFileSync( file, 'utf8' ),
+			] )
+		),
+	};
+}
+
+/**
  * Names the specs that declare more tests than when the map was made, which focused.sh runs whole until a coverage run
  * makes the map again.
  *
@@ -378,7 +455,25 @@ function check() {
 		);
 		return 1;
 	}
-	console.log( `The browser map names every builder module.` );
+	const { specs, tests } = suites();
+	const loose = unmapped(
+		map,
+		existsSync( UNMAPPED )
+			? JSON.parse( readFileSync( UNMAPPED, 'utf8' ) )
+			: {},
+		specs,
+		tests
+	);
+	loose.forEach( ( problem ) => console.error( problem ) );
+	if ( loose.length > 0 ) {
+		console.error(
+			`Make the map again from a coverage run (bash tools/browser-map-refresh.sh <branch>), or list each in ${ UNMAPPED } with its reason.`
+		);
+		return 1;
+	}
+	console.log(
+		`The browser map names every builder module, and every spec and integration test is mapped or listed.`
+	);
 	report( map );
 	return 0;
 }

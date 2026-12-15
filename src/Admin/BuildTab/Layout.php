@@ -72,8 +72,8 @@ final class Layout {
 		$found = null === $this->page ? array() : array( $this->page->field( $settings, $kit ) );
 		// From 1.10.0 each is the shop's default or the kit's own (D-2492), a list that always sends one.
 		$found[] = $this->fields->field(
-			Cards::IDS . '-settings-start_button',
-			Cards::FIELD . '[settings][start_button]',
+			Cards::at( 'settings.start_button' ),
+			Cards::name( 'settings.start_button' ),
 			self::label( 'start_button' ),
 			'select',
 			ShopChoice::value( $settings, 'start_button' ),
@@ -84,8 +84,8 @@ final class Layout {
 		);
 		// Smart swaps (#135, D-397): a form that sends nothing keeps the kit's.
 		$found[] = $this->fields->field(
-			Cards::IDS . '-settings-swaps',
-			Cards::FIELD . '[settings][swaps]',
+			Cards::at( 'settings.swaps' ),
+			Cards::name( 'settings.swaps' ),
 			self::label( 'swaps' ),
 			'select',
 			ShopChoice::value( $settings, 'swaps' ),
@@ -96,6 +96,8 @@ final class Layout {
 		);
 		return array(
 			Cards::group( $id . '-fields', $fields ),
+			// From 1.11.0 one box puts every feature on the shop's defaults (#347, D-3270).
+			Cards::group( $id . '-shop', array( FollowShop::box( $this->fields, $settings ) ), __( 'Kit features', 'creative-skateboard-builder' ) ),
 			Cards::group( $id . '-found', $found, __( 'Where shoppers find it', 'creative-skateboard-builder' ) ),
 			Cards::group( $id . '-shown', ( new Switches( $this->fields, $this->unsaved ) )->groups( $settings ), __( 'Shown in the builder', 'creative-skateboard-builder' ) ),
 			// From 1.8.0 the 3D view's controls, the admin kit's 3D view card (D-1904).
@@ -130,6 +132,8 @@ final class Layout {
 			$fields[] = $this->page->form( $settings, $kit );
 			$ids[]    = 'builder_page';
 		}
+		// From 1.11.0 one box puts every feature on the shop's defaults (#347, D-3270).
+		$fields[] = FollowShop::field( $settings );
 		$fields[] = ShopChoice::field( 'start_button', self::label( 'start_button' ), $settings )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'On the page of each part the kit\'s first slot offers.', 'creative-skateboard-builder' ) );
 		$fields[] = ShopChoice::field( 'swaps', self::label( 'swaps' ), $settings )
@@ -146,7 +150,7 @@ final class Layout {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'layout_card', CardTitles::of( Codes::LAYOUT ), array( ...$ids, 'start_button', 'swaps', ...Switches::ids(), ...EditorLine::ids( $this->unsaved ) ) )->closed( 'layout_said' ),
+			'card'   => Card::of( 'layout_card', CardTitles::of( Codes::LAYOUT ), array( ...$ids, FollowShop::KEY, 'start_button', 'swaps', ...Switches::ids(), ...EditorLine::ids( $this->unsaved ) ) )->closed( 'layout_said' ),
 		);
 	}
 
@@ -220,7 +224,7 @@ final class Layout {
 			'stage_side' => '',
 			'board_size' => '',
 			'search'     => __( 'Creative Search corrects typing errors and ranks matches by how well they match. The builder\'s own search matches the words as typed.', 'creative-skateboard-builder' ),
-			'motion'     => __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ),
+			'motion'     => self::motion(),
 		);
 	}
 
@@ -234,7 +238,16 @@ final class Layout {
 			'stage_side' => '',
 			'board_size' => '',
 			'search'     => /* translators: A field's help, 140 characters at most. */ __( 'Creative Search corrects typing errors and ranks matches. The builder\'s own matches the words as typed.', 'creative-skateboard-builder' ),
-			'motion'     => /* translators: A field's help, 140 characters at most. */ __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ),
+			'motion'     => self::motion(),
 		);
+	}
+
+	/**
+	 * What the motion field does, the same as its note and its help, written once (the 1.11.0 release audit's D-11,
+	 * D-3565).
+	 */
+	private static function motion(): string {
+		/* translators: A field's help, 140 characters at most. */
+		return __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' );
 	}
 }

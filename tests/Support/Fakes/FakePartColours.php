@@ -38,12 +38,20 @@ final class FakePartColours implements PartColours {
 	public array $primed = array();
 
 	/**
+	 * Every prime and every ask, in the order they came, so a test can hold the primes before the asks (ALL-K4-8).
+	 *
+	 * @var list<array{0: string, 1: int|list<int>}>
+	 */
+	public array $calls = array();
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @param list<int> $parts The parts' product IDs.
 	 */
 	public function prime( array $parts ): void {
 		$this->primed[] = $parts;
+		$this->calls[]  = array( 'prime', $parts );
 	}
 
 	/**
@@ -54,6 +62,7 @@ final class FakePartColours implements PartColours {
 	 */
 	public function of( int $part ): ?array {
 		$this->asked[] = $part;
+		$this->calls[] = array( 'of', $part );
 		return $this->colours[ $part ] ?? null;
 	}
 }

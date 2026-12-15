@@ -22,9 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class HttpManifestSource implements ManifestSource, ManifestCache {
 
-	private const TTL     = 12 * HOUR_IN_SECONDS;
-	private const RETRY   = HOUR_IN_SECONDS;
-	private const TIMEOUT = 10;
+	private const int TTL     = 12 * HOUR_IN_SECONDS;
+	private const int RETRY   = HOUR_IN_SECONDS;
+	private const int TIMEOUT = 10;
 
 	/**
 	 * Constructor.

@@ -61,7 +61,7 @@ defined( 'ABSPATH' ) || exit;
 	<?php endif; ?>
 	<p class="cbuild-review__total" data-wp-text="state.view.review.total"></p>
 	<p class="cbuild-review__notice" data-wp-bind--hidden="!state.view.review.hasNotice" data-wp-text="state.view.review.notice"></p>
-	<?php // A build whose deck holds the shopper's graphic waits out of the cart, and says so before Add to cart (UX-7, D-2258). ?>
+	<?php // Edit build's word that saving replaces the build in the cart, hidden for a build not in it (the 1.11.0 audit's ALL-D-15). ?>
 	<p class="cbuild-review__replaces" data-wp-bind--hidden="!state.view.review.replacing" data-wp-text="state.view.review.replaces"></p>
 	<form class="cbuild-review__form" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::REVIEW_FORM ); ?>" method="post" data-wp-on--submit="actions.add" data-wp-bind--action="state.view.review.action">
 		<?php
@@ -69,16 +69,18 @@ defined( 'ABSPATH' ) || exit;
 		require __DIR__ . '/carry.php';
 		?>
 		<?php
-		// The two confirmations, in words, where a graphic of the shopper's own is placed (A3, D-2204): fields of this
-		// form, so they go with the build with or without the script, and the server checks both. Shut, and so neither
-		// sent nor required, where there is no graphic.
+		// The confirmations, in words, where a graphic of the shopper's own is placed (A3, D-2204): fields of this form,
+		// so they go with the build with or without the script, and the server checks each. Shut, and so none sent or
+		// required, where there is no graphic.
 		?>
 		<fieldset class="cbuild-proof__confirm" data-wp-bind--hidden="!state.view.proof.shown" data-wp-bind--disabled="!state.view.proof.shown">
 			<legend class="cbuild-proof__legend"><?php esc_html_e( 'Before you add your own graphic', 'creative-skateboard-builder' ); ?></legend>
 			<label class="cbuild-proof__check"><input type="checkbox" value="1" required data-wp-bind--name="state.view.proof.fields.proof"> <?php esc_html_e( 'I checked the proof: where my graphic sits, what the cut line trims and how white prints.', 'creative-skateboard-builder' ); ?></label>
 			<label class="cbuild-proof__check"><input type="checkbox" value="1" required data-wp-bind--name="state.view.proof.fields.rights"> <?php esc_html_e( 'I own this graphic, or I have permission to print it.', 'creative-skateboard-builder' ); ?></label>
+			<?php // From 1.11.0 the third, only where the graphic may print a little soft: shut, so neither sent nor required, where it prints sharp (#323, D-3171, D-3182). ?>
+			<label class="cbuild-proof__check" data-wp-bind--hidden="!state.view.proof.soft"><input type="checkbox" value="1" required data-wp-bind--disabled="!state.view.proof.soft" data-wp-bind--name="state.view.proof.fields.soft"> <?php esc_html_e( 'I have seen that this image may print a little soft, and I want it printed as it is.', 'creative-skateboard-builder' ); ?></label>
 		</fieldset>
-		<button class="cbuild-button cbuild-button--primary" type="submit" data-wp-bind--disabled="!state.view.review.ready" data-wp-text="state.view.review.add"></button>
+		<button class="cbuild-button cbuild-button--primary" type="submit" data-wp-bind--disabled="!state.view.review.addable" data-wp-text="state.view.review.add"></button>
 	</form>
 	<?php // From 1.5.0 the kit may leave the build's link out (the options audit's S2, D-650). ?>
 	<div class="cbuild-share" data-wp-bind--hidden="!state.view.review.shares">
@@ -97,7 +99,7 @@ defined( 'ABSPATH' ) || exit;
 			<input type="hidden" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::NONCE ); ?>" data-wp-bind--value="state.account.nonce">
 			<input type="hidden" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::UUID ); ?>" data-wp-bind--value="state.account.saved">
 			<label class="cbuild-save__label" for="cbuild-save-name" data-wp-text="state.view.review.saveName"></label>
-			<input class="cbuild-save__name" id="cbuild-save-name" type="text" maxlength="100" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::NAME ); ?>">
+			<input class="cbuild-save__name" id="cbuild-save-name" type="text" maxlength="<?php echo esc_attr( (string) \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::NAME ); ?>" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::NAME ); ?>">
 			<button class="cbuild-button" type="submit" data-wp-bind--disabled="!state.view.review.ready" data-wp-text="state.view.review.save"></button>
 		</form>
 		<p class="cbuild-save__sign-in" data-wp-bind--hidden="state.account.signedIn">

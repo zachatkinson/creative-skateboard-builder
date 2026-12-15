@@ -13,11 +13,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\SignInReturn;
-use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
-use CreativeBranding\SkateboardBuilder\Words\AssemblyWords;
+use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
+use CreativeBranding\SkateboardBuilder\Words\AssemblyWords;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -107,16 +108,19 @@ final class ReviewView {
 	 */
 	private static function cart( State $state, array $answer, BuildLink $link, callable $url, array $counted, array $summary ): array {
 		$on        = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
-		$picks     = array_merge( FormFields::fields( BuildLink::PARAM . '[picks]', $counted, array(), $state->kit->slots->keys() ), array( FormFields::pair( BuildLink::PARAM . '[assembly]', $on ? '1' : '0' ) ) );
+		$picks     = array_merge( FormFields::fields( BuildLink::PARAM . '[' . BuildRequestKeys::PICKS . ']', $counted, array(), $state->kit->slots->keys() ), array( FormFields::pair( BuildLink::PARAM . '[' . BuildRequestKeys::ASSEMBLY . ']', $on ? '1' : '0' ) ) );
 		$fields    = array_merge( array( FormFields::pair( 'add-to-cart', (string) $state->id ) ), $picks );
 		$replacing = '' !== $link->replace;
 		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : OwnerWords::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
 		$ready     = Cast::bool( $answer['ready'] ?? null );
 		return array(
 			'ready'      => $ready,
+			// From 1.11.0 Add to cart's own: ready, unless the shopper's own graphic can't be ordered as placed, which
+			// `GraphicHeld` holds (D-3300). Save build keeps `ready`.
+			'addable'    => $ready,
 			'action'     => $url( $link ),
 			// From Edit build: the add takes the place of the build in the cart it came from (D-157).
-			'fields'     => $replacing ? array_merge( $fields, array( FormFields::pair( BuildLink::PARAM . '[replace]', $link->replace ) ) ) : $fields,
+			'fields'     => $replacing ? array_merge( $fields, array( FormFields::pair( BuildLink::PARAM . '[' . BuildRequestKeys::REPLACE . ']', $link->replace ) ) ) : $fields,
 			'saveFields' => array_merge( array( FormFields::pair( SavedBuildHooks::KIT, (string) $state->id ) ), $picks ),
 			// From Edit build the add takes the place of the build in the cart, and says so (spec: Review and add to
 			// cart, "Saving there replaces the build"; Cowork's review, should-fix 7).

@@ -3,33 +3,23 @@
  * is given, and the shapes a bushing, a cup washer, a nut, a boss and a pin have.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { LatheGeometry, Vector3 } from 'three';
+import { LatheGeometry, Mesh, Vector3 } from 'three';
 import {
 	arc,
 	barrel,
 	boss,
 	cone,
 	cup,
+	lathed,
 	nut,
 	pin,
+	stood,
 	threaded,
 	turned,
 	type Profile,
 } from '../../assets/src/builder/three/turned';
 import { inwardByRay } from './support/outward';
-
-/**
- * A profile's signed area, closed back to its first point along the axis: positive where it runs counter-clockwise,
- * the radius across and the height up.
- *
- * @param points The profile.
- */
-function area( points: Profile ): number {
-	return points.reduce( ( sum, [ r, y ], at ) => {
-		const [ r2, y2 ] = points[ ( at + 1 ) % points.length ]!;
-		return sum + r * y2 - r2 * y;
-	}, 0 );
-}
+import { area } from './support/area';
 
 /**
  * A profile's extent: its widest radius, and its lowest and highest points.
@@ -251,5 +241,35 @@ describe( 'turned', () => {
 			expect( a.distanceTo( c ) ).toBeLessThan( 1e-6 );
 		}
 		expect( inwardByRay( made ) ).toHaveLength( 0 );
+	} );
+} );
+
+// The 1.10.0 audit's ALL-H-2: a profile is turned into a lathe in one place, and a turned piece is stood on the
+// scene's z in one place, for the wheels, the bearings, the bolts and the truck's stack alike.
+describe( 'the one lathe and the one stand', () => {
+	it( 'turns a profile about its y in the steps asked for', () => {
+		const made = lathed(
+			[
+				[ 1, 0 ],
+				[ 2, 1 ],
+			],
+			24
+		);
+		expect( made ).toBeInstanceOf( LatheGeometry );
+		expect( made.parameters.segments ).toBe( 24 );
+		expect(
+			made.parameters.points.map( ( point ) => [ point.x, point.y ] )
+		).toEqual( [
+			[ 1, 0 ],
+			[ 2, 1 ],
+		] );
+	} );
+
+	it( "stands a piece that stands on its y on the scene's z, and gives it back", () => {
+		const piece = new Mesh();
+		expect( stood( piece ) ).toBe( piece );
+		expect( piece.rotation.x ).toBe( Math.PI / 2 );
+		const up = new Vector3( 0, 1, 0 ).applyEuler( piece.rotation );
+		expect( up.z ).toBeCloseTo( 1 );
 	} );
 } );

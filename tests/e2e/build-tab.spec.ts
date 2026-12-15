@@ -1,12 +1,7 @@
-import {
-	test,
-	expect,
-	answered,
-	inLocale,
-	Locator,
-	Page,
-} from './support/test';
+import { test, expect, inLocale, Locator, Page } from './support/test';
+import { editProduct, updateProduct } from './support/product-editor';
 import { axe } from './support/axe';
+import { moveRow } from './support/admin-kit/rows';
 import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
 
@@ -21,27 +16,9 @@ import { login } from './support/login';
 const PANEL = '#cbuild_build';
 
 // The kit is found by its name, which the fixture sets; a kit has no SKU, and its ID differs from site to site.
-async function edit( page: Page ) {
-	await page.goto(
-		'/wp-admin/edit.php?post_type=product&s=Build+tab+test+kit'
-	);
-	await page
-		.locator( '#the-list' )
-		.getByRole( 'link', { name: 'Build tab test kit', exact: true } )
-		.first()
-		.click();
-	// The product editor is the heaviest admin page; Firefox on CI's runner took longer than five seconds to show it
-	// once (run 43832149023), with the page whole by the failure's snapshot. A page load's wait, not the check's.
-	await expect( page.locator( '#woocommerce-product-data' ) ).toBeVisible( {
-		timeout: 15_000,
-	} );
-}
-
-// The page that answers the save is waited for (TEST-4, D-3001): after a test's first Update the address already says
-// `message=`, so a wait for it was over at once, and what followed read the page the form was on.
-async function update( page: Page ) {
-	await answered( page, () => page.locator( '#publish' ).click() );
-}
+const edit = ( page: Page ) =>
+	editProduct( page, 'Build tab test kit', 'Build tab test kit' );
+const update = updateProduct;
 
 // WooCommerce binds its tabs when its script has run, which at phone width can be after the first click. A click that
 // lands on Product data's heading as the page moves shuts the box (#282, D-2454), so the box is opened first, on each
@@ -119,35 +96,29 @@ async function act( page: Page, list: string, first: string, action: string ) {
 	);
 }
 
-// A fixed set's row moved by its own arrow button, which it shows in place of a menu (Should 2, D-1063). At a phone's
-// width DataViews puts every action of a row in its menu, the arrows with them.
+// The 3D view card of the kit's Build tab, open, signed in: its Board view radios, the 2D picture's and the 3D view's.
+async function boardView( page: Page ) {
+	await login( page );
+	await edit( page );
+	await tab( page );
+	await card( page, 'Layout' );
+	await card( page, '3D view' );
+	const board = kit( page ).getByRole( 'radiogroup', {
+		name: 'Board view',
+	} );
+	const flat = board.getByRole( 'radio', {
+		name: '2D picture',
+		exact: true,
+	} );
+	const solid = board.getByRole( 'radio', {
+		name: '3D view: the board opens in 3D',
+	} );
+	return { board, flat, solid };
+}
+
+// A fixed set's row moved by its own arrow button (support/admin-kit/rows.ts).
 async function move( page: Page, list: string, first: string, action: string ) {
-	const row = kit( page )
-		.getByRole( 'group', { name: list } )
-		.getByRole( 'row' )
-		.filter( {
-			has: page.getByRole( 'cell', { name: first, exact: true } ),
-		} );
-	const menu = row.getByRole( 'button', { name: `Actions for ${ first }` } );
-	if ( ( page.viewportSize()?.width ?? 0 ) < 768 ) {
-		await menu.click();
-		await page.getByRole( 'menuitem', { name: action } ).click();
-		return;
-	}
-	await expect(
-		menu,
-		'a fixed set has no menu: its moves are its buttons'
-	).toHaveCount( 0 );
-	// Each arrow names its row, so the tab's buttons tell the rows apart (S9-7).
-	await expect(
-		page.getByRole( 'button', {
-			name: `${ action } ${ first }`,
-			exact: true,
-		} )
-	).toHaveCount( 1 );
-	await row
-		.getByRole( 'button', { name: `${ action } ${ first }`, exact: true } )
-		.click();
+	await moveRow( page, kit( page ), list, first, action );
 }
 
 // The slots' labels in the order their rows stand in, the new slot's empty one left out.
@@ -988,21 +959,7 @@ test.describe( 'The Build tab', () => {
 	test( 'the trick buttons show as Board view takes in 3D, and go with the 2D picture; the choice is kept as saved', async ( {
 		page,
 	} ) => {
-		await login( page );
-		await edit( page );
-		await tab( page );
-		await card( page, 'Layout' );
-		await card( page, '3D view' );
-		const board = kit( page ).getByRole( 'radiogroup', {
-			name: 'Board view',
-		} );
-		const flat = board.getByRole( 'radio', {
-			name: '2D picture',
-			exact: true,
-		} );
-		const solid = board.getByRole( 'radio', {
-			name: '3D view: the board opens in 3D',
-		} );
+		const { board, flat, solid } = await boardView( page );
 		const both = board.getByRole( 'radio', {
 			name: 'Both: the 2D picture with View in 3D',
 			exact: true,
@@ -1068,21 +1025,7 @@ test.describe( 'The Build tab', () => {
 	test( 'See it at real size shows with the 3D view, is on for a kit that never set it, and is kept as saved', async ( {
 		page,
 	} ) => {
-		await login( page );
-		await edit( page );
-		await tab( page );
-		await card( page, 'Layout' );
-		await card( page, '3D view' );
-		const board = kit( page ).getByRole( 'radiogroup', {
-			name: 'Board view',
-		} );
-		const flat = board.getByRole( 'radio', {
-			name: '2D picture',
-			exact: true,
-		} );
-		const solid = board.getByRole( 'radio', {
-			name: '3D view: the board opens in 3D',
-		} );
+		const { flat, solid } = await boardView( page );
 		const ar = kit( page ).getByLabel( 'See it at real size', {
 			exact: true,
 		} );
@@ -1122,21 +1065,7 @@ test.describe( 'The Build tab', () => {
 	test( 'the 3D view card shows each trick with the Trick buttons, and where it opens lists only the views left on', async ( {
 		page,
 	} ) => {
-		await login( page );
-		await edit( page );
-		await tab( page );
-		await card( page, 'Layout' );
-		await card( page, '3D view' );
-		const board = kit( page ).getByRole( 'radiogroup', {
-			name: 'Board view',
-		} );
-		const flat = board.getByRole( 'radio', {
-			name: '2D picture',
-			exact: true,
-		} );
-		const solid = board.getByRole( 'radio', {
-			name: '3D view: the board opens in 3D',
-		} );
+		const { flat, solid } = await boardView( page );
 		const tricks = kit( page ).getByLabel( 'Trick buttons' );
 		const ollie = kit( page ).getByLabel( 'Ollie', { exact: true } );
 		const top = kit( page ).getByLabel( 'Top', { exact: true } );
@@ -1278,6 +1207,39 @@ test.describe( 'The Build tab', () => {
 		await expect( save ).toHaveValue( '1' );
 	} );
 
+	// Cowork's 1.10.0 review, #347 (D-3270): a kit that sets its own features is put on the shop's defaults by one box,
+	// and each feature's list gives way to it while it is ticked.
+	test( "Use the shop's defaults puts every feature on them in one save, and its lists give way while it is ticked", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		const follow = kit( page ).getByLabel( "Use the shop's defaults", {
+			exact: true,
+		} );
+		const save = kit( page ).getByLabel( 'Save build', { exact: true } );
+		await expect( follow ).not.toBeChecked();
+		await expect( follow ).toHaveAccessibleDescription(
+			/follows the shop's defaults/
+		);
+		await expect( save ).toHaveValue( '1' );
+		await follow.check();
+		await expect( save ).toHaveCount( 0 );
+		await axe( page, "the Build tab on the shop's defaults", PANEL );
+		await update( page );
+		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
+		await tab( page );
+		await card( page, 'Layout' );
+		await expect( follow ).toBeChecked();
+		await follow.uncheck();
+		await expect( save, 'Shop default, as saved' ).toHaveValue( 'shop' );
+		await expect( save.locator( 'option[value="shop"]' ) ).toHaveText(
+			'Shop default (On)'
+		);
+	} );
+
 	// The options audit's B6 (D-651): who chooses assembly, first in the Assembly card, the shopper's for a kit saved
 	// before; the start's choice shows only while the shopper chooses, and the choice is kept as saved.
 	test( "who chooses assembly is the first choice in Assembly, and the start's choice shows only for the shopper", async ( {
@@ -1417,17 +1379,7 @@ test.describe( 'The Build tab', () => {
 		page,
 	} ) => {
 		await login( page );
-		await page.goto(
-			'/wp-admin/edit.php?post_type=product&s=smoke-test-deck'
-		);
-		await page
-			.locator( '#the-list' )
-			.getByRole( 'link', { name: 'Smoke test deck', exact: true } )
-			.first()
-			.click();
-		await expect(
-			page.locator( '#woocommerce-product-data' )
-		).toBeVisible();
+		await editProduct( page, 'smoke-test-deck', 'Smoke test deck' );
 		await expect( page.locator( `a[href="${ PANEL }"]` ) ).toBeHidden();
 		await expect(
 			page.locator( '#post [name^="cbuild_kit"]' )

@@ -12,14 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,7 +28,7 @@ final class BuildSwapsTest extends TestCase {
 	public function test_a_step_with_no_pick_is_offered_nothing_and_looks_no_rank_up(): void {
 		$kits = new InMemoryKits();
 		$kits->add( 900, Shop::kit(), Shop::parts() );
-		$state = ( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() ) )->of( 900, array(), null, SlotKey::DECK, null );
+		$state = ( Answers::buildState( $kits ) )->of( 900, array(), null, SlotKey::DECK, null );
 		self::assertNotNull( $state );
 		$ranks = new class() implements PartRanks {
 			public int $asked = 0;

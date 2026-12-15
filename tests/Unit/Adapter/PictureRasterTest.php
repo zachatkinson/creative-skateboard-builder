@@ -190,11 +190,21 @@ final class PictureRasterTest extends TestCase {
 		self::assertSame( array( 30, 6 ), $cells( 5, -1 ) );
 	}
 
-	public function test_gd_blurs_a_layer_at_its_drawn_size_keeping_its_shape_and_its_transparency(): void {
+	/**
+	 * A layer black on its left two columns and clear on the rest, and GD's blur, the private gdBlurred() as a closure.
+	 *
+	 * @return array{GdImage, Closure}
+	 */
+	private function blurOfHalfClear(): array {
 		$layer = imagecreatefrompng( $this->layer( static fn( int $x ): int => $x < 2 ? 0x000000 : 0x7F000000 ) );
 		self::assertInstanceOf( GdImage::class, $layer );
-		$blur    = ( new ReflectionMethod( PictureRaster::class, 'gdBlurred' ) )->getClosure();
+		$blur = ( new ReflectionMethod( PictureRaster::class, 'gdBlurred' ) )->getClosure();
 		self::assertNotNull( $blur );
+		return array( $layer, $blur );
+	}
+
+	public function test_gd_blurs_a_layer_at_its_drawn_size_keeping_its_shape_and_its_transparency(): void {
+		list( $layer, $blur ) = $this->blurOfHalfClear();
 		$asked   = array();
 		$scalers = array(
 			'GD here'         => imagescale( ... ),
@@ -222,10 +232,7 @@ final class PictureRasterTest extends TestCase {
 	}
 
 	public function test_gd_scales_a_blur_by_bicubic_where_it_can_and_gives_none_where_no_smooth_mode_is_given(): void {
-		$layer = imagecreatefrompng( $this->layer( static fn( int $x ): int => $x < 2 ? 0x000000 : 0x7F000000 ) );
-		self::assertInstanceOf( GdImage::class, $layer );
-		$blur = ( new ReflectionMethod( PictureRaster::class, 'gdBlurred' ) )->getClosure();
-		self::assertNotNull( $blur );
+		list( $layer, $blur ) = $this->blurOfHalfClear();
 		$asked  = array();
 		$scaled = imagecreatetruecolor( 24, 12 );
 		$any    = static function ( GdImage $image, int $width, int $height, int $mode ) use ( &$asked, $scaled ) {

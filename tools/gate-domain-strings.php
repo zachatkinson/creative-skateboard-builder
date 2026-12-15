@@ -16,14 +16,8 @@ $cbuild_dir = $argv[1] ?? '';
 if ( ! is_dir( $cbuild_dir ) ) {
 	exit( 0 );
 }
-$cbuild_files = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $cbuild_dir, FilesystemIterator::SKIP_DOTS ) );
-$cbuild_paths = array();
-foreach ( $cbuild_files as $cbuild_file ) {
-	if ( $cbuild_file instanceof SplFileInfo && 'php' === $cbuild_file->getExtension() ) {
-		$cbuild_paths[] = $cbuild_file->getPathname();
-	}
-}
-sort( $cbuild_paths );
+require_once __DIR__ . '/lib/php-files.php';
+$cbuild_paths = cbuild_php_files( $cbuild_dir );
 foreach ( $cbuild_paths as $cbuild_path ) {
 	foreach ( token_get_all( (string) file_get_contents( $cbuild_path ) ) as $cbuild_token ) {
 		if ( ! is_array( $cbuild_token ) || ! in_array( $cbuild_token[0], array( T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE, T_INLINE_HTML ), true ) ) {

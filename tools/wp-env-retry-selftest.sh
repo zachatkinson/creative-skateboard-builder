@@ -8,7 +8,8 @@
 # - outside CI nothing is tried again.
 # The versions check after a start (D-548):
 # - the site's WordPress and WooCommerce are the config's pins, or the override's where `npm run env:oldest` wrote one,
-#   for the browser site and the integration site, and `npm run env:oldest -- --start` starts both;
+#   for the browser site and the integration site, and `npm run env:oldest -- --start` starts both, as
+#   `npm run env:newest -- --start` does on the pins (D-3526);
 # - either version off its pin fails the start, naming both.
 # The zip lifecycle's runs on PHP 7.4 (#263): a docker run that Docker itself fails, with exit code 125 as a failed pull
 # gives, is tried again, up to three tries in all; one the command fails is not; the lifecycle runs WP-CLI through it.
@@ -163,6 +164,20 @@ set -e
 # shellcheck disable=SC2034 # read by check's eval.
 runs="$(cat "$work/runs")"
 check "env:oldest --start starts both sites and checks each" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
+
+# The final lane of 1.11.0 (D-3526): env:newest -- --start removed the override files and started nothing, so the
+# integration site stayed on the oldest pair until an env:start. It starts both sites on the pins, and each is checked.
+rm -f "$work/runs"
+printf '0 Done!\n0 Done!\n' > "$work/script"
+set +e
+FAKE_DIR="$work" CBUILD_WP_ENV_COMMAND="$work/fake.sh" FAKE_CORE="$core" FAKE_WOO="$woo" CI='' \
+	bash "$tree/tools/wp-env-newest.sh" --start > "$work/newest.log" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+# shellcheck disable=SC2034 # read by check's eval.
+runs="$(cat "$work/runs" 2> /dev/null || echo 0)"
+check "env:newest --start removes the override files and starts both sites on the pins, checking each" '[ "$code" = 0 ] && [ "$runs" = 2 ] && [ ! -e "$tree/.wp-env.override.json" ] && [ ! -e "$tree/.wp-env.tests.override.json" ]'
 
 # The canary's override (ALL-N-1, D-2861): WordPress trunk, which is a pre-release whatever its number, and
 # WooCommerce's pre-release as the override writes it. CBUILD_CANARY_WC stands for WordPress.org's answer.

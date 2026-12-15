@@ -1,4 +1,5 @@
 import { test, expect, Page, SITE } from './support/test';
+import { withLook } from './support/look';
 import { cli, wp } from './support/cli';
 
 /**
@@ -24,9 +25,7 @@ async function headerLinks(
 	url: string,
 	theme: string
 ): Promise< string[] > {
-	await page
-		.context()
-		.addCookies( [ { name: 'cbuild_e2e_theme', value: theme, url } ] );
+	await withLook( page.context(), { theme } );
 	await page.goto( '/' );
 	return page
 		.locator( 'header' )
@@ -67,19 +66,13 @@ test( 'publishing a page leaves each test theme’s header as it was', async ( {
 
 test( 'switching the site to Kadence and back leaves Storefront’s sidebar as it was, once the fixture has run', async ( {
 	page,
-	baseURL,
 }, testInfo ) => {
 	test.skip(
 		testInfo.project.name !== 'chromium-desktop',
 		'The sidebar is the server’s; one browser reads it.'
 	);
-	const url = baseURL || SITE;
 	const sidebar = async () => {
-		await page
-			.context()
-			.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: 'storefront', url },
-			] );
+		await withLook( page.context(), { theme: 'storefront' } );
 		await page.goto( '/' );
 		return page
 			.locator( '#secondary' )

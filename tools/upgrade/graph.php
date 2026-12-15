@@ -112,16 +112,9 @@ $cbuild_loaded = array_values( array_filter( get_declared_classes(), static fn( 
 sort( $cbuild_loaded );
 file_put_contents( dirname( $cbuild_list ) . '/loaded-' . $cbuild_kind . '.json', (string) wp_json_encode( $cbuild_loaded, JSON_PRETTY_PRINT ) );
 
-// The upgrader's way: the old folder emptied, the new files copied in (wp-admin/includes/class-wp-upgrader.php).
-$cbuild_files = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $cbuild_copy, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
-foreach ( $cbuild_files as $cbuild_file ) {
-	$cbuild_file->isDir() ? rmdir( $cbuild_file->getPathname() ) : unlink( $cbuild_file->getPathname() );
-}
-$cbuild_files = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $cbuild_new, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::SELF_FIRST );
-foreach ( $cbuild_files as $cbuild_file ) {
-	$cbuild_to = $cbuild_copy . '/' . substr( $cbuild_file->getPathname(), strlen( $cbuild_new ) + 1 );
-	$cbuild_file->isDir() ? mkdir( $cbuild_to ) : copy( $cbuild_file->getPathname(), $cbuild_to );
-}
+// The upgrader's way: the old folder emptied, the new files copied in.
+require_once __DIR__ . '/replace.php';
+cbuild_replace_folder( $cbuild_copy, $cbuild_new );
 
 // Every service the previous release can be asked for: its lists' keys and every class it built from its own files.
 $cbuild_known = (array) json_decode( (string) file_get_contents( $cbuild_list ), true );

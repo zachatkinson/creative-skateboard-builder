@@ -39,13 +39,7 @@ final class RecommenderTest extends TestCase {
 	 * @param array<string, int> $defaults The default part by slot key.
 	 */
 	private static function kit( array $defaults = array() ): Kit {
-		$slots = KitDocuments::slots();
-		foreach ( $slots['slots'] as $at => $slot ) {
-			if ( isset( $defaults[ $slot['key'] ] ) ) {
-				$slots['slots'][ $at ]['default'] = $defaults[ $slot['key'] ];
-			}
-		}
-		return KitDocuments::kit( $slots );
+		return KitDocuments::kit( KitDocuments::slotsDefaulting( $defaults ) );
 	}
 
 	/**

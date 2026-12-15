@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use RuntimeException;
 use WP_CLI;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
 
 require_once dirname( __DIR__ ) . '/Support/wp-cli-double.php';
 
@@ -39,6 +40,8 @@ require_once dirname( __DIR__ ) . '/Support/wp-cli-double.php';
  * a real `wp` process.
  */
 final class CliTest extends IntegrationTestCase {
+
+	use RunsWpCli;
 
 	/**
 	 * Files this test wrote.
@@ -201,7 +204,7 @@ final class CliTest extends IntegrationTestCase {
 		self::assertSame(
 			array(
 				array( 'row' => 2, 'column' => 'deck_width', 'code' => 'measure_malformed', 'message' => '"wide" is not a measurement. Use a number, or a fraction such as 8 1/4.' ),
-				array( 'row' => 3, 'column' => 'id', 'code' => 'part_missing', 'message' => 'No product is "999999".' ),
+				array( 'row' => 3, 'column' => 'id', 'code' => 'part_missing', 'message' => 'No product is "999999". Check the id or sku in the row.' ),
 			),
 			WP_CLI::$items
 		);
@@ -249,7 +252,7 @@ final class CliTest extends IntegrationTestCase {
 		$keyless = $this->file( '.csv', "id,deck_width\n{$deck->get_id()},8\n" );
 		self::assertSame( 'The file has no sku column. Add one, or match parts by the other with --key.', self::exits( static fn() => $specs->import( array( $keyless ), array( 'key' => 'sku' ) ) ) );
 		$bare = $this->file( '.csv', "id,name,id\n{$deck->get_id()},x,1\n" );
-		self::assertSame( 'A column is in the file twice. Keep one of each. The file has no spec columns, so there is nothing to import.', self::exits( static fn() => $specs->import( array( $bare ) ) ) );
+		self::assertSame( 'A column is in the file twice. Keep one of each. The file has no spec columns, so there is nothing to import. Add a column for each spec, and choose the file again.', self::exits( static fn() => $specs->import( array( $bare ) ) ) );
 		self::assertSame( '', get_post_meta( $deck->get_id(), Options::META_SPECS, true ) );
 		self::assertNull( $this->service( ImportStore::class )->load() );
 
@@ -286,29 +289,27 @@ final class CliTest extends IntegrationTestCase {
 	}
 
 	public function test_reindex_reads_every_part_now_or_queues_it(): void {
-		$this->withRealTables(
-			function (): void {
-				$decks = array();
-				for ( $at = 0; $at < 3; $at++ ) {
-					$decks[] = self::deck( 'RX-' . $at, '8.0000' )->get_id();
-				}
-				$index = $this->service( SpecIndex::class );
-				$index->forget( ...$decks );
-				$reindex = $this->service( ReindexCommand::class );
+		// The 1.10.0 audit's ALL-P-7 (D-3278): no table is made or dropped here, so the test's writes roll back as
+		// every other's do, where real tables committed them.
+		$decks = array();
+		for ( $at = 0; $at < 3; $at++ ) {
+			$decks[] = self::deck( 'RX-' . $at, '8.0000' )->get_id();
+		}
+		$index = $this->service( SpecIndex::class );
+		$index->forget( ...$decks );
+		$reindex = $this->service( ReindexCommand::class );
 
-				$reindex( array(), array( 'background' => true ) );
-				self::assertSame( array( 'success: The reindex is queued. It runs in the background, 100 parts at a time.' ), WP_CLI::$lines );
-				self::assertCount( 1, self::waiting( Options::JOB_REINDEX ) );
-				self::assertSame( array(), $index->specsOf( ...$decks ) );
+		$reindex( array(), array( 'background' => true ) );
+		self::assertSame( array( 'success: The reindex is queued. It runs in the background, 100 parts at a time.' ), WP_CLI::$lines );
+		self::assertCount( 1, self::waiting( Options::JOB_REINDEX ) );
+		self::assertSame( array(), $index->specsOf( ...$decks ) );
 
-				WP_CLI::reset();
-				$reindex( array() );
-				self::assertCount( 1, WP_CLI::$lines );
-				self::assertMatchesRegularExpression( '/^success: [\d,]+ parts read into the index\.$/', WP_CLI::$lines[0] );
-				self::assertCount( 3, $index->specsOf( ...$decks ) );
-				self::assertFalse( $this->service( IndexJobs::class )->state()?->isRunning() );
-			}
-		);
+		WP_CLI::reset();
+		$reindex( array() );
+		self::assertCount( 1, WP_CLI::$lines );
+		self::assertMatchesRegularExpression( '/^success: [\d,]+ parts read into the index\.$/', WP_CLI::$lines[0] );
+		self::assertCount( 3, $index->specsOf( ...$decks ) );
+		self::assertFalse( $this->service( IndexJobs::class )->state()?->isRunning() );
 	}
 
 	public function test_a_batch_that_fails_exits_1_and_is_left_to_the_queue(): void {

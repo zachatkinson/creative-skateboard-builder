@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
+use CreativeBranding\SkateboardBuilder\Support\Quietly;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -44,14 +45,8 @@ final class FolderDiskSpace implements DiskSpace {
 		if ( ! is_string( $folder ) || '' === $folder || ! function_exists( $this->reader ) ) {
 			return null;
 		}
-		// Core silences it with `@`, which the plugin's ruleset forbids: a handler held for the one read keeps an
-		// open_basedir warning off the page, and the answer, false, says enough.
-		set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Held for one read, and put back below.
-		try {
-			$free = call_user_func( $this->reader, $folder );
-		} finally {
-			restore_error_handler();
-		}
+		// An open_basedir warning is kept off the page, and the answer, false, says enough.
+		$free = Quietly::run( fn(): mixed => call_user_func( $this->reader, $folder ) );
 		return is_float( $free ) || is_int( $free ) ? max( 0, (int) $free ) : null;
 	}
 }

@@ -154,6 +154,92 @@ function cbuild_calls_uses( array $tokens, int $at ): array {
 }
 
 /**
+ * The tokens a class's name is written in, plain, qualified or relative.
+ *
+ * @return list<int>
+ */
+function cbuild_calls_name_tokens(): array {
+	return array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE );
+}
+
+/**
+ * A file's code as the readers walk it: its tokens without whitespace, comments, the open and close tags or the HTML
+ * between them. Each reader here and `Tests\Support\PreviousReaches` asks it (the 1.11.0 release audit's ALL-K-9).
+ *
+ * @param string $code The file's code.
+ * @return list<PhpToken>
+ */
+function cbuild_calls_tokens( string $code ): array {
+	return array_values( array_filter( PhpToken::tokenize( $code ), static fn( PhpToken $t ): bool => ! $t->isIgnorable() && ! $t->is( array( T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) );
+}
+
+/**
+ * Walks a file's tokens as both passes read them, `cbuild_calls_in()` and `cbuild_calls_members_in()` (the 1.11.0
+ * audit's ALL-I2-7, D-3368): it keeps the namespace, the top-level `use` lines, the braces and the classes the walk is
+ * inside, and yields every other token with where it stands. A class's declaration is yielded with the class it
+ * declares, whose body is the next brace.
+ *
+ * @param list<PhpToken> $tokens The file's tokens, from cbuild_calls_tokens().
+ * @return Generator<int, array{token: PhpToken, prev: ?PhpToken, next: ?PhpToken, after: ?PhpToken, space: string, uses: array<string, string>, classes: list<array{0: string, 1: int}>, depth: int, declares: ?array{0: string, 1: string}}>
+ *     Each token's index, with the token, the two before and after it (D-3469), the namespace, the `use` aliases, the classes it is inside with the depth of each
+ *     body, the brace depth, and for a declaration the class lower case and as written.
+ */
+function cbuild_calls_walk( array $tokens ): Generator {
+	$count   = count( $tokens );
+	$space   = '';
+	$uses    = array();
+	$depth   = 0;
+	$classes = array();
+	$pending = null;
+	for ( $i = 0; $i < $count; $i++ ) {
+		$token    = $tokens[ $i ];
+		$prev     = $tokens[ $i - 1 ] ?? null;
+		$next     = $tokens[ $i + 1 ] ?? null;
+		$declares = null;
+		if ( $token->is( T_NAMESPACE ) && null !== $next && $next->is( array( T_STRING, T_NAME_QUALIFIED ) ) ) {
+			$space = $next->text;
+			$uses  = array();
+			continue;
+		}
+		if ( $token->is( T_USE ) && array() === $classes && null !== $next && ! $next->is( '(' ) && ( null === $prev || ! $prev->is( ')' ) ) ) {
+			$uses = cbuild_calls_uses( $tokens, $i + 1 ) + $uses;
+			continue;
+		}
+		if ( $token->is( array( '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
+			++$depth;
+			if ( null !== $pending ) {
+				$classes[] = array( $pending, $depth );
+				$pending   = null;
+			}
+			continue;
+		}
+		if ( $token->is( '}' ) ) {
+			if ( array() !== $classes && end( $classes )[1] === $depth ) {
+				array_pop( $classes );
+			}
+			--$depth;
+			continue;
+		}
+		if ( $token->is( array( T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM ) ) && ( null === $prev || ! $prev->is( T_DOUBLE_COLON ) ) && null !== $next && $next->is( T_STRING ) ) {
+			$name     = '' === $space ? $next->text : $space . '\\' . $next->text;
+			$pending  = strtolower( $name );
+			$declares = array( $pending, $name );
+		}
+		yield $i => array(
+			'token'    => $token,
+			'prev'     => $prev,
+			'next'     => $next,
+			'after'    => $tokens[ $i + 2 ] ?? null,
+			'space'    => $space,
+			'uses'     => $uses,
+			'classes'  => $classes,
+			'depth'    => $depth,
+			'declares' => $declares,
+		);
+	}
+}
+
+/**
  * What one file's code reaches from outside each class.
  *
  * @param string $code The file's code.
@@ -167,44 +253,18 @@ function cbuild_calls_in( string $code ): array {
 	$statics  = array();
 	$news     = array();
 	$declared = array();
-	$tokens  = array_values( array_filter( PhpToken::tokenize( $code ), static fn( PhpToken $t ): bool => ! $t->isIgnorable() && ! $t->is( array( T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) );
-	$count   = count( $tokens );
-	$space   = '';
-	$uses    = array();
-	$depth   = 0;
-	$classes = array();
-	$pending = null;
-	$names_t = array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE );
-	for ( $i = 0; $i < $count; $i++ ) {
-		$token = $tokens[ $i ];
-		$prev  = $tokens[ $i - 1 ] ?? null;
-		$next  = $tokens[ $i + 1 ] ?? null;
-		$after = $tokens[ $i + 2 ] ?? null;
-		if ( $token->is( T_NAMESPACE ) && null !== $next && $next->is( array( T_STRING, T_NAME_QUALIFIED ) ) ) {
-			$space = $next->text;
-			$uses  = array();
-		} elseif ( $token->is( T_USE ) && array() === $classes && null !== $next && ! $next->is( '(' ) && ( null === $prev || ! $prev->is( ')' ) ) ) {
-			$uses = cbuild_calls_uses( $tokens, $i + 1 ) + $uses;
-		} elseif ( $token->is( array( T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM ) ) && ( null === $prev || ! $prev->is( T_DOUBLE_COLON ) ) && null !== $next && $next->is( T_STRING ) ) {
-			$pending              = strtolower( '' === $space ? $next->text : $space . '\\' . $next->text );
-			$declared[ $pending ] = '' === $space ? $next->text : $space . '\\' . $next->text;
+	$tokens   = cbuild_calls_tokens( $code );
+	$names_t  = cbuild_calls_name_tokens();
+	foreach ( cbuild_calls_walk( $tokens ) as $i => $at ) {
+		[ 'token' => $token, 'prev' => $prev, 'next' => $next, 'after' => $after, 'space' => $space, 'uses' => $uses, 'classes' => $classes ] = $at;
+		if ( null !== $at['declares'] ) {
+			$declared[ $at['declares'][0] ] = $at['declares'][1];
 		} elseif ( $token->is( T_NEW ) && null !== $next && $next->is( $names_t ) && null !== $after && $after->is( '(' ) && ! in_array( strtolower( $next->text ), array( 'self', 'static', 'parent' ), true ) ) {
 			$class  = cbuild_calls_resolve( $next, $space, $uses );
 			$passed = cbuild_calls_arguments( $tokens, $i + 2 );
 			if ( null !== $passed && ( array() === $classes || end( $classes )[0] !== $class ) ) {
 				$news[] = array( $class, $passed );
 			}
-		} elseif ( $token->is( array( '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
-			++$depth;
-			if ( null !== $pending ) {
-				$classes[] = array( $pending, $depth );
-				$pending   = null;
-			}
-		} elseif ( $token->is( '}' ) ) {
-			if ( array() !== $classes && end( $classes )[1] === $depth ) {
-				array_pop( $classes );
-			}
-			--$depth;
 		} elseif ( $token->is( array( T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR ) ) && cbuild_calls_named( $next ) && null !== $after && $after->is( '(' ) ) {
 			if ( null === $prev || ! ( $prev->is( T_VARIABLE ) && '$this' === $prev->text ) ) {
 				$names[ strtolower( $next->text ) ] = true;
@@ -338,34 +398,21 @@ function cbuild_calls_narrow( array $services, string $root ): array {
  *     outside any class.
  */
 function cbuild_calls_members_in( string $code ): array {
-	$tokens   = array_values( array_filter( PhpToken::tokenize( $code ), static fn( PhpToken $t ): bool => ! $t->isIgnorable() && ! $t->is( array( T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) );
+	$tokens   = cbuild_calls_tokens( $code );
 	$count    = count( $tokens );
-	$space    = '';
-	$uses     = array();
-	$depth    = 0;
-	$classes  = array();
-	$pending  = null;
 	$declared = array();
 	$reached  = array();
-	$names_t  = array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE );
-	for ( $i = 0; $i < $count; $i++ ) {
-		$token = $tokens[ $i ];
-		$prev  = $tokens[ $i - 1 ] ?? null;
-		$next  = $tokens[ $i + 1 ] ?? null;
-		$after = $tokens[ $i + 2 ] ?? null;
-		$body  = array() !== $classes && end( $classes )[1] === $depth ? end( $classes )[0] : null;
+	$names_t  = cbuild_calls_name_tokens();
+	foreach ( cbuild_calls_walk( $tokens ) as $i => $at ) {
+		[ 'token' => $token, 'prev' => $prev, 'next' => $next, 'after' => $after, 'space' => $space, 'uses' => $uses, 'classes' => $classes ] = $at;
+		$body    = array() !== $classes && end( $classes )[1] === $at['depth'] ? end( $classes )[0] : null;
 		// The method a callback names after `Name::class`, when this is one.
 		$callback = $token->is( T_DOUBLE_COLON ) && null !== $next && 'class' === strtolower( $next->text ) ? cbuild_calls_callback( $tokens, $i + 2 ) : null;
-		if ( $token->is( T_NAMESPACE ) && null !== $next && $next->is( array( T_STRING, T_NAME_QUALIFIED ) ) ) {
-			$space = $next->text;
-			$uses  = array();
-		} elseif ( $token->is( T_USE ) && array() === $classes && null !== $next && ! $next->is( '(' ) && ( null === $prev || ! $prev->is( ')' ) ) ) {
-			$uses = cbuild_calls_uses( $tokens, $i + 1 ) + $uses;
-		} elseif ( $token->is( array( T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM ) ) && ( null === $prev || ! $prev->is( T_DOUBLE_COLON ) ) && null !== $next && $next->is( T_STRING ) ) {
-			$pending              = strtolower( '' === $space ? $next->text : $space . '\\' . $next->text );
+		if ( null !== $at['declares'] ) {
+			$pending = $at['declares'][0];
 			// An enum has PHP's own `cases()`, and a backed one `from()` and `tryFrom()`: listed for every enum.
 			$declared[ $pending ] = array(
-				'class'     => '' === $space ? $next->text : $space . '\\' . $next->text,
+				'class'     => $at['declares'][1],
 				'constants' => array(),
 				'methods'   => $token->is( T_ENUM ) ? array( 'cases', 'from', 'tryfrom' ) : array(),
 				'parents'   => array(),
@@ -376,17 +423,6 @@ function cbuild_calls_members_in( string $code ): array {
 					$declared[ $pending ]['parents'][] = cbuild_calls_resolve( $tokens[ $j ], $space, $uses );
 				}
 			}
-		} elseif ( $token->is( array( '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
-			++$depth;
-			if ( null !== $pending ) {
-				$classes[] = array( $pending, $depth );
-				$pending   = null;
-			}
-		} elseif ( $token->is( '}' ) ) {
-			if ( array() !== $classes && end( $classes )[1] === $depth ) {
-				array_pop( $classes );
-			}
-			--$depth;
 		} elseif ( null !== $body && $token->is( T_USE ) ) {
 			// A trait the class uses: its members are the class's too (D-1559).
 			for ( $j = $i + 1; $j < $count && ! $tokens[ $j ]->is( array( ';', '{' ) ); $j++ ) {

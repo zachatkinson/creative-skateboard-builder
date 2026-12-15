@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\WpPartColours;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Port\PartColours;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -47,10 +48,7 @@ final class PartColoursTest extends IntegrationTestCase {
 		} else {
 			imagefilledrectangle( $image, 380, 380, 420, 420, (int) imagecolorallocate( $image, ...$metal ) );
 		}
-		$path = sys_get_temp_dir() . '/cbuild-part-' . wp_generate_password( 8, false ) . '.' . $type;
-		'png' === $type ? imagepng( $image, $path ) : imagejpeg( $image, $path, 90 );
-		$photo = (int) self::factory()->attachment->create_upload_object( $path );
-		unlink( $path );
+		$photo = LayerFiles::uploadedImage( $image, 'part', $type );
 		$product = new WC_Product_Simple();
 		$product->set_name( 'Part ' . wp_generate_password( 4, false ) );
 		$product->set_image_id( $photo );
@@ -107,11 +105,8 @@ final class PartColoursTest extends IntegrationTestCase {
 		$kept       = get_transient( 'cbuild_part_colour_' . $attachment );
 		self::assertIsArray( $kept );
 		self::assertIsString( $kept['file'] );
-		$black = imagecreatetruecolor( 300, 300 );
-		self::assertNotFalse( $black );
-		imagefill( $black, 0, 0, (int) imagecolorallocate( $black, 34, 34, 38 ) );
-		imagejpeg( $black, $kept['file'], 90 );
-		touch( $kept['file'], time() + 5 );
+		LayerFiles::blacken( $kept['file'] );
+		touch( $kept['file'], $this->now() + 5 );
 		clearstatcache();
 		self::assertSame( 'black', $colours->of( $part )['finish'] ?? null, 'the file written over is read again at once' );
 		// Kept for the hour too, with the photo's address (PhotoReading, D-2012): each kept answer, made no colour.

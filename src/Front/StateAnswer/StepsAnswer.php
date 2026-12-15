@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
+use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Words\FindingWords;
 use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
-use CreativeBranding\SkateboardBuilder\Service\State;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

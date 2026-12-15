@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PackHolders;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -87,7 +88,7 @@ final class WooWheelPacks implements WheelPacks, PackHolders {
 	 * @return array<int, int>
 	 */
 	public function holders( int ...$parts ): array {
-		_prime_post_caches( $parts, false, false );
+		Primed::posts( $parts, false, false );
 		$holders = array();
 		foreach ( $parts as $part ) {
 			$holder = PackHolder::of( $part );

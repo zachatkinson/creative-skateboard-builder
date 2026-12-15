@@ -18,12 +18,12 @@ use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Service\PictureHealth;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
@@ -31,7 +31,6 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPictureFiles;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,14 +44,7 @@ final class ComposedPicturesTest extends TestCase {
 
 	private const int NOW = 1_800_000_000;
 
-	private const array STREET = array(
-		SlotKey::DECK     => 101,
-		SlotKey::TRUCKS   => 139,
-		SlotKey::WHEELS   => 301,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
+	private const array STREET = Shop::STREET;
 
 	private FakeQueue $queue;
 
@@ -91,7 +83,7 @@ final class ComposedPicturesTest extends TestCase {
 		$this->answers             = new FakeComposedLayers();
 		$this->built               = array(
 			$kits,
-			new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ),
+			Answers::buildState( $kits ),
 			new LayerArtwork( $this->layers, new InMemoryLayerRenditions() ),
 			$this->files,
 			$this->queue,
@@ -224,11 +216,7 @@ final class ComposedPicturesTest extends TestCase {
 	 * @param BuildState $states The states.
 	 */
 	private function unready( BuildState $states ): State {
-		$parts                     = Shop::parts();
-		$parts[ SlotKey::TRUCKS ]  = array();
-		$this->kits->add( self::KIT, Shop::kit(), $parts );
-		$short = self::STREET;
-		unset( $short[ SlotKey::TRUCKS ] );
+		$short   = $this->trucksGone();
 		$unready = $states->of( self::KIT, $short, null, State::REVIEW, null );
 		self::assertNotNull( $unready );
 		self::assertFalse( $unready->ready() );
@@ -238,12 +226,22 @@ final class ComposedPicturesTest extends TestCase {
 		return $unready;
 	}
 
-	public function test_no_picture_is_drawn_for_a_review_that_cannot_go_to_the_cart(): void {
+	/**
+	 * The kit with every truck gone, once for the two cases that need it (the 1.11.0 release audit's ALL-K5-24).
+	 *
+	 * @return array<string, int> The street build's picks without its trucks.
+	 */
+	private function trucksGone(): array {
 		$parts                    = Shop::parts();
 		$parts[ SlotKey::TRUCKS ] = array();
 		$this->kits->add( self::KIT, Shop::kit(), $parts );
 		$short = self::STREET;
 		unset( $short[ SlotKey::TRUCKS ] );
+		return $short;
+	}
+
+	public function test_no_picture_is_drawn_for_a_review_that_cannot_go_to_the_cart(): void {
+		$short = $this->trucksGone();
 		self::assertSame( 0, $this->pictures->compose( self::KIT, $short ) );
 		self::assertSame( 0, $this->files->asked, 'nothing is drawn of a build with no trucks to be had' );
 	}
@@ -388,7 +386,7 @@ final class ComposedPicturesTest extends TestCase {
 	// The audit of milestone 7, should-fix: a shared build's first unfurl was never its picture, since only the
 	// crawler's fetch asked for it. The review's answer, where the link is offered, asks; a page's share.
 	public function test_a_ready_review_offering_its_link_asks_for_its_picture_once_and_nothing_else_does(): void {
-		$states = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$states = Answers::buildState( $this->kits );
 		$review = $states->of( self::KIT, self::STREET, null, State::REVIEW, null );
 		self::assertNotNull( $review );
 		// Before its picture is made, so that only the state keeps them from asking.

@@ -15,7 +15,9 @@ use CreativeBranding\SkateboardBuilder\Port\ChartNames;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\WcLogSpy;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SpecTablesScreens;
 
 /**
  * M15's spec tables screen (#156, D-641; docs/research/admin-ux-2026.md, "6. The spec tables"): the list of charts as a
@@ -25,25 +27,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  */
 final class SpecTablesFormTest extends IntegrationTestCase {
 
-	private const FIELDS = array( 'cbuild_action', 'cbuild_table', 'cbuild_name', 'cbuild_rows', '_wpnonce' );
-
-	public function tear_down(): void {
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
-		unset( $_GET['table'], $_GET['delete'], $_GET['notice'] );
-		delete_option( 'woocommerce_price_decimal_sep' );
-		delete_option( Options::REINDEX );
-		parent::tear_down();
-	}
-
-	private function screen(): SpecTablesScreen {
-		return ( new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) ) )->withNames( $this->service( ChartNames::class ) );
-	}
-
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-	}
+	use SpecTablesScreens;
 
 	/**
 	 * A chart.
@@ -102,40 +86,6 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 			$parts[] = $part->save();
 		}
 		return $parts;
-	}
-
-	/**
-	 * Send a form, slashed as PHP's superglobals are in WordPress, with its nonce.
-	 *
-	 * @param array<string, mixed> $fields The form's fields.
-	 * @return array{0: SpecTablesScreen, 1: string|null} The screen, and where it leads.
-	 */
-	private function send( array $fields ): array {
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
-		foreach ( wp_slash( $fields ) as $name => $value ) {
-			$_POST[ $name ] = $value;
-		}
-		$_REQUEST['_wpnonce'] = wp_create_nonce( SpecTablesScreen::NONCE );
-		$screen               = $this->screen();
-		return array( $screen, $screen->handle() );
-	}
-
-	/**
-	 * What the page draws.
-	 *
-	 * @param SpecTablesScreen          $screen The screen.
-	 * @param array<string, int|string> $query  The address's arguments.
-	 */
-	private static function drawn( SpecTablesScreen $screen, array $query = array() ): string {
-		unset( $_GET['table'], $_GET['delete'], $_GET['notice'] );
-		foreach ( $query as $name => $value ) {
-			$_GET[ $name ] = (string) $value;
-		}
-		ob_start();
-		$screen->render();
-		return (string) ob_get_clean();
 	}
 
 	/**
@@ -210,7 +160,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_the_list_names_each_chart_with_its_sizes_the_parts_that_name_it_and_the_last_day_it_was_read(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$indy    = $this->independent();
 		$thunder = $this->chart( 'Thunder </script><b>', array( array( 'size' => '147' ) ) );
 		$this->naming( $indy, 3 );
@@ -260,13 +210,13 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '#<form method="post" action="[^"]*" id="cbuild-chart-delete" hidden>\s*<input type="hidden" name="_wpnonce" value="[0-9a-f]{10}" />#', $page, "the script sends the server's own delete form" );
 		self::assertSame( 1, substr_count( $page, 'id="_wpnonce"' ), 'one nonce has an id: the add form\'s' );
 
-		$this->as( 'subscriber' );
+		$this->signedInAs( 'subscriber' );
 		self::assertSame( '', self::drawn( $this->screen() ), 'nothing for who cannot manage the shop' );
 	}
 
 	// The 1.6.0 audit's S3-28: the list reads the charts once, not again for its description.
 	public function test_the_list_reads_the_charts_once(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->independent();
 		$tables  = $this->service( SpecTables::class );
 		$counted = new class( $tables ) implements SpecTables {
@@ -319,7 +269,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_delete_asks_once_saying_how_many_parts_name_the_chart(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id = $this->independent();
 		self::assertSame( 'No part names this chart.', self::charts( $this->screen() )[0]['lose'] );
 
@@ -334,7 +284,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	// (D-208). Such a copy is built, counts nothing and claims no count: Delete asks without saying how many parts
 	// name the chart, and still says what deleting does.
 	public function test_a_copy_built_with_the_constructor_of_1_4_0_asks_before_delete_without_a_count(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id = $this->independent();
 		$this->naming( $id, 12 );
 		$before = new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) );
@@ -361,7 +311,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	// its meta, whether or not the index takes a figure from it; a variation that names it itself counts, one that
 	// takes its product's does not count again; the trash and another chart's parts are left out; each part once.
 	public function test_the_parts_that_name_a_chart_are_counted_from_their_meta(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id    = $this->independent();
 		$other = $this->chart( 'Thunder', array( array( 'size' => '147' ) ) );
 		$this->naming( $id, 1 );
@@ -398,7 +348,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_the_add_form_is_the_makers_name_with_its_refusal_on_the_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$form = self::described( $this->screen(), 'cbuild-chart-add' );
 		self::assertNotNull( $form );
 		self::assertSame( 'cbuild-chart-add', $form['id'] );
@@ -423,7 +373,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 
 	public function test_a_chart_is_a_card_for_its_name_and_a_table_of_its_sizes_with_the_deck_range_one_field(): void {
 		update_option( 'woocommerce_price_decimal_sep', ',' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id   = $this->independent();
 		$form = self::described( $this->screen(), 'cbuild-chart', array( 'table' => $id ) );
 		self::assertNotNull( $form );
@@ -533,7 +483,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_what_the_kit_posts_saves_as_the_form_with_no_script_does(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id = $this->independent();
 		// The kit posts each row as it stands, every column, a carried one only where it holds a value (rows.ts).
 		[ , $next ] = $this->send(
@@ -589,7 +539,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	public function test_a_refused_chart_names_each_problem_on_its_field_in_one_summary(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->chart( 'Thunder', array( array( 'size' => '147' ) ) );
 		$id                = $this->independent();
 		[ $screen, $next ] = $this->send(
@@ -652,32 +602,9 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	// wp_insert_post_empty_content (wp-includes/post.php), gives the form its problem with the rows as typed and one line in
 	// the log, not a critical error page.
 	public function test_a_chart_wordpress_refuses_to_save_keeps_the_rows_and_logs_one_line(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id     = $this->independent();
-		$logger = new class() implements \WC_Logger_Interface {
-			/**
-			 * The lines written.
-			 *
-			 * @var list<array{level: string, message: string}>
-			 */
-			public array $entries = array();
-			public function add( $handle, $message, $level = \WC_Log_Levels::NOTICE ) {}
-			public function log( $level, $message, $context = array() ) {
-				$this->entries[] = array(
-					'level'   => $level,
-					'message' => $message,
-				);
-			}
-			public function emergency( $message, $context = array() ) {}
-			public function alert( $message, $context = array() ) {}
-			public function critical( $message, $context = array() ) {}
-			public function error( $message, $context = array() ) {}
-			public function warning( $message, $context = array() ) {}
-			public function notice( $message, $context = array() ) {}
-			public function info( $message, $context = array() ) {}
-			public function debug( $message, $context = array() ) {}
-		};
-		add_filter( 'woocommerce_logging_class', static fn() => $logger );
+		$logger = WcLogSpy::given();
 		add_filter( 'wp_insert_post_empty_content', '__return_true' );
 		try {
 			[ $screen, $next ] = $this->send(
@@ -694,14 +621,14 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertNull( $next );
 		$form = self::described( $screen, 'cbuild-chart', array( 'table' => $id ) );
 		self::assertNotNull( $form );
-		self::assertSame( 'WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why.', $form['errors']['name'] );
+		self::assertSame( 'WordPress did not save the chart, and the rows are still here. Save them again, and if it happens again, look in WooCommerce > Status > Logs for why.', $form['errors']['name'] );
 		self::assertSame( array( '159' ), array_column( self::field( $form, 'sizes' )['rows'], 'size' ), 'the rows as they were typed' );
 		self::assertCount( 1, $logger->entries );
 		self::assertSame( 'error', $logger->entries[0]['level'] );
 	}
 
 	public function test_a_hostile_post_saves_nothing_and_echoes_nothing_unescaped(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id     = $this->independent();
 		$before = $this->service( SpecTables::class )->all()[ $id ]['table']->toArray();
 		$post   = self::factory()->post->create( array( 'post_title' => 'A post' ) );

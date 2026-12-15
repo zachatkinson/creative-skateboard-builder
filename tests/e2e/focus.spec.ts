@@ -1,6 +1,8 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { test, expect, Page, SITE } from './support/test';
+import { builderFixture } from './support/fixture';
+import { withLook } from './support/look';
+import { test, expect, Page } from './support/test';
+import { tab } from './support/keys';
+import { contrastOf } from './support/contrast';
 
 /**
  * Cowork's 0.8.0 review, F1 (#53; D-229): on the demo's dark Kadence, whose "contrast" preset is dark too, focus took
@@ -10,42 +12,17 @@ import { test, expect, Page, SITE } from './support/test';
  * its two tones, and be the builder's, not the theme's.
  */
 
-const page = (): string =>
-	(
-		JSON.parse(
-			readFileSync(
-				path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-				'utf8'
-			)
-		) as { page: string }
-	 ).page;
+const page = (): string => ( builderFixture() as { page: string } ).page;
 
 /**
- * A colour's relative luminance (WCAG 2.2), from `rgb(…)` or `rgba(…)` as computed styles write it.
+ * The contrast of a ring's tone on what is behind it: the tone laid over the grounds, each by its alpha, as painted
+ * (support/contrast.ts, D-3434). This spec once held WCAG 2.0's threshold for the curve where the rest held sRGB's.
  *
- * @param colour The computed colour.
+ * @param tone    The ring's tone.
+ * @param grounds What is behind it, from the nearest out.
  */
-function luminance( colour: string ): number {
-	const [ r, g, b ] = ( colour.match( /[\d.]+/g ) || [] )
-		.slice( 0, 3 )
-		.map( Number )
-		.map( ( value ) => {
-			const c = value / 255;
-			return c <= 0.03928 ? c / 12.92 : ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-		} );
-	return 0.2126 * ( r ?? 0 ) + 0.7152 * ( g ?? 0 ) + 0.0722 * ( b ?? 0 );
-}
-
-/**
- * The contrast ratio of two computed colours.
- *
- * @param a One colour.
- * @param b The other.
- */
-function ratio( a: string, b: string ): number {
-	const one = luminance( a );
-	const two = luminance( b );
-	return ( Math.max( one, two ) + 0.05 ) / ( Math.min( one, two ) + 0.05 );
+function ratio( tone: string, ...grounds: string[] ): number {
+	return contrastOf( { colour: tone, grounds } );
 }
 
 // The ring is the same at every width, so it is read at a desktop's, in each engine.
@@ -74,14 +51,8 @@ async function decks( on: Page ) {
  * @param selector What should come to have focus.
  */
 async function tabTo( on: Page, selector: string ) {
-	// Safari's Tab reaches only text fields and the like, the rest with Option-Tab, and Playwright's WebKit keeps
-	// that default (D-408), as guide.spec.ts and builder.spec.ts press it (ALL-M-18, D-3008).
-	const tab =
-		'webkit' === on.context().browser()?.browserType().name()
-			? 'Alt+Tab'
-			: 'Tab';
 	for ( let i = 0; i < 120; i++ ) {
-		await on.keyboard.press( tab );
+		await tab( on );
 		if (
 			await on.evaluate(
 				( s ) =>
@@ -116,18 +87,17 @@ async function ring( on: Page, selector: string ) {
 			width: parseFloat( style.outlineWidth ),
 			outlineStyle: style.outlineStyle,
 			band: band?.[ band.length - 1 ] ?? '',
-			ground: getComputedStyle( document.body ).backgroundColor,
+			grounds: [
+				getComputedStyle( document.body ).backgroundColor,
+				getComputedStyle( document.documentElement ).backgroundColor,
+			],
 		};
 	}, selector );
 }
 
 test.describe( 'Focus on a dark theme whose contrast colour is dark', () => {
-	test.beforeEach( async ( { context, baseURL } ) => {
-		const url = baseURL || SITE;
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-			{ name: 'cbuild_e2e_scheme', value: 'demo-dark', url },
-		] );
+	test.beforeEach( async ( { context } ) => {
+		await withLook( context, { theme: 'kadence', scheme: 'demo-dark' } );
 	} );
 
 	test( 'a deck card and the footer’s Next each show a ring that stands out from the page', async ( {
@@ -177,24 +147,24 @@ test.describe( 'Focus on a dark theme whose contrast colour is dark', () => {
 					),
 				`${ check.name }: what moves as focus comes`
 			).toEqual( [] );
-			// The width is read as before, once the ring is drawn.
-			await expect
-				.poll( async () => ( await ring( on, check.drawn ) ).width, {
-					message: check.name,
-				} )
-				.toBe( 2 );
+			// Read once: the ring is the browser's `:focus-visible`, drawn as focus comes, and nothing moves on its way
+			// (above), so a poll of its width waited on nothing (TEST-3, D-3201).
+			await expect( on.locator( check.drawn ), check.name ).toHaveCount(
+				1
+			);
 			const seen = await ring( on, check.drawn );
+			expect( seen.width, check.name ).toBe( 2 );
 			expect( seen.outlineStyle, check.name ).toBe( 'solid' );
 			expect(
 				Math.max(
-					ratio( seen.outline, seen.ground ),
-					seen.band ? ratio( seen.band, seen.ground ) : 1
+					ratio( seen.outline, ...seen.grounds ),
+					seen.band ? ratio( seen.band, ...seen.grounds ) : 1
 				),
 				`${ check.name }: ${ JSON.stringify( seen ) }`
 			).toBeGreaterThanOrEqual( 3 );
 			// The two tones contrast with each other too, so the ring reads on a ground of either.
 			expect(
-				ratio( seen.outline, seen.band ),
+				ratio( seen.outline, seen.band, ...seen.grounds ),
 				check.name
 			).toBeGreaterThanOrEqual( 3 );
 		}

@@ -33,7 +33,7 @@ final class WheelGuideCard {
 	/**
 	 * The card's first field, which a notice of its section leads to (C-92).
 	 */
-	public const FIRST = 'wheels_' . RidingStyle::Street->value . '_from';
+	public const string FIRST = 'wheels_' . RidingStyle::Street->value . '_from';
 
 	/**
 	 * Constructor.
@@ -115,7 +115,7 @@ final class WheelGuideCard {
 			self::title(),
 			0 === $own
 				? __( 'The builder\'s sizes', 'creative-skateboard-builder' )
-				: sprintf( /* translators: %d: how many riding styles have wheel sizes of the kit's own. */ _n( 'Your own sizes for %d style', 'Your own sizes for %d styles', $own, 'creative-skateboard-builder' ), $own )
+				: sprintf( /* translators: %s: how many riding styles have wheel sizes of the kit's own. */ _n( 'Your own sizes for %s style', 'Your own sizes for %s styles', $own, 'creative-skateboard-builder' ), number_format_i18n( $own ) )
 		);
 		$card     = Card::of( 'wheels_card', self::title(), $styles )
 			->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ) )

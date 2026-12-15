@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use Automattic\WooCommerce\StoreApi\Utilities\SessionConcurrencyGuard;
-use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\AgainHooks;
+use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\ExpressHooks;
 use CreativeBranding\SkateboardBuilder\Cart\LineHooks;
 use CreativeBranding\SkateboardBuilder\Cart\PriceHooks;
@@ -21,11 +21,11 @@ use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Order\OrderHooks;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\Build;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use WC_Form_Handler;
-use WC_Product_Simple;
+use WC_Order;
+use WC_Order_Item_Product;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -34,6 +34,8 @@ use WP_REST_Response;
  * plugin's cart hooks registered, an empty cart, and both ways of adding a build.
  */
 abstract class CartTestCase extends IntegrationTestCase {
+
+	use StocksDecksAndTrucks;
 
 	/**
 	 * Each slot's part's specs, and its price.
@@ -81,15 +83,7 @@ abstract class CartTestCase extends IntegrationTestCase {
 			$category                          = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
 			$slots['slots'][ $at ]['sources']   = array( 'categories' => array( $category ) );
 			[ $price, $specs ]                 = self::PARTS[ $slot['key'] ];
-			$product                           = new WC_Product_Simple();
-			$product->set_name( ucfirst( $slot['key'] ) );
-			$product->set_status( 'publish' );
-			$product->set_regular_price( $price );
-			$product->update_meta_data( Options::META_SPECS, $specs );
-			$product->save();
-			wp_set_object_terms( $product->get_id(), array( $category ), 'product_cat' );
-			$this->service( SpecIndexer::class )->index( $product->get_id() );
-			$this->parts[ $slot['key'] ] = $product->get_id();
+			$this->parts[ $slot['key'] ]       = $this->part( ucfirst( $slot['key'] ), $price, $specs, $category );
 		}
 		$this->kit = KitFactory::kit(
 			'Complete',
@@ -166,6 +160,59 @@ abstract class CartTestCase extends IntegrationTestCase {
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body( (string) wp_json_encode( $body ) );
 		return rest_get_server()->dispatch( $request );
+	}
+
+	/**
+	 * A part's line on an order, by its slot.
+	 *
+	 * @param WC_Order $order The order.
+	 * @param string   $slot  The part's slot.
+	 */
+	protected static function orderLine( WC_Order $order, string $slot ): WC_Order_Item_Product {
+		foreach ( $order->get_items() as $item ) {
+			if ( $item instanceof WC_Order_Item_Product && $slot === $item->get_meta( Options::ORDER_SLOT ) ) {
+				return $item;
+			}
+		}
+		self::fail( 'No ' . $slot . ' line on the order.' );
+	}
+
+	/**
+	 * Add the usual build through the Store API, and hold the add to its 201.
+	 *
+	 * @param array<string, mixed> $build    Fields of `cbuild` beside the usual picks, as assembly or replace.
+	 * @param int                  $quantity How many, or 0 to send none and take the Store API's one.
+	 * @param string               $why      What the add says, where it is not plain.
+	 */
+	protected function addBuild( array $build = array(), int $quantity = 0, string $why = '' ): WP_REST_Response {
+		$body = array( 'id' => $this->kit );
+		if ( 0 < $quantity ) {
+			$body['quantity'] = $quantity;
+		}
+		$body['cbuild'] = array( 'picks' => $this->picks() ) + $build;
+		$response       = $this->store( $body );
+		self::assertSame( 201, $response->get_status(), ( '' === $why ? '' : $why . ': ' ) . wp_json_encode( $response->get_data() ) );
+		return $response;
+	}
+
+	/**
+	 * Add a build of these picks through the Store API, and hold it to the refusal of a build: a 400 under the plugin's
+	 * code.
+	 *
+	 * @param array<string, int> $picks The picks.
+	 * @return array<string, mixed> The refusal's body.
+	 */
+	protected function refusedBuild( array $picks ): array {
+		$response = $this->store(
+			array(
+				'id'     => $this->kit,
+				'cbuild' => array( 'picks' => $picks ),
+			)
+		);
+		self::assertSame( 400, $response->get_status() );
+		$data = $response->get_data();
+		self::assertSame( 'cbuild_build_refused', $data['code'] );
+		return $data;
 	}
 
 	/**

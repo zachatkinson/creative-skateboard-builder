@@ -27,7 +27,7 @@ final readonly class Inputs {
 	/**
 	 * The prefix of each control's ID on the product's tab; a variation's adds its row number.
 	 */
-	private const FIELDS = 'cbuild-spec';
+	private const string FIELDS = 'cbuild-spec';
 
 	/**
 	 * Inputs.

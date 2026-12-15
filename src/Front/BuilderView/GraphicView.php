@@ -11,15 +11,15 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
+use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
@@ -29,9 +29,13 @@ use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
+use CreativeBranding\SkateboardBuilder\Words\UnavailableWords;
+use CreativeBranding\SkateboardBuilder\Words\UploadBusyWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -115,6 +119,11 @@ final class GraphicView {
 			// while an upload is on its way, in `sending`, which the server leaves empty (D-2254).
 			'unsaved'   => $words['unsaved'],
 			'uploading' => $words['uploading'],
+			// From 1.11.0 what the script says of a second file chosen while one is on its way (#350, D-3271), and the
+			// shop's limit in bytes with its refusal, which the script says before it sends a file over it (#354, D-3272).
+			'busy'      => $words['busy'],
+			'most'      => null === $limits ? 0 : $limits->bytes,
+			'over'      => $words['over'],
 			'sending'   => '',
 			'lead'      => $lead,
 			'accept'    => $words['accept'],
@@ -192,7 +201,7 @@ final class GraphicView {
 	 *
 	 * @param UploadLimits|null $limits The shop's limits, where the editor is shown.
 	 * @param int               $bleed  The bleed the legend names, in micrometres (D-2511).
-	 * @return array{failed: string, unsaved: string, uploading: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
+	 * @return array{failed: string, unsaved: string, uploading: string, busy: string, over: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
 	 */
 	private static function words( ?UploadLimits $limits, int $bleed ): array {
 		if ( null === $limits ) {
@@ -200,6 +209,8 @@ final class GraphicView {
 				'failed'    => '',
 				'unsaved'   => '',
 				'uploading' => '',
+				'busy'      => '',
+				'over'      => '',
 				'lead'      => '',
 				'accept'    => '',
 				'bleed'     => '',
@@ -213,6 +224,10 @@ final class GraphicView {
 			// What the script says where a change got no answer, and while an upload is on its way (D-2253, D-2254).
 			'unsaved'   => GraphicWords::unsaved(),
 			'uploading' => GraphicWords::uploading(),
+			// A second file chosen while one is on its way (#350, D-3271), and a file over the limit, in the server's own
+			// refusal (#354, D-3272).
+			'busy'      => UploadBusyWords::said(),
+			'over'      => GraphicWords::refused( UploadRefusal::Bytes, $limits ),
 			// The lead and the file field's types, from the types the shop takes (D-2232).
 			'lead'      => GraphicWords::lead( $limits ),
 			'accept'    => implode( ',', array_map( static fn( GraphicType $type ): string => $type->value, $limits->types ) ),
@@ -241,6 +256,8 @@ final class GraphicView {
 			GraphicForm::NO_DECK === $said => GraphicWords::noDeck(),
 			SpaceRefused::CODE === $said   => SpaceWords::refused(),
 			EditorRefused::CODE === $said  => EditorWords::refused(),
+			// Something failed the shopper can't help (the 1.11.0 release audit's P-5, D-3556).
+			GraphicFormAnswer::UNAVAILABLE === $said => UnavailableWords::said(),
 			default                        => '',
 		};
 	}
@@ -276,8 +293,8 @@ final class GraphicView {
 	 * The code of the refusal the page's address carries, after an upload sent without the script.
 	 */
 	private static function said(): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a code to put in words, which changes nothing.
-		return isset( $_GET[ self::SAID ] ) && is_string( $_GET[ self::SAID ] ) ? sanitize_key( wp_unslash( $_GET[ self::SAID ] ) ) : '';
+		// A code to put in words, which changes nothing.
+		return Queried::key( self::SAID );
 	}
 
 	/**
@@ -285,8 +302,8 @@ final class GraphicView {
 	 * and an hour at most, whatever it says.
 	 */
 	private static function wait(): int {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a number to put in words, which changes nothing.
-		$wait = isset( $_GET[ self::WAIT ] ) && is_string( $_GET[ self::WAIT ] ) ? absint( wp_unslash( $_GET[ self::WAIT ] ) ) : 0;
+		// A number to put in words, which changes nothing.
+		$wait = Queried::number( self::WAIT );
 		return 0 === $wait ? MINUTE_IN_SECONDS : min( $wait, HOUR_IN_SECONDS );
 	}
 

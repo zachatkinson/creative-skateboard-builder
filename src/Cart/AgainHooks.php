@@ -10,9 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
-use CreativeBranding\SkateboardBuilder\Order\ItemRole;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Order\ItemRole;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildAgain;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
@@ -20,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\OrderAgain;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use WC_Order_Item_Product;
 use WC_Product;
 
@@ -43,7 +43,7 @@ final class AgainHooks implements Hookable {
 	 * On a line while WooCommerce fills the cart, and on none after: the order's identifier of its build, or false
 	 * for a line that is not to be put back.
 	 */
-	private const AGAIN = 'cbuild_again';
+	private const string AGAIN = 'cbuild_again';
 
 	/**
 	 * Constructor.

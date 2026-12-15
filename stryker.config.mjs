@@ -51,6 +51,10 @@ export default {
 		'!tests/e2e/support/firefox-home.ts',
 		// And the note of the page a failed test was last served, which tests/js/e2e-served.test.ts imports (#292, D-2790).
 		'!tests/e2e/support/served.ts',
+		// And contrast as the browser tests measure it, with the specs whose copies tests/js/e2e-contrast.test.ts
+		// keeps out (ALL-J-3, D-3434).
+		'!tests/e2e/support/contrast.ts',
+		'!tests/e2e/*.spec.ts',
 	],
 	thresholds: { high: 100, low: 98, break: 98 },
 	coverageAnalysis: 'perTest',

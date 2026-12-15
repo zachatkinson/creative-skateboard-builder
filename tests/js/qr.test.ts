@@ -18,7 +18,8 @@ describe( 'qr', () => {
 		);
 		expect( svg ).toContain( 'black' );
 		expect( svg ).toContain( 'white' );
-		// Level L makes a smaller code for this link than M asks.
-		expect( generate( link ).size ).toBeLessThanOrEqual( code.size );
+		// Level L makes a smaller code for this link than M asks, so the module's size above is M's and not L's
+		// (ALL-L4-7): the viewBox tells the two levels apart only where their sizes differ.
+		expect( generate( link ).size ).toBeLessThan( code.size );
 	} );
 } );

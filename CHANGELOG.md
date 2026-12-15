@@ -2,6 +2,168 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One entry per milestone; `v1.0.0` closes milestone 10 (D-236).
 
+## [1.11.0] - 2026-12-15
+
+### Added
+
+- The kit's Build tab has one box in its Layout card, **Use the shop's defaults**, that puts every feature of the kit on the shop's defaults in one save, in place of choosing Shop default on each of twelve lists. A kit set up before 1.10.0 kept its own features on purpose, so no builder changed on the update (D-2495); this is the one step that moves it (Cowork's 1.10.0 review, #347, D-3270).
+- A third confirmation at the proof, shown only in the soft band: "I have seen that this image may print a little soft, and I want it printed as it is." Its field is `cbuild[soft]` on the plain form and `soft` in the Store API's `cbuild` data, and a request without it is refused with `cbuild_graphic_unconfirmed`, as one without the other two is (#323, D-3171, D-3182).
+- The editor says which edges of the deck the graphic leaves blank, and that Fill to edges covers the whole deck, announced with the resolution. The state route's `view.graphic.art.bare` carries the line (#343, D-3181).
+- The note on a deck that carries the shopper's own graphic, in the cart and checkout, sits in a span with the class `cbuild-graphic-note`, which a theme or Creative Checkout may style whatever the label's language (#352, D-3257).
+- A deck's order line that carries the shopper's own graphic keeps the days the graphic adds, as the checkout promised them, under `_cbuild_graphic_lead_days`, so a plugin that dates the order after checkout can add them (#344, D-3250).
+
+### Changed
+
+- The Build tab reads every category, brand and attribute value its slots name in one query, where a slot's single term asked one of its own: seven slots naming three terms each ask 16 queries, not 36 (the 1.11.0 audit's ALL-A-6, D-3313).
+- The Part specs panel asks for a part's slots once a draw, where it asked five times, and a page of variations asks for theirs together (the 1.11.0 audit's ALL-A-7, D-3315).
+- The plugin moves to 1.11.0. What 1.9.0's code still reaches stays until 1.12.0, where 1.10.0's entry said 1.11.0: the files of the 1.7.0 names that alias their `Words\` classes, and of `Admin\Form\Assets`, go then (D-3180, D-2581; the 1.11.0 audit's ALL-M-5).
+- For developers: `gh workflow run ci.yml --ref <branch> -f job=all` runs every job by hand, as a ready pull request's full run does, and leaves the passed-code marker; a run of one job, with a `part`, or in a draft's form leaves none (#342, D-3223).
+- `schema/kit-presets.json` and `schema/kit-settings.json` read a slot's key by the pattern every other schema reads it by, so a key that ends in a line break is refused there too (the 1.11.0 release audit's ALL-K3-2).
+- `--cbuild-bar-size` and `--cbuild-stage-size` are registered with `@property` as lengths that do not inherit, so the script's write after a press restyles the page's root alone, not every element under it: the frame after a deck's first pick restyled 257 elements in 25 ms on a phone with its CPU slowed four times, and now restyles two, the root and the graphic editor, in about 1 ms. A theme that read either below the page's root reads it on `:root` now; under it each is `0px`. The graphic editor is given both where its room reads them (#338, D-3173, D-3221).
+- A print file whose graphic is not turned asks GD for the memory it holds to draw it straight onto the sheet, 267 MB at 300 DPI and 788 MB at 600 DPI for a 30-megapixel photo on an 8.5 by 32.5 in deck, where it asked 693 MB and 1,998 MB (D-3177, D-3224).
+- The graphics' purge reads a page's orders once, and says which have ended from that read, where it asked WooCommerce for them twice (the 1.10.0 audit's PERF-7, D-3227).
+- A build's state reads its slots' kept parts in one query, not one a slot: the state route asks 38 queries cold and 14 warm where it asked 44 and 20 (the 1.10.0 audit's PERF-6, D-3228).
+- The Kit features card says which kits its defaults reach, and that a kit set up before them keeps its own and is listed under the cards; that list says how to put a kit on them (#347, D-3270).
+- A graphic prints sharp from 200 DPI at its printed size, where it was 300. From the shop's floor to 199 it may be ordered once the shopper confirms, at the proof, that it may print a little soft; under the floor it is refused. The floor was 150 and is now a setting, `graphic_least_dpi`, 100 unless the shop sets another, from 50 to 200. `PrintBand::SHARP` is 200 and `PrintBand::SOFT`, the floor's default, 100; `PrintBand::of()`, `PlacedArt::check()` and `OrderRefusal::of()` take the floor or the third confirmation as a last argument: left out, the floor is 100 and the third box reads as ticked. The print file is still made at `graphic_print_dpi` (#323, D-3171, D-3182).
+- The editor's resolution line says the band first and the figure after, and its advice names the editor's own controls, Smaller and Fit to deck. It no longer tells a shopper to upload a larger image (#323, D-3171, D-3182).
+- A moved graphic is kept where it still covers the deck, read along its own turned sides, so any part of a large or turned picture can be slid onto the deck. Until now its middle was held on the bleed, so the editor followed a drag and jumped back. A placement 1.10.0 kept is kept as it was (#343, D-3172, D-3181).
+- A step's cards read their parts' meta in one query when none is cached, not one a part, on a site with no persistent object cache: a cold read of a step's cards asks 8 queries for four parts and for twenty-four, where it asked 11 and 31 (the 1.11.0 audit's ALL-L4-4, D-3500).
+- `docs/HOOKS.md` and `docs/SETTINGS.md` say the shop's `graphic_lead_days`, in the arrival filter's `$context` and on the deck's order line as `_cbuild_graphic_lead_days`, is calendar days, where a kit's `lead_days` is business days (Cowork's check of 1.11.0, D-3502).
+- For developers: `SavedBuildsPageTest` is five integration classes by job (saving, opening, changing, the list and the address), sharing one trait with `CompareBuildsTest`, so the focused run picks only the part a change touches (D-3510).
+- For developers: `WheelPackTest` is four integration classes by job (the card, the sheet, the check and sizes), and the copies it shared with two other tests are helpers of their own (D-3511).
+- For developers: `BuilderPageTest` is seven integration classes by job, and the decks, trucks and parts it made as three other tests and the cart's base test did are one shared trait (D-3512).
+- For developers: `GraphicEditorTest` is four integration classes by job (the editor, the plain form, the cart's hold and a saved build), and six tests set up a visitor with a graphic through one shared helper (D-3513).
+- For developers: `CheckScreenTest` is four integration classes by job (the screen, its findings, its actions and the shared count), and the check and its screen are built in one place for all of them (D-3514).
+- For developers: `GraphicRouteTest` and `PlacementRouteTest` are each three integration classes by job, and the graphics routes' tests dispatch, stream and send in one place (D-3515).
+- For developers: the Mixed pack card's browser tests are `part-specs-mixed-pack.spec.ts`, and the focused run picks a spec split from another with it (D-3516).
+- The admin's counts of presets, rules, fields to change, rows, styles, controls and parts with no set size are written with the language's digit grouping, as the rest of the admin's numbers are (the 1.11.0 release audit's U-2, D-3569).
+- The settings page reads every kit at once when it lists the kits that set their own features, and when the shop's defaults are saved (the 1.11.0 release audit's D-16, D-3567).
+- The Build tab reads the names of the terms and products it shows through one class of its own, apart from the helpers that name its controls (the 1.11.0 audit's NF-2, D-3641).
+- The Lighthouse summary in CI says each page's SEO score, and 1.11.0's benchmarks record it (the 1.11.0 audit's NF-4, D-3643).
+- The add to cart's field names, picks, assembly and the build it replaces, are named once on the server, and the builder's script is held to them and to the link's step by a unit test (the 1.11.0 audit's NF-3, D-3642).
+- Site Health's graphics tests, the graphics' sign-in and the start button register named methods on their hooks, not closures, and a unit test holds every class of the plugin to it (the 1.11.0 audit's NF-6, D-3645).
+- The placement benchmark holds its first, cold placement to its own measure under a persistent object cache too, measured under Redis (the 1.11.0 audit's NF-5, D-3644).
+- The test that keeps the scripts from joining words with a space now sees a template literal's space, and the four places that join IDs, a selector or a cache key say so (the 1.11.0 audit's I-2, D-3646).
+- A refused graphic still refunds only the deck's line and never cancels the rest of the order; there is no setting to cancel the whole build, and a shop that wants to can cancel the order by hand (#346, D-3463).
+- For developers: PHP_CodeSniffer runs three of slevomat/coding-standard's sniffs: every class constant has a type, constants and enum cases come first in a class, and the use lines are sorted. The files loaded below the PHP floor keep untyped constants (ALL-C-11, ALL-C-12, ALL-C-15, D-3464).
+- For developers: the duplication lists only shrink. An entry added since the merge base fails the check unless a decision admits it, `--update` refuses to add one without `--admit`, and a clone that lies wholly in two files' heads is not counted (D-3468, D-3470).
+- For developers: the state route's query caps are 40 cold and 16 warm, from 45 and 20 (D-3461).
+- For developers: the first graphic placement after every cache is emptied has its own query cap, beside the drag's (ALL-L-3, #329, D-3462).
+- For developers: each wp-env site checks its PHP files on every request, so an edit is served at once (D-3465).
+- For developers: the six test files over 2,000 lines are split by what they test, each test keeping its name, and gate 46 refuses a test file over 2,000 lines (D-3466, D-3467).
+- A whole number on the settings tab, or on any screen the admin kit draws, is sent as typed: past its range it is refused on its field with the server's words, where the field brought it within its range as it was left and the save said nothing of it (D-3296).
+
+### Fixed
+
+- The printing card's least resolution says where the soft band ends from the band itself, not a 199 written in, and the admin's other limits in words (six presets, four wheel photos, three more tricks, the board's share of the width) are held to the limits the code keeps (the 1.11.0 audit's ALL-A-1, D-3310).
+- A part's name and its SKU in the Catalogue check are joined by a pattern a translation can change, and the printing settings say their ranges and refusal with the numbers formatted for the language, in the one sentence the other settings use (the 1.11.0 audit's ALL-A-10 and ALL-A-11, D-3318).
+- The import's spec and column filters list translated labels in the reader's alphabetical order, where an accented label came after Z, and the build discount's percent sign is translated (the 1.11.0 audit's ALL-A-12, D-3319).
+- A refused preset photo is named "Preset N, Photo" in the kit's notice, where it said the preset alone, and the import screen says "Nothing was changed." for a file not read as for one discarded (the 1.11.0 audit's ALL-A-13 and ALL-A-14, D-3320).
+- A spec chart's size and source are held to 40 and 200 characters, as the screen says, not bytes, so a size written in Cyrillic or Japanese that the form takes is kept (the 1.11.0 audit's ALL-B-5, D-3327).
+- A personal data export's archive notes in the shop's log when it stops at its 1,000 orders billed to the address, and finds each graphic once an order (the 1.11.0 audit's ALL-C-16 and ALL-C-17, D-3339).
+- A slot moved on the Build tab whose label is only spaces is announced by its key, as its heading names it, where the announcement named nothing (ALL-L4-11, D-3452).
+- On a very short screen, where the board and the bar scroll with the page, a card reached with Tab is brought into view in Safari, where it could stay below the screen (#355).
+- A build link made from another, as a guided start's or a smart swap's, no longer carries the saved build it was opened from or the step a link asked for by name (the 1.11.0 audit's ALL-D-1, D-3400).
+- The deck's upload sentence after the status, and `wp cbuild specs import`'s summaries, are joined as the page's language joins two sentences, not by a space written in PHP (the 1.11.0 audit's ALL-D-2 and ALL-F-8, D-3402).
+- A step's search box is named by the step's label as the kit names it, so a step the shop calls Boards searches boards, where it said "Search decks" whatever the step was called (the 1.11.0 audit's ALL-D-12, D-3406).
+- The review's empty step carries the compact field a step's view has, so the cards' compact class is bound on every view (the 1.11.0 audit's ALL-D-6, D-3408).
+- Staff who edit orders without managing WooCommerce see the shopper's graphic in the Build box and on the assembly ticket, where they were shown a broken image (the 1.11.0 audit's ALL-F-1, D-3401).
+- A site whose session handler is its own, extending WooCommerce's base class alone, keeps the cart a builder's answer reports, which was not written there (the 1.11.0 audit's ALL-E-1, D-3423).
+- An order's deck line, on the order's pages and in its emails, says the days its own graphic adds as the checkout promised them, where a later change of the setting changed them (the 1.11.0 audit's ALL-F-2, D-3424).
+- A placed layer or graphic, on the board, in the deck's photo's place, in the editor and on staff's proof, is placed by one rule, and a placed image's size held against a theme's rule for every image by one more, where the rule had three homes and the held size two (the 1.11.0 audit's ALL-H-1, D-3340).
+- For developers: Stylelint refuses a physical inset (`left`, `right`, `top`, `bottom`) and covers the inline and admin sheets as well as the builder's, and the three physical sides left in them are logical (the 1.11.0 audit's ALL-H-5, D-3341).
+- For developers: the 3D view's and the graphic editor's hints pick their wording by the pointer through one mixin (the 1.11.0 audit's ALL-H-4, D-3342).
+- A list's refusal in the admin is in WordPress's error red, as every other refusal is, where it was a darker shade (the 1.11.0 audit's ALL-H-9, D-3343).
+- A quote or backslash in an ID no longer stops the builder putting focus back on a swap after its Undo, or the admin keeping focus on a wheel moved in a Mixed pack or showing a layer's Remove (the 1.11.0 audit's ALL-H-6, D-3344).
+- One admin form or table the script can't read no longer stops the others on its screen: it is left as the server drew it, and a form whose drawing fails shows the server's controls again (the 1.11.0 audit's ALL-H-7, D-3345).
+- A fault inside the graphic editor's upload, Remove or drag is reported in the browser's console, where it was left as an unhandled rejection (the 1.11.0 audit's ALL-H-8, D-3346).
+- For developers: the 3D view gives its image loader `anonymous` once, as both of its branches already asked, and says so (the 1.11.0 audit's ALL-H-10, D-3347).
+- For developers: the Builder block's kit chooser searches for the kits' product types the server hands it in `cbuildBlockLinks`, where the script wrote it again (the 1.11.0 audit's ALL-H-2, D-3348).
+- For developers: `npm run zip-lifecycle` on a site with kits ends green and puts back what it kept, where its last step's preferences took the name of the kept file and the run ended red with the lane's data gone (the 1.11.0 audit's ALL-I-1, D-3349).
+- For developers: the integration and browser shards are weighed again from green runs, `node tools/e2e-shards.mjs weigh <folder>` weighs the browser's as `integration-shards.php weigh` does the suite's, and each plan fails once more than a quarter of its classes or spec files have no time (the 1.11.0 audit's ALL-I2-1, D-1539, D-3350).
+- For developers: `composer api:check` reads the graphic's codes and emails HOOKS.md publishes, so renaming one fails it: the cart's `cbuild_graphic_unconfirmed`, `cbuild_graphic_not_on_deck` and `cbuild_graphic_too_soft`, the upload's `cbuild_graphic_no_editor`, the review's `cbuild_graphic_review_missing`, `cbuild_graphic_review_decided`, `cbuild_graphic_review_no_reason`, `cbuild_graphic_review_not_approved`, `cbuild_graphic_review_not_refunded`, `cbuild_graphic_review_busy` and `cbuild_graphic_review_ended`, Mark as paid back's `cbuild_graphic_payback_missing`, `cbuild_graphic_payback_paid`, `cbuild_graphic_payback_busy` and `cbuild_graphic_payback_not_recorded`, and the emails `cbuild_graphic_waiting`, `cbuild_graphic_approved` and `cbuild_graphic_refused` (the 1.11.0 audit's ALL-M-1, D-3351).
+- For developers: every workflow runs its steps in bash with pipefail, Dependabot also updates the composite actions' pins, Infection's excludes name files that exist, and the pull request template asks for the assembled changelog, each held by a unit test (the 1.11.0 audit's ALL-I-2 to ALL-I-6 and ALL-I-14, D-3352).
+- For developers: a port's lane and the lane's lock are read from `tools/ports.sh` alone, not from four copies of the table (the 1.11.0 audit's ALL-I-7, D-3353).
+- For developers: the make-pot command, the JavaScript lint and format scope and the domain's PHPUnit run are each written once, so the branch report measures the floor's own tests (the 1.11.0 audit's ALL-I-10 and ALL-I-11, D-3355).
+- For developers: the merge drivers' functions have unit tests, and the .po driver's entry reader is named `cbuild_merge_po_entries()` (the 1.11.0 audit's ALL-I2-4 and ALL-I2-11, D-3360).
+- For developers: `php tools/changelog.php --assemble` refuses a version not x.y.z, a date not YYYY-MM-DD, and an [Unreleased] body under an unknown heading (ALL-I2-12, D-3361).
+- For developers: the i18n check reads every printf placeholder, `%.1f` and `%'*10s` among them (ALL-I2-8, D-3362).
+- For developers: the inline stylesheets' minifier leaves quoted strings as written (ALL-I2-15, D-3363).
+- For developers: the browser map follows any interface under src/, and its refresh finds its coverage run by GitHub's run numbers, not the local clock (ALL-I2-14, D-3364).
+- For developers: the tools read the plugin's version and schema through `tools/plugin-version.sh`, and gates 8 and 8b read the POT's and .po's strings through `tools/po-strings.awk` (ALL-I-8, ALL-I-9, D-3365).
+- For developers: gate 9 also holds a release.yml job to the gh-only list when its token can write, not only when it names a secret (ALL-I2-9, D-3366).
+- For developers: a gate whose php scanner dies says so and fails, and the gates after it still run (ALL-I2-2, D-3367).
+- For developers: the update's seed and call reader each do their work in one function (ALL-I-12, ALL-I2-7, D-3368).
+- For developers: the update's admin-screen check keeps a failed page as the upload check does, and says when its picture was not kept, and a self-test holds the integration and browser shard splitters to one plan (ALL-I2-3, ALL-I2-6, D-3369).
+- For developers: HOOKS.md lists Mark as paid back's `decision=paid_back` and the `cbuild_graphic_said` value `paid_back` (@since 1.11.0), and each `cbuild_graphic_review_*` and `cbuild_graphic_payback_*` code the order's screen can be told (the 1.11.0 audit's ALL-M-2, #330, #331, D-3252).
+- For developers: `_cbuild_graphic_review.by_hand` and `cbuild_graphic_refused` say that from 1.11.0 a refusal the payment method can't refund records no refund until staff mark it paid back, and `_cbuild_graphic_paid_back` says when (the 1.11.0 audit's ALL-M-3, D-3252).
+- For developers: the graphic review's actions and the order's Build box are documented with the rule they check, `edit_shop_order` for that order through `StaffSeesGraphic::may()`, in HOOKS.md, SECURITY.md, the spec and the classes' docblocks; tickets and the orders list keep `edit_shop_orders` (the 1.11.0 audit's ALL-M2-1, D-2832).
+- For developers: HOOKS.md lists `schema/kit-layout.json` among a kit's documents, says the graphic editor's Site Health test is added only while graphics are used, and names the print files' test (the 1.11.0 audit's ALL-M2-2, ALL-M2-3).
+- For developers: the living documents catch up with 1.11.0: PRIVACY.md's settings and hold rows, A11Y.md's step 24, BENCHMARK.md's v1.11.0 measures, SECURITY.md's walk, README.md's features, ASSURANCE.md, STANDARDS.md, AUDIT.md and ROADMAP.md (the 1.11.0 audit's ALL-M-6 to ALL-M-9, ALL-M-13 to ALL-M-16, ALL-M2-4 to ALL-M2-6).
+- On the Catalogue check, a broken preset's row with no part to name says "The kit's presets", where its link leads, not "The kit's slots" (the 1.11.0 release audit's ALL-K2-2).
+- The print bleed's unit on the settings screen is the inch sign every measure's field shows, translated in its context (the 1.11.0 release audit's ALL-K3-3).
+- Every refusal on the spec import, the Part specs panel and Spec tables ends with what to do next (the 1.11.0 release audit's ALL-K3-5).
+- A kit's, a layer image's and a chart's sentences no longer leave a gap where a value is missing (the 1.11.0 release audit's ALL-K3-6).
+- A layer image refused for a reason with no sentence of its own says it was not saved (the 1.11.0 release audit's ALL-K3-7).
+- The Catalogue check's sentences no longer leave a gap where a finding lacks a value (the 1.11.0 release audit's ALL-K2-8).
+- The graphic editor's drag and drop, where its code fails to load mid-drag, is lost as a press is, with no error left unhandled in the page (the 1.10.0 audit's ALL-H-3, #328).
+- An admin table's row action finds the form's field by its name, not by a selector built from it, so a name with quotes or brackets in it no longer stops the action (the 1.10.0 audit's ALL-I-12, #328).
+- A link to a part's stock on a product screen with no Inventory panel leaves the screen as it is, where it stopped the page's script (the 1.10.0 audit's ALL-I-13, #328).
+- The import screen prints each ID once: the export card's nonce and button no longer repeat the file form's `_wpnonce` and `submit` (the 1.10.0 audit's ALL-I-6, #328).
+- My builds draws a row without its graphic's line where a request begun on 1.9.0 gives it none, where it warned of a missing key during an update (the 1.10.0 audit's ALL-I-9, #328).
+- A second file chosen while one uploads is refused in plain words, "One image is uploading. Choose another once it is placed.", where it went unsent and unsaid; the first is placed as before (Cowork's 1.10.0 review, #350, D-3271).
+- A file over the shop's size limit is refused in the editor before it is sent, in the server's own words, where it was sent whole and then refused; the server still checks it. The state route's private `view.graphic` gains `busy`, `most` and `over` for it (Cowork's 1.10.0 review, #354, D-3272).
+- An order's emails carry the shopper's graphic as a PNG or JPEG, the graphic's own type, where its display copy is WebP, which Outlook for Windows desktop doesn't show. The email's copy is made as the mail is sent, no more than 600 px on its longest side, and kept nowhere (#336, D-3273).
+- The "Reasons to refuse a graphic" setting lists the plugin's three reasons an empty field keeps, in quotation marks to copy, and shows them in the empty field, one a line; a reason typed there takes the place of all three, and its note now says so (Cowork's 1.10.0 review, #353, D-3274).
+- On Storefront the graphic editor is laid out as on every other theme, a grid with its gap, where the theme's reset of `section` made it a block; the room kept for it from a deck's press was 14 px taller than the editor the answer drew, so the theme's footer rose under the screen as the answer came (walk3, #335, D-3275).
+- The visual snapshots wait for every font face the page asks for once it is laid out at its full height, where a face first asked for then could be missing from the shot (#317, D-3277).
+- Eleven integration tests from the 1.10.0 audit's minors check what they name, leave nothing behind and put the language switcher back, through one helper (#329, D-3278).
+- The editor's faint copy of the graphic past the bleed is drawn at 45 %, where it was 30 %, so the art that stands out on the page stands out faint by 3:1 or better on light and dark themes alike, and is still told from the full art (#324, D-3183).
+- A part's "Part of" line in the cart keeps the space before its slot inside the slot, so where the cart hides the slot it hides the space too, and a phone's order summary no longer wraps there and leaves the dot after the kit's name on a line of its own (Cowork's check of 1.11.0, D-3503).
+- The 3D view no longer tries to resize its drawing while See it at real size runs in WebXR, where the browser refused the size and warned; it is sized again once the session ends (D-3525).
+- The graphic editor says its resolution, safe-area and bare-edge sentences as the shop's language puts them together, from a new `spoken` field of the placement route's answer, where its script joined them with a space (the 1.11.0 release audit's U-1, D-3545).
+- A graphic too low in resolution to print, already at Fit to deck or smaller, says "Smaller makes it sharper." in place of "Make it smaller with Smaller." (A-12, D-3552).
+- A graphic the editor's routes can't find says "This graphic can't be found. Upload it again." (U-4, D-3553).
+- The editor's form without JavaScript logs a failure it did not expect and sends the shopper back to the editor told to try again, where WordPress's error page showed (P-5, D-3556).
+- An order's emails make the graphic's email copy once, not once an email (P-4, D-3555).
+- The order's Your own graphic box: Mark as paid back's notice says the shopper is emailed where WooCommerce's refund email is on (A-13, D-3557); its reason to refuse and its confirmation are named with their deck where an order has two (U-3, D-3558); its description says a refund recorded by hand marks the deck only when it refunds the deck's line (A-10, D-3559); and its note where WooCommerce couldn't record a refund and said nothing ends without an empty "It said:" (A-11, D-3551).
+- Site Health's Info tab names the shop's terms by the Settings tab's own labels and choices, so a label changed on one is changed on both (the 1.11.0 release audit's D-2, D-3562).
+- A graphic too low in resolution to print, where Fit to deck would help, says "Smaller or Fit to deck makes it sharper." in the editor, and the cart's refusal says the same of the deck step, where both said "Make it smaller with Smaller or Fit to deck" (the 1.11.0 release audit's A-12 and N-4, D-3623).
+- The security walk of 1.11.0 counts two new log lines, the export's warning and the graphic form's failure, and the privacy notes list the form's line with its mark; the documents' gates now count a line logged through the routes' boundary (the 1.11.0 audit's NF-1, D-3640).
+- The Your own graphic box says the resolution a graphic prints at once approved, what it would print at while it waits, and none once refused, in place of "Printed at" in every state (#348, D-3256).
+
+- On an order not paid yet, the Your own graphic box warns before Approve for print, whose button says the order isn't paid, and the "Graphic approved" email says the deck goes to print once payment is received (#349, D-3255).
+
+- The "Graphic refused" email says the rest of the order goes ahead as ordered, and how to get a deck: reply to choose one of the shop's decks, or upload another graphic in the builder and order the deck again (#346, D-3254).
+
+- The graphic's approved and refused emails no longer put the deck's name inside their opening sentence, since the order's details name it, and the approved email says the days printing adds once, on the deck's line (#351, D-3253).
+
+- Where the payment method can't send a refused graphic's refund, the refusal records no refund, so WooCommerce shows no refund and sends no refund email while nothing has been paid back. Once staff have paid the shopper back, Mark as paid back in the Your own graphic box records the deck's refund then, and the box and the assembly ticket say "Paid back on" with the date, kept on the deck's line under `_cbuild_graphic_paid_back` (#330, #331, D-3252).
+
+- A refused graphic's blank deck goes back in stock at every refusal, whether the payment method refunds it, the shop pays it back by hand or the order isn't paid yet, as WooCommerce's own refund does with "Restock refunded items" ticked (#345, D-3251).
+- For developers: the update check's call reader shares one walk between its two passes, where it held a copy (D-3469).
+- For developers: the 3D view's browser tests wait for the view to say it is still, its textures in and the room lit, where they read the frame count twice 600 ms apart, and a press waits for the builder's `cbuild:rendered` where it read `aria-busy` (TEST-2, #325, D-3200).
+- For developers: the nine fixed waits left in the browser tests each wait for the moment they stood for: the answer drawn, the stylesheet's own timer run out, the 3D canvas heard off the screen, the view still, or the ring drawn (TEST-3, #326, D-3201).
+- For developers: one `tab()` helper presses Option-Tab in WebKit for every browser test that walks by the keyboard (#333, D-3202).
+- For developers: open flakes carry a `flaky` label, and `tools/sort-failures.sh` names the labelled issue that holds each failure, or says there is none (TEST-5, #327, D-3203).
+- For developers: the pick-timing test waits for each answer drawn before the next pick, the two WebKit phone tests that pressed Next across a pick's answer wait for it, and the motion tests wait for their recorder's own end, so none of them fails on a loaded machine (#334, #319, #277, D-3204, D-3206, D-3207).
+- WooCommerce's "partially refunded" email sent by Mark as paid back says the deck is refunded, where it said the shop will pay the shopper back: the mark is kept before the refund is recorded (D-3290).
+- An approved deck on an order not paid says on its line, on the order's page and in its emails, that it goes to print once the payment is received, as the approval email's lead does, where it said it goes to print (D-3291).
+- An approved deck's line says the days it adds are for the shop to print the deck, where it still said they were to check it (D-3291).
+- The notice after a refusal staff pay back by hand says the refusal's sentence once: the box's line beneath it says what to do (D-3292).
+- The order's Your own graphic box says when the shopper confirmed the graphic may print a little soft, under 200 DPI (D-3293).
+- A refused deck's Build box and assembly ticket say the deck waits for the shopper to choose one of the shop's decks or order another graphic (D-3294).
+- Mark as paid back asks staff to tick "I have paid the shopper back for this deck." first, as WooCommerce's own refund asks before it records one; a press without it records nothing (D-3295).
+- The graphic editor's advice names Fit to deck only where it would make the graphic sharper: as uploaded, a graphic is at Fit to deck already, and the advice names Smaller alone (D-3297).
+- Where a graphic leaves an edge of the deck blank, as Fit to deck does each, the editor says so alone, not also that the same edge may be cut off (D-3298).
+- A graphic dragged past where it covers the deck comes back only along the axis that broke cover: dragged straight down, it no longer jumps sideways to the middle's old hold (#343, D-3299).
+- A build whose own graphic is under the shop's least resolution says why at the review, in its error summary linked to the deck step, and holds Add to cart, where Add to cart was refused with nothing said; 1.10.0 did the same under 150 DPI (D-3300).
+
+### Security
+
+- A form a visitor sends without `Sec-Fetch-Site` is taken only from an origin whose scheme is the site's too: an http page on the shop's host no longer passes for its https pages, and a default port written out is read as none (the 1.11.0 audit's ALL-D-10, D-3411).
+- The development build's css-what, which svgo reads through `@wordpress/scripts`, is pinned to 8.1 by an npm override (Dependabot alert 17). Nothing the plugin ships carries it (D-3174, D-3220).
+
 ## [1.10.0] - 2026-12-14
 
 ### Added
@@ -2053,6 +2215,7 @@ Milestone 1, the foundation. Nothing a shopper or shop owner sees yet: the skele
   - A weekly canary on WordPress trunk and WooCommerce's pre-release, the release workflow with CycloneDX SBOMs, and Dependabot.
 - Docs: `HOOKS.md`, `SETTINGS.md`, `SECURITY.md`, `PRIVACY.md`, `A11Y.md`, `BENCHMARK.md`, `DECISIONS.md` (D-020 to D-048), `reviews/M1.md`, `README.md` and `readme.txt`; the POT file.
 
+[1.11.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.7.0...v1.8.0

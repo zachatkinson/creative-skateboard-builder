@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\FindingPlace;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\StockPlace;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
@@ -32,6 +33,17 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass( FindingPlace::class )]
 final class FindingPlaceTest extends TestCase {
+
+	// The 1.11.0 audit's ALL-A-10 (D-3318): the name and its SKU are joined by a translatable pattern, as a language may
+	// order them or space the brackets otherwise.
+	public function test_the_name_and_its_sku_are_joined_as_the_language_writes_them(): void {
+		$GLOBALS['cbuild_test_translated'] = array( 'a part\'s name and its SKU' => array( '%1$s (%2$s)' => "%1\$s\u{a0}(%2\$s)" ) );
+		try {
+			self::assertSame( "Deck\u{a0}(DK-1)", FindingPlace::named( 'Deck', 'DK-1', '' )['about'] );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translated'] );
+		}
+	}
 
 	public function test_a_part_is_named_with_its_sku_in_brackets_where_it_has_one(): void {
 		self::assertSame(
@@ -149,5 +161,13 @@ final class FindingPlaceTest extends TestCase {
 				self::assertStringNotContainsString( $copy, $code, $file . ' writes ' . $copy );
 			}
 		}
+		// The 1.11.0 audit's ALL-A-4 (D-3314): the panel's template prints the ID it is opened by from its home too.
+		self::assertStringNotContainsString( 'id="' . PanelPlaces::PANEL . '"', (string) file_get_contents( $root . '/templates/admin/part-specs.php' ), 'the template writes the panel\'s ID' );
+		// Its stock half, ALL-H-3 (D-3501): the stock's anchor has one home in PHP, which the screen's script is held to.
+		foreach ( array( 'PartSpecsPanel.php', 'PartSpecs/RefusalNotice.php', 'Check/FindingPlace.php', 'Check/FindingRows.php' ) as $file ) {
+			self::assertStringNotContainsString( "'#cbuild_stock'", (string) file_get_contents( $root . '/src/Admin/' . $file ), $file . ' writes the stock\'s anchor' );
+		}
+		self::assertSame( '#' . StockPlace::ANCHOR, FindingPlace::anchor( new CheckFinding( CatalogueCheck::PRESET, 9 ), 9, 9 ) );
+		self::assertStringContainsString( "STOCK = '" . StockPlace::ANCHOR . "'", (string) file_get_contents( $root . '/assets/src/admin/part-link.ts' ) );
 	}
 }

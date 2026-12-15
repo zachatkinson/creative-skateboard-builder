@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
-use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -56,8 +56,7 @@ final class EmptySearch {
 			$text = '';
 		} elseif ( array() !== $elsewhere ) {
 			$text = ListWords::sentences(
-				/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
-				sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query ),
+				self::noWidth( $asked, $query ),
 				/* translators: 1: what the shopper searched for. 2: deck widths, such as 8″ or 8.5″. */
 				sprintf( __( '%1$s comes in %2$s.', 'creative-skateboard-builder' ), $query, ListWords::either( array_column( $elsewhere, 'text' ) ) )
 			);
@@ -65,8 +64,7 @@ final class EmptySearch {
 			/* translators: %s: how many parts match the search. */
 			$text = sprintf( _n( '%s part matches, but it doesn\'t fit your build.', '%s parts match, but they don\'t fit your build.', $hidden, 'creative-skateboard-builder' ), number_format_i18n( $hidden ) );
 		} elseif ( SlotKey::DECK === $slot && '' !== $asked ) {
-			/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
-			$text = sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query );
+			$text = self::noWidth( $asked, $query );
 		} else {
 			$text = self::noMatch( $slot, $query );
 		}
@@ -85,6 +83,18 @@ final class EmptySearch {
 				'name'  => LinkKeys::field( LinkKeys::QUERY ),
 			),
 		);
+	}
+
+	/**
+	 * "No 8.25″ decks match Rascals.": said alone, or before the widths that have it (the 1.11.0 release audit's D-3,
+	 * D-3544).
+	 *
+	 * @param string $asked The deck width asked for.
+	 * @param string $query What the shopper searched for.
+	 */
+	private static function noWidth( string $asked, string $query ): string {
+		/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
+		return sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query );
 	}
 
 	/**

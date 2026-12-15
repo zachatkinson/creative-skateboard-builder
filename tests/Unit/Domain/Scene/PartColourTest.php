@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Scene;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Finish;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Ground;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\PhotoFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -298,20 +299,21 @@ final class PartColourTest extends TestCase {
 	 * A tinted sample's channels are scaled to its brightest as 255 before they are boxed: a channel 32 of 255 is in
 	 * the second box, not the first.
 	 *
-	 * @return iterable<string, array{int, string}>
+	 * @return iterable<string, array{int, string, string}>
 	 */
 	public static function scaled(): iterable {
-		yield 'red' => array( 0, 'RED' );
-		yield 'green' => array( 1, 'GREEN' );
-		yield 'blue' => array( 2, 'BLUE' );
+		yield 'red' => array( 0, 'RED', '#20ff00' );
+		yield 'green' => array( 1, 'GREEN', '#ff2000' );
+		yield 'blue' => array( 2, 'BLUE', '#ff0020' );
 	}
 
 	/**
 	 * @param int    $channel The channel that varies.
 	 * @param string $name    Its name.
+	 * @param string $hex     The colour read: the channel at the 32s' value, never the 0s'.
 	 */
 	#[DataProvider( 'scaled' )]
-	public function test_a_tinted_sample_is_boxed_by_its_channels_scaled_to_255( int $channel, string $name ): void {
+	public function test_a_tinted_sample_is_boxed_by_its_channels_scaled_to_255( int $channel, string $name, string $hex ): void {
 		// At 32 the middle piece's box is a step from the 70s' and two from the 0s': it joins the 70s, which are the
 		// most with it. Boxed a step lower, it would join the 0s and make them the most.
 		$colour = static function ( int $value ) use ( $channel ): array {
@@ -322,7 +324,8 @@ final class PartColourTest extends TestCase {
 		};
 		$read   = self::readPieces( array( array( $colour( 0 ), 50 ), array( $colour( 32 ), 40 ), array( $colour( 70 ), 60 ) ) );
 		self::assertSame( Finish::Colour, $read[0], $name );
-		self::assertNotSame( '00', substr( (string) $read[1], 1 + 2 * $channel, 2 ), $name . ': read from the 70s and the 32s, not the 0s' );
+		// The colour whole, each channel, not merely one that is not the 0s' (the 1.11.0 release audit's ALL-K3-9).
+		self::assertSame( $hex, $read[1], $name . ': read from the 70s and the 32s, not the 0s' );
 	}
 
 	/**
@@ -347,7 +350,7 @@ final class PartColourTest extends TestCase {
 	 */
 	#[DataProvider( 'photos' )]
 	public function test_a_real_photo_of_shiny_hardware_reads_its_bodys_colour( string $photo, Finish $finish, string $color ): void {
-		$grid = self::fixture( $photo );
+		$grid = PhotoFixtures::fixture( $photo );
 		$read = PartColour::read( $grid );
 		self::assertNotNull( $read );
 		self::assertSame( array( $finish, $color ), array( $read->finish, $read->color ) );
@@ -364,22 +367,6 @@ final class PartColourTest extends TestCase {
 		}
 	}
 
-	/**
-	 * A fixture's grid.
-	 *
-	 * @param string $name The fixture's name.
-	 * @return list<list<array{int, int, int, int}>>
-	 */
-	private static function fixture( string $name ): array {
-		$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 3 ) . '/Fixtures/photos/' . $name . '.rgba.b64' ), true );
-		self::assertIsString( $bytes );
-		self::assertSame( self::G * self::G * 4, strlen( $bytes ) );
-		$grid = array();
-		foreach ( str_split( $bytes, self::G * 4 ) as $row ) {
-			$grid[] = array_map( static fn( string $pixel ): array => array( ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), ord( $pixel[3] ) ), str_split( $row, 4 ) );
-		}
-		return $grid;
-	}
 
 	/**
 	 * The photo's middle tone: each channel's middle over the samples that are not the ground.

@@ -11,9 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
-use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -184,7 +184,7 @@ final class PrivacyHooks implements Hookable {
 		$undo = sprintf(
 			/* translators: %s: how many minutes a deleted build can be brought back for, such as 15. */
 			_n( 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', UndoStore::MINUTES, 'creative-skateboard-builder' ),
-			number_format_i18n( UndoStore::MINUTES ) 
+			number_format_i18n( UndoStore::MINUTES )
 		);
 		// The shop's own retention periods, not the defaults (audit NEW-1, D-2278).
 		$retention = GraphicRetention::read( get_option( Options::SETTINGS, array() ) );

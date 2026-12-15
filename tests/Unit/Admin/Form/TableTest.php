@@ -44,7 +44,7 @@ final class TableTest extends TestCase {
 				array( 'out' )
 			)
 			->opens( 'part', 'Fix' )
-			->kept( 'check' )
+			->kept( 'creative-skateboard-builder/check' )
 			->paged( 50 )
 			->empty( 'Nothing keeps a part out of the builder.' );
 	}
@@ -122,7 +122,7 @@ final class TableTest extends TestCase {
 					'column' => 'part',
 					'label'  => 'Fix',
 				),
-				'kept'    => 'check',
+				'kept'    => 'creative-skateboard-builder/check',
 				'empty'   => 'Nothing keeps a part out of the builder.',
 			),
 			$table->toArray()

@@ -9,36 +9,29 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
-use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
-use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Front\ShareCard;
-use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
-use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
-use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPictureFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
+use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -50,15 +43,6 @@ final class CompareViewTableTest extends TestCase {
 	private const int KIT = 900;
 
 	private const int ANA = 7;
-
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
 
 	private InMemoryKits $kits;
 
@@ -83,17 +67,17 @@ final class CompareViewTableTest extends TestCase {
 		$this->pricing = new FakeMoney();
 		$this->cards   = new InMemoryPartCards();
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
-		$this->saved = new SavedBuilds( new InMemorySavedBuilds(), $this->state(), new CountingUuids(), new FakeClock(), new FakeLogger(), $this->money, $this->kits );
+		$this->saved = Answers::savedBuilds( new InMemorySavedBuilds(), $this->kits, $this->money, state: $this->state() );
 	}
 
 	private function state(): BuildState {
-		return new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->pricing, new ShopFit() );
+		return Answers::buildState( $this->kits, money: $this->pricing );
 	}
 
 	private function compare(): CompareView {
 		$pictures = new ComposedPictures( $this->kits, $this->state(), new LayerArtwork( new InMemoryLayerImages(), new InMemoryLayerRenditions() ), new InMemoryPictureFiles(), new FakeQueue(), new FakeClock(), new FakeLogger() );
 		$view     = new MyBuildsView( $this->saved, $this->state(), $this->kits, $this->money, new ShareCard( $pictures, $this->cards ), $pictures );
-		$answer   = new StateAnswer( $this->cards, $this->money, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( $this->money ) ), new PageRenderer() );
+		$answer   = Answers::state( $this->kits, $this->cards, $this->money );
 		$test     = $this;
 		$meta     = new class( $test ) implements ProductMeta {
 			public function __construct( private CompareViewTableTest $test ) {}
@@ -113,7 +97,7 @@ final class CompareViewTableTest extends TestCase {
 	 * @param array<string, int> $changes The picks changed from the complete build's.
 	 */
 	private function save( array $changes = array(), bool $assembly = false, string $name = '', int $user = self::ANA ): string {
-		$saved = $this->saved->save( $user, self::KIT, array_replace( self::COMPLETE, $changes ), $assembly, $name );
+		$saved = $this->saved->save( $user, self::KIT, array_replace( Shop::COMPLETE, $changes ), $assembly, $name );
 		self::assertIsString( $saved['uuid'] ?? null );
 		return $saved['uuid'];
 	}
@@ -175,10 +159,7 @@ final class CompareViewTableTest extends TestCase {
 		$two   = $this->save( array( SlotKey::WHEELS => 301, SlotKey::RISERS => 401, SlotKey::HARDWARE => 602 ), true );
 		$three = $this->save( array(), false, 'Same' );
 
-		$parts                    = Shop::parts();
-		$parts[ SlotKey::WHEELS ] = array_map( static fn( Part $part ): Part => 302 === $part->id ? Shop::priced( $part, $part->price, false, 0 ) : $part, $parts[ SlotKey::WHEELS ] );
-		$parts[ SlotKey::TRUCKS ] = array_map( static fn( Part $part ): Part => 149 === $part->id ? Shop::priced( $part, 5900 ) : $part, $parts[ SlotKey::TRUCKS ] );
-		$this->kits->add( self::KIT, Shop::kit(), $parts );
+		$this->kits->add( self::KIT, Shop::kit(), Shop::changedSinceSaved() );
 
 		$sold   = 'Part 301 | $30.00 | Wheels: Part 302 is sold out. / Closest fit: Part 301';
 		$priced = 'Part 149 | $59.00 | Part 149: $54.00 when you saved, $59.00 now';
@@ -283,7 +264,7 @@ final class CompareViewTableTest extends TestCase {
 	public function test_builds_assembled_at_different_fees_differ(): void {
 		$this->kits->add( 901, KitDocuments::kit( null, null, array( 'schema_version' => 1, 'presets' => array() ) ), Shop::parts() );
 		$one = $this->save( array(), true, 'One' );
-		$two = $this->saved->save( self::ANA, 901, self::COMPLETE, true, 'Two' )['uuid'] ?? '';
+		$two = $this->saved->save( self::ANA, 901, Shop::COMPLETE, true, 'Two' )['uuid'] ?? '';
 		self::assertIsString( $two );
 		$three = $this->save( array(), true, 'Three' );
 		$table = self::brief( $this->compare()->table( self::ANA, array( $one, $two, $three ) ) );
@@ -292,7 +273,7 @@ final class CompareViewTableTest extends TestCase {
 		$cent = KitDocuments::assembly();
 		$cent['fee'] = '0.01';
 		$this->kits->add( 902, KitDocuments::kit( null, null, array( 'schema_version' => 1, 'presets' => array() ), $cent ), Shop::parts() );
-		$four = $this->saved->save( self::ANA, 902, self::COMPLETE, true, 'Four' )['uuid'] ?? '';
+		$four = $this->saved->save( self::ANA, 902, Shop::COMPLETE, true, 'Four' )['uuid'] ?? '';
 		self::assertIsString( $four );
 		self::assertSame( array( 'Assembled | $15.00 |', 'Assembled | $0.01 |' ), self::brief( $this->compare()->table( self::ANA, array( $one, $four ) ) )['rows']['* Assembly'], 'a fee of a cent' );
 	}

@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartRows;
 use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -113,7 +114,7 @@ final class KeptPartFacts {
 			$this->every = true;
 			return;
 		}
-		_prime_post_caches( $ids, false, false );
+		Primed::posts( $ids, false, false );
 		foreach ( $ids as $id ) {
 			$this->moved[ $id ] = $id;
 			$parent             = Cast::int( wp_get_post_parent_id( $id ) );

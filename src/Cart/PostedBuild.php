@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
+use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -42,6 +44,6 @@ final class PostedBuild {
 	 */
 	public static function picks(): array {
 		$sent = self::sent();
-		return is_array( $sent ) && is_array( $sent['picks'] ?? null ) ? $sent['picks'] : array();
+		return is_array( $sent ) && is_array( $sent[ BuildRequestKeys::PICKS ] ?? null ) ? $sent[ BuildRequestKeys::PICKS ] : array();
 	}
 }

@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * `Port\KitCache` (the 1.8.0 release audit's COH-16, D-2051). This port still declares the offers, and `forget()` and
  * `warm()`, as 1.7.0's code calls them through it, and a request that began on 1.7.0 runs on this release's adapter
  * (D-208): the offers by inheriting them, so every method 1.7.0 calls is still a method of this port. A caller that
- * needs only the offers is given `KitOffers`; 1.11.0 has the rest ask for it too, as 1.9.0's container still lists
+ * needs only the offers is given `KitOffers`; 1.12.0 has the rest ask for it too, as 1.9.0's container still lists
  * `forget()` and `warm()` on this port's adapter (`services.json`, D-2584).
  *
  * @since 0.3.0
@@ -57,15 +57,13 @@ interface Kits extends KitOffers {
 	 */
 	public function ids(): array;
 
-
-
 	/**
 	 * Forget what is kept of these products and variations, or of every one when none is named.
 	 *
 	 * @since 0.4.0
 	 * @since 1.7.0 This release asks `Port\KitCache`, which the same adapter answers (S2-19, D-1823).
 	 * @api 1.9.0's container lists it on `Adapter\WooKits` (`tests/Fixtures/previous-release/services.json`), and a
-	 *      request that began on 1.9.0 still runs it on this release's adapter (D-208, D-1610). It goes in 1.11.0
+	 *      request that began on 1.9.0 still runs it on this release's adapter (D-208, D-1610). It goes in 1.12.0
 	 *      (D-2015, D-2584).
 	 *
 	 * @param int ...$ids Products' and variations' IDs.
@@ -80,7 +78,7 @@ interface Kits extends KitOffers {
 	 * @since 0.6.0
 	 * @since 1.7.0 This release asks `Port\KitCache`, which the same adapter answers (S2-19, D-1823).
 	 * @api 1.9.0's container lists it on `Adapter\WooKits` (`tests/Fixtures/previous-release/services.json`), and a
-	 *      request that began on 1.9.0 still runs it on this release's adapter (D-208, D-1610). It goes in 1.11.0
+	 *      request that began on 1.9.0 still runs it on this release's adapter (D-208, D-1610). It goes in 1.12.0
 	 *      (D-2015, D-2584).
 	 *
 	 * @param int ...$ids Products' and variations' IDs.

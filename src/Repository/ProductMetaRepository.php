@@ -33,7 +33,7 @@ final class ProductMetaRepository implements ProductMeta {
 	/**
 	 * The products' cache group.
 	 */
-	private const GROUP = 'products';
+	private const string GROUP = 'products';
 
 	/**
 	 * Read these products' meta into WooCommerce's cache.

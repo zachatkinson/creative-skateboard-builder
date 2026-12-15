@@ -9,13 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
-use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
-use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Cart\CartAssets;
+use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
+use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
+use CreativeBranding\SkateboardBuilder\Words\UnreadKitWords;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -156,7 +158,7 @@ final class BuilderPage {
 			if ( null === $shown ) {
 				// A published kit whose settings do not read: the state has logged it, and the page has already given the
 				// builder the theme's title and form (PageHooks::kitLayout()), so it says so here (spec: Resilience, S12-1).
-				return self::failed( $titled ? get_the_title( $kit ) : '', __( 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.', 'creative-skateboard-builder' ) );
+				return self::failed( $titled ? get_the_title( $kit ) : '', UnreadKitWords::sentence() );
 			}
 			$this->publish( $kit, $shown['view'] );
 			// The panel's head: a way back to the shop for a theme whose header has none, and the h1 where the builder
@@ -287,7 +289,7 @@ final class BuilderPage {
 	private static function failed( string $title, string $why ): string {
 		$html  = '' === $title ? '' : '<h1 class="cbuild__title">' . esc_html( $title ) . '</h1>';
 		$html .= '<p class="cbuild-failed">' . esc_html__( 'This builder isn\'t available right now.', 'creative-skateboard-builder' ) . '</p>';
-		if ( current_user_can( 'manage_woocommerce' ) ) {
+		if ( StaffCapability::held() ) {
 			// A signed-in page is not served from a page cache, so no visitor is shown this.
 			/* translators: %s: why the builder could not be shown, as the error said it. */
 			$html .= '<p class="cbuild-failed__why">' . esc_html( sprintf( __( 'Shown to shop managers only: %s', 'creative-skateboard-builder' ), $why ) ) . '</p>';
@@ -369,7 +371,7 @@ final class BuilderPage {
 
 	/**
 	 * What this request sent under `cbuild`, as `RequestedBuild::sent()` reads it. 1.9.0's container lists it
-	 * (`services.json`), so it stays; it goes in 1.11.0 if 1.10.0's list no longer names it (D-1838, D-2584).
+	 * (`services.json`), so it stays; it goes in 1.12.0 if 1.10.0's list no longer names it (D-1838, D-2584).
 	 *
 	 * @since 0.6.0
 	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).

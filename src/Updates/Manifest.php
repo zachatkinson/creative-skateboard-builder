@@ -24,7 +24,7 @@ final class Manifest {
 	 * repository, under this plugin's own tags (`creative-skateboard-builder-<version>`). The repository holds every
 	 * agency plugin's releases, and github.com holds everyone's, so the whole prefix is matched, not the host.
 	 */
-	public const RELEASES = 'https://github.com/zachatkinson/creative-releases/releases/download/creative-skateboard-builder-';
+	public const string RELEASES = 'https://github.com/zachatkinson/creative-releases/releases/download/creative-skateboard-builder-';
 
 	/**
 	 * Constructor.

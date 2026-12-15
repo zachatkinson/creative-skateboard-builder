@@ -9,28 +9,24 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeBushingColours;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePartColours;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelFaces;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelPacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +34,14 @@ use PHPUnit\Framework\TestCase;
  * part's texture after `cbuild_composed_layer` with the use `3d`, and `cbuild_scene` last (D-470, D-475).
  */
 final class SceneViewTest extends TestCase {
+
+	/**
+	 * The settings of a kit whose 3D view is on.
+	 */
+	private const array IN_3D = array(
+		'schema_version' => 1,
+		'view_3d'        => true,
+	);
 
 	private const int KIT = 77;
 
@@ -84,10 +88,17 @@ final class SceneViewTest extends TestCase {
 	 * @param array<string, int>        $picks    The picks.
 	 */
 	private function state( ?array $settings, array $picks = self::PICKS ): State {
-		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, $settings ), Shop::parts() );
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, State::REVIEW );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: $settings ), Shop::parts() );
+		$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, $picks, null, State::REVIEW );
 		self::assertNotNull( $state );
 		return $state;
+	}
+
+	/**
+	 * The scene's view, over the test's images, renditions and layers.
+	 */
+	private function view(): SceneView {
+		return new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers );
 	}
 
 	/**
@@ -97,13 +108,13 @@ final class SceneViewTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function scene( State $state ): array {
-		$scene = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->of( $state );
+		$scene = $this->view()->of( $state );
 		self::assertIsArray( $scene );
 		return $scene;
 	}
 
 	public function test_there_is_no_scene_where_the_kits_3d_view_is_off_or_no_deck_is_picked(): void {
-		$view = new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers );
+		$view = $this->view();
 		self::assertNull( $view->of( $this->state( null ) ), 'a kit saved before 1.4.0' );
 		self::assertNull( $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => false ) ) ) );
 		self::assertSame( array(), $this->layers->asked, 'nothing asked of another plugin' );
@@ -111,7 +122,7 @@ final class SceneViewTest extends TestCase {
 	}
 
 	public function test_the_scene_is_the_domains_with_each_drawn_parts_texture_but_the_wheels(): void {
-		$scene = $this->scene( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$scene = $this->scene( $this->state( self::IN_3D ) );
 
 		self::assertSame( 102, $scene['deck']['part'] );
 		self::assertSame( 209550, $scene['deck']['width'], '8.25 in' );
@@ -147,7 +158,7 @@ final class SceneViewTest extends TestCase {
 			302 => array( '3d' => 'left_out' ),
 			701 => array( 'cart' => 'left_out' ),
 		);
-		$scene = $this->scene( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$scene = $this->scene( $this->state( self::IN_3D ) );
 
 		self::assertNull( $scene['deck']['texture']['bottom'], 'blurred: no sharp texture shows what the answer hid' );
 		self::assertNull( $scene['wheels']['texture'], 'left out' );
@@ -177,13 +188,13 @@ final class SceneViewTest extends TestCase {
 			$scene['trucks']['color'] = '#b8bcc2';
 			return $scene;
 		};
-		$scene = $this->scene( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$scene = $this->scene( $this->state( self::IN_3D ) );
 		self::assertSame( '#b8bcc2', $scene['trucks']['color'] );
 		self::assertSame( array( self::KIT, self::PICKS ), $asked, 'the kit, and the parts it was measured from' );
 
 		foreach ( array( 'not a scene', array( 'deck' => 'none' ), array() ) as $answer ) {
 			$GLOBALS['cbuild_test_filters']['cbuild_scene'] = static fn(): mixed => $answer;
-			$scene = $this->scene( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+			$scene = $this->scene( $this->state( self::IN_3D ) );
 			self::assertSame( 102, $scene['deck']['part'], 'the domain\'s scene kept' );
 		}
 	}
@@ -210,8 +221,8 @@ final class SceneViewTest extends TestCase {
 				'tread' => '#c81e28',
 			),
 		);
-		$view  = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withFaces( $faces );
-		$scene = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$view  = $this->view()->withFaces( $faces );
+		$scene = $view->of( $this->state( self::IN_3D ) );
 
 		self::assertIsArray( $scene );
 		self::assertSame(
@@ -229,22 +240,22 @@ final class SceneViewTest extends TestCase {
 
 	public function test_the_wheels_have_no_face_where_their_photo_gives_none_or_their_picture_is_held_back(): void {
 		$faces        = new FakeWheelFaces();
-		$view         = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withFaces( $faces );
-		$scene        = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$view         = $this->view()->withFaces( $faces );
+		$scene        = $view->of( $this->state( self::IN_3D ) );
 		self::assertIsArray( $scene );
 		self::assertNull( $scene['wheels']['face'], 'no face read' );
 		self::assertNull( $scene['wheels']['color'] );
 
 		// The 1.6.0 audit's S1-11 (D-1124): a refused photo says why, for the Catalogue check; the view draws no face.
 		$faces->faces = array( 302 => array( 'refused' => 'not_face_on' ) );
-		$refused      = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$refused      = $view->of( $this->state( self::IN_3D ) );
 		self::assertIsArray( $refused );
 		self::assertNull( $refused['wheels']['face'], 'a refused photo gives no face' );
 		self::assertNull( $refused['wheels']['color'] );
 
 		$faces->faces          = array( 302 => array( 'url' => 'https://example.com/wheel.jpg', 'x' => 0, 'y' => 0, 'size' => 10000, 'tread' => '#000000' ) );
 		$this->layers->answers = array( 302 => array( '3d' => 'blurred' ) );
-		$held                  = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$held                  = $view->of( $this->state( self::IN_3D ) );
 		self::assertIsArray( $held );
 		self::assertNull( $held['wheels']['face'], 'the photo is held back with the layer, as cbuild_composed_layer answered' );
 		self::assertNull( $held['wheels']['color'] );
@@ -255,8 +266,8 @@ final class SceneViewTest extends TestCase {
 	public function test_a_wheel_texture_a_plugin_gives_is_drawn_over_the_photos_face(): void {
 		$faces        = new FakeWheelFaces();
 		$faces->faces = array( 302 => array( 'url' => 'https://example.com/wheel.jpg', 'x' => 0, 'y' => 0, 'size' => 10000, 'tread' => '#c81e28' ) );
-		$view         = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withFaces( $faces );
-		$state        = $this->state( array( 'schema_version' => 1, 'view_3d' => true ) );
+		$view         = $this->view()->withFaces( $faces );
+		$state        = $this->state( self::IN_3D );
 
 		$GLOBALS['cbuild_test_filters']['cbuild_scene'] = static function ( array $scene ): array {
 			$scene['wheels']['texture'] = 'https://example.com/urethane.webp';
@@ -295,7 +306,7 @@ final class SceneViewTest extends TestCase {
 			501 => array( 'finish' => 'colour', 'color' => '#c81e28' ),
 			601 => array( 'finish' => 'black', 'color' => PartColour::BLACK ),
 		);
-		$view  = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withColours( $colours );
+		$view  = $this->view()->withColours( $colours );
 		$scene = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ), self::PICKS + array( SlotKey::BEARINGS => 501 ) ) );
 		self::assertIsArray( $scene );
 		self::assertSame( array( 'gold', PartColour::GOLD ), array( $scene['trucks']['finish'], $scene['trucks']['color'] ), 'the hanger' );
@@ -305,7 +316,7 @@ final class SceneViewTest extends TestCase {
 		self::assertSame( array( 144, 601, 501 ), $colours->asked, 'each coloured part asked once' );
 
 		$colours->colours = array();
-		$plain            = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$plain            = $view->of( $this->state( self::IN_3D ) );
 		self::assertIsArray( $plain );
 		self::assertSame( array( null, null ), array( $plain['trucks']['finish'], $plain['trucks']['color'] ), 'a photo that gives none' );
 		self::assertSame( PartColour::RAW, $plain['trucks']['baseplate']['color'] );
@@ -323,18 +334,18 @@ final class SceneViewTest extends TestCase {
 	public function test_the_bushings_take_the_colour_the_trucks_spec_names(): void {
 		$bushings         = new FakeBushingColours();
 		$bushings->fields = array( 144 => array( 'bushing_colour' => 'red' ) );
-		$view             = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withBushings( $bushings );
-		$scene            = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$view             = $this->view()->withBushings( $bushings );
+		$scene            = $view->of( $this->state( self::IN_3D ) );
 		self::assertIsArray( $scene );
 		self::assertSame( array( 'color' => '#c8312f' ), $scene['trucks']['bushings'], 'red urethane' );
 		self::assertSame( array( 144 ), $bushings->asked, 'the trucks alone asked' );
 
 		$bushings->fields = array();
-		$plain            = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$plain            = $view->of( $this->state( self::IN_3D ) );
 		self::assertIsArray( $plain );
 		self::assertSame( array( 'color' => null ), $plain['trucks']['bushings'], 'none named' );
 
-		$none = $this->scene( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		$none = $this->scene( $this->state( self::IN_3D ) );
 		self::assertSame( array( 'color' => null ), $none['trucks']['bushings'], 'no reader' );
 	}
 
@@ -350,8 +361,8 @@ final class SceneViewTest extends TestCase {
 		);
 		$packs        = new FakeWheelPacks();
 		$packs->faces = array( 302 => $four );
-		$view         = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withPacks( $packs );
-		$state        = $this->state( array( 'schema_version' => 1, 'view_3d' => true ) );
+		$view         = $this->view()->withPacks( $packs );
+		$state        = $this->state( self::IN_3D );
 		$scene        = $view->of( $state );
 		self::assertIsArray( $scene );
 		self::assertSame( $four, $scene['wheels']['faces'] );
@@ -385,6 +396,6 @@ final class SceneViewTest extends TestCase {
 	}
 
 	public function test_a_scene_with_no_faces_given_has_none(): void {
-		self::assertNull( $this->scene( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) )['wheels']['face'] );
+		self::assertNull( $this->scene( $this->state( self::IN_3D ) )['wheels']['face'] );
 	}
 }

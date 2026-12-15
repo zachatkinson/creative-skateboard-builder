@@ -20,6 +20,8 @@
 	<arg name="encoding" value="utf-8"/>
 	<arg name="extensions" value="php"/>
 	<arg name="parallel" value="8"/>
+	<!-- The cache, read and written again whole, outgrew PHP's default 128 MB in 1.11.0 (D-3241). -->
+	<ini name="memory_limit" value="512M"/>
 	<!-- Zero warnings: a warning fails the run. -->
 	<arg name="warning-severity" value="1"/>
 	<arg name="error-severity" value="1"/>
@@ -45,6 +47,9 @@
 		<!-- The sniff does not know an enum's method is in object context, and reports $this there as PHP 7.1's error.
 		     PHP itself, and PHPStan, refuse $this outside one (D-052). -->
 		<exclude name="PHPCompatibility.Variables.ForbiddenThisUseContexts.OutsideObjectContext"/>
+		<!-- The sniff reads an enum's typed constant, `const array NAME`, as a constant named array (D-3464). A function
+		     or class named array is PHP's own parse error, so nothing is lost. -->
+		<exclude name="PHPCompatibility.Keywords.ForbiddenNames.arrayFound"/>
 	</rule>
 
 	<rule ref="WordPress.WP.I18n">
@@ -95,4 +100,54 @@
 	</rule>
 	<!-- Every PHP file the lint reads declares strict types, the templates too, as a statement PHP parses (D-1565). -->
 	<rule ref="Generic.PHP.RequireStrictTypes"/>
+
+	<!-- slevomat/coding-standard, three sniffs alone (the 1.11.0 audit's ALL-C-11, ALL-C-12 and ALL-C-15; D-3464). -->
+	<!-- A class constant carries its type, natively. The files the main file and uninstall.php load must parse on PHP
+	     7.4, which has no typed constants, and gate 39 refuses one there; tests/Unit/LintScopeTest.php holds this list
+	     to the files gate 39 reads. -->
+	<rule ref="SlevomatCodingStandard.TypeHints.ClassConstantTypeHint">
+		<properties>
+			<property name="enableNativeTypeHint" value="true"/>
+		</properties>
+		<exclude-pattern>src/Install/ErasedTimes.php$</exclude-pattern>
+		<exclude-pattern>src/Install/NetworkFile.php$</exclude-pattern>
+		<exclude-pattern>src/Install/QueueGroups.php$</exclude-pattern>
+		<exclude-pattern>src/Install/QueuePages.php$</exclude-pattern>
+		<exclude-pattern>src/Install/Sites.php$</exclude-pattern>
+		<exclude-pattern>src/Install/Uninstaller.php$</exclude-pattern>
+		<exclude-pattern>src/Port/GraphicJobs.php$</exclude-pattern>
+		<exclude-pattern>src/Port/ImportExpiry.php$</exclude-pattern>
+		<exclude-pattern>src/Port/PartsUpkeep.php$</exclude-pattern>
+		<exclude-pattern>src/Port/Upkeep.php$</exclude-pattern>
+		<exclude-pattern>src/Support/DeckLineKeys.php$</exclude-pattern>
+		<exclude-pattern>src/Support/GraphicKeys.php$</exclude-pattern>
+		<exclude-pattern>src/Support/GraphicLineKeys.php$</exclude-pattern>
+		<exclude-pattern>src/Support/GraphicNameKey.php$</exclude-pattern>
+		<exclude-pattern>src/Support/GraphicNoteClass.php$</exclude-pattern>
+		<exclude-pattern>src/Support/LocalDisk.php$</exclude-pattern>
+		<exclude-pattern>src/Support/MyBuildsAddress.php$</exclude-pattern>
+		<exclude-pattern>src/Support/OptionCache.php$</exclude-pattern>
+		<exclude-pattern>src/Support/Options.php$</exclude-pattern>
+		<exclude-pattern>src/Support/PackMeta.php$</exclude-pattern>
+		<exclude-pattern>src/Support/PhotoReadings.php$</exclude-pattern>
+		<exclude-pattern>src/Support/Requirements.php$</exclude-pattern>
+		<exclude-pattern>src/Support/ReviewLockKey.php$</exclude-pattern>
+		<exclude-pattern>src/Support/StoredNames.php$</exclude-pattern>
+		<exclude-pattern>src/Support/Tables.php$</exclude-pattern>
+		<exclude-pattern>src/Support/ThemeClasses.php$</exclude-pattern>
+	</rule>
+	<!-- A class's constants and enum cases come first. The rest of the order, properties then the constructor then the
+	     methods, is not the sniff's: a property set by a wither sits beside the wither, with its version note
+	     (docs/STANDARDS.md), and the sniff's groups have no place for it (D-3464). -->
+	<rule ref="SlevomatCodingStandard.Classes.ClassStructure">
+		<properties>
+			<property name="groups" type="array">
+				<element value="uses"/>
+				<element value="enum cases, constants"/>
+				<element value="properties, static properties, constructor, static constructors, destructor, magic methods, invoke method, methods"/>
+			</property>
+		</properties>
+	</rule>
+	<!-- The use statements in alphabetical order, classes then functions then constants (PSR-12). -->
+	<rule ref="SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses"/>
 </ruleset>

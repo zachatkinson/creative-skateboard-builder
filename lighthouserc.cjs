@@ -9,9 +9,9 @@
  * kit that shows the 3D view first, with every limit an error (PERF-2, D-2038). The theme is asked for by the e2e theme
  * mu-plugin's cookie.
  */
-const url =
-	process.env.CBUILD_LHCI_URL ||
-	`http://localhost:${ process.env.CBUILD_PORT || '8898' }/`;
+// npm run lhci (tools/lhci.sh) always sets it, to the fixture's builder page on the lane's site: the port's default is
+// tools/ports.sh's alone (the 1.11.0 audit's ALL-I-7, D-3353).
+const url = process.env.CBUILD_LHCI_URL || '';
 const theme = process.env.CBUILD_LHCI_THEME || '';
 const shift = 'warn' === process.env.CBUILD_LHCI_SHIFT ? 'warn' : 'error';
 // A build link's page says noindex on purpose (D-147), so its SEO score is not asserted.

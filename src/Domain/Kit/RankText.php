@@ -22,7 +22,7 @@ use function preg_match;
 final class RankText {
 
 	/**
-	 * The most a rank can be: nine digits.
+	 * The most a rank can be: nine digits, up to `RankLimit::MOST`.
 	 *
 	 * @since 1.7.0
 	 */

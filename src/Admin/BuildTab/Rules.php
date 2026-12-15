@@ -31,12 +31,12 @@ final class Rules {
 	/**
 	 * How many empty rows the riser suggestions end with.
 	 */
-	private const SPARE = 2;
+	private const int SPARE = 2;
 
 	/**
 	 * The rules a switch turns on, in order.
 	 */
-	private const KEYS = array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' );
+	private const array KEYS = array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' );
 
 	/**
 	 * Constructor.
@@ -112,7 +112,7 @@ final class Rules {
 			'rules_said',
 			CardTitles::of( Codes::RULES ),
 			/* translators: 1: how many of the rules are checked. 2: how many rules there are, 6. */
-			sprintf( _n( '%1$d of %2$d rule checked', '%1$d of %2$d rules checked', $on, 'creative-skateboard-builder' ), $on, count( self::KEYS ) )
+			sprintf( _n( '%1$s of %2$s rule checked', '%1$s of %2$s rules checked', $on, 'creative-skateboard-builder' ), number_format_i18n( $on ), number_format_i18n( count( self::KEYS ) ) )
 		);
 		$card = Card::of( 'rules_card', CardTitles::of( Codes::RULES ), array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length' ) )
 			->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', 'creative-skateboard-builder' ) )
@@ -206,7 +206,7 @@ final class Rules {
 	private function third( array $r3 ): array {
 		$limits = is_array( $r3['limits'] ?? null ) ? $r3['limits'] : array();
 		$third  = array(
-			$this->text( 'r3', 'limits.low', UnitLabel::of( ControlLabels::rule( 'limits.low' ), Labels::sign( Unit::Millimetre ) ), $limits['low'] ?? '', __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ),
+			$this->text( 'r3', 'limits.low', UnitLabel::of( ControlLabels::rule( 'limits.low' ), Labels::sign( Unit::Millimetre ) ), $limits['low'] ?? '', self::lowNote() ),
 			$this->text( 'r3', 'limits.mid', UnitLabel::of( ControlLabels::rule( 'limits.mid' ), Labels::sign( Unit::Millimetre ) ), $limits['mid'] ?? '' ),
 			$this->text( 'r3', 'limits.high', UnitLabel::of( ControlLabels::rule( 'limits.high' ), Labels::sign( Unit::Millimetre ) ), $limits['high'] ?? '' ),
 		);
@@ -268,7 +268,7 @@ final class Rules {
 			}
 		}
 		return array(
-			Cards::when( Cards::typed( 'r3_low', 'rules.r3.limits.low', ControlLabels::rule( 'limits.low' ), $limits['low'] ?? '' )->suffix( $millimetres )->help( /* translators: A field's help, 140 characters at most. */ __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ), 'r3_on' ),
+			Cards::when( Cards::typed( 'r3_low', 'rules.r3.limits.low', ControlLabels::rule( 'limits.low' ), $limits['low'] ?? '' )->suffix( $millimetres )->help( self::lowNote() ), 'r3_on' ),
 			Cards::when( Cards::typed( 'r3_mid', 'rules.r3.limits.mid', ControlLabels::rule( 'limits.mid' ), $limits['mid'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
 			Cards::when( Cards::typed( 'r3_high', 'rules.r3.limits.high', ControlLabels::rule( 'limits.high' ), $limits['high'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
 			Cards::when(
@@ -313,5 +313,13 @@ final class Rules {
 					__( 'The suggestion for %1$s is now %2$d of %3$d.', 'creative-skateboard-builder' )
 				)
 			);
+	}
+
+	/**
+	 * What the clearance's low limit is for, the same beside it with no script and under it in the admin kit (the 1.11.0
+	 * release audit's D-11, D-3565).
+	 */
+	private static function lowNote(): string {
+		return /* translators: A field's help, 140 characters at most. */ __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' );
 	}
 }

@@ -17,11 +17,14 @@ use CreativeBranding\SkateboardBuilder\Updates\Manifest;
 use CreativeBranding\SkateboardBuilder\Updates\ReleaseAgent;
 use CreativeBranding\SkateboardBuilder\Updates\Updater;
 use WP_Error;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
 
 /**
  * The update offer, the details popup, the SHA-256 check and the manifest cache, with no network (D-003).
  */
 final class UpdaterTest extends IntegrationTestCase {
+
+	use RunsWpCli;
 
 	private const BASENAME = 'creative-skateboard-builder/creative-skateboard-builder.php';
 	private const PACKAGE  = Updater::RELEASES . '9.0.0/creative-skateboard-builder-9.0.0.zip';

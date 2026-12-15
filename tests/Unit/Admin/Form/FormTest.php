@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\FieldId;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -97,40 +98,40 @@ final class FormTest extends TestCase {
 	 * @return iterable<string, array{0: callable(): mixed, 1: string}>
 	 */
 	public static function refused(): iterable {
-		yield 'an id that is no slug' => array( static fn() => Field::of( 'Lead days', 'x', 'X', 'text' ), 'id' );
-		yield 'an id that starts as a slug and goes on as none' => array( static fn() => Field::of( 'lead-days', 'x', 'X', 'text' ), 'lead-days' );
-		yield 'an empty input name' => array( static fn() => Field::of( 'x', '', 'X', 'text' ), 'name' );
-		yield 'an empty label' => array( static fn() => Field::of( 'x', 'x', ' ', 'text' ), 'label' );
-		yield 'a drawn part with an id that is no slug' => array( static fn() => Field::drawn( 'Fit', 'X', 'fit-control' ), 'Fit' );
-		yield 'a drawn part with no label' => array( static fn() => Field::drawn( 'fit', ' ', 'fit-control' ), 'label' );
-		yield 'a drawn part with no control' => array( static fn() => Field::drawn( 'fit', 'Fit', '' ), 'needs the id of what the server drew.' );
-		yield 'words with an id that is no slug' => array( static fn() => Field::says( 'Says', 'X', 'Words.' ), 'Says' );
-		yield 'words with no label' => array( static fn() => Field::says( 'says', '', 'Words.' ), 'label' );
-		yield 'a list with no input name' => array( static fn() => RowsField::of( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), '', 'Guide' ), 'name' );
-		yield 'a list with no label' => array( static fn() => RowsField::of( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), 'g', '' ), 'label' );
-		yield 'a type DataForm has not' =>array( static fn() => Field::of( 'x', 'x', 'X', 'colour' ), 'type' );
-		yield 'a control DataForm has not' => array( static fn() => Field::of( 'x', 'x', 'X', 'text' )->control( 'slider' ), 'control' );
-		yield 'a minimum over the maximum' => array( static fn() => Field::of( 'x', 'x', 'X', 'integer' )->rules( min: 5, max: 4 ), 'min' );
-		yield 'a card with no fields' => array( static fn() => Card::of( 'c', 'C', array() ), 'field' );
+		yield 'an id that is no slug' => array( static fn() => Field::of( 'Lead days', 'x', 'X', 'text' ), '"Lead days" is not' );
+		yield 'an id that starts as a slug and goes on as none' => array( static fn() => Field::of( 'lead-days', 'x', 'X', 'text' ), '"lead-days" is not' );
+		yield 'an empty input name' => array( static fn() => Field::of( 'x', '', 'X', 'text' ), '"x" needs an input name' );
+		yield 'an empty label' => array( static fn() => Field::of( 'x', 'x', ' ', 'text' ), '"x" needs a label' );
+		yield 'a drawn part with an id that is no slug' => array( static fn() => Field::drawn( 'Fit', 'X', 'fit-control' ), '"Fit" is not' );
+		yield 'a drawn part with no label' => array( static fn() => Field::drawn( 'fit', ' ', 'fit-control' ), '"fit" needs a label' );
+		yield 'a drawn part with no control' => array( static fn() => Field::drawn( 'fit', 'Fit', '' ), '"fit" needs the id of what the server drew.' );
+		yield 'words with an id that is no slug' => array( static fn() => Field::says( 'Says', 'X', 'Words.' ), '"Says" is not' );
+		yield 'words with no label' => array( static fn() => Field::says( 'says', '', 'Words.' ), '"says" needs a label' );
+		yield 'a list with no input name' => array( static fn() => RowsField::of( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), '', 'Guide' ), '"guide" needs an input name' );
+		yield 'a list with no label' => array( static fn() => RowsField::of( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), 'g', '' ), '"guide" needs a label' );
+		yield 'a type DataForm has not' => array( static fn() => Field::of( 'x', 'x', 'X', 'colour' ), 'the type "colour", which DataForm has not' );
+		yield 'a control DataForm has not' => array( static fn() => Field::of( 'x', 'x', 'X', 'text' )->control( 'slider' ), 'the control "slider", which DataForm has not' );
+		yield 'a minimum over the maximum' => array( static fn() => Field::of( 'x', 'x', 'X', 'integer' )->rules( min: 5, max: 4 ), '"x" has a min over its max' );
+		yield 'a card with no fields' => array( static fn() => Card::of( 'c', 'C', array() ), 'The card "c" has no field.' );
 		yield 'a card naming a field the form has not' => array(
 			static fn() => Form::of( 'f', array( Field::of( 'a', 'a', 'A', 'text' ) ), array( Card::of( 'c', 'C', array( 'b' ) ) ) ),
-			'b',
+			'names "b", which the form has not',
 		);
 		yield 'a closed card summed up by a field the form has not' => array(
 			static fn() => Form::of( 'f', array( Field::of( 'a', 'a', 'A', 'text' ) ), array( Card::of( 'c', 'C', array( 'a' ) )->closed( 'z' ) ) ),
-			'z',
+			'summed up by "z", which the form has not',
 		);
 		yield 'two fields with one id' => array(
 			static fn() => Form::of( 'f', array( Field::of( 'a', 'a', 'A', 'text' ), Field::of( 'a', 'b', 'B', 'text' ) ), array() ),
-			'a',
+			'has two fields "a"',
 		);
 		yield 'a condition on a field the form has not' => array(
 			static fn() => Form::of( 'f', array( Field::of( 'a', 'a', 'A', 'text' )->visibleWhen( 'z', array( '1' ) ) ), array() ),
-			'z',
+			'shown with "z", which the form has not',
 		);
 		yield 'a second condition on a field the form has not (D-1904)' => array(
 			static fn() => Form::of( 'f', array( Field::of( 'b', 'b', 'B', 'text' ), Field::of( 'a', 'a', 'A', 'text' )->visibleWhen( 'b', array( '1' ) )->visibleWhen( 'y', array( '1' ) ) ), array() ),
-			'y',
+			'shown with "y", which the form has not',
 		);
 	}
 
@@ -161,12 +162,12 @@ final class FormTest extends TestCase {
 	 * A description that would draw a broken form is refused where it is written, not on a shop's screen.
 	 *
 	 * @param callable(): mixed $make     What makes it.
-	 * @param string            $mentions What the refusal names.
+	 * @param string            $mentions What the refusal says, the value it names quoted (ALL-K2-3), before it is escaped.
 	 */
 	#[DataProvider( 'refused' )]
 	public function test_a_description_that_cannot_be_drawn_is_refused( callable $make, string $mentions ): void {
 		$this->expectException( InvalidArgumentException::class );
-		$this->expectExceptionMessageMatches( '/' . preg_quote( $mentions, '/' ) . '/' );
+		$this->expectExceptionMessage( esc_html( $mentions ) );
 		$make();
 	}
 
@@ -264,19 +265,6 @@ final class FormTest extends TestCase {
 		self::assertTrue( $host->leftToHost()->failed( Errors::none()->with( 'a', 'No.' ) )->listed, 'kept with the refusals' );
 	}
 
-	/**
-	 * The width guide's columns: a shoe size and the board widths it takes.
-	 *
-	 * @return list<Field>
-	 */
-	private static function columns(): array {
-		return array(
-			Field::of( 'size', '[size]', 'Shoe size', 'text' )->rules( required: true, maxLength: 8 ),
-			Field::of( 'from', '[from]', 'From', 'number' )->suffix( 'in' ),
-			Field::of( 'to', '[widths][to]', 'To', 'number' ),
-		);
-	}
-
 	public function test_a_field_names_its_own_control_where_a_screen_keeps_the_id_it_had(): void {
 		$form = Form::of(
 			'cbuild-settings',
@@ -319,7 +307,7 @@ final class FormTest extends TestCase {
 			$says->toArray(),
 			"a closed card's summary: words, read-only, with no control to write to"
 		);
-		$guide = RowsField::of( Rows::of( 'guide', self::columns(), 12 ), 'cbuild[guide]', 'Width guide' )->visibleWhen( 'plugins', array( 'false' ) );
+		$guide = RowsField::of( Rows::of( 'guide', FormFields::columns(), 12 ), 'cbuild[guide]', 'Width guide' )->visibleWhen( 'plugins', array( 'false' ) );
 		$card  = Card::of( 'rules', 'Rules', array( 'slots' ) )->help( 'Quantities are always checked.' )->closed( 'rules_on' );
 		$form  = Form::of( 'f', array( $drawn, $says, Field::of( 'plugins', 'p', 'Use the rows', 'boolean' ), $guide ), array( $card ) );
 

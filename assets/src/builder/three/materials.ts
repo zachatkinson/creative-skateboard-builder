@@ -6,7 +6,9 @@
 import {
 	DataTexture,
 	type Material,
+	Mesh,
 	MeshStandardMaterial,
+	type Object3D,
 	RepeatWrapping,
 	SRGBColorSpace,
 	type Texture,
@@ -211,4 +213,26 @@ export function bare( of: MeshStandardMaterial ): MeshStandardMaterial {
 	const copy = of.clone();
 	of.userData = kept;
 	return copy;
+}
+
+/**
+ * Whether the board still waits on a picture: a part whose texture was asked for, isn't drawn yet, and wasn't refused
+ * (F2, D-1852). Its arrival or its refusal tells the view of a change, so Quick Look exports once, with it, and the
+ * stage's probe says the view is still only once none waits (TEST-2, D-3200).
+ *
+ * @param board The 3D view's board group.
+ */
+export function waiting( board: Object3D ): boolean {
+	let found = false;
+	board.traverse( ( object ) => {
+		if ( ! ( object instanceof Mesh ) ) {
+			return;
+		}
+		const drawn = object.material as MeshStandardMaterial;
+		const texture = asked( drawn );
+		if ( texture && ! drawn.map && true !== texture.userData.refused ) {
+			found = true;
+		}
+	} );
+	return found;
 }

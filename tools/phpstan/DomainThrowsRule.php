@@ -26,9 +26,9 @@ use PHPStan\Rules\RuleErrorBuilder;
  */
 final class DomainThrowsRule implements Rule {
 
-	public const RULE = 'The domain throws only its own exceptions, each with a reason code (docs/AUDIT.md: Resilience, D-062, D-1557).';
+	public const string RULE = 'The domain throws only its own exceptions, each with a reason code (docs/AUDIT.md: Resilience, D-062, D-1557).';
 
-	private const DOMAIN = 'creativebranding\\skateboardbuilder\\domain\\';
+	private const string DOMAIN = 'creativebranding\\skateboardbuilder\\domain\\';
 
 	/**
 	 * The nodes it reads: throws.

@@ -21,9 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 interface Logger {
 
-	public const ERROR   = 'error';
-	public const WARNING = 'warning';
-	public const INFO    = 'info';
+	public const string ERROR   = 'error';
+	public const string WARNING = 'warning';
+	public const string INFO    = 'info';
 
 	/**
 	 * Write one line.

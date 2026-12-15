@@ -22,6 +22,10 @@ use Closure;
  *
  * D-187: a shared runner can slow after it is timed, so on one the work is timed again each time a limit is asked
  * for, right after the series it holds, and the slowest timing so far is the runner's (CI run 43546483925).
+ *
+ * D-3527: a runner can also slow while a series runs and be quick again after it, so a series may time the work once
+ * beside each request it times (`beside()`). Its limit then takes the median of those timings where it is slower than
+ * the slowest so far: the runner as it was while the series ran, measured with it, not one calibration a test.
  */
 final class RunnerSpeed {
 
@@ -43,6 +47,13 @@ final class RunnerSpeed {
 	private static ?float $took = null;
 
 	/**
+	 * The work's timings beside the series being run, since the last limit.
+	 *
+	 * @var list<float>
+	 */
+	private static array $beside = array();
+
+	/**
 	 * What times the work once, in milliseconds, where a test gives one; otherwise the work itself is timed.
 	 *
 	 * @var (Closure(): float)|null
@@ -55,8 +66,9 @@ final class RunnerSpeed {
 	 * @param (Closure(): float)|null $timer What times the work once, or null for the work itself.
 	 */
 	public static function timeWith( ?Closure $timer ): void {
-		self::$timer = $timer;
-		self::$took  = null;
+		self::$timer  = $timer;
+		self::$took   = null;
+		self::$beside = array();
 	}
 
 	/**
@@ -77,13 +89,30 @@ final class RunnerSpeed {
 	 * Times the work again and keeps the slower of that and the timings before it.
 	 */
 	public static function again(): float {
-		$timer = self::$timer ?? static function (): float {
+		self::$took = max( self::$took ?? 0.0, MachineSpeed::median( self::timer() ) );
+		return self::$took;
+	}
+
+	/**
+	 * Times the work once beside a request of the series being run, on a shared runner; elsewhere nothing is timed.
+	 */
+	public static function beside(): void {
+		if ( self::shared() ) {
+			self::$beside[] = ( self::timer() )();
+		}
+	}
+
+	/**
+	 * What times the work once, in milliseconds.
+	 *
+	 * @return Closure(): float
+	 */
+	private static function timer(): Closure {
+		return self::$timer ?? static function (): float {
 			$start = hrtime( true );
 			self::work();
 			return ( hrtime( true ) - $start ) / 1e6;
 		};
-		self::$took = max( self::$took ?? 0.0, MachineSpeed::median( $timer ) );
-		return self::$took;
 	}
 
 	/**
@@ -103,6 +132,12 @@ final class RunnerSpeed {
 			return $budget;
 		}
 		self::again();
+		if ( array() !== self::$beside ) {
+			$series       = self::$beside;
+			self::$beside = array();
+			sort( $series );
+			self::$took = max( (float) self::$took, $series[ intdiv( count( $series ), 2 ) ] );
+		}
 		return $budget * self::scale();
 	}
 

@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SafeEdge;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -26,11 +27,6 @@ use PHPUnit\Framework\TestCase;
  * Fit to deck, Fill to edges and Reset are its too.
  */
 final class PlacedArtTest extends TestCase {
-
-	/** An 8.25 by 32 in deck. */
-	private static function deck(): DeckSize {
-		return new DeckSize( 209550, 812800, array() );
-	}
 
 	/** An 8.25 by 32 in deck's art with bleed at 300 DPI (docs/UX-RESEARCH.md, Print rules). */
 	private static function art(): ArtSize {
@@ -78,7 +74,7 @@ final class PlacedArtTest extends TestCase {
 	}
 
 	public function test_a_placement_is_kept_on_the_deck_whatever_was_sent(): void {
-		$deck = self::deck();
+		$deck = Decks::usual();
 		$art  = self::art();
 		self::assertEquals( new Placement( 0, 0, 6350, 0 ), ( new Placement( 0, 0, 1, 0 ) )->within( $deck ), 'at least 1/4 in wide' );
 		self::assertEquals( new Placement( 0, 0, 6350, 0 ), ( new Placement( 0, 0, 6350, 0 ) )->within( $deck ) );
@@ -126,36 +122,57 @@ final class PlacedArtTest extends TestCase {
 		self::assertSame( array( 1061, 1061 ), $art->box( new Placement( 0, 0, 1000, 45 ) ) );
 	}
 
-	public function test_the_resolution_at_print_size_passes_from_300_warns_from_150_and_refuses_under(): void {
-		self::assertSame( PrintBand::Sharp, PrintBand::of( 300 ) );
+	// #323 (D-3171): 200 DPI and up prints sharp; from the shop's floor, 100 unless it sets another, to 199 may be
+	// ordered once the shopper confirms it may print a little soft; under the floor it is refused.
+	public function test_the_resolution_at_print_size_passes_from_200_is_confirmed_from_the_floor_and_refused_under(): void {
+		self::assertSame( PrintBand::Sharp, PrintBand::of( 200 ) );
 		self::assertSame( PrintBand::Sharp, PrintBand::of( 1200 ) );
-		self::assertSame( PrintBand::Soft, PrintBand::of( 299 ) );
-		self::assertSame( PrintBand::Soft, PrintBand::of( 150 ) );
-		self::assertSame( PrintBand::Low, PrintBand::of( 149 ) );
+		self::assertSame( PrintBand::Soft, PrintBand::of( 199 ) );
+		self::assertSame( PrintBand::Soft, PrintBand::of( 100 ) );
+		self::assertSame( PrintBand::Low, PrintBand::of( 99 ) );
 		self::assertSame( PrintBand::Low, PrintBand::of( 0 ) );
 		self::assertTrue( PrintBand::Sharp->orderable() );
 		self::assertTrue( PrintBand::Soft->orderable() );
 		self::assertFalse( PrintBand::Low->orderable() );
 		self::assertSame( array( 'sharp', 'soft', 'low' ), array_map( static fn( PrintBand $band ): string => $band->value, PrintBand::cases() ) );
-		self::assertSame( 300, PrintBand::SHARP );
-		self::assertSame( 150, PrintBand::SOFT );
+		self::assertSame( 200, PrintBand::SHARP );
+		self::assertSame( 100, PrintBand::SOFT, 'the floor\'s default' );
+	}
+
+	public function test_the_shops_floor_is_where_the_soft_band_starts_never_past_the_sharp_line(): void {
+		self::assertSame( PrintBand::Soft, PrintBand::of( 150, 150 ) );
+		self::assertSame( PrintBand::Low, PrintBand::of( 149, 150 ) );
+		self::assertSame( PrintBand::Soft, PrintBand::of( 50, 50 ) );
+		self::assertSame( PrintBand::Low, PrintBand::of( 49, 50 ) );
+		self::assertSame( PrintBand::Low, PrintBand::of( 199, 200 ), 'a floor at the sharp line leaves no soft band' );
+		self::assertSame( PrintBand::Sharp, PrintBand::of( 200, 200 ) );
+		self::assertSame( PrintBand::Low, PrintBand::of( 199, 250 ), 'a floor past the sharp line is read as it' );
+		self::assertSame( PrintBand::Sharp, PrintBand::of( 200, 250 ) );
 	}
 
 	public function test_the_server_works_out_the_resolution_of_what_was_sent_never_the_browsers(): void {
 		$square = new ArtSize( 600, 600 );
-		self::assertSame( PrintBand::Sharp, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 50800, 0 ) )->band );
-		$soft = PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 50801, 0 ) );
-		self::assertSame( 299, $soft->dpi );
+		self::assertSame( PrintBand::Sharp, PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 76200, 0 ) )->band );
+		$soft = PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 76201, 0 ) );
+		self::assertSame( 199, $soft->dpi );
 		self::assertSame( PrintBand::Soft, $soft->band );
-		self::assertSame( PrintBand::Soft, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 101600, 0 ) )->band );
-		self::assertSame( PrintBand::Low, PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 101601, 0 ) )->band );
-		$kept = PlacedArt::check( self::deck(), $square, new Placement( 0, 0, 1, 0 ) );
+		self::assertSame( PrintBand::Soft, PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 152400, 0 ) )->band );
+		self::assertSame( PrintBand::Low, PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 152401, 0 ) )->band );
+		$kept = PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 1, 0 ) );
 		self::assertSame( 6350, $kept->placement->width, 'measured as kept on the deck' );
 		self::assertSame( 2400, $kept->dpi );
 	}
 
+	public function test_the_check_takes_the_shops_floor(): void {
+		$square = new ArtSize( 600, 600 );
+		// 600 px over 4 in is 150 DPI; a micrometre more, 149.
+		self::assertSame( PrintBand::Soft, PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 101600, 0 ), 150 )->band );
+		self::assertSame( PrintBand::Low, PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 101601, 0 ), 150 )->band );
+		self::assertSame( PrintBand::Soft, PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 101601, 0 ) )->band, '100 unless the shop sets another' );
+	}
+
 	public function test_art_in_the_safe_area_crosses_no_edge(): void {
-		$placed = PlacedArt::check( self::deck(), new ArtSize( 600, 600 ), new Placement( 0, 0, 50800, 0 ) );
+		$placed = PlacedArt::check( Decks::usual(), new ArtSize( 600, 600 ), new Placement( 0, 0, 50800, 0 ) );
 		self::assertSame( array(), $placed->edges );
 		self::assertTrue( $placed->safe() );
 	}
@@ -196,7 +213,7 @@ final class PlacedArtTest extends TestCase {
 	 */
 	#[DataProvider( 'crossings' )]
 	public function test_art_past_the_safe_area_names_each_edge_it_crosses( Placement $placement, array $edges ): void {
-		$placed = PlacedArt::check( self::deck(), new ArtSize( 600, 600 ), $placement );
+		$placed = PlacedArt::check( Decks::usual(), new ArtSize( 600, 600 ), $placement );
 		self::assertSame( $edges, $placed->edges );
 		self::assertSame( array() === $edges, $placed->safe() );
 	}
@@ -206,62 +223,62 @@ final class PlacedArtTest extends TestCase {
 	}
 
 	public function test_fit_to_deck_puts_the_whole_art_inside_the_cut_line_in_the_middle(): void {
-		$fit = Framing::fit( self::deck(), self::art(), 0 );
+		$fit = Framing::fit( Decks::usual(), self::art(), 0 );
 		self::assertEquals( new Placement( 0, 0, 209550, 0 ), $fit );
-		$placed = PlacedArt::check( self::deck(), self::art(), $fit );
+		$placed = PlacedArt::check( Decks::usual(), self::art(), $fit );
 		self::assertSame( 309, $placed->dpi );
 		self::assertSame( PrintBand::Sharp, $placed->band );
 		// It reaches the rails, so it crosses the safe area at every edge, and the shopper is told.
 		self::assertSame( array( SafeEdge::Nose, SafeEdge::Tail, SafeEdge::Left, SafeEdge::Right ), $placed->edges );
-		self::assertEquals( new Placement( 0, 0, 55230, 90 ), Framing::fit( self::deck(), self::art(), 90 ), 'turned, it fits by its length across the deck' );
-		self::assertEquals( new Placement( 0, 0, 148174, 45 ), Framing::fit( self::deck(), new ArtSize( 1000, 1000 ), 45 ) );
-		self::assertEquals( new Placement( 0, 0, 209550, 0 ), Framing::fit( self::deck(), new ArtSize( 1000, 1000 ), 0 ), 'a square by the width' );
-		self::assertEquals( new Placement( 0, 0, 209550, 0 ), Framing::fit( self::deck(), new ArtSize( 1000, 1 ), 0 ), 'a strip by the width' );
-		self::assertEquals( new Placement( 0, 0, 812800, 90 ), Framing::fit( self::deck(), new ArtSize( 1000, 1 ), 90 ), 'a turned strip by the length' );
-		self::assertEquals( new Placement( 0, 0, 202996, 0 ), Framing::fit( self::deck(), new ArtSize( 999, 4000 ), 0 ), '202,996.8 rounded down, so it fits' );
+		self::assertEquals( new Placement( 0, 0, 55230, 90 ), Framing::fit( Decks::usual(), self::art(), 90 ), 'turned, it fits by its length across the deck' );
+		self::assertEquals( new Placement( 0, 0, 148174, 45 ), Framing::fit( Decks::usual(), new ArtSize( 1000, 1000 ), 45 ) );
+		self::assertEquals( new Placement( 0, 0, 209550, 0 ), Framing::fit( Decks::usual(), new ArtSize( 1000, 1000 ), 0 ), 'a square by the width' );
+		self::assertEquals( new Placement( 0, 0, 209550, 0 ), Framing::fit( Decks::usual(), new ArtSize( 1000, 1 ), 0 ), 'a strip by the width' );
+		self::assertEquals( new Placement( 0, 0, 812800, 90 ), Framing::fit( Decks::usual(), new ArtSize( 1000, 1 ), 90 ), 'a turned strip by the length' );
+		self::assertEquals( new Placement( 0, 0, 202996, 0 ), Framing::fit( Decks::usual(), new ArtSize( 999, 4000 ), 0 ), '202,996.8 rounded down, so it fits' );
 	}
 
 	public function test_fill_to_edges_covers_the_bleed(): void {
-		self::assertEquals( new Placement( 0, 0, 215900, 0 ), Framing::fill( self::deck(), self::art(), 0 ) );
-		self::assertSame( 300, PlacedArt::check( self::deck(), self::art(), Framing::fill( self::deck(), self::art(), 0 ) )->dpi );
-		self::assertEquals( new Placement( 0, 0, 819150, 90 ), Framing::fill( self::deck(), self::art(), 90 ) );
-		self::assertEquals( new Placement( 0, 0, 819150, 0 ), Framing::fill( self::deck(), new ArtSize( 1000, 1000 ), 0 ), 'a square by the length' );
-		self::assertEquals( new Placement( 0, 0, 817355, 30 ), Framing::fill( self::deck(), new ArtSize( 1000, 1000 ), 30 ) );
-		self::assertEquals( new Placement( 0, 0, 215900, 0 ), Framing::fill( self::deck(), new ArtSize( 1, 1000 ), 0 ), 'a tall strip by the width' );
-		self::assertEquals( new Placement( 0, 0, 216707, 0 ), Framing::fill( self::deck(), new ArtSize( 1000, 3780 ), 0 ), '216,706.35 rounded up, so it covers' );
+		self::assertEquals( new Placement( 0, 0, 215900, 0 ), Framing::fill( Decks::usual(), self::art(), 0 ) );
+		self::assertSame( 300, PlacedArt::check( Decks::usual(), self::art(), Framing::fill( Decks::usual(), self::art(), 0 ) )->dpi );
+		self::assertEquals( new Placement( 0, 0, 819150, 90 ), Framing::fill( Decks::usual(), self::art(), 90 ) );
+		self::assertEquals( new Placement( 0, 0, 819150, 0 ), Framing::fill( Decks::usual(), new ArtSize( 1000, 1000 ), 0 ), 'a square by the length' );
+		self::assertEquals( new Placement( 0, 0, 817355, 30 ), Framing::fill( Decks::usual(), new ArtSize( 1000, 1000 ), 30 ) );
+		self::assertEquals( new Placement( 0, 0, 215900, 0 ), Framing::fill( Decks::usual(), new ArtSize( 1, 1000 ), 0 ), 'a tall strip by the width' );
+		self::assertEquals( new Placement( 0, 0, 216707, 0 ), Framing::fill( Decks::usual(), new ArtSize( 1000, 3780 ), 0 ), '216,706.35 rounded up, so it covers' );
 	}
 
 	// The 1.9.0 audit's ALL-A4-1 (D-2380): art wider than about 4 to 1 would need more than the widest a graphic prints
 	// at, four deck lengths, to reach the ends. Fill gives the widest, and the check says the ends are bare.
 	public function test_fill_stops_at_the_widest_and_art_too_wide_to_cover_leaves_the_ends(): void {
 		$wide   = new ArtSize( 6000, 1000 );
-		$filled = Framing::fill( self::deck(), $wide, 0 );
-		$placed = PlacedArt::check( self::deck(), $wide, $filled );
-		self::assertSame( Placement::WIDEST * self::deck()->length, $placed->placement->width );
+		$filled = Framing::fill( Decks::usual(), $wide, 0 );
+		$placed = PlacedArt::check( Decks::usual(), $wide, $filled );
+		self::assertSame( Placement::WIDEST * Decks::usual()->length, $placed->placement->width );
 		self::assertSame( array( 'left', 'right' ), array_map( static fn( SafeEdge $edge ): string => $edge->value, $placed->edges ), 'past the sides, short of the ends' );
-		$covered = PlacedArt::check( self::deck(), new ArtSize( 3900, 1000 ), Framing::fill( self::deck(), new ArtSize( 3900, 1000 ), 0 ) );
+		$covered = PlacedArt::check( Decks::usual(), new ArtSize( 3900, 1000 ), Framing::fill( Decks::usual(), new ArtSize( 3900, 1000 ), 0 ) );
 		self::assertCount( 4, $covered->edges, 'under the widest, Fill reaches past every edge' );
 	}
 
 	public function test_reset_is_fit_to_deck_unturned(): void {
-		self::assertEquals( Framing::fit( self::deck(), self::art(), 0 ), Framing::reset( self::deck(), self::art() ) );
+		self::assertEquals( Framing::fit( Decks::usual(), self::art(), 0 ), Framing::reset( Decks::usual(), self::art() ) );
 	}
 
 	public function test_each_framing_is_asked_by_its_code_and_keeps_the_turn_but_reset(): void {
 		self::assertSame( array( 'fit', 'fill', 'reset' ), array_map( static fn( Frame $frame ): string => $frame->value, Frame::cases() ) );
 		$turned = new Placement( 1000, 2000, 50800, 90 );
-		self::assertEquals( Framing::fit( self::deck(), self::art(), 90 ), Frame::Fit->placed( self::deck(), self::art(), $turned ) );
-		self::assertEquals( Framing::fill( self::deck(), self::art(), 90 ), Frame::Fill->placed( self::deck(), self::art(), $turned ) );
-		self::assertEquals( Framing::reset( self::deck(), self::art() ), Frame::Reset->placed( self::deck(), self::art(), $turned ) );
-		self::assertEquals( Framing::fit( self::deck(), self::art(), 0 ), Frame::Fit->placed( self::deck(), self::art(), null ), 'a first placing is unturned' );
-		self::assertEquals( Framing::fill( self::deck(), self::art(), 0 ), Frame::Fill->placed( self::deck(), self::art(), null ), 'a first fill is unturned' );
-		self::assertEquals( Framing::fit( self::deck(), self::art(), 90 ), Frame::Fit->placed( self::deck(), self::art(), new Placement( 0, 0, 50800, 450 ) ), 'a turn read within one circle' );
+		self::assertEquals( Framing::fit( Decks::usual(), self::art(), 90 ), Frame::Fit->placed( Decks::usual(), self::art(), $turned ) );
+		self::assertEquals( Framing::fill( Decks::usual(), self::art(), 90 ), Frame::Fill->placed( Decks::usual(), self::art(), $turned ) );
+		self::assertEquals( Framing::reset( Decks::usual(), self::art() ), Frame::Reset->placed( Decks::usual(), self::art(), $turned ) );
+		self::assertEquals( Framing::fit( Decks::usual(), self::art(), 0 ), Frame::Fit->placed( Decks::usual(), self::art(), null ), 'a first placing is unturned' );
+		self::assertEquals( Framing::fill( Decks::usual(), self::art(), 0 ), Frame::Fill->placed( Decks::usual(), self::art(), null ), 'a first fill is unturned' );
+		self::assertEquals( Framing::fit( Decks::usual(), self::art(), 90 ), Frame::Fit->placed( Decks::usual(), self::art(), new Placement( 0, 0, 50800, 450 ) ), 'a turn read within one circle' );
 	}
 
 	public function test_a_new_width_keeps_the_arts_middle_and_scale_and_checks_again(): void {
 		$placement = new Placement( 0, -360000, 50800, 0 );
 		$narrow    = PlacedArt::check( new DeckSize( 196850, 787400, array() ), new ArtSize( 600, 600 ), $placement );
-		$wide      = PlacedArt::check( self::deck(), new ArtSize( 600, 600 ), $placement );
+		$wide      = PlacedArt::check( Decks::usual(), new ArtSize( 600, 600 ), $placement );
 		self::assertEquals( $placement, $narrow->placement );
 		self::assertEquals( $placement, $wide->placement );
 		self::assertSame( $wide->dpi, $narrow->dpi );

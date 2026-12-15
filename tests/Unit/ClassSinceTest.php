@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,21 +21,30 @@ final class ClassSinceTest extends TestCase {
 
 	private const ROOT = __DIR__ . '/../../';
 
+	/**
+	 * Each class, interface, trait and enum of src, by its full name, with the docblock before it.
+	 *
+	 * @return \Generator<string, string>
+	 */
+	private static function docs(): \Generator {
+		foreach ( SourceCode::files() as $file ) {
+			$code = (string) file_get_contents( SourceCode::path( $file ) ); // Whole: the class's docblock is read.
+			if ( 1 !== preg_match( '/^namespace ([\w\\\\]+);/m', $code, $space ) || 1 !== preg_match( '/^(?:(?:final|abstract|readonly) )*(?:class|interface|trait|enum) (\w+)/m', $code, $type, PREG_OFFSET_CAPTURE ) ) {
+				continue;
+			}
+			$head = substr( $code, 0, (int) $type[0][1] );
+			yield $space[1] . '\\' . $type[1][0] => substr( $head, (int) strrpos( $head, '/**' ) );
+		}
+	}
+
 	public function test_each_class_the_previous_release_lacks_has_its_since(): void {
 		$shipped = (array) json_decode( (string) file_get_contents( self::ROOT . 'tests/Fixtures/previous-release/members.json' ), true );
 		self::assertGreaterThan( 100, count( $shipped ) );
 		$missing = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$code = (string) file_get_contents( (string) $file );
-			if ( 1 !== preg_match( '/^namespace ([\w\\\\]+);/m', $code, $space ) || 1 !== preg_match( '/^(?:(?:final|abstract|readonly) )*(?:class|interface|trait|enum) (\w+)/m', $code, $type, PREG_OFFSET_CAPTURE ) ) {
-				continue;
-			}
-			$name = $space[1] . '\\' . $type[1][0];
+		foreach ( self::docs() as $name => $doc ) {
 			if ( isset( $shipped[ $name ] ) ) {
 				continue;
 			}
-			$head = substr( $code, 0, (int) $type[0][1] );
-			$doc  = substr( $head, (int) strrpos( $head, '/**' ) );
 			if ( ! str_contains( $doc, '@since' ) ) {
 				$missing[] = $name;
 			}
@@ -49,14 +59,7 @@ final class ClassSinceTest extends TestCase {
 		preg_match( "/define\\( 'CBUILD_VERSION', '([^']+)' \\);/", (string) file_get_contents( self::ROOT . 'creative-skateboard-builder.php' ), $version );
 		self::assertNotEmpty( $version[1] ?? '' );
 		$older = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$code = (string) file_get_contents( (string) $file );
-			if ( 1 !== preg_match( '/^namespace ([\w\\\\]+);/m', $code, $space ) || 1 !== preg_match( '/^(?:(?:final|abstract|readonly) )*(?:class|interface|trait|enum) (\w+)/m', $code, $type, PREG_OFFSET_CAPTURE ) ) {
-				continue;
-			}
-			$name = $space[1] . '\\' . $type[1][0];
-			$head = substr( $code, 0, (int) $type[0][1] );
-			$doc  = substr( $head, (int) strrpos( $head, '/**' ) );
+		foreach ( self::docs() as $name => $doc ) {
 			if ( ! isset( $shipped[ $name ] ) && 1 === preg_match( '/@since (\S+)/', $doc, $since ) && $since[1] !== $version[1] ) {
 				$older[] = $name . ' @since ' . $since[1];
 			}

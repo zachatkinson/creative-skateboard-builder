@@ -114,7 +114,10 @@ export function nav( state: State ): Navigator {
 export function narrowed( state: State, form: HTMLFormElement ): void {
 	narrowing = true;
 	nav( state ).go( {
-		fields: [ ...fields( form ), [ 'cbuild[step]', state.view.step.slot ] ],
+		fields: [
+			...fields( form ),
+			[ state.view.step.stepName, state.view.step.slot ],
+		],
 		history: 'replace',
 		fallback: () => browser.submit( form, null ),
 	} );

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -59,13 +60,9 @@ final class PictureTest extends TestCase {
 	 * @return array{fields: array<string, array<string, mixed>>, card: array<string, mixed>}
 	 */
 	private static function form( array $document, array $slots ): array {
-		$form   = Picture::form( $document, $slots );
-		$fields = array();
-		foreach ( $form['fields'] as $field ) {
-			$fields[ (string) $field->toArray()['id'] ] = $field->toArray() + array( 'at' => $field->controlId() );
-		}
+		$form = Picture::form( $document, $slots );
 		return array(
-			'fields' => $fields,
+			'fields' => FormFields::byId( $form['fields'] ),
 			'card'   => $form['card']->toArray(),
 		);
 	}

@@ -20,7 +20,8 @@ export interface Lit extends Staging {
  * @param world    The stage's world.
  * @param camera   The stage's camera.
  * @param stage    What the lighting tells the stage, and asks of it.
- * @return `light()`, run after each frame, which lights the room once, and `close()`, which gives the lighting back.
+ * @return `light()`, run after each frame, which lights the room once, `lit()`, whether the room's light is on,
+ *         failed or none is to come, which a test waits for before it reads the view as still (TEST-2, D-3200), and `close()`, which gives the lighting back.
  */
 export function lighting(
 	needs: Pick< Needs, 'environment' | 'compile' >,
@@ -28,11 +29,12 @@ export function lighting(
 	world: World,
 	camera: PerspectiveCamera,
 	stage: Lit
-): { light: () => void; close: () => void } {
+): { light: () => void; lit: () => boolean; close: () => void } {
 	const view = windowOf( renderer.domElement );
 	let lit: { texture: Texture; dispose: () => void } | null = null;
 	let waiting = 0;
 	let idle = false;
+	let on = ! needs.environment;
 	const light = (): void => {
 		const { environment } = needs;
 		if ( 0 !== waiting || ! environment ) {
@@ -43,7 +45,8 @@ export function lighting(
 			try {
 				lit = environment( renderer ) ?? null;
 				const texture = lit?.texture ?? null;
-				const on = (): void => {
+				const lights = (): void => {
+					on = true;
 					if ( ! stage.closed() ) {
 						world.environment = texture;
 						stage.invalidate();
@@ -54,11 +57,12 @@ export function lighting(
 					world.environment = texture;
 					const compiled = needs.compile( world, camera );
 					world.environment = null;
-					compiled.then( on, on );
+					compiled.then( lights, lights );
 				} else {
-					on();
+					lights();
 				}
 			} catch ( error ) {
+				// The stage closes, and a closed view is still (D-3200).
 				stage.fail( error );
 			}
 		};
@@ -77,5 +81,5 @@ export function lighting(
 		lit?.dispose();
 		world.environment = null;
 	};
-	return { light, close };
+	return { light, lit: () => on, close };
 }

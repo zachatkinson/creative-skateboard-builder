@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Support\Quietly;
 use GdImage;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -87,25 +88,8 @@ final class GdPrintSheet {
 		if ( null === $kind ) {
 			return null;
 		}
-		$art = self::quietly( static fn(): GdImage|false => GraphicType::Png === $kind ? imagecreatefrompng( $from ) : imagecreatefromjpeg( $from ) );
+		$art = Quietly::run( static fn(): GdImage|false => GraphicType::Png === $kind ? imagecreatefrompng( $from ) : imagecreatefromjpeg( $from ) );
 		return $art instanceof GdImage ? $art : null;
-	}
-
-	/**
-	 * GD's work with PHP's handler held for it and put back after: GD raises a warning for a file it can't decode
-	 * or a path it can't write, and answers false as well, which is what the job reads.
-	 *
-	 * @template T
-	 * @param \Closure(): T $work The one call.
-	 * @return T
-	 */
-	private static function quietly( \Closure $work ): mixed {
-		set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Held for one call, and put back below.
-		try {
-			return $work();
-		} finally {
-			restore_error_handler();
-		}
 	}
 
 	/**
@@ -170,6 +154,6 @@ final class GdPrintSheet {
 	 */
 	private static function saved( GdImage $sheet, string $type, int $dpi, string $to ): bool {
 		imageresolution( $sheet, $dpi, $dpi );
-		return self::quietly( static fn(): bool => 'jpeg' === $type ? imagejpeg( $sheet, $to, self::QUALITY ) : imagepng( $sheet, $to, self::DEFLATE ) );
+		return Quietly::run( static fn(): bool => 'jpeg' === $type ? imagejpeg( $sheet, $to, self::QUALITY ) : imagepng( $sheet, $to, self::DEFLATE ) );
 	}
 }

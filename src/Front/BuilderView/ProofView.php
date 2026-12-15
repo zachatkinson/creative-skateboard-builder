@@ -10,11 +10,14 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,7 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * On the review, where the shopper's own graphic is placed on the deck (spec: Proof, rights, approval and the print
  * file (A3); D-2203): the proof, the server's own drawing of the graphic on the chosen deck with its guides as A2's
  * editor draws them, white printed or showing the wood as the shop's setting says; the days a one-off deck adds; its
- * returns notice; and the two confirmations, fields of the review's own form, which the server checks.
+ * returns notice; and the two confirmations, fields of the review's own form, which the server checks. From 1.11.0 a
+ * third where the graphic is in the soft band, `soft` true, that it may print a little soft (#323, D-3171, D-3182).
  *
  * @since 1.10.0
  */
@@ -64,6 +68,10 @@ final class ProofView {
 			'styles'     => $art['styles'],
 			'resolution' => $art['resolution'],
 			'band'       => $art['band'],
+			'soft'       => PrintBand::Soft === $placed->placed->band,
+			// From 1.11.0, why the cart will refuse it, under the shop's floor, which the review says before the add does
+			// (the pre-audit walkthrough's defect 7, D-3300): empty where it may be ordered.
+			'refused'    => $placed->placed->band->orderable() ? '' : ProofWords::refused( OrderRefusal::TooSoft ),
 			'prints'     => ProofWords::white( $settings->whitePrints() ),
 			'hasLead'    => '' !== $lead,
 			'lead'       => $lead,
@@ -85,6 +93,8 @@ final class ProofView {
 			'styles'     => ArtView::none()['styles'],
 			'resolution' => '',
 			'band'       => '',
+			'soft'       => false,
+			'refused'    => '',
 			'prints'     => '',
 			'hasLead'    => false,
 			'lead'       => '',
@@ -94,14 +104,15 @@ final class ProofView {
 	}
 
 	/**
-	 * The confirmations' field names, under the build's own `cbuild`.
+	 * The confirmations' field names, under the build's own `cbuild`: from 1.11.0 the third, for the soft band (#323).
 	 *
-	 * @return array{proof: string, rights: string}
+	 * @return array{proof: string, rights: string, soft: string}
 	 */
 	private static function fields(): array {
 		return array(
 			'proof'  => BuildLink::PARAM . '[' . GraphicLineKeys::PROOF . ']',
 			'rights' => BuildLink::PARAM . '[' . GraphicLineKeys::RIGHTS . ']',
+			'soft'   => BuildLink::PARAM . '[' . GraphicSoftKey::SOFT . ']',
 		);
 	}
 }

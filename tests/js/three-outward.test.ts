@@ -64,6 +64,12 @@ describe( 'the deck’s faces', () => {
 	it( 'point up on the top and down on the bottom', () => {
 		const up = new Vector3( 0, 0, 1 );
 		const down = new Vector3( 0, 0, -1 );
+		// Each face has triangles to look at (ALL-L5-3).
+		for ( const side of [ 'top', 'bottom' ] as const ) {
+			expect(
+				triangles( geometry( face( board, side ) ) ).length
+			).toBeGreaterThan( 0 );
+		}
 		expect(
 			inwardOf( geometry( face( board, 'top' ) ), () => up )
 		).toHaveLength( 0 );

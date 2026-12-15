@@ -10,21 +10,17 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
-use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
-use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BuildTabCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 
 /**
@@ -36,13 +32,13 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
  * `git show v<previous>:schema/<file>`. Refresh them at each release, from the tag of the release just made, so the
  * next release is held to it.
  */
-final class RollbackTest extends IntegrationTestCase {
+final class RollbackTest extends BuildTabCase {
 
 	/**
-	 * The kit documents of the release before, 1.9.0: each meta key and its schema's file in the fixtures, each taken
-	 * with `git show v1.9.0:schema/<file>` and held to it by PreviousSchemasTest, which reads the release from
+	 * The kit documents of the release before, 1.10.0: each meta key and its schema's file in the fixtures, each taken
+	 * with `git show v1.10.0:schema/<file>` and held to it by PreviousSchemasTest, which reads the release from
 	 * `tests/Fixtures/previous-release/reaches.json` (UPD-1, D-2034; UPD-7, D-2281; ALL-Q-1, D-2901).
-	 * 1.9.0's `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
+	 * 1.10.0's `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
 	 */
 	private const array PREVIOUS = array(
 		'_cbuild_slots'    => 'kit-slots.json',
@@ -53,23 +49,6 @@ final class RollbackTest extends IntegrationTestCase {
 		'_cbuild_layout'   => 'kit-layout.json',
 		'_cbuild_settings' => 'kit-settings.json',
 	);
-
-	public function set_up(): void {
-		parent::set_up();
-		require_once WC_ABSPATH . 'includes/admin/class-wc-admin-meta-boxes.php';
-		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
-	}
-
-	public function tear_down(): void {
-		unset( $_POST[ BuildTab::FIELD ], $GLOBALS['product_object'] );
-		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
-		parent::tear_down();
-	}
-
-	private function hooks(): BuildTabHooks {
-		$tab = ( new BuildTab( $this->service( KitEditor::class ), $this->service( ShopSettings::class ) ) )->withPlace( $this->service( BuilderPlace::class ) );
-		return new BuildTabHooks( static fn(): BuildTab => $tab );
-	}
 
 	/**
 	 * The name a control is sent under, found by its label as the tab draws it, so the test sends what a browser
@@ -130,7 +109,8 @@ final class RollbackTest extends IntegrationTestCase {
 	// size is sent too (D-909); from 1.8.0 the release before is 1.7.0, and the 3D view's eleven switches, each trick
 	// and each view control, are sent too (UPD-1, D-2034); from 1.9.0 the release before is 1.8.0, and Your own graphic
 	// is sent, ticked (UPD-7, D-2281); from 1.10.0 the release before is 1.9.0, and each switch here is the kit's own,
-	// so no list of those that follow the shop is stored. The test after this one sends Shop default (ALL-Q-1, D-2901).
+	// so no list of those that follow the shop is stored; from 1.11.0 the release before is 1.10.0. The test after this
+	// one sends Shop default (ALL-Q-1, D-2901).
 	public function test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit  = KitFactory::kit();
@@ -327,11 +307,11 @@ final class RollbackTest extends IntegrationTestCase {
 		}
 	}
 
-	// The release audit's UPD-7 (D-2281), carried to 1.10.0 (ALL-Q-1, D-2901): the shop's settings as this release
-	// writes them, every one of its settings at its most or at a choice that is not the default, still pass the
-	// release before's `cbuild_settings` schema, so 1.9.0's settings page reads and saves them. Each is saved through
+	// The release audit's UPD-7 (D-2281), carried to 1.10.0 (ALL-Q-1, D-2901) and 1.11.0: the shop's settings as this
+	// release writes them, every one of its settings at its most or at a choice that is not the default, still pass the
+	// release before's `cbuild_settings` schema, so 1.10.0's settings page reads and saves them. Each is saved through
 	// its own port, as the settings page saves it: the uploads' ranges (1.9.0's seven and 1.10.0's free space to keep),
-	// the print settings (1.10.0's six) and the kit switches' defaults (1.10.0's twelve).
+	// the print settings (1.11.0's seven, the floor among them) and the kit switches' defaults (1.10.0's twelve).
 	public function test_the_shops_settings_with_every_setting_of_this_release_pass_the_schema_of_the_release_before(): void {
 		$uploads = array();
 		foreach ( GraphicSettings::RANGES as $key => [ , $most ] ) {

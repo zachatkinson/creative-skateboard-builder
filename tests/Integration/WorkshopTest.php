@@ -16,8 +16,8 @@ use CreativeBranding\SkateboardBuilder\Order\TicketPage;
 use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use WC_Order;
-use WC_Order_Item_Product;
 use WP_Post;
 
 /**
@@ -29,39 +29,25 @@ use WP_Post;
  */
 final class WorkshopTest extends CartTestCase {
 
+	use ChequeCheckout;
+
 	public function set_up(): void {
 		parent::set_up();
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
 		$this->service( WorkshopHooks::class )->register();
-		update_option( 'woocommerce_ship_to_countries', 'disabled' );
-		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
-		WC()->payment_gateways()->init();
-		$trucks = wc_get_product( $this->parts['trucks'] );
-		$trucks->set_sku( 'TRK-149' );
-		$trucks->save();
+		$this->takeCheques();
 	}
 
 	public function tear_down(): void {
 		global $wp_meta_boxes;
 		$wp_meta_boxes = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WordPress's own, emptied between tests.
 		unset( $_GET['orders'], $_GET['more'], $_GET['_wpnonce'] );
-		delete_option( 'woocommerce_ship_to_countries' );
-		delete_option( 'woocommerce_cheque_settings' );
-		WC()->payment_gateways()->init();
+		$this->stopCheques();
 		wp_dequeue_style( BuildBox::STYLE );
 		wp_deregister_style( BuildBox::STYLE );
 		wp_deregister_style( TicketPage::HANDLE );
 		wp_deregister_script( TicketPage::HANDLE );
 		parent::tear_down();
-	}
-
-	/**
-	 * Sign in as a user with a role.
-	 *
-	 * @param string $role The role.
-	 */
-	private function as( string $role ): void {
-		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => $role ) ) );
 	}
 
 	/**
@@ -71,17 +57,7 @@ final class WorkshopTest extends CartTestCase {
 	 * @param int  $quantity How many boards.
 	 */
 	private function ordered( bool $assembly = true, int $quantity = 1 ): WC_Order {
-		$response = $this->store(
-			array(
-				'id'       => $this->kit,
-				'quantity' => $quantity,
-				'cbuild'   => array(
-					'picks'    => $this->picks(),
-					'assembly' => $assembly,
-				),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->addBuild( array( 'assembly' => $assembly ), $quantity );
 		$id = WC()->checkout()->create_order(
 			array(
 				'billing_first_name' => 'Sam',
@@ -171,34 +147,19 @@ final class WorkshopTest extends CartTestCase {
 		return $page;
 	}
 
-	/**
-	 * A part's line on the order.
-	 *
-	 * @param WC_Order $order The order.
-	 * @param string   $slot  The part's slot.
-	 */
-	private static function line( WC_Order $order, string $slot ): WC_Order_Item_Product {
-		foreach ( $order->get_items() as $item ) {
-			if ( $item instanceof WC_Order_Item_Product && $slot === $item->get_meta( Options::ORDER_SLOT ) ) {
-				return $item;
-			}
-		}
-		self::fail( 'No ' . $slot . ' line on the order.' );
-	}
-
 	public function test_the_build_box_is_on_an_order_with_a_build_for_who_can_edit_orders(): void {
 		$order = $this->ordered();
 
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertFalse( self::added( $order ), 'not for who cannot edit orders' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertTrue( self::added( $order ) );
 		self::assertTrue( wp_style_is( BuildBox::STYLE, 'enqueued' ) );
 	}
 
 	public function test_the_build_box_is_not_on_an_order_with_no_build_or_on_another_screen(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$plain = wc_create_order();
 		$plain->add_product( wc_get_product( $this->parts['deck'] ), 1 );
 		$plain->save();
@@ -223,7 +184,7 @@ final class WorkshopTest extends CartTestCase {
 	}
 
 	public function test_the_build_box_lists_each_slot_as_sold_with_the_picture_the_refund_help_and_the_ticket(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->drawnDeck();
 		$order = $this->ordered();
 		$box   = self::box( $order );
@@ -247,7 +208,7 @@ final class WorkshopTest extends CartTestCase {
 	 * as if something had been thrown away.
 	 */
 	public function test_a_part_sold_with_no_specs_says_so(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$order = $this->ordered();
 		foreach ( $order->get_items() as $item ) {
 			$snapshot = $item->get_meta( Options::ORDER_SNAPSHOT );
@@ -266,7 +227,7 @@ final class WorkshopTest extends CartTestCase {
 	}
 
 	public function test_a_build_the_shop_does_not_assemble_has_no_refund_help(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$box = self::box( $this->ordered( false ) );
 
 		self::assertStringContainsString( '1 board, not assembled. The parts ship as they are.', $box );
@@ -274,10 +235,10 @@ final class WorkshopTest extends CartTestCase {
 	}
 
 	public function test_the_build_box_says_where_the_lines_no_longer_match_the_build(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$order = $this->ordered();
-		$order->remove_item( self::line( $order, 'grip' )->get_id() );
-		$wheels = self::line( $order, 'wheels' );
+		$order->remove_item( self::orderLine( $order, 'grip' )->get_id() );
+		$wheels = self::orderLine( $order, 'wheels' );
 		$wheels->set_quantity( 2 );
 		$wheels->save();
 		$order->save();
@@ -293,9 +254,9 @@ final class WorkshopTest extends CartTestCase {
 	}
 
 	public function test_a_line_copied_without_its_keys_is_said(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$order = $this->ordered();
-		$order->remove_item( self::line( $order, 'deck' )->get_id() );
+		$order->remove_item( self::orderLine( $order, 'deck' )->get_id() );
 		$order->add_product( wc_get_product( $this->parts['deck'] ), 1 );
 		$order->save();
 		$order = wc_get_order( $order->get_id() );
@@ -305,7 +266,7 @@ final class WorkshopTest extends CartTestCase {
 	}
 
 	public function test_the_ticket_prints_the_order_the_customer_the_parts_the_note_and_a_tick_box_per_step(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$this->drawnDeck();
 		$order = $this->ordered( true, 2 );
 		$page  = self::tickets( array( $order->get_id() ) );
@@ -327,8 +288,26 @@ final class WorkshopTest extends CartTestCase {
 		self::assertStringContainsString( 'window.print()', $page );
 	}
 
+	// The 1.11.0 audit's ALL-L4-14: the shopper's note is their own text, printed as text, its lines kept and nothing
+	// else of it read as markup.
+	public function test_the_tickets_note_prints_markup_as_text_and_keeps_its_lines(): void {
+		$this->signedInAs( 'shop_manager' );
+		$order = $this->ordered();
+		// Markup WordPress keeps in a post's excerpt, where orders are posts (HPOS off): a script it takes out on save.
+		$order->set_customer_note( "Tight <b>trucks</b>\nNo <i>wax</i>" );
+		$order->save();
+		$page = self::tickets( array( $order->get_id() ) );
+		// The line's break as wp_kses() writes it: WordPress 7.2's kses, on the HTML API, writes `<br>`; 7.0's and 7.1's
+		// keep nl2br()'s `<br />` (wp-includes/kses.php:1443-1451 in 7.0; D-3472, D-3529). Each is held to its own.
+		global $wp_version;
+		$break = version_compare( $wp_version, '7.2-alpha', '>=' ) ? '<br>' : '<br />';
+		self::assertStringContainsString( 'Tight &lt;b&gt;trucks&lt;/b&gt;' . $break . "\n" . 'No &lt;i&gt;wax&lt;/i&gt;', $page );
+		self::assertStringNotContainsString( '<b>trucks</b>', $page );
+		self::assertStringNotContainsString( '<i>wax</i>', $page );
+	}
+
 	public function test_the_ticket_filters_change_its_specs_and_steps(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$order = $this->ordered();
 		$specs = static fn( array $keys, string $slot ): array => 'deck' === $slot ? array( 'deck_length' ) : $keys;
 		$steps = static fn( array $listed ): array => array( ...$listed, 'Wax the <b>rails</b>.' );
@@ -345,7 +324,7 @@ final class WorkshopTest extends CartTestCase {
 	public function test_the_ticket_needs_the_capability_and_its_nonce(): void {
 		$order = $this->ordered();
 
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		try {
 			self::tickets( array( $order->get_id() ) );
 			self::fail( 'The ticket printed for who cannot edit orders.' );
@@ -353,7 +332,7 @@ final class WorkshopTest extends CartTestCase {
 			self::assertStringContainsString( 'not allowed', $stopped->getMessage() );
 		}
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		try {
 			self::tickets( array( $order->get_id() ), false );
 			self::fail( 'The ticket printed without its nonce.' );
@@ -370,7 +349,7 @@ final class WorkshopTest extends CartTestCase {
 		$order = $this->ordered();
 		add_role( 'cbuild_order_clerk', 'Order clerk', array( 'read' => true, 'edit_shop_orders' => true ) );
 		try {
-			$this->as( 'cbuild_order_clerk' );
+			$this->signedInAs( 'cbuild_order_clerk' );
 			self::assertTrue( current_user_can( 'edit_shop_orders' ) );
 			self::assertFalse( current_user_can( get_post_type_object( 'shop_order' )->cap->edit_post, $order->get_id() ), 'WooCommerce would not open it for them' );
 			$page = self::tickets( array( $order->get_id() ) );
@@ -383,7 +362,7 @@ final class WorkshopTest extends CartTestCase {
 	}
 
 	public function test_the_ticket_says_which_orders_have_no_build_and_prints_the_rest(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$order = $this->ordered();
 		$plain = wc_create_order();
 		$plain->save();
@@ -396,7 +375,7 @@ final class WorkshopTest extends CartTestCase {
 
 	public function test_the_orders_lists_offer_the_bulk_print_and_send_the_picked_orders_to_the_ticket(): void {
 		$order = $this->ordered();
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		foreach ( array( 'woocommerce_page_wc-orders', 'admin_page_wc-orders', 'edit-shop_order' ) as $screen ) {
 			$actions = apply_filters( "bulk_actions-{$screen}", array( 'trash' => 'Move to Trash' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound,WordPress.NamingConventions.ValidHookName.UseUnderscores -- WordPress's own.
 			self::assertSame( 'Print assembly tickets', $actions[ TicketPage::ACTION ] ?? '', $screen );
@@ -413,13 +392,13 @@ final class WorkshopTest extends CartTestCase {
 			self::assertSame( 'https://shop.test/list', $other, 'another bulk action is left alone' );
 		}
 
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertArrayNotHasKey( TicketPage::ACTION, apply_filters( 'bulk_actions-edit-shop_order', array() ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WordPress.NamingConventions.ValidHookName.UseUnderscores -- WordPress's own.
 		self::assertSame( 'https://shop.test/list', apply_filters( 'handle_bulk_actions-edit-shop_order', 'https://shop.test/list', TicketPage::ACTION, array( $order->get_id() ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WordPress.NamingConventions.ValidHookName.UseUnderscores -- WordPress's own.
 	}
 
 	public function test_the_bulk_print_sends_the_first_hundred_and_says_how_many_more(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$sent = apply_filters( 'handle_bulk_actions-edit-shop_order', '', TicketPage::ACTION, range( 1, 102 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WordPress.NamingConventions.ValidHookName.UseUnderscores -- WordPress's own.
 		self::assertIsString( $sent );
 		parse_str( (string) wp_parse_url( $sent, PHP_URL_QUERY ), $query );
@@ -429,7 +408,7 @@ final class WorkshopTest extends CartTestCase {
 	}
 
 	public function test_the_assembly_column_is_on_both_lists_and_counts_the_boards_to_assemble(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$assembled = $this->ordered( true, 2 );
 		$loose     = $this->ordered( false );
 		$plain     = wc_create_order();
@@ -456,7 +435,7 @@ final class WorkshopTest extends CartTestCase {
 		self::assertSame( 'Not assembled', $cell( 'manage_shop_order_posts_custom_column', $loose->get_id() ) );
 		self::assertSame( '', $cell( 'manage_shop_order_posts_custom_column', $plain->get_id() ) );
 
-		$this->as( 'customer' );
+		$this->signedInAs( 'customer' );
 		self::assertArrayNotHasKey( OrdersList::COLUMN, apply_filters( 'manage_edit-shop_order_columns', $columns ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own.
 		self::assertSame( '', $cell( 'manage_shop_order_posts_custom_column', $assembled->get_id() ) );
 	}

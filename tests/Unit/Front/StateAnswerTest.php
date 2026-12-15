@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
@@ -27,14 +28,11 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SwapsOffer;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
-use CreativeBranding\SkateboardBuilder\Port\TextFolding;
 use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
-use CreativeBranding\SkateboardBuilder\Service\StepShelf;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeRanking;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
@@ -60,16 +58,9 @@ final class StateAnswerTest extends TestCase {
 
 	private const int KIT = 77;
 
-	private const array STREET = array(
-		SlotKey::DECK     => 101,
-		SlotKey::TRUCKS   => 139,
-		SlotKey::WHEELS   => 301,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
+	private const array STREET = Shop::STREET;
 
-	private const array PARK = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 302 ) + self::STREET;
+	private const array PARK = Shop::COMPLETE;
 
 	/**
 	 * Picks as the answer lists them.
@@ -88,14 +79,6 @@ final class StateAnswerTest extends TestCase {
 	/**
 	 * A complete of the shop's parts that fits: an 8.5 deck on 149s with 54 mm wheels.
 	 */
-	private const array COMPLETE = array(
-		SlotKey::DECK     => 103,
-		SlotKey::TRUCKS   => 149,
-		SlotKey::WHEELS   => 302,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
 
 	private InMemoryKits $kits;
 
@@ -105,21 +88,21 @@ final class StateAnswerTest extends TestCase {
 
 	private InMemoryPartCards $cards;
 
-	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_filters'] );
-	}
-
 	private FakeMoney $money;
 
 	protected function setUp(): void {
-		$this->money = new FakeMoney();
+		$this->money      = new FakeMoney();
 		$this->layers     = new InMemoryLayerImages();
 		$this->renditions = new InMemoryLayerRenditions();
-		$this->kits     = new InMemoryKits();
-		$this->settings = new InMemoryShopSettings();
-		$this->logger   = new FakeLogger();
-		$this->cards    = new InMemoryPartCards();
+		$this->kits       = new InMemoryKits();
+		$this->settings   = new InMemoryShopSettings();
+		$this->logger     = new FakeLogger();
+		$this->cards      = new InMemoryPartCards();
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
+	}
+
+	protected function tearDown(): void {
+		unset( $GLOBALS['cbuild_test_filters'] );
 	}
 
 	/**
@@ -130,12 +113,24 @@ final class StateAnswerTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function answer( array $picks = array(), ?string $step = null, ?array $previous = null, ?bool $assembly = null, ?BuildLink $link = null, bool $artwork = true ): array {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, $previous, $step, $assembly );
+		$state = ( Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money ) )->of( self::KIT, $picks, $previous, $step, $assembly );
 		self::assertNotNull( $state );
 		$answer = new StateAnswer( $this->cards, $this->money, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
 		$drawn = $answer->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) );
 		// Without artwork, the answer withArtwork() was called on, as 0.6.0's container's is: a copy took the artwork.
 		return ( $artwork ? $drawn : $answer )->of( $state, $link );
+	}
+
+	/**
+	 * The wheels' shelf, the 8.5 deck and 149 trucks picked, with these looks, and its cards by key.
+	 *
+	 * @param array<int, LookFact> $looks Looks by part, beside the usual.
+	 * @return array{array<string, mixed>, array<mixed>}
+	 */
+	private function wheelLooks( array $looks ): array {
+		$shelf = $this->shelf( array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149 ), SlotKey::WHEELS, null, $looks );
+		self::assertNotNull( $shelf );
+		return array( $shelf, array_column( $shelf['looks'], null, 'key' ) );
 	}
 
 	/**
@@ -146,23 +141,18 @@ final class StateAnswerTest extends TestCase {
 	 * @return array<string, mixed>|null
 	 */
 	private function shelf( array $picks = array(), ?string $step = null, ?BuildLink $link = null, array $looks = array(), ?ShelfQuery $query = null ): ?array {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		$facts = new InMemoryPartLooks();
 		foreach ( Shop::parts() as $parts ) {
 			foreach ( $parts as $part ) {
-				$facts->facts[ $part->id ] = $looks[ $part->id ] ?? new LookFact( $part->id, $part->id, 0, 'Part ' . $part->id, array(), array(), false, 0, 0 );
+				$facts->facts[ $part->id ] = $looks[ $part->id ] ?? InMemoryPartLooks::plain( $part );
 			}
 		}
 		// A part of the test's own, beside the usual.
 		$facts->facts += $looks;
-		$folding = new class() implements TextFolding {
-			public function fold( string $text ): string {
-				return strtolower( $text );
-			}
-		};
-		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
-			->withShelf( new StepShelf( $facts, $this->cards, new FakeRanking(), $folding, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )
+		$answer = ( Answers::state( $this->kits, $this->cards ) )
+			->withShelf( Answers::shelf( $facts, $this->cards, $this->settings ) )
 			->of( $state, $link, $query );
 		self::assertArrayHasKey( 'shelf', $answer );
 		$shelf = $answer['shelf'];
@@ -205,10 +195,10 @@ final class StateAnswerTest extends TestCase {
 	 * times nothing, as an earlier release's container builds it (#125, D-365).
 	 */
 	public function test_with_phases_times_a_copy_and_leaves_the_answer_it_was_called_on_untimed(): void {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
+		$state = ( Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
 		self::assertNotNull( $state );
 		$phases = new Phases( new FakeClock() );
-		$plain  = new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
+		$plain  = Answers::state( $this->kits, $this->cards );
 		$timed  = $plain->withPhases( $phases );
 		$plain->of( $state );
 		self::assertSame( array(), $phases->took(), 'the answer withPhases() was called on times nothing' );
@@ -448,9 +438,9 @@ final class StateAnswerTest extends TestCase {
 		);
 		$this->cards->photos[81] = $photo;
 		$asked                   = array();
-		$state                   = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, null, null );
+		$state                   = ( Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money ) )->of( self::KIT, array(), null, null, null );
 		self::assertNotNull( $state );
-		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
+		$answer = ( Answers::state( $this->kits, $this->cards ) )
 			->withPictures(
 				static function ( int $kit, array $picks ) use ( &$asked ): ?string {
 					$asked[] = $picks;
@@ -487,7 +477,7 @@ final class StateAnswerTest extends TestCase {
 		$this->cards->layered = array();
 
 		$asked = array();
-		$on    = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array( SlotKey::DECK => 101 ), null, null, null );
+		$on    = ( Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money ) )->of( self::KIT, array( SlotKey::DECK => 101 ), null, null, null );
 		self::assertNotNull( $on );
 		$answer->of( $on );
 		self::assertSame( array(), $asked, 'a build begun shows no presets, and asks for none' );
@@ -591,7 +581,8 @@ final class StateAnswerTest extends TestCase {
 		self::assertCount( 7, array_filter( $asked, static fn( array $call ): bool => 'cbuild_slot_label' === $call[0] ), 'Each label is asked for once.' );
 	}
 
-	// The order's snapshot and the delivery line ask for the owner's words the same way (milestone 5).
+	// The forwarder kept for a caller of an earlier release: Words\OwnerWords says the owner's words, and no code of
+	// this release asks StateAnswer for them (StateAnswerForwardersTest; the 1.11.0 release audit's ALL-K4-9).
 	public function test_a_kits_text_may_be_asked_for_by_itself(): void {
 		self::assertSame( 'Ships in a week', StateAnswer::text( 'Ships in a week', 'lead_time', 77 ) );
 		$GLOBALS['cbuild_test_filters']['cbuild_kit_text'] = static fn( string $text, string $field, int $kit, string $of ): string => "{$text}|{$field}|{$kit}|{$of}";
@@ -691,11 +682,11 @@ final class StateAnswerTest extends TestCase {
 
 	public function test_the_estimate_is_the_board_with_each_recommendation_and_is_gone_once_every_slot_is_picked(): void {
 		self::assertNull( $this->answer()['total']['estimate'], 'nothing to recommend before the deck' );
-		self::assertNull( $this->answer( self::COMPLETE )['total']['estimate'], 'everything picked: the total is the whole board' );
+		self::assertNull( $this->answer( Shop::COMPLETE )['total']['estimate'], 'everything picked: the total is the whole board' );
 
 		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10' ) );
 		$deck                  = $this->answer( array( SlotKey::DECK => 103 ), null, null, true );
-		$whole                 = $this->answer( self::COMPLETE, null, null, true );
+		$whole                 = $this->answer( Shop::COMPLETE, null, null, true );
 		self::assertSame( $whole['total']['total'], $deck['total']['estimate'], 'with the fee and the discount, as the total' );
 		self::assertSame( self::money( 17970, '$179.70' ), $deck['total']['estimate'] );
 	}
@@ -829,7 +820,7 @@ final class StateAnswerTest extends TestCase {
 
 	public function test_the_total_carries_the_fee_and_the_build_discount_as_amounts_and_as_the_shop_writes_them(): void {
 		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10' ) );
-		$answer                = $this->answer( self::COMPLETE, null, null, true );
+		$answer                = $this->answer( Shop::COMPLETE, null, null, true );
 
 		self::assertTrue( $answer['total']['assembly'] );
 		self::assertSame( self::money( 1500, '$15.00' ), $answer['total']['fee'] );
@@ -931,7 +922,7 @@ final class StateAnswerTest extends TestCase {
 
 	public function test_a_part_whose_product_has_gone_keeps_its_place_with_no_card_and_no_name(): void {
 		$this->cards->missing = array( 103, 149 );
-		$now                  = self::COMPLETE;
+		$now                  = Shop::COMPLETE;
 		$answer               = $this->answer( $now, SlotKey::DECK );
 
 		self::assertNull( $answer['options'][2]['card'] );
@@ -1068,7 +1059,8 @@ final class StateAnswerTest extends TestCase {
 		);
 	}
 
-	// D-200: the share card names a part's size as the answer does, from outside it.
+	// D-200's forwarder, kept for a caller of an earlier release: StateAnswer\SizeWords names the size, and no code of
+	// this release asks StateAnswer for it (StateAnswerForwardersTest; the 1.11.0 release audit's ALL-K4-9).
 	public function test_a_parts_size_is_read_the_same_from_outside_the_answer(): void {
 		self::assertSame(
 			array(
@@ -1262,7 +1254,7 @@ final class StateAnswerTest extends TestCase {
 			$blank['picture']
 		);
 
-		$answer = $this->answer( self::COMPLETE, SlotKey::WHEELS );
+		$answer = $this->answer( Shop::COMPLETE, SlotKey::WHEELS );
 		self::assertSame(
 			array(
 				'slot'  => SlotKey::DECK,
@@ -1332,20 +1324,15 @@ final class StateAnswerTest extends TestCase {
 			13 => new ImageFacts( 'image/png', 432, 1626, true ),
 			14 => new ImageFacts( 'image/png', 432, 1626, true ),
 		);
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, SlotKey::DECK );
+		$state = ( Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money ) )->of( self::KIT, array(), null, SlotKey::DECK );
 		self::assertNotNull( $state );
 		$facts = new InMemoryPartLooks();
 		foreach ( $parts[ SlotKey::DECK ] as $part ) {
-			$facts->facts[ $part->id ] = new LookFact( $part->id, $part->id, 0, 'Part ' . $part->id, array(), array(), false, 0, 0 );
+			$facts->facts[ $part->id ] = InMemoryPartLooks::plain( $part );
 		}
-		$folding = new class() implements TextFolding {
-			public function fold( string $text ): string {
-				return strtolower( $text );
-			}
-		};
-		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
+		$answer = ( Answers::state( $this->kits, $this->cards ) )
 			->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) )
-			->withShelf( new StepShelf( $facts, $this->cards, new FakeRanking(), $folding, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) );
+			->withShelf( Answers::shelf( $facts, $this->cards, $this->settings ) );
 		$link   = BuildLink::read(
 			array(
 				'step'   => 'deck',
@@ -1409,7 +1396,7 @@ final class StateAnswerTest extends TestCase {
 			71 => new ImageFacts( 'image/png', 51, 1626, true ),
 			61 => new ImageFacts( 'image/png', 40, 40, true ),
 		);
-		$picture = $this->answer( self::COMPLETE, SlotKey::GRIP )['picture'];
+		$picture = $this->answer( Shop::COMPLETE, SlotKey::GRIP )['picture'];
 
 		self::assertSame( array( SlotKey::DECK ), array_column( $picture['layers'], 'slot' ), 'underneath, the deck alone has a layer image: no grip strip' );
 		self::assertSame( array( SlotKey::DECK, SlotKey::GRIP, ...array_fill( 0, 8, SlotKey::HARDWARE ) ), array_column( $picture['top'], 'slot' ), 'the wheels have no layer image; the trucks are never on the top' );
@@ -1426,7 +1413,7 @@ final class StateAnswerTest extends TestCase {
 	public function test_a_deck_with_no_layer_image_has_no_top_whatever_the_grip_has(): void {
 		$this->layers->attachments = array( 701 => 71 );
 		$this->layers->images      = array( 71 => new ImageFacts( 'image/png', 51, 1626, true ) );
-		$picture                   = $this->answer( self::COMPLETE, SlotKey::GRIP )['picture'];
+		$picture                   = $this->answer( Shop::COMPLETE, SlotKey::GRIP )['picture'];
 
 		self::assertSame( array(), $picture['top'], 'the deck\'s image is the top\'s shape' );
 		self::assertSame( array(), array_filter( array_column( $picture['items'], 'drawn' ) ), 'so the grip keeps its labelled photo' );
@@ -1434,7 +1421,7 @@ final class StateAnswerTest extends TestCase {
 
 	public function test_a_part_whose_product_has_gone_is_in_the_box_with_no_name_and_out_of_the_sentence(): void {
 		$this->cards->missing = array( 103 );
-		$answer               = $this->answer( self::COMPLETE, SlotKey::DECK );
+		$answer               = $this->answer( Shop::COMPLETE, SlotKey::DECK );
 		self::assertSame( '', $answer['picture']['items'][0]['name'] );
 		self::assertNull( $answer['picture']['items'][0]['image'] );
 		self::assertStringStartsWith( 'The build so far: Trucks: Part 149', $answer['picture']['description'] );
@@ -1478,7 +1465,7 @@ final class StateAnswerTest extends TestCase {
 		// Bolts sold in fours, so a build of eight takes two.
 		$parts                       = Shop::parts();
 		$parts[ SlotKey::HARDWARE ][0] = Shop::priced( Parts::of( array( 'bolt_length' => '1', 'set_size' => 4 ), 601 ), 200 );
-		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'lead_days' => '2-4' ) ), $parts );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'lead_days' => '2-4' ) ), $parts );
 		$seen                           = array();
 		$GLOBALS['cbuild_test_filters'] = array(
 			'cbuild_arrival_estimate' => static function ( string $said, array $context ) use ( &$seen ): string {
@@ -1490,20 +1477,20 @@ final class StateAnswerTest extends TestCase {
 				return '';
 			},
 		);
-		$this->answer( self::COMPLETE, null, null, true );
+		$this->answer( Shop::COMPLETE, null, null, true );
 		self::assertSame( $seen['arrival'], $seen['line'], 'the same for both' );
 		self::assertSame( '2-4', $seen['line']['lead_days'] );
-		self::assertSame( self::COMPLETE, $seen['line']['parts'] );
-		self::assertSame( array_keys( self::COMPLETE ), array_keys( $seen['line']['quantities'] ), 'the risers left empty are in neither' );
+		self::assertSame( Shop::COMPLETE, $seen['line']['parts'] );
+		self::assertSame( array_keys( Shop::COMPLETE ), array_keys( $seen['line']['quantities'] ), 'the risers left empty are in neither' );
 		self::assertSame( 2, $seen['line']['quantities'][ SlotKey::HARDWARE ], 'two packs of four bolts' );
 		self::assertSame( 1, $seen['line']['quantities'][ SlotKey::TRUCKS ], 'one pair of trucks' );
 		self::assertSame( array( 'kit', 'assembly', 'lead_time', 'total', 'decimals', 'lead_days', 'parts', 'quantities', 'replace', 'graphic_lead_days' ), array_keys( $seen['line'] ), 'added after 1.1.0\'s keys, 1.4.0\'s after 1.2.0\'s, and 1.10.0\'s last' );
 		self::assertSame( 0, $seen['line']['graphic_lead_days'], 'an answer with nothing that knows a graphic\'s days, as an earlier release\'s container makes' );
 		self::assertSame( '', $seen['line']['replace'], 'no Edit build, and a Delivery with no cart' );
 
-		$this->answer( self::COMPLETE, null, null, false );
+		$this->answer( Shop::COMPLETE, null, null, false );
 		self::assertSame( '', $seen['line']['lead_days'], 'a build the shop does not assemble has none' );
-		self::assertSame( self::COMPLETE, $seen['line']['parts'], 'and the same parts' );
+		self::assertSame( Shop::COMPLETE, $seen['line']['parts'], 'and the same parts' );
 	}
 
 	public function test_other_plugins_lines_under_the_total_are_plain_text_and_six_at_most(): void {
@@ -1557,9 +1544,7 @@ final class StateAnswerTest extends TestCase {
 			301 => new LookFact( 30, 5, 0, 'Retna', array( 'pa_colour' => array( 'mint' ) ), array( 'pa_colour' => array( 'mint' => 'Mint' ) ), false, 0, 0 ),
 			302 => new LookFact( 30, 5, 0, 'Retna', array( 'pa_colour' => array( 'black' ) ), array( 'pa_colour' => array( 'black' => 'Black' ) ), false, 0, 0 ),
 		);
-		$shelf = $this->shelf( array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149 ), SlotKey::WHEELS, null, $looks );
-		self::assertNotNull( $shelf );
-		$cards = array_column( $shelf['looks'], null, 'key' );
+		list( $shelf, $cards ) = $this->wheelLooks( $looks );
 		self::assertArrayHasKey( '30:5:0', $cards, 'two wheels on one photo, one card' );
 		$card = $cards['30:5:0'];
 		self::assertSame( 30, $card['product'] );
@@ -1611,9 +1596,7 @@ final class StateAnswerTest extends TestCase {
 			302 => new LookFact( 30, 6, 0, 'Conical', array( 'pa_colour' => array( 'black' ) ), $colour( 'black', 'Black' ), false, 0, 0 ),
 			303 => new LookFact( 40, 7, 0, 'Classic', array( 'pa_colour' => array( 'red' ) ), $colour( 'red', 'Red' ), false, 0, 0 ),
 		);
-		$shelf = $this->shelf( array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149 ), SlotKey::WHEELS, null, $looks );
-		self::assertNotNull( $shelf );
-		$cards = array_column( $shelf['looks'], null, 'key' );
+		list( $shelf, $cards ) = $this->wheelLooks( $looks );
 		ksort( $cards );
 		self::assertSame(
 			array(
@@ -1658,7 +1641,7 @@ final class StateAnswerTest extends TestCase {
 		self::assertSame( array( 'part', 'price-desc' ), array( $listed['query'] ?? null, $listed['sort'] ?? null ) );
 		$query = $this->shelf( array(), SlotKey::DECK, BuildLink::read( array( '_width' => '8.25in' ) ), array(), new ShelfQuery( '8.5in' ) );
 		self::assertSame( array( 103 ), array_column( array_column( $query['looks'] ?? array(), 'part' ), 'id' ), 'arguments sent beside the link are the route\'s own, and come first' );
-		self::assertNull( $this->shelf( self::COMPLETE, 'review' ) );
+		self::assertNull( $this->shelf( Shop::COMPLETE, 'review' ) );
 	}
 
 	public function test_a_page_follows_the_links_count_and_a_page_from_the_route_starts_where_asked(): void {
@@ -1679,7 +1662,7 @@ final class StateAnswerTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function swapping( array $picks, string $step, array $ranks = array() ): array {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, $step, null );
+		$state = ( Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money ) )->of( self::KIT, $picks, null, $step, null );
 		self::assertNotNull( $state );
 		$ranked = new class( $ranks ) implements PartRanks {
 			/**
@@ -1700,7 +1683,7 @@ final class StateAnswerTest extends TestCase {
 				return array_intersect_key( $this->ranks, array_flip( $ids ) );
 			}
 		};
-		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranked, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) );
+		$answer = ( Answers::state( $this->kits, $this->cards ) )->withSwaps( new BuildSwaps( $ranked, new ShopFit() ) );
 		$of     = $answer->of( $state, null );
 		$of['asked'] = $ranked->asked;
 		return $of;
@@ -1708,14 +1691,14 @@ final class StateAnswerTest extends TestCase {
 
 	public function test_the_review_offers_the_board_for_less_then_each_slots_swaps_each_with_the_totals_change(): void {
 		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10' ) );
-		$review                = $this->swapping( self::COMPLETE, State::REVIEW );
+		$review                = $this->swapping( Shop::COMPLETE, State::REVIEW );
 		$kinds                 = array_map( static fn( array $swap ): string => $swap['kind'] . ' ' . implode( ',', array_column( $swap['parts'], 'part', 'slot' ) ), $review['swaps'] );
 		self::assertSame( array( 'board 301', 'less 301', 'better 602' ), $kinds, 'the board for less, then each slot in step order: the trucks and wheels for 8.5 have nothing better that fits' );
 		self::assertSame( array( SlotKey::WHEELS ), array_column( $review['swaps'][0]['parts'], 'slot' ) );
 		self::assertSame( 302, $review['swaps'][1]['parts'][0]['was'] );
 		self::assertSame( 'Part 301', $review['swaps'][1]['parts'][0]['name'], 'named by its card' );
 		foreach ( $review['swaps'] as $swap ) {
-			$after = self::COMPLETE;
+			$after = Shop::COMPLETE;
 			foreach ( $swap['parts'] as $part ) {
 				$after[ $part['slot'] ] = $part['part'];
 			}
@@ -1727,20 +1710,20 @@ final class StateAnswerTest extends TestCase {
 	}
 
 	public function test_a_step_asks_for_the_ranks_of_its_own_slots_parts_alone_and_a_step_with_no_pick_asks_nothing(): void {
-		$wheels = $this->swapping( self::COMPLETE, SlotKey::WHEELS, array( 302 => 1, 303 => 5, 301 => 2 ) );
+		$wheels = $this->swapping( Shop::COMPLETE, SlotKey::WHEELS, array( 302 => 1, 303 => 5, 301 => 2 ) );
 		self::assertSame( array( 'better 301' ), array_map( static fn( array $swap ): string => $swap['kind'] . ' ' . $swap['parts'][0]['part'], $wheels['swaps'] ), 'ranked above the pick and fitting: the 58s need risers' );
 		self::assertCount( 1, $wheels['asked'] );
 		sort( $wheels['asked'][0] );
 		self::assertSame( array( 301, 302, 303 ), $wheels['asked'][0] );
 
-		$open = self::COMPLETE;
+		$open = Shop::COMPLETE;
 		unset( $open[ SlotKey::WHEELS ] );
-		foreach ( array( $this->swapping( $open, SlotKey::WHEELS ), $this->swapping( self::COMPLETE, SlotKey::DECK ) ) as $none ) {
+		foreach ( array( $this->swapping( $open, SlotKey::WHEELS ), $this->swapping( Shop::COMPLETE, SlotKey::DECK ) ) as $none ) {
 			self::assertSame( array(), $none['swaps'] );
 			self::assertSame( array(), $none['asked'], 'nothing looked up' );
 		}
-		self::assertSame( array(), $this->answer( self::COMPLETE, State::REVIEW )['swaps'], 'none without the swaps' );
-		$review = $this->answer( self::COMPLETE, State::REVIEW );
+		self::assertSame( array(), $this->answer( Shop::COMPLETE, State::REVIEW )['swaps'], 'none without the swaps' );
+		$review = $this->answer( Shop::COMPLETE, State::REVIEW );
 		self::assertSame( array( '', 0 ), array( $review['dearest'], $review['step_parts'] ), 'the review lists no part, so keeps no room (D-2781)' );
 	}
 
@@ -1751,7 +1734,7 @@ final class StateAnswerTest extends TestCase {
 			SlotKey::WHEELS   => 303,
 			SlotKey::RISERS   => 402,
 			SlotKey::HARDWARE => 602,
-		) + self::COMPLETE;
+		) + Shop::COMPLETE;
 		$review = $this->swapping( $picks, State::REVIEW );
 		self::assertSame( 'board', $review['swaps'][0]['kind'] );
 		self::assertSame(
@@ -1770,7 +1753,7 @@ final class StateAnswerTest extends TestCase {
 		$parts                      = Shop::parts();
 		$parts[ SlotKey::WHEELS ][] = Shop::priced( Builds::wheel( '52', 305 ), 2999 );
 		$this->kits->add( self::KIT, Shop::kit(), $parts );
-		$picks = array( SlotKey::WHEELS => 301 ) + self::COMPLETE;
+		$picks = array( SlotKey::WHEELS => 301 ) + Shop::COMPLETE;
 		$kinds = static fn( array $answer ): array => array_map( static fn( array $swap ): string => $swap['kind'] . ' ' . implode( ',', array_column( $swap['parts'], 'part', 'slot' ) ) . ' ' . $swap['change']['amount'], $answer['swaps'] );
 
 		self::assertSame( array( 'board 305 -1', 'less 305 -1', 'better 302 200', 'better 602 50' ), $kinds( $this->swapping( $picks, State::REVIEW ) ), 'a cent less is a saving' );
@@ -1780,15 +1763,15 @@ final class StateAnswerTest extends TestCase {
 
 	// #135: the kit's Offer smart swaps, and a plugin's answer to cbuild_swaps, turn the swaps off on a build that has some.
 	public function test_a_plugin_that_turns_the_swaps_off_leaves_a_build_none(): void {
-		self::assertNotSame( array(), $this->swapping( self::COMPLETE, State::REVIEW )['swaps'] );
+		self::assertNotSame( array(), $this->swapping( Shop::COMPLETE, State::REVIEW )['swaps'] );
 		$GLOBALS['cbuild_test_filters']['cbuild_swaps'] = static fn( bool $offers, int $kit ): bool => ! ( $offers && self::KIT === $kit );
-		self::assertSame( array(), $this->swapping( self::COMPLETE, State::REVIEW )['swaps'] );
+		self::assertSame( array(), $this->swapping( Shop::COMPLETE, State::REVIEW )['swaps'] );
 	}
 
 	// C-70 (D-1134): whether swaps are offered is SwapsOffer's, and a plugin's answer counts only where it is true.
 	public function test_swaps_are_offered_where_a_slot_can_swap_and_the_plugin_answers_true(): void {
-		$review = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, self::COMPLETE, null, State::REVIEW, null );
-		$start  = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
+		$review = ( Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money ) )->of( self::KIT, Shop::COMPLETE, null, State::REVIEW, null );
+		$start  = ( Answers::buildState( $this->kits, $this->settings, logger: $this->logger, money: $this->money ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
 		self::assertNotNull( $review );
 		self::assertNotNull( $start );
 		self::assertTrue( SwapsOffer::wanted( $review ) );
@@ -1806,7 +1789,7 @@ final class StateAnswerTest extends TestCase {
 		};
 		self::assertSame( array(), $this->swapping( array(), SlotKey::DECK )['swaps'] );
 		self::assertSame( 0, $asked );
-		$this->swapping( self::COMPLETE, State::REVIEW );
+		$this->swapping( Shop::COMPLETE, State::REVIEW );
 		self::assertSame( 1, $asked, 'a build with swaps asks once' );
 	}
 

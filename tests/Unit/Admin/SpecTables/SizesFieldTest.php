@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\SpecTables;
 
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\SizesField;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use CreativeBranding\SkateboardBuilder\Words\RangeWords;
 use PHPUnit\Framework\TestCase;
 
@@ -24,13 +25,10 @@ final class SizesFieldTest extends TestCase {
 	public function test_the_deck_range_is_said_in_the_one_range_pattern_written_in_words_alone(): void {
 		$field = SizesField::of( array() )['field']->toArray();
 		self::assertSame( RangeWords::of( '%1$s', '%2$s' ), $field['range']['words']['both'] ?? null );
-		$root    = dirname( __DIR__, 4 ) . '/';
 		$written = array();
-		foreach ( array( 'src', 'templates' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				if ( str_contains( (string) file_get_contents( (string) $file ), "'%1\$s to %2\$s'" ) ) {
-					$written[] = substr( (string) $file, strlen( $root ) );
-				}
+		foreach ( array_merge( SourceCode::files(), SourceCode::files( 'templates' ) ) as $file ) {
+			if ( str_contains( SourceCode::code( $file ), "'%1\$s to %2\$s'" ) ) {
+				$written[] = $file;
 			}
 		}
 		self::assertSame( array( 'src/Words/RangeWords.php' ), $written, 'the range pattern is written once' );

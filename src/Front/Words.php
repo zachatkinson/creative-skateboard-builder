@@ -15,13 +15,13 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
+use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Words\CardWords;
 use CreativeBranding\SkateboardBuilder\Words\FindingWords;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
-use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,7 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @deprecated 1.8.0 Use the classes of `Words\` (SPEC-12, D-2001). Nothing of 1.9.0's or of this release's calls it
  *             (`tests/Fixtures/previous-release/reaches.json`), but 1.9.0's container lists it with nine methods, by
  *             the names its code calls on other classes (`services.json`), so those nine stay and the rest went in
- *             1.10.0 (D-2583). It goes in 1.11.0 if the previous release's services list no longer names it.
+ *             1.10.0 (D-2583). It goes in 1.12.0 if the previous release's services list no longer names it.
  */
 final class Words {
 

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
@@ -21,9 +22,10 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ComposesPictures;
+use CreativeBranding\SkateboardBuilder\Tests\Support\InFrench;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
-use WP_Locale_Switcher;
+use CreativeBranding\SkateboardBuilder\Tests\Support\VisitsBuilds;
 
 /**
  * Spec, SEO: "A build link's page carries Open Graph and X card tags with the build's composed picture, its name and
@@ -33,6 +35,9 @@ use WP_Locale_Switcher;
  * `BuilderYoastTest` runs the card with Yoast SEO.
  */
 final class ShareCardTest extends CartTestCase {
+
+	use ComposesPictures;
+	use VisitsBuilds;
 
 	/**
 	 * The deck's layer image.
@@ -55,11 +60,7 @@ final class ShareCardTest extends CartTestCase {
 		remove_all_filters( 'get_canonical_url' );
 		remove_all_filters( 'wp_robots' );
 		add_filter( 'wp_robots', 'wp_robots_max_image_preview_large' );
-		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );
-		as_unschedule_all_actions( Options::JOB_PRUNE_PICTURES, array(), Options::QUEUE_GROUP );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		self::clearPictures();
 		parent::tear_down();
 	}
 
@@ -85,12 +86,7 @@ final class ShareCardTest extends CartTestCase {
 	 * @return array<string, list<string>>
 	 */
 	private function head( ?array $build, ?ShareHooks $hooks = null ): array {
-		$url = (string) get_permalink( $this->kit );
-		$this->go_to( null === $build ? $url : add_query_arg( array( BuildLink::PARAM => $build ), $url ) );
-		unset( $_GET[ BuildLink::PARAM ] );
-		if ( null !== $build ) {
-			$_GET[ BuildLink::PARAM ] = $build;
-		}
+		$this->visit( $this->kit, $build );
 		ob_start();
 		( $hooks ?? $this->hooks() )->tags();
 		$html = (string) ob_get_clean();
@@ -155,10 +151,16 @@ final class ShareCardTest extends CartTestCase {
 		self::assertSame( array(), $short, 'a build with a part sold out keeps the kit\'s own card, as the clean page' );
 		self::assertSame( array(), self::waiting( Options::JOB_COMPOSE_PICTURE ), 'and no picture is asked for until it could go to the cart' );
 
+		// Back in stock, so the build has a card to print: the SEO plugin is what is read now, through what the hooks
+		// print, not their private seoPlugin(). With a part sold out, the empty head below said nothing of it (the
+		// 1.11.0 audit's ALL-L3-13).
+		$sold->set_stock_status( 'instock' );
+		$sold->save();
+		$this->service( Kits::class )->forget( $this->parts['wheels'] );
+		$review = array_map( 'strval', $this->picks() ) + array( 'step' => 'review' );
+		self::assertNotSame( array(), $this->head( $review ), 'none in this site: the plugin prints its card' );
 		define( 'CBUILD_TEST_OTHER_SEO', '1' );
-		self::assertSame( array(), $this->head( array_map( 'strval', $this->picks() ), $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ), 'another SEO plugin prints its own tags, and the plugin no second set' );
-		self::assertSame( 'other', ( new \ReflectionMethod( ShareHooks::class, 'seoPlugin' ) )->invoke( $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ) );
-		self::assertNull( ( new \ReflectionMethod( ShareHooks::class, 'seoPlugin' ) )->invoke( $this->hooks() ), 'none in this site' );
+		self::assertSame( array(), $this->head( $review, $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ), 'another SEO plugin prints its own tags, and the plugin no second set' );
 	}
 
 	public function test_a_build_links_page_is_kept_out_of_page_caches_while_its_card_falls_back_and_not_after(): void {
@@ -178,7 +180,7 @@ final class ShareCardTest extends CartTestCase {
 		self::work();
 		$made = $this->hooks();
 		$this->head( $build, $made );
-		self::assertFalse( ( new \ReflectionMethod( $made, 'keptUncached' ) )->invoke( $made ), 'with its picture, the page caches as any other' );
+		self::assertFalse( $made->keptUncached(), 'with its picture, the page caches as any other' );
 		self::assertSame( 0, $sent );
 
 		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
@@ -187,7 +189,7 @@ final class ShareCardTest extends CartTestCase {
 		$falls = $this->hooks();
 		$tags  = $this->head( $build, $falls );
 		self::assertSame( array( (string) wp_get_attachment_url( $this->layer ) ), $tags['og:image'], 'the card falls back' );
-		self::assertTrue( ( new \ReflectionMethod( $falls, 'keptUncached' ) )->invoke( $falls ) );
+		self::assertTrue( $falls->keptUncached() );
 		// ALL-Q-5 (a), D-2962: where an earlier test's page said it, this line shows nothing, and the answer above and
 		// the headers below are what hold; where none did, as the random order often has it, the page said it itself.
 		self::assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE, $said ? 'said before this page' : 'this page said it' );
@@ -210,7 +212,7 @@ final class ShareCardTest extends CartTestCase {
 		);
 		$never = $this->hooks();
 		$this->head( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ), $never );
-		self::assertFalse( ( new \ReflectionMethod( $never, 'keptUncached' ) )->invoke( $never ) );
+		self::assertFalse( $never->keptUncached() );
 		self::assertSame( 0, $sent );
 		self::assertFalse( as_has_scheduled_action( Options::JOB_COMPOSE_PICTURE, null, Options::QUEUE_GROUP ) );
 	}
@@ -238,7 +240,6 @@ final class ShareCardTest extends CartTestCase {
 	}
 
 	public function test_the_cards_name_and_total_are_in_the_pages_language(): void {
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
 		$french = array(
 			'%1$s complete: %2$s' => 'Planche complète de %1$s : %2$s',
 			'Total: %s'           => 'Total : %s',
@@ -249,11 +250,7 @@ final class ShareCardTest extends CartTestCase {
 			10,
 			2
 		);
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-		self::assertTrue( switch_to_locale( 'fr_CA' ) );
-		$tags = $this->head( array_map( 'strval', $this->picks() ) );
-		restore_previous_locale();
+		$tags = InFrench::during( fn() => $this->head( array_map( 'strval', $this->picks() ) ) );
 		self::assertStringStartsWith( 'Planche complète de 8.5″ : ', $tags['og:title'][0], 'the name from the pattern in the page\'s language' );
 		self::assertSame( array( 'Total : $183.00' ), $tags['og:description'] );
 	}
@@ -311,7 +308,6 @@ final class ShareCardTest extends CartTestCase {
 		self::work();
 		$tags = $this->head( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ) );
 		self::assertMatchesRegularExpression( '#/pictures/[0-9a-f]{32}\.webp$#', $tags['og:image'][0], 'the first fetch of the link is the picture' );
-		unset( $_SERVER['REMOTE_ADDR'] );
 	}
 
 	// The audit of milestone 7, should-fix: until the picture was made, the card showed the deck's layer, a narrow

@@ -107,18 +107,7 @@ fi
 # The lane's own lock, as tools/lane.sh takes it, when the ports are a lane's: a bare run on lane 1 used to hold none, so
 # `bash tools/lane.sh 1 npm run upgrade`, fresh-lane.sh or visual.sh could clean its sites under it (B6, D-1525). The
 # run is made again inside the lane, which refuses at once while another command holds it, naming that command.
-case "$CBUILD_PORT" in
-	8898) lane=1 ;;
-	8900) lane=2 ;;
-	8902) lane=3 ;;
-	*) lane='' ;;
-esac
-if [ -n "$lane" ]; then
-	case " ${CBUILD_LANES_HELD:-} " in
-		*" $lane "*) ;;
-		*) exec bash tools/lane.sh "$lane" --no-wait bash tools/verify.sh "$@" ;;
-	esac
-fi
+in_own_lane tools/verify.sh "$@"
 
 # shellcheck source=tools/lock.sh
 source tools/lock.sh
@@ -227,7 +216,9 @@ fi
 
 # The packages, reinstalled when a lock file changed since this checkout's last run: a checkout moved to another
 # branch keeps its old vendor/ and node_modules/, and the gates would run on the wrong versions.
-locks="$(cat composer.lock package-lock.json | shasum | cut -d' ' -f1)"
+# shellcheck source=tools/deps-digest.sh
+source tools/deps-digest.sh
+locks="$(deps_digest)"
 mark=tmp/verify-locks
 if [ "$(cat "$mark" 2> /dev/null)" != "$locks" ]; then
 	step composer install --no-interaction

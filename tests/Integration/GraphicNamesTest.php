@@ -18,35 +18,28 @@ use CreativeBranding\SkateboardBuilder\Health\NameKeyHealth;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
+use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
-use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
 use CreativeBranding\SkateboardBuilder\Port\GraphicRecordNames;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
-use CreativeBranding\SkateboardBuilder\Port\Logger;
-use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
-use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use WC_Product_Simple;
-use WC_Order_Item_Product;
-use WC_Order;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PrintsContract;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
+use WC_Order;
+use WC_Order_Item_Product;
+use WC_Product_Simple;
 
 /**
  * A4's audit, Routes F7 (D-2700, amending D-2102; Zach, 9 Dec): a graphic uploaded from 1.10.0 is stored under the
@@ -58,6 +51,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
 final class GraphicNamesTest extends IntegrationTestCase {
 
 	use GraphicKit;
+	use GraphicRetention;
 	use PrintsContract;
 	use ServesGraphics;
 	use StoredGraphics;
@@ -252,13 +246,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$held   = $this->kept( (int) $order->get_id() );
 		$orphan = $this->kept( 0 );
 		self::assertSame( GraphicStem::mark( $was ), (string) file_get_contents( self::folder() . '/' . GraphicNameKey::MARK ), 'the folder keeps its key\'s mark' );
-		$hooks = $this->service( GraphicHooks::class );
-		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
-		try {
-			wp_delete_post( $this->postOf( $orphan ), true );
-		} finally {
-			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
-		}
+		$this->deleteRecordAlone( $orphan );
 		$heldFile   = self::stored( $held->fileName() );
 		$orphanFile = self::stored( $orphan->fileName() );
 		foreach ( array( $heldFile, $orphanFile ) as $file ) {
@@ -320,13 +308,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	private function sweptQueries( Graphic $held ): int {
 		global $wpdb;
 		$orphan = $this->kept( 0 );
-		$hooks  = $this->service( GraphicHooks::class );
-		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
-		try {
-			wp_delete_post( $this->postOf( $orphan ), true );
-		} finally {
-			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
-		}
+		$this->deleteRecordAlone( $orphan );
 		foreach ( array( self::stored( $held->fileName() ), self::stored( $orphan->fileName() ) ) as $file ) {
 			touch( $file, time() - 400 * DAY_IN_SECONDS );
 		}
@@ -510,13 +492,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$before = $this->kept( 0 );
 		$older  = $this->old( 0 );
 		$orphan = $this->kept( 0 );
-		$hooks  = $this->service( GraphicHooks::class );
-		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
-		try {
-			wp_delete_post( $this->postOf( $orphan ), true );
-		} finally {
-			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
-		}
+		$this->deleteRecordAlone( $orphan );
 		$health = $this->service( NameKeyHealth::class );
 		$mark   = self::folder() . '/' . GraphicNameKey::MARK;
 		$new    = str_repeat( 'e5', 32 );
@@ -528,9 +504,9 @@ final class GraphicNamesTest extends IntegrationTestCase {
 			$this->service( SiteHealth::class )->register();
 			self::assertNotFalse( has_action( 'admin_post_' . NameKeyAction::ADOPT ), 'admin-post.php hears it' );
 			wp_set_current_user( self::factory()->user->create( array( 'role' => 'customer' ) ) );
-			self::assertSame( 'refused', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ), 'a customer' );
+			self::assertSame( '403 Sorry, you are not allowed to change the key shoppers\' graphics are named by.', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ), 'a customer' );
 			wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
-			self::assertSame( 'refused', $this->adopted( 'stale' ), 'a stale nonce' );
+			self::assertSame( '403 This form has expired. Go back to Site Health and try again.', $this->adopted( 'stale' ), 'a stale nonce' );
 			self::assertSame( GraphicStem::mark( $was ), (string) file_get_contents( $mark ), 'neither changes the mark' );
 			self::assertStringEndsWith( 'site-health.php', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ) );
 			self::assertSame( GraphicStem::mark( $new ), (string) file_get_contents( $mark ) );
@@ -577,7 +553,8 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Post "Use this site's key" from Site Health: where it went after, or `refused`.
+	 * Post "Use this site's key" from Site Health: where it went after, or the refusal's status and words, so a stop for
+	 * another reason is not read as this one (the 1.11.0 audit's ALL-L-4).
 	 *
 	 * @param string $nonce The nonce sent.
 	 */
@@ -594,8 +571,8 @@ final class GraphicNamesTest extends IntegrationTestCase {
 			$this->service( NameKeyAction::class )->adopt();
 		} catch ( \DomainException $redirect ) {
 			return $redirect->getMessage();
-		} catch ( \WPDieException ) {
-			return 'refused';
+		} catch ( \WPDieException $stopped ) {
+			return $stopped->getCode() . ' ' . html_entity_decode( $stopped->getMessage(), ENT_QUOTES );
 		} finally {
 			remove_filter( 'wp_redirect', $catch );
 			$_POST = array();
@@ -618,19 +595,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$id   = $order->add_product( $deck, 1 );
 		$item = $order->get_item( $id );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
-		$item->update_meta_data(
-			GraphicLineKeys::LINE,
-			array(
-				'token'  => $graphic->token,
-				'kit'    => 1,
-				'deck'   => $deck->get_id(),
-				'at'     => '0,0,203200,0',
-				'dpi'    => 300,
-				'width'  => 215900,
-				'length' => 812800,
-			)
-		);
-		$item->save();
+		DeckOrder::carries( $item, $graphic->token, $deck->get_id(), array(), false );
 		$order->save();
 		$saved = wc_get_order( $order->get_id() );
 		self::assertInstanceOf( WC_Order::class, $saved );
@@ -670,15 +635,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	 * Upload the plain PNG as Ana.
 	 */
 	private function upload(): Graphic {
-		wp_set_current_user( $this->ana );
-		$copy = (string) wp_tempnam( 'plain.png' );
-		copy( self::FIXTURE, $copy );
-		try {
-			return $this->service( GraphicUploads::class )->upload( $copy, (int) filesize( $copy ), self::graphicKit(), 'cb007109' );
-		} finally {
-			wp_delete_file( $copy );
-			wp_set_current_user( 0 );
-		}
+		return $this->uploadAs( $this->ana );
 	}
 
 	/**
@@ -742,31 +699,26 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * The post a graphic is recorded as.
-	 *
-	 * @param Graphic $graphic The graphic.
-	 */
-	private function postOf( Graphic $graphic ): int {
-		$posts = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private', 'name' => $graphic->token, 'fields' => 'ids' ) );
-		self::assertCount( 1, $posts );
-		return (int) $posts[0];
-	}
-
-	/**
 	 * Run the retention at a moment. How many were deleted.
 	 *
 	 * @param int $at The moment, as a timestamp.
 	 */
 	private function purge( int $at ): int {
-		return ( new GraphicPurge(
-			$this->service( GraphicStore::class ),
-			$this->service( GraphicOrders::class ),
-			$this->service( GraphicTerms::class ),
-			$this->service( GraphicRemoval::class ),
-			new FakeClock( $at ),
-			$this->service( Queue::class ),
-			$this->service( GraphicLeftovers::class ),
-			$this->service( Logger::class )
-		) )->withFolder( $this->service( GraphicFiles::class ) )->run( 0 );
+		return $this->retention( $at )->withFolder( $this->service( GraphicFiles::class ) )->run( 0 );
+	}
+
+	/**
+	 * Delete a graphic's record with the plugin's hook off, so its file stays behind with no record: an orphan.
+	 *
+	 * @param Graphic $graphic The graphic.
+	 */
+	private function deleteRecordAlone( Graphic $graphic ): void {
+		$hooks = $this->service( GraphicHooks::class );
+		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
+		try {
+			wp_delete_post( $this->postOf( $graphic ), true );
+		} finally {
+			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
+		}
 	}
 }

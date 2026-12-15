@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use PHPUnit\Framework\TestCase;
@@ -32,11 +33,11 @@ final class TypeNamesTest extends TestCase {
 	// A translator's comment may give them as an example.
 	public function test_no_string_writes_the_types_out(): void {
 		$written = array();
-		$files   = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $files as $file ) {
-			foreach ( token_get_all( (string) file_get_contents( (string) $file ) ) as $token ) {
-				if ( is_array( $token ) && T_CONSTANT_ENCAPSED_STRING === $token[0] && 1 === preg_match( '/JPEG (?:or|and) PNG|PNG (?:or|and) JPEG/', $token[1] ) ) {
-					$written[] = basename( (string) $file ) . ':' . $token[2];
+		// Every PHP file under src, read by SourceCode (the 1.11.0 release audit's ALL-K5-3).
+		foreach ( SourceCode::files() as $file ) {
+			foreach ( \PhpToken::tokenize( (string) file_get_contents( SourceCode::path( $file ) ) ) as $token ) {
+				if ( $token->is( T_CONSTANT_ENCAPSED_STRING ) && 1 === preg_match( '/JPEG (?:or|and) PNG|PNG (?:or|and) JPEG/', $token->text ) ) {
+					$written[] = basename( $file ) . ':' . $token->line;
 				}
 			}
 		}

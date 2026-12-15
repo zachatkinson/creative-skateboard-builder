@@ -5,37 +5,64 @@
  * the changelog's entry for the version HOOKS.md dates it to does not name it. A change to the API is therefore four
  * edits in one commit: the code, the snapshot, HOOKS.md and CHANGELOG.md (CLAUDE.md).
  *
- * What it reads, and from where:
- *   filters and actions   apply_filters()/do_action() of a cbuild_* hook, anywhere the plugin ships;
- *   actions listened for  add_action() of a cbuild_* hook named in the call itself: one another plugin does, and the
+ * What it reads, and from where, each group by its key in the snapshot (a check below holds the list to the groups):
+ *   `filters`, `actions`  apply_filters()/do_action() of a cbuild_* hook, anywhere the plugin ships;
+ *   `listened_actions`    add_action() of a cbuild_* hook named in the call itself: one another plugin does, and the
  *                         plugin acts on. Its own jobs' hooks are named by Support\Options and listed with them;
- *   constants             CBUILD_* constants: those a site may define (checked with defined()) and those the plugin
+ *   `constants`           CBUILD_* constants: those a site may define (checked with defined()) and those the plugin
  *                         defines for others to read;
- *   options, jobs, meta,
- *   product types, cart
- *   and order item keys,
- *   cart item fields      Support\Options;
- *   tables                Support\Tables;
- *   site transients       Support\Options::siteTransients();
- *   REST routes           register_rest_route( 'cbuild/v1' or RestNamespace::NAME, ... );
- *   abilities             wp_register_ability();
- *   WP-CLI commands       WP_CLI::add_command(), and each command's arguments and flags, from the OPTIONS of its
+ *   `options`, `site_transients`, `scheduled_actions` (with the upkeep's jobs), `queue_group`, `log_source`,
+ *   `meta_keys`, `post_types`, `product_types`, `cart_item_keys`, `order_item_keys`, `settings_keys` (with the shop's
+ *   switches' key, Domain\Kit\ShopSwitches::SETTING)
+ *                         Support\Options;
+ *   `upkeep_group`        the upkeep's group, Port\Upkeep's GROUP;
+ *   `shown_order_item_keys` Order\LineKeys' constants: the kit's two lines the order screen shows;
+ *   `cart_item_fields`    Cart\CartLineExtension::fields();
+ *   `tables`              Support\Tables;
+ *   `rest_routes`         register_rest_route( 'cbuild/v1' or RestNamespace::NAME, ... );
+ *   `rest_route_args`     each route's arguments, and a digest of their schemas without the descriptions;
+ *   `rest_error_codes`    the codes src/Rest and src/Abilities answer with, the upload's refusals
+ *                         (Domain\Graphic\UploadRefusal), Rest\GraphicAnswers' STALE and Domain\Graphic\EditorRefused's
+ *                         CODE;
+ *   `graphic_order_refusals` Domain\Graphic\OrderRefusal's cases: why the cart refuses a deck's graphic;
+ *   `graphic_review_refusals` Domain\Graphic\ReviewRefusal's and PayBackRefusal's cases: why staff's review or Mark
+ *                         as paid back was refused;
+ *   `emails`              each email's ID under src/Order/Email, as its constructor gives it to WooCommerce;
+ *   `abilities`           wp_register_ability();
+ *   `ability_schemas`     each ability's input and output schema, by a digest as the document schemas are;
+ *   `cli_commands`, `cli_synopses`
+ *                         WP_CLI::add_command(), and each command's arguments and flags, from the OPTIONS of its
  *                         doc comment, which is what WP-CLI itself reads them from;
- *   CSV columns           Service\SpecSheet::columns(): the export's headings, which the import matches;
- *   Site Health tests     Health\SiteHealth's TEST_* constants;
- *   ability schemas       each ability's output schema, by a digest as the document schemas are;
- *   blocks                block.json under assets/src;
- *   DOM events            'cbuild:*' strings under assets/src;
- *   CSS custom properties each `--cbuild-*` the builder's stylesheets define, which a theme sets to restyle it;
- *   document schemas      schema/*.json, each by its path, and each one's content by a digest of its decoded JSON, so
+ *   `csv_columns`         Service\SpecSheet::columns(): the export's headings, which the import matches;
+ *   `site_health_tests`   each TEST constant of src/Health;
+ *   `blocks`, `block_attributes`
+ *                         block.json under assets/src;
+ *   `link_params`         the build link's parameters, as Front\BuildLink writes them;
+ *   `query_params`, `account_endpoints`, `admin_actions`, `list_columns`, `privacy_tools`
+ *                         the names a shop, a theme or another plugin may hold on to: an address's parameter, an
+ *                         account endpoint, an admin-post or bulk action, a list column and the privacy tools' IDs;
+ *   `admin_scripts`, `admin_styles`
+ *                         the admin screens' script and style handles, from src/Admin;
+ *   `admin_fields`        the Catalogue check's button, action, parts' field and nonce action;
+ *   `css_classes`         Support\ThemeClasses::all(): the classes a theme may style;
+ *   `dom_events`          'cbuild:*' strings under assets/src;
+ *   `css_properties`      each `--cbuild-*` the builder's stylesheets define, which a theme sets to restyle it;
+ *   `schemas`, `schema_digests`
+ *                         schema/*.json, each by its path, and each one's content by a digest of its decoded JSON, so
  *                         a schema cannot change shape without the snapshot changing with it;
- *   spec keys             Domain\Spec\SpecKey's cases, with each one's kind and unit;
- *   message codes         Domain\Rule\MessageCode's cases, with the severities and sources a finding carries;
- *   build problems        Domain\Fit\Problem's cases: why the validator refuses a build;
- *   rule ids              Domain\Rule\RuleId's cases, with the names of the values each message code carries;
- *   refusal codes         the cases of the domain's five error enums: why a document, a spec, a measure, a part or a
+ *   `spec_keys`, `spec_kinds`
+ *                         Domain\Spec\SpecKey's cases, with each one's kind and unit;
+ *   `index_sources`       Domain\Spec\Origin's cases, as the index's `source` column held them;
+ *   `message_codes`, `severities`, `sources`
+ *                         Domain\Rule\MessageCode's cases, with the severities and sources a finding carries;
+ *   `build_problems`      Domain\Fit\Problem's cases: why the validator refuses a build;
+ *   `rule_ids`, `message_values`
+ *                         Domain\Rule\RuleId's cases, with the names of the values each message code carries;
+ *   `refusal_codes`       the cases of the domain's five error enums: why a document, a spec, a measure, a part or a
  *                         sum was refused;
- *   cart refusals         Service\CartRefusal's cases: why a build is not added to the cart.
+ *   `cart_refusals`       Service\CartRefusal's cases: why a build is not added to the cart;
+ *   `check_codes`         the Catalogue check's finding codes and notes, from its service, PackFaces and *Findings;
+ *   `import_codes`        the spec import's codes: why a file is not read and why a row is not written.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -306,6 +333,10 @@ cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\P
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicKeys' );
 // Options::cartKeys() and ::orderItemKeys() list a deck's graphic's keys, on GraphicLineKeys from 1.10.0 (D-2205).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicLineKeys' );
+// ::orderItemKeys() lists the deck's line's days and its paid-back mark, on DeckLineKeys from 1.11.0 (D-3250).
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\DeckLineKeys' );
+// ThemeClasses::all() lists the deck's note's class, on GraphicNoteClass from 1.11.0 (D-3257).
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicNoteClass' );
 // Options::names() lists My builds' address, on MyBuildsAddress from 1.9.0 (#208, D-2192).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\MyBuildsAddress' );
 // Options::names() lists the key graphics' stored names are made with, on GraphicNameKey from 1.10.0 (D-2700).
@@ -371,9 +402,22 @@ $cbuild_surface = array(
 		array_merge(
 			cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*|LimitAnswer::refusal\\(\\s*|self::refusal\\(\\s*)'(cbuild_[a-z0-9_]+)'/" ),
 			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\UploadRefusal' ),
-			cbuild_api_source_const( $cbuild_root . '/src/Rest/GraphicAnswers.php', 'STALE' )
+			cbuild_api_source_const( $cbuild_root . '/src/Rest/GraphicAnswers.php', 'STALE' ),
+			// From 1.11.0 also the editor's refusal where the host has no image editor, a constant of the domain's (ALL-M-1).
+			cbuild_api_source_const( $cbuild_root . '/src/Domain/Graphic/EditorRefused.php', 'CODE' )
 		)
 	),
+	// The 1.11.0 audit's ALL-M-1 (D-3351): the graphic's codes HOOKS.md publishes that no group read. Why the Store API
+	// refuses a deck's graphic at the cart; why staff's review or Mark as paid back was refused, sent back as
+	// `cbuild_graphic_said`; and the emails' IDs, which WooCommerce's settings and a plugin's filters name.
+	'graphic_order_refusals'  => cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\OrderRefusal' ),
+	'graphic_review_refusals' => cbuild_api_sorted(
+		array_merge(
+			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\ReviewRefusal' ),
+			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\PayBackRefusal' )
+		)
+	),
+	'emails'                  => cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Order/Email', '.php' ), "/parent::__construct\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
 	'abilities'             => cbuild_api_abilities( $cbuild_php ),
 	'cli_commands'          => cbuild_api_matches( $cbuild_php, "/WP_CLI::add_command\\(\\s*'([^']+)'/" ),
 	'blocks'                => $cbuild_blocks,
@@ -416,8 +460,17 @@ $cbuild_surface = array(
 	),
 	'css_classes'           => cbuild_api_list( $cbuild_theme, 'all' ),
 	'dom_events'            => cbuild_api_matches( $cbuild_assets, "/'(cbuild:[a-z0-9-]+)'/" ),
-	// Defined in the stylesheets, read there with var(), or set by the script: a theme may set any of them.
-	'css_properties'        => cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/assets/src', '.scss' ), $cbuild_assets ), '/(?:^\s*|var\(|Property\(\s*\')(--cbuild-[a-z0-9-]+)/m' ),
+	// Defined in the stylesheets, read there with var(), or set by the script: a theme may set any of them. The sheets
+	// printed inline that the builder's stylesheet takes in are its too: from 1.11.0 the layer's place is read there
+	// alone (ALL-H-1, D-3340).
+	'css_properties'        => cbuild_api_matches(
+		array_merge(
+			cbuild_api_files( $cbuild_root . '/assets/src', '.scss' ),
+			array_map( static fn( string $sheet ): string => $cbuild_root . '/assets/src/inline/' . $sheet . '.css', cbuild_api_matches( cbuild_api_files( $cbuild_root . '/assets/src/builder', '.scss' ), '/@use "\.\.\/\.\.\/inline\/([a-z-]+)"/' ) ),
+			$cbuild_assets
+		),
+		'/(?:^\s*|var\(|Property\(\s*\')(--cbuild-[a-z0-9-]+)/m'
+	),
 );
 
 // The kit's document schemas. The digest is of the decoded document with its keys sorted, so re-indenting a file
@@ -636,13 +689,17 @@ foreach ( $cbuild_import_files as $cbuild_import_file ) {
 $cbuild_surface['import_codes'] = cbuild_api_sorted( array_values( array_unique( $cbuild_import_codes ) ) );
 // When a group joined the snapshot, where its items shipped before it: the changelog is checked from then on.
 $cbuild_joined = array(
-	'check_codes'  => '1.7.0',
-	'import_codes' => '1.9.0',
+	'check_codes'             => '1.7.0',
+	'import_codes'            => '1.9.0',
+	'graphic_order_refusals'  => '1.11.0',
+	'graphic_review_refusals' => '1.11.0',
+	'emails'                  => '1.11.0',
 );
 // An item that shipped before the snapshot read it: its released entry is left as it was (D-2316).
 $cbuild_joined_items = array(
-	'pack_faces_fall_back' => '1.9.0',
-	'pack_on_size'         => '1.10.0',
+	'pack_faces_fall_back'     => '1.9.0',
+	'pack_on_size'             => '1.10.0',
+	'cbuild_graphic_no_editor' => '1.11.0',
 );
 
 // Groups that describe another group's items, or whose values are too plain a word to look for in the docs, and are
@@ -674,6 +731,16 @@ if ( $cbuild_stored !== $cbuild_json ) {
 		}
 	}
 	$cbuild_status = 1;
+}
+
+// This file's header names each group it reads, by its key in the snapshot (the 1.11.0 audit's G-4, D-3604): 1.11.0
+// added `rest_error_codes`' sources, `graphic_review_refusals` and `emails`, and the header's list said nothing of them.
+preg_match( '/What it reads, and from where(.*?)\n \*\n \* @package/s', (string) file_get_contents( __FILE__ ), $cbuild_header );
+foreach ( array_keys( $cbuild_surface ) as $cbuild_key ) {
+	if ( ! str_contains( $cbuild_header[1] ?? '', '`' . $cbuild_key . '`' ) ) {
+		fwrite( STDERR, "tools/api-surface.php's header does not name the group `{$cbuild_key}` it reads; write where it is read from.\n" );
+		$cbuild_status = 1;
+	}
 }
 
 $cbuild_hooks = is_readable( $cbuild_root . '/docs/HOOKS.md' ) ? (string) file_get_contents( $cbuild_root . '/docs/HOOKS.md' ) : '';

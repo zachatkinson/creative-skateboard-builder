@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layer;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerFile;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 
@@ -194,9 +195,10 @@ final class PictureFilesTest extends IntegrationTestCase {
 			}
 		}
 		$mean = $sum / ( 1200 * 630 * 3 );
-		fwrite( STDERR, sprintf( "GD and Imagick: mean %.4f, most %d\n", $mean, $most ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- The measurement, for the record.
-		self::assertLessThanOrEqual( self::MEAN, $mean );
-		self::assertLessThanOrEqual( self::MOST, $most, 'only along the edges, where each resamples its own way' );
+		// The measure is in each assertion's message, read where it fails, not written on every run (T-3, D-3583).
+		$measured = sprintf( 'GD and Imagick: mean %.4f, most %d', $mean, $most );
+		self::assertLessThanOrEqual( self::MEAN, $mean, $measured );
+		self::assertLessThanOrEqual( self::MOST, $most, $measured . ': only along the edges, where each resamples its own way' );
 	}
 
 	public function test_what_is_made_is_kept_and_nothing_is_drawn_for_an_empty_composition_a_missing_layer_or_no_library(): void {
@@ -260,7 +262,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 		$drawn = (int) filesize( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/' . $composition->name() );
 		self::assertGreaterThan( 0, $drawn );
 		self::assertSame( 200 + $drawn, $files->bytes(), 'the count grows by the picture drawn' );
-		delete_option( \CreativeBranding\SkateboardBuilder\Support\StoredNames::PICTURE_BYTES );
+		delete_option( StoredNames::PICTURE_BYTES );
 		self::assertNull( $files->bytes(), 'none counted: unknown' );
 		wp_delete_file( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/' . $composition->name() );
 	}

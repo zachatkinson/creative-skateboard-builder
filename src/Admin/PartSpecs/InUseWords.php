@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
-use CreativeBranding\SkateboardBuilder\Domain\Spec\ChartSize;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\ChartSize;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
@@ -52,6 +52,11 @@ final class InUseWords {
 		if ( Origin::Table === $reading->origin ) {
 			$named = ChartSize::read( $reading->ref );
 			$chart = $tables()[ $named['table'] ]['name'] ?? $named['table'];
+			if ( '' === $named['size'] ) {
+				// A chart's value with no size names none, so the sentence has no hole (the 1.11.0 release audit's ALL-K3-6).
+				/* translators: 1: a spec's value with its unit, such as 8.5 in. 2: a truck maker's name, such as Independent. */
+				return sprintf( __( 'In use: %1$s, from %2$s\'s chart.', 'creative-skateboard-builder' ), $value, $chart );
+			}
 			/* translators: 1: a spec's value with its unit, such as 8.5 in. 2: a truck maker's name, such as Independent. 3: a size in the maker's chart, such as 149. */
 			return sprintf( __( 'In use: %1$s, from %2$s\'s chart, size %3$s.', 'creative-skateboard-builder' ), $value, $chart, $named['size'] );
 		}

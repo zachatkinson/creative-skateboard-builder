@@ -58,8 +58,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<ul>
 			<li>
 				<?php
-				/* translators: %s: a number of parts. */
-				echo esc_html( sprintf( _n( '%s part would change.', '%s parts would change.', $counts['changed'], 'creative-skateboard-builder' ), number_format_i18n( $counts['changed'] ) ) );
+				echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Import\DryRunWords::changed( $counts['changed'] ) );
 				?>
 			</li>
 			<li>
@@ -226,9 +225,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<h2><?php esc_html_e( 'Export', 'creative-skateboard-builder' ); ?></h2>
 		<p><?php esc_html_e( 'A CSV file with a row for every product and variation and what each holds itself. Fill it in with a spreadsheet and import it here.', 'creative-skateboard-builder' ); ?></p>
 		<form method="post" action="<?php echo esc_url( $back ); ?>">
-			<?php wp_nonce_field( $nonce, '_wpnonce', true ); ?>
+			<?php // The nonce and the button without the IDs the file's form above prints, each ID once on the page (the 1.10.0 audit's ALL-I-6). ?>
+			<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( $nonce ) ); ?>" />
+			<?php wp_referer_field(); ?>
 			<input type="hidden" name="cbuild_action" value="export" />
-			<?php submit_button( __( 'Download the CSV file', 'creative-skateboard-builder' ), 'secondary', 'submit', true ); ?>
+			<?php submit_button( __( 'Download the CSV file', 'creative-skateboard-builder' ), 'secondary', 'submit', true, array( 'id' => 'cbuild-export-submit' ) ); ?>
 		</form>
 	</div>
 	</div>

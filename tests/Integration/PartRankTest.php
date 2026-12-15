@@ -9,19 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
-use CreativeBranding\SkateboardBuilder\Port\SpecTables;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 
 /**
  * #135: a part's rank in its slot, which smart swaps' "better" follows. A whole number on the part's Part specs, and
@@ -30,15 +25,12 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
  */
 final class PartRankTest extends IntegrationTestCase {
 
+	use PartSpecsPanels;
+
 	public function tear_down(): void {
 		unset( $_POST['cbuild_rank'], $_POST['cbuild_variation_rank'], $GLOBALS['product_object'] );
 		remove_all_filters( 'cbuild_part_rank' );
 		parent::tear_down();
-	}
-
-	private function hooks(): PartSpecsHooks {
-		$panel = ( new PartSpecsPanel( $this->service( SpecWriter::class ), $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) ) )->withImages( $this->service( LayerImages::class ) );
-		return new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
 	}
 
 	/**
@@ -56,18 +48,6 @@ final class PartRankTest extends IntegrationTestCase {
 		}
 		$product->save();
 		return $product;
-	}
-
-	/**
-	 * The product's panel as drawn.
-	 *
-	 * @param \WC_Product $product The product.
-	 */
-	private function panel( \WC_Product $product ): string {
-		$GLOBALS['product_object'] = wc_get_product( $product->get_id() );
-		ob_start();
-		$this->hooks()->product();
-		return (string) ob_get_clean();
 	}
 
 	/**

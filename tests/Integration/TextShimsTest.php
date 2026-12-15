@@ -51,6 +51,48 @@ final class TextShimsTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * Markup the unit suite's `wp_kses_post()` answers for (ALL-K2-21), with the answer the shim gives where it is fixed,
+	 * and WordPress's own answer before 7.2 where that differs (D-3472).
+	 *
+	 * @return iterable<string, array{string, ?string, ?string}>
+	 */
+	public static function posts(): iterable {
+		yield 'markup a post allows' => array( '<p><b>Wax</b> the <a href="#rails">rails</a></p>', null, null );
+		yield 'a script' => array( "<script>alert('x')</script>Grip", 'Grip', "alert('x')Grip" );
+		yield 'a style' => array( '<style>b { color: red; }</style><b>Wax</b>', '<b>Wax</b>', 'b { color: red; }<b>Wax</b>' );
+		yield 'a handler' => array( '<b onclick="steal()">Wax</b>', null, null );
+		yield 'a handler in single quotes' => array( "<a href=\"#\" onmouseover='steal()'>Rails</a>", null, null );
+		yield 'a script address' => array( '<a href="javascript:steal()">Rails</a>', null, null );
+		yield 'plain' => array( 'Deck: 8.25 in', null, null );
+	}
+
+	/**
+	 * The shim answers as the newest WordPress the plugin is tested on, 7.2, whose `wp_kses()` is written on the HTML API
+	 * and takes a script or a style out with its body. WordPress 7.0 and 7.1 split the markup on its tags alone and keep
+	 * the body as text (D-3472). On those, the two cases where the versions differ hold WordPress to its own answer and
+	 * the shim to 7.2's, so the oldest leg checks both rather than skipping them; every other case is WordPress's answer
+	 * on any version.
+	 *
+	 * @dataProvider posts
+	 *
+	 * @param string      $html   The markup.
+	 * @param string|null $newest WordPress 7.2's answer, where the shim's is fixed.
+	 * @param string|null $before WordPress's answer before 7.2, where it differs.
+	 */
+	public function test_wp_kses_post_answers_as_wordpress_for_what_a_test_can_see( string $html, ?string $newest, ?string $before ): void {
+		// As `wp_kses()` decides (wp-includes/kses.php in 7.2): the HTML API unless the legacy parser is asked for.
+		$api = function_exists( 'wp_sanitize_html_kses' ) && ! apply_filters( 'wp_kses_force_legacy_parser', true );
+		if ( null !== $newest ) {
+			self::assertSame( $newest, WordPressText::posted( $html ), 'the shim answers as WordPress 7.2' );
+		}
+		if ( null !== $before && ! $api ) {
+			self::assertSame( $before, wp_kses_post( $html ), 'WordPress before 7.2 keeps the body as text' );
+			return;
+		}
+		self::assertSame( wp_kses_post( $html ), WordPressText::posted( $html ) );
+	}
+
+	/**
 	 * @dataProvider texts
 	 */
 	public function test_wp_strip_all_tags_answers_as_wordpress( string $text ): void {

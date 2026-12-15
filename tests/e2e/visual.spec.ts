@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { test, expect, Page, SITE } from './support/test';
-import { stateAnswered } from './support/state';
+import { builderFixture } from './support/fixture';
+import { withLook } from './support/look';
+import { test, expect, Page } from './support/test';
+import { answerDrawn, stateAnswered } from './support/state';
 
 /**
  * The builder's look on the three themes of the spec's Quality bar, light and dark (docs/AUDIT.md: visual snapshots):
@@ -25,15 +25,7 @@ const WIDTHS = [
 	{ name: 'phone', width: 390, height: 844 },
 ] as const;
 
-const page = (): string =>
-	(
-		JSON.parse(
-			readFileSync(
-				path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-				'utf8'
-			)
-		) as { page: string }
-	 ).page;
+const page = (): string => ( builderFixture() as { page: string } ).page;
 
 /**
  * Wait until the builder is still: its fonts loaded, its photos decoded, and no answer pending.
@@ -68,7 +60,19 @@ async function still( on: Page, width: number, height: number ) {
 		),
 	} );
 	await on.evaluate( async () => {
-		await document.fonts.ready;
+		// #317 (D-3277): `document.fonts.ready` holds the faces loading when it is read, and a face the page first asks
+		// for at a later layout, as the screen grows to the page's height, is not among them: Storefront dark's start
+		// was shot with every word a shade off, then passed alone. The page is laid out and drawn, two frames, before
+		// the fonts are awaited, and again while a face is still loading.
+		const frames = () =>
+			new Promise( ( done ) =>
+				requestAnimationFrame( () => requestAnimationFrame( done ) )
+			);
+		do {
+			void document.documentElement.getBoundingClientRect();
+			await frames();
+			await document.fonts.ready;
+		} while ( 'loaded' !== document.fonts.status );
 		await Promise.all(
 			[
 				...document.querySelectorAll< HTMLImageElement >(
@@ -87,12 +91,8 @@ async function still( on: Page, width: number, height: number ) {
 for ( const theme of THEMES ) {
 	for ( const scheme of SCHEMES ) {
 		test.describe( `On ${ theme }, ${ scheme }`, () => {
-			test.beforeEach( async ( { context, baseURL } ) => {
-				const url = baseURL || SITE;
-				await context.addCookies( [
-					{ name: 'cbuild_e2e_theme', value: theme, url },
-					{ name: 'cbuild_e2e_scheme', value: scheme, url },
-				] );
+			test.beforeEach( async ( { context } ) => {
+				await withLook( context, { theme, scheme } );
 			} );
 
 			for ( const size of WIDTHS ) {
@@ -205,13 +205,8 @@ for ( const theme of THEMES ) {
 test( 'a deck card in focus on the demo’s dark Kadence, desktop', async ( {
 	page: on,
 	context,
-	baseURL,
 } ) => {
-	const url = baseURL || SITE;
-	await context.addCookies( [
-		{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-		{ name: 'cbuild_e2e_scheme', value: 'demo-dark', url },
-	] );
+	await withLook( context, { theme: 'kadence', scheme: 'demo-dark' } );
 	await on.setViewportSize( { width: 1280, height: 900 } );
 	await on.emulateMedia( { colorScheme: 'dark', reducedMotion: 'reduce' } );
 	// The deck step lists its cards once a width is picked (spec: The deck's width first).
@@ -260,19 +255,9 @@ for ( const scheme of SCHEMES ) {
 	test( `the phone bar with an estimate on Kadence, ${ scheme }`, async ( {
 		page: on,
 		context,
-		baseURL,
 	} ) => {
-		const url = baseURL || SITE;
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-			{ name: 'cbuild_e2e_scheme', value: scheme, url },
-		] );
-		const fixture = JSON.parse(
-			readFileSync(
-				path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-				'utf8'
-			)
-		) as { parts: Record< string, number > };
+		await withLook( context, { theme: 'kadence', scheme } );
+		const fixture = builderFixture() as { parts: Record< string, number > };
 		await on.setViewportSize( { width: 390, height: 844 } );
 		await on.emulateMedia( {
 			colorScheme: scheme,
@@ -301,13 +286,8 @@ for ( const size of [ WIDTHS[ 0 ], WIDTHS[ 2 ] ] ) {
 	test( `the deck step with a width picked on Kadence, light, ${ size.name }`, async ( {
 		page: on,
 		context,
-		baseURL,
 	} ) => {
-		const url = baseURL || SITE;
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-			{ name: 'cbuild_e2e_scheme', value: 'light', url },
-		] );
+		await withLook( context, { theme: 'kadence', scheme: 'light' } );
 		await on.setViewportSize( { width: size.width, height: size.height } );
 		await on.emulateMedia( {
 			colorScheme: 'light',
@@ -330,12 +310,7 @@ for ( const size of [ WIDTHS[ 0 ], WIDTHS[ 2 ] ] ) {
 // at a desktop's width: the moments are the builder's own, the same on every theme.
 test.describe( 'The end state of each moment, Twenty Twenty-Five, light, desktop', () => {
 	const fixture = (): { page: string; parts: Record< string, number > } =>
-		JSON.parse(
-			readFileSync(
-				path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-				'utf8'
-			)
-		);
+		builderFixture();
 	const part = ( sku: string ): number => {
 		const found = fixture().parts[ sku ];
 		if ( undefined === found ) {
@@ -355,21 +330,8 @@ test.describe( 'The end state of each moment, Twenty Twenty-Five, light, desktop
 	// a run under load took the trucks' picture with the pick ticked and the board and total still the deck's, and with
 	// each answer held a second the step and No risers were shot before theirs (D-2792). So each waits for the state
 	// route's answer and then for the `cbuild:rendered` the builder sends once it has drawn one.
-	const drawn = async ( on: Page, press: () => Promise< unknown > ) => {
-		await on.evaluate( () => {
-			const seen = window as Window & { cbuildDrawn?: number };
-			seen.cbuildDrawn = 0;
-			document.addEventListener( 'cbuild:rendered', () => {
-				seen.cbuildDrawn = ( seen.cbuildDrawn ?? 0 ) + 1;
-			} );
-		} );
-		await stateAnswered( on, press );
-		await on.waitForFunction(
-			() =>
-				( ( window as Window & { cbuildDrawn?: number } ).cbuildDrawn ??
-					0 ) > 0
-		);
-	};
+	const drawn = ( on: Page, press: () => Promise< unknown > ) =>
+		answerDrawn( on, () => stateAnswered( on, press ) );
 	const choose = ( on: Page, name: string ) =>
 		drawn( on, () =>
 			on.getByRole( 'radio', { name: `Choose ${ name }` } ).check()
@@ -473,12 +435,11 @@ test.describe( 'The end state of each moment, Twenty Twenty-Five, light, desktop
 		],
 	];
 
-	test.beforeEach( async ( { context, baseURL } ) => {
-		const url = baseURL || SITE;
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'twentytwentyfive', url },
-			{ name: 'cbuild_e2e_scheme', value: 'light', url },
-		] );
+	test.beforeEach( async ( { context } ) => {
+		await withLook( context, {
+			theme: 'twentytwentyfive',
+			scheme: 'light',
+		} );
 	} );
 
 	for ( const [ name, link, act ] of moments ) {

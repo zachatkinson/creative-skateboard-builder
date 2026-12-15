@@ -5,8 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 main=creative-skateboard-builder.php
-version="$(grep -E '^ \* Version:' "$main" | awk '{print $3}')"
-constant="$(grep -E "define\( 'CBUILD_VERSION'" "$main" | sed -E "s/.*'CBUILD_VERSION', '([^']+)'.*/\1/")"
+# shellcheck source=tools/plugin-version.sh
+. tools/plugin-version.sh
+version="$(plugin_header_version "$main")"
+constant="$(plugin_version "$main")"
 stable="$(grep -E '^Stable tag:' readme.txt | awk '{print $3}')"
 package="$(node -p "require('./package.json').version")"
 for other in "$constant" "$stable" "$package"; do
@@ -54,7 +56,7 @@ if git rev-parse --verify --quiet HEAD > /dev/null 2>&1; then
 		git rev-parse HEAD
 		git diff HEAD --binary
 		git ls-files --others --exclude-standard -z | xargs -0 shasum 2> /dev/null
-		find build -type f -print0 2> /dev/null | sort -z | xargs -0 shasum 2> /dev/null
+		[ ! -d build ] || find build -type f -print0 | sort -z | xargs -0 shasum 2> /dev/null
 	} | shasum | cut -d' ' -f1)"
 fi
 if [ -n "$key" ] && [ -s "$zip" ] && [ "$(cat "$zip.key" 2> /dev/null || true)" = "$key" ]; then

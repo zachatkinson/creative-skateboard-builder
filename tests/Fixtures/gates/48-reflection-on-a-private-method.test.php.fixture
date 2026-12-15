@@ -1,0 +1,10 @@
+<?php
+declare( strict_types=1 );
+
+use CreativeBranding\SkateboardBuilder\Support\Probe;
+
+final class ProbeTest extends \PHPUnit\Framework\TestCase {
+	public function test_asks_what_the_class_keeps_to_itself(): void {
+		self::assertSame( 1, ( new \ReflectionMethod( Probe::class, 'kept' ) )->invoke( null ) );
+	}
+}

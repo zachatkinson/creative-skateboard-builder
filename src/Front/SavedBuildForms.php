@@ -10,10 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
+use CreativeBranding\SkateboardBuilder\Support\Posted;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -52,7 +53,7 @@ final class SavedBuildForms {
 			return null;
 		}
 		$uuid = self::uuid();
-		if ( false === wp_verify_nonce( self::posted( SavedBuildHooks::NONCE ), SavedBuildNonce::action( $sent, $uuid ) ) ) {
+		if ( false === wp_verify_nonce( Posted::text( SavedBuildHooks::NONCE ), SavedBuildNonce::action( $sent, $uuid ) ) ) {
 			wc_add_notice( __( 'That form has expired. Try again.', 'creative-skateboard-builder' ), 'error' );
 			return SavedBuildHooks::url();
 		}
@@ -64,7 +65,7 @@ final class SavedBuildForms {
 			},
 			$this->kept
 		);
-		$acts->act( $sent, $user, $uuid, self::posted( SavedBuildHooks::NAME ), self::kit(), self::build() );
+		$acts->act( $sent, $user, $uuid, Posted::text( SavedBuildHooks::NAME ), self::kit(), self::build() );
 		return SavedBuildHooks::url();
 	}
 
@@ -77,23 +78,11 @@ final class SavedBuildForms {
 	}
 
 	/**
-	 * A text field the form sent, cleaned, or empty where it sent none.
-	 *
-	 * @param string $field The field's name.
-	 */
-	private static function posted( string $field ): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Each form's nonce is checked in answer(), by its own action.
-		return isset( $_POST[ $field ] ) && is_string( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : '';
-	}
-
-
-
-
-	/**
 	 * The UUID sent, or empty.
 	 */
 	private static function uuid(): string {
-		$uuid = isset( $_POST[ SavedBuildHooks::UUID ] ) && is_string( $_POST[ SavedBuildHooks::UUID ] ) ? sanitize_text_field( wp_unslash( $_POST[ SavedBuildHooks::UUID ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce names the UUID and is checked with it.
+		// The nonce names the UUID and is checked with it.
+		$uuid = Posted::text( SavedBuildHooks::UUID );
 		return 1 === preg_match( UuidPattern::PATTERN, $uuid ) ? $uuid : '';
 	}
 

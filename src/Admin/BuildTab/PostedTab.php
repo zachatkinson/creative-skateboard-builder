@@ -26,7 +26,7 @@ final class PostedTab {
 	/**
 	 * Fields that take more than one line.
 	 */
-	private const LINES = array( 'help', 'returns_notice' );
+	private const array LINES = array( 'help', 'returns_notice' );
 
 	/**
 	 * What the tab posted, each value as plain text, or null where it posted nothing (the cohesion review's C-91,

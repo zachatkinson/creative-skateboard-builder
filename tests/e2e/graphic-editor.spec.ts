@@ -3,8 +3,10 @@
  * a graphic: the keyboard first, then drag; axe on each of its states; the plain form without the script; the cart
  * held while a graphic is placed; and the page in French and right to left.
  */
+import { builderFixture } from './support/fixture';
+import { withLook } from './support/look';
 import { expectGuidesShow, guideTones } from './support/guides';
-import { readFileSync } from 'node:fs';
+import { groundOf, luminance, over, ratio } from './support/contrast';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { axe } from './support/axe';
@@ -13,20 +15,10 @@ import { uncovered } from './support/covers';
 import { signedIn } from './support/login';
 import { drawsWebGL } from './support/webgl';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
-import { expect, test, Page, SITE } from './support/test';
+import { expect, expectedFailures, test, Page } from './support/test';
+import { smallTargets } from './support/targets';
 
-interface Fixture {
-	parts: Record< string, number >;
-	graphic: { kit: number; page: string };
-}
-
-const fixture = (): Fixture =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	);
+const fixture = builderFixture;
 
 const IMAGE = path.join(
 	process.cwd(),
@@ -41,6 +33,12 @@ const BLACK = path.join( path.dirname( IMAGE ), 'black.png' );
 
 /** A file that is no image, which the server refuses. */
 const DOCUMENT = path.join( path.dirname( IMAGE ), 'document.pdf' );
+
+/**
+ * The upload route's refusal of a file it does not take, which a test causes on purpose: the suites' net lets it
+ * through where the test declares it (D-3430).
+ */
+const REFUSED = { url: /\/wp-json\/cbuild\/v1\/graphics$/, status: 415 };
 
 /** A tall image, 30 by 110: turned 90°, it is wider than the deck. */
 const TALL = path.join(
@@ -93,16 +91,11 @@ async function upload( page: Page, scripted = true, image = IMAGE ) {
  * The deck step on a theme, the fixture's image uploaded if none is, and filled to the edges (#321, D-2946; the
  * walkthrough's N3, D-3130). Kadence and Storefront size every image, `img{height:auto;max-width:100%}`.
  *
- * @param page    The page.
- * @param theme   The theme, by the `cbuild_e2e_theme` cookie.
- * @param baseURL The site's address.
+ * @param page  The page.
+ * @param theme The theme, by the `cbuild_e2e_theme` cookie.
  */
-async function filledOn( page: Page, theme: string, baseURL?: string ) {
-	await page
-		.context()
-		.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: theme, url: baseURL ?? '' },
-		] );
+async function filledOn( page: Page, theme: string ) {
+	await withLook( page.context(), { theme } );
 	await page.goto( deckStep() );
 	if (
 		! ( await page
@@ -387,18 +380,28 @@ test.describe( 'the graphic editor', () => {
 			'the page scrolls sideways'
 		).toBeLessThanOrEqual( 0 );
 		// Nor beside the deck: the turned graphic, wider than the deck's frame, is cut at the frame's edges.
-		const beside = await page.evaluate( () => {
-			document
-				.querySelector( '.cbuild-graphic__deck' )
-				?.scrollIntoView( { block: 'center' } );
-			const deck = document
+		// The 1.10.0 audit's TEST-10 (D-3279): the editor's own deck and ghost, never the proof's copies, and the ghost
+		// drawn, where a missing one read as a row at the page's top and passed.
+		const editor = page.locator( '#cbuild-graphic' );
+		await expect(
+			editor.locator( '.cbuild-graphic__outside' ),
+			'the ghost of what lies past the frame'
+		).toHaveCount( 1 );
+		const beside = await editor.evaluate( ( root ) => {
+			root.querySelector( '.cbuild-graphic__deck' )?.scrollIntoView( {
+				block: 'center',
+			} );
+			const deck = root
 				.querySelector( '.cbuild-graphic__deck' )
 				?.getBoundingClientRect();
-			const ghost = document
+			const ghost = root
 				.querySelector( '.cbuild-graphic__outside' )
 				?.getBoundingClientRect();
-			const y = ( ghost?.top ?? 0 ) + ( ghost?.height ?? 0 ) / 2;
-			return [ ( deck?.left ?? 0 ) - 4, ( deck?.right ?? 0 ) + 4 ].map(
+			if ( ! deck || ! ghost || 0 === ghost.height ) {
+				return [ 'no deck or no ghost drawn' ];
+			}
+			const y = ghost.top + ghost.height / 2;
+			return [ deck.left - 4, deck.right + 4 ].map(
 				( x ) =>
 					!! document
 						.elementFromPoint( x, y )
@@ -601,6 +604,137 @@ test.describe( 'the graphic editor', () => {
 		await expect.poll( () => placed( page ) ).not.toBe( first );
 	} );
 
+	// #343 (D-3172): a large graphic turned a quarter is dragged so its far end lies over the deck, by a real pointer's
+	// press, move and release. 1.10.0 held its middle on the bleed, so the editor followed the drag and jumped back; the
+	// server now keeps it where it still covers the deck, and the editor, the picture and the 3D board draw that.
+	test( 'keeps a large turned graphic where a drag leaves it covering the deck, with no jump back', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( false === javaScriptEnabled, 'Drag needs the script.' );
+		await upload( page, true, TALL );
+		const turned = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				/,90"/.test( answer.request().postData() ?? '' )
+		);
+		await page
+			.getByRole( 'button', {
+				name: /^(Turn right 90°|Tourner à droite de 90°)$/,
+			} )
+			.click();
+		expect( ( await turned ).status() ).toBe( 200 );
+		const filled = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				( answer.request().postData() ?? '' ).includes(
+					'"frame":"fill"'
+				)
+		);
+		await page
+			.getByRole( 'button', {
+				name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
+			} )
+			.click();
+		const before = ( await ( await filled ).json() ) as {
+			place: { x: number; width: number; turn: number };
+		};
+		expect( before.place.turn ).toBe( 90 );
+		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
+		await deck.scrollIntoViewIfNeeded();
+		const box = await deck.boundingBox();
+		expect( box ).not.toBeNull();
+		if ( null === box ) {
+			return;
+		}
+		// Across nine tenths of the frame, which is the bleed and half an inch each way: about 210,000 µm, twice the
+		// 104,775 the middle's hold allowed on the 8.0 in deck.
+		const kept = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				'PUT' === answer.request().method() &&
+				( answer.request().postData() ?? '' ).includes( '"at"' )
+		);
+		const y = box.y + box.height / 2;
+		await page.mouse.move( box.x + box.width * 0.05, y );
+		await page.mouse.down();
+		await page.mouse.move( box.x + box.width * 0.95, y, { steps: 8 } );
+		await page.mouse.up();
+		const answer = await kept;
+		expect( answer.status() ).toBe( 200 );
+		const sent = JSON.parse( answer.request().postData() ?? '{}' ) as {
+			at: string;
+		};
+		const after = ( await answer.json() ) as {
+			at: string;
+			place: { x: number };
+			styles: { art: string };
+		};
+		// Kept as sent, past the middle's old hold: no jump back.
+		expect( after.at ).toBe( sent.at );
+		expect( after.place.x ).toBeGreaterThan( 150000 );
+		// The editor draws what was kept, and stays there: its style as the browser writes it back, spaced.
+		const tidy = ( style: string | null ) =>
+			( style ?? '' ).replace( /\s+/g, '' ).replace( /;$/, '' );
+		await expect
+			.poll( async () => tidy( await placed( page ) ) )
+			.toBe( after.styles.art );
+		// What the server kept is what the next page draws, in the editor and on the 3D board.
+		await page.reload();
+		const view = await page.evaluate( () => {
+			const data = document.getElementById(
+				'wp-script-module-data-@wordpress/interactivity'
+			)?.textContent;
+			return JSON.parse( data ?? '{}' ).state?.[
+				'creative-skateboard-builder'
+			]?.view;
+		} );
+		expect( view?.graphic?.art?.at ).toBe( after.at );
+		expect( view?.scene?.deck?.art ).toMatchObject( {
+			x: after.place.x,
+			turn: 90,
+		} );
+		expect( tidy( await placed( page ) ) ).toBe( after.styles.art );
+		// The pre-audit walkthrough's defect 8 (D-3299): then dragged straight down, past where it covers the deck along,
+		// by a real pointer's press, move and release. The hold, 104,775 across, was nearer than the covering place, so
+		// the server moved it sideways too, an axis the drag didn't touch; now only the axis that broke cover comes back.
+		await deck.scrollIntoViewIfNeeded();
+		const frame = await deck.boundingBox();
+		expect( frame ).not.toBeNull();
+		if ( null === frame ) {
+			return;
+		}
+		const down = page.waitForResponse(
+			( reply ) =>
+				reply.url().includes( '/placement' ) &&
+				'PUT' === reply.request().method() &&
+				( reply.request().postData() ?? '' ).includes( '"at"' )
+		);
+		const across = frame.x + frame.width / 2;
+		await page.mouse.move( across, frame.y + frame.height * 0.3 );
+		await page.mouse.down();
+		await page.mouse.move( across, frame.y + frame.height * 0.7, {
+			steps: 8,
+		} );
+		await page.mouse.up();
+		const dropped = await down;
+		expect( dropped.status() ).toBe( 200 );
+		const [ sentX, sentY ] = (
+			JSON.parse( dropped.request().postData() ?? '{}' ) as { at: string }
+		 ).at.split( ',' );
+		expect( Number( sentX ) ).toBe( after.place.x );
+		expect( Number( sentY ) ).toBeGreaterThan( 150000 );
+		const below = ( await dropped.json() ) as {
+			place: { x: number; y: number };
+			styles: { art: string };
+		};
+		expect( below.place.x ).toBe( after.place.x );
+		expect( below.place.y ).toBeLessThan( Number( sentY ) );
+		await expect
+			.poll( async () => tidy( await placed( page ) ) )
+			.toBe( below.styles.art );
+	} );
+
 	test( "draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)", async ( {
 		page,
 		javaScriptEnabled,
@@ -752,7 +886,10 @@ test.describe( 'the graphic editor', () => {
 			/permission to print|permission de l’imprimer/
 		);
 		await upload( page );
-		await expect( page.locator( '.cbuild-graphic__next' ) ).toBeVisible();
+		// Its words, not only its box (ALL-J2-3): the sentence is asserted nowhere else.
+		await expect( page.locator( '.cbuild-graphic__next' ) ).toHaveText(
+			/^(You check the proof and confirm it at the review, before you add the build to your cart\.|Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d’ajouter le montage à votre panier\.)$/
+		);
 	} );
 
 	// A3 lifts A2's cart hold (D-2156), and the held line goes with it (D-2258, D-2505): with a graphic placed, the
@@ -803,11 +940,8 @@ test.describe( 'the graphic editor', () => {
 	test( "keeps its heading's margins and its legend against a theme's rules for a bare heading and list", async ( {
 		page,
 		context,
-		baseURL,
 	} ) => {
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_hostile', value: '1', url: baseURL ?? '' },
-		] );
+		await withLook( context, { hostile: '1' } );
 		await page.goto( deckStep() );
 		await expect( page.locator( 'body.cbuild-e2e-hostile' ) ).toHaveCount(
 			1
@@ -839,17 +973,12 @@ test.describe( 'the graphic editor', () => {
 	test( "draws the file field and Upload as the editor's controls, readable on a dark theme", async ( {
 		page,
 		context,
-		baseURL,
 	}, info ) => {
 		test.skip(
 			info.project.name === 'no-js',
 			"The styles are the stylesheet's, the same without the script."
 		);
-		const url = baseURL ?? '';
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
-			{ name: 'cbuild_e2e_scheme', value: 'demo-dark', url },
-		] );
+		await withLook( context, { theme: 'kadence', scheme: 'demo-dark' } );
 		await page.goto( deckStep() );
 		const look = ( shown: Element, part: string | null = null ) => {
 			const own = getComputedStyle( shown, part );
@@ -897,12 +1026,9 @@ test.describe( 'the graphic editor', () => {
 	test( "keeps the editor inside the stage's edges on a narrow phone under Kadence", async ( {
 		page,
 		context,
-		baseURL,
 		javaScriptEnabled,
 	} ) => {
-		await context.addCookies( [
-			{ name: 'cbuild_e2e_theme', value: 'kadence', url: baseURL ?? '' },
-		] );
+		await withLook( context, { theme: 'kadence' } );
 		for ( const width of [ 320, 360 ] ) {
 			await page.setViewportSize( { width, height: 800 } );
 			await page.goto( deckStep() );
@@ -944,14 +1070,13 @@ test.describe( 'the graphic editor', () => {
 	for ( const theme of [ 'kadence', 'storefront' ] ) {
 		test( `draws the graphic at the size and place it is given on ${ theme }, filled to the edges`, async ( {
 			page,
-			baseURL,
 			javaScriptEnabled,
 		} ) => {
 			test.skip(
 				false === javaScriptEnabled,
 				'The controls need the script; the no-js test covers the form.'
 			);
-			await filledOn( page, theme, baseURL );
+			await filledOn( page, theme );
 			const art = page.locator( '.cbuild-graphic .cbuild-graphic__art' );
 			await expect( art ).toHaveAttribute(
 				'style',
@@ -971,14 +1096,13 @@ test.describe( 'the graphic editor', () => {
 		// box 161 wide. The layer's image must be drawn at the size and place its percentages give against its box.
 		test( `draws the board picture's graphic at the size and place it is given on ${ theme }, filled to the edges`, async ( {
 			page,
-			baseURL,
 			javaScriptEnabled,
 		} ) => {
 			test.skip(
 				false === javaScriptEnabled,
 				'The controls need the script; the no-js test covers the form.'
 			);
-			await filledOn( page, theme, baseURL );
+			await filledOn( page, theme );
 			const selector =
 				'.cbuild-board:not(.cbuild-board--top) .cbuild-board__layer--graphic > img';
 			const layer = page.locator( selector );
@@ -1081,18 +1205,14 @@ test.describe( 'the graphic editor', () => {
 		test( `passes axe on ${ theme }, dark, with a resolution too low to print and with a refusal`, async ( {
 			page,
 			context,
-			baseURL,
 			javaScriptEnabled,
-		} ) => {
+		}, info ) => {
 			test.skip(
 				false === javaScriptEnabled,
 				"axe runs as a script in the page; the colours are the stylesheet's."
 			);
-			const url = baseURL || SITE;
-			await context.addCookies( [
-				{ name: 'cbuild_e2e_theme', value: theme, url },
-				{ name: 'cbuild_e2e_scheme', value: 'dark', url },
-			] );
+			expectedFailures( info, REFUSED );
+			await withLook( context, { theme, scheme: 'dark' } );
 			await page.goto( deckStep() );
 			await upload( page );
 			const editor = page.locator( '#cbuild-graphic' );
@@ -1119,6 +1239,75 @@ test.describe( 'the graphic editor', () => {
 		} );
 	}
 
+	// #324 (D-3183): the copy of the graphic past the bleed is drawn faint, so the shopper sees what the cut takes off.
+	// At 30 % white art faded to about 2.5:1 on the near-black theme the demo's Kadence runs (WCAG 1.4.11 asks 3:1 of
+	// what the shopper must see). On each fixture theme, light and dark, the art that stands out on the page, white on
+	// a dark one and black on a light one, stands out faded by 3:1 or better, and is still told from the full art beside
+	// it by 3:1 or better, so the copy reads as faint. Worked out from the stylesheet's opacity and the page's own
+	// background, so no art is needed.
+	test( 'draws the copy past the bleed faint, yet seen by 3:1 or better on each theme, light and dark', async ( {
+		page,
+		context,
+	}, info ) => {
+		// One run of them on a desktop and one on a phone, as the faint-copy rule's other measures run (ALL-J2-15,
+		// D-3436): nine page loads in each of the scripted projects bought nothing more.
+		test.skip(
+			! [ 'chromium-desktop', 'webkit-phone' ].includes(
+				info.project.name
+			),
+			"The colours are the stylesheet's; one run of them on a desktop and one on a phone is enough."
+		);
+		const seen: string[] = [];
+		for ( const theme of [ 'twentytwentyfive', 'storefront', 'kadence' ] ) {
+			for ( const scheme of [ 'light', 'dark', 'demo-dark' ] ) {
+				await withLook( context, { theme, scheme } );
+				await page.goto( deckStep() );
+				// The faded copy's opacity, as each element up from it fades it, and the grounds behind it, laid one
+				// over another by their alpha (support/contrast.ts, D-3434).
+				const read = await page
+					.locator( '.cbuild-graphic__outside' )
+					.evaluate( ( outside ) => {
+						let opacity = 1;
+						const grounds: string[] = [];
+						for (
+							let at: Element | null = outside;
+							at;
+							at = at.parentElement
+						) {
+							const own = getComputedStyle( at );
+							opacity *= Number( own.opacity );
+							grounds.push( own.backgroundColor );
+						}
+						return { opacity, grounds };
+					} );
+				const ground = groundOf( read.grounds );
+				const under = luminance( ground );
+				// The art that stands out on this page: white on a dark one, black on a light one.
+				const tone = under < 0.18 ? 1 : 0;
+				const art = { r: tone, g: tone, b: tone, a: 1 };
+				const faded = luminance(
+					over( { ...art, a: read.opacity }, ground )
+				);
+				const tones = {
+					opacity: read.opacity,
+					page: ratio( faded, under ),
+					full: ratio( faded, luminance( art ) ),
+				};
+				const where = `${ theme }, ${ scheme }: ${ JSON.stringify(
+					tones
+				) }`;
+				seen.push( where );
+				expect
+					.soft( tones.page, `${ where }, on the page` )
+					.toBeGreaterThanOrEqual( 3 );
+				expect
+					.soft( tones.full, `${ where }, from the full art` )
+					.toBeGreaterThanOrEqual( 3 );
+			}
+		}
+		await test.info().attach( 'tones', { body: seen.join( '\n' ) } );
+	} );
+
 	// ALL-G-4 (D-2413): the guides were one 2 px line in the text's colour, over the shopper's own art, so a dark
 	// graphic on a dark theme hid them. Each is a dark line and a light one beside it, in its own style, as the focus
 	// ring is (D-229): on any art one of the two stands out by 3:1 or better.
@@ -1142,7 +1331,6 @@ test.describe( 'the graphic editor', () => {
 		expectGuidesShow( guides );
 	} );
 
-	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.
 	// Spec (configurator): "Targets: 44 px on a phone"; A11Y.md says each state is opened in a test, and the sweep in
 	// builder.spec.ts never opened the editor, whose kit's switch is off there (the 1.9.0 audit's ALL-H5-3).
 	test( 'gives every control of the editor a target of at least 44 CSS pixels on a phone', async ( {
@@ -1158,23 +1346,10 @@ test.describe( 'the graphic editor', () => {
 			'The controls need the script; the no-js test covers the form.'
 		);
 		const small = () =>
-			page.locator( '#cbuild-graphic' ).evaluate( ( editor ) => {
-				const found: string[] = [];
-				for ( const node of editor.querySelectorAll< HTMLElement >(
-					'button, input:not([type="hidden"]), select, summary, a'
-				) ) {
-					const box = node.getBoundingClientRect();
-					if (
-						box.width > 0 &&
-						( box.width < 44 || box.height < 44 )
-					) {
-						found.push(
-							`${ node.className || node.tagName } ${ Math.round( box.width ) }x${ Math.round( box.height ) }`
-						);
-					}
-				}
-				return found;
-			} );
+			smallTargets(
+				page.locator( '#cbuild-graphic' ),
+				'button, input:not([type="hidden"]), select, summary, a'
+			);
 		expect( await small(), 'the editor before an upload' ).toEqual( [] );
 		await upload( page );
 		expect( await small(), 'the editor with a graphic placed' ).toEqual(
@@ -1182,6 +1357,7 @@ test.describe( 'the graphic editor', () => {
 		);
 	} );
 
+	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.
 	test( 'says, before the picker opens, that the image must be yours to print', async ( {
 		page,
 	} ) => {
@@ -1230,7 +1406,10 @@ test.describe( 'the graphic editor', () => {
 	test( 'says why a file is refused, at the editor, with and without the script', async ( {
 		page,
 		javaScriptEnabled,
-	} ) => {
+	}, info ) => {
+		if ( false !== javaScriptEnabled ) {
+			expectedFailures( info, REFUSED );
+		}
 		const editor = page.locator( '#cbuild-graphic' );
 		await choose(
 			page,
@@ -1351,7 +1530,7 @@ test.describe( 'the graphic editor', () => {
 	test( 'uploads as the file is chosen, focus kept on the field', async ( {
 		page,
 		javaScriptEnabled,
-	} ) => {
+	}, info ) => {
 		const editor = page.locator( '#cbuild-graphic' );
 		const send = editor.locator( '.cbuild-graphic__send' );
 		if ( false === javaScriptEnabled ) {
@@ -1359,6 +1538,7 @@ test.describe( 'the graphic editor', () => {
 			return;
 		}
 		await expect( send ).toBeHidden();
+		expectedFailures( info, REFUSED );
 		const file = editor.locator( '#cbuild-graphic-file' );
 		await file.focus();
 		const gif = path.join( path.dirname( IMAGE ), 'image.gif' );
@@ -1394,6 +1574,66 @@ test.describe( 'the graphic editor', () => {
 		await axeInView(
 			page,
 			'the editor with a chosen file placed',
+			'#cbuild-graphic'
+		);
+	} );
+
+	// Cowork's 1.10.0 review: a file over the shop's limit is refused before it is sent (#354, D-3272), and a second
+	// file chosen while one is on its way is refused in words, the first placed (#350, D-3271).
+	test( "a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'The script checks before it sends' );
+		const editor = page.locator( '#cbuild-graphic' );
+		const file = editor.locator( '#cbuild-graphic-file' );
+		const words = editor.locator( '.cbuild-graphic__refused' );
+		const posted: string[] = [];
+		page.on( 'request', ( request ) => {
+			if (
+				'POST' === request.method() &&
+				/\/graphics(\?|$)/.test( request.url() )
+			) {
+				posted.push( request.url() );
+			}
+		} );
+		// The test site's limit is the plugin's, 25 MB.
+		await file.setInputFiles( {
+			name: 'large.png',
+			mimeType: 'image/png',
+			buffer: Buffer.alloc( 25 * 1024 * 1024 + 1 ),
+		} );
+		await expect( words ).toHaveText( /over 25 MB|dépasse 25 Mo/ );
+		await expect( words ).toHaveRole( 'alert' );
+		expect( posted, 'nothing sent' ).toEqual( [] );
+
+		// The first upload held on its way, a second file is chosen.
+		let release: () => void = () => undefined;
+		const held = new Promise< void >( ( done ) => ( release = done ) );
+		await page.route( /\/graphics(\?|$)/, async ( route ) => {
+			await held;
+			await route.continue();
+		} );
+		const fitted = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				( answer.request().postData() ?? '' ).includes(
+					'"frame":"fit"'
+				)
+		);
+		await file.setInputFiles( IMAGE );
+		await expect.poll( () => posted.length ).toBe( 1 );
+		await file.setInputFiles( BLACK );
+		await expect( words ).toHaveText(
+			/Choose another once it is placed|une fois la première placée/
+		);
+		release();
+		await fitted;
+		await expect( words ).toBeHidden();
+		expect( posted, 'one upload sent' ).toHaveLength( 1 );
+		await axeInView(
+			page,
+			'the editor after a second file was refused',
 			'#cbuild-graphic'
 		);
 	} );

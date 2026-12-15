@@ -27,46 +27,32 @@ final class GraphicEditorsTest extends IntegrationTestCase {
 	public function test_a_shops_own_editor_first_is_not_taken_for_the_one_that_saves(): void {
 		require_once ABSPATH . WPINC . '/class-wp-image-editor.php';
 		require_once ABSPATH . WPINC . '/class-wp-image-editor-gd.php';
-		$own     = ( new class( '' ) extends WP_Image_Editor_GD {} )::class;
-		$editors = static fn(): array => array( $own, WP_Image_Editor_GD::class );
-		$given   = static fn(): string => '64M';
-		$before  = (string) ini_get( 'memory_limit' );
-		add_filter( 'wp_image_editors', $editors );
-		add_filter( 'image_memory_limit', $given );
-		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
-		try {
-			self::assertSame( $own, _wp_image_editor_choose( array( 'mime_type' => 'image/png' ) ), 'the shop\'s own editor is first' );
-			$room = WpGdRoom::pixels();
-			self::assertNotNull( $room, 'GD saves, so its room holds' );
-			self::assertLessThan( 8000000, $room );
-			// The same room the deck step's limits hold, read a moment later: PHP's memory may have taken one more 2 MB chunk.
-			self::assertEqualsWithDelta( $room, $this->service( GraphicTerms::class )->limits()->memory, intdiv( 2097152, 9 ) );
-		} finally {
-			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
-			remove_filter( 'image_memory_limit', $given );
-			remove_filter( 'wp_image_editors', $editors );
-		}
+		$own = ( new class( '' ) extends WP_Image_Editor_GD {} )::class;
+		$this->withEditors(
+			array( $own, WP_Image_Editor_GD::class ),
+			function () use ( $own ): void {
+				self::assertSame( $own, _wp_image_editor_choose( array( 'mime_type' => 'image/png' ) ), 'the shop\'s own editor is first' );
+				$room = WpGdRoom::pixels();
+				self::assertNotNull( $room, 'GD saves, so its room holds' );
+				self::assertLessThan( 8000000, $room );
+				// The same room the deck step's limits hold, read a moment later: PHP's memory may have taken one more 2 MB chunk.
+				self::assertEqualsWithDelta( $room, $this->service( GraphicTerms::class )->limits()->memory, intdiv( 2097152, 9 ) );
+			}
+		);
 	}
 
 	// #294 (D-2730): a plugin's own GD editor in the place of WordPress's, as Interim Fixes for WP Core's is on the demo,
 	// saves as WordPress's GD, so the room is still GD's and the deck step and Site Health's note still hold it.
 	public function test_a_plugins_gd_editor_in_the_place_of_wordpresss_keeps_gds_room(): void {
-		$editors = static fn(): array => array( OwnGdEditor::class );
-		$given   = static fn(): string => '64M';
-		$before  = (string) ini_get( 'memory_limit' );
-		add_filter( 'wp_image_editors', $editors );
-		add_filter( 'image_memory_limit', $given );
-		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
-		try {
-			self::assertSame( OwnGdEditor::class, _wp_image_editor_choose( array( 'mime_type' => 'image/png' ) ), 'the plugin\'s editor alone' );
-			$room = WpGdRoom::pixels();
-			self::assertNotNull( $room, 'it saves as GD, so GD\'s room holds' );
-			self::assertLessThan( 8000000, $room );
-		} finally {
-			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
-			remove_filter( 'image_memory_limit', $given );
-			remove_filter( 'wp_image_editors', $editors );
-		}
+		$this->withEditors(
+			array( OwnGdEditor::class ),
+			function (): void {
+				self::assertSame( OwnGdEditor::class, _wp_image_editor_choose( array( 'mime_type' => 'image/png' ) ), 'the plugin\'s editor alone' );
+				$room = WpGdRoom::pixels();
+				self::assertNotNull( $room, 'it saves as GD, so GD\'s room holds' );
+				self::assertLessThan( 8000000, $room );
+			}
+		);
 	}
 
 	// D-3080: the pixels' default is 50 megapixels from 1.10.0. Under GD in a shop's 256 MB the memory still holds the
@@ -104,6 +90,29 @@ final class GraphicEditorsTest extends IntegrationTestCase {
 		} finally {
 			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
 			remove_filter( 'image_memory_limit', $given );
+		}
+	}
+
+	/**
+	 * Run a check with these image editors, WordPress's image memory limit at 64 MB, and PHP's memory 64 MB over what
+	 * the request has used; each put back after.
+	 *
+	 * @param list<class-string> $editors The editors, in WordPress's order.
+	 * @param \Closure           $check   The check.
+	 */
+	private function withEditors( array $editors, \Closure $check ): void {
+		$given   = static fn(): array => $editors;
+		$memory  = static fn(): string => '64M';
+		$before  = (string) ini_get( 'memory_limit' );
+		add_filter( 'wp_image_editors', $given );
+		add_filter( 'image_memory_limit', $memory );
+		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
+		try {
+			$check();
+		} finally {
+			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
+			remove_filter( 'image_memory_limit', $memory );
+			remove_filter( 'wp_image_editors', $given );
 		}
 	}
 }

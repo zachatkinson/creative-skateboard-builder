@@ -10,9 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PhotoReaders;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -52,7 +54,7 @@ final class PhotoReading {
 	/**
 	 * How long an answer is kept: a month, past which it is read again.
 	 */
-	private const int KEEP = 30 * 86400;
+	private const int KEEP = 30 * Day::SECONDS;
 
 	/**
 	 * How long an answer is kept with the photo's address, read without its post: an hour.
@@ -172,7 +174,7 @@ final class PhotoReading {
 			$version = PhotoReaders::version( $kind );
 			$unseen  = array_values( array_filter( $attachments, static fn( int $attachment ): bool => null === self::seen( self::seenKey( $kind, $attachment ), $version ) ) );
 			if ( array() !== $unseen ) {
-				_prime_post_caches( $unseen, false, true );
+				Primed::posts( $unseen, false, true );
 			}
 			return;
 		}

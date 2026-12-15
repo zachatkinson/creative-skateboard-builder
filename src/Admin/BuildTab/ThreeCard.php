@@ -35,7 +35,7 @@ final class ThreeCard {
 	 *
 	 * @since 1.8.0
 	 */
-	public const GROUP = 'settings-three';
+	public const string GROUP = 'settings-three';
 
 	/**
 	 * Constructor.
@@ -285,7 +285,7 @@ final class ThreeCard {
 		if ( 0 === $off ) {
 			return __( 'Every control on', 'creative-skateboard-builder' );
 		}
-		/* translators: %d: how many of the 3D view's switches are off. */
-		return sprintf( _n( '%d control off', '%d controls off', $off, 'creative-skateboard-builder' ), $off );
+		/* translators: %s: how many of the 3D view's switches are off. */
+		return sprintf( _n( '%s control off', '%s controls off', $off, 'creative-skateboard-builder' ), number_format_i18n( $off ) );
 	}
 }

@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
+use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,8 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The order's builds by slot, as sold, with the picture's layers, the mismatch said before anyone prints, the refund
  * help and a link to the assembly ticket (spec: Admin, On orders). Registered for `wc_get_page_screen_id( 'shop-order' )`
- * so it shows with HPOS on or off, for users with `edit_shop_orders`, and only on an order with a build or a line that
- * should have been one. It reads the order and changes nothing.
+ * so it shows with HPOS on or off, for users who may edit that order, `StaffSeesGraphic::may()` (the order type's own
+ * `edit_post`, `edit_shop_order`, for the order; D-2832), and only on an order with a build or a line that should have
+ * been one. It reads the order and changes nothing.
  *
  * @since 0.8.0
  *
@@ -74,7 +75,7 @@ final class BuildBox {
 			return;
 		}
 		$order = ScreenOrder::of( $subject );
-		if ( null === $order || ! StaffSeesGraphic::may( $order->get_id(), $order->get_type() ) ) {
+		if ( null === $order || ! StaffSeesOrder::of( $order ) ) {
 			return;
 		}
 		$view = $this->view->of( $order );
@@ -97,7 +98,7 @@ final class BuildBox {
 	 */
 	public function render( mixed $subject = null ): void {
 		$order = ScreenOrder::of( $subject );
-		if ( null === $order || ! StaffSeesGraphic::may( $order->get_id(), $order->get_type() ) ) {
+		if ( null === $order || ! StaffSeesOrder::of( $order ) ) {
 			return;
 		}
 		$view     = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );

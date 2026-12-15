@@ -15,9 +15,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
-use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SpecTablesScreens;
 
 /**
  * Spec, Admin, WooCommerce > Builder: the makers' charts, a row per size. Audit, Security: a state change needs the
@@ -26,25 +26,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  */
 final class SpecTablesScreenTest extends IntegrationTestCase {
 
-	private const FIELDS = array( 'cbuild_action', 'cbuild_table', 'cbuild_name', 'cbuild_rows', '_wpnonce' );
-
-	public function tear_down(): void {
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
-		unset( $_GET['table'], $_GET['delete'], $_GET['notice'] );
-		delete_option( 'woocommerce_price_decimal_sep' );
-		delete_option( Options::REINDEX );
-		parent::tear_down();
-	}
-
-	private function screen(): SpecTablesScreen {
-		return ( new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) ) )->withNames( $this->service( \CreativeBranding\SkateboardBuilder\Port\ChartNames::class ) );
-	}
-
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-	}
+	use SpecTablesScreens;
 
 	/**
 	 * A chart with one size.
@@ -73,43 +55,6 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Send a form, slashed as PHP's superglobals are in WordPress.
-	 *
-	 * @param array<string, mixed> $fields The form's fields.
-	 * @param bool                 $nonce  Whether the form's nonce is sent.
-	 * @return array{0: SpecTablesScreen, 1: string|null} The screen, and where it leads.
-	 */
-	private function send( array $fields, bool $nonce = true ): array {
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
-		foreach ( wp_slash( $fields ) as $name => $value ) {
-			$_POST[ $name ] = $value;
-		}
-		if ( $nonce ) {
-			$_REQUEST['_wpnonce'] = wp_create_nonce( SpecTablesScreen::NONCE );
-		}
-		$screen = $this->screen();
-		return array( $screen, $screen->handle() );
-	}
-
-	/**
-	 * What the page draws.
-	 *
-	 * @param SpecTablesScreen          $screen The screen.
-	 * @param array<string, int|string> $query  The address's arguments.
-	 */
-	private static function drawn( SpecTablesScreen $screen, array $query = array() ): string {
-		unset( $_GET['table'], $_GET['delete'], $_GET['notice'] );
-		foreach ( $query as $name => $value ) {
-			$_GET[ $name ] = (string) $value;
-		}
-		ob_start();
-		$screen->render();
-		return (string) ob_get_clean();
-	}
-
-	/**
 	 * The rows a chart stores.
 	 *
 	 * @param int $id The chart's ID.
@@ -130,23 +75,26 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		remove_action( 'admin_menu', array( $hooks, 'menu' ), 60 );
 
 		global $submenu, $_registered_pages;
-		$this->as( 'administrator' );
-		$hooks->menu();
-		$entry = end( $submenu['woocommerce'] );
-		self::assertSame( array( 'Builder', 'manage_woocommerce', 'cbuild', 'Builder' ), $entry );
+		$this->signedInAs( 'administrator' );
 		$hook = get_plugin_page_hookname( 'cbuild', 'woocommerce' );
-		self::assertTrue( $_registered_pages[ $hook ] );
-		self::assertSame( 10, has_action( $hook, array( $hooks, 'render' ) ) );
-		self::assertSame( 10, has_action( 'load-' . $hook, array( $hooks, 'load' ) ) );
-		remove_action( $hook, array( $hooks, 'render' ) );
-		remove_action( 'load-' . $hook, array( $hooks, 'load' ) );
-		unset( $submenu['woocommerce'], $_registered_pages[ $hook ] );
+		// The menu's globals are put back whatever fails: WordPress's test case leaves them (the 1.11.0 audit's ALL-L3-9).
+		$menus = array( $submenu, $_registered_pages );
+		try {
+			$hooks->menu();
+			$entry = end( $submenu['woocommerce'] );
+			self::assertSame( array( 'Builder', 'manage_woocommerce', 'cbuild', 'Builder' ), $entry );
+			self::assertTrue( $_registered_pages[ $hook ] );
+			self::assertSame( 10, has_action( $hook, array( $hooks, 'render' ) ) );
+			self::assertSame( 10, has_action( 'load-' . $hook, array( $hooks, 'load' ) ) );
+		} finally {
+			[ $submenu, $_registered_pages ] = $menus;
+		}
 
 		self::assertSame( admin_url( 'admin.php?page=cbuild&table=7' ), SpecTablesScreen::url( array( 'table' => 7 ) ) );
 	}
 
 	public function test_the_list_names_each_chart_with_its_sizes_and_offers_to_add_one(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$empty = self::drawn( $this->screen() );
 		self::assertStringContainsString( 'There are no charts yet.', $empty );
 		self::assertStringNotContainsString( '<table', $empty );
@@ -176,12 +124,12 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>That chart is no longer there.</p></div>', $gone );
 		self::assertStringContainsString( '<h1 class="cbuild-header__title">Builder</h1>', $gone, 'the list, not a chart' );
 
-		$this->as( 'subscriber' );
+		$this->signedInAs( 'subscriber' );
 		self::assertSame( '', self::drawn( $this->screen() ) );
 	}
 
 	public function test_a_chart_is_added_by_name_and_a_blank_name_is_refused_beside_its_field(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		[ , $next ] = $this->send(
 			array(
 				'cbuild_action' => 'add',
@@ -211,7 +159,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 
 	public function test_a_chart_draws_a_group_of_labelled_fields_per_size_and_blank_groups_after(): void {
 		update_option( 'woocommerce_price_decimal_sep', ',' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id   = $this->chart();
 		$page = self::drawn( $this->screen(), array( 'table' => $id, 'notice' => 'saved' ) );
 
@@ -248,7 +196,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 
 	public function test_a_shop_manager_saves_a_chart_as_the_index_writes_it_and_every_part_is_read_again(): void {
 		update_option( 'woocommerce_price_decimal_sep', ',' );
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id = $this->chart();
 		delete_option( Options::REINDEX );
 		[ , $next ] = $this->send(
@@ -312,7 +260,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 	}
 
 	public function test_a_chart_with_a_mistake_saves_nothing_and_comes_back_as_typed_with_each_problem_in_its_row(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$id     = $this->chart();
 		$before = $this->rows( $id );
 		[ $screen, $next ] = $this->send(
@@ -359,7 +307,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 
 	// Claude in Cowork's review of milestone 3, minors 1 and 2.
 	public function test_a_reversed_deck_range_and_a_name_another_chart_has_are_refused_with_their_sentences(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$this->chart( 'Thunder' );
 		$id                = $this->chart();
 		$before            = $this->rows( $id );
@@ -428,7 +376,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 			if ( '' === $role ) {
 				wp_set_current_user( 0 );
 			} else {
-				$this->as( $role );
+				$this->signedInAs( $role );
 			}
 			foreach ( $forms as $action => $form ) {
 				$who = $action . ' as ' . ( '' === $role ? 'a visitor' : $role );
@@ -438,7 +386,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 			}
 		}
 
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		try {
 			$this->send( $fields, false );
 			self::fail( 'WordPress stops the request' );
@@ -453,16 +401,14 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 			self::assertCount( 1, $this->service( SpecTables::class )->all() );
 		}
 
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
+		self::posted( self::$sentFields, array(), '' );
 		self::assertNull( $this->screen()->handle(), 'a page that was only opened does nothing' );
 		self::assertNull( $this->send( array( 'cbuild_action' => 'rename' ) )[1], 'an action the page does not know does nothing' );
 		self::assertNull( $this->send( array( 'cbuild_action' => array( 'save' ) ) )[1] );
 	}
 
 	public function test_a_chart_is_deleted_for_good_after_the_page_asks(): void {
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$id   = $this->chart( 'Thunder <b>' );
 		$post = self::factory()->post->create();
 		$ask  = self::drawn( $this->screen(), array( 'table' => $id, 'delete' => 1 ) );

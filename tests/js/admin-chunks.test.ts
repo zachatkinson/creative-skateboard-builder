@@ -7,7 +7,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 type Group = {
 	test: ( module: { type: string } ) => boolean;
@@ -190,7 +190,8 @@ describe( 'the script the screens share', () => {
 
 describe( 'the build', () => {
 	it( 'splits the classic scripts with the shared script, one module however its screens use it, and stands the later parts in', () => {
-		process.env.WP_EXPERIMENTAL_MODULES = 'true';
+		// Put back after the test by the config's unstubEnvs (ALL-L4-2).
+		vi.stubEnv( 'WP_EXPERIMENTAL_MODULES', 'true' );
 		const [ scripts ] = createRequire( import.meta.url )(
 			'../../webpack.config.js'
 		) as Array< {

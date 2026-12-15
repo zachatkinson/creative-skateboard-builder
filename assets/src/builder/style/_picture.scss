@@ -252,14 +252,6 @@
 	block-size: 100%;
 }
 
-// Placed from its inline start, as the board's graphic layer is: a physical `left` here mirrored the graphic on a
-// right-to-left site (ALL-H-1, D-2828).
-.cbuild.cbuild :where(.cbuild-picture__art > img) {
-	@include cbuild-placed-art;
-
-	max-block-size: none;
-}
-
 @include cbuild-at(stacked) {
 	:where(
 		.cbuild__stage

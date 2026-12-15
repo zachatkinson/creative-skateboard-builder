@@ -131,6 +131,21 @@ if [ "$code" -eq 0 ] || ! grep -q '^Gate 44: docs/DECISIONS.md could not be chec
 	echo "Gates self-test: gate 44 passed a check of the decisions that could not run."; status=1
 fi
 count=$((count + 1))
+# Each scanner a gate runs through php, dead as a php fatal leaves it (exit 255): the gate names itself as not checked
+# and fails, and the gates after it still run, here gate 44 (ALL-I2-2, D-3367).
+printf '#!/usr/bin/env bash\nexit 255\n' > "$gh_stub/bin/php"
+mkdir -p "$root/src/Domain" "$root/tests"
+printf '# Security\n' > "$root/docs/SECURITY.md"
+for scanner in 11 13 27 31 32; do
+	code=0
+	out="$(PATH="$gh_stub/bin:$PATH" CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY="$scanner 44" bash "$tools/gates.sh" 2>&1)" || code=$?
+	if [ "$code" -eq 0 ] || ! grep -q "^Gate ${scanner}: could not be checked: php gate-[a-z-]*\.php exited 255\.$" <<<"$out" || ! grep -q '^Gate 44: ' <<<"$out"; then
+		echo "Gates self-test: gate ${scanner}'s dead php did not name the gate and go on to gate 44:"; echo "$out"; status=1
+	fi
+	count=$((count + 1))
+done
+rm -f "$root/docs/SECURITY.md"
+printf '#!/usr/bin/env bash\nexit 2\n' > "$gh_stub/bin/php"
 # CBUILD_GATES_ONLY takes several gates, as the documents' own (docs.yml and the pre-commit hook, CI-2, D-2864): a
 # snippet one of them rejects is rejected, and a gate left out of the list does not run.
 printf '# Decisions\n\n## Index\n\n- [D-1 · One](#d-1)\n\n## The decisions\n\n### D-1 · One\n\n### D-1 · One again\n' > "$root/docs/DECISIONS.md"
@@ -146,6 +161,24 @@ if [ "$code" -ne 0 ]; then
 fi
 count=$((count + 2))
 rm -rf "$root" "$gh_stub"
+# Gate 46 counts lines, so its snippets are made here, not kept as fixtures 2,000 lines long (D-3467): a spec and a
+# PHP test of 2,001 lines are refused, each named; one of 2,000 lines and a fixture of 2,001 are not.
+size_root="$(mktemp -d)"
+mkdir -p "$size_root/tests/e2e" "$size_root/tests/Unit" "$size_root/tests/Fixtures"
+seq 2001 > "$size_root/tests/e2e/long.spec.ts"
+seq 2001 > "$size_root/tests/Unit/LongTest.php"
+seq 2000 > "$size_root/tests/Unit/AtTheCeilingTest.php"
+seq 2001 > "$size_root/tests/Fixtures/long.php"
+code=0
+out="$(CBUILD_GATES_ROOT="$size_root" CBUILD_GATES_ONLY=46 bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -eq 0 ] || ! grep -q '^tests/e2e/long.spec.ts: 2001 lines, over 2000$' <<<"$out" || ! grep -q '^tests/Unit/LongTest.php: 2001 lines' <<<"$out"; then
+	echo "Gates self-test: gate 46 did not refuse a test file over 2,000 lines:"; echo "$out"; status=1
+fi
+if grep -qE 'AtTheCeilingTest|Fixtures' <<<"$out"; then
+	echo "Gates self-test: gate 46 refused a test of 2,000 lines or a fixture:"; echo "$out"; status=1
+fi
+count=$((count + 2))
+rm -rf "$size_root"
 # The runs that measure the domain, and the benchmark, must fail when there is nothing for them to measure (D-062).
 empty="$(mktemp -d)"
 for run in analyse-domain infection coverage; do
@@ -239,5 +272,163 @@ if ! grep -q '^Gate 30 skipped: no-such-ref' <<<"$out"; then
 fi
 count=$((count + 3))
 rm -rf "$i18n_repo" "${i18n_repo}-floor"
+# --- Lane T's gates (50 to 53), the 1.11.0 audit ---
+# Gate 50 reads a repository's tags (the 1.11.0 audit's S-1, D-3600): v1.0.0, then a commit that adds a repository with
+# `$wpdb` and a log call, and a front file. A walk of 1.1.0 that says the diff adds neither, touches src/Repository in
+# no file, changes nothing in src/Repository and added two files is refused, each claim named; one that says what the
+# diff does passes; one whose base is no tag here is a check that did not run.
+walk_repo="$(mktemp -d)"
+(
+	cd "$walk_repo"
+	git init -q -b main
+	git config user.email selftest@example.com && git config user.name selftest && git config commit.gpgsign false && git config tag.gpgsign false
+	mkdir -p src/Repository src/Front src/Domain docs
+	printf '<?php\ndeclare( strict_types=1 );\n' > creative-skateboard-builder.php
+	printf '<?php\n' > src/Front/Old.php
+	git add -A && git commit -qm "1.0.0" && git tag v1.0.0
+	printf '<?php\nglobal $wpdb;\n$wpdb->query( "SELECT 1" );\n$this->logger->log( "warning", "Said." );\n' > src/Repository/Lock.php
+	printf '<?php\n' > src/Front/New.php
+	printf '<?php\n' > src/Domain/Rule.php
+	git add -A && git commit -qm "1.1.0"
+) > /dev/null 2>&1
+gate50() { CBUILD_GATES_ROOT="$walk_repo" CBUILD_GATES_ONLY=50 bash "$tools/gates.sh" 2>&1 || true; }
+printf -- '- **v1.1.0:** No SQL: the diff since v1.0.0 adds no `$wpdb` to `src/`, touches `src/Repository` and `src/Install` only in `Install/Other.php`, and adds no logger call to `src/`.\n- **v1.1.0:** The diff since v1.0.0 changes nothing in `src/Repository/` or `src/Install/`. Each of the 3 files added to `src/` outside the domain since v1.0.0 has the guard.\n' > "$walk_repo/docs/SECURITY.md"
+out="$(gate50)"
+for said in 'adds no `$wpdb`, and it adds one in src/Repository/Lock.php' 'only in Install/Other.php, and it changes src/Repository/Lock.php' 'adds no logger call, and it adds one in src/Repository/Lock.php' 'changes nothing in `src/Repository/` or `src/Install/`, and it changes src/Repository/Lock.php' 'says 3 files were added to src/ outside the domain, and the diff adds 2'; do
+	if ! grep -q '^Gate 50: ' <<<"$out" || ! grep -qF -- "$said" <<<"$out"; then
+		echo "Gates self-test: gate 50 did not refuse a walk claim the diff shows false ($said):"; echo "$out"; status=1
+	fi
+done
+printf -- '- **v1.1.0:** The diff since v1.0.0 adds no `wp_remote_` to `src/`, touches `src/Repository` and `src/Install` only in `Repository/Lock.php`, and changes nothing in `src/Install/`. Each of the 2 files added to `src/` outside the domain since v1.0.0 has the guard.\n' > "$walk_repo/docs/SECURITY.md"
+out="$(gate50)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 50 refused a walk that says what the diff does:"; echo "$out"; status=1
+fi
+printf -- '- **v1.1.0:** The diff since v0.9.0 adds no `$wpdb` to `src/`.\n' > "$walk_repo/docs/SECURITY.md"
+out="$(gate50)"
+if ! grep -q '^Gate 50: could not be checked' <<<"$out"; then
+	echo "Gates self-test: gate 50 passed a walk whose base is no tag here:"; echo "$out"; status=1
+fi
+count=$((count + 7))
+rm -rf "$walk_repo"
+
+# Gate 50 counts log lines as the diff shows them (the 1.11.0 audit's NF-1, D-3640): v1.10.0, then a commit that adds a
+# log through RouteGuard::failed() and a `->log(` call, and moves 1.10.0's log line to another file. From 1.11.0 a walk
+# that says how many log lines are added is held to the added lines that log, a moved line not counted, its base the
+# diff it names or the walk line above it; "adds no logger call" sees RouteGuard::failed() too. 1.10.0's line, before
+# the rule, is not held.
+count_repo="$(mktemp -d)"
+(
+	cd "$count_repo"
+	git init -q -b main
+	git config user.email selftest@example.com && git config user.name selftest && git config commit.gpgsign false && git config tag.gpgsign false
+	mkdir -p src/Front src/Service docs
+	printf '<?php\ndeclare( strict_types=1 );\n' > creative-skateboard-builder.php
+	printf '<?php\n\t\t$this->logger->log( "warning", "Kept." );\n' > src/Front/Old.php
+	git add -A && git commit -qm "1.10.0" && git tag v1.10.0
+	git rm -q src/Front/Old.php && mkdir -p src/Front
+	printf '<?php\n\t$this->logger->log( "warning", "Kept." );\n' > src/Service/Moved.php
+	printf '<?php\nRouteGuard::failed( $logger, '"'"'graphic_form_'"'"', '"'"'Said.'"'"', $failure );\n' > src/Front/Form.php
+	printf '<?php\n$this->logger->log( "warning", "Stopped." );\n' > src/Service/Billed.php
+	git add -A && git commit -qm "1.11.0"
+) > /dev/null 2>&1
+gate50() { CBUILD_GATES_ROOT="$count_repo" CBUILD_GATES_ONLY=50 bash "$tools/gates.sh" 2>&1 || true; }
+printf -- '- **v1.10.0:** Seven log lines are added.\n- **v1.11.0:** One log line is added, with no personal data in it.\n\n- **v1.11.0:** The diff since v1.10.0 adds no logger call to `src/`, and no log line is added.\n' > "$count_repo/docs/SECURITY.md"
+out="$(gate50)"
+for said in 'SECURITY.md:2: v1.11.0 says one log line is added, and the diff since v1.10.0 adds 2: src/Front/Form.php, src/Service/Billed.php' 'SECURITY.md:4: v1.11.0 says the diff adds no logger call, and it adds one in src/Front/Form.php' 'SECURITY.md:4: v1.11.0 says no log line is added, and the diff since v1.10.0 adds 2'; do
+	if ! grep -q '^Gate 50: ' <<<"$out" || ! grep -qF -- "$said" <<<"$out"; then
+		echo "Gates self-test: gate 50 did not count the log lines the diff adds ($said):"; echo "$out"; status=1
+	fi
+done
+if [ -n "$(grep -E 'v1\.10\.0 says|Moved\.php' <<<"$out" || true)" ]; then
+	echo "Gates self-test: gate 50 held a walk before 1.11.0 to its count, or counted a moved log line:"; echo "$out"; status=1
+fi
+printf -- '- **v1.10.0:** Seven log lines are added.\n- **v1.11.0:** Two log lines are added, with no personal data in them.\n' > "$count_repo/docs/SECURITY.md"
+out="$(gate50)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 50 refused a walk that counts the log lines the diff adds:"; echo "$out"; status=1
+fi
+count=$((count + 5))
+rm -rf "$count_repo"
+
+# Gate 51 (the 1.11.0 audit's S-2, D-3601): a class that logs with no Log row naming it is refused, by its file; an
+# Export that leaves out where the archive stops is refused; a document that names both passes.
+logs_root="$(mktemp -d)"
+mkdir -p "$logs_root/src/Service" "$logs_root/src/Adapter" "$logs_root/docs"
+printf '<?php\n$this->logger->log( "warning", "Said." );\n' > "$logs_root/src/Service/Talks.php"
+printf '<?php\n$this->logger?->hourly( "key", "error", "Said." );\n' > "$logs_root/src/Service/Quiet.php"
+printf '<?php\nwc_get_logger()->log( $level, $message );\n' > "$logs_root/src/Adapter/WooCommerceLogger.php"
+printf '<?php\nfinal class BilledGraphics {\n\tpublic const int PAGE = 10;\n\tpublic const int PAGES = 100;\n\tpublic function files() { $this->logger->log( "warning", "Stopped." ); }\n}\n' > "$logs_root/src/Service/BilledGraphics.php"
+printf -- '- **Export.** Each graphic is listed.\n\n| Log | Source | Something. Written by `Service\\Quiet` and `BilledGraphics`. | No |\n' > "$logs_root/docs/PRIVACY.md"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+unlisted='src/Service/Talks.php: writes to the log, and no Log row of docs/PRIVACY.md names `Talks`'
+if ! grep -q '^Gate 51: ' <<<"$out" || ! grep -qF -- "$unlisted" <<<"$out" || ! grep -qF 'does not say the archive stops at 1,000 orders' <<<"$out" || [ -n "$(grep -E 'Quiet|WooCommerceLogger' <<<"$out" || true)" ]; then
+	echo "Gates self-test: gate 51 did not refuse a class that logs with no Log row and an Export with no cap, alone:"; echo "$out"; status=1
+fi
+printf -- '- **Export.** The archive stops at 1,000 orders.\n\n| Log | Source | Something. Written by `Service\\Quiet`, `Talks` and `BilledGraphics`. | No |\n' > "$logs_root/docs/PRIVACY.md"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 51 refused a document that lists every log line:"; echo "$out"; status=1
+fi
+count=$((count + 3))
+# A class that logs through RouteGuard::failed() or ::around() is held to a Log row naming it or its mark, though a row
+# names RouteGuard, which writes the line (the 1.11.0 audit's NF-1, D-3640).
+mkdir -p "$logs_root/src/Rest" "$logs_root/src/Front"
+printf '<?php\nfinal class RouteGuard {\n\tpublic static function failed() { $logger?->hourly( $mark, "error", $said ); }\n}\n' > "$logs_root/src/Rest/RouteGuard.php"
+printf '<?php\nRouteGuard::failed( $logger, '"'"'graphic_form_'"'"', '"'"'The form could not answer.'"'"', $failure );\n' > "$logs_root/src/Front/FormAnswer.php"
+printf '<?php\nreturn RouteGuard::around( $callback, $logger, '"'"'graphic_route_'"'"', '"'"'The route could not answer.'"'"' );\n' > "$logs_root/src/Rest/Guard.php"
+printf -- '- **Export.** The archive stops at 1,000 orders.\n\n| Log | Source | Something (`graphic_route_<hash>`). Written by `Service\\Quiet`, `Talks`, `BilledGraphics` and `Rest\\RouteGuard`. | No |\n' > "$logs_root/docs/PRIVACY.md"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+unlisted='src/Front/FormAnswer.php: logs through RouteGuard by the mark `graphic_form_`, and no Log row of docs/PRIVACY.md names `FormAnswer` or the mark'
+if ! grep -q '^Gate 51: ' <<<"$out" || ! grep -qF -- "$unlisted" <<<"$out" || [ -n "$(grep -E 'Guard\.php' <<<"$out" || true)" ]; then
+	echo "Gates self-test: gate 51 did not refuse a class that logs through RouteGuard with no row naming it or its mark, alone:"; echo "$out"; status=1
+fi
+printf -- '- **Export.** The archive stops at 1,000 orders.\n\n| Log | Source | Something (`graphic_route_<hash>`, `graphic_form_<hash>`). Written by `Service\\Quiet`, `Talks`, `BilledGraphics` and `Rest\\RouteGuard`. | No |\n' > "$logs_root/docs/PRIVACY.md"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 51 refused a document naming every mark RouteGuard logs by:"; echo "$out"; status=1
+fi
+count=$((count + 2))
+# A file that logs through RouteGuard twice is held to a row for each mark, not the first alone (the 1.11.0 audit 2's
+# N2-5, D-3664): the second call's mark, named by no row, is refused.
+printf '<?php\nRouteGuard::failed( $logger, '"'"'graphic_form_'"'"', '"'"'The form could not answer.'"'"', $failure );\nRouteGuard::failed( $logger, '"'"'graphic_proof_'"'"', '"'"'The proof could not answer.'"'"', $failure );\n' > "$logs_root/src/Front/FormAnswer.php"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+unlisted='src/Front/FormAnswer.php: logs through RouteGuard by the mark `graphic_proof_`, and no Log row of docs/PRIVACY.md names `FormAnswer` or the mark'
+if ! grep -q '^Gate 51: ' <<<"$out" || ! grep -qF -- "$unlisted" <<<"$out" || [ -n "$(grep -F 'graphic_form_' <<<"$out" || true)" ]; then
+	echo "Gates self-test: gate 51 did not refuse a second RouteGuard call whose mark no row names, alone:"; echo "$out"; status=1
+fi
+count=$((count + 1))
+rm -rf "$logs_root"
+
+# Gate 52 (the 1.11.0 audit's P-1, D-3606): a 1.11.0 section with the server's budgets alone is refused, each missing
+# part named; 1.10.0's section, before the rule, is not; a whole 1.11.0 section passes.
+bench_root="$(mktemp -d)"
+mkdir -p "$bench_root/docs"
+printf '<?php\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.11.0'"'"' );\n' > "$bench_root/creative-skateboard-builder.php"
+printf '# Changelog\n\n## [1.10.0] - 2026-12-14\n' > "$bench_root/CHANGELOG.md"
+printf '# Benchmarks\n\n## v1.10.0\n\nA table.\n\n## v1.11.0\n\n### The server'"'"'s budgets\n\nA table.\n' > "$bench_root/docs/BENCHMARK.md"
+out="$(CBUILD_GATES_ROOT="$bench_root" CBUILD_GATES_ONLY=52 bash "$tools/gates.sh" 2>&1 || true)"
+for said in "v1.11.0 has no \"### The builder's files\"" 'v1.11.0 has no "### Lighthouse on the builder page"' 'v1.11.0 has no "### With Redis"'; do
+	if ! grep -q '^Gate 52: ' <<<"$out" || ! grep -qF -- "$said" <<<"$out"; then
+		echo "Gates self-test: gate 52 did not refuse a release's section without its measures ($said):"; echo "$out"; status=1
+	fi
+done
+if grep -qF 'v1.10.0' <<<"$out"; then
+	echo "Gates self-test: gate 52 held a section from before 1.11.0:"; echo "$out"; status=1
+fi
+# A Lighthouse table without its SEO score is refused (the 1.11.0 audit's NF-4, D-3643).
+printf '# Benchmarks\n\n## v1.11.0\n\n### The builder'"'"'s files\n\n### Lighthouse on the builder page\n\n| Page | LCP | TBT | CLS | Held to |\n| --- | --- | --- | --- | --- |\n\n### With Redis\n\n## v1.10.0\n' > "$bench_root/docs/BENCHMARK.md"
+out="$(CBUILD_GATES_ROOT="$bench_root" CBUILD_GATES_ONLY=52 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gate 52: ' <<<"$out" || ! grep -qF 'v1.11.0'"'"'s Lighthouse table has no SEO column' <<<"$out"; then
+	echo "Gates self-test: gate 52 did not refuse a Lighthouse table without its SEO score:"; echo "$out"; status=1
+fi
+printf '# Benchmarks\n\n## v1.11.0\n\n### The builder'"'"'s files\n\n### Lighthouse on the builder page\n\n| Page | LCP | TBT | CLS | SEO | Held to |\n| --- | --- | --- | --- | --- | --- |\n\n### With Redis\n\n## v1.10.0\n' > "$bench_root/docs/BENCHMARK.md"
+out="$(CBUILD_GATES_ROOT="$bench_root" CBUILD_GATES_ONLY=52 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 52 refused a whole section:"; echo "$out"; status=1
+fi
+count=$((count + 6))
+rm -rf "$bench_root"
+
 if [ "$status" -eq 0 ]; then echo "Gates self-test: ${count} snippets, each rejected by its gate (and the clean one passed)."; fi
 exit "$status"

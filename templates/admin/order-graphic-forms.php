@@ -18,14 +18,10 @@ use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
 
 foreach ( $shown as $cbuild_order => $cbuild_lines ) :
 	foreach ( $cbuild_lines as $cbuild_line ) :
-		$cbuild_item  = (int) $cbuild_line['item'];
-		$cbuild_forms = array();
-		if ( ! $cbuild_line['decided'] ) {
-			$cbuild_forms = array( 'approve', 'refuse' );
-		}
-		if ( $cbuild_line['printable'] ) {
-			$cbuild_forms[] = 'again';
-		}
+		$cbuild_item = (int) $cbuild_line['item'];
+		// The line's decisions, as the view lists them (the 1.11.0 audit's ALL-D-3, D-3410); from the line's state where
+		// the previous release's view, which a request begun on it still runs, gives none.
+		$cbuild_forms = $cbuild_line['forms'] ?? \CreativeBranding\SkateboardBuilder\Order\ReviewForms::of( (bool) $cbuild_line['decided'], (bool) $cbuild_line['printable'], ! empty( $cbuild_line['owed'] ) );
 		foreach ( $cbuild_forms as $cbuild_form ) :
 			?>
 			<form id="<?php echo esc_attr( 'cbuild-review-graphic-' . $cbuild_item . '-' . $cbuild_form ); ?>" method="post" action="<?php echo esc_url( (string) $cbuild_line['action'] ); ?>" hidden>

@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SeoHooks;
@@ -17,7 +16,9 @@ use CreativeBranding\SkateboardBuilder\Front\ShareHooks;
 use CreativeBranding\SkateboardBuilder\Hooks\PictureHooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ComposesPictures;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\VisitsBuilds;
 
 /**
  * Spec, SEO: "With Yoast or another SEO plugin active, the tags go through its filters." Yoast prints one set of
@@ -25,6 +26,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
  * prints none of its own. Runs with Yoast SEO loaded, in `composer test:integration:yoast` (D-102, D-200).
  */
 final class ShareCardYoastTest extends CartTestCase {
+
+	use ComposesPictures;
+	use VisitsBuilds;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -46,11 +50,7 @@ final class ShareCardYoastTest extends CartTestCase {
 
 	public function tear_down(): void {
 		unset( $_GET[ BuildLink::PARAM ] );
-		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );
-		as_unschedule_all_actions( Options::JOB_PRUNE_PICTURES, array(), Options::QUEUE_GROUP );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		self::clearPictures();
 		parent::tear_down();
 	}
 
@@ -61,12 +61,7 @@ final class ShareCardYoastTest extends CartTestCase {
 	 * @return array{string, array<string, list<string>>}
 	 */
 	private function head( ?array $build ): array {
-		$url = (string) get_permalink( $this->kit );
-		$this->go_to( null === $build ? $url : add_query_arg( array( BuildLink::PARAM => $build ), $url ) );
-		unset( $_GET[ BuildLink::PARAM ] );
-		if ( null !== $build ) {
-			$_GET[ BuildLink::PARAM ] = $build;
-		}
+		$this->visit( $this->kit, $build );
 		YoastSEO()->classes->get( \Yoast\WP\SEO\Memoizers\Meta_Tags_Context_Memoizer::class )->clear();
 		ob_start();
 		do_action( 'wp_head' );

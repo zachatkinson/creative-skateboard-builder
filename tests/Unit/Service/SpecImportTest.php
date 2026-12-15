@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Hooks\ImportExpiryJob;
 use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
+use CreativeBranding\SkateboardBuilder\Service\Csv;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\LayerColumn;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
@@ -26,7 +27,6 @@ use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -45,6 +45,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecTables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryWheelPacks;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SpecImports;
 
 /**
  * Spec, Admin, Import and export: a row per part, keyed on the product or variation ID, or on the SKU. An import
@@ -75,7 +76,7 @@ final class SpecImportTest extends TestCase {
 		$this->queue  = new FakeQueue();
 		$this->clock  = new FakeClock();
 		$this->logger = new FakeLogger();
-		$this->import = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, new \CreativeBranding\SkateboardBuilder\Service\LayerNeeds( new \CreativeBranding\SkateboardBuilder\Service\SpecIndexer( new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource( array() ) ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits() ) );
+		$this->import = SpecImports::of( $this->parts, $this->tables, $this->store, $this->queue, $this->clock, $this->logger );
 		$this->chart  = $this->tables->create(
 			'Independent',
 			SpecTable::read(
@@ -294,9 +295,11 @@ final class SpecImportTest extends TestCase {
 	}
 
 	public function test_a_file_with_too_many_rows_is_refused_without_reading_all_of_it(): void {
-		$start = hrtime( true );
-		self::assertSame( array( SpecImport::ROWS_MANY ), $this->import->read( "id,deck_width\n" . str_repeat( "7,8\n", 400000 ) ) );
-		self::assertLessThan( 2.0, ( hrtime( true ) - $start ) / 1e9, '1.6 MB of short rows; reading them all took over a minute' );
+		// Counted, not timed (the 1.11.0 release audit's ALL-K5-17): the reader asks for the heading, the most rows and one
+		// more, and the parse stops there however long the file, so 1.6 MB of short rows is never read whole.
+		$text = "id,deck_width\n" . str_repeat( "7,8\n", 400000 );
+		self::assertSame( array( SpecImport::ROWS_MANY ), $this->import->read( $text ) );
+		self::assertCount( SpecImport::MAX_ROWS + 2, Csv::parse( $text, ',', SpecImport::MAX_ROWS + 2 ), 'the rows read' );
 		self::assertSame( array( SpecImport::ROWS_MANY ), $this->import->read( "id,deck_width\n" . str_repeat( "7,8\n", SpecImport::MAX_ROWS + 1 ) ) );
 		self::assertNull( $this->store->state );
 	}
@@ -679,6 +682,21 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( ImportState::WAITING, $this->import->state()?->status );
 	}
 
+	/**
+	 * A file of this many rows read and confirmed, each giving a wheelbase of 14 to a part of its own, 101 on.
+	 *
+	 * @param int $rows How many rows.
+	 */
+	private function confirmedRows( int $rows ): void {
+		$text = "id,wheelbase\n";
+		for ( $id = 1; $id <= $rows; $id++ ) {
+			$this->parts->add( 100 + $id );
+			$text .= ( 100 + $id ) . ",14\n";
+		}
+		$this->import->read( $text );
+		$this->import->confirm( (string) $this->import->state()?->token );
+	}
+
 	public function test_a_long_file_runs_a_batch_at_a_time_from_where_it_got_to(): void {
 		$text = "id,wheelbase\n";
 		for ( $id = 1; $id <= SpecImport::BATCH + 2; $id++ ) {
@@ -712,13 +730,7 @@ final class SpecImportTest extends TestCase {
 	}
 
 	public function test_a_file_of_exactly_one_batch_is_done_in_one_and_refusals_add_up_across_batches(): void {
-		$text = "id,wheelbase\n";
-		for ( $id = 1; $id <= SpecImport::BATCH; $id++ ) {
-			$this->parts->add( 100 + $id );
-			$text .= ( 100 + $id ) . ",14\n";
-		}
-		$this->import->read( $text );
-		$this->import->confirm( (string) $this->import->state()?->token );
+		$this->confirmedRows( SpecImport::BATCH );
 		$this->import->run();
 		self::assertSame( ImportState::DONE, $this->import->state()?->status );
 		self::assertSame( array(), $this->queue->plain );
@@ -804,18 +816,14 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( array( SpecImport::JOB => 3 ), $this->queue->plainScheduled );
 		self::assertCount( 4, $this->logger->lines );
 
-		// The part written before the failure was written once, and counted as the same after.
+		// The part written before the failure was written once, and a batch that failed counts nothing; a retry that
+		// works counts it as the same (the next case). The counts are asserted, not only the write (ALL-K5-28).
 		self::assertSame( array( 7 ), $this->parts->written );
+		self::assertSame( array( 0, 0, 0 ), array( $state->changed, $state->same, count( $state->refused ) ) );
 	}
 
 	public function test_a_batch_that_works_after_one_that_failed_goes_on_and_clears_the_count(): void {
-		$text = "id,wheelbase\n";
-		for ( $id = 1; $id <= SpecImport::BATCH + 1; $id++ ) {
-			$this->parts->add( 100 + $id );
-			$text .= ( 100 + $id ) . ",14\n";
-		}
-		$this->import->read( $text );
-		$this->import->confirm( (string) $this->import->state()?->token );
+		$this->confirmedRows( SpecImport::BATCH + 1 );
 		$this->parts->fails   = new RuntimeException( 'Once.' );
 		$this->parts->failsOn = 150;
 		$this->import->run();
@@ -924,7 +932,7 @@ final class SpecImportTest extends TestCase {
 		$indexer       = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source );
 		$check         = new LayerCheck( $images, $indexer, $kits );
 		$needs         = new LayerNeeds( $indexer, $kits );
-		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, $needs ) )->withLayers( $check, $layers, $together ? $layers : null );
+		$this->import  = SpecImports::of( $this->parts, $this->tables, $this->store, $this->queue, $this->clock, $this->logger, $needs )->withLayers( $check, $layers, $together ? $layers : null );
 		return array( $this->import, $layers, $images, $kits );
 	}
 
@@ -943,8 +951,8 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( 1, $kits->read, 'the kits once for the page' );
 	}
 
-	// D-1352: given no NamedLayers, as `withLayers()` still allows to 1.10.0 (D-1956), the import asks the layers a name
-	// at a time and plans the same page. `LayerNeeds` is required from 1.8.0, so the kits are read once either way.
+	// D-1352: given no NamedLayers, as `withLayers()` still allows where 1.6.0's container adds the layers (D-1956), the
+	// import asks the layers a name at a time and plans the same page. `LayerNeeds` is required from 1.8.0, so the kits are read once either way.
 	public function test_an_import_given_no_named_layers_asks_each_name_alone_and_plans_the_same(): void {
 		[ $import, $layers, , $kits ] = $this->layered();
 		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );
@@ -1148,7 +1156,7 @@ final class SpecImportTest extends TestCase {
 		$read  = ( new \ReflectionProperty( ImportPlan::class, 'column' ) )->getValue( $plan );
 		$check = ( new \ReflectionProperty( LayerColumn::class, 'check' ) )->getValue( $read );
 		self::assertInstanceOf( LayerCheck::class, $check );
-		$plain = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, new \CreativeBranding\SkateboardBuilder\Service\LayerNeeds( new \CreativeBranding\SkateboardBuilder\Service\SpecIndexer( new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource( array() ) ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits() ) );
+		$plain = SpecImports::of( $this->parts, $this->tables, $this->store, $this->queue, $this->clock, $this->logger );
 		self::assertNotSame( $plain, $plain->withLayers( $check, $layers ) );
 		self::assertNull( ( new \ReflectionProperty( SpecImport::class, 'layers' ) )->getValue( $plain ), 'the import it was called on reads no layer images' );
 	}

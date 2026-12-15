@@ -29,7 +29,7 @@ final class Rows {
 	/**
 	 * The most rows a list may hold: the most of any of M15's lists, a maker's chart's 100 sizes (D-640).
 	 */
-	public const LIMIT = 100;
+	public const int LIMIT = 100;
 
 	/**
 	 * Each row's values, by column id, every column in each.

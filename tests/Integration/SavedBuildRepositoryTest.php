@@ -19,14 +19,18 @@ use CreativeBranding\SkateboardBuilder\Repository\LastSavedBuildRepository;
 use CreativeBranding\SkateboardBuilder\Repository\SavedBuildRepository;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SavedBuildStoreCases;
 use DateTimeImmutable;
 use DateTimeZone;
 
 /**
  * Spec, Security: "Saved builds are read and changed only by the customer who owns them, checked on every request."
- * Roadmap, milestone 8: IDOR tests, with another customer's ID and a guessed UUID (D-217).
+ * Roadmap, milestone 8: IDOR tests, with another customer's ID and a guessed UUID (D-217). The port's cases, which
+ * the unit suite runs on the fake too, are `SavedBuildStoreCases`' (the 1.11.0 release audit's ALL-K-4).
  */
 final class SavedBuildRepositoryTest extends IntegrationTestCase {
+
+	use SavedBuildStoreCases;
 
 	private SavedBuildStore $store;
 
@@ -35,6 +39,10 @@ final class SavedBuildRepositoryTest extends IntegrationTestCase {
 		global $wpdb;
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', Tables::builds() ) );
 		$this->store = $this->service( SavedBuildStore::class );
+	}
+
+	protected function savedBuilds(): SavedBuildStore {
+		return $this->store;
 	}
 
 	private static function utc( string $when ): DateTimeImmutable {
@@ -60,10 +68,8 @@ final class SavedBuildRepositoryTest extends IntegrationTestCase {
 		$uuid   = 'a0000000-0000-4000-8000-000000000009';
 		$prices = new SavedPrices( 'CAD', array( 'deck' => 6000, 'trucks' => 5000 ), 11000 );
 		$build  = new SavedBuild( $uuid, 7, 12, array( 'deck' => 21, 'trucks' => 22 ), true, '', self::utc( '2026-11-17 10:00:00' ), self::utc( '2026-11-17 10:00:00' ), $prices );
-		self::assertTrue( $this->store->put( $build ) );
-		self::assertEquals( $build, $this->store->find( 7, $uuid ) );
+		$stored = $this->keptAndRead( $build );
 		global $wpdb;
-		$stored = json_decode( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT picks FROM %i WHERE uuid = %s', Tables::builds(), $uuid ) ), true );
 		self::assertSame( array( 'deck' => 21, 'trucks' => 22, '_prices' => array( 'currency' => 'CAD', 'lines' => array( 'deck' => 6000, 'trucks' => 5000 ), 'total' => 11000 ) ), $stored, 'one document, which 0.9.0 reads as its picks alone' );
 
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET picks = %s WHERE uuid = %s', Tables::builds(), '{"deck":21,"_prices":{"currency":"CAD","lines":{"deck":"60"},"total":6000}}', $uuid ) );
@@ -77,10 +83,8 @@ final class SavedBuildRepositoryTest extends IntegrationTestCase {
 		$uuid  = 'a0000000-0000-4000-8000-000000000010';
 		$art   = new SavedArt( '0123456789abcdef0123456789abcdef', '0,-1200,150000,90' );
 		$build = new SavedBuild( $uuid, 7, 12, array( 'deck' => 21 ), true, '', self::utc( '2026-12-07 10:00:00' ), self::utc( '2026-12-07 10:00:00' ), null, $art );
-		self::assertTrue( $this->store->put( $build ) );
-		self::assertEquals( $build, $this->store->find( 7, $uuid ) );
+		$stored = $this->keptAndRead( $build );
 		global $wpdb;
-		$stored = json_decode( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT picks FROM %i WHERE uuid = %s', Tables::builds(), $uuid ) ), true );
 		self::assertSame( array( 'deck' => 21, '_art' => $art->toArray() ), $stored );
 
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET picks = %s WHERE uuid = %s', Tables::builds(), '{"deck":21,"_art":{"token":"../x","at":"0,0,1,0"}}', $uuid ) );
@@ -89,53 +93,8 @@ final class SavedBuildRepositoryTest extends IntegrationTestCase {
 		self::assertSame( array( 'deck' => 21 ), $read?->picks, 'and the picks read as they were' );
 	}
 
-	public function test_another_customer_reads_changes_and_deletes_none_of_a_customers_builds(): void {
-		$hers = self::build( 'a0000000-0000-4000-8000-000000000002', 7, 'Hers' );
-		$this->store->put( $hers );
-
-		self::assertNull( $this->store->find( 8, $hers->uuid ), 'another customer\'s ID' );
-		self::assertNull( $this->store->find( 7, 'a0000000-0000-4000-8000-00000000ffff' ), 'a guessed UUID' );
-		self::assertSame( array(), $this->store->of( 8 ) );
-		self::assertFalse( $this->store->delete( 8, $hers->uuid ) );
-		// Written by another customer under her UUID: neither an update of hers nor a row of his.
-		self::assertFalse( $this->store->put( self::build( $hers->uuid, 8, 'Taken' ) ), 'nothing written is said' );
-		self::assertEquals( $hers, $this->store->find( 7, $hers->uuid ) );
-		self::assertSame( 0, $this->store->count( 8 ) );
-		self::assertSame( 0, $this->store->forget( 8 ) );
-		self::assertSame( 1, $this->store->count( 7 ) );
-	}
-
-	public function test_a_customers_builds_come_the_last_saved_first_and_go_together(): void {
-		$this->store->put( self::build( 'a0000000-0000-4000-8000-000000000003', 7, 'Old', '2026-11-01 08:00:00' ) );
-		$this->store->put( self::build( 'a0000000-0000-4000-8000-000000000004', 7, 'New', '2026-11-16 08:00:00' ) );
-		$this->store->put( self::build( 'a0000000-0000-4000-8000-000000000005', 8, 'His' ) );
-		self::assertSame( array( 'New', 'Old' ), array_map( static fn( SavedBuild $build ): string => $build->name, $this->store->of( 7 ) ) );
-
-		$renamed = self::build( 'a0000000-0000-4000-8000-000000000003', 7, 'Renamed', '2026-11-01 08:00:00' )->with( 12, array( 'deck' => 23 ), false, 'Renamed', self::utc( '2026-11-17 09:00:00' ) );
-		$this->store->put( $renamed );
-		self::assertEquals( $renamed, $this->store->find( 7, $renamed->uuid ) );
-		self::assertSame( array( 'Renamed', 'New' ), array_map( static fn( SavedBuild $build ): string => $build->name, $this->store->of( 7 ) ) );
-		self::assertTrue( $this->store->put( $renamed ), 'written again unchanged: it holds it' );
-		self::assertSame( 2, $this->store->count( 7 ), 'written again unchanged: no second row' );
-
-		self::assertTrue( $this->store->delete( 7, $renamed->uuid ) );
-		self::assertSame( 1, $this->store->forget( 7 ) );
-		self::assertSame( 0, $this->store->count( 7 ) );
-		self::assertSame( 1, $this->store->count( 8 ) );
-	}
-
-	// The M9 audit's minor 10: a customer's builds are read to the most kept, and a new one past it is refused by the
-	// insert itself, so two saves at once can't both pass the count. One already kept is still written again.
-	public function test_a_customer_keeps_the_most_and_no_more_whatever_the_count_said(): void {
-		for ( $n = 1; $n <= SavedBuildStore::MOST; $n++ ) {
-			self::assertTrue( $this->store->put( self::build( sprintf( '00000000-0000-4000-8000-%012d', $n ), 7, 'Build ' . $n ) ) );
-		}
-		self::assertFalse( $this->store->put( self::build( '00000000-0000-4000-8000-999999999999', 7, 'One more' ) ) );
-		self::assertSame( SavedBuildStore::MOST, $this->store->count( 7 ) );
-		self::assertCount( SavedBuildStore::MOST, $this->store->of( 7 ) );
-		self::assertTrue( $this->store->put( self::build( sprintf( '00000000-0000-4000-8000-%012d', 1 ), 7, 'Renamed' ) ), 'one already kept' );
-		self::assertTrue( $this->store->put( self::build( '00000000-0000-4000-8000-999999999999', 8, 'Another customer' ) ) );
-
+	// The M9 audit's minor 10: the list is read to the most kept by the query itself (the cases hold the rest).
+	public function test_a_customers_list_is_read_to_the_most_kept(): void {
 		global $wpdb;
 		$this->store->of( 7 );
 		self::assertStringContainsString( 'LIMIT ' . SavedBuildStore::MOST, (string) $wpdb->last_query );
@@ -188,8 +147,24 @@ final class SavedBuildRepositoryTest extends IntegrationTestCase {
 		$this->service( RememberedWidth::class )->of( 12 );
 		remove_filter( 'query', $note );
 		self::assertNotSame( array(), $asked, 'the saved builds were asked' );
+		// Each read bounded to one build: the newest by LIMIT 1, then that build by its UUID. A read of 50, or of
+		// every build, failed none of the check this replaced (the 1.11.0 audit's ALL-L3-2).
+		self::assertMatchesRegularExpression( '/ORDER BY .* LIMIT 1$/', trim( $asked[0] ), 'the newest alone' );
 		foreach ( $asked as $sql ) {
-			self::assertDoesNotMatchRegularExpression( '/LIMIT 100\b/', $sql, 'never the whole list' );
+			self::assertMatchesRegularExpression( '/(LIMIT 1|AND uuid = \'[^\']+\')$/', trim( $sql ), 'one build at a time' );
 		}
+	}
+
+	/**
+	 * Keep a build of user 7's, read it back as it was kept, and give its picks document as the table holds it.
+	 *
+	 * @param SavedBuild $build The build.
+	 * @return mixed The document, decoded.
+	 */
+	private function keptAndRead( SavedBuild $build ): mixed {
+		self::assertTrue( $this->store->put( $build ) );
+		self::assertEquals( $build, $this->store->find( 7, $build->uuid ) );
+		global $wpdb;
+		return json_decode( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT picks FROM %i WHERE uuid = %s', Tables::builds(), $build->uuid ) ), true );
 	}
 }

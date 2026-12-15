@@ -10,12 +10,16 @@ import stylelint from 'stylelint';
  * through Stylelint: in this process, through Stylelint's own API, as a child `npx stylelint` per case timed out at
  * 5 s under three lanes' load (D-1576).
  *
- * @param code The stylesheet.
+ * @param code         The stylesheet.
+ * @param codeFilename The file it stands for.
  */
-async function broken( code: string ): Promise< string[] > {
+async function broken(
+	code: string,
+	codeFilename = 'assets/src/builder/style/_probe.scss'
+): Promise< string[] > {
 	const { results } = await stylelint.lint( {
 		code,
-		codeFilename: 'assets/src/builder/style/_probe.scss',
+		codeFilename,
 	} );
 	const [ result ] = results;
 	if ( ! result ) {
@@ -68,6 +72,9 @@ describe( "the stylesheet's Stylelint rules", () => {
 			'padding-right: 0',
 			'border-left: 1px solid',
 			'border-top-color: #000',
+			// ALL-H-5 (D-3341): an inset by its physical side, as `left: 50%` was in the rail.
+			'left: 50%',
+			'bottom: 0',
 		];
 		const refused = await Promise.all(
 			sides.map( ( side ) => broken( `.cbuild-a {\n\t${ side };\n}\n` ) )
@@ -75,6 +82,22 @@ describe( "the stylesheet's Stylelint rules", () => {
 		expect( refused ).toEqual(
 			sides.map( () => [ 'property-disallowed-list' ] )
 		);
+	} );
+
+	// ALL-H-5 (D-3341): the sheets printed inline and the admin's say "logical properties" too, and are held to it.
+	it( 'refuses a physical side in a sheet printed inline or in the admin', async () => {
+		const refused = await Promise.all(
+			[
+				'assets/src/inline/_probe.css',
+				'assets/src/admin/form/_probe.css',
+			].map( ( file ) =>
+				broken( '.cbuild-a {\n\tborder-bottom: 1px solid;\n}\n', file )
+			)
+		);
+		expect( refused ).toEqual( [
+			[ 'property-disallowed-list' ],
+			[ 'property-disallowed-list' ],
+		] );
 	} );
 
 	it( 'passes nesting three deep, and refuses four', async () => {

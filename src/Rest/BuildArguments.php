@@ -18,8 +18,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Chips;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
-use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
+use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
+use CreativeBranding\SkateboardBuilder\Words\UnavailableWords;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -117,12 +118,12 @@ final class BuildArguments {
 		$picks = self::picks();
 		return array(
 			'id'       => array(
-				'description' => __( 'The kit product\'s ID.', 'creative-skateboard-builder' ),
+				'description' => BuildFieldWords::kit(),
 				'type'        => 'integer',
 				'minimum'     => 1,
 				'required'    => true,
 			),
-			'picks'    => array( 'description' => __( 'The picks: each of the kit\'s slot keys to a part\'s ID.', 'creative-skateboard-builder' ) ) + $picks,
+			'picks'    => array( 'description' => BuildFieldWords::picks() ) + $picks,
 			'previous' => array( 'description' => __( 'The picks as they were before the last change, for the change list.', 'creative-skateboard-builder' ) ) + $picks,
 			'step'     => array(
 				'description' => __( 'The key of the slot whose options are listed.', 'creative-skateboard-builder' ),
@@ -130,7 +131,7 @@ final class BuildArguments {
 				'pattern'     => self::KEY,
 			),
 			'assembly' => array(
-				'description' => __( 'Whether the shop assembles the build. Left out, the kit\'s own default.', 'creative-skateboard-builder' ),
+				'description' => BuildFieldWords::assembly(),
 				'type'        => 'boolean',
 			),
 			'locale'   => array(
@@ -222,6 +223,6 @@ final class BuildArguments {
 	 * @since 1.7.0
 	 */
 	public static function unavailable(): WP_Error {
-		return new WP_Error( 'cbuild_unavailable', __( 'The builder could not answer just now. Try again in a moment.', 'creative-skateboard-builder' ), array( 'status' => 500 ) );
+		return new WP_Error( 'cbuild_unavailable', UnavailableWords::said(), array( 'status' => 500 ) );
 	}
 }

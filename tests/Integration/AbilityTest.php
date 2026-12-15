@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\AbilityAssertions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WP_Error;
 use WP_REST_Request;
@@ -23,9 +24,7 @@ use WP_REST_Request;
  */
 final class AbilityTest extends IntegrationTestCase {
 
-	private function as( string $role ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-	}
+	use AbilityAssertions;
 
 	private static function lost( string $name ): int {
 		$part = new \WC_Product_Simple();
@@ -50,16 +49,7 @@ final class AbilityTest extends IntegrationTestCase {
 		self::assertSame( 'Creative Skateboard Builder', wp_get_ability_category( CatalogueCheckAbility::CATEGORY )?->get_label() );
 		self::assertSame( array(), $ability->get_input_schema() );
 		self::assertSame( array( 'count', 'findings' ), $ability->get_output_schema()['required'] );
-		$meta = $ability->get_meta();
-		self::assertTrue( $meta['show_in_rest'] );
-		self::assertSame(
-			array(
-				'readonly'    => true,
-				'destructive' => false,
-				'idempotent'  => true,
-			),
-			array_intersect_key( $meta['annotations'], array_flip( array( 'readonly', 'destructive', 'idempotent' ) ) )
-		);
+		self::assertReadOnly( $ability );
 	}
 
 	// Issue #19: the schema's descriptions were English in every language.
@@ -78,14 +68,14 @@ final class AbilityTest extends IntegrationTestCase {
 		self::assertNotNull( $ability );
 
 		foreach ( array( 'editor', 'customer' ) as $role ) {
-			$this->as( $role );
+			$this->signedInAs( $role );
 			self::assertFalse( $ability->check_permissions(), $role );
 			self::assertInstanceOf( WP_Error::class, $ability->execute(), $role );
 		}
 		wp_set_current_user( 0 );
 		self::assertInstanceOf( WP_Error::class, $ability->execute(), 'signed out' );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		self::assertTrue( $ability->check_permissions() );
 		$answer = $ability->execute();
 		self::assertIsArray( $answer, 'the answer passes its own schema' );
@@ -100,7 +90,7 @@ final class AbilityTest extends IntegrationTestCase {
 	}
 
 	public function test_a_shop_with_nothing_wrong_answers_with_none_and_values_are_an_object_as_json(): void {
-		$this->as( 'administrator' );
+		$this->signedInAs( 'administrator' );
 		$ability = wp_get_ability( CatalogueCheckAbility::NAME );
 		self::assertSame(
 			array(
@@ -128,7 +118,7 @@ final class AbilityTest extends IntegrationTestCase {
 				)
 			);
 		}
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$answer = wp_get_ability( CatalogueCheckAbility::NAME )?->execute();
 		self::assertIsArray( $answer );
 		self::assertSame( CatalogueCheckAbility::MOST + 1, $answer['count'] );
@@ -139,12 +129,12 @@ final class AbilityTest extends IntegrationTestCase {
 	public function test_over_rest_the_ability_runs_for_a_manager_and_is_refused_to_anyone_else(): void {
 		self::lost( 'Lost' );
 		$route = '/wp-abilities/v1/abilities/' . CatalogueCheckAbility::NAME . '/run';
-		$this->as( 'subscriber' );
+		$this->signedInAs( 'subscriber' );
 		$refused = rest_get_server()->dispatch( new WP_REST_Request( 'GET', $route ) );
 		self::assertContains( $refused->get_status(), array( 401, 403 ) );
 		self::assertArrayNotHasKey( 'findings', (array) $refused->get_data() );
 
-		$this->as( 'shop_manager' );
+		$this->signedInAs( 'shop_manager' );
 		$answer = rest_get_server()->dispatch( new WP_REST_Request( 'GET', $route ) );
 		self::assertSame( 200, $answer->get_status() );
 		self::assertSame( 1, $answer->get_data()['count'] );

@@ -30,10 +30,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ChartTable {
 
 	/** The table's id, and its kept view's screen. */
-	public const ID = 'cbuild-charts';
+	public const string ID = 'cbuild-charts';
 
 	/** The id of the page's form each Delete posts. */
-	public const DELETE_FORM = 'cbuild-chart-delete';
+	public const string DELETE_FORM = 'cbuild-chart-delete';
 
 	/**
 	 * The charts as the kit's table.

@@ -1,0 +1,73 @@
+/**
+ * WooCommerce's product editor, opened on a product the fixture made and saved by Update, with its tabs and the admin
+ * kit's cards. Two specs each held their own, and a third opened it inline (the 1.11.0 audit's ALL-J-4, D-3437); the
+ * Part specs panel's specs drive the tabs and cards (D-3516).
+ */
+import { expect, type Page } from '@playwright/test';
+import { answered } from './test';
+
+/**
+ * Open the editor on a product, found in the products list by a search, as its ID differs from site to site.
+ *
+ * @param page   The page, signed in.
+ * @param search What the list is searched for: the product's SKU, or its name where it has none, as a kit.
+ * @param name   The product's name, as its row's link says it.
+ */
+export async function editProduct(
+	page: Page,
+	search: string,
+	name: string
+): Promise< void > {
+	await page.goto(
+		`/wp-admin/edit.php?post_type=product&s=${ encodeURIComponent(
+			search
+		) }`
+	);
+	await page
+		.locator( '#the-list' )
+		.getByRole( 'link', { name, exact: true } )
+		.first()
+		.click();
+	// The product editor is the heaviest admin page; Firefox on CI's runner took longer than five seconds to show it
+	// once (run 43832149023), with the page whole by the failure's snapshot. A page load's wait, not the check's.
+	await expect( page.locator( '#woocommerce-product-data' ) ).toBeVisible( {
+		timeout: 15_000,
+	} );
+}
+
+/**
+ * Press Update and wait for the page that answers the save (TEST-4, D-3001): after a test's first Update the address
+ * already says `message=`, so a wait for it was over at once, and what followed read the page the form was on.
+ *
+ * @param page The page, in the editor.
+ */
+export async function updateProduct( page: Page ): Promise< void > {
+	await answered( page, () => page.locator( '#publish' ).click() );
+}
+
+// WooCommerce binds its tabs when its script has run, which at phone width can be after the first click.
+export async function tab( page: Page, target: string ) {
+	await expect( async () => {
+		await page.locator( `a[href="${ target }"]` ).click();
+		await expect( page.locator( target ) ).toBeVisible( {
+			timeout: 2000,
+		} );
+	} ).toPass();
+}
+
+// DataForm's drawing of a region's forms, once the kit has mounted there.
+export function kit( page: Page, region: string ) {
+	return page.locator( `${ region } .cbuild-form__app` );
+}
+
+// A card of the kit is opened from the keyboard by its heading's button, where it is shut.
+export async function open( page: Page, region: string, card: string ) {
+	const button = kit( page, region )
+		.getByRole( 'button', { name: card, exact: true } )
+		.first();
+	if ( ( await button.getAttribute( 'aria-expanded' ) ) === 'false' ) {
+		await button.focus();
+		await page.keyboard.press( 'Enter' );
+	}
+	await expect( button ).toHaveAttribute( 'aria-expanded', 'true' );
+}

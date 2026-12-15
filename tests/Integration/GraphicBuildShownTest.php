@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Order\BuildBox;
 use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
@@ -21,6 +20,8 @@ use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
+use CreativeBranding\SkateboardBuilder\Support\DeckLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -53,13 +54,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
-		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
-		wp_set_current_user( 0 );
-		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
-		WC()->session->set( GraphicKeys::PLACED, null );
-		$this->offer( true );
-		$this->takes( $this->parts['deck'] );
-		$this->graphic( self::TOKEN, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$this->visitorWith( self::VISITOR, self::TOKEN );
 		$kit = wc_get_product( $this->kit );
 		self::assertNotFalse( $kit );
 		KitDocuments::write(
@@ -219,6 +214,29 @@ final class GraphicBuildShownTest extends CartTestCase {
 		}
 	}
 
+	/**
+	 * The 1.11.0 audit's ALL-F-1 (D-3401): staff who edit orders without managing WooCommerce are let into the Build box
+	 * and onto the ticket, and the graphic each shows asks on the order's behalf, so the route serves it to them as it
+	 * does the review box's (D-2832).
+	 */
+	public function test_the_build_box_and_the_tickets_graphic_load_for_a_role_that_edits_orders_without_managing_woocommerce(): void {
+		$order = $this->ordered();
+		$this->file();
+		add_role( 'cbuild_order_clerk', 'Order clerk', array_fill_keys( array( 'read', 'edit_shop_orders', 'edit_others_shop_orders', 'edit_published_shop_orders', 'edit_private_shop_orders', 'read_shop_order', 'read_private_shop_orders' ), true ) );
+		try {
+			wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'cbuild_order_clerk' ) ) );
+			self::assertFalse( current_user_can( 'manage_woocommerce' ) );
+			foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+				self::assertSame( 1, preg_match( '#<img[^>]+src="([^"]*/graphics/' . self::TOKEN . '[^"]*)"#', self::read( $html ), $img ), 'the ' . $where . ' shows the graphic' );
+				parse_str( (string) wp_parse_url( $img[1], PHP_URL_QUERY ), $query );
+				self::assertSame( (string) $order->get_id(), $query[ OrderGraphics::ORDER ] ?? null, 'the ' . $where . '\'s graphic asks on the order\'s behalf' );
+				self::assertNotNull( $this->service( OrderGraphics::class )->served( self::TOKEN, (int) $query[ OrderGraphics::ORDER ], true ), 'and the route serves it to the ' . $where );
+			}
+		} finally {
+			remove_role( 'cbuild_order_clerk' );
+		}
+	}
+
 	public function test_the_orders_deck_line_says_the_graphic_the_days_it_adds_and_the_returns_notice(): void {
 		$order = $this->ordered();
 		ob_start();
@@ -232,7 +250,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 		self::assertStringContainsString( $said, self::words( $email->get_content_html() ), 'the HTML email' );
 		self::assertStringContainsString( $said, self::words( $email->get_content_plain() ), 'the plain-text email' );
 		// The order screen lists a line's own keys alone: the workshop reads the graphic in its boxes (D-2818).
-		$deck = self::line( $order, 'deck' );
+		$deck = self::orderLine( $order, 'deck' );
 		self::assertSame( array(), array_filter( $deck->get_all_formatted_meta_data( '' ), static fn( object $meta ): bool => 'Your own graphic' === $meta->display_key ) );
 	}
 
@@ -258,25 +276,52 @@ final class GraphicBuildShownTest extends CartTestCase {
 
 	public function test_the_orders_deck_line_says_where_the_graphic_stands_once_staff_decide(): void {
 		$order = $this->ordered();
-		$deck  = self::line( $order, 'deck' );
+		$deck  = self::orderLine( $order, 'deck' );
 		$at    = new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) );
 		$said  = static fn(): string => self::words( wc_display_item_meta( $deck, array( 'echo' => false ) ) );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->approve( 1, $at )?->toArray() );
-		self::assertStringContainsString( 'Your own graphic: The shop approved it, and it goes to print. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.', $said() );
+		// The pre-audit walkthrough's defects 6 and 14 (D-3291): on hold, the order isn't paid, so printing waits for it, as
+		// the approval email's lead says; and the days are the print's, as the check is done.
+		self::assertStringContainsString( 'Your own graphic: The shop approved it. It goes to print once your payment is received. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to print the deck.', $said() );
+		$order->set_status( 'processing' );
+		$order->save();
+		self::assertStringContainsString( 'Your own graphic: The shop approved it, and it goes to print. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to print the deck.', $said(), 'paid' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, $at )?->toArray() );
 		self::assertStringContainsString( 'Your own graphic: The shop can\'t print it, and has refunded the deck.', $said() );
 		self::assertStringNotContainsString( 'adds 21 days', $said(), 'a deck that isn\'t printed adds no days' );
 	}
 
-	public function test_the_emails_say_the_days_the_graphic_adds_after_the_assembly_time(): void {
+	/**
+	 * The 1.11.0 audit's ALL-F-2 (D-3424): the deck's line says the days the checkout promised, kept on the line
+	 * (D-3250), not the shop's setting as it is when the order is read. An order placed before 1.11.0 keeps none, and
+	 * reads the setting.
+	 */
+	public function test_the_orders_deck_line_says_the_days_kept_at_checkout_after_the_setting_changes(): void {
+		$order  = $this->ordered();
+		$stored = get_option( Options::SETTINGS );
+		update_option( Options::SETTINGS, array( 'graphic_lead_days' => 5 ) + ( is_array( $stored ) ? $stored : array() ) );
+		$said = static fn( WC_Order_Item_Product $deck ): string => self::words( wc_display_item_meta( $deck, array( 'echo' => false ) ) );
+		$deck = self::orderLine( $order, 'deck' );
+		self::assertSame( '21', $deck->get_meta( DeckLineKeys::LEAD_DAYS, true ), 'kept at checkout' );
+		self::assertStringContainsString( 'Your own graphic adds 21 days', $said( $deck ), 'the days the shopper was promised' );
+		self::assertStringNotContainsString( 'adds 5 days', $said( $deck ) );
+		$deck->delete_meta_data( DeckLineKeys::LEAD_DAYS );
+		self::assertStringContainsString( 'Your own graphic adds 5 days', $said( $deck ), 'an order placed before 1.11.0 reads the setting' );
+	}
+
+	// Cowork's 1.10.0 review, F9 (#351, D-3253): the days were said on the deck's line and again under the order's
+	// details. They are said once, on the deck's line, which every email shows.
+	public function test_the_emails_say_the_days_the_graphic_adds_once_on_the_decks_line(): void {
 		$order = $this->ordered();
 		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
 		self::assertInstanceOf( WC_Email::class, $email );
 		$email->object = $order;
-		$notes         = 'Assembly time: Two business days Your own graphic adds 21 days, for the shop to check it and print the deck. An assembled board comes back as parts.';
-		self::assertStringContainsString( $notes, self::words( $email->get_content_html() ), 'the HTML email' );
-		self::assertStringContainsString( $notes, self::words( $email->get_content_plain() ), 'the plain-text email' );
-		$deck = self::line( $order, 'deck' );
+		$notes         = 'Assembly time: Two business days An assembled board comes back as parts.';
+		foreach ( array( 'the HTML email' => self::words( $email->get_content_html() ), 'the plain-text email' => self::words( $email->get_content_plain() ) ) as $where => $words ) {
+			self::assertStringContainsString( $notes, $words, $where );
+			self::assertSame( 1, substr_count( $words, 'Your own graphic adds 21 days, for the shop to check it and print the deck.' ), $where );
+		}
+		$deck = self::orderLine( $order, 'deck' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ) )?->toArray() );
 		$deck->save();
 		$fresh = wc_get_order( $order->get_id() );
@@ -294,10 +339,11 @@ final class GraphicBuildShownTest extends CartTestCase {
 	public function test_a_refusal_the_shop_pays_back_by_hand_is_said_so_wherever_the_deck_is_named(): void {
 		$order = $this->ordered();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
-		$deck = self::line( $order, 'deck' );
+		$deck = self::orderLine( $order, 'deck' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ), true, true )?->toArray() );
 		$deck->save();
-		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself.';
+		// The pre-audit walkthrough's defect 15 (D-3294): and the deck waits for the shopper's choice.
+		$staff = 'The deck is custom printed with the shopper\'s own graphic. Refused. Nothing was paid back, as the payment method can\'t send refunds. Pay the shopper back yourself, then mark it paid back. The deck waits for the shopper to choose one of the shop\'s decks or order another graphic.';
 		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
 			self::assertStringContainsString( $staff, self::words( $html ), 'the ' . $where );
 			self::assertStringNotContainsString( 'the deck refunded', self::words( $html ), 'the ' . $where );
@@ -319,6 +365,19 @@ final class GraphicBuildShownTest extends CartTestCase {
 			self::assertStringContainsString( $shopper, $words, $where );
 			self::assertStringNotContainsString( 'has refunded the deck', $words, $where );
 		}
+		// #331 (D-3176): once staff mark it paid back, the box and the ticket say when, and stop asking; the shopper's
+		// line says the deck is refunded, as WooCommerce's refund now says.
+		$deck = self::orderLine( wc_get_order( $order->get_id() ) ?: $order, 'deck' );
+		$deck->update_meta_data( '_cbuild_graphic_paid_back', array( 'by' => 1, 'at' => '2026-12-12 15:00:00' ) );
+		$deck->save();
+		$paid = 'The deck is custom printed with the shopper\'s own graphic. Refused. Paid back on December 12, 2026.';
+		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
+			self::assertStringContainsString( $paid, self::words( $html ), 'the ' . $where . ', marked' );
+			self::assertStringNotContainsString( 'Pay the shopper back yourself', self::words( $html ), 'the ' . $where . ', marked' );
+		}
+		ob_start();
+		woocommerce_order_details_table( $order->get_id() );
+		self::assertStringContainsString( 'Your own graphic: The shop can\'t print it, and has refunded the deck.', self::words( (string) ob_get_clean() ), 'the shopper\'s line, marked' );
 	}
 
 	/**
@@ -350,7 +409,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 	public function test_the_build_box_and_the_ticket_say_the_deck_is_custom_printed_and_where_its_review_stands(): void {
 		$order = $this->ordered();
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
-		$deck  = self::line( $order, 'deck' );
+		$deck  = self::orderLine( $order, 'deck' );
 		$at    = new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) );
 		$steps = array(
 			'The deck is custom printed with the shopper\'s own graphic. Waiting for approval. Nothing prints until you approve it.' => static function (): void {},
@@ -457,21 +516,6 @@ final class GraphicBuildShownTest extends CartTestCase {
 	 */
 	private static function words( string $html ): string {
 		return trim( (string) preg_replace( '/\s+/', ' ', html_entity_decode( (string) preg_replace( '/<[^>]+>/', ' ', $html ), ENT_QUOTES ) ) );
-	}
-
-	/**
-	 * A line of the order, by its slot.
-	 *
-	 * @param WC_Order $order The order.
-	 * @param string   $slot  The slot.
-	 */
-	private static function line( WC_Order $order, string $slot ): WC_Order_Item_Product {
-		foreach ( $order->get_items() as $item ) {
-			if ( $item instanceof WC_Order_Item_Product && $slot === $item->get_meta( Options::ORDER_SLOT ) ) {
-				return $item;
-			}
-		}
-		self::fail( 'No ' . $slot . ' line on the order.' );
 	}
 
 	/**

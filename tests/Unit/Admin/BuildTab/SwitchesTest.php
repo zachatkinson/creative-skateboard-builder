@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,11 +29,7 @@ final class SwitchesTest extends TestCase {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private static function form( array $settings ): array {
-		$fields = array();
-		foreach ( Switches::form( $settings ) as $field ) {
-			$fields[ (string) $field->toArray()['id'] ] = $field->toArray() + array( 'at' => $field->controlId() );
-		}
-		return $fields;
+		return FormFields::byId( Switches::form( $settings ) );
 	}
 
 	public function test_the_ids_are_the_forms_in_its_order(): void {
@@ -114,7 +111,8 @@ final class SwitchesTest extends TestCase {
 		self::assertSame( '2d', self::form( array() )['board_view']['value'] );
 
 		foreach ( Switches::ids() as $key ) {
-			self::assertArrayNotHasKey( 'visibleWhen', $fields[ $key ], $key );
+			// From 1.11.0 each waits only for Use the shop's defaults to be unticked (#347, D-3270).
+			self::assertSame( array( 'follow_shop' => array( 'false' ) ), $fields[ $key ]['visibleWhen'] ?? null, $key );
 		}
 	}
 

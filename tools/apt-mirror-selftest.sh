@@ -153,4 +153,29 @@ set -e
 check "a second run finds nothing to switch, and ends well" '[ "$again" = 0 ] && grep -q "no regional mirror" "$work/again"'
 check "the Playwright action runs it after a failed try" 'grep -q "bash tools/apt-mirror.sh" .github/actions/playwright/action.yml && ! grep -q "azure\\\\.archive" .github/actions/playwright/action.yml'
 
+# A failed try's log names a source whose fetch failed (D-3681): run 49605071222's runners read
+# packages.microsoft.com, which answered 403 and "is no longer signed", and apt-get update refuses every try while any
+# source fails. The tool sets aside a source naming that host, keeps the rest, and never sets aside Ubuntu's own.
+sa="$work/setaside"
+mkdir -p "$sa/apt/sources.list.d"
+echo "deb [arch=amd64,arm64] https://packages.microsoft.com/ubuntu/26.04/prod resolute main" > "$sa/apt/sources.list.d/microsoft-prod.list"
+echo "deb https://ppa.launchpadcontent.net/ondrej/php/ubuntu resolute main" > "$sa/apt/sources.list.d/php.list"
+printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu/\nSuites: resolute\nComponents: main\n' > "$sa/apt/sources.list.d/ubuntu.sources"
+cat > "$sa/try.log" << 'LOG'
+Err:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease
+  403  Forbidden [IP: 13.107.246.70 443]
+E: Failed to fetch https://packages.microsoft.com/ubuntu/26.04/prod/dists/resolute/InRelease  403  Forbidden [IP: 13.107.246.70 443]
+E: The repository 'https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease' is no longer signed.
+E: Failed to fetch http://archive.ubuntu.com/ubuntu/dists/resolute/InRelease  Connection timed out
+LOG
+set +e
+CBUILD_APT_DIR="$sa/apt" CBUILD_SUDO='' bash tools/apt-mirror.sh "$sa/try.log" > "$sa/out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+sa_code=$?
+set -e
+check "a source whose fetch failed is set aside, and says so (D-3681)" '[ "$sa_code" = 0 ] && [ ! -e "$sa/apt/sources.list.d/microsoft-prod.list" ] && [ -f "$sa/apt/sources.list.d/microsoft-prod.list.set-aside" ] && grep -q "packages.microsoft.com" "$sa/out"'
+check "a source no failure names stays (D-3681)" '[ -f "$sa/apt/sources.list.d/php.list" ]'
+check "Ubuntu's own archive is never set aside, even when its fetch failed (D-3681)" '[ -f "$sa/apt/sources.list.d/ubuntu.sources" ]'
+check "the Playwright action hands it the failed try's log (D-3681)" 'grep -q "bash tools/apt-mirror.sh \"\$tried\"" .github/actions/playwright/action.yml'
+
 [ "$fail" -eq 0 ] && echo "apt-mirror.sh: every case holds." || exit 1

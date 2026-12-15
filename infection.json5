@@ -34,13 +34,16 @@
 			"Admin/BuildTab/Save.php",
 			"Admin/BuildTab/Refusals.php",
 			"Admin/BuildTab/Cards.php",
+			// The names those cards show, read through get_term() and wc_get_product() since NF-2 (D-3641); the rule they are
+			// read by is IdNames', mutated (D-2141, D-3647).
+			"Admin/BuildTab/ChosenNames.php",
 			"Admin/BuildTab/Assembly.php",
 			"Admin/BuildTab/Page.php",
 			"Admin/BuildTab/Presets.php",
 			"Admin/BuildTab/Slots.php",
 			// The Build tab's documents as the kit product holds them, and the hooks that add the tab, the Part specs panel and
 			// the Settings tab to WooCommerce's screens: the product's CRUD, add_action(), add_filter() and get_current_screen().
-			// BuildTabTest, PartSpecsPanelTest and SettingsPageTest prove them (TEST-1, D-2140).
+			// The BuildTab*Test classes, PartSpecsPanelTest and SettingsPageTest prove them (TEST-1, D-2140).
 			"Admin/BuildTab/HeldDocuments.php",
 			"Admin/BuildTabHooks.php",
 			"Admin/PartSpecsHooks.php",
@@ -53,13 +56,10 @@
 			// Its lists and its IDs, Choices and Ids, are mutated.
 			"Admin/Settings/Terms.php",
 			"Admin/Settings/TabForm.php",
-			"Admin/Settings/Said.php",
 			// The part's specs panel's pieces (D-1176): each reads or writes the product through WooCommerce's CRUD. Its IDs,
 			// Ids, are mutated.
-			"Admin/PartSpecs/Part.php",
 			"Admin/PartSpecs/Chart.php",
 			"Admin/PartSpecs/Groups.php",
-			"Admin/PartSpecs/InBuilder.php",
 			"Admin/PartSpecs/Layer.php",
 			// The part's specs panel's other pieces (TEST-1, D-2140, D-2141): each takes the product and reads or writes it
 			// through WooCommerce's CRUD, a transient or the screen's scripts, and hands plain values to LayerPick, SpecsSent,
@@ -79,7 +79,7 @@
 			// The specs' form and the In the builder card read the product through WooCommerce's CRUD and hand its values to
 			// SpecsFields and InBuilderFields, which are mutated; the Catalogue check's Offer asks WordPress which parts the
 			// user may edit, and Owners primes the posts' cache, after PickedParts, mutated, has read the form. PartSpecsFormTest,
-			// PartRankTest, OfferTest and CheckScreenTest prove them (TEST-1, D-2141).
+			// PartRankTest, OfferTest and CheckActionsTest prove them (TEST-1, D-2141).
 			"Admin/PartSpecs/SpecsForm.php",
 			"Admin/PartSpecs/InBuilderForm.php",
 			"Admin/Check/Offer.php",
@@ -88,31 +88,41 @@
 			"Admin/Check/PartEditing.php",
 			// The capability the admin asks and the action a form sent, asked of WordPress (COH-B-6, D-2346).
 			"Admin/Capability.php",
+			// The same capability, asked of WordPress where every layer may reach it (ALL-G-7, D-3225).
+			"Support/StaffCapability.php",
 			"Admin/PostedAction.php",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",
 			"Health/SiteHealth.php",
+			// Its tests' verdicts, split from it to cohesion (the 1.10.0 audit's ALL-G-3, D-3226): WordPress's words, its
+			// escaping and the screens' addresses; SiteHealthTest proves each in wp-env.
+			"Health/CatalogueVerdict.php",
+			"Health/CheckLink.php",
+			"Health/IndexVerdict.php",
+			"Health/JobsVerdict.php",
+			"Health/NetworkVerdict.php",
+			"Health/PicturesVerdict.php",
 			"Health/SiteInfo.php",
 			"Health/SpaceHealth.php",
 			// The state route: WordPress's REST request and response, and its locale switcher.
 			"Rest/StateRoute.php",
 			// Shoppers' graphics (1.9.0, Module A): the graphics' route and the rate limit's answer are WordPress's REST
 			// request and response, the privacy hooks WordPress's users and its privacy tools, and the deck's box and its
-			// reader the product's CRUD. GraphicRouteTest, GraphicKeepingTest and TakesGraphicTest prove them, each with a
-			// deliberate break (D-2105, D-2111). What they ask, the services and the domain, is mutated.
+			// reader the product's CRUD. GraphicRouteTest, GraphicLimitsTest, GraphicKeepingTest and TakesGraphicTest prove
+			// them, each with a deliberate break (D-2105, D-2111). What they ask, the services and the domain, is mutated.
 			"Rest/GraphicRoute.php",
 			"Rest/LimitAnswer.php",
 			// The graphics' routes' WordPress answers (WP_REST_Request, WP_Error): GraphicRouteTest and
 			// PlacementRouteTest, each nonce and code (D-2229).
 			"Rest/GraphicAnswers.php",
-			// The placement route: WordPress's REST request and response. PlacementRouteTest proves each answer, the 429
-			// past PlacementRate's count among them (D-2235); ArtPlacing and PlacementRate, which it asks, are mutated.
+			// The placement route: WordPress's REST request and response. PlacementRouteTest, PlacementResolutionTest and
+			// PlacementKeepingTest prove each answer, the 429 past PlacementRate's count among them (D-2235); ArtPlacing and PlacementRate, which it asks, are mutated.
 			"Rest/PlacementRoute.php",
 			// The graphics routes' guard (1.10.0, D-2698): RouteGuard, with their mark and line. GraphicRouteTest and
-			// PlacementRouteTest prove each callback's answer; RouteGuard's own failure answer is StateRouteTest's.
+			// PlacementRouteTest prove each callback's answer; RouteGuard's own failure answer is StateRouteContractTest's.
 			"Rest/GraphicGuard.php",
-			// The routes' boundary answers with WordPress's WP_Error: StateRouteTest and GraphicRouteTest prove it, each
+			// The routes' boundary answers with WordPress's WP_Error: StateRouteContractTest and GraphicRouteTest prove it, each
 			// failure answered and logged once by its class and code (D-2284).
 			"Rest/RouteGuard.php",
 			// The one no-store filter on WordPress's REST response (WP_HTTP_Response, rest_post_dispatch):
@@ -122,10 +132,10 @@
 			"Admin/PartSpecs/GraphicBox.php",
 			"Support/TakesGraphic.php",
 			// Adapters: WooCommerce's products, WordPress's options, posts, uploads, filesystem and the queue.
-			// PHP's is_uploaded_file(), true only for a real upload: GraphicRouteTest and GraphicEditorTest, each refusing a
+			// PHP's is_uploaded_file(), true only for a real upload: GraphicRouteTest and GraphicPlainFormTest, each refusing a
 			// file PHP did not receive (D-2230).
 			"Adapter/PhpSentFiles.php",
-			// WordPress's image editor choice and memory limit for image work: GraphicRouteTest under GD with the limit
+			// WordPress's image editor choice and memory limit for image work: GraphicLimitsTest under GD with the limit
 			// filtered, refused, and under Imagick and with more memory, taken; the arithmetic, GdMemory, is mutated (D-2238).
 			"Adapter/WpGdRoom.php",
 			"Adapter/ActionSchedulerQueue.php",
@@ -157,7 +167,8 @@
 			// The lookup by name, split from it (ALL-E5, D-2983): WooNamedLayersTest and LayerColumnTest.
 			"Adapter/WooNamedLayers.php",
 			// Shoppers' graphics' adapters (1.9.0): WordPress's posts, uploads, filesystem, image editors and options, and
-			// WooCommerce's orders and session. GraphicRouteTest and GraphicKeepingTest prove them, with the hostile
+			// WooCommerce's orders and session. GraphicRouteTest, GraphicCleaningTest and GraphicKeepingTest prove them, with
+			// the hostile
 			// fixtures in tests/Fixtures/graphics/.
 			"Adapter/GraphicFolder.php",
 			// The folder's split by job (COH-P P-11, D-3020): the names, the print files' listing, the key's mark and what
@@ -178,7 +189,7 @@
 			// PlacementRouteTest prove a draft, private or no kit takes nothing (SEC-6, D-2282).
 			"Adapter/WooGraphicDecks.php",
 			"Adapter/WooGraphicOwners.php",
-			// WooCommerce's session: SavedBuildsPageTest opens a saved build without a graphic, which must set no cookie
+			// WooCommerce's session: SavedBuildOpenTest opens a saved build without a graphic, which must set no cookie
 			// while the page draws, and GraphicEditorTest places and removes (D-2150).
 			"Adapter/WooPlacedArts.php",
 			// WC() and its session, started where a REST request has none (D-2108): ShopperTest starts it where WooCommerce
@@ -195,7 +206,7 @@
 			// answers, GraphicEditorList, is mutated (D-2291).
 			"Adapter/GraphicEditors.php",
 			// The editor WordPress would save with, under that list, and the graphics' WP_Query (1.10.0, D-2698), moved out
-			// of WpGdRoom, WpPrintImages and PostGraphics, each excluded above: GraphicEditorsTest, GraphicRouteTest,
+			// of WpGdRoom, WpPrintImages and PostGraphics, each excluded above: GraphicEditorsTest, GraphicCleaningTest,
 			// PrintFileTest and GraphicKeepingTest prove them in wp-env.
 			"Adapter/ChosenEditor.php",
 			"Adapter/GraphicPosts.php",
@@ -214,21 +225,36 @@
 			// GraphicReviewView), and add_meta_box(), admin-post.php, nonces and capabilities (GraphicReviewBox,
 			// GraphicReviewActions, GraphicReviewHooks, PrintFileHooks), and WooCommerce's WC_Email, its mailer and its email
 			// filters (Order/Email, GraphicEmailHooks; D-2510), whose classes the unit suite can't load. GraphicCheckoutTest,
-			// GraphicEditorTest, GraphicEmailsTest, GraphicReviewTest and PrintFileTest prove them in wp-env; what they decide is Service\GraphicCheckout's,
+			// GraphicCartHoldTest, GraphicEmailsTest, GraphicReviewTest and PrintFileTest prove them in wp-env; what they decide is Service\GraphicCheckout's,
 			// GraphicApproval's and PrintFiles', Domain\Graphic's, and Words\ProofWords' and ReviewWords', which are mutated.
 			"Cart/GraphicCartHooks.php",
+			// From 1.11.0 the add's judging is GraphicCartAnswer's, moved from GraphicCartHooks unchanged: the form's
+			// $_POST, the Store API line's items and the request's origin (the release audit's D-14, D-3546).
+			"Cart/GraphicCartAnswer.php",
 			"Front/BuilderView/ProofView.php",
 			"Adapter/PostGraphicHolds.php",
 			"Adapter/WooGraphicReviews.php",
 			// Split from it by job (COH-P P-12, D-3021): a line's refund, the order's notes, whether it is paid or ended,
 			// and the one lookup of a line. GraphicReviewTest and PrintFileTest prove them in wp-env.
 			"Adapter/WooLineRefunds.php",
+			// 1.11.0: a refused line's stock put back through wc_restock_refunded_items() (#345, D-3251). GraphicReviewTest's
+			// "every refusal puts the blank deck back in stock" proves it in wp-env.
+			"Adapter/WooLineStock.php",
+			// 1.11.0: a refusal's refund made once, by the gateway or recorded when marked paid back, and the mark kept on
+			// the order item (#330, D-3252). GraphicReviewTest's "a refusal refunds the deck's line and its tax and nothing
+			// else", "marking a refusal paid back records its refund then" and "a refund of the deck made on the order
+			// screen marks it paid back" prove them in wp-env; what they decide is Service\GraphicPayBack's, mutated here.
+			"Adapter/LineRefund.php",
+			"Adapter/WooPaidBackLines.php",
 			"Adapter/WooOrderNotes.php",
 			"Adapter/WooOrderStanding.php",
 			"Adapter/WooOrderLine.php",
 			"Adapter/WpPrintImages.php",
+			// #336 (D-3273): the email's copy of a graphic, through wp_get_image_editor(), EditorSave and the site's
+			// temporary folder. GraphicMailPartTest proves it in wp-env, with the break D-3273 names.
+			"Adapter/WpMailImages.php",
 			// Cowork's 1.9.0 review (D-2737, D-2739, D-2770): WooCommerce's cart, its session's graphic token, and the
-			// graphics' posts and decks through WP_Query and wc_get_products(). PlacementRouteTest, GraphicSignInTest,
+			// graphics' posts and decks through WP_Query and wc_get_products(). PlacementKeepingTest, GraphicSignInTest,
 			// GraphicsUsedTest and SettingsPageTest prove them in wp-env; what they decide is Service\RemovedGraphics' and
 			// SignInGraphics', which ArtPlacingTest and SignInGraphicsTest mutate (D-2741).
 			"Adapter/WooGraphicsCarted.php",
@@ -249,6 +275,13 @@
 			"Adapter/PrintOriginal.php",
 			"Adapter/WpImageMemory.php",
 			"Order/GraphicOrderHooks.php",
+			// 1.11.0: the days a deck's own graphic adds, kept on its order line through the order item's CRUD (#344,
+			// D-3250). GraphicCheckoutTest's "the deck's order line keeps the days its graphic adds as promised at
+			// checkout" proves it in wp-env, red with the days written as 0.
+			"Order/GraphicLineLead.php",
+			// 1.11.0: the paid-back mark read from the order item the order's pages hold (#331, D-3252): GraphicBuildShownTest's
+			// "a refusal the shop pays back by hand is said so wherever the deck is named" proves it in wp-env.
+			"Order/PaidBackLine.php",
 			// The line's meta, written and read on WooCommerce's order item (P-8, D-3025): GraphicReleaseTest, GraphicNamesTest
 			// and GraphicReviewTest prove it in wp-env.
 			"Order/GraphicOrderLine.php",
@@ -276,7 +309,7 @@
 			// the order and announces it". What they decide is Service\GraphicLeftovers', BilledGraphics', PrintsOwed's
 			// and GraphicApproval's, which are mutated.
 			// The release audit's design findings (D-2975, D-2976): WooCommerce's cart and session, read by the one
-			// reader, and the session's cookie and save. PlacementRouteTest's "the cart port and the graphics reader read
+			// reader, and the session's cookie and save. PlacementKeepingTest's "the cart port and the graphics reader read
 			// the one session only cart" and SessionKeptTest prove them in wp-env, each red on the code as it was broken.
 			"Adapter/SessionCart.php",
 			"Adapter/SessionKept.php",
@@ -284,6 +317,10 @@
 			"Adapter/WooBilledOrders.php",
 			"Adapter/QueuedPrintJobs.php",
 			"Support/StaffSeesGraphic.php",
+			// The staff rule asked with the order's own type: wc_get_order() and the order's type (ALL-F-3, ALL-F-4, D-3414), and a
+			// deck line's review read from its meta (ALL-F-5, D-3417). GraphicReviewTest and GraphicBuildShownTest prove them.
+			"Support/StaffSeesOrder.php",
+			"Support/ReviewMeta.php",
 			"Order/ReviewDecisions.php",
 			"Order/Email",
 			"Order/GraphicEmailHooks.php",
@@ -298,7 +335,7 @@
 			"Order/GraphicLineSaid.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
 			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,
-			// WooPartCardsTest, KitSchemasTest, CheckScreenTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,
+			// WooPartCardsTest, KitSchemasTest, CheckFindingsTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,
 			// WooPartLooksTest, WheelPacksTest, ShopperTest, PictureFilesTest, LayerRenditionsTest, BushingColourTest,
 			// WooKitsTest, NotOfferedTest, CartPriceTest, CartShippingTest, DeliveryTest, OrderTest, PrivacyTest, PackSaveTest,
 			// LayerImageFieldTest, GripRenditionsTest, RenditionsUpgradeTest, PictureJobTest, CartPictureTest and
@@ -394,10 +431,24 @@
 			"Adapter/WpUuids.php",
 			"Front/Delivery.php",
 			// The builder's page (Zach, 12 November 2026, D-146): the Interactivity API and the template, the block's
-			// registration and template_redirect, and wp_validate_redirect(). Each is proven by BuilderPageTest in wp-env.
+			// registration and template_redirect, and wp_validate_redirect(). Each is proven in wp-env: the page by
+			// BuilderPageTest and BuilderFailureTest, the block and the redirect by BuilderKitPageTest.
 			// What the builder shows is decided in Front\Builder and BuilderView, which are mutated.
 			"Front/BuilderPage.php",
 			"Front/PageHooks.php",
+			// From 1.11.0 PageHooks' module order and title are ModuleOrder's (wp_script_modules()) and StepTitle's
+			// (is_singular(), the queried WP_Post, get_permalink()), moved unchanged (the release audit's D-15, D-3547).
+			// StoreFirstTest and BuilderTitleTest prove them.
+			"Front/ModuleOrder.php",
+			"Front/StepTitle.php",
+			// From 1.11.0 the kit page's layout (remove_action(), add_filter(), wp_enqueue_style() and WC_Product) and its
+			// block template (register_block_template(), wp_is_block_theme()), moved unchanged out of PageHooks (the
+			// release audit's after-fixes AP-1, D-3626). BuilderKitPageTest proves them.
+			"Front/KitPageLayout.php",
+			"Front/KitTemplate.php",
+			// WordPress's cache primers, or get_post(), get_term() and the public cache functions where they are gone (the
+			// after-fixes AP-2, D-3627). PrimedCachesTest proves both paths.
+			"Support/Primed.php",
 			"Front/BuilderUrl.php",
 			// get_post(), parse_blocks() and WooCommerce's product type. Which kit a page shows is decided in
 			// Front\BuilderPlace, which is mutated (audit 14, milestone 6).
@@ -406,17 +457,21 @@
 			// Front\BuilderPlace's. Proven by
 			// BuilderSeoTest and BuilderYoastTest (Zach, 12 November 2026, D-147).
 			"Front/SeoHooks.php",
-			// The builder block's root: WP_HTML_Tag_Processor and get_block_wrapper_attributes(). BuilderPageTest (TEST-1,
-			// D-2140).
+			// The builder block's root: WP_HTML_Tag_Processor and get_block_wrapper_attributes(). BuilderKitPageTest
+			// (TEST-1, D-2140).
 			"Front/BlockWrapper.php",
-			// My builds' save: the nonce, the signed-in customer and DONOTCACHEPAGE. SavedBuildsPageTest (TEST-1, D-2140).
+			// My builds' save: the nonce, the signed-in customer and DONOTCACHEPAGE. SaveBuildTest, SavedBuildOpenTest and
+			// MyBuildsListTest (TEST-1, D-2140).
 			"Front/SaveBuildState.php",
 			// My builds' rename, delete and undo forms: the request, each build's nonce and wc_add_notice(); what they do is
-			// SavedBuildActs', which is mutated. SavedBuildsPageTest (TEST-1, D-2140, D-2141).
+			// SavedBuildActs', which is mutated. SavedBuildChangesTest (TEST-1, D-2140, D-2141).
 			"Front/SavedBuildForms.php",
 			// The editor's plain form: the request, the graphics' nonce, $_FILES and wp_safe_redirect(). What it decides is
-			// GraphicUploads', ArtPlacing's and OverflowedUpload's, each mutated. GraphicEditorTest (D-2155, D-2222).
+			// GraphicUploads', ArtPlacing's and OverflowedUpload's, each mutated. GraphicPlainFormTest (D-2155,
+			// D-2222).
 			"Front/GraphicForm.php",
+			// From 1.11.0 the form's taking is GraphicFormAnswer's, moved from GraphicForm unchanged (ALL-D-8, D-3412).
+			"Front/GraphicFormAnswer.php",
 			// The share card's tags on the page and in Yoast: is_singular(), the queried WP_Post and wp_head. ShareCardTest and
 			// ShareCardYoastTest; the card and its tags are ShareCard's and ShareTags', mutated (TEST-1, D-2140, D-2141).
 			"Front/ShareHooks.php",
@@ -461,6 +516,9 @@
 			// is_post_publicly_viewable() and WC()->cart (TEST-1, D-2140). KitTypeTest, SpecsMetaTest, SchemaAndDiskTest,
 			// LineRolesTest, SpecTablesTest and DeprecatedCopiesTest prove them.
 			"Support/KitType.php",
+			// From 1.11.0 a deck line's mark read from WooCommerce's order item (the release audit's A-5, D-3550);
+			// GraphicReviewTest proves it, and what it means is Domain\Graphic\PaidBack's, which is mutated.
+			"Support/DeckLineKeys.php",
 			"Support/LocalDisk.php",
 			"Support/NotOffered.php",
 			// The graphics' name key in WordPress's options, made and read back past the object cache (1.10.0, D-2704), and its
@@ -511,10 +569,11 @@
 			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::render",
 			// Each screen's own handling of the request: BuilderRequestTest.
 			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderRequest::answer",
-			// WordPress's redirect after a product's save, and WooCommerce's meta box notices: BuildTabTest.
+			// WordPress's redirect after a product's save, and WooCommerce's meta box notices: BuildTabSaveTest.
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartlySaved::mark",
 			"CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\RefusalPlaces::notice",
-			// The product's pack and its wheels through WooCommerce's CRUD: PackSaveTest, WheelPackTest.
+			// The product's pack and its wheels through WooCommerce's CRUD: PackSaveTest, WheelPackCardTest, WheelPackSheetTest
+			// and WheelPackSizesTest.
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::fields",
 			// The product's parent and its children, and the wheels named through wc_get_product(), each read through
 			// WooCommerce's CRUD, branching only on whether it answered with a product: PartSpecsPanelTest, PackSaveTest
@@ -523,10 +582,11 @@
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PanelLookups::siblings",
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::named",
 			// A finding's part read through WooCommerce's CRUD, named and placed by FindingPlace, which is mutated; its one
-			// branch is whether WooCommerce answered with a product. CheckScreenTest (D-2141).
+			// branch is whether WooCommerce answered with a product. CheckFindingsTest (D-2141).
 			"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::about",
 			// My builds' hooks: the account endpoint's rewrite and page, its styles, and the request's forms and Undo.
-			// SavedBuildsPageTest; vars(), menu() and title() are mutated.
+			// SaveBuildTest, SavedBuildChangesTest, MyBuildsListTest and MyBuildsEndpointTest; vars(), menu() and title() are
+			// mutated.
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::register",
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::page",
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::styles",
@@ -535,12 +595,15 @@
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::answer",
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::undo",
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::url",
-			// My builds' rows: WC_DateTime, wc_get_product() and the deck's product image. SavedBuildsPageTest; open(), name(),
+			// My builds' rows: WC_DateTime, wc_get_product() and the deck's product image. MyBuildsListTest; open(), name(),
 			// named() and entry() are mutated.
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::rows",
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::row",
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::when",
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::photo",
+			// A kit's stored slots read through WooCommerce's CRUD and its documents, for the slots read together: PartsTableTest
+			// (PERF-6, D-3228). KitSlotOffers, which reads them, is mutated.
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::kitNow",
 			// A product's pack written through WooCommerce's CRUD: PackSaveTest.
 			"CreativeBranding\\SkateboardBuilder\\Support\\PackMeta::put",
 			// WC_Order's emails: OrderEmailTest.
@@ -550,7 +613,7 @@
 			// The Store API's registration and a part line read from WC()->cart: CartShowTest.
 			"CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension::extend",
 			"CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension::extension",
-			// WP_Error: StateRouteTest.
+			// WP_Error: StateRouteContractTest.
 			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::unknownSlot",
 			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::noKit",
 			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::noPrice",
@@ -723,7 +786,10 @@
 				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::items",
 				// Equivalent (D-2003): the list is read for its values alone, and ViewControls' tricks and views share no
 				// key, so spread with their keys they give the same values in the same order.
-				"CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\SettingsDocument::from"
+				"CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\SettingsDocument::from",
+				// Equivalent (#353, D-3274): the three are read for their values alone, imploded one a line and quoted
+				// through array_map(), and ListWords joins them by their values, so their keys change nothing said.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\ReasonsShown::three"
 			]
 		},
 		"UnwrapFinally": {

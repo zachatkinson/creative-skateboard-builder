@@ -220,7 +220,7 @@
 .cbuild-kit-problems {
 	margin: 0 12px 12px;
 	padding: 8px 12px;
-	border-inline-start: 4px solid #d63638;
+	border-inline-start: 4px solid var(--cbuild-admin-error, #d63638);
 	background: #fcf0f1;
 }
 

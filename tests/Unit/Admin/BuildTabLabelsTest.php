@@ -21,9 +21,9 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Slots;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\SwitchBox;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
  * The cohesion review's C-88 (D-1226): each card owns its labels and its title, and a save's notices name a field as
@@ -42,6 +42,19 @@ final class BuildTabLabelsTest extends TestCase {
 		self::assertSame( ControlLabels::picture( 'wheelbase' ), self::named( Codes::PICTURE, 'wheelbase', $shown ) );
 		self::assertSame( ControlLabels::page(), self::named( Codes::SETTINGS, 'builder_page', $shown ) );
 		self::assertSame( Switches::label( 'view_3d' ), self::named( Codes::SETTINGS, 'view_3d', $shown ) );
+	}
+
+	// The 1.11.0 audit's ALL-A-13 (D-3320): each field of a preset the schema holds is named in a notice by its own label,
+	// so a refused photo is not named "Preset 2" alone. A pick is named by its slot.
+	public function test_each_field_of_a_preset_is_named_in_a_notice(): void {
+		$schema = json_decode( (string) file_get_contents( __DIR__ . '/../../../schema/kit-presets.json' ), true );
+		self::assertIsArray( $schema );
+		$fields = array_diff( array_keys( $schema['properties']['presets']['items']['properties'] ), array( 'picks' ) );
+		self::assertNotSame( array(), $fields );
+		foreach ( $fields as $field ) {
+			self::assertNotSame( 'Preset 2', self::named( Codes::PRESETS, 'presets[1].' . $field, array() ), $field );
+		}
+		self::assertSame( 'Preset 2, ' . ControlLabels::preset( 'photo' ), self::named( Codes::PRESETS, 'presets[1].image', array() ) );
 	}
 
 	public function test_each_card_gives_each_of_its_fields_a_label_of_its_own(): void {
@@ -77,15 +90,25 @@ final class BuildTabLabelsTest extends TestCase {
 	}
 
 	/**
-	 * A field's name as a save's notices say it.
+	 * A field's name as a save's notices say it: the start of the notice of a field left empty, which names its field
+	 * and says to fill it in (the after-fixes review's T-1, D-3629), where the test asked the private reader by
+	 * reflection.
 	 *
 	 * @param string                           $document The document's name.
 	 * @param string                           $path     The field's path in it.
 	 * @param array<string, array<mixed>|null> $shown    The kit's documents as the tab shows them.
 	 */
 	private static function named( string $document, string $path, array $shown ): string {
-		$named = ( new ReflectionMethod( Refusals::class, 'named' ) )->invoke( null, $document, $path, $shown );
-		self::assertIsString( $named );
-		return $named;
+		$said = Refusals::problem(
+			array(
+				'document' => $document,
+				'code'     => DocumentError::Missing->value,
+				'path'     => $path,
+				'values'   => array(),
+			),
+			$shown
+		);
+		self::assertStringEndsWith( ': fill this in.', $said );
+		return substr( $said, 0, -strlen( ': fill this in.' ) );
 	}
 }

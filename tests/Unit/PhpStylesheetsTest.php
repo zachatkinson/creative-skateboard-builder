@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,13 +24,10 @@ final class PhpStylesheetsTest extends TestCase {
 
 	public function test_no_class_writes_a_rule_in_a_php_string(): void {
 		$written = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$name = str_replace( '\\', '/', substr( (string) $file, strlen( self::ROOT ) ) );
-			if ( ! str_ends_with( $name, '.php' ) ) {
-				continue;
-			}
+		// Read by SourceCode, comments left out (the 1.11.0 release audit's ALL-K4-11).
+		foreach ( SourceCode::files() as $name ) {
 			// A selector, its brace, and a declaration inside one quoted string.
-			if ( preg_match_all( "/'[^'\\n]*[\\w\\])>*][^'\\n]*\\{ ?[a-z-]+ ?:[^'\\n]*'/", (string) file_get_contents( (string) $file ), $found ) ) {
+			if ( preg_match_all( "/'[^'\\n]*[\\w\\])>*][^'\\n]*\\{ ?[a-z-]+ ?:[^'\\n]*'/", SourceCode::code( $name ), $found ) ) {
 				foreach ( $found[0] as $rule ) {
 					$written[] = $name . ': ' . substr( $rule, 0, 60 );
 				}
@@ -39,18 +37,12 @@ final class PhpStylesheetsTest extends TestCase {
 	}
 
 	public function test_nothing_of_this_release_prints_the_order_boards_old_rules(): void {
-		$readers = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( str_contains( (string) file_get_contents( (string) $file ), 'OrderBoard::STYLES' ) ) {
-				$readers[] = basename( (string) $file );
-			}
-		}
-		self::assertSame( array(), $readers );
+		self::assertSame( array(), SourceCode::holding( 'OrderBoard::STYLES' ) );
 	}
 
 	public function test_the_order_board_lays_its_layers_out_by_the_builders_rule(): void {
 		$shared = (string) file_get_contents( self::ROOT . 'assets/src/inline/board-layer.css' );
-		self::assertMatchesRegularExpression( '/:where\(\s*\.cbuild-board__layer,\s*\.cbuild-order__layer\s*\)\s*\{[^}]*--cbuild-layer-x/', $shared );
+		self::assertMatchesRegularExpression( '/:where\(\s*\.cbuild-board__layer,\s*\.cbuild-order__layer,[^)]*\)\s*\{[^}]*--cbuild-layer-x/', $shared );
 		self::assertStringContainsString( '@use "../../inline/board-layer"', (string) file_get_contents( self::ROOT . 'assets/src/builder/style/_board.scss' ) );
 		self::assertDoesNotMatchRegularExpression( '/:where\(\.cbuild-board__layer\)\s*\{/', (string) file_get_contents( self::ROOT . 'assets/src/builder/style/_board.scss' ) );
 	}

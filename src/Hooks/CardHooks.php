@@ -58,7 +58,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class CardHooks implements Hookable {
 
-
 	/**
 	 * Constructor.
 	 *

@@ -15,10 +15,10 @@ export const KEYS = {
 } as const;
 
 /** A move of the board, Shift and an arrow key's, where the kit offers pan (D-1859). */
-export type Pan = 'pan-left' | 'pan-right' | 'pan-up' | 'pan-down';
+export type Pan = Extract< Nudge, `pan-${ string }` >;
 
-/** A camera step: a turn and zoom button's, a tilt the arrow keys alone make, or a move Shift and an arrow make. */
-export type Step = Nudge | 'up' | 'down' | Pan;
+/** A camera step: a turn and zoom button's or a move Shift and an arrow make (a `Nudge`), or a tilt the arrow keys alone make. */
+export type Step = Nudge | 'up' | 'down';
 
 /**
  * The camera's steps, the keys' and the turn and zoom buttons' alike (F49, D-589). The controls' dolly out brings the

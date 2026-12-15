@@ -12,9 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
+use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ComposesPictures;
 
 /**
  * Plan, milestone 7, Performance: "the composer's time and memory in the benchmark suite", and the risk of "GD's
@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 final class ComposerBenchmarkTest extends CartTestCase {
 
 	use BenchmarkReport;
+	use ComposesPictures;
 
 	/**
 	 * The budgets: a build's three pictures in seconds, and the job's peak memory above what it started with, in MB.
@@ -40,11 +41,7 @@ final class ComposerBenchmarkTest extends CartTestCase {
 	private const SCALE = 6.5;
 
 	public function tear_down(): void {
-		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );
-		as_unschedule_all_actions( Options::JOB_PRUNE_PICTURES, array(), Options::QUEUE_GROUP );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		self::clearPictures();
 		parent::tear_down();
 	}
 
@@ -68,6 +65,8 @@ final class ComposerBenchmarkTest extends CartTestCase {
 				imagesetpixel( $small, $x, $y, imagecolorallocate( $small, min( 255, $tone + mt_rand( -24, 24 ) ), min( 255, (int) ( $tone * 0.8 ) + mt_rand( -24, 24 ) ), min( 255, (int) ( $tone * 0.6 ) + mt_rand( -24, 24 ) ) ) );
 			}
 		}
+		// Seeded for the grain alone: what draws after it draws from an unseeded generator again (ALL-K2-28).
+		mt_srand();
 		$image = imagecreatetruecolor( $width, $height );
 		imagealphablending( $image, false );
 		imagesavealpha( $image, true );
@@ -87,21 +86,26 @@ final class ComposerBenchmarkTest extends CartTestCase {
 	 * across is grain in every pixel of the picture: the most detail, so the largest files, it can hold. Finer grain
 	 * averages out as the layer is scaled down. A photograph has less detail than either, so these bound its files.
 	 *
-	 * @return array<string, array{int}>
+	 * @return array<string, array{int, string}>
 	 */
 	public function grains(): array {
-		return array(
-			'grain the size of the picture\'s pixels' => array( 4 ),
-			'grain finer than the picture\'s pixels'  => array( 1 ),
-		);
+		$grains = array();
+		foreach ( array(
+			'grain the size of the picture\'s pixels' => 4,
+			'grain finer than the picture\'s pixels'  => 1,
+		) as $label => $grain ) {
+			$grains[ $label ] = array( $grain, $label );
+		}
+		return $grains;
 	}
 
 	/**
 	 * @dataProvider grains
 	 *
-	 * @param int $grain How many pixels each grain spans.
+	 * @param int    $grain How many pixels each grain spans.
+	 * @param string $label The grain, as the report says it.
 	 */
-	public function test_a_builds_three_pictures_are_drawn_within_the_budgets_and_their_files_measured( int $grain ): void {
+	public function test_a_builds_three_pictures_are_drawn_within_the_budgets_and_their_files_measured( int $grain, string $label ): void {
 		$layers = array(
 			'deck'   => self::photo( 215.9, 812.8, 1, $grain ),
 			'grip'   => self::photo( 25.4, 812.8, 2, $grain ),
@@ -137,7 +141,7 @@ final class ComposerBenchmarkTest extends CartTestCase {
 		self::say(
 			sprintf(
 				'composer, GD, %s, layers shot at %.1f px/mm (the deck kept at %d by %d): %.2f s, %.1f MB above the start; files %s; %d kB a build, so 200 MB holds %d builds',
-				1 === $grain ? 'grain finer than the picture\'s pixels' : 'grain the size of the picture\'s pixels',
+				$label,
 				self::SCALE,
 				$deck[0],
 				$deck[1],
@@ -148,7 +152,7 @@ final class ComposerBenchmarkTest extends CartTestCase {
 				intdiv( 200 * 1048576, max( 1, $build ) )
 			)
 		);
-		self::assertLessThan( RunnerSpeed::limit( self::SECONDS * 1000 ) / 1000, $took, 'a build\'s three pictures' );
+		self::assertLessThan( self::limit( self::SECONDS * 1000 ) / 1000, $took, 'a build\'s three pictures' );
 		self::assertLessThan( self::MEGABYTES, $peak, 'the job\'s memory' );
 	}
 }

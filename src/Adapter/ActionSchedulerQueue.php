@@ -33,7 +33,7 @@ final class ActionSchedulerQueue implements Queue {
 	/**
 	 * The most failed actions counted: past this the answer is "many".
 	 */
-	public const MOST_FAILED = 100;
+	public const int MOST_FAILED = 100;
 
 	/**
 	 * Constructor.

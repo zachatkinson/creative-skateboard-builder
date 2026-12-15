@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartAddress;
-use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartActions;
+use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartAddress;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartForms;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartList;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Port\ChartNames;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -51,12 +52,12 @@ final class SpecTablesScreen {
 	/**
 	 * The forms' nonce action.
 	 */
-	public const NONCE = 'cbuild_spec_tables';
+	public const string NONCE = 'cbuild_spec_tables';
 
 	/**
 	 * The screen's style handle, the plugin's own (D-450).
 	 */
-	private const STYLE = 'cbuild-spec-tables';
+	private const string STYLE = 'cbuild-spec-tables';
 
 	/**
 	 * A save or an add that was refused, kept to draw again as it was typed.
@@ -97,8 +98,6 @@ final class SpecTablesScreen {
 		$screen->names = $names;
 		return $screen;
 	}
-
-
 
 	/**
 	 * The page's address, with these arguments.
@@ -145,7 +144,7 @@ final class SpecTablesScreen {
 		}
 		$tables = $this->tables->all();
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- These choose what is shown and change nothing.
-		$id     = isset( $_GET[ ChartAddress::TABLE ] ) && is_string( $_GET[ ChartAddress::TABLE ] ) ? absint( wp_unslash( $_GET[ ChartAddress::TABLE ] ) ) : 0;
+		$id     = Queried::number( ChartAddress::TABLE );
 		$asking = isset( $_GET[ ChartAddress::DELETE ] );
 		$notice = ChartWords::notice( ScreenNotice::read() );
 		// phpcs:enable
@@ -229,7 +228,7 @@ final class SpecTablesScreen {
 			'size'   => TableRow::MAX_SIZE,
 			'source' => TableRow::MAX_SOURCE,
 		);
-		$form    = ChartForms::chart( $name, $rows, $this->refused );
+		$form    = $this->chartForm( $chart );
 		include CBUILD_PATH . 'templates/admin/spec-table.php';
 	}
 
@@ -246,7 +245,17 @@ final class SpecTablesScreen {
 		if ( ! isset( $tables[ $id ] ) ) {
 			return null;
 		}
-		return ChartForms::chart( $this->refused->name ?? $tables[ $id ]['name'], $this->refused->rows ?? TypedRows::of( $tables[ $id ]['table']->rows ), $this->refused );
+		return $this->chartForm( $tables[ $id ] );
+	}
+
+	/**
+	 * A chart's form, as saved or as typed when a save was refused: built once for the page and for `form()` (the
+	 * 1.11.0 audit's ALL-A-17, D-3321).
+	 *
+	 * @param array{name: string, table: SpecTable} $chart The chart.
+	 */
+	private function chartForm( array $chart ): Form {
+		return ChartForms::chart( $this->refused->name ?? $chart['name'], $this->refused->rows ?? TypedRows::of( $chart['table']->rows ), $this->refused );
 	}
 
 	/**

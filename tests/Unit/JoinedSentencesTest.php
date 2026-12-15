@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,17 +20,12 @@ use PHPUnit\Framework\TestCase;
  */
 final class JoinedSentencesTest extends TestCase {
 
-	private const ROOT = __DIR__ . '/../../';
-
 	public function test_no_translation_is_joined_by_a_space_written_in_php(): void {
 		$joined = array();
 		foreach ( array( 'src', 'templates' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				$name = str_replace( '\\', '/', substr( (string) $file, strlen( self::ROOT ) ) );
-				if ( ! str_ends_with( $name, '.php' ) ) {
-					continue;
-				}
-				foreach ( (array) file( (string) $file ) as $number => $line ) {
+			// The files by SourceCode (the 1.11.0 release audit's ALL-K4-11), each read by its lines to name them.
+			foreach ( SourceCode::files( $folder ) as $name ) {
+				foreach ( (array) file( SourceCode::path( $name ) ) as $number => $line ) {
 					$line = (string) $line;
 					// A space added before a translation, or after one; or a phrase printed, then a value printed after it.
 					$before = 1 === preg_match( "/' ' \\. (?:__|_n|_x|sprintf)\\(/", $line );
@@ -41,9 +37,17 @@ final class JoinedSentencesTest extends TestCase {
 					$listed = 1 === preg_match( "/implode\\( ' ',/", $line ) && 0 === preg_match( '/class|data-cbuild-|\\$wpdb|aria-describedby/i', $name . ' ' . $line ) && ! str_starts_with( $name, 'src/Domain/' );
 					// A space echoed on its own between two printed translations (UX-3).
 					$spaced = 1 === preg_match( "/^\\s*echo ' ';\\s*$/", $line );
-					if ( $before || $after || $echoed || $listed || $spaced ) {
+					// A space written beside a sentence a Words class gives (the 1.11.0 audit's ALL-D-2, D-3402).
+					$worded = 1 === preg_match( "/' ' \\. \\\\?[A-Za-z]+Words::|Words::\\w+\\([^;]*\\) \\. ' '/", $line );
+					if ( $before || $after || $echoed || $listed || $spaced || $worded ) {
 						$joined[] = $name . ':' . ( $number + 1 );
 					}
+				}
+				// A list joined by a space whose separator stands on the line after `implode(` (the audit's ALL-F-8, D-3402).
+				$text = (string) file_get_contents( SourceCode::path( $name ) );
+				preg_match_all( "/implode\\(\\s*\\n\\s*' ',/", str_starts_with( $name, 'src/Domain/' ) ? '' : $text, $found, PREG_OFFSET_CAPTURE );
+				foreach ( $found[0] as $at ) {
+					$joined[] = $name . ':' . ( substr_count( substr( $text, 0, $at[1] ), "\n" ) + 1 );
 				}
 			}
 		}

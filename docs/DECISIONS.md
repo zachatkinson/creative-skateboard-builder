@@ -70,6 +70,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2112 · The graphics' five settings are a card of the settings screen, checked by the domain and given to the editor as an addition · 2026-12-06](#d-2112--the-graphics-five-settings-are-a-card-of-the-settings-screen-checked-by-the-domain-and-given-to-the-editor-as-an-addition--2026-12-06)
 - [D-2113 · The settings option is written in one place, after the schema checks it · 2026-12-06](#d-2113--the-settings-option-is-written-in-one-place-after-the-schema-checks-it--2026-12-06)
 - [D-2120 · Milestone 19 is trimmed: fast-check and the OpenSSF silver practices move to milestone 20 · 2026-12-06](#d-2120--milestone-19-is-trimmed-fast-check-and-the-openssf-silver-practices-move-to-milestone-20--2026-12-06)
+- [D-3460 · CLAUDE.md takes lane I's catch-up diff and this lane's gates and tools · 2026-12-14](#d-3460--claudemd-takes-lane-is-catch-up-diff-and-this-lanes-gates-and-tools--2026-12-14)
+- [D-3605 · #340, #318 and #93 move to milestone 22, each armed for its next failure · 2026-12-14](#d-3605--340-318-and-93-move-to-milestone-22-each-armed-for-its-next-failure--2026-12-14)
 
 ### Architecture
 
@@ -136,6 +138,19 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2367 · The kit's fields in Part specs keep DataForm's layout by the kit's rules, with no copy of Part specs' own · 2026-12-08](#d-2367--the-kits-fields-in-part-specs-keep-dataforms-layout-by-the-kits-rules-with-no-copy-of-part-specs-own--2026-12-08)
 - [D-2368 · Every stylesheet the plugin prints is a stylesheet under Stylelint, none a PHP string · 2026-12-08](#d-2368--every-stylesheet-the-plugin-prints-is-a-stylesheet-under-stylelint-none-a-php-string--2026-12-08)
 - [D-2369 · An order's board places its layers by the builder's own rule · 2026-12-08](#d-2369--an-orders-board-places-its-layers-by-the-builders-own-rule--2026-12-08)
+- [D-3520 · The graphics no order holds are named once, UnorderedGraphics::QUERY, for the plugin and the lane reset · 2026-12-14](#d-3520--the-graphics-no-order-holds-are-named-once-unorderedgraphicsquery-for-the-plugin-and-the-lane-reset--2026-12-14)
+- [D-3521 · The additions to services an earlier release built are listed by area · 2026-12-14](#d-3521--the-additions-to-services-an-earlier-release-built-are-listed-by-area--2026-12-14)
+- [D-3560 · A day's seconds are written once in all of src, Day::SECONDS · 2026-12-14](#d-3560--a-days-seconds-are-written-once-in-all-of-src-dayseconds--2026-12-14)
+- [D-3561 · The failed jobs' list is addressed from one place, Support\FailedJobs::ADDRESS · 2026-12-14](#d-3561--the-failed-jobs-list-is-addressed-from-one-place-supportfailedjobsaddress--2026-12-14)
+- [D-3562 · Site Health lists the shop's terms by the Settings tab's own labels and choices · 2026-12-14](#d-3562--site-health-lists-the-shops-terms-by-the-settings-tabs-own-labels-and-choices--2026-12-14)
+- [D-3563 · The shop's terms' fields are named once, Service\SettingsFields · 2026-12-14](#d-3563--the-shops-terms-fields-are-named-once-servicesettingsfields--2026-12-14)
+- [D-3564 · The Build tab's link script writes the IDs' prefix once, held to Cards::IDS · 2026-12-14](#d-3564--the-build-tabs-link-script-writes-the-ids-prefix-once-held-to-cardsids--2026-12-14)
+- [D-3570 · No two blank lines in a row in src or templates, held by a unit test, not a sniff · 2026-12-14](#d-3570--no-two-blank-lines-in-a-row-in-src-or-templates-held-by-a-unit-test-not-a-sniff--2026-12-14)
+- [D-3571 · A posted text field is read through Support\Posted::text() alone · 2026-12-14](#d-3571--a-posted-text-field-is-read-through-supportpostedtext-alone--2026-12-14)
+- [D-3621 · A field of the address is read through Support\Queried alone · 2026-12-15](#d-3621--a-field-of-the-address-is-read-through-supportqueried-alone--2026-12-15)
+- [D-3627 · WordPress's underscored cache primers are called from Support\Primed alone, with a public fallback · 2026-12-15](#d-3627--wordpresss-underscored-cache-primers-are-called-from-supportprimed-alone-with-a-public-fallback--2026-12-15)
+- [D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15](#d-3660--site-health-asks-whether-graphics-are-used-in-one-method-for-the-three-tests-it-adds--2026-12-15)
+- [D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15](#d-3665--the-build-tabs-cards-is-one-job-drawing-a-documents-field-on-a-card-redocumented-rather-than-split--2026-12-15)
 
 ### Fit rules and pricing in the domain
 
@@ -301,6 +316,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2335 · A kit document's keys are named once for its reader and its writer, and an enum's choices are read from its cases · 2026-12-08](#d-2335--a-kit-documents-keys-are-named-once-for-its-reader-and-its-writer-and-an-enums-choices-are-read-from-its-cases--2026-12-08)
 - [D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08](#d-2390--a-refused-settings-documents-notice-names-every-card-and-field-it-holds--2026-12-08)
 - [D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08](#d-2396--the-settings-tabs-docblocks-count-its-five-cards--2026-12-08)
+- [D-3566 · The Build tab names its terms and products through one reader · 2026-12-14](#d-3566--the-build-tab-names-its-terms-and-products-through-one-reader--2026-12-14)
+- [D-3625 · Follow the shop's help is the short form of its note, by design · 2026-12-15](#d-3625--follow-the-shops-help-is-the-short-form-of-its-note-by-design--2026-12-15)
+- [D-3641 · The Build tab's names of terms and products are read by ChosenNames, a class of its own · 2026-12-15](#d-3641--the-build-tabs-names-of-terms-and-products-are-read-by-chosennames-a-class-of-its-own--2026-12-15)
 
 ### The state route and the public API
 
@@ -332,6 +350,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2151 · The placement route takes the graphics' nonce and is not rate limited · 2026-12-07](#d-2151--the-placement-route-takes-the-graphics-nonce-and-is-not-rate-limited--2026-12-07)
 - [D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08](#d-2312--the-placement-routes-documented-answer-names-styles-and-a-unit-test-holds-the-row-to-the-editors-view--2026-12-08)
 - [D-2316 · The API snapshot reads the upload's refusals, the graphics' privacy tools, the check's wheel-face codes and the builder address's graphic parameters · 2026-12-08](#d-2316--the-api-snapshot-reads-the-uploads-refusals-the-graphics-privacy-tools-the-checks-wheel-face-codes-and-the-builder-addresss-graphic-parameters--2026-12-08)
+- [D-3502 · The graphic's lead days are calendar days, and the docs say so beside the kit's business days · 2026-12-14](#d-3502--the-graphics-lead-days-are-calendar-days-and-the-docs-say-so-beside-the-kits-business-days--2026-12-14)
+- [D-3604 · api-surface.php's header names every group it reads, and its check holds it · 2026-12-14](#d-3604--api-surfacephps-header-names-every-group-it-reads-and-its-check-holds-it--2026-12-14)
+- [D-3609 · The state route's move, scene and placed query caps held to their measure and two · 2026-12-14](#d-3609--the-state-routes-move-scene-and-placed-query-caps-held-to-their-measure-and-two--2026-12-14)
 
 ### The builder page
 
@@ -466,6 +487,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08](#d-2391--the-editors-plain-form-checks-the-deck-before-it-keeps-an-upload--2026-12-08)
 - [D-2392 · A part's attribute names go through `woocommerce_attribute_label` · 2026-12-08](#d-2392--a-parts-attribute-names-go-through-woocommerce_attribute_label--2026-12-08)
 - [D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08](#d-2397--the-builders-template-declares-what-it-reads-and-the-findings-shape-names-short--2026-12-08)
+- [D-3542 · The camera steps' names are one list, and their types are read from it · 2026-12-14](#d-3542--the-camera-steps-names-are-one-list-and-their-types-are-read-from-it--2026-12-14)
+- [D-3547 · The page's hooks call ModuleOrder and StepTitle · 2026-12-14](#d-3547--the-pages-hooks-call-moduleorder-and-steptitle--2026-12-14)
+- [D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15](#d-3626--the-kit-pages-layout-and-its-block-template-are-classes-of-their-own-and-pagehooks-registers-named-methods--2026-12-15)
+- [D-3645 · No class of src registers a closure on a hook; Site Health, the graphics' sign-in and the start button register named methods · 2026-12-15](#d-3645--no-class-of-src-registers-a-closure-on-a-hook-site-health-the-graphics-sign-in-and-the-start-button-register-named-methods--2026-12-15)
+- [D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15](#d-3661--the-steps-field-name-has-one-php-home-stepfield-and-the-script-sends-the-step-by-the-name-the-server-gives--2026-12-15)
 
 ### Accessibility
 
@@ -628,6 +654,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2333 · The answer looks for the ready builds' pictures only where the page draws their tiles, at the start BuildStart::is() tells · 2026-12-08](#d-2333--the-answer-looks-for-the-ready-builds-pictures-only-where-the-page-draws-their-tiles-at-the-start-buildstartis-tells--2026-12-08)
 - [D-2379 · An order email's picture keeps the pictures' 30 days, recorded · 2026-12-08](#d-2379--an-order-emails-picture-keeps-the-pictures-30-days-recorded--2026-12-08)
 - [D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08](#d-2380--fill-to-edges-stops-at-the-widest-a-graphic-prints-at--2026-12-08)
+- [D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14](#d-3525--the-3d-view-sizes-nothing-while-ars-session-has-its-renderer--2026-12-14)
 
 ### Cart, checkout and orders
 
@@ -673,6 +700,23 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2816 · An order's email carries the shopper's graphic as an inline part, since a mail app can open no private address · 2026-12-10](#d-2816--an-orders-email-carries-the-shoppers-graphic-as-an-inline-part-since-a-mail-app-can-open-no-private-address--2026-12-10)
 - [D-2817 · The order's deck line says the graphic, where its review stands, the returns notice and the days it adds, and the emails' notes say the days · 2026-12-11](#d-2817--the-orders-deck-line-says-the-graphic-where-its-review-stands-the-returns-notice-and-the-days-it-adds-and-the-emails-notes-say-the-days--2026-12-11)
 - [D-2818 · The Build box and the assembly ticket say the deck is custom printed and where its review stands · 2026-12-11](#d-2818--the-build-box-and-the-assembly-ticket-say-the-deck-is-custom-printed-and-where-its-review-stands--2026-12-11)
+- [D-3463 · No setting cancels the whole build when its graphic is refused · 2026-12-14](#d-3463--no-setting-cancels-the-whole-build-when-its-graphic-is-refused--2026-12-14)
+- [D-3503 · The space beside a part's slot in "Part of" sits inside the slot's span · 2026-12-14](#d-3503--the-space-beside-a-parts-slot-in-part-of-sits-inside-the-slots-span--2026-12-14)
+- [D-3540 · The review box asks PrintBand::of() whether a line prints soft · 2026-12-14](#d-3540--the-review-box-asks-printbandof-whether-a-line-prints-soft--2026-12-14)
+- [D-3543 · The cart script's confirmation names are held to the server's by a test · 2026-12-14](#d-3543--the-cart-scripts-confirmation-names-are-held-to-the-servers-by-a-test--2026-12-14)
+- [D-3546 · The cart's graphic hooks ask GraphicCartAnswer whether an add may go in · 2026-12-14](#d-3546--the-carts-graphic-hooks-ask-graphiccartanswer-whether-an-add-may-go-in--2026-12-14)
+- [D-3548 · A mark as paid back needs staff's confirmation in GraphicPayBack, and its name has one home · 2026-12-14](#d-3548--a-mark-as-paid-back-needs-staffs-confirmation-in-graphicpayback-and-its-name-has-one-home--2026-12-14)
+- [D-3549 · A refund made another way reads the order's lines once · 2026-12-14](#d-3549--a-refund-made-another-way-reads-the-orders-lines-once--2026-12-14)
+- [D-3550 · A line's mark as paid back is read in one place, and asked once a line · 2026-12-14](#d-3550--a-lines-mark-as-paid-back-is-read-in-one-place-and-asked-once-a-line--2026-12-14)
+- [D-3551 · A paid-back note where WooCommerce said nothing has no empty "It said:" · 2026-12-14](#d-3551--a-paid-back-note-where-woocommerce-said-nothing-has-no-empty-it-said--2026-12-14)
+- [D-3554 · The review box's view says a soft graphic was confirmed · 2026-12-14](#d-3554--the-review-boxs-view-says-a-soft-graphic-was-confirmed--2026-12-14)
+- [D-3557 · Mark as paid back's notice says the shopper is emailed where the refund email is on · 2026-12-14](#d-3557--mark-as-paid-backs-notice-says-the-shopper-is-emailed-where-the-refund-email-is-on--2026-12-14)
+- [D-3558 · The review box's reason to refuse and paid-back confirmation are named with their deck · 2026-12-14](#d-3558--the-review-boxs-reason-to-refuse-and-paid-back-confirmation-are-named-with-their-deck--2026-12-14)
+- [D-3559 · Mark as paid back says which refund marks the deck · 2026-12-14](#d-3559--mark-as-paid-back-says-which-refund-marks-the-deck--2026-12-14)
+- [D-3620 · The review's decisions are each named once, beside ReviewForms::PAID_BACK · 2026-12-15](#d-3620--the-reviews-decisions-are-each-named-once-beside-reviewformspaid_back--2026-12-15)
+- [D-3624 · The review box's fallback for the previous release's view asks with the line's soft band · 2026-12-15](#d-3624--the-review-boxs-fallback-for-the-previous-releases-view-asks-with-the-lines-soft-band--2026-12-15)
+- [D-3642 · The cart script's picks, assembly, replace and step names are held to the server's too · 2026-12-15](#d-3642--the-cart-scripts-picks-assembly-replace-and-step-names-are-held-to-the-servers-too--2026-12-15)
+- [D-3662 · The server's readers and writers of the add name its fields through BuildRequestKeys, held by a test · 2026-12-15](#d-3662--the-servers-readers-and-writers-of-the-add-name-its-fields-through-buildrequestkeys-held-by-a-test--2026-12-15)
 
 ### Saved builds and privacy
 
@@ -711,6 +755,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08](#d-2444--privacymd-has-a-row-for-the-graphics-retention-job-and-a-unit-test-holds-the-action-scheduler-rows-to-the-scheduled-actions--2026-12-08)
 - [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](#d-2445--privacymds-once-an-hour-log-keys-and-policy-text-catch-up-with-190-and-a-unit-test-holds-the-keys-to-the-code--2026-12-08)
 - [D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08](#d-2448--for-m20s-a3-a-cancelled-failed-or-refunded-orders-graphic-is-deleted-on-the-unordered-clock-from-its-status-change--2026-12-08)
+- [D-3601 · PRIVACY.md lists every class that logs, and the export says where its archive stops, held by gate 51 · 2026-12-14](#d-3601--privacymd-lists-every-class-that-logs-and-the-export-says-where-its-archive-stops-held-by-gate-51--2026-12-14)
 
 ### SEO and sharing
 
@@ -738,6 +783,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1582 · X-2's cohesion moves: each rule read from its one owner in the services, the route and the order](#d-1582--x-2s-cohesion-moves-each-rule-read-from-its-one-owner-in-the-services-the-route-and-the-order--2026-12-03)
 - [D-1583 · The second pass's findings in the cart's check and the customer's order hooks](#d-1583--the-second-passs-findings-in-the-carts-check-and-the-customers-order-hooks--2026-12-03)
 - [D-1821 · The saved builds' columns and a kept time are each written once, on classes of their own](#d-1821--the-saved-builds-columns-and-a-kept-time-are-each-written-once-on-classes-of-their-own--2026-12-03)
+- [D-3523 · A build link's page says through a public keptUncached() whether it kept the page out of caches · 2026-12-14](#d-3523--a-build-links-page-says-through-a-public-keptuncached-whether-it-kept-the-page-out-of-caches--2026-12-14)
+- [D-3663 · The Lighthouse summary marks a page that says noindex as not held, never under the SEO floor · 2026-12-15](#d-3663--the-lighthouse-summary-marks-a-page-that-says-noindex-as-not-held-never-under-the-seo-floor--2026-12-15)
 
 ### Languages
 
@@ -771,6 +818,18 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2453 · The chosen card's focus-ring case reaches the radio by the keyboard, and in WebKit reads the ring's rule from the stylesheet · 2026-12-08](#d-2453--the-chosen-cards-focus-ring-case-reaches-the-radio-by-the-keyboard-and-in-webkit-reads-the-rings-rule-from-the-stylesheet--2026-12-08)
 - [D-2454 · Each test that opens the product editor starts with every box open, and the Build tab's helper opens Product data before it clicks (#282) · 2026-12-08](#d-2454--each-test-that-opens-the-product-editor-starts-with-every-box-open-and-the-build-tabs-helper-opens-product-data-before-it-clicks-282--2026-12-08)
 - [D-2455 · `DeckSize::ofScene()` reads a deck with no holes as it reads one with holes: its early return was dead · 2026-12-08](#d-2455--decksizeofscene-reads-a-deck-with-no-holes-as-it-reads-one-with-holes-its-early-return-was-dead--2026-12-08)
+- [D-3524 · A unit test reads each translators' comment as make-pot attaches it · 2026-12-14](#d-3524--a-unit-test-reads-each-translators-comment-as-make-pot-attaches-it--2026-12-14)
+- [D-3544 · Each sentence the shopper's pages, the cart and the order say has one home · 2026-12-14](#d-3544--each-sentence-the-shoppers-pages-the-cart-and-the-order-say-has-one-home--2026-12-14)
+- [D-3545 · The graphic editor says the server's sentences as the server put them together · 2026-12-14](#d-3545--the-graphic-editor-says-the-servers-sentences-as-the-server-put-them-together--2026-12-14)
+- [D-3552 · The editor says what Smaller does for a graphic too low to print · 2026-12-14](#d-3552--the-editor-says-what-smaller-does-for-a-graphic-too-low-to-print--2026-12-14)
+- [D-3553 · A graphic the routes can't find says to upload it again · 2026-12-14](#d-3553--a-graphic-the-routes-cant-find-says-to-upload-it-again--2026-12-14)
+- [D-3565 · A sentence the admin, the CLI or Site Health says in two places is written once · 2026-12-14](#d-3565--a-sentence-the-admin-the-cli-or-site-health-says-in-two-places-is-written-once--2026-12-14)
+- [D-3569 · A plural of the admin takes its count through number_format_i18n() · 2026-12-14](#d-3569--a-plural-of-the-admin-takes-its-count-through-number_format_i18n--2026-12-14)
+- [D-3622 · One test holds every sentence of src and templates to one home · 2026-12-15](#d-3622--one-test-holds-every-sentence-of-src-and-templates-to-one-home--2026-12-15)
+- [D-3623 · A graphic too low to print says what Smaller and Fit to deck do, in the editor and the cart · 2026-12-15](#d-3623--a-graphic-too-low-to-print-says-what-smaller-and-fit-to-deck-do-in-the-editor-and-the-cart--2026-12-15)
+- [D-3628 · No script of assets/src joins words with a space it writes · 2026-12-15](#d-3628--no-script-of-assetssrc-joins-words-with-a-space-it-writes--2026-12-15)
+- [D-3646 · The word-joins test sees a template literal's space, and a space that joins no words says so · 2026-12-15](#d-3646--the-word-joins-test-sees-a-template-literals-space-and-a-space-that-joins-no-words-says-so--2026-12-15)
+- [D-3666 · A word-joins exemption reaches its own comment's next line exactly, and the test proves it · 2026-12-15](#d-3666--a-word-joins-exemption-reaches-its-own-comments-next-line-exactly-and-the-test-proves-it--2026-12-15)
 
 ### Performance
 
@@ -839,6 +898,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2304 · The graphics' purge benchmarked at 2,000 due · 2026-12-08](#d-2304--the-graphics-purge-benchmarked-at-2000-due--2026-12-08)
 - [D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08](#d-2305--the-gd-upload-benchmark-reads-the-cap-before-each-upload--2026-12-08)
 - [D-2374 · A page's own layer images are read with it, so their file names cost no query a row · 2026-12-08](#d-2374--a-pages-own-layer-images-are-read-with-it-so-their-file-names-cost-no-query-a-row--2026-12-08)
+- [D-3500 · A step's cards read their parts' meta in one query · 2026-12-14](#d-3500--a-steps-cards-read-their-parts-meta-in-one-query--2026-12-14)
+- [D-3527 · The state route's series times the runner beside each request · 2026-12-14](#d-3527--the-state-routes-series-times-the-runner-beside-each-request--2026-12-14)
+- [D-3541 · The early scroll listener comes off once every builder on the page is ready · 2026-12-14](#d-3541--the-early-scroll-listener-comes-off-once-every-builder-on-the-page-is-ready--2026-12-14)
+- [D-3555 · An order's emails make the graphic's copy once a request · 2026-12-14](#d-3555--an-orders-emails-make-the-graphics-copy-once-a-request--2026-12-14)
+- [D-3556 · The editor's plain form logs a failure and sends the shopper back told to try again · 2026-12-14](#d-3556--the-editors-plain-form-logs-a-failure-and-sends-the-shopper-back-told-to-try-again--2026-12-14)
+- [D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14](#d-3567--the-shops-defaults-read-every-kit-together-on-the-settings-page-and-when-they-are-saved--2026-12-14)
+- [D-3667 · The WooCommerce version whose variations ask their terms one at a time is told in one place, read by Products and its query test · 2026-12-15](#d-3667--the-woocommerce-version-whose-variations-ask-their-terms-one-at-a-time-is-told-in-one-place-read-by-products-and-its-query-test--2026-12-15)
 
 ### Compatibility, upgrades and uninstall
 
@@ -913,6 +979,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2427 · The words on the stage's and the bar's ground take the accent's guard · 2026-12-08](#d-2427--the-words-on-the-stages-and-the-bars-ground-take-the-accents-guard--2026-12-08)
 - [D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08](#d-2428--the-graphics-file-field-reads-on-a-classic-dark-theme-and-a-refusal-leaves-the-focused-button-clear--2026-12-08)
 - [D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08](#d-2429--the-primary-button-works-its-accent-out-from-its-own-words-a-themes-accent-comes-first-and-axes-equal-ratio-fails-a-test--2026-12-08)
+- [D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14](#d-3568--an-api-kept-for-the-previous-releases-calls-names-that-release-and-a-test-holds-it-to-the-pin--2026-12-14)
 
 ### Tooling, CI and tests
 
@@ -1228,6 +1295,54 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2773 · The audit checks the plugin against replacements of what WordPress and WooCommerce provide · 2026-12-09](#d-2773--the-audit-checks-the-plugin-against-replacements-of-what-wordpress-and-woocommerce-provide--2026-12-09)
 - [D-2774 · 1.10.0 stays a minor release; 2.0.0 is the milestone before the first outside shop · 2026-12-09](#d-2774--1100-stays-a-minor-release-200-is-the-milestone-before-the-first-outside-shop--2026-12-09)
 - [D-2775 · What's left before the first outside shop is one list in the roadmap · 2026-12-09](#d-2775--whats-left-before-the-first-outside-shop-is-one-list-in-the-roadmap--2026-12-09)
+- [D-3461 · The state route's query caps are 40 cold and 16 warm · 2026-12-14](#d-3461--the-state-routes-query-caps-are-40-cold-and-16-warm--2026-12-14)
+- [D-3462 · The first graphic placement with every cache empty has its own query cap · 2026-12-14](#d-3462--the-first-graphic-placement-with-every-cache-empty-has-its-own-query-cap--2026-12-14)
+- [D-3464 · slevomat/coding-standard types every class constant, puts constants first and sorts the use lines · 2026-12-14](#d-3464--slevomatcoding-standard-types-every-class-constant-puts-constants-first-and-sorts-the-use-lines--2026-12-14)
+- [D-3465 · Each wp-env site checks its PHP files on every request · 2026-12-14](#d-3465--each-wp-env-site-checks-its-php-files-on-every-request--2026-12-14)
+- [D-3466 · The six test files over 2,000 lines are split by what they test, each test keeping its name · 2026-12-14](#d-3466--the-six-test-files-over-2000-lines-are-split-by-what-they-test-each-test-keeping-its-name--2026-12-14)
+- [D-3467 · Gate 46 refuses a test file over 2,000 lines · 2026-12-14](#d-3467--gate-46-refuses-a-test-file-over-2000-lines--2026-12-14)
+- [D-3468 · The duplication lists only shrink, but by a decision: the gate reads them at the merge base with main · 2026-12-14](#d-3468--the-duplication-lists-only-shrink-but-by-a-decision-the-gate-reads-them-at-the-merge-base-with-main--2026-12-14)
+- [D-3469 · The update's call reader hands both passes each token's neighbours, and the clone it left goes · 2026-12-14](#d-3469--the-updates-call-reader-hands-both-passes-each-tokens-neighbours-and-the-clone-it-left-goes--2026-12-14)
+- [D-3470 · A clone that lies wholly in two files' heads is no clone · 2026-12-14](#d-3470--a-clone-that-lies-wholly-in-two-files-heads-is-no-clone--2026-12-14)
+- [D-3472 · The kses shim answers as WordPress 7.2, and the test holds 7.0 and 7.1 to their own answer · 2026-12-14](#d-3472--the-kses-shim-answers-as-wordpress-72-and-the-test-holds-70-and-71-to-their-own-answer--2026-12-14)
+- [D-3473 · The clones lane J's split moved or joined keep their place on the tests' list · 2026-12-14](#d-3473--the-clones-lane-js-split-moved-or-joined-keep-their-place-on-the-tests-list--2026-12-14)
+- [D-3474 · The tools read the schema constant typed or not · 2026-12-14](#d-3474--the-tools-read-the-schema-constant-typed-or-not--2026-12-14)
+- [D-3522 · The unit tests ask no private method of the plugin's by reflection · 2026-12-14](#d-3522--the-unit-tests-ask-no-private-method-of-the-plugins-by-reflection--2026-12-14)
+- [D-3526 · npm run env:newest -- --start starts both sites on the pins · 2026-12-14](#d-3526--npm-run-envnewest------start-starts-both-sites-on-the-pins--2026-12-14)
+- [D-3528 · Every spec and integration test is in the browser map or listed with its reason · 2026-12-14](#d-3528--every-spec-and-integration-test-is-in-the-browser-map-or-listed-with-its-reason--2026-12-14)
+- [D-3529 · The tickets' note is held to the line break its WordPress writes · 2026-12-14](#d-3529--the-tickets-note-is-held-to-the-line-break-its-wordpress-writes--2026-12-14)
+- [D-3530 · The helper's own test releases each answer itself, not by the clock · 2026-12-14](#d-3530--the-helpers-own-test-releases-each-answer-itself-not-by-the-clock--2026-12-14)
+- [D-3531 · The tests' copies are shared helpers, and the three kept say why · 2026-12-14](#d-3531--the-tests-copies-are-shared-helpers-and-the-three-kept-say-why--2026-12-14)
+- [D-3580 · The tests walk the plugin's source through SourceCode alone · 2026-12-14](#d-3580--the-tests-walk-the-plugins-source-through-sourcecode-alone--2026-12-14)
+- [D-3581 · The integration tests' base class holds its reset, and its helpers are traits by job · 2026-12-14](#d-3581--the-integration-tests-base-class-holds-its-reset-and-its-helpers-are-traits-by-job--2026-12-14)
+- [D-3582 · A test that needs ImageMagick fails where it is missing, and a skip for it is refused · 2026-12-14](#d-3582--a-test-that-needs-imagemagick-fails-where-it-is-missing-and-a-skip-for-it-is-refused--2026-12-14)
+- [D-3583 · A passing integration test writes nothing to the console · 2026-12-14](#d-3583--a-passing-integration-test-writes-nothing-to-the-console--2026-12-14)
+- [D-3584 · RunnerSpeedTest puts the shared runner's setting back as the run had it · 2026-12-14](#d-3584--runnerspeedtest-puts-the-shared-runners-setting-back-as-the-run-had-it--2026-12-14)
+- [D-3585 · The lock's test holds the order of the two runs, by the holder's own times · 2026-12-14](#d-3585--the-locks-test-holds-the-order-of-the-two-runs-by-the-holders-own-times--2026-12-14)
+- [D-3586 · Two scripts' tests hold what a call did, not only that it did not throw · 2026-12-14](#d-3586--two-scripts-tests-hold-what-a-call-did-not-only-that-it-did-not-throw--2026-12-14)
+- [D-3587 · The tests of the previous release's fixture name the release it holds · 2026-12-14](#d-3587--the-tests-of-the-previous-releases-fixture-name-the-release-it-holds--2026-12-14)
+- [D-3588 · Gate 48 refuses a test's reach into what the plugin keeps to itself, but a reach listed with its decision · 2026-12-14](#d-3588--gate-48-refuses-a-tests-reach-into-what-the-plugin-keeps-to-itself-but-a-reach-listed-with-its-decision--2026-12-14)
+- [D-3589 · Gate 47 refuses a fixed wait in a browser test without its reason · 2026-12-14](#d-3589--gate-47-refuses-a-fixed-wait-in-a-browser-test-without-its-reason--2026-12-14)
+- [D-3590 · The AR spec's cases of a device that says no wait on the answer read, not a second · 2026-12-14](#d-3590--the-ar-specs-cases-of-a-device-that-says-no-wait-on-the-answer-read-not-a-second--2026-12-14)
+- [D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14](#d-3591--the-sample-shop-says-the-browser-tests-reset-takes-its-attribute-mapping-and-to-run-it-again--2026-12-14)
+- [D-3592 · Board view's and the limit line's tests read the idle queue and the settled layout, not half a second · 2026-12-14](#d-3592--board-views-and-the-limit-lines-tests-read-the-idle-queue-and-the-settled-layout-not-half-a-second--2026-12-14)
+- [D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14](#d-3600--securitymds-walk-is-held-to-each-releases-diff-by-gate-50--2026-12-14)
+- [D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14](#d-3602--the-plugin-headers-version-is-read-by-plugin-versionsh-alone--2026-12-14)
+- [D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14](#d-3603--the-update-check-asks-upgrade-releasessh---live-for-the-release-below--2026-12-14)
+- [D-3606 · Each release's benchmarks carry the builder's files, Lighthouse and Redis, held by gate 52 · 2026-12-14](#d-3606--each-releases-benchmarks-carry-the-builders-files-lighthouse-and-redis-held-by-gate-52--2026-12-14)
+- [D-3607 · The browser suite fails a run whose plugin log names a person · 2026-12-14](#d-3607--the-browser-suite-fails-a-run-whose-plugin-log-names-a-person--2026-12-14)
+- [D-3608 · The update check keeps a placed, saved and ordered graphic and 1.11.0's floor under the old release · 2026-12-14](#d-3608--the-update-check-keeps-a-placed-saved-and-ordered-graphic-and-1110s-floor-under-the-old-release--2026-12-14)
+- [D-3610 · The pre-commit self-test copies the gates' scanners beside gates.sh · 2026-12-14](#d-3610--the-pre-commit-self-test-copies-the-gates-scanners-beside-gatessh--2026-12-14)
+- [D-3629 · Five tests' reaches into private members go through a public path, and each kept says why none fits · 2026-12-15](#d-3629--five-tests-reaches-into-private-members-go-through-a-public-path-and-each-kept-says-why-none-fits--2026-12-15)
+- [D-3630 · The first placement's cold cap holds a persistent cache's two more queries, WordPress's and WooCommerce's · 2026-12-15](#d-3630--the-first-placements-cold-cap-holds-a-persistent-caches-two-more-queries-wordpresss-and-woocommerces--2026-12-15)
+- [D-3640 · Gates 50 and 51 see a log through RouteGuard, and 1.11.0's walk and Log rows name the plain form's line · 2026-12-15](#d-3640--gates-50-and-51-see-a-log-through-routeguard-and-1110s-walk-and-log-rows-name-the-plain-forms-line--2026-12-15)
+- [D-3643 · The Lighthouse summary prints each page's SEO score, 1.11.0's table records it, and gate 52 asks for it · 2026-12-15](#d-3643--the-lighthouse-summary-prints-each-pages-seo-score-1110s-table-records-it-and-gate-52-asks-for-it--2026-12-15)
+- [D-3644 · The first placement's cold cap in the placement benchmark holds its measure under Redis too · 2026-12-15](#d-3644--the-first-placements-cold-cap-in-the-placement-benchmark-holds-its-measure-under-redis-too--2026-12-15)
+- [D-3647 · The names' rule and the start button's printing, moved by NF-2 and NF-6, are mutated, and ChosenNames' reads are left out with Cards' · 2026-12-15](#d-3647--the-names-rule-and-the-start-buttons-printing-moved-by-nf-2-and-nf-6-are-mutated-and-chosennames-reads-are-left-out-with-cards--2026-12-15)
+- [D-3648 · The first placement's own queries are held one higher before WooCommerce 11.3, where the plugin asks the deck's post that WP_Query asks after · 2026-12-15](#d-3648--the-first-placements-own-queries-are-held-one-higher-before-woocommerce-113-where-the-plugin-asks-the-decks-post-that-wp_query-asks-after--2026-12-15)
+- [D-3664 · Gate 51 reads every RouteGuard call of a file, not the first alone · 2026-12-15](#d-3664--gate-51-reads-every-routeguard-call-of-a-file-not-the-first-alone--2026-12-15)
+- [D-3680 · A test that marks a graphic held gives it a real order as parent, and checks the parent took · 2026-12-15](#d-3680--a-test-that-marks-a-graphic-held-gives-it-a-real-order-as-parent-and-checks-the-parent-took--2026-12-15)
+- [D-3681 · Playwright's install sets aside a package source its failed try could not fetch · 2026-12-15](#d-3681--playwrights-install-sets-aside-a-package-source-its-failed-try-could-not-fetch--2026-12-15)
 
 ### Releases and the repository
 
@@ -1906,6 +2021,174 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3163 · 1.10.0 ships with the audit's open findings first in M21, and CI's runner judges the print budgets · 2026-12-14](#d-3163--1100-ships-with-the-audits-open-findings-first-in-m21-and-cis-runner-judges-the-print-budgets--2026-12-14)
 - [D-3164 · StrykerJS's sandbox carries the art's styles fixture its unit test reads · 2026-12-14](#d-3164--strykerjss-sandbox-carries-the-arts-styles-fixture-its-unit-test-reads--2026-12-14)
 - [D-3170 · The bar's and the stage's sizes are read together and kept in the frame after a press · 2026-12-13](#d-3170--the-bars-and-the-stages-sizes-are-read-together-and-kept-in-the-frame-after-a-press--2026-12-13)
+- [D-3171 · The graphic's resolution bands: sharp from 200, confirmed from 100, and a floor the shop sets · 2026-12-14](#d-3171--the-graphics-resolution-bands-sharp-from-200-confirmed-from-100-and-a-floor-the-shop-sets--2026-12-14)
+- [D-3172 · A moved graphic is kept covering the deck, not its middle on the bleed · 2026-12-14](#d-3172--a-moved-graphic-is-kept-covering-the-deck-not-its-middle-on-the-bleed--2026-12-14)
+- [D-3173 · The bar's and the stage's sizes are registered with inherits: false · 2026-12-14](#d-3173--the-bars-and-the-stages-sizes-are-registered-with-inherits-false--2026-12-14)
+- [D-3174 · Dependabot's css-what alert is met by an override, or dismissed with its reason · 2026-12-14](#d-3174--dependabots-css-what-alert-is-met-by-an-override-or-dismissed-with-its-reason--2026-12-14)
+- [D-3175 · Milestone 21 is the graphic's polish and 1.10.0's open findings; the owner's UX list is milestone 22 · 2026-12-14](#d-3175--milestone-21-is-the-graphics-polish-and-1100s-open-findings-the-owners-ux-list-is-milestone-22--2026-12-14)
+- [D-3176 · A refusal paid back by hand records WooCommerce's refund only when staff mark it paid back · 2026-12-14](#d-3176--a-refusal-paid-back-by-hand-records-woocommerces-refund-only-when-staff-mark-it-paid-back--2026-12-14)
+- [D-3177 · The lanes' calls of 1.10.0 are kept, and PrintMemory asks by the turn · 2026-12-14](#d-3177--the-lanes-calls-of-1100-are-kept-and-printmemory-asks-by-the-turn--2026-12-14)
+- [D-3180 · The plugin moves to 1.11.0 on lane A's branch: the previous release's fixture is 1.10.0's, the removals wait for 1.12.0, and the release's documents are written as plans · 2026-12-14](#d-3180--the-plugin-moves-to-1110-on-lane-as-branch-the-previous-releases-fixture-is-1100s-the-removals-wait-for-1120-and-the-releases-documents-are-written-as-plans--2026-12-14)
+- [D-3181 · The covering rule keeps a placement within a micrometre and a half of covering, and its blank-edge warning names the edges and Fill to edges · 2026-12-14](#d-3181--the-covering-rule-keeps-a-placement-within-a-micrometre-and-a-half-of-covering-and-its-blank-edge-warning-names-the-edges-and-fill-to-edges--2026-12-14)
+- [D-3182 · The floor is a print setting of its own, the soft band's third box is its own key, and the advice names Smaller and Fit to deck · 2026-12-14](#d-3182--the-floor-is-a-print-setting-of-its-own-the-soft-bands-third-box-is-its-own-key-and-the-advice-names-smaller-and-fit-to-deck--2026-12-14)
+- [D-3183 · The copy past the bleed is drawn at 45 %, the art that stands out on the page standing out by 3:1 faint and from the full art · 2026-12-14](#d-3183--the-copy-past-the-bleed-is-drawn-at-45--the-art-that-stands-out-on-the-page-standing-out-by-31-faint-and-from-the-full-art--2026-12-14)
+- [D-3200 · The 3D view says when it is still, and a press waits for the builder's own word that its answer is drawn (TEST-2) · 2026-12-14](#d-3200--the-3d-view-says-when-it-is-still-and-a-press-waits-for-the-builders-own-word-that-its-answer-is-drawn-test-2--2026-12-14)
+- [D-3201 · TEST-3's nine fixed waits each wait for the moment they stood for · 2026-12-14](#d-3201--test-3s-nine-fixed-waits-each-wait-for-the-moment-they-stood-for--2026-12-14)
+- [D-3202 · One tab() for the browser tests, Option-Tab in WebKit · 2026-12-14](#d-3202--one-tab-for-the-browser-tests-option-tab-in-webkit--2026-12-14)
+- [D-3203 · A `flaky` label on every open flake, and the flake sorter names it · 2026-12-14](#d-3203--a-flaky-label-on-every-open-flake-and-the-flake-sorter-names-it--2026-12-14)
+- [D-3204 · The pick-timing test waits for each answer drawn before the next pick (#334) · 2026-12-14](#d-3204--the-pick-timing-test-waits-for-each-answer-drawn-before-the-next-pick-334--2026-12-14)
+- [D-3206 · Two WebKit phone tests wait for the pick's answer drawn before Next (#319) · 2026-12-14](#d-3206--two-webkit-phone-tests-wait-for-the-picks-answer-drawn-before-next-319--2026-12-14)
+- [D-3207 · The motion tests wait for their recorder's own end, not a 5 s poll (#277) · 2026-12-14](#d-3207--the-motion-tests-wait-for-their-recorders-own-end-not-a-5-s-poll-277--2026-12-14)
+- [D-3220 · css-what is held at 8.1 by an npm override, and svgo reads it as before · 2026-12-14](#d-3220--css-what-is-held-at-81-by-an-npm-override-and-svgo-reads-it-as-before--2026-12-14)
+- [D-3221 · The two sizes are registered not to inherit, and the graphic editor is given them where its room reads them · 2026-12-14](#d-3221--the-two-sizes-are-registered-not-to-inherit-and-the-graphic-editor-is-given-them-where-its-room-reads-them--2026-12-14)
+- [D-3222 · The width press's cost is the fold's own work; nothing in the script is cut for it · 2026-12-14](#d-3222--the-width-presss-cost-is-the-folds-own-work-nothing-in-the-script-is-cut-for-it--2026-12-14)
+- [D-3223 · A manual CI run of every job leaves the passed-code marker · 2026-12-14](#d-3223--a-manual-ci-run-of-every-job-leaves-the-passed-code-marker--2026-12-14)
+- [D-3224 · PrintMemory asks an unturned graphic's lower figure, said in the nine-byte pixels the room counts · 2026-12-14](#d-3224--printmemory-asks-an-unturned-graphics-lower-figure-said-in-the-nine-byte-pixels-the-room-counts--2026-12-14)
+- [D-3225 · The shop manager's capability is asked in one place, Support\StaffCapability · 2026-12-14](#d-3225--the-shop-managers-capability-is-asked-in-one-place-supportstaffcapability--2026-12-14)
+- [D-3226 · Site Health's verdicts are each a class of their own, and SiteHealth registers them · 2026-12-14](#d-3226--site-healths-verdicts-are-each-a-class-of-their-own-and-sitehealth-registers-them--2026-12-14)
+- [D-3227 · The purge's page reads its orders once: what ended is said from what held() read · 2026-12-14](#d-3227--the-purges-page-reads-its-orders-once-what-ended-is-said-from-what-held-read--2026-12-14)
+- [D-3228 · A build's state reads its slots' kept parts in one query, inside work done together · 2026-12-14](#d-3228--a-builds-state-reads-its-slots-kept-parts-in-one-query-inside-work-done-together--2026-12-14)
+- [D-3240 · The update keeps a graphic's file under the name the old release wrote, its token's or its stem's · 2026-12-14](#d-3240--the-update-keeps-a-graphics-file-under-the-name-the-old-release-wrote-its-tokens-or-its-stems--2026-12-14)
+- [D-3241 · PHPCS runs with 512 MB, since its cache outgrew PHP's default · 2026-12-14](#d-3241--phpcs-runs-with-512-mb-since-its-cache-outgrew-phps-default--2026-12-14)
+- [D-3250 · The deck's order line keeps the days its graphic adds, for a plugin that dates the order after checkout · 2026-12-14](#d-3250--the-decks-order-line-keeps-the-days-its-graphic-adds-for-a-plugin-that-dates-the-order-after-checkout--2026-12-14)
+- [D-3251 · Every refusal puts the blank deck back in stock, reversing D-2206's "never restocking" · 2026-12-14](#d-3251--every-refusal-puts-the-blank-deck-back-in-stock-reversing-d-2206s-never-restocking--2026-12-14)
+- [D-3252 · A refusal the gateway can't refund records no refund until staff mark it paid back · 2026-12-14](#d-3252--a-refusal-the-gateway-cant-refund-records-no-refund-until-staff-mark-it-paid-back--2026-12-14)
+- [D-3253 · The graphic's emails name the deck once and say the days once · 2026-12-14](#d-3253--the-graphics-emails-name-the-deck-once-and-say-the-days-once--2026-12-14)
+- [D-3254 · The refusal email says the rest of the order goes ahead, and how to get a deck · 2026-12-14](#d-3254--the-refusal-email-says-the-rest-of-the-order-goes-ahead-and-how-to-get-a-deck--2026-12-14)
+- [D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14](#d-3255--approve-for-print-stays-on-an-order-not-paid-with-a-warning-first-and-the-email-says-printing-waits-for-payment--2026-12-14)
+- [D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14](#d-3256--the-staff-box-gives-the-print-resolution-once-approved-what-it-would-be-while-waiting-and-none-once-refused--2026-12-14)
+- [D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14](#d-3257--the-decks-note-in-the-cart-sits-in-a-span-with-a-class-of-the-builders-own-for-creative-checkout-to-style--2026-12-14)
+- [D-3270 · One box on the Build tab puts every feature of a kit on the shop's defaults, and the settings screen says why a kit isn't on them · 2026-12-14](#d-3270--one-box-on-the-build-tab-puts-every-feature-of-a-kit-on-the-shops-defaults-and-the-settings-screen-says-why-a-kit-isnt-on-them--2026-12-14)
+- [D-3271 · A second file chosen while one uploads is refused in plain words · 2026-12-14](#d-3271--a-second-file-chosen-while-one-uploads-is-refused-in-plain-words--2026-12-14)
+- [D-3272 · The editor compares a file with the shop's byte limit before it sends it · 2026-12-14](#d-3272--the-editor-compares-a-file-with-the-shops-byte-limit-before-it-sends-it--2026-12-14)
+- [D-3273 · An order's email carries the graphic as its own type, PNG or JPEG, made as the mail is sent · 2026-12-14](#d-3273--an-orders-email-carries-the-graphic-as-its-own-type-png-or-jpeg-made-as-the-mail-is-sent--2026-12-14)
+- [D-3274 · The refusal reasons' setting shows the plugin's three it falls back to · 2026-12-14](#d-3274--the-refusal-reasons-setting-shows-the-plugins-three-it-falls-back-to--2026-12-14)
+- [D-3275 · The graphic editor is a grid at the builder's weight, so its held room is its height on Storefront too · 2026-12-14](#d-3275--the-graphic-editor-is-a-grid-at-the-builders-weight-so-its-held-room-is-its-height-on-storefront-too--2026-12-14)
+- [D-3276 · A JPEG kept at its own quality may be a few hundred bytes larger than the one sent · 2026-12-14](#d-3276--a-jpeg-kept-at-its-own-quality-may-be-a-few-hundred-bytes-larger-than-the-one-sent--2026-12-14)
+- [D-3277 · A visual shot waits for the fonts after the page is laid out at its full height, and again while a face loads · 2026-12-14](#d-3277--a-visual-shot-waits-for-the-fonts-after-the-page-is-laid-out-at-its-full-height-and-again-while-a-face-loads--2026-12-14)
+- [D-3278 · The integration tests' eleven minors from the 1.10.0 audit, ALL-P-1 to ALL-P-11 · 2026-12-14](#d-3278--the-integration-tests-eleven-minors-from-the-1100-audit-all-p-1-to-all-p-11--2026-12-14)
+- [D-3279 · The editor's ghost check reads the editor's own ghost, and fails where none is drawn · 2026-12-14](#d-3279--the-editors-ghost-check-reads-the-editors-own-ghost-and-fails-where-none-is-drawn--2026-12-14)
+- [D-3280 · The import's running state is checked with the queue held · 2026-12-14](#d-3280--the-imports-running-state-is-checked-with-the-queue-held--2026-12-14)
+- [D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14](#d-3281--staffs-refusal-of-a-graphic-is-driven-in-a-browser-by-keyboard-with-its-notices-focus-and-axe--2026-12-14)
+- [D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14](#d-3282--a-first-decks-answer-is-checked-on-every-engine-by-where-the-themes-footer-stands--2026-12-14)
+- [D-3290 · Mark as paid back keeps its mark before WooCommerce records the refund, so the refund email says the deck is refunded · 2026-12-14](#d-3290--mark-as-paid-back-keeps-its-mark-before-woocommerce-records-the-refund-so-the-refund-email-says-the-deck-is-refunded--2026-12-14)
+- [D-3291 · An approved deck's line on an order not paid goes to print once the payment is received, and an approved line's days are the print's · 2026-12-14](#d-3291--an-approved-decks-line-on-an-order-not-paid-goes-to-print-once-the-payment-is-received-and-an-approved-lines-days-are-the-prints--2026-12-14)
+- [D-3292 · The notice after a refusal paid back by hand says only what was done, and the box's line says what to do · 2026-12-14](#d-3292--the-notice-after-a-refusal-paid-back-by-hand-says-only-what-was-done-and-the-boxs-line-says-what-to-do--2026-12-14)
+- [D-3293 · Staff's box says the shopper confirmed a graphic under 200 DPI may print a little soft · 2026-12-14](#d-3293--staffs-box-says-the-shopper-confirmed-a-graphic-under-200-dpi-may-print-a-little-soft--2026-12-14)
+- [D-3294 · A refused deck's Build box and assembly ticket say the deck waits for the shopper's choice · 2026-12-14](#d-3294--a-refused-decks-build-box-and-assembly-ticket-say-the-deck-waits-for-the-shoppers-choice--2026-12-14)
+- [D-3295 · Mark as paid back needs staff to tick that they have paid the shopper back · 2026-12-14](#d-3295--mark-as-paid-back-needs-staff-to-tick-that-they-have-paid-the-shopper-back--2026-12-14)
+- [D-3296 · A whole number past its range is sent as typed and refused on its field, not brought within it unsaid · 2026-12-14](#d-3296--a-whole-number-past-its-range-is-sent-as-typed-and-refused-on-its-field-not-brought-within-it-unsaid--2026-12-14)
+- [D-3297 · The band's advice names Fit to deck only where it would make the graphic sharper · 2026-12-14](#d-3297--the-bands-advice-names-fit-to-deck-only-where-it-would-make-the-graphic-sharper--2026-12-14)
+- [D-3298 · Where the graphic leaves an edge bare, the editor says it is blank, not also that it may be cut off · 2026-12-14](#d-3298--where-the-graphic-leaves-an-edge-bare-the-editor-says-it-is-blank-not-also-that-it-may-be-cut-off--2026-12-14)
+- [D-3299 · A placement past covering is brought back only along the axis that broke cover, not to the old hold sideways · 2026-12-14](#d-3299--a-placement-past-covering-is-brought-back-only-along-the-axis-that-broke-cover-not-to-the-old-hold-sideways--2026-12-14)
+- [D-3300 · The review says why a graphic under the floor can't go to the cart, and holds Add to cart · 2026-12-14](#d-3300--the-review-says-why-a-graphic-under-the-floor-cant-go-to-the-cart-and-holds-add-to-cart--2026-12-14)
+- [D-3310 · The admin's limits in words are held to their constants, and the floor's note says the soft band's top from the band · 2026-12-14](#d-3310--the-admins-limits-in-words-are-held-to-their-constants-and-the-floors-note-says-the-soft-bands-top-from-the-band--2026-12-14)
+- [D-3311 · The Catalogue check reads the fit engine's problem codes from Problem, not as literals · 2026-12-14](#d-3311--the-catalogue-check-reads-the-fit-engines-problem-codes-from-problem-not-as-literals--2026-12-14)
+- [D-3312 · The admin builds the 3D views, the Part specs groups and pairs, and the printing card's choices and bleed from the domain · 2026-12-14](#d-3312--the-admin-builds-the-3d-views-the-part-specs-groups-and-pairs-and-the-printing-cards-choices-and-bleed-from-the-domain--2026-12-14)
+- [D-3313 · The Build tab reads every term its Slots card names in one go · 2026-12-14](#d-3313--the-build-tab-reads-every-term-its-slots-card-names-in-one-go--2026-12-14)
+- [D-3314 · The Part specs panel's template prints its ID from PanelPlaces · 2026-12-14](#d-3314--the-part-specs-panels-template-prints-its-id-from-panelplaces--2026-12-14)
+- [D-3315 · The Part specs panel asks for a part's slots once a draw, and a page of variations together · 2026-12-14](#d-3315--the-part-specs-panel-asks-for-a-parts-slots-once-a-draw-and-a-page-of-variations-together--2026-12-14)
+- [D-3316 · The settings tab describes its terms once and draws each field from its description · 2026-12-14](#d-3316--the-settings-tab-describes-its-terms-once-and-draws-each-field-from-its-description--2026-12-14)
+- [D-3317 · The Build tab's card introductions sit beside their titles · 2026-12-14](#d-3317--the-build-tabs-card-introductions-sit-beside-their-titles--2026-12-14)
+- [D-3318 · A part's name and SKU are joined by a translatable pattern, and the printing card says its ranges as the other settings do · 2026-12-14](#d-3318--a-parts-name-and-sku-are-joined-by-a-translatable-pattern-and-the-printing-card-says-its-ranges-as-the-other-settings-do--2026-12-14)
+- [D-3319 · The import's filters sort translated labels in the reader's alphabet, and the discount's unit is translated · 2026-12-14](#d-3319--the-imports-filters-sort-translated-labels-in-the-readers-alphabet-and-the-discounts-unit-is-translated--2026-12-14)
+- [D-3320 · A refused preset photo is named by its field, and the import says "Nothing was changed." both times · 2026-12-14](#d-3320--a-refused-preset-photo-is-named-by-its-field-and-the-import-says-nothing-was-changed-both-times--2026-12-14)
+- [D-3321 · The settings' docblocks name all seven cards, and the Layout card and chart page build their IDs and form once · 2026-12-14](#d-3321--the-settings-docblocks-name-all-seven-cards-and-the-layout-card-and-chart-page-build-their-ids-and-form-once--2026-12-14)
+- [D-3322 · The settings page reads the printing's settings through PrintTerms, the port its save goes through · 2026-12-14](#d-3322--the-settings-page-reads-the-printings-settings-through-printterms-the-port-its-save-goes-through--2026-12-14)
+- [D-3323 · A day's seconds and an inch's micrometres each have one home in the domain · 2026-12-14](#d-3323--a-days-seconds-and-an-inchs-micrometres-each-have-one-home-in-the-domain--2026-12-14)
+- [D-3324 · The floor read from settings that hold none is the band's own, and a plain size ends at the end of its text · 2026-12-14](#d-3324--the-floor-read-from-settings-that-hold-none-is-the-bands-own-and-a-plain-size-ends-at-the-end-of-its-text--2026-12-14)
+- [D-3325 · The domain imports no function it doesn't call, and UnusedImportsTest reads function imports too · 2026-12-14](#d-3325--the-domain-imports-no-function-it-doesnt-call-and-unusedimportstest-reads-function-imports-too--2026-12-14)
+- [D-3326 · A length's pixels at a density are worked out once, in whole numbers · 2026-12-14](#d-3326--a-lengths-pixels-at-a-density-are-worked-out-once-in-whole-numbers--2026-12-14)
+- [D-3327 · A chart's size and source are held to characters, not bytes · 2026-12-14](#d-3327--a-charts-size-and-source-are-held-to-characters-not-bytes--2026-12-14)
+- [D-3328 · The domain's tables keyed by an enum read the enum's values · 2026-12-14](#d-3328--the-domains-tables-keyed-by-an-enum-read-the-enums-values--2026-12-14)
+- [D-3329 · The staff box's art is banded against the shop's floor · 2026-12-14](#d-3329--the-staff-boxs-art-is-banded-against-the-shops-floor--2026-12-14)
+- [D-3330 · The placement route's ceiling is worked out once · 2026-12-14](#d-3330--the-placement-routes-ceiling-is-worked-out-once--2026-12-14)
+- [D-3331 · A positive ID is read by PostId alone, and its sweep reads all of src/ · 2026-12-14](#d-3331--a-positive-id-is-read-by-postid-alone-and-its-sweep-reads-all-of-src--2026-12-14)
+- [D-3332 · A line's print job is queued in one place · 2026-12-14](#d-3332--a-lines-print-job-is-queued-in-one-place--2026-12-14)
+- [D-3333 · A refusal's effects are LineRefusal's, and GraphicApproval decides · 2026-12-14](#d-3333--a-refusals-effects-are-linerefusals-and-graphicapproval-decides--2026-12-14)
+- [D-3334 · A line's hold is taken in one place · 2026-12-14](#d-3334--a-lines-hold-is-taken-in-one-place--2026-12-14)
+- [D-3335 · ComposedPictures hands what a build's pictures hold to BuildDrawings and the folder's upkeep to PictureUpkeep · 2026-12-14](#d-3335--composedpictures-hands-what-a-builds-pictures-hold-to-builddrawings-and-the-folders-upkeep-to-pictureupkeep--2026-12-14)
+- [D-3336 · A chart's problem and an import's problem are each built in one place · 2026-12-14](#d-3336--a-charts-problem-and-an-imports-problem-are-each-built-in-one-place--2026-12-14)
+- [D-3337 · The services' constants are typed · 2026-12-14](#d-3337--the-services-constants-are-typed--2026-12-14)
+- [D-3338 · No line of the plugin's PHP ends in a space, and a unit test holds it · 2026-12-14](#d-3338--no-line-of-the-plugins-php-ends-in-a-space-and-a-unit-test-holds-it--2026-12-14)
+- [D-3339 · The billed graphics' export finds each graphic once an order, and says where its archive stops · 2026-12-14](#d-3339--the-billed-graphics-export-finds-each-graphic-once-an-order-and-says-where-its-archive-stops--2026-12-14)
+- [D-3340 · One placement rule for every placed layer and graphic, and one held geometry for every placed image · 2026-12-14](#d-3340--one-placement-rule-for-every-placed-layer-and-graphic-and-one-held-geometry-for-every-placed-image--2026-12-14)
+- [D-3341 · Logical properties held in every stylesheet, insets included · 2026-12-14](#d-3341--logical-properties-held-in-every-stylesheet-insets-included--2026-12-14)
+- [D-3342 · A hint's wording by the pointer in one mixin · 2026-12-14](#d-3342--a-hints-wording-by-the-pointer-in-one-mixin--2026-12-14)
+- [D-3343 · A refusal in the admin in one red, by one property · 2026-12-14](#d-3343--a-refusal-in-the-admin-in-one-red-by-one-property--2026-12-14)
+- [D-3344 · A value put into a selector is escaped at every site · 2026-12-14](#d-3344--a-value-put-into-a-selector-is-escaped-at-every-site--2026-12-14)
+- [D-3345 · Each admin form and table mounts by itself, and a form that can't be drawn is given back · 2026-12-14](#d-3345--each-admin-form-and-table-mounts-by-itself-and-a-form-that-cant-be-drawn-is-given-back--2026-12-14)
+- [D-3346 · A fault in what the editor's chunk was asked is reported · 2026-12-14](#d-3346--a-fault-in-what-the-editors-chunk-was-asked-is-reported--2026-12-14)
+- [D-3347 · Every texture is asked for anonymously, as it already was · 2026-12-14](#d-3347--every-texture-is-asked-for-anonymously-as-it-already-was--2026-12-14)
+- [D-3348 · The block's kit chooser takes the kits' types from the server · 2026-12-14](#d-3348--the-blocks-kit-chooser-takes-the-kits-types-from-the-server--2026-12-14)
+- [D-3349 · The zip lifecycle's last step no longer takes the name of the file the run puts back · 2026-12-14](#d-3349--the-zip-lifecycles-last-step-no-longer-takes-the-name-of-the-file-the-run-puts-back--2026-12-14)
+- [D-3350 · The shard times are weighed again, the browser's by a tool of their own, and a plan fails once they are a quarter stale · 2026-12-14](#d-3350--the-shard-times-are-weighed-again-the-browsers-by-a-tool-of-their-own-and-a-plan-fails-once-they-are-a-quarter-stale--2026-12-14)
+- [D-3351 · The API snapshot reads the graphic's refusal codes and emails, and the layer's place where it is now written · 2026-12-14](#d-3351--the-api-snapshot-reads-the-graphics-refusal-codes-and-emails-and-the-layers-place-where-it-is-now-written--2026-12-14)
+- [D-3352 · Every workflow runs its steps in bash with pipefail, Dependabot reads the composite actions, Infection's excludes exist, and the pull request asks for the changelog · 2026-12-14](#d-3352--every-workflow-runs-its-steps-in-bash-with-pipefail-dependabot-reads-the-composite-actions-infections-excludes-exist-and-the-pull-request-asks-for-the-changelog--2026-12-14)
+- [D-3353 · A port's lane and the lane's own lock are read from tools/ports.sh alone · 2026-12-14](#d-3353--a-ports-lane-and-the-lanes-own-lock-are-read-from-toolsportssh-alone--2026-12-14)
+- [D-3354 · One digest of the lock files, which verify.sh, full-set.sh and linux-lane.sh each keep · 2026-12-14](#d-3354--one-digest-of-the-lock-files-which-verifysh-full-setsh-and-linux-lanesh-each-keep--2026-12-14)
+- [D-3355 · The make-pot command, the JavaScript's scope and the domain's PHPUnit run are each written once · 2026-12-14](#d-3355--the-make-pot-command-the-javascripts-scope-and-the-domains-phpunit-run-are-each-written-once--2026-12-14)
+- [D-3360 · The merge drivers' functions under unit tests, and the .po driver's reader named its own · 2026-12-14](#d-3360--the-merge-drivers-functions-under-unit-tests-and-the-po-drivers-reader-named-its-own--2026-12-14)
+- [D-3361 · The changelog's assembly refuses a malformed version or date, and an [Unreleased] body under an unknown heading · 2026-12-14](#d-3361--the-changelogs-assembly-refuses-a-malformed-version-or-date-and-an-unreleased-body-under-an-unknown-heading--2026-12-14)
+- [D-3362 · The i18n check reads every printf placeholder · 2026-12-14](#d-3362--the-i18n-check-reads-every-printf-placeholder--2026-12-14)
+- [D-3363 · The inline stylesheets' minifier leaves a quoted string as written · 2026-12-14](#d-3363--the-inline-stylesheets-minifier-leaves-a-quoted-string-as-written--2026-12-14)
+- [D-3364 · The browser map follows every interface, and its refresh finds its run by GitHub's numbers · 2026-12-14](#d-3364--the-browser-map-follows-every-interface-and-its-refresh-finds-its-run-by-githubs-numbers--2026-12-14)
+- [D-3365 · The tools read the plugin's version, its schema and a POT's strings one way each · 2026-12-14](#d-3365--the-tools-read-the-plugins-version-its-schema-and-a-pots-strings-one-way-each--2026-12-14)
+- [D-3366 · Gate 9 holds a job whose token can write, not only one that names a secret · 2026-12-14](#d-3366--gate-9-holds-a-job-whose-token-can-write-not-only-one-that-names-a-secret--2026-12-14)
+- [D-3367 · A gate whose scanner dies says so, and the gates after it still run · 2026-12-14](#d-3367--a-gate-whose-scanner-dies-says-so-and-the-gates-after-it-still-run--2026-12-14)
+- [D-3368 · The update's seed gives a part its photo in one function, and the update's call reader walks the tokens once · 2026-12-14](#d-3368--the-updates-seed-gives-a-part-its-photo-in-one-function-and-the-updates-call-reader-walks-the-tokens-once--2026-12-14)
+- [D-3369 · The update's admin screens keep a failed page as the upload does, and the two shard splitters are held to one plan · 2026-12-14](#d-3369--the-updates-admin-screens-keep-a-failed-page-as-the-upload-does-and-the-two-shard-splitters-are-held-to-one-plan--2026-12-14)
+- [D-3370 · The selftest's split case commits every tool it copies, new ones too · 2026-12-14](#d-3370--the-selftests-split-case-commits-every-tool-it-copies-new-ones-too--2026-12-14)
+- [D-3387 · The static job loads Imagick too, so the unit tests of Imagick's branch run on every push · 2026-12-14](#d-3387--the-static-job-loads-imagick-too-so-the-unit-tests-of-imagicks-branch-run-on-every-push--2026-12-14)
+- [D-3388 · The upload benchmark's budgets stand at 50 megapixels, measured again, and its images are seeded · 2026-12-14](#d-3388--the-upload-benchmarks-budgets-stand-at-50-megapixels-measured-again-and-its-images-are-seeded--2026-12-14)
+- [D-3400 · A link made from another is built in one place, BuildLink::with(), which leaves the request's own fields behind · 2026-12-14](#d-3400--a-link-made-from-another-is-built-in-one-place-buildlinkwith-which-leaves-the-requests-own-fields-behind--2026-12-14)
+- [D-3401 · The Build box's and the ticket's graphic asks on the order's behalf, as the review box's does · 2026-12-14](#d-3401--the-build-boxs-and-the-tickets-graphic-asks-on-the-orders-behalf-as-the-review-boxs-does--2026-12-14)
+- [D-3402 · The upload's sentence after the status, and the specs command's summaries, are joined as the language joins sentences · 2026-12-14](#d-3402--the-uploads-sentence-after-the-status-and-the-specs-commands-summaries-are-joined-as-the-language-joins-sentences--2026-12-14)
+- [D-3403 · What is left of a line to refund is added up in LineRefund::owed() alone · 2026-12-14](#d-3403--what-is-left-of-a-line-to-refund-is-added-up-in-linerefundowed-alone--2026-12-14)
+- [D-3404 · The graphics' walk asks GraphicFileNames for the folder, and one class says which of its files are old · 2026-12-14](#d-3404--the-graphics-walk-asks-graphicfilenames-for-the-folder-and-one-class-says-which-of-its-files-are-old--2026-12-14)
+- [D-3406 · A step's search box is named by the step's label, as its legend and the review's Change are · 2026-12-14](#d-3406--a-steps-search-box-is-named-by-the-steps-label-as-its-legend-and-the-reviews-change-are--2026-12-14)
+- [D-3407 · The list's separator, the brand facet's legend and the mapping's described-by list each have one home · 2026-12-14](#d-3407--the-lists-separator-the-brand-facets-legend-and-the-mappings-described-by-list-each-have-one-home--2026-12-14)
+- [D-3408 · An empty view is held to its full view's shape by a test, and the review's step gains the compact field it lacked · 2026-12-14](#d-3408--an-empty-view-is-held-to-its-full-views-shape-by-a-test-and-the-reviews-step-gains-the-compact-field-it-lacked--2026-12-14)
+- [D-3409 · The 3D view's hint and moves group, and the review box's DPI sentence, are decided outside their templates · 2026-12-14](#d-3409--the-3d-views-hint-and-moves-group-and-the-review-boxs-dpi-sentence-are-decided-outside-their-templates--2026-12-14)
+- [D-3410 · The review box's decisions on a line are one list, which its buttons and its forms both read · 2026-12-14](#d-3410--the-review-boxs-decisions-on-a-line-are-one-list-which-its-buttons-and-its-forms-both-read--2026-12-14)
+- [D-3411 · SameOrigin compares the scheme too, and takes a scheme's own port written out as none · 2026-12-14](#d-3411--sameorigin-compares-the-scheme-too-and-takes-a-schemes-own-port-written-out-as-none--2026-12-14)
+- [D-3412 · The editor's plain form is taken by GraphicFormAnswer, and GraphicForm's hook calls it · 2026-12-14](#d-3412--the-editors-plain-form-is-taken-by-graphicformanswer-and-graphicforms-hook-calls-it--2026-12-14)
+- [D-3413 · One call with PHP's warnings held off the page is Support\Quietly::run() · 2026-12-14](#d-3413--one-call-with-phps-warnings-held-off-the-page-is-supportquietlyrun--2026-12-14)
+- [D-3414 · The staff rule is asked with the order's own type everywhere, and the ticket reads the type's capability through it · 2026-12-14](#d-3414--the-staff-rule-is-asked-with-the-orders-own-type-everywhere-and-the-ticket-reads-the-types-capability-through-it--2026-12-14)
+- [D-3415 · The suite's mailer made again takes the old mailer's hooks off first · 2026-12-14](#d-3415--the-suites-mailer-made-again-takes-the-old-mailers-hooks-off-first--2026-12-14)
+- [D-3416 · The folder's print files are listed by PrintFile::of() · 2026-12-14](#d-3416--the-folders-print-files-are-listed-by-printfileof--2026-12-14)
+- [D-3417 · A deck line's review is read from its meta in one place, Support\ReviewMeta · 2026-12-14](#d-3417--a-deck-lines-review-is-read-from-its-meta-in-one-place-supportreviewmeta--2026-12-14)
+- [D-3418 · Site Health's graphics section reads the settings card's labels · 2026-12-14](#d-3418--site-healths-graphics-section-reads-the-settings-cards-labels--2026-12-14)
+- [D-3419 · The build's fields are described once, Rest\BuildFieldWords · 2026-12-14](#d-3419--the-builds-fields-are-described-once-restbuildfieldwords--2026-12-14)
+- [D-3420 · A lock kept as a row of the options table is taken by one rule, Repository\OptionLock · 2026-12-14](#d-3420--a-lock-kept-as-a-row-of-the-options-table-is-taken-by-one-rule-repositoryoptionlock--2026-12-14)
+- [D-3421 · A finding of the Catalogue check is one record for the command line and the ability · 2026-12-14](#d-3421--a-finding-of-the-catalogue-check-is-one-record-for-the-command-line-and-the-ability--2026-12-14)
+- [D-3422 · Hookables::of() and Bindings::of() are split by area · 2026-12-14](#d-3422--hookablesof-and-bindingsof-are-split-by-area--2026-12-14)
+- [D-3423 · The cart kept before a REST answer is saved on any session handler WooCommerce is given · 2026-12-14](#d-3423--the-cart-kept-before-a-rest-answer-is-saved-on-any-session-handler-woocommerce-is-given--2026-12-14)
+- [D-3424 · The deck's order line says the days its checkout promised, and D-3250's "Not changed" is corrected · 2026-12-14](#d-3424--the-decks-order-line-says-the-days-its-checkout-promised-and-d-3250s-not-changed-is-corrected--2026-12-14)
+- [D-3430 · The browser tests fail on the plugin's own failed requests and console warnings, and a test declares each one it expects · 2026-12-14](#d-3430--the-browser-tests-fail-on-the-plugins-own-failed-requests-and-console-warnings-and-a-test-declares-each-one-it-expects--2026-12-14)
+- [D-3431 · answerDrawn waits for the drawing of the last state answer asked since the press, not for any drawing · 2026-12-14](#d-3431--answerdrawn-waits-for-the-drawing-of-the-last-state-answer-asked-since-the-press-not-for-any-drawing--2026-12-14)
+- [D-3432 · The builder spec's shared picks wait for their drawn answer, and three tests that hold the answer on purpose pick without it · 2026-12-14](#d-3432--the-builder-specs-shared-picks-wait-for-their-drawn-answer-and-three-tests-that-hold-the-answer-on-purpose-pick-without-it--2026-12-14)
+- [D-3433 · The AR tests wait for the models made from the answer, not for any model · 2026-12-14](#d-3433--the-ar-tests-wait-for-the-models-made-from-the-answer-not-for-any-model--2026-12-14)
+- [D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14](#d-3434--contrast-and-layout-shifts-are-worked-out-once-in-the-tests-support-with-the-maths-in-node--2026-12-14)
+- [D-3435 · A read taken while the page may still be changing is polled · 2026-12-14](#d-3435--a-read-taken-while-the-page-may-still-be-changing-is-polled--2026-12-14)
+- [D-3436 · A test's skips, loads and assertions say what they mean · 2026-12-14](#d-3436--a-tests-skips-loads-and-assertions-say-what-they-mean--2026-12-14)
+- [D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14](#d-3437--the-browser-tests-copied-plumbing-has-one-home-each-under-testse2esupport--2026-12-14)
+- [D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14](#d-3438--the-integration-sites-address-is-read-from-the-lane-and-a-lane-that-sets-only-the-browser-port-is-refused--2026-12-14)
+- [D-3439 · builder.spec.ts is split by job into fourteen specs, each under 2,000 lines, its shared helpers in support/builder.ts · 2026-12-14](#d-3439--builderspects-is-split-by-job-into-fourteen-specs-each-under-2000-lines-its-shared-helpers-in-supportbuilderts--2026-12-14)
+- [D-3440 · The integration suite has one rule for ImageMagick: a test that needs it fails where it is missing · 2026-12-14](#d-3440--the-integration-suite-has-one-rule-for-imagemagick-a-test-that-needs-it-fails-where-it-is-missing--2026-12-14)
+- [D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14](#d-3450--the-builders-init-listeners-end-at-reset-and-the-tests-no-longer-step-around-them--2026-12-14)
+- [D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14](#d-3451--vitest-puts-back-each-tests-spies-globals-and-environment-and-what-it-cant-is-put-back-in-aftereach-or-finally--2026-12-14)
+- [D-3452 · A Build tab row is named one way, by its label trimmed or else its key, for its heading and its move · 2026-12-14](#d-3452--a-build-tab-row-is-named-one-way-by-its-label-trimmed-or-else-its-key-for-its-heading-and-its-move--2026-12-14)
+- [D-3453 · A property a Vitest test gives the page is put back by its own descriptor, and the store's state starts each test from its first values · 2026-12-14](#d-3453--a-property-a-vitest-test-gives-the-page-is-put-back-by-its-own-descriptor-and-the-stores-state-starts-each-test-from-its-first-values--2026-12-14)
+- [D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14](#d-3471--a-workflow-step-or-a-script-under-pipefail-pipes-on-no-command-whose-failure-is-expected--2026-12-14)
+- [D-3501 · The part's stock anchor has one home, StockPlace::ANCHOR · 2026-12-14](#d-3501--the-parts-stock-anchor-has-one-home-stockplaceanchor--2026-12-14)
+- [D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14](#d-3510--savedbuildspagetest-is-split-by-job-and-its-customers-are-one-trait-comparebuildstest-shares--2026-12-14)
+- [D-3511 · WheelPackTest is split by job, and the clones it held are shared helpers · 2026-12-14](#d-3511--wheelpacktest-is-split-by-job-and-the-clones-it-held-are-shared-helpers--2026-12-14)
+- [D-3512 · BuilderPageTest is split by job, and the builder's parts are one trait four tests share · 2026-12-14](#d-3512--builderpagetest-is-split-by-job-and-the-builders-parts-are-one-trait-four-tests-share--2026-12-14)
+- [D-3513 · GraphicEditorTest is split by job, and a visitor with a graphic is set up in one place · 2026-12-14](#d-3513--graphiceditortest-is-split-by-job-and-a-visitor-with-a-graphic-is-set-up-in-one-place--2026-12-14)
+- [D-3514 · CheckScreenTest is split by job, and the check's screen is built in one place · 2026-12-14](#d-3514--checkscreentest-is-split-by-job-and-the-checks-screen-is-built-in-one-place--2026-12-14)
+- [D-3515 · GraphicRouteTest and PlacementRouteTest are split by job, and the graphics routes' tests send and stream in one place · 2026-12-14](#d-3515--graphicroutetest-and-placementroutetest-are-split-by-job-and-the-graphics-routes-tests-send-and-stream-in-one-place--2026-12-14)
+- [D-3516 · The Mixed pack's browser tests are a spec of their own, picked with the Part specs panel's · 2026-12-14](#d-3516--the-mixed-packs-browser-tests-are-a-spec-of-their-own-picked-with-the-part-specs-panels--2026-12-14)
 
 ## The decisions
 
@@ -2002,6 +2285,8 @@ WooCommerce 11.2 is the first release with the Store API filters the cart relies
 - the weekly canary.
 
 **Why:** each one is evidence one of the twelve dimensions asks for: architecture, mutation in the script, lab Core Web Vitals, layout regressions, the server-to-script contract, supply chain, and future compatibility.
+**The page's count (lane J's finding, 14 December).** `BuilderPageTest::test_the_page_renders_with_the_same_number_of_queries_however_many_parts_a_step_has` counted a render with no picks, which opens on the width question and draws no deck, so a query asked per card could not show; and it compared 30 parts against 60, both a full page. It now renders at the added decks' width (`_width` 8.25in), checks how many deck cards each render draws, and holds 30 and 60 decks, a full page of the shelf's 30 (`BuildLink::PAGE`, D-244), to the queries of 10 drawn whole, warm and cold. Break: a query per drawn card in `PartCard` fails it at 30 decks, 35 queries against 15.
+
 **Status:** Accepted.
 
 ### D-006 · The picture in 1.0: layered 2D, with 3D later · 2026-11-09
@@ -26710,5 +26995,3136 @@ Each module's state stays in the module that changes it, so nothing is shared by
 **Measured.** chromium-phone, the speed gate, 15 runs a side, base 86da5a1b and this change alternating in blocks of five on lane 2's site, the machine shared with two other lanes (load about 6). The moment's own number, the longest interaction, which for the deck counts the width's press before the pick: deck median 112 ms, worst 136, against 96 and 144; Next median 64, worst 80, against 32 and 40. The deck's pick alone, read from the test's interactions with a local probe that was not committed: median 112, worst 136, against 56 and 64. The deck's moment is now set by the width's press, which resizes neither the bar nor the stage and which this does not change (median 96 on both sides). In an earlier block of 15 a side, under heavier load (6 to 9), the base failed the 200 ms limit three times (272, 256 and 232 ms, each the width's press) and this change, without the two cases kept at once, none.
 
 **Tests.** Red on 86da5a1b, `store.test.ts` "measures the bar and the stage again whenever either changes size, and only the one that did", "keeps the sizes in the next frame, once for every resize heard before it" and "reads the bar and the stage before it writes either, when both change size at once": "observers made: expected 2 to be 1". With the observers merged but writing at once: "nothing in the frame the resize is drawn in: expected "setProperty" to not be called at all, but actually been called 2 times". Breaks: the stage read after the bar's write, "the first write: expected 4 to be 9"; `reveal()` not keeping the sizes that wait, "keeps the sizes waiting for their frame before it brings the control focus comes to clear": "expected [ '' ] to deeply equal [ '80px' ]"; the D-383 test with the control brought clear only in the frame after: "expected [] to deeply equal [ '{"block":"nearest"}' ]". A first form that brought the control clear a frame later failed builder.spec.ts's #251 test ("moves on with a Next pressed before the pick's answer moved it and let go after") six times in nine on the three Chromium widths, the base none: the test scrolls to the page's foot after the pick, and the late scroll took the page back to the card in focus before the press; and "never covers the control in focus, with what the dimmed Next says shown over the bar" once under load ("cbuild-card__control 605.921875 > 567.625"). Both cases above keep the sizes at once now, and both tests pass: the #251 test nine of nine, the focus set below green. Browser: "a first deck’s answer a second late moves nothing on {kadence,storefront,twentytwentyfive}, the stage in view" and "a pick’s answer a second late moves nothing on the page" on chromium-tablet, -phone and -desktop, three times each, 36 of 36; the focus, Next and late-answer tests of builder.spec.ts, graphic-editor.spec.ts and focus.spec.ts on chromium-phone and -tablet, 111 passed, 8 skipped.
+
+**Status:** Accepted.
+
+### D-3171 · The graphic's resolution bands: sharp from 200, confirmed from 100, and a floor the shop sets · 2026-12-14
+
+**Context.** #323. Since 1.9.0 the editor's bands are 300 DPI and up sharp, 150 to 299 "may print soft", and under 150 refused (`Domain\Graphic\PrintBand`, D-2079). A deck is about 1 to 3.75, so Fill to edges prints only the strip of a photo its length covers: a filled 12 MP phone photo reads about 123 DPI and is refused. The owner tried it on the demo: a poster of about 3,030 by 4,290 px, filled, read 131 DPI and was refused. The research of 12 and 13 December (`~/web-projects/deck-dpi-research.md`, 16 companies, 48 sources) found no custom deck seller whose own page refuses an order for resolution, none stating a minimum above 150, one printing every deck from a 200 DPI file, and HP, SAIC and Gelato putting 100 to 200 at the distance a deck is seen from. The owner, 14 December 2026.
+
+**Decision.**
+
+- 200 DPI and up prints sharp, with no warning.
+- 100 to 199 may be ordered once the shopper confirms that it may print a little soft: a confirmation at the proof beside the two there (D-2204), checked by the server, shown only in this band.
+- Under the floor it is refused. The floor is a shop setting, 100 by default, never above the sharp line.
+- The advice offers what a shopper can do with the image they have: fit the whole picture (Fit to deck) or make it a little smaller. It no longer says "upload a larger image", which a shopper rarely has.
+- The print file's resolution stays 300 by default (`graphic_print_dpi`).
+
+This amends D-2079's lines and the spec's The editor (A2) and A3's confirmations. The setting's key, range and the confirmation's field are named in M21's plan and recorded when built.
+
+**Status:** Accepted.
+
+### D-3172 · A moved graphic is kept covering the deck, not its middle on the bleed · 2026-12-14
+
+**Context.** #343, seen by the owner on the demo in Safari on 1.10.0: a poster-shaped graphic turned 90° and made larger cannot be dragged so its title sits on the deck. The editor follows the drag, then jumps back, and the 3D board shows the picture's middle. `Placement::within()` (src/Domain/Graphic/Placement.php:100) holds the graphic's middle inside the bleed, so the part of a large or turned picture far from its middle can never reach the deck. The owner, 14 December 2026.
+
+**Decision.** The server keeps a moved graphic covering the deck in place of holding its middle on the bleed: where the placed and turned graphic can cover the bleed, it may be moved anywhere it still does; where it can't (smaller than the deck that way), the edge it leaves bare is said by the blank-edge warning the editor already gives. Width and turn are held as now. The editor, the proof, the print file and the 3D board draw the placement the server keeps. The test is a real pointer drag and release of a large graphic turned 90°, so its far end covers the deck, with no jump back. This amends D-2380 where it relies on the middle's hold.
+
+**Status:** Accepted.
+
+### D-3173 · The bar's and the stage's sizes are registered with inherits: false · 2026-12-14
+
+**Context.** #338, the press-cost handback's flag 2 and D-3170's "Not chosen". `--cbuild-bar-size` and `--cbuild-stage-size` are written on the page's root, which every element inherits, so each write restyles the whole page. Both are public (docs/HOOKS.md); a theme may read the stage's size below the root. The owner, 14 December 2026: register them.
+
+**Decision.** Both are registered with `@property` and `inherits: false`, so a write restyles the root alone. What reads them below the root, the plugin's own `--cbuild-graphic-room` among them, is changed to read them where they are set. HOOKS.md and the changelog say it as a change to what a theme reads: from 1.11.0 a theme reads the two on the root, not inherited. This replaces D-3170's "Not chosen" on this point.
+
+**Status:** Accepted.
+
+### D-3174 · Dependabot's css-what alert is met by an override, or dismissed with its reason · 2026-12-14
+
+**Context.** Dependabot alert 17: css-what before 8.1.0, reached only in development through `@wordpress/scripts` 37.2.0, `@svgr/webpack` 8.1.0, `@svgr/plugin-svgo` 8.1.0, `svgo` 3.3.5 and `css-select` 5.2.2 (`npm ls css-what`: 6.2.2). Nothing the plugin ships carries it. The owner, 14 December 2026.
+
+**Decision.** An early item of M21: an npm `overrides` pin of css-what to 8.1, proven by the build, the budget and the JavaScript tests. If svgo breaks on it, the alert is dismissed as vulnerable code not used, with that reason, and the override is not kept.
+
+**Status:** Accepted.
+
+### D-3175 · Milestone 21 is the graphic's polish and 1.10.0's open findings; the owner's UX list is milestone 22 · 2026-12-14
+
+**Context.** D-3163 put the 1.10.0 audit's open findings first in M21. The roadmap's row "21 and on" (D-2774) had M21 take the owner's own UX list and Cowork's reviews. The owner, 14 December 2026, gave the overnight authority, then changed the scope at about 4:15.
+
+**Decision.**
+
+- M21 releases as 1.11.0. It holds the 27 issues of its GitHub milestone, the audit's open findings first (#325, #326, #327, #328, #329), the answers in D-3171 to D-3174, and Cowork's review of 1.10.0, which folds in as it arrives.
+- The owner's own UX tweaks are not in M21. They get milestone 22 of their own.
+- Overnight, Claude Code plans and builds M21. No merge and no tag until Cowork's 1.10.0 review is in and its findings are fixed; then merge and tag `v1.11.0` on a full green CI.
+- The roadmap's row is split to say so when M21's wave 0 lands.
+
+This amends D-2774's row for 21.
+
+**Status:** Accepted.
+
+### D-3176 · A refusal paid back by hand records WooCommerce's refund only when staff mark it paid back · 2026-12-14
+
+**Context.** #330 and #331. On a refused graphic whose gateway can't send refunds, WooCommerce records a manual refund at the refusal: a "Refund" row in the totals and its "partially refunded" email, though no money has moved; and the ticket says "Pay the shopper back yourself" with no way to say it was done.
+
+**Decision.** Zach, 14 December 2026: no WooCommerce refund is recorded at such a refusal. The order's Your own graphic box offers "Mark as paid back"; the press records WooCommerce's refund for the deck's line then, so its row and email follow the money, and the ticket and the box read "Paid back on" with the date. Where the gateway refunds, nothing changes.
+
+**Status:** Accepted.
+
+### D-3177 · The lanes' calls of 1.10.0 are kept, and PrintMemory asks by the turn · 2026-12-14
+
+**Context.** #341 listed ten calls 1.10.0's lanes made and recorded without the owner's word: D-3024, D-2900, D-3160, D-3170, SEC-10 (D-2876), ALL-E13, DOCS-9 (D-2928), D-3081, D-3150 and D-3061.
+
+**Decision.** Zach, 14 December 2026: the first nine stay as built and documented. `PrintMemory` (D-3061) asks for the memory the graphic needs by its turn: an unturned graphic's lower figure (241 MB and 768 MB at 300 and 600 DPI, as 1.10.0's benchmarks measured) where it isn't turned, the turned figure where it is, held by a benchmark.
+
+**Status:** Accepted.
+
+### D-3180 · The plugin moves to 1.11.0 on lane A's branch: the previous release's fixture is 1.10.0's, the removals wait for 1.12.0, and the release's documents are written as plans · 2026-12-14
+
+**Context.** M21's version move, as D-2201 made M20's. Lane A's items are the first of 1.11.0: the floor setting and the soft confirmation (D-3171), and the covering rule (D-3172). `composer api:check` refuses an item dated past the header's version ("the version moves with the first item"); `ClassSinceTest` holds a new class's `@since` to `CBUILD_VERSION`; and `PreviousMembersTest` and PHPStan's `cbuild.previousMethod` hold new members to the previous release's classes, which the fixture said were 1.9.0's. Moving the version made `ClassSinceTest` list 1.10.0's classes, `RemovalNotesTest` list 40 notes naming 1.11.0, `FrenchTypographyTest` want the French header at 1.11.0, `api:check` want readme.txt's 1.11.0 entry, the upgrade releases self-test want 1.10.0's schema, gate 16 want the block's version, and gates 21, 40 and 43 want readme's Features, SECURITY.md's walk, A11Y.md's section and row and BENCHMARK.md's section for 1.11.0. The lead, 14 December: the move is lane A's, its own commit before the graphic work, landed on m21-ux for lanes B and C.
+
+**Decision.**
+
+- **The previous-release fixture is 1.10.0's.** By D-2580's method: `npm run upgrade` on lane 2, given 1.10.0's zip from the releases repository, listed 915 services; `Container.php.txt` (unchanged) and `Wiring/*.php.txt` are its `src/`; `constructions.json` (279) and `members.json` (1,190) are from `tools/upgrade/calls.php`, and `reaches.json` (2,886 reaches, 75 template includes) from `write-previous-reaches.php`, on the zip's folder; `boot-only.json`'s proofs name v1.10.0, whose lines are 1.9.0's (Hookables.php:45, :61, :68; Container.php and Plugin.php:173 unchanged); `previous-schemas/settings.json` and `kit-settings.json` are v1.10.0's. The services list is the first run's, held by `calls.php` unchanged on a second pass. Two parts are not remade: `loaded.json` stays 1.9.0's, as no run on lane 2 got past the fixture's check. After the first run the graph's list never reached the checkout's `tmp/upgrade/`, though the run said it wrote it, so `upgrade.sh` compared against a missing file. The lead's landing run or CI's update job confirms both.
+- **Two tests read the new fixture.** `PreviousContainerTest` lists `Order\Email\GraphicRefusedEmail` with the classes that need WooCommerce to load, as 1.10.0's container lists it and it extends `WC_Email`. `PreviousReachesTest` found eight reaches 1.10.0 makes on `Port\GraphicFiles` and `Port\GraphicStore` that neither release's interface has, such as `NameKeyHolds`' `$files instanceof GraphicStems && $files->adopt()`: the scan reads a parameter's declared type and does not follow `instanceof`. `PreviousReaches::unanswered()` now passes over a `->` call that the previous release's own copy of the class could not answer either, as that release narrowed the object first and PHPStan held it; a call its copy could answer is still held.
+- **The removals wait for 1.12.0.** Each of the 40 notes is "goes in 1.11.0 if 1.10.0's list no longer names it" or alike. No lane of M21 does that removal work, so by D-2110's rule each member stays and its note names 1.12.0, as D-2201 moved them from 1.10.0 to 1.11.0. readme.txt's 1.11.0 entry says so.
+- **The release's documents are plans until its audit.** readme's Features gain a "from 1.11.0" bullet naming what M21 brings. SECURITY.md has a `v1.11.0` line under each of A01 to A10 naming what the check must hold, each "(planned; walked at the release audit)". A11Y.md has "What 1.11.0 draws" with the planned controls and a results row "not yet walked". BENCHMARK.md's `v1.11.0` names what changes and says its measurements are taken at the audit. No result is written before it is taken; the release audit replaces each.
+- **The rest:** the header, `CBUILD_VERSION`, `package.json`, `package-lock.json`, the block's `block.json` and readme.txt's stable tag, changelog and upgrade notice say 1.11.0; the French `.po` header's `Project-Id-Version` says 1.11.0, as A3's lane moved it (b8d2aac8); `tools/upgrade-releases.sh` lists `1.10.0:12`, the v1.10.0 tag's schema.
+
+**Status:** Accepted.
+
+### D-3181 · The covering rule keeps a placement within a micrometre and a half of covering, and its blank-edge warning names the edges and Fill to edges · 2026-12-14
+
+**Context.** #343 and D-3172. D-3172 left the lane to say what the rule keeps when a placement is sent where the graphic does not cover the deck, and what the warning is where it can't. The legend's bleed line, "Fill to it so no edge is left blank" (`GraphicWords::bleed()`), says what the bleed is for but not where it is left bare. `Placement` and `ArtWords` shipped in 1.10.0, so a new member goes on a new class (D-1351).
+
+**Decision.**
+
+- `Domain\Graphic\Covering::kept()` keeps the middle of a placement 1.10.0 kept, on the bleed, as it was. Past that, it keeps a placement where the graphic, read along its own turned sides, covers the bleed with its round ends. The bleed reaches `(w/2 − r)|dx| + (l/2 − r)|dy| + r` along a direction, so along each side the middle may be at most half that side less that reach. A placement that does neither goes to the nearer of the covering place nearest it and the middle's old hold; where the two are as near, the hold, as 1.10.0 kept it. A graphic too small to cover the deck one way keeps the old hold. A kept middle is written whole and at most seven digits, as `Placement::PATTERN` reads it.
+- The rule reads a placement as covering within 1.5 µm. That is more than a middle written whole moves by rounding (at most 0.71 µm), so a kept placement is kept again as it is and leaves no edge bare. It is never a whole number, so a float's error never decides a placement on whole micrometres.
+- `PlacedArt::check()` keeps its 1.9.0 signature and calls the rule, so the state route, the proof, the order's line, the print file and the 3D board all draw the one placement.
+- **The blank-edge warning.** `Covering::bare()` names each edge of the bleed with a point the graphic doesn't reach: nose, tail, left rail, right rail. A rail's bare part reaches its ends' rounds, which are named with it. `Words\BareWords` says "Your graphic leaves %s blank. Fill to edges covers the whole deck.", each edge in that sentence's own context (D-2702). It is drawn under the safe area's line and announced with the resolution, as `ArtWords::safe()` is. It doesn't stop an order, as a bare edge prints as the shop prints white. Fit to deck, which fits the whole picture, leaves edges bare by design, and the line says so.
+- The test is a real pointer press, move and release of the tall fixture turned a quarter and filled. Its middle was dragged to 211,455 µm on the 8.0 in deck, past the 104,775 the old hold allowed, and the server keeps it. Red on the old hold: `Expected: "211455,0,806450,90"`, `Received: "104775,0,806450,90"`.
+
+**Status:** Accepted.
+
+### D-3182 · The floor is a print setting of its own, the soft band's third box is its own key, and the advice names Smaller and Fit to deck · 2026-12-14
+
+**Context.** #323 and D-3171: the owner's bands are 200 DPI and up sharp, from 100 to 199 ordered once the shopper confirms it may print a little soft, and under 100 refused, the floor a shop setting at most the sharp line, and the advice naming the editor's own controls, never a larger image. `PrintBand`, `PlacedArt`, `OrderRefusal`, `GraphicCheckout`, `PrintSettings` and `GraphicLineKeys` shipped in 1.10.0, so none takes a new constant or static method (D-1351), and an existing method takes only an optional trailing argument.
+
+**Decision.**
+
+- `PrintBand::SHARP` is 200 and `PrintBand::SOFT`, the floor's default, 100. `PrintBand::of()`, `PlacedArt::check()` and `OrderRefusal::of()` each take the new input as a last argument whose default is what 1.10.0 did with the new lines: the floor at 100, and the third box ticked. A floor past the sharp line reads as it, so the soft band is then empty.
+- **The floor** is `graphic_least_dpi` in `cbuild_settings`, with the other print settings in `PrintSettings::WHOLE`: a whole number from 50 to 200, 100 left out or stored wrong. Its key and least are on a new class, `Domain\Graphic\PrintFloor`. The least is 50, half the default, so a shop that wants to take softer graphics still has a floor; the owner's brief sets the most, the sharp line, and not the least, so this is the lane's call, and a shop can raise it. It sits in the printing card under the print file's resolution, labelled "Least resolution to order", as the two are different numbers. `ArtPlacing` reads it through the printing settings it already holds, so the state route, the placement route, the proof and the cart judge one band. Staff's review box still reads the default; #348 changes that line in wave 2.
+- **The third box** is `cbuild[soft]` on the plain form and `soft` in the Store API's `cbuild`, its key on a new class, `Support\GraphicSoftKey`. It is drawn only in the soft band, `view.proof.soft`, hidden and disabled otherwise, so it is neither sent nor required for a sharp graphic, with the script or without it. The server reads it only in the soft band and refuses without it as without the other two, `cbuild_graphic_unconfirmed`, so the refusal says "tick each box". A form from another site is read with all three unticked, as SEC-9 has it (D-2838). The box's words say what it confirms: "I have seen that this image may print a little soft, and I want it printed as it is."
+- **The words** say the band first, then the figure: "It will print sharp: 309 DPI at print size." The soft and low lines name Smaller and Fit to deck, the two controls that raise the figure, and the cart's refusal does the same. No advice buttons beside the line: the builder's script has 368 bytes left, and the controls are a line above.
+- The print file stays at the shop's `graphic_print_dpi`, 300 unless it sets another.
+
+**Status:** Accepted.
+
+### D-3183 · The copy past the bleed is drawn at 45 %, the art that stands out on the page standing out by 3:1 faint and from the full art · 2026-12-14
+
+**Context.** #324. The editor draws the part of the shopper's graphic past the bleed at 30 % (`.cbuild-graphic__outside`), so they see what the cut takes off. WCAG 1.4.11 asks 3:1 of what the shopper must see. The copy is the shopper's own art, so its tone is theirs; what the stylesheet sets is how faint it is over the page.
+
+**Decision.**
+
+- The browser test works the copy's tone out from the stylesheet's opacity and the page's own background, on Twenty Twenty-Five, Storefront and Kadence, each light, dark and in the demo's near-black scheme. On each, the art that stands out on the page (white on a dark one, black on a light one) must stand out faint by 3:1 or better, and be told from the full art beside it by 3:1 or better, so the copy still reads as faint.
+- Measured at 30 %, every theme failed the first: 2.11:1 on the light themes, 2.61 to 2.71:1 on the dark ones. Each light page holds black art only 2.1:1 faint, so the issue was not the dark theme's alone.
+- At 45 % the figures are 3.35:1 on the light pages and 4.37 to 4.51:1 on the dark ones, and 3.73 to 6.27:1 from the full art. 50 %, measured the same way, gives the light pages 3.98:1 but leaves the dark ones 3.22 to 3.69:1 from the full art. 45 % has the larger least margin of the two, 3.35:1 against 3.22:1.
+- Art the same tone as the page, black on a dark one, shows no more faint than it does full. That is the art against the page, not the copy; the cut line and the bleed's guides mark the edge on any art (D-2413).
+
+**Status:** Accepted.
+
+### D-3200 · The 3D view says when it is still, and a press waits for the builder's own word that its answer is drawn (TEST-2) · 2026-12-14
+
+**Context.** The 1.10.0 release audit's TEST-2, a should-fix (#325). `still()` in `3d.spec.ts`, and its copy in `3d-visual.spec.ts`, read the view's frame count twice, 600 ms apart, and took two equal counts as still. A texture or the room's light that arrived later than that was read as still and the picture taken without it. `settled()` read `aria-busy`, which a watch sets, and which the navigator sets only once an answer has been awaited 300 ms (`navigate.ts`, `SLOW`): straight after a press, or for any answer quicker than 300 ms, it read "false" before the answer had begun.
+
+**Decision.**
+
+- **The stage's probe says `still`**, which a browser test alone turns on (`data-cbuild-probe`): the first frame drawn, the room's light on or failed, every texture asked for arrived or refused (`waiting()`, moved from AR's export to `materials.ts` so the stage and the export share it), and no frame or look owed (`Frames.idle`). A closed view is still. `lighting()` gains `lit()`.
+- **`tests/e2e/support/probe.ts`** holds `probing()`, `probe()`, `frames()` and `still()` for `3d.spec.ts`, `3d-visual.spec.ts` and `ar.spec.ts`; `still()` waits on the probe's word, within the 20 s the frame count's wait had.
+- **`answerDrawn( page, press )`** in `support/state.ts` arms a count of `cbuild:rendered`, the builder's public event once a view is drawn (#143, D-376), presses, and waits for it for as long as the test runs, as `stateAnswered()` waits for the route. `3d.spec.ts`'s `next()` and `onward()`, and its part change, wait on it; its `settled()` is gone. `visual.spec.ts`'s own copy uses it.
+- **Nothing in the builder's own script changes**: the probe is in the 3D chunk, whose budget has room (161,518 B of 204,800 B gzipped); `view.js` stays at 14,985 B.
+
+**Tests.** Vitest: nine cases in `three-stage.test.ts`, "the probe's still", each red without the probe's fields (10 failed, the probe's equality case among them). Browser, a red run: the texture of "a texture on another host is drawn where the host allows it" held 5 s by its route, with the frame-count `still()`, chromium-desktop `--repeat-each=3`: 3 failed, "the graphic, drawn" (`expect( b ).toBeGreaterThan( r + 60 )`); with the probe's `still()`, 3 passed. Break: the probe's still with the textures left out, 2 of 2 failed, "the graphic, drawn". `3d.spec.ts` and `ar.spec.ts` whole on chromium-desktop: 75 passed, 11 skipped.
+
+**Status:** Accepted.
+
+### D-3201 · TEST-3's nine fixed waits each wait for the moment they stood for · 2026-12-14
+
+**Context.** The 1.10.0 audit's TEST-3 (#326) left nine waits that D-3007 could not replace without a signal: `builder.spec.ts`'s busy reads after a pick (the Quality bar's pick test and the keyboard-only build) and its two 4.5 s waits for a page whose script never comes, `shelf.spec.ts`'s 3.5 s and 2 s waits after a width's late answer, `3d.spec.ts`'s 300 ms for the canvas to leave the screen, `ar.spec.ts`'s 1 s before the requests without AR are counted, and `focus.spec.ts`'s poll of the ring's width.
+
+**Decision.** Each waits on what the page says:
+
+- after a pick, the answer drawn (`answerDrawn()`, D-3200), where `aria-busy` read at once said nothing;
+- a page whose script never comes: the stylesheet's own timer, its `cbuild-unclip` and `cbuild-submit-back` animations finished (`lifted()`), which needs no script;
+- `shelf.spec.ts`: the row's frame recorder's own end, then `painted( page, from, 600 )` (D-3007);
+- `3d.spec.ts`: the probe's `seen`, the intersection observer's last word, which is what a frame asked for waits on (`Frames.heard`, `onScreen()`);
+- `ar.spec.ts`: the view still by its probe (D-3200), by which time every request it makes is made;
+- `focus.spec.ts`: the ring's element matching `:focus-visible`, then the width read once, as nothing moves on its way (#309).
+
+The builder's own script gains nothing: every signal was already there, or is the 3D chunk's probe.
+
+**Tests.** The changed tests on chromium-desktop (96 and 13 passed, 12 skipped) and webkit-phone; the keyboard walk and the pick test also through the lane's load. A red run for the busy read: `aria-busy` turns true only once an answer has been awaited 300 ms (`navigate.ts`'s `SLOW`), so with the lane's answers at about 100 ms it never turned true at all, and the wait after a pick passed before the answer had begun.
+
+**Status:** Accepted.
+
+### D-3202 · One tab() for the browser tests, Option-Tab in WebKit · 2026-12-14
+
+**Context.** #333, from the tests-e2e handback of 1.10.0 (D-3090). Eight specs wrote out `'webkit' === browserName ? 'Alt+Tab' : 'Tab'` for themselves; `name-key-health.spec.ts` had not, and walked focus out of the page in WebKit.
+
+**Decision.** `tests/e2e/support/keys.ts` gives `tab( page, back )` and `tabKey( page, back )`: Option-Tab where the page's browser is WebKit (D-408), Shift with it to move back. `3d`, `builder` (five places), `focus`, `guide`, `name-key-health` and `proof` use it. A plain Tab between text fields, which every engine reaches, is left as it is.
+
+**Tests.** The six specs on chromium-desktop and webkit-phone.
+
+**Status:** Accepted.
+
+### D-3203 · A `flaky` label on every open flake, and the flake sorter names it · 2026-12-14
+
+**Context.** The 1.10.0 audit's TEST-5 (#327): open flakes had no label to find them by, and the sorter's report said "load" or "real" with nothing about whether the test already had an issue, which CLAUDE.md asks for the same day.
+
+**Decision.**
+
+- **The label** `flaky` ("A test that fails and passes on the same code; fixed or quarantined with this issue (D-3203)") is on every open issue of a test that fails and passes on the same code: at the time of writing #93, #277, #317, #319, #334 and #340. An order dependency (#318) and a failure under one setup every time (#322) are not flakes: each fails every time it is run that way.
+- **`tools/sort-failures.sh`** gives each row a column, "Flaky issue": the open issues labelled `flaky` whose title or body names the test's title, its PHPUnit method, or its file and line on a word boundary (`builder.spec.ts:20` is not `:2049`); "none: open one labelled flaky" where none does; and "unknown: GitHub not asked" where `gh` can't answer. `CBUILD_SORT_ISSUES` gives the self-test its issues.
+
+**Tests.** `tools/sort-failures-selftest.sh`, six new cases, each red against the sorter before (FAILED: "a row names the flaky issue that holds its file and line", "…its spec's title", "a line that only starts like the test's is not it…", "the header names the issue's column", "JUnit: a row names the flaky issue that holds its method", "where GitHub can't be asked, each row says so").
+
+**Status:** Accepted.
+
+### D-3204 · The pick-timing test waits for each answer drawn before the next pick (#334) · 2026-12-14
+
+**Context.** #334: "paints a pick within 100 ms on a CPU slowed four times" read 104 ms with two lanes running. The loop picked a wheel, then read `aria-busy` as "false" and picked the next. `aria-busy` turns true only once an answer has been waited for 300 ms (D-3200), so the read passed at once, and the last pick's answer could draw inside the next pick's interaction, which Event Timing then counted as that pick's paint.
+
+**Decision.** Each pick waits for its answer drawn (`answerDrawn()`, D-3200) before the next pick. The 100 ms, its scale on shared runners (D-2489), and the four-times CPU stay as they are.
+
+**Tests.** Red, chromium-desktop `--repeat-each=15` with ten busy processes on the machine, the event timings and the drawn answers recorded: 2 failed, at 104 ms and 136 ms. The 136 ms interaction had an answer drawn inside it (at 1,575 ms, inside 1,492 to 1,628 ms). With the fix, under the same load: 15 passed, no answer drawn inside any interaction, the slowest pick 88 ms. The 104 ms failure was the first pick, with no answer near it: that is the machine's load on the pick itself, which a local run doesn't scale (D-2489 scales only on shared runners). It is left to the owner (see the lane's handback), not scaled here.
+
+**Status:** Accepted.
+
+### D-3206 · Two WebKit phone tests wait for the pick's answer drawn before Next (#319) · 2026-12-14
+
+**Context.** #319: on webkit-phone in CI, "draws no ring on the heading it moves focus to after a press, on a block theme" and the Privacy walk each pressed Next straight after a deck's pick, and the step did not move. Both traces (runs 49041260087 and 49004294358) show the same order: the pick's request; its answer in, and the address replaced with it; Next's click performed inside the same 100 ms; then only the request asked ahead for Trucks (D-355), and no move. So the press came to nothing, with the answer landing inside Playwright's click. Locally the press always went down before the answer (eight held delays from 0 to 200 ms, webkit-phone: each press sent its form and aborted the pick's request), and the answer moved Next by nothing once the pick had moved it at the press (the bar 610 to 534 px at the pick, 534 after the answer and a second later). So a press that lands off Next because Next moved between Playwright's last stable read and the press could not be reproduced here, and #251's recovery holds a press that went down on Next.
+
+**Decision.** Neither test is about a press across an answer, which #251's own test holds with its frames held. Each waits for the pick's answer drawn (`answerDrawn()`, D-3200) before Next, and the Privacy walk presses its width first, so the wait is the pick's. The note on `settled()` says which tests wait and why.
+
+**Tests.** Both tests, webkit-phone `--repeat-each=20`: 40 passed. No local red run: the failure came from CI's timing alone (see above).
+
+**Status:** Accepted.
+
+### D-3207 · The motion tests wait for their recorder's own end, not a 5 s poll (#277) · 2026-12-14
+
+**Context.** #277: "under reduced motion each moment in the table is a fade of 150 ms or less" failed under machine load and passed alone. Reproduced on lane 3, chromium-desktop and chromium-phone, `--repeat-each=3` with ten busy processes on the machine: 1 of 36 failed, `seen()` at `builder.spec.ts`, "Timeout 5000ms exceeded while waiting on the predicate". The motion tests' recorder (`watch()`) watches for 1.5 s, then until the page has been still for half a second, and stops by 8 s at most, as a slow runner once crossed a step over after a fixed 1.5 s (CI run 45356034288). `seen()` polled for its end with `expect.poll`'s 5 s, from after the press and the busy wait: under load the page stayed busy past it, and the test gave up on a recorder still running, as designed. Nothing the test holds failed.
+
+**Decision.** `seen()` waits for the recorder's own end with `waitForFunction()` and no limit of its own, as the recorder ends itself by 8 s. No duration, no limit of a moment, and no test's timeout changes.
+
+**Tests.** A deliberate break: the builder held busy for 5.8 s after the press, so the recorder runs past 5 s: with the 5 s poll, 1 failed ("Timeout 5000ms exceeded while waiting on the predicate"); with the wait for the recorder's end, 1 passed. The four "fade of 150 ms or less" tests, chromium-desktop and chromium-phone, five times each under the same load: 59 of 60 passed, and none timed out in `seen()`. The one failure was another wait, `ride()`'s for the width's answer (`.cbuild[data-folded]` still there after 5 s), which the route took that long to answer with ten busy processes on ten cores: the machine's load, not this test's wait.
+
+**Status:** Accepted.
+
+### D-3220 · css-what is held at 8.1 by an npm override, and svgo reads it as before · 2026-12-14
+
+**Context.** D-3174: Dependabot alert 17, css-what before 8.1.0, reached in development only through `@wordpress/scripts` 37.2.0, `@svgr/webpack` 8.1.0, `@svgr/plugin-svgo` 8.1.0, `svgo` 3.3.5 and `css-select` 5.2.2, at 6.2.2. css-what 8 is an ES module alone (`"type": "module"`, one `exports` entry), where svgo 3.3.5 and css-select 5.2.2 load it with `require()`.
+
+**Decision.** `package.json`'s `overrides` pins `css-what` to `^8.1.0`; `npm ls css-what` shows 8.1.0 under both svgo and css-select, deduped. Node 24 (the pinned runtime, v24.22.2 here) loads an ES module through `require()`, so svgo runs on it. The plugin's build holds no SVG for svgo to read, so svgo was run on its own: an SVG whose `<style>` holds `.a > rect:not(.b), g[data-x="1"] circle:first-child` through `optimize()` with `preset-default` and `multipass` gave the same output, byte for byte, on 6.2.2 (the base checkout) and 8.1.0, the first rule matched and inlined on the rect, the second kept. `npm run build` (the one warning, postcss-calc's, as before), `npm run budget` (every line as before: the stylesheet 9,982 B, the script 14,985 B) and `npm run check` (Vitest 1,871 of 1,871) pass. The alert is met; nothing is dismissed.
+
+**Not chosen.** Dismissing the alert as code not used: svgo runs on 8.1.0, so D-3174's fallback is not needed.
+
+**Status:** Accepted.
+
+### D-3221 · The two sizes are registered not to inherit, and the graphic editor is given them where its room reads them · 2026-12-14
+
+**Context.** D-3173 (#338): `--cbuild-bar-size` and `--cbuild-stage-size` registered with `inherits: false`, and what reads them below the root changed to read them where they are set. Below the root only the graphic editor's `--cbuild-graphic-room` read them (`_graphic.scss`); the scroll padding reads them on `:root` (`_bar.scss`, `_focus.scss`).
+
+**Decision.** `_bar.scss` registers both with `@property` as a `<length>`, `inherits: false`, `initial-value: 0px`. `clearance.ts`'s one writer, `keepSize()`, writes each on the page's root and on `.cbuild-graphic__editor`, which the server renders once and the store binds only its `hidden` on, so the write is kept; the editor's room keeps its formula and its public default. A write now restyles the root and the editor, not the page.
+
+**Not chosen.** `--cbuild-graphic-room` worked out on `:root`: inherited, it would restyle the whole page again at each write. Each of the editor's ancestors set to `inherit` the two through a `:has()` rule: a selector matched against every element, and its chain is the theme's. The script writing the room itself on the editor: it would change the property's public default, which a theme may read.
+
+**Measured.** chromium-phone, the speed gate, six runs a side on lane 1 (load 4.6 to 9.0 on the base, 5.3 to 11.5 with the change, two other lanes running). The deck's trace: in the frame after the pick, the base restyled 257 elements in 25.2 and 26.2 ms (runs 2 and 4); with the change, 2 elements in 1.2 ms. The width press: median 78 ms (74 to 87) on the base, 71.5 (69 to 77) with it; the pick 44.5 (37 to 56) against 43 (40 to 48). The gate's interactions are measured before the frame after, so the restyle moved out of the next press's way, not out of this one's number.
+
+**Tests.** Red on the base build, builder.spec.ts "The bar's and the stage's sizes (#338) are kept on the page's root and the graphic editor, and inherited by nothing under them" (chromium-phone): the body read `121px` and `287px`, expected `0px`. store.test.ts "keeps both sizes on the graphic editor too, which reads them for its room": "once the script runs: expected [ '', '' ] to deeply equal [ '80px', '80px' ]". Break: the registration with `clearance.ts` as before, graphic-editor.spec.ts "keeps a turned graphic inside the deck, the deck beside its controls on one screen ..." on chromium-phone: "the deck and its first controls, together: Expected <= 450.36, Received 573.56". Budget: the stylesheet 9,982 to 10,026 B of 10,240; the script 14,985 to 15,011 B of 15,360.
+
+**Status:** Accepted.
+
+### D-3222 · The width press's cost is the fold's own work; nothing in the script is cut for it · 2026-12-14
+
+**Context.** #337, the press-cost handback's flag 3: after D-3170 the speed gate's deck moment is set by the width's press before the pick (median 96, worst 144, against 200).
+
+**Decision.** Measured, not changed. Chromium traces of the gate on chromium-phone (CPU slowed four times), base and with D-3221, and one with the script built unminified to name its functions: the press's task is about 21 to 28 ms, of which the builder's own script is about 9.6 ms (the submit's `formActions.submit` with `folding()`, `steady()` and the route's `go()` about 5 to 6 ms, the microtasks the Interactivity API renders in about 2, `reveal()`, `releaseEarly()` and the press-keeping handlers under 1 each), the fold's restyle of 62 elements 5 to 7 ms with its layout 1 ms, a jQuery delegated click handler of the page's (not the plugin's) about 3 ms, and Playwright's own hit-target listener about 1 ms. The frame after runs `steady()`'s `hold()` with the summary's focus, 4.4 to 5 ms with a restyle of 7 elements. The empty stretch of 33 to 53 ms that follows the press's task is the throttling's own spin (the task's thread time is busy, its samples all "(program)", no event inside it), so it grows with the work, not with any one step. No step of the builder's own is worth a change to the fold's behaviour: the fold is what the shopper sees at the press (D-356), and its restyle is of what changes. Measured in D-3221: median 71.5 ms, worst 77, with the change; 78 and 87 on the base.
+
+**Not chosen.** Splitting the gate's deck moment into a width moment and a pick moment: each interaction is already held to 200 ms, and the trace says which press set the number.
+
+**Status:** Accepted.
+
+### D-3223 · A manual CI run of every job leaves the passed-code marker · 2026-12-14
+
+**Context.** #342: a full set started by hand (`-f job=browsers -f form=full` and `-f job=integration`) left no passed-code marker (D-188, D-1082), so a pull request marked ready with only Markdown on top ran the whole set again on code that had passed. On 1.10.0 that cost about an hour (runs 49225533625 and 49225537191 green on facf67f2; the ready run on 69229966 ran the set again).
+
+**Decision.** `ci.yml`'s manual run offers `job=all`: every job runs, as a ready pull request's full run would, its legs, groups and parts whole. The marker's choice moves from the scope step's script to `tools/ci-pick.sh`, which the self-test reads: a run leaves it where it is full, runs every browser project and ran its legs, on a push, a pull request, or a manual run of every job with no `part` and in its full form. A manual run of one job, or of every job with `form=draft`, leaves none; `job=all` with a `part` fails. The marker's hash is unchanged (`tools/ci-code-hash.sh`, the code alone, as `paths-ignore` reads it), and `tools/ci-code-passed.sh` still takes a marker only from a ci.yml run that ended in success, so a hand-started run of every job counts once every job has passed. The secrets scan stays out of a manual run, as D-1082 has it: every later run on the code runs it, marker or not. The joined-parts form the issue offers (`browsers` and `integration` each leaving a part) is not chosen: two runs' conclusions would have to be read together, and a missed job (`static`, `js`, `mutation`, `suite`) would pass unseen.
+
+**Tests.** `tools/ci-pick-selftest.sh`: the marker from a pull request's full run, a push that runs everything and a manual run of every job; none from a manual run of one job, a draft's form, fewer browser projects, or a run that skipped the legs; `job=all` with a part fails; every job and its dependent jobs run on `job=all`; and ci.yml uploads by the pick step's answer. Red on the old workflow and script: 12 cases failed, among them "FAILED: a manual run of every job, whole and in full, leaves it" and "FAILED: and ci.yml uploads the marker by what this script says". Break: `ci-pick.sh` leaving the marker on any manual run, "FAILED: a manual run of one job leaves none". actionlint 1.7.12 and zizmor pass (`tools/workflow-lint.sh`), ShellCheck 0.11.0 clean, `tools/landing-selftest.sh` holds. Not run on GitHub: the first `gh workflow run ci.yml --ref <branch> -f job=all` proves it live.
+
+**Status:** Accepted.
+
+### D-3224 · PrintMemory asks an unturned graphic's lower figure, said in the nine-byte pixels the room counts · 2026-12-14
+
+**Context.** D-3177 has `PrintMemory` ask by the turn: the lower figure where the graphic is not turned, the turned figure where it is, held by a benchmark. The job compares the pixels `PrintMemory::pixels()` gives with `GdRoom::room()`, which counts the memory free at `GdMemory::BYTES_PER_PIXEL`, nine bytes a pixel, and `megabytes()` says the same pixels at nine bytes for the note.
+
+**Decision.** `pixels()` keeps its signature and unit. Where the turn is a whole number of turns (0 or 360), it gives D-3061's measured bound in bytes, the original and the sheet at five bytes a pixel or the sheet and the PNG writer's three more, whichever is more, divided by nine and rounded up; so the room's check and the note both read the lower figure with no new member. A turned graphic asks as before: the original, the placed copy, the turned box and the sheet at nine bytes each. The five and three are `PrintMemory`'s private constants, the figures `GraphicPrintBenchmarkTest` already held the rise to. For the benchmark's 30-megapixel photo on the 8.5 by 32.5 in deck it asks 267 MB at 300 DPI and 788 MB at 600 DPI, where it asked 693 MB and 1,998 MB; a 256 MB shop is still refused at both.
+
+**Tests.** `PrintMemoryTest`: an unturned graphic (none and a full turn) needs the original and the sheet, or the sheet and the writer's rows, each side of the `max`; the benchmark's files ask 267 MB and 788 MB. Red on the old code: "Failed asserting that 58795625 is identical to 25439237", "Failed asserting that 591 is identical to 267". Break: five bytes as four, "Failed asserting that 213 is identical to 267". `GraphicPrintBenchmarkTest` now holds the ask to the images GD holds, rounded up, and the rise inside it: on lane 1 on 14 December at a load of 5 to 7, the 300 DPI file rose 240.9 MB of the 267 asked in 3,137 ms, the 600 DPI file 768.1 MB of the 788 asked in 9,328 ms.
+
+**Status:** Accepted.
+
+### D-3225 · The shop manager's capability is asked in one place, Support\StaffCapability · 2026-12-14
+
+**Context.** The 1.10.0 audit's ALL-G-7: `current_user_can( 'manage_woocommerce' )` was written in nine places beside `Admin\Capability::held()`, which the Adapter, Install and Support layers may not reach (deptrac), and `Health\NameKeyAction` restated `Admin\PostedAction`'s capability and nonce checks.
+
+**Decision.** `Support\StaffCapability::held()` (@since 1.11.0) asks it, written out once, as Plugin Check reads the capability a call names (D-2346); every layer may reach Support. `Admin\Capability::held()` asks it, and the abilities, the state route, the builder page, the ticket page, the graphic owners' adapter, the inline migrations' rule and `NameKeyAction` ask it in place of the literal. The two places that hand WordPress the capability's name rather than ask it, the menu's `add_submenu_page()` and the private post types' capabilities, keep it written out for the same reason. `NameKeyAction` keeps its own nonce check: it is an `admin-post.php` action with no `cbuild_action` field, and its refusal sends the shop back to Site Health in its own words, where `PostedAction`'s `check_admin_referer()` would die with WordPress's generic message; what it restated, the capability, it now asks of the one place.
+
+**Tests.** `StaffCapabilityTest`: no file of `src/` or `templates/` but `StaffCapability` asks the capability by name. Red: the nine files listed. Break: the literal written back in `WooGraphicOwners::isStaff()`, "+ 0 => 'src/Adapter/WooGraphicOwners.php'". `PostedActionTest`'s list of the Admin files that name it is `BuilderHooks.php` alone now.
+
+**Status:** Accepted.
+
+### D-3226 · Site Health's verdicts are each a class of their own, and SiteHealth registers them · 2026-12-14
+
+**Context.** The 1.10.0 audit's ALL-G-3 (should-fix): `Health\SiteHealth` was the registrar of the plugin's Site Health tests, its REST routes and its Info section, and held the five tests' verdicts in the shop's words besides, 494 lines.
+
+**Decision.** Split to cohesion, one job a class (D-1458): `IndexVerdict`, `JobsVerdict`, `NetworkVerdict`, `PicturesVerdict` (with the parts it names) and `CatalogueVerdict` each say one test's result, and `CheckLink` gives the link to the Catalogue check four of them share; all `@since 1.11.0`. `SiteHealth` keeps its constants, its `with…()` copies, `register()`, `routes()`, `tests()` and `info()`, and its public `index()`, `jobs()`, `network()`, `pictures()` and `catalogue()`, which Site Health, the routes and the tests call, each now asking its verdict; so nothing registered or answered changes, and a request begun on 1.10.0 that holds its `SiteHealth` reaches only what that class has. 333 lines are left in it.
+
+**Tests.** The suites that read the tests, unchanged: `SiteHealthTest` (23), `GraphicsUsedTest`, `GripRenditionsTest`, `GraphicNamesTest` and `StateRouteTest`, 132 in all, pass. `CountsInWordsTest` reads each count in words from the verdict's file now. Break: the pictures' good verdict given `TEST_INDEX`'s ID, two of `SiteHealthTest` fail ("Failed asserting that two arrays are identical", "Failed asserting that two strings are identical").
+
+**Status:** Accepted.
+
+### D-3227 · The purge's page reads its orders once: what ended is said from what held() read · 2026-12-14
+
+**Context.** The 1.10.0 audit's PERF-7: `GraphicPurge` asks `GraphicOrders::held()` for a page's orders and then `EndedOrders::of()`, whose `WooGraphicOrders::ended()` asked WooCommerce for the same orders again; and the purge's benchmark held no orders, so neither read was measured.
+
+**Decision.** No port changes (D-1351 holds the shipped interfaces as they are). `WooGraphicOrders` keeps the orders its last `held()` asked for and the `WC_Order`s it found; an `ended()` for orders that were all among them answers from those, by `OrderEnd::is()` on each one's status and its modified date, as its own query would (`held()` reads every status and the bin's, a superset of the ended ones), and reads WooCommerce only for an order `held()` was not asked. Each `ended()` lets the kept orders go, so nothing is held past the page or answered stale later in the request.
+
+**Tests.** `GraphicReleaseTest::test_the_orders_a_page_holds_are_read_once_for_both_questions`: an open, a cancelled and a binned order; after `held()`, `ended()` makes no query, says what a fresh adapter's `ended()` says, the cancelled order alone, and an order `held()` wasn't asked is read. Red: "what ended is read from the orders just read. Failed asserting that 1 is identical to 0." Break: the kept orders not filtered by status, "and says what a read of its own says. Failed asserting that two arrays are equal." `GraphicPurgeBenchmarkTest::test_a_page_of_graphics_held_by_orders_reads_its_orders_once`, new: 200 graphics each held by an order, half cancelled; the orders are asked by `held()` alone. Red: "+ 1 => 'ended'". On lane 1 at a load of 9 to 11: 31 to 33 ms, 18 queries where it made 20.
+
+**Status:** Accepted.
+
+### D-3228 · A build's state reads its slots' kept parts in one query, inside work done together · 2026-12-14
+
+**Context.** The 1.10.0 audit's PERF-6: `BuildState::candidates()` asked `Kits::offered()` slot by slot, and `WooKitOffers` read each slot's kept parts from the parts table with a query of its own, seven for a kit whose seven slots find parts.
+
+**Decision.** No port changes (D-1351). `BuildState::candidates()` runs its slots inside `Kits::together()`, which `WooKits` has had since 1.8.0. Inside it, the first `offered()` for a kit reads every stored slot of that kit: each slot's finds as before, then the kept parts of them all in one `KeptPartFacts::fresh()`, so one parts-table read, and each slot's parts from it by `WooSlotParts::of()`, which chooses by the slot's own finds. A slot whose sources are not the stored ones, as a draft's, is read alone as before. The reading together is `Adapter\KitSlotOffers` (@since 1.11.0), so it is mutated apart from the kit's reading through WooCommerce (`WooKitOffers::kitNow()`, in Infection's global ignore with `PartsTableTest` named). What is read together is held for the work's length and let go with `drop()`, as the held slots are, so a part that moves inside is still seen.
+
+**Tests.** `PartsTableTest::test_a_builds_state_reads_its_slots_kept_parts_in_one_query`: a kit whose seven slots each find parts; a build's state reads the parts table once and offers what it did. Red: "the slots' kept parts are read once. Failed asserting that 7 is identical to 1." Break: no slot taken as the stored one, "Failed asserting that 8 is identical to 1." The parts and state suites (218 integration tests) pass. `StateRouteBenchmarkTest` on lane 1, 14 December: 38 queries cold and 14 warm at most where it asked 44 and 20; its times are the machine's load's (the cold p95 over its 80 ms with and without this change, 81.7 ms before it at a load of 7 to 11, and 68.0 ms with it at a load of 5 to 11).
+
+**Status:** Accepted.
+
+### D-3240 · The update keeps a graphic's file under the name the old release wrote, its token's or its stem's · 2026-12-14
+
+**Context.** 1.11.0's first update run from 1.10.0, on CI (run 49260382755): "upgrade: the graphic was not recorded on 1.10.0: graphic:not written by its token". `tools/upgrade/seed.php` recorded a graphic on the old release and looked for its file under the token's name, as 1.9.0 wrote it (D-2700). From 1.10.0 a file is written under its stem, the token keyed by the site's name key (D-2807), so the seed's check, not the release, was wrong.
+
+**Decision.** The seed reports the name the old release wrote the file under (`graphic:<token> <name>`), and the read after the update holds that name: found by it, no copy under another name, served, and gone with the record when the retention runs. A 1.9.0 file keeps its token's name and a 1.10.0 file its stem's, and no update renames either.
+
+**Status:** Accepted.
+
+### D-3241 · PHPCS runs with 512 MB, since its cache outgrew PHP's default · 2026-12-14
+
+**Context.** On the landing tree with lane C's work, `composer lint` died in `PHP_CodeSniffer\Util\Cache::save()` with "Allowed memory size of 134217728 bytes exhausted" whenever `tmp/cache/phpcs.json` (10.7 MB) was there to read: a cold run passed and every warm run failed. CI starts cold, so only the lanes, the landing tree and the pre-commit hook met it.
+
+**Decision.** `phpcs.xml` sets `memory_limit` to 512M through its `<ini>` element, which PHPCS applies to its own run; the rules and what they find are unchanged. Plugin Check doesn't read `phpcs.xml` and is unaffected.
+
+**Status:** Accepted.
+
+### D-3250 · The deck's order line keeps the days its graphic adds, for a plugin that dates the order after checkout · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F1 (#344). Orders 5297 and 5298 on the demo, placed on 14 December with a graphic on the deck, said "Arrives Wed, Dec 16" on the order-received page, whose "What happens next" is Creative Checkout's. 1.10.0 gives `graphic_lead_days` to `cbuild_arrival_estimate` and `cbuild_delivery_line`, which date a build before it is ordered (D-2904); once the order is placed nothing the builder keeps on it says the days, so a plugin dating the order can't add them.
+
+**Decision.**
+
+- **The key.** The deck's order line that keeps `_cbuild_graphic_line` keeps `_cbuild_graphic_lead_days` too: the shop's `graphic_lead_days` as the checkout reads it when the line is made (`woocommerce_checkout_create_order_line_item`, `Order\GraphicLineLead`), a whole number from 0, 0 kept where the shop's decks add none, so a reader adds nothing. WooCommerce reads a number back as a numeric string, so HOOKS.md says to read it with `(int)`. A later change of the setting leaves an order's days as they were: they are the days the shopper was promised.
+- **A key of its own**, on a new class (`Support\DeckLineKeys`), not a field of `_cbuild_graphic_line`: a reader takes one scalar, and `GraphicLineKeys` is 1.10.0's, which a request that began on 1.10.0 still holds (D-1351). `GraphicOrderHooks` takes `GraphicLead` through `withLead()`, which only this release's container calls (D-208).
+- **Not changed.** The order's own words, the deck's line and the emails, still read the shop's setting as it is when the order is read (D-2510); only a reader after checkout needs the promise kept. Creative Checkout reads the key in its own repository: the issue text is in lane D's handback.
+- **Documented** in HOOKS.md (the key, how to read it, and an order placed before 1.11.0 that has none), PRIVACY.md (nothing about a person), `Options::orderItemKeys()` and the API snapshot.
+
+**Tests.** `GraphicCheckoutTest::test_the_decks_order_line_keeps_the_days_its_graphic_adds_as_promised_at_checkout`: 21 on the deck's line alone, 0 for a shop that adds none, and the first order's 21 kept after the setting changed; the key list of `test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it` gains it. Red before: "the shop's days at checkout, 21 unless it sets another. Failed asserting that '' is identical to 21." Break: the days written as 0, the same test red at the first assertion ("Failed asserting that two strings are identical").
+
+**Status:** Accepted.
+
+### D-3251 · Every refusal puts the blank deck back in stock, reversing D-2206's "never restocking" · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F2 (#345). On the demo, variation 5273 ("Blank deck, your own graphic", 8.25″) went from 10 to 8 over two test orders and stayed at 8 after a refusal with its refund recorded, and the deck's card said "8 in stock". `WooLineRefunds` passed `'restock_items' => false`, after D-2206's "never restocking the blank deck", a lane's call flagged to Zach that gives no reason. Nothing in the box, the notice or the notes said the blank stays out of stock.
+
+**Decision.**
+
+- **Restocked at every refusal.** Nothing prints before approval (D-2206), so a refused deck is still a blank on the shelf. Each refusal kept puts back what the order took for the deck's line: through a gateway that refunds, a refusal the shop pays back by hand, and one on an order not paid whose stock was taken on hold. A refusal not taken (no reason, decided before, a refund WooCommerce didn't make) puts nothing back.
+- **WooCommerce's own restock.** `Adapter\WooLineStock` calls `wc_restock_refunded_items()` (includes/wc-order-functions.php:828 in WooCommerce 11.3.1) with the line's `_reduced_stock`, as the order screen's refund with "Restock refunded items" ticked does: the product's stock raised, WooCommerce's note "Item #N stock increased from 9 to 10." for staff, and `_reduced_stock` lowered to 0, so taking the line off the order later (the unpaid order's note says to) adds none back (`wc_maybe_adjust_line_item_product_stock()`, includes/admin/wc-admin-functions.php:232). The spec's "the plugin never writes stock" holds: WooCommerce writes it, per line.
+- **One path, not the refund's flag.** The restock runs after the refusal is kept, apart from the refund, because a refusal paid back by hand records no refund at the refusal from 1.11.0 (D-3176) and one on an order not paid records none at all. The refund keeps `restock_items` false.
+- **Wiring.** `GraphicApproval::withStock()`, called only by this release's container (D-208): an approval an earlier release's container built restocks nothing, as 1.10.0's did. `Port\LineStock` is new.
+- **Why D-2206 is reversed.** It gave no reason, and the shop's count was then one short with every refusal, with nothing saying so. The reason to keep a blank out of stock would be a deck already printed, which approval alone allows, and an approved line is never refused (each line is decided once).
+
+**Tests.** `GraphicReviewTest::test_every_refusal_puts_the_blank_deck_back_in_stock`: the three cases, the stock from 9 back to 10, WooCommerce's note, `_reduced_stock` 0, and once. Red: "a gateway that refunds: the blank is back on the shelf. Failed asserting that 9 is identical to 10." (GraphicReviewTest.php:457). Unit: `GraphicApprovalTest::test_each_refusal_kept_puts_the_blank_deck_back_and_one_not_taken_nothing`. Break: the restock call left out of `GraphicApproval::refused()`, the same red in both.
+
+**Status:** Accepted. Reverses D-2206's restock clause; the rest of D-2206 stands.
+
+### D-3252 · A refusal the gateway can't refund records no refund until staff mark it paid back · 2026-12-14
+
+**Context.** #330 and #331, with the owner's answer (D-3176). From 1.10.0 a refusal on an order whose payment method can't send refunds (a cheque, a bank transfer) recorded WooCommerce's refund at once, "recorded but not sent" (D-2826). WooCommerce then showed the deck as refunded and emailed the shopper "Your order has been partially refunded" while no money had moved, and nothing let staff say when it had.
+
+**Decision.**
+
+- **No refund at the refusal.** `GraphicApproval::refused()` sends the refund only where the gateway can; by hand, it records none and notes for staff: "The deck isn't refunded yet, as the payment method can't send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund." The review keeps `refunded` and `by_hand` true, as 1.10.0's did, so every reader of a review is unchanged. Where the gateway refunds, nothing changes.
+- **Mark as paid back.** The box offers the press while a refusal is owed by hand and unmarked (`Domain\Graphic\PaidBack::owed`). It posts through the review's own handler, with `StaffSeesGraphic::may` (`edit_shop_orders` on that order), the line's own nonce and the line's ID, as Approve and Refuse do. `Service\GraphicPayBack::mark()` holds the line (`ReviewLocks`), checks it is owed, records WooCommerce's refund for what is left of the line and its tax (`Adapter\LineRefund`, moved out of `WooLineRefunds` so both refunds are made the one way), never sent through the gateway and not restocked (the refusal restocked it, D-3251), then keeps the mark and notes it. WooCommerce's refund row and its email now follow the money. A refund WooCommerce won't record is noted with what it said and leaves the line owed.
+- **The mark.** `_cbuild_graphic_paid_back` on the deck's line (`Support\DeckLineKeys::PAID_BACK`), `{by, at}`: who and when. The box and the assembly ticket read "Refused. Paid back on" with the date (`Words\PaidBackWords`, `Order\PaidBackLine`, the shop's date format), and the shopper's deck line says the deck is refunded.
+- **A refund made another way.** Staff who use WooCommerce's own Refund on the order screen, or the REST API, have paid it back too: on `woocommerce_order_refunded` (includes/wc-order-functions.php:763 in WooCommerce 11.3.1) a refund that leaves nothing of an owed line marks it, so the box stops asking. It runs in `GraphicOrderHooks` through `withPayBack()`, not a hookable of its own, so the boot's ceiling holds (D-2498).
+- **New classes for new behaviour**, as the previous-release checks need: `PaidBack`, `PayBackRefusal`, `Port\PaidBackLines`, `Adapter\WooPaidBackLines`, `Adapter\LineRefund`, `Service\GraphicPayBack`, `Order\PaidBackLine`, `Words\PaidBackWords`; `GraphicReviewActions::withPayBack()` and `GraphicOrderHooks::withPayBack()` are called only from this release's container (D-208). `ReviewWords::state()`, `workshop()` and `ProofWords::ordered()` gain trailing defaulted parameters.
+- **Documented** in HOOKS.md (the key), PRIVACY.md (a staff ID and a time), SECURITY.md's v1.11.0 A01 line, the spec's Approval paragraph and the API snapshot.
+
+**Tests.** `GraphicReviewTest`: `test_a_refusal_the_gateway_cannot_refund_records_no_refund_until_marked_then_tells_the_shopper_why` (no refund, one email, the box offers the mark), `test_marking_a_refusal_paid_back_records_its_refund_then_and_the_box_says_when` (the refund of 80, not sent, WooCommerce's email, the mark, "Paid back on", once), `test_the_mark_needs_staff_the_lines_own_nonce_and_a_deck_owed_by_hand`, `test_a_refund_of_the_deck_made_on_the_order_screen_marks_it_paid_back`, and the deck's line and tax refunded the same both ways; `GraphicBuildShownTest`'s by-hand case reads "Paid back on" in the box and on the ticket. Unit: `PaidBackTest`, `GraphicPayBackTest`, `PaidBackWordsTest`, `GraphicApprovalTest`'s by-hand case. Red before: "no refund recorded while nothing has moved. Failed asserting that two arrays are identical." Break: the refund sent at a refusal by hand again, the same red.
+
+**Status:** Accepted. Supersedes D-2826's "recorded but not sent" for a refusal from 1.11.0; a 1.10.0 refusal by hand, whose refund was recorded then, is offered the mark too, and the press records nothing more, as nothing of the line is left to refund (`LineRefund::make`), and keeps the day staff say it was paid.
+
+### D-3253 · The graphic's emails name the deck once and say the days once · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F9 (#351). The approved email opened "Your own graphic on Blank deck, your own graphic - 8.25″ is approved and goes to print.", the refused one "The shop can't print your own graphic on Blank deck, your own graphic - 8.25″, …": the deck's name reads badly inside a sentence, and the order's details below name it again. The approved email then said the 21 days three times: its own "It adds 21 days to your order's lead time.", the deck's line, and the sentence after the order's details (D-2817).
+
+**Decision.**
+
+- **The deck named once.** The emails' lines come from a new class, `Words\GraphicEmailLines`: "The shop approved your graphic, and your deck goes to print." and "The shop can't print your graphic, and has refunded the deck." (or "will pay you back for the deck", or "Nothing was taken for the deck, so there is nothing to refund."), each with the reason. The deck is named in the order's details below. The order's notes for staff keep the deck's name, since a note stands alone on the order screen.
+- **The days said once, on the deck's line**, which every email of the order shows ("Your own graphic adds 21 days, for the shop to check it and print the deck."). The approved email drops its own line, and `CustomerOrderHooks::notes()` no longer adds the days after the assembly time under the order's details.
+- **1.10.0's members kept.** `GraphicEmailWords::lead()`, `GraphicLineSaid::leads()` and `GraphicEmailHooks::$terms` are read by nothing of this release and kept `@api` for a request that began on 1.10.0 (D-208); they go in 2.0.0.
+
+**Tests.** `GraphicReviewTest`'s approval and by-hand refusal: the new lines, the deck's name once and "21 days" once in the email. `GraphicBuildShownTest::test_the_emails_say_the_days_the_graphic_adds_once_on_the_decks_line`, in the HTML and plain-text emails. Unit: `GraphicEmailLinesTest`. Red before: the email body did not contain "The shop approved your graphic, and your deck goes to print.", and the on-hold email did not contain "Assembly time: Two business days An assembled board comes back as parts.". Break: the days passed to the notes again, the same red.
+
+**Status:** Accepted. D-2817's sentence after the assembly time is withdrawn from the emails.
+
+### D-3254 · The refusal email says the rest of the order goes ahead, and how to get a deck · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F3 (#346, should-fix). A shopper who ordered a complete board read only that the deck won't be printed. D-2206 keeps the rest of the build as sold, and the shop refunds more by hand if it chooses, but nothing told the shopper whether the trucks, wheels and grip still ship, or how to get a deck.
+
+**Decision.**
+
+- **Two lines after the refusal's**, above the order's details (`GraphicEmailLines::next()`): "The rest of your order goes ahead as ordered." where the order holds more than the deck, and "To get a deck, reply to this email to choose one of the shop's decks, or upload another graphic in the builder and order the deck again." A deck ordered alone gets the second only.
+- **Reply, not a link.** WooCommerce sends the email from the shop's own address, so a reply reaches the shop, which can swap a stock deck onto the order; a new graphic is a new order of the deck, as the builder takes one only before checkout.
+- **No setting yet.** The review suggests a setting for a shop that cancels the whole build on a refusal. The plugin never cancels the rest (D-2206), so the line says what it does; a shop that wants other words needs an owner call (flagged in lane D's handback).
+
+**Tests.** `GraphicReviewTest::test_the_refusal_email_says_the_rest_of_the_order_goes_ahead_and_how_to_get_a_deck` (a whole order: both lines, above the details), and the by-hand refusal of a deck alone (the deck line, no rest). Unit: `GraphicEmailLinesTest::test_the_refused_email_says_what_comes_next`. Red before: the email did not contain "The rest of your order goes ahead as ordered.". Break: the rest never said, the same red.
+
+**Status:** Accepted.
+
+### D-3255 · Approve for print stays on an order not paid, with a warning first, and the email says printing waits for payment · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review (#349). Order 5297, on hold and unpaid, offered Approve for print as the primary button beside "Refuse; nothing to refund, as the order isn't paid". Pressing it made the print file and told the shopper the deck "goes to print". A one-off deck printed for an order never paid can't be sold to anyone else.
+
+**Decision.**
+
+- **Still offered.** A shop may print before payment, for a customer it trusts or an order paid offline, so the plugin doesn't refuse it.
+- **Warned first.** On an order not paid, the box shows a warning before the button, "This order isn't paid yet. A deck printed for an order that is never paid can't be sold to anyone else.", in WooCommerce's inline warning notice, and the button reads "Approve for print; the order isn't paid yet", as the refusal button says how it pays back (D-3161). Paid is what the refusal reads (`GraphicApproval::payBack()`), asked once for both buttons.
+- **The shopper told printing waits.** The approved email reads "The shop approved your graphic. Your deck goes to print once your payment is received." where WooCommerce says the order isn't paid (`WC_Order::is_paid()`), and the email's line of D-3253 where it is.
+- **Words on a new class** (`Words\UnpaidWords`), as `ReviewWords` is 1.10.0's (D-1351).
+
+**Tests.** `GraphicReviewTest::test_approving_an_order_not_paid_warns_staff_first_and_tells_the_shopper_printing_waits_for_payment`: a paid order's plain button and no warning; an unpaid one's warning before the button, the button's words, approval still taken, and the email's line. Unit: `UnpaidWordsTest`. Red before: the box did not contain the warning. Break: the email taking every order as paid: red at its line.
+
+**Status:** Accepted.
+
+### D-3256 · The staff box gives the print resolution once approved, what it would be while waiting, and none once refused · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review (#348). The Your own graphic box said "Printed at 309 DPI at its placed size." while the graphic waited and after a refusal, which read as if the deck had been printed.
+
+**Decision.** Approved: "Prints at 309 DPI at its placed size." Waiting: "Would print at 309 DPI at its placed size, once approved.", labelled as what it would be. Refused: no resolution, as nothing prints; the Open the original link stays, so staff can still look at what was refused. The review's own state words lead the box, as before.
+
+**Tests.** `GraphicReviewTest::test_the_box_gives_the_print_resolution_once_approved_what_it_would_be_while_waiting_and_none_refused`. Red before: the box did not contain "Would print at 300 DPI at its placed size, once approved.". Break: the resolution said for every state not approved: "refused: no resolution. Failed asserting that 1 is identical to 0.".
+
+**Status:** Accepted.
+
+### D-3257 · The deck's note in the cart sits in a span with a class of the builder's own, for Creative Checkout to style · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review (#352). In Creative Checkout's order summary the deck's "Your own graphic:" label stood as a column three words high beside five lines of its note. The Cart and Checkout blocks class an item-data row by its label's words (`wc-block-components-product-details__your-own-graphic`), which change with the language, so neither a theme nor Checkout had a steady hook to style it by.
+
+**Decision.**
+
+- **The note's display** is `<span class="cbuild-graphic-note">…</span>`, the note escaped, its `value` the plain words as before. The classic cart prints `display` through `wp_kses_post()`, and the Store API's `item_data[].display` keeps a span with its class for the blocks' product details, so one class reaches both.
+- **The label stays the builder's words.** A shorter label would say less; the line's layout is the stylesheet's, so the fix in Creative Checkout is a style on the row holding the span (`li:has(> .cbuild-graphic-note)` or the span itself). The builder's own styles add none: a classic cart already shows the note on full lines.
+- **A class of its own** on a new class, `Support\GraphicNoteClass::NOTE`, as `ThemeClasses` is 1.10.0's (D-1351); `ThemeClasses::all()` lists it, so the API snapshot and HOOKS.md's class table hold it, and `OptionsTest`'s check that every promised class is printed reads it.
+- **Creative Checkout** styles it in its own repository; the issue text is in lane D's handback.
+
+**Tests.** `GraphicCheckoutTest::test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed`: the span in the classic cart's item data and in the Store API's `item_data[].display`. Red before: "the classic cart. Failed asserting that '`<dl class="variation">`…' contains '`<span class="cbuild-graphic-note">`Printed once the shop approves it.'". Break: the display left out, the same red.
+
+**Status:** Accepted.
+
+### D-3270 · One box on the Build tab puts every feature of a kit on the shop's defaults, and the settings screen says why a kit isn't on them · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, #347 (should-fix). D-2495 and D-2542 kept every kit set up before 1.10.0 on its own value for each of the twelve switches, on purpose, so no shop's builder changed on the update. On the demo that left the Kit features card reaching no kit, with no line saying so, and putting a kit on the shop's defaults took twelve lists on its Build tab.
+
+**Decision.** D-2495 and D-2542 stand: the update still writes each switch as the kit's own. The Build tab's Layout card gains one box, **Use the shop's defaults** (`cbuild_kit[settings][follow_shop]`), first in a group of its own, Kit features, with no script. It reads ticked while all twelve switches follow the shop. Ticked on a save, `Admin\BuildTab\FollowShop` (@since 1.11.0) sends every switch as Shop default before the kit's settings are drafted, whatever each list sends; unticked, the lists decide, as before. Nothing of the box is stored: the kit's `shop_switches` is what it reads. In the admin kit each of the twelve lists, in the Layout and 3D view cards, has `visibleWhen` `follow_shop` false, so it gives way to the box while it is ticked, and comes back on Shop default once the save has made it so. The Kit features card now says it sets the default for each feature a kit's Build tab sets to Shop default, and that a kit set up before these defaults keeps its own and is listed under the cards; the list's line names the box and the one-list way. A per-kit action on the settings screen, which the issue offered, is not built: the box does the same where the kit is edited, without a second form on the settings screen, and the list links to it. A class of its own, as `Layout`, `Switches` and `ShopChoice` gain no member (D-1351).
+
+**Tests.** `BuildTabFormTest::test_one_box_in_the_layout_card_puts_every_feature_on_the_shops_defaults` (first written as a class of its own, `KitFollowsShopTest`, folded in to share the tab's helpers): a kit as the update left it, two features off; the box is in the Layout card before the first feature, unticked, each list hidden while it is ticked, and drawn with no script; a save with it ticked and the lists at the kit's own values writes all twelve on `shop_switches` at the shop's values, the box not stored, and draws it ticked; a save without it puts one back as the kit's own and unticks it; a value other than `1` is not a tick. Red: "the Layout card has the box. Failed asserting that an array has the key 'follow_shop'." `SettingsPageTest::test_the_settings_screen_says_why_a_kit_is_not_on_the_defaults_and_where_to_put_it_on_them`, red: the card's old words. Break: `Save::save()` without `FollowShop::sent()`, "all twelve follow the shop. Failed asserting that two arrays are identical." `BuildTabFormTest`'s two `visibleWhen` assertions for the Trick buttons and See it at real size now name `follow_shop` too. Browser: `build-tab.spec.ts`, "Use the shop's defaults puts every feature on them in one save", with axe while ticked.
+
+**Status:** Accepted.
+
+### D-3271 · A second file chosen while one uploads is refused in plain words · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, #350. D-2254 sends one file at a time: a second press of Upload while one was on its way sent nothing. Since 1.10.0 a file uploads as it is chosen (D-2749), so the second press is a second file chosen, and it went unsent and unsaid. The issue offered three ways: cancel the first, send the second after, or disable the field while one is on its way.
+
+**Decision.** The second file is refused in words, "One image is uploading. Choose another once it is placed.", in the editor's refusal line (an alert), and not sent; the first is placed as before and its placement takes the line down. Cancelling the first would throw away an upload the shopper waited for and leave its file on the server until the purge, and sending the second after it would place two graphics in turn with one of them unseen. A disabled file field loses focus and its name to a screen reader mid-upload, and a field that cannot be chosen says nothing of why. The words are the view's (`view.graphic.busy`, from `Words\UploadBusyWords`, @since 1.11.0), as every word the builder's script says; the view is private (D-2883). The editor's chunk grows 38 B compressed with #354's check (2,291 of 5,120 B); the builder's script is 15,017 B of 15,360 B, 10 B more, its chunk's name.
+
+**Tests.** Vitest, `graphic-editor.test.ts`, "refuses a second file chosen while one is on its way, in plain words, and places the first". Red: "and is said: expected '' to be 'One image is uploading. Choose anothe…'". `BuilderShelfTest::test_the_editor_gives_its_marked_address_and_its_fallback_words_on_the_deck_step_alone` holds the three new view keys on the deck step and empty off it; red, the view without them: "Failed asserting that two arrays are identical", the words, 26214400 and the refusal expected. Browser: `graphic-editor.spec.ts`, "a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped", the first upload held by a route until the second is chosen.
+
+**Status:** Accepted.
+
+### D-3272 · The editor compares a file with the shop's byte limit before it sends it · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, #354: a 28.9 MB PNG was sent whole, about 2.5 s on a fast connection and far longer on a phone's data, and then refused 413 with "This file is over 25 MB. Save a smaller copy and upload that." The editor's lead already names the limit.
+
+**Decision.** The state route's private `view.graphic` gains `most`, the shop's byte limit (`graphic_max_mb` as `UploadLimits::$bytes` reads it, 0 off the deck step), and `over`, the route's own refusal for it (`GraphicWords::refused( UploadRefusal::Bytes )`), so the words are the server's once. The script compares `File.size` with `most` before it sends anything and says `over` at once; a file at the limit is sent. The server's check is unchanged: the browser never decides. A view without `most`, from a request begun before the update, compares with nothing and sends as before.
+
+**Tests.** Vitest, "refuses a file over the shop's limit before sending it, in the server's words": one byte over, nothing sent and `over` said; at the limit, sent. Red: "expected "vi.fn()" to not be called at all, but actually been called 1 times". Break: the size test taken out of `upload()`, the same line. The view's keys as D-3271. Browser: as D-3271, a 25 MB and 1 B file, no request sent, the alert in English or French.
+
+**Status:** Accepted.
+
+### D-3273 · An order's email carries the graphic as its own type, PNG or JPEG, made as the mail is sent · 2026-12-14
+
+**Context.** #336, from the 1.10.0 release audit's walkthrough: the order emails' inline graphic (`cid:`, D-2816) is the display copy as kept, WebP wherever the image editor writes it (D-2297), and Outlook for Windows desktop shows no WebP. Lane D changes the emails' words in the same wave, so this touches the attachment alone.
+
+**Decision.** `Order\GraphicMail::attach()` carries a WebP display copy as the graphic's own type, PNG or JPEG (the type the upload was saved as, so a PNG's transparency is kept and a photo stays a JPEG), made through a new port, `Port\MailImages` (@since 1.11.0), by `Adapter\WpMailImages`: `wp_get_image_editor()` on the display copy, no more than `MailImages::SIDE`, 600 px, on its longest side (twice the largest box an email draws, 300 CSS px), saved through `EditorSave` at the display copy's quality to a file of its own in `get_temp_dir()`, read through `WP_Filesystem_Direct` (`LocalDisk`) and deleted at once, the bytes given to PHPMailer's `addStringEmbeddedImage()`. Nothing more of the shopper's art is kept, so the eraser, the purge and uninstall have nothing new to find. Where no copy can be made the WebP goes as before, and a copy kept as PNG or JPEG goes as it is. Made at send time, not at upload: no stored file, and no work for a graphic no email carries. `GraphicMail` takes the port as an optional third argument, so 1.10.0's wiring, which passes two, still builds it (`constructions.json`); it gains no constant or static method (D-1351).
+
+**Tests.** `GraphicMailPartTest::test_the_email_carries_the_graphic_in_its_own_type_where_its_display_copy_is_webp`: a PNG and a JPEG graphic, each with a 425 by 1600 WebP display copy; the part is inline, named by its `cid`, a string said to be the graphic's type, decoded as that type at 159 by 600, its name ending in the type's ending, and the folder and the temporary folder hold nothing new. Red: "the part is said to be the graphic's own type, not WebP. Failed asserting that two strings are identical", `image/webp` for `image/png`. Break: the copy always made as PNG, "and is one. Failed asserting that two strings are identical." `::test_a_display_copy_already_in_the_graphics_own_type_is_carried_as_it_is` holds the PNG copy's path as before. `GraphicBuildShownTest`'s three email tests pass unchanged.
+
+**Status:** Accepted.
+
+### D-3274 · The refusal reasons' setting shows the plugin's three it falls back to · 2026-12-14
+
+**Context.** #353, Cowork's 1.10.0 review: an empty "Reasons to refuse a graphic" keeps the plugin's three (D-2694), and any reason typed there takes the place of all three, but the field's note only paraphrased them, so a shop adding a fourth had to find their words on an order to keep them.
+
+**Decision.** A new class, `Admin\Settings\ReasonsShown` (@since 1.11.0; `PrintTermFields`, a 1.10.0 class, gains no member, D-1351), gives the field's note, which quotes the three in the screen's language through `ReviewWords::reasons()` on the default settings, joined as a list, and says a reason typed takes the place of all three; and the three one a line as the field's placeholder, in the admin kit's form (`Terms::field()` passes a term's `placeholder`) and in the no-script table (`Terms::rows()` and `templates/admin/settings-terms.php`). The placeholder shows only while the field is empty, which is exactly when the three apply; the note keeps them readable once the shop has typed its own.
+
+**Tests.** `PrintTermFieldsTest::test_the_reasons_show_the_plugins_three_that_an_empty_field_keeps` (red: "listed under the field, to copy. Failed asserting that 'One reason a line, …' contains …"; break: the placeholder not passed in `Terms::field()`, "and shown in the empty field, one a line. Failed asserting that null is identical to …"). `SettingsPageTest::test_the_printing_settings_are_drawn_saved_and_refused_on_their_fields` holds the no-script textarea's placeholder and that no other term has one.
+
+**Status:** Accepted.
+
+### D-3275 · The graphic editor is a grid at the builder's weight, so its held room is its height on Storefront too · 2026-12-14
+
+**Context.** #335, the 1.10.0 release audit's walk3, N5's residual: at 820 by 1180 on Storefront's graphic kit the footer rose 14 px as the deck's held answer landed. It was under the screen, so no layout shift counted it.
+
+**Cause, measured.** The room kept from the press (D-3100) is `.cbuild .cbuild-graphic--held[hidden]`, a grid. The drawn editor's grid was `:where(.cbuild-graphic)`, no weight, and Storefront's normalize rule `section { display: block }` outweighs it: there alone the drawn editor was a block, its gap gone and its pieces' margins collapsing (the upload form's 25.888 px under it), 255 px against the held room's 269. Kadence and Twenty Twenty-Five drew it as the grid, 248.875 and 246.047 px held and drawn. Holding the room as a block instead, the first thing tried, matched Storefront and broke the other two by 14 and 20 px, so the room was right and the editor wrong.
+
+**Decision.** The editor's `display: grid` moves to `.cbuild :where(.cbuild-graphic)`, one class of weight, over a theme's reset of a bare element; its gap and margin stay at no weight for a theme to restyle. The builder's `[hidden]` still outweighs it. Storefront's editor now has the gap between its pieces the other themes have had since 1.9.0. No visual baseline draws the editor.
+
+**Tests.** builder.spec.ts "a first deck’s answer a second late moves nothing on {theme}, the stage in view" now also holds the theme's footer, the last `footer` outside the builder, at its place in the page from a frame after the press to the drawn answer, as the layout shift can't under the screen. Red (chromium-desktop, -tablet and -phone): "the kit that offers a graphic's footer on storefront, from the press to the answer", 2029 expected and 2015 received at 820 by 1180 (1728 and 1714 on a desktop, 2241 and 2227 on a phone). The block room tried first: Kadence 1805 for 1819, Twenty Twenty-Five 1865 for 1885. Break: `holdStage()` holding nothing, "the kit with no graphic's footer on storefront, from the press to the answer" with its layout shift, 0.100. Green on the three Chromium widths for the three themes.
+
+**Status:** Accepted.
+
+### D-3276 · A JPEG kept at its own quality may be a few hundred bytes larger than the one sent · 2026-12-14
+
+**Context.** #332, walk2 in the 1.10.0 release audit: a JPEG at 85 is kept at 85 (D-3081) and came back 140 B larger than the upload. The owner asked for a fix only if it was small.
+
+**Decision.** Accepted and recorded, with no code. Saving a JPEG again decodes it and encodes it anew. Even at the source's quality the encoder writes its own headers, Huffman tables and segment markers (ImageMagick or libgd's, not the camera's), so the byte count moves by a little either way. D-3081 measured a 12 MP photo at 85 coming in 2,832 B smaller and a 30 MP one 56,666 B smaller, and walk2's was 140 B larger, about 0.01 % of a photo of a megabyte. Keeping the sent bytes would take a lossless path (no re-encode), which the plugin can't take: the save strips the file's metadata, its location among it (D-2100), and turns a profiled image to sRGB (D-2237). The byte cap holds the saved file whatever its size (D-2298), and `GraphicDisplayTest::test_a_jpeg_sent_at_80_is_saved_at_80_and_no_larger` already allows 2 %.
+
+**Status:** Accepted.
+
+### D-3277 · A visual shot waits for the fonts after the page is laid out at its full height, and again while a face loads · 2026-12-14
+
+**Context.** #317: Storefront dark's start shots at tablet and phone width differed in whole runs of `tools/visual.sh` (13,250 and 13,071 pixels, every word a shade off and every box in place), then passed alone. `still()` read `document.fonts.ready` once, after it grew the screen to the page's height. That promise holds the faces loading when it is read. A face the page first asks for at the next layout (Storefront loads Source Sans Pro at 300, 400, 600 and 700, each a face of its own, and a word lower on a page grown to its height can be the first to use one) is not among them, so on a loaded runner the shot could be taken with the fallback's metrics.
+
+**Decision.** `still()` reads the page's layout and lets two frames be drawn before it awaits `document.fonts.ready`, and does it again while `document.fonts.status` is still `loading`. A face the grown page needs has then been asked for before the wait. No timeout is raised and no baseline changes.
+
+**Tests.** A flake, with no red on demand: on a quiet lane every face Storefront dark's start uses was loaded at the first `ready` (probe, 14 December). The whole visual set, `bash tools/lane.sh 1 bash tools/visual.sh` on a freshly reset site, 38 of 38 passed with the change.
+
+**Status:** Accepted.
+
+### D-3278 · The integration tests' eleven minors from the 1.10.0 audit, ALL-P-1 to ALL-P-11 · 2026-12-14
+
+**Context.** #329: the 1.10.0 release audit left ALL-P's minors open (`docs/AUDIT-1.10.0.md`, dimension 9; the findings in the audit's ALL-P report). Each is a test that could pass with nothing checked, or leaves something behind.
+
+**Decision.**
+
+- **P-1.** `BuilderPageTest`'s markup check reads the render that lists the deck, and holds its name there, tags stripped and escaped (`Deck 8.0 &amp; co`). It read the first render, which lists no deck. Break: the earlier render's markup, "and is in this render, the one that lists the deck".
+- **P-2.** `CartAddTest`'s deck-price loop and `CartShowTest`'s blocks loop count the lines they check and assert one. Break: no line matched, "the kit's line was found … Failed asserting that 0 is identical to 1".
+- **P-3.** The Security (D-217) docblock moved onto `CompareBuildsTest::test_another_customers_builds_are_never_compared`.
+- **P-4.** `CompareBuildsTest`: three builds with the same picks, counted after one warm-up count, take exactly the queries two do (`assertSame`, where two more were allowed). The warm-up is there because the first count after a flush also pays for what the site makes again on its first read, the term counts' transient among them (D-3070): 44 against 39 without it. `OfferTest`: ten parts and thirty others, each from a cold cache, take the same queries, beside the existing bound of under 20.
+- **P-5.** `GripRenditionsTest`'s due time is bounded by the clock read before and after the update, with no tolerance, where a 5 s window read after it could fail on a loaded lane. The other `time()` calls the finding names are inputs to Action Scheduler, which stamps and compares with its own real clock, so a `FakeClock` cannot stand in for them and no window is involved.
+- **P-6.** A helper, `Tests\Support\InFrench` (`during()` and `listed()`), puts the switcher, the locale and the language list back in `finally`, where the tests' own French comes by a filter; `PluginFrench` stays for the plugin's catalogue. `OrderEmailTest`, `OrderTest` and `ShareCardTest` use it. `StateRouteTest`, whose three French tests leave the switch to the request, puts back the switcher it found in its tear-down.
+- **P-7.** `CliTest::test_reindex_reads_every_part_now_or_queues_it` no longer runs on real tables, as it makes and drops none; its writes roll back.
+- **P-8.** `InstallHooksTest`'s dropped specs table is put back in a `finally`, with the query filter and error suppression taken off, then asserted.
+- **P-9.** `LayerColumnTest` deletes the files it moved into an older month's folder in its tear-down.
+- **P-10.** `OrderEmailTest` makes the mailer again with `freshMailer()`.
+- **P-11.** `KitProductTest` names the kit's documents by `Options::kitDocuments()` (seven) where its words said four, and holds the keys read to them.
+
+**Found done at the tip.** ALL-M-15: both visual moments already wait through `drawn()` (D-2792). #322: both tests pass under Redis (`bash tools/lane.sh 1 bash tools/integration-object-cache.sh --filter 'LaneResetTest|SavedBuildsPageTest'`, 33 tests, 14 December), fixed by D-3070 in 1.10.0; the issue was left open.
+
+**Tests.** The fourteen classes touched, 254 tests, pass on lane 1.
+
+**Status:** Accepted.
+
+### D-3279 · The editor's ghost check reads the editor's own ghost, and fails where none is drawn · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's TEST-10: `graphic-editor.spec.ts`'s check that a turned graphic is cut at the deck's frame read `.cbuild-graphic__deck` and `.cbuild-graphic__outside` from the whole page, which the proof's copies also match, and never held that the ghost exists. Without one, its row was the page's top, where nothing is the deck, and the check passed.
+
+**Decision.** The check reads the deck and the ghost inside `#cbuild-graphic`, holds that the editor has one ghost, and answers "no deck or no ghost drawn" where either is missing or has no height, which the expected `[false, false]` refuses.
+
+**Tests.** "keeps a turned graphic inside the deck, …" on chromium-desktop. Break: the ghost hidden by the stylesheet, "the graphic drawn beside the deck", received "no deck or no ghost drawn"; before the change the same break passed. Green without it.
+
+**Status:** Accepted.
+
+### D-3280 · The import's running state is checked with the queue held · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's ALL-M-7: `import.spec.ts` checked the running import's page (no file field, the progress bar named by its sentence, axe on "an import, running") only when `Check again` was there, which held only when the queue had not yet run the job. On a fast site it never was checked, and an unnamed bar passed.
+
+**Decision.** A test fixture, `tests/e2e/mu-plugins/cbuild-e2e-hold-queue.php`, keeps Action Scheduler's runner from running in any web request (`action_scheduler_queue_runner_concurrent_batches` at 0 and `action_scheduler_allow_async_request_runner` false, both read in WooCommerce 11.3.1's Action Scheduler, `classes/abstracts/ActionScheduler_Abstract_QueueRunner.php`:298 and `classes/ActionScheduler_AsyncRequest_QueueRunner.php`:84) while the option `e2e_hold_queue_for_cbuild` is set; WP-CLI's run is left alone, so `finish()` still runs the job. The test sets the option before confirming, asserts the running state with no `if`, and deletes the option in a `finally`.
+
+**Tests.** "the sheet is downloaded, and a file is refused, shown, confirmed and written" on chromium-desktop. Break: the progress bar without its `aria-labelledby`, "getByRole('progressbar', { name: /rows? done\./ }) … element(s) not found". The break needed lane 1's web PHP reloaded (`apache2ctl -k graceful`) to be served: its opcache kept the template as it was before the edit.
+
+**Status:** Accepted.
+
+### D-3281 · Staff's refusal of a graphic is driven in a browser, by keyboard, with its notice's focus and axe · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's TEST-11: the order screen's refusal was held only by integration tests; no browser test chose a reason, sent it, or checked the notice's focus or the box's accessibility after it.
+
+**Decision.** proof.spec.ts gains "refuses the graphic with a reason by keyboard, its notice in focus, passing axe", beside the approval's test and on the same fixture order: the reason chosen in its select, the refusal sent with Enter from its button, the notice that comes back saying it was refused and holding focus, no refuse button left on the line, and axe on the box.
+
+**Tests.** Green on chromium-desktop. Break: the redirect without its `#cbuild-graphic-said` fragment (`GraphicReviewActions`), "expect(locator).toBeFocused() failed" at the notice.
+
+**Status:** Accepted.
+
+### D-3282 · A first deck's answer is checked on every engine by where the theme's footer stands · 2026-12-14
+
+**Context.** #329, the 1.10.0 audit's TEST-12: the layout tests run on Chromium alone, as only Chromium reports layout shift, so WebKit and Firefox had no check that an answer moves nothing.
+
+**Decision.** builder.spec.ts "a first deck's answer a second late moves nothing on {theme}, the stage in view" runs on every engine. The footer's place in the page, from a frame after the press to the drawn answer (D-3275), is read on each; the Layout Instability measure and `painted()`'s 600 ms stay Chromium's. Every engine waits for the drawn answer (`answerDrawn()`), and the others then for two frames, since Firefox on Kadence never settled `painted()`'s wait for a picture.
+
+**Not done.** The other layout-shift tests in builder.spec.ts and shelf.spec.ts still run on Chromium alone. Each measures a move inside the screen, which a sampled position would read only for the boxes a test names. They want a sampler of their own, which this lane did not write.
+
+**Tests.** Green on webkit-desktop, firefox-desktop, firefox-tablet and chromium-tablet, for the three themes. Break: the editor's grid back at no weight (D-3275 undone), "the kit that offers a graphic's footer on storefront, from the press to the answer", 1728 expected and 1714 received, on webkit-desktop and firefox-desktop.
+
+**Status:** Accepted.
+
+### D-3290 · Mark as paid back keeps its mark before WooCommerce records the refund, so the refund email says the deck is refunded · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 5. On a paid cheque order whose graphic was refused, Mark as paid back recorded WooCommerce's refund, and WooCommerce's "Your order has been partially refunded" email showed the deck's line as "The shop can't print it, and will pay you back for the deck." beside "Refund: -$60.00". `wc_create_refund()` sends that email while it records the refund (`woocommerce_order_partially_refunded`, includes/wc-order-functions.php:735 in WooCommerce 11.3.1), and `Service\GraphicPayBack` kept the mark only after, so the line read no mark. D-3252 says the shopper's deck line says the deck is refunded once marked.
+
+**Decision.** The mark is kept first, then the refund recorded. Where WooCommerce records none, the mark is taken back (`Port\PaidBackLines::forget()`, new in 1.11.0 as the port is), the failure is noted for staff as before, and the line is owed again. A refund made another way while the mark is held (`woocommerce_order_refunded` during the record) finds the line marked and marks nothing more. Nothing public changes.
+
+**Tests.** `GraphicReviewTest::test_marking_a_refusal_paid_back_records_its_refund_then_and_the_box_says_when` reads the refund email's deck line. Red before: "the refund email's deck line. Failed asserting that '…' contains "The shop can't print it, and has refunded the deck."" (the body held "will pay you back for the deck"). Unit: `GraphicPayBackTest` records whether the line held its mark when the refund was recorded; red before: "marked before the refund is recorded. Failed asserting that two arrays are identical." `ReviewAdaptersTest::test_a_lines_paid_back_mark_is_kept_and_taken_back`. Break: the mark left on where WooCommerce records no refund: "the mark kept for the refund is taken back. Failed asserting that an instance of class …PaidBack is null."
+
+**Status:** Accepted.
+
+### D-3291 · An approved deck's line on an order not paid goes to print once the payment is received, and an approved line's days are the print's · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defects 6 and 14. On an on-hold cheque order, the approval email's lead said "Your deck goes to print once your payment is received." (D-3255) while the deck's line, in the same email and on My account, said "The shop approved it, and it goes to print." And once approved, the line still said the days were "for the shop to check it and print the deck", when the check is done.
+
+**Decision.**
+
+- `ProofWords::ordered()` takes the order's being paid as a last argument, true unless given, as D-3182 allows a 1.10.0 method. An approved deck on an order not paid reads "The shop approved it. It goes to print once your payment is received."; paid, as before. `Order\GraphicLineSaid` asks the line's order, `WC_Order::is_paid()`, as the approval email does, so the line changes to "goes to print" once WooCommerce takes the payment.
+- The approved line's days read "Your own graphic adds 21 days, for the shop to print the deck." Waiting, the line, the cart and the proof keep "for the shop to check it and print the deck".
+- The words are on a new class, `Words\ApprovedWords`, as `ProofWords` is 1.10.0's (D-1351).
+- Not changed: staff's own order note, "Your own graphic on … is approved and goes to print.", which staff read under the warning they pressed through (D-3255).
+
+**Tests.** `ProofWordsTest::test_an_approved_deck_on_an_order_not_paid_goes_to_print_once_paid`, `GraphicBuildShownTest::test_the_orders_deck_line_says_where_the_graphic_stands_once_staff_decide` (on hold, then processing), and `GraphicReviewTest`'s approval cases, in the email. Red before: the unit test, "Failed asserting that two strings are identical."; the approval email's, run after the commit with the old wording put back in `ApprovedWords` (it was not run before), "Failed asserting that '<!DOCTYPE html>…' contains "Your own graphic adds 21 days, for the shop to print the deck."" (GraphicReviewTest.php:191, `test_approval_is_kept_queues_the_print_file_tells_the_shopper_and_is_announced`). Break: the line taking every order as paid: "Failed asserting that 'Your own graphic: The shop approved it, and it goes to print. …' contains "Your own graphic: The shop approved it. It goes to print once your payment is received. …"" (GraphicBuildShownTest.php:267), and `GraphicReviewTest.php:372`.
+
+**Status:** Accepted.
+
+### D-3292 · The notice after a refusal paid back by hand says only what was done, and the box's line says what to do · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 13. After Refuse on a paid cheque order the notice read "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back. The shopper is emailed why.", and the box's line beneath it, its state, said the same sentence again.
+
+**Decision.** The box's line keeps the sentence, as it stays after the notice goes and on every later visit. The notice says what the press did: "Refused. The shopper is emailed why.", or "Refused." where the shop sends no refusal email (D-2695). The notice still takes focus and is announced, and the line is the next thing read.
+
+**Tests.** `GraphicReviewTest::test_a_refusal_the_gateway_cannot_refund_records_no_refund_until_marked_then_tells_the_shopper_why` counts the sentence in the box with the notice; `test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent` the notice without the email. Red before: "Failed asserting that '…' contains "Refused. The shopper is emailed why.<"" (GraphicReviewTest.php:230). Break: the sentence put back in the notice: "the refusal said once. Failed asserting that 2 is identical to 1." (GraphicReviewTest.php:231).
+
+**Status:** Accepted.
+
+### D-3293 · Staff's box says the shopper confirmed a graphic under 200 DPI may print a little soft · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 12. Order 186's graphic, at 126 DPI, was ordered with the soft band's third box ticked (D-3182), but the Your own graphic box said only "Would print at 126 DPI at its placed size, once approved." Staff deciding it did not see that the shopper took a soft print knowingly.
+
+**Decision.** Under the sharp line, 200 DPI, the box's resolution line goes on: "The shopper confirmed it may print a little soft, and wants it printed as it is.", waiting and approved; refused, the box gives no resolution (D-3256) and so no confirmation. The line's kept resolution says it: from 1.11.0 the cart takes a graphic under the sharp line only with the box ticked, and refuses one under the floor, so no key is added. A deck ordered on 1.10.0 at 150 to 199 DPI was warned of but not asked the box; only the demo holds such orders (no outside shop runs the plugin), and it is said the same.
+
+**Tests.** `GraphicReviewTest::test_the_box_says_the_shopper_confirmed_a_graphic_that_may_print_a_little_soft`: 300 and 200 DPI say nothing, 199 and 126 say it waiting, 126 approved. Red before: "199 DPI. Failed asserting that false is identical to true." (GraphicReviewTest.php:367). Break: the band read to 200 inclusive: "200 DPI. Failed asserting that true is identical to false.".
+
+**Status:** Accepted.
+
+### D-3294 · A refused deck's Build box and assembly ticket say the deck waits for the shopper's choice · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 15. Order 186's ticket said "Refused. Paid back on December 14, 2026." and then listed the deck and "Lay the grip tape on the deck…", with no word on which deck the build goes on. The refusal email asks the shopper to choose one of the shop's decks or to order another graphic (D-3254), and the rest of the build stays sold (D-2206).
+
+**Decision.** A refused deck's line in the Build box and on the ticket (`ReviewWords::workshop()`) ends "The deck waits for the shopper to choose one of the shop's decks or order another graphic.", whether the deck was refunded, is owed by hand, paid back, or was never paid. The steps stay as they are: they hold for whichever deck the shopper chooses, and the line says to wait for it. No new member: the sentence is said inside the 1.10.0 method.
+
+**Tests.** `ReviewWordsTest::test_the_workshop_is_told_the_deck_is_custom_printed_and_where_its_review_stands`, each refused case; `GraphicBuildShownTest::test_a_refusal_the_shop_pays_back_by_hand_is_said_so_wherever_the_deck_is_named`, in the Build box and on the ticket. Red before: "Failed asserting that two strings are identical." (ReviewWordsTest.php:180). Break: the sentence said only where the deck was refunded: the same, at ReviewWordsTest.php:182, the unpaid case.
+
+**Status:** Accepted.
+
+### D-3295 · Mark as paid back needs staff to tick that they have paid the shopper back · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 16. Mark as paid back recorded WooCommerce's refund, noted it and emailed the shopper "partially refunded" on one press. A mis-press says money moved that hasn't. WooCommerce's own Refund asks first ("Are you sure you wish to process this refund? This action cannot be undone.", a `window.confirm()` in its order screen's script). The walkthrough named it an owner call, as Approve and Refuse ask nothing either; the brief for the lane asks for the confirmation.
+
+**Decision.**
+
+- Beside the press, a box staff tick: "I have paid the shopper back for this deck.", named by its label, `required`, and tied to the press's form by `form` (D-2208), so the browser sends no mark without it, with no script, as the box works with none. It is the box's form of WooCommerce's confirm: it asks what the press records, not "are you sure".
+- The server reads it too: a mark sent without `paid` = 1 records nothing and says "Tick the box to say you have paid the shopper back, then press Mark as paid back." (`PayBackRefusal::Unconfirmed`, `cbuild_graphic_payback_unconfirmed`, both new in 1.11.0). Approve and Refuse are unchanged: neither records money, and a refusal says before the press how it pays back (D-3161).
+- The label is `Words\PaidBackWords::confirm()`, new on a 1.11.0 class. SPEC's Approval paragraph and SECURITY.md's v1.11.0 A01 line say it.
+
+**Tests.** `GraphicReviewTest::test_the_mark_asks_staff_to_confirm_they_have_paid_the_shopper_back`: the box before the press, labelled and required; a press without it records no refund and sends no email, and the line stays owed; ticked, the mark is taken. `PaidBackWordsTest`, `PaidBackTest`. Red before: "Failed asserting that '<div class="cbuild-review-graphics">…' contains "<input type="checkbox" id="cbuild-review-graphic-…-paid" …"" (GraphicReviewTest.php:285). Break: the server reading every mark as confirmed: "Failed asserting that '…cbuild_graphic_said=paid_back…' contains "cbuild_graphic_said=cbuild_graphic_payback_unconfirmed"." (GraphicReviewTest.php:290).
+
+**Status:** Accepted. Owner flag: the walkthrough called it an owner call; built on the lane's brief.
+
+### D-3296 · A whole number past its range is sent as typed and refused on its field, not brought within it unsaid · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 11. On the settings tab, "Least resolution to order" typed as 250 read 200 once the field was left, and the save said only "Your settings have been saved."; 20 was saved as 50. The lane's brief asked that the clamp be said, as the other clamped settings say it. None does: walked on lane 3, Print resolution typed as 700 was saved as 600 the same way, unsaid, as is every whole number the admin kit draws. `@wordpress/components`' `NumberControl`, which DataForm 22's integer control draws, brings a value within its `min` and `max` on Enter and on blur (`number-control/index.tsx:179`), and the kit passed it the server's limits (D-571 recorded the clamp as found; D-2259 kept it). The server refuses a number past its range with its own words ("Type a whole number from 50 to 200."), and the form with no script shows it on the field.
+
+**Decision.** The kit gives DataForm no least or most for a number (`rulesOf()` in `assets/src/admin/form/describe.ts`), as it gives none for a text field: what is typed is posted, the server refuses it on its field, the summary names it and the refused field's card opens, as every other refusal (D-608). Nothing is saved, all or nothing as before. The field's help keeps the range ("From 50 to 200 DPI."). Each whole number's own server reader refuses past its range already (`TypedWhole::within()` for the printing card; the other cards' readers, as `SettingsPageTest` holds), so no setting the kit drew changes what it stores; a number is no longer changed without the shop seeing. It holds for every screen the kit draws, as all clamped the same way. `docs/ADMIN-KIT.md` says it.
+
+**Tests.** `settings.spec.ts`, "a whole number past its range is refused on its field, not brought within it unsaid": 250 kept as typed when left, refused on save with "Type a whole number from 50 to 200.", nothing stored, then 120 saved. `admin-form-describe.test.ts`: a number's rules keep `required` and leave out `min` and `max`. Red before: "kept as typed. Expected: "250" Received: "200"" (settings.spec.ts:230, chromium-desktop). The settings, admin kit and Build tab specs pass on chromium-desktop (33). Break: `min` and `max` given back to DataForm: the unit test red ("AssertionError: expected { required: true, min: +0, max: 30 } to strictly equal { required: true }").
+
+**Status:** Accepted. Replaces D-571's "a number field clamps to its limits" and D-2259's reason to keep DataForm's clamp. Owner flag: the brief's "as the other clamped settings do" found none that do; the walkthrough's first expectation, the field's own error, was taken.
+
+### D-3297 · The band's advice names Fit to deck only where it would make the graphic sharper · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 10. A 1,000 by 4,000 px image as uploaded, which the editor places at Fit to deck, read "It may print a little soft: 126 DPI at print size. Smaller or Fit to deck makes it sharper"; with the floor at 130, "Make it smaller with Smaller or Fit to deck." Pressing Fit to deck changed nothing. D-3182 named both controls whatever the placement.
+
+**Decision.** `ArtWords::resolution()` takes, as a last argument true unless given (D-3182 allows it on a 1.10.0 method), whether Fit to deck would make the graphic sharper. `Front\BuilderView\ArtView` says it is where Fit to deck's width at the graphic's turn (`Framing::fit()`) is less than the placed width: at Fit to deck or smaller, Fit to deck makes it no smaller, so no sharper. Then the soft band reads "… Smaller makes it sharper, or you can order it as it is." and the low band "… Make it smaller with Smaller." Smaller is always named: a graphic in either band is far wider than the narrowest a placement may be (`Placement::NARROWEST`, 1/4 in). The cart's refusal (`ProofWords::refused()`) keeps both names, as it is said where the placement isn't.
+
+**Tests.** `ArtWordsTest::test_the_advice_names_fit_to_deck_only_where_it_would_make_the_graphic_sharper`; `ArtViewTest::test_the_editor_names_only_what_would_help_and_says_one_thing_of_each_edge` (fitted: Smaller alone; larger than Fit: both; filled: both). `proof.spec.ts` and `french.spec.ts` read the uploaded graphic's line. Red before: "Failed asserting that two strings are identical." (ArtWordsTest), and ArtViewTest's "+'It may print a little soft: 125 DPI at print size. Smaller or Fit to deck makes it sharper, …'". Break: Fit to deck named where its width equals the placed one (`<=`): the same ArtViewTest red (ArtViewTest.php:156).
+
+**Status:** Accepted.
+
+### D-3298 · Where the graphic leaves an edge bare, the editor says it is blank, not also that it may be cut off · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 9. After every upload, which the editor places at Fit to deck, it said "Part of your graphic is outside the safe area at the nose, the tail, the left rail and the right rail. It may be cut off there." and "Your graphic leaves the nose, the tail, the left rail and the right rail blank." Both are true. Fit to deck fits the whole picture inside the deck's cut line (`Framing::fit()`): the picture's rectangle runs past the safe area, and its corners past the round nose and tail, so those parts are trimmed; and it stops at the cut line, so the bleed past it, and for a picture shorter or narrower than the deck the deck itself, is bare. Told the same four edges are cut off and blank, the shopper reads opposites.
+
+**Decision.** Of the safe area's edges the graphic passes, the editor's line names only those it also covers (`Domain\Graphic\Covering::cutOff()`, new on the 1.11.0 class). Where an edge is bare, the bare line says so alone, with what puts it right, Fill to edges. The proof shows what the cut takes, the copy past the bleed drawn faint (D-3183), so the shopper still sees the corners go. Once filled, the graphic covers the deck and the safe area's line names each edge it may be cut off at, as before. The view's `edges`, the safe area's edges the graphic passes, are unchanged, as are the proof and the print file. Announced the same way.
+
+**Tests.** `CoveringTest::test_the_safe_areas_line_names_only_edges_the_graphic_covers` (the poster at Fit to deck: past the safe area, every edge bare, none said cut off); `ArtViewTest`'s two tests; `PlacementRouteTest::test_art_past_the_safe_area_is_named_in_words_by_its_edges` (Fit to deck: the bare line alone; Fill to edges: the safe line alone). Red before: "Error: Call to undefined method …Covering::cutOff()", and ArtViewTest "Failed asserting that two arrays are identical." at `safe`. Break: `cutOff()` returning every edge passed: "Fit to deck: every edge bare, none said cut off" (CoveringTest.php:164).
+
+**Status:** Accepted.
+
+### D-3299 · A placement past covering is brought back only along the axis that broke cover, not to the old hold sideways · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 8 (#343). The landscape fixture turned a quarter and filled, dragged right to 164,042 µm across, where it covers, then straight down: sent `164042,225048`, kept `104775,225048`. D-3181's rule took the nearer of the covering place, `164042,` the most it may be along, and the middle's old hold, which brought it back 59,267 across, an axis the drag didn't touch, so the graphic jumped sideways on release. The server is sent the placement alone, not the drag, so the rule can't ask which axis moved.
+
+**Decision.** `Covering::kept()` still finds the covering place by bringing the middle back along each of the graphic's own sides only as far as it broke cover, and still keeps the hold where that is nearer, except where the hold would move the middle across, or along, the deck while the covering place keeps it there as sent. Then the covering place is kept: only the axis that broke cover is brought back. Where both move the same axes, or the graphic is turned off the quarters and the covering place moves both, the nearer is kept as before, the hold where they are as near. A placement that covers, or that 1.10.0 kept, is kept as it was. Which placements are kept changes only for these: a placement within a micrometre and a half of covering, or with its middle on the bleed, is untouched, and the kept one is kept again as it is. The test cases that read the hold as nearer where it moved the unmoved axis now read the covering place (`CoveringTest`: "far off the nose", the tall graphic at `200000,500000`).
+
+**Tests.** `CoveringTest`'s quarter turns, "dragged down past covering, kept across where it was released" (`-164042,225048` turned a quarter kept at `-164042,90425`) and "far off the nose, kept across where it covers"; the tall graphic's two tests, the hold still kept where it moves only across (`200000,0`). `graphic-editor.spec.ts`, "keeps a large turned graphic where a drag leaves it covering the deck, with no jump back": after the drag right, a real pointer press, move straight down and release; the sent across is kept and the editor draws it. Red before: `CoveringTest` four failures, as "-    'x' => -164042 … +    'x' => -107950"; the spec "Expected: 211455 Received: 104775" (graphic-editor.spec.ts:728, chromium-desktop). The spec file passes on chromium-desktop (27, 4 skipped). Break: the across clause dropped: `CoveringTest` "far off the nose" and "dragged down past covering" red.
+
+**Status:** Accepted. Amends D-3181's "goes to the nearer of the covering place nearest it and the middle's old hold".
+
+### D-3300 · The review says why a graphic under the floor can't go to the cart, and holds Add to cart · 2026-12-14
+
+**Context.** The pre-audit walkthrough of milestone 21, defect 7. The landscape fixture filled, 62 DPI, under the floor: at the review, both boxes ticked, Add to cart sent the build, the Store API answered 400 `cbuild_graphic_too_soft`, the script sent the form as it is sent without one (D-155), WooCommerce's handler refused it with a notice (`GraphicCartHooks::validate()`), and the review came back saying nothing: the builder's page prints no WooCommerce notice, and the cart's block printed none later. It predates 1.11.0: 1.10.0 refused under 150 DPI by the same path (`OrderRefusal::TooSoft`, `cart-actions.ts`'s fallback, both in `v1.10.0`); the shop's floor (`graphic_least_dpi`, D-3171) makes it an everyday case. The proof's band line was the only hint.
+
+**Decision.** The server knows at the review, before any add, that the cart will refuse it, so the review says it, as it says what else keeps the build from the cart. `view.proof.refused` carries `ProofWords::refused( TooSoft )`, the cart's own words, where the placed graphic is under the floor, else empty. `Front\BuilderView\GraphicHeld` (new, 1.11.0) then adds it to the error summary, linked to the deck step where Smaller and Fit to deck are, puts Error first in the title as the summary's other errors do, and holds Add to cart: the review's (`view.review.addable`, new, false), the bar's (`bar.next.disabled`) and Quick Look's banner (null). Save build keeps `view.review.ready`: a build may be kept to change later. With and without the script, as the server renders it and the store renders the route's answer. The cart's own checks are unchanged and still refuse a crafted add in the same words. `schema/state.json`, its types and `docs/HOOKS.md` say the two fields; they are the builder's own (D-2883).
+
+**Tests.** `GraphicCheckoutTest::test_the_review_says_why_a_graphic_under_the_floor_cant_go_to_the_cart_and_holds_add_to_cart`; `GraphicHeldTest`'s two; `proof.spec.ts`, "says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart", on chromium-desktop, chromium-phone and no-js. Red before: `Undefined array key "refused"` (GraphicCheckoutTest.php:219); the spec, with the template and the builder as they were, "expect(locator).toBeVisible() failed … Received: hidden" at the error summary (proof.spec.ts:586, chromium-desktop). Break: `onto()` leaving every view as it was: `GraphicHeldTest`'s first test red.
+
+**Status:** Accepted. Owner flag: the brief asked that the cart say it too "if they get there". With Add to cart held they no longer get there with it; a notice WooCommerce keeps from a crafted add is printed where the theme prints WooCommerce's notices, which the lane's block cart doesn't. Nothing was added there.
+
+### D-3310 · The admin's limits in words are held to their constants, and the floor's note says the soft band's top from the band · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-1 (should-fix). Five sentences in the admin wrote a limit as a word or a number that `CountsInWordsTest` did not hold to its constant: "Up to six builds" (`Kit::MAX_PRESETS`) on the Build tab and in `Presets`' docblock, "four gallery photos" and "all four" (`PackFaces::WHEELS`) on the pack card and in the Catalogue check, "three more tricks" (`ViewControls::TRICKS` less the two named), and the Layout card's "60%" and "50%", which only the builder's stylesheet holds. The printing card's floor, new in 1.11.0, said "from it to 199" while the floor's own range reaches `PrintBand::SHARP` (200).
+
+**Decision.** Each sentence is a case of `CountsInWordsTest`, the widths read from `_frame.scss`' grid columns (the board's share is 100 less the panel's). The floor's note and help say the soft band's top through a placeholder filled with `PrintBand::SHARP - 1` and `number_format_i18n()`, so a band that moves moves the sentence; a test refuses the number written into the source.
+
+**Tests.** `CountsInWordsTest::test_the_floors_note_says_the_soft_bands_top_from_the_band`. Red before: "Failed asserting that '<?php …' does not contain " to 199 ".". Break: `Kit::MAX_PRESETS` set to 5: "src/Admin/BuildTab.php: "Up to six builds a shopper can start from." says 6, and the code holds 5".
+
+**Status:** Accepted.
+
+### D-3311 · The Catalogue check reads the fit engine's problem codes from Problem, not as literals · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-3 (should-fix). `FindingSentence::preset()` keyed its two sentences by `'part_not_in_slot'` and `'part_sold_out'`, and `FindingRows::row()` compared to `'part_sold_out'`: the values of `Domain\Fit\Problem::PartNotInSlot` and `::PartSoldOut`. A renamed value would have left a preset finding with the "no longer fits" sentence and the wrong link, and PHPStan can't see a string.
+
+**Decision.** Both read `Problem::PartNotInSlot->value` and `Problem::PartSoldOut->value`. A unit test sweeps `src/Admin` for any `Problem` case's value written as a literal. `CatalogueCheck::SLOT_EMPTY` shares a value with `Problem::SlotEmpty` but is a finding code, in `src/Service`, so the sweep stays in the admin.
+
+**Tests.** `FindingSentenceTest::test_no_admin_file_writes_a_fit_problems_code_of_its_own`. Red before: "Failed asserting that two arrays are identical." with FindingRows.php and FindingSentence.php listed. Break: `'part_sold_out'` written back in FindingRows: the same red, FindingRows.php alone.
+
+**Status:** Accepted.
+
+### D-3312 · The admin builds the 3D views, the Part specs groups and pairs, and the printing card's choices and bleed from the domain · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-5 (should-fix). `BuildTab\Cards::SOLID` wrote `BoardView`'s values `'3d'` and `'both'`; `PartSpecs\Groups::SLOTS` wrote spec keys and slot keys as strings; `SpecsForm::PAIRS` wrote spec keys; `PrintTermFields` keyed its two lists `'wood'`, `'white'`, `'png'` and `'jpeg'` beside `PrintSettings::CHOICES`, and gave the bleed's field `'max' => 5` beside `PrintSettings::BLEED_MOST`. A choice added to `CHOICES` would not have been offered.
+
+**Decision.** Each reads its home: `BoardView::Solid->value`, `SlotKey::*`, `SpecKey::*->value`. The printing card's options come from `CHOICES` in its order through a private `offered()`, each with its words, and a choice with none yet offered under its key rather than left out. The bleed's length is the whole inches' digits of `BLEED_MOST`, a point and three decimals. The values are unchanged, so nothing a request on 1.10.0 reads moves.
+
+**Tests.** `Tests\Unit\Admin\DomainValuesTest`: a sweep of the three files for any `BoardView`, `SlotKey` or `SpecKey` value as a literal, the values read from their homes, and the printing card offering exactly `CHOICES` in words with the bleed's length from `BLEED_MOST`. Red before: `test_no_admin_file_writes_a_view_a_slot_or_a_spec_of_its_own`, "Failed asserting that two arrays are identical.". Break: `'3d'` written back in `Cards::SOLID`: the same red, `BuildTab/Cards.php: 3d`.
+
+**Status:** Accepted.
+
+### D-3313 · The Build tab reads every term its Slots card names in one go · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-6 (should-fix, plausible). `Cards::terms()` primed the term cache only for a list of two or more, and a slot's categories, brands and each attribute's values are often one term each, so each cost a `get_term()` query of its own and the tab's queries grew with its slots. The verifier noted that priming a list of one changes nothing, as one ID costs one query either way: the terms must be gathered across the slots first.
+
+**Decision.** A new `Admin\BuildTab\NamedTerms::ids()` gathers every term the slots document names, each once, whole numbers above 0 as `Cards::terms()` names them, and `BuildTab` primes them with `_prime_term_caches()` beside `NamedProducts`' products, before any card draws. A class of its own, as `Cards` is 1.9.0's (D-1351).
+
+**Tests.** `BuildTabTest::test_the_terms_every_slot_names_are_read_together_however_many_slots_name_one`: seven slots naming a category, a brand and an attribute value each ask what one slot naming one category asks, after a first draw that warms what every draw keeps in memory. Red before: "twenty-one terms ask what one asks. Failed asserting that 36 is identical to 19.". Break: the priming left out: "Failed asserting that 36 is identical to 16.". `NamedTermsTest` holds the gathering.
+
+**Status:** Accepted.
+
+### D-3314 · The Part specs panel's template prints its ID from PanelPlaces · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-4, confirmed in part and graded minor. `templates/admin/part-specs.php` wrote the panel's `id="cbuild_part_specs"` as a literal beside `PanelPlaces::PANEL`, its one home (D-2345), and `FindingPlaceTest`'s sweep of copies did not read the template. The stock anchor's half, `'#cbuild_stock'`, is REPORT-H's ALL-H-3 and is left to that finding.
+
+**Decision.** The template prints `PanelPlaces::PANEL` through `esc_attr()`, and the sweep refuses the ID written into the template. `PanelPlaces::PANEL` shipped in 1.9.0, so a template rendered against 1.10.0's class finds it (D-1559).
+
+**Tests.** `FindingPlaceTest::test_each_anchor_is_the_place_its_screen_draws`. Red before: "the template writes the panel's ID. Failed asserting that '<?php …' does not contain "id="cbuild_part_specs"".". Break: the literal written back: the same red. `PartSpecsPanelTest` and the other Part specs integration tests pass as before.
+
+**Status:** Accepted.
+
+### D-3315 · The Part specs panel asks for a part's slots once a draw, and a page of variations together · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-7 (minor; the verifier corrected the line to `PanelLookups.php:98`). `PanelLookups::slots()` asked the kits each time, and one draw of a part asks about five times (`Groups`, `Layer`, `DrawnNeeds` twice and `PartSpecsPanel`), each a product load through `WooPartSlots::slotsOf()`. A page of variations did not use `slotsOfEach()` (1.10.0), though the same class batches the sources' readings for that page.
+
+**Decision.** `slots()` keeps each part's slots until `forget()`, which a save calls. Where the kits port is also `Port\PartSlots`, as `WooKits` is, a variation's slots are asked with its siblings', in the batches of `TOGETHER` that `kept()` uses, through `slotsOfEach()`; otherwise one part through `slotsOf()`, as before. Only private members are added: `PanelLookups` is 1.7.0's (D-1351, D-1352), and `slotsOfEach()` is on 1.10.0's interface.
+
+**Tests.** `PanelLookupsTest::test_a_parts_slots_are_asked_once_until_a_save`. Red before: "Failed asserting that actual size 5 matches expected size 1.". `PartSpecsPanelTest::test_a_page_of_variations_asks_the_kits_for_their_slots_together_once`: after the first variation, its siblings and a part asked again cost no query. Red before: "a sibling, or a part asked again. Failed asserting that 5 is identical to 0.". Break: the batch left out, the memo kept: the same integration red.
+
+**Status:** Accepted.
+
+### D-3316 · The settings tab describes its terms once and draws each field from its description · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-8 (minor). `Terms::field()` called `Terms::described()` for the one term it drew, and `described()` builds every term's description: the cards, the assembly fields, the graphics', printing's and switches' terms, each with its translation calls and `number_format_i18n()`. `TabForm::of()` draws about 35 fields, so the work grew with the square of the terms on every view of the settings tab.
+
+**Decision.** A new `Admin\Settings\TermField::of()` draws a field from a description it is given, with the range help (`ranged()`) that moved with it. `TabForm::of()` calls `Terms::described()` once and draws each field through it. `Terms::field()` stays, marked `@api`, as 1.10.0's tab reaches it (`reaches.json`), and draws through `TermField`. A memo of `described()` across the request was not chosen: its words follow the locale and the loaded translations, which a request may switch.
+
+**Tests.** `TermFieldTest`: every term drawn from its description is the field `Terms::field()` draws, with and without the site's upload cap, and the tab's source describes the terms once and calls no `Terms::field()`. Red before: "Class "…\TermField" not found" and "each Terms::field() describes every term again". Break: `TabForm` drawing through `Terms::field()` again: the second red.
+
+**Status:** Accepted.
+
+### D-3317 · The Build tab's card introductions sit beside their titles · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-9 (minor). `BuildTab::groups()` held every card's introduction beside `CardTitles::of()`, so the class both ordered the cards and worded them, and a card's words lived in two classes.
+
+**Decision.** A new `Admin\BuildTab\CardIntros::of()` says each card's introduction by the document it edits or the guide it shows, beside `CardTitles`; `groups()` only orders the cards. A class of its own, `CardTitles` being 1.7.0's (D-1351). The words are unchanged, so the POT gains nothing; `CountsInWordsTest`'s presets case reads the new file.
+
+**Tests.** A move with no change of behaviour: `CardIntrosTest` holds each card's own introduction, and `BuildTabTest` draws the tab as before. The integration test of D-3313 now asserts each term it makes, with WordPress's message, and registers the attribute's taxonomy wherever it is missing, after one run of the class in a random order stopped with an error that three runs since did not repeat.
+
+**Status:** Accepted.
+
+### D-3318 · A part's name and SKU are joined by a translatable pattern, and the printing card says its ranges as the other settings do · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-10 and ALL-A-11 (minors). `FindingPlace::named()` joined a part's name and SKU as `$name . ' (' . $sku . ')'`, outside translation, though a language may space the brackets or order them otherwise. `PrintTermFields` wrote its three notes' ranges and its refusal with `%1$d` and `%2$d` and raw whole numbers, and its refusal was a second msgid, "Type a whole number from %1$d to %2$d.", beside `ProblemWords`' "Type a whole number from %1$s to %2$s." with `number_format_i18n()`.
+
+**Decision.** The name and SKU go through `_x( '%1$s (%2$s)', 'a part\'s name and its SKU' )` with a translator comment. The printing card's numbers go through `number_format_i18n()` into `%1$s` and `%2$s`, so its refusal is the settings' one sentence and a translator meets it once. Lane F's change to the floor's clamp message touches the same `problem()`; this change keeps to the placeholders.
+
+**Tests.** `FindingPlaceTest::test_the_name_and_its_sku_are_joined_as_the_language_writes_them` and `PrintTermFieldsTest::test_a_whole_number_out_of_its_range_is_said_in_the_settings_one_sentence`, each with a translation standing in. Red before: both "Failed asserting that two strings are identical.". Break: the name joined by concatenation again: the first red.
+
+**Status:** Accepted.
+
+### D-3319 · The import's filters sort translated labels in the reader's alphabet, and the discount's unit is translated · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-12 (minor). `ReportTables` sorted the changes' spec filter with `sort()` and the refused rows' column filter with `ksort()`, both over labels `Cells::column()` translates, so by bytes: "Écartement" fell after every label from A to Z. The settings' discount showed its unit as a literal `'%'`, which French writes after a narrow no-break space.
+
+**Decision.** A new `Admin\Import\LabelOrder` sorts labels with the site's locale's `Collator` where the intl extension is loaded, and otherwise by `strcasecmp()` of their letters without accents (`remove_accents()`); both filters go through it. The unit is `_x( '%', 'the percent sign, shown after a number' )` with a translator comment. The unit tests' WordPress shims gain `remove_accents()`, dropping the letters' marks.
+
+**Tests.** `ReportTablesTest::test_the_filters_specs_are_in_the_readers_alphabetical_order`, with French labels standing in, and `LabelOrder` with and without a collator. Red before: "Failed asserting that two arrays are identical.". `TermsTest::test_the_discounts_unit_is_translated`. Red before: "Failed asserting that two strings are identical.". Break: `sort()` again: the first red.
+
+**Status:** Accepted.
+
+### D-3320 · A refused preset photo is named by its field, and the import says "Nothing was changed." both times · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-13, confirmed in part, and ALL-A-14 (minors). `Refusals::labels()` had no label for a preset's `image`, which `kit-presets.json` and `PresetsDocument` make refusable, so the kit's summary named a refused photo "Preset 2" alone. The `layers.<slot>` half was refuted: no preset field holds layers. The import screen said "The file was not read. Nothing has changed." and "The file was discarded. Nothing was changed." for the same outcome.
+
+**Decision.** `image` is labelled `ControlLabels::preset( 'photo' )`, the label its field already has, so the notice reads "Preset 2, Photo". The import says "Nothing was changed." both times.
+
+**Tests.** `BuildTabLabelsTest::test_each_field_of_a_preset_is_named_in_a_notice`, over every field the presets' schema holds but the picks, which their slots name. Red before: "image. Failed asserting that two strings are not identical.". `ImportScreenTest` and `import.spec.ts` assert the one wording; red before: "Failed asserting that '<div class="wrap">…' contains "…Nothing was changed."". Break: the label left out: the first red.
+
+**Status:** Accepted.
+
+### D-3321 · The settings' docblocks name all seven cards, and the Layout card and chart page build their IDs and form once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-16 and ALL-A-17 (minors). `SettingsPage`'s class docblock listed only the early terms, its `output_card()` docblock said a card is `pricing`, `requests` or `kits`, and `Settings\Cards` said "The tab's five cards" while `all()` returns seven. `BuildTab\Layout` built the start button's and smart swaps' IDs and names by hand where `Cards::at()` and `Cards::name()` make them (D-3105), and `SpecTablesScreen` built a chart's form expression twice, once in `editing()` and once in the `@api` `form()` kept for 1.10.0's container.
+
+**Decision.** The three docblocks name the seven cards, and `CountsInWordsTest` holds "The tab's seven cards" to `count( Cards::all() )`. Layout calls `Cards::at()` and `Cards::name()` with the setting's path. A private `chartForm()` builds the chart's form once for both. The IDs and names are unchanged.
+
+**Tests.** A tidy with no change of behaviour: `BuildTabTest` and `SpecTablesScreenTest` draw the same controls and form as before, and the new `CountsInWordsTest` case holds the count; no red run.
+
+**Status:** Accepted.
+
+### D-3322 · The settings page reads the printing's settings through PrintTerms, the port its save goes through · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-2, confirmed in part and graded minor. The `ShopChoice` half is decided (D-2985 P-4: the admin's static readers may not reach an adapter, so the two homes stay). What stood: `SettingsPage::graphicsShown()` read the printing's settings with `PrintSettings::read()` of the stored option, beside `Port\PrintTerms`, which `SettingsEditor` saves through (`withPrinting()`, D-2200). A filter on the port, or a change to the stored shape, would reach the save and not the page.
+
+**Decision.** `SettingsPage::withPrinting( PrintTerms )`, new in 1.11.0, is called only from the container's additions, as `withGraphics()` is (D-208); `src/Wiring` is boot-only (D-1352). The page reads the printing's settings through it, and a page built by 1.10.0's container, which has no such call, reads the stored settings as before.
+
+**Tests.** `SettingsPageTest::test_the_printing_card_shows_the_print_terms_as_their_port_reads_them`: a port reading 450 DPI draws 450; a page without it draws the stored default, 300. Red before: "Call to undefined method …\SettingsPage::withPrinting()". Break: `graphicsShown()` reading the stored settings again: "Failed asserting that '`<tr>`…' matches PCRE pattern".
+
+**Status:** Accepted.
+
+### D-3323 · A day's seconds and an inch's micrometres each have one home in the domain · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-3 and ALL-B-4 (minors). `UnorderedDays` and `GraphicRetention` each held `private const int DAY = 86400`, and `GraphicLine::LEAST` wrote 25400, "1 in", beside `ArtSize::INCH`.
+
+**Decision.** A new `Domain\Time\Day::SECONDS`, beside `Moment`, which both read; a class of its own, as `Moment` is 1.7.0's (D-1351), and not WordPress's `DAY_IN_SECONDS`, which the domain may not reach. `GraphicLine::LEAST` is `ArtSize::INCH`. The values are unchanged.
+
+**Tests.** `Tests\Unit\Domain\Time\DayTest`: no domain file but its home writes 86400 or 25400. Red before: "Class "…\Domain\Time\Day" not found". Break: `GraphicLine::LEAST` written as 25400 again: "Graphic/GraphicLine.php: 25400".
+
+**Status:** Accepted.
+
+### D-3324 · The floor read from settings that hold none is the band's own, and a plain size ends at the end of its text · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-2 and ALL-B-6 (minors). `PrintFloor::of()` read `$settings->values[ self::KEY ]` with no fallback. In the request that runs the update, 1.10.0's `PrintSettings`, whose `WHOLE` lacks the floor, may already be loaded when this release's `PrintFloor` is (D-1351's hazard), and the read then warned and gave 0, which takes every graphic. `SpecTable::number()` matched `'/^(\d+)(?:\.(\d+))?$/'`, whose `$` also matches before a last line break; both callers trim first, so nothing reached it.
+
+**Decision.** The floor falls back to `PrintBand::SOFT`, the band's own floor. The pattern is anchored with `\A` and `\z`, as the domain's others are.
+
+**Tests.** `PrintFloorTest::test_settings_that_hold_no_floor_read_as_the_bands_own`, the settings built without the key. Red before: "Failed asserting that 0 is identical to 100." with "Undefined array key "graphic_least_dpi"". `SpecTableTest::test_a_size_with_a_line_break_after_it_is_no_plain_number`. Red before: "Failed asserting that '8.25' is null.". Break: the fallback left out: the first red.
+
+**Status:** Accepted.
+
+### D-3325 · The domain imports no function it doesn't call, and UnusedImportsTest reads function imports too · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-9 (minor). Seven `use function` imports in the domain had no call: `array_keys` in `ReadyBuilds` and `Look`, `intdiv` in `LayerImage`, `max` in `Board`, `in_array` in `BuildTerms`, `array_column` in `DeckSize` and `is_array` in `GraphicRetention`. `UnusedImportsTest` skipped `use function` and `use const` by its pattern, so none failed. The report's sniff (SlevomatCodingStandard) would be a new dev tool, which this lane does not add.
+
+**Decision.** The seven go. `UnusedImportsTest` gains a case for function imports: a name called nowhere else in its file (not as a method or a static call) fails. Both cases share one walk of `src/` and `templates/`, and the Part specs panel's integration tests share one page of variations, so jscpd's baseline of the tests' clones is not passed.
+
+**Tests.** `UnusedImportsTest::test_each_imported_function_is_called_in_its_file`. Red before: the seven, "src/Domain/Guide/ReadyBuilds.php: array_keys" first. Break: `use function intdiv;` put back in `LayerImage`: "src/Domain/Picture/LayerImage.php: intdiv".
+
+**Status:** Accepted.
+
+### D-3326 · A length's pixels at a density are worked out once, in whole numbers · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-11 (minor). `LayerImage::pixels()` worked out `(int) ceil( $length * self::DENSITY / 10000 )` and `Renditions::pixels()` `(int) ceil( $length * $halves / 20000 )`: one rule in two homes, in floats, in a domain that otherwise keeps to whole numbers.
+
+**Decision.** A new `Domain\Picture\PixelsAt::of( $length, $halves )` is `intdiv( $length * $halves + 19999, 20000 )`, which rounds up as `ceil()` did for any length of 0 or more. `LayerImage` calls it with `2 * DENSITY`, and `Renditions` with each of its `HALVES`; their private `pixels()` go, as they would only name it again (ALL-B-10). A class of its own, as both are older than 1.11.0 (D-1351).
+
+**Tests.** `PixelsAtTest`: every length up to 2 m in steps that cross each pixel's edge, at five densities, equals `ceil()` of the float. Red before: "Class "…\Domain\Picture\PixelsAt" not found". Break: the rounding up left out: "Failed asserting that 0 is identical to 1.".$
+
+**Status:** Accepted.
+
+### D-3327 · A chart's size and source are held to characters, not bytes · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-5 (minor; the verifier added `TypedChart`'s source). `TableRow::read()`, `TypedChart` and `SpecWriter` held a size to `TableRow::MAX_SIZE` and a source to `MAX_SOURCE` with `strlen()`, in bytes, while the copy says "40 characters or fewer" and the form's `maxLength` counts characters. A size of 21 to 40 Cyrillic letters, or 14 to 40 Japanese ones, passed the form and was refused or dropped. `Kit\Fields::sized()` in the same domain counts characters.
+
+**Decision.** A new `Domain\Spec\TextLength::over( $text, $most )` counts characters by a `/su` pattern, as `Fields` does, so the domain needs no mbstring, and text that is not UTF-8 is never short enough. The five checks call it. A class of its own, as `TableRow` is 0.3.0's (D-1351).
+
+**Tests.** `SpecTableTest::test_a_size_and_a_source_are_held_to_characters_not_bytes`: 30 Cyrillic letters and 150 Japanese characters are kept, 41 letters are not, and none of the three files compares `strlen()` with the two limits. Red before: "30 letters in 60 bytes. Failed asserting that null is identical to 'ЖЖЖ…'.". Break: `TableRow` counting the size with `strlen()` again: the same red.
+
+**Status:** Accepted.
+
+### D-3328 · The domain's tables keyed by an enum read the enum's values · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-7 (minor). Six tables keyed each row by an enum's value written again as text: `MessageCode::VALUES`, `SpecKey::UNITS` and `KINDS`, `Severity::RANKS`, `Scene::HEIGHTS` (by `HeightClass`) and `WheelGuide::DEFAULTS` (by `RidingStyle`). A case renamed left an orphan key, and the lookup missed at run time with nothing in static analysis to say so.
+
+**Decision.** Each key is `Case->value`, a constant expression since PHP 8.2, so a renamed case fails analysis. The values do not change, and `WheelGuide::DEFAULTS`, which is public, keeps its keys. The tables in a class were typed already; the four in an enum stay untyped, as PHPCompatibility 9's ForbiddenNames sniff reads `const array` inside an enum as a constant named `array`, while `const string` passes (`BushingColour::KEY`).
+
+**Tests.** `Tests\Unit\Domain\EnumTablesTest`: no table writes any of its enum's values as a string. Red before: all six. Break: `WheelGuide::DEFAULTS` keyed `'bowl'` again: "+ 0 => 'bowl'".
+
+**Status:** Accepted.
+
+### D-3329 · The staff box's art is banded against the shop's floor · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-B-1 (minor, latent). `GraphicReviewView::line()` called `PlacedArt::check()` with no floor, so the staff box's `ArtView` worked out `band` and `orderable` against the plugin's 100, not the shop's `graphic_least_dpi` (D-3182). No template reads `band` there today; the stored `dpi` line, which #348 is about, is not this.
+
+**Decision.** `of()` reads the floor once with `PrintFloor::of()` from the print settings it already has and passes it to `line()`, private, which passes it to `check()`. The default on `check()` stays: 1.10.0's callers in the update's request still call it without one (D-1351). Lane F changes the staff box's words in the same file; this change keeps to the two lines that work out the art.
+
+**Tests.** `GraphicReviewTest::test_the_staff_boxs_art_is_banded_against_the_shops_floor`: a graphic placed at 120 DPI is soft against 100 and low against a floor of 150. Red before: "against the shop's floor of 150. Failed asserting that two arrays are identical. - 'low' + 'soft'". Break: the floor not passed to `check()`: the same red.
+
+**Status:** Accepted.
+
+### D-3330 · The placement route's ceiling is worked out once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-1 (should-fix). `PlacementRate::wait()` and `GraphicReadRate::wait()` each wrote `max( PlacementRate::LEAST, PlacementRate::TIMES * RouteTerms::read( … )->rateLimit )`; only the counter's prefix differed. A change to the read ceiling had two homes and nothing held them together.
+
+**Decision.** A new `Service\PlacementCeiling::of( ShopSettings )` works the ceiling out, and both counters call it. A class of its own, as `PlacementRate` is 1.9.0's and `GraphicReadRate` 1.10.0's (D-1351). The constants stay on `PlacementRate`, public since 1.9.0.
+
+**Tests.** `PlacementCeilingTest`: the ceiling at the least limit, 120, 121 and the most, and no file but the new class writes `TIMES *`. Red before: "Class "…\Service\PlacementCeiling" not found". Break: `PlacementRate` working it out again: "+ 0 => 'PlacementRate.php'".
+
+**Status:** Accepted.
+
+### D-3331 · A positive ID is read by PostId alone, and its sweep reads all of src/ · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-2 (should-fix). `SentFields::id()` wrote PostId's rule again as `'/\A[1-9]\d{0,17}\z/'`, and `Front\BuildLink::number()` as `'/\A(?:0|[1-9][0-9]{0,17})\z/'` (the verifier's addition). `PostIdTest`'s sweep read three files and matched `[0-9]` alone. `Support\PackMeta` keeps its copy: Support reaches WordPress alone under deptrac, and `PackMetaTest` holds the two equal (D-2020). `Rest\StateRoute`'s route pattern is read by WordPress, so it stays literal.
+
+**Decision.** `SentFields::id()`, public since 1.7.0, keeps its signature and calls `PostId::of()`. `BuildLink::number()` keeps its 0 for "0", which a shelf link sends for a slot left empty, and reads the rest through `PostId::of()`. The sweep reads every file in `src/`, `\d` as well as `[0-9]`, with the three kept named.
+
+**Tests.** `PostIdTest::test_no_file_in_src_writes_the_rule_of_its_own`. Red before: "+ 0 => 'Front/BuildLink.php', + 1 => 'Service/SentFields.php'". Break: `SentFields::id()` writing the pattern again: "+ 0 => 'Service/SentFields.php'". `SentFieldsTest` and `BuildLinkTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3332 · A line's print job is queued in one place · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-3 (should-fix). `GraphicApproval::approve()`, `again()` and `PrintsOwed::owed()` each wrote `enqueueDistinct( PRINT_JOB, array( 'order' => …, 'item' => … ) )`. `Order\PrintFileHooks::make()` reads those two arguments, and `enqueueDistinct` tells jobs apart by them, so a key renamed in one place would queue a job the hook can't read and could make the same file twice.
+
+**Decision.** A new `Service\PrintJob::queue( Queue, $order, $item )` holds the arguments, and the three call it. A class of its own, as `GraphicApproval` is 1.10.0's (D-1351); `PRINT_JOB` stays where it is, public since 1.10.0. The two calls in `GraphicApproval` also lose the trailing spaces ALL-C-10 counted.
+
+**Tests.** `PrintJobTest`: a line queued twice is queued once with its order and line, and no other file queues `PRINT_JOB`. Red before: "Class "…\Service\PrintJob" not found", and "+ 0 => 'GraphicApproval.php', + 1 => 'PrintsOwed.php'". Break: `PrintsOwed` queuing it itself again: "+ 0 => 'PrintsOwed.php'".
+
+**Status:** Accepted.
+
+### D-3333 · A refusal's effects are LineRefusal's, and GraphicApproval decides · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-4 (should-fix, plausible). `GraphicApproval` decided a line under its hold and said the decision, and `refused()` also carried out the refusal's effects: the refund or the by-hand note, keeping the decision, the restock (D-3251) and the release (D-2496). Each milestone has added one (D-2497, D-2693, D-3176, D-3251, D-3252), and a test of the decision had to fake them all. The refund's failure aborts the decision, so it must stay ahead of `decide()`.
+
+**Decision.** A new `Service\LineRefusal::carry( $order, $item, Review $refused, $byHand, $failed )` carries the effects out in that order, reading whether the order was paid and whether the refund goes by hand from the refusal itself. `GraphicApproval::refused()`, under the hold, builds it from its own collaborators and returns what it says; its constructor, `withStock()` and the container are unchanged, as the class is 1.10.0's (D-1351, D-1352). Lane F changes the refusal's words in the same class; this change keeps to `refused()`'s body after the decision and one docblock line.
+
+**Tests.** `LineRefusalTest`, without the approval: a paid line refunded, then kept, restocked and let go; one paid back by hand noted and not refunded; one not paid refunded nothing; a refund that fails keeps nothing. Red before: "Class "…\Service\LineRefusal" not found". Break: the refusal kept before the refund: "the line still waits. Failed asserting that two variables reference the same object.". `GraphicApprovalTest` and `GraphicReviewTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3334 · A line's hold is taken in one place · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-6 (minor). `GraphicPayBack::mark()` restated `GraphicApproval::held()`: take the line's lock at the clock's time, answer Busy where another request has it, and let go in a `finally`. Only the Busy case differed.
+
+**Decision.** A new `Service\ReviewHold::during( ReviewLocks, Clock, $order, $item, Closure $work, $busy )`, generic in the answer, is the one home; the approval's two decisions and the mark call it, and `GraphicApproval`'s private `held()` goes. A class of its own, as `GraphicApproval` is 1.10.0's (D-1351).
+
+**Tests.** `ReviewHoldTest`: the work runs held and the hold is let go after, even when it throws; a line another request holds is Busy and the work never runs; and no other service takes a line's hold. Red before: "Class "…\Service\ReviewHold" not found", and "+ 0 => 'GraphicApproval.php', + 1 => 'GraphicPayBack.php'". Break: the `finally` taken out: "let go after a failure. Failed asserting that two arrays are identical.". `GraphicApprovalTest`, `GraphicPayBackTest` and `GraphicReviewTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3335 · ComposedPictures hands what a build's pictures hold to BuildDrawings and the folder's upkeep to PictureUpkeep · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-5 (should-fix, plausible). `ComposedPictures`, 560 lines, asked for a build's pictures, drew them, found them and kept the folder: 19 methods in four groups, with its health already `PictureHealth`'s (D-1353). A split ends at one job per class, not at the size gate's ceiling (Zach, 2 Dec).
+
+**Decision.** Two new classes, each built by `ComposedPictures` from its own collaborators as `health()` builds `PictureHealth`'s answer, so its constructor, `withLayers()` and the container are unchanged (D-1351, D-1352). `BuildDrawings` works out a build's drawings for every use (`of()`), on given canvases (`on()`), and how the filter answers for a part (`answer()`), which the job, the finding and `shown()` read. `PictureUpkeep` prunes the folder and says whether it is at its cap. `ComposedPictures` keeps asking, the job's loop over the files and the finding, and its public members, which older containers call. It is 481 lines.
+
+**Tests.** `BuildDrawingsTest`: a valid build has a drawing for each use, a part the filter leaves out of one use is not in it, and a pick of a slot the kit has not or a kit there is none of has none. `PictureUpkeepTest`: the prune keeps 30 days under 200 MB, and the folder is full at its cap or while no prune has counted it. Red before: "Class "…\Service\BuildDrawings" not found" and "…\Service\PictureUpkeep" not found". Break: `full()` saying an uncounted folder is not full: "- 0 => true, + 0 => false". `ComposedPicturesTest`, `ShareCardTest` and the cart picture and Site Health integration tests pass unchanged.
+
+**Status:** Accepted.
+
+### D-3336 · A chart's problem and an import's problem are each built in one place · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-7 (minor). `SpecTableEditor::problem()` and `TypedChart::problem()` were the same private static, building `array{row, field, code}`. `SpecWriter` built `array{key, code, text}` inline four times, while `SpecRow::problem()` built the same shape; `PackColumn::problem()` and `LayerColumn` built it too, which the sweep found.
+
+**Decision.** Two new classes: `Service\ChartProblem::of( $row, $field, $code )`, which the editor and the typed chart call, and `Service\ImportProblem::of( $key, $code, $text )`, which `SpecWriter`, `SpecRow`, `PackColumn` and `LayerColumn` call. Classes of their own, as the callers are older than 1.11.0 (D-1351). `ImportState`'s refused row, which also holds the row and the part, is another shape and stays.
+
+**Tests.** `ProblemShapesTest`: each is built with its shape's keys, and no other service writes either shape out. Red before: "Class "…\Service\ChartProblem" not found", and the six files listed. Break: `LayerColumn` building its own again: "+ 0 => 'LayerColumn.php: ImportProblem.php'".
+
+**Status:** Accepted.
+
+### D-3337 · The services' constants are typed · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-11 (minor, a consistency point: STANDARDS.md asks for typed constants where they make the code clearer). `src/Service` held 151 untyped constants in 22 files beside 68 typed ones in its newer classes.
+
+**Decision.** Each is typed `string`, `int` or `array`, from its value or the constant it names; a type adds no member, so the public ones are safe under D-1351. An array in an enum would stay untyped, as PHPCompatibility's ForbiddenNames sniff reads `const array` there as a constant named `array` (D-3328); `src/Service`'s two enums hold none. Gate 39 reads only the files the main file and `uninstall.php` load, none of which is a service. The report's sniff would be a new dev tool; a unit test holds the folder instead.
+
+**Tests.** `Tests\Unit\Service\TypedConstantsTest`. Red before: the 151, "ArtPlacing.php" first, until the script's last six ("Csv.php: FORMULA" among them). Break: `ComposedPictures::DAY` untyped again: "+ 0 => 'ComposedPictures.php: DAY'". The API surface and the unit tests are unchanged.
+
+**Status:** Accepted.
+
+### D-3338 · No line of the plugin's PHP ends in a space, and a unit test holds it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-10 (minor). Nine lines in `src/` ended in a space after a closing parenthesis, and `composer lint` passed them. The report's sniff (`Squiz.WhiteSpace.SuperfluousWhitespace`) would change the ruleset this lane does not own.
+
+**Decision.** The lines are stripped: two went with `PrintJob` (D-3332), and the seven left in `PrivacyHooks`, `BuilderHooks`, `PostGraphicHandover`, `GraphicPurge` and `ComposedPictures` here. A unit test reads every PHP file under `src/` and `templates/`, as `UnusedImportsTest` does, so `composer check`, the pre-commit hook and CI each hold it.
+
+**Tests.** `Tests\Unit\TrailingSpaceTest::test_no_line_ends_in_a_space_or_a_tab`. Red before: the seven, "src/Privacy/PrivacyHooks.php:187" first. Break: a space put back after `GraphicPurge.php:104`: "+ 0 => 'src/Service/GraphicPurge.php:104'".
+
+**Status:** Accepted.
+
+### D-3339 · The billed graphics' export finds each graphic once an order, and says where its archive stops · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-16 and ALL-C-17 (minors). `BilledGraphics::page()` set `$seen[ $token ]` only for a graphic it listed, so one the asking account owns, or one already deleted, was found again on each line of an order. `files()` gathers the archive from at most 100 pages, 1,000 orders (D-2834, which decided the cap), and said nothing where it stopped.
+
+**Decision.** A token is seen once found, whoever owns it. `files()` logs one warning where it stops at the cap and an order lies past it: the next order alone is asked for, at the cap only, since a full last page may be the last; the log line gives the orders read and no address. The logger comes through a new `withLogger()`, which the container's additions call, as `GraphicApproval::withStock()` does on a class 1.10.0 shipped (src/Wiring is boot-only, D-1352); without it nothing is said, as in 1.10.0. The log line is for the shop's log, in English, as the plugin's other log lines are.
+
+**Tests.** `BilledGraphicsTest::test_a_graphic_on_two_lines_of_an_order_is_found_once_whoever_owns_it`, with the store's fake now keeping each token asked for. Red before: "+ 1 => 'dddd…'", the account's own found twice. `BilledGraphicsTest::test_the_archive_says_once_where_it_stops_at_its_most_pages`: nothing at exactly 1,000 orders, one warning at 1,001. Red before: "Call to undefined method …BilledGraphics::withLogger()". Break: `$seen` set inside the owner test again: the first red.
+
+**Status:** Accepted.
+
+### D-3340 · One placement rule for every placed layer and graphic, and one held geometry for every placed image · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-1 (should-fix). A layer placed from `--cbuild-layer-x/y/width/height` at its inline start was written three times: `inline/board-layer.css` (the board's layers), the `cbuild-placed-art` mixin in `_tokens.scss` (the board's graphic and the deck's photo's place) and `inline/graphic-deck.css` (the editor's deck and staff's proof). The geometry a theme's `img{height:auto}` undoes was held twice, in `_board.scss` (D-3130) and `graphic-deck.css` (D-2946). 1.10.0's ALL-H-1 was one of those copies given a physical `left`.
+
+**Decision.**
+
+- **One home, `inline/board-layer.css`.** Not the mixin: the order's screens and staff's Your own graphic box print the inline sheets as they are, and a Sass mixin can't reach them. Its `:where()` rule names the six selectors (the board's and an order's layers, the board's graphic image, the deck's photo's place, the deck's pieces and the art), with the `auto` fallbacks and `box-sizing` the deck's copy had; without a value a size was `auto` already, so the board's layers draw as before. The mixin and the deck's copy go.
+- **One held geometry.** One rule names the three images, each selector at the weight it had (a selector list keeps each one's own), and sets `object-fit: fill`, as the mixin did, over the board's own `contain`.
+- **Staff's box prints `Sheets::BOARD_LAYER` before the deck's sheet**, as the builder's stylesheet takes it in (`_board.scss`) before the editor's (`_graphic.scss`), so later rules still win as they did.
+
+**Tests.** `tests/js/style-one-home.test.ts`: `inset-inline-start: var(--cbuild-layer-x)` in one sheet, and the held geometry there. Red before: "places a layer from --cbuild-layer-x in one rule" received `builder/style/_tokens.scss: 1, inline/graphic-deck.css: 1` beside board-layer.css. `GraphicReviewTest::test_the_proofs_sheet_places_its_pieces_by_the_one_placement_rule` holds the box's sheet. The visual set is unchanged (`tools/visual.sh`).
+
+**Status:** Accepted.
+
+### D-3341 · Logical properties held in every stylesheet, insets included · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-5. `_rail.scss` placed the step's name with `left: 50%`, under a header that says "Logical properties throughout": Stylelint's list refused physical margins, paddings, scroll sides and borders, but not `left`, `right`, `top` or `bottom`, and only in the builder's SCSS. The admin header and the import screen, printed inline, said "logical properties" and used `border-bottom` and `margin-top`.
+
+**Decision.** The rail's name is placed at `inset-inline-start: 50%` with its `translateX(-50%)`, which rtlcss turns to `50%` in the right-to-left sheet as it turned `left` to `right`, so it is centred as before in both. Auto margins in a box of `inset-inline: 0` would not centre a name wider than its pill, which it is. The list refuses the four insets by their physical names, and covers every stylesheet under `assets/src`, the inline and admin sheets with the builder's; the two admin sheets take `border-block-end` and `margin-block-start`.
+
+**Tests.** `tests/js/stylelint-rules.test.ts`: `left: 50%` and `bottom: 0` refused, and `border-bottom` refused in an inline and an admin sheet. Red before: "refuses a physical side in a sheet printed inline or in the admin" received `[ [], [] ]`.
+
+**Status:** Accepted.
+
+### D-3342 · A hint's wording by the pointer in one mixin · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-4. The rule that shows a hint's touch wording where the pointer is coarse and its keys' wording where it is fine was written twice, in `_three.scss` (D-589) and `_graphic.scss` (D-2266), with only the classes changed.
+
+**Decision.** One mixin, `cbuild-pointer-wording($touch, $fine)` in `_tokens.scss`, which both include with their classes. The built stylesheet is the same, rule for rule.
+
+**Tests.** `tests/js/style-one-home.test.ts` "picks a hint's wording by the pointer in one rule": `(pointer: coarse)` in `_tokens.scss` alone. Red before: received `_three.scss: 1` and `_graphic.scss: 1`.
+
+**Status:** Accepted.
+
+### D-3343 · A refusal in the admin in one red, by one property · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-9. A list's refusal in the admin kit was `#cc1818`, beside `#d63638` for a refused field, a part's last refusal and the Build tab's problems: one kind of message in two shades on the same screen, written four times.
+
+**Decision.** WordPress's `#d63638`, as `--cbuild-admin-error` on `:root` in the admin kit's sheet, read by its three refusals. The Part specs and Build tab sheets are printed inline on the product's screen, where the kit's sheet may not be, so each reads the property with the same value as its fallback; a sheet of tokens of their own would be a new `InlineStyles` constant, a new member on a class 1.10.0 shipped. The property is the admin's own, not one a theme is offered, so it is not in HOOKS.md.
+
+**Tests.** `tests/js/style-one-home.test.ts` "colours every refusal in the admin in one red". Red before: `#cc1818` found in `admin/form/style.css`.
+
+**Status:** Accepted.
+
+### D-3344 · A value put into a selector is escaped at every site · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-6 (Resilience, as the verifier filed it). Four selectors took a value from the page unescaped: the swap pressed in `say.ts`, the wheel moved in `pack-order.ts`, and the layer field's Choose and Remove in `media.ts`. The values are the server's, so nothing could run, but a quote or a backslash in one made `querySelector` throw: inside the frame after a swap's Undo, focus was lost; on a wheel's move, focus was left nowhere; on a layer, Remove stayed hidden.
+
+**Decision.** `CSS.escape()` on the value at each, as `inputs.ts`, `offered.ts` and `drawn.ts` already do. The swap keeps its selector inside the builder's root, which `getElementById` would not.
+
+**Tests.** One Vitest a site with a value holding `"` and `\`: `store.test.ts` "puts focus back on the swap pressed after its Undo, whatever its ID holds" (red before: "expected [Function] to not throw an error but DOMException{ stack: 'SyntaxError: I…' } was thrown"), `pack-order.test.ts` "keeps focus on the wheel moved, whatever its value holds" (red: "SyntaxError: Invalid selector"), `part-specs.test.ts` "finds Choose and Remove by the field, whatever its ID holds" (red: "expected true to be false").
+
+**Status:** Accepted.
+
+### D-3345 · Each admin form and table mounts by itself, and a form that can't be drawn is given back · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-7. `mountAll()` and `mountTables()` mounted every kit of a screen in one `map()`, though each mount throws by design on a description it can't read: one bad form stopped every later form, and on the Catalogue check, the import and the charts' screens the tables and steps after it too. In `mount()` the stand-in hid the server's controls before DataForm was drawn, so a throw there left the form hidden and undrawn. The variations already isolated each kit (D-2425).
+
+**Decision.**
+
+- **`eachKit()`** (`admin/form/each-kit.ts`), which both use: each kit mounted in its own `try`, a throw reported with `reportError()` and the kit left as the server drew it, which works alone (principle 1).
+- **`mount()` gives the page back** where preparing or drawing throws: the lists released, the server's controls shown, the warning before leaving taken off, then the throw goes on to be reported. The stand-in and the give-back moved to `standInHeld()`, so `mount()` stays under gate 27's 60 lines.
+
+**Tests.** `admin-form-draw.test.ts`: "mounts the forms after one that throws, and reports why" (red before: "Error: The form a has no description the script can read.") and "gives the server's form back where DataForm can't be drawn" (red: "Error: not drawn"); `admin-form-table-view.test.ts` "mounts the tables after one that throws, and reports why" (red: "Error: The table a has no description the script can read.").
+
+**Status:** Accepted.
+
+### D-3346 · A fault in what the editor's chunk was asked is reported · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-8. `graphic-actions.ts` handled the chunk's failure to load (the 1.10.0 audit's ALL-H-3) but not a throw or rejection inside what it was asked: the upload, Remove and a drag returned promises nothing caught, so a fault there was an unhandled rejection with no report and the press lost silently.
+
+**Decision.** `.catch( reportError )` after both hand-overs, `using()` and `underway()`. A refusal is still the editor's to say; only a fault reaches the report.
+
+**Tests.** `graphic-actions.test.ts` "reports a fault in what the chunk was asked, a press or a drag, with no rejection unhandled". Red before: "expected "vi.fn()" to be called 2 times, but got 0 times".
+
+**Status:** Accepted.
+
+### D-3347 · Every texture is asked for anonymously, as it already was · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-10. `images.ts` gave the loader `'anonymous'` for another host's image and `''` for the shop's own, with a comment saying the shop's own was asked for "as before". three's `ImageLoader` sets `image.crossOrigin` whenever it is defined (ImageLoader.js:152), and HTML maps the empty value to the Anonymous state, so both branches made the same CORS request: a branch that did nothing, and a comment a reader might "fix" the wrong way.
+
+**Decision.** The loader is given `'anonymous'` once, where it is made, and the comment says every image is asked for in CORS mode, which a same-origin image passes. `source()` still says whether an address is another origin's, which the AR view reads (`ar-view.ts`).
+
+**Tests.** `three-open.test.ts` "loads the shop's textures, another host's anonymously, and draws once each arrives" asks `anonymous` of both. Red before: the shop's own received `""`.
+
+**Status:** Accepted.
+
+### D-3348 · The block's kit chooser takes the kits' types from the server · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-H-2. `kit-search.ts` wrote `const KIT = 'cbuild_kit'`, a copy of `Options::PRODUCT_TYPE_KIT`, and the block's tests repeated the literal, so a rename on the PHP side would pass every suite while the chooser found no kit. No browser test runs the block editor's chooser.
+
+**Decision.** `Admin\BlockLinks` hands the type in `cbuildBlockLinks`, the object it already prints before the block's editor script for the sidebar's links (D-3105), as `types`, `Options::productTypes()`, the one answer to what a kit is (S4-12, D-1733), whose name `KitTypeAnswersTest` lets only the files that make the type read; the search asks the Store API for each, as it takes one type a request, and asks nothing where none was handed rather than every product. `ids()` is private, so the class gains no member. The global is not in HOOKS.md: it is the block's own, not offered to others. Lane G holds src/Admin this milestone; this touches `BlockLinks::ids()` alone.
+
+**Tests.** `block.test.ts` "searches the shop's published kits as the owner types" with a handed type and "asks for nothing where the server handed no kit type". Red before: the search asked `type=cbuild_kit` where `handed_kit` was handed. A third, "asks for each kit type the server hands, and lists what each finds". `BlockLinksTest` (unit and integration) holds the printed object; the first form, which named `PRODUCT_TYPE_KIT` in `BlockLinks`, failed `KitTypeAnswersTest`: "Failed asserting that two arrays are identical", `BlockLinks.php` among the readers.
+
+**Status:** Accepted.
+
+### D-3349 · The zip lifecycle's last step no longer takes the name of the file the run puts back · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-1 (should-fix). `tools/zip-lifecycle.sh` names the file `keep` saves the plugin's data to `kept`, and its EXIT trap puts the data back from it (D-2866). Step 5 then reused `kept` for the block editor's preferences it reads after the PHP 7.4 uninstall, `core/edit-post`, so on any site with kits (every lane; CI's fresh site has none) the trap asked keep.php for a file named `core/edit-post`, and a passing run ended red with the lane's kits and data not put back. The only self-test of the trap stopped the run at step 1.
+
+**Decision.** Step 5's value is `prefs_left`, with a comment saying why it must not be `kept`. `readonly` on `kept` was tried and refused: `put_back()` in `site-kept.sh` takes a local of the same name.
+
+**Tests.** `tools/site-tools-selftest.sh`: a stand-in run through all five steps, with WP-CLI's and Docker's answers in turn and five kits found, "ends green" and "puts back the file it kept, not the preferences step 5 read". Red before: "FAILED: and puts back the file it kept, not the preferences step 5 read (ALL-I-1)".
+
+**Status:** Accepted.
+
+### D-3350 · The shard times are weighed again, the browser's by a tool of their own, and a plan fails once they are a quarter stale · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-1 (minor, as the verifier regraded it). `tools/integration-shards.json` was last written on 23 Nov: 61 weights for 146 classes, 85 counted as the median. `tools/e2e-shards.json` was last changed on 3 Dec, and four of the 28 specs (fixture, graphic-editor, name-key-health, proof) were listed by no project. D-1539 asks for `weigh` once a milestone, and nothing checked it. The browser times had no `weigh` at all; they were read by hand from the list reporter's timestamps (D-1479).
+
+**Decision.**
+
+- **Weighed.** No green CI run on `m21-ux` had run the integration suite's shards (the manual runs had chosen other jobs), so the suite job alone was run on it by hand (run 49315276892, 5f62bdcf, green), and `php tools/integration-shards.php weigh` wrote every class's time from its three shards' JUnit reports: 146 classes, 1,674 s. The browser times are from run 49303385546 (5f62bdcf, green, every browser project).
+- **`node tools/e2e-shards.mjs weigh <dir>`**, beside `verify`, reads the same shard folders' `report.json`: a file's tests' results summed in each shard, the longest of the legs that ran the project kept (as the first times were the longest of two runs), whole seconds, none under one. It writes nothing unless every project has a report. Summed durations stand in for the wall clock the first times read; only the ratios split the shards.
+- **A quarter stale fails the plan.** `integration-shards.php plan`, which CI's suite job runs, and `e2e-shards.mjs plan`, which its self-test runs in `composer gates`, fail where more than a quarter of the classes, or of the spec files, have no time, saying to weigh a green run. A milestone's lanes add fewer than that (about 15 % a milestone since November), so the lapse D-1539 forbids is caught at the next milestone, not three later.
+
+**Tests.** `site-tools-selftest.sh` "the plan fails where more than a quarter of the classes have no time" (red before: "FAILED: the plan fails where more than a quarter of the classes have no time, saying to weigh a green run (ALL-I2-1)") and its passing case. `e2e-shards-selftest.sh`: weigh writes each file's seconds, the longest leg kept; a run missing a project writes nothing; the plan fails a quarter unlisted. Red before: three "FAILED" lines, the first "the plan fails where more than a quarter of the specs are listed by no project, saying to weigh (ALL-I2-1)".
+
+**Status:** Accepted.
+
+### D-3351 · The API snapshot reads the graphic's refusal codes and emails, and the layer's place where it is now written · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-M-1 (should-fix), the 1.10.0 audit's DOCS-1 still partly open. HOOKS.md says `composer api:check` fails when an item is missing, but `tools/api-surface.php` read none of the graphic's codes HOOKS.md publishes outside `Rest`, `Abilities` and `UploadRefusal`: `OrderRefusal`'s three Store API codes, `EditorRefused::CODE`, `ReviewRefusal`'s seven and 1.11.0's `PayBackRefusal`'s four, sent as `cbuild_graphic_said`, and the three emails' IDs. A rename of any passed the check.
+
+**Decision.**
+
+- **`rest_error_codes`** reads `EditorRefused::CODE`; three groups join the snapshot: `graphic_order_refusals` (`OrderRefusal`), `graphic_review_refusals` (`ReviewRefusal` and `PayBackRefusal`), and `emails` (each `WC_Email` ID in `src/Order/Email`). The groups joined at 1.11.0, so items released in 1.10.0 keep their released changelog entries (`$cbuild_joined`, D-2316), and `cbuild_graphic_no_editor` alike; the 1.11.0 fragment names each item HOOKS.md dates to 1.11.0.
+- **`css_properties`** also reads the inline sheets the builder's stylesheet takes in (`@use "../../inline/…"`): D-3340 left `--cbuild-layer-x/y/width/height` read in `board-layer.css` alone, and the check named them removed. Other inline sheets are the admin's and the order screens', not a theme's to set.
+- A test that every `cbuild_graphic_*` literal in `src` is in the snapshot was weighed and not built: two thirds of them are nonce names, form fields, options and meta that no group is for, so the list of exceptions would be longer than the rule.
+
+**Tests.** `ApiSurfaceTest::test_each_public_name_of_the_graphics_and_the_wheel_faces_is_in_the_snapshot` gains five rows: the editor's refusal, the order refusals, the review's and the pay-back's refusals, and the emails. Red before: five failures, the first "the editor's refusal with data ('rest_error_codes', ['cbuild_graphic_no_editor']) Failed asserting that two arrays are identical." `composer api:check`: 491 items.
+
+**Status:** Accepted.
+
+### D-3352 · Every workflow runs its steps in bash with pipefail, Dependabot reads the composite actions, Infection's excludes exist, and the pull request asks for the changelog · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-2, ALL-I-3, ALL-I-4, ALL-I-5, ALL-I-6 and ALL-I-14 (minors). No workflow set `defaults: run: shell: bash`, so a step without a shell ran in `bash -e` without pipefail: release.yml's plan piped into `tee -a "$GITHUB_OUTPUT"` could fail green, and gate 24 skipped the workflows because its comment said ci.yml's defaults set pipefail. `tools/wp-env-site.sh` piped `docker inspect` into `head -n 1` inside an assignment its callers run under pipefail. Dependabot's github-actions entry read `/` alone, so `.github/actions/playwright`'s pinned `actions/cache` was never offered an update. `infection.json5` left out three files that are gone. The pull request template asked nowhere for the changelog.
+
+**Decision.** `defaults: run: shell: bash` in all five workflows (`bash --noprofile --norc -eo pipefail`), which makes gate 24's reading true; the two steps that set pipefail by hand drop it. `sed -n 1p` in wp-env-site.sh reads the whole stream. Dependabot's entry takes `directories: ["/", "/.github/actions/*"]`. The three stale excludes go. The template gains a "Before ready" checkbox for the assembled changelog. A unit test, `tests/Unit/Tools/RepositoryConfigTest.php`, holds each of them, the excludes against `src/` so a stale one cannot later hide a new file of its name.
+
+**Tests.** `RepositoryConfigTest`: red before with eight failures, the first "test_every_file_infection_leaves_out_exists: Failed asserting that two arrays are identical" (`Admin/Settings/Said.php`, `Admin/PartSpecs/Part.php`, `Admin/PartSpecs/InBuilder.php`), then dependabot's, each workflow's and the template's. `tools/workflow-lint.sh` (actionlint, zizmor): no findings.
+
+**Status:** Accepted.
+
+### D-3353 · A port's lane and the lane's own lock are read from tools/ports.sh alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-7 (minor). The port-to-lane table was written out in verify.sh, handback.sh and full-set.sh beside lane.sh's own, and the browser site's `:-8898` default again in upgrade.sh, phone.sh and lighthouserc.cjs, beside ports.sh's. A fourth lane or a moved port would have to find every copy.
+
+**Decision.** `tools/ports.sh`, which each of those scripts sources, gains `lane_of_port <port>` (lane.sh's table read backwards) and `in_own_lane <script> <args…>`, the run made again inside its lane unless it holds it, which verify.sh and handback.sh each wrote out. full-set.sh reads `lane_of_port`. upgrade.sh and phone.sh source ports.sh for the default; lighthouserc.cjs reads `CBUILD_LHCI_URL` alone, which `npm run lhci` always sets to the fixture's page on the lane's site. Playwright's config keeps its own default, as the TypeScript cannot source a shell file, and names it only for Firefox's home folder.
+
+**Tests.** `lane-ports-selftest.sh`: `lane_of_port` names each lane from the port `lane.sh` gives it, and nothing for 8899. Red before: "FAILED: lane_of_port names lane 1 from the port lane.sh gives it (ALL-I-7)". The rest is a move: `verify-selftest.sh`, `lane-selftest.sh`, `landing-selftest.sh` and `phone-selftest.sh` pass unchanged.
+
+**Status:** Accepted.
+
+### D-3354 · One digest of the lock files, which verify.sh, full-set.sh and linux-lane.sh each keep · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-5 (minor). verify.sh and full-set.sh each wrote `cat composer.lock package-lock.json | shasum` into the same mark file, `tmp/verify-locks`, and linux-lane.sh the same pipe through `sha256sum` into its own: three copies, two hashes, and the two that share a mark had to stay the same by hand.
+
+**Decision.** `tools/deps-digest.sh`, sourced, gives `deps_digest`: SHA-256 of the two lock files, through `sha256sum` where there is one and `shasum -a 256` on a Mac. The three scripts and verify-selftest's stand-in mark call it. The digest changes once from SHA-1, so each checkout's next run installs its packages once more.
+
+**Tests.** A move, no behaviour of its own beyond the one reinstall: `verify-selftest.sh` (its lock mark is made by the same function), `site-tools-selftest.sh` (full-set's G1 cases) and `linux-lane-selftest.sh` ("a changed lock file installs again") pass, each with the file copied into its stand-in tree.
+
+**Status:** Accepted.
+
+### D-3355 · The make-pot command, the JavaScript's scope and the domain's PHPUnit run are each written once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-10 and ALL-I-11 (minors). composer.json wrote `wp i18n make-pot` with its exclude list three times (`i18n:pot`, `i18n:check`, `i18n:check-sources`), and package.json the JavaScript's file list three times (`lint:js`, `format:check`, `format`). `tools/domain-branches.sh` ran the domain's PHPUnit with flags that had drifted from `tools/coverage.sh`'s: no `--testsuite unit`, and `cap` and `exhaustive` not left out, so the branch report measured other tests than the floor it explains.
+
+**Decision.** `tools/make-pot.sh <pot> [options…]` holds the command and what it leaves out; the three scripts call it, `i18n:pot` adding its header. `tools/js-scope.sh` holds the file list: run, it appends it to a command (the three npm scripts, the format scripts adding `.prettierrc.js`, which ESLint does not read); sourced, it gives `.githooks/pre-commit` the list for its format scope. `tools/domain-phpunit.sh` gives `domain_phpunit`, the floor's run, which coverage.sh (with its preload) and domain-branches.sh both run.
+
+**Tests.** `RepositoryConfigTest::test_the_domains_branch_report_runs_the_floors_own_tests`, red before: "tools/domain-branches.sh Failed asserting that … contains \"source tools/domain-phpunit.sh\"". The npm and composer halves are a move, held by `npm run lint:js` and `format:check` reading the same files and `pre-commit-selftest.sh` passing with the hook's scope read from the new file.
+
+**Status:** Accepted.
+
+### D-3360 · The merge drivers' functions under unit tests, and the .po driver's reader named its own · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-4 and ALL-I2-11. `tools/merge-po.php` and `tools/i18n-lib.php` both declared a global `cbuild_po_entries()`, with different signatures, so a script that took in both died with "Cannot redeclare". Both drivers guard their main with a comment naming "the selftest" that includes the functions, and none did: `tools/landing-selftest.sh` runs them whole as git's drivers.
+
+**Decision.** merge-po.php's reader is `cbuild_merge_po_entries()`. `tests/Unit/Tools/MergeDriversTest.php` takes in both drivers beside i18n-lib.php and drives their functions: a .po entry changed on one side and on both, an obsolete entry kept apart, two decisions added on each side settled in number order, a number given twice left with its reason, and one twice in the merged text named. The guards' comments name that test.
+
+**Tests.** `MergeDriversTest`. Red before: "PHP Fatal error: Cannot redeclare function cbuild_po_entries() (previously declared in tools/i18n-lib.php:17) in tools/merge-po.php on line 32".
+
+**Status:** Accepted.
+
+### D-3361 · The changelog's assembly refuses a malformed version or date, and an [Unreleased] body under an unknown heading · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-12. `tools/changelog.php --assemble <version> <date>` checked only that both were given, though its usage says `<YYYY-MM-DD>`: `--assemble 1.11.0 14-12-2026` wrote a release heading no other tool reads. An existing [Unreleased] body under a heading Keep a Changelog doesn't name had its bullets turned into a preface above the known headings.
+
+**Decision.** `cbuild_changelog_refusal()` refuses a version not `x.y.z`, a date not a real day written `YYYY-MM-DD`, and an [Unreleased] body with a `###` heading the fragments' own check would refuse. The tool says why and writes nothing, the fragments kept. A body of plain text with no heading still becomes the preface, as before.
+
+**Tests.** `tests/Unit/Tools/ChangelogAssembleTest.php`, running the tool on a copy in a folder of its own. Red before: "test_a_date_written_another_way_is_refused_and_nothing_is_changed: Failed asserting that 0 is identical to 1." and the same for the unknown heading.
+
+**Status:** Accepted.
+
+### D-3362 · The i18n check reads every printf placeholder · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-8. `tools/i18n-check.php` compared a source's placeholders with each translated form's by `/%(?:\d+\$)?[sdfF]/`, which misses `%.1f`, `%1$.2f`, `%u`, `%x` and `%05d`: a translation that dropped a precision or changed one of those passed. No string in the POT has one today.
+
+**Decision.** `cbuild_placeholders()` moves to `tools/i18n-lib.php`, so a unit test reads it, and reads a conversion with its argument number, flags (`-+0#`), padding (`'c`), width and precision, for every printf conversion. A space is not read as a flag: a French "10 % sur" would read as a placeholder. On the committed POT and fr_CA the check passes as before.
+
+**Tests.** `tests/Unit/Tools/PlaceholdersTest.php`. Red before: "test_a_precision_a_width_a_flag_and_the_other_conversions_are_read: Failed asserting that two arrays are identical. -'%.1f' +[]".
+
+**Status:** Accepted.
+
+### D-3363 · The inline stylesheets' minifier leaves a quoted string as written · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-15. `tools/inline-assets.cjs` squeezed comments and spaces with regular expressions over a sheet's whole text, so a `content:` value holding `/* */`, a run of spaces or `,` would be changed. No inline sheet has one today.
+
+**Decision.** The sheet is cut into quoted strings and the rest; comments go from the rest first, so the text either side of one is squeezed as one, and each string is put back as written. Every sheet in `assets/src/inline` builds to the same text as before.
+
+**Tests.** `tests/js/inline-assets.test.ts` "leaves a quoted string in a stylesheet as written". Red before: received `.a::before{content:",x";font-family:'A;B',serif}`.
+
+**Status:** Accepted.
+
+### D-3364 · The browser map follows every interface, and its refresh finds its run by GitHub's numbers · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-14. `tools/browser-php.mjs` reached an adapter through the interface it implements only where that was `src/Port/<Name>.php`, so a change to a class implementing `Updates\ManifestSource`, a migration's interface or one at `src/`'s root mapped to no browser spec, and the sibling rule linked a same-folder interface the wrong way. `tools/browser-map-refresh.sh` found the run its dispatch made by comparing this Mac's `date -u` with GitHub's `createdAt`, so a clock ahead of GitHub's missed it.
+
+**Decision.** `usersOf()` reads each interface under `src/` by its short name, and gives a class that implements one that interface's users, a port or not. The refresh takes the newest manual run's number before it dispatches, then the newest run past it on the branch's pushed head; its `gh` is `CBUILD_GH` where set, as `canary-issue.sh`'s is, and its wait `CBUILD_REFRESH_WAIT`.
+
+**Tests.** `tests/js/browser-php.test.ts` "counts an interface outside src/Port as the user of each class that implements it" (red before: the adapter's users were empty). `tools/focused-selftest.sh`'s refresh case, with a stand-in gh that dates every run in 2000 and lists a newer run on another commit (red before: "No coverage run started on coverage within five minutes.").
+
+**Status:** Accepted.
+
+### D-3365 · The tools read the plugin's version, its schema and a POT's strings one way each · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-8 and ALL-I-9. Seven reads of `CBUILD_VERSION`, in gates.sh, upgrade.sh, upgrade-all.sh and build-zip.sh, used three patterns between them, and the schema was read by its own sed in upgrade.sh and zip-lifecycle.sh. Gates 8 and 8b read a POT's and a .po's strings with two inline awk programs the same but for their first pattern, and gates.sh wrote its comment filter out at thirteen sites beside the `$comment` it defines.
+
+**Decision.** `tools/plugin-version.sh`, sourced, gives `plugin_version`, `plugin_release` (the version where it is x.y.z, as gates 40 and 43 read it) and `plugin_schema`; every caller uses it, zip-lifecycle.sh by its one schema line. `tools/po-strings.awk` reads the strings, the keywords whose strings it reads given as `fields`. The PHP sites use `$comment`, and the TypeScript and stylesheet sites a `$ts_comment` beside it. The self-tests that copy build-zip.sh, zip-lifecycle.sh and gates.sh into a tree of their own copy the helper too.
+
+**Tests.** No test, a tidy. The awk file gives the same strings, byte for byte, on the committed POT and fr_CA .po; the helper reads 1.11.0 and 12 from the tree; gates-selftest, site-tools-selftest and pre-commit-selftest pass.
+
+**Status:** Accepted.
+
+### D-3366 · Gate 9 holds a job whose token can write, not only one that names a secret · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-9. `tools/gate-release.awk` counted a job of release.yml as holding the token only where its text matched `secrets[.\[]`. A job given `${{ github.token }}` under a write scope, or a job-level `permissions:` granting one, was not held to gate 9's allow-list of gh and a few shell words. Nothing is live: release.yml's ci job reads CI's runs with `github.token` under `contents: read` and `actions: read`.
+
+**Decision.** A job holds the token where it names a secret (as before), where its own `permissions:` grant a write scope (`: write` or `write-all`), or where it names `github.token` and the workflow's permissions grant one. `github.token` under read scopes alone is not held: it can write nothing, and holding it would refuse the ci job's `sed` and `case`. The attest job holds `id-token: write` and `attestations: write` on purpose (D-299's signed provenance), so `actions/attest` joins `actions/download-artifact` as an action a holding job may use; it runs nothing of the repository's. The real release.yml passes as before.
+
+**Tests.** Three gates-selftest fixtures: `9-write-token-beside-a-script` (a job's `contents: write` with `github.token` and `php`), `9-workflow-write-token-beside-a-script` (the workflow's `contents: write`, `npm ci`) and `9-write-scope-beside-an-action` (`id-token: write` beside a checkout and a build). Red before: "Gates self-test: gate 9 did not reject 9-workflow-write-token-beside-a-script.yml." and the same for the other two.
+
+**Status:** Accepted.
+
+### D-3367 · A gate whose scanner dies says so, and the gates after it still run · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-2. Gates 11, 13, 27, 31 and 32 read their php scanner's output as a bare `hits="$(php ...)"` under `set -euo pipefail`. A scanner that died (a PHP fatal, exit 255) stopped gates.sh at that line: the run failed closed, but no `Gate N:` line named the gate, and every later gate went unrun, its findings hidden until the next run. Gate 44 already had the shape (D-2864).
+
+**Decision.** One function, `scanned <gate> <command…>`, runs a scanner into `$hits`. Each scanner prints its findings and exits 0, so any other exit is a check that did not run: the gate says "could not be checked: php gate-….php exited N", fails, and the run goes on to the next gate. The five gates call it.
+
+**Tests.** `tools/gates-selftest.sh`: for each of the five, a php that exits 255, with gate 44 after it. Red before: "Gates self-test: gate 11's dead php did not name the gate and go on to gate 44:" and the same for 13, 27, 31 and 32.
+
+**Status:** Accepted.
+
+### D-3368 · The update's seed gives a part its photo in one function, and the update's call reader walks the tokens once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I-12 and ALL-I2-7. `tools/upgrade/seed.php`'s `bolts` and `wheel` each found the first preset of a 3D kit, drew a fixture photo, uploaded it and gave it to a part, in two copies 30 lines long; `tools/upgrade/calls.php`'s `cbuild_calls_in()` and `cbuild_calls_members_in()` each kept the namespace, the `use` lines, the braces and the classes they were inside, in two copies of the same walk. tools/duplication-tests-baseline.json held both, nine clones between them.
+
+**Decision.** `cbuild_seed_photo()` does the seed's step once, the part's role, the fixture and the name its arguments; `bolts` and `wheel` print what it returns as before. `cbuild_calls_walk()`, a generator over `cbuild_calls_tokens()`, keeps the walk's state and yields every other token with where it stands, a declaration with the class it declares; the two passes read only what each records. The baseline loses the clones that are gone (`--update`); one stays, `tests/Support/LayerFiles.php` and the seed drawing the same fixture photo, since the integration tests' support and a script `wp eval-file` runs on an old release share no file.
+
+**Tests.** No test, a tidy. The two call readers give the same result as before on all 1,302 PHP files of the tree (each compared against the previous copy), and PreviousCallsTest, PreviousReachesTest, PreviousMembersTest and PreviousContainerTest pass. The seed is run by `npm run upgrade`, in CI's update leg.
+
+**Status:** Accepted.
+
+### D-3369 · The update's admin screens keep a failed page as the upload does, and the two shard splitters are held to one plan · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-3 and ALL-I2-6, two tools whose claims no self-test held. `tools/upgrade/screens.mjs` took a failed screen's picture on the step's own wait, dropped a failure to take it, and then said its picture was in place; `upload.mjs` had its own wait for the picture and said when it was not kept (#275, D-2447), in a copy of the same steps.
+
+And `tools/integration-shards.php` and `tools/e2e-shards.mjs` are the same greedy split, heaviest first to the lightest shard with the median for a file not weighed, written once in PHP and once in JavaScript, with nothing holding them to one plan.
+
+**Decision.** `tools/upgrade/capture.mjs`'s `keepFailed()` keeps the picture, on CBUILD_CAPTURE_TIMEOUT, and the HTML, and says where, or that the picture was not kept and why. Both scripts call it. The splitters keep their own keys, a class's name and a spec's path, as each suite's reports name them; a self-test gives both the same eight files and weights, with ties, a file not weighed and a weight at the median, and compares their plans. Their name-order tie-break differs on mixed case (PHP's byte order against `localeCompare()`), which no class or spec name of the suites meets; the case uses names in one case.
+
+**Tests.** `tools/site-tools-selftest.sh`: screens.mjs on the busy page, with a 500 ms wait for its picture. Red before: "FAILED: screens.mjs says when the failed screen's picture was not kept, and still fails (ALL-I2-3)". And the two plans compared; with e2e-shards.mjs's name order reversed in a copy, its plan put EchoTest in shard 1 where the PHP plan puts DeltaTest, so the case fails on a drift.
+
+**Status:** Accepted.
+
+### D-3370 · The selftest's split case commits every tool it copies, new ones too · 2026-12-14
+
+**Context.** Lane K's merge of `m21-ux` (lanes E, F and I) was refused by its own pre-commit hook: `tools/verify-selftest.sh` failed its ALL-N-9 case on the merge's tree, three runs in three, and passed on each parent. The case's stand-in tree is a worktree of HEAD with the checkout's tools copied in, committed with `commit -a`. Lane I added `tools/deps-digest.sh`, which the copy names. Before the merge is committed it is no file of HEAD's, so `commit -a` left it untracked, and `verify.sh --split` refused the stand-in tree ("FAILED: --split needs a clean tree") before it reached its split. The case leaned on every copied tool being committed already, which a merge, or any change that adds a tool, breaks.
+
+**Decision.** The case runs `git add -A` in the stand-in tree before its commit, so the tools copied in, new or changed, are all committed.
+
+**Tests.** The red run, on the merge's staged tree: "FAILED: --split leaves the partner checkout where it stands while its lane is held (ALL-N-9)", its run's log ending "FAILED: --split needs a clean tree: the other checkout can only stand on a commit. Commit, or run --full alone." The same tree with the fix passes the case (the merge's commit, after this one).
+
+**Status:** Accepted.
+
+### D-3387 · The static job loads Imagick too, so the unit tests of Imagick's branch run on every push · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-K-6: the unit tests of the Imagick branch (`PictureRasterTest`, three in `PhotoGridTest`, `PixelCapTest`'s) skip without Imagick. D-1666 gave Imagick to the mutation job alone, which runs only on a full and heavy run, so a draft, the static job and every `/verify` on the Macs skipped them, though D-1666's own reason, "the branch the shops take", is the unit run's as much.
+
+**Decision.** The static job's setup-php step adds `extensions: imagick`, as the mutation job's does. It is an extension of the PHP the job already sets up, not a new tool. The Macs still skip the tests, as they have no Imagick; CI now runs them on every push.
+
+**Status:** Accepted.
+
+### D-3388 · The upload benchmark's budgets stand at 50 megapixels, measured again, and its images are seeded · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-K2-10 and ALL-K2-11: Imagick's 6,000 ms budget in `GraphicUploadBenchmarkTest` came from a 30-megapixel measurement (D-2681), and the image has been 50 megapixels since D-3080, which listed no new measurement. And the images ImageMagick draws for the upload's and the print file's benchmarks, `plasma:fractal` and its noise, were unseeded, so a file's weight and the time to save it moved from run to run.
+
+**Decision.**
+
+- Each image is drawn after `Imagick::setSeed()`, a seed of its own. On the integration site's ImageMagick 7.1.2, two processes seeded alike give the same pixel signature, and two unseeded give different ones.
+- Measured on lane 1 on 14 December 2026 with the seeded images, the median of three: 2,848 ms under Imagick at 50 megapixels (2,870 ms at 30 on 9 December) and 749 ms under GD at the 11.4 megapixels its memory holds (590 ms). Imagick's is 47 % of its 6,000 ms and GD's 62 % of its 1,200 ms, so neither budget moves; the docblock gives the new figures.
+
+**Status:** Accepted.
+
+### D-3400 · A link made from another is built in one place, BuildLink::with(), which leaves the request's own fields behind · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-1. `BuildLink`'s nine withers each called its fifteen-field constructor by hand, and the copies had drifted: the constructor's doc says of `$saved` that no link made from this one carries it, but `guided()` and `undoing()` passed `$this->asked` and `$this->saved` on, and the other seven dropped both. Nothing broke on the page, since `Builder::shownAt()` calls `at()` first, but a caller that guided a link read from a request would have carried the saved build's UUID into the next address.
+
+**Decision.** One private `with()` builds every copy. It keeps the picks, `_was`, the step, assembly, the preset, the filters, Show more, `_replace`, the slots left empty and the shelf unless the wither names them, and leaves behind what belongs to the request that sent the link: the step asked by name, the saved build, the guided start's answers and a swap's Undo, unless the wither names the last two. Each wither names only what it changes. `with()` is an instance method and private, so D-1351's rule on a shipped class's constants and static methods is kept. `shared()` and `read()` still call the constructor, as each builds a link from nothing.
+
+**Tests.** `BuildLinkTest::test_no_link_made_from_another_carries_the_saved_build_or_the_asked_step`. Red before: "guided. Failed asserting that two strings are identical. -'' +'0f8fad5b-d9cb-469f-a165-70867728950e'" at `BuildLinkTest.php:644`.
+
+**Status:** Accepted.
+
+### D-3401 · The Build box's and the ticket's graphic asks on the order's behalf, as the review box's does · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-1. `WorkshopView` gave the graphic it shows in the Build box and on the assembly ticket (`order-picture.php`, D-2815) the address `GraphicShown::address( $token )`, with no order. The graphics route serves staff only on an order's behalf (`OrderGraphics::served()`, D-2832), or anyone with `manage_woocommerce` by the token alone. A role that edits orders without managing WooCommerce is let into the Build box and onto the ticket, and got a broken image in both. Nothing leaked: the route refused. D-2832 fixed the same defect for the review box and said the ticket prints no graphic, which D-2815 had made untrue.
+
+**Decision.** `WorkshopView` passes `$order->get_id()`, as `GraphicReviewView` does. D-2832's line on the ticket is corrected in place and points here.
+
+**Tests.** `GraphicBuildShownTest::test_the_build_box_and_the_tickets_graphic_load_for_a_role_that_edits_orders_without_managing_woocommerce`, as an order clerk with `edit_shop_orders` and `edit_others_shop_orders` but no `manage_woocommerce`: each image names the order, and `OrderGraphics::served()` serves it. Red before: "Failed asserting that null is identical to '22'", `GraphicBuildShownTest.php:238`.
+
+**Status:** Accepted.
+
+### D-3402 · The upload's sentence after the status, and the specs command's summaries, are joined as the language joins sentences · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-2 and ALL-F-8, both against D-1794: `UploadLink::said()` joined the status and "This deck takes your own graphic" with `' '`, and `SpecsCommand`'s dry run and import summaries joined four translated sentences with `implode( ' ', … )`. A language that writes no space between sentences, as Chinese and Japanese do, could not take it out. `JoinedSentencesTest`'s gate read neither: the one joined a variable to a Words class's sentence, not to `__()`, and the other's separator stood on the line after `implode(`.
+
+**Decision.** Both go through `ListWords::sentencesOf()`. The upload's sentence stands alone where the status is empty, as before. The gate also refuses a space written beside a `…Words::` call, and an `implode(` whose `' '` separator is on the next line, outside the domain.
+
+**Tests.** `UploadLinkTest::test_the_status_and_the_uploads_sentence_are_joined_as_the_language_joins_two_sentences`, with `%1$s %2$s` translated as `%1$s%2$s`. Red before: "-'Deck picked.This deck takes your own graphic: upload it under the list of decks.' +'Deck picked. This deck takes…'" at `UploadLinkTest.php:126`. `JoinedSentencesTest` red before: `src/Cli/SpecsCommand.php:161`, `:183` and `src/Front/BuilderView/UploadLink.php:75`.
+
+**Status:** Accepted.
+
+### D-3403 · What is left of a line to refund is added up in LineRefund::owed() alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-E-2. The rule "anything of the line left to refund", its total plus its tax left at each rate, compared with 0, was written in four places: `LineRefund::make()`, `WooLineRefunds::byHand()` and `::refund()`, and `WooPaidBackLines::settled()`. A copy that drifted would offer staff "paid back by hand" for a line the refund then treats as settled, or the reverse.
+
+**Decision.** `LineRefund::owed()` returns the sum, and the four callers compare it with 0. `LineRefund` is new in 1.11.0, so a static member may still be added to it (D-1351). `make()` still reads `left()` for the refund's own line items.
+
+**Tests.** `OneReaderTest`'s new case, "what is left of a line to refund": `array_sum( $left )` in `src/Adapter/LineRefund.php` alone. Red before: "+'src/Adapter/WooLineRefunds.php', +'src/Adapter/WooPaidBackLines.php'" at `OneReaderTest.php:40`. The refusals' and the paid-back marks' integration tests (`GraphicReviewTest`, `ReviewAdaptersTest`) hold the behaviour.
+
+**Status:** Accepted.
+
+### D-3404 · The graphics' walk asks GraphicFileNames for the folder, and one class says which of its files are old · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-E-3. `GraphicFolderWalk::each()` wrote the graphics folder's path again, word for word `GraphicFileNames::folder()`'s, and its test of an old file was the negation of `GraphicFolder::older()`'s. The walk and the store could come to disagree on which folder, or which files, are the graphics'; the copies were short and negated, so jscpd missed them.
+
+**Decision.** The walk takes `GraphicFileNames` in its constructor and calls `folder()`, which 1.10.0's copy of that class has too. The old-file test is `Adapter\OldGraphicFile::is()`, a class of its own new in 1.11.0, since `GraphicFolder` and `GraphicFolderWalk` are shipped classes and may gain no static member (D-1351); both ask it. `PreviousContainerTest` holds that 1.10.0's container still builds the walk with its new constructor (D-1450).
+
+**Tests.** Two `OneReaderTest` cases: the folder found by `UploadsFolder::of( Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER` in `GraphicFileNames.php` alone (the must-use file `NetworkFile` writes is code as text, and is left out by the pattern), and `getMTime()` in `src/Adapter` in `OldGraphicFile.php` alone. Red before: "+'src/Adapter/GraphicFolderWalk.php'" and "+'src/Adapter/GraphicFolder.php', +'src/Adapter/GraphicFolderWalk.php'" at `OneReaderTest.php:40`. `GraphicKeepingTest` holds the purge's behaviour.
+
+**Status:** Accepted.
+
+### D-3406 · A step's search box is named by the step's label, as its legend and the review's Change are · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-12. `ShelfView` named the search box by the slot's key alone, "Search decks" and the rest, so a kit that calls its deck step "Boards" searched "decks", while the step's legend, Next, Back and the review's Change (`ReviewRows::change()`, "Change %s") use the label the kit gives it.
+
+**Decision.** "Search %s", with the step's label through `NameWords::inSentence()`, as "Change %s" is; "Search parts" where there is no step. The plugin's own plural wording per kind goes: a deck step labelled Deck searches "deck", as its review line says "Change deck". `ShelfView::shelf()` takes the label as a sixth argument with a default, so 1.10.0's `StepView`, which a request begun on it still runs, calls it as before and gets "Search parts" for that request alone (D-1614). The press fixtures are written again (`CBUILD_WRITE_PRESSES=1`), and the store's test reads them green.
+
+**Tests.** `BuilderViewTest::test_each_step_asks_and_searches_in_its_own_words`: the trucks step labelled "Truck set" searches "truck set", Grip "grip", Stickers "stickers". Red before: "-'Search truck set' +'Search trucks'".
+
+**Status:** Accepted.
+
+### D-3407 · The list's separator, the brand facet's legend and the mapping's described-by list each have one home · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-4 and ALL-D-5. `PartCard` wrote the list's separator, `_x( ', ', 'between values in a list' )`, again from `ListWords`; `FiltersView` and `ShelfAnswer` each wrote the brand facet's legend `__( 'Brand' )`; and `settings-mapping.php` joined its `aria-describedby` IDs by hand, where the other admin templates call `Admin\Described::by()`.
+
+**Decision.** `Words\Listed::of()` holds the separator and `Words\BrandWords::legend()` the legend, each a class new in 1.11.0, since `ListWords` is a shipped class and may gain no static member (D-1351). `ListWords`, `PartCard`, `FiltersView` and `ShelfAnswer` call them. The mapping template builds both its described-by lists through `Described::by()`, whose `@api` note names it.
+
+**Tests.** Two `OneReaderTest` cases: the separator in `src/Words/Listed.php` alone, and `__( 'Brand',` in `src/Words/BrandWords.php` alone, across `src` and `templates`. Red before: "+'src/Front/BuilderView/PartCard.php', +'src/Words/ListWords.php'" and "+'src/Front/BuilderView/FiltersView.php', +'src/Front/StateAnswer/ShelfAnswer.php'". `MappingWordsTest` holds the mapping's described-by lists as they were.
+
+**Status:** Accepted.
+
+### D-3408 · An empty view is held to its full view's shape by a test, and the review's step gains the compact field it lacked · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-6. `ArtView::none()` and `StepView::none()` restate every key of `of()` and `step()` by hand, so the template binds the same paths, and `ArtViewTest` restated `none()` a third time without comparing it with `of()`. A key added to one and not the other leaves a binding unset.
+
+**Decision.** Each empty view is held to its full view's shape by a test that compares their keys at every depth, a list counted as one: `ArtViewTest` compares `none()` with a placed graphic's `of()` and checks every leaf is empty, in place of its third copy; `BuilderViewTest` compares the review's step with a step's. The test found `StepView::none()` without `compact`, which `step.php` binds on both lists of cards, and it is added as false; `BuilderTest`'s copy gains it. `none()` stays written out rather than derived from a shape constant: both are shipped classes, which may gain no constant (D-1351), and `of()` needs a placed graphic to give a shape.
+
+**Tests.** `BuilderViewTest::test_the_reviews_empty_step_has_every_field_a_step_has`. Red before: "-'compact' => 'leaf'" at `BuilderViewTest.php:1632`. `ArtViewTest::test_with_nothing_placed_the_editor_binds_the_same_fields_empty` passed as written; break: `bare` taken out of `ArtView::none()`, "-'bare' => 'leaf'".
+
+**Status:** Accepted.
+
+### D-3409 · The 3D view's hint and moves group, and the review box's DPI sentence, are decided outside their templates · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-7. `three.php` picked one of four hint pairs and four names for the moves' group by branching on the kit's zoom and pan, and `order-graphic.php` picked the line's DPI sentence from `approved` and `decided` (#348, D-3256). Templates print; the rest of the builder's and the order screen's words come from a view or a Words class, where a unit test reads them.
+
+**Decision.** `Front\BuilderView\ThreeWords::hint()` and `::moves()` hold the 3D view's words; `three.php` asks them with the kit's zoom and pan, read as before, so a view a cache kept from 1.7.0 still gets every control 1.7.0 showed. The review box's line gains `prints` from `GraphicReviewView`, worded by `Words\PrintsAtWords::of()`, and `order-graphic.php` prints it. Both Words classes are new in 1.11.0, since `ThreeButtons` and the shipped Words classes may gain no static member (D-1351), and each method a template alone calls is `@api` for the dead-code detector, which does not read templates (D-1196).
+
+**Tests.** `ThreeWordsTest`: the four cases, and the template asking `ThreeWords` and branching on pan no more. Red before: "Class "CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeWords" not found". `PrintsAtWordsTest` for the DPI sentence (in its own commit).
+
+**Status:** Accepted.
+
+### D-3410 · The review box's decisions on a line are one list, which its buttons and its forms both read · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-3. `order-graphic-forms.php` built a line's forms from `decided`, `printable` and `owed`, and `order-graphic.php` showed the buttons that submit them from the same three tests written again. A button whose `form` names no form submits nothing, so the two must agree; `GraphicReviewTest` caught a drift, but the rule had two homes.
+
+**Decision.** `Order\ReviewForms::of()`, new in 1.11.0, lists a line's decisions: approve and refuse while it waits, again once approved, paid back while the shop owes the deck by hand. `GraphicReviewView` gives each line `forms`, with `prints` (D-3409), and both templates read it; each falls back to `ReviewForms::of()` over the line's own state where the previous release's view, which a request begun on it still runs, gives none (D-1611).
+
+**Tests.** `ReviewFormsTest`: each state's decisions, and both templates reading the one list. Red before: "Class "CreativeBranding\SkateboardBuilder\Order\ReviewForms" not found". `PrintsAtWordsTest` holds the DPI sentence; red before: "Class "CreativeBranding\SkateboardBuilder\Words\PrintsAtWords" not found". `GraphicReviewTest` holds the box's buttons and forms as they were.
+
+**Status:** Accepted.
+
+### D-3411 · SameOrigin compares the scheme too, and takes a scheme's own port written out as none · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-10. Where a browser sends no `Sec-Fetch-Site`, `SameOrigin` compared an `Origin`'s, or a `Referer`'s, host and port with the site's. An `Origin` of `http://shop` passed for a site at `https://shop`, though an http page on the same host is another origin; and `https://shop:443`, the scheme's own port written out, was refused, as 443 against 0. Every supported browser sends `Sec-Fetch-Site`, so the fallback seldom runs.
+
+**Decision.** An address's origin is its scheme, host and port, the scheme's own port (80 for http, 443 for https) where it leaves one out. The scheme's port is a private method's match, not a constant, as `SameOrigin` is a shipped class (D-1351).
+
+**Tests.** `SameOriginTest::test_the_scheme_counts_and_a_default_port_written_out_is_the_same_as_none`. Red before: "http beside https. Failed asserting that true is false."
+
+**Status:** Accepted.
+
+### D-3412 · The editor's plain form is taken by GraphicFormAnswer, and GraphicForm's hook calls it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-D-8. `GraphicForm::taken()` held the nonce and origin check, the rate limit and the choice between remove and upload, inside the class that registers the hook. STANDARDS.md says a callback is one line into a service, and the same area already splits that work out (`SavedBuildHooks`, `SavedBuildForms`, `SavedBuildActs`).
+
+**Decision.** `Front\GraphicFormAnswer`, new in 1.11.0, holds what `taken()`, `upload()`, `posted()` and `address()` did, unchanged; `GraphicForm::answer()` asks it and redirects. It sits in Front, not Service, as it reads the request's fields. `GraphicForm`'s constructor and constants are as 1.9.0 had them, so the previous release's container builds it as before (D-1450), and the answer is made from the same four closures.
+
+**Tests.** None new: the move changes no behaviour. `GraphicEditorTest`'s plain-form cases (`GraphicForm::answer()`, stale nonce, another origin, the rate limit, remove and upload) hold it.
+
+**Status:** Accepted.
+
+### D-3413 · One call with PHP's warnings held off the page is Support\Quietly::run() · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-E-4, graded minor. `set_error_handler( static fn(): bool => true )`, with its `try` and `restore_error_handler()`, was written in four adapters, `FolderDiskSpace`, `GdPrintSheet` (already a private `quietly()`), `PhotoGrid` and `WpLayerFile`, each with its own suppression and its own reason.
+
+**Decision.** `Support\Quietly::run()`, new in 1.11.0, holds `GdPrintSheet::quietly()`'s body, and the four call it; `GdPrintSheet`'s private copy goes. The one `phpcs:ignore` and its reason are in it.
+
+**Tests.** `QuietlyTest`: a warning held off with the answer back, the site's handler put back after an answer and after a throw, and `set_error_handler(` in `src/Support/Quietly.php` alone. Red before: "Error: Class "CreativeBranding\SkateboardBuilder\Support\Quietly" not found". The adapters' own tests hold their reads.
+
+**Status:** Accepted.
+
+### D-3414 · The staff rule is asked with the order's own type everywhere, and the ticket reads the type's capability through it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-3 and ALL-F-4. `TicketPage::mayOpen()` restated `StaffSeesGraphic::may()`'s lookup (`get_post_type_object()`, then `cap->edit_post`) with another fallback, `edit_shop_orders` against `edit_shop_order`. `GraphicReviewActions` and `WooGraphicStaff` asked `StaffSeesGraphic::may()` by the order's ID alone, so as a `shop_order`, while the boxes passed the order's type: for an order type whose edit capability differs, the box could offer Approve and the action judge it by another rule.
+
+**Decision.** `Support\StaffSeesOrder`, new in 1.11.0 since `StaffSeesGraphic` is shipped (D-1351), asks `StaffSeesGraphic::may()` with the order's own type: `of()` from an order, `byId()` from an ID, false where there is no such order. The boxes, the decisions, the graphics' staff port and the ticket ask it; the ticket keeps `manage_woocommerce` beside it, as WooCommerce does (PageController.php:67).
+
+**Tests.** Two `OneReaderTest` cases: `get_post_type_object(` in `StaffSeesGraphic.php` alone, and `StaffSeesGraphic::may(` in `StaffSeesOrder.php` alone. Red before: "+'src/Order/TicketPage.php'" and "+'src/Adapter/WooGraphicStaff.php', +'src/Order/BuildBox.php', +'src/Order/GraphicReviewActions.php', +'src/Order/GraphicReviewBox.php'". `GraphicReviewTest`'s order clerk case and `WorkshopTest`'s hold the behaviour.
+
+**Status:** Accepted.
+
+### D-3415 · The suite's mailer made again takes the old mailer's hooks off first · 2026-12-14
+
+**Context.** CI's HPOS sync leg on f7f23ac9 failed `OrderEmailTest::test_a_plain_text_email_says_the_build_in_words_and_its_lead_time_and_notice_once` at :112, "Failed asserting that 2 is identical to 1": the lead time said twice. Lane E's ALL-P-10 (D-3278) made `OrderEmailTest` build the mailer with `IntegrationTestCase::freshMailer()`, which empties `WC_Emails::$instance` and builds a new one, but left the old instance's hooks on (`WC_Emails::__construct()`, includes/class-wc-emails.php:243-266, WooCommerce 11.3.1). Where the mailer the suite began with was built before the suite saved its hooks, its hooks are put back before every test, and the new mailer's are added beside them: `order_details` ran twice, and the build's notes after the table with it. On the legs where the first mailer was built inside a test, its hooks were lost at that test's end, so the second set never met the first.
+
+**Decision.** `freshMailer()` takes every callback of a `WC_Emails` or `WC_Email` object off `$wp_filter` before it empties the instance, so the new mailer's are the only ones, on every leg. The test's count is not changed.
+
+**Tests.** `OrderEmailTest::test_the_mailer_made_again_hooks_the_orders_details_once`: a mailer made again within a test, as the first one kept its hooks, has `order_details` once. Red before, on the HPOS sync leg: "Failed asserting that 2 is identical to 1", OrderEmailTest.php:121. Green with `OrderEmailTest`, `GraphicReviewTest` and `GraphicEmailsTest`, the three classes that call it, on the sync and the plain legs.
+
+**Status:** Accepted.
+
+### D-3416 · The folder's print files are listed by PrintFile::of() · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-E-6, graded minor. `GraphicPrintFiles::listed()` keyed each name by `substr( $name, 0, 32 )`, a second reading of a print file's name beside `PrintFile::of()` and `GraphicStem::DIGITS`.
+
+**Decision.** The listing is keyed by `PrintFile::of( $name ) ?? ''`; a name that is no print file's goes under the empty key, which no prefix reads. `prints()` checks each name by `PrintFile::of()` as before, so what it answers is unchanged.
+
+**Tests.** None new: a tidy with no change of what is answered, held by `GraphicPrintFilesTest` and the integration tests of the batch's listing (D-2729).
+
+**Status:** Accepted.
+
+### D-3417 · A deck line's review is read from its meta in one place, Support\ReviewMeta · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-5, graded minor. `Review::read( $item->get_meta( GraphicLineKeys::REVIEW, true ) )` was written in `BuildGraphic`, `GraphicRefusedEmail` and `WooGraphicReviews`: a change to how the review is kept had three places to find.
+
+**Decision.** `Support\ReviewMeta::of()`, new in 1.11.0, reads the key; the three call it and judge what it answers with `Review::read()`, as before. The report's other route, `Port\GraphicReviews`, is not taken: the refusal email is built by WooCommerce, not the container, and `BuildGraphic::review()` is static. Support may not read the domain (deptrac), so `Review::read()` stays with each caller.
+
+**Tests.** `OneReaderTest`: `get_meta( GraphicLineKeys::REVIEW` in `src/Support/ReviewMeta.php` alone. Red before: "+'src/Adapter/WooGraphicReviews.php', +'src/Order/BuildGraphic.php', +'src/Order/Email/GraphicRefusedEmail.php'".
+
+**Status:** Accepted.
+
+### D-3418 · Site Health's graphics section reads the settings card's labels · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-6, graded minor. `SiteInfo::graphicsInfo()` wrote again five labels `GraphicTermFields` holds ("Graphics a shopper keeps", "Uploads an hour from one address", "Graphics the site keeps", "Days a graphic is kept", "Days an ordered graphic is kept"), while `printInfo()` already reads the card's through `Terms::described()`.
+
+**Decision.** The five read `Terms::described()`'s label. The four whose Site Health label adds a unit the card says apart ("Largest upload (MB)", "Most pixels (megapixels)", "Free space to keep (MB)") or that no card holds ("My builds endpoint") keep their own. What Site Health shows is unchanged.
+
+**Tests.** `SiteInfoLabelsTest`: no label of `GraphicTermFields.php` is written in `SiteInfo.php`. Red before: "+0 => 'Graphics a shopper keeps', … +4 => 'Days an ordered graphic is kept'". `SiteHealthTest` holds what is shown.
+
+**Status:** Accepted.
+
+### D-3419 · The build's fields are described once, Rest\BuildFieldWords · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-7, graded minor. The descriptions of the kit, the picks and assembly in `BuildAbility::inputSchema()` were word for word those in `BuildArguments::build()`.
+
+**Decision.** `Rest\BuildFieldWords`, new in 1.11.0 since both are shipped classes (D-1351), holds the three; both read it. The strings are unchanged, so no translation changes.
+
+**Tests.** Three `OneReaderTest` cases, each string in `src/Rest/BuildFieldWords.php` alone. Red before: "+'src/Abilities/BuildAbility.php', +'src/Rest/BuildArguments.php'" for each.
+
+**Status:** Accepted.
+
+### D-3420 · A lock kept as a row of the options table is taken by one rule, Repository\OptionLock · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-11, graded minor (plausible). `ReviewLockRepository::lock()` and `MigrationRepository::acquireLock()` each wrote the same concurrency rule: `INSERT IGNORE`, the holder's value read past the cache, a compare-and-set `UPDATE` from that value where it is stale, the option's cache dropped. A fix to one could miss the other.
+
+**Decision.** `Repository\OptionLock::take()`, new in 1.11.0, holds the rule; each caller passes its key, the value it writes and when a holder is stale. Each keeps its own age test as it was: a review's hold is stale at 300 seconds or more (`>=`, as `< HELD` held before), the migration's past the TTL (`>`, as `<= $ttl` held before). Releasing and refreshing stay each repository's own.
+
+**Tests.** `OneReaderTest`: `INSERT IGNORE INTO %i (option_name` in `src/Repository/OptionLock.php` alone. Red before: "+'src/Repository/MigrationRepository.php', +'src/Repository/ReviewLockRepository.php'". The integration suite's lock tests (`MigrationTest`, `OptionCacheTest` and `ReviewLockTest`) hold the behaviour.
+
+**Status:** Accepted.
+
+### D-3421 · A finding of the Catalogue check is one record for the command line and the ability · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-12, graded minor. `CatalogueCheckAbility::run()` and `CheckCommand::__invoke()` each built a finding's row (code, part, kit, slot, spec, and the sentence through `FindingSentence::of()`), and the command named its columns a third time: a field added could reach one surface and not the other.
+
+**Decision.** `Admin\Check\FindingRecord`, new in 1.11.0, builds the record, and its `FIELDS` names the command's columns. The ability takes the record and adds the finding's values after the spec, as before, so its answer and its schema are unchanged.
+
+**Tests.** `FindingRecordTest`: the record's keys are `FIELDS`, in order, with the finding's fields and a sentence. `OneReaderTest`: `'message' => FindingSentence::of(` in `FindingRecord.php` alone. Red before: "+'src/Abilities/CatalogueCheckAbility.php', +'src/Cli/CheckCommand.php'". `CliTest` and `AbilitiesTest` hold both surfaces.
+
+**Status:** Accepted.
+
+### D-3422 · Hookables::of() and Bindings::of() are split by area · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-14, graded minor. `Hookables::of()` and `Bindings::of()` were 60 lines each, gate 27's ceiling, in files every lane touches: the next hookable or binding a lane added would fail the gate there.
+
+**Decision.** Each `of()` joins private lists by area, in the order they were: `Hookables` the store's (install, index, import, picture, kit, cart), the order's and wp-admin's (order, privacy, admin, WP-CLI, Site Health, REST), and the pages' (the shopper's pages and the abilities); `Bindings` the catalogue's and the shop's. The keys are unique, so `+` keeps the order. `Additions::of()`, 58 lines, is left as it is: lane F's work adds to it in this wave, and a split there now would only move its lines under theirs.
+
+**Tests.** None new: the lists and their order are unchanged, held by `ContainerTest` and the previous release's container tests (D-1450).
+
+**Status:** Accepted.
+
+### D-3423 · The cart kept before a REST answer is saved on any session handler WooCommerce is given · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-E-1, a should-fix. `WooCart::keep()` saved the session only where it was a `WC_Session_Handler` or the Store API's `SessionHandler`. D-2976 had taken the same check out elsewhere, because a site may put a handler of its own in WooCommerce's place that extends `WC_Session` alone; there the cart a REST answer reports (#51, #108) was never written.
+
+**Decision.** `keep()` saves any `WC_Session` that has `save_data()`, the method both of WooCommerce's handlers have and `WC_Session` itself does not declare. It sets no cookie, as before.
+
+**Tests.** `SessionKeptTest::test_a_kept_cart_saves_a_handler_of_another_class_and_sets_no_cookie`, with the suite's recording handler, which extends `WC_Session` alone, in WooCommerce's place: `keep()` saves it once and sets no cookie. Red before: "Failed asserting that two arrays are identical.", `SessionKeptTest.php:80`.
+
+**Status:** Accepted.
+
+### D-3424 · The deck's order line says the days its checkout promised, and D-3250's "Not changed" is corrected · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-2, a should-fix. D-3250 keeps `_cbuild_graphic_lead_days` on the deck's line because "a later change of the setting leaves an order's days as they were: they are the days the shopper was promised", yet its "Not changed" bullet left the order's own words reading the setting when the order is read (D-2510). `GraphicLineSaid` read `leadDays()` from the settings, so the order received page, My account and every email said the shop's days now: an order placed at 21 days said 5 once the shop changed the setting.
+
+**Decision.** `GraphicLineSaid::days()` reads the line's kept days through `Order\PromisedDays`, new in 1.11.0 (D-1351), and the setting only where the line keeps none, as an order placed before 1.11.0 does. `PromisedDays::of()` takes the number WooCommerce reads back, a numeric string, or the int a line not yet saved holds, from 0 to 999, and anything else as no promise. D-3250's bullet is corrected in place and points here. The Graphic approved email's days are lane F's in this wave (its `GraphicApprovedEmail`), so this decision changes only the line's words; both read the same key.
+
+**Tests.** `GraphicBuildShownTest::test_the_orders_deck_line_says_the_days_kept_at_checkout_after_the_setting_changes`: an order placed at 21, the setting changed to 5, the line still says 21, and with the key deleted it says 5. Red before: "Failed asserting that '… Your own graphic adds 5 days, …' contains "Your own graphic adds 21 days"", `GraphicBuildShownTest.php:308`. `PromisedDaysTest` holds what is read as a promise.
+
+**Status:** Accepted.
+
+### D-3430 · The browser tests fail on the plugin's own failed requests and console warnings, and a test declares each one it expects · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-1. The `pluginErrors` fixture (TEST-2, D-2260) failed a test on a page error and on `console.error` from the plugin's scripts. A 4xx or 5xx from the plugin's own files or routes, a request of theirs that failed, and a `console.warn` passed unheard, so a test could pass with the state route refusing every pick.
+
+**Decision.** `tests/e2e/support/net.ts` holds the net:
+
+- A response of 400 or more, or a failed request that wasn't aborted, counts against the test, but only for the plugin's own files and routes (`isOurs()`) and only for a request that passed through the fixture's context route (`sentOn()`). A test's own route that fulfils or aborts never reaches it.
+- `console.warn` is heard as `console.error` is. A warning or error is the plugin's when the first frame of its stack in a file is the plugin's: what its own files log, three.js in its bundle among them. A library's notice on another script, jQuery Migrate's on WooCommerce's settings script or WordPress components' on a drag the admin kit set up, is not the plugin's, though a plugin file sits lower in the stack. CI's first full run found three tests failed by such notices.
+- A test that expects a failure declares it with `expectedFailures( info, { url, status } )` or `expectedWarnings( info, pattern )`. A declaration nothing answers fails a test that otherwise passed, so a declaration can't outlive its cause.
+- A test that skipped itself fails on nothing the net heard. A 3D test that skips where the browser has no WebGL 2 does so after the view has said it stopped.
+- `support.spec.ts` holds the net's own cases. Each case that must fail is a `test.fail()` that passed against the old fixture, and each rule above has a case that failed on the net before it.
+
+**Status:** Accepted.
+
+### D-3431 · answerDrawn waits for the drawing of the last state answer asked since the press, not for any drawing · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-9. `answerDrawn()` resolved on the first `cbuild:rendered` after a press. A render already on its way when the press came, an earlier step's or the hydration's, ended the wait before the press's own answer was drawn.
+
+**Decision.** The helper notes each state request sent from the press on and waits for each to finish. It then waits for a drawing whose time is at or after the end of the last answer that came back 200. Refused and failed requests are not waited for; where every request failed or was refused, it returns. The `support.spec.ts` case sends a stale `cbuild:rendered` 50 ms after a click whose answer takes 400 ms, and checks the press's own drawing came first.
+
+**Status:** Accepted.
+
+### D-3432 · The builder spec's shared picks wait for their drawn answer, and three tests that hold the answer on purpose pick without it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-1. `choose()` and `pickDeck()` checked a radio and returned, and some callers wrapped them in `answerDrawn()` while most did not. A check after the pick could read the step before the store drew the answer.
+
+**Decision.** `pickAnswered()` wraps the check in `answerDrawn()` with a script, and checks plainly without one. `choose()` and `pickDeck()` use it, so every caller gets the drawn answer. The three tests that hold or abort the state route on purpose call `pickDeckHeld()`, which doesn't wait: the two that route the pick to nothing, and the one that aborts it.
+
+**Status:** Accepted.
+
+### D-3433 · The AR tests wait for the models made from the answer, not for any model · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-2. Two AR tests read the page straight after letting a held answer go, and a third read the offer before the answer between a pick and its drawing was in.
+
+**Decision.** `madeModels( page, 2 )` follows each release, and `offered( page )` is polled in the "between a pick and its answer" test. The AR spec's shift test reads the shared recorder (D-3434) from its moment on.
+
+**Status:** Accepted.
+
+### D-3434 · Contrast and layout shifts are worked out once, in the tests' support, with the maths in Node · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-3 and ALL-J2-6.
+
+- Contrast was worked out in eight places in four specs, each in-page, with two sRGB thresholds (0.03928 and 0.04045). Some took the nearest painted ground and ignored its alpha, so a see-through ground read as black.
+- Layout shifts were recorded by six observers of their own, some unbuffered, each with its own filter.
+
+**Decision.**
+
+- `tests/e2e/support/contrast.ts` holds contrast. The page returns its colour strings (`paintOf()`), and Node parses them, lays the grounds from the root down over white with their alpha, and gives the WCAG ratio.
+- `tests/e2e/support/shifts.ts` holds shifts. `recordShifts()` is one buffered observer installed once, and each entry keeps its time, its input flag and the scopes its sources lie in. `shiftsOf()` filters by time, scope and input in Node.
+- `tests/js/e2e-contrast.test.ts` holds the maths: the see-through ground, half alpha, 21 and 1, and every colour form the browsers write. It also has a guard that no spec carries a threshold or a `layout-shift` observer of its own.
+
+**Status:** Accepted.
+
+### D-3435 · A read taken while the page may still be changing is polled · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-7. The radio's picked dot was read straight after `check()`, mid-transition. The drawing line was counted straight after `aria-busy` turned true, a frame before its animation starts. The 3D canvas's filter was read straight after Show, before the store's render.
+
+**Decision.** Each of the three is an `expect.poll`.
+
+**Status:** Accepted.
+
+### D-3436 · A test's skips, loads and assertions say what they mean · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-15, with ALL-J-8, ALL-J-10, ALL-J-11, ALL-J2-2, ALL-J2-3, ALL-J2-5, ALL-J2-16 and ALL-J2-18.
+
+- The graphic editor's faint-copy test skipped only the no-js project, though its reason said one run was enough: nine page loads in each scripted project. Other loads did nothing: a width ridden before a `goto` that replaced the page, a test's `goto` of the page its hook had just loaded, and the Motion hook's load before tests that open builds of their own.
+- A swipe test skipped itself when a 2 s wait for its control scroll ran out, so a loaded runner skipped it where the swipe works.
+- Two shelf tests swallowed every error of the fixture's `goto` to step past its ready wait.
+- The shop fixture made the smoke parts only where missing, so a stopped run's rename stayed.
+- Assertions could not fail where what they read was missing: a page size read as 0, `arrayContaining` on a cart, and an editor check behind an `if` on a kit with no editor.
+- Chromium's internal FailureReason bit was hard-coded.
+- One test ran twice in the no-js project.
+- Titles and comments said more than the tests held.
+
+**Decision.**
+
+- The faint-copy test runs on chromium-desktop and webkit-phone, as #81's does; the dead loads go, and `atStart()` loads the Motion tests' start for the three that begin there.
+- The swipe test skips on Linux, where headless Chromium scrolls no page with a synthesised swipe, and asserts its control scroll elsewhere.
+- `gotoAsServed()` loads a page with no ready wait, and its own errors still fail the test.
+- `shop.php` writes the smoke parts whole on every run, and `fixtures/reset-check.php` dirties and reads their name, price and status.
+- Each assertion that could not fail now names what it reads. The cart lines are compared whole and sorted, and the size test opens the graphic kit, where the editor is.
+- The 2**17 bit is checked against the Chromium major it was read in (159), so a newer major fails until the bit is read again.
+- 'The review with JavaScript' skips no-js.
+- The graphic editor's next-step sentence is asserted in full, and the hidden-parts title no longer claims the reason.
+- The B1 and sweep comments sit where they are true.
+- The test logs go.
+- The sold-out dimming is read from `--cbuild-dim`.
+
+**Status:** Accepted.
+
+### D-3437 · The browser tests' copied plumbing has one home each under tests/e2e/support · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-4, ALL-J2-8 to ALL-J2-12, ALL-J-5 and ALL-J-7. Plumbing was copied between specs:
+
+- 19 reads of the fixture's JSON through 8 interfaces of their own;
+- three eval-in-a-file helpers that never removed their file;
+- three classic checkouts, none of which deleted its order;
+- the product editor's `edit` and `update` twice;
+- the missing-chart meta four times;
+- about 75 cookie blocks;
+- nine read-modify-writes of a kit's settings;
+- seven saved-build evals;
+- the state route's pattern beside its imported `STATE`;
+- the six-part build 36 times, with `idOf` and the variable deck twice;
+- the 3D pixel readers five times.
+
+**Decision.** Each has one home under `tests/e2e/support`:
+
+- `fixture.ts`, typed from what `shop.php` writes;
+- `php.ts`, which removes its file in a `finally`;
+- `checkout.ts`, whose orders an `afterEach` deletes;
+- `product-editor.ts`;
+- `spec-table.ts`;
+- `look.ts`;
+- `kit-settings.ts`;
+- `saved-builds.ts`;
+- `state.ts`'s `STATE` and `movesFrom()`;
+- `builds.ts`'s `STREET`, `fullBuild()`, `idOf()` and the variable deck;
+- `webgl.ts`'s `paperPng()`, `middlePixel()` and `scanShot()`.
+
+The admin kit fixture's guide limit and message are held once. jscpd's tests baseline is written again as the clones go, and it only shrinks.
+
+**Status:** Accepted.
+
+### D-3438 · The integration site's address is read from the lane, and a lane that sets only the browser port is refused · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J2-13. Two specs wrote `localhost:8898` as a fallback, and the 3D spec reached the integration site at a fixed `:8899`. In lane 2 or 3 they reached lane 1's sites.
+
+**Decision.** `testsSite()` in `support/site.ts` reads `CBUILD_TESTS_PORT`, or 8899 where neither port is set. It throws where `CBUILD_PORT` names another lane and the tests port is unset. The `localhost:8898` fallbacks go, as Playwright's `baseURL` is always set.
+
+**Status:** Accepted.
+
+### D-3439 · builder.spec.ts is split by job into fourteen specs, each under 2,000 lines, its shared helpers in support/builder.ts · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-J-12. builder.spec.ts had grown to some 15,300 lines and 204 tests. The focused runner and the browser map read a spec as one unit, so a change to one step ran the whole file. No reader could hold it whole, and the audit's own reader could not either. A first split into eight specs left four over the 2,000 lines lane M's gate 46 allows a test file.
+
+**Decision.** The describes go by what they test into fourteen specs:
+
+- `builder.spec.ts` keeps the steps from a shopper's side, with and without the script: every way in, the review, the width guide, the steps that appear only when needed, a deck in a new width, smart swaps and the review's thumbnails.
+- `builder-store.spec.ts` holds the steps with the store: picks, Next and Back answered in place.
+- `builder-hydration.spec.ts` holds the store before and while it hydrates, and the keyboard.
+- `builder-theme.spec.ts` holds the builder on a shop's theme, and `builder-hostile-theme.spec.ts` a hostile one.
+- `builder-layout.spec.ts` holds the stylesheet's states and the board's size on a desktop.
+- `builder-cards.spec.ts` holds the step's cards: the brand chips, compact cards, and cards side by side.
+- `builder-bar.spec.ts` holds the phone bar and the bar's and stage's sizes.
+- `builder-motion.spec.ts` holds the moments, and keeps the motion traces CI uploads.
+- `builder-late.spec.ts` holds what an answer a second late moves. These tests sat inside Motion's describe but share none of its helpers; they test layout shift, not motion. They now form a describe of their own, 'An answer a second late', with Motion's no-js skip.
+- `builder-deck.spec.ts` holds the deck swap, the deck drawn at its press, and the largest paint.
+- `builder-board.spec.ts` holds the board picture.
+- `builder-saved.spec.ts` holds saved builds.
+- `builder-kit.spec.ts` holds a kit's own settings.
+
+A helper two specs use goes to `support/builder.ts`; one spec's own helper stays in it. Scripts do the split: they join the specs back and split them again, and every line and test title is kept but the late-answer tests' describe. The state route held until a test lets it go, which the first split showed as a clone across two files, has one home in `support/state.ts`'s `holdState()`. The browser map's titles and the shards' seconds follow each describe to its file until the next coverage run makes the map again.
+
+**Clones.** jscpd's tests baseline holds 239, none new. Its keys moved with the code, and this decision admits the moved keys:
+
+- the builder specs' clones now name their new files, and one of them, inside the store's specs, is 14 lines where it was 15;
+- `3d.spec.ts` with `board-view.spec.ts` (22 lines, was 20) and with `french.spec.ts` (17, was 16) grew by the net's declaration (D-3430), written into both copies of the no-WebGL test.
+
+**Status:** Accepted.
+
+### D-3440 · The integration suite has one rule for ImageMagick: a test that needs it fails where it is missing · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-L3-8. Two rules stood: `PrintFileTest` asserted that the site has ImageMagick and failed without it, while `PrintOriginalTest` passed over its ImageMagick half with an `if` and `WheelFacesTest` skipped. A site that lost ImageMagick, or its JPEG coder, ran half of two tests' checks and said nothing.
+
+**Decision.** wp-env's integration site and CI's have ImageMagick with its JPEG coder (D-191), so a test that needs it fails where it is missing. One helper holds the rule, `Tests\Support\ImageMagick::required()`, and the three tests call it; the `if` and the skip are gone. A host without ImageMagick fails these tests by name, which is what it should learn.
+
+**Status:** Accepted.
+
+### D-3450 · The builder's init listeners end at reset(), and the tests no longer step around them · 2026-12-14
+
+**Context.** ALL-L5-4 (the 1.11.0 release audit): init put seven listeners on the builder and two on its document, and `reset()` removed none. With Vitest's shuffle on, the listeners alive in a test depended on the tests before it, and two tests in `store.test.ts` stopped their events short to step around an earlier test's builder.
+
+**Decision.** init's listeners take the signal of an `AbortController` the module keeps. The next init aborts it first, and `reset()` aborts it through `forgetListeners()`, so a test's new page hears only its own builder. The two `stopPropagation` workarounds are gone. On a shopper's page init runs once, so nothing changes there; a second init no longer doubles the listeners.
+
+**Tests.** `reset.test.ts`, "forgets the listeners init put on the builder and its page". Red before the fix: "expected null to be '12'", the settle heard by the forgotten builder's listener.
+
+**Status:** Accepted.
+
+### D-3451 · Vitest puts back each test's spies, globals and environment, and what it can't is put back in afterEach or finally · 2026-12-14
+
+**Context.** ALL-L4-1, ALL-L4-2, ALL-L-12 and ALL-L5-6 (the 1.11.0 release audit): with `sequence.shuffle` on, a test that restored a spy, a stubbed global, a fake clock or an environment variable at the end of its body left it for the next test when an assertion above failed.
+
+**Decision.** `vitest.config.mts` sets `restoreMocks`, `unstubGlobals` and `unstubEnvs`, so every `vi.spyOn`, `vi.stubGlobal` and `vi.stubEnv` is put back after each test, passed or not. What those can't reach is put back in an `afterEach` or a `finally`: a hand-swapped frame becomes a `vi.spyOn`, and the page's language, the document's own properties, the builder's custom properties, fake timers, a mocked chunk, a process listener, a Quick Look left open and temporary folders go in the file's `afterEach`. The end-of-body copies are gone.
+
+**Tests.** The suite, 118 files, passes in three shuffled orders. This moves clean-up; no assertion changes, so there is no red run.
+
+**Status:** Accepted.
+
+### D-3452 · A Build tab row is named one way, by its label trimmed or else its key, for its heading and its move · 2026-12-14
+
+**Context.** ALL-L4-11 (the 1.11.0 release audit): `build-rows.ts` named a moved row by its label if the label was not empty, then trimmed it, so a label of spaces gave " is now slot 2 of 3." with no name. Its heading, in `build-headings.ts`, named the same row by its label trimmed or else its key. Two rules for one row's name, and a test held the empty announcement as right.
+
+**Decision.** One exported `rowName( row )` in `build-rows.ts`: the label trimmed, or the key where the label is empty or only spaces. The heading and the announcement both use it. A row with no key, the guide's, is still named by its legend in the announcement, as before. The test that pinned the two selectors to literals now reads `build-headings.ts` and holds that it imports both from `build-rows` and copies neither (ALL-L4-9).
+
+**Tests.** `build-tab.test.ts`, "names a row with no label by its key, as its heading does, …". Red before the fix: `expected "vi.fn()" to be called with arguments: [ 'k2 is now slot 2 of 3.' ]`, received `" is now slot 2 of 3."`. Break for the selectors' test: `build-headings.ts` writing `'.cbuild-kit-row'` itself, "expected '/**…' not to contain '.cbuild-kit-row'".
+
+**Status:** Accepted.
+
+### D-3453 · A property a Vitest test gives the page is put back by its own descriptor, and the store's state starts each test from its first values · 2026-12-14
+
+**Context.** ALL-L5-5 and ALL-L5-6 (the 1.11.0 release audit): the 3D, AR and start tests set `devicePixelRatio`, `matchMedia`, `scrollIntoView`, `toBlob`, `showModal`, `URL.createObjectURL`, the navigator's `clipboard` and `permissions` and the document's `currentScript` by hand, and put few of them back, some at the end of the body. `store.test.ts` reset five of the state's fields, so the rest carried from test to test under the shuffle, and `store-start.test.ts` handed every test one `START` the store changes in place.
+
+**Decision.** `tests/js/support/put-back.ts`'s `putBack( target, key )` keeps the property's own descriptor, or its absence, and puts it back with `onTestFinished`, from a test or its `beforeEach`. Each site above calls it before it writes. `start-match` deletes the document's own `currentScript`, so the browser's answers again, where it defined a second one. The AR tests' `cbuild:ar` listener and three-stage's stages end with their test, and three-open's canvases go in its `afterEach`. `store.test.ts` keeps the state's writable fields as the store starts them, before any test, and every test starts from a copy; `store-start.test.ts` gives each test its own copy of `START`.
+
+**Tests.** The suite passes in two shuffled runs. This puts state back and changes no assertion, so there is no red run.
+
+**Status:** Accepted.
+
+### D-3460 · CLAUDE.md takes lane I's catch-up diff and this lane's gates and tools · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-M-4, ALL-M-10, ALL-M-11 and ALL-M-12 found CLAUDE.md behind the tree: "Continue the numbering from D-020", gates 16, 21, 22, 23, 32 and 45 missing from the gates list, the manual CI run's `all` job and its passed-code marker (D-3223) unmentioned, the browser shards' weigh (D-3350) and the editor's budget line (D-2157) left out. Lane I wrote the diff and left it, since CLAUDE.md is Zach's. Zach approved it on 14 December, with the lines this lane's own work adds.
+
+**Decision.** CLAUDE.md takes lane I's diff as written, checked line by line against the tree first, and this lane's lines: gate 46 (D-3467) in the gates list, slevomat's three sniffs on the lint line (D-3464) and the duplication lists' ratchet on the check line (D-3468). The sites' PHP checked on every request (D-3465) and gate 24's second shape (D-3471) come with their own commits.
+
+**Tests.** None: a document. Gate 31 holds every path it names to the tree.
+
+**Status:** Accepted.
+
+### D-3461 · The state route's query caps are 40 cold and 16 warm · 2026-12-14
+
+**Context.** PERF-6 (D-3228) made a build's state read its slots' kept parts in one query, and the state route then asked 38 queries cold and 14 warm on lane 1, against caps of 45 and 20 (`StateRouteBenchmarkTest::QUERIES`). Caps that loose would let six queries cold come back unseen. Tightening them moves a floor, so lane C left them and asked; Zach approved 40 and 16 on 14 December.
+
+**Decision.** The state route's caps are 40 queries cold and 16 warm, two over each measure. They hold every shape that reads `QUERIES` (a step, the review with one more, the aged rows read again, the first request after a reindex). The caps that are their own (a part moved, the 3D shapes, the graphic placed, a placement) stand as they were. docs/BENCHMARK.md's 1.11.0 table says so.
+
+**Tests.** `StateRouteBenchmarkTest` on lane 3 at the new caps: 38 cold and 14 warm at most, 38 after the aged rows and after a reindex (the run is in the commit). Break: the cold cap at 37, under the measure, fails it.
+
+**Status:** Accepted.
+
+### D-3462 · The first graphic placement with every cache empty has its own query cap · 2026-12-14
+
+**Context.** The 1.10.0 audit's ALL-L-3 (#329). `GraphicPlacementBenchmarkTest` holds a placement to 3 queries, but only the drag's placements, each after one that filled WordPress's and WooCommerce's caches. The first placement of a visit after a cache flush reads the kit, the deck and the graphic again, and nothing held it: a read added on the cold path would go unseen. Zach, 14 December: keep the warm cap, and hold the cold first read to a cap of its own, set from a measured run with a small margin.
+
+**Decision.** `GraphicPlacementBenchmarkTest` keeps `QUERIES` (3) for the drag, and `test_the_first_placement_with_every_cache_empty_is_held_to_its_own_cap` empties every cache before each of five placements and holds the most any asks to `COLD_QUERIES`: the measured count and two more. Its time is printed, not held: it is paid once, not every 150 ms. docs/BENCHMARK.md records the measure.
+
+**Tests.** The new test on lane 3: 30 queries at most in three runs, against a cap of 32 (the run is in the commit). Break: the cap one under the measure fails it.
+
+**Status:** Accepted.
+
+### D-3463 · No setting cancels the whole build when its graphic is refused · 2026-12-14
+
+**Context.** Cowork's 1.10.0 review, F3 (#346), suggested a setting for a shop that would cancel the whole build when staff refuse its graphic. D-3254 made the refusal email say what the plugin does and left the setting to the owner. Zach answered on 14 December: no setting.
+
+**Decision.** No "cancel the whole build" setting. A refused graphic refunds the deck's line and never cancels the rest of the order (D-2206): the trucks, wheels, grip and assembly ship as sold. The refusal email says so, and tells the shopper how to get a deck (D-3254). A shop that wants to cancel an order still does it by hand on WooCommerce's order screen, which refunds and restocks as WooCommerce does. #346 closes on this.
+
+**Tests.** None: no code changes. The email's lines are held by `GraphicReviewTest` and `GraphicEmailLinesTest` (D-3254).
+
+**Status:** Accepted.
+
+### D-3464 · slevomat/coding-standard types every class constant, puts constants first and sorts the use lines · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-C-11 (151 untyped class constants in 22 files against 68 typed), ALL-C-12 (properties declared after the constructor that sets them) and ALL-C-15 (use statements out of order, and one with no blank line before the guard). Each is a style the code mostly keeps and no tool holds. Zach approved slevomat/coding-standard as a dev tool on 14 December, with only the sniffs for those three turned on.
+
+**Decision.**
+
+- `slevomat/coding-standard` is a dev dependency, pinned at 8.22.1: the last release on PHP_CodeSniffer 3, which WordPress's standards need (8.23.0 and later need PHP_CodeSniffer 4).
+- `phpcs.xml` turns on three sniffs, and `composer lint` runs them with zero warnings:
+  - `TypeHints.ClassConstantTypeHint`, native types on. Every class constant in the lint's scope carries its type. The 26 files the main file and `uninstall.php` load are left out: they must parse on PHP 7.4, where gate 39 refuses a typed constant. `tests/Unit/LintScopeTest.php` holds the two lists to each other.
+  - `Classes.ClassStructure`, with three groups: the `use` lines of traits, then constants and enum cases, then every other member in any order. The order the project writes is constants, properties, the constructor and the methods, with one exception: a property a wither sets sits beside that wither with its version note (ArtPlacing, GraphicApproval and others). The sniff's groups are fixed member kinds and have no place for a property beside a method, so holding properties before the constructor would flag every wither's property (76 findings over 40 files). The sniff holds the part it can express. The rest stays the review's, and STANDARDS.md writes the whole order down.
+  - `Namespaces.AlphabeticallySortedUses`: the `use` statements in order, classes, then functions, then constants.
+- PHPCompatibility's `Keywords.ForbiddenNames.arrayFound` reads an enum's `const array NAME` as a constant named `array` (Unit, SpecKey, Severity, MessageCode), so it is excluded in `phpcs.xml`. A function or class named `array` is PHP's own parse error, so nothing is lost.
+- phpcbf typed 526 constants and sorted 160 `use` blocks. The 54 it could not type, each set from an expression, were typed by hand from their values. It moved three private constants and one enum's cases to the top. By hand: `SpecImport`'s `$reader` and `$planner` move above the constructor (ALL-C-12's two that no wither sets), and `SavedSources` gets its blank line. PresetCheck's `$at_` became `$found_at` (ALL-C-15); lane G named it `$place` in the same milestone (5b4f73ac), and the merge keeps lane G's name. Lane G typed the services' constants too (D-3337); where both typed one, the merge keeps lane G's value with the type.
+
+**Tests.** `LintScopeTest::test_the_constant_type_sniff_leaves_out_the_files_loaded_below_the_floor_and_no_other`. Red, with `src/Support/Tables.php` dropped from the sniff's exclusions: "phpcs.xml leaves out of the constant type sniff exactly the files gate 39 reads. Failed asserting that two arrays are identical." The rest is a tidy that `composer lint`, `composer analyse`, gate 39 and the unit suite (5,323 tests) hold.
+
+**Status:** Accepted.
+
+### D-3465 · Each wp-env site checks its PHP files on every request · 2026-12-14
+
+**Context.** A lane's site served an edited PHP file as it was before the edit: D-3165's break needed lane 1's Apache reloaded by hand before the browser saw the changed template, and the fix lanes' brief tells each lane to reload when a browser run tests old code. The wordpress image's `opcache-recommended.ini` sets `opcache.revalidate_freq=2`, so for up to two seconds after it last looked, and longer where a sync keeps a file's time, opcache serves its cached copy. Zach asked for every site this project starts to check its PHP files on every request (14 December, the lead's item 6 for lane M).
+
+**Decision.** `tools/opcache-revalidate.sh browser|tests`, run by each `.wp-env*.json`'s `afterStart`, finds this checkout's own wordpress container on its lane's port (`CBUILD_PORT` or `CBUILD_TESTS_PORT`), writes `opcache.validate_timestamps=1` and `opcache.revalidate_freq=0` as root into `conf.d/zz-cbuild-revalidate.ini`, read after the image's own, and reloads Apache. wp-env's `run` works as the host's user and cannot write there, so the script uses `docker exec -u root`, as `tools/imagick-coders.sh` does. The sites are development sites alone, so the cost, a stat of each file a request includes, is nothing to weigh. `--check` is the proof on a running site: a probe under `tmp/` written, requested once opcache will keep it (after the two seconds of `opcache.file_update_protection`, in which opcache leaves a new file uncached and a first proof passed on a stale site), written again with other text, and requested at once.
+
+**Tests.** `tools/site-tools-selftest.sh`, with docker stood in for: lane 2's browser site and integration site each get the ini and the reload in their own container, a container that is not this checkout's is left alone, and both configs' starts run the script. On a site, `bash tools/opcache-revalidate.sh --check browser` (the run is in the commit): red on lane 3 before the fix, both sites serving "before" after the edit, and green after it.
+
+**Status:** Accepted.
+
+### D-3466 · The six test files over 2,000 lines are split by what they test, each test keeping its name · 2026-12-14
+
+**Context.** Six test files had passed 2,000 lines, each holding many jobs: `tests/js/store.test.ts` (6,541), `tests/js/three-stage.test.ts` (2,817), `tests/e2e/3d.spec.ts` (2,708), `tests/Integration/StateRouteTest.php` (2,456), `tests/Unit/Front/BuilderTest.php` (2,445) and `tests/Integration/BuildTabTest.php` (2,053). A failure there names a file that says little about what broke, a reader has to hold the whole file to change one case, and the integration shards and the browser map weigh and pick by file. Zach asked for them to be split, by what each tests, one job a file (14 December, the lead's item 7 for lane M). `tests/e2e/builder.spec.ts` is lane J's split.
+
+**Decision.**
+
+- Each file is split by job, not by line count, and every test keeps its name: the describe and the title for Vitest and Playwright, the method for PHPUnit.
+  - The store's tests become 14 files (the route, the deck swap, a pick, what an answer moves, the cart, focus kept clear, the control held in place, the turn, what a width's and a pick's press foretell, the rendered event, motion, Show builds overtaken, the store to the letter), the stage's 7 (framing, drawing, the camera, light, the tricks, the stage to the letter, the probe's still).
+  - The 3D spec becomes 6 (drawing, the look, the camera, the tricks, the page around the view, the fallbacks), each under the describe `3D view (milestone 14)`.
+  - BuilderTest becomes 9 unit classes, StateRouteTest 9 integration classes and BuildTabTest 7.
+- What the pieces share moves to one place, not into copies: `tests/js/support/store.ts`, `stage.ts` and `foretell.ts`; `tests/e2e/support/three-d.ts`, which the AR, board view and French specs now take their fixture, build and no-WebGL stand-in from too; and `tests/Support/BuilderTestCase.php`, `StateRouteCase.php` and `BuildTabCase.php`. The integration bases are named `…Case`, not `…TestCase`, so `tools/focused.sh` still finds each split class by the class it names (`Rest\StateRoute`, `Admin\BuildTab`).
+- The tooling follows the files. `tools/browser-map.json` moves each of `3d.spec.ts`'s entries to the file that now holds the title, "whole" where more than half that file's tests are listed (D-1247). `tools/e2e-shards.json` and `tools/integration-shards.json` share each old file's seconds over its pieces by test count, until the next weigh.
+- A clone the old files held against another file is now held by the piece or the base it moved to. Those re-paired entries come onto the tests' list admitted by this decision (D-3468). The split adds no new copy: the pieces' own repeats are the old files' own, and the shared modules removed seven clones of the 3D fixture and the store's own repeats moved with their tests. Each file is its own commit, so each commit says its own counts.
+
+**Tests.** The counts before and after, from the runners' own lists: Vitest 1,906 and 1,906 for the whole suite (the store's file 228 and its 14 pieces 228, the stage's 126 and its 7 pieces 126, the same full names); Playwright on chromium-desktop 57 and 57 for the 3D spec, 513 and 513 over every project; PHPUnit's unit suite 81 and 81 for BuilderTest; the integration classes counted without a site, StateRouteTest 77 cases (51 methods, two data providers) and 77, BuildTabTest 49 and 49. `node tools/browser-map.mjs --check`, `node tools/e2e-shards.mjs plan`, `php tools/integration-shards.php plan` and `bash tools/focused-selftest.sh` pass.
+
+**Status:** Accepted.
+
+### D-3467 · Gate 46 refuses a test file over 2,000 lines · 2026-12-14
+
+**Context.** Gate 27 holds a class in `src/` to 600 lines and `tools/gate-size-ts.mjs` the TypeScript, but nothing held a test file, and six had passed 2,000 lines (D-3466), one past 15,000. Zach asked for a size gate on the tests beside the existing ones (14 December, the lead's item 8 for lane M). Milestone 22 lowers its ceiling to 1,000.
+
+**Decision.** Gate 46: `tools/gate-size-tests.php`, beside gate 27's scanner, names every file under `tests/` of PHP, TypeScript or JavaScript over 2,000 lines, counted as `wc -l` counts them. The fixtures, the snapshots and installed packages are data and left out. There is no list of exceptions: a file over the ceiling is split by what it tests. `tests/e2e/builder.spec.ts` (15,371 lines) fails it until lane J's split lands; this lane's three files are split in the same milestone (D-3466).
+
+**Tests.** `tools/gates-selftest.sh` makes its own tree, since a snippet 2,000 lines long is no fixture to keep: a spec and a PHP test of 2,001 lines are refused, each named; one of 2,000 lines and a fixture of 2,001 are not. Red, with the ceiling set to 3,000 in a copy: "Gates self-test: gate 46 did not refuse a test file over 2,000 lines:".
+
+**Status:** Accepted.
+
+### D-3468 · The duplication lists only shrink, but by a decision: the gate reads them at the merge base with main · 2026-12-14
+
+**Context.** The 1.11.0 baseline review of the duplication gate (its ratchet section). `tools/duplication.mjs` refused a clone the code gained that the lists did not hold, but nothing refused a list that grew. It read only the working file, `--update` wrote whatever jscpd found, additions included, and the tests' scope carried one shared reason forward, so a clone let in by `--update` passed at once. "Only shrinks" was a comment, broken twice: 04f381de in milestone 20 and 29271b02 in milestone 21. Zach asked for the ratchet to be made real, 14 December (the lead's item 9 for lane M).
+
+**Decision.**
+
+- Without `--update`, the script also reads each list at `git merge-base origin/main HEAD`, or at `CBUILD_DUPLICATION_BASE`, and fails on any clone listed now that the base's list does not hold, counted as a multiset. Two things let one in. A listed clone that only got shorter (the same two files, fewer lines than a clone the base listed that is gone) passes. So does one whose reason is an admission, `Admitted by D-<n>: …`, of a decision `docs/DECISIONS.md` holds. With no base to read, the gate fails and says how to give it one.
+- `--update` refuses to list a clone the list does not hold unless given `--admit "D-<n>"`, writes nothing then, and names each one. With it, each new clone gets `Admitted by D-<n>: see the decision.` as its own reason.
+- The tests' list has a reason for each clone, as the plugin's has. The clones there when the gate first read them keep the old shared sentence, each its own copy.
+- CI's js job checks out the whole history (`fetch-depth: 0`), so the merge base is there to read.
+- An admission is how a clone comes in at all: a split that moves a listed clone to a new file, or a copy the team decides to keep, is written up first.
+
+**Tests.** `tools/duplication-selftest.sh`, in `composer gates`, runs the script on jscpd reports it writes, in a throwaway repository whose main branch is the base. It has ten cases: the list as the base's passes; a clone added since the base fails, as does one admitted by a decision the file lacks, and one admitted by a decision it holds passes; a listed clone that grew fails, and one that only got shorter passes; `--update` without `--admit` refuses and writes nothing, and with it lists the clone with its reason and the gate then passes; and the two head cases of D-3470. Red, the script's comparison with the base, its refusal in `--update` and its head filter each broken in a copy: "FAILED: a clone listed since the base, with no decision, is refused", "FAILED: a listed clone that grew is refused", "FAILED: --update without --admit refuses a new clone and writes nothing", "FAILED: a clone wholly in two files' heads is no clone (D-3470)".
+
+**Status:** Accepted.
+
+### D-3469 · The update's call reader hands both passes each token's neighbours, and the clone it left goes · 2026-12-14
+
+**Context.** 29271b02 (D-3368) shared the update's call reader's walk, but left a ten-line clone in `tools/upgrade/calls.php`: `cbuild_calls_in()` and `cbuild_calls_members_in()` each read the token, the one before it, the two after it, the namespace, the `use` aliases and the classes from the walk, under the same list of name tokens. Its `--update` put `tools/upgrade/calls.php <-> tools/upgrade/calls.php (10 lines)` on the tests' list with no decision. It is the one clone either list gained since 1.10.0 (the 1.11.0 baseline review).
+
+**Decision.** `cbuild_calls_walk()` yields each token with its neighbours (`token`, `prev`, `next`, `after`) beside where it stands, and both passes take them in one destructuring line. `cbuild_calls_name_tokens()` is the one list of the tokens a class's name is written in. The clone is gone and its entry with it.
+
+**Tests.** No test, a tidy. PreviousCallsTest, PreviousReachesTest, PreviousMembersTest and PreviousContainerTest pass (27 tests), and jscpd finds no clone in `tools/upgrade/calls.php`.
+
+**Status:** Accepted.
+
+### D-3470 · A clone that lies wholly in two files' heads is no clone · 2026-12-14
+
+**Context.** The 1.11.0 baseline review found 56 of the lists' clones were false positives: the plugin's 4 (D-1171's "the file's head") and 52 of the tests'. Each is the top of two files: the `<?php` line, the file's docblock, `declare`, the namespace, the same `use` lines, the direct-access guard and the class line. No code can share them, and each listed one was a line someone had to read past.
+
+**Decision.** jscpd 5.4's `--ignore-pattern` skips the tokens a pattern matches wherever they stand in a file, so it cannot tell a file's head from the same words in its body, and the script filters instead. For each file it finds the head: the lines from the top that are blank, comments, attributes, `<?php`, `declare`, `namespace`, `use`, the direct-access guard, the class line and its brace, or in a module its imports, each import whole over however many lines it takes. A clone that lies wholly inside both files' heads is left out before either list is read. A clone that reaches one line past a head is still a clone. The 56 entries come off the lists.
+
+**Tests.** `tools/duplication-selftest.sh`: a clone of lines 1 to 12 of two files whose head is those 12 lines passes; the same clone at 14 lines, into the class body, is named as a new clone.
+
+**Status:** Accepted.
+
+### D-3471 · A workflow step or a script under pipefail pipes on no command whose failure is expected · 2026-12-14
+
+**Context.** Lane I's change ran every workflow step in bash with `-o pipefail`. On 440c9d13, run 49356444133, twelve browser shards failed after their tests had passed: "The project's list of tests" counted the motion traces with `find tmp/motion-traces -type f 2>/dev/null | wc -l`, a shard that drew none has no folder, find exits 1, and pipefail fails the step though `2>/dev/null` said the failure was expected. The check that every shard passed has the same flaw: `cat` of two files of which one is always missing, piped into grep, read as "did not pass". Gate 24 (D-1035) only looked for an early reader. Found and reproduced by the coordinator: `bash -eo pipefail -c 'm="$(find /nonexistent -type f 2>/dev/null | wc -l)"'` exits 1.
+
+**Decision.**
+
+- **The two steps.** The motion count looks for the folder first and is 0 without it. The checks' answer is `grep -qsx passed` on both paths, so grep reads them itself, `-s` keeps the missing one quiet and `-q` answers on the match.
+- **The sweep.** Every pipe in the five workflows and in every tracked script under pipefail whose left side can fail without meaning failure: the canary's WordPress version (said by the step after, not ended by pipefail), `apt-mirror.sh`'s list of the files it read, `build-zip.sh`'s key without `build/` (the script ended with no word), `wp-env.sh`'s port of a container that publishes none (which ended `env:start`), `zip-lifecycle.sh`'s PHP probe (whose own message never showed), `tidy.sh`'s ps, `linux-lane-setup.sh`'s Composer version, `upgrade.sh`'s count of kept wiring, the pre-commit hook's search for a doc's readers, and a self-test's count. Each looks first (`[ ! -d dir ] || …`) or says the failure is no answer (`{ cmd 2>/dev/null || true; } | …`). The grep-led pipes left either must match (the version line of the main file, the files `uninstall.php` loads) or sit where a failure is not read (a `for` list, a process substitution).
+- **The gate.** Gate 24 also refuses, in a workflow step or a script under pipefail, a command whose errors go to `/dev/null` and whose output is piped on, unless the pipeline ends in `|| true` or `|| :` or the line says why in a `# pipe-safe:` comment. Sending the errors away is the sign the writer is expected to fail; it is the shape of both failed steps and of every one the sweep found.
+
+**Tests.** `tools/gates-selftest.sh`: a script and a step each counting a silenced find are refused, and a clean snippet with the folder looked for first, a silenced `docker port` ended `|| true` and a silenced find read whole passes. Red, with gate 24 as it was: "Gates self-test: gate 24 did not reject 24-a-silenced-find-into-a-count.sh." and "… 24-a-step-silenced-find.yml.". Gate 24 on the tree is clean; ShellCheck, the workflows' lint and the self-tests of the scripts changed (gates, lane-reset, apt-mirror, pre-commit, site-tools, canary-issue, tidy, wp-env-retry, upgrade-releases) pass.
+
+**Status:** Accepted.
+
+### D-3472 · The kses shim answers as WordPress 7.2, and the test holds 7.0 and 7.1 to their own answer · 2026-12-14
+
+**Context.** CI's "Integration (oldest)" leg, on WordPress 7.0.8 with WooCommerce 11.2.0, failed `TextShimsTest::test_wp_kses_post_answers_as_wordpress_for_what_a_test_can_see` on m21-ux 9ebc8616 (run 49384168268) for two data sets. On "a script", WordPress gave `alert('x')Grip` and the shim gave `Grip`. On "a style", WordPress gave `b { color: red; }<b>Wax</b>` and the shim gave `<b>Wax</b>`. Lane K's 70366411 had made the unit suite's `wp_kses_post()` shim (`WordPressText::posted()`) take a script or a style out with its body, as WordPress 7.2 does. The two versions differ, so one test cannot hold the shim to both.
+
+Checked in the source wp-env installed:
+
+- **WordPress 7.0.8.** `wp-includes/kses.php:958-968`: `wp_kses()` runs the `pre_kses` hook, then `wp_kses_split()`. `wp_kses_split()` (`kses.php:1192`) is a regular expression over tag-like spans alone. A tag that is not allowed is dropped, and the text between the tags, a script's or a style's body among it, stays as text.
+- **WordPress 7.2.** `wp-includes/kses.php:967` says "@since 7.2.0 Rewritten with the HTML API". At `kses.php:990`, `wp_kses()` hands the markup to `wp_sanitize_html_kses()` (`kses.php:1033`) unless `wp_kses_force_legacy_parser` answers true, and `wp-includes/default-filters.php:309` adds `__return_false` to that filter. There, SCRIPT and STYLE are atomic elements whose text is their own (`kses.php:1595-1600`), so a script or a style that is not allowed goes with its body.
+
+**Decision.** The shim stays at 7.2's answer, the newest WordPress the plugin is tested on, which is the safer of the two. No unit test feeds it a script or a style whose body it needs kept.
+
+The test's data sets now carry two more answers for the two cases where the versions differ: 7.2's answer, and the answer before 7.2. The shim is held to 7.2's answer on every version. Where `wp_kses()` takes the HTML API path (the test asks `wp_sanitize_html_kses()` and the filter, as `kses.php:990` does), WordPress's answer is held equal to the shim's. On the legacy path, WordPress is held to its own answer before 7.2. Both checks run on the oldest leg; neither is skipped. Every other case compares WordPress's answer with the shim's, as before.
+
+**Tests.** Red, on lane 3 at 7.0.8 with the old test, the two failures CI's run shows (`TextShimsTest.php:72`). Green: `TextShimsTest` on lane 3 at 7.0.8 and at 7.2.
+
+**Status:** Accepted.
+
+### D-3473 · The clones lane J's split moved or joined keep their place on the tests' list · 2026-12-14
+
+**Context.** Lane M's landing merge of m21-ux 9689c614 (lane J). The tests' clone list's ratchet (D-3468) knows a clone by its two files and its length, and refuses one the list at the merge base with main does not hold, unless it only got shorter. Lane J's split of `builder.spec.ts` (D-3439) moved ten of the clones main lists as `builder.spec.ts` against itself or `graphic-editor.spec.ts` into the `builder-*.spec.ts` files: `builder-bar` (18 lines), `builder-cards` (8, 10 and 16), `builder-deck` (20), `builder-hydration` (15) and `builder-layout` (10, 13 and 23) against themselves, and `builder-layout` against `graphic-editor` (13). Each is the same code at a length main lists, and the old entries are gone from the code. Lane J's `signedInAs()` (ALL-L-2) also made the lines between two listed clones of `PartSpecsFormTest.php` and `PartSpecsPanelTest.php`, 40 and 9 lines, the same, so jscpd reads them as one of 45. Lane J's tree has no ratchet, so its list took them as they are; on the merged tree they read as new. A twelfth, the width-first test written in both `builder.spec.ts` and `builder-store.spec.ts`, 18 lines, was a real second copy.
+
+**Decision.** The eleven come onto the tests' list admitted by this decision, as the 3D split's re-paired entries did (D-3466, D-3468). None is new code; each goes as its file is next changed, as every first-read clone does. The width-first test is made one piece: `widthFirst()` in `tests/e2e/support/builder.ts`, which both specs call, each keeping its title.
+
+**Status:** Accepted.
+
+### D-3474 · The tools read the schema constant typed or not · 2026-12-14
+
+**Context.** Lane M's landing on lane 3, at 8ac22bb9, stopped at the update check: "upgrade: the version or the schema was not found". Lane M's lint gave every class constant in `src/` its type (D-3464), so `MigrationRegistry::VERSION` reads `public const string VERSION = '12';`. `tools/plugin-version.sh`'s `plugin_schema()` (ALL-I-8, D-3365) matched `const VERSION = '…'` alone, so it read nothing, and the update check, the update from every release, the zip's lifecycle and the gates that look for the schema had no schema. Nothing in `composer check` or `npm run check` runs the reader on the tree, so only a site step found it. `tools/api-surface.php`'s readers already allow the type (`const (?:string )?`).
+
+**Decision.** `plugin_schema()` reads the constant with or without a type. `tools/site-tools-selftest.sh`, which `composer check` and CI's static job run, reads this tree's version and schema, and the typed, untyped and wrongly named forms of the constant. Red before the fix: "FAILED: plugin-version.sh reads this tree's version and schema (D-3474)" and "FAILED: and a schema constant typed string (D-3474)".
+
+**Status:** Accepted.
+
+### D-3500 · A step's cards read their parts' meta in one query · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-L4-4, found by lane J's integration fork (`work/m21/ALL-L4-4.md`). On a site with no persistent object cache, a whole-cache cold read of a step's cards cost a query a part: 16 queries for four parts and 36 for twenty-four. Each extra one was WooCommerce's own read of a product's meta, `WC_Data_Store_WP::read_meta()` (WooCommerce 11.3.1, includes/data-stores/class-wc-data-store-wp.php:83), a `SELECT meta_id, meta_key, meta_value` on one `post_id`, which `WC_Data::read_meta_data()` (includes/abstracts/abstract-wc-data.php:698) runs for each product whose meta is not in its cache. `WooPartCards::fresh()` reads a card's layer image with `PartMeta::drawn()`, so each missed card asked it. `WooPartCardsTest::test_a_steps_cards_cost_a_few_queries_however_many_and_none_once_kept` held only `< 24` at twenty-four parts.
+
+**Decision.** `WooPartCards::fresh()` hands `Port\ProductMeta` to `OwnedParts::of()`, as `WooPartLooks` does (D-202), so the missed cards' parts' meta and their owners' are read into WooCommerce's cache in one prepared query in `Repository\ProductMetaRepository`, and each product then reads it from there through WooCommerce's CRUD.
+
+- **Not `update_meta_cache()` or `_prime_post_caches()`.** The brief named either. Both fill WordPress's `post_meta` cache, which `read_meta()` never asks: it keeps rows with their `meta_id`, under `WC_Data::generate_meta_cache_key()` in the `products` group, because `get_metadata()` gives no IDs (abstract-wc-data.php:628, :664). WordPress's post meta is primed already, by `wc_get_products()`' query (`update_post_caches()`, includes/data-stores/class-wc-product-data-store-cpt.php:2581). Priming it again would leave the query a part where it is. The repository's priming is the one WooCommerce uses for orders (class-wc-order-data-store-cpt.php:1259), and the SQL stays in `src/Repository/`.
+- **Through a with-er.** `WooPartCards` is a class an earlier release's container built, so the port comes through `withMeta()`, which only 1.11.0's container calls (`Wiring\Additions`, D-208). A copy without it reads each part's meta as WooCommerce does, as before.
+- **A part alone.** `ProductMeta::prime()` reads nothing for a single cold product, which costs one query either way.
+
+**Tests.** `WooPartCardsTest::test_a_steps_cards_cost_a_few_queries_however_many_and_none_once_kept` reads four parts and twenty-four with the plugin's cards, WordPress's posts and meta and WooCommerce's products' meta all cold, after a first read that warms what any card asks once a request, and holds each to 8 queries. Red on the old src: "not a query a part: 11 queries for four parts and 31 for twenty-four" (WooPartCardsTest.php:392, CI run 49389174763; lane J's 16 and 36 were measured without WooCommerce's meta flushed or the warm-up). Green: 8 and 8, with the whole newest integration suite (CI run 49389179895). No lane was free, so CI was the site for both runs. `ContainerTest` holds that 1.11.0's container gives the cards the port and that `withMeta()` leaves the copy it was called on without it.
+
+**Status:** Accepted.
+
+### D-3501 · The part's stock anchor has one home, StockPlace::ANCHOR · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-A-4, its stock half (REPORT-H's ALL-H-3), left by D-3314. The Catalogue check sends a preset's sold-out part to `#cbuild_stock` on the product's screen, and the screen's script opens WooCommerce's Inventory tab at that address. `FindingPlace::anchor()` wrote `'#cbuild_stock'` and `assets/src/admin/part-link.ts` wrote `'cbuild_stock'`, two literals with nothing holding them together, as the panel's and the variations' anchors were before D-2345.
+
+**Decision.** `Admin\PartSpecs\StockPlace::ANCHOR` is the anchor's one home in PHP, and `FindingPlace` builds the link from it. It is a class of its own beside `PanelPlaces`, not a third constant there: a release adds no constant to a class the previous release shipped (D-1351), and `PreviousMembersTest` refused `PanelPlaces::STOCK` as 'admin\check\findingplace reaches admin\partspecs\panelplaces::STOCK'. The script keeps its own constant, since TypeScript can't read PHP's, and `FindingPlaceTest` holds it to `StockPlace::ANCHOR`, as it holds `part-kit.ts`' `PANEL`. The sweep of the admin's PHP refuses `'#cbuild_stock'` written again. The anchor names no element: the script reads it from the address alone, so no template prints it.
+
+**Tests.** `FindingPlaceTest::test_each_anchor_is_the_place_its_screen_draws`. Red before: "Check/FindingPlace.php writes the stock's anchor. Failed asserting that '<?php …' does not contain "'#cbuild_stock'"." (FindingPlaceTest.php:167). Breaks: the literal written back into `FindingPlace` gives the same red, and `part-link.ts`' constant changed to `cbuild_stocks` fails the pin at FindingPlaceTest.php:170. `tests/js/part-specs.test.ts` and the address properties still open `#cbuild_stock` as before.
+
+**Status:** Accepted.
+
+### D-3502 · The graphic's lead days are calendar days, and the docs say so beside the kit's business days · 2026-12-14
+
+**Context.** Cowork's check of Creative Checkout 1.8.2 against 1.11.0. A plugin that dates a delivery is given two counts: a kit's `lead_days`, which `docs/HOOKS.md` and the Build tab call business days (D-375), and the shop's `graphic_lead_days`, in the `cbuild_arrival_estimate` filter's `$context` and kept on the deck's order line as `_cbuild_graphic_lead_days` (D-2904, D-3250). Only the filter's row said "Days, not business days". The setting's row, the order item key's and SETTINGS.md said "days", which a reader could take for either.
+
+**Checked first.** The plugin never adds `graphic_lead_days` to a date. `Service\GraphicLead` hands the setting on as a number (`PrintSettings::leadDays()`), `GraphicLineLead` keeps it on the line, and the shopper reads it as "Your own graphic adds 21 days" (`ProofWords`) and the settings screen as "Printed at 300 DPI, 21 days more" (`PrintTermFields::summary()`). No code counts business days for it: the only business days in `src/` are `Domain\Kit\LeadDays` and the Build tab's assembly time. So the days are plain calendar days, as D-2904 already said in the filter's row.
+
+**Decision.** Docs only. Each place in `docs/HOOKS.md` and `docs/SETTINGS.md` that describes `graphic_lead_days` or `_cbuild_graphic_lead_days` says calendar days, not business days, and the places that describe `lead_days` beside it say business days, where `graphic_lead_days` is calendar days. The note on dating a delivery counts `lead_days` business days and adds `graphic_lead_days` calendar days. No item's name, type or version changes, so the API snapshot doesn't move.
+
+**Tests.** None, a docs change. `composer api:check` and gate 31 pass.
+
+**Status:** Accepted.
+
+### D-3503 · The space beside a part's slot in "Part of" sits inside the slot's span · 2026-12-14
+
+**Context.** Cowork's check of Creative Checkout 1.8.2 against 1.11.0. A part's cart line says "Part of: Complete skateboard (Deck)". `Cart\LineShown::data()` built its `display` as `sprintf( '%1$s %2$s', kit, '<span class="cbuild-part__slot">(Deck)</span>' )`, so the pattern's space stood outside the slot's span. The carts hide that span where the part's name already says its slot (`assets/src/inline/cart-lines.css`, Cowork's minor 11 of 1.1.0), and the space stayed. On a phone the order summary wrapped at it, and the dot after "Complete skateboard" sat on a line of its own.
+
+**Decision.** `LineShown::slotted()` writes the pattern with the kit's name and a marker for the slot, then moves the pattern's own space beside the slot into the slot's span: the space before it, where the kit comes first as in English, else the one after it, where a language puts the slot first. Any space counts, a no-break space too. Hiding the slot then hides its space, and the kit's name ends where its text does. The text `value` keeps the translatable `'%1$s %2$s'` pattern as it was, and so does `display`'s order and spacing. Only the span's edge moves. A pattern written with no space moves none, and one a language writes without the slot is shown as it is.
+
+**Where else.** The slot's span is built only here. The Store API's fields (`LineShown::extension()`) give the slot as a key and the part's name as "Deck: …" (`LineWords::named()`), with no span, and an order's lines carry no "Part of" entry. No template prints the class.
+
+**Tests.** `LineShownTest::test_the_slots_span_holds_the_space_beside_it_so_hiding_the_slot_hides_its_space`, red on the old code: `Failed asserting that '<span class="cbuild-part">Street &lt;complete&gt; <span class="cbuild-part__slot">(Trucks &amp; co)</span></span>' contains "Street &lt;complete&gt;<span class="cbuild-part__slot">".` (LineShownTest.php:130). `…_takes_the_patterns_own_space_on_one_side_and_none_where_it_has_none` covers a no-break space, a space on both sides, none, the slot first with none, and no slot. `CartShowTest`'s three expectations of the display, one with the slot first, now expect the space inside the span. The browser's `cart.spec.ts` reads the summary's text, which is the same with the slot hidden or shown.
+
+**Status:** Accepted.
+
+### D-3510 · SavedBuildsPageTest is split by job, and its customers are one trait CompareBuildsTest shares · 2026-12-14
+
+**Context.** `tools/focused.sh` picks integration tests by whole class: a change to a class runs every test class that names it, or names a helper that does. `SavedBuildsPageTest` held 32 tests of five jobs, 71.9 s in CI, so a change to My builds' list, its account address or Undo ran all of them (`work/m21/SPLIT-CANDIDATES.md`, item 1).
+
+**Decision.** It is split by what each test proves, every test kept with its name and body:
+
+- `SaveBuildTest` (8): Save build on the review, its nonce, a kit that saves none, and the page holding a nonce kept out of page caches.
+- `SavedBuildOpenTest` (3): a saved build opened in the builder, checked again for its owner, and an address that names no UUID.
+- `SavedBuildChangesTest` (8): Rename, Delete and Undo, each by its own nonce, and another customer's or a guessed UUID.
+- `MyBuildsListTest` (10): the list's rows, controls, pictures, styles and queries.
+- `MyBuildsEndpointTest` (3): the account endpoint and its address in Account endpoints.
+
+What they share, the two customers, My builds' hooks, the posted form and the page read back, is one trait, `Tests\Support\PostsSavedBuildForms`. `CompareBuildsTest` set its customers up with a copy of the same lines, a clone the duplication gate listed; it now uses the trait, aliasing its `set_up()` under its own, and the clone is gone from the baseline. Each new class names only the plugin's classes its own tests use, so `focused.sh` picks it for those alone. `tools/integration-shards.json` gives each its share of the old 71.9 s by its count of tests; the next weighing (D-1539) measures them.
+
+**Tests.** 32 tests before and after (8 + 3 + 8 + 10 + 3), and `CompareBuildsTest` 10 before and after. The citations in `docs/SECURITY.md`, `docs/A11Y.md`, `docs/PRIVACY.md`, `infection.json5` and two unit tests' docblocks name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3511 · WheelPackTest is split by job, and the clones it held are shared helpers · 2026-12-14
+
+**Context.** `WheelPackTest` held nine tests of four jobs, 63.0 s in CI: the Mixed pack card on the product's panel, the specs sheet's `pack_wheels` column, the Catalogue check's finding, and a pack sold in sizes (`work/m21/SPLIT-CANDIDATES.md`, item 2). `focused.sh` ran all nine for a change to any of them. Two of its clones, listed in the duplication baseline against `BushingColourTest` and `WheelFaceCheckTest`, would have moved to a new file's name, which the gate reads as a new clone.
+
+**Decision.**
+
+- **Four classes by job**, each test kept with its name and body: `WheelPackCardTest` (4: the card drawn, saved in order, refused to a subscriber, and a thousand wheels posted), `WheelPackSheetTest` (3: the column exported and imported, a size's leftover pack, and an import page's queries), `WheelPackCheckTest` (1) and `WheelPackSizesTest` (1). Their shop manager, the posted fields cleared after, and the part and kit they make are one trait, `Tests\Support\MakesWheelPacks`.
+- **The moved clones are shared, not admitted.** The exported sheet's rows by ID are `Tests\Support\SheetRows::byId()`, which `BushingColourTest` and `WheelPackSheetTest` (twice) call; the check run from its form on the shop's own services is the trait `Tests\Support\RunsTheCheck`, which `WheelFaceCheckTest` and `WheelPackCheckTest` use. The three baseline entries against `WheelPackTest` are gone, and no entry is added.
+- `tools/integration-shards.json` gives each new class its share of the old 63.0 s by its count of tests.
+- **Merged with lane J (ALL-L3-12).** Lane J had written the same reader as `Tests\Support\ExportCsv::rows()`, with `cells()` for the header, and `FormDescription::one()` for a form's description. On the merge `SheetRows` is gone: `BushingColourTest` and `WheelPackSheetTest` call `ExportCsv::rows()`, and `WheelPackCardTest::form()` calls `FormDescription::one()`.
+
+**Tests.** 9 tests before and after (4 + 3 + 1 + 1); `WheelFaceCheckTest` 2 and `BushingColourTest` 1, before and after. `docs/SECURITY.md`, `docs/PRIVACY.md`, `infection.json5` and `PackFormTest`'s docblock name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3512 · BuilderPageTest is split by job, and the builder's parts are one trait four tests share · 2026-12-14
+
+**Context.** `BuilderPageTest` held 49 tests, 81.4 s in CI, the suite's longest class: the page as a whole, the step, the picture, the review and phone bar, the title, a failed render and where the builder is drawn (`work/m21/SPLIT-CANDIDATES.md`, item 3). `focused.sh` ran all 49 for a change to any class one of them named. Seven clones the duplication baseline listed against it, its kit's decks and trucks, its slots and its `part()`, were copies `StateRouteTest`, `BuildAbilitiesTest` and `StartButtonTest` also held, and `CartTestCase` made its parts with the same lines.
+
+**Decision.**
+
+- **Seven classes by job**, each test kept with its name and body: `BuilderPageTest` (6: regions, the store's state and nonce, queries, text printed as text, nofollow), `BuilderStepTest` (15), `BuilderPictureTest` (5), `BuilderReviewTest` (7), `BuilderTitleTest` (3), `BuilderFailureTest` (6) and `BuilderKitPageTest` (7: a hidden kit, the kit's page, its template, the redirect and the block). `BuilderPageTest` keeps its name for the page as a whole, so `tools/focused-selftest.sh`'s case for `Front\BuilderPage` still names a class that exists.
+- **What they share is one trait**, `Tests\Support\RendersTheBuilder`: the kit, its parts, the page and its reading.
+- **The parts are one trait the others share too**, `Tests\Support\StocksDecksAndTrucks`: `part()`, the two categories, the two decks and two trucks, and the slots that offer them. `RendersTheBuilder`, `StateRouteTest`, `BuildAbilitiesTest`, `StartButtonTest` (its `part()` at 50 now calls the trait's) and `CartTestCase` use it. Twelve baseline clones are gone and none is added; no fixture's value changes.
+- `tools/integration-shards.json` gives each new class its share of the old 81.4 s by its count of tests.
+
+**Tests.** 49 tests before and after (6 + 15 + 5 + 7 + 3 + 6 + 7); `StateRouteTest` 49, `StartButtonTest` 12 and `BuildAbilitiesTest` 9 test methods, before and after. `docs/A11Y.md`, `docs/PRIVACY.md`, `docs/SECURITY.md`, `infection.json5` and `RequestAddressesTest`'s docblock name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3513 · GraphicEditorTest is split by job, and a visitor with a graphic is set up in one place · 2026-12-14
+
+**Context.** `GraphicEditorTest` held 26 test methods, 28 tests with its data provider's rows, of four jobs, 46.9 s in CI: the editor's markup, the plain form's upload without the script, the build held out of the cart, and a saved build's graphic (`work/m21/SPLIT-CANDIDATES.md`, item 4). Its set-up, a visitor with a graphic on a kit offering one, was a clone the duplication baseline listed against `GraphicPlacementBenchmarkTest`, which `PlacementRouteTest`, `GraphicBuildShownTest`, `GraphicCheckoutTest` and `GraphicDisplayTest` wrote out too, though `PlacesGraphics::visitorWith()` already said it.
+
+**Decision.**
+
+- **Four classes by job**, each test kept with its name and body: `GraphicEditorTest` (9: where the editor shows, its markup and a placed graphic), `GraphicPlainFormTest` (11: the upload without the script and each refusal), `GraphicCartHoldTest` (5 methods, 7 tests: the build held out of the cart until confirmed) and `GraphicSavedBuildTest` (1). What they share, the visitor, the kit's switch, the deck, the graphic and the editor's view, is one trait, `Tests\Support\EditsAGraphic`, which uses `PlacesGraphics`.
+- **The visitor's set-up is said once.** `PlacesGraphics::visitorOnTheKit()` holds the visitor's session and the kit's offer, and `visitorWith()` calls it and keeps the graphic. `EditsAGraphic`, `GraphicPlacementBenchmarkTest`, `PlacementRouteTest` and `GraphicBuildShownTest` call `visitorWith()`; `GraphicCheckoutTest` and `GraphicDisplayTest`, which keep graphics of their own or none, call `visitorOnTheKit()`. Six baseline clones are gone and none is added; no fixture's value changes.
+- `tools/integration-shards.json` gives each new class its share of the old 46.9 s by its count of test methods.
+- **Merged with lane J (ALL-L2-6).** `GraphicPlainFormTest` sets `REMOTE_ADDR` and leaves it, as the test case puts `$_SERVER` back at `tear_down`.
+
+**Tests.** 26 test methods before and after (9 + 11 + 5 + 1), 28 tests with `unheld`'s three rows; the six other classes' methods are unchanged. `docs/A11Y.md`, `docs/PRIVACY.md`, `docs/SECURITY.md` and `infection.json5` name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3514 · CheckScreenTest is split by job, and the check's screen is built in one place · 2026-12-14
+
+**Context.** `CheckScreenTest` held 27 tests, 37.8 s in CI: the screen's tab and its run, the findings' lists and the kit's table, the actions (the reindex and Offer again) and the count Site Health and WP-CLI share (`work/m21/SPLIT-CANDIDATES.md`, item 5). `focused.sh` ran all 27 for a change to any finding's list. The check and its screen were built from the same long constructor in eleven and ten places, two baseline clones held a kit of one part a slot (against `SiteHealthTest`) and the shared card's looks.
+
+**Decision.**
+
+- **Four classes by job**, each test kept with its name and body: `CheckScreenTest` (5: the tab, the last run, the constructor of 1.4.0, and the table's queries), `CheckFindingsTest` (16: each list, the kit's table and where each Fix goes), `CheckActionsTest` (5: the reindex, Offer again, a hundred a press and a hostile offer) and `CheckCountTest` (1). `CheckScreenTest` keeps its name for the screen itself.
+- **What they share is one trait**, `Tests\Support\DrawsTheCheckScreen`: the role, the screen over the shop's kits or others, its run from the form, the page and table drawn, a kept-out part and `checkOf()`, with `screenOver()` for a check the test decorates and `keptOutScreens()` for the screens over a check of no kit that lists the parts kept out.
+- **The clones are shared.** `Tests\Support\Domain\Builds::slotsWith()` gives the usual kit's slots with the decks given, for `CheckFindingsTest` and `SiteHealthTest`; `CheckFindingsTest::oneCard()` and `twoDecks()` hold the shared card's fixture its two tests read. Two baseline entries are gone and none is added.
+- `tools/integration-shards.json` gives each new class its share of the old 37.8 s by its count of tests.
+- **Merged with lane J (ALL-L-2).** The trait's `as( $role )` is the test case's `signedInAs( $role )`, which lane J gave `IntegrationTestCase` in place of eleven copies, so the four check classes call that.
+
+**Tests.** 27 tests before and after (5 + 16 + 5 + 1); `SiteHealthTest`'s methods unchanged. `infection.json5`, `FindingRowsTest`'s and `RunResultTest`'s docblocks and `docs/SECURITY.md` name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3515 · GraphicRouteTest and PlacementRouteTest are split by job, and the graphics routes' tests send and stream in one place · 2026-12-14
+
+**Context.** `GraphicRouteTest` held 21 tests, 35.6 s in CI: the cleaning of hostile files under four editors, who may read a graphic, what an upload needs, and the rate, memory and disk limits (`work/m21/SPLIT-CANDIDATES.md`, item 6). `focused.sh` ran all 21 for a change to any one of them. `PlacementRouteTest`, named beside it, held 20 in 32.2 s.
+
+**Decision.**
+
+- **Three classes by job**, each test kept with its name and body: `GraphicRouteTest` (8: who reads, the nonce, a sixth upload, a file PHP did not receive, a site with no editor, the editor's log, a kit switched off and an unexpected failure), `GraphicCleaningTest` (6, with the four-editor provider: hostile files, colour profiles, the file's name and the folder's web rules) and `GraphicLimitsTest` (7: the rate limits, GD's memory room, a full site and a full disk).
+- **What they share is one trait**, `Tests\Support\UploadsGraphics`: the route on a REST server of the test's own, the visitor, the kit, a fixture copied as an upload and sent, and what was answered, kept and recorded.
+- **The clones are shared.** `streamed()`, written out in `GraphicRouteTest` and `GraphicSignedInTest`, is `ServesGraphics::streamed()`; `dispatched()`, in `GraphicDisplayTest`, `GraphicSignedInTest` and `PlacementRouteTest`, is `PlacesGraphics::dispatched()`; `GraphicLimitsTest`'s wide PNG and its new visitors past a count are one helper each. Four baseline entries are gone and none is added.
+- **`PlacementRouteTest` is split the same way**, 32.2 s in CI: `PlacementRouteTest` (8: whose graphic, which kit, the nonce, the rate limits and the caches), `PlacementResolutionTest` (7: the resolution against the shop's floor, a forged placement, the frames, the safe area and the guides) and `PlacementKeepingTest` (5: the placement with the visit, and a graphic removed or replaced unless something holds it), sharing the trait `Tests\Support\SendsPlacements`: the route, the visitor and their graphic, and a placement sent.
+- `tools/integration-shards.json` gives each new class its share of the old class's time by its count of tests.
+- **Merged with lane J (ALL-L-2, ALL-L2-6, ALL-L3-9, ALL-L3-19).** `dispatched()` is `IntegrationTestCase::dispatched()`, so neither `PlacesGraphics` nor `UploadsGraphics` keeps a copy. `PlacementKeepingTest` takes the cart away through `withoutCart()`, which puts it back in `finally`, and the split classes import the names they had written inline. `GraphicPlacementBenchmarkTest` uses `SendsPlacements` for the set-up and placement it had written again, the clone it held with `PlacementRouteTest` before the split, and `placed()` takes the nonce the benchmark makes once.
+
+**Tests.** 21 tests before and after (8 + 6 + 7), with the provider's four rows in `GraphicCleaningTest` as before; `PlacementRouteTest`'s 20 before and after (8 + 7 + 5); `GraphicSignedInTest` 2 and `GraphicDisplayTest` 9, unchanged. `infection.json5`, `docs/ASSURANCE.md`, `docs/PRIVACY.md` and `docs/SECURITY.md` name the class that now holds each test.
+
+**Status:** Accepted.
+
+### D-3516 · The Mixed pack's browser tests are a spec of their own, picked with the Part specs panel's · 2026-12-14
+
+**Context.** `part-specs.spec.ts` held the Part specs panel's tests and, from 1.8.0, the Mixed pack card's three, some 188 s a project in CI (`work/m21/SPLIT-CANDIDATES.md`, item 7, which named the new file `wheel-pack.spec.ts`). Before a commit, `tools/browser-php.mjs` picks a spec for a PHP class by the class's name or its folder's, and `tools/focused.sh` picks one for an admin script by its name or an importer's. The pack's classes are `PackForm`, `PackCard` and `PackSave` under `src/Admin/PartSpecs/`, and its script `pack-order.ts` is imported by `part-specs.ts`: no name of theirs is `wheel-pack`, so a spec of that name would not be picked for a change to the pack's save or its script, and the reach the tools hold to, more than they must and never less (D-1531), would shrink.
+
+**Decision.**
+
+- **The three tests move to `tests/e2e/part-specs-mixed-pack.spec.ts`**, under `The Mixed pack card`, each with its title, body and comment; the panel's skip without a script goes with them.
+- **A spec split from another is picked with it.** `tools/browser-php.mjs` picks `<folder>-<x>.spec.ts` wherever a class's folder below its layer names `<folder>.spec.ts` (`src/Admin/PartSpecs/PackSave.php`: both specs; `src/Admin/X.php` picks no `admin-*.spec.ts`), and `tools/focused.sh` picks `<entry>-<x>.spec.ts` with `<entry>.spec.ts` for an admin script; a visual spec, which runs only in its container, is never picked so. `tests/js/browser-php.test.ts` holds both cases, each red with its rule broken.
+- **The product editor's helpers are one module**, `tests/e2e/support/product-editor.ts` (`edit`, `update`, `tab`, `kit`, `open`), which both specs import, so nothing is copied.
+- `tools/e2e-shards.json` gives the new spec three elevenths of the old spec's seconds in each project that ran it, and 1 s in no-js, where it skips. `tools/browser-map.json` is unchanged: no builder module reaches either spec, and `part-specs.spec.ts` now declares the tests and titles the map holds for it, so `--stale` no longer names it.
+- What it saves is the CI shards' balance and a spec of a third the length; a commit that changes a class or script of the panel still runs both, as it must.
+
+**Tests.** `npx playwright test --list`: 99 before in `part-specs.spec.ts`; 72 and 27 after (99), over the nine projects. `docs/A11Y.md`, the fixtures' comments and `tests/js/pack-order.test.ts` name the new spec.
+
+**Status:** Accepted.
+
+### D-3520 · The graphics no order holds are named once, UnorderedGraphics::QUERY, for the plugin and the lane reset · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-10, left in part by D-3369. `tools/lane-reset.php` deleted the graphics no order holds by its own query (a private `cbuild_graphic` post with no parent), which restated the rule `PostGraphics::unordered()` counts by. LaneResetTest held the two to one result on a site, but the rule still had two homes, and D-3369 had found no place for a shared constant: a release adds no member to a class the previous release shipped (D-1351).
+
+**Decision.** `Adapter\UnorderedGraphics::QUERY`, a class of its own as `StockPlace` is (D-3501), holds the three arguments that pick the graphics out. `PostGraphics::unordered()` and the lane reset each add their own paging to it, and neither writes the condition again.
+
+**Tests.** `UnorderedGraphicsTest::test_the_graphics_no_order_holds_are_named_once_and_both_readers_take_that`. Red before, with the class in place and `PostGraphics` as it was: "src/Adapter/PostGraphics.php reads the condition from its home. Failed asserting that '<?php …' contains "UnorderedGraphics::QUERY"." (UnorderedGraphicsTest.php:34). LaneResetTest still holds the reset to `unordered()` on a site.
+
+**Status:** Accepted.
+
+### D-3521 · The additions to services an earlier release built are listed by area · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-14, left in part by D-3422, which split `Hookables::of()` and `Bindings::of()` by area. `Additions::of()` stayed at 58 lines, two under gate 27's ceiling, in a file the next release's every new `with` method touches.
+
+**Decision.** `Additions::of()` merges one list an area: the catalogue's services (index, check, import, export, the part and kit adapters, the parts table), the builder's front (its page, view, scene, state answer and route), the cart's and order's, the admin's screens and settings, the saved builds (now with `ArtPlacing`, whose addition is the saved build's graphic), Site Health's, and the graphics' as before; the abilities' one entry stays in `of()`. Each list is a private method under 25 lines. The services and their additions are the same as before.
+
+**Tests.** No red run: a tidy with no behaviour changed. `ContainerTest` and `PreviousContainerTest`, which build every service through the additions, pass as before.
+
+**Status:** Accepted.
+
+### D-3522 · The unit tests ask no private method of the plugin's by reflection · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-K4-13, left in part by 28706608, which took BuilderTest's reflective reads out. Four stayed: BuilderShelfTest called `Builder::remembering()` by reflection, BuilderViewTest called `BarView::back()` through a `ReflectionMethod` though it is public, MigrationRegistryTest built `UpkeepMigration` with `newInstanceWithoutConstructor()` to read its key, and PreviousContainerTest called its own private `accepts()` through reflection.
+
+**Decision.** Each goes through its public seam. BuilderShelfTest asks `Builder::show()` with a guided start's answer and no width to remember, and holds the address it shows to keep the answer and to equal the address shown with no remembered width at all. BuilderViewTest calls `BarView::back()`. MigrationRegistryTest builds `UpkeepMigration` from an `UpkeepOwed` of fakes, as UpkeepOwedTest does. PreviousContainerTest calls `self::accepts()`. The finding named these files; reflection elsewhere in the unit tests that closes over a private static helper (the photo readers', PictureRaster's, Refusals', WooPartLooks') was outside the files its auditor read, and is listed for the next release's audit rather than changed unread here.
+
+**Tests.** `BuilderShelfTest::test_no_width_remembered_leaves_the_address_as_it_was`, deliberate break: `remembering()` given no early return for an empty width: "the guided start's answer is kept. Failed asserting that `'https://shop.test/kit/?cbuild%5Bstep%5D=deck'` contains "cbuild%5B_guide%5D%5Bshoe%5D=2"." (BuilderShelfTest.php:275). The other three are tidies with the same assertions.
+
+**Status:** Accepted.
+
+### D-3523 · A build link's page says through a public keptUncached() whether it kept the page out of caches · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-L3-13, left in part by 6de39f6f, which read the SEO plugin's choice through what the hooks print. ShareCardTest still called `ShareHooks::keptUncached()`, a private method, by reflection: `uncached()`, the `template_redirect` callback, returns nothing, and `DONOTCACHEPAGE`, once an earlier test's page defines it, says nothing of a later one.
+
+**Decision.** `keptUncached()` is public: it is what the hook does, with its answer. `uncached()` stays the hook's callback and returns nothing, since PHPStan's WordPress rules refuse an action callback that returns a value (`return.void`). A new instance method on a shipped class is what D-1351 allows. ShareCardTest calls it as the hook does.
+
+**Tests.** `ShareCardTest::test_a_build_links_page_is_kept_out_of_page_caches_while_its_card_falls_back_and_not_after`. Red with the method private, lane 1: "Error: Call to private method CreativeBranding\SkateboardBuilder\Front\ShareHooks::keptUncached() from scope CreativeBranding\SkateboardBuilder\Tests\Integration\ShareCardTest" (ShareCardTest.php:187). Green: ShareCardTest, 14 tests with LaneResetTest.
+
+**Status:** Accepted.
+
+### D-3524 · A unit test reads each translators' comment as make-pot attaches it · 2026-12-14
+
+**Context.** `work/m21/SPLIT-CANDIDATES.md`, for the final lane. Lanes K and H each wrote a `translators:` comment make-pot attaches to no string with a placeholder: lane K's on the line before a ternary's `?` or `:` branch (seven in `Admin\Sentences` and `Admin\Check\FindingSentence`, 1a399565), lane H's before a `return` whose first call has no placeholder (`ShelfView::searchLabel()`, 5b8fc739). The translators gate (`tools/i18n-translators.sh`, D-1500) runs make-pot on a site, so each was met only at the landing.
+
+**Checked first.** make-pot reads PHP through gettext/php-scanner's `PhpNodeVisitor` (in WP-CLI's phar on the lane's cli container). nikic/php-parser gives a comment to the node that starts at the token after it; the visitor buffers each commented node and gives its comments to the next gettext call that starts on the node's line, or on the line after the comment, and then empties the buffer. So a comment before `?`, `:`, `,`, `)` or `=>` belongs to no node, and a comment is spent on the first call it reaches.
+
+**Decision.** `tests/Unit/TranslatorCommentsTest` reads `src/` and `templates/` with PHP's tokenizer by that rule, with no site: each `translators:` comment must reach a gettext call, and no later call in the same expression past a reached call without a placeholder may hold one. A data provider holds the rule to the two lanes' shapes, refused, and the forms they were put right as, taken. It runs in `composer test:unit`, so the pre-commit hook and CI's static job find what the landing found. The site's gate stays: it reads the POT itself.
+
+**Tests.** `TranslatorCommentsTest::test_every_translators_comment_reaches_its_string`. Deliberate break, the two lanes' files as they were before their fixes: eight places, `src/Admin/Check/FindingSentence.php:113`, `src/Admin/Sentences.php:147, 149, 243, 245, 249, 251` and `src/Front/BuilderView/ShelfView.php:150` (TranslatorCommentsTest.php:133). Green on the tree, so no comment today strays.
+
+**Status:** Accepted.
+
+### D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14
+
+**Context.** `work/m21/SPLIT-CANDIDATES.md`, for the final lane, found by lane J's net (D-3430). `Frames.size()` sized the renderer on every change of the canvas's size, and the viewport's change at 320 px while WebXR presents called `setSize`, which three.js refuses then, with "THREE.WebGLRenderer: Can't change size while VR device is presenting". `ar.spec.ts`'s overlay test declared the warning until this fix.
+
+**Decision.** `size()` sizes nothing while the renderer is lent to AR's session (`Frames.lend()`, D-906), and the renderer given back is sized at the canvas's size then, as it already was (`size( true )`). The guard reads the frames' own `lent`, not `renderer.xr.isPresenting` as the brief put it: `lend()` runs before `setSession()` and its giving back after the session's end, so `lent` covers every moment `isPresenting` does and the moments around them, while three sizes the canvas for the session's layer itself, and `Drawing`, the stage's renderer as the tests' double has it, needs no `xr`. The declaration in `ar.spec.ts` is gone.
+
+**Tests.** `three-stage-draw.test.ts`, "sizes nothing while its renderer is lent, and sizes it at the canvas's last size once given back (D-3525)". Red before: "AssertionError: expected [ Array(2) ] to have a length of 1 but got 2" (three-stage-draw.test.ts:319). `ar.spec.ts`, "gives the overlay's controls targets of 44 px or more on a phone, and reflows it at 320 px", on chromium-phone, lane 1, without its declaration: red on the old `frames.ts`, "console warning: THREE.WebGLRenderer: Can't change size while VR device is presenting.", green with the guard.
+
+**Status:** Accepted.
+
+### D-3526 · npm run env:newest -- --start starts both sites on the pins · 2026-12-14
+
+**Context.** `work/m21/SPLIT-CANDIDATES.md`, for the final lane (lane M, 14 December). CLAUDE.md says `npm run env:oldest -- --start` starts both sites on the oldest pair, and `env:newest` switches back. `tools/wp-env-newest.sh` removed the override files and took no `--start`, so `npm run env:newest -- --start` started nothing, and the integration site stayed on WordPress 7.0.8 until an `npm run env:start`.
+
+**Decision.** `env:newest -- --start` removes the override files and starts both sites, the browser site and then the integration site with Xdebug's coverage mode, as `env:oldest -- --start` does; each start fails unless its site then runs the pins in force (D-548). Without `--start` it only removes the files, as before, and says so.
+
+**Tests.** `tools/wp-env-retry-selftest.sh`, "env:newest --start removes the override files and starts both sites on the pins, checking each". Red on the old script: "FAILED: env:newest --start removes the override files and starts both sites on the pins, checking each" (no start ran). Green after, with the rest of the self-test.
+
+**Status:** Accepted.
+
+### D-3527 · The state route's series times the runner beside each request · 2026-12-14
+
+**Context.** `work/m21/SPLIT-CANDIDATES.md`, for the final lane. On m21-ux 5b7d52dd's CI run (49402331322) StateRouteBenchmarkTest failed on the cold graphic deck step, "Failed asserting that 100.141312 is less than 99.37950638297872" (StateRouteBenchmarkTest.php:545). The runner's fixed work, timed after each series, read 7.31 to 8.76 ms in that run (scale 1.04 to 1.24), and 17 to 25 ms on the runs before (scale capped at 2.50, a 200 ms limit). Lane M's local failures at 82 to 94 ms were on a Mac under three lanes' load, where no budget is scaled (D-171).
+
+**Measured.** The benchmark job's log of nine m21-ux runs, the cold deck step of the base kit (logged as the graphic's baseline) and of the kit that offers a graphic, with the fixed work's time:
+
+| Run | Commit | Fixed work | Base, p95 | Graphic, p95 | Graphic over base | Graphic over fixed work |
+| --- | --- | --- | --- | --- | --- | --- |
+| 49295412546 | 8f8edbc2 | 25.26 ms | 154.1 | 180.6 | 1.17 | 7.2 |
+| 49356449240 | 440c9d13 | 21.13 ms | 137.5 | 149.3 | 1.09 | 7.1 |
+| 49371219388 | a5e8edb1 | 20.16 ms | 108.9 | 123.9 | 1.14 | 6.1 |
+| 49384168268 | 9ebc8616 | 24.43 ms | 141.0 | 163.7 | 1.16 | 6.7 |
+| 49392179406 | eb091830 | 24.23 ms | 151.4 | 167.4 | 1.11 | 6.9 |
+| 49402331322 | 5b7d52dd (lane N) | 8.76 ms | 89.3 | 100.1 | 1.12 | 11.4 |
+| 49408901376 | 41283dc8 | 9.36 ms | 83.4 | 104.0 | 1.25 | 11.1 |
+| 49418097193 | 9689c614 | 9.43 ms | 88.7 | 97.9 | 1.10 | 10.4 |
+| 49431200948 | 76a3f0f3 | 19.43 ms | 118.6 | 126.7 | 1.07 | 6.5 |
+
+Two kinds of runner show. On the slow kind the fixed work takes 20 to 25 ms and the cold step 6 to 7 times that; on the fast kind it takes 9 ms and the cold step 10 to 11 times that, so the fast kind holds the route to 99 to 107 ms where it runs at 98 to 104. Lane N's ProductMeta priming (D-3500, landed at 5b7d52dd) changed nothing the runs can show: the graphic step over its baseline is 1.13 on average before it and 1.14 after, and no run before it was on the fast kind, so there is no same-scale pair of p95s to compare.
+
+**Decision.** A series times the runner beside itself: `RunnerSpeed::beside()` times the fixed work once after each request the state route's series times, on a shared runner, and the series' limit takes the median of those timings where it is slower than the slowest figure so far (D-187's rule stands, so no limit is lower than it was). A runner that slows while a series runs is then read as it was, not by the one timing after the series. The calibration's other half, that the fixed work does not slow in step with the cold route on the fast kind of runner, is a proxy's mix and not noise: changing the work changes `REFERENCE`, measured on the Mac, and the budget every benchmark is held to, so it is left to a measured change with its own CI runs, not this lane, and the table above is its baseline. No floor moves.
+
+**Tests.** `RunnerSpeedTest`: "a runner slow while the series ran is held to its timing beside the series", red before ("Call to undefined method RunnerSpeed::beside()", RunnerSpeedTest.php:62), then green with the median of nine timings at 1.5 times the Mac's held to 120 ms where the timing after said 80; "a series timed beside is forgotten once its limit is read, but the slowest figure holds"; "off a shared runner nothing is timed beside".
+
+**Status:** Accepted.
+
+### D-3528 · Every spec and integration test is in the browser map or listed with its reason · 2026-12-14
+
+**Context.** The final lane's brief (step 4): `tools/browser-map.json` had gone stale, and a spec or an integration test that nothing picks is a test `focused.sh` never runs before a commit. On origin/m21-ux the map named no tests of eight specs (3d-visual, fixture, graphic-editor, name-key-health, part-specs-mixed-pack, proof, support, visual), and three integration tests named none of the plugin's classes, so no change picked them (KitYoastTest, LayerFilesLeftTest, LeftStateTest).
+
+**Decision.** `tools/browser-map.mjs --check`, in `npm run check`, also holds every spec under `tests/e2e` to the map or to `tools/browser-map-unmapped.json`, and every integration test to a class of the plugin it names in full (the way `focused.sh` picks it) or to that list, each entry with its reason. It refuses a listed entry that is gone, or that the map or a class now picks, so the list only holds what is true. The map is made again from coverage run 49439638960 on this branch. What is listed: the two visual specs (the visual project alone runs them, in Playwright's Linux container, which the Chromium coverage run never is), KitYoastTest (it runs only in `composer test:integration:yoast`), and LayerFilesLeftTest and LeftStateTest (each tests the tests' own support: `focused.sh` runs the suite whole for a change there). `GraphicEmailsTest` named the plugin only through two classes the step 3 sharing moved into `DeckOrder`; it now holds each email to its own class, which names the three it tests.
+
+**Tests.** Red: "is none for the map and the list the repository holds" on origin/m21-ux's map and no list, `expected [ …(11) ] to deeply equal []`, the eight specs and three tests above. Green with the refreshed map and the list; the self-tests name each kind of problem.
+
+**Status:** Accepted.
+
+### D-3529 · The tickets' note is held to the line break its WordPress writes · 2026-12-14
+
+**Context.** CI's "Integration (oldest)" leg on m21-ux 76a3f0f3 (run 49431342642), WordPress 7.0, failed `WorkshopTest::test_the_tickets_note_prints_markup_as_text_and_keeps_its_lines` (lane J's b2d888b6): it expected `Tight &lt;b&gt;trucks&lt;/b&gt;<br>` and a line end, and 7.0 printed `<br />`. `templates/admin/tickets.php` prints the shopper's note through `wp_kses( nl2br( esc_html( … ) ), array( 'br' => array() ) )`.
+
+Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8's `wp_kses()` is the same, D-3472), `wp_kses()` (`wp-includes/kses.php:958-968`) runs `wp_kses_split()`, and `wp_kses_attr()` keeps an element's XHTML slash (`kses.php:1443-1451`), so nl2br()'s `<br />` stays. On 7.2 (lane 1's site), `wp eval` of the same call gives `a &lt;b&gt;x&lt;/b&gt;<br>` and a line end: the HTML API's serialiser writes `<br>` (D-3472's `kses.php:990`).
+
+**Decision.** The test holds each version to its own break, as D-3472 holds the shim: `<br>` from WordPress 7.2, `<br />` before it, with the line end after it and the markup as text on both sides, and still refuses `<b>trucks</b>` and `<i>wax</i>`. Nothing is weaker: what it asserts on each version is that version's whole answer. The other tests that read wp_kses() output through the plugin's templates assert words, not a void element's form, and the oldest leg's run failed on this test alone.
+
+**Tests.** Red: CI run 49431342642, Integration (oldest): `Failed asserting that '<!DOCTYPE html>…' contains "Tight &lt;b&gt;trucks&lt;/b&gt;<br>…"` (WorkshopTest.php:330), the page holding `<br />`. Green on lane 1, WordPress 7.2. The oldest leg runs it on the next CI run.
+
+**Status:** Accepted.
+
+### D-3530 · The helper's own test releases each answer itself, not by the clock · 2026-12-14
+
+**Context.** CI's "Browser shard (oldest, chromium-desktop, 2 of 2)" on m21-ux 76a3f0f3 (run 49431338129) failed `support.spec.ts`'s "lets a drawing still due from before the press come first, and then waits for the press's own" (D-3431): "the press's own answer was drawn", expected true, received undefined (support.spec.ts:181). The test leaned on two clocks: the earlier answer held 400 ms by the route, the press's own drawn by an 800 ms timer. `answerDrawn()` settles on the state requests the page fixture has heard, then two frames, then resets its count and presses. The earlier request was asked inside the test's own `page.evaluate()`, and Playwright reports a request from the browser's network side, not in step with the evaluation's answer, so on a slow runner the helper could settle before it heard that request, and count its drawing as the press's own. Neither clock proved the helper's rule; each only made the race unlikely.
+
+**Decision.** The test releases each step itself. The earlier request is held by the route until the test lets it go, and is heard (`waitForRequest`) before the helper is called; the press's own drawing waits for the test's call. The test then holds the helper to its rule at each step: nothing is pressed while the earlier answer is on its way (a second's look), the earlier answer is drawn before the press, the helper is still waiting after it, and it returns once the press's own is drawn. The helper itself is unchanged: in 120 runs under load (below) it never returned on the earlier drawing, and the late-heard request is the test's own shape, an answer asked in the same breath as the helper's call, where the builder's presses each wait for their answer before the next.
+
+**Tests.** Deliberate break, `answerDrawn()` without its settle: "Error: nothing is pressed while an earlier answer is on its way / Expected: false / Received: true" (support.spec.ts:211). Green, lane 1: 20 runs at `--repeat-each=20 --workers=4`, and 60 more on chromium-, webkit- and firefox-desktop with `CBUILD_CPU_SLOW=4`, none failed.
+
+**Status:** Accepted.
+
+### D-3531 · The tests' copies are shared helpers, and the three kept say why · 2026-12-14
+
+**Context.** The final lane's brief (step 3): `tools/duplication-tests-baseline.json` held 126 clones after lane M. Each real copy that does the same job goes into one shared helper; a copy stays only where a reader needs the steps in the test, and each one kept says why.
+
+**Decision.** 123 clones are folded into shared helpers, traits and private methods: the tests' support (`ComposesPictures`, `VisitsBuilds`, `GraphicRetention`, `ChequeCheckout`, `PartSpecsPanels`, `AdminPosts`, `SpecTablesScreens`, `AbilityAssertions`, `RenditionsHistory`, `AddsDirectTests`, `ForwardingKits`, `PhotoFixtures`, `WcLogSpy`, and in the browser specs `support/admin-kit/rows.ts`, `support/targets.ts` and `threeKitAtWheels()`), the tools' (`tools/lib/php-files.php`, `tools/lib/selftest.sh`, `tools/upgrade/replace.php`), and each test's own helpers where only it wrote a step twice. No assertion changed. Three are kept, each with its reason in the baseline:
+
+- `CartInvariantTest` beside `CartTestCase` (two clones, the hooks registered and the slots' categories): the invariant walks a catalogue `Catalogue::generate()` makes, hundreds of parts a slot, with four of the cart's hooks and a raised rate limit; `CartTestCase` builds one fixed part a slot and a kit with nine hooks. Extending it would register the order, shipping and express hooks the walk does not test and make a kit it never uses, and a helper taking both would hide which hooks each test stands on.
+- `tests/Support/LayerFiles.php` beside `tools/upgrade/seed.php`: kept as D-3368 says; the seed runs through `wp eval-file` on a site of an earlier release, where the tests' support is not loaded.
+
+**Tests.** No test changed what it asserts. Each group was run green before its commit: the integration classes it touched on lane 1, the benchmark, the unit suite (5,455 tests), the touched self-tests, Vitest, and the touched browser specs on chromium-desktop, chromium-phone and fr-ca.
+
+**Status:** Accepted.
+
+### D-3540 · The review box asks PrintBand::of() whether a line prints soft · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-1: the order's Your own graphic box decided whether a line prints a little soft with `$line->dpi < PrintBand::SHARP` (`Order/GraphicReviewView.php:133`), the band's rule written again beside `PrintBand::of()`, its one home (`Domain/Graphic/PrintBand.php:60-65`). The answer is the same today; a change to the bands would have moved one and not the other.
+
+**Decision.** The view asks `PrintBand::of()`: soft is any band but `Sharp`, which keeps the line's meaning (a line under the floor is never ordered, so `Low` never reaches the box, and were it to, it is not sharp either). A unit test, `PrintBandCalledTest`, refuses any comparison with `PrintBand::SHARP` or `PrintBand::SOFT` in `src/` outside the enum; reading a line as a value, as the settings' range does, is no comparison and passes.
+
+**Tests.** Red on the code before the fix: `PrintBandCalledTest::test_no_file_compares_a_resolution_with_the_bands_lines_itself`, "Failed asserting that two arrays are identical", actual `[ 'Order/GraphicReviewView.php' ]` (PrintBandCalledTest.php:24). The deliberate break, the comparison put back, fails the same way. The test reads the code alone, so it catches a comparison written with the constants, not one written with the numbers 200 or 100.
+
+**Status:** Accepted.
+
+### D-3541 · The early scroll listener comes off once every builder on the page is ready · 2026-12-14
+
+**Context.** The 1.11.0 release audit's P-3: `assets/src/builder/early-scroll.ts` listens for every scroll on the document in the capture phase, so a panel scrolled before its builder is ready is put back where the shopper left it (#94). The listener stayed for the page's life, though nothing it notes is read once every builder is ready: each scroll of the page ran it for nothing.
+
+**Decision.** `scrollReady()` takes the listener off once the page holds no builder without `data-ready`, which the ready callback sets before it calls it. The listener is added by `listenEarly()`, run as the module loads as before; adding the same listener again is kept once by the browser, so a call is harmless. `tests/js/scroll.test.ts` calls it before each test, as each starts from a page whose builders are not ready while the module stays loaded, and once in the case that unmarks a builder after every one was ready, which now listens again as a page not ready would. No assertion changed.
+
+**Tests.** Red on the code before the fix: `early-scroll-listener.test.ts`, "comes off the document once the last builder is ready", expected `[ [ 'scroll', scrollEarly, true ] ]`, received `[]` (early-scroll-listener.test.ts:67). The second case holds the listener on while another builder is not ready. They do not cover a builder added to the page after every other was ready, which the plugin never does: each is rendered by the server.
+
+**Status:** Accepted.
+
+### D-3542 · The camera steps' names are one list, and their types are read from it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-12, raised to should-fix by D-1085: `assets/src/builder/picture.ts` wrote the camera's eight steps as the `Nudge` union and again as the `NUDGES` list, and `three/steps.ts` wrote the four pan steps a third time as `Pan`. A step added to one and not the others would have been refused by `nudgeOf()` or missing from the 3D view's keys with no error.
+
+**Decision.** `NUDGES` is the one list, `as const`; `Nudge` is `(typeof NUDGES)[number]` and `Pan` is the `Nudge` names that start `pan-`, by TypeScript's `Extract`.`Step` drops its `| Pan`, which`Nudge` holds already. Where a step is used as a value, as `three/input.ts`'s keys and`steps()`'s record do, the name stays: TypeScript holds each to the list's type.
+
+**Tests.** `tests/js/nudge-names.test.ts` reads both modules: each name is written once in picture.ts, and no type in either lists a step's name. Red on the code before the fix: "'left' in picture.ts: expected 2 to be 1" (nudge-names.test.ts:27). The deliberate break, `Pan` written out again, fails at its second assertion. It reads the source, so it does not cover a copy written in a third module; jscpd's duplication check is the net there.
+
+**Status:** Accepted.
+
+### D-3543 · The cart script's confirmation names are held to the server's by a test · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-5 (= A-7), raised to should-fix by D-1085: `assets/src/builder/cart.ts`'s `SAID`, `/^cbuild\[(proof|rights|soft)\]$/`, writes again the three confirmations' names the server reads, `GraphicLineKeys::PROOF` and `RIGHTS` and `GraphicSoftKey::SOFT`, and the builder's field prefix. No test tied them: a name changed on one side would have dropped the shopper's tick from the Store API's add, and the cart would refuse the build as unconfirmed.
+
+**Decision.** The script keeps its pattern, as its store is private and the names are fixed by the form the server renders, but a unit test, `ConfirmationNamesTest`, reads it from cart.ts and holds its names to the server's constants, in the same order, and its prefix to the builder's field name. As `PICK` beside it, the pattern says where its names come from.
+
+**Tests.** The names agree today, so the red run is the deliberate break: `GraphicSoftKey::SOFT` read as `'soft2'` in the test's expectation fails "Failed asserting that two arrays are identical" (ConfirmationNamesTest.php:29), and the pattern with `rights` dropped fails the same. It reads the one pattern; a second copy elsewhere in the script is jscpd's to find.
+
+**Status:** Accepted.
+
+### D-3544 · Each sentence the shopper's pages, the cart and the order say has one home · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-3, raised to should-fix by D-1085: "The builder cannot read this kit's settings…" was written in `Admin/Check/FindingSentence.php` and again in `Front/BuilderPage.php`, and "A part has changed since you saved it. Open the build to see which." in `Front/CompareView.php` and again in `templates/account/my-builds.php`. A sweep of every translated sentence found five more copies in the same areas: "The shop no longer sells this kit." (CompareView and My builds), "The build is back in My builds." (twice in `SavedBuildActs`), "No %1$s decks match %2$s." (twice in `EmptySearch`), "Nothing is chosen yet." (`NameWords` and `SummaryView`) and "Refused. Nothing was refunded, as the order isn't paid." (`ReviewWords` and `GraphicReviewBox`). A sentence written twice drifts: a fix to one leaves the other, and translators see one msgid with two meanings to keep.
+
+**Decision.** Each has one home. The two shared across areas go to Words classes of their own, as a class the previous release shipped takes no new member (D-1351, `PreviousMembersTest`): `Words\UnreadKitWords::sentence()` (the finding and the builder's page; the coordinator cleared the one-line edit in lane R's `FindingSentence.php`) and `Words\SavedWords::gone()` and `::changed()` (the compare view and My builds' template, which calls the class as order-graphic.php calls `ListWords`). The summary asks `NameWords::built( array() )` and the review box `ReviewWords::state( ReviewState::Refused, false )`, the methods that already said them. The copies inside one class become a private method: `SavedBuildActs::back()`, `EmptySearch::noWidth()`. No sentence's words change, so no translation does.
+
+**Tests.** `tests/Unit/Words/OneHomeSentencesTest.php` reads every translated sentence (three words or more, ending in a full stop) in `src/` and `templates/`, and refuses one written twice where any of its homes is in the shopper's pages, the cart, the order, the routes, the Words classes or their templates. Red on the code before the fix: `test_each_sentence_is_written_once`, "Failed asserting that two arrays are identical", the seven sentences above listed with their files (OneHomeSentencesTest.php:47). The admin's and Site Health's own copies are `SentencesOnceTest`'s (lane R); a copy wholly outside both, such as `Cli/CheckCommand.php` beside `templates/admin/check.php`, is neither test's, and is reported to the lead. A label of one or two words, such as a column's heading, may repeat.
+
+**Status:** Accepted.
+
+### D-3545 · The graphic editor says the server's sentences as the server put them together · 2026-12-14
+
+**Context.** The 1.11.0 release audit's U-1 (should-fix): after a placement, the graphic editor said `[ art.resolution, art.safe, art.bare ].filter( Boolean ).join( ' ' )` (`assets/src/builder/graphic/moves.ts:156-159`), three translated sentences from `ArtView` joined by a space the script wrote. CLAUDE.md says no concatenated sentences, and D-1293 and D-1794 put two sentences together through `ListWords::sentences()`, whose `%1$s %2$s` a language may write with another space or none. `JoinedSentencesTest` reads PHP alone, so the script's join was not caught.
+
+**Decision.** The server says it whole. `ArtView` gives the placed graphic one more field, `spoken`: the resolution, the safe area's warning and the bare edges, those not empty, put together by `ListWords::sentencesOf()`; empty where no graphic is placed. The state route's schema requires it (`schema/state.json`, the types made again by `npm run types`; `docs/HOOKS.md`'s placement row names it, and the API snapshot follows the schema), and `moves.ts` says it as sent. `ArtView::none()` reads the placement's and the image's empty boxes from its rectangle, so the new field keeps it inside gate 27's 60 lines. The three fields stay, as the editor's template shows the resolution alone and the tests read each. A page open through the update runs the previous release's script, which reads the three as before; no script of this release reads a previous release's answer.
+
+**Tests.** `graphic-editor.test.ts`'s case "says the server's sentences as it sends them, not joined by the script": three fields and a `spoken` that puts them together with no-break spaces, as a language's pattern might, must be said as `spoken`. Red on the code before the fix: "expected 'Première phrase. Deuxième phrase. Tro…' to be 'Première phrase. Deuxième phrase. Tro…'" (graphic-editor.test.ts:424), the script's spaces against the server's. `graphic-words-joined.test.ts` refuses a `.join( ' ' )` in the editor's modules: red on the same code, "expected [ 'moves.ts' ] to deeply equal []". The break, moves.ts's join put back, fails both. The fixture `art()` and the two cases that sent a safe area and bare edges now send the `spoken` the server makes for them, as the joining moved to the server; no expected words changed. `ArtViewTest` holds `spoken` in the view's full shape and to `ListWords::sentencesOf()` of the sentences not empty, and `none()` gives it empty. Not covered: a `.join` in the builder's other modules, which `JoinedSentencesTest`'s PHP sweep does not read either.
+
+**Status:** Accepted.
+
+### D-3546 · The cart's graphic hooks ask GraphicCartAnswer whether an add may go in · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-14, raised to should-fix by D-1085: `Cart\GraphicCartHooks::validate()` and `sent()` read the build's picks from the form or the Store API's line, decided whose confirmations count (`SameOrigin`, and a form from another site read with its ticks taken off, SEC-9, D-2838) and asked the checkout for its verdict, inside the class that registers six hooks. CLAUDE.md: hooks call services and hold no logic; a class with two jobs is a should-fix.
+
+**Decision.** `Cart\GraphicCartAnswer`, new in 1.11.0, holds that work, unchanged: `form()` for the form's and wc-ajax's validation, `store()` for the Store API's add-item, each answering the deck's `GraphicLine` where the build may be ordered, its `OrderRefusal` where not, or null where the kit's deck holds no graphic. The hooks make it from the checkout they already take, keep a confirmed kit's line for its deck's line (`itemData()`), and say a refusal in their route's way: a notice and false, or the route's exception. It sits in Cart, not Service, as it reads the request's fields, as `Front\GraphicFormAnswer` does for the plain form (D-3412). `GraphicCartHooks`' constructor and `withLead()` are as 1.10.0 had them, so the previous release's container builds it as before (D-1450).
+
+**Tests.** `GraphicCartHooksAskTest` holds the rules to the answer: `SameOrigin::`, `PostedBuild::`, `LineRoles::`, the checkout's `->refusal(` and the confirmations' keys are in `GraphicCartAnswer` and not in the hooks. Red on the code before the fix: all five cases, "Failed asserting that '…' does not contain "SameOrigin::"" and the like (GraphicCartHooksAskTest.php:41). The break, the old hooks put back, fails the same. Behaviour is unchanged and held by the integration suite's graphic cases, run on lane 2 (258 tests, `Graphic`, `ProofTest`, `StoreApi` and the builder's page). The test reads the two files' code; it does not catch a rule written in other words.
+
+**Status:** Accepted.
+
+### D-3547 · The page's hooks call ModuleOrder and StepTitle · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-15, raised to should-fix by D-1085: `Front\PageHooks::storeFirst()` reordered the page's script module queue (#93, D-2080) and `title()` worked out the page's title from the request, the queried post, the kit and the page's own pattern, inside the class that registers the builder's page hooks. CLAUDE.md: hooks call services and hold no logic.
+
+**Decision.** Two classes, new in 1.11.0, hold the work unchanged: `Front\ModuleOrder::builderFirst()`, with the reasoning `storeFirst()`'s docblock gave, and `Front\StepTitle::of()`, made at the first title asked with the place, the renderer and the page's own title the hook already holds, each still made once a request. The hooks call them. `PageHooks`' constructor and public methods are as 1.10.0 had them (D-1450).
+
+**Tests.** `PageHooksAskTest`: the module queue read (`wp_script_modules()`) and a module put again are `ModuleOrder`'s, and the queried post and the title's pattern (`PageTitle::around(`) are `StepTitle`'s, and none is in `PageHooks`. Red on the code before the fix: all four cases, "Failed asserting that '…' does not contain "wp_script_modules()"" and the like (PageHooksAskTest.php:39). The break, the old hooks put back, fails the same. `StoreFirstTest`, `BuilderTitleTest`, `BuilderFailureTest`, `BuilderKitPageTest` and `BuilderAddressTest` hold the behaviour, run green on lane 2.
+
+**Status:** Accepted.
+
+### D-3548 · A mark as paid back needs staff's confirmation in GraphicPayBack, and its name has one home · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-8, raised to should-fix by D-1085: the rule that a mark as paid back needs staff's ticked confirmation (D-3295) sat in `GraphicReviewActions::decide()`, the form's handler, not in `GraphicPayBack::mark()`, which every other rule of the mark is in; and the decision's name, `'paid_back'`, was written in five places: the handler twice, `ReviewForms`, `GraphicReviewBox`'s notices and the box's template.
+
+**Decision.** `GraphicPayBack::mark()` takes `$confirmed` and refuses an unconfirmed mark with `PayBackRefusal::Unconfirmed` before it reads or holds anything, as the handler did; the handler passes the box's tick through. `ReviewForms::PAID_BACK` is the name's one home: the forms list, the handler, the notice's code, and in the template the form's ID, the button's value and its name. Both are 1.11.0's own, so the change reaches nothing a previous release calls.
+
+**Tests.** `GraphicPayBackTest::test_a_mark_staff_have_not_confirmed_is_refused_and_records_nothing`: no hold, mark, refund or note, and the line still owed. Red on the code before the fix: "TypeError: GraphicPayBack::mark(): Argument #4 ($note) must be of type string, false given" (GraphicPayBackTest.php:69). Its other cases pass `true`, the confirmation the handler sent. `PaidBackNameTest` reads `src/` and `templates/` for `'paid_back'`: red on the code before the fix, the review box, its actions, its forms and the template listed beside `ReviewForms` (PaidBackNameTest.php:25). The break, the handler's rule put back and the mark's taken out, fails the first; the integration suite's `GraphicReviewTest` (the unticked press records nothing, D-3295) holds the whole path, green on lane 2.
+
+**Status:** Accepted.
+
+### D-3549 · A refund made another way reads the order's lines once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-9: `GraphicPayBack::settled()`, run on each refund made another way than the mark, asked `owed()` for each line the refund settled, and each `owed()` read the order's lines again through `GraphicReviews::lines()`, a read of every line's meta.
+
+**Decision.** `settled()` reads the order's lines once for all the lines the refund settles, and not at all where it settles none, and asks `PaidBack::owed()` of each, which is what `owed()` asked.
+
+**Tests.** `GraphicPayBackTest::test_a_refund_made_another_way_reads_the_orders_lines_once`: a refund that settles none reads nothing; one that settles two owed lines reads the order once and marks both. Red on the code before the fix: the reads were `[ 40, 40 ]` against `[ 40 ]` (GraphicPayBackTest.php:131). The break, `owed()` asked again in the loop, fails the same. It counts the fake's reads; the adapter's cost of a read is not measured.
+
+**Status:** Accepted.
+
+### D-3550 · A line's mark as paid back is read in one place, and asked once a line · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-5, raised to should-fix by D-1085: a deck's line's mark as paid back (`_cbuild_graphic_paid_back`, D-3252) was read from the line in two places, `Order\PaidBackLine::of()` and `Adapter\WooPaidBackLines::paidBack()`, each with `get_meta( DeckLineKeys::PAID_BACK, true )`; and the review box's view asked `PaidBack::owed( $review, PaidBackLine::of( $product ) )` twice a line, for `owed` and for `forms`.
+
+**Decision.** `Support\DeckLineKeys::paidBack()`, new in 1.11.0 as the key is, reads the line's stored mark, and both readers decode what it gives with `PaidBack::read()`: the Order and Adapter layers can't call each other, and Support is the one layer both reach (deptrac). The writers, `keep()` and `forget()`, stay in the adapter beside it. The view asks `PaidBack::owed()` once a line and gives the answer to both fields.
+
+**Tests.** `PaidBackReadTest` reads `src/`: `get_meta( DeckLineKeys::PAID_BACK` is in `DeckLineKeys` alone, and `GraphicReviewView` asks `PaidBack::owed(` once. Red on the code before the fix: "Failed asserting that two arrays are identical", `[ 'Adapter/WooPaidBackLines.php', 'Order/PaidBackLine.php' ]` against `[ 'Support/DeckLineKeys.php' ]` (PaidBackReadTest.php:28), and two asks of `PaidBack::owed(` against one (:32). The break, either reader's own `get_meta` put back, fails it. `GraphicReviewTest`'s mark cases hold the behaviour, green on lane 2. The test reads the code, not a read written another way, such as `get_meta_data()`.
+
+**Status:** Accepted.
+
+### D-3551 · A paid-back note where WooCommerce said nothing has no empty "It said:" · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-11, its detail corrected by the verifier: a mark as paid back whose refund WooCommerce did not record leaves staff a note, "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. It said: %s". `Adapter\WooPaidBackLines::record()` answers `''` where the order or its line was gone meanwhile, and the note then ended "It said:" with nothing after. The audit's other case, a free deck, is not one the mark meets: `WooLineRefunds::byHand()` (src/Adapter/WooLineRefunds.php:44) owes a deck by hand only where something is left to refund, so a free deck is refunded at its refusal and never offered the mark; and a 1.10.0 refusal's refund was recorded then (D-3252's Status), so "its refund is recorded" holds for it.
+
+**Decision.** `PaidBackWords::failed()` takes what WooCommerce said and gives the sentence alone where it said nothing, or the sentence and "It said: %s" put together by `ListWords::sentences()`. `GraphicPayBack::mark()` takes the note as a `Closure(string): string`, both 1.11.0's own.
+
+**Tests.** `PaidBackWordsTest`: with what WooCommerce said, and with nothing, which says no "It said:". Red on the code before the fix: "expected '… It said: The amount is too much.' received '… It said: %s'" (PaidBackWordsTest.php:27), as the old `failed()` gave the pattern. `GraphicPayBackTest` passes a closure of its own and holds the note it makes. The break, the pattern put back, fails the first. The adapter's `''` is not run on a site: the order going between the hold and the refund is not staged.
+
+**Status:** Accepted.
+
+### D-3552 · The editor says what Smaller does for a graphic too low to print · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-12: where Fit to deck would make a graphic too low in resolution no sharper, the editor said "It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller." The button's name read as a pun on the advice.
+
+**Decision.** "It is too low in resolution to print: %s DPI at print size. Smaller makes it sharper.", as the soft band's sentence beside it says what Smaller does. fr_CA follows: "Plus petit la rend plus nette." The sentence with Fit to deck is unchanged.
+
+**Tests.** `ArtWordsTest::test_the_advice_names_fit_to_deck_only_where_it_would_make_the_graphic_sharper` holds the new sentence. Red on the code before the fix: "expected '… Smaller makes it sharper.' received '… Make it smaller with Smaller.'" (ArtWordsTest.php:40). The test's expected words change as the words do; nothing else in it moves.
+
+**Status:** Accepted.
+
+### D-3553 · A graphic the routes can't find says to upload it again · 2026-12-14
+
+**Context.** The 1.11.0 release audit's U-4: the graphics' routes answer a graphic that is not there, or not the asker's, with "This graphic isn't here." (`Rest\GraphicAnswers::missing()`), which the editor shows as sent (assets/src/builder/graphic/client.ts). It named no next step (UX-RESEARCH W-series: an error says what to do).
+
+**Decision.** "This graphic can't be found. Upload it again." It says the same to a shopper whose graphic was cleared and to one asking for another's, so it tells neither whose it was. fr_CA follows.
+
+**Tests.** `PlacementRouteTest::test_another_shoppers_graphic_is_not_there` holds the message. Red on the code before the fix: "expected 'This graphic can't be found. Upload it again.' received 'This graphic isn't here.'" (PlacementRouteTest.php:44). The break, the old words put back, fails the same. The editor's showing of it is the script's, unchanged.
+
+**Status:** Accepted.
+
+### D-3554 · The review box's view says a soft graphic was confirmed · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-6: `templates/admin/order-graphic.php` added "The shopper confirmed it may print a little soft, and wants it printed as it is." after the line's resolution sentence itself (D-3293), where the view words the resolution (`PrintsAtWords`, ALL-D-7, D-3409). The template decided what the line says.
+
+**Decision.** `PrintsAtWords::of()` takes whether the line is soft and gives both sentences, put together by `ListWords::sentences()`, while a resolution is said at all (none once refused). `GraphicReviewView` works out `soft` once and gives it to both. The template prints `prints`; where a view without it is given, it words the resolution alone, as 1.10.0's box did.
+
+**Tests.** `PrintsAtWordsTest`: soft and waiting, soft and approved say the confirmation after the resolution; refused says nothing; sharp says no confirmation. Red on the code before the fix: the old `of()` ignored the fourth argument, "expected '… once approved. The shopper confirmed …' received '… once approved.'" (PrintsAtWordsTest.php:32); and `test_the_box_template_words_none_of_it_itself` found the sentence in the template (:39). `GraphicReviewTest::test_the_box_says_the_shopper_confirmed_a_graphic_that_may_print_a_little_soft` holds the box's words unchanged, green on lane 2.
+
+**Status:** Accepted.
+
+### D-3555 · An order's emails make the graphic's copy once a request · 2026-12-14
+
+**Context.** The 1.11.0 release audit's P-4: an order's emails, the shopper's and the shop's, each carry the graphic; where its display copy is WebP, `Adapter\WpMailImages::copy()` opened it in the image editor, resized it and encoded it again for every email of the request (#336, D-3273).
+
+**Decision.** The adapter keeps each copy it made, or that it could not, by type and path, for the request: the container gives one adapter a request. Nothing is kept on the disk, as before, and the next request makes it again.
+
+**Tests.** `GraphicMailPartTest::test_the_copy_is_made_once_for_every_email_of_the_request`: two emails, one image editor opened (counted on `wp_image_editors`), the same bytes, in the graphic's own type. Red on the code before the fix: "2 is identical to 1" (GraphicMailPartTest.php:119). The break, the memo taken out, fails the same. It counts the editor opened, not the time taken.
+
+**Status:** Accepted.
+
+### D-3556 · The editor's plain form logs a failure and sends the shopper back told to try again · 2026-12-14
+
+**Context.** The 1.11.0 release audit's P-5: the editor's plain form, without JavaScript, caught only the refusals it words (`GraphicRefused`, `SpaceRefused`, `EditorRefused`). Anything else thrown while it took an upload or removed a graphic, a database gone or a plugin's filter failing, reached WordPress's error page, and nothing was logged, where the routes log it and answer `BuildArguments::unavailable()` (`RouteGuard`, D-1210).
+
+**Decision.** `GraphicFormAnswer::taken()` catches a `Throwable` from the work after the nonce, origin and rate limit are checked, logs it as the routes do (`RouteGuard::failed()`, hourly by class, mark `graphic_form_`), and sends the shopper back to the editor with `GraphicFormAnswer::UNAVAILABLE`, which the editor says in the routes' words, "The builder could not answer just now. Try again in a moment." `GraphicForm`'s constructor takes the logger last and optional, so the previous release's container builds it as before (D-1450).
+
+**Tests.** `GraphicPlainFormTest::test_a_plain_upload_that_fails_is_logged_and_comes_back_saying_try_again`: a `wp_insert_post_data` filter that throws; the form sends the shopper back with the code, one log entry names the class, and the editor says the words. Red on the code before the fix: "RuntimeException: The database went away." (GraphicPlainFormTest.php:136, through `answer()`). The break, the catch taken out, fails the same.
+
+**Status:** Accepted.
+
+### D-3557 · Mark as paid back's notice says the shopper is emailed where the refund email is on · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-13: once staff mark a refusal paid back, WooCommerce records the deck's refund and, where the shop sends it, emails the shopper its refunded order email (D-3252, D-3290). The box's notice, "Marked as paid back. The deck's refund is recorded in WooCommerce.", never said so, where each other notice of the box says the shopper is emailed only where that email is on (A4's audit, F10, D-2695).
+
+**Decision.** `PaidBackWords::done()` takes whether WooCommerce's refunded order email (`WC_Email_Customer_Refunded_Order`) is on, and says "…, and the shopper is emailed." where it is. The box asks it as it asks its own emails (`GraphicReviewBox::emailed()`).
+
+**Tests.** `GraphicReviewTest::test_marking_a_refusal_paid_back_records_its_refund_then_and_the_box_says_when`, where the refund email went: the notice says the shopper is emailed. Red on the code before the fix: "Failed asserting that '…' contains 'Marked as paid back. The deck's refund is recorded in WooCommerce, and the shopper is emailed.'" (GraphicReviewTest.php:294). `test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent` holds the notice without it once the email is off, and `PaidBackWordsTest` both sentences. The break, the old notice put back, fails the first.
+
+**Status:** Accepted.
+
+### D-3558 · The review box's reason to refuse and paid-back confirmation are named with their deck · 2026-12-14
+
+**Context.** The 1.11.0 release audit's U-3 (= A-4), minor as the 1.10.0 audit graded the same defect (UX-6, D-2922): on an order with two decks carrying a graphic, the review box's "Reason to refuse" select and the "I have paid the shopper back for this deck." checkbox repeat with the same name, where the box's buttons and link are each named with their deck (`aria-labelledby` with the deck's heading).
+
+**Decision.** Each label takes an ID, and its control `aria-labelledby` the label and the deck's heading, as the buttons are named. The label stays `for` its control, so a click on it still reaches it.
+
+**Tests.** `GraphicReviewTest::test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus` holds the select's naming and its label's ID; `test_the_mark_asks_staff_to_confirm_they_have_paid_the_shopper_back` the checkbox's, its expected markup changed for the new attributes, which is the fix. Red on the code before the fix: "Failed asserting that '<div class="cbuild-review-graphics">…' contains …" (GraphicReviewTest.php:308 for the checkbox, :871 for the select). The break, the attributes taken out, fails both. A screen reader's reading is not run.
+
+**Status:** Accepted.
+
+### D-3559 · Mark as paid back says which refund marks the deck · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-10: a refund staff record themselves marks a refusal paid back where it refunds the deck's line (`WooPaidBackLines::settled()`, D-3252). A refund of an amount alone names no line, so it marks nothing; the box keeps offering the mark, and a press then asks `wc_create_refund()` for the line's whole amount again, which WooCommerce refuses where the order has less left (`PaidBackWords::failed()` tells staff why). Reading an amount-only refund as the deck's would guess which line it paid.
+
+**Decision.** Nothing is guessed: the mark's description says it, "A refund you record yourself marks it only when it refunds the deck's line.", so staff record the deck's refund on its line, as WooCommerce's Refund screen offers. Also, D-3252's Status for a 1.10.0 refusal refunded at the time (the audit's G-5) gets the test it lacked: the mark is offered, the press records no second refund (`LineRefund::make()` finds nothing left), and the mark keeps the day.
+
+**Tests.** `GraphicReviewTest::test_the_mark_asks_staff_to_confirm_they_have_paid_the_shopper_back` holds the description. Red on the code before the fix: "Failed asserting that '…' contains 'A refund you record yourself marks it only when it refunds the deck's line.'" (GraphicReviewTest.php). `test_a_1_10_0_refusal_by_hand_refunded_then_is_marked_without_a_second_refund` passes on today's code, being the promised path untested; its break, `LineRefund::make()`'s nothing-left guard taken out, records a second refund: "actual size 2 matches expected size 1" (GraphicReviewTest.php:391).
+
+**Status:** Accepted.
+
+### D-3560 · A day's seconds are written once in all of src, Day::SECONDS · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-9, a should-fix by D-1085. D-3323 gave a day's seconds one home in the domain, `Domain\Time\Day::SECONDS`, and `DayTest` held the domain to it, but five classes outside it wrote 86400 again: `ComposedPictures::DAY`, `PictureFolder`'s `TOUCHED`, `PhotoReading`'s `KEEP` (30 days), `GraphicJobs::EVERY` and `PartsUpkeep::UNREAD`.
+
+**Decision.** `ComposedPictures`, `PictureFolder` and `PhotoReading` read `Day::SECONDS`; the public constants keep their names and values (D-1351). `Day` and not WordPress's `DAY_IN_SECONDS`, as one home is the point. `GraphicJobs` and `PartsUpkeep` keep 86400: uninstall.php loads them by path below the PHP floor, without the autoloader, and `Day`'s constant is typed, which PHP 7.4 can't parse (gate 39, D-2002), so reading it there would break deleting the plugin on such a host. The test holds both to `Day::SECONDS` and to uninstall.php's list, so the exception goes once they leave it. A new unit test, `DaySecondsTest`, holds all of `src/` through `SourceCode::matching()`; `DayTest`, the domain's own, is lane S's for D-1 and is left as it is.
+
+**Tests.** `DaySecondsTest::test_a_day_s_seconds_are_written_in_day_alone_but_below_the_floor`. Red before: `Adapter/PhotoReading.php`, `Adapter/PictureFolder.php` and `Service/ComposedPictures.php` listed beside the expected three (DaySecondsTest.php:28). Break: `ComposedPictures::DAY` given 86400 again lists it at the same line. It reads code, not comments, and matches 86400 as a whole number; a day written as `24 * 60 * 60` would pass it.
+
+**Status:** Accepted.
+
+### D-3561 · The failed jobs' list is addressed from one place, Support\FailedJobs::ADDRESS · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-10, a should-fix by D-1085. Site Health's jobs test (`Health\JobsVerdict`, "See the failed jobs") and the Catalogue check's "Background work" row (`Admin\Check\FindingPlace::FAILED_JOBS`) each wrote Action Scheduler's failed list's address, `admin.php?page=wc-status&tab=action-scheduler&status=failed`.
+
+**Decision.** `Support\FailedJobs::ADDRESS` is its one home, and both read it. A class of its own in `Support`, which both layers may read, rather than `FindingPlace`'s constant made public: Site Health would then reach into the Catalogue check's place-finder for an address that is neither's, and the previous release ships `FindingPlace` (D-1351). `FindingPlace`'s private constant is gone.
+
+**Tests.** `FailedJobsTest::test_the_failed_jobs_address_is_written_once`. Red before: `Admin/Check/FindingPlace.php` and `Health/JobsVerdict.php` where `Support/FailedJobs.php` was expected (FailedJobsTest.php:22). Break: the literal written back into `JobsVerdict` lists it beside `FailedJobs.php` at the same line. `FindingPlaceTest`, `FindingRowsTest` and the integration `SiteHealthTest` and `CheckFindingsTest` still hold each link's address. The sweep reads `src/`'s code, not its comments or templates.
+
+**Status:** Accepted.
+
+### D-3562 · Site Health lists the shop's terms by the Settings tab's own labels and choices · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-2, a should-fix by D-1085 (ALL-F-6's rest, which D-3418 fixed for the graphics alone). `SiteInfo::settingsInfo()` wrote again five labels `Admin\Settings\Terms` holds (Build discount, the fixed product discount coupon, Recommended order, Requests a minute, Trusted proxy header), `TabForm`'s "Which source wins", and `Choices::coupons()`' two choices. A label changed on the tab would stay old on the Info tab, which support requests copy.
+
+**Decision.** `settingsInfo()` reads `Terms::described()`'s labels and `Choices::coupons()`, as `printInfo()` already reads the print terms'. "Which source wins" moves to a new `Admin\Settings\SourceOrderWords::label()`, which `TabForm` and Site Health both call: a new class, as the previous release ships `TabForm` (docs/STANDARDS.md: Members across an update). "A new kit starts with assembly chosen" stays: it is the Info tab's own sentence, written nowhere else.
+
+**Tests.** `SiteInfoLabelsTest::test_no_word_of_the_shop_s_terms_is_written_again_in_site_health` reads every translated string of `Terms`, `TabForm`, `SourceOrderWords` and `Choices` and refuses any written in `SiteInfo.php`. Red before: the eight strings above (SiteInfoLabelsTest.php:46). Break: "Recommended order" written back lists it at the same line. The integration `SiteHealthTest` still holds the coupons' value ("The kit alone") and each field. It holds words, not order or keys; and a label written with other words in Site Health passes.
+
+**Status:** Accepted.
+
+### D-3563 · The shop's terms' fields are named once, Service\SettingsFields · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-8, a should-fix by D-1085. The Settings tab sends five of the shop's terms under `discount`, `coupons`, `recommended`, `rate` and `header`, and each name was a literal in `SettingsEditor` (read and refused, twice each), `Terms`, `Settings\Cards`, `TabForm`, `SettingsPage` and Site Health, where the graphics' are `PrintSettings`' constants.
+
+**Decision.** `Service\SettingsFields` holds the five names, and every reader uses them. In the service layer, since `SettingsEditor` may read nothing of the admin's (deptrac), and a class of its own, as the previous release ships every reader (D-1351). The values are unchanged, so the forms, the kit's fields and Site Health's keys are as they were. The assembly terms (`default_on`, `fee`, `lead_time`, `returns_notice`) are `AssemblyFields`' already.
+
+**Tests.** `SettingsFieldsTest::test_each_term_s_field_is_named_once`. Red before: 26 literals across the six files (SettingsFieldsTest.php:42). Break: `TabForm`'s `$terms['rate']` written back lists `src/Admin/Settings/TabForm.php: rate` at the same line. It reads those six files' code; a seventh file writing a name is not swept, and `recommended` is left free elsewhere, where it is a part's flag, not this field.
+
+**Status:** Accepted.
+
+### D-3564 · The Build tab's link script writes the IDs' prefix once, held to Cards::IDS · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-4, a should-fix by D-1085. `assets/src/admin/build-link.ts` wrote the Build tab's panel (`BuildTab::PANEL`) and its IDs' prefix (`Cards::IDS`), and its pattern for an address wrote the prefix a second time; no test tied either to PHP.
+
+**Decision.** The pattern is built from the script's `IDS`, so the script writes the prefix once, and a unit test holds `PANEL` and `IDS` to the PHP constants, as `FindingPlaceTest` holds `part-kit.ts`' panel. TypeScript can't read PHP's constants, so the script keeps its own copy; a printed setting would cost a request's markup for two words that never change apart.
+
+**Tests.** `BuildLinkTest::test_the_script_names_the_panel_and_the_ids_once_as_the_server_does`. Red before: "the script writes the IDs' prefix once. Failed asserting that 2 is identical to 1." (BuildLinkTest.php:30). Break: the literal written back into the pattern gives the same red. `tests/js/build-tab.test.ts` and the address properties still pass on the built pattern. The test reads the script's code with its comments left out.
+
+**Status:** Accepted.
+
+### D-3565 · A sentence the admin, the CLI or Site Health says in two places is written once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-11, a should-fix by D-1085. A Build tab field's note (the page with no script) and its help (the admin kit) wrote the same sentence twice in one class: the assembly fee's and returns notice's (`AssemblyFields.php:61-62`, `:85-86`), the motion field's (`Layout.php:227`, `:241`), the width guide's last To field's (`WidthGuideCard.php:219`, `:243`) and the clearance's low limit's (`Rules.php:209`, `:271`). A sweep of the admin found "Type a whole number from %1$s to %2$s." in `ProblemWords` twice and in `PrintTermFields`, and lane Q's sweep four more written in two files: "The check found nothing to fix." and "The check found %s thing to fix." (`Cli\CheckCommand`, `templates/admin/check.php`), the parts with no layer image (`Health\CatalogueVerdict`, the same template), "%s part would change." (`Cli\SpecsCommand`, `templates/admin/import.php`) and "The size is too long. Use %s character or fewer." (`Admin\Sentences`, `SpecTables\ChartWords`).
+
+**Decision.** Each is written once and read where it is said: a local in `AssemblyFields::all()`, a private method in `Layout`, `WidthGuideCard` (as its `shownHelp()` already is) and `Rules`, and four new classes for the sentences two classes share, `Admin\Settings\WholeNumberWords`, `Admin\Check\CheckResultWords`, `Admin\Import\DryRunWords` and `Admin\SpecTables\SizeWords`: new classes, as the previous release ships every reader (docs/STANDARDS.md: Members across an update). The msgids and translator comments are unchanged, so no translation moves; a note now carries the help's "140 characters at most" comment, which it meets. The shopper's side is lane Q's sweep (`Front\SavedBuildActs`' "The build is back in My builds." was handed to it); once both land, one test covers everything.
+
+**Tests.** `SentencesOnceTest::test_the_admin_writes_each_sentence_once`: across `src/Admin`, `src/Health`, `src/Cli` and `templates/admin`, no sentence (a msgid ending in a full stop, singular for a plural) is passed to a translation call twice. Red before: the eleven above (SentencesOnceTest.php:43). Breaks: the width guide's note written back lists `WidthGuideCard.php`, and `CheckCommand`'s "nothing to fix" written back lists it beside `CheckResultWords.php`, each at the same line. It does not see words without a full stop, or one sentence written with other words.
+
+**Status:** Accepted.
+
+### D-3566 · The Build tab names its terms and products through one reader · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-7, a minor with its reason (VERIFIED.md: two APIs, one shared rule inside one class). `Admin\BuildTab\Cards::terms()` and `::products()` each kept the IDs that are whole and above 0, read them together where there were several, and named each, by its number where it is gone.
+
+**Decision.** A private `Cards::named()` holds the filter, the priming's threshold and the fallback; `terms()` and `products()` each pass how they prime (`_prime_term_caches()`, `_prime_post_caches()`) and how they name one. Their signatures and answers are unchanged.
+
+**Tests.** `CardsNamesTest::test_the_ids_are_filtered_once`. Red before: "Failed asserting that 2 is identical to 1." (CardsNamesTest.php:24), the filter written in both. The break is the code before the fix, which gives the same red. `BuildTabQueriesTest` (integration) still holds the query counts and names of both, gone IDs included. The test counts two expressions in one file; it does not prove the methods behave alike.
+
+**Status:** Accepted.
+
+### D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-16, a minor (performance). `Adapter\OptionShopDefaults::overriding()`, which the settings page asks on every view, and `::save()` read each kit's product and meta one kit at a time: about four queries a kit.
+
+**Decision.** Both take the kits from a private `kits()`, which primes the posts, their meta and their terms with `_prime_post_caches()` first. What is left grows by one query a kit: WooCommerce reads a product's meta through its own query in `WC_Data::read_meta_data()` (`includes/abstracts/abstract-wc-data.php`, `read_meta()` in `class-wc-data-store-wp.php:83`, read in lane 3's WooCommerce 11.3.1), and products are read only through the CRUD (CLAUDE.md), so it stays.
+
+**Tests.** `ShopDefaultsQueriesTest::test_the_kits_are_read_together_however_many_there_are` (integration): six kits that set their own features ask at most four more queries than two, listed and saved. Red before: "the kits that set their own, listed. Failed asserting that 32 is equal to 21 or is less than 21." (ShopDefaultsQueriesTest.php:60). The break is the code before the fix, which gives the same red. `ShopSwitchesTest` is green beside it. The save's kits write nothing; a kit that follows the defaults is written, which asks its own queries, and is not held here.
+
+**Status:** Accepted.
+
+### D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-3, a minor. `MigrationRegistry::keys()` is kept `@api` because "1.6.0 calls `keys()` by name, on a kit's slots", but the pinned previous release has been 1.10.0 since D-3180. `Container::set()` and `::has()`, `MigrationStore::state()` and `MigrationRepository::state()` gave the same stale release.
+
+**Decision.** Each was checked against v1.10.0's tree: it still calls `keys()` (on `Slots`), `set()` (on the shopper's session), `has()` (in `Admin\Form\Rows`) and `state()` (on its import) by name, which `tools/upgrade/calls.php` can't tell from these classes' methods, so `services.json` lists them and each stays. The five reasons now say 1.10.0. A unit test reads the previous release from `tools/upgrade-releases.sh`' list and refuses a reason that names another, so the pin's next move asks for each to be checked again.
+
+**Tests.** `ApiReasonsTest::test_each_reason_kept_for_the_previous_release_names_it`. Red before: the five reasons naming 1.6.0, "the previous release is 1.10.0" (ApiReasonsTest.php:36). The break is the comments as they were, the same red. It reads the version in the reason's own words; a reason worded otherwise is not seen, and it does not prove the call still exists.
+
+**Status:** Accepted.
+
+### D-3569 · A plural of the admin takes its count through number_format_i18n() · 2026-12-14
+
+**Context.** The 1.11.0 release audit's U-2, a minor, its detail corrected (VERIFIED.md): AUDIT.md asks numbers through `number_format_i18n()`, and the counts that matter are those a plural says, not the ordinals (Row %d) or a page's ID. The admin had seven plurals taking `%d`: the presets (`Presets.php:105`), the rules checked (`Rules.php:115`), the parts with no set size (`SaveNotices.php:58`), the 3D controls off (`ThreeCard.php:289`), the wheel guide's own styles (`WheelGuideCard.php:118`), the width guide's own rows (`WidthGuideCard.php:118`) and the fields to change (`Admin\Form\Mount.php:107`). Most are small today, but the parts and fields are not bounded, and one rule for all keeps the next plural from asking.
+
+**Decision.** Each takes `%s` and `number_format_i18n()`, its translator comment says `%s`, and the fr_CA catalogue's seven entries follow with their placeholders alone changed. A plural's `$n` is still the integer, so the form chosen is as before.
+
+**Tests.** `CountsGroupedTest::test_no_plural_of_the_admin_takes_its_count_as_a_bare_integer`: in `src/Admin`, `src/Health`, `src/Cli` and `templates/admin`, no `_n()` singular holds `%d` or `%N$d`. Red before: the seven above (CountsGroupedTest.php:34). The break is the code before the fix, the same red. It reads the singular as written on `_n(`'s line or the next; a count given outside a plural is not seen, and the shopper's side is lane Q's.
+
+**Status:** Accepted.
+
+### D-3570 · No two blank lines in a row in src or templates, held by a unit test, not a sniff · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-17, a minor: 28 places in `src/` and `templates/` held two blank lines in a row (between methods, after a class's opening line, before its end), which `composer lint` passed. The finding suggests `Squiz.WhiteSpace.SuperfluousWhitespace` with `ignoreBlankLines` off, or slevomat's blank-line sniffs.
+
+**Decision.** The 28 are one blank line each, lane Q's three (`Front\PageHooks`, `Cart\LinePicture`, `Front\StateAnswer\ShelfAnswer`) among them, made by lane R ahead of lane Q's landing at the lead's word (lane Q merges this). The rule is a unit test, `BlankLinesTest`, beside `TrailingSpaceTest`, rather than a sniff: the Squiz sniff checks blank lines inside a function alone, and run over `src/` and `templates/` it reported none of the 28; slevomat's `MethodSpacing`, `ClassMemberSpacing`, `UseSpacing` and `EmptyLinesAroundClassBraces` together reported 95 changes of style beyond blank lines, across every lane's files, which is a restyle for its own decision, not this minor's fix.
+
+**Tests.** `BlankLinesTest::test_no_file_holds_two_blank_lines_in_a_row`. Red before: the 28 (BlankLinesTest.php:32). The break is the files before the fix, the same red. It reads every PHP file of `src/` and `templates/`, a line of spaces or tabs counted as blank, the file's last line left out; the tests and tools are not swept.
+
+**Status:** Accepted.
+
+### D-3571 · A posted text field is read through Support\Posted::text() alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-6, a should-fix by D-1085, its lines corrected (VERIFIED.md). `Front\SavedBuildForms::posted()` and `Front\GraphicFormAnswer::posted()` were the same method, and `Order\GraphicReviewActions` (the nonce), `Health\NameKeyAction` (the nonce), `Admin\SpecTables\ChartActions` (a chart's name) and `SavedBuildForms`' UUID wrote the line inline: set, a string, unslashed, cleaned, or empty.
+
+**Decision.** `Support\Posted::text()` is the one reader, a class of its own in `Support`, which every reader's layer may reach (D-1351 for the previous release's classes). Each caller still checks its form's nonce, or reads the nonce through it, so the reader's `phpcs:ignore` of `NonceVerification.Missing` says so; Plugin Check reads the same inline reason. The three files lane Q owns were changed by lane R ahead of lane Q's landing, at the lead's word; lane Q merges this. Their two private `posted()` methods are gone, their callers ask `Posted::text()`.
+
+**Tests.** `PostedTest::test_a_posted_text_field_is_read_in_one_place`: only `Support/Posted.php` holds `sanitize_text_field( wp_unslash( $_POST[`. Red before: the five files beside it (PostedTest.php:23). Break: `NameKeyAction`'s nonce read written back lists it at the same line. The integration suites still post each form (saved builds, the graphic's answer, the review's actions, the name key, the charts). A posted read written another way (`$_REQUEST`, `absint`) is not swept.
+
+**Status:** Accepted.
+
+### D-3580 · The tests walk the plugin's source through SourceCode alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-1 (should-fix): after `tests/Support/SourceCode.php` became the one reader of the plugin's source (ALL-K5-3), six unit tests (`TrailingSpaceTest`, `FindingSentenceTest`, `QuietlyTest`, `PrintJobTest`, `PlacementCeilingTest`, `DayTest`) and `Integration/ActivationTest` still walked `src/` or `templates/` with a `RecursiveDirectoryIterator` of their own, each with its own edges. A rule with two homes is a should-fix (D-1085).
+
+**Decision.** Each reads its files through `SourceCode::files()` and `SourceCode::path()`, and reads each file as it did before (raw text where it read raw text), so no rule is narrowed. `tests/Unit/OneSourceWalkTest.php` refuses a walk built anywhere under `tests/` but in the files it keeps, each with its reason: `SourceCode` itself; `bootstrap-domain.php`, which runs before any autoloader; `TemplateScopes` and `TemplateTypes`, which walk the root they are given, the previous release's as well; and `PrintFileTest`, which empties a temporary uploads folder. A second case fails when a kept file no longer walks, so the list cannot go stale.
+
+**Tests.** Red on the tree before the move: `OneSourceWalkTest::test_no_test_walks_a_folder_but_through_the_one_reader` failed at OneSourceWalkTest.php:49 naming the seven files. Deliberate break, `QuietlyTest` put back as it was: it fails naming `tests/Unit/Support/QuietlyTest.php`. It covers a walk built by `RecursiveDirectoryIterator`; it does not cover a `glob()` or `scandir()` loop, which none of the tests uses on the source.
+
+**Status:** Accepted.
+
+### D-3581 · The integration tests' base class holds its reset, and its helpers are traits by job · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-18 (regraded should-fix): `tests/Support/IntegrationTestCase.php` had grown to 686 lines and 31 functions. Beside the reset around each test it held the queue's helpers, WP-CLI's second process, the multisite leg's and a request's, a class with several jobs (D-1085), and the tests are in dimension 1's scope since 1.10.0 (D-2882).
+
+**Decision.** Each job is a trait in `tests/Support`: `RunsTheQueue` (`waiting()`, `clearQueues()`, `work()`, `workAll()`, `pendingJobs()`, `queueGroup()`), `OnTheNetwork` (`dropLeftoverSites()`, `networkTakes()`), `AsksTheSite` (`signedInAs()`, `dispatched()`, `summary()`, `restRoutes()`) and `RunsWpCli` (the second site, `wp()`, `wpEval()`, `startWp()`, `finishWp()`, `onFreshSite()`). The base uses the first three, as its `set_up()` empties the queue and the network's leftover sites and most tests ask the queue and the site. `RunsWpCli` is used only by the six classes that spawn WP-CLI (`ActivationTest`, `CliTest`, `MigrationTest`, `SaveBuildTest`, `UninstallTest`, `UpdaterTest`), so the base holds none of it. The base keeps the reset around each test and the container, 300 lines. Its static "second site ready" answer is now each using class's, so each readies the second site once: three WP-CLI calls a class, and a class no longer leans on what an earlier class left on that site.
+
+**Tests.** `tests/Unit/Tools/IntegrationTestCaseJobsTest.php` holds the base to its reset and container, each trait to its own helpers, and the WP-CLI trait out of the base. Red on the base as it was: `test_the_base_class_declares_its_reset_and_the_container_alone` failed at IntegrationTestCaseJobsTest.php:51 and `test_only_the_classes_that_spawn_wp_cli_use_its_trait` at :63. The six classes and `QueueGroupHelperTest` ran green on lane 1 (99 tests, 906 assertions, the multisite cases skipped on a single site). It covers where each helper is declared; it does not judge a helper added to a trait, which a reviewer still reads.
+
+**Status:** Accepted.
+
+### D-3582 · A test that needs ImageMagick fails where it is missing, and a skip for it is refused · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-2: `GraphicAdapterFailuresTest` still skipped its ImageMagick case where the site had none (`markTestSkipped`), against D-3440's one rule that a test needing ImageMagick fails where it is missing.
+
+**Decision.** The case calls `ImageMagick::required()` and asserts WordPress takes the site's ImageMagick as an editor. `IntegrationTestsTest` refuses, in any integration test or benchmark, a skip whose message names ImageMagick and an `if ( ! … )` on `class_exists( Imagick )` or an `…Imagick…::test()`, and points at `ImageMagick::required()`.
+
+**Tests.** Red: `IntegrationTestsTest::test_no_integration_test_or_benchmark_writes_the_call_itself` with "a skip where ImageMagick is missing" failed at IntegrationTestsTest.php:50, naming GraphicAdapterFailuresTest.php's two lines. The case ran green on lane 1. It covers the three shapes a skip for ImageMagick has taken; a skip that names neither the class nor the library is not caught.
+
+**Status:** Accepted.
+
+### D-3583 · A passing integration test writes nothing to the console · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-3: `PictureFilesTest` wrote GD's and Imagick's measured difference to STDERR on every run, and no decision kept it. A passing test's line on the console is read by no one and buries a real warning; ALL-L3-20 took the same out of `StateRouteQueriesTest`.
+
+**Decision.** The measure goes into both assertions' messages, where it is read when the tolerance fails. `IntegrationTestsTest` refuses a write to STDERR or STDOUT (`fwrite( STDERR`, `php://stderr`) in an integration test or benchmark, and names the assertion's message or `BenchmarkReport`, which the benchmarks report through.
+
+**Tests.** Red: `IntegrationTestsTest::test_no_integration_test_or_benchmark_writes_the_call_itself` with "a line written to the console" failed at IntegrationTestsTest.php:55 naming PictureFilesTest.php. `PictureFilesTest` ran green on lane 1. Not covered: `echo` or `print` in a test, which PHPUnit itself marks risky.
+
+**Status:** Accepted.
+
+### D-3584 · RunnerSpeedTest puts the shared runner's setting back as the run had it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-7: `RunnerSpeedTest` set `CBUILD_BENCHMARK_SHARED=1` before each test and unset it after. CI sets it for the whole run (`ci.yml`, the benchmark steps), so a later test in the same process found it gone.
+
+**Decision.** The test reads the setting before each test and puts it back after as it found it: set to its value, or unset where the run had none.
+
+**Tests.** `RunnerSpeedTest::test_the_runs_own_setting_is_put_back_after_each_test` runs another case's `setUp()` and `tearDown()` with the setting set and with it unset. Red, the tear-down as it was: it failed at RunnerSpeedTest.php:53 (`'as the run set it'` expected, `false` found). It covers this class; no other test under `tests/` calls `putenv()`.
+
+**Status:** Accepted.
+
+### D-3585 · The lock's test holds the order of the two runs, by the holder's own times · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-5: `tests/js/e2e-lock.test.ts`'s case of a holder still running past its limit read its start time only once the other process already held the lock, then asked for 300 ms on the wall clock. How long the wait took depended on how late the read came, and a lock broken at the limit, the fault the case is for, still passed it.
+
+**Decision.** The other process says, by its own clock, when it took the lock and when it was done, before it lets go. The case holds that it held past the limit and that this process's run came at or after the other was done.
+
+**Tests.** Deliberate break, `abandoned()` taking a lock whose holder still runs once it is older than the limit: the new case fails at e2e-lock.test.ts:303 ("this one ran once the other was done: expected 1797307969240 to be greater than or equal to 1797307969320"), and the old one passed under the same break. It covers the order of the two runs; it does not time the wait itself.
+
+**Status:** Accepted.
+
+### D-3586 · Two scripts' tests hold what a call did, not only that it did not throw · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-6: `scroll.test.ts`'s "marks nothing ready outside a builder" and `admin-form-table-view.test.ts`'s "opens on the view the server gave, with no view kept" asserted only that a call did not throw, which a wrong answer passes.
+
+**Decision.** The first also holds that no builder is marked ready and a panel scrolled early is still watched; the second that a view chosen with no view kept is kept nowhere, so the next drawing opens on the server's view again.
+
+**Tests.** Deliberate breaks: `ready()` falling back to the page's first builder fails the first at scroll.test.ts:183 (a length of 1, not 0), and `drawTable()` keeping the last view chosen in the module fails the second at admin-form-table-view.test.ts:247. Both old cases passed under the same breaks.
+
+**Status:** Accepted.
+
+### D-3587 · The tests of the previous release's fixture name the release it holds · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-2: the previous release's fixture has been 1.10.0's since D-3180, yet `PreviousCallsTest` was titled `…_1_7_0_…` and its comment, `PreviousMethodsRuleTest`'s docblock and its `data/Caller.php` still described 1.7.0's or 1.6.0's fixture, `SpecImportTest` said `withLayers()` allowed no NamedLayers "to 1.10.0", and `ReviewWordsTest` named the CMYK outcome D-2503 removed.
+
+**Decision.** Each says what it reads now: the previous release's fixture, 1.10.0's since D-3180; `withLayers()` without NamedLayers where 1.6.0's container adds the layers; the print outcomes each naming the deck, CMYK's gone with D-2503. `tests/Unit/Tools/PreviousReleaseNamesTest.php` reads the fixture's release from `reaches.json` and refuses a test title naming another release in any unit test that reads the fixture. `Caller.php`'s line count is kept, as `PreviousMethodsRuleTest` names its lines.
+
+**Tests.** Red: `PreviousReleaseNamesTest::test_a_test_of_the_fixture_is_titled_for_no_release_but_the_fixtures` failed at PreviousReleaseNamesTest.php:39 naming `PreviousCallsTest.php: test_the_committed_fixture_keeps_what_1_7_0_calls_and_drops_what_it_never_reaches`. It covers test titles; prose is not read, as a comment may name the release a member arrived in.
+
+**Status:** Accepted.
+
+### D-3588 · Gate 48 refuses a test's reach into what the plugin keeps to itself, but a reach listed with its decision · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-1: tests still reached members of the plugin's that are not public by reflection, new ones in 1.11.0's domain among them (`SpecTableTest`, `ReadyBuildsTest`, `RiserClearanceTest`), and `BuildTabQueriesTest` reflected on `Cards::products()` and `terms()`, which are public. D-3522's title said no private method was asked by reflection any more, while its body deferred the closure helpers to this audit.
+
+**Decision.** Gate 48 (`tools/gate-reflection.php`) reads every PHP file under `tests/` but the fixtures for `ReflectionMethod`, `ReflectionProperty` and `ReflectionClassConstant` on a class of the plugin's, and `Closure::bind()` into one. A member the class's own file declares public passes, as does a class outside the plugin's namespace or the tests' own, and a constructor, read for its parameters. Any other reach, and one whose class or member is in a variable, fails unless `tools/reflection-allowed.txt` lists it as `<file>:<class>::<member>` with its decision and reason; a listed reach no test makes fails too, so the list only shrinks. `BuildTabQueriesTest` calls `Cards::products()` and `terms()` directly. The 57 reaches kept are listed in five groups, each with why there is no public path: the address `PageHooks` redirects through and exits on, and the state route's base; what the container hands each service, which the services keep private (D-1612); private constants read for their value (D-1612); a reader's step only an image or file the test cannot otherwise make reaches; and the domain's standard rules and a size's plain number, whose public reader would be public code nothing in `src/` calls, which the dead-code detector refuses (D-1196). This replaces D-3522's claim: reaches remain, and each is now named.
+
+**Tests.** Red on the tree before: gate 48 listed 71 reaches, `BuildTabQueriesTest.php:38`'s among them. `tools/gates-selftest.sh` holds two snippets it must reject (a private method by `ReflectionMethod`, a `Closure::bind()` into a plugin class) and one it must pass (a WooCommerce property). Not covered: a reach through `ReflectionClass::getMethod()` or `getProperty()` on a plugin class, which no test makes; a new one would show as a review finding, not here.
+
+**Status:** Accepted.
+
+### D-3589 · Gate 47 refuses a fixed wait in a browser test without its reason · 2026-12-14
+
+**Context.** The 1.11.0 release audit's SR-3: M21's plan named a gate on fixed waits (docs/reviews/M21.md), which was never built, and 21 `waitForTimeout` calls stood in `tests/e2e` beside `support/test.ts`'s. D-3201 had replaced nine. A fixed wait passes or fails by the machine's speed: a check after it that something did not happen passes on a machine too slow for it to have happened yet.
+
+**Decision.** Gate 47 refuses a `waitForTimeout(` in `tests/e2e` unless the comment just above it, with no blank line between, holds `Fixed wait:` and the reason the span is the point. Six waits are replaced by the signal they meant: the AR spec's three by the device's answer read (D-3590), `board-view.spec.ts`'s two and `builder-theme.spec.ts`'s by the layout settled and the idle queue read (D-3592), `builder-store.spec.ts`'s tenth of a second by two drawn frames, and `ar.spec.ts`'s half second before reading shifts by `shiftsOf()`, which now takes the shifts not yet reported. Fifteen keep their span, each with its reason: a span with no frame drawn in the 3D specs, the five seconds a line must stop by, a span with no event or no second notice, and `settled()`'s half second with no fetch.
+
+**Tests.** Red on the tree before: gate 47 listed the 21 waits and `support/test.ts:594`. `tools/gates-selftest.sh` holds two snippets it must reject (a wait under a comment with no reason, and one whose reason is a blank line away) and one it must pass. It covers `waitForTimeout`; a wait written as a promise around `setTimeout` in a spec is not read.
+
+**Status:** Accepted.
+
+### D-3590 · The AR spec's cases of a device that says no wait on the answer read, not a second · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-4: three of `ar.spec.ts`'s cases waited a second, then checked that See it at real size was hidden and that AR's chunk had not been asked for (the phone branch of "loads no AR code where the device says no", "makes the same requests with a session as without", and "reads a rejected answer as no"). On a machine too slow for the device's answer to have been read in that second, each passed whatever the builder did with it.
+
+**Decision.** `support/xr.ts`'s `askedAboutAr()` notes, before the page's scripts run, each time the page asks an anchor whether it supports `ar`, which `ar-offered.ts` does once WebXR's answer is in and was not yes, with the stub or with the browser's own; `arAnswered()` waits until it has. The three cases check after it.
+
+**Tests.** Red on the tree before: gate 47 listed `ar.spec.ts:479`, `:1111` and `:1200` (D-3589). Green on lane 1, chromium-desktop and chromium-phone. Deliberate break, `askedAboutAr()` left out of the rejected answer's case: `arAnswered()` times out ("the builder has read the device's answer on AR"), so the wait stands on the signal and not on time. It covers a device that says no; a yes is the other cases' button.
+
+**Status:** Accepted.
+
+### D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-1: `tests/e2e/fixtures/sample-shop.php`, run by hand for a walkthrough, merges the deck's and the trucks' size attributes into `cbuild_settings['attribute_mapping']`, and `tests/e2e/fixtures/reset.php` deletes the settings whole before every browser run (D-3003). A walkthrough after a browser run found the sizes offered as choices of their own, and nothing said why. D-3436 mended `shop.php`'s smoke parts, a different thing.
+
+**Decision.** The reset stays as it is: the mapping is a shop's setting, and the suite's shop must start from none. The sample shop's docblock says the reset takes the mapping and to run the sample shop again after a browser run, as the verified finding allows.
+
+**Tests.** `tests/Unit/Tools/SampleShopTest.php` holds that the sample shop writes the settings, the reset deletes them, and the docblock names `reset.php` and says to run it again. Red, the docblock as it was: `test_the_sample_shops_docblock_says_to_run_it_again_after_a_browser_run` failed at SampleShopTest.php:33. It covers the note; nothing puts the mapping back by itself.
+
+**Status:** Accepted.
+
+### D-3592 · Board view's and the limit line's tests read the idle queue and the settled layout, not half a second · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-8: `board-view.spec.ts`'s "both: the 2D picture with View in 3D, which opens nothing by itself" ran the page's held idle callbacks and waited half a second before checking the view had not opened, and `builder-theme.spec.ts`'s limit line case waited half a second "for anything the line moved to be reported". `board-view.spec.ts:113` waited the same before comparing the boxes after the view opened.
+
+**Decision.** The idle hold's `cbuildIdle()` says how many callbacks it ran; with the builder ready, the 2D-first case holds that none asked to open the view, the answer itself rather than a span after it. The boxes after the view opened, and the limit line, are read once they stay put from one drawn frame to the next (`twoFrames()` in `support/shifts.ts`, as the bar's clearance moves what it covers a frame after its size is heard). `recordShifts()` keeps its observer's `takeRecords()`, and `shiftsOf()` takes the shifts the engine has queued but not yet reported, so nothing waits on the observer's own task.
+
+**Tests.** Red on the tree before: gate 47 listed `board-view.spec.ts:113` and `:242` and `builder-theme.spec.ts:822` (D-3589). Deliberate break, the store asking to open the view on idle whatever the kit's Board view (`soon()` called without `solid()`): the 2D-first case fails at board-view.spec.ts:264, "nothing asked to open the view once the page is idle", 1 received, 0 expected. Green on lane 1, chromium-desktop and chromium-phone.
+
+**Status:** Accepted.
+
+### D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14
+
+**Context.** The 1.11.0 release audit's S-1 (= A-2), a should-fix by precedent: 1.9.0's and 1.10.0's walks were too (DOCS-2, DOCS-3, SEC-3). `docs/SECURITY.md`'s v1.11.0 walk was written before the fix lanes landed. A03 said the diff since v1.10.0 touched `src/Repository` and `src/Install` only in `InlineRule.php` and added no `$wpdb`; it changes thirteen files there and adds `Repository\OptionLock` with three statements (D-3420). A09 said no logger call was added; `Service\BilledGraphics` adds one (D-3339). A05 said 23 files were added to `src/` outside the domain; the diff adds 59. A01 left out `Support\StaffSeesOrder` (D-3414) and `SameOrigin`'s scheme (D-3411). Gate 40 counts a walk's lines, and nothing read what they say against the diff.
+
+**Decision.** The four lines say what the diff does. Gate 50 (`tools/gate-walk-claims.php`) holds each walk line that names "the diff since `v<base>`" to that diff, from the tag `v<base>` to the release's tag, or HEAD before it: "adds no `a` or `b`" (no added line under `src/` holds them), "adds no logger call" (no added `->log(` or `->hourly(`), "touches `A` and `B` only in `C`", "changes nothing in `A`", and "Each of the `<n>` files added to `src/` outside the domain". A sentence it cannot read is left alone; a claim it reads is checked, in every release's walk, and every earlier one holds. It is one of the documents' gates, so the Docs workflow runs it too, and that job now fetches the tags; a clone without the base's tag is a check that did not run, and fails. The walk's other claims, of tests and decisions, stay the release audit's to read.
+
+**Tests.** `tools/gates-selftest.sh` builds a repository tagged v1.0.0 and a commit adding a repository with `$wpdb` and a log call: five false claims are each refused by name, a true walk passes, and a base that is no tag fails as unchecked. Red before, on today's walk: "docs/SECURITY.md:137: v1.11.0 says the diff adds no `$wpdb`, and it adds one in src/Repository/OptionLock.php", with the 12 other files, "docs/SECURITY.md:187: v1.11.0 says 23 files were added to src/ outside the domain, and the diff adds 59" and ":287: … adds no logger call, and it adds one in src/Service/BilledGraphics.php". Break: the logger claim's check turned off, and the self-test said "gate 50 did not refuse a walk claim the diff shows false (adds no logger call, …)". It does not read a claim written in other words, nor check that a walk names every change.
+
+**Status:** Accepted.
+
+### D-3601 · PRIVACY.md lists every class that logs, and the export says where its archive stops, held by gate 51 · 2026-12-14
+
+**Context.** The 1.11.0 release audit's S-2 (= A-3), a should-fix: CLAUDE.md asks everything stored in `docs/PRIVACY.md`, and a missing row was a should-fix in 1.10.0 (ALL-O-2). 1.11.0 added a log line, the export's warning where its archive stops (`Service\BilledGraphics`, D-3339), and 1.9.0's chart editor logs a chart WordPress refused to save (`Service\SpecTableEditor`, D-2378); no Log row named either, nor the export archive's warning of D-2381 (`Privacy\GraphicPrivacyHooks`). The graphics' Export never said its archive stops at 1,000 orders, so an export that is partial read as whole.
+
+**Decision.** Two Log rows are added, the export's two warnings and the chart editor's line, each with what it holds and its test, and every Log row now ends with the classes that write it. The Export says the archive takes the first 1,000 orders billed to the address, a hundred pages of ten, and that the log says once where it stopped. Gate 51 (`tools/gate-log-rows.php`) holds it: each file under `src/` that calls the logger, `->log(` or `->hourly(`, is named by its class in backticks in a Log row, the logger's adapter left out; and where `Service\BilledGraphics` holds `PAGE` and `PAGES`, the Export states their product as "`<n>` orders". It is one of the documents' gates.
+
+**Tests.** `tools/gates-selftest.sh`: a class that logs with no row and an Export with no cap are each refused by name, while a class a row names and the logger's adapter are not; a document naming both passes. Red before, on today's tree: 24 files, from "src/Service/BilledGraphics.php: writes to the log, and no Log row of docs/PRIVACY.md names `BilledGraphics`" and "src/Service/SpecTableEditor.php: …" to "docs/PRIVACY.md: the graphics' Export does not say the archive stops at 1,000 orders, as `BilledGraphics` does". Break: the row check turned off, and the self-test said "gate 51 did not refuse a class that logs with no Log row and an Export with no cap, alone". It checks that a writer is listed, not that its row says what each line holds; that stays the release audit's to read.
+
+**Status:** Accepted.
+
+### D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-6 (minor). `tools/plugin-version.sh` became the one reader of the plugin's version and schema (D-3365), but the plugin header's `* Version:` line, which WordPress and the update read, was still read by a `grep | awk` of its own in four places: `release.yml`'s check of the tag, `tools/build-zip.sh`, `tools/sbom-selftest.sh` and `tools/upgrade-releases-selftest.sh`.
+
+**Decision.** `plugin_header_version` in `tools/plugin-version.sh` reads the header's line, and each of the four asks it. `release.yml`'s build job sources the script, which needs no secret: the job holds none (gate 9).
+
+**Tests.** `tools/site-tools-selftest.sh`: the header's version is read where the constant says another, nothing where the header has no Version line, this tree's header is its release, and no file under `tools/` or `.github/` greps the header but `plugin-version.sh`. Red before: "FAILED: plugin-version.sh reads the header's version (G-6, D-3602)", "FAILED: and this tree's header is its release (G-6)" and "FAILED: and no tool or workflow reads the header by a grep of its own (G-6)". Break: `build-zip.sh`'s own grep put back, and the last case failed: "FAILED: and no tool or workflow reads the header by a grep of its own (G-6)".
+
+**Status:** Accepted.
+
+### D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-7 (minor). With no zip given, `tools/upgrade.sh` worked out the newest published release below this build by a sort of its own (`sort -V | uniq | grep -B1`), and later asked `tools/upgrade-releases.sh --live` the same question for the release the update is made live from: one rule in two places.
+
+**Decision.** `upgrade.sh` asks `--live` for both. Its answer is the same: this version once it is published (D-1037), else the newest release below it by version, and no release below it fails with the same message.
+
+**Tests.** `tools/upgrade-releases-selftest.sh`: `upgrade.sh` holds no sort of the published list and no `grep -B1`, and asks `--live` twice. Red before: "upgrade.sh works out the release below outside upgrade-releases.sh --live (asked 1 times): 41: tag=\"$(printf … \"$published\" \"$version\" | sort -V | uniq | grep -B1 -x \"$version\" | sed -n 1p)\" (G-7)". The break is the same line put back. `--live`'s own answers are held by the self-test's cases since D-2046. The update itself runs on a site, in CI's update leg.
+
+**Status:** Accepted.
+
+### D-3604 · api-surface.php's header names every group it reads, and its check holds it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-4 (minor). `tools/api-surface.php`'s header lists what it reads and from where, and left out the groups 1.11.0 added or widened: `rest_error_codes`' new sources, `graphic_review_refusals` and `emails`, and more than twenty older groups besides (`upkeep_group`, `settings_keys`, `link_params`, `admin_scripts` and the rest). Nothing held the list to the groups.
+
+**Decision.** The header names every group by its key in the snapshot, with where it is read from. `--check` reads its own header and fails on a group the header does not name in backticks, so a group added later is written there in the same commit.
+
+**Tests.** `php tools/api-surface.php --check` (in `composer check`). Red before: 60 lines, from "tools/api-surface.php's header does not name the group `filters` it reads" to "… `import_codes` …". Break: `emails` written without its backticks, and the check said "tools/api-surface.php's header does not name the group `emails` it reads; write where it is read from." It checks that each group is named, not that what the header says of it is right.
+
+**Status:** Accepted.
+
+### D-3605 · #340, #318 and #93 move to milestone 22, each armed for its next failure · 2026-12-14
+
+**Context.** The 1.11.0 spec review's SR-1 (minor). Three open issues on milestone 21 ended in comments: lane B's runs reproduced none of them, and nothing in the decisions said so or what was left armed for the next failure.
+
+**Decision.** The three move to milestone 22 (created for it on 14 December, "Milestone 22: UX tweaks and Cowork's 1.11.0 review (1.12.0)"), each open until it fails again and says why, or a milestone's runs pass without it:
+
+- **#340** (`GraphicBuildShownTest`'s Build box test, labelled `flaky`): on lane 3 at 1.11.0 the class alone passed 24 random-order seeds of 24 (101 to 124), and the whole integration suite at seed 3318 (1,496 tests) passed with it. Most likely another class's leftover in a long run. Armed: each assertion carries its message ("the box", "the ticket", "no stock picture in the …").
+- **#318** (`GraphicRouteTest`'s full-site refusal after earlier tests): the whole suite at seed 3318 passed with it. A 503 on the last upload is one of three refusals, `SiteFull`, `Unavailable` or `MemoryShort`. Armed: `assertAnswered()` puts the answer's JSON in the failure. It keeps `bug` and gets no `flaky`: an order dependency fails every time it runs in that order (D-3203).
+- **#93** (Firefox's ready mark after a load, labelled `flaky`): no "The builder's ready mark never came" in the failed and rerun logs of the 58 CI runs from 9 to 14 December, 12 with Firefox jobs, 76 Firefox jobs. Armed: `builderReady()` (`tests/e2e/support/test.ts`) throws with the start's counts, so the next failure says which wait the runtime stopped in.
+
+**Tests.** None: what changed is where the issues are filed. Each issue's last comment holds the runs above.
+
+**Status:** Accepted.
+
+### D-3606 · Each release's benchmarks carry the builder's files, Lighthouse and Redis, held by gate 52 · 2026-12-14
+
+**Context.** The 1.11.0 audit's P-1. BENCHMARK.md's v1.11.0 section had the server's new and moved budgets, but not the three parts every release since 1.6.0 has had: the builder's files from `npm run budget`, Lighthouse's medians on the builder page, and the state route under Redis. Gate 43 checks that a release has a section with its benchmarks, not that the section has these three parts.
+
+**Decision.** The section now has all three. The files come from `npm run budget` on this lane's build. Lighthouse comes from CI's job in run 49460120618. The Redis run is the state route's benchmark on lane 3, run with and without Redis 8.10 and Redis Object Cache 3.0.1, as in 1.6.0 and 1.7.0. Under Redis, the first graphic placement with nothing kept asks 27 queries, against its cap of 25. No CI leg runs the benchmarks under Redis, so nothing holds that case. The section records it, as it records the cold rows over budget (O21). From 1.11.0 on, gate 52 (`tools/gates.sh`, "Lane T's gates") requires each release's section to have the headings `### The builder's files`, `### Lighthouse on the builder page` and `### With Redis`. Releases before 1.11.0 are left as they are, because some of them took a part in another form.
+
+**Tests.** `tools/gates-selftest.sh`: a section missing the three parts is refused, each one named; 1.10.0's section is not read; a section with all three passes. Red before: gate 52 on today's BENCHMARK.md named the three missing parts of v1.11.0.
+
+**Status:** Accepted.
+
+### D-3607 · The browser suite fails a run whose plugin log names a person · 2026-12-14
+
+**Context.** The 1.11.0 audit's S-3. `tests/Support/PersonalText.php` holds the rule for "a log line names a person", and the integration tests apply it to the lines those tests write. The browser suite drives the real flows (uploads, saved builds, orders, erasure), but nothing read the plugin's log after it ran. A log line that named a shopper on one of those paths would not have been caught.
+
+**Decision.** The browser suite's global setup records the site's UTC time when the run starts (`markLogStart()`, `tests/e2e/support/log-leaks.ts`). The global teardown then reads every entry the plugin logged since that time, from WooCommerce's file handler (`WC_LOG_DIR`, `creative-skateboard-builder-*.log`, where lines that don't start with a timestamp belong to the entry above) and from the database handler's table. It runs each entry through `PersonalText::names()` and fails the run on any match, naming the entry. A run against a site the suite did not set up (`CBUILD_E2E_SITE_READY=1`) skips both steps, as global setup does for its site.
+
+**Tests.** The run itself. Break: a line logged with `shopper+1@example.com` during the run makes the teardown fail, naming that line.
+
+**Status:** Accepted.
+
+### D-3608 · The update check keeps a placed, saved and ordered graphic and 1.11.0's floor under the old release · 2026-12-14
+
+**Context.** The 1.11.0 spec review's SR-2. M21's plan said the update check would cover a graphic that was placed, saved and ordered, and a rollback with 1.11.0's `graphic_least_dpi` beside the old release's print settings. `tools/upgrade.sh` covered neither. It only had 1.9.0's graphic, found and served by its name.
+
+**Decision.** `tools/upgrade/seed.php` gets two pairs of steps.
+
+- **`graphic-kept`, on the old release (from 1.10.0).** It records a graphic, keeps it on a saved build through the old release's `SavedBuildStore`, and puts it on a deck's order line through its own `GraphicLine`, each at a placement off the middle and turned.
+- **`graphic-kept-read`, on this release.** It reads both back through this release's readers, and fails unless each has the token and the placement as written.
+- **`least-dpi`, on the old release.** It writes the floor into `cbuild_settings`, as a shop that rolled back would have it, and fails if any setting the old release reads changes.
+- **`least-dpi-read`, after the update.** It fails unless this release reads that floor.
+
+`upgrade.sh` runs each pair around the update. Releases before 1.10.0 print `none` and are skipped.
+
+**Tests.** `npm run upgrade:all` from 1.10.0, CI run 49470889766: "saved kept, ordered kept" and "kept there, 150 after the update". Break, run 49467171819: the saved placement compared against the written one with a character added, and the update failed with "saved moved, ordered kept".
+
+**Status:** Accepted.
+
+### D-3609 · The state route's move, scene and placed query caps held to their measure and two · 2026-12-14
+
+**Context.** The 1.11.0 audit's P-2. After D-3228, a build's state reads its slots' kept parts in a single query. The route's query counts fell by six cold and six warm, but `StateRouteBenchmarkTest` kept the old caps for the first request after a move (44), the three scene shapes (47, 49, 46) and the shapes with a graphic placed (46 and 15 for the deck step, 47 and 20 for the step after it). Its comments also still gave the counts from before D-3228. A regression of up to six queries on those shapes would have passed. Zach approved holding each of them to its measure plus 2 (14 Dec, night).
+
+**Decision.** Each cap is set to its measure in CI's benchmark job (run 49460120618, "The benchmarks at 2,000 parts (newest)", 14 Dec) plus 2:
+
+- the move: 38 measured, held at 40;
+- the scene shapes: 41, 43 and 40 measured, held at 43, 45 and 42;
+- the deck step with a graphic placed: 40 cold and 9 warm measured, held at 42 and 11;
+- the step after it: 41 cold and 14 warm measured, held at 43 and 16.
+
+The comments now give these measures.
+
+**Tests.** The benchmark itself, in CI's benchmark job. Break: a separate branch with one cap set one below its measure, where the job must fail on that assertion (recorded in the commit).
+
+**Status:** Accepted.
+
+### D-3610 · The pre-commit self-test copies the gates' scanners beside gates.sh · 2026-12-14
+
+**Context.** Lane R's run of `tools/pre-commit-selftest.sh` said "FAILED: a doc no test reads is let through", the hook's output "Gate 50: could not be checked: php gate-walk-claims.php exited 1" and "Could not open input file: …/tree/tools/gate-walk-claims.php". The self-test runs this checkout's hook and `gates.sh` in a worktree of HEAD, copying `gates.sh`, `plugin-version.sh` and `js-scope.sh` in, but not the scanners `gates.sh` runs by name. A gate whose scanner is not yet committed, as gate 50's was before a7517443 in this lane, found no scanner there. The same red came in this lane's own `composer check` before that commit.
+
+**Decision.** The self-test copies every `tools/gate-*.php` beside `gates.sh`, so the worktree runs the gates and their scanners as this checkout has them.
+
+**Tests.** `tools/pre-commit-selftest.sh` itself: every case holds on this tree with gates 50 to 52, and it still exits 1 on a failed case (its last line). Red before: the FAILED line above. No break run: dropping the copy brings back the red only while a scanner is uncommitted.
+
+**Status:** Accepted.
+
+### D-3620 · The review's decisions are each named once, beside ReviewForms::PAID_BACK · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes review, N-1 (should-fix by D-1085): A-8 gave `paid_back` one home (D-3548), but its siblings `approve`, `refuse` and `again` were still written as literals in `ReviewForms`, `GraphicReviewActions` (the match and the notice's code), `GraphicReviewBox` (the notice's words), `GraphicReviewView` (the keys of the buttons' words) and `templates/admin/order-graphic.php` (the forms' IDs, the buttons' values). A renamed value would leave the handler matching a button the box no longer sends, with no test failing.
+
+**Decision.** `ReviewForms::APPROVE`, `REFUSE` and `AGAIN` sit beside `PAID_BACK`, and every one of those places reads them; the template takes a `use` line for `ReviewForms` in place of the class's full name. The values are unchanged, so a form printed by the previous release still posts what the handler reads. The view's keys for the two buttons' words are the decisions' own names, as the template reads them by decision. `refuse_by_hand` and `refuse_unpaid` are notice codes, not decisions, and stay where they are.
+
+**Tests.** `PaidBackNameTest::test_each_decisions_name_is_written_in_review_forms_alone`, one case a decision: the name, in quotes or after an ID's hyphen, is written only in `src/Order/ReviewForms.php`, across `src/` and `templates/` for `approve`, `refuse` and `paid_back`, and across `src/Order` and `templates/admin` for `again`, which also names a shopper's order again and the index's second run. Red before: approve, refuse and again failed at PaidBackNameTest.php:53, naming GraphicReviewActions, GraphicReviewBox, GraphicReviewView and the template. Break: `'again'` written back in the actions' match fails the again case at the same line. `ReviewFormsTest` still holds each state's list to the literal values, so the wire values cannot change unseen. A decision's name built from parts (`'ap' . 'prove'`) is not swept.
+
+**Status:** Accepted.
+
+### D-3621 · A field of the address is read through Support\Queried alone · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes N-2 (should-fix by D-1085): D-3571 gave the posted form's text field one reader, `Support\Posted::text()`, but the same reader of the address's query (set, a string, unslashed, cleaned, or empty) was still written inline: as text five times (`GraphicReviewActions`' nonce, `TicketPage`'s nonce, orders and more, `SaveBuildState`'s saved build), and the sweep found it as a key five more (`GraphicReviewBox`, `ScreenNotice`, `SettingsHooks`, `BuilderRequest`, `GraphicView`) and as a number four (`GraphicReviewActions`' order and line, `SpecTablesScreen`, `GraphicView`'s wait).
+
+**Decision.** `Support\Queried` is the one reader, a class of its own beside `Posted`, which every reader's layer may reach (D-3571): `text()`, `key()` and `number()`, each through one private read of the field as sent. Its `phpcs:ignore` of `NonceVerification.Recommended` says each caller checks the nonce where the read changes anything, or reads the nonce through it; each caller keeps a plain comment saying why its read needs none. `GraphicReviewActions`' order and line were read with `absint()` and no `wp_unslash()`, which a whole number does not need; through `number()` they are unslashed first, with the same answer.
+
+**Tests.** `QueriedTest::test_a_field_of_the_address_is_read_in_one_place`: only `Support/Queried.php` holds `isset( $_GET[…] ) && is_string(`. Red before: the nine files (QueriedTest.php:24). Break: `TicketPage`'s nonce read written back lists it at the same line. `QueriedReadTest` holds the three readers on text, a number, a negative number, a field not sent, a list and an empty field. The integration suites still request each screen. A read of `$_GET` written another way (`map_deep`, `isset` alone, `$_REQUEST`) is not swept: `RequestedBuild`'s list, `CompareView`'s list and `SignInReturn`'s address are not text fields.
+
+**Status:** Accepted.
+
+### D-3622 · One test holds every sentence of src and templates to one home · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes N-3 (should-fix by D-1085): the rule "a sentence is written once" lived in two tests with different patterns and scopes. `tests/Unit/Admin/SentencesOnceTest.php` (D-3565) read `src/Admin`, `src/Health`, `src/Cli` and `templates/admin` without `_e()`, `esc_html_e()` or `esc_attr_e()`, so a sentence echoed twice in an admin template passed; `tests/Unit/Words/OneHomeSentencesTest.php` (D-3544) read everything but refused a repeat only where one home was in the shopper's pages, the cart, the order, the routes or the words, and took sentences of three words or more. `src/Service`, `src/Adapter`, `src/Support` and `templates/emails` were in neither. D-3565 said one test would cover everything once both landed, and none was written.
+
+**Decision.** `OneHomeSentencesTest` alone holds the rule: every translated string ending in a full stop, as written (the singular for a plural), by any of `__`, `_e`, `_x`, `_n`, `esc_html__`, `esc_html_e`, `esc_attr__`, `esc_attr_e`, `esc_html_x` and `esc_attr_x`, in every PHP file of `src/` and `templates/`, emails included, is written once, in one file or across two. No word count: the admin's test had none, and a scan without one finds no repeat today, so the stricter rule costs nothing. `SentencesOnceTest` is removed. A label of a word or two with no full stop may still repeat.
+
+**Tests.** The scan finds no repeat on the tree, so the red run is a plant: `templates/admin/check.php`'s "Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is." echoed a second time with `esc_html_e()` fails `OneHomeSentencesTest::test_each_sentence_is_written_once` at OneHomeSentencesTest.php:47, naming the file twice, while the two old tests both pass on it. It covers a sentence written as one literal; it does not cover one built with `sprintf()` from parts, or a sentence in the TypeScript, which the server's words reach.
+
+**Status:** Accepted.
+
+### D-3623 · A graphic too low to print says what Smaller and Fit to deck do, in the editor and the cart · 2026-12-15
+
+**Context.** The 1.11.0 release audit's A-12 was part-fixed (the after-fixes review's N-4, minor): D-3552 changed the Low band's sentence without Fit to deck to "Smaller makes it sharper." (`ArtWords.php:50`), but the Low band with Fit to deck (`:58`), the more common path, still said "Make it smaller with Smaller or Fit to deck.", the construction D-3552's own comment said it removed. The cart's refusal of the same graphic (`ProofWords::refused( OrderRefusal::TooSoft )`) said "Make it smaller on the deck step, with Smaller or Fit to deck."
+
+**Decision.** Both say what the buttons do, as the soft band's sentence does: "It is too low in resolution to print: %s DPI at print size. Smaller or Fit to deck makes it sharper." and "Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper." The fr_CA translations follow in their own commit ("Plus petit ou Ajuster à la planche la rend plus nette."). `french.spec.ts` held the fr-ca editor to D-3552's earlier French ("Réduisez-la avec Plus petit."), which the landed `.po` no longer says; it now reads "Plus petit la rend plus nette.".
+
+**Tests.** `ArtWordsTest::test_each_band_says_what_it_means_then_its_resolution_and_names_the_editors_controls` failed at ArtWordsTest.php:30 and `ProofWordsTest::test_each_refusal_says_what_to_do` at ProofWordsTest.php:84 before the change; `PlacementResolutionTest` and `GraphicCheckoutTest` hold the same sentences through the routes and the cart. Break: the old Low sentence put back fails ArtWordsTest.php:30 again. The French is held by `french.spec.ts` for the band without Fit to deck only.
+
+**Status:** Accepted.
+
+### D-3624 · The review box's fallback for the previous release's view asks with the line's soft band · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes N-5 (minor): `templates/admin/order-graphic.php` prints the view's `prints`, and where a line has none, as the previous release's view gives none (D-1611, D-3410), it worded the sentence itself through `PrintsAtWords::of()` without `$soft`, a second path that would word a soft graphic as a sharp one. The review offered to remove the path or pass the band.
+
+**Decision.** The path stays, since D-1611 holds that a request begun on 1.10.0 can include this release's template with 1.10.0's lines, which carry no `prints`, and printing nothing there would warn of an undefined key. It now passes `(bool) ( $cbuild_line['soft'] ?? false )`: a line of this release's view carries `soft` (and `prints`, so the path is not taken), and 1.10.0's carries neither, rightly, as 1.10.0 ordered no graphic in the soft band (#323 came in 1.11.0).
+
+**Tests.** `PrintsAtWordsTest::test_every_call_says_whether_the_line_prints_soft`: each `PrintsAtWords::of()` call in `src/` and `templates/` passes the line's band, and there are two, the view's and the template's. Red before: the template's call without it failed at PrintsAtWordsTest.php:49. Break: the argument removed again fails at the same line. It reads the call's arguments for the word `soft`; it does not draw the template with a 1.10.0 line, which `GraphicReviewTest` covers only for this release's view.
+
+**Status:** Accepted.
+
+### D-3625 · Follow the shop's help is the short form of its note, by design · 2026-12-15
+
+**Context.** The 1.11.0 release audit's A-14 (minor; VERIFIED.md kept it minor with this reason, and the after-fixes review found no decision recording it): `Admin\BuildTab\FollowShop` says nearly the same thing twice, in the box's help in the admin kit (`field()`) and in its note on the page with no script (`box()`). The help reads "Every feature in this card and the 3D view card follows the shop's defaults, set under WooCommerce > Settings > Builder."; the note adds "whatever its own list says" and "in Kit features".
+
+**Decision.** Both stay. The admin kit's help is held to 140 characters (its translator comment, as every field's help), and the note is 175, so one string cannot serve both; the help is the short form of the note, as `AssemblyFields` does for the lead time (a note and its 140-character help). Joining them would either cut the note's two clauses from the page with no script, where no list is hidden and the clause says why a list is ignored, or break the help's cap. D-3565's one-home rule is for the same sentence written twice, and these are two sentences, so `OneHomeSentencesTest` (D-3622) does not and should not join them.
+
+**Tests.** None new: no code changes. `OneHomeSentencesTest` would catch either sentence written a second time.
+
+**Status:** Accepted.
+
+### D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes AP-1 (should-fix): `Front\PageHooks` was still 360 lines, and `kitLayout()` took WooCommerce's sale flash, gallery, price, title and form off a kit's page and registered two closures (the body class and the price filter) inside the hook. `template()` and `hierarchy()` held the kit template's registration, its markup and its place in the hierarchy. CLAUDE.md: hooks call services and hold no logic. D-3547 had moved the module order and the title out (D-15).
+
+**Decision.** `Front\KitPageLayout`, made with the kit's ID, lays the page out (`apply()`, given the hook's `kitWide` to draw the builder full width) and owns the body class and the price filter as named methods, `bodyClass()` and `price()`. `Front\KitTemplate` registers the template with its markup and puts its slug first in a block theme (`register()`, `first()`). `PageHooks` keeps every public member the previous release's container and requests reach (its constructor, `withAddress()`, `TEMPLATE`, `BLOCK` and each callback), decides only whether the page is a kit's own with its builder on it, and calls them; `title()` hands `StepTitle` first-class callables, not arrow functions. It is 302 lines. The block's render and the redirect stay, each a call to `BuilderPage` or `KitRedirect`.
+
+**Tests.** `PageHooksAskTest`: six more rules, each held to its new home (`remove_action(`, the `body_class` and `woocommerce_get_price_html` filters, `wp_add_inline_style(` in `KitPageLayout`; `register_block_template(` and `templates/block/kit.php` in `KitTemplate`), and `test_the_hooks_register_named_methods_and_no_closure`. Red before: all seven failed, at PageHooksAskTest.php:48 and :53. Break: one arrow function put back in `title()` fails at :53. `BuilderKitPageTest`, `BuilderAddressTest`, `StoreFirstTest` and `BuilderFailureTest` hold the page's behaviour, green on lane 1; `OwnTitleTest` reads the template's title from `KitTemplate.php`. Other hook classes' closures (`SiteHealth`, `StartButton`, `SavedBuildHooks` and more) are not swept; most are lazy factories handed to services, not callbacks.
+
+**Status:** Accepted.
+
+### D-3627 · WordPress's underscored cache primers are called from Support\Primed alone, with a public fallback · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes AP-2 (should-fix): `_prime_post_caches()` and `_prime_term_caches()` were called in 24 places across 18 classes (the adapters, the Build tab, its cards and the Catalogue check's owners), an established practice, with no decision naming the risk of a function whose name marks it private. Checked in the source wp-env installed, WordPress 7.2: `_prime_post_caches()` is at wp-includes/post.php:8736 and `_prime_term_caches()` at wp-includes/taxonomy.php:4291, and the docblock of each says "@since 6.1.0 This function is no longer marked as "private"" (post.php:8724, taxonomy.php:4283). So the risk is the name, not the contract: WordPress keeps both as API since 6.1.0, below our floor of 7.0. `_prime_term_caches()` lazy-loads the terms' meta (`wp_lazyload_term_meta()`, from 6.3.0), so the meta is read in one query at the first read.
+
+**Decision.** `Support\Primed` is the one home, in `Support` so the adapters and the admin may both reach it: `Primed::posts( $ids, $terms, $meta )` and `Primed::terms( $ids )`. Each calls WordPress's primer where it exists, and where it is gone fills the same caches through the public functions: `get_post()` for each ID and `update_post_caches()` (post.php:8240) with the terms and meta asked; `get_term()` for each ID and `update_termmeta_cache()` (taxonomy.php:1561). The fallback costs a query a post or term, which is slower but correct, and is taken on no WordPress the plugin supports. Every call site asks `Primed`, with the same arguments, so the integration tests' query counts are unchanged. Its constructor takes the two functions' names, so a test can name one that is missing.
+
+**Tests.** `PrimedTest::test_the_underscored_primers_are_named_in_primed_alone`: only `Support/Primed.php` names either function. Red before: the 18 files (PrimedTest.php:23). `PrimedCachesTest` (integration), for WordPress's primers and the fallback: each post, its meta and its terms cached; each term cached, and both terms' meta read in one query at most. Break: the fallback asked without the meta fails "its meta" at PrimedCachesTest.php:54. The query caps' tests (`ShopDefaultsQueriesTest`, the Build tab's, the Catalogue check's and the photo readers') pass unchanged on lane 1. A primer reached another way (`call_user_func`, a string built in parts) is not swept.
+
+**Status:** Accepted.
+
+### D-3628 · No script of assets/src joins words with a space it writes · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes I-1 (minor): `graphic-words-joined.test.ts` (D-3545) held only the graphic editor's modules against `.join( ' ' )`, and `JoinedSentencesTest` reads the PHP alone, so nothing stopped the rest of the builder's or the admin's TypeScript joining translated words with a space, which leaves a translation no way to order them as its language does.
+
+**Decision.** The test, renamed `tests/js/words-joined.test.ts`, walks every `.ts` and `.tsx` module of `assets/src` and refuses `.join( ' ' )` (any quote) and a one-space string put on either side of `+`. It found one: `chips.ts`'s `marked()` joined each chip's mark with a space into the key a row of chips was last laid out for. That key is no words, but it is a join the rule cannot tell from one, so it joins with `|`, which reads as a separator and changes nothing the key is compared with. A template literal that puts two values either side of a space (`build-searches.ts`' `aria-labelledby` IDs, the 3D view's cache keys) is not refused: those are IDs and keys, and the server writes every sentence the scripts say.
+
+**Tests.** Red on the tree: `words-joined.test.ts` "never join words with a space they write" failed at words-joined.test.ts:39 naming `assets/src/builder/chips.ts`. Break: the space put back in `marked()` fails at the same line. It covers a space joined by `.join()` or `+`; it does not cover a template literal, or a join through a variable that holds the space.
+
+**Status:** Accepted.
+
+### D-3629 · Five tests' reaches into private members go through a public path, and each kept says why none fits · 2026-12-15
+
+**Context.** The 1.11.0 release audit's T-1 was part-fixed: gate 48 (D-3588) refuses a new reflective reach into what the plugin keeps to itself, but the 57 reaches it found were all allow-listed in `tools/reflection-allowed.txt`, none moved. The after-fixes review asked each moved to a public path where one exists, naming `RuleSet::rules` for two domain tests that could assert through the engine's answers, and each kept with a reason saying why none fits. No private code is made public for a test.
+
+**Decision.** Five move, 57 entries become 52:
+
+- `RiserClearanceTest` asks which standard rule reads both slots of a pair through `RuleSet::standard()->reading()`, with every rule but one switched off in the kit's rule settings, where it read the set's private list.
+- `BuildTabNoticesTest` calls `Refusals::refused()` and `Refusals::refusedField()` directly: both are public, and it asked them by reflection.
+- `BuildTabLabelsTest` reads a field's name as the start of `Refusals::problem()`'s sentence for a field left empty (the name, then ": fill this in."), where it asked the private `named()`.
+- `StuckMigrationsTest` and `OneCartReadTest` read the constants they compare from the source, as the rest of each case already reads the file: the route's one copy in `SiteHealth`, and the two graphics readers' `MOST`, which are rules about the code as written.
+
+`ReadyBuildsTest` keeps `RuleSet::rules`: it needs the standard rules with one more, and a `RuleSet::with()` only the test calls would be dead code (D-1196). The 52 kept each say "no public path" and why: the container's collaborators are shared only by identity, which no answer shows; the private constants are limits the words must agree with; the photo and raster steps need an image or a library the suite cannot make; and a few public paths end the process (`toBuilder()` exits) or need a site the unit suite does not have.
+
+**Tests.** Red: with the list unchanged, gate 48 failed naming the five entries no test reaches any more. Break: R4 made to read the wheels as well fails `RiserClearanceTest::test_one_standard_rule_alone_reads_each_pair_clearance_works_out_once` (the wheels with the risers) at RiserClearanceTest.php:132, as the reflective read did. The moved tests pass on the tree; `php tools/gate-reflection.php tests tools/reflection-allowed.txt` exits 0 with 52 reaches.
+
+**Status:** Accepted.
+
+### D-3630 · The first placement's cold cap holds a persistent cache's two more queries, WordPress's and WooCommerce's · 2026-12-15
+
+**Context.** Lane T's Redis run for 1.11.0 (D-3606): the first graphic placement with nothing kept, on the kit of 2,000 parts, asked 27 queries under Redis 8.10 and Redis Object Cache 3.0.1, against its cap of 25 (PERF-4, D-3055). Without the cache it asks 25. No CI leg runs the benchmarks under Redis, so nothing held that case. The two query lists, logged side by side on lane 1, differ in three places, and none of them is the plugin's own read:
+
+- **WordPress splits the graphic's query.** `GraphicPosts::found()` asks for the graphic by its name, a singular query with no LIMIT. Without a persistent cache WP_Query asks for the whole row in one query. With one, it asks for the ID and then the post by that ID (wp-includes/class-wp-query.php:3401 to 3407, WordPress 7.2), so the post is kept by its ID and a later request finds it even after `last_changed` has emptied the query's cache. That is one more query, paid only when the cache is cold.
+- **WooCommerce's term counts.** Priming a product's terms runs `wc_change_term_counts()`, which reads the `wc_term_counts` transient (woocommerce/includes/wc-term-functions.php:659). Without a persistent cache the transient is a row of the options table, which `wp_cache_flush()` leaves alone: one query. With one, the transient lives only in the cache, so the flush empties it and WooCommerce reads each term's count from its meta (line 666): one query on a kit of seven parts, and two on the kit of 2,000, whose terms are read in two batches. That is one more query, and once the transient is kept again it is none, where the options table still takes one.
+
+Turning off WordPress's split for the graphic's query would save one query on a cold cache and lose the post kept by ID that a warm one uses. WooCommerce's term counts are its own. The plugin can't skip either without reaching into code that isn't its own.
+
+**Decision.** The cold cap holds both measures, each with its reason. `StateRouteBenchmarkTest`'s `PLACING` keeps `cold` at 25 and adds `persistent`, 2, which the first placement may ask beyond 25 when `wp_using_ext_object_cache()` is true. The new `PlacementColdQueriesTest` runs in the integration suite, and so also in its `:object-cache` leg under Redis. It holds the first placement with every cache empty, on the cart's kit of seven parts, to 25 queries without a persistent cache and 27 with one. It also counts what the placement asks beside the posts a WP_Query fetches by their IDs and WooCommerce's term counts, read from the trace that asked each query, and holds that to one count under both, 23. So a read of the plugin's own added to the cold path fails it on whichever cache the site has, and the two queries a persistent cache adds can't hide one. docs/BENCHMARK.md's v1.11.0 section records the reason and that the case is now held.
+
+**Tests.** Before: under Redis, `StateRouteBenchmarkTest::test_a_placement_on_a_kit_of_2000_parts_reads_the_one_deck` failed ("A placement's queries, with nothing kept.", 27 against 25), as lane T measured. After, on lane 1: the benchmark passes under Redis at 27. `PlacementColdQueriesTest` passes without the cache (25 queries, 23 of its own) and under Redis (26, 23). Break 1: with `PERSISTENT` set to 0, under Redis it fails on the cap's assertion, PlacementColdQueriesTest.php:64 ("26 is equal to 25 or is less than 25"). Break 2: a `get_option()` planted in `ArtPlacing::place()` fails it under both, without the cache at :64 (26 against 25) and under Redis at :65 (24 against 23).
+
+**Status:** Accepted.
+
+### D-3640 · Gates 50 and 51 see a log through RouteGuard, and 1.11.0's walk and Log rows name the plain form's line · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-1, a should-fix: `docs/SECURITY.md`'s A09 walk of v1.11.0 said one log line was added, and the diff since v1.10.0 adds two, `Service\BilledGraphics`' warning and the graphic form's failure, which `Front\GraphicFormAnswer` logs through `RouteGuard::failed( …, 'graphic_form_', … )` (D-3556). No Log row of `docs/PRIVACY.md` described that line. Both gates passed: gate 50 read only "adds no logger call" and only an added `->log(` or `->hourly(`, and gate 51 asked for the class holding `->hourly(`, which is RouteGuard, already named for the graphics route and the state route. The same gap was moved, not closed, by D-3600 and D-3601.
+
+**Decision.** The walk says two log lines, with the plain form's, its mark, its test and the class that writes it. The graphics' Log row names the plain form's line (`graphic_form_<hash of the class>`, at error, class and code, never the message) and the graphics route's mark, and says which classes RouteGuard writes for, `Rest\GraphicGuard` and `Front\GraphicFormAnswer`; the state route's row names its mark `route_<hash of the class>` and `Rest\StateRoute`. A line logs, for both gates, where it calls `->log(`, `->hourly(`, `RouteGuard::failed(` or `RouteGuard::around(`. Gate 50 now reads, from 1.11.0 on, "`<n>` log lines are added" (a word or a figure, "No log line is added" included) in a walk line, with or without "the diff since", and holds it to the diff's added lines that log, a line removed and added again with the same text counted as moved, not added; its base is the release the line names, else the walk line just above it. Earlier walks are left as written: 1.10.0's "three" and 1.8.0's "one" count lines moved and changed in ways a diff can't tell from added. Gate 51 holds each file that calls `RouteGuard::failed(` or `::around(` with its mark written out to a Log row naming its class or a word starting with its mark.
+
+**Tests.** `tools/gates-selftest.sh`: a repository tagged v1.10.0 and a commit adding a `RouteGuard::failed(` line and a `->log(` line and moving 1.10.0's log line to another file; a 1.11.0 walk that says one, or none, is refused with the count and both files, "adds no logger call" is refused naming the RouteGuard file, the moved line and 1.10.0's line are not held, and "two" passes. A file logging through RouteGuard with no row naming it or its mark is refused though a row names RouteGuard, and `RouteGuard::around(`'s caller whose mark a row names is not. Red before, on the self-test: "gate 50 did not count the log lines the diff adds (SECURITY.md:2: v1.11.0 says one log line is added, and the diff since v1.10.0 adds 2: src/Front/Form.php, src/Service/Billed.php)" with the two other claims, and "gate 51 did not refuse a class that logs through RouteGuard with no row naming it or its mark, alone". Red on the tree, after the gates and before the docs: "docs/SECURITY.md:287: v1.11.0 says one log line is added, and the diff since v1.10.0 adds 2: src/Front/GraphicFormAnswer.php, src/Service/BilledGraphics.php", and gate 51 named `GraphicFormAnswer`, `GraphicGuard` and `StateRoute`. Break 1: `CBUILD_WALK_LOGS` back to `->log(` and `->hourly(` alone, and the self-test failed on the three gate 50 cases. Break 2: gate 51's RouteGuard problem not reported, and the self-test failed on its case. The gates read a logger call by its name, so a log through another helper that takes the logger is not counted; RouteGuard is the only one in `src/` that logs for its caller.
+
+**Status:** Accepted.
+
+### D-3641 · The Build tab's names of terms and products are read by ChosenNames, a class of its own · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-2, a should-fix by D-1085: `Admin\BuildTab\Cards` named the tab's controls and IDs, its kinds and slot labels and its row readers, and also read the names of terms and products from WordPress and WooCommerce (`Primed::terms()`, `get_term()`, `Primed::posts()`, `wc_get_product()`). Its sentence needed "and" three times, and a cache change and a field's ID met in one file.
+
+**Decision.** `Admin\BuildTab\ChosenNames` holds `terms()`, `products()` and the one rule over the IDs they share (D-3566), and the tab's classes that show a name ask it: `Slots` (five calls), `Presets`, `Refusals` and `Save`. `Cards` keeps `terms()` and `products()` as `@api` delegates to it, because 1.10.0's `Slots`, `Presets`, `Refusals` and `Save` call them across an update (D-208, D-1610; `PreviousReachesTest` reads that from `reaches.json`); they go when no release a shop updates from reaches them. `NamedTerms` and `NamedProducts` say whose names they read ahead. The queries are unchanged: `BuildTabQueriesTest` still holds the tab's counts.
+
+**Tests.** `CardsNamesTest`: the rule over the IDs is written once, in `ChosenNames`; `Cards.php` holds no `get_term(`, `wc_get_product(`, `Primed::`, `WP_Term`, `WC_Product` or `wp_strip_all_tags(`; and no class of `src/` that means the Build tab's `Cards` (in its folder, or by a `use` line, aliased or not) calls its `terms()` or `products()`, while `Cards`' two delegates call `ChosenNames`. Red before: `test_cards_reads_nothing_from_wordpress_or_woocommerce` at CardsNamesTest.php:38 (the code "does not contain "get_term(""), and `test_the_tabs_classes_ask_the_reader_and_not_cards` at :54 listing `Presets.php`, `Refusals.php`, `Save.php` and `Slots.php`. Break: one of `Slots`' calls put back on `Cards::terms()`, and the test failed at :54 naming `Slots.php`. The integration suite's Build tab tests, `BuildTabQueriesTest` among them, pass on lane 2. It does not judge whether `Cards`' remaining helpers are one job; the auditor's sentence test does.
+
+**Status:** Accepted.
+
+### D-3642 · The cart script's picks, assembly, replace and step names are held to the server's too · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-3, a minor: D-3543 tied `cart.ts`'s `SAID` to the server's names, and four more names the script writes are the server's too, tied only by the browser runs: `cbuild[picks][<key>]`, `cbuild[assembly]` and `cbuild[replace]` in `cart.ts`'s add, read by `Service\BuildCheck`, `Cart\PostedBuild` and `Cart\GraphicCartAnswer` and written by `Front\BuilderView\ReviewView`, each as its own literal; and `cbuild[step]` in `nav.ts` and `card-actions.ts`, which `Front\BuildLink` reads and writes.
+
+**Decision.** The add's three names are constants of a new class, `Service\BuildRequestKeys` (`PICKS`, `ASSEMBLY`, `REPLACE`), and the review's form writes them and `BuildCheck`, `PostedBuild` and `GraphicCartAnswer` read them through it. A new class, not constants on `BuildCheck` or `BuildLink`: both shipped in 1.10.0, and a release adds no constant to a class the previous release shipped (D-1351, `PreviousMembersTest`, `PreviousReachesTest`). The step stays `BuildLink`'s `$query['step']`, which the public API's snapshot reads as a link parameter (`link_params`), so `api:check` already refuses a change on the PHP side. `ConfirmationNamesTest` reads each name from the script's source and holds it to its PHP home: `PICK`'s field and the two names `body()` compares under `CartHooks::REQUEST`, and the step each of the two modules sends, to the name `BuildLink` writes and the snapshot lists.
+
+**Tests.** `ConfirmationNamesTest::test_the_adds_picks_assembly_and_replace_are_the_servers_names` and `::test_the_step_the_shelf_and_the_cards_ask_for_is_the_links_name`. Red before: the add's test failed at ConfirmationNamesTest.php:44, `Error: Class "CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys" not found` (the names had no PHP home to hold them to). Break: `nav.ts` sent `cbuild[steps]`, and the step's test failed at :57, "'step'" expected and "'steps'" found. The integration suite passes on lane 2. It reads the names where the script writes them today, in those shapes; a name built another way in the script is the browser runs' to catch.
+
+**Status:** Accepted.
+
+### D-3643 · The Lighthouse summary prints each page's SEO score, 1.11.0's table records it, and gate 52 asks for it · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-4, a minor: docs/BENCHMARK.md's 1.11.0 Lighthouse table gave LCP, TBT and CLS and no SEO score, though `lighthouserc.cjs` asserts the SEO category and AUDIT.md's dimension 7 asks for it as evidence. The number was not in CI's run either: `tools/lhci-summary.php`, which writes the job's summary, printed the three metrics alone, Lighthouse CI prints values only for an assertion that fails, and the reports are uploaded only from a job that failed. So run 49460120618's SEO scores cannot be read back.
+
+**Decision.** `tools/lhci-summary.php` prints an SEO column, each page's median category score, marked "(under)" below the floor `lighthouserc.cjs` asserts, and the floor in its gates line. The Lighthouse leg was run alone on lane V's tree (run 49529764857, `gh workflow run ci.yml -f job=integration -f part=Lighthouse`, from a branch holding this summary and nothing else, deleted after): 0.92 on the builder page on both themes and the 3D kit, and 0.61 on the build link's review, which says noindex and is not asserted (D-147). 1.11.0's table carries them, with the run they came from; its other medians stay run 49460120618's, which the new run's meet within 41 ms, 1 ms and 0.000. Gate 52 asks, from 1.11.0, that a release's Lighthouse section has a table whose header names SEO.
+
+**Tests.** `tools/site-tools-selftest.sh`: a report with an SEO score of 0.92 is printed beside its metrics, one of 0.61 is marked "(under)", and the gates line says "SEO 0.9 or more", read from the config. `tools/gates-selftest.sh`: a 1.11.0 Lighthouse table without an SEO column is refused, and one with it passes. Red before: "FAILED: the Lighthouse summary marks a median against the config's own gate (ALL-N-12)", "FAILED: and says each page's SEO score, marked under its floor (NF-4, D-3643)" and "FAILED: with the real config it says today's gates"; "Gates self-test: gate 52 did not refuse a Lighthouse table without its SEO score"; and on the tree, "docs/BENCHMARK.md: v1.11.0's Lighthouse table has no SEO column". Break: the SEO column's header written as "Score", and gate 52 refused 1.11.0's table again.
+
+**Status:** Accepted.
+
+### D-3644 · The first placement's cold cap in the placement benchmark holds its measure under Redis too · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-5, a minor: `GraphicPlacementBenchmarkTest` held the first placement with every cache empty to 32 queries, its measure of 30 without a persistent cache and two, and no CI leg runs the benchmarks under Redis. D-3630 had found the state route's same path asks two more under Redis, so a cap at 32 meeting 30 and Redis's two would have been at its edge, and it was never measured.
+
+**Decision.** Measured on lane 2 under Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), on the cart's kit this benchmark uses: the first placement asks 27 queries, three fewer than without the cache, and a drag's placements 1 each, where they ask 3. So this path is not at its edge under Redis; the state route's kit of 2,000 parts differs from it. The test now holds the cold placement to each cache's own measure and two, as D-3630 holds the state route's: `COLD_QUERIES` is 32 without a persistent cache and 29 with one, chosen by `wp_using_ext_object_cache()`, and the line it prints names the cache. One cap of 32 would let three reads added on this path through under Redis. docs/BENCHMARK.md's v1.11.0 Redis section records both runs. The benchmarks still run under Redis only by hand; a leg for them is CI's to add, and the integration suite's object-cache leg already runs `PlacementColdQueriesTest`.
+
+**Tests.** `GraphicPlacementBenchmarkTest::test_the_first_placement_with_every_cache_empty_is_held_to_its_own_cap`, on lane 2: without the cache 30 queries (cap 32) and with Redis 27 (cap 29), both green. Before: the old cap of 32 held 27 under Redis with five to spare. Break: three queries planted in `ArtPlacing::place()`, and under Redis the test failed at GraphicPlacementBenchmarkTest.php:100, "Failed asserting that 30 is equal to 29 or is less than 29", which the old cap passed.
+
+**Status:** Accepted.
+
+### D-3645 · No class of src registers a closure on a hook; Site Health, the graphics' sign-in and the start button register named methods · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-6, a minor: `Health\SiteHealth::register()` added five closures as hook callbacks, three of them deciding in the hook, `$on() ? … : $tests`, whether the graphics' tests run. D-3626 took PageHooks' closures out and held PageHooks alone to it. Widened to every file of `src/`, the same rule found five more: `Hooks\GraphicHooks` registered two for the sign-in (`wp_login`, `woocommerce_guest_session_to_user_id`), and `Front\StartButton::print()` three for the button, its rules and the variation script, each holding what the page prints in its `use`.
+
+**Decision.** A hook's callback is a named method of the class that owns its job. `SiteHealth` registers `spaceTests()`, `spaceInfo()`, `graphicsTests()`, `nameKeyTests()` and `adoptNameKey()`, each building its note or test when Site Health runs, as before, and the three tests asking `WhileGraphicsUsed::holds()`. `GraphicHooks` registers `signedIn()` and `carried()`. The start button's printing is a class of its own, `Front\StartPrint`, made with the page's address, words and variations, whose `button()`, `styles()` and `follow()` `StartButton` registers; its handle moves with it. The new methods are instance methods, not static ones or constants, so the previous release's classes gain nothing they could reach (D-1351). A filter added and taken off around one call by the variable that holds it (`EditorSave`, `GraphicEditors`, `Products`, `Updater`) is that call's setting, not a hook the class registers, and stays; so does code written into a string for another file (`NetworkFile`'s must-use plugin).
+
+**Tests.** `PageHooksAskTest::test_no_class_of_src_registers_a_closure_on_a_hook` reads every PHP file of `src/` with its strings emptied: no `add_action(` or `add_filter(` whose arguments hold `function (` or `fn (`, nor one given a variable the file sets to a closure unless the file takes that filter off again by the same variable. Red before, at PageHooksAskTest.php:84: ten closures, three in StartButton.php, five in SiteHealth.php and two in GraphicHooks.php. Break: `graphicsTests` registered through `fn( mixed $tests ): mixed => $this->graphicsTests( $tests )`, and the test failed at :84 naming SiteHealth.php. The integration suite, with the Site Health, sign-in and start button tests in it, passes on lane 2. It reads `add_action` and `add_filter` alone; a closure given to another registrar, such as a REST route's permission callback, is not a hook and is not read.
+
+**Status:** Accepted.
+
+### D-3646 · The word-joins test sees a template literal's space, and a space that joins no words says so · 2026-12-15
+
+**Context.** The 1.11.0 after-fixes audit's I-2, under Internationalisation: `tests/js/words-joined.test.ts` (D-3628) refused `.join( ' ' )` and a space put beside a string by `+`, and could not see a template literal that puts a space between two of its placeholders, `${ a } ${ b }`, which joins words as surely and leaves a translation no way to order them.
+
+**Decision.** The test's pattern also refuses a space between two placeholders of a template literal. Run over `assets/src`, it found four, none of them words: `aria-labelledby`'s list of two IDs in `admin/build-searches.ts`, a selector in `admin/part-link.ts`, and two cache keys in `builder/three/frames.ts` and `builder/three/parts.ts`. Each keeps its space and says what it joins in a `// Not words:` comment on the line above, which the test reads past; a sentence can't be let through without a comment a reviewer reads. A variable that holds the space stays out of reach, as D-3628 said; no module of `assets/src` has one.
+
+**Tests.** `words-joined.test.ts`: "see a space a template literal puts between its placeholders" holds the pattern to a planted `` `${ first } ${ second }` `` and the comment's reach to its next line, and "never join words with a space they write" scans every module. Red before: the planted one, "expected false to be true" at words-joined.test.ts:40; then, with the pattern widened and no comment yet, the scan named the four modules. Break: the comment taken off `frames.ts`' key, and the scan failed naming `assets/src/builder/three/frames.ts`.
+
+**Status:** Accepted.
+
+### D-3647 · The names' rule and the start button's printing, moved by NF-2 and NF-6, are mutated, and ChosenNames' reads are left out with Cards' · 2026-12-15
+
+**Context.** Lane V's handback ran `composer infection:diff` against `origin/m21-ux` and failed at 49 % MSI: 41 mutants on lines no unit test ran. They were the lines NF-2 (D-3641) moved from `Cards` into `ChosenNames` and NF-6 (D-3645) moved from `StartButton`'s closures into `StartPrint`. Both old homes are on `infection.json5`'s exclude list (D-1061, D-2140), so the lines were never mutated before they moved; on new files the diff run mutates them whole, `--with-uncovered`.
+
+**Decision.** As D-2141 has it, a rule of its own goes in a class that takes plain values. `ChosenNames`' rule, which IDs count, when they are read together and what one that is gone shows, moves to `Admin\BuildTab\IdNames::of()`, which takes the reading as callables; `ChosenNames` keeps the two reads (`get_term()` with `Primed::terms()`, `wc_get_product()` with `Primed::posts()`) and joins `Cards` on the exclude list, with BuildTabQueriesTest proving them in WordPress. `StartPrint` is unit-tested whole, with two shims added to `tests/Support/wp-shims.php`: `wp_print_inline_script_tag()` and `esc_url_raw()`. No floor moves.
+
+**Tests.** `IdNamesTest` (IDs that count, reading together only for two or more, `#<id>` for one gone, nothing for a value that is not a list) and `StartPrintTest` (the button with and without variations' addresses, each address made safe by `esc_url_raw()`, the rules under a handle with no file, and the script after WooCommerce's variation script). `CardsNamesTest::test_the_ids_are_filtered_once` now reads the rule in `IdNames` and both reads going through it. Red before: the handback's `composer infection:diff`, "The minimum required MSI percentage should be 98%, but actual is 49.38%", 41 uncovered in `ChosenNames.php` and `StartPrint.php`; with the tests and the move, one escaped, `StartPrint.php:57` UnwrapArrayMap, killed by giving a variation an address `esc_url_raw()` changes. Green: 72 of 72 killed, 100 %.
+
+**Status:** Accepted.
+
+### D-3648 · The first placement's own queries are held one higher before WooCommerce 11.3, where the plugin asks the deck's post that WP_Query asks after · 2026-12-15
+
+**Context.** CI's full run on `origin/m21-ux` (bab60c40, run 49526034996) failed on Integration (oldest), WordPress 7.0 with WooCommerce 11.2.0: lane U's `PlacementColdQueriesTest::test_the_first_placement_with_nothing_kept_asks_the_same_of_its_own_under_either_cache` counted 24 of the plugin's own queries against its 23. Each query's trace, taken on lane 2 on both pins, gives the same 25 queries on each, in the same order but one. On WooCommerce 11.2.0, `Products::load()` reads the batch's posts itself to find its variations' parents before `wc_get_products()` runs (`src/Adapter/Products.php:123`, `Primed::posts()` at `:79`, D-1110: before 11.3 a variation's name asks a term query an attribute). That read is the plugin's. On 11.3.1 the same `SELECT … WHERE ID IN (<deck>)` comes later, from WP_Query's `_prime_post_caches()` (WordPress 7.2, `wp-includes/class-wp-query.php:3401`), which the test counts as WordPress's. `_prime_post_caches()` is the same on 7.0.8 and 7.2 (`wp-includes/post.php:8279` and `:8736`), so the difference is WooCommerce's, not WordPress's.
+
+**Decision.** The test holds the plugin's own count per WooCommerce version, 23 from 11.3 and 24 before it, with the reason and the lines in the constant's comment, as D-3529 held the tickets' count per version. The plugin's code doesn't change. The read moves the query earlier and adds none: dropping it would leave `get_post()` asking each of a batch's posts one at a time, and D-1110's term reads with them. The total cap, 25, is the same on both pins.
+
+**Tests.** `PlacementColdQueriesTest`. Red before: on lane 2 on the oldest pins (WordPress 7.0.8, WooCommerce 11.2.0), "Failed asserting that 24 is equal to 23 or is less than 23" at `PlacementColdQueriesTest.php:66`, as on CI. Green: the same pins, and lane 2 back on WordPress 7.2 with WooCommerce 11.3.1. Break: `OWN_BEFORE_WC_11_3` set to 0 gives the red run again on the oldest pins.
+
+**Status:** Accepted.
+
+### D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-1, a minor: D-3645 gave `Health\SiteHealth` three hook callbacks, `spaceTests()`, `graphicsTests()` and `nameKeyTests()`, each the same expression, `null !== $this->X && WhileGraphicsUsed::holds( $this->used ) ? ( $this->X )()->tests( $tests ) : $tests`, differing only in the property it called. A fourth graphics test would have copied it again.
+
+**Decision.** One private method, `whileUsed( ?Closure $make, mixed $tests )`, asks `WhileGraphicsUsed::holds()` and builds the test; the three named methods each call it with their own property. They stay three methods, since a hook needs a callable of its own and D-3645 refuses a closure on a hook. Behaviour is unchanged.
+
+**Tests.** `WhileGraphicsUsedTest::test_site_health_asks_it_once_for_every_test_it_adds_while_graphics_are_used`: `WhileGraphicsUsed::holds(` written once in SiteHealth.php's code, its comments left out. Red before: "Failed asserting that 3 is identical to 1" at `WhileGraphicsUsedTest.php:52`. Break: `spaceTests()` given its own question again, and the test failed with "2 is identical to 1". It counts the call, not the shape: a test that skipped the question altogether would pass it, and the Site Health integration tests hold that.
+
+**Status:** Accepted.
+
+### D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-2, a minor: the field that asks the builder for a step, `cbuild[step]`, had two PHP homes, `BuilderView\StepView.php:85`'s `BuildLink::PARAM . '[step]'` and `BuildLink.php:287`'s `$query['step']`, and the script wrote it a third and fourth time in `nav.ts:117` and `card-actions.ts:100`, though the step's view already sends it as `stepName`, which `press-onward.ts:34` reads. D-3642 tied the copies by a test instead of reusing the one the server sends.
+
+**Decision.** `Front\StepField` names it once: `KEY`, the step's key under `cbuild`, and `name()`, the field, through `LinkKeys::field()`. `StepView` sends `StepField::name()` as `stepName`, and `BuildLink::read()` reads `$sent[ StepField::KEY ]`. `nav.ts` and `card-actions.ts` send the step under `state.view.step.stepName`, as `press-onward.ts` does. `BuildLink` keeps writing `$query['step']` as a literal: `tools/api-surface.php` reads the link's public parameters from those literals, and the name is public in 1.x anyway; the test holds it to `StepField::KEY`. A class of its own, as `BuildLink` and `LinkKeys` shipped before 1.11.0 and may gain no constant or static method (D-1351). The script's test fixtures carry `stepName` as the server does: a step's view always has it, and the review's is empty, where nothing narrows or picks.
+
+**Tests.** `ConfirmationNamesTest::test_the_step_the_shelf_and_the_cards_ask_for_is_the_links_name`: BuildLink's written key is `StepField::KEY` and in the API snapshot's link parameters; `StepView` sends `StepField::name()`; no PHP file of `src/` writes `'[step]'`; `nav.ts` and `card-actions.ts` each send `[ state.view.step.stepName, state.view.step.slot ]`; and no TypeScript module of `assets/src` writes `'cbuild[step]'`. Red before: `Error: Class "CreativeBranding\SkateboardBuilder\Front\StepField" not found` at `ConfirmationNamesTest.php:58`. Break: `card-actions.ts` given `'cbuild[step]'` again, and the test failed with "assets/src/builder/card-actions.ts sends the step by the name the server gives / Failed asserting that 0 is identical to 1". Vitest's 1,926 tests pass with the fixtures carrying `stepName`. It reads the source; that the server's view carries `stepName` on every step is `BuilderStepsTest`'s.
+
+**Status:** Accepted.
+
+### D-3662 · The server's readers and writers of the add name its fields through BuildRequestKeys, held by a test · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-3, a minor: `Service\BuildRequestKeys` names the add to cart's picks, assembly and replace (D-3642), but nothing held the PHP side to it. A reader writing `$request['picks']` again, as `BuildCheck` did before the release audit's D-5, passed every test, since `ConfirmationNamesTest` read only the TypeScript.
+
+**Decision.** `ConfirmationNamesTest` holds the PHP side too. The add's readers and writers are found by what they name, `CartHooks::REQUEST` or `BuildRequestKeys::`, and the list is pinned, so a file that stops naming either drops out loudly: `Cart\GraphicCartAnswer`, `Cart\GraphicCartHooks`, `Cart\PostedBuild`, `Front\BuilderView\ReviewView` and `Service\BuildCheck`. None writes a field of the add as a literal (`'[picks]'`, `'cbuild[assembly]'`), and the readers hold no `'picks'`, `'assembly'` or `'replace'` literal at all. `ReviewView` is held to the field's form alone: it also shapes the state route's answer, whose `total.assembly` is another document's key. No code changes; the test guards what NF-3 did.
+
+**Tests.** `ConfirmationNamesTest::test_the_servers_readers_and_writers_of_the_add_name_its_fields_by_the_constants`. It passed on its first run, as the code already reads the constants; its first draft, refusing every literal in all five files, failed on `ReviewView.php` ("names a field of the add as a literal / Failed asserting that 1 is identical to 0" at `ConfirmationNamesTest.php:61`), the state route's `total.assembly`, which is why the review's view is held to the field's form alone. Breaks: `BuildCheck.php:75` reading `$request['picks']`, and the test failed with "Service/BuildCheck.php reads a key of the add as a literal"; `ReviewView.php:123` writing `'cbuild[replace]'`, and it failed with "Front/BuilderView/ReviewView.php writes a field of the add as a literal". It reads the files' code, not their behaviour: a key built by concatenation (`'pi' . 'cks'`) passes it.
+
+**Status:** Accepted.
+
+### D-3663 · The Lighthouse summary marks a page that says noindex as not held, never under the SEO floor · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-4, a minor: `tools/lhci-summary.php` marked any page under the SEO floor "(under)", so the build link's review, which says noindex on purpose and whose SEO score is not asserted (D-147, `tools/lhci.sh` runs it with `CBUILD_LHCI_SEO=off`), printed "0.61 (under)" in CI's summary beside real failures. The script's own comment said such a page "is not held to it", and `site-tools-selftest.sh` codified the mark.
+
+**Decision.** A page whose report scores Lighthouse's `is-crawlable` audit 0, the audit that fails on noindex, is printed "(not held: noindex)", never "(under)"; any other page under the floor is still marked "(under)". The mark follows the reason the config gives for not asserting, read from the report, rather than a second list of the pages `lhci.sh` runs with the SEO assertion off. A page that said noindex by mistake would be printed "(not held: noindex)" here, but where Lighthouse CI asserts its SEO the run still fails on it, so the summary cannot hide a failure.
+
+**Tests.** `tools/site-tools-selftest.sh`: the review's report, crawlable 0 and SEO 0.61, is printed "0.61 (not held: noindex)", and a new page that can be indexed, at 0.85, "0.85 (under)". Red before: "FAILED: but a page that says noindex is not held to it, and says so (N2-4, D-3663)". Break: the crawlable test read as `1 ===`, and both "and says each page's SEO score, marked under its floor" and the noindex line failed.
+
+**Status:** Accepted.
+
+### D-3664 · Gate 51 reads every RouteGuard call of a file, not the first alone · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-5, a minor: gate 51 (`tools/gate-log-rows.php:69`) read only the first `RouteGuard::failed(` or `::around(` call of a file with `preg_match`. A file guarding two routes by two marks had its second mark unchecked, the class of gap NF-1 (D-3640) closed.
+
+**Decision.** `cbuild_log_rows_guarded()` reads every call with `preg_match_all` and returns a problem for each mark no Log row names, where no row names the file's class; a row naming the class still covers each of its marks, as the gate's header says.
+
+**Tests.** `tools/gates-selftest.sh`: a file with two `RouteGuard::failed()` calls, `graphic_form_` named by a row and `graphic_proof_` by none, is refused by the second mark alone. Red before: "Gates self-test: gate 51 did not refuse a second RouteGuard call whose mark no row names, alone:" with "Gates: clean.". Break: the loop given only the first mark (`array_slice( $cbuild_marks[1], 0, 1 )`), and the same line failed. The self-test now counts 243 snippets. On the tree, gate 51 is clean: no file of `src/` guards two routes today.
+
+**Status:** Accepted.
+
+### D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-6, a minor: `Admin\BuildTab\Cards`' file summary, "What the Build tab's cards share: the names of their controls, and how a document's values are shown", needs an "and", so the auditor's sentence test asked whether it is two jobs. NF-2 (D-3641) already took its WordPress reads to `ChosenNames`; it is 268 lines, every method pure, the longest 12 lines.
+
+**Decision.** One job, redocumented, not split. Read whole, every member serves one thing: drawing a document's field on a card of the tab. A field needs its name in the form (`FIELD`, `name()`), its control's ID and section (`IDS`, `at()`, `id()`, `home()`, `GUIDE`, `WHEELS`, `DAYS`), the admin kit's field written into that control (`typed()`, `toggle()`, `when()`, `group()`), and its value as the control shows it (`ticked()`, `measure()`, `rows()`, `text()`, `slotLabel()`, `kinds()`, `SOLID`). The names and the values meet in `typed()` and `toggle()`, which take both, so a split would put those two in one half reading the other. And it would add, not move: the previous release's cards call each of these from outside the class (D-208, D-1610), so every one would stay on `Cards` as a delegate beside its new home, two homes for each. The summary now reads "The helpers every card of the Build tab draws a document's field with", and the class's docblock names the four parts. `terms()` and `products()` stay, the `@api` delegates to `ChosenNames` for 1.10.0's callers. Should a part grow a reader outside the folder, it moves then, to a new class.
+
+**Tests.** None: a comment's change, read by the auditor's sentence test. No code moves, so `CardsNamesTest`, `BuildTabFormTest` and the Build tab's specs are unchanged.
+
+**Status:** Accepted.
+
+### D-3666 · A word-joins exemption reaches its own comment's next line exactly, and the test proves it · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-7, a minor: `words-joined.test.ts`'s `said()` (D-3646) left out a line holding `// Not words:` and the line after any such line, so an inline comment after code exempted its own line and the next as well, and the test meant to hold the reach fed two lines and expected `''` (written as `'// Not words: two IDs.'.replace( /.*/, '' )`). A `said()` that dropped every line after a comment, or two, passed it.
+
+**Decision.** The exemption is a `// Not words:` comment on a line of its own (`/^\s*\/\/ Not words:/`). It leaves out its own line and exactly the one after it. A comment written after code on its line exempts nothing. The four comments in `assets/src` are each on a line of their own above the join, so none moves.
+
+**Tests.** `words-joined.test.ts`, "exempt exactly the line after a comment of its own": the comment and its line give `''`; with a third line that joins, the third is kept and `JOINED` still finds it; an inline comment's line and the line after it are both kept. Red before: "expected '' to be 'const ids = `${ a } ${ b }`; // Not w…'" at `words-joined.test.ts:74`. Break: `said()` also leaving out the line two after a comment, and the test failed with "expected '' to be 'const said = `${ first } ${ second }`;'" at `:76`. The scan of `assets/src` still finds no join.
+
+**Status:** Accepted.
+
+### D-3667 · The WooCommerce version whose variations ask their terms one at a time is told in one place, read by Products and its query test · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-8, a minor: `PlacementColdQueriesTest.php:74` wrote `version_compare( WC()->version, '11.3', '<' )`, repeating `Adapter\Products.php:120`'s boundary for D-1110's term reads. The test's one-query allowance (D-3648) is earned by the code's branch; had the code's boundary moved, the test would have kept an allowance the code no longer earned.
+
+**Decision.** `Support\VariationTitleTerms::asked( $version )` says whether a WooCommerce version's variations ask a term for each attribute in their names, against a private `FIXED_IN = '11.3'`. `Products::variationNames()` and the test both ask it. A class of its own: `Products` shipped in 0.3.0 and may gain no constant or static method (D-1351), and the audit pointed to a `Support` class both read.
+
+**Tests.** `VariationTitleTermsTest`: 11.2.0 and 11.2.99 ask, 11.3, 11.3.0, 11.3.1 and 12.0.0 don't; and `'11.3'` is written in `src/` and `tests/` by `VariationTitleTerms.php` alone, with `Products.php` and `PlacementColdQueriesTest.php` each asking it. Red before: `Error: Class "CreativeBranding\SkateboardBuilder\Support\VariationTitleTerms" not found` at `VariationTitleTermsTest.php:26`, and "Failed asserting that two arrays are identical" at `:36`, naming `Products.php` and `PlacementColdQueriesTest.php`. Break: `FIXED_IN` set to `'11.2'`, and the first test failed at `:26`, "Failed asserting that false is true". `PlacementColdQueriesTest` passes on lane 1's newest pins (WordPress 7.2, WooCommerce 11.3.1); the oldest pins are CI's oldest leg.
+
+**Status:** Accepted.
+
+### D-3680 · A test that marks a graphic held gives it a real order as parent, and checks the parent took · 2026-12-15
+
+**Context.** The final full run on 08b77b5e (49597589035) failed `GraphicLimitsTest::test_a_full_site_refuses_an_upload_that_replaces_none` on Integration (newest, shard 3 of 3): "one an order holds takes no room", 503 against 201. The test marked one of the site's ten graphics held with `'post_parent' => 42`. WordPress drops a parent equal to the post's own ID (`wp_check_post_hierarchy_for_loops()`, `wp-includes/post.php:8075`, hooked on `wp_insert_post_parent` at `default-filters.php:193`), so whenever the graphic picked had ID 42, which turns on the tests a shard ran before it, the mark did nothing and the site stayed full. The plugin's count (`UnorderedGraphics::QUERY`) was right; the test was not. It passed on every earlier run by the IDs it happened to get. No other test sets a fixed parent ID (`git grep "post_parent' *=> *[0-9]" -- tests`).
+
+**Decision.** The test makes an order with `wc_create_order()` and gives the graphic that order's ID as its parent, as `GraphicNamesTest` does, and asserts the parent took before it uploads, so a mark WordPress drops fails on its own line, not as a full site.
+
+**Tests.** Red: with the parent set to the graphic's own ID (the case ID 42 met by chance), "the order holds it: Failed asserting that 0 is identical to 66" at `GraphicLimitsTest.php:192`. Green with the order's ID: `GraphicLimitsTest`, 7 tests, 1332 assertions, on lane 3 at WordPress 7.2 and WooCommerce 11.3.1. It covers the held mark and the site's count; it does not cover a parent that is some other graphic.
+
+**Status:** Accepted.
+
+### D-3681 · Playwright's install sets aside a package source its failed try could not fetch · 2026-12-15
+
+**Context.** On the final run 49605071222, Browser (visual) failed in `.github/actions/playwright`: all three tries of Playwright's system packages stopped at `apt-get update`, because the runner image's source for `packages.microsoft.com/ubuntu/26.04/prod` answered "403 Forbidden" and "is no longer signed", and apt refuses an update while any source fails. `tools/apt-mirror.sh`, run between tries, switches Ubuntu's regional mirrors (D-126, D-2604) and writes Ubuntu's own sources where none is named (D-2772); it left the failing third-party source, so tries 2 and 3 met it again. Playwright's packages come from Ubuntu's archive alone.
+
+**Decision.** Each try's output is kept (`$RUNNER_TEMP/playwright-try-<n>.log`, through `tee`) and handed to `tools/apt-mirror.sh`. A host its "Failed to fetch" lines name, unless it is Ubuntu's archive, ports or security host, has each file under `sources.list.d` that names it moved to `<file>.set-aside`, which apt does not read, and the tool says which. Ubuntu's own hosts are never set aside; their regional mirrors are switched as before. Generic over the host, so the next third-party source that fails is set aside the same way.
+
+**Tests.** `tools/apt-mirror-selftest.sh`: with the run's own log, `microsoft-prod.list` is set aside and named; a PPA no failure names stays; `ubuntu.sources` stays though the log names a failed fetch from archive.ubuntu.com; the action hands the tool the try's log. Red before: "a source whose fetch failed is set aside" and "the Playwright action hands it the failed try's log". Break: the move replaced by `true`, and the first failed again. ShellCheck and the workflow lint clean. It covers the sources apt reads under `sources.list.d`, not a failing source written into `sources.list` itself.
 
 **Status:** Accepted.

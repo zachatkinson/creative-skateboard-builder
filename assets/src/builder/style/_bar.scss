@@ -349,6 +349,21 @@
  * page's: the one rule outside the builder's root, and only while a bar is shown (D-160).
  */
 
+/* The two sizes the script keeps on the page's root, and on the graphic editor, whose room reads both: registered not to
+   inherit, so a write after a press restyles those alone, not the page under them. A theme reads them on the root
+   (#338, D-3173, D-3221). */
+@property --cbuild-bar-size {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --cbuild-stage-size {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
 /* With the script, the bar's own height as it is drawn, wherever it sticks over the page, a narrow column on a desktop
    too (D-272). */
 :root:has(.cbuild .cbuild-bar:not([hidden])) {
