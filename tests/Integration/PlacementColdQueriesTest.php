@@ -46,6 +46,15 @@ final class PlacementColdQueriesTest extends CartTestCase {
 	 */
 	private const OWN = 23;
 
+	/**
+	 * What WooCommerce before 11.3 moves to the plugin's side: one query, not one more. Before 11.3 `Products::load()`
+	 * reads a batch's posts itself to find its variations' parents (src/Adapter/Products.php:123, through
+	 * `Primed::posts()` at :79, D-1110), so the deck's post is asked by the plugin before WooCommerce's WP_Query asks it,
+	 * and that query then finds it cached. The total is the same, 25 on WordPress 7.0 with WooCommerce 11.2.0 as on 7.2
+	 * with 11.3.1; the plugin's share is 24 (the oldest leg of run 49526034996, D-3648).
+	 */
+	private const OWN_BEFORE_WC_11_3 = 1;
+
 	public function test_the_first_placement_with_nothing_kept_asks_the_same_of_its_own_under_either_cache(): void {
 		$placing = $this->service( ArtPlacing::class );
 		wp_cache_flush();
@@ -62,7 +71,8 @@ final class PlacementColdQueriesTest extends CartTestCase {
 		$said = implode( "\n", array_column( $asked, 0 ) );
 		$own  = array_filter( $asked, static fn( array $one ): bool => ! self::theirs( $one[1] ) );
 		self::assertLessThanOrEqual( self::COLD + ( wp_using_ext_object_cache() ? self::PERSISTENT : 0 ), count( $asked ), $said );
-		self::assertLessThanOrEqual( self::OWN, count( $own ), implode( "\n", array_column( $own, 0 ) ) );
+		$cap = self::OWN + ( version_compare( WC()->version, '11.3', '<' ) ? self::OWN_BEFORE_WC_11_3 : 0 );
+		self::assertLessThanOrEqual( $cap, count( $own ), implode( "\n", array_column( $own, 0 ) ) );
 	}
 
 	/**
