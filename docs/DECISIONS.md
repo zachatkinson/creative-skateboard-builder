@@ -791,6 +791,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3524 · A unit test reads each translators' comment as make-pot attaches it · 2026-12-14](#d-3524--a-unit-test-reads-each-translators-comment-as-make-pot-attaches-it--2026-12-14)
 - [D-3544 · Each sentence the shopper's pages, the cart and the order say has one home · 2026-12-14](#d-3544--each-sentence-the-shoppers-pages-the-cart-and-the-order-say-has-one-home--2026-12-14)
 - [D-3545 · The graphic editor says the server's sentences as the server put them together · 2026-12-14](#d-3545--the-graphic-editor-says-the-servers-sentences-as-the-server-put-them-together--2026-12-14)
+- [D-3552 · The editor says what Smaller does for a graphic too low to print · 2026-12-14](#d-3552--the-editor-says-what-smaller-does-for-a-graphic-too-low-to-print--2026-12-14)
 
 ### Performance
 
@@ -29282,5 +29283,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `PaidBackWords::failed()` takes what WooCommerce said and gives the sentence alone where it said nothing, or the sentence and "It said: %s" put together by `ListWords::sentences()`. `GraphicPayBack::mark()` takes the note as a `Closure(string): string`, both 1.11.0's own.
 
 **Tests.** `PaidBackWordsTest`: with what WooCommerce said, and with nothing, which says no "It said:". Red on the code before the fix: "expected '… It said: The amount is too much.' received '… It said: %s'" (PaidBackWordsTest.php:27), as the old `failed()` gave the pattern. `GraphicPayBackTest` passes a closure of its own and holds the note it makes. The break, the pattern put back, fails the first. The adapter's `''` is not run on a site: the order going between the hold and the refund is not staged.
+
+**Status:** Accepted.
+
+### D-3552 · The editor says what Smaller does for a graphic too low to print · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-12: where Fit to deck would make a graphic too low in resolution no sharper, the editor said "It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller." The button's name read as a pun on the advice.
+
+**Decision.** "It is too low in resolution to print: %s DPI at print size. Smaller makes it sharper.", as the soft band's sentence beside it says what Smaller does. fr_CA follows: "Plus petit la rend plus nette." The sentence with Fit to deck is unchanged.
+
+**Tests.** `ArtWordsTest::test_the_advice_names_fit_to_deck_only_where_it_would_make_the_graphic_sharper` holds the new sentence. Red on the code before the fix: "expected '… Smaller makes it sharper.' received '… Make it smaller with Smaller.'" (ArtWordsTest.php:40). The test's expected words change as the words do; nothing else in it moves.
 
 **Status:** Accepted.
