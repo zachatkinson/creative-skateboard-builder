@@ -1260,6 +1260,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3580 · The tests walk the plugin's source through SourceCode alone · 2026-12-14](#d-3580--the-tests-walk-the-plugins-source-through-sourcecode-alone--2026-12-14)
 - [D-3581 · The integration tests' base class holds its reset, and its helpers are traits by job · 2026-12-14](#d-3581--the-integration-tests-base-class-holds-its-reset-and-its-helpers-are-traits-by-job--2026-12-14)
 - [D-3582 · A test that needs ImageMagick fails where it is missing, and a skip for it is refused · 2026-12-14](#d-3582--a-test-that-needs-imagemagick-fails-where-it-is-missing-and-a-skip-for-it-is-refused--2026-12-14)
+- [D-3583 · A passing integration test writes nothing to the console · 2026-12-14](#d-3583--a-passing-integration-test-writes-nothing-to-the-console--2026-12-14)
 
 ### Releases and the repository
 
@@ -29183,5 +29184,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The case calls `ImageMagick::required()` and asserts WordPress takes the site's ImageMagick as an editor. `IntegrationTestsTest` refuses, in any integration test or benchmark, a skip whose message names ImageMagick and an `if ( ! … )` on `class_exists( Imagick )` or an `…Imagick…::test()`, and points at `ImageMagick::required()`.
 
 **Tests.** Red: `IntegrationTestsTest::test_no_integration_test_or_benchmark_writes_the_call_itself` with "a skip where ImageMagick is missing" failed at IntegrationTestsTest.php:50, naming GraphicAdapterFailuresTest.php's two lines. The case ran green on lane 1. It covers the three shapes a skip for ImageMagick has taken; a skip that names neither the class nor the library is not caught.
+
+**Status:** Accepted.
+
+### D-3583 · A passing integration test writes nothing to the console · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-3: `PictureFilesTest` wrote GD's and Imagick's measured difference to STDERR on every run, and no decision kept it. A passing test's line on the console is read by no one and buries a real warning; ALL-L3-20 took the same out of `StateRouteQueriesTest`.
+
+**Decision.** The measure goes into both assertions' messages, where it is read when the tolerance fails. `IntegrationTestsTest` refuses a write to STDERR or STDOUT (`fwrite( STDERR`, `php://stderr`) in an integration test or benchmark, and names the assertion's message or `BenchmarkReport`, which the benchmarks report through.
+
+**Tests.** Red: `IntegrationTestsTest::test_no_integration_test_or_benchmark_writes_the_call_itself` with "a line written to the console" failed at IntegrationTestsTest.php:55 naming PictureFilesTest.php. `PictureFilesTest` ran green on lane 1. Not covered: `echo` or `print` in a test, which PHPUnit itself marks risky.
 
 **Status:** Accepted.
