@@ -1331,6 +1331,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3640 · Gates 50 and 51 see a log through RouteGuard, and 1.11.0's walk and Log rows name the plain form's line · 2026-12-15](#d-3640--gates-50-and-51-see-a-log-through-routeguard-and-1110s-walk-and-log-rows-name-the-plain-forms-line--2026-12-15)
 - [D-3643 · The Lighthouse summary prints each page's SEO score, 1.11.0's table records it, and gate 52 asks for it · 2026-12-15](#d-3643--the-lighthouse-summary-prints-each-pages-seo-score-1110s-table-records-it-and-gate-52-asks-for-it--2026-12-15)
 - [D-3644 · The first placement's cold cap in the placement benchmark holds its measure under Redis too · 2026-12-15](#d-3644--the-first-placements-cold-cap-in-the-placement-benchmark-holds-its-measure-under-redis-too--2026-12-15)
+- [D-3647 · The names' rule and the start button's printing, moved by NF-2 and NF-6, are mutated, and ChosenNames' reads are left out with Cards' · 2026-12-15](#d-3647--the-names-rule-and-the-start-buttons-printing-moved-by-nf-2-and-nf-6-are-mutated-and-chosennames-reads-are-left-out-with-cards--2026-12-15)
 
 ### Releases and the repository
 
@@ -29994,5 +29995,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** The test's pattern also refuses a space between two placeholders of a template literal. Run over `assets/src`, it found four, none of them words: `aria-labelledby`'s list of two IDs in `admin/build-searches.ts`, a selector in `admin/part-link.ts`, and two cache keys in `builder/three/frames.ts` and `builder/three/parts.ts`. Each keeps its space and says what it joins in a `// Not words:` comment on the line above, which the test reads past; a sentence can't be let through without a comment a reviewer reads. A variable that holds the space stays out of reach, as D-3628 said; no module of `assets/src` has one.
 
 **Tests.** `words-joined.test.ts`: "see a space a template literal puts between its placeholders" holds the pattern to a planted `` `${ first } ${ second }` `` and the comment's reach to its next line, and "never join words with a space they write" scans every module. Red before: the planted one, "expected false to be true" at words-joined.test.ts:40; then, with the pattern widened and no comment yet, the scan named the four modules. Break: the comment taken off `frames.ts`' key, and the scan failed naming `assets/src/builder/three/frames.ts`.
+
+**Status:** Accepted.
+
+### D-3647 · The names' rule and the start button's printing, moved by NF-2 and NF-6, are mutated, and ChosenNames' reads are left out with Cards' · 2026-12-15
+
+**Context.** Lane V's handback ran `composer infection:diff` against `origin/m21-ux` and failed at 49 % MSI: 41 mutants on lines no unit test ran. They were the lines NF-2 (D-3641) moved from `Cards` into `ChosenNames` and NF-6 (D-3645) moved from `StartButton`'s closures into `StartPrint`. Both old homes are on `infection.json5`'s exclude list (D-1061, D-2140), so the lines were never mutated before they moved; on new files the diff run mutates them whole, `--with-uncovered`.
+
+**Decision.** As D-2141 has it, a rule of its own goes in a class that takes plain values. `ChosenNames`' rule, which IDs count, when they are read together and what one that is gone shows, moves to `Admin\BuildTab\IdNames::of()`, which takes the reading as callables; `ChosenNames` keeps the two reads (`get_term()` with `Primed::terms()`, `wc_get_product()` with `Primed::posts()`) and joins `Cards` on the exclude list, with BuildTabQueriesTest proving them in WordPress. `StartPrint` is unit-tested whole, with two shims added to `tests/Support/wp-shims.php`: `wp_print_inline_script_tag()` and `esc_url_raw()`. No floor moves.
+
+**Tests.** `IdNamesTest` (IDs that count, reading together only for two or more, `#<id>` for one gone, nothing for a value that is not a list) and `StartPrintTest` (the button with and without variations' addresses, each address made safe by `esc_url_raw()`, the rules under a handle with no file, and the script after WooCommerce's variation script). `CardsNamesTest::test_the_ids_are_filtered_once` now reads the rule in `IdNames` and both reads going through it. Red before: the handback's `composer infection:diff`, "The minimum required MSI percentage should be 98%, but actual is 49.38%", 41 uncovered in `ChosenNames.php` and `StartPrint.php`; with the tests and the move, one escaped, `StartPrint.php:57` UnwrapArrayMap, killed by giving a variation an address `esc_url_raw()` changes. Green: 72 of 72 killed, 100 %.
 
 **Status:** Accepted.

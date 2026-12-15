@@ -34,6 +34,9 @@
 			"Admin/BuildTab/Save.php",
 			"Admin/BuildTab/Refusals.php",
 			"Admin/BuildTab/Cards.php",
+			// The names those cards show, read through get_term() and wc_get_product() since NF-2 (D-3641); the rule they are
+			// read by is IdNames', mutated (D-2141, D-3647).
+			"Admin/BuildTab/ChosenNames.php",
 			"Admin/BuildTab/Assembly.php",
 			"Admin/BuildTab/Page.php",
 			"Admin/BuildTab/Presets.php",

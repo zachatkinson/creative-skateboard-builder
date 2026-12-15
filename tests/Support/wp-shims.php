@@ -229,6 +229,13 @@ if ( ! function_exists( 'wp_add_inline_script' ) ) {
 		return true;
 	}
 }
+// A script printed in the page, for Front\StartPrint (D-3647): its text inside a tag, as WordPress's own prints one
+// with no attributes.
+if ( ! function_exists( 'wp_print_inline_script_tag' ) ) {
+	function wp_print_inline_script_tag( string $data, array $attributes = array() ): void {
+		echo '<script>' . $data . '</script>';
+	}
+}
 if ( ! function_exists( 'wp_enqueue_style' ) ) {
 	function wp_enqueue_style( string $handle ): void {
 		$GLOBALS['cbuild_test_style_calls'][] = array( 'enqueue', $handle );
@@ -454,6 +461,12 @@ if ( ! function_exists( 'esc_url' ) ) {
 	// As WordPress's in its display context (WordPressAddress, ALL-H4-8, D-2440).
 	function esc_url( string $url, ?array $protocols = null ): string {
 		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::url( $url, $protocols );
+	}
+}
+if ( ! function_exists( 'esc_url_raw' ) ) {
+	// As WordPress's in its database context, which leaves an ampersand and a quote as they are.
+	function esc_url_raw( string $url, ?array $protocols = null ): string {
+		return str_replace( array( '&#038;', '&#039;' ), array( '&', "'" ), esc_url( $url, $protocols ) );
 	}
 }
 if ( ! function_exists( 'wp_timezone' ) ) {

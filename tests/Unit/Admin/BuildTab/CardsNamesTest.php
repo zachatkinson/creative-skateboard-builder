@@ -27,9 +27,13 @@ final class CardsNamesTest extends TestCase {
 	private const string READER = 'src/Admin/BuildTab/ChosenNames.php';
 
 	public function test_the_ids_are_filtered_once(): void {
+		// The rule is IdNames', mutated apart from the reads (D-3647); both of ChosenNames' reads go through it.
+		$rule = SourceCode::code( 'src/Admin/BuildTab/IdNames.php' );
+		self::assertSame( 1, substr_count( $rule, 'is_int( $id ) && $id > 0' ) );
+		self::assertSame( 1, substr_count( $rule, "'#' . \$id" ) );
 		$code = SourceCode::code( self::READER );
-		self::assertSame( 1, substr_count( $code, 'is_int( $id ) && $id > 0' ) );
-		self::assertSame( 1, substr_count( $code, "'#' . \$id" ) );
+		self::assertSame( 2, substr_count( $code, 'IdNames::of(' ) );
+		self::assertStringNotContainsString( '$id > 0', $code );
 	}
 
 	public function test_cards_reads_nothing_from_wordpress_or_woocommerce(): void {
