@@ -438,6 +438,14 @@
 			// StoreFirstTest and BuilderTitleTest prove them.
 			"Front/ModuleOrder.php",
 			"Front/StepTitle.php",
+			// From 1.11.0 the kit page's layout (remove_action(), add_filter(), wp_enqueue_style() and WC_Product) and its
+			// block template (register_block_template(), wp_is_block_theme()), moved unchanged out of PageHooks (the
+			// release audit's after-fixes AP-1, D-3626). BuilderKitPageTest proves them.
+			"Front/KitPageLayout.php",
+			"Front/KitTemplate.php",
+			// WordPress's cache primers, or get_post(), get_term() and the public cache functions where they are gone (the
+			// after-fixes AP-2, D-3627). PrimedCachesTest proves both paths.
+			"Support/Primed.php",
 			"Front/BuilderUrl.php",
 			// get_post(), parse_blocks() and WooCommerce's product type. Which kit a page shows is decided in
 			// Front\BuilderPlace, which is mutated (audit 14, milestone 6).
