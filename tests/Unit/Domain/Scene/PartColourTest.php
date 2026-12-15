@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Scene;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Finish;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Ground;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\PhotoFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -349,7 +350,7 @@ final class PartColourTest extends TestCase {
 	 */
 	#[DataProvider( 'photos' )]
 	public function test_a_real_photo_of_shiny_hardware_reads_its_bodys_colour( string $photo, Finish $finish, string $color ): void {
-		$grid = self::fixture( $photo );
+		$grid = PhotoFixtures::fixture( $photo );
 		$read = PartColour::read( $grid );
 		self::assertNotNull( $read );
 		self::assertSame( array( $finish, $color ), array( $read->finish, $read->color ) );
@@ -366,22 +367,6 @@ final class PartColourTest extends TestCase {
 		}
 	}
 
-	/**
-	 * A fixture's grid.
-	 *
-	 * @param string $name The fixture's name.
-	 * @return list<list<array{int, int, int, int}>>
-	 */
-	private static function fixture( string $name ): array {
-		$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 3 ) . '/Fixtures/photos/' . $name . '.rgba.b64' ), true );
-		self::assertIsString( $bytes );
-		self::assertSame( self::G * self::G * 4, strlen( $bytes ) );
-		$grid = array();
-		foreach ( str_split( $bytes, self::G * 4 ) as $row ) {
-			$grid[] = array_map( static fn( string $pixel ): array => array( ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), ord( $pixel[3] ) ), str_split( $row, 4 ) );
-		}
-		return $grid;
-	}
 
 	/**
 	 * The photo's middle tone: each channel's middle over the samples that are not the ground.

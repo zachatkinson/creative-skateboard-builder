@@ -80,6 +80,22 @@ final class KitDocuments {
 	}
 
 	/**
+	 * The slots' document with these default parts, by slot key: Shop::kit()'s and RecommenderTest's.
+	 *
+	 * @param array<string, int> $defaults The default part by slot key.
+	 * @return array<string, mixed>
+	 */
+	public static function slotsDefaulting( array $defaults ): array {
+		$slots = self::slots();
+		foreach ( $slots['slots'] as $at => $slot ) {
+			if ( isset( $defaults[ $slot['key'] ] ) ) {
+				$slots['slots'][ $at ]['default'] = $defaults[ $slot['key'] ];
+			}
+		}
+		return $slots;
+	}
+
+	/**
 	 * The slots' document with its rows in the order given, by key (the 1.11.0 release audit's ALL-K3-11).
 	 *
 	 * @param string ...$keys The slots' keys, in order.

@@ -83,6 +83,23 @@ final class InvariantTest extends TestCase {
 		return $picks;
 	}
 
+	/**
+	 * Each run's walk that reached a build: by seed, the run's catalogue, the build walk() made in it, and the run's
+	 * randomness, where walk() left it.
+	 *
+	 * @return \Generator<int, array{array<string, list<Part>>, Picks, Randomizer}>
+	 */
+	private static function walks(): \Generator {
+		for ( $seed = 1; $seed <= self::RUNS; $seed++ ) {
+			$catalogue = Catalogue::generate( $seed, self::PARTS );
+			$random    = new Randomizer( new Mt19937( $seed ) );
+			$picks     = self::walk( $catalogue, $random );
+			if ( null !== $picks ) {
+				yield $seed => array( $catalogue, $picks, $random );
+			}
+		}
+	}
+
 	public function test_the_generated_catalogue_has_a_shops_faults_in_it(): void {
 		$kit       = KitDocuments::kit();
 		$engine    = FitEngine::standard();
@@ -116,12 +133,7 @@ final class InvariantTest extends TestCase {
 		$built     = 0;
 		$warned    = 0;
 		$raised    = 0;
-		for ( $seed = 1; $seed <= self::RUNS; $seed++ ) {
-			$catalogue = Catalogue::generate( $seed, self::PARTS );
-			$picks     = self::walk( $catalogue, new Randomizer( new Mt19937( $seed ) ) );
-			if ( null === $picks ) {
-				continue;
-			}
+		foreach ( self::walks() as $seed => list( $catalogue, $picks ) ) {
 			++$built;
 			$validation = $validator->validate( $kit, $picks, Catalogue::ids( $catalogue ) );
 			self::assertSame( array(), array_map( static fn( $problem ): string => $problem->code->value . ' ' . $problem->slot, $validation->problems ), 'seed ' . $seed );
@@ -141,13 +153,7 @@ final class InvariantTest extends TestCase {
 		$engine    = FitEngine::standard();
 		$validator = new BuildValidator( $engine );
 		$refused   = 0;
-		for ( $seed = 1; $seed <= self::RUNS; $seed++ ) {
-			$catalogue = Catalogue::generate( $seed, self::PARTS );
-			$random    = new Randomizer( new Mt19937( $seed ) );
-			$picks     = self::walk( $catalogue, $random );
-			if ( null === $picks ) {
-				continue;
-			}
+		foreach ( self::walks() as $seed => list( $catalogue, $picks, $random ) ) {
 			$slot   = Catalogue::pick( $random, $picks->slots() );
 			$hidden = $engine->options( $kit, $slot, $picks, $catalogue[ $slot ] )->hidden;
 			if ( array() === $hidden ) {
@@ -174,12 +180,7 @@ final class InvariantTest extends TestCase {
 		$clearance = new RiserClearance( $engine );
 		$validator = new BuildValidator( $engine );
 		$hidden    = 0;
-		for ( $seed = 1; $seed <= self::RUNS; $seed++ ) {
-			$catalogue = Catalogue::generate( $seed, self::PARTS );
-			$picks     = self::walk( $catalogue, new Randomizer( new Mt19937( $seed ) ) );
-			if ( null === $picks ) {
-				continue;
-			}
+		foreach ( self::walks() as $seed => list( $catalogue, $picks ) ) {
 			$before  = $picks->only( array( SlotKey::DECK, SlotKey::TRUCKS ) );
 			$options = $engine->options( $kit, SlotKey::WHEELS, $before, $catalogue[ SlotKey::WHEELS ] );
 			// Half the runs a shop whose risers are all gone, so the wheels that ask for one have none to clear them.
@@ -235,13 +236,7 @@ final class InvariantTest extends TestCase {
 		$validator = new BuildValidator( $engine );
 		$changed   = 0;
 		$swapped   = 0;
-		for ( $seed = 1; $seed <= self::RUNS; $seed++ ) {
-			$catalogue = Catalogue::generate( $seed, self::PARTS );
-			$random    = new Randomizer( new Mt19937( $seed ) );
-			$before    = self::walk( $catalogue, $random );
-			if ( null === $before ) {
-				continue;
-			}
+		foreach ( self::walks() as $seed => list( $catalogue, $before, $random ) ) {
 			$decks = array_values( array_filter( $engine->options( $kit, SlotKey::DECK, Picks::none(), $catalogue[ SlotKey::DECK ] )->offered, static fn( Option $option ): bool => $option->part->inStock ) );
 			$list  = $planner->plan( $kit, $before, SlotKey::DECK, Catalogue::pick( $random, $decks )->part, $catalogue );
 			$changed += $list->isClean() ? 0 : 1;

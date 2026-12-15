@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Scene;
 
 use CreativeBranding\SkateboardBuilder\Domain\Scene\WheelFace;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\PhotoFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -441,7 +442,7 @@ final class WheelFaceTest extends TestCase {
 	 */
 	#[DataProvider( 'photos' )]
 	public function test_the_shops_wheel_photos_give_their_faces( string $name, array $face ): void {
-		$read = WheelFace::read( 300, 300, self::fixture( $name ) );
+		$read = WheelFace::read( 300, 300, PhotoFixtures::fixture( $name ) );
 		self::assertNull( $read->refused, $name );
 		self::assertSame( $face, array( $read->x, $read->y, $read->size, $read->tread ), $name );
 	}
@@ -637,22 +638,5 @@ final class WheelFaceTest extends TestCase {
 			return "$x,$y" === $first ? array( 229, 219, 209, 255 ) : array( 230, 220, 210, 255 );
 		};
 		self::assertSame( '#e5dbd1', self::tread( static fn(): array => array( 230, 220, 210, 255 ), $rim ), 'one sample a shade darker' );
-	}
-
-	/**
-	 * A fixture's 64 by 64 samples.
-	 *
-	 * @param string $name The fixture's name.
-	 * @return list<list<array{int, int, int, int}>>
-	 */
-	private static function fixture( string $name ): array {
-		$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 3 ) . '/Fixtures/photos/' . $name . '.rgba.b64' ), true );
-		self::assertIsString( $bytes );
-		self::assertSame( self::G * self::G * 4, strlen( $bytes ) );
-		$grid = array();
-		foreach ( str_split( $bytes, self::G * 4 ) as $row ) {
-			$grid[] = array_map( static fn( string $pixel ): array => array( ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), ord( $pixel[3] ) ), str_split( $row, 4 ) );
-		}
-		return $grid;
 	}
 }
