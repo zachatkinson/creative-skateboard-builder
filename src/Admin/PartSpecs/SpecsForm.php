@@ -55,7 +55,6 @@ final class SpecsForm {
 	 */
 	public function __construct( private PanelLookups $part ) {}
 
-
 	/**
 	 * The specs' form, or null where the panel draws none of its fields. Where no slot says what kind of part it is,
 	 * as before the shop's first kit or in a kit's own slot alone, every group is shown, those holding nothing shut

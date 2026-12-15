@@ -88,7 +88,6 @@ final class CatalogueCheck {
 	 */
 	public const string NOT_OFFERED = 'part_not_offered';
 
-
 	/**
 	 * The note on a deck or wheel the 3D view assumes a usual size for, where the kit's 3D view is on (1.4.0, #139,
 	 * D-473): its nose, tail, concave or kick, or its width. Said, not a fix: the part is offered and drawn.

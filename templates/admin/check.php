@@ -85,14 +85,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 		$cbuild_ran = $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\FoundResult::of( $count, $others, $lists );
 		if ( \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::NOTHING === $cbuild_ran ) {
 			$cbuild_kind   = 'success';
-			$cbuild_result = __( 'The check found nothing to fix.', 'creative-skateboard-builder' );
+			$cbuild_result = \CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords::nothing();
 		} elseif ( \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::NOTES === $cbuild_ran ) {
 			$cbuild_kind   = 'success';
 			$cbuild_result = __( 'Nothing the check found keeps a part out of the builder.', 'creative-skateboard-builder' );
 		} else {
-			$cbuild_kind = 'warning';
-			/* translators: %s: a number of findings. */
-			$cbuild_result = sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) );
+			$cbuild_kind   = 'warning';
+			$cbuild_result = \CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords::found( $count );
 			if ( $others > 0 ) {
 				$cbuild_result = \CreativeBranding\SkateboardBuilder\Words\ListWords::sentences(
 					$cbuild_result,
@@ -122,8 +121,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		array(
 			'cbuild-unlaid',
 			__( 'Parts with no layer image', 'creative-skateboard-builder' ),
-			/* translators: %s: a number of parts. */
-			sprintf( _n( '%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', '%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', $unlaid, 'creative-skateboard-builder' ), number_format_i18n( $unlaid ) ),
+			\CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords::unlaid( $unlaid ),
 			$lists['layers']['rows'],
 			$lists['layers']['more'],
 			$cbuild_fix,

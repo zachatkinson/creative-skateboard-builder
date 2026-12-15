@@ -48,7 +48,6 @@ final class PictureRaster {
 	 */
 	private const int CELLS = 6;
 
-
 	/**
 	 * The layer types a library must read to be counted able to compose at all, for Site Health: PNG and WebP. A
 	 * composition with an AVIF layer is drawn by a library that reads AVIF too (D-210).

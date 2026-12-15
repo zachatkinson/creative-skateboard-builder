@@ -98,8 +98,6 @@ final class SpecTablesScreen {
 		return $screen;
 	}
 
-
-
 	/**
 	 * The page's address, with these arguments.
 	 *

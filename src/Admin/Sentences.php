@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
+use CreativeBranding\SkateboardBuilder\Admin\SpecTables\SizeWords;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
@@ -19,7 +20,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerError;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
@@ -114,8 +114,7 @@ final class Sentences {
 			SpecImport::TABLE_TWICE => sprintf( __( 'More than one chart is named "%s". Rename one under Spec tables.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: a size in a chart. */
 			SpecWriter::SIZE_MISSING => sprintf( __( 'The chart has no size "%s". Add it under Spec tables, or use a size the chart has.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: the most characters a size holds, 40. */
-			SpecWriter::SIZE_LONG => sprintf( _n( 'The size is too long. Use %s character or fewer.', 'The size is too long. Use %s characters or fewer.', TableRow::MAX_SIZE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SIZE ) ),
+			SpecWriter::SIZE_LONG => SizeWords::tooLong(),
 			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
 			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s. Check the two widths on this row.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
 			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there. Choose another.', 'creative-skateboard-builder' ),

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cli;
 
+use CreativeBranding\SkateboardBuilder\Admin\Import\DryRunWords;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Port\Files;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
@@ -161,8 +162,7 @@ final class SpecsCommand {
 			$said = ListWords::sentencesOf(
 				array(
 					__( 'Dry run: nothing was written.', 'creative-skateboard-builder' ),
-					/* translators: %s: a number of parts. */
-					sprintf( _n( '%s part would change.', '%s parts would change.', $changed, 'creative-skateboard-builder' ), number_format_i18n( $changed ) ),
+					DryRunWords::changed( $changed ),
 					/* translators: %s: how many parts the file would leave as they are. */
 					sprintf( _n( '%s part would stay as it is.', '%s parts would stay as they are.', $same, 'creative-skateboard-builder' ), number_format_i18n( $same ) ),
 					/* translators: %s: how many of the file's rows cannot be read. */

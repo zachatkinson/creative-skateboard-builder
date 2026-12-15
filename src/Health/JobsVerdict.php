@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\StuckMigrations;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Support\FailedJobs;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -67,7 +68,7 @@ final class JobsVerdict {
 		/* translators: %s: a number of jobs. */
 		$label   = sprintf( _n( '%s background job of the skateboard builder has failed', '%s background jobs of the skateboard builder have failed', $verdict['failed'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['failed'] ) );
 		$says    = __( 'What a failed job was doing is not done: a part may be indexed with what it held before, a shopper\'s graphic kept past its time, or an approved graphic left without its print file. The Catalogue check lists the parts that need fixing, an order\'s notes say how its print file went, and WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' );
-		$actions = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-status&tab=action-scheduler&status=failed' ) ), esc_html__( 'See the failed jobs', 'creative-skateboard-builder' ) )
+		$actions = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( FailedJobs::ADDRESS ) ), esc_html__( 'See the failed jobs', 'creative-skateboard-builder' ) )
 			. ' | ' . CheckLink::html();
 		return HealthResult::of( SiteHealth::TEST_JOBS, $verdict['status'], $label, $says, $actions );
 	}

@@ -57,8 +57,6 @@ interface Kits extends KitOffers {
 	 */
 	public function ids(): array;
 
-
-
 	/**
 	 * Forget what is kept of these products and variations, or of every one when none is named.
 	 *

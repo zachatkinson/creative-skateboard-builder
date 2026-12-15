@@ -122,7 +122,6 @@ final class ImportScreen {
 		KitAssets::enqueue( 'import', CBUILD_PATH, CBUILD_URL );
 	}
 
-
 	/**
 	 * The sheet, when the export's form was sent.
 	 *

@@ -139,6 +139,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2369 · An order's board places its layers by the builder's own rule · 2026-12-08](#d-2369--an-orders-board-places-its-layers-by-the-builders-own-rule--2026-12-08)
 - [D-3520 · The graphics no order holds are named once, UnorderedGraphics::QUERY, for the plugin and the lane reset · 2026-12-14](#d-3520--the-graphics-no-order-holds-are-named-once-unorderedgraphicsquery-for-the-plugin-and-the-lane-reset--2026-12-14)
 - [D-3521 · The additions to services an earlier release built are listed by area · 2026-12-14](#d-3521--the-additions-to-services-an-earlier-release-built-are-listed-by-area--2026-12-14)
+- [D-3560 · A day's seconds are written once in all of src, Day::SECONDS · 2026-12-14](#d-3560--a-days-seconds-are-written-once-in-all-of-src-dayseconds--2026-12-14)
+- [D-3561 · The failed jobs' list is addressed from one place, Support\FailedJobs::ADDRESS · 2026-12-14](#d-3561--the-failed-jobs-list-is-addressed-from-one-place-supportfailedjobsaddress--2026-12-14)
+- [D-3562 · Site Health lists the shop's terms by the Settings tab's own labels and choices · 2026-12-14](#d-3562--site-health-lists-the-shops-terms-by-the-settings-tabs-own-labels-and-choices--2026-12-14)
+- [D-3563 · The shop's terms' fields are named once, Service\SettingsFields · 2026-12-14](#d-3563--the-shops-terms-fields-are-named-once-servicesettingsfields--2026-12-14)
+- [D-3564 · The Build tab's link script writes the IDs' prefix once, held to Cards::IDS · 2026-12-14](#d-3564--the-build-tabs-link-script-writes-the-ids-prefix-once-held-to-cardsids--2026-12-14)
+- [D-3570 · No two blank lines in a row in src or templates, held by a unit test, not a sniff · 2026-12-14](#d-3570--no-two-blank-lines-in-a-row-in-src-or-templates-held-by-a-unit-test-not-a-sniff--2026-12-14)
+- [D-3571 · A posted text field is read through Support\Posted::text() alone · 2026-12-14](#d-3571--a-posted-text-field-is-read-through-supportpostedtext-alone--2026-12-14)
 
 ### Fit rules and pricing in the domain
 
@@ -304,6 +311,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2335 · A kit document's keys are named once for its reader and its writer, and an enum's choices are read from its cases · 2026-12-08](#d-2335--a-kit-documents-keys-are-named-once-for-its-reader-and-its-writer-and-an-enums-choices-are-read-from-its-cases--2026-12-08)
 - [D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08](#d-2390--a-refused-settings-documents-notice-names-every-card-and-field-it-holds--2026-12-08)
 - [D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08](#d-2396--the-settings-tabs-docblocks-count-its-five-cards--2026-12-08)
+- [D-3566 · The Build tab names its terms and products through one reader · 2026-12-14](#d-3566--the-build-tab-names-its-terms-and-products-through-one-reader--2026-12-14)
 
 ### The state route and the public API
 
@@ -797,6 +805,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3545 · The graphic editor says the server's sentences as the server put them together · 2026-12-14](#d-3545--the-graphic-editor-says-the-servers-sentences-as-the-server-put-them-together--2026-12-14)
 - [D-3552 · The editor says what Smaller does for a graphic too low to print · 2026-12-14](#d-3552--the-editor-says-what-smaller-does-for-a-graphic-too-low-to-print--2026-12-14)
 - [D-3553 · A graphic the routes can't find says to upload it again · 2026-12-14](#d-3553--a-graphic-the-routes-cant-find-says-to-upload-it-again--2026-12-14)
+- [D-3565 · A sentence the admin, the CLI or Site Health says in two places is written once · 2026-12-14](#d-3565--a-sentence-the-admin-the-cli-or-site-health-says-in-two-places-is-written-once--2026-12-14)
+- [D-3569 · A plural of the admin takes its count through number_format_i18n() · 2026-12-14](#d-3569--a-plural-of-the-admin-takes-its-count-through-number_format_i18n--2026-12-14)
 
 ### Performance
 
@@ -870,6 +880,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3541 · The early scroll listener comes off once every builder on the page is ready · 2026-12-14](#d-3541--the-early-scroll-listener-comes-off-once-every-builder-on-the-page-is-ready--2026-12-14)
 - [D-3555 · An order's emails make the graphic's copy once a request · 2026-12-14](#d-3555--an-orders-emails-make-the-graphics-copy-once-a-request--2026-12-14)
 - [D-3556 · The editor's plain form logs a failure and sends the shopper back told to try again · 2026-12-14](#d-3556--the-editors-plain-form-logs-a-failure-and-sends-the-shopper-back-told-to-try-again--2026-12-14)
+- [D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14](#d-3567--the-shops-defaults-read-every-kit-together-on-the-settings-page-and-when-they-are-saved--2026-12-14)
 
 ### Compatibility, upgrades and uninstall
 
@@ -944,6 +955,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2427 · The words on the stage's and the bar's ground take the accent's guard · 2026-12-08](#d-2427--the-words-on-the-stages-and-the-bars-ground-take-the-accents-guard--2026-12-08)
 - [D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08](#d-2428--the-graphics-file-field-reads-on-a-classic-dark-theme-and-a-refusal-leaves-the-focused-button-clear--2026-12-08)
 - [D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08](#d-2429--the-primary-button-works-its-accent-out-from-its-own-words-a-themes-accent-comes-first-and-axes-equal-ratio-fails-a-test--2026-12-08)
+- [D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14](#d-3568--an-api-kept-for-the-previous-releases-calls-names-that-release-and-a-test-holds-it-to-the-pin--2026-12-14)
 
 ### Tooling, CI and tests
 
@@ -29383,6 +29395,126 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Nothing is guessed: the mark's description says it, "A refund you record yourself marks it only when it refunds the deck's line.", so staff record the deck's refund on its line, as WooCommerce's Refund screen offers. Also, D-3252's Status for a 1.10.0 refusal refunded at the time (the audit's G-5) gets the test it lacked: the mark is offered, the press records no second refund (`LineRefund::make()` finds nothing left), and the mark keeps the day.
 
 **Tests.** `GraphicReviewTest::test_the_mark_asks_staff_to_confirm_they_have_paid_the_shopper_back` holds the description. Red on the code before the fix: "Failed asserting that '…' contains 'A refund you record yourself marks it only when it refunds the deck's line.'" (GraphicReviewTest.php). `test_a_1_10_0_refusal_by_hand_refunded_then_is_marked_without_a_second_refund` passes on today's code, being the promised path untested; its break, `LineRefund::make()`'s nothing-left guard taken out, records a second refund: "actual size 2 matches expected size 1" (GraphicReviewTest.php:391).
+
+**Status:** Accepted.
+
+### D-3560 · A day's seconds are written once in all of src, Day::SECONDS · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-9, a should-fix by D-1085. D-3323 gave a day's seconds one home in the domain, `Domain\Time\Day::SECONDS`, and `DayTest` held the domain to it, but five classes outside it wrote 86400 again: `ComposedPictures::DAY`, `PictureFolder`'s `TOUCHED`, `PhotoReading`'s `KEEP` (30 days), `GraphicJobs::EVERY` and `PartsUpkeep::UNREAD`.
+
+**Decision.** `ComposedPictures`, `PictureFolder` and `PhotoReading` read `Day::SECONDS`; the public constants keep their names and values (D-1351). `Day` and not WordPress's `DAY_IN_SECONDS`, as one home is the point. `GraphicJobs` and `PartsUpkeep` keep 86400: uninstall.php loads them by path below the PHP floor, without the autoloader, and `Day`'s constant is typed, which PHP 7.4 can't parse (gate 39, D-2002), so reading it there would break deleting the plugin on such a host. The test holds both to `Day::SECONDS` and to uninstall.php's list, so the exception goes once they leave it. A new unit test, `DaySecondsTest`, holds all of `src/` through `SourceCode::matching()`; `DayTest`, the domain's own, is lane S's for D-1 and is left as it is.
+
+**Tests.** `DaySecondsTest::test_a_day_s_seconds_are_written_in_day_alone_but_below_the_floor`. Red before: `Adapter/PhotoReading.php`, `Adapter/PictureFolder.php` and `Service/ComposedPictures.php` listed beside the expected three (DaySecondsTest.php:28). Break: `ComposedPictures::DAY` given 86400 again lists it at the same line. It reads code, not comments, and matches 86400 as a whole number; a day written as `24 * 60 * 60` would pass it.
+
+**Status:** Accepted.
+
+### D-3561 · The failed jobs' list is addressed from one place, Support\FailedJobs::ADDRESS · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-10, a should-fix by D-1085. Site Health's jobs test (`Health\JobsVerdict`, "See the failed jobs") and the Catalogue check's "Background work" row (`Admin\Check\FindingPlace::FAILED_JOBS`) each wrote Action Scheduler's failed list's address, `admin.php?page=wc-status&tab=action-scheduler&status=failed`.
+
+**Decision.** `Support\FailedJobs::ADDRESS` is its one home, and both read it. A class of its own in `Support`, which both layers may read, rather than `FindingPlace`'s constant made public: Site Health would then reach into the Catalogue check's place-finder for an address that is neither's, and the previous release ships `FindingPlace` (D-1351). `FindingPlace`'s private constant is gone.
+
+**Tests.** `FailedJobsTest::test_the_failed_jobs_address_is_written_once`. Red before: `Admin/Check/FindingPlace.php` and `Health/JobsVerdict.php` where `Support/FailedJobs.php` was expected (FailedJobsTest.php:22). Break: the literal written back into `JobsVerdict` lists it beside `FailedJobs.php` at the same line. `FindingPlaceTest`, `FindingRowsTest` and the integration `SiteHealthTest` and `CheckFindingsTest` still hold each link's address. The sweep reads `src/`'s code, not its comments or templates.
+
+**Status:** Accepted.
+
+### D-3562 · Site Health lists the shop's terms by the Settings tab's own labels and choices · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-2, a should-fix by D-1085 (ALL-F-6's rest, which D-3418 fixed for the graphics alone). `SiteInfo::settingsInfo()` wrote again five labels `Admin\Settings\Terms` holds (Build discount, the fixed product discount coupon, Recommended order, Requests a minute, Trusted proxy header), `TabForm`'s "Which source wins", and `Choices::coupons()`' two choices. A label changed on the tab would stay old on the Info tab, which support requests copy.
+
+**Decision.** `settingsInfo()` reads `Terms::described()`'s labels and `Choices::coupons()`, as `printInfo()` already reads the print terms'. "Which source wins" moves to a new `Admin\Settings\SourceOrderWords::label()`, which `TabForm` and Site Health both call: a new class, as the previous release ships `TabForm` (docs/STANDARDS.md: Members across an update). "A new kit starts with assembly chosen" stays: it is the Info tab's own sentence, written nowhere else.
+
+**Tests.** `SiteInfoLabelsTest::test_no_word_of_the_shop_s_terms_is_written_again_in_site_health` reads every translated string of `Terms`, `TabForm`, `SourceOrderWords` and `Choices` and refuses any written in `SiteInfo.php`. Red before: the eight strings above (SiteInfoLabelsTest.php:46). Break: "Recommended order" written back lists it at the same line. The integration `SiteHealthTest` still holds the coupons' value ("The kit alone") and each field. It holds words, not order or keys; and a label written with other words in Site Health passes.
+
+**Status:** Accepted.
+
+### D-3563 · The shop's terms' fields are named once, Service\SettingsFields · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-8, a should-fix by D-1085. The Settings tab sends five of the shop's terms under `discount`, `coupons`, `recommended`, `rate` and `header`, and each name was a literal in `SettingsEditor` (read and refused, twice each), `Terms`, `Settings\Cards`, `TabForm`, `SettingsPage` and Site Health, where the graphics' are `PrintSettings`' constants.
+
+**Decision.** `Service\SettingsFields` holds the five names, and every reader uses them. In the service layer, since `SettingsEditor` may read nothing of the admin's (deptrac), and a class of its own, as the previous release ships every reader (D-1351). The values are unchanged, so the forms, the kit's fields and Site Health's keys are as they were. The assembly terms (`default_on`, `fee`, `lead_time`, `returns_notice`) are `AssemblyFields`' already.
+
+**Tests.** `SettingsFieldsTest::test_each_term_s_field_is_named_once`. Red before: 26 literals across the six files (SettingsFieldsTest.php:42). Break: `TabForm`'s `$terms['rate']` written back lists `src/Admin/Settings/TabForm.php: rate` at the same line. It reads those six files' code; a seventh file writing a name is not swept, and `recommended` is left free elsewhere, where it is a part's flag, not this field.
+
+**Status:** Accepted.
+
+### D-3564 · The Build tab's link script writes the IDs' prefix once, held to Cards::IDS · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-4, a should-fix by D-1085. `assets/src/admin/build-link.ts` wrote the Build tab's panel (`BuildTab::PANEL`) and its IDs' prefix (`Cards::IDS`), and its pattern for an address wrote the prefix a second time; no test tied either to PHP.
+
+**Decision.** The pattern is built from the script's `IDS`, so the script writes the prefix once, and a unit test holds `PANEL` and `IDS` to the PHP constants, as `FindingPlaceTest` holds `part-kit.ts`' panel. TypeScript can't read PHP's constants, so the script keeps its own copy; a printed setting would cost a request's markup for two words that never change apart.
+
+**Tests.** `BuildLinkTest::test_the_script_names_the_panel_and_the_ids_once_as_the_server_does`. Red before: "the script writes the IDs' prefix once. Failed asserting that 2 is identical to 1." (BuildLinkTest.php:30). Break: the literal written back into the pattern gives the same red. `tests/js/build-tab.test.ts` and the address properties still pass on the built pattern. The test reads the script's code with its comments left out.
+
+**Status:** Accepted.
+
+### D-3565 · A sentence the admin, the CLI or Site Health says in two places is written once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-11, a should-fix by D-1085. A Build tab field's note (the page with no script) and its help (the admin kit) wrote the same sentence twice in one class: the assembly fee's and returns notice's (`AssemblyFields.php:61-62`, `:85-86`), the motion field's (`Layout.php:227`, `:241`), the width guide's last To field's (`WidthGuideCard.php:219`, `:243`) and the clearance's low limit's (`Rules.php:209`, `:271`). A sweep of the admin found "Type a whole number from %1$s to %2$s." in `ProblemWords` twice and in `PrintTermFields`, and lane Q's sweep four more written in two files: "The check found nothing to fix." and "The check found %s thing to fix." (`Cli\CheckCommand`, `templates/admin/check.php`), the parts with no layer image (`Health\CatalogueVerdict`, the same template), "%s part would change." (`Cli\SpecsCommand`, `templates/admin/import.php`) and "The size is too long. Use %s character or fewer." (`Admin\Sentences`, `SpecTables\ChartWords`).
+
+**Decision.** Each is written once and read where it is said: a local in `AssemblyFields::all()`, a private method in `Layout`, `WidthGuideCard` (as its `shownHelp()` already is) and `Rules`, and four new classes for the sentences two classes share, `Admin\Settings\WholeNumberWords`, `Admin\Check\CheckResultWords`, `Admin\Import\DryRunWords` and `Admin\SpecTables\SizeWords`: new classes, as the previous release ships every reader (docs/STANDARDS.md: Members across an update). The msgids and translator comments are unchanged, so no translation moves; a note now carries the help's "140 characters at most" comment, which it meets. The shopper's side is lane Q's sweep (`Front\SavedBuildActs`' "The build is back in My builds." was handed to it); once both land, one test covers everything.
+
+**Tests.** `SentencesOnceTest::test_the_admin_writes_each_sentence_once`: across `src/Admin`, `src/Health`, `src/Cli` and `templates/admin`, no sentence (a msgid ending in a full stop, singular for a plural) is passed to a translation call twice. Red before: the eleven above (SentencesOnceTest.php:43). Breaks: the width guide's note written back lists `WidthGuideCard.php`, and `CheckCommand`'s "nothing to fix" written back lists it beside `CheckResultWords.php`, each at the same line. It does not see words without a full stop, or one sentence written with other words.
+
+**Status:** Accepted.
+
+### D-3566 · The Build tab names its terms and products through one reader · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-7, a minor with its reason (VERIFIED.md: two APIs, one shared rule inside one class). `Admin\BuildTab\Cards::terms()` and `::products()` each kept the IDs that are whole and above 0, read them together where there were several, and named each, by its number where it is gone.
+
+**Decision.** A private `Cards::named()` holds the filter, the priming's threshold and the fallback; `terms()` and `products()` each pass how they prime (`_prime_term_caches()`, `_prime_post_caches()`) and how they name one. Their signatures and answers are unchanged.
+
+**Tests.** `CardsNamesTest::test_the_ids_are_filtered_once`. Red before: "Failed asserting that 2 is identical to 1." (CardsNamesTest.php:24), the filter written in both. The break is the code before the fix, which gives the same red. `BuildTabQueriesTest` (integration) still holds the query counts and names of both, gone IDs included. The test counts two expressions in one file; it does not prove the methods behave alike.
+
+**Status:** Accepted.
+
+### D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-16, a minor (performance). `Adapter\OptionShopDefaults::overriding()`, which the settings page asks on every view, and `::save()` read each kit's product and meta one kit at a time: about four queries a kit.
+
+**Decision.** Both take the kits from a private `kits()`, which primes the posts, their meta and their terms with `_prime_post_caches()` first. What is left grows by one query a kit: WooCommerce reads a product's meta through its own query in `WC_Data::read_meta_data()` (`includes/abstracts/abstract-wc-data.php`, `read_meta()` in `class-wc-data-store-wp.php:83`, read in lane 3's WooCommerce 11.3.1), and products are read only through the CRUD (CLAUDE.md), so it stays.
+
+**Tests.** `ShopDefaultsQueriesTest::test_the_kits_are_read_together_however_many_there_are` (integration): six kits that set their own features ask at most four more queries than two, listed and saved. Red before: "the kits that set their own, listed. Failed asserting that 32 is equal to 21 or is less than 21." (ShopDefaultsQueriesTest.php:60). The break is the code before the fix, which gives the same red. `ShopSwitchesTest` is green beside it. The save's kits write nothing; a kit that follows the defaults is written, which asks its own queries, and is not held here.
+
+**Status:** Accepted.
+
+### D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-3, a minor. `MigrationRegistry::keys()` is kept `@api` because "1.6.0 calls `keys()` by name, on a kit's slots", but the pinned previous release has been 1.10.0 since D-3180. `Container::set()` and `::has()`, `MigrationStore::state()` and `MigrationRepository::state()` gave the same stale release.
+
+**Decision.** Each was checked against v1.10.0's tree: it still calls `keys()` (on `Slots`), `set()` (on the shopper's session), `has()` (in `Admin\Form\Rows`) and `state()` (on its import) by name, which `tools/upgrade/calls.php` can't tell from these classes' methods, so `services.json` lists them and each stays. The five reasons now say 1.10.0. A unit test reads the previous release from `tools/upgrade-releases.sh`' list and refuses a reason that names another, so the pin's next move asks for each to be checked again.
+
+**Tests.** `ApiReasonsTest::test_each_reason_kept_for_the_previous_release_names_it`. Red before: the five reasons naming 1.6.0, "the previous release is 1.10.0" (ApiReasonsTest.php:36). The break is the comments as they were, the same red. It reads the version in the reason's own words; a reason worded otherwise is not seen, and it does not prove the call still exists.
+
+**Status:** Accepted.
+
+### D-3569 · A plural of the admin takes its count through number_format_i18n() · 2026-12-14
+
+**Context.** The 1.11.0 release audit's U-2, a minor, its detail corrected (VERIFIED.md): AUDIT.md asks numbers through `number_format_i18n()`, and the counts that matter are those a plural says, not the ordinals (Row %d) or a page's ID. The admin had seven plurals taking `%d`: the presets (`Presets.php:105`), the rules checked (`Rules.php:115`), the parts with no set size (`SaveNotices.php:58`), the 3D controls off (`ThreeCard.php:289`), the wheel guide's own styles (`WheelGuideCard.php:118`), the width guide's own rows (`WidthGuideCard.php:118`) and the fields to change (`Admin\Form\Mount.php:107`). Most are small today, but the parts and fields are not bounded, and one rule for all keeps the next plural from asking.
+
+**Decision.** Each takes `%s` and `number_format_i18n()`, its translator comment says `%s`, and the fr_CA catalogue's seven entries follow with their placeholders alone changed. A plural's `$n` is still the integer, so the form chosen is as before.
+
+**Tests.** `CountsGroupedTest::test_no_plural_of_the_admin_takes_its_count_as_a_bare_integer`: in `src/Admin`, `src/Health`, `src/Cli` and `templates/admin`, no `_n()` singular holds `%d` or `%N$d`. Red before: the seven above (CountsGroupedTest.php:34). The break is the code before the fix, the same red. It reads the singular as written on `_n(`'s line or the next; a count given outside a plural is not seen, and the shopper's side is lane Q's.
+
+**Status:** Accepted.
+
+### D-3570 · No two blank lines in a row in src or templates, held by a unit test, not a sniff · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-17, a minor: 28 places in `src/` and `templates/` held two blank lines in a row (between methods, after a class's opening line, before its end), which `composer lint` passed. The finding suggests `Squiz.WhiteSpace.SuperfluousWhitespace` with `ignoreBlankLines` off, or slevomat's blank-line sniffs.
+
+**Decision.** The 28 are one blank line each, lane Q's three (`Front\PageHooks`, `Cart\LinePicture`, `Front\StateAnswer\ShelfAnswer`) among them, made by lane R ahead of lane Q's landing at the lead's word (lane Q merges this). The rule is a unit test, `BlankLinesTest`, beside `TrailingSpaceTest`, rather than a sniff: the Squiz sniff checks blank lines inside a function alone, and run over `src/` and `templates/` it reported none of the 28; slevomat's `MethodSpacing`, `ClassMemberSpacing`, `UseSpacing` and `EmptyLinesAroundClassBraces` together reported 95 changes of style beyond blank lines, across every lane's files, which is a restyle for its own decision, not this minor's fix.
+
+**Tests.** `BlankLinesTest::test_no_file_holds_two_blank_lines_in_a_row`. Red before: the 28 (BlankLinesTest.php:32). The break is the files before the fix, the same red. It reads every PHP file of `src/` and `templates/`, a line of spaces or tabs counted as blank, the file's last line left out; the tests and tools are not swept.
+
+**Status:** Accepted.
+
+### D-3571 · A posted text field is read through Support\Posted::text() alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-6, a should-fix by D-1085, its lines corrected (VERIFIED.md). `Front\SavedBuildForms::posted()` and `Front\GraphicFormAnswer::posted()` were the same method, and `Order\GraphicReviewActions` (the nonce), `Health\NameKeyAction` (the nonce), `Admin\SpecTables\ChartActions` (a chart's name) and `SavedBuildForms`' UUID wrote the line inline: set, a string, unslashed, cleaned, or empty.
+
+**Decision.** `Support\Posted::text()` is the one reader, a class of its own in `Support`, which every reader's layer may reach (D-1351 for the previous release's classes). Each caller still checks its form's nonce, or reads the nonce through it, so the reader's `phpcs:ignore` of `NonceVerification.Missing` says so; Plugin Check reads the same inline reason. The three files lane Q owns were changed by lane R ahead of lane Q's landing, at the lead's word; lane Q merges this. Their two private `posted()` methods are gone, their callers ask `Posted::text()`.
+
+**Tests.** `PostedTest::test_a_posted_text_field_is_read_in_one_place`: only `Support/Posted.php` holds `sanitize_text_field( wp_unslash( $_POST[`. Red before: the five files beside it (PostedTest.php:23). Break: `NameKeyAction`'s nonce read written back lists it at the same line. The integration suites still post each form (saved builds, the graphic's answer, the review's actions, the name key, the charts). A posted read written another way (`$_REQUEST`, `absint`) is not swept.
 
 **Status:** Accepted.
 

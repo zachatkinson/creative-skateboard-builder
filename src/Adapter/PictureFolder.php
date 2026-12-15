@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,7 +29,7 @@ final class PictureFolder {
 	/**
 	 * How long a shown picture goes untouched: its file's time is a day's measure of when it was last used.
 	 */
-	private const int TOUCHED = 86400;
+	private const int TOUCHED = Day::SECONDS;
 
 	/**
 	 * The files a prune deletes, in order, and what the rest hold: first each last used before the moment, then the

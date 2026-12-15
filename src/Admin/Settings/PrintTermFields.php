@@ -226,8 +226,7 @@ final class PrintTermFields {
 	public static function problem( string $code ): ?string {
 		foreach ( PrintSettings::WHOLE as $key => [ $least, $most ] ) {
 			if ( $key . PrintSettings::INVALID === $code ) {
-				/* translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000. */
-				return sprintf( __( 'Type a whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( $least ), number_format_i18n( $most ) );
+				return WholeNumberWords::problem( $least, $most );
 			}
 		}
 		foreach ( array_keys( PrintSettings::CHOICES ) as $key ) {

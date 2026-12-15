@@ -100,7 +100,6 @@ final class LinePicture {
 		return array( CartPicture::image( $image, $full[0], $small[0], (string) wp_get_attachment_image_srcset( $image, 'full' ), (string) wp_get_attachment_image_sizes( $image, 'full' ), get_the_title( $image ), $picture['name'] ) );
 	}
 
-
 	/**
 	 * A kit's line's picture: the composed picture's address, or null while it is not made, with the deck whose photo
 	 * stands in until then, or null where it may not (D-309), and the kit's name for the alt text. Null for a line that
