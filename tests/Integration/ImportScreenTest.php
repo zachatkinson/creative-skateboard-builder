@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\AdminPosts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
 /**
@@ -37,6 +38,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  * into the site.
  */
 final class ImportScreenTest extends IntegrationTestCase {
+
+	use AdminPosts;
 
 	private const FIELDS = array( 'cbuild_action', 'cbuild_token', 'cbuild_key', '_wpnonce' );
 
@@ -76,15 +79,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	 * @param bool                  $nonce  Whether the form's nonce is sent.
 	 */
 	private static function post( array $fields, bool $nonce = true ): void {
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
-		foreach ( wp_slash( $fields ) as $name => $value ) {
-			$_POST[ $name ] = $value;
-		}
-		if ( $nonce ) {
-			$_REQUEST['_wpnonce'] = wp_create_nonce( ImportScreen::NONCE );
-		}
+		self::posted( self::FIELDS, $fields, $nonce ? ImportScreen::NONCE : '' );
 	}
 
 	/**

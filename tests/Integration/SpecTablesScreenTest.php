@@ -15,9 +15,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
-use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SpecTablesScreens;
 
 /**
  * Spec, Admin, WooCommerce > Builder: the makers' charts, a row per size. Audit, Security: a state change needs the
@@ -26,21 +26,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  */
 final class SpecTablesScreenTest extends IntegrationTestCase {
 
-	private const FIELDS = array( 'cbuild_action', 'cbuild_table', 'cbuild_name', 'cbuild_rows', '_wpnonce' );
-
-	public function tear_down(): void {
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
-		unset( $_GET['table'], $_GET['delete'], $_GET['notice'] );
-		delete_option( 'woocommerce_price_decimal_sep' );
-		delete_option( Options::REINDEX );
-		parent::tear_down();
-	}
-
-	private function screen(): SpecTablesScreen {
-		return ( new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) ) )->withNames( $this->service( \CreativeBranding\SkateboardBuilder\Port\ChartNames::class ) );
-	}
+	use SpecTablesScreens;
 
 	/**
 	 * A chart with one size.
@@ -66,43 +52,6 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 				)
 			)
 		);
-	}
-
-	/**
-	 * Send a form, slashed as PHP's superglobals are in WordPress.
-	 *
-	 * @param array<string, mixed> $fields The form's fields.
-	 * @param bool                 $nonce  Whether the form's nonce is sent.
-	 * @return array{0: SpecTablesScreen, 1: string|null} The screen, and where it leads.
-	 */
-	private function send( array $fields, bool $nonce = true ): array {
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
-		foreach ( wp_slash( $fields ) as $name => $value ) {
-			$_POST[ $name ] = $value;
-		}
-		if ( $nonce ) {
-			$_REQUEST['_wpnonce'] = wp_create_nonce( SpecTablesScreen::NONCE );
-		}
-		$screen = $this->screen();
-		return array( $screen, $screen->handle() );
-	}
-
-	/**
-	 * What the page draws.
-	 *
-	 * @param SpecTablesScreen          $screen The screen.
-	 * @param array<string, int|string> $query  The address's arguments.
-	 */
-	private static function drawn( SpecTablesScreen $screen, array $query = array() ): string {
-		unset( $_GET['table'], $_GET['delete'], $_GET['notice'] );
-		foreach ( $query as $name => $value ) {
-			$_GET[ $name ] = (string) $value;
-		}
-		ob_start();
-		$screen->render();
-		return (string) ob_get_clean();
 	}
 
 	/**
@@ -452,9 +401,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 			self::assertCount( 1, $this->service( SpecTables::class )->all() );
 		}
 
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
+		self::posted( self::$sentFields, array(), '' );
 		self::assertNull( $this->screen()->handle(), 'a page that was only opened does nothing' );
 		self::assertNull( $this->send( array( 'cbuild_action' => 'rename' ) )[1], 'an action the page does not know does nothing' );
 		self::assertNull( $this->send( array( 'cbuild_action' => array( 'save' ) ) )[1] );

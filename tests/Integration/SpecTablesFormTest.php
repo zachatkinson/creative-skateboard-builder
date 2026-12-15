@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\WcLogSpy;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SpecTablesScreens;
 
 /**
  * M15's spec tables screen (#156, D-641; docs/research/admin-ux-2026.md, "6. The spec tables"): the list of charts as a
@@ -26,21 +27,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  */
 final class SpecTablesFormTest extends IntegrationTestCase {
 
-	private const FIELDS = array( 'cbuild_action', 'cbuild_table', 'cbuild_name', 'cbuild_rows', '_wpnonce' );
-
-	public function tear_down(): void {
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
-		unset( $_GET['table'], $_GET['delete'], $_GET['notice'] );
-		delete_option( 'woocommerce_price_decimal_sep' );
-		delete_option( Options::REINDEX );
-		parent::tear_down();
-	}
-
-	private function screen(): SpecTablesScreen {
-		return ( new SpecTablesScreen( $this->service( SpecTables::class ), $this->service( SpecTableEditor::class ) ) )->withNames( $this->service( ChartNames::class ) );
-	}
+	use SpecTablesScreens;
 
 	/**
 	 * A chart.
@@ -99,40 +86,6 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 			$parts[] = $part->save();
 		}
 		return $parts;
-	}
-
-	/**
-	 * Send a form, slashed as PHP's superglobals are in WordPress, with its nonce.
-	 *
-	 * @param array<string, mixed> $fields The form's fields.
-	 * @return array{0: SpecTablesScreen, 1: string|null} The screen, and where it leads.
-	 */
-	private function send( array $fields ): array {
-		foreach ( self::FIELDS as $field ) {
-			unset( $_POST[ $field ], $_REQUEST[ $field ] );
-		}
-		foreach ( wp_slash( $fields ) as $name => $value ) {
-			$_POST[ $name ] = $value;
-		}
-		$_REQUEST['_wpnonce'] = wp_create_nonce( SpecTablesScreen::NONCE );
-		$screen               = $this->screen();
-		return array( $screen, $screen->handle() );
-	}
-
-	/**
-	 * What the page draws.
-	 *
-	 * @param SpecTablesScreen          $screen The screen.
-	 * @param array<string, int|string> $query  The address's arguments.
-	 */
-	private static function drawn( SpecTablesScreen $screen, array $query = array() ): string {
-		unset( $_GET['table'], $_GET['delete'], $_GET['notice'] );
-		foreach ( $query as $name => $value ) {
-			$_GET[ $name ] = (string) $value;
-		}
-		ob_start();
-		$screen->render();
-		return (string) ob_get_clean();
 	}
 
 	/**
