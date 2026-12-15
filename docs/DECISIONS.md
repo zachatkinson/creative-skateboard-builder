@@ -711,6 +711,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3559 · Mark as paid back says which refund marks the deck · 2026-12-14](#d-3559--mark-as-paid-back-says-which-refund-marks-the-deck--2026-12-14)
 - [D-3620 · The review's decisions are each named once, beside ReviewForms::PAID_BACK · 2026-12-15](#d-3620--the-reviews-decisions-are-each-named-once-beside-reviewformspaid_back--2026-12-15)
 - [D-3624 · The review box's fallback for the previous release's view asks with the line's soft band · 2026-12-15](#d-3624--the-review-boxs-fallback-for-the-previous-releases-view-asks-with-the-lines-soft-band--2026-12-15)
+- [D-3642 · The cart script's picks, assembly, replace and step names are held to the server's too · 2026-12-15](#d-3642--the-cart-scripts-picks-assembly-replace-and-step-names-are-held-to-the-servers-too--2026-12-15)
 
 ### Saved builds and privacy
 
@@ -29940,6 +29941,16 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** `Admin\BuildTab\ChosenNames` holds `terms()`, `products()` and the one rule over the IDs they share (D-3566), and the tab's classes that show a name ask it: `Slots` (five calls), `Presets`, `Refusals` and `Save`. `Cards` keeps `terms()` and `products()` as `@api` delegates to it, because 1.10.0's `Slots`, `Presets`, `Refusals` and `Save` call them across an update (D-208, D-1610; `PreviousReachesTest` reads that from `reaches.json`); they go when no release a shop updates from reaches them. `NamedTerms` and `NamedProducts` say whose names they read ahead. The queries are unchanged: `BuildTabQueriesTest` still holds the tab's counts.
 
 **Tests.** `CardsNamesTest`: the rule over the IDs is written once, in `ChosenNames`; `Cards.php` holds no `get_term(`, `wc_get_product(`, `Primed::`, `WP_Term`, `WC_Product` or `wp_strip_all_tags(`; and no class of `src/` that means the Build tab's `Cards` (in its folder, or by a `use` line, aliased or not) calls its `terms()` or `products()`, while `Cards`' two delegates call `ChosenNames`. Red before: `test_cards_reads_nothing_from_wordpress_or_woocommerce` at CardsNamesTest.php:38 (the code "does not contain "get_term(""), and `test_the_tabs_classes_ask_the_reader_and_not_cards` at :54 listing `Presets.php`, `Refusals.php`, `Save.php` and `Slots.php`. Break: one of `Slots`' calls put back on `Cards::terms()`, and the test failed at :54 naming `Slots.php`. The integration suite's Build tab tests, `BuildTabQueriesTest` among them, pass on lane 2. It does not judge whether `Cards`' remaining helpers are one job; the auditor's sentence test does.
+
+**Status:** Accepted.
+
+### D-3642 · The cart script's picks, assembly, replace and step names are held to the server's too · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-3, a minor: D-3543 tied `cart.ts`'s `SAID` to the server's names, and four more names the script writes are the server's too, tied only by the browser runs: `cbuild[picks][<key>]`, `cbuild[assembly]` and `cbuild[replace]` in `cart.ts`'s add, read by `Service\BuildCheck`, `Cart\PostedBuild` and `Cart\GraphicCartAnswer` and written by `Front\BuilderView\ReviewView`, each as its own literal; and `cbuild[step]` in `nav.ts` and `card-actions.ts`, which `Front\BuildLink` reads and writes.
+
+**Decision.** The add's three names are constants of a new class, `Service\BuildRequestKeys` (`PICKS`, `ASSEMBLY`, `REPLACE`), and the review's form writes them and `BuildCheck`, `PostedBuild` and `GraphicCartAnswer` read them through it. A new class, not constants on `BuildCheck` or `BuildLink`: both shipped in 1.10.0, and a release adds no constant to a class the previous release shipped (D-1351, `PreviousMembersTest`, `PreviousReachesTest`). The step stays `BuildLink`'s `$query['step']`, which the public API's snapshot reads as a link parameter (`link_params`), so `api:check` already refuses a change on the PHP side. `ConfirmationNamesTest` reads each name from the script's source and holds it to its PHP home: `PICK`'s field and the two names `body()` compares under `CartHooks::REQUEST`, and the step each of the two modules sends, to the name `BuildLink` writes and the snapshot lists.
+
+**Tests.** `ConfirmationNamesTest::test_the_adds_picks_assembly_and_replace_are_the_servers_names` and `::test_the_step_the_shelf_and_the_cards_ask_for_is_the_links_name`. Red before: the add's test failed at ConfirmationNamesTest.php:44, `Error: Class "CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys" not found` (the names had no PHP home to hold them to). Break: `nav.ts` sent `cbuild[steps]`, and the step's test failed at :57, "'step'" expected and "'steps'" found. The integration suite passes on lane 2. It reads the names where the script writes them today, in those shapes; a name built another way in the script is the browser runs' to catch.
 
 **Status:** Accepted.
 

@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Cart;
 
 use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
@@ -19,6 +21,13 @@ use PHPUnit\Framework\TestCase;
  * The 1.11.0 release audit's D-5 (D-3543): `cart.ts`'s `SAID` pattern names the proof, the rights and the soft print's
  * confirmations, which the Store API's add reads under `cbuild` by `GraphicLineKeys` and `GraphicSoftKey`. A name
  * changed on one side would drop the shopper's tick, and the build would be refused as unconfirmed.
+ *
+ * The 1.11.0 audit's NF-3 (D-3642): the script writes four more names the server holds, the add's picks, assembly and
+ * the build it replaces (`BuildRequestKeys::PICKS`, `ASSEMBLY`, `REPLACE` under `CartHooks::REQUEST`), and the step a
+ * shelf's or a card's form asks for, which `BuildLink` writes as `$query['step']` under `BuildLink::PARAM` and the
+ * public API's snapshot lists among the link's parameters (a constant on BuildLink, a class 1.10.0 shipped, would be a
+ * member the previous release lacks, D-1351). Each is read from the script's source and held to its PHP home, so a
+ * name changed on one side fails here before a browser run does.
  */
 final class ConfirmationNamesTest extends TestCase {
 
@@ -27,5 +36,25 @@ final class ConfirmationNamesTest extends TestCase {
 		self::assertSame( 1, $found, 'cart.ts holds its SAID pattern' );
 		self::assertSame( CartHooks::REQUEST, $said[1] );
 		self::assertSame( array( GraphicLineKeys::PROOF, GraphicLineKeys::RIGHTS, GraphicSoftKey::SOFT ), explode( '|', $said[2] ) );
+	}
+
+	public function test_the_adds_picks_assembly_and_replace_are_the_servers_names(): void {
+		$cart = SourceCode::code( 'assets/src/builder/cart.ts' );
+		self::assertSame( 1, preg_match( '/const PICK = \/\^(\w+)\\\\\[(\w+)\\\\\]\\\\\[/', $cart, $pick ), 'cart.ts holds its PICK pattern' );
+		self::assertSame( array( CartHooks::REQUEST, BuildRequestKeys::PICKS ), array( $pick[1], $pick[2] ) );
+		foreach ( array( BuildRequestKeys::ASSEMBLY, BuildRequestKeys::REPLACE ) as $key ) {
+			self::assertStringContainsString( "'" . CartHooks::REQUEST . '[' . $key . "]' === name", $cart );
+		}
+		self::assertSame( 2, preg_match_all( "/'cbuild\\[(\\w+)\\]' === name/", $cart ), 'no other name under cbuild is compared' );
+	}
+
+	public function test_the_step_the_shelf_and_the_cards_ask_for_is_the_links_name(): void {
+		self::assertSame( 1, preg_match( "/\\\$query\\['(\\w+)'\\] = \\\$this->step;/", SourceCode::code( 'src/Front/BuildLink.php' ), $written ), 'BuildLink writes the step' );
+		$snapshot = (array) json_decode( (string) file_get_contents( SourceCode::path( 'tests/Fixtures/api-surface.json' ) ), true );
+		self::assertContains( BuildLink::PARAM . '[' . $written[1] . ']', (array) ( $snapshot['link_params'] ?? array() ), 'the public API holds the name' );
+		foreach ( array( 'assets/src/builder/nav.ts', 'assets/src/builder/card-actions.ts' ) as $module ) {
+			self::assertSame( 1, preg_match_all( "/\\[ '(\\w+)\\[(\\w+)\\]', state\\.view\\.step\\.slot \\]/", SourceCode::code( $module ), $step, PREG_SET_ORDER ), $module );
+			self::assertSame( array( BuildLink::PARAM, $written[1] ), array( $step[0][1], $step[0][2] ), $module );
+		}
 	}
 }
