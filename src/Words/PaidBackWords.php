@@ -63,12 +63,17 @@ final class PaidBackWords {
 	}
 
 	/**
-	 * The notice once it is marked.
+	 * The notice once it is marked: that WooCommerce emails the shopper the refund, where the shop sends that email, as
+	 * the box's other notices say theirs (the 1.11.0 release audit's A-13, D-3557).
 	 *
 	 * @since 1.11.0
+	 *
+	 * @param bool $emailed Whether WooCommerce's refunded order email is on.
 	 */
-	public static function done(): string {
-		return __( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce.', 'creative-skateboard-builder' );
+	public static function done( bool $emailed ): string {
+		return $emailed
+			? __( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce, and the shopper is emailed.', 'creative-skateboard-builder' )
+			: __( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce.', 'creative-skateboard-builder' );
 	}
 
 	/**

@@ -690,6 +690,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3550 · A line's mark as paid back is read in one place, and asked once a line · 2026-12-14](#d-3550--a-lines-mark-as-paid-back-is-read-in-one-place-and-asked-once-a-line--2026-12-14)
 - [D-3551 · A paid-back note where WooCommerce said nothing has no empty "It said:" · 2026-12-14](#d-3551--a-paid-back-note-where-woocommerce-said-nothing-has-no-empty-it-said--2026-12-14)
 - [D-3554 · The review box's view says a soft graphic was confirmed · 2026-12-14](#d-3554--the-review-boxs-view-says-a-soft-graphic-was-confirmed--2026-12-14)
+- [D-3557 · Mark as paid back's notice says the shopper is emailed where the refund email is on · 2026-12-14](#d-3557--mark-as-paid-backs-notice-says-the-shopper-is-emailed-where-the-refund-email-is-on--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -29337,5 +29338,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `GraphicFormAnswer::taken()` catches a `Throwable` from the work after the nonce, origin and rate limit are checked, logs it as the routes do (`RouteGuard::failed()`, hourly by class, mark `graphic_form_`), and sends the shopper back to the editor with `GraphicFormAnswer::UNAVAILABLE`, which the editor says in the routes' words, "The builder could not answer just now. Try again in a moment." `GraphicForm`'s constructor takes the logger last and optional, so the previous release's container builds it as before (D-1450).
 
 **Tests.** `GraphicPlainFormTest::test_a_plain_upload_that_fails_is_logged_and_comes_back_saying_try_again`: a `wp_insert_post_data` filter that throws; the form sends the shopper back with the code, one log entry names the class, and the editor says the words. Red on the code before the fix: "RuntimeException: The database went away." (GraphicPlainFormTest.php:136, through `answer()`). The break, the catch taken out, fails the same.
+
+**Status:** Accepted.
+
+### D-3557 · Mark as paid back's notice says the shopper is emailed where the refund email is on · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-13: once staff mark a refusal paid back, WooCommerce records the deck's refund and, where the shop sends it, emails the shopper its refunded order email (D-3252, D-3290). The box's notice, "Marked as paid back. The deck's refund is recorded in WooCommerce.", never said so, where each other notice of the box says the shopper is emailed only where that email is on (A4's audit, F10, D-2695).
+
+**Decision.** `PaidBackWords::done()` takes whether WooCommerce's refunded order email (`WC_Email_Customer_Refunded_Order`) is on, and says "…, and the shopper is emailed." where it is. The box asks it as it asks its own emails (`GraphicReviewBox::emailed()`).
+
+**Tests.** `GraphicReviewTest::test_marking_a_refusal_paid_back_records_its_refund_then_and_the_box_says_when`, where the refund email went: the notice says the shopper is emailed. Red on the code before the fix: "Failed asserting that '…' contains 'Marked as paid back. The deck's refund is recorded in WooCommerce, and the shopper is emailed.'" (GraphicReviewTest.php:294). `test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent` holds the notice without it once the email is off, and `PaidBackWordsTest` both sentences. The break, the old notice put back, fails the first.
 
 **Status:** Accepted.

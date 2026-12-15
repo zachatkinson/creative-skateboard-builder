@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Email;
+use WC_Email_Customer_Refunded_Order;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -167,7 +168,7 @@ final class GraphicReviewBox {
 			'refuse_by_hand' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused.', 'creative-skateboard-builder' ),
 			'refuse_unpaid'  => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : ReviewWords::state( ReviewState::Refused, false ),
 			'again'          => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
-			ReviewForms::PAID_BACK => PaidBackWords::done(),
+			ReviewForms::PAID_BACK => PaidBackWords::done( self::emailed( WC_Email_Customer_Refunded_Order::class ) ),
 			default          => match ( true ) {
 				$refusal instanceof ReviewRefusal  => ReviewWords::refused( $refusal ),
 				$refusal instanceof PayBackRefusal => PaidBackWords::refused( $refusal ),

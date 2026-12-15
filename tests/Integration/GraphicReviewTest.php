@@ -290,7 +290,8 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'Pay the shopper back yourself', $box );
 		self::assertStringNotContainsString( 'value="paid_back"', $box, 'marked once' );
 		self::assertStringNotContainsString( '-paid_back"', $this->forms() );
-		self::assertStringContainsString( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce.', $this->said( 'paid_back' ) );
+		// The 1.11.0 release audit's A-13 (D-3557): WooCommerce's refund email went, above, and the notice says so.
+		self::assertStringContainsString( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce, and the shopper is emailed.', $this->said( 'paid_back' ) );
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_payback_paid', $this->sent( 'paid_back' ) );
 		self::assertCount( 1, wc_get_order( $this->order->get_id() )?->get_refunds() ?? array(), 'a second press records nothing' );
 		self::assertStringContainsString( 'This deck was marked as paid back already. Reload the order to see when.', $this->said( 'cbuild_graphic_payback_paid' ) );
@@ -820,6 +821,10 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Refused. The deck is refunded.<', $this->said( 'refuse' ) );
 		self::assertStringContainsString( 'Refused. Nothing was refunded, as the order isn\'t paid.<', $this->said( 'refuse_unpaid' ) );
 		self::assertStringContainsString( '>Refused.<', $this->said( 'refuse_by_hand' ) );
+		// The 1.11.0 release audit's A-13 (D-3557): the mark's notice, by WooCommerce's refunded order email.
+		update_option( 'woocommerce_customer_refunded_order_settings', array( 'enabled' => 'no' ) );
+		self::freshMailer();
+		self::assertStringContainsString( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce.<', $this->said( 'paid_back' ) );
 	}
 
 	public function test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus(): void {
