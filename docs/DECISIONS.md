@@ -828,6 +828,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3623 · A graphic too low to print says what Smaller and Fit to deck do, in the editor and the cart · 2026-12-15](#d-3623--a-graphic-too-low-to-print-says-what-smaller-and-fit-to-deck-do-in-the-editor-and-the-cart--2026-12-15)
 - [D-3628 · No script of assets/src joins words with a space it writes · 2026-12-15](#d-3628--no-script-of-assetssrc-joins-words-with-a-space-it-writes--2026-12-15)
 - [D-3646 · The word-joins test sees a template literal's space, and a space that joins no words says so · 2026-12-15](#d-3646--the-word-joins-test-sees-a-template-literals-space-and-a-space-that-joins-no-words-says-so--2026-12-15)
+- [D-3666 · A word-joins exemption reaches its own comment's next line exactly, and the test proves it · 2026-12-15](#d-3666--a-word-joins-exemption-reaches-its-own-comments-next-line-exactly-and-the-test-proves-it--2026-12-15)
 
 ### Performance
 
@@ -30071,5 +30072,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** `cbuild_log_rows_guarded()` reads every call with `preg_match_all` and returns a problem for each mark no Log row names, where no row names the file's class; a row naming the class still covers each of its marks, as the gate's header says.
 
 **Tests.** `tools/gates-selftest.sh`: a file with two `RouteGuard::failed()` calls, `graphic_form_` named by a row and `graphic_proof_` by none, is refused by the second mark alone. Red before: "Gates self-test: gate 51 did not refuse a second RouteGuard call whose mark no row names, alone:" with "Gates: clean.". Break: the loop given only the first mark (`array_slice( $cbuild_marks[1], 0, 1 )`), and the same line failed. The self-test now counts 243 snippets. On the tree, gate 51 is clean: no file of `src/` guards two routes today.
+
+**Status:** Accepted.
+
+### D-3666 · A word-joins exemption reaches its own comment's next line exactly, and the test proves it · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-7, a minor: `words-joined.test.ts`'s `said()` (D-3646) left out a line holding `// Not words:` and the line after any such line, so an inline comment after code exempted its own line and the next as well, and the test meant to hold the reach fed two lines and expected `''` (written as `'// Not words: two IDs.'.replace( /.*/, '' )`). A `said()` that dropped every line after a comment, or two, passed it.
+
+**Decision.** The exemption is a `// Not words:` comment on a line of its own (`/^\s*\/\/ Not words:/`). It leaves out its own line and exactly the one after it. A comment written after code on its line exempts nothing. The four comments in `assets/src` are each on a line of their own above the join, so none moves.
+
+**Tests.** `words-joined.test.ts`, "exempt exactly the line after a comment of its own": the comment and its line give `''`; with a third line that joins, the third is kept and `JOINED` still finds it; an inline comment's line and the line after it are both kept. Red before: "expected '' to be 'const ids = `${ a } ${ b }`; // Not w…'" at `words-joined.test.ts:74`. Break: `said()` also leaving out the line two after a comment, and the test failed with "expected '' to be 'const said = `${ first } ${ second }`;'" at `:76`. The scan of `assets/src` still finds no join.
 
 **Status:** Accepted.

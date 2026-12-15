@@ -36,8 +36,14 @@ const JOINED =
 	/\.join\(\s*(['"`])\s\1\s*\)|(['"`]) \2\s*\+|\+\s*(['"`]) \3|\}[ \t]+\$\{/;
 
 /**
+ * A `// Not words:` comment on a line of its own (D-3646, D-3666).
+ */
+const EXEMPT = /^\s*\/\/ Not words:/;
+
+/**
  * A module's code without the lines whose space joins no words, an ID list, a selector or a cache's key: each says so
- * in a `// Not words:` comment on its line or the line above, with what it joins (D-3646).
+ * in a `// Not words:` comment on the line of its own above it, with what it joins (D-3646). The comment's line and
+ * the one after it are left out, and no other: a comment after code on its line exempts nothing (D-3666).
  *
  * @param code The module's code.
  */
@@ -46,8 +52,7 @@ function said( code: string ): string {
 	return lines
 		.filter(
 			( line, at ) =>
-				! line.includes( '// Not words:' ) &&
-				! ( lines[ at - 1 ] ?? '' ).includes( '// Not words:' )
+				! EXEMPT.test( line ) && ! EXEMPT.test( lines[ at - 1 ] ?? '' )
 		)
 		.join( '\n' );
 }
@@ -59,9 +64,21 @@ describe( 'the plugin’s scripts', () => {
 		expect( JOINED.test( 'const said = `${ first } ${ second }`;' ) ).toBe(
 			true
 		);
-		expect(
-			said( '// Not words: two IDs.\nconst ids = `${ a } ${ b }`;' )
-		).toBe( '// Not words: two IDs.'.replace( /.*/, '' ) );
+	} );
+
+	// The after-fixes audit 2's N2-7 (D-3666): a `// Not words:` comment on a line of its own exempts that line and
+	// the one after it, exactly; one written after code on its line exempts nothing.
+	it( 'exempt exactly the line after a comment of its own', () => {
+		const exempt =
+			'\t// Not words: two IDs.\n\tconst ids = `${ a } ${ b }`;';
+		const after = 'const said = `${ first } ${ second }`;';
+		expect( said( exempt ) ).toBe( '' );
+		expect( said( `${ exempt }\n${ after }` ) ).toBe( after );
+		expect( JOINED.test( said( `${ exempt }\n${ after }` ) ) ).toBe( true );
+		const inline = 'const ids = `${ a } ${ b }`; // Not words: two IDs.';
+		expect( said( `${ inline }\n${ after }` ) ).toBe(
+			`${ inline }\n${ after }`
+		);
 	} );
 
 	it( 'never join words with a space they write', () => {
