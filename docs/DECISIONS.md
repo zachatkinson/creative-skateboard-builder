@@ -1265,6 +1265,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14](#d-3602--the-plugin-headers-version-is-read-by-plugin-versionsh-alone--2026-12-14)
 - [D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14](#d-3603--the-update-check-asks-upgrade-releasessh---live-for-the-release-below--2026-12-14)
 - [D-3607 · The browser suite fails a run whose plugin log names a person · 2026-12-14](#d-3607--the-browser-suite-fails-a-run-whose-plugin-log-names-a-person--2026-12-14)
+- [D-3608 · The update check keeps a placed, saved and ordered graphic and 1.11.0's floor under the old release · 2026-12-14](#d-3608--the-update-check-keeps-a-placed-saved-and-ordered-graphic-and-1110s-floor-under-the-old-release--2026-12-14)
 - [D-3610 · The pre-commit self-test copies the gates' scanners beside gates.sh · 2026-12-14](#d-3610--the-pre-commit-self-test-copies-the-gates-scanners-beside-gatessh--2026-12-14)
 
 ### Releases and the repository
@@ -29233,6 +29234,23 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The browser suite's global setup records the site's UTC time when the run starts (`markLogStart()`, `tests/e2e/support/log-leaks.ts`). The global teardown then reads every entry the plugin logged since that time, from WooCommerce's file handler (`WC_LOG_DIR`, `creative-skateboard-builder-*.log`, where lines that don't start with a timestamp belong to the entry above) and from the database handler's table. It runs each entry through `PersonalText::names()` and fails the run on any match, naming the entry. A run against a site the suite did not set up (`CBUILD_E2E_SITE_READY=1`) skips both steps, as global setup does for its site.
 
 **Tests.** The run itself. Break: a line logged with `shopper+1@example.com` during the run makes the teardown fail, naming that line.
+
+**Status:** Accepted.
+
+### D-3608 · The update check keeps a placed, saved and ordered graphic and 1.11.0's floor under the old release · 2026-12-14
+
+**Context.** The 1.11.0 spec review's SR-2. M21's plan said the update check would cover a graphic that was placed, saved and ordered, and a rollback with 1.11.0's `graphic_least_dpi` beside the old release's print settings. `tools/upgrade.sh` covered neither. It only had 1.9.0's graphic, found and served by its name.
+
+**Decision.** `tools/upgrade/seed.php` gets two pairs of steps.
+
+- **`graphic-kept`, on the old release (from 1.10.0).** It records a graphic, keeps it on a saved build through the old release's `SavedBuildStore`, and puts it on a deck's order line through its own `GraphicLine`, each at a placement off the middle and turned.
+- **`graphic-kept-read`, on this release.** It reads both back through this release's readers, and fails unless each has the token and the placement as written.
+- **`least-dpi`, on the old release.** It writes the floor into `cbuild_settings`, as a shop that rolled back would have it, and fails if any setting the old release reads changes.
+- **`least-dpi-read`, after the update.** It fails unless this release reads that floor.
+
+`upgrade.sh` runs each pair around the update. Releases before 1.10.0 print `none` and are skipped.
+
+**Tests.** `npm run upgrade:all` from 1.10.0, CI run 49470889766: "saved kept, ordered kept" and "kept there, 150 after the update". Break, run 49467171819: the saved placement compared against the written one with a character added, and the update failed with "saved moved, ordered kept".
 
 **Status:** Accepted.
 
