@@ -46,19 +46,6 @@ final class GraphicPayBack {
 	public function __construct( private GraphicReviews $reviews, private PaidBackLines $lines, private ReviewLocks $locks, private Clock $clock, private OrderNotes $notes ) {}
 
 	/**
-	 * Whether a line's deck is the shop's to pay back by hand, and not marked yet: what the box offers the mark on.
-	 *
-	 * @since 1.11.0
-	 *
-	 * @param int $order The order's ID.
-	 * @param int $item  The line's ID.
-	 */
-	public function owed( int $order, int $item ): bool {
-		$found = $this->reviews->lines( $order )[ $item ] ?? null;
-		return null !== $found && PaidBack::owed( $found['review'], $this->lines->paidBack( $order, $item ) );
-	}
-
-	/**
 	 * Mark a line paid back by hand, recording its refund; or say why not.
 	 *
 	 * @since 1.11.0
@@ -94,8 +81,13 @@ final class GraphicPayBack {
 	 * @param int $by     Who made it, or 0.
 	 */
 	public function settled( int $order, int $refund, int $by ): void {
-		foreach ( $this->lines->settled( $order, $refund ) as $item ) {
-			if ( $this->owed( $order, $item ) ) {
+		$items = $this->lines->settled( $order, $refund );
+		// The order's lines read once for every line the refund settles, and not at all where it settles none (the 1.11.0
+		// release audit's A-9, D-3549).
+		$lines = array() === $items ? array() : $this->reviews->lines( $order );
+		foreach ( $items as $item ) {
+			$found = $lines[ $item ] ?? null;
+			if ( null !== $found && PaidBack::owed( $found['review'], $this->lines->paidBack( $order, $item ) ) ) {
 				$this->lines->keep( $order, $item, new PaidBack( $by, $this->clock->now() ) );
 			}
 		}

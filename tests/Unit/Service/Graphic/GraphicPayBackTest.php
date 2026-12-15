@@ -49,7 +49,7 @@ final class GraphicPayBackTest extends TestCase {
 	}
 
 	public function test_marking_a_refusal_owed_by_hand_records_its_refund_once_with_who_and_when(): void {
-		self::assertTrue( $this->payBack->owed( self::ORDER, self::ITEM ) );
+		self::assertTrue( $this->owed( self::ITEM ) );
 		self::assertNull( $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::FAILED ) );
 		self::assertSame( array( array( self::ORDER, self::ITEM, 'Too soft.' ) ), $this->lines->recorded, 'the refund, with the refusal\'s reason' );
 		// The pre-audit walkthrough's defect 5 (D-3290): WooCommerce's refund email is sent as the refund is recorded, and
@@ -58,7 +58,7 @@ final class GraphicPayBackTest extends TestCase {
 		self::assertSame( array( 4, '2027-01-15 08:00:00' ), self::kept( $this->lines->paidBack( self::ORDER, self::ITEM ) ) );
 		self::assertSame( array( array( self::ORDER, self::NOTE, false ) ), $this->reviews->notes, 'staff\'s note, not the shopper\'s' );
 		self::assertSame( array( 'lock', 'unlock' ), $this->reviews->locks, 'under the line\'s hold' );
-		self::assertFalse( $this->payBack->owed( self::ORDER, self::ITEM ) );
+		self::assertFalse( $this->owed( self::ITEM ) );
 		self::assertSame( PayBackRefusal::Paid, $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::FAILED ), 'once' );
 		self::assertCount( 1, $this->lines->recorded );
 	}
@@ -71,7 +71,7 @@ final class GraphicPayBackTest extends TestCase {
 		self::assertSame( array(), $this->lines->recorded );
 		self::assertSame( array(), $this->lines->marks );
 		self::assertSame( array(), $this->reviews->notes );
-		self::assertTrue( $this->payBack->owed( self::ORDER, self::ITEM ), 'still owed' );
+		self::assertTrue( $this->owed( self::ITEM ), 'still owed' );
 	}
 
 	public function test_a_line_not_owed_by_hand_is_not_marked(): void {
@@ -80,7 +80,7 @@ final class GraphicPayBackTest extends TestCase {
 		$this->line( 8, Review::pending() );
 		$this->line( 9, Review::pending()->refuse( 'Too soft.', 1, self::at() ) );
 		foreach ( array( 'waiting' => 8, 'refunded by the gateway' => 9, 'not the order\'s' => 99 ) as $case => $item ) {
-			self::assertFalse( $this->payBack->owed( self::ORDER, $item ), $case );
+			self::assertFalse( $this->owed( $item ), $case );
 			self::assertSame( PayBackRefusal::Missing, $this->payBack->mark( self::ORDER, $item, 4, true, self::NOTE, self::FAILED ), $case );
 		}
 		self::assertSame( array(), $this->lines->recorded );
@@ -103,7 +103,7 @@ final class GraphicPayBackTest extends TestCase {
 		self::assertSame( PayBackRefusal::NotRecorded, $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::FAILED ) );
 		self::assertNull( $this->lines->paidBack( self::ORDER, self::ITEM ), 'the mark kept for the refund is taken back' );
 		self::assertSame( array( array( self::ORDER, 'Not recorded: The amount is too much.', false ) ), $this->reviews->notes );
-		self::assertTrue( $this->payBack->owed( self::ORDER, self::ITEM ), 'to try again' );
+		self::assertTrue( $this->owed( self::ITEM ), 'to try again' );
 		self::assertSame( array(), $this->reviews->locked );
 	}
 
@@ -118,6 +118,30 @@ final class GraphicPayBackTest extends TestCase {
 		$this->payBack->settled( self::ORDER, 3, 6 );
 		self::assertSame( 5, $this->lines->paidBack( self::ORDER, self::ITEM )?->by, 'marked once' );
 		self::assertSame( array(), $this->lines->recorded, 'the refund is made already' );
+	}
+
+	// The 1.11.0 release audit's A-9 (D-3549): a refund that settles several lines reads the order's lines once, not once
+	// a line, and a refund that settles none reads them not at all.
+	public function test_a_refund_made_another_way_reads_the_orders_lines_once(): void {
+		$this->line( 8, Review::pending()->refuse( 'Too soft.', 1, self::at(), true, true ) );
+		$this->lines->settles[ 3 ] = array( self::ITEM, 8 );
+		$this->payBack->settled( self::ORDER, 2, 5 );
+		self::assertSame( array(), $this->reviews->read, 'a refund that settles none' );
+		$this->payBack->settled( self::ORDER, 3, 5 );
+		self::assertSame( array( self::ORDER ), $this->reviews->read );
+		self::assertNotNull( $this->lines->paidBack( self::ORDER, self::ITEM ) );
+		self::assertNotNull( $this->lines->paidBack( self::ORDER, 8 ), 'each line owed is marked' );
+	}
+
+	/**
+	 * Whether the line is owed by hand and not marked: what the box offers the mark on. `GraphicPayBack::owed()` asked it
+	 * until the 1.11.0 release audit's A-9 (D-3549) read the order's lines once in `settled()`, which left it unused.
+	 *
+	 * @param int $item The line's ID.
+	 */
+	private function owed( int $item ): bool {
+		$found = $this->reviews->orders[ self::ORDER ][ $item ] ?? null;
+		return null !== $found && PaidBack::owed( $found['review'], $this->lines->paidBack( self::ORDER, $item ) );
 	}
 
 	/**

@@ -686,6 +686,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3543 · The cart script's confirmation names are held to the server's by a test · 2026-12-14](#d-3543--the-cart-scripts-confirmation-names-are-held-to-the-servers-by-a-test--2026-12-14)
 - [D-3546 · The cart's graphic hooks ask GraphicCartAnswer whether an add may go in · 2026-12-14](#d-3546--the-carts-graphic-hooks-ask-graphiccartanswer-whether-an-add-may-go-in--2026-12-14)
 - [D-3548 · A mark as paid back needs staff's confirmation in GraphicPayBack, and its name has one home · 2026-12-14](#d-3548--a-mark-as-paid-back-needs-staffs-confirmation-in-graphicpayback-and-its-name-has-one-home--2026-12-14)
+- [D-3549 · A refund made another way reads the order's lines once · 2026-12-14](#d-3549--a-refund-made-another-way-reads-the-orders-lines-once--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -29249,5 +29250,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `GraphicPayBack::mark()` takes `$confirmed` and refuses an unconfirmed mark with `PayBackRefusal::Unconfirmed` before it reads or holds anything, as the handler did; the handler passes the box's tick through. `ReviewForms::PAID_BACK` is the name's one home: the forms list, the handler, the notice's code, and in the template the form's ID, the button's value and its name. Both are 1.11.0's own, so the change reaches nothing a previous release calls.
 
 **Tests.** `GraphicPayBackTest::test_a_mark_staff_have_not_confirmed_is_refused_and_records_nothing`: no hold, mark, refund or note, and the line still owed. Red on the code before the fix: "TypeError: GraphicPayBack::mark(): Argument #4 ($note) must be of type string, false given" (GraphicPayBackTest.php:69). Its other cases pass `true`, the confirmation the handler sent. `PaidBackNameTest` reads `src/` and `templates/` for `'paid_back'`: red on the code before the fix, the review box, its actions, its forms and the template listed beside `ReviewForms` (PaidBackNameTest.php:25). The break, the handler's rule put back and the mark's taken out, fails the first; the integration suite's `GraphicReviewTest` (the unticked press records nothing, D-3295) holds the whole path, green on lane 2.
+
+**Status:** Accepted.
+
+### D-3549 · A refund made another way reads the order's lines once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-9: `GraphicPayBack::settled()`, run on each refund made another way than the mark, asked `owed()` for each line the refund settled, and each `owed()` read the order's lines again through `GraphicReviews::lines()`, a read of every line's meta.
+
+**Decision.** `settled()` reads the order's lines once for all the lines the refund settles, and not at all where it settles none, and asks `PaidBack::owed()` of each, which is what `owed()` asked.
+
+**Tests.** `GraphicPayBackTest::test_a_refund_made_another_way_reads_the_orders_lines_once`: a refund that settles none reads nothing; one that settles two owed lines reads the order once and marks both. Red on the code before the fix: the reads were `[ 40, 40 ]` against `[ 40 ]` (GraphicPayBackTest.php:131). The break, `owed()` asked again in the loop, fails the same. It counts the fake's reads; the adapter's cost of a read is not measured.
 
 **Status:** Accepted.
