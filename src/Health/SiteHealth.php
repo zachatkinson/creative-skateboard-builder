@@ -175,25 +175,76 @@ final class SiteHealth implements Hookable {
 		add_filter( 'site_status_tests', array( $this, 'tests' ) );
 		add_filter( 'debug_information', array( $this, 'info' ) );
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
-		$used  = $this->used;
-		$on    = static fn(): bool => WhileGraphicsUsed::holds( $used );
-		$space = $this->space;
-		if ( null !== $space ) {
-			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $on() ? $space()->tests( $tests ) : $tests );
+		// Each callback is a named method below (the 1.11.0 audit's NF-6, D-3645): the note or test is built when Site
+		// Health runs, and the graphics' tests only while the shop uses graphics, which `WhileGraphicsUsed` decides.
+		if ( null !== $this->space ) {
+			add_filter( 'site_status_tests', array( $this, 'spaceTests' ) );
 			// After this class's section, at 10.
-			add_filter( 'debug_information', static fn( mixed $info ): mixed => $space()->info( $info ), 11 );
+			add_filter( 'debug_information', array( $this, 'spaceInfo' ), 11 );
 		}
-		$graphics = $this->graphics;
-		if ( null !== $graphics ) {
-			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $on() ? $graphics()->tests( $tests ) : $tests );
+		if ( null !== $this->graphics ) {
+			add_filter( 'site_status_tests', array( $this, 'graphicsTests' ) );
 		}
-		$nameKey = $this->nameKey;
-		if ( null !== $nameKey ) {
-			add_filter( 'site_status_tests', static fn( mixed $tests ): mixed => $on() ? $nameKey()->tests( $tests ) : $tests );
+		if ( null !== $this->nameKey ) {
+			add_filter( 'site_status_tests', array( $this, 'nameKeyTests' ) );
 		}
-		$nameKeyAction = $this->nameKeyAction;
-		if ( null !== $nameKeyAction ) {
-			add_action( 'admin_post_' . NameKeyAction::ADOPT, static fn() => $nameKeyAction()->adopt() );
+		if ( null !== $this->nameKeyAction ) {
+			add_action( 'admin_post_' . NameKeyAction::ADOPT, array( $this, 'adoptNameKey' ) );
+		}
+	}
+
+	/**
+	 * The free space's test, added while the shop uses graphics.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $tests Site Health's tests.
+	 */
+	public function spaceTests( mixed $tests ): mixed {
+		return null !== $this->space && WhileGraphicsUsed::holds( $this->used ) ? ( $this->space )()->tests( $tests ) : $tests;
+	}
+
+	/**
+	 * The free space's line in the Info tab.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $info The Info tab's sections.
+	 */
+	public function spaceInfo( mixed $info ): mixed {
+		return null === $this->space ? $info : ( $this->space )()->info( $info );
+	}
+
+	/**
+	 * The graphics' tests, added while the shop uses graphics.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $tests Site Health's tests.
+	 */
+	public function graphicsTests( mixed $tests ): mixed {
+		return null !== $this->graphics && WhileGraphicsUsed::holds( $this->used ) ? ( $this->graphics )()->tests( $tests ) : $tests;
+	}
+
+	/**
+	 * The test of the key shoppers' graphics are named by, added while the shop uses graphics.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $tests Site Health's tests.
+	 */
+	public function nameKeyTests( mixed $tests ): mixed {
+		return null !== $this->nameKey && WhileGraphicsUsed::holds( $this->used ) ? ( $this->nameKey )()->tests( $tests ) : $tests;
+	}
+
+	/**
+	 * "Use this site's key", posted from the test's note.
+	 *
+	 * @since 1.11.0
+	 */
+	public function adoptNameKey(): void {
+		if ( null !== $this->nameKeyAction ) {
+			( $this->nameKeyAction )()->adopt();
 		}
 	}
 
