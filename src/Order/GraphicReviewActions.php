@@ -214,10 +214,10 @@ final class GraphicReviewActions {
 		}
 		$approval = ( $this->approval )();
 		return match ( $decision ) {
-			'approve' => $approval->approve( $order, $item, get_current_user_id() ),
-			'refuse'  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand(), ReviewWords::notRefunded() ),
-			'again'   => $approval->again( $order, $item ),
-			default   => ReviewRefusal::Missing,
+			ReviewForms::APPROVE => $approval->approve( $order, $item, get_current_user_id() ),
+			ReviewForms::REFUSE  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand(), ReviewWords::notRefunded() ),
+			ReviewForms::AGAIN   => $approval->again( $order, $item ),
+			default              => ReviewRefusal::Missing,
 		};
 	}
 
@@ -230,7 +230,7 @@ final class GraphicReviewActions {
 	 * @param int    $item     The line's ID.
 	 */
 	private function told( string $decision, int $order, int $item ): string {
-		if ( 'refuse' !== $decision ) {
+		if ( ReviewForms::REFUSE !== $decision ) {
 			return $decision;
 		}
 		// Refunded unless the order wasn't paid, when nothing was taken (A4's audit, F3, D-2692).
@@ -239,7 +239,7 @@ final class GraphicReviewActions {
 		return match ( true ) {
 			null !== $review && ! $review->refunded => 'refuse_unpaid',
 			null !== $review && $review->byHand     => 'refuse_by_hand',
-			default                                 => 'refuse',
+			default                                 => ReviewForms::REFUSE,
 		};
 	}
 

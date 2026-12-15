@@ -109,42 +109,42 @@ final class GraphicReviewView {
 		// Whether the order is paid and how a refusal pays the deck back, asked only while the decision is offered.
 		[ $paid, $byHand ] = $decided ? array( true, false ) : ( $this->approval )()->payBack( $order->get_id(), $item );
 		return array(
-			'item'      => $item,
-			'deck'      => false === $product ? '' : $product->get_name(),
+			'item'               => $item,
+			'deck'               => false === $product ? '' : $product->get_name(),
 			// Paid back by hand on a day, once staff mark it (#331, D-3252).
-			'state'     => ReviewWords::state( $review->state, $review->refunded, $review->byHand, PaidBackLine::day( $product ) ),
+			'state'              => ReviewWords::state( $review->state, $review->refunded, $review->byHand, PaidBackLine::day( $product ) ),
 			// The mark is offered while the shop owes the deck by hand (#330, D-3176).
-			'owed'      => $owed,
+			'owed'               => $owed,
 			// Ticked before the mark is sent, as WooCommerce's own refund asks first (D-3295).
-			'confirm'   => PaidBackWords::confirm(),
-			'reason'    => ReviewWords::told( $review->reason ),
-			'decided'   => $decided,
+			'confirm'            => PaidBackWords::confirm(),
+			'reason'             => ReviewWords::told( $review->reason ),
+			'decided'            => $decided,
 			// The refusal button says how the deck is paid back, asked only while it is offered (D-3161).
-			'refuse'    => $decided ? '' : ReviewWords::refuse( $paid, $byHand ),
+			ReviewForms::REFUSE  => $decided ? '' : ReviewWords::refuse( $paid, $byHand ),
 			// Approve for print stays on an order not paid, said on the button with a warning before it (#349, D-3255).
-			'approve'   => UnpaidWords::approve( $paid ),
-			'unpaid'    => UnpaidWords::warning( $paid ),
-			'approved'  => $approved,
-			'reasons'   => $reasons,
-			'original'  => null === $graphic ? '' : GraphicShown::original( $line->token, $order->get_id() ),
+			ReviewForms::APPROVE => UnpaidWords::approve( $paid ),
+			'unpaid'             => UnpaidWords::warning( $paid ),
+			'approved'           => $approved,
+			'reasons'            => $reasons,
+			'original'           => null === $graphic ? '' : GraphicShown::original( $line->token, $order->get_id() ),
 			// The proof draws the display copy, as the builder does, not the original of up to 30 megapixels (F12, D-2695).
-			'shown'     => null === $graphic ? '' : GraphicShown::address( $line->token, $order->get_id() ),
-			'art'       => $art,
-			'dpi'       => $line->dpi,
+			'shown'              => null === $graphic ? '' : GraphicShown::address( $line->token, $order->get_id() ),
+			'art'                => $art,
+			'dpi'                => $line->dpi,
 			// Under the sharp line, the cart ordered it once the shopper confirmed it may print a little soft, as one under
 			// the floor isn't ordered (#323, D-3182; the pre-audit walkthrough's defect 12, D-3293); by the band's one rule
 			// (the 1.11.0 release audit's A-1, D-3540).
-			'soft'      => $soft,
-			'action'    => admin_url( 'admin-post.php' ),
-			'nonce'     => wp_create_nonce( GraphicReviewActions::nonce( $order->get_id(), $item ) ),
-			'download'  => $approved && '' !== $file ? GraphicReviewActions::download( $order->get_id(), $item ) : '',
-			'printable' => $approved,
+			'soft'               => $soft,
+			'action'             => admin_url( 'admin-post.php' ),
+			'nonce'              => wp_create_nonce( GraphicReviewActions::nonce( $order->get_id(), $item ) ),
+			'download'           => $approved && '' !== $file ? GraphicReviewActions::download( $order->get_id(), $item ) : '',
+			'printable'          => $approved,
 			// Being made only while its job waits or runs: one that failed or was cancelled says so (UPD-3, D-2835).
-			'making'    => $approved && '' === $file && ( $this->jobs )()->making( $order->get_id(), $item ),
+			'making'             => $approved && '' === $file && ( $this->jobs )()->making( $order->get_id(), $item ),
 			// From 1.11.0 the forms the line's buttons submit, and what it prints at, which the templates chose themselves
 			// (the 1.11.0 audit's ALL-D-3 and ALL-D-7, D-3410, D-3409).
-			'forms'     => ReviewForms::of( $decided, $approved, $owed ),
-			'prints'    => PrintsAtWords::of( $approved, $decided, $line->dpi, $soft ),
+			'forms'              => ReviewForms::of( $decided, $approved, $owed ),
+			'prints'             => PrintsAtWords::of( $approved, $decided, $line->dpi, $soft ),
 		);
 	}
 }

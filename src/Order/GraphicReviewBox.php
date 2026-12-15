@@ -161,15 +161,15 @@ final class GraphicReviewBox {
 		$refusal = ReviewRefusal::tryFrom( $code ) ?? PayBackRefusal::tryFrom( $code );
 		// Each says the shopper is emailed only where the shop sends that email (A4's audit, F10, D-2695).
 		$text = match ( $code ) {
-			'approve'        => self::emailed( GraphicApprovedEmail::class ) ? __( 'Approved. The print file is being made, and the shopper is emailed.', 'creative-skateboard-builder' ) : __( 'Approved. The print file is being made.', 'creative-skateboard-builder' ),
-			'refuse'         => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The deck is refunded, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. The deck is refunded.', 'creative-skateboard-builder' ),
+			ReviewForms::APPROVE   => self::emailed( GraphicApprovedEmail::class ) ? __( 'Approved. The print file is being made, and the shopper is emailed.', 'creative-skateboard-builder' ) : __( 'Approved. The print file is being made.', 'creative-skateboard-builder' ),
+			ReviewForms::REFUSE    => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The deck is refunded, and the shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused. The deck is refunded.', 'creative-skateboard-builder' ),
 			// The box's line beneath says it is not paid back and what to do, so the notice says only what was done (the
 			// pre-audit walkthrough's defect 13, D-3292).
-			'refuse_by_hand' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused.', 'creative-skateboard-builder' ),
-			'refuse_unpaid'  => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : ReviewWords::state( ReviewState::Refused, false ),
-			'again'          => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
+			'refuse_by_hand'       => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused.', 'creative-skateboard-builder' ),
+			'refuse_unpaid'        => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : ReviewWords::state( ReviewState::Refused, false ),
+			ReviewForms::AGAIN     => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
 			ReviewForms::PAID_BACK => PaidBackWords::done( self::emailed( WC_Email_Customer_Refunded_Order::class ) ),
-			default          => match ( true ) {
+			default                => match ( true ) {
 				$refusal instanceof ReviewRefusal  => ReviewWords::refused( $refusal ),
 				$refusal instanceof PayBackRefusal => PaidBackWords::refused( $refusal ),
 				default                            => '',

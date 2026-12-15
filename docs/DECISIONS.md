@@ -701,6 +701,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3557 · Mark as paid back's notice says the shopper is emailed where the refund email is on · 2026-12-14](#d-3557--mark-as-paid-backs-notice-says-the-shopper-is-emailed-where-the-refund-email-is-on--2026-12-14)
 - [D-3558 · The review box's reason to refuse and paid-back confirmation are named with their deck · 2026-12-14](#d-3558--the-review-boxs-reason-to-refuse-and-paid-back-confirmation-are-named-with-their-deck--2026-12-14)
 - [D-3559 · Mark as paid back says which refund marks the deck · 2026-12-14](#d-3559--mark-as-paid-back-says-which-refund-marks-the-deck--2026-12-14)
+- [D-3620 · The review's decisions are each named once, beside ReviewForms::PAID_BACK · 2026-12-15](#d-3620--the-reviews-decisions-are-each-named-once-beside-reviewformspaid_back--2026-12-15)
 
 ### Saved builds and privacy
 
@@ -29645,5 +29646,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The idle hold's `cbuildIdle()` says how many callbacks it ran; with the builder ready, the 2D-first case holds that none asked to open the view, the answer itself rather than a span after it. The boxes after the view opened, and the limit line, are read once they stay put from one drawn frame to the next (`twoFrames()` in `support/shifts.ts`, as the bar's clearance moves what it covers a frame after its size is heard). `recordShifts()` keeps its observer's `takeRecords()`, and `shiftsOf()` takes the shifts the engine has queued but not yet reported, so nothing waits on the observer's own task.
 
 **Tests.** Red on the tree before: gate 47 listed `board-view.spec.ts:113` and `:242` and `builder-theme.spec.ts:822` (D-3589). Deliberate break, the store asking to open the view on idle whatever the kit's Board view (`soon()` called without `solid()`): the 2D-first case fails at board-view.spec.ts:264, "nothing asked to open the view once the page is idle", 1 received, 0 expected. Green on lane 1, chromium-desktop and chromium-phone.
+
+**Status:** Accepted.
+
+### D-3620 · The review's decisions are each named once, beside ReviewForms::PAID_BACK · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes review, N-1 (should-fix by D-1085): A-8 gave `paid_back` one home (D-3548), but its siblings `approve`, `refuse` and `again` were still written as literals in `ReviewForms`, `GraphicReviewActions` (the match and the notice's code), `GraphicReviewBox` (the notice's words), `GraphicReviewView` (the keys of the buttons' words) and `templates/admin/order-graphic.php` (the forms' IDs, the buttons' values). A renamed value would leave the handler matching a button the box no longer sends, with no test failing.
+
+**Decision.** `ReviewForms::APPROVE`, `REFUSE` and `AGAIN` sit beside `PAID_BACK`, and every one of those places reads them; the template takes a `use` line for `ReviewForms` in place of the class's full name. The values are unchanged, so a form printed by the previous release still posts what the handler reads. The view's keys for the two buttons' words are the decisions' own names, as the template reads them by decision. `refuse_by_hand` and `refuse_unpaid` are notice codes, not decisions, and stay where they are.
+
+**Tests.** `PaidBackNameTest::test_each_decisions_name_is_written_in_review_forms_alone`, one case a decision: the name, in quotes or after an ID's hyphen, is written only in `src/Order/ReviewForms.php`, across `src/` and `templates/` for `approve`, `refuse` and `paid_back`, and across `src/Order` and `templates/admin` for `again`, which also names a shopper's order again and the index's second run. Red before: approve, refuse and again failed at PaidBackNameTest.php:53, naming GraphicReviewActions, GraphicReviewBox, GraphicReviewView and the template. Break: `'again'` written back in the actions' match fails the again case at the same line. `ReviewFormsTest` still holds each state's list to the literal values, so the wire values cannot change unseen. A decision's name built from parts (`'ap' . 'prove'`) is not swept.
 
 **Status:** Accepted.
