@@ -312,5 +312,26 @@ fi
 count=$((count + 7))
 rm -rf "$walk_repo"
 
+# Gate 51 (the 1.11.0 audit's S-2, D-3601): a class that logs with no Log row naming it is refused, by its file; an
+# Export that leaves out where the archive stops is refused; a document that names both passes.
+logs_root="$(mktemp -d)"
+mkdir -p "$logs_root/src/Service" "$logs_root/src/Adapter" "$logs_root/docs"
+printf '<?php\n$this->logger->log( "warning", "Said." );\n' > "$logs_root/src/Service/Talks.php"
+printf '<?php\n$this->logger?->hourly( "key", "error", "Said." );\n' > "$logs_root/src/Service/Quiet.php"
+printf '<?php\nwc_get_logger()->log( $level, $message );\n' > "$logs_root/src/Adapter/WooCommerceLogger.php"
+printf '<?php\nfinal class BilledGraphics {\n\tpublic const int PAGE = 10;\n\tpublic const int PAGES = 100;\n\tpublic function files() { $this->logger->log( "warning", "Stopped." ); }\n}\n' > "$logs_root/src/Service/BilledGraphics.php"
+printf -- '- **Export.** Each graphic is listed.\n\n| Log | Source | Something. Written by `Service\\Quiet` and `BilledGraphics`. | No |\n' > "$logs_root/docs/PRIVACY.md"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gate 51: ' <<<"$out" || ! grep -qF 'src/Service/Talks.php: writes to the log, and no Log row of docs/PRIVACY.md names `Talks`' <<<"$out" || ! grep -qF 'does not say the archive stops at 1,000 orders' <<<"$out" || grep -qE 'Quiet|WooCommerceLogger' <<<"$out"; then
+	echo "Gates self-test: gate 51 did not refuse a class that logs with no Log row and an Export with no cap, alone:"; echo "$out"; status=1
+fi
+printf -- '- **Export.** The archive stops at 1,000 orders.\n\n| Log | Source | Something. Written by `Service\\Quiet`, `Talks` and `BilledGraphics`. | No |\n' > "$logs_root/docs/PRIVACY.md"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 51 refused a document that lists every log line:"; echo "$out"; status=1
+fi
+count=$((count + 3))
+rm -rf "$logs_root"
+
 if [ "$status" -eq 0 ]; then echo "Gates self-test: ${count} snippets, each rejected by its gate (and the clean one passed)."; fi
 exit "$status"

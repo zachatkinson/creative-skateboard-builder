@@ -60,6 +60,8 @@
 #  46. A test file under tests/ over 2,000 lines, the fixtures and snapshots left out (D-3467).
 #  50. A claim SECURITY.md's walk makes of a release's diff (no `$wpdb`, no logger call, the files it touches or adds)
 #      that the diff since the base it names shows false (the 1.11.0 audit's S-1, D-3600).
+#  51. A file under src/ that writes to the log with no Log row of PRIVACY.md naming its class, or the graphics' Export
+#      not saying where its archive stops (the 1.11.0 audit's S-2, D-3601).
 # Gate 1 also covers the database's clock in a statement (1c), and gate 8 each shipped translation (8b); SQL built from
 # strings is PHPCS's (D-1561). Numbers 25 and 26 are not used. Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
@@ -100,7 +102,7 @@ scanned() {
 		return 1
 	fi
 }
-if [ "$gates_only" = docs ]; then gates_only='21 31 36 40 43 44 50'; fi
+if [ "$gates_only" = docs ]; then gates_only='21 31 36 40 43 44 50 51'; fi
 gate() {
 	[ -n "$gates_only" ] || return 0
 	case " $gates_only " in *" $1 "*) return 0 ;; esac
@@ -959,6 +961,19 @@ if gate 50 && [ -f docs/SECURITY.md ]; then
 		if [ -n "$hits" ]; then
 			echo "Gate 50: SECURITY.md's walk says of a release's diff what the diff shows false; write what it does:"; echo "$hits"; status=1
 		fi
+	fi
+fi
+
+# 51. PRIVACY.md lists every line the plugin logs (the 1.11.0 audit's S-2, D-3601; CLAUDE.md: everything stored in
+# PRIVACY.md). 1.11.0's export warning and 1.9.0's chart editor's line had no Log row, and the Export never said its
+# archive stops at 1,000 orders. Each file under src/ that calls the logger is named, by its class, in a Log row, and
+# the Export says the archive's cap, PAGE times PAGES of Service\BilledGraphics (tools/gate-log-rows.php).
+if gate 51 && [ -f docs/PRIVACY.md ] && [ -d src ]; then
+	logs_from=()
+	while IFS= read -r file; do logs_from+=( "$file" ); done < <(find src -name '*.php' | sort)
+	scanned 51 php "$tools/gate-log-rows.php" docs/PRIVACY.md ${logs_from[@]+"${logs_from[@]}"} || true
+	if [ -n "$hits" ]; then
+		echo "Gate 51: a log line PRIVACY.md does not list, or an export that does not say where it stops; write its Log row:"; echo "$hits"; status=1
 	fi
 fi
 
