@@ -312,6 +312,45 @@ fi
 count=$((count + 7))
 rm -rf "$walk_repo"
 
+# Gate 50 counts log lines as the diff shows them (the 1.11.0 audit's NF-1, D-3640): v1.10.0, then a commit that adds a
+# log through RouteGuard::failed() and a `->log(` call, and moves 1.10.0's log line to another file. From 1.11.0 a walk
+# that says how many log lines are added is held to the added lines that log, a moved line not counted, its base the
+# diff it names or the walk line above it; "adds no logger call" sees RouteGuard::failed() too. 1.10.0's line, before
+# the rule, is not held.
+count_repo="$(mktemp -d)"
+(
+	cd "$count_repo"
+	git init -q -b main
+	git config user.email selftest@example.com && git config user.name selftest && git config commit.gpgsign false && git config tag.gpgsign false
+	mkdir -p src/Front src/Service docs
+	printf '<?php\ndeclare( strict_types=1 );\n' > creative-skateboard-builder.php
+	printf '<?php\n\t\t$this->logger->log( "warning", "Kept." );\n' > src/Front/Old.php
+	git add -A && git commit -qm "1.10.0" && git tag v1.10.0
+	git rm -q src/Front/Old.php && mkdir -p src/Front
+	printf '<?php\n\t$this->logger->log( "warning", "Kept." );\n' > src/Service/Moved.php
+	printf '<?php\nRouteGuard::failed( $logger, '"'"'graphic_form_'"'"', '"'"'Said.'"'"', $failure );\n' > src/Front/Form.php
+	printf '<?php\n$this->logger->log( "warning", "Stopped." );\n' > src/Service/Billed.php
+	git add -A && git commit -qm "1.11.0"
+) > /dev/null 2>&1
+gate50() { CBUILD_GATES_ROOT="$count_repo" CBUILD_GATES_ONLY=50 bash "$tools/gates.sh" 2>&1 || true; }
+printf -- '- **v1.10.0:** Seven log lines are added.\n- **v1.11.0:** One log line is added, with no personal data in it.\n\n- **v1.11.0:** The diff since v1.10.0 adds no logger call to `src/`, and no log line is added.\n' > "$count_repo/docs/SECURITY.md"
+out="$(gate50)"
+for said in 'SECURITY.md:2: v1.11.0 says one log line is added, and the diff since v1.10.0 adds 2: src/Front/Form.php, src/Service/Billed.php' 'SECURITY.md:4: v1.11.0 says the diff adds no logger call, and it adds one in src/Front/Form.php' 'SECURITY.md:4: v1.11.0 says no log line is added, and the diff since v1.10.0 adds 2'; do
+	if ! grep -q '^Gate 50: ' <<<"$out" || ! grep -qF -- "$said" <<<"$out"; then
+		echo "Gates self-test: gate 50 did not count the log lines the diff adds ($said):"; echo "$out"; status=1
+	fi
+done
+if [ -n "$(grep -E 'v1\.10\.0 says|Moved\.php' <<<"$out" || true)" ]; then
+	echo "Gates self-test: gate 50 held a walk before 1.11.0 to its count, or counted a moved log line:"; echo "$out"; status=1
+fi
+printf -- '- **v1.10.0:** Seven log lines are added.\n- **v1.11.0:** Two log lines are added, with no personal data in them.\n' > "$count_repo/docs/SECURITY.md"
+out="$(gate50)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 50 refused a walk that counts the log lines the diff adds:"; echo "$out"; status=1
+fi
+count=$((count + 5))
+rm -rf "$count_repo"
+
 # Gate 51 (the 1.11.0 audit's S-2, D-3601): a class that logs with no Log row naming it is refused, by its file; an
 # Export that leaves out where the archive stops is refused; a document that names both passes.
 logs_root="$(mktemp -d)"
@@ -332,6 +371,24 @@ if ! grep -q '^Gates: clean.$' <<<"$out"; then
 	echo "Gates self-test: gate 51 refused a document that lists every log line:"; echo "$out"; status=1
 fi
 count=$((count + 3))
+# A class that logs through RouteGuard::failed() or ::around() is held to a Log row naming it or its mark, though a row
+# names RouteGuard, which writes the line (the 1.11.0 audit's NF-1, D-3640).
+mkdir -p "$logs_root/src/Rest" "$logs_root/src/Front"
+printf '<?php\nfinal class RouteGuard {\n\tpublic static function failed() { $logger?->hourly( $mark, "error", $said ); }\n}\n' > "$logs_root/src/Rest/RouteGuard.php"
+printf '<?php\nRouteGuard::failed( $logger, '"'"'graphic_form_'"'"', '"'"'The form could not answer.'"'"', $failure );\n' > "$logs_root/src/Front/FormAnswer.php"
+printf '<?php\nreturn RouteGuard::around( $callback, $logger, '"'"'graphic_route_'"'"', '"'"'The route could not answer.'"'"' );\n' > "$logs_root/src/Rest/Guard.php"
+printf -- '- **Export.** The archive stops at 1,000 orders.\n\n| Log | Source | Something (`graphic_route_<hash>`). Written by `Service\\Quiet`, `Talks`, `BilledGraphics` and `Rest\\RouteGuard`. | No |\n' > "$logs_root/docs/PRIVACY.md"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+unlisted='src/Front/FormAnswer.php: logs through RouteGuard by the mark `graphic_form_`, and no Log row of docs/PRIVACY.md names `FormAnswer` or the mark'
+if ! grep -q '^Gate 51: ' <<<"$out" || ! grep -qF -- "$unlisted" <<<"$out" || [ -n "$(grep -E 'Guard\.php' <<<"$out" || true)" ]; then
+	echo "Gates self-test: gate 51 did not refuse a class that logs through RouteGuard with no row naming it or its mark, alone:"; echo "$out"; status=1
+fi
+printf -- '- **Export.** The archive stops at 1,000 orders.\n\n| Log | Source | Something (`graphic_route_<hash>`, `graphic_form_<hash>`). Written by `Service\\Quiet`, `Talks`, `BilledGraphics` and `Rest\\RouteGuard`. | No |\n' > "$logs_root/docs/PRIVACY.md"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 51 refused a document naming every mark RouteGuard logs by:"; echo "$out"; status=1
+fi
+count=$((count + 2))
 rm -rf "$logs_root"
 
 # Gate 52 (the 1.11.0 audit's P-1, D-3606): a 1.11.0 section with the server's budgets alone is refused, each missing

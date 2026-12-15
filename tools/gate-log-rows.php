@@ -8,6 +8,10 @@
  * - Each file under src/ that calls the logger (`->log(` or `->hourly(`, the port's two methods) is named in a Log row
  *   of PRIVACY.md's table, by its class in backticks, bare or with its namespace (`BilledGraphics`,
  *   `Service\BilledGraphics`). The logger's adapter, which writes for the others, is left out.
+ * - Each file that logs through the routes' boundary, `RouteGuard::failed(` or `RouteGuard::around(` with its mark's
+ *   prefix written out, is named in a Log row by its class, or the row names its mark (`graphic_form_<hash>`): a row
+ *   naming RouteGuard, which writes the line, does not say which lines it writes for whom (the 1.11.0 audit's NF-1,
+ *   D-3640: the plain form's failure line was in no row while RouteGuard was in two).
  * - Where `src/Service/BilledGraphics.php` holds PAGE and PAGES, PRIVACY.md's Export says the archive stops at their
  *   product, written with a thousands comma ("1,000 orders").
  *
@@ -41,6 +45,43 @@ function cbuild_log_rows_named( string $cbuild_privacy ): array {
 }
 
 /**
+ * Every backticked word of PRIVACY.md's Log rows.
+ *
+ * @param string $cbuild_privacy The document.
+ * @return array<string>
+ */
+function cbuild_log_rows_words( string $cbuild_privacy ): array {
+	preg_match_all( '/^\| Log \|.*$/m', $cbuild_privacy, $cbuild_rows );
+	preg_match_all( '/`([^`]+)`/', implode( "\n", $cbuild_rows[0] ), $cbuild_words );
+	return $cbuild_words[1];
+}
+
+/**
+ * The problem with a file that logs through RouteGuard, where no Log row names its class or its mark; null where none.
+ *
+ * @param string                $cbuild_file  The file.
+ * @param string                $cbuild_code  Its code.
+ * @param array<string, true>   $cbuild_named The classes the rows name.
+ * @param array<string>         $cbuild_words Every backticked word of the rows.
+ * @param string                $cbuild_path  PRIVACY.md.
+ */
+function cbuild_log_rows_guarded( string $cbuild_file, string $cbuild_code, array $cbuild_named, array $cbuild_words, string $cbuild_path ): ?string {
+	if ( 1 !== preg_match( "/\\bRouteGuard::(?:failed|around)\\([^;]*?'([a-z][a-z0-9_]*_)'/s", $cbuild_code, $cbuild_mark ) ) {
+		return null;
+	}
+	$cbuild_class = basename( $cbuild_file, '.php' );
+	if ( isset( $cbuild_named[ $cbuild_class ] ) ) {
+		return null;
+	}
+	foreach ( $cbuild_words as $cbuild_word ) {
+		if ( str_starts_with( $cbuild_word, $cbuild_mark[1] ) ) {
+			return null;
+		}
+	}
+	return "{$cbuild_file}: logs through RouteGuard by the mark `{$cbuild_mark[1]}`, and no Log row of {$cbuild_path} names `{$cbuild_class}` or the mark";
+}
+
+/**
  * Each problem: a file that logs with no row, and an export cap the Export does not state.
  *
  * @param string        $cbuild_path  PRIVACY.md.
@@ -50,12 +91,17 @@ function cbuild_log_rows_named( string $cbuild_privacy ): array {
 function cbuild_log_rows( string $cbuild_path, array $cbuild_files ): array {
 	$cbuild_privacy  = (string) file_get_contents( $cbuild_path );
 	$cbuild_named    = cbuild_log_rows_named( $cbuild_privacy );
+	$cbuild_words    = cbuild_log_rows_words( $cbuild_privacy );
 	$cbuild_problems = array();
 	foreach ( $cbuild_files as $cbuild_file ) {
 		if ( CBUILD_LOG_ROWS_WRITER === $cbuild_file || ! str_ends_with( $cbuild_file, '.php' ) ) {
 			continue;
 		}
-		$cbuild_code = (string) file_get_contents( $cbuild_file );
+		$cbuild_code    = (string) file_get_contents( $cbuild_file );
+		$cbuild_guarded = cbuild_log_rows_guarded( $cbuild_file, $cbuild_code, $cbuild_named, $cbuild_words, $cbuild_path );
+		if ( null !== $cbuild_guarded ) {
+			$cbuild_problems[] = $cbuild_guarded;
+		}
 		if ( 1 !== preg_match( '/->(?:log|hourly)\(/', $cbuild_code ) ) {
 			continue;
 		}
