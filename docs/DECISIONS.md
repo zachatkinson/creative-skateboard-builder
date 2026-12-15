@@ -1265,6 +1265,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3585 · The lock's test holds the order of the two runs, by the holder's own times · 2026-12-14](#d-3585--the-locks-test-holds-the-order-of-the-two-runs-by-the-holders-own-times--2026-12-14)
 - [D-3586 · Two scripts' tests hold what a call did, not only that it did not throw · 2026-12-14](#d-3586--two-scripts-tests-hold-what-a-call-did-not-only-that-it-did-not-throw--2026-12-14)
 - [D-3587 · The tests of the previous release's fixture name the release it holds · 2026-12-14](#d-3587--the-tests-of-the-previous-releases-fixture-name-the-release-it-holds--2026-12-14)
+- [D-3588 · Gate 48 refuses a test's reach into what the plugin keeps to itself, but a reach listed with its decision · 2026-12-14](#d-3588--gate-48-refuses-a-tests-reach-into-what-the-plugin-keeps-to-itself-but-a-reach-listed-with-its-decision--2026-12-14)
 - [D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14](#d-3591--the-sample-shop-says-the-browser-tests-reset-takes-its-attribute-mapping-and-to-run-it-again--2026-12-14)
 
 ### Releases and the repository
@@ -29239,6 +29240,16 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Each says what it reads now: the previous release's fixture, 1.10.0's since D-3180; `withLayers()` without NamedLayers where 1.6.0's container adds the layers; the print outcomes each naming the deck, CMYK's gone with D-2503. `tests/Unit/Tools/PreviousReleaseNamesTest.php` reads the fixture's release from `reaches.json` and refuses a test title naming another release in any unit test that reads the fixture. `Caller.php`'s line count is kept, as `PreviousMethodsRuleTest` names its lines.
 
 **Tests.** Red: `PreviousReleaseNamesTest::test_a_test_of_the_fixture_is_titled_for_no_release_but_the_fixtures` failed at PreviousReleaseNamesTest.php:39 naming `PreviousCallsTest.php: test_the_committed_fixture_keeps_what_1_7_0_calls_and_drops_what_it_never_reaches`. It covers test titles; prose is not read, as a comment may name the release a member arrived in.
+
+**Status:** Accepted.
+
+### D-3588 · Gate 48 refuses a test's reach into what the plugin keeps to itself, but a reach listed with its decision · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-1: tests still reached members of the plugin's that are not public by reflection, new ones in 1.11.0's domain among them (`SpecTableTest`, `ReadyBuildsTest`, `RiserClearanceTest`), and `BuildTabQueriesTest` reflected on `Cards::products()` and `terms()`, which are public. D-3522's title said no private method was asked by reflection any more, while its body deferred the closure helpers to this audit.
+
+**Decision.** Gate 48 (`tools/gate-reflection.php`) reads every PHP file under `tests/` but the fixtures for `ReflectionMethod`, `ReflectionProperty` and `ReflectionClassConstant` on a class of the plugin's, and `Closure::bind()` into one. A member the class's own file declares public passes, as does a class outside the plugin's namespace or the tests' own, and a constructor, read for its parameters. Any other reach, and one whose class or member is in a variable, fails unless `tools/reflection-allowed.txt` lists it as `<file>:<class>::<member>` with its decision and reason; a listed reach no test makes fails too, so the list only shrinks. `BuildTabQueriesTest` calls `Cards::products()` and `terms()` directly. The 57 reaches kept are listed in five groups, each with why there is no public path: the address `PageHooks` redirects through and exits on, and the state route's base; what the container hands each service, which the services keep private (D-1612); private constants read for their value (D-1612); a reader's step only an image or file the test cannot otherwise make reaches; and the domain's standard rules and a size's plain number, whose public reader would be public code nothing in `src/` calls, which the dead-code detector refuses (D-1196). This replaces D-3522's claim: reaches remain, and each is now named.
+
+**Tests.** Red on the tree before: gate 48 listed 71 reaches, `BuildTabQueriesTest.php:38`'s among them. `tools/gates-selftest.sh` holds two snippets it must reject (a private method by `ReflectionMethod`, a `Closure::bind()` into a plugin class) and one it must pass (a WooCommerce property). Not covered: a reach through `ReflectionClass::getMethod()` or `getProperty()` on a plugin class, which no test makes; a new one would show as a review finding, not here.
 
 **Status:** Accepted.
 

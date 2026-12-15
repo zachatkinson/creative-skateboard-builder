@@ -58,6 +58,8 @@
 #  45. In tests/e2e, a test's own option named under the plugin's prefix, but a name tools/e2e-options-allowed.txt
 #      lists with its decision (ALL-M-8, D-2864).
 #  46. A test file under tests/ over 2,000 lines, the fixtures and snapshots left out (D-3467).
+#  48. A test reaching a member of the plugin's that is not public by reflection or Closure::bind(), but a reach
+#      tools/reflection-allowed.txt lists with its decision (the 1.11.0 release audit's T-1, D-3588).
 # Gate 1 also covers the database's clock in a statement (1c), and gate 8 each shipped translation (8b); SQL built from
 # strings is PHPCS's (D-1561). Numbers 25 and 26 are not used. Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
@@ -938,6 +940,19 @@ if gate 46; then
 		scanned 46 php "$tools/gate-size-tests.php" tests || true
 		if [ -n "$hits" ]; then
 			echo "Gate 46: a test file over 2,000 lines; split it by what it tests, one job a file:"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
+# Gates 47 to 49: the tests' own (the 1.11.0 release audit's lane S).
+# 48. A test reaching what the plugin keeps to itself (T-1, D-3588): ReflectionMethod, ReflectionProperty,
+# ReflectionClassConstant or Closure::bind() on a member of the plugin's that is not public, or one the scanner cannot
+# name, unless tools/reflection-allowed.txt lists the reach with its decision; and a listed reach no test makes.
+if gate 48; then
+	if [ -d tests ]; then
+		scanned 48 php "$tools/gate-reflection.php" tests tools/reflection-allowed.txt || true
+		if [ -n "$hits" ]; then
+			echo "Gate 48: a test reaching a member of the plugin's that is not public; ask through its public path, or list the reach in tools/reflection-allowed.txt with its decision:"; echo "$hits"; status=1
 		fi
 	fi
 fi

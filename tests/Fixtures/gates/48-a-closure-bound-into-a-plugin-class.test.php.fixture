@@ -1,0 +1,9 @@
+<?php
+declare( strict_types=1 );
+
+final class ProbeTest extends \PHPUnit\Framework\TestCase {
+	public function test_makes_what_the_class_refuses(): void {
+		$make = \Closure::bind( static fn(): object => new \stdClass(), null, \CreativeBranding\SkateboardBuilder\Support\Probe::class );
+		self::assertIsObject( $make() );
+	}
+}
