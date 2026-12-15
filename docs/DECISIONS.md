@@ -689,6 +689,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3549 · A refund made another way reads the order's lines once · 2026-12-14](#d-3549--a-refund-made-another-way-reads-the-orders-lines-once--2026-12-14)
 - [D-3550 · A line's mark as paid back is read in one place, and asked once a line · 2026-12-14](#d-3550--a-lines-mark-as-paid-back-is-read-in-one-place-and-asked-once-a-line--2026-12-14)
 - [D-3551 · A paid-back note where WooCommerce said nothing has no empty "It said:" · 2026-12-14](#d-3551--a-paid-back-note-where-woocommerce-said-nothing-has-no-empty-it-said--2026-12-14)
+- [D-3554 · The review box's view says a soft graphic was confirmed · 2026-12-14](#d-3554--the-review-boxs-view-says-a-soft-graphic-was-confirmed--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -29304,5 +29305,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** "This graphic can't be found. Upload it again." It says the same to a shopper whose graphic was cleared and to one asking for another's, so it tells neither whose it was. fr_CA follows.
 
 **Tests.** `PlacementRouteTest::test_another_shoppers_graphic_is_not_there` holds the message. Red on the code before the fix: "expected 'This graphic can't be found. Upload it again.' received 'This graphic isn't here.'" (PlacementRouteTest.php:44). The break, the old words put back, fails the same. The editor's showing of it is the script's, unchanged.
+
+**Status:** Accepted.
+
+### D-3554 · The review box's view says a soft graphic was confirmed · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-6: `templates/admin/order-graphic.php` added "The shopper confirmed it may print a little soft, and wants it printed as it is." after the line's resolution sentence itself (D-3293), where the view words the resolution (`PrintsAtWords`, ALL-D-7, D-3409). The template decided what the line says.
+
+**Decision.** `PrintsAtWords::of()` takes whether the line is soft and gives both sentences, put together by `ListWords::sentences()`, while a resolution is said at all (none once refused). `GraphicReviewView` works out `soft` once and gives it to both. The template prints `prints`; where a view without it is given, it words the resolution alone, as 1.10.0's box did.
+
+**Tests.** `PrintsAtWordsTest`: soft and waiting, soft and approved say the confirmation after the resolution; refused says nothing; sharp says no confirmation. Red on the code before the fix: the old `of()` ignored the fourth argument, "expected '… once approved. The shopper confirmed …' received '… once approved.'" (PrintsAtWordsTest.php:32); and `test_the_box_template_words_none_of_it_itself` found the sentence in the template (:39). `GraphicReviewTest::test_the_box_says_the_shopper_confirmed_a_graphic_that_may_print_a_little_soft` holds the box's words unchanged, green on lane 2.
 
 **Status:** Accepted.

@@ -105,6 +105,7 @@ final class GraphicReviewView {
 		$decided  = $review->decided();
 		// Asked once, for the mark and for the forms (the 1.11.0 release audit's A-5, D-3550).
 		$owed = PaidBack::owed( $review, PaidBackLine::of( $product ) );
+		$soft = PrintBand::Sharp !== PrintBand::of( $line->dpi );
 		// Whether the order is paid and how a refusal pays the deck back, asked only while the decision is offered.
 		[ $paid, $byHand ] = $decided ? array( true, false ) : ( $this->approval )()->payBack( $order->get_id(), $item );
 		return array(
@@ -133,7 +134,7 @@ final class GraphicReviewView {
 			// Under the sharp line, the cart ordered it once the shopper confirmed it may print a little soft, as one under
 			// the floor isn't ordered (#323, D-3182; the pre-audit walkthrough's defect 12, D-3293); by the band's one rule
 			// (the 1.11.0 release audit's A-1, D-3540).
-			'soft'      => PrintBand::Sharp !== PrintBand::of( $line->dpi ),
+			'soft'      => $soft,
 			'action'    => admin_url( 'admin-post.php' ),
 			'nonce'     => wp_create_nonce( GraphicReviewActions::nonce( $order->get_id(), $item ) ),
 			'download'  => $approved && '' !== $file ? GraphicReviewActions::download( $order->get_id(), $item ) : '',
@@ -143,7 +144,7 @@ final class GraphicReviewView {
 			// From 1.11.0 the forms the line's buttons submit, and what it prints at, which the templates chose themselves
 			// (the 1.11.0 audit's ALL-D-3 and ALL-D-7, D-3410, D-3409).
 			'forms'     => ReviewForms::of( $decided, $approved, $owed ),
-			'prints'    => PrintsAtWords::of( $approved, $decided, $line->dpi ),
+			'prints'    => PrintsAtWords::of( $approved, $decided, $line->dpi, $soft ),
 		);
 	}
 }
