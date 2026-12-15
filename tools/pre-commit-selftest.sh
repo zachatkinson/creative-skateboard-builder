@@ -38,6 +38,9 @@ hook() { # runs this checkout's hook on what is staged in the worktree; echoes i
 	# Copied each time: a reset puts the worktree's own copy back to the commit's.
 	cp "$here/.githooks/pre-commit" "$tree/.githooks/pre-commit"
 	cp "$here/tools/gates.sh" "$here/tools/plugin-version.sh" "$here/tools/js-scope.sh" "$tree/tools/"
+	# And the gates' scanners, as gates.sh runs them by name: one this checkout adds, not yet in HEAD, was missing from
+	# the worktree, and its gate said it could not be checked (gate 50, D-3600).
+	cp "$here"/tools/gate-*.php "$tree/tools/"
 	set +e
 	( cd "$tree" && unset CBUILD_PRE_COMMIT_READERS && bash .githooks/pre-commit ) > "$tree.out" 2>&1
 	echo $?

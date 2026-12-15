@@ -1263,6 +1263,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14](#d-3600--securitymds-walk-is-held-to-each-releases-diff-by-gate-50--2026-12-14)
 - [D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14](#d-3602--the-plugin-headers-version-is-read-by-plugin-versionsh-alone--2026-12-14)
 - [D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14](#d-3603--the-update-check-asks-upgrade-releasessh---live-for-the-release-below--2026-12-14)
+- [D-3610 · The pre-commit self-test copies the gates' scanners beside gates.sh · 2026-12-14](#d-3610--the-pre-commit-self-test-copies-the-gates-scanners-beside-gatessh--2026-12-14)
 
 ### Releases and the repository
 
@@ -29220,5 +29221,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 - **#93** (Firefox's ready mark after a load, labelled `flaky`): no "The builder's ready mark never came" in the failed and rerun logs of the 58 CI runs from 9 to 14 December, 12 with Firefox jobs, 76 Firefox jobs. Armed: `builderReady()` (`tests/e2e/support/test.ts`) throws with the start's counts, so the next failure says which wait the runtime stopped in.
 
 **Tests.** None: what changed is where the issues are filed. Each issue's last comment holds the runs above.
+
+**Status:** Accepted.
+
+### D-3610 · The pre-commit self-test copies the gates' scanners beside gates.sh · 2026-12-14
+
+**Context.** Lane R's run of `tools/pre-commit-selftest.sh` said "FAILED: a doc no test reads is let through", the hook's output "Gate 50: could not be checked: php gate-walk-claims.php exited 1" and "Could not open input file: …/tree/tools/gate-walk-claims.php". The self-test runs this checkout's hook and `gates.sh` in a worktree of HEAD, copying `gates.sh`, `plugin-version.sh` and `js-scope.sh` in, but not the scanners `gates.sh` runs by name. A gate whose scanner is not yet committed, as gate 50's was before a7517443 in this lane, found no scanner there. The same red came in this lane's own `composer check` before that commit.
+
+**Decision.** The self-test copies every `tools/gate-*.php` beside `gates.sh`, so the worktree runs the gates and their scanners as this checkout has them.
+
+**Tests.** `tools/pre-commit-selftest.sh` itself: every case holds on this tree with gates 50 to 52, and it still exits 1 on a failed case (its last line). Red before: the FAILED line above. No break run: dropping the copy brings back the red only while a scanner is uncommitted.
 
 **Status:** Accepted.
