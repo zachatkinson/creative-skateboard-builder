@@ -11,10 +11,10 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\PartMeta;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
@@ -31,8 +31,9 @@ use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 
 /**
  * Spec, Admin, Part specs: a panel on simple products and inside each variation; each field with its unit, taking
@@ -40,6 +41,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  * the product's own save, by who may edit products. Audit, Security and Accessibility.
  */
 final class PartSpecsPanelTest extends IntegrationTestCase {
+
+	use PartSpecsPanels;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -61,47 +64,8 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	 * The hooks with a panel of this test's own: a panel keeps the charts it read for the length of a request.
 	 */
 	private function hooks(): PartSpecsHooks {
-		if ( null === $this->hooks ) {
-			$panel       = ( new PartSpecsPanel( $this->service( SpecWriter::class ), $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) ) )->withImages( $this->service( LayerImages::class ) );
-			$this->hooks = new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
-		}
+		$this->hooks ??= $this->freshHooks();
 		return $this->hooks;
-	}
-
-	/**
-	 * A simple product with these fields of its own.
-	 *
-	 * @param array<string, string> $fields The fields.
-	 */
-	private static function simple( array $fields = array() ): \WC_Product_Simple {
-		$product = new \WC_Product_Simple();
-		$product->set_name( 'Part' );
-		$product->set_regular_price( '10' );
-		if ( array() !== $fields ) {
-			$product->update_meta_data( Options::META_SPECS, $fields );
-		}
-		$product->save();
-		return $product;
-	}
-
-	/**
-	 * A variable product and one variation of it.
-	 *
-	 * @param array<string, string> $fields The parent's own fields.
-	 * @return array{0: \WC_Product_Variable, 1: \WC_Product_Variation}
-	 */
-	private static function variable( array $fields = array() ): array {
-		$parent = new \WC_Product_Variable();
-		$parent->set_name( 'Trucks' );
-		if ( array() !== $fields ) {
-			$parent->update_meta_data( Options::META_SPECS, $fields );
-		}
-		$parent->save();
-		$variation = new \WC_Product_Variation();
-		$variation->set_parent_id( $parent->get_id() );
-		$variation->set_regular_price( '30' );
-		$variation->save();
-		return array( $parent, $variation );
 	}
 
 	/**
@@ -146,30 +110,6 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 				)
 			)
 		);
-	}
-
-	/**
-	 * The tab's panel as drawn for this product.
-	 *
-	 * @param \WC_Product $product The product on the screen.
-	 */
-	private function panel( \WC_Product $product ): string {
-		$GLOBALS['product_object'] = wc_get_product( $product->get_id() );
-		ob_start();
-		$this->hooks()->product();
-		return (string) ob_get_clean();
-	}
-
-	/**
-	 * A variation's fields as drawn.
-	 *
-	 * @param \WC_Product $variation The variation.
-	 * @param int         $loop      Its row number.
-	 */
-	private function fields( \WC_Product $variation, int $loop = 0 ): string {
-		ob_start();
-		$this->hooks()->variation( $loop, array(), get_post( $variation->get_id() ) );
-		return (string) ob_get_clean();
 	}
 
 	/**
@@ -784,12 +724,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	 * the part had a value.
 	 */
 	public function test_the_group_a_products_kit_slot_needs_is_open_and_the_rest_stay_closed(): void {
-		$trucks = self::factory()->term->create(
-			array(
-				'taxonomy' => 'product_cat',
-				'name'     => 'Trucks',
-			)
-		);
+		$trucks = self::trucksCategory();
 		$slots  = KitDocuments::slots();
 		$slots['slots'][1]['sources'] = array( 'categories' => array( $trucks ) );
 		$draft                        = self::simple();
@@ -847,28 +782,11 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		wp_set_object_terms( $riser->get_id(), array( $risers ), 'product_cat' );
 		$panel = $this->panel( $riser );
 		self::assertMatchesRegularExpression( '#<details open>\s*<summary>Sold in sets</summary>#', $panel );
-		self::assertContains( 'cbuild_specs[set_size]', self::sent( $panel ), 'and its field is sent' );
+		self::assertContains( 'cbuild_specs[set_size]', self::sent( $panel, 'input|select' ), 'and its field is sent' );
 
 		$deck = self::simple();
 		wp_set_object_terms( $deck->get_id(), array( $decks ), 'product_cat' );
 		self::assertDoesNotMatchRegularExpression( '#<details open>\s*<summary>Sold in sets</summary>#', $this->panel( $deck ) );
-	}
-
-	/**
-	 * The names of the controls a browser would send: those not disabled, and no box that is not ticked (1.2.0, #116).
-	 *
-	 * @return list<string>
-	 */
-	private static function sent( string $html ): array {
-		preg_match_all( '#<(?:input|select)\b[^>]*>#s', $html, $controls );
-		$names = array();
-		foreach ( $controls[0] as $control ) {
-			$unticked = 1 === preg_match( '#\stype="checkbox"#', $control ) && 1 !== preg_match( '#\schecked=#', $control );
-			if ( 1 === preg_match( '#\sname="([^"]+)"#', $control, $name ) && 1 !== preg_match( '#\sdisabled\b#', $control ) && ! $unticked ) {
-				$names[] = $name[1];
-			}
-		}
-		return $names;
 	}
 
 	/**
@@ -878,18 +796,18 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	 */
 	public function test_a_closed_group_sends_nothing_so_a_part_with_no_specs_adds_no_field_to_the_form(): void {
 		list( $parent, $variation ) = self::variable();
-		self::assertSame( array(), self::sent( $this->fields( $variation ) ), 'a variation with no specs' );
-		self::assertSame( array(), self::sent( $this->panel( $parent ) ), 'and its parent' );
+		self::assertSame( array(), self::sent( $this->fields( $variation ), 'input|select' ), 'a variation with no specs' );
+		self::assertSame( array(), self::sent( $this->panel( $parent ), 'input|select' ), 'and its parent' );
 		self::assertSame( 30, substr_count( $this->fields( $variation ), ' disabled' ), 'every field is still drawn: 27 specs from 1.4.0, the bushings\' colour from 1.8.0 (D-2011), the layer image and the rank' );
 
 		$variation->update_meta_data( Options::META_SPECS, array( 'wheel_diameter' => '54.0000' ) );
 		$variation->save();
-		self::assertSame( array( 'cbuild_variation_specs[0][wheel_diameter]', 'cbuild_variation_specs[0][wheel_width]', 'cbuild_variation_specs[0][bearings_included]' ), self::sent( $this->fields( $variation ) ), 'one with specs sends its open groups alone: Wheels, with its width from 1.4.0 and Bearings included (D-246)' );
+		self::assertSame( array( 'cbuild_variation_specs[0][wheel_diameter]', 'cbuild_variation_specs[0][wheel_width]', 'cbuild_variation_specs[0][bearings_included]' ), self::sent( $this->fields( $variation ), 'input|select' ), 'one with specs sends its open groups alone: Wheels, with its width from 1.4.0 and Bearings included (D-246)' );
 
 		$deck = self::simple( array( 'deck_width' => '8.2500' ) );
 		self::assertSame(
 			array( 'cbuild_specs[deck_width]', 'cbuild_specs[deck_length]', 'cbuild_specs[wheelbase]', 'cbuild_specs[hole_pattern]', 'cbuild_specs[nose_length]', 'cbuild_specs[tail_length]', 'cbuild_specs[concave_depth]', 'cbuild_specs[kick_angle]' ),
-			self::sent( $this->panel( $deck ) ),
+			self::sent( $this->panel( $deck ), 'input|select' ),
 			'the Deck group, with its 3D view sizes from 1.4.0'
 		);
 	}
@@ -918,15 +836,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	 * nothing of it, and its screen is left alone.
 	 */
 	public function test_a_product_no_kit_takes_has_no_fields_and_its_tab_says_why(): void {
-		$trucks                       = self::factory()->term->create(
-			array(
-				'taxonomy' => 'product_cat',
-				'name'     => 'Trucks',
-			)
-		);
-		$slots                        = KitDocuments::slots();
-		$slots['slots'][1]['sources'] = array( 'categories' => array( $trucks ) );
-		KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) );
+		$trucks = self::trucks();
 
 		// A shirt and its sizes: no kit takes them.
 		list( $shirt, $size ) = self::variable();
@@ -935,7 +845,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'id="cbuild_part_specs"', $panel, 'the tab still has its panel' );
 		self::assertStringContainsString( 'No kit takes this product, so the builder needs nothing of it. To make it a part, put it in a category or brand that a kit&#039;s slot takes, or name it in a slot, then save. Its fields appear here.', $panel );
 		self::assertSame( 0, substr_count( $panel, '<details' ) );
-		self::assertSame( array(), self::sent( $panel ) );
+		self::assertSame( array(), self::sent( $panel, 'input|select' ) );
 
 		// One that holds specs all the same keeps its fields, so they can be seen and cleared.
 		$size->update_meta_data( Options::META_SPECS, array( 'wheel_diameter' => '54.0000' ) );

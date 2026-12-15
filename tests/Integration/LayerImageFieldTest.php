@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 
 /**
  * Spec, Admin, Milestone 7: "A Layer image field on each part's Part specs panel (simple products and variations)
@@ -31,6 +32,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
  * its transparency and size." Spec, Data model: the layer image is an attachment ID in `_cbuild_layer`. D-190.
  */
 final class LayerImageFieldTest extends IntegrationTestCase {
+
+	use PartSpecsPanels;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -43,14 +46,6 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		unset( $_POST['cbuild_layer'], $_POST['cbuild_variation_layer'], $GLOBALS['product_object'] );
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		parent::tear_down();
-	}
-
-	/**
-	 * The hooks with a panel of this test's own.
-	 */
-	private function hooks(): PartSpecsHooks {
-		$panel = ( new PartSpecsPanel( $this->service( SpecWriter::class ), $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) ) )->withImages( $this->service( LayerImages::class ) );
-		return new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
 	}
 
 	/**
@@ -75,13 +70,6 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		}
 		KitFactory::kit( 'Complete ' . $slot, array( Options::META_KIT_SLOTS => $documents ) );
 		return $product;
-	}
-
-	private function panel( \WC_Product $product ): string {
-		$GLOBALS['product_object'] = wc_get_product( $product->get_id() );
-		ob_start();
-		$this->hooks()->product();
-		return (string) ob_get_clean();
 	}
 
 	/**
