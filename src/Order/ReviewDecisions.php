@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\ReviewTold;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -45,7 +46,9 @@ final class ReviewDecisions implements ReviewTold {
 	 * @param int $item  The deck's line's ID.
 	 */
 	public function approved( int $order, int $item ): void {
-		$this->notes->note( $order, ReviewWords::approved( DeckLineName::of( $order, $item ) ), false );
+		// On an order not paid, it goes to print once paid, as the shopper's email says (#367, D-3712).
+		$found = wc_get_order( $order );
+		$this->notes->note( $order, ReviewWords::approved( DeckLineName::of( $order, $item ), ! $found instanceof WC_Order || $found->is_paid() ), false );
 		/**
 		 * Fires once a shopper's own graphic is approved for print, before its print file is made.
 		 *

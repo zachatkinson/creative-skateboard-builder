@@ -129,12 +129,20 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame( 'Refuse; nothing to refund, as the order isn\'t paid', ReviewWords::refuse( false, true ) );
 	}
 
-	public function test_the_shoppers_notes(): void {
-		self::assertSame( 'Your own graphic on Deck 8.5 is approved and goes to print.', ReviewWords::approved( 'Deck 8.5' ) );
-		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5, and has refunded the deck. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.' ) );
-		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5. Nothing was taken for the deck, so there is nothing to refund. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false ) );
-		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5, and will pay you back for the deck. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', true, true ), 'paid back by hand (D-2826)' );
-		self::assertSame( 'The shop can\'t print your own graphic on Deck 8.5. Nothing was taken for the deck, so there is nothing to refund. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false, true ) );
+	// Cowork's 1.11.0 review, #367 (D-3712): the notes are private, for staff, so they speak of the shopper, not to them,
+	// don't put the label "your own graphic" before the deck's name, and an approval on an order not paid prints once it
+	// is paid (D-3291, #349).
+	public function test_the_staffs_notes_of_the_decision(): void {
+		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is approved and goes to print.', ReviewWords::approved( 'Deck 8.5' ) );
+		self::assertSame( ReviewWords::approved( 'Deck 8.5' ), ReviewWords::approved( 'Deck 8.5', true ), 'paid unless told' );
+		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is approved. It goes to print once the order is paid.', ReviewWords::approved( 'Deck 8.5', false ) );
+		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is refused, and the deck is refunded. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.' ) );
+		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is refused. Nothing was taken for the deck, so there is nothing to refund. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false ) );
+		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is refused, and the deck is to be paid back by hand. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', true, true ), 'paid back by hand (D-2826)' );
+		self::assertSame( ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false ), ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false, true ), 'nothing taken, nothing to pay back' );
+		foreach ( array( ReviewWords::approved( 'Deck 8.5' ), ReviewWords::approved( 'Deck 8.5', false ), ReviewWords::refusedNote( 'Deck 8.5', 'Why.' ), ReviewWords::refusedNote( 'Deck 8.5', 'Why.', false ), ReviewWords::refusedNote( 'Deck 8.5', 'Why.', true, true ) ) as $note ) {
+			self::assertDoesNotMatchRegularExpression( '/\b(?:your|you)\b/i', $note, 'said of the shopper, to staff' );
+		}
 		self::assertSame( 'Nothing was refunded, as the order isn\'t paid. Take the deck off the order before it is paid.', ReviewWords::unpaid() );
 		self::assertSame( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting. It said: Declined.', sprintf( ReviewWords::notRefunded(), 'Declined.' ) );
 	}

@@ -214,38 +214,47 @@ final class ReviewWords {
 	}
 
 	/**
-	 * The order's note, which the shopper is told, once the graphic is approved.
+	 * The order's private note for staff once the graphic is approved: of the shopper, not to them, with the deck's
+	 * name, as a note stands alone on the order screen (D-3253), without the label "your own graphic" before it; and on an
+	 * order not paid, that it goes to print once paid, as the shopper's email says (#349, D-3291; from 1.12.0, Cowork's
+	 * 1.11.0 review, #367, D-3712).
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param string $deck The deck's name.
+	 * @param bool   $paid From 1.12.0, whether the order is paid. True unless given.
 	 */
-	public static function approved( string $deck ): string {
-		/* translators: %s: the deck's name. */
-		return sprintf( __( 'Your own graphic on %s is approved and goes to print.', 'creative-skateboard-builder' ), $deck );
+	public static function approved( string $deck, bool $paid = true ): string {
+		if ( ! $paid ) {
+			/* translators: %s: the deck's name, as its order line has it. */
+			return sprintf( __( 'The shopper\'s graphic for %s is approved. It goes to print once the order is paid.', 'creative-skateboard-builder' ), $deck );
+		}
+		/* translators: %s: the deck's name, as its order line has it. */
+		return sprintf( __( 'The shopper\'s graphic for %s is approved and goes to print.', 'creative-skateboard-builder' ), $deck );
 	}
 
 	/**
-	 * The order's note, which the shopper is told, once the graphic is refused.
+	 * The order's private note for staff once the graphic is refused, of the shopper, not to them (from 1.12.0, #367,
+	 * D-3712): what became of the deck's price, and why.
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param string $deck   The deck's name.
-	 * @param string $reason   Why, as told in the note's or the email's language.
+	 * @param string $deck     The deck's name.
+	 * @param string $reason   Why, as told in the note's language.
 	 * @param bool   $refunded Whether the deck was refunded: not on an order not paid (D-2692).
 	 * @param bool   $byHand   Whether the refund is recorded but not sent, so the shop pays it back (D-2826).
 	 */
 	public static function refusedNote( string $deck, string $reason, bool $refunded = true, bool $byHand = false ): string {
 		if ( ! $refunded ) {
-			/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
-			return sprintf( __( 'The shop can\'t print your own graphic on %1$s. Nothing was taken for the deck, so there is nothing to refund. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+			/* translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence. */
+			return sprintf( __( 'The shopper\'s graphic for %1$s is refused. Nothing was taken for the deck, so there is nothing to refund. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
 		}
 		if ( $byHand ) {
-			/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
-			return sprintf( __( 'The shop can\'t print your own graphic on %1$s, and will pay you back for the deck. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+			/* translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence. */
+			return sprintf( __( 'The shopper\'s graphic for %1$s is refused, and the deck is to be paid back by hand. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
 		}
-		/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
-		return sprintf( __( 'The shop can\'t print your own graphic on %1$s, and has refunded the deck. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+		/* translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence. */
+		return sprintf( __( 'The shopper\'s graphic for %1$s is refused, and the deck is refunded. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
 	}
 
 	/**

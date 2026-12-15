@@ -194,7 +194,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$review = $this->review();
 		self::assertSame( array( 'approved', '', get_current_user_id() ), array( $review['state'], $review['reason'], $review['by'] ) );
 		self::assertTrue( as_has_scheduled_action( GraphicApproval::PRINT_JOB, array( 'order' => $this->order->get_id(), 'item' => $this->item ), \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::PRINT_GROUP ), 'in the print jobs\' own group (UPD-6, D-2835)' );
-		self::assertContains( 'Your own graphic on Deck to print is approved and goes to print.', $this->notes( false ) );
+		self::assertContains( 'The shopper\'s graphic for Deck to print is approved and goes to print.', $this->notes( false ) );
 		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
 		$mails = $this->mails();
 		self::assertCount( 1, $mails, 'one email, not WooCommerce\'s customer note too: ' . implode( ' | ', array_column( $mails, 'subject' ) ) );
@@ -224,7 +224,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertSame( array(), $order->get_refunds(), 'no refund recorded while nothing has moved' );
 		self::assertSame( 0.0, (float) $order->get_total_refunded() );
 		self::assertSame( array( 'refused', true, true ), array( $this->review()['state'], $this->review()['refunded'], $this->review()['by_hand'] ) );
-		self::assertContains( 'The shop can\'t print your own graphic on Deck to print, and will pay you back for the deck. The graphic is too low in resolution to print well on the deck.', $this->notes( false ) );
+		self::assertContains( 'The shopper\'s graphic for Deck to print is refused, and the deck is to be paid back by hand. The graphic is too low in resolution to print well on the deck.', $this->notes( false ) );
 		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
 		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
 		self::assertCount( 1, $ours );
@@ -487,6 +487,9 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$body = html_entity_decode( $mails[0]['body'], ENT_QUOTES );
 		self::assertStringContainsString( 'The shop approved your graphic. Your deck goes to print once your payment is received.', $body );
 		self::assertStringNotContainsString( 'your deck goes to print.', $body );
+		// Cowork's 1.11.0 review, #367 (D-3712): staff's note says the same as the email, for staff.
+		self::assertContains( 'The shopper\'s graphic for Deck to print is approved. It goes to print once the order is paid.', $this->notes( false ) );
+		self::assertNotContains( 'The shopper\'s graphic for Deck to print is approved and goes to print.', $this->notes( false ) );
 		// The pre-audit walkthrough's defect 6 (D-3291): the deck's line, in the same email, says the same.
 		self::assertStringContainsString( 'The shop approved it. It goes to print once your payment is received.', $body );
 		self::assertStringNotContainsString( 'and it goes to print', $body );

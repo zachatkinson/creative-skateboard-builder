@@ -2191,6 +2191,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3516 · The Mixed pack's browser tests are a spec of their own, picked with the Part specs panel's · 2026-12-14](#d-3516--the-mixed-packs-browser-tests-are-a-spec-of-their-own-picked-with-the-part-specs-panels--2026-12-14)
 - [D-3710 · The review's error summary names Fit to deck only where the proof's advice does, by one rule · 2026-12-15](#d-3710--the-reviews-error-summary-names-fit-to-deck-only-where-the-proofs-advice-does-by-one-rule--2026-12-15)
 - [D-3711 · The deck's note doesn't name its own label again when it says the days · 2026-12-15](#d-3711--the-decks-note-doesnt-name-its-own-label-again-when-it-says-the-days--2026-12-15)
+- [D-3712 · The graphic's order notes are written for staff, and an unpaid approval's goes to print once the order is paid · 2026-12-15](#d-3712--the-graphics-order-notes-are-written-for-staff-and-an-unpaid-approvals-goes-to-print-once-the-order-is-paid--2026-12-15)
 
 ## The decisions
 
@@ -30148,5 +30149,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** Under the label, the sentence says "The graphic adds 21 days, for the shop to check it and print the deck." (`ProofWords::line()` and `ordered()` while waiting) and "The graphic adds 21 days, for the shop to print the deck." once approved (`ApprovedWords::line()`). Not Cowork's "It adds": after the returns notice, "it" would read as the deck. The proof has no label and keeps `ProofWords::lead()`'s "Your own graphic adds …", as does 1.10.0's `GraphicLineSaid::leads()`, kept `@api` (D-3253). The new sentence is written in `ProofWords::adding()`'s body, not a new method on a shipped class (D-1351).
 
 **Tests.** `ProofWordsTest`: the cart's line, the order's line waiting and approved, paid or not, and one day; the proof's sentence unchanged. `GraphicBuildShownTest`, `GraphicCheckoutTest`, `GraphicReviewTest` and `proof.spec.ts` read the new sentence. Red before: "Failed asserting that two strings are identical." at ProofWordsTest.php:33, :45, :55 and :74. Break: `adding()` with the old sentence: :33, :45 and :55 red.
+
+**Status:** Accepted.
+
+### D-3712 · The graphic's order notes are written for staff, and an unpaid approval's goes to print once the order is paid · 2026-12-15
+
+**Context.** Cowork's 1.11.0 review, #367, a minor. Approving order 5315, not paid, added the private note "Your own graphic on Blank deck, your own graphic - 8.25″ is approved and goes to print.", though the box had warned the order isn't paid and the shopper's email says the deck goes to print once payment is received (#349, D-3291). Refusing added "The shop can't print your own graphic on …, and will pay you back for the deck. …". The notes are private, for staff, yet spoke to the shopper ("your", "pay you back"), put the label "your own graphic" before a deck name that may hold the same words, and their docblocks called them the notes "which the shopper is told".
+
+**Decision.** The notes speak of the shopper, to staff: "The shopper's graphic for Deck 8.5 is approved and goes to print.", on an order not paid "… is approved. It goes to print once the order is paid.", and "The shopper's graphic for … is refused, and the deck is refunded." (or "… and the deck is to be paid back by hand.", or "… is refused. Nothing was taken for the deck, so there is nothing to refund."), each refusal with its reason. `ReviewWords::approved()` takes whether the order is paid, true unless given, and `Order\ReviewDecisions::approved()` reads it from the order, as the deck's line does (D-3291). The deck's name stays, against Cowork's example, as D-3253 kept it: a note stands alone on the order screen, and an order with two builds has two decks with graphics. What the label added is gone; a shop whose deck's own name says "your own graphic" still shows that name.
+
+**Tests.** `ReviewWordsTest::test_the_staffs_notes_of_the_decision`: every note, paid and not, and none says "you" or "your". `GraphicReviewTest`'s approval, its unpaid approval and its by-hand refusal read the notes on the order. Red before: "Failed asserting that two strings are identical." at ReviewWordsTest.php:136. Break: the unpaid branch skipped: ReviewWordsTest.php:138 red.
 
 **Status:** Accepted.
