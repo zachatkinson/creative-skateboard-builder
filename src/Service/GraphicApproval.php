@@ -200,7 +200,6 @@ final class GraphicApproval {
 		return null === $line || $line['review']->refunded;
 	}
 
-
 	/**
 	 * A decision on a line the order has, taken with the line held (`ReviewHold`, D-3334): Missing for a line it has not,
 	 * which takes no hold, and Busy where another request holds it.

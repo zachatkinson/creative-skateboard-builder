@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
+use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
@@ -32,6 +33,7 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
+use CreativeBranding\SkateboardBuilder\Words\UnavailableWords;
 use CreativeBranding\SkateboardBuilder\Words\UploadBusyWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -253,6 +255,8 @@ final class GraphicView {
 			GraphicForm::NO_DECK === $said => GraphicWords::noDeck(),
 			SpaceRefused::CODE === $said   => SpaceWords::refused(),
 			EditorRefused::CODE === $said  => EditorWords::refused(),
+			// Something failed the shopper can't help (the 1.11.0 release audit's P-5, D-3556).
+			GraphicFormAnswer::UNAVAILABLE === $said => UnavailableWords::said(),
 			default                        => '',
 		};
 	}

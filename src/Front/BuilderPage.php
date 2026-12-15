@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
+use CreativeBranding\SkateboardBuilder\Words\UnreadKitWords;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -157,7 +158,7 @@ final class BuilderPage {
 			if ( null === $shown ) {
 				// A published kit whose settings do not read: the state has logged it, and the page has already given the
 				// builder the theme's title and form (PageHooks::kitLayout()), so it says so here (spec: Resilience, S12-1).
-				return self::failed( $titled ? get_the_title( $kit ) : '', __( 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.', 'creative-skateboard-builder' ) );
+				return self::failed( $titled ? get_the_title( $kit ) : '', UnreadKitWords::sentence() );
 			}
 			$this->publish( $kit, $shown['view'] );
 			// The panel's head: a way back to the shop for a theme whose header has none, and the h1 where the builder

@@ -95,7 +95,7 @@ use CreativeBranding\SkateboardBuilder\Words\ListWords;
 				<?php if ( $cbuild_row['ready'] ) : ?>
 					<?php echo esc_html( $cbuild_row['total'] ); ?>
 				<?php else : ?>
-					<?php esc_html_e( 'A part has changed since you saved it. Open the build to see which.', 'creative-skateboard-builder' ); ?>
+					<?php echo esc_html( \CreativeBranding\SkateboardBuilder\Words\SavedWords::changed() ); ?>
 				<?php endif; ?>
 			</td>
 			<td data-title="<?php esc_attr_e( 'Saved', 'creative-skateboard-builder' ); ?>"><?php echo esc_html( $cbuild_row['saved'] ); ?></td>
@@ -110,7 +110,7 @@ use CreativeBranding\SkateboardBuilder\Words\ListWords;
 				<?php if ( null !== $cbuild_row['open'] ) : ?>
 					<a class="button cbuild-my-builds__open" rel="nofollow" href="<?php echo esc_url( $cbuild_row['open'] ); ?>" aria-label="<?php /* translators: %s: the saved build's name. */ echo esc_attr( sprintf( __( 'Open %s', 'creative-skateboard-builder' ), $cbuild_row['name'] ) ); ?>"><?php esc_html_e( 'Open', 'creative-skateboard-builder' ); ?></a>
 				<?php else : ?>
-					<span class="cbuild-my-builds__gone"><?php esc_html_e( 'The shop no longer sells this kit.', 'creative-skateboard-builder' ); ?></span>
+					<span class="cbuild-my-builds__gone"><?php echo esc_html( \CreativeBranding\SkateboardBuilder\Words\SavedWords::gone() ); ?></span>
 				<?php endif; ?>
 				<form class="cbuild-my-builds__rename" method="post" action="<?php echo esc_url( $action ); ?>">
 					<label for="<?php echo esc_attr( $cbuild_id . '-name' ); ?>"><?php esc_html_e( 'Name', 'creative-skateboard-builder' ); ?></label>

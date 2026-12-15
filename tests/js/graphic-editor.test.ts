@@ -98,6 +98,8 @@ function art(
 		edges: [] as string[],
 		safe: '',
 		bare: '',
+		// What the server says aloud, its sentences put together in the shopper's language (U-1, D-3545).
+		spoken: words,
 		box: '-123825 -422275 247650 844550',
 		image: { x: 0, y: 0, width: 0, height: 0, transform: '' },
 		styles: {
@@ -406,6 +408,24 @@ describe( 'what the editor says', () => {
 		);
 	} );
 
+	it( "says the server's sentences as it sends them, not joined by the script (U-1, D-3545)", async () => {
+		const shop = state();
+		// A language may put two sentences together with another space, or none: the server's pattern decides.
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art( '0,0,203200,0', 'Première phrase.' ),
+				safe: 'Deuxième phrase.',
+				bare: 'Troisième phrase.',
+				spoken: 'Première phrase.\u00a0Deuxième phrase.\u00a0Troisième phrase.',
+			} )
+		);
+		await frame( shop, 'fit' );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( shop.graphicSaid ).toBe(
+			'Première phrase.\u00a0Deuxième phrase.\u00a0Troisième phrase.'
+		);
+	} );
+
 	it( 'says the edges the graphic leaves blank after the safe area (#343, D-3181)', async () => {
 		const shop = state();
 		sent.mockResolvedValue(
@@ -413,6 +433,8 @@ describe( 'what the editor says', () => {
 				...art( '0,0,203200,0' ),
 				safe: 'Part of your graphic is outside the safe area at the nose.',
 				bare: 'Your graphic leaves the tail blank. Fill to edges covers the whole deck.',
+				// As ArtView puts the three together (D-3545): the script says it, and joins nothing itself.
+				spoken: '300 DPI at print size. It will print sharp. Part of your graphic is outside the safe area at the nose. Your graphic leaves the tail blank. Fill to edges covers the whole deck.',
 			} )
 		);
 		await frame( shop, 'fit' );
@@ -431,6 +453,7 @@ describe( 'what the editor says', () => {
 					'296 DPI at print size. It may print soft.'
 				),
 				safe: 'Part of your graphic is outside the safe area at the nose.',
+				spoken: '296 DPI at print size. It may print soft. Part of your graphic is outside the safe area at the nose.',
 			} )
 		);
 		await frame( shop, 'fill' );

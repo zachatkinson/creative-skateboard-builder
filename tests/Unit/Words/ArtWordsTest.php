@@ -37,7 +37,7 @@ final class ArtWordsTest extends TestCase {
 	// it, so the advice names Smaller alone.
 	public function test_the_advice_names_fit_to_deck_only_where_it_would_make_the_graphic_sharper(): void {
 		self::assertSame( 'It may print a little soft: 126 DPI at print size. Smaller makes it sharper, or you can order it as it is.', ArtWords::resolution( self::placed( 126, PrintBand::Soft ), false ) );
-		self::assertSame( 'It is too low in resolution to print: 62 DPI at print size. Make it smaller with Smaller.', ArtWords::resolution( self::placed( 62, PrintBand::Low ), false ) );
+		self::assertSame( 'It is too low in resolution to print: 62 DPI at print size. Smaller makes it sharper.', ArtWords::resolution( self::placed( 62, PrintBand::Low ), false ) );
 		self::assertSame( 'It will print sharp: 309 DPI at print size.', ArtWords::resolution( self::placed( 309, PrintBand::Sharp ), false ) );
 		self::assertSame( ArtWords::resolution( self::placed( 126, PrintBand::Soft ) ), ArtWords::resolution( self::placed( 126, PrintBand::Soft ), true ), 'named unless said' );
 	}

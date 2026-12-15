@@ -32,7 +32,6 @@ final class ImportExpiry {
 	 */
 	public const JOB = 'cbuild_import_expiry';
 
-
 	/**
 	 * How long a waiting import is kept, in seconds: an hour. The job runs a second after (D-1584).
 	 *

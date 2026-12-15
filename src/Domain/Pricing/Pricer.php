@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
 
-
 /**
  * Each part at the price the server read for it, times the quantity the build takes; the optional build discount, a
  * percentage off each part's price; and the assembly fee on the parent (spec: Pricing). Money is whole minor units of

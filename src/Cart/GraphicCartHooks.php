@@ -14,16 +14,12 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
-use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNoteClass;
-use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
-use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
@@ -154,20 +150,11 @@ final class GraphicCartHooks implements Hookable {
 	 */
 	public function validate( mixed $passed, mixed $product, mixed $quantity = 1, mixed $variation = 0, mixed $chosen = array(), mixed $item = array() ): mixed {
 		unset( $quantity, $variation, $chosen );
-		$id       = is_numeric( $product ) ? (int) $product : 0;
-		$checkout = ( $this->checkout )();
-		if ( true !== $passed || ! KitType::is( $id ) || isset( $this->confirmed[ $id ] ) ) {
+		$id = is_numeric( $product ) ? (int) $product : 0;
+		if ( true !== $passed || isset( $this->confirmed[ $id ] ) ) {
 			return $passed;
 		}
-		$placed = $checkout->placed( $id, self::picks( $id, $item ) );
-		if ( null === $placed ) {
-			return $passed;
-		}
-		// The Store API's request carries its own nonce; the classic form's has none, and a visitor's session cookie
-		// goes with a form another site posts, so its ticks count only from the shop's own pages (the release audit's
-		// SEC-9, D-2838).
-		$sent    = null !== LineRoles::build( $item ) || SameOrigin::is() ? PostedBuild::sent() : self::unticked( PostedBuild::sent() );
-		$refusal = $this->judge( $checkout, $placed, $sent );
+		$refusal = $this->kept( $id, $this->answer()->form( $id, $item ) );
 		if ( null === $refusal ) {
 			return true;
 		}
@@ -187,17 +174,11 @@ final class GraphicCartHooks implements Hookable {
 	 * @throws RouteException When the graphic may not be ordered.
 	 */
 	public function sent( mixed $data, mixed $request ): mixed {
-		$id       = is_array( $data ) && is_numeric( $data['id'] ?? null ) ? (int) $data['id'] : 0;
-		$checkout = ( $this->checkout )();
-		if ( ! $request instanceof WP_REST_Request || ! KitType::is( $id ) ) {
+		$id = is_array( $data ) && is_numeric( $data['id'] ?? null ) ? (int) $data['id'] : 0;
+		if ( ! $request instanceof WP_REST_Request ) {
 			return $data;
 		}
-		$sent   = $request->get_param( CartHooks::REQUEST );
-		$placed = $checkout->placed( $id, Cast::map( Cast::map( $sent )['picks'] ?? null ) );
-		if ( null === $placed ) {
-			return $data;
-		}
-		$refusal = $this->judge( $checkout, $placed, $sent );
+		$refusal = $this->kept( $id, $this->answer()->store( $id, $request->get_param( CartHooks::REQUEST ) ) );
 		if ( null !== $refusal ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The status is an integer of GraphicRefusalStatus's map, no output.
 			throw new RouteException( esc_html( $refusal->value ), esc_html( ProofWords::refused( $refusal ) ), GraphicRefusalStatus::of( $refusal ) );
@@ -251,46 +232,23 @@ final class GraphicCartHooks implements Hookable {
 	}
 
 	/**
-	 * Why the build sent can't go to the cart with its graphic, or null where it can, what its deck's line carries kept
-	 * for that line.
-	 *
-	 * @param GraphicCheckout $checkout Judges it.
-	 * @param PlacedGraphic   $placed   The graphic as placed on the deck the build counts, worked out once.
-	 * @param mixed           $sent     The build sent: its picks and its confirmations.
+	 * What judges an add, the checkout's verdict on the build each route sent (the 1.11.0 release audit's D-14, D-3546).
 	 */
-	private function judge( GraphicCheckout $checkout, PlacedGraphic $placed, mixed $sent ): ?OrderRefusal {
-		$sent    = Cast::map( $sent );
-		$deck    = Cast::int( Cast::map( $sent['picks'] ?? null )[ SlotKey::DECK ] ?? null );
-		$refusal = $checkout->refusal( $placed, $deck, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ), Cast::bool( $sent[ GraphicSoftKey::SOFT ] ?? null ) );
-		if ( null === $refusal ) {
-			$this->confirmed[ $placed->kit ] = $checkout->line( $placed );
+	private function answer(): GraphicCartAnswer {
+		return new GraphicCartAnswer( ( $this->checkout )() );
+	}
+
+	/**
+	 * The answer taken: a confirmed kit's line kept for its deck's line, added after it, and the refusal, or null.
+	 *
+	 * @param int                           $kit    The kit's ID.
+	 * @param GraphicLine|OrderRefusal|null $answer What the add was judged, or null where its deck holds no graphic.
+	 */
+	private function kept( int $kit, GraphicLine|OrderRefusal|null $answer ): ?OrderRefusal {
+		if ( $answer instanceof GraphicLine ) {
+			$this->confirmed[ $kit ] = $answer;
+			return null;
 		}
-		return $refusal;
-	}
-
-	/**
-	 * The build sent with no confirmation, as a form that did not come from the shop's own pages is read: from 1.11.0
-	 * the third too (#323).
-	 *
-	 * @param mixed $sent The build sent.
-	 * @return array<string, mixed>
-	 */
-	private static function unticked( mixed $sent ): array {
-		$sent = Cast::map( $sent );
-		unset( $sent[ GraphicLineKeys::PROOF ], $sent[ GraphicLineKeys::RIGHTS ], $sent[ GraphicSoftKey::SOFT ] );
-		return $sent;
-	}
-
-	/**
-	 * The build's picks: the Store API's line's where its build is this kit's, as `CartHooks::validate()` takes it, or
-	 * the form's, each by its one reader (COH-9, D-2288).
-	 *
-	 * @param int   $kit  The kit's ID.
-	 * @param mixed $item The line's data.
-	 * @return array<mixed>
-	 */
-	private static function picks( int $kit, mixed $item ): array {
-		$built = LineRoles::build( $item );
-		return null !== $built && $kit === $built->kit ? $built->picks : PostedBuild::picks();
+		return $answer;
 	}
 }

@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
 use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\UnreadKitWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -111,7 +112,7 @@ final class FindingSentence {
 			CatalogueCheck::JOBS_FAILED => 0 === $count
 				? __( 'Background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', 'creative-skateboard-builder' )
 				: /* translators: %s: a number of jobs. */ sprintf( _n( '%s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', '%s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) ),
-			default => __( 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.', 'creative-skateboard-builder' ),
+			default => UnreadKitWords::sentence(),
 		};
 	}
 

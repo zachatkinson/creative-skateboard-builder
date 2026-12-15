@@ -363,13 +363,13 @@ final class SettingsEditor {
 	 * @return array{build_discount: string, fixed_coupons: string, rate_limit: int|null, trusted_proxy_header: string, kit_defaults: array{assembly: array<string, mixed>}, recommended_order: string}
 	 */
 	private static function terms( array $sent, string $separator, string $order ): array {
-		$rate    = SentFields::text( $sent, 'rate' );
-		$ordered = SentFields::text( $sent, 'recommended' );
+		$rate    = SentFields::text( $sent, SettingsFields::RATE );
+		$ordered = SentFields::text( $sent, SettingsFields::RECOMMENDED );
 		return array(
-			BuildTerms::DISCOUNT     => AssemblyFields::decimal( SentFields::text( $sent, 'discount' ), $separator ),
-			BuildTerms::COUPONS      => SentFields::text( $sent, 'coupons' ),
+			BuildTerms::DISCOUNT     => AssemblyFields::decimal( SentFields::text( $sent, SettingsFields::DISCOUNT ), $separator ),
+			BuildTerms::COUPONS      => SentFields::text( $sent, SettingsFields::COUPONS ),
 			RouteTerms::RATE         => 1 === preg_match( '/\A\d{1,' . strlen( (string) RouteTerms::RATE_MAX ) . '}\z/', $rate ) ? (int) $rate : null,
-			RouteTerms::PROXY        => SentFields::text( $sent, 'header' ),
+			RouteTerms::PROXY        => SentFields::text( $sent, SettingsFields::HEADER ),
 			BuildTerms::KIT_DEFAULTS => array( 'assembly' => AssemblyFields::document( $sent, $separator ) ),
 			BuildTerms::ORDER        => '' === $ordered ? $order : $ordered,
 		);
@@ -385,19 +385,19 @@ final class SettingsEditor {
 	private static function wrong( array $stored ): array {
 		$wrong = array();
 		if ( null === BuildTerms::discountFrom( $stored[ BuildTerms::DISCOUNT ] ) ) {
-			$wrong[ self::DISCOUNT_INVALID ] = 'discount';
+			$wrong[ self::DISCOUNT_INVALID ] = SettingsFields::DISCOUNT;
 		}
 		if ( null === BuildTerms::couponsFrom( $stored[ BuildTerms::COUPONS ] ) ) {
-			$wrong[ self::COUPONS_INVALID ] = 'coupons';
+			$wrong[ self::COUPONS_INVALID ] = SettingsFields::COUPONS;
 		}
 		if ( null === RouteTerms::rateFrom( $stored[ RouteTerms::RATE ] ) ) {
-			$wrong[ self::RATE_INVALID ] = 'rate';
+			$wrong[ self::RATE_INVALID ] = SettingsFields::RATE;
 		}
 		if ( null === BuildTerms::orderFrom( $stored[ BuildTerms::ORDER ] ) ) {
-			$wrong[ self::ORDER_UNKNOWN ] = 'recommended';
+			$wrong[ self::ORDER_UNKNOWN ] = SettingsFields::RECOMMENDED;
 		}
 		if ( null === RouteTerms::headerFrom( $stored[ RouteTerms::PROXY ] ) ) {
-			$wrong[ self::HEADER_INVALID ] = 'header';
+			$wrong[ self::HEADER_INVALID ] = SettingsFields::HEADER;
 		}
 		try {
 			Assembly::fromDocument( $stored[ BuildTerms::KIT_DEFAULTS ]['assembly'] );

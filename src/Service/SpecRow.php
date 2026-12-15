@@ -139,7 +139,6 @@ final class SpecRow {
 		return ctype_digit( $text ) ? ltrim( $text, '0' ) : '';
 	}
 
-
 	/**
 	 * A change.
 	 *

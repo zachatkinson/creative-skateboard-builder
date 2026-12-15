@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
@@ -46,30 +47,24 @@ final class GraphicPayBack {
 	public function __construct( private GraphicReviews $reviews, private PaidBackLines $lines, private ReviewLocks $locks, private Clock $clock, private OrderNotes $notes ) {}
 
 	/**
-	 * Whether a line's deck is the shop's to pay back by hand, and not marked yet: what the box offers the mark on.
-	 *
-	 * @since 1.11.0
-	 *
-	 * @param int $order The order's ID.
-	 * @param int $item  The line's ID.
-	 */
-	public function owed( int $order, int $item ): bool {
-		$found = $this->reviews->lines( $order )[ $item ] ?? null;
-		return null !== $found && PaidBack::owed( $found['review'], $this->lines->paidBack( $order, $item ) );
-	}
-
-	/**
 	 * Mark a line paid back by hand, recording its refund; or say why not.
 	 *
 	 * @since 1.11.0
 	 *
-	 * @param int    $order  The order's ID.
-	 * @param int    $item   The line's ID.
-	 * @param int    $by     Who marks it.
-	 * @param string $note   The note for staff once it is marked.
-	 * @param string $failed The note for staff where WooCommerce didn't record the refund: `%s` is what it said.
+	 * @param int                     $order     The order's ID.
+	 * @param int                     $item      The line's ID.
+	 * @param int                     $by        Who marks it.
+	 * @param bool                    $confirmed Whether staff confirmed they paid the shopper back: a mark needs it, as WooCommerce's own
+	 *                                           refund asks before it records one (D-3295); the rule here, not in the form's handler,
+	 *                                           from the 1.11.0 release audit (A-8, D-3548).
+	 * @param string                  $note      The note for staff once it is marked.
+	 * @param Closure(string): string $failed The note for staff where WooCommerce didn't record the refund, from what it
+	 *                                        said, which may be empty (the 1.11.0 release audit's A-11, D-3551).
 	 */
-	public function mark( int $order, int $item, int $by, string $note, string $failed ): ?PayBackRefusal {
+	public function mark( int $order, int $item, int $by, bool $confirmed, string $note, Closure $failed ): ?PayBackRefusal {
+		if ( ! $confirmed ) {
+			return PayBackRefusal::Unconfirmed;
+		}
 		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
 			return PayBackRefusal::Missing;
 		}
@@ -88,8 +83,13 @@ final class GraphicPayBack {
 	 * @param int $by     Who made it, or 0.
 	 */
 	public function settled( int $order, int $refund, int $by ): void {
-		foreach ( $this->lines->settled( $order, $refund ) as $item ) {
-			if ( $this->owed( $order, $item ) ) {
+		$items = $this->lines->settled( $order, $refund );
+		// The order's lines read once for every line the refund settles, and not at all where it settles none (the 1.11.0
+		// release audit's A-9, D-3549).
+		$lines = array() === $items ? array() : $this->reviews->lines( $order );
+		foreach ( $items as $item ) {
+			$found = $lines[ $item ] ?? null;
+			if ( null !== $found && PaidBack::owed( $found['review'], $this->lines->paidBack( $order, $item ) ) ) {
 				$this->lines->keep( $order, $item, new PaidBack( $by, $this->clock->now() ) );
 			}
 		}
@@ -98,13 +98,13 @@ final class GraphicPayBack {
 	/**
 	 * Mark a line held for it, read again now it is held.
 	 *
-	 * @param int    $order  The order's ID.
-	 * @param int    $item   The line's ID.
-	 * @param int    $by     Who marks it.
-	 * @param string $note   The note once marked.
-	 * @param string $failed The note where the refund wasn't recorded.
+	 * @param int                     $order  The order's ID.
+	 * @param int                     $item   The line's ID.
+	 * @param int                     $by     Who marks it.
+	 * @param string                  $note   The note once marked.
+	 * @param Closure(string): string $failed The note where the refund wasn't recorded, from what WooCommerce said.
 	 */
-	private function marked( int $order, int $item, int $by, string $note, string $failed ): ?PayBackRefusal {
+	private function marked( int $order, int $item, int $by, string $note, Closure $failed ): ?PayBackRefusal {
 		$found = $this->reviews->lines( $order )[ $item ] ?? null;
 		if ( null === $found ) {
 			return PayBackRefusal::Missing;
@@ -119,7 +119,7 @@ final class GraphicPayBack {
 		$failure = $this->lines->record( $order, $item, $found['review']->reason );
 		if ( null !== $failure ) {
 			$this->lines->forget( $order, $item );
-			$this->notes->note( $order, sprintf( $failed, $failure ), false );
+			$this->notes->note( $order, $failed( $failure ), false );
 			return PayBackRefusal::NotRecorded;
 		}
 		$this->notes->note( $order, $note, false );

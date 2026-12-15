@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\SourceOrderWords;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\SwitchTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
@@ -26,6 +27,7 @@ use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
+use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -179,43 +181,45 @@ final class SiteInfo {
 		$terms   = $settings->terms();
 		$written = $terms->toArray();
 		$route   = RouteTerms::read( $written );
+		// Each term's label is the Settings tab's own (the 1.11.0 release audit's D-2, D-3562).
+		$words = Terms::described();
 		return array(
-			'order'       => array(
-				'label' => __( 'Which source wins', 'creative-skateboard-builder' ),
+			'order'                     => array(
+				'label' => SourceOrderWords::label(),
 				'value' => implode( ', ', $order ),
 				'debug' => implode( ', ', array_column( $settings->sourceOrder()->origins, 'value' ) ),
 			),
-			'mapping'     => array(
+			'mapping'                   => array(
 				'label' => __( 'Attributes mapped to specs', 'creative-skateboard-builder' ),
 				'value' => count( $settings->attributeMapping() ),
 			),
-			'discount'    => array(
-				'label' => __( 'Build discount (%)', 'creative-skateboard-builder' ),
+			SettingsFields::DISCOUNT    => array(
+				'label' => $words[ SettingsFields::DISCOUNT ]['label'],
 				'value' => Cast::str( $written[ BuildTerms::DISCOUNT ] ),
 			),
-			'coupons'     => array(
-				'label' => __( 'A fixed product discount coupon applies to', 'creative-skateboard-builder' ),
-				'value' => BuildTerms::ON_PARTS === $terms->fixedCoupons ? __( 'The kit and every part', 'creative-skateboard-builder' ) : __( 'The kit alone', 'creative-skateboard-builder' ),
+			SettingsFields::COUPONS     => array(
+				'label' => $words[ SettingsFields::COUPONS ]['label'],
+				'value' => Choices::coupons()[ $terms->fixedCoupons ] ?? $terms->fixedCoupons,
 				'debug' => $terms->fixedCoupons,
 			),
-			'rate'        => array(
-				'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
+			SettingsFields::RATE        => array(
+				'label' => $words[ SettingsFields::RATE ]['label'],
 				'value' => $route->rateLimit,
 			),
 			// A header's name, never an address.
-			'proxy'       => array(
-				'label' => __( 'Trusted proxy header', 'creative-skateboard-builder' ),
+			'proxy'                     => array(
+				'label' => $words[ SettingsFields::HEADER ]['label'],
 				'value' => '' === $route->proxyHeader ? __( 'None', 'creative-skateboard-builder' ) : $route->proxyHeader,
 				'debug' => $route->proxyHeader,
 			),
-			'assembly'    => array(
+			'assembly'                  => array(
 				'label' => __( 'A new kit starts with assembly chosen', 'creative-skateboard-builder' ),
 				'value' => true === ( $terms->assembly['default_on'] ?? false ) ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' ),
 				'debug' => true === ( $terms->assembly['default_on'] ?? false ),
 			),
 			// The order each step lists its parts in, which 1.5.0 added and the tab left out (D-2929).
-			'recommended' => array(
-				'label' => __( 'Recommended order', 'creative-skateboard-builder' ),
+			SettingsFields::RECOMMENDED => array(
+				'label' => $words[ SettingsFields::RECOMMENDED ]['label'],
 				'value' => Choices::orders()[ $terms->recommendedOrder ] ?? $terms->recommendedOrder,
 				'debug' => $terms->recommendedOrder,
 			),

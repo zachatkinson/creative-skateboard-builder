@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Words\ArtWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -70,6 +71,8 @@ final class ArtViewTest extends TestCase {
 				'safe'       => '',
 				// Turned a quarter, 8 in along the deck: short of the ends and, near them, of the rails (#343, D-3181).
 				'bare'       => 'Your graphic leaves the nose, the tail, the left rail and the right rail blank. Fill to edges covers the whole deck.',
+				// What the editor says aloud: the sentences not empty, put together by the server, not the script (U-1, D-3545).
+				'spoken'     => ArtWords::resolution( $placed->placed ) . ' Your graphic leaves the nose, the tail, the left rail and the right rail blank. Fill to edges covers the whole deck.',
 				'box'        => '-120650 -422275 241300 844550',
 				'image'      => array(
 					'x'         => -101600,
@@ -163,6 +166,9 @@ final class ArtViewTest extends TestCase {
 		self::assertSame( '', $filled['bare'] );
 		self::assertSame( 'Part of your graphic is outside the safe area at the nose, the tail, the left rail and the right rail. It may be cut off there.', $filled['safe'] );
 		self::assertStringContainsString( 'Fit to deck', $filled['resolution'], 'filled, Fit to deck makes it smaller' );
+		// Said aloud as one, by ListWords' pattern, each empty sentence left out (U-1, D-3545).
+		self::assertSame( ListWords::sentencesOf( array( $fitted['resolution'], $fitted['bare'] ) ), $fitted['spoken'] );
+		self::assertSame( ListWords::sentencesOf( array( $filled['resolution'], $filled['safe'] ) ), $filled['spoken'] );
 	}
 
 	public function test_a_deck_with_no_size_draws_without_dividing_by_nought(): void {

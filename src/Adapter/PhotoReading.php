@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PhotoReaders;
@@ -52,7 +53,7 @@ final class PhotoReading {
 	/**
 	 * How long an answer is kept: a month, past which it is read again.
 	 */
-	private const int KEEP = 30 * 86400;
+	private const int KEEP = 30 * Day::SECONDS;
 
 	/**
 	 * How long an answer is kept with the photo's address, read without its post: an hour.

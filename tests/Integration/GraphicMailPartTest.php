@@ -103,6 +103,25 @@ final class GraphicMailPartTest extends IntegrationTestCase {
 		}
 	}
 
+	// The 1.11.0 release audit's P-4 (D-3555): an order's emails, the shopper's and the shop's, each carry the graphic, and
+	// its copy is made once a request, not opened and encoded again for each.
+	public function test_the_copy_is_made_once_for_every_email_of_the_request(): void {
+		$token  = $this->webp( GraphicType::Png, 425, 1600 );
+		$opened = 0;
+		$count  = static function ( mixed $editors ) use ( &$opened ): mixed {
+			++$opened;
+			return $editors;
+		};
+		add_filter( 'wp_image_editors', $count );
+		$first  = $this->sent( $token );
+		$second = $this->sent( $token );
+		remove_filter( 'wp_image_editors', $count );
+		self::assertSame( 1, $opened, 'one image editor opened' );
+		self::assertCount( 1, $second );
+		self::assertSame( $first[0][0], $second[0][0], 'the same bytes' );
+		self::assertSame( GraphicType::Png->value, $second[0][4] );
+	}
+
 	public function test_a_display_copy_already_in_the_graphics_own_type_is_carried_as_it_is(): void {
 		$token = self::TOKENS[ GraphicType::Png->value ];
 		$this->service( GraphicStore::class )->add( new Graphic( $token, GraphicOwner::session( str_repeat( '0', 32 ) )->key, GraphicType::Png, 60, 220, 1000, new DateTimeImmutable( '2026-12-14 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );

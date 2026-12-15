@@ -29,7 +29,6 @@ interface KitMeta {
 	 */
 	public function ids(): array;
 
-
 	/**
 	 * A kit's document as stored, decoded, or null where it has none or it does not decode to an object.
 	 *

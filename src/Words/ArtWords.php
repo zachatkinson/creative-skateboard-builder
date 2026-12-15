@@ -44,8 +44,10 @@ final class ArtWords {
 			return sprintf( __( 'It may print a little soft: %s DPI at print size. Smaller makes it sharper, or you can order it as it is.', 'creative-skateboard-builder' ), $dpi );
 		}
 		if ( ! $fit && PrintBand::Low === $placed->band ) {
+			// Says what Smaller does, as the soft band's sentence does, not "Make it smaller with Smaller" (the 1.11.0 release
+			// audit's A-12, D-3552).
 			/* translators: %s: dots an inch, such as 80. "Smaller" is the editor's button. */
-			return sprintf( __( 'It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller.', 'creative-skateboard-builder' ), $dpi );
+			return sprintf( __( 'It is too low in resolution to print: %s DPI at print size. Smaller makes it sharper.', 'creative-skateboard-builder' ), $dpi );
 		}
 		return match ( $placed->band ) {
 			/* translators: %s: dots an inch, such as 309. */

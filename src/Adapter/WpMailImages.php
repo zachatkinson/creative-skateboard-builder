@@ -35,6 +35,15 @@ final class WpMailImages implements MailImages {
 	private const int QUALITY = 80;
 
 	/**
+	 * Each copy made in this request, by its type and path, or null where none could be: an order's emails, the
+	 * shopper's and the shop's, each carry the graphic, and it is opened and encoded once (the 1.11.0 release audit's
+	 * P-4, D-3555).
+	 *
+	 * @var array<string, string|null>
+	 */
+	private array $made = array();
+
+	/**
 	 * The image at a path, no more than `SIDE` on its longest side, saved as a type: its bytes, or null where the image
 	 * editor could not. Nothing is left on the disk.
 	 *
@@ -44,6 +53,20 @@ final class WpMailImages implements MailImages {
 	 * @param GraphicType $type The type to save it as.
 	 */
 	public function copy( string $path, GraphicType $type ): ?string {
+		$key = $type->value . ' ' . $path;
+		if ( ! array_key_exists( $key, $this->made ) ) {
+			$this->made[ $key ] = $this->made( $path, $type );
+		}
+		return $this->made[ $key ];
+	}
+
+	/**
+	 * The copy made.
+	 *
+	 * @param string      $path The image.
+	 * @param GraphicType $type The type to save it as.
+	 */
+	private function made( string $path, GraphicType $type ): ?string {
 		$editor = wp_get_image_editor( $path );
 		if ( ! $editor instanceof WP_Image_Editor || ! $editor::supports_mime_type( $type->value ) ) {
 			return null;

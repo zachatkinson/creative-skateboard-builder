@@ -40,6 +40,8 @@ final class PlacementRouteTest extends CartTestCase {
 		$answer = $this->place( array( 'frame' => 'fit' ), 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' );
 		self::assertSame( 404, $answer->get_status() );
 		self::assertSame( 'cbuild_no_graphic', $answer->as_error()->get_error_code() );
+		// The 1.11.0 release audit's U-4 (D-3553): the editor shows the message as sent, so it says what to do next.
+		self::assertSame( 'This graphic can\'t be found. Upload it again.', $answer->as_error()->get_error_message() );
 		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ), 'cccccccccccccccccccccccccccccccc' )->get_status(), 'nor one that never was' );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 	}

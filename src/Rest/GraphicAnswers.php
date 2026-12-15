@@ -78,7 +78,8 @@ final class GraphicAnswers {
 	 * @since 1.9.0
 	 */
 	public static function missing(): WP_Error {
-		return new WP_Error( 'cbuild_no_graphic', __( 'This graphic isn\'t here.', 'creative-skateboard-builder' ), array( 'status' => 404 ) );
+		// With the next step, as the editor shows the message as sent (the 1.11.0 release audit's U-4, D-3553).
+		return new WP_Error( 'cbuild_no_graphic', __( 'This graphic can\'t be found. Upload it again.', 'creative-skateboard-builder' ), array( 'status' => 404 ) );
 	}
 
 	/**

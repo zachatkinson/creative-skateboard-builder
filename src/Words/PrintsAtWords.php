@@ -30,13 +30,21 @@ final class PrintsAtWords {
 	 * @param bool $approved Whether staff approved it.
 	 * @param bool $decided  Whether staff decided it, either way.
 	 * @param int  $dpi      Its resolution at its printed size.
+	 * @param bool $soft     From the 1.11.0 release audit's A-6 (D-3554), whether it is under the sharp
+	 *                       line, which the shopper confirmed in the cart: staff are told so after the resolution (the
+	 *                       pre-audit walkthrough's defect 12, D-3293), which the template added itself. False unless given.
 	 */
-	public static function of( bool $approved, bool $decided, int $dpi ): string {
+	public static function of( bool $approved, bool $decided, int $dpi, bool $soft = false ): string {
 		if ( $approved ) {
 			/* translators: %s: the graphic's resolution at its printed size, such as 300. */
-			return sprintf( __( 'Prints at %s DPI at its placed size.', 'creative-skateboard-builder' ), number_format_i18n( $dpi ) );
+			$prints = sprintf( __( 'Prints at %s DPI at its placed size.', 'creative-skateboard-builder' ), number_format_i18n( $dpi ) );
+		} else {
+			/* translators: %s: the graphic's resolution at its printed size, such as 300. */
+			$prints = $decided ? '' : sprintf( __( 'Would print at %s DPI at its placed size, once approved.', 'creative-skateboard-builder' ), number_format_i18n( $dpi ) );
 		}
-		/* translators: %s: the graphic's resolution at its printed size, such as 300. */
-		return $decided ? '' : sprintf( __( 'Would print at %s DPI at its placed size, once approved.', 'creative-skateboard-builder' ), number_format_i18n( $dpi ) );
+		if ( '' === $prints || ! $soft ) {
+			return $prints;
+		}
+		return ListWords::sentences( $prints, __( 'The shopper confirmed it may print a little soft, and wants it printed as it is.', 'creative-skateboard-builder' ) );
 	}
 }

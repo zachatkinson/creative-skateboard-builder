@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
@@ -50,8 +51,7 @@ final class CatalogueVerdict {
 		// Parts with no layer image stay in the builder, so they are counted in a sentence of their own (D-211).
 		$layers = '';
 		if ( $verdict['layers'] > 0 ) {
-			/* translators: %s: a number of parts. */
-			$layers = sprintf( _n( '%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', '%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.', $verdict['layers'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['layers'] ) );
+			$layers = CheckResultWords::unlaid( $verdict['layers'] );
 		}
 		if ( Health::CHECK_LAYERS === $verdict['code'] ) {
 			/* translators: %s: a number of parts. */

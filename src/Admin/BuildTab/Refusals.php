@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }

@@ -224,7 +224,7 @@ final class Layout {
 			'stage_side' => '',
 			'board_size' => '',
 			'search'     => __( 'Creative Search corrects typing errors and ranks matches by how well they match. The builder\'s own search matches the words as typed.', 'creative-skateboard-builder' ),
-			'motion'     => __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ),
+			'motion'     => self::motion(),
 		);
 	}
 
@@ -238,7 +238,16 @@ final class Layout {
 			'stage_side' => '',
 			'board_size' => '',
 			'search'     => /* translators: A field's help, 140 characters at most. */ __( 'Creative Search corrects typing errors and ranks matches. The builder\'s own matches the words as typed.', 'creative-skateboard-builder' ),
-			'motion'     => /* translators: A field's help, 140 characters at most. */ __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' ),
+			'motion'     => self::motion(),
 		);
+	}
+
+	/**
+	 * What the motion field does, the same as its note and its help, written once (the 1.11.0 release audit's D-11,
+	 * D-3565).
+	 */
+	private static function motion(): string {
+		/* translators: A field's help, 140 characters at most. */
+		return __( 'A shopper whose device asks for less motion always sees fades.', 'creative-skateboard-builder' );
 	}
 }

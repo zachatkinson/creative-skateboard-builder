@@ -42,7 +42,8 @@ const PICK = /^cbuild\[picks\]\[([^\]]+)\]$/;
 
 /**
  * A confirmation of the shopper's own graphic: from 1.10.0 the proof and the rights (A3, D-2204), from 1.11.0 that one
- * that may print a little soft is wanted as it is (#323, D-3171).
+ * that may print a little soft is wanted as it is (#323, D-3171). The names are the server's `GraphicLineKeys::PROOF` and
+ * `RIGHTS` and `GraphicSoftKey::SOFT` under `CartHooks::REQUEST`, which `ConfirmationNamesTest` holds this to (D-3543).
  */
 const SAID = /^cbuild\[(proof|rights|soft)\]$/;
 

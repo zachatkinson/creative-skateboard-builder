@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Port\SentFiles;
@@ -72,7 +73,7 @@ final class FrontWiring {
 			// 1.9.0: the editor of a shopper's own graphic (Module A, A2), and its plain form.
 			GraphicView::class     => static fn( Container $c ): object => new GraphicView( $c->lazy( ArtPlacing::class ), $c->lazy( GraphicTerms::class ), $c->lazy( PrintTerms::class ), $c->lazy( UnsavedTypes::class ) ),
 			ProofView::class       => static fn( Container $c ): object => new ProofView( $c->lazy( ArtPlacing::class ), $c->lazy( PrintTerms::class ) ),
-			GraphicForm::class     => static fn( Container $c ): object => new GraphicForm( $c->lazy( GraphicUploads::class ), $c->lazy( ArtPlacing::class ), $c->lazy( RateLimit::class ), $c->lazy( SentFiles::class ) ),
+			GraphicForm::class     => static fn( Container $c ): object => new GraphicForm( $c->lazy( GraphicUploads::class ), $c->lazy( ArtPlacing::class ), $c->lazy( RateLimit::class ), $c->lazy( SentFiles::class ), $c->lazy( Logger::class ) ),
 		);
 	}
 }

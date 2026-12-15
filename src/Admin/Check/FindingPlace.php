@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
 use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
+use CreativeBranding\SkateboardBuilder\Support\FailedJobs;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -35,11 +36,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.9.0 Until 1.8.0, `FindingRows::about()` and `::fixedAt()`.
  */
 final class FindingPlace {
-
-	/**
-	 * Failed background work is seen on Action Scheduler's list of failed jobs, where it names no page of its own.
-	 */
-	private const string FAILED_JOBS = 'admin.php?page=wc-status&tab=action-scheduler&status=failed';
 
 	/**
 	 * A part's row: its name with its SKU in brackets on the page with no script, its name and SKU apart in the kit's
@@ -124,7 +120,7 @@ final class FindingPlace {
 				// Started again from this page, by its own button.
 				CatalogueCheck::REINDEX_FAILED => $back . '#cbuild-reindex',
 				CatalogueCheck::IMPORT_FAILED  => ImportScreen::url(),
-			)[ $finding->code ] ?? admin_url( self::FAILED_JOBS );
+			)[ $finding->code ] ?? admin_url( FailedJobs::ADDRESS );
 		} else {
 			// A slot with no parts, or none in stock: what fills it is chosen on the kit's Slots card (the walkthrough's #6).
 			$row['about'] = __( 'The kit\'s slots', 'creative-skateboard-builder' );

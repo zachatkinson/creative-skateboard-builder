@@ -298,7 +298,6 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 		return $kept;
 	}
 
-
 	/**
 	 * {@inheritDoc}
 	 *

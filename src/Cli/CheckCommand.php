@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cli;
 
+use CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRecord;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
@@ -84,11 +85,10 @@ final class CheckCommand {
 		$fixes = count( ThingsToFix::among( $found ) );
 		if ( 0 === $fixes ) {
 			if ( 'table' === $format ) {
-				WP_CLI::success( __( 'The check found nothing to fix.', 'creative-skateboard-builder' ) );
+				WP_CLI::success( CheckResultWords::nothing() );
 			}
 			return;
 		}
-		/* translators: %s: a number of findings. */
-		WP_CLI::error( sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', $fixes, 'creative-skateboard-builder' ), number_format_i18n( $fixes ) ) );
+		WP_CLI::error( CheckResultWords::found( $fixes ) );
 	}
 }

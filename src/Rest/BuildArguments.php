@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
+use CreativeBranding\SkateboardBuilder\Words\UnavailableWords;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -222,6 +223,6 @@ final class BuildArguments {
 	 * @since 1.7.0
 	 */
 	public static function unavailable(): WP_Error {
-		return new WP_Error( 'cbuild_unavailable', __( 'The builder could not answer just now. Try again in a moment.', 'creative-skateboard-builder' ), array( 'status' => 500 ) );
+		return new WP_Error( 'cbuild_unavailable', UnavailableWords::said(), array( 'status' => 500 ) );
 	}
 }

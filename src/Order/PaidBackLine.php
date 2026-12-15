@@ -38,7 +38,7 @@ final class PaidBackLine {
 	 * @param mixed $item The order's line.
 	 */
 	public static function of( mixed $item ): ?PaidBack {
-		return $item instanceof WC_Order_Item_Product ? PaidBack::read( $item->get_meta( DeckLineKeys::PAID_BACK, true ) ) : null;
+		return $item instanceof WC_Order_Item_Product ? PaidBack::read( DeckLineKeys::paidBack( $item ) ) : null;
 	}
 
 	/**

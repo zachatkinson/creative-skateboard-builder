@@ -56,12 +56,12 @@ final class SaveNotices {
 		return sprintf(
 			/* translators: 1: a number of parts. 2: a slot's label, such as Wheels. */
 			_n(
-				'%1$d part the %2$s slot takes has no set size, so the builder cannot tell how many a build needs and does not offer it. Fill in Number in a set on its Part specs.',
-				'%1$d parts the %2$s slot takes have no set size, so the builder cannot tell how many a build needs and does not offer them. Fill in Number in a set on their Part specs.',
+				'%1$s part the %2$s slot takes has no set size, so the builder cannot tell how many a build needs and does not offer it. Fill in Number in a set on its Part specs.',
+				'%1$s parts the %2$s slot takes have no set size, so the builder cannot tell how many a build needs and does not offer them. Fill in Number in a set on their Part specs.',
 				$count,
 				'creative-skateboard-builder'
 			),
-			$count,
+			number_format_i18n( $count ),
 			$slot
 		);
 	}

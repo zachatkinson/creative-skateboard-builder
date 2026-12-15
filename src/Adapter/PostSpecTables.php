@@ -34,7 +34,6 @@ final class PostSpecTables implements SpecTables {
 	 */
 	public const int MOST = 200;
 
-
 	/**
 	 * The tables in use among these IDs.
 	 *

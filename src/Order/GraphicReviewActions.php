@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
+use CreativeBranding\SkateboardBuilder\Support\Posted;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
@@ -135,7 +136,7 @@ final class GraphicReviewActions {
 	public function decide(): void {
 		$order = isset( $_POST['order'] ) && is_string( $_POST['order'] ) ? absint( $_POST['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the line's own nonce is checked next, and needs its IDs.
 		$item  = isset( $_POST['item'] ) && is_string( $_POST['item'] ) ? absint( $_POST['item'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
-		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce itself.
+		$nonce = Posted::text( '_wpnonce' );
 		self::allowed( $order );
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
 			self::expired();
@@ -145,9 +146,8 @@ final class GraphicReviewActions {
 		$settings                       = ( $this->terms )()->settings();
 		// The reason as kept: the shop's own words, or the plugin's own in English, which each reader translates; a key
 		// from a form drawn before the shop changed its reasons names none (A4's audit, F4 and F9, D-2694).
-		$reason = ReviewWords::chosen( $settings, $key );
-		// A mark needs staff's confirmation that they paid the shopper back, as the box's required box asks (D-3295).
-		$refusal = 'paid_back' === $decision && ! $confirmed ? PayBackRefusal::Unconfirmed : $this->taken( $decision, $order, $item, $reason, ReviewWords::kept( $settings ) );
+		$reason  = ReviewWords::chosen( $settings, $key );
+		$refusal = $this->taken( $decision, $order, $item, $reason, ReviewWords::kept( $settings ), $confirmed );
 		$said    = null === $refusal ? $this->told( $decision, $order, $item ) : $refusal->value;
 		$back    = $found instanceof WC_Order ? $found->get_edit_order_url() : admin_url();
 		wp_safe_redirect( add_query_arg( self::SAID, $said, $back ) . '#' . GraphicReviewBox::SAID_ID );
@@ -205,10 +205,12 @@ final class GraphicReviewActions {
 	 * @param int          $item     The line's ID.
 	 * @param string       $reason   The reason chosen, as kept, for a refusal.
 	 * @param list<string> $reasons  The reasons offered, as kept.
+	 * @param bool         $paid     Whether staff ticked that they paid the shopper back, which a mark needs (D-3295):
+	 *                               the mark's own rule, from 1.11.0's release audit (A-8, D-3548).
 	 */
-	private function taken( string $decision, int $order, int $item, string $reason, array $reasons ): ReviewRefusal|PayBackRefusal|null {
-		if ( 'paid_back' === $decision ) {
-			return null === $this->payBack ? PayBackRefusal::Missing : ( $this->payBack )()->mark( $order, $item, get_current_user_id(), PaidBackWords::note(), PaidBackWords::failed() );
+	private function taken( string $decision, int $order, int $item, string $reason, array $reasons, bool $paid ): ReviewRefusal|PayBackRefusal|null {
+		if ( ReviewForms::PAID_BACK === $decision ) {
+			return null === $this->payBack ? PayBackRefusal::Missing : ( $this->payBack )()->mark( $order, $item, get_current_user_id(), $paid, PaidBackWords::note(), PaidBackWords::failed( ... ) );
 		}
 		$approval = ( $this->approval )();
 		return match ( $decision ) {

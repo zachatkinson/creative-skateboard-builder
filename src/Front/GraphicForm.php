@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
@@ -103,8 +104,9 @@ final class GraphicForm implements Hookable {
 	 * @param Closure(): ArtPlacing     $placing Places it on the deck.
 	 * @param Closure(): RateLimit      $limit   The builder's rate limit.
 	 * @param Closure(): SentFiles      $sent    Whether PHP received the file sent (D-2230).
+	 * @param (Closure(): Logger)|null  $logger  From 1.11.0, where a failure is logged (the release audit's P-5, D-3556).
 	 */
-	public function __construct( private Closure $uploads, private Closure $placing, private Closure $limit, private Closure $sent ) {}
+	public function __construct( private Closure $uploads, private Closure $placing, private Closure $limit, private Closure $sent, private ?Closure $logger = null ) {}
 
 	/**
 	 * Attach hooks.
@@ -121,7 +123,7 @@ final class GraphicForm implements Hookable {
 	 * @since 1.9.0
 	 */
 	public function answer(): void {
-		$back = ( new GraphicFormAnswer( $this->uploads, $this->placing, $this->limit, $this->sent ) )->taken();
+		$back = ( new GraphicFormAnswer( $this->uploads, $this->placing, $this->limit, $this->sent, $this->logger ) )->taken();
 		// Back at the editor, where what happened is shown, not the page's top (UX-5, D-2257).
 		if ( null !== $back && wp_safe_redirect( strtok( $back, '#' ) . '#' . self::AT, 303 ) ) {
 			exit;

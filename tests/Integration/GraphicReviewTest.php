@@ -290,7 +290,8 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'Pay the shopper back yourself', $box );
 		self::assertStringNotContainsString( 'value="paid_back"', $box, 'marked once' );
 		self::assertStringNotContainsString( '-paid_back"', $this->forms() );
-		self::assertStringContainsString( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce.', $this->said( 'paid_back' ) );
+		// The 1.11.0 release audit's A-13 (D-3557): WooCommerce's refund email went, above, and the notice says so.
+		self::assertStringContainsString( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce, and the shopper is emailed.', $this->said( 'paid_back' ) );
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_payback_paid', $this->sent( 'paid_back' ) );
 		self::assertCount( 1, wc_get_order( $this->order->get_id() )?->get_refunds() ?? array(), 'a second press records nothing' );
 		self::assertStringContainsString( 'This deck was marked as paid back already. Reload the order to see when.', $this->said( 'cbuild_graphic_payback_paid' ) );
@@ -303,9 +304,13 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$this->sent( 'refuse', 1 );
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
 		$id  = 'cbuild-review-graphic-' . $this->item . '-paid';
-		self::assertStringContainsString( '<input type="checkbox" id="' . $id . '" form="cbuild-review-graphic-' . $this->item . '-paid_back" name="paid" value="1" required>', $box );
-		self::assertStringContainsString( '<label for="' . $id . '">I have paid the shopper back for this deck.</label>', $box );
+		// Named with its deck by the label and the deck's heading, from the 1.11.0 release audit's U-3 (D-3558).
+		self::assertStringContainsString( '<input type="checkbox" id="' . $id . '" aria-labelledby="' . $id . '-label cbuild-review-graphic-' . $this->item . '" form="cbuild-review-graphic-' . $this->item . '-paid_back" name="paid" value="1" required>', $box );
+		self::assertStringContainsString( '<label id="' . $id . '-label" for="' . $id . '">I have paid the shopper back for this deck.</label>', $box );
 		self::assertLessThan( strpos( $box, 'value="paid_back"' ), strpos( $box, $id ), 'before the press' );
+		// The 1.11.0 release audit's A-10 (D-3559): a refund of an amount alone names no line, so it marks nothing, and
+		// the box says which refund does.
+		self::assertStringContainsString( 'A refund you record yourself marks it only when it refunds the deck\'s line.', $box );
 		reset_phpmailer_instance();
 		$this->ticked = false;
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_payback_unconfirmed', $this->sent( 'paid_back' ) );
@@ -360,6 +365,34 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
 		self::assertStringContainsString( 'Refused. Paid back on ', $box );
 		self::assertStringNotContainsString( 'value="paid_back"', $box );
+	}
+
+	// The 1.11.0 release audit's G-5: D-3252's Status promises a 1.10.0 refusal by hand, whose refund was recorded at
+	// the refusal and which has no mark, is offered the mark, and the press records nothing more and keeps the day.
+	// Staged as 1.10.0 left it: the deck's line refunded with 1.11.0's refund hook off, so no mark is kept.
+	public function test_a_1_10_0_refusal_by_hand_refunded_then_is_marked_without_a_second_refund(): void {
+		$this->sent( 'refuse', 1 );
+		remove_all_actions( 'woocommerce_order_refunded' );
+		wc_create_refund(
+			array(
+				'amount'     => '80.00',
+				'order_id'   => $this->order->get_id(),
+				'line_items' => array(
+					$this->item => array(
+						'qty'          => 1,
+						'refund_total' => 80,
+					),
+				),
+			)
+		);
+		self::assertSame( '', wc_get_order( $this->order->get_id() )?->get_item( $this->item )?->get_meta( '_cbuild_graphic_paid_back', true ), 'no mark, as 1.10.0 kept none' );
+		self::assertStringContainsString( 'value="paid_back"', $this->box(), 'offered the mark' );
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=paid_back', $this->sent( 'paid_back' ) );
+		self::assertCount( 1, wc_get_order( $this->order->get_id() )?->get_refunds() ?? array(), 'nothing more recorded' );
+		$kept = wc_get_order( $this->order->get_id() )?->get_item( $this->item )?->get_meta( '_cbuild_graphic_paid_back', true );
+		self::assertIsArray( $kept, 'the day staff say it was paid is kept' );
+		self::assertSame( get_current_user_id(), $kept['by'] ?? null );
+		self::assertStringContainsString( 'Refused. Paid back on ', html_entity_decode( $this->box(), ENT_QUOTES ) );
 	}
 
 	// The release walkthrough's note 2 (D-3161): staff's refusal button says what pressing it does, in the words the box
@@ -820,6 +853,10 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Refused. The deck is refunded.<', $this->said( 'refuse' ) );
 		self::assertStringContainsString( 'Refused. Nothing was refunded, as the order isn\'t paid.<', $this->said( 'refuse_unpaid' ) );
 		self::assertStringContainsString( '>Refused.<', $this->said( 'refuse_by_hand' ) );
+		// The 1.11.0 release audit's A-13 (D-3557): the mark's notice, by WooCommerce's refunded order email.
+		update_option( 'woocommerce_customer_refunded_order_settings', array( 'enabled' => 'no' ) );
+		self::freshMailer();
+		self::assertStringContainsString( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce.<', $this->said( 'paid_back' ) );
 	}
 
 	public function test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus(): void {
@@ -830,6 +867,9 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'id="' . $id . '-approve-button" aria-labelledby="' . $id . '-approve-button ' . $id . '"', $box );
 		self::assertStringContainsString( 'id="' . $id . '-refuse-button" aria-labelledby="' . $id . '-refuse-button ' . $id . '"', $box );
 		self::assertStringContainsString( '<h3 id="' . $id . '">Deck to print</h3>', $box );
+		// The 1.11.0 release audit's U-3 (D-3558): the refusal's reason is named with its deck too, as its label says it.
+		self::assertStringContainsString( 'id="' . $id . '-reason" aria-labelledby="' . $id . '-reason-label ' . $id . '"', $box );
+		self::assertStringContainsString( '<label id="' . $id . '-reason-label" for="' . $id . '-reason">', $box );
 		$said = $this->said( 'approve' );
 		self::assertStringContainsString( 'id="' . GraphicReviewBox::SAID_ID . '"', $said );
 		self::assertStringContainsString( 'tabindex="-1"', $said, 'focusable, so the redirect\'s fragment moves focus there (proof.spec.ts)' );

@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
+use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 use CreativeBranding\SkateboardBuilder\Words\CountWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -50,15 +51,15 @@ final class Terms {
 	 */
 	public static function described(): array {
 		$each      = array(
-			'discount'       => self::discount( ... ),
-			'coupons'        => self::coupons( ... ),
-			'recommended'    => self::recommended( ... ),
-			'default_on'     => static fn(): array => self::assembly( 'default_on' ),
-			'fee'            => static fn(): array => self::assembly( 'fee' ),
-			'lead_time'      => static fn(): array => self::assembly( 'lead_time' ),
-			'returns_notice' => static fn(): array => self::assembly( 'returns_notice' ),
-			'rate'           => self::rate( ... ),
-			'header'         => self::header( ... ),
+			SettingsFields::DISCOUNT    => self::discount( ... ),
+			SettingsFields::COUPONS     => self::coupons( ... ),
+			SettingsFields::RECOMMENDED => self::recommended( ... ),
+			'default_on'                => static fn(): array => self::assembly( 'default_on' ),
+			'fee'                       => static fn(): array => self::assembly( 'fee' ),
+			'lead_time'                 => static fn(): array => self::assembly( 'lead_time' ),
+			'returns_notice'            => static fn(): array => self::assembly( 'returns_notice' ),
+			SettingsFields::RATE        => self::rate( ... ),
+			SettingsFields::HEADER      => self::header( ... ),
 		);
 		$graphics  = GraphicTermFields::described() + PrintTermFields::described() + SwitchTermFields::described();
 		$described = array();

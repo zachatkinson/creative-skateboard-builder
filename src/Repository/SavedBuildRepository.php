@@ -38,7 +38,6 @@ final class SavedBuildRepository implements SavedBuildStore, ErasureMarks {
 	 */
 	private const string PRICES = '_prices';
 
-
 	/**
 	 * A customer's builds, the last saved first.
 	 *

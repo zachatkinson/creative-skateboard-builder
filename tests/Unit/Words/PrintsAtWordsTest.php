@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use CreativeBranding\SkateboardBuilder\Words\PrintsAtWords;
 use PHPUnit\Framework\TestCase;
 
@@ -22,5 +23,19 @@ final class PrintsAtWordsTest extends TestCase {
 		self::assertSame( 'Prints at 1,200 DPI at its placed size.', PrintsAtWords::of( true, true, 1200 ) );
 		self::assertSame( 'Would print at 300 DPI at its placed size, once approved.', PrintsAtWords::of( false, false, 300 ) );
 		self::assertSame( '', PrintsAtWords::of( false, true, 300 ), 'refused' );
+	}
+
+	// The 1.11.0 release audit's A-6 (D-3554): in the soft band staff are told the shopper confirmed it, after the
+	// resolution, as the view words it, where the template added it itself (D-3293).
+	public function test_a_soft_graphic_says_the_shopper_confirmed_it_after_its_resolution(): void {
+		$confirmed = 'The shopper confirmed it may print a little soft, and wants it printed as it is.';
+		self::assertSame( 'Would print at 199 DPI at its placed size, once approved. ' . $confirmed, PrintsAtWords::of( false, false, 199, true ) );
+		self::assertSame( 'Prints at 126 DPI at its placed size. ' . $confirmed, PrintsAtWords::of( true, true, 126, true ) );
+		self::assertSame( '', PrintsAtWords::of( false, true, 126, true ), 'refused: nothing prints' );
+		self::assertSame( 'Prints at 300 DPI at its placed size.', PrintsAtWords::of( true, true, 300 ), 'sharp' );
+	}
+
+	public function test_the_box_template_words_none_of_it_itself(): void {
+		self::assertStringNotContainsString( 'may print a little soft', SourceCode::code( 'templates/admin/order-graphic.php' ) );
 	}
 }
