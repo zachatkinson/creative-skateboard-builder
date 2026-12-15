@@ -1264,6 +1264,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14](#d-3600--securitymds-walk-is-held-to-each-releases-diff-by-gate-50--2026-12-14)
 - [D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14](#d-3602--the-plugin-headers-version-is-read-by-plugin-versionsh-alone--2026-12-14)
 - [D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14](#d-3603--the-update-check-asks-upgrade-releasessh---live-for-the-release-below--2026-12-14)
+- [D-3607 · The browser suite fails a run whose plugin log names a person · 2026-12-14](#d-3607--the-browser-suite-fails-a-run-whose-plugin-log-names-a-person--2026-12-14)
 - [D-3610 · The pre-commit self-test copies the gates' scanners beside gates.sh · 2026-12-14](#d-3610--the-pre-commit-self-test-copies-the-gates-scanners-beside-gatessh--2026-12-14)
 
 ### Releases and the repository
@@ -29222,6 +29223,16 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 - **#93** (Firefox's ready mark after a load, labelled `flaky`): no "The builder's ready mark never came" in the failed and rerun logs of the 58 CI runs from 9 to 14 December, 12 with Firefox jobs, 76 Firefox jobs. Armed: `builderReady()` (`tests/e2e/support/test.ts`) throws with the start's counts, so the next failure says which wait the runtime stopped in.
 
 **Tests.** None: what changed is where the issues are filed. Each issue's last comment holds the runs above.
+
+**Status:** Accepted.
+
+### D-3607 · The browser suite fails a run whose plugin log names a person · 2026-12-14
+
+**Context.** The 1.11.0 audit's S-3. `tests/Support/PersonalText.php` holds the rule for "a log line names a person", and the integration tests apply it to the lines those tests write. The browser suite drives the real flows (uploads, saved builds, orders, erasure), but nothing read the plugin's log after it ran. A log line that named a shopper on one of those paths would not have been caught.
+
+**Decision.** The browser suite's global setup records the site's UTC time when the run starts (`markLogStart()`, `tests/e2e/support/log-leaks.ts`). The global teardown then reads every entry the plugin logged since that time, from WooCommerce's file handler (`WC_LOG_DIR`, `creative-skateboard-builder-*.log`, where lines that don't start with a timestamp belong to the entry above) and from the database handler's table. It runs each entry through `PersonalText::names()` and fails the run on any match, naming the entry. A run against a site the suite did not set up (`CBUILD_E2E_SITE_READY=1`) skips both steps, as global setup does for its site.
+
+**Tests.** The run itself. Break: a line logged with `shopper+1@example.com` during the run makes the teardown fail, naming that line.
 
 **Status:** Accepted.
 
