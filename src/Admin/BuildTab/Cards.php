@@ -1,6 +1,6 @@
 <?php
 /**
- * What the Build tab's cards share: the names of their controls, and how a document's values are shown.
+ * The helpers every card of the Build tab draws a document's field with.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -22,7 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The Build tab's shared helpers (D-895, D-1061): each card of the tab is a class of its own in this folder, and what
- * more than one of them reads is here, once.
+ * more than one of them reads is here, once. One job, drawing a document's field on a card (the 1.11.0 audit 2's N2-6,
+ * D-3665): its name in the form, its control's ID and section, the admin kit's field written into that control, and
+ * its value as the control shows it. `typed()` and `toggle()` take a name and a value both.
  *
  * @since 1.6.0
  */

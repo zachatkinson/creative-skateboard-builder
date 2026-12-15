@@ -150,6 +150,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3621 · A field of the address is read through Support\Queried alone · 2026-12-15](#d-3621--a-field-of-the-address-is-read-through-supportqueried-alone--2026-12-15)
 - [D-3627 · WordPress's underscored cache primers are called from Support\Primed alone, with a public fallback · 2026-12-15](#d-3627--wordpresss-underscored-cache-primers-are-called-from-supportprimed-alone-with-a-public-fallback--2026-12-15)
 - [D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15](#d-3660--site-health-asks-whether-graphics-are-used-in-one-method-for-the-three-tests-it-adds--2026-12-15)
+- [D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15](#d-3665--the-build-tabs-cards-is-one-job-drawing-a-documents-field-on-a-card-redocumented-rather-than-split--2026-12-15)
 
 ### Fit rules and pricing in the domain
 
@@ -30072,6 +30073,16 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** `cbuild_log_rows_guarded()` reads every call with `preg_match_all` and returns a problem for each mark no Log row names, where no row names the file's class; a row naming the class still covers each of its marks, as the gate's header says.
 
 **Tests.** `tools/gates-selftest.sh`: a file with two `RouteGuard::failed()` calls, `graphic_form_` named by a row and `graphic_proof_` by none, is refused by the second mark alone. Red before: "Gates self-test: gate 51 did not refuse a second RouteGuard call whose mark no row names, alone:" with "Gates: clean.". Break: the loop given only the first mark (`array_slice( $cbuild_marks[1], 0, 1 )`), and the same line failed. The self-test now counts 243 snippets. On the tree, gate 51 is clean: no file of `src/` guards two routes today.
+
+**Status:** Accepted.
+
+### D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-6, a minor: `Admin\BuildTab\Cards`' file summary, "What the Build tab's cards share: the names of their controls, and how a document's values are shown", needs an "and", so the auditor's sentence test asked whether it is two jobs. NF-2 (D-3641) already took its WordPress reads to `ChosenNames`; it is 268 lines, every method pure, the longest 12 lines.
+
+**Decision.** One job, redocumented, not split. Read whole, every member serves one thing: drawing a document's field on a card of the tab. A field needs its name in the form (`FIELD`, `name()`), its control's ID and section (`IDS`, `at()`, `id()`, `home()`, `GUIDE`, `WHEELS`, `DAYS`), the admin kit's field written into that control (`typed()`, `toggle()`, `when()`, `group()`), and its value as the control shows it (`ticked()`, `measure()`, `rows()`, `text()`, `slotLabel()`, `kinds()`, `SOLID`). The names and the values meet in `typed()` and `toggle()`, which take both, so a split would put those two in one half reading the other. And it would add, not move: the previous release's cards call each of these from outside the class (D-208, D-1610), so every one would stay on `Cards` as a delegate beside its new home, two homes for each. The summary now reads "The helpers every card of the Build tab draws a document's field with", and the class's docblock names the four parts. `terms()` and `products()` stay, the `@api` delegates to `ChosenNames` for 1.10.0's callers. Should a part grow a reader outside the folder, it moves then, to a new class.
+
+**Tests.** None: a comment's change, read by the auditor's sentence test. No code moves, so `CardsNamesTest`, `BuildTabFormTest` and the Build tab's specs are unchanged.
 
 **Status:** Accepted.
 
