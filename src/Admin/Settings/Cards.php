@@ -54,7 +54,6 @@ final class Cards {
 	 */
 	public const string REQUESTS = 'requests';
 
-
 	/**
 	 * Each card, by its key, in the order the tab draws them.
 	 *

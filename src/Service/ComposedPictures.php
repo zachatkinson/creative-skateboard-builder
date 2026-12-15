@@ -449,8 +449,6 @@ final class ComposedPictures {
 		return $this->upkeep()->prune();
 	}
 
-
-
 	/**
 	 * Whether this host can make pictures, for Site Health: `PictureHealth`'s verdict on these files (C-103).
 	 *

@@ -84,7 +84,6 @@ final class ShelfAnswer {
 		);
 	}
 
-
 	/**
 	 * A look on the shelf: its product, brand, name, part, sizes and choices.
 	 *

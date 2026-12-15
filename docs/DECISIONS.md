@@ -144,6 +144,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3562 · Site Health lists the shop's terms by the Settings tab's own labels and choices · 2026-12-14](#d-3562--site-health-lists-the-shops-terms-by-the-settings-tabs-own-labels-and-choices--2026-12-14)
 - [D-3563 · The shop's terms' fields are named once, Service\SettingsFields · 2026-12-14](#d-3563--the-shops-terms-fields-are-named-once-servicesettingsfields--2026-12-14)
 - [D-3564 · The Build tab's link script writes the IDs' prefix once, held to Cards::IDS · 2026-12-14](#d-3564--the-build-tabs-link-script-writes-the-ids-prefix-once-held-to-cardsids--2026-12-14)
+- [D-3570 · No two blank lines in a row in src or templates, held by a unit test, not a sniff · 2026-12-14](#d-3570--no-two-blank-lines-in-a-row-in-src-or-templates-held-by-a-unit-test-not-a-sniff--2026-12-14)
 
 ### Fit rules and pricing in the domain
 
@@ -29260,5 +29261,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Each takes `%s` and `number_format_i18n()`, its translator comment says `%s`, and the fr_CA catalogue's seven entries follow with their placeholders alone changed. A plural's `$n` is still the integer, so the form chosen is as before.
 
 **Tests.** `CountsGroupedTest::test_no_plural_of_the_admin_takes_its_count_as_a_bare_integer`: in `src/Admin`, `src/Health`, `src/Cli` and `templates/admin`, no `_n()` singular holds `%d` or `%N$d`. Red before: the seven above (CountsGroupedTest.php:34). The break is the code before the fix, the same red. It reads the singular as written on `_n(`'s line or the next; a count given outside a plural is not seen, and the shopper's side is lane Q's.
+
+**Status:** Accepted.
+
+### D-3570 · No two blank lines in a row in src or templates, held by a unit test, not a sniff · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-17, a minor: 28 places in `src/` and `templates/` held two blank lines in a row (between methods, after a class's opening line, before its end), which `composer lint` passed. The finding suggests `Squiz.WhiteSpace.SuperfluousWhitespace` with `ignoreBlankLines` off, or slevomat's blank-line sniffs.
+
+**Decision.** The 28 are one blank line each, lane Q's three (`Front\PageHooks`, `Cart\LinePicture`, `Front\StateAnswer\ShelfAnswer`) among them, made by lane R ahead of lane Q's landing at the lead's word (lane Q merges this). The rule is a unit test, `BlankLinesTest`, beside `TrailingSpaceTest`, rather than a sniff: the Squiz sniff checks blank lines inside a function alone, and run over `src/` and `templates/` it reported none of the 28; slevomat's `MethodSpacing`, `ClassMemberSpacing`, `UseSpacing` and `EmptyLinesAroundClassBraces` together reported 95 changes of style beyond blank lines, across every lane's files, which is a restyle for its own decision, not this minor's fix.
+
+**Tests.** `BlankLinesTest::test_no_file_holds_two_blank_lines_in_a_row`. Red before: the 28 (BlankLinesTest.php:32). The break is the files before the fix, the same red. It reads every PHP file of `src/` and `templates/`, a line of spaces or tabs counted as blank, the file's last line left out; the tests and tools are not swept.
 
 **Status:** Accepted.

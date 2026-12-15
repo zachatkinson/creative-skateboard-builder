@@ -18,7 +18,6 @@ use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use WC_Product;
 use WP_Post;
 
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }

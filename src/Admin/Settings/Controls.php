@@ -42,7 +42,6 @@ final class Controls {
 	 */
 	public const string TERMS = 'cbuild_terms';
 
-
 	/**
 	 * A line of the attribute mapping, by its number from 1: its fields' IDs add `-attribute`, `-spec` or `-unit`.
 	 *

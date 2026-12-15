@@ -324,7 +324,6 @@ final class Shelf {
 		return static fn( ShelfLook $one, ShelfLook $other ): int => $rank( $one ) <=> $rank( $other );
 	}
 
-
 	/**
 	 * The deck widths the kit's decks come in, smallest first, each with how many looks are in stock in it.
 	 *
