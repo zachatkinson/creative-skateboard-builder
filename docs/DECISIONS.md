@@ -778,6 +778,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2453 · The chosen card's focus-ring case reaches the radio by the keyboard, and in WebKit reads the ring's rule from the stylesheet · 2026-12-08](#d-2453--the-chosen-cards-focus-ring-case-reaches-the-radio-by-the-keyboard-and-in-webkit-reads-the-rings-rule-from-the-stylesheet--2026-12-08)
 - [D-2454 · Each test that opens the product editor starts with every box open, and the Build tab's helper opens Product data before it clicks (#282) · 2026-12-08](#d-2454--each-test-that-opens-the-product-editor-starts-with-every-box-open-and-the-build-tabs-helper-opens-product-data-before-it-clicks-282--2026-12-08)
 - [D-2455 · `DeckSize::ofScene()` reads a deck with no holes as it reads one with holes: its early return was dead · 2026-12-08](#d-2455--decksizeofscene-reads-a-deck-with-no-holes-as-it-reads-one-with-holes-its-early-return-was-dead--2026-12-08)
+- [D-3524 · A unit test reads each translators' comment as make-pot attaches it · 2026-12-14](#d-3524--a-unit-test-reads-each-translators-comment-as-make-pot-attaches-it--2026-12-14)
 
 ### Performance
 
@@ -29039,5 +29040,17 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 **Decision.** `keptUncached()` is public: it is what the hook does, with its answer. `uncached()` stays the hook's callback and returns nothing, since PHPStan's WordPress rules refuse an action callback that returns a value (`return.void`). A new instance method on a shipped class is what D-1351 allows. ShareCardTest calls it as the hook does.
 
 **Tests.** `ShareCardTest::test_a_build_links_page_is_kept_out_of_page_caches_while_its_card_falls_back_and_not_after`. Red with the method private, lane 1: "Error: Call to private method CreativeBranding\SkateboardBuilder\Front\ShareHooks::keptUncached() from scope CreativeBranding\SkateboardBuilder\Tests\Integration\ShareCardTest" (ShareCardTest.php:187). Green: ShareCardTest, 14 tests with LaneResetTest.
+
+**Status:** Accepted.
+
+### D-3524 · A unit test reads each translators' comment as make-pot attaches it · 2026-12-14
+
+**Context.** `work/m21/SPLIT-CANDIDATES.md`, for the final lane. Lanes K and H each wrote a `translators:` comment make-pot attaches to no string with a placeholder: lane K's on the line before a ternary's `?` or `:` branch (seven in `Admin\Sentences` and `Admin\Check\FindingSentence`, 1a399565), lane H's before a `return` whose first call has no placeholder (`ShelfView::searchLabel()`, 5b8fc739). The translators gate (`tools/i18n-translators.sh`, D-1500) runs make-pot on a site, so each was met only at the landing.
+
+**Checked first.** make-pot reads PHP through gettext/php-scanner's `PhpNodeVisitor` (in WP-CLI's phar on the lane's cli container). nikic/php-parser gives a comment to the node that starts at the token after it; the visitor buffers each commented node and gives its comments to the next gettext call that starts on the node's line, or on the line after the comment, and then empties the buffer. So a comment before `?`, `:`, `,`, `)` or `=>` belongs to no node, and a comment is spent on the first call it reaches.
+
+**Decision.** `tests/Unit/TranslatorCommentsTest` reads `src/` and `templates/` with PHP's tokenizer by that rule, with no site: each `translators:` comment must reach a gettext call, and no later call in the same expression past a reached call without a placeholder may hold one. A data provider holds the rule to the two lanes' shapes, refused, and the forms they were put right as, taken. It runs in `composer test:unit`, so the pre-commit hook and CI's static job find what the landing found. The site's gate stays: it reads the POT itself.
+
+**Tests.** `TranslatorCommentsTest::test_every_translators_comment_reaches_its_string`. Deliberate break, the two lanes' files as they were before their fixes: eight places, `src/Admin/Check/FindingSentence.php:113`, `src/Admin/Sentences.php:147, 149, 243, 245, 249, 251` and `src/Front/BuilderView/ShelfView.php:150` (TranslatorCommentsTest.php:133). Green on the tree, so no comment today strays.
 
 **Status:** Accepted.
