@@ -1262,6 +1262,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3582 · A test that needs ImageMagick fails where it is missing, and a skip for it is refused · 2026-12-14](#d-3582--a-test-that-needs-imagemagick-fails-where-it-is-missing-and-a-skip-for-it-is-refused--2026-12-14)
 - [D-3583 · A passing integration test writes nothing to the console · 2026-12-14](#d-3583--a-passing-integration-test-writes-nothing-to-the-console--2026-12-14)
 - [D-3584 · RunnerSpeedTest puts the shared runner's setting back as the run had it · 2026-12-14](#d-3584--runnerspeedtest-puts-the-shared-runners-setting-back-as-the-run-had-it--2026-12-14)
+- [D-3585 · The lock's test holds the order of the two runs, by the holder's own times · 2026-12-14](#d-3585--the-locks-test-holds-the-order-of-the-two-runs-by-the-holders-own-times--2026-12-14)
 
 ### Releases and the repository
 
@@ -29205,5 +29206,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The test reads the setting before each test and puts it back after as it found it: set to its value, or unset where the run had none.
 
 **Tests.** `RunnerSpeedTest::test_the_runs_own_setting_is_put_back_after_each_test` runs another case's `setUp()` and `tearDown()` with the setting set and with it unset. Red, the tear-down as it was: it failed at RunnerSpeedTest.php:53 (`'as the run set it'` expected, `false` found). It covers this class; no other test under `tests/` calls `putenv()`.
+
+**Status:** Accepted.
+
+### D-3585 · The lock's test holds the order of the two runs, by the holder's own times · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-5: `tests/js/e2e-lock.test.ts`'s case of a holder still running past its limit read its start time only once the other process already held the lock, then asked for 300 ms on the wall clock. How long the wait took depended on how late the read came, and a lock broken at the limit, the fault the case is for, still passed it.
+
+**Decision.** The other process says, by its own clock, when it took the lock and when it was done, before it lets go. The case holds that it held past the limit and that this process's run came at or after the other was done.
+
+**Tests.** Deliberate break, `abandoned()` taking a lock whose holder still runs once it is older than the limit: the new case fails at e2e-lock.test.ts:303 ("this one ran once the other was done: expected 1797307969240 to be greater than or equal to 1797307969320"), and the old one passed under the same break. It covers the order of the two runs; it does not time the wait itself.
 
 **Status:** Accepted.
