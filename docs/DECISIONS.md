@@ -851,6 +851,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2374 · A page's own layer images are read with it, so their file names cost no query a row · 2026-12-08](#d-2374--a-pages-own-layer-images-are-read-with-it-so-their-file-names-cost-no-query-a-row--2026-12-08)
 - [D-3500 · A step's cards read their parts' meta in one query · 2026-12-14](#d-3500--a-steps-cards-read-their-parts-meta-in-one-query--2026-12-14)
 - [D-3527 · The state route's series times the runner beside each request · 2026-12-14](#d-3527--the-state-routes-series-times-the-runner-beside-each-request--2026-12-14)
+- [D-3541 · The early scroll listener comes off once every builder on the page is ready · 2026-12-14](#d-3541--the-early-scroll-listener-comes-off-once-every-builder-on-the-page-is-ready--2026-12-14)
 
 ### Compatibility, upgrades and uninstall
 
@@ -29161,5 +29162,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The view asks `PrintBand::of()`: soft is any band but `Sharp`, which keeps the line's meaning (a line under the floor is never ordered, so `Low` never reaches the box, and were it to, it is not sharp either). A unit test, `PrintBandCalledTest`, refuses any comparison with `PrintBand::SHARP` or `PrintBand::SOFT` in `src/` outside the enum; reading a line as a value, as the settings' range does, is no comparison and passes.
 
 **Tests.** Red on the code before the fix: `PrintBandCalledTest::test_no_file_compares_a_resolution_with_the_bands_lines_itself`, "Failed asserting that two arrays are identical", actual `[ 'Order/GraphicReviewView.php' ]` (PrintBandCalledTest.php:24). The deliberate break, the comparison put back, fails the same way. The test reads the code alone, so it catches a comparison written with the constants, not one written with the numbers 200 or 100.
+
+**Status:** Accepted.
+
+### D-3541 · The early scroll listener comes off once every builder on the page is ready · 2026-12-14
+
+**Context.** The 1.11.0 release audit's P-3: `assets/src/builder/early-scroll.ts` listens for every scroll on the document in the capture phase, so a panel scrolled before its builder is ready is put back where the shopper left it (#94). The listener stayed for the page's life, though nothing it notes is read once every builder is ready: each scroll of the page ran it for nothing.
+
+**Decision.** `scrollReady()` takes the listener off once the page holds no builder without `data-ready`, which the ready callback sets before it calls it. The listener is added by `listenEarly()`, run as the module loads as before; adding the same listener again is kept once by the browser, so a call is harmless. `tests/js/scroll.test.ts` calls it before each test, as each starts from a page whose builders are not ready while the module stays loaded, and once in the case that unmarks a builder after every one was ready, which now listens again as a page not ready would. No assertion changed.
+
+**Tests.** Red on the code before the fix: `early-scroll-listener.test.ts`, "comes off the document once the last builder is ready", expected `[ [ 'scroll', scrollEarly, true ] ]`, received `[]` (early-scroll-listener.test.ts:67). The second case holds the listener on while another builder is not ready. They do not cover a builder added to the page after every other was ready, which the plugin never does: each is rendered by the server.
 
 **Status:** Accepted.

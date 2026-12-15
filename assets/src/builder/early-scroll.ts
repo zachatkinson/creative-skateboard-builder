@@ -37,9 +37,10 @@ function scrollEarly( event: Event ): void {
 }
 
 /**
- * Lets a ready builder's panel scroll as the store moves it.
+ * Lets a ready builder's panel scroll as the store moves it, and once no builder on the page waits, stops listening:
+ * nothing noted after that is read (the 1.11.0 release audit's P-3, D-3541).
  *
- * @param builder The builder now ready.
+ * @param builder The builder now ready, marked so.
  */
 export function scrollReady( builder: Element ): void {
 	builder.querySelectorAll( '.cbuild__body' ).forEach( ( panel ) => {
@@ -48,6 +49,16 @@ export function scrollReady( builder: Element ): void {
 	if ( 0 === scrolled.size ) {
 		keep.disconnect();
 	}
+	if ( null === document.querySelector( '.cbuild:not([data-ready])' ) ) {
+		document.removeEventListener( 'scroll', scrollEarly, true );
+	}
 }
 
-document.addEventListener( 'scroll', scrollEarly, true );
+/**
+ * Listens for the panels' scrolls on the document, as the script runs; again is the same listener, kept once.
+ */
+export function listenEarly(): void {
+	document.addEventListener( 'scroll', scrollEarly, true );
+}
+
+listenEarly();

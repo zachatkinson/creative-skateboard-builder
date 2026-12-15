@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setElement, stores } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
+import { listenEarly } from '../../assets/src/builder/early-scroll';
 import '../../assets/src/builder/view';
 
 const { callbacks, state } = stores.get( NAME )!.definition as {
@@ -86,6 +87,9 @@ describe( "the panel's own scroll while the builder hydrates", () => {
 		builders = found( '.cbuild' ) as typeof builders;
 		panels = found( '.cbuild__body' ) as typeof panels;
 		panels.forEach( scrollable );
+		// The page as the script finds it, each builder not ready: the last test's builders, all made ready, took the
+		// listener off (the 1.11.0 release audit's P-3, D-3541).
+		listenEarly();
 	} );
 
 	afterEach( () => {
@@ -136,6 +140,8 @@ describe( "the panel's own scroll while the builder hydrates", () => {
 		ready( builders[ 0 ] );
 		ready( builders[ 1 ] );
 		builders[ 1 ].removeAttribute( 'data-ready' );
+		// Every builder ready took the listener off (P-3, D-3541); a builder not ready again listens as at the start.
+		listenEarly();
 		scroll( panels[ 1 ], 300 );
 		await hydrate( panels[ 1 ] );
 		expect( panels[ 1 ].scrollTop ).toBe( 300 );
