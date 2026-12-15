@@ -1244,6 +1244,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3470 · A clone that lies wholly in two files' heads is no clone · 2026-12-14](#d-3470--a-clone-that-lies-wholly-in-two-files-heads-is-no-clone--2026-12-14)
 - [D-3472 · The kses shim answers as WordPress 7.2, and the test holds 7.0 and 7.1 to their own answer · 2026-12-14](#d-3472--the-kses-shim-answers-as-wordpress-72-and-the-test-holds-70-and-71-to-their-own-answer--2026-12-14)
 - [D-3473 · The clones lane J's split moved or joined keep their place on the tests' list · 2026-12-14](#d-3473--the-clones-lane-js-split-moved-or-joined-keep-their-place-on-the-tests-list--2026-12-14)
+- [D-3474 · The tools read the schema constant typed or not · 2026-12-14](#d-3474--the-tools-read-the-schema-constant-typed-or-not--2026-12-14)
 
 ### Releases and the repository
 
@@ -28826,6 +28827,14 @@ The test's data sets now carry two more answers for the two cases where the vers
 **Context.** Lane M's landing merge of m21-ux 9689c614 (lane J). The tests' clone list's ratchet (D-3468) knows a clone by its two files and its length, and refuses one the list at the merge base with main does not hold, unless it only got shorter. Lane J's split of `builder.spec.ts` (D-3439) moved ten of the clones main lists as `builder.spec.ts` against itself or `graphic-editor.spec.ts` into the `builder-*.spec.ts` files: `builder-bar` (18 lines), `builder-cards` (8, 10 and 16), `builder-deck` (20), `builder-hydration` (15) and `builder-layout` (10, 13 and 23) against themselves, and `builder-layout` against `graphic-editor` (13). Each is the same code at a length main lists, and the old entries are gone from the code. Lane J's `signedInAs()` (ALL-L-2) also made the lines between two listed clones of `PartSpecsFormTest.php` and `PartSpecsPanelTest.php`, 40 and 9 lines, the same, so jscpd reads them as one of 45. Lane J's tree has no ratchet, so its list took them as they are; on the merged tree they read as new. A twelfth, the width-first test written in both `builder.spec.ts` and `builder-store.spec.ts`, 18 lines, was a real second copy.
 
 **Decision.** The eleven come onto the tests' list admitted by this decision, as the 3D split's re-paired entries did (D-3466, D-3468). None is new code; each goes as its file is next changed, as every first-read clone does. The width-first test is made one piece: `widthFirst()` in `tests/e2e/support/builder.ts`, which both specs call, each keeping its title.
+
+**Status:** Accepted.
+
+### D-3474 · The tools read the schema constant typed or not · 2026-12-14
+
+**Context.** Lane M's landing on lane 3, at 8ac22bb9, stopped at the update check: "upgrade: the version or the schema was not found". Lane M's lint gave every class constant in `src/` its type (D-3464), so `MigrationRegistry::VERSION` reads `public const string VERSION = '12';`. `tools/plugin-version.sh`'s `plugin_schema()` (ALL-I-8, D-3365) matched `const VERSION = '…'` alone, so it read nothing, and the update check, the update from every release, the zip's lifecycle and the gates that look for the schema had no schema. Nothing in `composer check` or `npm run check` runs the reader on the tree, so only a site step found it. `tools/api-surface.php`'s readers already allow the type (`const (?:string )?`).
+
+**Decision.** `plugin_schema()` reads the constant with or without a type. `tools/site-tools-selftest.sh`, which `composer check` and CI's static job run, reads this tree's version and schema, and the typed, untyped and wrongly named forms of the constant. Red before the fix: "FAILED: plugin-version.sh reads this tree's version and schema (D-3474)" and "FAILED: and a schema constant typed string (D-3474)".
 
 **Status:** Accepted.
 

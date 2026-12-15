@@ -18,7 +18,9 @@
 #   this commit, and fails with the failed lane's reason (G1);
 # - tools/integration-shards.php weighs each class from the shards' JUnit reports, and writes nothing from a part run
 #   (S9);
-# - tools/opcache-revalidate.sh makes each of the lane's own sites check its PHP files on every request (D-3465).
+# - tools/opcache-revalidate.sh makes each of the lane's own sites check its PHP files on every request (D-3465);
+# - tools/plugin-version.sh reads this tree's version and schema, and a schema constant with or without its type
+#   (D-3474).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -703,6 +705,16 @@ php_plan="$(php "$xs/tools/integration-shards.php" plan | awk '/^Shard / { k = $
 js_plan="$(cd "$xs" && for k in 1 2 3; do node tools/e2e-shards.mjs filters p "$k" | sed -e 's|.*/||' -e 's|\\.*||' -e "s|^|$k |"; done)"
 check "the two shard splitters place the same files in the same shards on the same weights (ALL-I2-6)" \
 	'[ -n "$php_plan" ] && [ "$(sort <<< "$php_plan")" = "$(sort <<< "$js_plan")" ]'
+
+# D-3474: the schema constant took its type (D-3464), which the reader's pattern didn't allow, so the update check
+# found no schema. The tree's own files, then each form a constant may take.
+pv="$work/pv"
+mkdir -p "$pv"
+pv_schema() { printf '<?php\nfinal class MigrationRegistry {\n\t%s\n}\n' "$1" > "$pv/registry.php" && ( . tools/plugin-version.sh && plugin_schema "$pv/registry.php" ); }
+check "plugin-version.sh reads this tree's version and schema (D-3474)" "( . tools/plugin-version.sh && [ -n \"\$(plugin_release)\" ] && [ -n \"\$(plugin_schema)\" ] )"
+check "and a schema constant typed string (D-3474)" "[ \"\$(pv_schema \"public const string VERSION = '13';\")\" = 13 ]"
+check "and one untyped, as 1.10.0 wrote it (D-3474)" "[ \"\$(pv_schema \"public const VERSION = '12';\")\" = 12 ]"
+check "and no other constant (D-3474)" "[ -z \"\$(pv_schema \"public const string NOT_VERSION = '9';\")\" ]"
 
 if [ "$fail" -ne 0 ]; then
 	echo "site-tools selftest: FAILED"

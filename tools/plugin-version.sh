@@ -15,8 +15,8 @@ plugin_release() {
 	plugin_version "$@" | sed -nE '/^[0-9]+\.[0-9]+\.[0-9]+$/p'
 }
 
-# The schema version a fresh install ends at: the migration registry's.
+# The schema version a fresh install ends at: the migration registry's, its constant typed or not (D-3474).
 #   plugin_schema [<registry file>]   (default: src/Install/Migrations/MigrationRegistry.php)
 plugin_schema() {
-	sed -nE "s/.*const VERSION = '([0-9]+)';.*/\1/p" "${1:-src/Install/Migrations/MigrationRegistry.php}" 2> /dev/null | sed -n 1p
+	sed -nE "s/.*const( [a-z]+)? VERSION = '([0-9]+)';.*/\2/p" "${1:-src/Install/Migrations/MigrationRegistry.php}" 2> /dev/null | sed -n 1p
 }
