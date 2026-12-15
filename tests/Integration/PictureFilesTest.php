@@ -195,9 +195,10 @@ final class PictureFilesTest extends IntegrationTestCase {
 			}
 		}
 		$mean = $sum / ( 1200 * 630 * 3 );
-		fwrite( STDERR, sprintf( "GD and Imagick: mean %.4f, most %d\n", $mean, $most ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- The measurement, for the record.
-		self::assertLessThanOrEqual( self::MEAN, $mean );
-		self::assertLessThanOrEqual( self::MOST, $most, 'only along the edges, where each resamples its own way' );
+		// The measure is in each assertion's message, read where it fails, not written on every run (T-3, D-3583).
+		$measured = sprintf( 'GD and Imagick: mean %.4f, most %d', $mean, $most );
+		self::assertLessThanOrEqual( self::MEAN, $mean, $measured );
+		self::assertLessThanOrEqual( self::MOST, $most, $measured . ': only along the edges, where each resamples its own way' );
 	}
 
 	public function test_what_is_made_is_kept_and_nothing_is_drawn_for_an_empty_composition_a_missing_layer_or_no_library(): void {

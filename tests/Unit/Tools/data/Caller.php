@@ -18,11 +18,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 final class Caller {
 
 	/**
-	 * A method 1.6.0's class lacks, and one it had: called, then taken as a first-class callable and as an array
-	 * callback, which run later as calls on the same object (D-1560).
+	 * A method the previous release's class lacks, and one it had: called, then taken as a first-class callable and
+	 * as an array callback, which run later as calls on the same object (D-1560).
 	 *
 	 * @param SavedBuild   $build A saved build.
-	 * @param WooPartLooks $looks The parts' looks: withPrices() is new since 1.6.0, looks() is not.
+	 * @param WooPartLooks $looks The parts' looks: withPrices() is taken out of the members the test reads, looks() is not.
 	 * @return list<mixed>
 	 */
 	public function calls( SavedBuild $build, WooPartLooks $looks ): array {

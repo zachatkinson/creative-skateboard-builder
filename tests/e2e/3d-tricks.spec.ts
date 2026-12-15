@@ -48,6 +48,7 @@ test.describe( '3D view (milestone 14)', () => {
 		const rest = await probe( page );
 		expect( rest!.board ).toEqual( [ 0, 0, 0, 0, 0, 0 ] );
 		expect( rest!.playing ).toBe( false );
+		// Fixed wait: longer than the longest trick, with no frame drawn: none plays on its own.
 		await page.waitForTimeout( 1500 );
 		expect( await frames( page ) ).toBe( rest!.frames );
 		for ( const one of await tricks.getByRole( 'button' ).all() ) {
@@ -125,6 +126,7 @@ test.describe( '3D view (milestone 14)', () => {
 		await still( page );
 		// Landed, it draws nothing more.
 		const after = await frames( page );
+		// Fixed wait: longer than the longest trick, with no frame drawn after the landing.
 		await page.waitForTimeout( 1500 );
 		expect( await frames( page ) ).toBe( after );
 	} );
@@ -296,6 +298,7 @@ test.describe( '3D view (milestone 14)', () => {
 			return probed.play( probed.tricks.ollie );
 		} );
 		expect( played ).toBe( false );
+		// Fixed wait: a trick refused draws nothing over a span a trick would draw through.
 		await page.waitForTimeout( 1000 );
 		expect( await frames( page ) ).toBe( before );
 		// As the open view's own check: its controls measured where a shopper sees them on a phone, the last row, the

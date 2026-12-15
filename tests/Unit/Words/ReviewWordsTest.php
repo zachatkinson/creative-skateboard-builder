@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Spec: Proof, rights, approval and the print file (A3): the reasons staff choose from, the shop's own or the plugin's
- * three; the notes the shopper is told; and the print file's outcome, CMYK not made said plainly (D-2206, D-2207).
+ * three; the notes the shopper is told; and the print file's outcome, each naming the deck (D-2206, D-2207; CMYK's outcome went with D-2503).
  */
 final class ReviewWordsTest extends TestCase {
 

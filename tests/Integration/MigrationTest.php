@@ -41,6 +41,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use DateTimeImmutable;
 use DateTimeZone;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
 
 /**
  * The repository's lock and versions as rows (D-021), and the runner over the real store, clock, queue and log: a
@@ -48,6 +49,8 @@ use DateTimeZone;
  * WooCommerce's log under the plugin's source (docs/ROADMAP.md, milestone 1: Migrations).
  */
 final class MigrationTest extends IntegrationTestCase {
+
+	use RunsWpCli;
 
 	private MigrationRepository $store;
 

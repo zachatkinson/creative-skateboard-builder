@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
 use CreativeBranding\SkateboardBuilder\Support\Quietly;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -56,11 +57,10 @@ final class QuietlyTest extends TestCase {
 	}
 
 	public function test_the_handler_is_held_in_one_place(): void {
-		$root  = dirname( __DIR__, 3 );
 		$found = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( str_ends_with( (string) $file, '.php' ) && str_contains( (string) file_get_contents( (string) $file ), 'set_error_handler(' ) ) {
-				$found[] = substr( (string) $file, strlen( $root ) + 1 );
+		foreach ( SourceCode::files() as $file ) {
+			if ( str_contains( (string) file_get_contents( SourceCode::path( $file ) ), 'set_error_handler(' ) ) {
+				$found[] = $file;
 			}
 		}
 		self::assertSame( array( 'src/Support/Quietly.php' ), $found );

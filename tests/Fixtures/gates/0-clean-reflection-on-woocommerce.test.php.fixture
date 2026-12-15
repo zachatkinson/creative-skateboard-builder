@@ -1,0 +1,9 @@
+<?php
+declare( strict_types=1 );
+
+final class ProbeTest extends \PHPUnit\Framework\TestCase {
+	public function test_resets_what_woocommerce_keeps_for_the_process(): void {
+		( new \ReflectionProperty( \WC_Emails::class, 'instance' ) )->setValue( null, null );
+		self::assertTrue( true );
+	}
+}

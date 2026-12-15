@@ -951,8 +951,8 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( 1, $kits->read, 'the kits once for the page' );
 	}
 
-	// D-1352: given no NamedLayers, as `withLayers()` still allows to 1.10.0 (D-1956), the import asks the layers a name
-	// at a time and plans the same page. `LayerNeeds` is required from 1.8.0, so the kits are read once either way.
+	// D-1352: given no NamedLayers, as `withLayers()` still allows where 1.6.0's container adds the layers (D-1956), the
+	// import asks the layers a name at a time and plans the same page. `LayerNeeds` is required from 1.8.0, so the kits are read once either way.
 	public function test_an_import_given_no_named_layers_asks_each_name_alone_and_plans_the_same(): void {
 		[ $import, $layers, , $kits ] = $this->layered();
 		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );

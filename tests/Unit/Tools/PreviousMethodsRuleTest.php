@@ -14,9 +14,9 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /**
- * D-1352: `SavedBuild::toArray()` is no method of the previous release's, `WooPartLooks::withPrices()` was new in
- * 1.7.0, and `with()` and `looks()` were 1.6.0's. With 1.7.0 the previous release (D-1950) its members hold
- * `withPrices()`, so the rule reads 1.7.0's members with the two methods the cases call as new taken out.
+ * D-1352: `SavedBuild::toArray()` is no method of the previous release's, and `with()` and `looks()` are. The
+ * previous release's members (1.10.0's since D-3180) hold `withPrices()`, new in 1.7.0, so the rule reads them with
+ * the two methods the cases call as new taken out.
  *
  * @extends RuleTestCase<PreviousMethodsRule>
  */
