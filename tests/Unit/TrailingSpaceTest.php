@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,17 +19,11 @@ use PHPUnit\Framework\TestCase;
 final class TrailingSpaceTest extends TestCase {
 
 	public function test_no_line_ends_in_a_space_or_a_tab(): void {
-		$root  = __DIR__ . '/../../';
 		$found = array();
-		foreach ( array( 'src', 'templates' ) as $folder ) {
-			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-				if ( ! str_ends_with( (string) $file, '.php' ) ) {
-					continue;
-				}
-				foreach ( preg_split( '/\R/', (string) file_get_contents( (string) $file ) ) ?: array() as $at => $line ) {
-					if ( 1 === preg_match( '/[ \t]$/', $line ) ) {
-						$found[] = substr( (string) $file, strlen( $root ) ) . ':' . ( $at + 1 );
-					}
+		foreach ( array_merge( SourceCode::files( 'src' ), SourceCode::files( 'templates' ) ) as $file ) {
+			foreach ( preg_split( '/\R/', (string) file_get_contents( SourceCode::path( $file ) ) ) ?: array() as $at => $line ) {
+				if ( 1 === preg_match( '/[ \t]$/', $line ) ) {
+					$found[] = $file . ':' . ( $at + 1 );
 				}
 			}
 		}

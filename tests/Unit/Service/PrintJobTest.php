@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\PrintJob;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -31,9 +32,9 @@ final class PrintJobTest extends TestCase {
 
 	public function test_no_other_file_queues_the_print_job(): void {
 		$copies = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( 'PrintJob.php' !== $file->getFilename() && 1 === preg_match( '/enqueue\w*\(\s*(?:GraphicApproval|self)::PRINT_JOB/', (string) file_get_contents( (string) $file ) ) ) {
-				$copies[] = $file->getFilename();
+		foreach ( SourceCode::files() as $file ) {
+			if ( 'src/Service/PrintJob.php' !== $file && 1 === preg_match( '/enqueue\w*\(\s*(?:GraphicApproval|self)::PRINT_JOB/', (string) file_get_contents( SourceCode::path( $file ) ) ) ) {
+				$copies[] = basename( $file );
 			}
 		}
 		sort( $copies );

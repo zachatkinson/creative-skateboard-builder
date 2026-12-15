@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Requirements;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use CreativeBranding\SkateboardBuilder\Updates\Updater;
 
 /**
@@ -507,11 +508,7 @@ final class ActivationTest extends IntegrationTestCase {
 	public function test_no_text_domain_is_loaded_by_hand(): void {
 		// WordPress registers the Domain Path of an active plugin itself (wp-settings.php:589-592, D-028).
 		self::assertStringNotContainsString( 'load_plugin_textdomain', (string) file_get_contents( CBUILD_FILE ) );
-		// Every file under src/, at any depth: glob()'s ** is not recursive in PHP.
-		$files = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( CBUILD_PATH . 'src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$files[] = (string) $file;
-		}
+		$files = array_map( array( SourceCode::class, 'path' ), SourceCode::files() );
 		self::assertGreaterThan( 20, count( $files ) );
 		self::assertSame( array(), array_values( array_filter( $files, static fn( string $f ): bool => str_contains( (string) file_get_contents( $f ), 'load_plugin_textdomain' ) ) ) );
 	}
