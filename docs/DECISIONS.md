@@ -313,6 +313,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08](#d-2390--a-refused-settings-documents-notice-names-every-card-and-field-it-holds--2026-12-08)
 - [D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08](#d-2396--the-settings-tabs-docblocks-count-its-five-cards--2026-12-08)
 - [D-3566 · The Build tab names its terms and products through one reader · 2026-12-14](#d-3566--the-build-tab-names-its-terms-and-products-through-one-reader--2026-12-14)
+- [D-3625 · Follow the shop's help is the short form of its note, by design · 2026-12-15](#d-3625--follow-the-shops-help-is-the-short-form-of-its-note-by-design--2026-12-15)
 
 ### The state route and the public API
 
@@ -29700,5 +29701,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The path stays, since D-1611 holds that a request begun on 1.10.0 can include this release's template with 1.10.0's lines, which carry no `prints`, and printing nothing there would warn of an undefined key. It now passes `(bool) ( $cbuild_line['soft'] ?? false )`: a line of this release's view carries `soft` (and `prints`, so the path is not taken), and 1.10.0's carries neither, rightly, as 1.10.0 ordered no graphic in the soft band (#323 came in 1.11.0).
 
 **Tests.** `PrintsAtWordsTest::test_every_call_says_whether_the_line_prints_soft`: each `PrintsAtWords::of()` call in `src/` and `templates/` passes the line's band, and there are two, the view's and the template's. Red before: the template's call without it failed at PrintsAtWordsTest.php:49. Break: the argument removed again fails at the same line. It reads the call's arguments for the word `soft`; it does not draw the template with a 1.10.0 line, which `GraphicReviewTest` covers only for this release's view.
+
+**Status:** Accepted.
+
+### D-3625 · Follow the shop's help is the short form of its note, by design · 2026-12-15
+
+**Context.** The 1.11.0 release audit's A-14 (minor; VERIFIED.md kept it minor with this reason, and the after-fixes review found no decision recording it): `Admin\BuildTab\FollowShop` says nearly the same thing twice, in the box's help in the admin kit (`field()`) and in its note on the page with no script (`box()`). The help reads "Every feature in this card and the 3D view card follows the shop's defaults, set under WooCommerce > Settings > Builder."; the note adds "whatever its own list says" and "in Kit features".
+
+**Decision.** Both stay. The admin kit's help is held to 140 characters (its translator comment, as every field's help), and the note is 175, so one string cannot serve both; the help is the short form of the note, as `AssemblyFields` does for the lead time (a note and its 140-character help). Joining them would either cut the note's two clauses from the page with no script, where no list is hidden and the clause says why a list is ignored, or break the help's cap. D-3565's one-home rule is for the same sentence written twice, and these are two sentences, so `OneHomeSentencesTest` (D-3622) does not and should not join them.
+
+**Tests.** None new: no code changes. `OneHomeSentencesTest` would catch either sentence written a second time.
 
 **Status:** Accepted.
