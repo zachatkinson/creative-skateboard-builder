@@ -4,7 +4,7 @@ The whole codebase at the landed M21 stack, read in two passes. As D-1091 sets, 
 
 **The first pass**, frozen at 5f62bdcf on 14 December 2026. Every file in each area was read whole against all twelve dimensions, and fresh verifiers told to disprove every finding checked each one on the code at 5f62bdcf; where a verifier corrected a finding, the corrected form stands. Raised: 351 findings. Verified: 328, 0 blockers, 49 should-fix and 279 minor, with 17 refuted and 6 folded into the finding they repeat. One walkthrough stood before it, at 8de102c9; its sixteen defects are listed apart, as "walk-n", so they aren't read as decisions. Lanes F to P fixed them; at 3dcbd26a every one of the 328 is fixed (see [Counts](#counts)).
 
-**The second pass**, at 5388ae25 on 14 December, once the first pass's fixes had landed: the spec review, the milestone's diff audit and six area reviewers reading the fixes and the code around them, then a verifier on every row. 62 ids, 58 verdicts, 57 confirmed and 1 rejected; 20 should-fix and 37 minor. Lanes Q, R, S and T fixed them (D-3540 to D-3610). A read of the tree at 770e46ec, after Q, R and S had landed, raised five more (N-1 to N-5) and found three left in part (A-12, A-14, T-1). Lane U took those and three notes from the same read (AP-1, AP-2, I-1) on `m21-lane-u`, which had not landed when this was written: its rows say so, and their decision column reads TO FILL.
+**The second pass**, at 5388ae25 on 14 December, once the first pass's fixes had landed: the spec review, the milestone's diff audit and six area reviewers reading the fixes and the code around them, then a verifier on every row. 62 ids, 58 verdicts, 57 confirmed and 1 rejected; 20 should-fix and 37 minor. Lanes Q, R, S and T fixed them (D-3540 to D-3610). Each fix round was read again by a fresh reviewer, and each read raised a smaller round: at 770e46ec, five (N-1 to N-5, 3 should-fix), which lane U fixed with the three left in part and three notes (D-3620 to D-3630); at 36fb1911, six (NF-1 to NF-6, 2 should-fix), which lane V fixed with I-2 (D-3640 to D-3648); and at c24df689, eight minors (N2-1 to N2-8), with no blocker and no should-fix left. Lane W was fixing the eight when this was written (D-3660 to D-3679); its decisions read `TO FILL: lane W`. See [The rounds](#the-rounds).
 
 Each finding below gives the lane, commit and decision that fixed it. The full first-pass list, one row a finding, is the [Finding map](#finding-map) at the end.
 
@@ -27,7 +27,7 @@ Each finding below gives the lane, commit and decision that fixed it. The full f
 - [The walkthrough](#the-walkthrough)
 - [Found while the fixes landed](#found-while-the-fixes-landed)
 - [The second pass](#the-second-pass)
-- [After the second pass: lane U](#after-the-second-pass-lane-u)
+- [The rounds](#the-rounds)
 - [Rejected and merged](#rejected-and-merged)
 - [Counts](#counts)
 - [1.10.0's open items](#1100s-open-items)
@@ -82,9 +82,11 @@ Fresh verifiers checked every finding on 14 December: V1 (A to C), V2 (D to F), 
 | R | The second pass's D-2, D-4, D-6 to D-11, D-16, D-17, U-2, G-3 | D-3560 to D-3571 | Yes |
 | S | The second pass's D-1, D-18, T-1 to T-8, SR-3, G-1, G-2 | D-3580 to D-3592 | Yes |
 | T | The second pass's SR-1, SR-2, S-1 to S-3, P-1, P-2, G-4, G-6, G-7 | D-3600 to D-3610 | a6a32c67 |
-| U | N-1 to N-5, A-12's rest, A-14, T-1's rest, AP-1, AP-2, I-1 | D-3620 to D-3629 on its branch | No: TO FILL |
+| U | N-1 to N-5, A-12's rest, A-14, T-1's rest, AP-1, AP-2, I-1, the Redis placement cap | D-3620 to D-3630 | 36fb1911 |
+| V | NF-1 to NF-6, I-2, the Infection diff, the oldest leg's placement count | D-3640 to D-3648 | c24df689 |
+| W | N2-1 to N2-8 | D-3660 to D-3679 | TO FILL: lane W |
 
-**CI.** Pull request #356. The full runs on f7f23ac9 failed (OrderEmailTest on the HPOS sync leg, D-3415; WebKit's #355), and on 440c9d13 twelve browser shards failed on a pipe under pipefail (D-3471, 89230a84). Lane J's full browser run 49404357809 was green; lane P's integration (49446850169) and full browser (49446853528) runs were green on 6af7a585; lane S's are 49471417965 and 49471421157. The pull request's run on 770e46ec passed (49481782677). Two runs on 3dcbd26a began on 15 December: 49505271455 passed and 49505271458 was still running when this was written. The final full run on the landing tree: TO FILL.
+**CI.** Pull request #356. The full runs on f7f23ac9 failed (OrderEmailTest on the HPOS sync leg, D-3415; WebKit's #355), and on 440c9d13 twelve browser shards failed on a pipe under pipefail (D-3471, 89230a84). Lane J's full browser run 49404357809 was green; lane P's integration (49446850169) and full browser (49446853528) runs were green on 6af7a585; lane S's are 49471417965 and 49471421157. The pull request's run on 770e46ec passed (49481782677); run 49505271458 on 3dcbd26a was cancelled before its static, integration and browser jobs finished. The full run 49526034996 on bab60c40 had 57 jobs green and 1 red: "Integration (oldest)", `PlacementColdQueriesTest` at 24 queries of the plugin's own against 23, which lane V traced to WooCommerce before 11.3 and fixed (c24df689, D-3648). The final full run on the landing tree: TO FILL: CI.
 
 ## Scores
 
@@ -92,20 +94,20 @@ The rubric (Zach, 8 December): **10** no finding; **9** minors only; **7 to 8** 
 
 | # | Dimension | 1.11.0 as found | 1.11.0 after fixes | 1.10.0 as found | 1.10.0 after fixes | 1.9.0 as found | 1.9.0 after fixes | Why, as found (should-fix, minor) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | DRY and SOLID | 5 | TO FILL | 5 | 9 | 5 | 9 | 26, 62. Several should-fixes in every layer, and two systemic gaps: values the domain owns written again in words and literals (ALL-A-1, A-3, A-5, K3-2), and test plumbing with no home, about 25 unit tests walking `src/` past `SourceCode` (ALL-K5-3) and the browser specs' copied plumbing (ALL-J-3, J-4, J2-8 to J2-12) |
-| 2 | Anti-patterns | 9 | TO FILL | 7 | 9 | 7 | 10 | 0, 18. Minors only: style the code mostly keeps and no tool held (ALL-C-11, C-12, C-15), wording decided in templates (ALL-D-7), one handler holding its flow (ALL-D-8) |
-| 3 | Security | 8 | TO FILL | 6 | 9 | 6 | 10 | 1, 10. One should-fix, none systemic: HOOKS.md, SECURITY.md and SPEC.md name `edit_shop_orders` where the staff rule asks the order's own `edit_shop_order` (ALL-M2-1). No code finding above minor |
-| 4 | Privacy and data handling | 9 | TO FILL | 5 | 10 | 6 | 9 | 0, 5. Minors only: the archive's cap said nowhere (ALL-C-17), PRIVACY.md short of `graphic_least_dpi` (ALL-M-9), test orders never deleted (ALL-J-5), no log check for personal data (ALL-K-8), the cookie guard missing `wc_setcookie` (ALL-K3-10) |
-| 5 | Accessibility | 9 | TO FILL | 7 | 9 | 5 | 10 | 0, 3. Minors only: A11Y.md's 1.11.0 step not yet written (ALL-M-6), a contrast helper reading a see-through ground as black (ALL-J2-6), a row named by spaces (ALL-L4-11). The walkthrough's keyboard pass at 390 px found nothing |
-| 6 | Internationalisation | 6 | TO FILL | 6 | 10 | 7 | 10 | 3, 9. Three should-fixes, two of one gap: sentences joined by a space in PHP past D-1794 (ALL-D-2, F-8), and a second "in" with no context (ALL-K3-3). Scored as 1.10.0 scored its three with two of one gap |
-| 7 | SEO | 9 | TO FILL | 9 | 10 | 10 | 10 | 0, 2. Minors only, both in tests: no positive control on the plain page's robots (ALL-L-7), a stale Yoast version in a docblock (ALL-L2-14) |
-| 8 | Performance | 6 | TO FILL | 5 | 9 | 6 | 10 | 4, 13. A systemic gap: query-count tests that can't see a query a part, measured past the page's cap, at one size or with slack (ALL-L-3, L2-1, L2-2, L3-3, L4-4, K2-14), and behind one of them a real query a part on a cold step (ALL-L4-4, found by lane J). With them the Build tab's single-term lists (ALL-A-6) |
-| 9 | Testing | 5 | TO FILL | 5 | 6 | 6 | 7 | 8, 109. Eight should-fixes and two systemic patterns of minors: assertions that can't fail (ALL-K2-1, L2-3, K3-1, K3-4 among the should-fixes; K2-6, K5-8, L4-9, L5-3 among the minors), and state a test leaves for the next (ALL-L5-4; L-12, L2-6, L3-9, L4-1, L5-6, K4-12, K2-13) |
-| 10 | Upgrades and compatibility | 6 | TO FILL | 5 | 9 | 6 | 9 | 4, 13. A systemic gap: the API snapshot and HOOKS.md blind to 1.11.0's refusal codes and the pay-back (ALL-M-1, M-2, M-3). With it a replaced WooCommerce session handler passed over (ALL-E-1, D-2976's check left in one place) |
-| 11 | Resilience and error handling | 8 | TO FILL | 7 | 9 | 6 | 9 | 1, 16. One should-fix, none systemic: the browser tests hear the plugin's script errors but not its failed requests or warnings, half of AUDIT.md's rule (ALL-J-1). Minors across the tools (ALL-I-2, I2-2) and the scripts (ALL-H-6 to H-8) |
-| 12 | UX and content | 6 | TO FILL | 6 | 9 | 6 | 10 | 2, 19, and the walkthrough's sixteen. Verified: staff's Build box and ticket ask for the graphic without the order and show none (ALL-F-1), and a finding's link worded "The kit's slots" opens the presets (ALL-K2-2). The walkthrough found five more should-fix defects (walk-5 to walk-9) and #347's, which weigh it to 6, as 1.10.0's walkthrough did |
+| 1 | DRY and SOLID | 5 | 8.5 | 5 | 9 | 5 | 9 | 26, 62. Several should-fixes in every layer, and two systemic gaps: values the domain owns written again in words and literals (ALL-A-1, A-3, A-5, K3-2), and test plumbing with no home, about 25 unit tests walking `src/` past `SourceCode` (ALL-K5-3) and the browser specs' copied plumbing (ALL-J-3, J-4, J2-8 to J2-12) |
+| 2 | Anti-patterns | 9 | 9.5 | 7 | 9 | 7 | 10 | 0, 18. Minors only: style the code mostly keeps and no tool held (ALL-C-11, C-12, C-15), wording decided in templates (ALL-D-7), one handler holding its flow (ALL-D-8) |
+| 3 | Security | 8 | 9 | 6 | 9 | 6 | 10 | 1, 10. One should-fix, none systemic: HOOKS.md, SECURITY.md and SPEC.md name `edit_shop_orders` where the staff rule asks the order's own `edit_shop_order` (ALL-M2-1). No code finding above minor |
+| 4 | Privacy and data handling | 9 | 8.5 | 5 | 10 | 6 | 9 | 0, 5. Minors only: the archive's cap said nowhere (ALL-C-17), PRIVACY.md short of `graphic_least_dpi` (ALL-M-9), test orders never deleted (ALL-J-5), no log check for personal data (ALL-K-8), the cookie guard missing `wc_setcookie` (ALL-K3-10) |
+| 5 | Accessibility | 9 | 8 | 7 | 9 | 5 | 10 | 0, 3. Minors only: A11Y.md's 1.11.0 step not yet written (ALL-M-6), a contrast helper reading a see-through ground as black (ALL-J2-6), a row named by spaces (ALL-L4-11). The walkthrough's keyboard pass at 390 px found nothing |
+| 6 | Internationalisation | 6 | 9 | 6 | 10 | 7 | 10 | 3, 9. Three should-fixes, two of one gap: sentences joined by a space in PHP past D-1794 (ALL-D-2, F-8), and a second "in" with no context (ALL-K3-3). Scored as 1.10.0 scored its three with two of one gap |
+| 7 | SEO | 9 | 9.5 | 9 | 10 | 10 | 10 | 0, 2. Minors only, both in tests: no positive control on the plain page's robots (ALL-L-7), a stale Yoast version in a docblock (ALL-L2-14) |
+| 8 | Performance | 6 | 8.5 | 5 | 9 | 6 | 10 | 4, 13. A systemic gap: query-count tests that can't see a query a part, measured past the page's cap, at one size or with slack (ALL-L-3, L2-1, L2-2, L3-3, L4-4, K2-14), and behind one of them a real query a part on a cold step (ALL-L4-4, found by lane J). With them the Build tab's single-term lists (ALL-A-6) |
+| 9 | Testing | 5 | 9 | 5 | 6 | 6 | 7 | 8, 109. Eight should-fixes and two systemic patterns of minors: assertions that can't fail (ALL-K2-1, L2-3, K3-1, K3-4 among the should-fixes; K2-6, K5-8, L4-9, L5-3 among the minors), and state a test leaves for the next (ALL-L5-4; L-12, L2-6, L3-9, L4-1, L5-6, K4-12, K2-13) |
+| 10 | Upgrades and compatibility | 6 | 8.5 | 5 | 9 | 6 | 9 | 4, 13. A systemic gap: the API snapshot and HOOKS.md blind to 1.11.0's refusal codes and the pay-back (ALL-M-1, M-2, M-3). With it a replaced WooCommerce session handler passed over (ALL-E-1, D-2976's check left in one place) |
+| 11 | Resilience and error handling | 8 | 9.5 | 7 | 9 | 6 | 9 | 1, 16. One should-fix, none systemic: the browser tests hear the plugin's script errors but not its failed requests or warnings, half of AUDIT.md's rule (ALL-J-1). Minors across the tools (ALL-I-2, I2-2) and the scripts (ALL-H-6 to H-8) |
+| 12 | UX and content | 6 | 9 | 6 | 9 | 6 | 10 | 2, 19, and the walkthrough's sixteen. Verified: staff's Build box and ticket ask for the graphic without the order and show none (ALL-F-1), and a finding's link worded "The kit's slots" opens the presets (ALL-K2-2). The walkthrough found five more should-fix defects (walk-5 to walk-9) and #347's, which weigh it to 6, as 1.10.0's walkthrough did |
 
-**Total as found: 86 of 120**, against 1.10.0's 73 and 1.9.0's 76. The thirteen points are in anti-patterns, privacy and accessibility, minors only this time; security and resilience, one should-fix each; and performance and upgrades, a point each. DRY, testing and UX stand where 1.10.0 found them.
+**Total as found: 86 of 120** (after fixes, 106.5), against 1.10.0's 73 and 1.9.0's 76. The thirteen points are in anti-patterns, privacy and accessibility, minors only this time; security and resilience, one should-fix each; and performance and upgrades, a point each. DRY, testing and UX stand where 1.10.0 found them.
 
 **Against the lead's estimate of about 89.** This count is three lower. Three scores sit at the low end where a roll-up across areas lands below any one area's own score:
 
@@ -115,22 +117,29 @@ The rubric (Zach, 8 December): **10** no finding; **9** minors only; **7 to 8** 
 
 Taking those three at 7 each gives 89.
 
-**After fixes.** To be scored at the landing tree's tip once lane U has landed or been left out, from what is still open: every finding not fixed counts against its dimension, deferred or not, and so does a real defect filed as an issue. Every first-pass finding is fixed at 3dcbd26a, and every second-pass finding but those lane U holds. What each score turns on:
+**After fixes.** Scored by fresh reviewers, read only, from the code at each tree, every finding not fixed counted against its dimension. The final column is the release's "after fixes": c24df689, once lane V had landed, before lane W's eight minors. Each column before it is a round, read after a fix lane landed:
 
-| # | Dimension | After fixes | What decides it |
-| --- | --- | --- | --- |
-| 1 | DRY and SOLID | TO FILL | N-1, N-2 and N-3, three should-fixes, are on lane U alone. `Cards.php`, a grab bag of ids, names, rows, measures, terms and products, and two classes whose raw lines pass 600 (`BuildLink.php` 618, `Field.php` 616) because gate 27 counts from the class keyword, were noted at 770e46ec and not raised as findings |
-| 2 | Anti-patterns | TO FILL | AP-1 (`PageHooks` at 360 lines with closures registered inside `kitLayout()`) and AP-2 (WordPress's `_prime_*` functions in 24 places, no decision naming the risk) are on lane U alone |
-| 3 | Security | TO FILL | S-1, the false walk claims, fixed with gate 50 (a7517443, a6a32c67, D-3600). N-2's reader of the address has no single home until lane U lands |
-| 4 | Privacy and data handling | TO FILL | S-2 and S-3 fixed with gate 51 and the browser log check (D-3601, D-3607). P-5's new log site has its row (D-3556) |
-| 5 | Accessibility | TO FILL | U-3 fixed (D-3558). docs/A11Y.md's 1.11.0 section and results row are the lead's |
-| 6 | Internationalisation | TO FILL | U-1 and U-2 fixed (D-3545, D-3569). I-1, a test of joined words over all of `assets/src`, is on lane U, which found a real join in `chips.ts` |
-| 7 | SEO | TO FILL | Nothing open. P-1 added Lighthouse's medians (D-3606) |
-| 8 | Performance | TO FILL | Every finding fixed, the caps tightened to their measure plus 2 (D-3461, D-3609). Under Redis the first graphic placement with nothing kept asks 27 queries against its cap of 25, recorded and not held (D-3606); the call is open |
-| 9 | Testing | TO FILL | T-1's 57 reflective reaches are allow-listed (D-3588); lane U moves five and gives the other 52 their reasons (D-3629). N-3 is on lane U |
-| 10 | Upgrades and compatibility | TO FILL | SR-2, G-4, G-6 and G-7 fixed (D-3608, D-3604, D-3602, D-3603). The scheduled canary run 49456264960 on WooCommerce 11.4.0's pre-release failed four tests on a deprecation notice (`WC_Comments::clear_transients`), a known gap for M22 |
-| 11 | Resilience and error handling | TO FILL | N-5, the template's second path for the print line, is on lane U |
-| 12 | UX and content | TO FILL | A-12's rest (N-4) and A-14's record are on lane U |
+- **770e46ec**, the second pass's re-read once lanes Q, R and S had landed (`work/m21/audit2/AFTER-FIXES.md`), before lane T;
+- **36fb1911**, after lanes T and U (FINAL-SCORES.md);
+- **c24df689**, after lane V (FINAL-SCORES-2.md).
+
+| # | Dimension | As found, 5f62bdcf | 770e46ec | 36fb1911 | After fixes, c24df689 | Verdict | What still costs it: code | What still costs it: process |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | DRY and SOLID | 5 | 7 | 8 | 8.5 | Pass with notes | N2-1 (three Site Health methods differing in a property), N2-2 (the step name's second PHP home and its TypeScript copies), N2-3 (the PHP side of `BuildRequestKeys` unheld), N2-6 (`Cards`' remaining "and"), N2-8 | jscpd could not run on the reviewer's tree; the last green duplication check was CI run 49526034996 on bab60c40 |
+| 2 | Anti-patterns | 9 | 8.5 | 9 | 9.5 | Pass | `Primed`'s fallback is a query an ID (D-3627) | |
+| 3 | Security | 8 | 8.5 | 8.5 | 9 | Pass | Gate 50 holds a count only where the walk states one; N2-5 | The walk "at the release audit" still to be ticked by the lead |
+| 4 | Privacy and data handling | 9 | 7.5 | 8 | 8.5 | Pass with notes | N2-5 (gate 51 reads one `RouteGuard` call a file); S-3's teardown has a recorded break and no self-test | |
+| 5 | Accessibility | 9 | 8.5 | 8 | 8 | Pass with notes | Nothing new | The manual passes owed for 1.11.0 and every release since 1.0.0 (A11Y.md); no browser run with axe on the reviewer's tree |
+| 6 | Internationalisation | 6 | 8 | 9 | 9 | Pass with notes | A space held in a variable is still unseen (D-3628, D-3646); N2-7 | fr_CA's soft-band French held by `french.spec.ts` for one band only |
+| 7 | SEO | 9 | 9 | 9 | 9.5 | Pass with notes | N2-4 (the noindex review page shown "(under)"); 0.92 is 0.02 over the 0.9 floor with no note of what costs the 8 points | |
+| 8 | Performance | 6 | 8 | 8.5 | 8.5 | Pass with notes | The script has 278 B and the styles 234 B left; the cold rows over 80 ms under Redis (O21); the warm deck step with a graphic at 97.7 ms under Redis | No CI leg runs the benchmarks under Redis |
+| 9 | Testing | 5 | 8.5 | 8.5 | 9 | Pass with notes | N2-7 (the reach self-test can't fail); N2-8 | No CI run on c24df689 when it was read; D-3648's fix proven on lane 2 and CI's oldest leg alone |
+| 10 | Upgrades and compatibility | 6 | 8 | 8.5 | 8.5 | Pass with notes | | The canary (#95) red on WordPress trunk with WooCommerce 11.4.0-rc.1 since 15 December; the update leg not run on the reviewer's tree, though `npm run upgrade:all -- --release` passed on lane 3 at 3dcbd26a |
+| 11 | Resilience and error handling | 8 | 9 | 9 | 9.5 | Pass | N-5's template fallback, kept for a request begun on 1.10.0 (D-3624) | |
+| 12 | UX and content | 6 | 8.5 | 9 | 9 | Pass with notes | "Smaller or Fit to deck makes it sharper" still stiff | The manual walk of A11Y.md's step 24 owed |
+| | **Total** | **86** | **99** | **103** | **106.5** | | | |
+
+The second pass's own reviewers scored the tree at 5388ae25, before its fixes, at 104 (see [The second pass](#the-second-pass)); the drop to 99 at 770e46ec is lane T's five findings not yet landed and the three new should-fixes. Against 1.10.0's 73 as found and 108 after fixes, and 1.9.0's 76 and 113: 1.11.0 starts 13 points higher and ends near 1.10.0, with no should-fix left and its eight minors with lane W. Lane W's fixes are not scored here: TO FILL: lane W, if a reviewer reads them before the tag.
 
 ## 1. DRY and SOLID
 
@@ -616,7 +625,7 @@ The re-read scored privacy, security and performance down because lane T's S-1, 
 | SR-1 | 9 | minor | #340, #318 and #93 open on milestone 21 with nothing in the decisions on what is armed for their next failure (corrected: #318 gets no `flaky`, D-3203) | Lane T, 28731965 (D-3605): the three move to milestone 22, each armed |
 | SR-2 | 10 | minor | The update check records an unplaced, unordered graphic only, and no tool reads `graphic_least_dpi` on a rollback | Lane T, 60df8732 (D-3608): a placed, saved and ordered graphic and 1.11.0's floor under the old release. CI green 49470889766, break 49467171819 |
 | SR-3 | 9 | minor | No gate refuses a fixed wait; 21 remain in `tests/e2e`, not the plan's 10 (corrected), and `support/test.ts` | Lane S, 4b2c9d90 (D-3589): gate 47, 13 left, each with its "Fixed wait:" reason |
-| T-1 | 9 | minor | Tests reach private members by reflection; D-3522's deferral has run out | Lane S, 25fa8b99 (D-3588): gate 48 refuses a new reach, 57 allow-listed. In part: lane U (below) |
+| T-1 | 9 | minor | Tests reach private members by reflection; D-3522's deferral has run out | Lane S, 25fa8b99 (D-3588): gate 48 refuses a new reach, 57 allow-listed; lane U moved five and gave the 52 kept their reasons, 85f981a6 (D-3629) |
 | T-2 | 9 | minor | `GraphicAdapterFailuresTest` skips where ImageMagick is missing, against D-3440 | Lane S, 60e93e30 (D-3582) |
 | T-3 | 9 | minor | `PictureFilesTest` writes to the console on every run | Lane S, 3a468128 (D-3583) |
 | T-4 | 9 | minor | Three one-second waits in `ar.spec.ts` | Lane S, b55759da (D-3590) |
@@ -655,14 +664,14 @@ The re-read scored privacy, security and performance down because lane T's S-1, 
 | D-18 | 1 | should-fix | `IntegrationTestCase`, 686 lines and 31 functions | Lane S, 5e17e9a6 (D-3581): 306 lines and four traits |
 | A-1 | 1 | should-fix | `GraphicReviewView` decides the band outside `PrintBand::of()` | Lane Q, e4cee0e3 (D-3540) |
 | A-5 | 1 | should-fix | The paid-back mark read in two places, and `PaidBack::owed()` asked twice a line | Lane Q, 8e24e3d3 (D-3550) |
-| A-6 | 1 | minor | The order box's template joins the soft sentence | Lane Q, 97638c4f (D-3554); its fallback is N-5 |
-| A-8 | 1 | should-fix | The confirmation rule held in the handler, and `paid_back` a literal in five places | Lane Q, bc6806ff (D-3548); its siblings are N-1 |
+| A-6 | 1 | minor | The order box's template joins the soft sentence | Lane Q, 97638c4f (D-3554); its fallback is N-5 (D-3624) |
+| A-8 | 1 | should-fix | The confirmation rule held in the handler, and `paid_back` a literal in five places | Lane Q, bc6806ff (D-3548); its siblings are N-1 (D-3620) |
 | A-9 | 8 | minor | `settled()` reads the order's lines once an item | Lane Q, 125cffdf (D-3549) |
 | A-10 | 12 | minor | After an amount-only refund the box keeps asking | Lane Q, 6f9274b2 (D-3559): the box says so under the button |
 | A-11 | 12 | minor | An empty "It said:" (corrected: the 1.10.0 case is D-3252's) | Lane Q, f8f31617 (D-3551) |
-| A-12 | 12 | minor | "Make it smaller with Smaller." | Lane Q, 5ffbf467 (D-3552). In part: lane U |
+| A-12 | 12 | minor | "Make it smaller with Smaller." | Lane Q, 5ffbf467 (D-3552); the rest lane U, 957fc003 (D-3623) |
 | A-13 | 12 | minor | The paid-back notice never says the shopper is emailed | Lane Q, 8f038bd6 (D-3557) |
-| A-14 | 1 | minor | `FollowShop`'s help and note say one thing twice (reason kept: the help is the note's 140-character form) | Kept by design; not recorded until lane U |
+| A-14 | 1 | minor | `FollowShop`'s help and note say one thing twice (reason kept: the help is the note's 140-character form) | Kept by design, recorded by lane U, ac099941 (D-3625) |
 | G-1 | 10 | minor | The sample shop's mapping, removed by the reset | Lane S, 9dc76a3b (D-3591), by its docblock |
 | G-2 | 10 | minor | Tests still name 1.7.0 or 1.6.0 as the previous release, and CMYK | Lane S, c89f7cc3 (D-3587) |
 | G-3 | 10 | minor | `MigrationRegistry`'s `@api` reason names 1.6.0 | Lane R, 96b0d4a0 (D-3568) |
@@ -673,23 +682,67 @@ The re-read scored privacy, security and performance down because lane T's S-1, 
 
 Rejected (1): D-13, a second home of the lanes' ports, which D-3353 and `tools/lane-ports-selftest.sh` already tie. Lane T also fixed the pre-commit self-test, which lacked a gate's scanner (e37523a3, D-3610), from lane R's report.
 
-## After the second pass: lane U
+## The rounds
 
-The re-read at 770e46ec judged 46 second-pass findings fixed, A-12 and T-1 in part and A-14 not fixed, and raised five more. It also noted three costs it did not number, which the lead gave lane U with the rest. Lane U's branch, `m21-lane-u`, holds a commit for each, from 770e46ec with origin/m21-ux merged in, decisions D-3620 to D-3629; it had not landed at 3dcbd26a, and its handback block was not filled in. The decision column is TO FILL until it lands and gate 44 has read the numbers.
+The second pass's fixes were read again after each fix lane, by a reviewer who had not read the code before, until no should-fix was left:
 
-| ID | Dim. | Severity | Finding | Lane U's commit | Decision |
+| Round | Read at | Raised | Fixed by |
+| --- | --- | --- | --- |
+| The second pass | 5388ae25 | 57 confirmed: 20 should-fix, 37 minor | Lanes Q, R, S and T (D-3540 to D-3610) |
+| AFTER-FIXES.md | 770e46ec | N-1 to N-5: 3 should-fix, 2 minor; A-12 and T-1 in part, A-14 unrecorded; AP-1, AP-2 and I-1 noted | Lane U (D-3620 to D-3630) |
+| FINAL-SCORES.md | 36fb1911 | NF-1 to NF-6: 2 should-fix, 4 minor; S-1 and S-2 found moved into NF-1 | Lane V (D-3640 to D-3648) |
+| FINAL-SCORES-2.md | c24df689 | N2-1 to N2-8: 0 should-fix, 8 minor | Lane W: TO FILL: lane W |
+
+The second pass ends with 0 blockers and 0 should-fixes. At 36fb1911 the reviewer judged every earlier finding fixed but S-1 and S-2, whose gap had moved to the plain form's log line (NF-1), and kept A-14, N-5 and T-1's rest by decisions whose reasons hold (D-3625, D-3624, D-3629). At c24df689 every NF finding and I-2 were fixed and D-3648 was judged sound.
+
+### Lane U
+
+From 770e46ec, with origin/m21-ux merged in at 3dcbd26a; handback green at 36fb1911 (82 minutes, `focused.sh` whole).
+
+| ID | Dim. | Severity | Finding | Commit | Decision |
 | --- | --- | --- | --- | --- | --- |
-| N-1 | 1 | should-fix | The review's decision names `approve`, `refuse` and `again` are literals in four files; A-8 gave only `paid_back` one home | 7b6cf806 | TO FILL |
-| N-2 | 1 | should-fix | The address's field reader written five times (`GraphicReviewActions`, `TicketPage` three times, `SaveBuildState`); D-3571 moved only the posted one | a992518c (`Support\Queried`) | TO FILL |
-| N-3 | 1, 9 | should-fix | "A sentence is written once" held by two tests with different patterns and scopes, with `src/Service`, `src/Adapter`, `src/Support` and the emails in neither | 21705873 | TO FILL |
-| N-4, A-12's rest | 12 | minor | `ArtWords.php` still says "Make it smaller with Smaller or Fit to deck." on the Low band with Fit to deck | 957fc003, 090364e5 (the `.po`) | TO FILL |
-| N-5 | 11 | minor | `templates/admin/order-graphic.php` falls back to `PrintsAtWords::of()` without the band | 523f9eb8 | TO FILL |
-| A-14 | 1 | minor | Kept by design with nothing in DECISIONS.md to say so | ac099941 (the record alone) | TO FILL |
-| T-1's rest | 9 | minor | The 57 reaches allow-listed, not moved where a public path exists | 85f981a6: five moved, 52 kept, each with its reason | TO FILL |
-| AP-1 | 2 | not graded | `PageHooks` at 360 lines with closures registered inside `kitLayout()` | 31e921c9, 954295fa | TO FILL |
-| AP-2 | 2 | not graded | WordPress's `_prime_post_caches()` and `_prime_term_caches()` in 24 places, no decision naming the risk | 9c9de76e, 954295fa (`Support\Primed`) | TO FILL |
-| I-1 | 6 | not graded | The joined-words test reads the graphic editor's modules only | 066e5c2b: all of `assets/src`, and a real join found in `chips.ts` | TO FILL |
-| The Redis placement cap | 8 | not graded | Under Redis the first graphic placement with nothing kept asks 27 queries against its cap of 25; no CI leg runs the benchmarks under Redis (BENCHMARK.md's v1.11.0, D-3606) | None: lane U's handback does not take it | TO FILL |
+| N-1 | 1 | should-fix | The review's decision names `approve`, `refuse` and `again` are literals in four files; A-8 gave only `paid_back` one home | 7b6cf806 | D-3620 |
+| N-2 | 1 | should-fix | The address's field reader written five times (`GraphicReviewActions`, `TicketPage` three times, `SaveBuildState`); D-3571 moved only the posted one | a992518c (`Support\Queried`) | D-3621 |
+| N-3 | 1, 9 | should-fix | "A sentence is written once" held by two tests with different patterns and scopes, with `src/Service`, `src/Adapter`, `src/Support` and the emails in neither | 21705873: one test over all of `src` and `templates` | D-3622 |
+| N-4, A-12's rest | 12 | minor | `ArtWords.php` still says "Make it smaller with Smaller or Fit to deck." on the Low band with Fit to deck | 957fc003, 090364e5 (the `.po`) | D-3623 |
+| N-5 | 11 | minor | `templates/admin/order-graphic.php` falls back to `PrintsAtWords::of()` without the band | 523f9eb8: the fallback kept for a request begun on 1.10.0 (D-1611), with the band | D-3624 |
+| A-14 | 1 | minor | Kept by design with nothing in DECISIONS.md to say so | ac099941 (the record alone) | D-3625 |
+| T-1's rest | 9 | minor | The 57 reaches allow-listed, not moved where a public path exists | 85f981a6: five moved, 52 kept, each with its reason | D-3629 |
+| AP-1 | 2 | not graded | `PageHooks` at 360 lines with closures registered inside `kitLayout()` | 31e921c9, 954295fa: `KitPageLayout` and `KitTemplate`, named methods | D-3626 |
+| AP-2 | 2 | not graded | WordPress's `_prime_post_caches()` and `_prime_term_caches()` in 24 places, no decision naming the risk | 9c9de76e, 954295fa (`Support\Primed`, with a public fallback) | D-3627 |
+| I-1 | 6 | not graded | The joined-words test reads the graphic editor's modules only | 066e5c2b: all of `assets/src`, and a real join found in `chips.ts` | D-3628 |
+| The Redis placement cap | 8 | not graded | Under Redis the first graphic placement with nothing kept asks 27 queries against its cap of 25, and no CI leg runs the benchmarks under Redis | 36fb1911: the two more are WordPress's and WooCommerce's; the cap holds 25 without a persistent cache and 27 with one, and `PlacementColdQueriesTest` holds the plugin's own to 23 under both, in CI's object-cache leg | D-3630 |
+
+### Lane V
+
+From origin/m21-ux at bab60c40; handback green at c24df689 (68 minutes).
+
+| ID | Dim. | Severity | Finding | Commit | Decision |
+| --- | --- | --- | --- | --- | --- |
+| NF-1 | 3, 4 | should-fix | SECURITY.md's A09 walk says one log line was added and the diff adds two; no PRIVACY.md Log row for the plain form's failure line; gates 50 and 51 can't see a log through `RouteGuard::failed()` | a572b479 | D-3640 |
+| NF-2 | 1 | should-fix | `Cards.php` names the Build tab's controls and reads terms and products from WordPress: two jobs | 4c589190: `ChosenNames` and `IdNames` | D-3641 |
+| NF-3 | 1 | minor | `cart.ts`, `nav.ts` and `card-actions.ts` write the picks, assembly, replace and step names untied to the server's | 18df9690: `Service\BuildRequestKeys`, held by `ConfirmationNamesTest` | D-3642 |
+| NF-4 | 7 | minor | 1.11.0's Lighthouse table gives no SEO score | 7055bacf: SEO 0.92 on the indexable pages (run 49529764857), gate 52 asks for it | D-3643 |
+| NF-5 | 8 | minor | `GraphicPlacementBenchmarkTest`'s cold cap has no allowance for a persistent cache | 1623b814: 32, or 29 under Redis | D-3644 |
+| NF-6 | 2 | minor | Site Health still registers closures that decide in the hook | 2ec09c37: no class of `src` registers a closure on a hook | D-3645 |
+| I-2 | 6 | not graded | The joined-words test misses a template literal's space | 26e009f3 | D-3646 |
+| The Infection diff | 9 | not graded | The handback's diff run at 49.38 %: the moved code uncovered | a6a3a065: 72 of 72 killed | D-3647 |
+| The oldest leg | 8 | not graded | CI run 49526034996, "Integration (oldest)": `PlacementColdQueriesTest` at 24 of the plugin's own queries against 23 | c24df689: before WooCommerce 11.3 the plugin reads the deck's post itself; one more allowed there, the total of 25 kept | D-3648 |
+
+### Lane W
+
+The eight minors FINAL-SCORES-2.md raised at c24df689, being fixed when this was written. Each decision reads `TO FILL: lane W` until it lands and gate 44 has read the numbers (D-3660 to D-3679).
+
+| ID | Dim. | Severity | Finding | Commit | Decision |
+| --- | --- | --- | --- | --- | --- |
+| N2-1 | 1 | minor (reason kept) | `SiteHealth`'s `spaceTests`, `graphicsTests` and `nameKeyTests` differ only in a property | TO FILL: lane W | TO FILL: lane W |
+| N2-2 | 1 | minor (reason kept) | `StepView.php:85` writes the step's name beside `BuildLink`'s, and `nav.ts` and `card-actions.ts` write it again where the server sends `stepName` | TO FILL: lane W | TO FILL: lane W |
+| N2-3 | 1 | minor | Nothing holds the PHP side of `BuildRequestKeys` | TO FILL: lane W | TO FILL: lane W |
+| N2-4 | 7 | minor | `lhci-summary.php` marks the noindex review page "(under)" though it is not asserted (D-147) | TO FILL: lane W | TO FILL: lane W |
+| N2-5 | 4 | minor | Gate 51 reads the first `RouteGuard` call of a file only | TO FILL: lane W | TO FILL: lane W |
+| N2-6 | 1 | minor (reason kept) | `Cards.php`'s sentence still needs one "and" | TO FILL: lane W | TO FILL: lane W |
+| N2-7 | 6, 9 | minor | The joined-words test's reach self-test can't fail, and an inline exemption reaches the next line too | TO FILL: lane W | TO FILL: lane W |
+| N2-8 | 9 | minor | `PlacementColdQueriesTest` repeats `Products.php`'s WooCommerce 11.3 boundary | TO FILL: lane W | TO FILL: lane W |
 
 ## Rejected and merged
 
@@ -716,7 +769,7 @@ No blocker in either pass. By dimension, the first pass's should-fix and minor: 
 
 **The first pass at 3dcbd26a: all 328 fixed.** Lane P's reconcile at 76a3f0f3 found 324 fixed and 4 in part (ALL-F-14, I2-10, K4-13, L3-13); lane P then closed the four (9fed99e0 D-3521, e554e3c9 D-3520, 11c842d8 D-3522, b8e4046b D-3523). The seven the draft left open (ALL-J-8, J-10, J2-3, J2-5, J2-16, J2-18 and ALL-A-4's stock half) were fixed by 60a7abe1 (D-3436) and 556df594 (D-3501), and ALL-L-3 by 0b765c7a and 0b3216f4 (D-3462). The tests' clone list went from 126 to 3, each kept one with its reason (D-3531).
 
-**The second pass at 3dcbd26a:** 54 of 57 fixed; A-12 and T-1 in part, and A-14 kept by design without a record, all three on lane U. N-1 to N-5 on lane U.
+**The second pass, at c24df689:** all 57 fixed or kept by a decision whose reason holds (A-14 D-3625, T-1's rest D-3629), with S-1 and S-2's moved gap closed as NF-1 (D-3640). The rounds after it: N-1 to N-5 fixed by lane U, NF-1 to NF-6 and I-2 by lane V; N2-1 to N2-8, eight minors, with lane W (TO FILL: lane W). No blocker or should-fix is left.
 
 ## 1.10.0's open items
 
@@ -782,8 +835,9 @@ Waiting for Zach: where Creative Checkout's issues for #344 and #352 go. No repo
 
 | Item | Status | Owner | When |
 | --- | --- | --- | --- |
-| Lane U (N-1 to N-5, A-12's rest, A-14's record, T-1's rest, AP-1, AP-2, I-1) | On `m21-lane-u`, handback not filled in | Lead | TO FILL |
-| The Redis placement cap (27 against 25) | Recorded, not held (D-3606) | Lead | TO FILL |
+| Lane W (N2-1 to N2-8, minors) | Being fixed | Lane W | TO FILL: lane W |
+| The benchmarks under Redis | Measured by hand (D-3630, D-3644); no CI leg runs them | Lead | M22 |
+| The release's manual accessibility passes (A11Y.md step 24) | Owed | Lead, and a tester Zach arranges | Open |
 | #340, #318, #93 | Moved to milestone 22, armed (D-3605) | Lanes | M22 |
 | #334's timing under heavy local load | Left as is | Lead | Watched |
 | WooCommerce 11.4.0's deprecation notice in the canary (run 49456264960) | Four failures in `StateRouteCardsTest` and `StateRouteQueriesTest` | Lead | Early in M22 |
@@ -794,10 +848,10 @@ Waiting for Zach: where Creative Checkout's issues for #344 and #352 go. No repo
 ## For Zach
 
 - As found, the first pass scored 1.11.0 at 86 of 120, against 73 for 1.10.0 and 76 for 1.9.0. No blocker in either pass; 49 should-fixes in the first and 20 in the second, most in DRY and the tests.
-- All 328 first-pass findings are fixed, and 54 of the second pass's 57. The rest, and five found after, are on lane U.
+- All 328 first-pass findings are fixed, and the second pass ends with no blocker and no should-fix after three more rounds (lanes U and V). Lane W has its eight minors.
 - One real defect came out of a test finding: a query a part on the cold part-card step (ALL-L4-4), fixed by lane N.
 - The caps you approved on 14 December are in: 40 cold and 16 warm (D-3461), and the move, scene and placed caps at their measure plus 2 (D-3609).
-- After fixes: TO FILL, once lane U is settled.
+- After fixes: 106.5 of 120 at c24df689, by a fresh reviewer, against 86 as found (see [Scores](#scores)).
 - One question: where Creative Checkout's issues for #344 and #352 go.
 
 ## Finding map
