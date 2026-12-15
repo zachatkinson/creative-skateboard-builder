@@ -161,7 +161,8 @@ jobs:
           ref: ${{ needs.ci.outputs.sha }}
       - name: Check the tag matches the plugin version
         run: |
-          version="$(grep -E '^ \* Version:' "${SLUG}.php" | awk '{print $3}')"
+          # The header's version, read as every tool reads it (D-3602).
+          version="$(. tools/plugin-version.sh && plugin_header_version "${SLUG}.php")"
           test "v${version}" = "${TAG}" || { echo "Tag ${TAG} is not v${version}"; exit 1; }
       - name: What is left to do
         id: plan

@@ -88,7 +88,8 @@ refuse 'a version that is no version' v1.3.0 '' "$published"
 unset CBUILD_SUPPORT_FLOOR CBUILD_SUPPORTED_FROM CBUILD_SCHEMAS
 listed="$(bash upgrade-releases.sh --schemas)"
 oldest="$(bash upgrade-releases.sh --supported-from)"
-build="$(grep -E '^ \* Version:' ../creative-skateboard-builder.php | awk '{print $3}')"
+# shellcheck source=tools/plugin-version.sh
+build="$(. ./plugin-version.sh && plugin_header_version ../creative-skateboard-builder.php)"
 schema_at() { git show "v$1:src/Install/Migrations/MigrationRegistry.php" 2>/dev/null | grep -E 'const (int )?VERSION' | sed -n 1p | sed -E "s/.*= *'?([0-9]+)'?;.*/\1/" || true; }
 at_or_above() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | sed -n 1p)" = "$2" ]; }
 for pair in $listed; do
@@ -147,6 +148,15 @@ count=$((count + 1))
 asked="$(grep -l 'gh release list' upgrade.sh upgrade-all.sh | tr '\n' ' ' || true)"
 if [ -n "$asked" ]; then
 	echo "The published releases are listed outside upgrade-releases.sh --published, in: ${asked}(ALL-N-11)"; status=1
+fi
+# G-7 (the 1.11.0 audit, D-3603): upgrade.sh worked out the release below this build again, by a sort of its own, beside
+# the --live it asks later for the same answer. The release below is --live's alone: upgrade.sh sorts no list of
+# published releases, and asks --live for both.
+count=$((count + 1))
+sorted="$(grep -nE '[$]published.*sort|grep -B1' upgrade.sh || true)"
+lived="$(grep -c 'upgrade-releases.sh --live' upgrade.sh || true)"
+if [ -n "$sorted" ] || [ "$lived" -lt 2 ]; then
+	echo "upgrade.sh works out the release below outside upgrade-releases.sh --live (asked ${lived} times): ${sorted} (G-7)"; status=1
 fi
 rm -rf "$stand_in"
 if [ "$status" -eq 0 ]; then echo "Upgrade releases self-test: ${count} cases."; fi

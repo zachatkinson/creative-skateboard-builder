@@ -71,6 +71,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2113 · The settings option is written in one place, after the schema checks it · 2026-12-06](#d-2113--the-settings-option-is-written-in-one-place-after-the-schema-checks-it--2026-12-06)
 - [D-2120 · Milestone 19 is trimmed: fast-check and the OpenSSF silver practices move to milestone 20 · 2026-12-06](#d-2120--milestone-19-is-trimmed-fast-check-and-the-openssf-silver-practices-move-to-milestone-20--2026-12-06)
 - [D-3460 · CLAUDE.md takes lane I's catch-up diff and this lane's gates and tools · 2026-12-14](#d-3460--claudemd-takes-lane-is-catch-up-diff-and-this-lanes-gates-and-tools--2026-12-14)
+- [D-3605 · #340, #318 and #93 move to milestone 22, each armed for its next failure · 2026-12-14](#d-3605--340-318-and-93-move-to-milestone-22-each-armed-for-its-next-failure--2026-12-14)
 
 ### Architecture
 
@@ -347,6 +348,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08](#d-2312--the-placement-routes-documented-answer-names-styles-and-a-unit-test-holds-the-row-to-the-editors-view--2026-12-08)
 - [D-2316 · The API snapshot reads the upload's refusals, the graphics' privacy tools, the check's wheel-face codes and the builder address's graphic parameters · 2026-12-08](#d-2316--the-api-snapshot-reads-the-uploads-refusals-the-graphics-privacy-tools-the-checks-wheel-face-codes-and-the-builder-addresss-graphic-parameters--2026-12-08)
 - [D-3502 · The graphic's lead days are calendar days, and the docs say so beside the kit's business days · 2026-12-14](#d-3502--the-graphics-lead-days-are-calendar-days-and-the-docs-say-so-beside-the-kits-business-days--2026-12-14)
+- [D-3604 · api-surface.php's header names every group it reads, and its check holds it · 2026-12-14](#d-3604--api-surfacephps-header-names-every-group-it-reads-and-its-check-holds-it--2026-12-14)
+- [D-3609 · The state route's move, scene and placed query caps held to their measure and two · 2026-12-14](#d-3609--the-state-routes-move-scene-and-placed-query-caps-held-to-their-measure-and-two--2026-12-14)
 
 ### The builder page
 
@@ -745,6 +748,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08](#d-2444--privacymd-has-a-row-for-the-graphics-retention-job-and-a-unit-test-holds-the-action-scheduler-rows-to-the-scheduled-actions--2026-12-08)
 - [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](#d-2445--privacymds-once-an-hour-log-keys-and-policy-text-catch-up-with-190-and-a-unit-test-holds-the-keys-to-the-code--2026-12-08)
 - [D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08](#d-2448--for-m20s-a3-a-cancelled-failed-or-refunded-orders-graphic-is-deleted-on-the-unordered-clock-from-its-status-change--2026-12-08)
+- [D-3601 · PRIVACY.md lists every class that logs, and the export says where its archive stops, held by gate 51 · 2026-12-14](#d-3601--privacymd-lists-every-class-that-logs-and-the-export-says-where-its-archive-stops-held-by-gate-51--2026-12-14)
 
 ### SEO and sharing
 
@@ -1311,6 +1315,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3590 · The AR spec's cases of a device that says no wait on the answer read, not a second · 2026-12-14](#d-3590--the-ar-specs-cases-of-a-device-that-says-no-wait-on-the-answer-read-not-a-second--2026-12-14)
 - [D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14](#d-3591--the-sample-shop-says-the-browser-tests-reset-takes-its-attribute-mapping-and-to-run-it-again--2026-12-14)
 - [D-3592 · Board view's and the limit line's tests read the idle queue and the settled layout, not half a second · 2026-12-14](#d-3592--board-views-and-the-limit-lines-tests-read-the-idle-queue-and-the-settled-layout-not-half-a-second--2026-12-14)
+- [D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14](#d-3600--securitymds-walk-is-held-to-each-releases-diff-by-gate-50--2026-12-14)
+- [D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14](#d-3602--the-plugin-headers-version-is-read-by-plugin-versionsh-alone--2026-12-14)
+- [D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14](#d-3603--the-update-check-asks-upgrade-releasessh---live-for-the-release-below--2026-12-14)
+- [D-3606 · Each release's benchmarks carry the builder's files, Lighthouse and Redis, held by gate 52 · 2026-12-14](#d-3606--each-releases-benchmarks-carry-the-builders-files-lighthouse-and-redis-held-by-gate-52--2026-12-14)
+- [D-3607 · The browser suite fails a run whose plugin log names a person · 2026-12-14](#d-3607--the-browser-suite-fails-a-run-whose-plugin-log-names-a-person--2026-12-14)
+- [D-3608 · The update check keeps a placed, saved and ordered graphic and 1.11.0's floor under the old release · 2026-12-14](#d-3608--the-update-check-keeps-a-placed-saved-and-ordered-graphic-and-1110s-floor-under-the-old-release--2026-12-14)
+- [D-3610 · The pre-commit self-test copies the gates' scanners beside gates.sh · 2026-12-14](#d-3610--the-pre-commit-self-test-copies-the-gates-scanners-beside-gatessh--2026-12-14)
 - [D-3629 · Five tests' reaches into private members go through a public path, and each kept says why none fits · 2026-12-15](#d-3629--five-tests-reaches-into-private-members-go-through-a-public-path-and-each-kept-says-why-none-fits--2026-12-15)
 
 ### Releases and the repository
@@ -29655,6 +29666,134 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The idle hold's `cbuildIdle()` says how many callbacks it ran; with the builder ready, the 2D-first case holds that none asked to open the view, the answer itself rather than a span after it. The boxes after the view opened, and the limit line, are read once they stay put from one drawn frame to the next (`twoFrames()` in `support/shifts.ts`, as the bar's clearance moves what it covers a frame after its size is heard). `recordShifts()` keeps its observer's `takeRecords()`, and `shiftsOf()` takes the shifts the engine has queued but not yet reported, so nothing waits on the observer's own task.
 
 **Tests.** Red on the tree before: gate 47 listed `board-view.spec.ts:113` and `:242` and `builder-theme.spec.ts:822` (D-3589). Deliberate break, the store asking to open the view on idle whatever the kit's Board view (`soon()` called without `solid()`): the 2D-first case fails at board-view.spec.ts:264, "nothing asked to open the view once the page is idle", 1 received, 0 expected. Green on lane 1, chromium-desktop and chromium-phone.
+
+**Status:** Accepted.
+
+### D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14
+
+**Context.** The 1.11.0 release audit's S-1 (= A-2), a should-fix by precedent: 1.9.0's and 1.10.0's walks were too (DOCS-2, DOCS-3, SEC-3). `docs/SECURITY.md`'s v1.11.0 walk was written before the fix lanes landed. A03 said the diff since v1.10.0 touched `src/Repository` and `src/Install` only in `InlineRule.php` and added no `$wpdb`; it changes thirteen files there and adds `Repository\OptionLock` with three statements (D-3420). A09 said no logger call was added; `Service\BilledGraphics` adds one (D-3339). A05 said 23 files were added to `src/` outside the domain; the diff adds 59. A01 left out `Support\StaffSeesOrder` (D-3414) and `SameOrigin`'s scheme (D-3411). Gate 40 counts a walk's lines, and nothing read what they say against the diff.
+
+**Decision.** The four lines say what the diff does. Gate 50 (`tools/gate-walk-claims.php`) holds each walk line that names "the diff since `v<base>`" to that diff, from the tag `v<base>` to the release's tag, or HEAD before it: "adds no `a` or `b`" (no added line under `src/` holds them), "adds no logger call" (no added `->log(` or `->hourly(`), "touches `A` and `B` only in `C`", "changes nothing in `A`", and "Each of the `<n>` files added to `src/` outside the domain". A sentence it cannot read is left alone; a claim it reads is checked, in every release's walk, and every earlier one holds. It is one of the documents' gates, so the Docs workflow runs it too, and that job now fetches the tags; a clone without the base's tag is a check that did not run, and fails. The walk's other claims, of tests and decisions, stay the release audit's to read.
+
+**Tests.** `tools/gates-selftest.sh` builds a repository tagged v1.0.0 and a commit adding a repository with `$wpdb` and a log call: five false claims are each refused by name, a true walk passes, and a base that is no tag fails as unchecked. Red before, on today's walk: "docs/SECURITY.md:137: v1.11.0 says the diff adds no `$wpdb`, and it adds one in src/Repository/OptionLock.php", with the 12 other files, "docs/SECURITY.md:187: v1.11.0 says 23 files were added to src/ outside the domain, and the diff adds 59" and ":287: … adds no logger call, and it adds one in src/Service/BilledGraphics.php". Break: the logger claim's check turned off, and the self-test said "gate 50 did not refuse a walk claim the diff shows false (adds no logger call, …)". It does not read a claim written in other words, nor check that a walk names every change.
+
+**Status:** Accepted.
+
+### D-3601 · PRIVACY.md lists every class that logs, and the export says where its archive stops, held by gate 51 · 2026-12-14
+
+**Context.** The 1.11.0 release audit's S-2 (= A-3), a should-fix: CLAUDE.md asks everything stored in `docs/PRIVACY.md`, and a missing row was a should-fix in 1.10.0 (ALL-O-2). 1.11.0 added a log line, the export's warning where its archive stops (`Service\BilledGraphics`, D-3339), and 1.9.0's chart editor logs a chart WordPress refused to save (`Service\SpecTableEditor`, D-2378); no Log row named either, nor the export archive's warning of D-2381 (`Privacy\GraphicPrivacyHooks`). The graphics' Export never said its archive stops at 1,000 orders, so an export that is partial read as whole.
+
+**Decision.** Two Log rows are added, the export's two warnings and the chart editor's line, each with what it holds and its test, and every Log row now ends with the classes that write it. The Export says the archive takes the first 1,000 orders billed to the address, a hundred pages of ten, and that the log says once where it stopped. Gate 51 (`tools/gate-log-rows.php`) holds it: each file under `src/` that calls the logger, `->log(` or `->hourly(`, is named by its class in backticks in a Log row, the logger's adapter left out; and where `Service\BilledGraphics` holds `PAGE` and `PAGES`, the Export states their product as "`<n>` orders". It is one of the documents' gates.
+
+**Tests.** `tools/gates-selftest.sh`: a class that logs with no row and an Export with no cap are each refused by name, while a class a row names and the logger's adapter are not; a document naming both passes. Red before, on today's tree: 24 files, from "src/Service/BilledGraphics.php: writes to the log, and no Log row of docs/PRIVACY.md names `BilledGraphics`" and "src/Service/SpecTableEditor.php: …" to "docs/PRIVACY.md: the graphics' Export does not say the archive stops at 1,000 orders, as `BilledGraphics` does". Break: the row check turned off, and the self-test said "gate 51 did not refuse a class that logs with no Log row and an Export with no cap, alone". It checks that a writer is listed, not that its row says what each line holds; that stays the release audit's to read.
+
+**Status:** Accepted.
+
+### D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-6 (minor). `tools/plugin-version.sh` became the one reader of the plugin's version and schema (D-3365), but the plugin header's `* Version:` line, which WordPress and the update read, was still read by a `grep | awk` of its own in four places: `release.yml`'s check of the tag, `tools/build-zip.sh`, `tools/sbom-selftest.sh` and `tools/upgrade-releases-selftest.sh`.
+
+**Decision.** `plugin_header_version` in `tools/plugin-version.sh` reads the header's line, and each of the four asks it. `release.yml`'s build job sources the script, which needs no secret: the job holds none (gate 9).
+
+**Tests.** `tools/site-tools-selftest.sh`: the header's version is read where the constant says another, nothing where the header has no Version line, this tree's header is its release, and no file under `tools/` or `.github/` greps the header but `plugin-version.sh`. Red before: "FAILED: plugin-version.sh reads the header's version (G-6, D-3602)", "FAILED: and this tree's header is its release (G-6)" and "FAILED: and no tool or workflow reads the header by a grep of its own (G-6)". Break: `build-zip.sh`'s own grep put back, and the last case failed: "FAILED: and no tool or workflow reads the header by a grep of its own (G-6)".
+
+**Status:** Accepted.
+
+### D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-7 (minor). With no zip given, `tools/upgrade.sh` worked out the newest published release below this build by a sort of its own (`sort -V | uniq | grep -B1`), and later asked `tools/upgrade-releases.sh --live` the same question for the release the update is made live from: one rule in two places.
+
+**Decision.** `upgrade.sh` asks `--live` for both. Its answer is the same: this version once it is published (D-1037), else the newest release below it by version, and no release below it fails with the same message.
+
+**Tests.** `tools/upgrade-releases-selftest.sh`: `upgrade.sh` holds no sort of the published list and no `grep -B1`, and asks `--live` twice. Red before: "upgrade.sh works out the release below outside upgrade-releases.sh --live (asked 1 times): 41: tag=\"$(printf … \"$published\" \"$version\" | sort -V | uniq | grep -B1 -x \"$version\" | sed -n 1p)\" (G-7)". The break is the same line put back. `--live`'s own answers are held by the self-test's cases since D-2046. The update itself runs on a site, in CI's update leg.
+
+**Status:** Accepted.
+
+### D-3604 · api-surface.php's header names every group it reads, and its check holds it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-4 (minor). `tools/api-surface.php`'s header lists what it reads and from where, and left out the groups 1.11.0 added or widened: `rest_error_codes`' new sources, `graphic_review_refusals` and `emails`, and more than twenty older groups besides (`upkeep_group`, `settings_keys`, `link_params`, `admin_scripts` and the rest). Nothing held the list to the groups.
+
+**Decision.** The header names every group by its key in the snapshot, with where it is read from. `--check` reads its own header and fails on a group the header does not name in backticks, so a group added later is written there in the same commit.
+
+**Tests.** `php tools/api-surface.php --check` (in `composer check`). Red before: 60 lines, from "tools/api-surface.php's header does not name the group `filters` it reads" to "… `import_codes` …". Break: `emails` written without its backticks, and the check said "tools/api-surface.php's header does not name the group `emails` it reads; write where it is read from." It checks that each group is named, not that what the header says of it is right.
+
+**Status:** Accepted.
+
+### D-3605 · #340, #318 and #93 move to milestone 22, each armed for its next failure · 2026-12-14
+
+**Context.** The 1.11.0 spec review's SR-1 (minor). Three open issues on milestone 21 ended in comments: lane B's runs reproduced none of them, and nothing in the decisions said so or what was left armed for the next failure.
+
+**Decision.** The three move to milestone 22 (created for it on 14 December, "Milestone 22: UX tweaks and Cowork's 1.11.0 review (1.12.0)"), each open until it fails again and says why, or a milestone's runs pass without it:
+
+- **#340** (`GraphicBuildShownTest`'s Build box test, labelled `flaky`): on lane 3 at 1.11.0 the class alone passed 24 random-order seeds of 24 (101 to 124), and the whole integration suite at seed 3318 (1,496 tests) passed with it. Most likely another class's leftover in a long run. Armed: each assertion carries its message ("the box", "the ticket", "no stock picture in the …").
+- **#318** (`GraphicRouteTest`'s full-site refusal after earlier tests): the whole suite at seed 3318 passed with it. A 503 on the last upload is one of three refusals, `SiteFull`, `Unavailable` or `MemoryShort`. Armed: `assertAnswered()` puts the answer's JSON in the failure. It keeps `bug` and gets no `flaky`: an order dependency fails every time it runs in that order (D-3203).
+- **#93** (Firefox's ready mark after a load, labelled `flaky`): no "The builder's ready mark never came" in the failed and rerun logs of the 58 CI runs from 9 to 14 December, 12 with Firefox jobs, 76 Firefox jobs. Armed: `builderReady()` (`tests/e2e/support/test.ts`) throws with the start's counts, so the next failure says which wait the runtime stopped in.
+
+**Tests.** None: what changed is where the issues are filed. Each issue's last comment holds the runs above.
+
+**Status:** Accepted.
+
+### D-3606 · Each release's benchmarks carry the builder's files, Lighthouse and Redis, held by gate 52 · 2026-12-14
+
+**Context.** The 1.11.0 audit's P-1. BENCHMARK.md's v1.11.0 section had the server's new and moved budgets, but not the three parts every release since 1.6.0 has had: the builder's files from `npm run budget`, Lighthouse's medians on the builder page, and the state route under Redis. Gate 43 checks that a release has a section with its benchmarks, not that the section has these three parts.
+
+**Decision.** The section now has all three. The files come from `npm run budget` on this lane's build. Lighthouse comes from CI's job in run 49460120618. The Redis run is the state route's benchmark on lane 3, run with and without Redis 8.10 and Redis Object Cache 3.0.1, as in 1.6.0 and 1.7.0. Under Redis, the first graphic placement with nothing kept asks 27 queries, against its cap of 25. No CI leg runs the benchmarks under Redis, so nothing holds that case. The section records it, as it records the cold rows over budget (O21). From 1.11.0 on, gate 52 (`tools/gates.sh`, "Lane T's gates") requires each release's section to have the headings `### The builder's files`, `### Lighthouse on the builder page` and `### With Redis`. Releases before 1.11.0 are left as they are, because some of them took a part in another form.
+
+**Tests.** `tools/gates-selftest.sh`: a section missing the three parts is refused, each one named; 1.10.0's section is not read; a section with all three passes. Red before: gate 52 on today's BENCHMARK.md named the three missing parts of v1.11.0.
+
+**Status:** Accepted.
+
+### D-3607 · The browser suite fails a run whose plugin log names a person · 2026-12-14
+
+**Context.** The 1.11.0 audit's S-3. `tests/Support/PersonalText.php` holds the rule for "a log line names a person", and the integration tests apply it to the lines those tests write. The browser suite drives the real flows (uploads, saved builds, orders, erasure), but nothing read the plugin's log after it ran. A log line that named a shopper on one of those paths would not have been caught.
+
+**Decision.** The browser suite's global setup records the site's UTC time when the run starts (`markLogStart()`, `tests/e2e/support/log-leaks.ts`). The global teardown then reads every entry the plugin logged since that time, from WooCommerce's file handler (`WC_LOG_DIR`, `creative-skateboard-builder-*.log`, where lines that don't start with a timestamp belong to the entry above) and from the database handler's table. It runs each entry through `PersonalText::names()` and fails the run on any match, naming the entry. A run against a site the suite did not set up (`CBUILD_E2E_SITE_READY=1`) skips both steps, as global setup does for its site.
+
+**Tests.** The run itself. Break: a line logged with `shopper+1@example.com` during the run makes the teardown fail, naming that line.
+
+**Status:** Accepted.
+
+### D-3608 · The update check keeps a placed, saved and ordered graphic and 1.11.0's floor under the old release · 2026-12-14
+
+**Context.** The 1.11.0 spec review's SR-2. M21's plan said the update check would cover a graphic that was placed, saved and ordered, and a rollback with 1.11.0's `graphic_least_dpi` beside the old release's print settings. `tools/upgrade.sh` covered neither. It only had 1.9.0's graphic, found and served by its name.
+
+**Decision.** `tools/upgrade/seed.php` gets two pairs of steps.
+
+- **`graphic-kept`, on the old release (from 1.10.0).** It records a graphic, keeps it on a saved build through the old release's `SavedBuildStore`, and puts it on a deck's order line through its own `GraphicLine`, each at a placement off the middle and turned.
+- **`graphic-kept-read`, on this release.** It reads both back through this release's readers, and fails unless each has the token and the placement as written.
+- **`least-dpi`, on the old release.** It writes the floor into `cbuild_settings`, as a shop that rolled back would have it, and fails if any setting the old release reads changes.
+- **`least-dpi-read`, after the update.** It fails unless this release reads that floor.
+
+`upgrade.sh` runs each pair around the update. Releases before 1.10.0 print `none` and are skipped.
+
+**Tests.** `npm run upgrade:all` from 1.10.0, CI run 49470889766: "saved kept, ordered kept" and "kept there, 150 after the update". Break, run 49467171819: the saved placement compared against the written one with a character added, and the update failed with "saved moved, ordered kept".
+
+**Status:** Accepted.
+
+### D-3609 · The state route's move, scene and placed query caps held to their measure and two · 2026-12-14
+
+**Context.** The 1.11.0 audit's P-2. After D-3228, a build's state reads its slots' kept parts in a single query. The route's query counts fell by six cold and six warm, but `StateRouteBenchmarkTest` kept the old caps for the first request after a move (44), the three scene shapes (47, 49, 46) and the shapes with a graphic placed (46 and 15 for the deck step, 47 and 20 for the step after it). Its comments also still gave the counts from before D-3228. A regression of up to six queries on those shapes would have passed. Zach approved holding each of them to its measure plus 2 (14 Dec, night).
+
+**Decision.** Each cap is set to its measure in CI's benchmark job (run 49460120618, "The benchmarks at 2,000 parts (newest)", 14 Dec) plus 2:
+
+- the move: 38 measured, held at 40;
+- the scene shapes: 41, 43 and 40 measured, held at 43, 45 and 42;
+- the deck step with a graphic placed: 40 cold and 9 warm measured, held at 42 and 11;
+- the step after it: 41 cold and 14 warm measured, held at 43 and 16.
+
+The comments now give these measures.
+
+**Tests.** The benchmark itself, in CI's benchmark job. Break: a separate branch with one cap set one below its measure, where the job must fail on that assertion (recorded in the commit).
+
+**Status:** Accepted.
+
+### D-3610 · The pre-commit self-test copies the gates' scanners beside gates.sh · 2026-12-14
+
+**Context.** Lane R's run of `tools/pre-commit-selftest.sh` said "FAILED: a doc no test reads is let through", the hook's output "Gate 50: could not be checked: php gate-walk-claims.php exited 1" and "Could not open input file: …/tree/tools/gate-walk-claims.php". The self-test runs this checkout's hook and `gates.sh` in a worktree of HEAD, copying `gates.sh`, `plugin-version.sh` and `js-scope.sh` in, but not the scanners `gates.sh` runs by name. A gate whose scanner is not yet committed, as gate 50's was before a7517443 in this lane, found no scanner there. The same red came in this lane's own `composer check` before that commit.
+
+**Decision.** The self-test copies every `tools/gate-*.php` beside `gates.sh`, so the worktree runs the gates and their scanners as this checkout has them.
+
+**Tests.** `tools/pre-commit-selftest.sh` itself: every case holds on this tree with gates 50 to 52, and it still exits 1 on a failed case (its last line). Red before: the FAILED line above. No break run: dropping the copy brings back the red only while a scanner is uncommitted.
 
 **Status:** Accepted.
 

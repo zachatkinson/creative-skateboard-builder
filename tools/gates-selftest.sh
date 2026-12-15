@@ -272,5 +272,91 @@ if ! grep -q '^Gate 30 skipped: no-such-ref' <<<"$out"; then
 fi
 count=$((count + 3))
 rm -rf "$i18n_repo" "${i18n_repo}-floor"
+# --- Lane T's gates (50 to 53), the 1.11.0 audit ---
+# Gate 50 reads a repository's tags (the 1.11.0 audit's S-1, D-3600): v1.0.0, then a commit that adds a repository with
+# `$wpdb` and a log call, and a front file. A walk of 1.1.0 that says the diff adds neither, touches src/Repository in
+# no file, changes nothing in src/Repository and added two files is refused, each claim named; one that says what the
+# diff does passes; one whose base is no tag here is a check that did not run.
+walk_repo="$(mktemp -d)"
+(
+	cd "$walk_repo"
+	git init -q -b main
+	git config user.email selftest@example.com && git config user.name selftest && git config commit.gpgsign false && git config tag.gpgsign false
+	mkdir -p src/Repository src/Front src/Domain docs
+	printf '<?php\ndeclare( strict_types=1 );\n' > creative-skateboard-builder.php
+	printf '<?php\n' > src/Front/Old.php
+	git add -A && git commit -qm "1.0.0" && git tag v1.0.0
+	printf '<?php\nglobal $wpdb;\n$wpdb->query( "SELECT 1" );\n$this->logger->log( "warning", "Said." );\n' > src/Repository/Lock.php
+	printf '<?php\n' > src/Front/New.php
+	printf '<?php\n' > src/Domain/Rule.php
+	git add -A && git commit -qm "1.1.0"
+) > /dev/null 2>&1
+gate50() { CBUILD_GATES_ROOT="$walk_repo" CBUILD_GATES_ONLY=50 bash "$tools/gates.sh" 2>&1 || true; }
+printf -- '- **v1.1.0:** No SQL: the diff since v1.0.0 adds no `$wpdb` to `src/`, touches `src/Repository` and `src/Install` only in `Install/Other.php`, and adds no logger call to `src/`.\n- **v1.1.0:** The diff since v1.0.0 changes nothing in `src/Repository/` or `src/Install/`. Each of the 3 files added to `src/` outside the domain since v1.0.0 has the guard.\n' > "$walk_repo/docs/SECURITY.md"
+out="$(gate50)"
+for said in 'adds no `$wpdb`, and it adds one in src/Repository/Lock.php' 'only in Install/Other.php, and it changes src/Repository/Lock.php' 'adds no logger call, and it adds one in src/Repository/Lock.php' 'changes nothing in `src/Repository/` or `src/Install/`, and it changes src/Repository/Lock.php' 'says 3 files were added to src/ outside the domain, and the diff adds 2'; do
+	if ! grep -q '^Gate 50: ' <<<"$out" || ! grep -qF -- "$said" <<<"$out"; then
+		echo "Gates self-test: gate 50 did not refuse a walk claim the diff shows false ($said):"; echo "$out"; status=1
+	fi
+done
+printf -- '- **v1.1.0:** The diff since v1.0.0 adds no `wp_remote_` to `src/`, touches `src/Repository` and `src/Install` only in `Repository/Lock.php`, and changes nothing in `src/Install/`. Each of the 2 files added to `src/` outside the domain since v1.0.0 has the guard.\n' > "$walk_repo/docs/SECURITY.md"
+out="$(gate50)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 50 refused a walk that says what the diff does:"; echo "$out"; status=1
+fi
+printf -- '- **v1.1.0:** The diff since v0.9.0 adds no `$wpdb` to `src/`.\n' > "$walk_repo/docs/SECURITY.md"
+out="$(gate50)"
+if ! grep -q '^Gate 50: could not be checked' <<<"$out"; then
+	echo "Gates self-test: gate 50 passed a walk whose base is no tag here:"; echo "$out"; status=1
+fi
+count=$((count + 7))
+rm -rf "$walk_repo"
+
+# Gate 51 (the 1.11.0 audit's S-2, D-3601): a class that logs with no Log row naming it is refused, by its file; an
+# Export that leaves out where the archive stops is refused; a document that names both passes.
+logs_root="$(mktemp -d)"
+mkdir -p "$logs_root/src/Service" "$logs_root/src/Adapter" "$logs_root/docs"
+printf '<?php\n$this->logger->log( "warning", "Said." );\n' > "$logs_root/src/Service/Talks.php"
+printf '<?php\n$this->logger?->hourly( "key", "error", "Said." );\n' > "$logs_root/src/Service/Quiet.php"
+printf '<?php\nwc_get_logger()->log( $level, $message );\n' > "$logs_root/src/Adapter/WooCommerceLogger.php"
+printf '<?php\nfinal class BilledGraphics {\n\tpublic const int PAGE = 10;\n\tpublic const int PAGES = 100;\n\tpublic function files() { $this->logger->log( "warning", "Stopped." ); }\n}\n' > "$logs_root/src/Service/BilledGraphics.php"
+printf -- '- **Export.** Each graphic is listed.\n\n| Log | Source | Something. Written by `Service\\Quiet` and `BilledGraphics`. | No |\n' > "$logs_root/docs/PRIVACY.md"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+unlisted='src/Service/Talks.php: writes to the log, and no Log row of docs/PRIVACY.md names `Talks`'
+if ! grep -q '^Gate 51: ' <<<"$out" || ! grep -qF -- "$unlisted" <<<"$out" || ! grep -qF 'does not say the archive stops at 1,000 orders' <<<"$out" || [ -n "$(grep -E 'Quiet|WooCommerceLogger' <<<"$out" || true)" ]; then
+	echo "Gates self-test: gate 51 did not refuse a class that logs with no Log row and an Export with no cap, alone:"; echo "$out"; status=1
+fi
+printf -- '- **Export.** The archive stops at 1,000 orders.\n\n| Log | Source | Something. Written by `Service\\Quiet`, `Talks` and `BilledGraphics`. | No |\n' > "$logs_root/docs/PRIVACY.md"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 51 refused a document that lists every log line:"; echo "$out"; status=1
+fi
+count=$((count + 3))
+rm -rf "$logs_root"
+
+# Gate 52 (the 1.11.0 audit's P-1, D-3606): a 1.11.0 section with the server's budgets alone is refused, each missing
+# part named; 1.10.0's section, before the rule, is not; a whole 1.11.0 section passes.
+bench_root="$(mktemp -d)"
+mkdir -p "$bench_root/docs"
+printf '<?php\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.11.0'"'"' );\n' > "$bench_root/creative-skateboard-builder.php"
+printf '# Changelog\n\n## [1.10.0] - 2026-12-14\n' > "$bench_root/CHANGELOG.md"
+printf '# Benchmarks\n\n## v1.10.0\n\nA table.\n\n## v1.11.0\n\n### The server'"'"'s budgets\n\nA table.\n' > "$bench_root/docs/BENCHMARK.md"
+out="$(CBUILD_GATES_ROOT="$bench_root" CBUILD_GATES_ONLY=52 bash "$tools/gates.sh" 2>&1 || true)"
+for said in "v1.11.0 has no \"### The builder's files\"" 'v1.11.0 has no "### Lighthouse on the builder page"' 'v1.11.0 has no "### With Redis"'; do
+	if ! grep -q '^Gate 52: ' <<<"$out" || ! grep -qF -- "$said" <<<"$out"; then
+		echo "Gates self-test: gate 52 did not refuse a release's section without its measures ($said):"; echo "$out"; status=1
+	fi
+done
+if grep -qF 'v1.10.0' <<<"$out"; then
+	echo "Gates self-test: gate 52 held a section from before 1.11.0:"; echo "$out"; status=1
+fi
+printf '# Benchmarks\n\n## v1.11.0\n\n### The builder'"'"'s files\n\n### Lighthouse on the builder page\n\n### With Redis\n\n## v1.10.0\n' > "$bench_root/docs/BENCHMARK.md"
+out="$(CBUILD_GATES_ROOT="$bench_root" CBUILD_GATES_ONLY=52 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 52 refused a whole section:"; echo "$out"; status=1
+fi
+count=$((count + 5))
+rm -rf "$bench_root"
+
 if [ "$status" -eq 0 ]; then echo "Gates self-test: ${count} snippets, each rejected by its gate (and the clean one passed)."; fi
 exit "$status"

@@ -9,6 +9,13 @@ plugin_version() {
 	sed -nE "s/^define\( 'CBUILD_VERSION', '([^']+)' \);$/\1/p" "${1:-creative-skateboard-builder.php}" 2> /dev/null | sed -n 1p
 }
 
+# The version the plugin header's ` * Version:` line gives, which WordPress and the update read (the 1.11.0 audit's G-6,
+# D-3602): release.yml, the zip's build and the SBOM's self-test each read it by a grep of their own.
+#   plugin_header_version [<main file>]   (default: creative-skateboard-builder.php)
+plugin_header_version() {
+	sed -nE 's/^ \* Version:[[:space:]]+([^[:space:]]+)[[:space:]]*$/\1/p' "${1:-creative-skateboard-builder.php}" 2> /dev/null | sed -n 1p
+}
+
 # The version where it is a release's, x.y.z, else nothing: what the gates that look for a release's sections read.
 #   plugin_release [<main file>]
 plugin_release() {

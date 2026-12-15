@@ -62,6 +62,12 @@
 #      "Fixed wait:" (the 1.11.0 release audit's SR-3, D-3589).
 #  48. A test reaching a member of the plugin's that is not public by reflection or Closure::bind(), but a reach
 #      tools/reflection-allowed.txt lists with its decision (the 1.11.0 release audit's T-1, D-3588).
+#  50. A claim SECURITY.md's walk makes of a release's diff (no `$wpdb`, no logger call, the files it touches or adds)
+#      that the diff since the base it names shows false (the 1.11.0 audit's S-1, D-3600).
+#  51. A file under src/ that writes to the log with no Log row of PRIVACY.md naming its class, or the graphics' Export
+#      not saying where its archive stops (the 1.11.0 audit's S-2, D-3601).
+#  52. A release's BENCHMARK.md section, from 1.11.0 on, without its builder's files, its Lighthouse medians or its run
+#      with Redis (the 1.11.0 audit's P-1, D-3606).
 # Gate 1 also covers the database's clock in a statement (1c), and gate 8 each shipped translation (8b); SQL built from
 # strings is PHPCS's (D-1561). Numbers 25 and 26 are not used. Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
@@ -102,7 +108,7 @@ scanned() {
 		return 1
 	fi
 }
-if [ "$gates_only" = docs ]; then gates_only='21 31 36 40 43 44'; fi
+if [ "$gates_only" = docs ]; then gates_only='21 31 36 40 43 44 50 51 52'; fi
 gate() {
 	[ -n "$gates_only" ] || return 0
 	case " $gates_only " in *" $1 "*) return 0 ;; esac
@@ -975,6 +981,62 @@ if gate 48; then
 		if [ -n "$hits" ]; then
 			echo "Gate 48: a test reaching a member of the plugin's that is not public; ask through its public path, or list the reach in tools/reflection-allowed.txt with its decision:"; echo "$hits"; status=1
 		fi
+	fi
+fi
+
+# --- Lane T's gates (50 to 52), the 1.11.0 audit ---
+
+# 50. SECURITY.md's walk says true things of the diff (the 1.11.0 audit's S-1, D-3600). 1.9.0's, 1.10.0's and
+# 1.11.0's walks each said something of the release's diff that `git diff` showed false: 1.11.0's that `src/Repository`
+# changed in one file, with no `$wpdb` and no logger call added, when the fix lanes had added both. Each walk line that
+# names "the diff since v<base>" is held to that diff, from the tag v<base> to the release's tag or HEAD before it:
+# "adds no `a` or `b`", "adds no logger call", "touches `A` only in `C`", "changes nothing in `A`", and "Each of the
+# <n> files added to `src/` outside the domain" (tools/gate-walk-claims.php). It needs the tags: a clone without them
+# is a check that did not run, and fails. CBUILD_WALK_DIFF gives the self-test's tree, which is no repository, its diff.
+if gate 50 && [ -f docs/SECURITY.md ]; then
+	if [ -n "${CBUILD_WALK_DIFF:-}" ] || git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+		scanned 50 php "$tools/gate-walk-claims.php" docs/SECURITY.md || true
+		if [ -n "$hits" ]; then
+			echo "Gate 50: SECURITY.md's walk says of a release's diff what the diff shows false; write what it does:"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
+# 51. PRIVACY.md lists every line the plugin logs (the 1.11.0 audit's S-2, D-3601; CLAUDE.md: everything stored in
+# PRIVACY.md). 1.11.0's export warning and 1.9.0's chart editor's line had no Log row, and the Export never said its
+# archive stops at 1,000 orders. Each file under src/ that calls the logger is named, by its class, in a Log row, and
+# the Export says the archive's cap, PAGE times PAGES of Service\BilledGraphics (tools/gate-log-rows.php).
+if gate 51 && [ -f docs/PRIVACY.md ] && [ -d src ]; then
+	logs_from=()
+	while IFS= read -r file; do logs_from+=( "$file" ); done < <(find src -name '*.php' | sort)
+	scanned 51 php "$tools/gate-log-rows.php" docs/PRIVACY.md ${logs_from[@]+"${logs_from[@]}"} || true
+	if [ -n "$hits" ]; then
+		echo "Gate 51: a log line PRIVACY.md does not list, or an export that does not say where it stops; write its Log row:"; echo "$hits"; status=1
+	fi
+fi
+
+# 52. A release's measures are whole (the 1.11.0 audit's P-1, D-3606). Gate 43 asks for a `## v<release>` section, and
+# 1.11.0's held a table of the server's budgets alone: no builder's files from `npm run budget`, no Lighthouse medians
+# and no run with Redis, whose last was 1.7.0's. From 1.11.0 on, each minor or major release CHANGELOG.md has, and the
+# version the main file defines, has under its section `### The builder's files`, `### Lighthouse on the builder page`
+# and `### With Redis`. The earlier sections are kept as they were written.
+if gate 52 && [ -f docs/BENCHMARK.md ]; then
+	releases="$(plugin_release "$main")"
+	if [ -f CHANGELOG.md ]; then
+		releases+=$'\n'"$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.0)\].*/\1/p' CHANGELOG.md)"
+	fi
+	hits=""
+	while IFS= read -r release; do
+		[ -n "$release" ] || continue
+		if [ "$(printf '%s\n%s\n' 1.11.0 "$release" | sort -V | sed -n 1p)" != 1.11.0 ]; then continue; fi
+		section="$(awk -v head="## v${release}" '$0 == head { on = 1; next } on && /^## / { exit } on' docs/BENCHMARK.md)"
+		[ -n "$section" ] || continue
+		for part in "The builder's files" "Lighthouse on the builder page" "With Redis"; do
+			grep -qxF -- "### ${part}" <<<"$section" || hits+="docs/BENCHMARK.md: v${release} has no \"### ${part}\""$'\n'
+		done
+	done < <(sort -u <<<"$releases")
+	if [ -n "$hits" ]; then
+		echo "Gate 52: a release's measures without its builder's files, its Lighthouse medians or its run with Redis; measure and write them:"; printf '%s' "$hits"; status=1
 	fi
 fi
 

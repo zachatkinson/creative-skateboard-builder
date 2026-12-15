@@ -3,6 +3,7 @@ import path from 'node:path';
 import { request } from '@playwright/test';
 import type { FullConfig } from '@playwright/test';
 import { locked } from './cli';
+import { markLogStart } from './log-leaks';
 import { SESSION } from './login';
 import { SITE } from './site';
 
@@ -22,6 +23,8 @@ export default async function globalSetup( config: FullConfig ) {
 		// Under the tests' lock on wp-env (D-422), as another run of the tests in this checkout may be calling it.
 		locked( 'bash tools/e2e-site.sh' );
 	}
+	// When the run began, so teardown reads the plugin's log lines of this run alone (S-3, D-3607).
+	markLogStart();
 
 	const baseURL = config.projects[ 0 ]?.use.baseURL || SITE;
 	const api = await request.newContext( {

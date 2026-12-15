@@ -91,12 +91,13 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		// Measured at 14 since D-3228; held at 16 (D-3461).
 		'warm'  => 16,
 		// The first request after a part moves reads the kept looks and cards and keeps the part's again (D-289).
-		'moved' => 44,
+		// Measured at 38 since D-3228, as cold; held at 40, its measure and two (Zach, 14 Dec; D-3609).
+		'moved' => 40,
 	);
 
 	/**
-	 * The queries the review with every slot picked may ask beyond a step's: measured at 21 warm against a step's 20,
-	 * and 44 cold as a step's (D-434). Its swaps ask none of their own: each part carries its rank.
+	 * The queries the review with every slot picked may ask beyond a step's: measured at 15 warm against a step's 14,
+	 * and 38 cold as a step's (D-434, D-3228). Its swaps ask none of their own: each part carries its rank.
 	 */
 	private const REVIEW_QUERIES = 1;
 
@@ -105,12 +106,14 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	 * read three kept readings together, one query, and their attachments; a pack of four listed wheels reads their
 	 * posts, meta and terms and their kept faces, a query each, and the wheels' photos; a split pack photo reads its
 	 * attachment and its kept split. Warm, each is held to the base kit's cap. From 1.9.0 the pack's listed wheels are
-	 * checked as wheels of the kit on read, about one query more cold: 49 (Zach, D-2077; D-2193).
+	 * checked as wheels of the kit on read, about one query more cold: 49 (Zach, D-2077; D-2193). From 1.11.0 a build's
+	 * state reads its slots' kept parts in one query (D-3228): measured at 41, 43 and 40 cold in CI on 14 Dec, each held
+	 * to its measure and two (Zach, 14 Dec; D-3609).
 	 */
 	private const SCENE_QUERIES = array(
-		'colours' => 47,
-		'packs'   => 49,
-		'split'   => 46,
+		'colours' => 43,
+		'packs'   => 45,
+		'split'   => 42,
 	);
 
 	/**
@@ -126,18 +129,20 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	private const PLACED = array( 'placed', 'placed_later' );
 
 	/**
-	 * The queries of the shapes with a graphic placed, cold and warm, each its measured count on lane 2, 8 Dec (D-2302).
+	 * The queries of the shapes with a graphic placed, cold and warm, each measured in CI on 14 Dec, once a build's state
+	 * read its slots' kept parts in one query (D-3228), and held to its measure and two (Zach, 14 Dec; D-3609). They were
+	 * their lane 2 counts of 8 Dec (D-2302).
 	 */
 	private const PLACED_QUERIES = array(
-		// The deck step, two more cold than the base kit's 44; warm, 15, as the kit that offers one with none placed.
+		// The deck step, 40 cold, two more than the base kit's 38; warm, 9, as the kit that offers one with none placed.
 		'placed'       => array(
-			'cold' => 46,
-			'warm' => 15,
+			'cold' => 42,
+			'warm' => 11,
 		),
-		// The trucks step after it, the graphic in the picture's layer: three more cold; warm, the base kit's 20.
+		// The trucks step after it, the graphic in the picture's layer: 41 cold, three more; warm, the base kit's 14.
 		'placed_later' => array(
-			'cold' => 47,
-			'warm' => 20,
+			'cold' => 43,
+			'warm' => 16,
 		),
 	);
 

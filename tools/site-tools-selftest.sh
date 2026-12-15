@@ -718,6 +718,17 @@ check "and a schema constant typed string (D-3474)" "[ \"\$(pv_schema \"public c
 check "and one untyped, as 1.10.0 wrote it (D-3474)" "[ \"\$(pv_schema \"public const VERSION = '12';\")\" = 12 ]"
 check "and no other constant (D-3474)" "[ -z \"\$(pv_schema \"public const string NOT_VERSION = '9';\")\" ]"
 
+# G-6 (the 1.11.0 audit, D-3602): the header's Version was read by three greps of their own, release.yml's, the zip's
+# build and the SBOM's self-test, beside plugin-version.sh. plugin_header_version reads the header's line alone, not a
+# constant or a docblock's other line; and no tool or workflow reads the header past it.
+pv_header() { printf '%s' "$1" > "$pv/main.php" && ( . tools/plugin-version.sh && plugin_header_version "$pv/main.php" ); }
+check "plugin-version.sh reads the header's version (G-6, D-3602)" "[ \"\$(pv_header \$'<?php\\n/**\\n * Plugin Name: X\\n * Version:           1.2.3\\n */\\ndefine( \\'CBUILD_VERSION\\', \\'9.9.9\\' );\\n')\" = 1.2.3 ]"
+check "and nothing where the header has no Version line (G-6)" "[ -z \"\$(pv_header \$'<?php\\n/**\\n * Requires PHP: 8.5\\n * @since Version: 1.0.0\\n */\\n')\" ]"
+check "and this tree's header is its release (G-6)" "( . tools/plugin-version.sh && [ \"\$(plugin_header_version)\" = \"\$(plugin_release)\" ] )"
+# shellcheck disable=SC2034 # read by check's eval.
+header_readers="$(git grep -nE "Version:' " -- tools .github ':!tools/plugin-version.sh' ':!tools/site-tools-selftest.sh' || true)"
+check "and no tool or workflow reads the header by a grep of its own (G-6)" '[ -z "$header_readers" ] || { echo "$header_readers"; false; }'
+
 if [ "$fail" -ne 0 ]; then
 	echo "site-tools selftest: FAILED"
 	exit 1

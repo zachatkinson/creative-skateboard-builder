@@ -7,7 +7,7 @@
  * upgrade.sh runs. `placed` places a build through the old release's own cart, from 0.5.0 (S14-8).
  * `bolts` gives a 3D kit's hardware a photo of brass bolts and asks for its state, from 1.8.0, and `bolts-read` asks
  * again after the update (#259); `wheel` and `wheel-read` do the same with a 3D kit's wheels and a pale wheel's photo,
- * from 1.5.0 (#266); `graphic` and `graphic-read` a graphic 1.9.0 recorded, from 1.9.0 (D-2700). `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
+ * from 1.5.0 (#266); `graphic` and `graphic-read` a graphic 1.9.0 recorded, from 1.9.0 (D-2700); `graphic-kept` and `graphic-kept-read` a graphic placed, saved and ordered, and `least-dpi` and `least-dpi-read` 1.11.0's floor under the old release, from 1.10.0 (SR-2, D-3608). `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -400,6 +400,100 @@ if ( 'graphic' === ( $cbuild_args[0] ?? '' ) || 'graphic-read' === ( $cbuild_arg
 	$container->get( CreativeBranding\SkateboardBuilder\Service\GraphicPurge::class )->run( 0 );
 	$said[] = null === $store->find( $token ) && ! is_file( $folder . $name ) ? 'expired' : 'not expired';
 	echo 'graphic-read:' . implode( ', ', $said ) . "\n";
+	return;
+}
+
+// From 1.10.0, a graphic placed, saved and ordered on the old release (the 1.11.0 spec review's SR-2, D-3608; the plan's
+// "npm run upgrade with a placed, saved and ordered graphic", reviews/M21.md): `graphic-kept` records a graphic, keeps
+// it on a saved build of the administrator's, through the old release's own store, and on a deck's order line, through
+// its own `GraphicLine`, each at one placement. It prints `graphic-kept:<token> <uuid> <order> <placement>`, or
+// `graphic-kept:none` before 1.10.0. `graphic-kept-read` reads both back with this release, by its own readers, and
+// says whether each placement is the one written; then deletes the order and the build.
+if ( 'graphic-kept' === ( $cbuild_args[0] ?? '' ) || 'graphic-kept-read' === ( $cbuild_args[0] ?? '' ) ) {
+	$container = CreativeBranding\SkateboardBuilder\Plugin::container();
+	$builds    = $container->get( CreativeBranding\SkateboardBuilder\Port\SavedBuildStore::class );
+	$admin     = (int) ( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ?? 1 );
+	if ( 'graphic-kept-read' === $cbuild_args[0] ) {
+		[ , $token, $uuid, $order_id, $at ] = array_pad( $cbuild_args, 5, '' );
+		$said  = array();
+		$build = $builds->find( $admin, $uuid );
+		$said[] = null !== $build && null !== $build->art && $token === $build->art->token && $at === $build->art->at ? 'saved kept' : 'saved moved';
+		$order = wc_get_order( (int) $order_id );
+		$line  = null;
+		foreach ( $order instanceof WC_Order ? $order->get_items() : array() as $item ) {
+			$line = $line ?? CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine::read( $item->get_meta( CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::LINE, true ) );
+		}
+		$said[] = null !== $line && $token === $line->token && $at === $line->placement->written() ? 'ordered kept' : 'ordered moved';
+		if ( $order instanceof WC_Order ) {
+			$order->delete( true );
+		}
+		$builds->delete( $admin, $uuid );
+		echo 'graphic-kept-read:' . implode( ', ', $said ) . "\n";
+		return;
+	}
+	if ( ! class_exists( CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine::class ) || ! class_exists( CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt::class ) ) {
+		echo "graphic-kept:none\n";
+		return;
+	}
+	$kits   = $container->get( CreativeBranding\SkateboardBuilder\Port\Kits::class );
+	$picked = null;
+	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
+		foreach ( $kits->kit( (int) $id )?->presets ?? array() as $preset ) {
+			if ( wc_get_product( (int) ( $preset->picks['deck'] ?? 0 ) ) instanceof WC_Product ) {
+				$picked = array( (int) $id, $preset->picks );
+				break 2;
+			}
+		}
+	}
+	if ( null === $picked ) {
+		echo "graphic-kept:no kit with a deck\n";
+		return;
+	}
+	[ $kit, $picks ] = $picked;
+	$deck  = (int) $picks['deck'];
+	$plain = dirname( __DIR__, 2 ) . '/tests/Fixtures/graphics/plain.png';
+	$token = bin2hex( random_bytes( 16 ) );
+	$graphic = new CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic( $token, 'user:' . $admin, CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType::Png, 40, 30, (int) filesize( $plain ), new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ), 0 );
+	copy( $plain, (string) $container->get( CreativeBranding\SkateboardBuilder\Port\GraphicFiles::class )->path( $graphic->fileName() ) );
+	$container->get( CreativeBranding\SkateboardBuilder\Port\GraphicStore::class )->add( $graphic );
+	// Off the deck's middle and turned, so a placement read back as any other is seen: the deck 8.5 by 32 in.
+	$placement = new CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement( 1500, -2500, 215900, 90 );
+	$at        = $placement->written();
+	$now       = new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) );
+	$uuid      = wp_generate_uuid4();
+	$saved     = $builds->put( new CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild( $uuid, $admin, $kit, array_map( 'intval', $picks ), false, 'Upgrade check', $now, $now, null, new CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt( $token, $at ) ) );
+	$order     = wc_create_order( array( 'customer_id' => $admin ) );
+	$item      = $order->get_item( $order->add_product( wc_get_product( $deck ), 1 ) );
+	$item->add_meta_data( CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::LINE, ( new CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine( $token, $kit, $deck, $placement, 300, 215900, 812800 ) )->toArray(), true );
+	$item->save();
+	$order->calculate_totals();
+	$order->save();
+	echo $saved ? 'graphic-kept:' . $token . ' ' . $uuid . ' ' . $order->get_id() . ' ' . $at . "\n" : "graphic-kept:the build was not saved\n";
+	return;
+}
+
+// From 1.10.0, a rollback (SR-2, D-3608): the old release, running, finds 1.11.0's floor in `cbuild_settings`, as a shop
+// that went back to it after saving the floor would. `least-dpi` writes it beside the old release's print settings and
+// asks the old release's own reader: it prints `least-dpi:kept` where every setting the old release knows reads as it
+// did before, or what changed, or `least-dpi:none` before 1.10.0. `least-dpi-read` asks this release for the floor.
+if ( 'least-dpi' === ( $cbuild_args[0] ?? '' ) || 'least-dpi-read' === ( $cbuild_args[0] ?? '' ) ) {
+	$terms = CreativeBranding\SkateboardBuilder\Port\PrintTerms::class;
+	if ( ! interface_exists( $terms ) ) {
+		echo "least-dpi:none\n";
+		return;
+	}
+	$read = static fn(): array => CreativeBranding\SkateboardBuilder\Plugin::container()->get( $terms )->settings()->values;
+	if ( 'least-dpi-read' === $cbuild_args[0] ) {
+		echo 'least-dpi-read:' . (string) ( $read()['graphic_least_dpi'] ?? 'none' ) . "\n";
+		return;
+	}
+	$before   = $read();
+	$settings = (array) get_option( 'cbuild_settings', array() );
+	update_option( 'cbuild_settings', array_merge( $settings, array( 'graphic_least_dpi' => 150 ) ) );
+	wp_cache_flush();
+	$after = $read();
+	unset( $after['graphic_least_dpi'] );
+	echo $before === $after ? "least-dpi:kept\n" : 'least-dpi:' . wp_json_encode( array( $before, $after ) ) . "\n";
 	return;
 }
 
