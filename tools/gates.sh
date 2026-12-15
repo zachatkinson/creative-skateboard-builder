@@ -58,6 +58,8 @@
 #  45. In tests/e2e, a test's own option named under the plugin's prefix, but a name tools/e2e-options-allowed.txt
 #      lists with its decision (ALL-M-8, D-2864).
 #  46. A test file under tests/ over 2,000 lines, the fixtures and snapshots left out (D-3467).
+#  50. A claim SECURITY.md's walk makes of a release's diff (no `$wpdb`, no logger call, the files it touches or adds)
+#      that the diff since the base it names shows false (the 1.11.0 audit's S-1, D-3600).
 # Gate 1 also covers the database's clock in a statement (1c), and gate 8 each shipped translation (8b); SQL built from
 # strings is PHPCS's (D-1561). Numbers 25 and 26 are not used. Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
@@ -98,7 +100,7 @@ scanned() {
 		return 1
 	fi
 }
-if [ "$gates_only" = docs ]; then gates_only='21 31 36 40 43 44'; fi
+if [ "$gates_only" = docs ]; then gates_only='21 31 36 40 43 44 50'; fi
 gate() {
 	[ -n "$gates_only" ] || return 0
 	case " $gates_only " in *" $1 "*) return 0 ;; esac
@@ -938,6 +940,24 @@ if gate 46; then
 		scanned 46 php "$tools/gate-size-tests.php" tests || true
 		if [ -n "$hits" ]; then
 			echo "Gate 46: a test file over 2,000 lines; split it by what it tests, one job a file:"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
+# --- Lane T's gates (50 to 53), the 1.11.0 audit ---
+
+# 50. SECURITY.md's walk says true things of the diff (the 1.11.0 audit's S-1, D-3600). 1.9.0's, 1.10.0's and
+# 1.11.0's walks each said something of the release's diff that `git diff` showed false: 1.11.0's that `src/Repository`
+# changed in one file, with no `$wpdb` and no logger call added, when the fix lanes had added both. Each walk line that
+# names "the diff since v<base>" is held to that diff, from the tag v<base> to the release's tag or HEAD before it:
+# "adds no `a` or `b`", "adds no logger call", "touches `A` only in `C`", "changes nothing in `A`", and "Each of the
+# <n> files added to `src/` outside the domain" (tools/gate-walk-claims.php). It needs the tags: a clone without them
+# is a check that did not run, and fails. CBUILD_WALK_DIFF gives the self-test's tree, which is no repository, its diff.
+if gate 50 && [ -f docs/SECURITY.md ]; then
+	if [ -n "${CBUILD_WALK_DIFF:-}" ] || git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+		scanned 50 php "$tools/gate-walk-claims.php" docs/SECURITY.md || true
+		if [ -n "$hits" ]; then
+			echo "Gate 50: SECURITY.md's walk says of a release's diff what the diff shows false; write what it does:"; echo "$hits"; status=1
 		fi
 	fi
 fi

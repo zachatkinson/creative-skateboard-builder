@@ -1257,6 +1257,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3529 · The tickets' note is held to the line break its WordPress writes · 2026-12-14](#d-3529--the-tickets-note-is-held-to-the-line-break-its-wordpress-writes--2026-12-14)
 - [D-3530 · The helper's own test releases each answer itself, not by the clock · 2026-12-14](#d-3530--the-helpers-own-test-releases-each-answer-itself-not-by-the-clock--2026-12-14)
 - [D-3531 · The tests' copies are shared helpers, and the three kept say why · 2026-12-14](#d-3531--the-tests-copies-are-shared-helpers-and-the-three-kept-say-why--2026-12-14)
+- [D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14](#d-3600--securitymds-walk-is-held-to-each-releases-diff-by-gate-50--2026-12-14)
 
 ### Releases and the repository
 
@@ -29150,5 +29151,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 - `tests/Support/LayerFiles.php` beside `tools/upgrade/seed.php`: kept as D-3368 says; the seed runs through `wp eval-file` on a site of an earlier release, where the tests' support is not loaded.
 
 **Tests.** No test changed what it asserts. Each group was run green before its commit: the integration classes it touched on lane 1, the benchmark, the unit suite (5,455 tests), the touched self-tests, Vitest, and the touched browser specs on chromium-desktop, chromium-phone and fr-ca.
+
+**Status:** Accepted.
+
+### D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14
+
+**Context.** The 1.11.0 release audit's S-1 (= A-2), a should-fix by precedent: 1.9.0's and 1.10.0's walks were too (DOCS-2, DOCS-3, SEC-3). `docs/SECURITY.md`'s v1.11.0 walk was written before the fix lanes landed. A03 said the diff since v1.10.0 touched `src/Repository` and `src/Install` only in `InlineRule.php` and added no `$wpdb`; it changes thirteen files there and adds `Repository\OptionLock` with three statements (D-3420). A09 said no logger call was added; `Service\BilledGraphics` adds one (D-3339). A05 said 23 files were added to `src/` outside the domain; the diff adds 59. A01 left out `Support\StaffSeesOrder` (D-3414) and `SameOrigin`'s scheme (D-3411). Gate 40 counts a walk's lines, and nothing read what they say against the diff.
+
+**Decision.** The four lines say what the diff does. Gate 50 (`tools/gate-walk-claims.php`) holds each walk line that names "the diff since `v<base>`" to that diff, from the tag `v<base>` to the release's tag, or HEAD before it: "adds no `a` or `b`" (no added line under `src/` holds them), "adds no logger call" (no added `->log(` or `->hourly(`), "touches `A` and `B` only in `C`", "changes nothing in `A`", and "Each of the `<n>` files added to `src/` outside the domain". A sentence it cannot read is left alone; a claim it reads is checked, in every release's walk, and every earlier one holds. It is one of the documents' gates, so the Docs workflow runs it too, and that job now fetches the tags; a clone without the base's tag is a check that did not run, and fails. The walk's other claims, of tests and decisions, stay the release audit's to read.
+
+**Tests.** `tools/gates-selftest.sh` builds a repository tagged v1.0.0 and a commit adding a repository with `$wpdb` and a log call: five false claims are each refused by name, a true walk passes, and a base that is no tag fails as unchecked. Red before, on today's walk: "docs/SECURITY.md:137: v1.11.0 says the diff adds no `$wpdb`, and it adds one in src/Repository/OptionLock.php", with the 12 other files, "docs/SECURITY.md:187: v1.11.0 says 23 files were added to src/ outside the domain, and the diff adds 59" and ":287: … adds no logger call, and it adds one in src/Service/BilledGraphics.php". Break: the logger claim's check turned off, and the self-test said "gate 50 did not refuse a walk claim the diff shows false (adds no logger call, …)". It does not read a claim written in other words, nor check that a walk names every change.
 
 **Status:** Accepted.
