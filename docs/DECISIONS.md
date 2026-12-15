@@ -470,6 +470,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08](#d-2391--the-editors-plain-form-checks-the-deck-before-it-keeps-an-upload--2026-12-08)
 - [D-2392 · A part's attribute names go through `woocommerce_attribute_label` · 2026-12-08](#d-2392--a-parts-attribute-names-go-through-woocommerce_attribute_label--2026-12-08)
 - [D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08](#d-2397--the-builders-template-declares-what-it-reads-and-the-findings-shape-names-short--2026-12-08)
+- [D-3542 · The camera steps' names are one list, and their types are read from it · 2026-12-14](#d-3542--the-camera-steps-names-are-one-list-and-their-types-are-read-from-it--2026-12-14)
 
 ### Accessibility
 
@@ -29172,5 +29173,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `scrollReady()` takes the listener off once the page holds no builder without `data-ready`, which the ready callback sets before it calls it. The listener is added by `listenEarly()`, run as the module loads as before; adding the same listener again is kept once by the browser, so a call is harmless. `tests/js/scroll.test.ts` calls it before each test, as each starts from a page whose builders are not ready while the module stays loaded, and once in the case that unmarks a builder after every one was ready, which now listens again as a page not ready would. No assertion changed.
 
 **Tests.** Red on the code before the fix: `early-scroll-listener.test.ts`, "comes off the document once the last builder is ready", expected `[ [ 'scroll', scrollEarly, true ] ]`, received `[]` (early-scroll-listener.test.ts:67). The second case holds the listener on while another builder is not ready. They do not cover a builder added to the page after every other was ready, which the plugin never does: each is rendered by the server.
+
+**Status:** Accepted.
+
+### D-3542 · The camera steps' names are one list, and their types are read from it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-12, raised to should-fix by D-1085: `assets/src/builder/picture.ts` wrote the camera's eight steps as the `Nudge` union and again as the `NUDGES` list, and `three/steps.ts` wrote the four pan steps a third time as `Pan`. A step added to one and not the others would have been refused by `nudgeOf()` or missing from the 3D view's keys with no error.
+
+**Decision.** `NUDGES` is the one list, `as const`; `Nudge` is `(typeof NUDGES)[number]` and `Pan` is `Extract< Nudge, \`pan-${ string }\` >`.`Step` drops its `| Pan`, which`Nudge` holds already. Where a step is used as a value, as `three/input.ts`'s keys and`steps()`'s record do, the name stays: TypeScript holds each to the list's type.
+
+**Tests.** `tests/js/nudge-names.test.ts` reads both modules: each name is written once in picture.ts, and no type in either lists a step's name. Red on the code before the fix: "'left' in picture.ts: expected 2 to be 1" (nudge-names.test.ts:27). The deliberate break, `Pan` written out again, fails at its second assertion. It reads the source, so it does not cover a copy written in a third module; jscpd's duplication check is the net there.
 
 **Status:** Accepted.
