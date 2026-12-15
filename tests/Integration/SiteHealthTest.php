@@ -285,13 +285,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$result   = $pictures();
 		self::assertSame( array( 'good', 'cbuild_pictures', 'The skateboard builder can compose pictures' ), array( $result['status'], $result['test'], $result['label'] ), 'wp-env has GD and Imagick' );
 
-		$with = fn ( WpPictureFiles $files ): SiteHealth => new SiteHealth(
-			fn (): Health => $this->service( Health::class ),
-			fn (): ShopSettings => $this->service( ShopSettings::class ),
-			fn (): MigrationStore => $this->service( MigrationStore::class ),
-			fn (): CatalogueCheck => $this->service( CatalogueCheck::class ),
-			fn (): ComposedPictures => ( new ComposedPictures( $this->service( Kits::class ), $this->service( BuildState::class ), $this->service( LayerArtwork::class ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ) )
-		);
+		$with = fn ( WpPictureFiles $files ): SiteHealth => $this->siteHealth( fn (): ComposedPictures => ( new ComposedPictures( $this->service( Kits::class ), $this->service( BuildState::class ), $this->service( LayerArtwork::class ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ) ) );
 		$none = $with( new WpPictureFiles( array() ) )->pictures();
 		self::assertSame( array( 'recommended', 'The skateboard builder cannot compose pictures on this server' ), array( $none['status'], $none['label'] ) );
 		self::assertStringContainsString( 'neither GD nor Imagick', $none['description'] );
@@ -347,13 +341,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 			}
 		};
 		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ), new FakeMoney(), new ShopFit() ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ), $files );
-		$health              = new SiteHealth(
-			fn (): Health => $this->service( Health::class ),
-			fn (): ShopSettings => $this->service( ShopSettings::class ),
-			fn (): MigrationStore => $this->service( MigrationStore::class ),
-			fn (): CatalogueCheck => $this->service( CatalogueCheck::class ),
-			fn (): ComposedPictures => $pictures
-		);
+		$health              = $this->siteHealth( fn (): ComposedPictures => $pictures );
 		$street              = array(
 			'deck'     => 101,
 			'trucks'   => 139,
@@ -389,14 +377,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$layers->layered = array( 101, 102 );
 		$renditions      = new PartRenditions( $kits, $index, $layers, $made );
 		$renditions->make( 101 );
-		$health = new SiteHealth(
-			fn (): Health => $this->service( Health::class ),
-			fn (): ShopSettings => $this->service( ShopSettings::class ),
-			fn (): MigrationStore => $this->service( MigrationStore::class ),
-			fn (): CatalogueCheck => $this->service( CatalogueCheck::class ),
-			fn (): ComposedPictures => $this->service( ComposedPictures::class ),
-			fn (): PartRenditions => $renditions
-		);
+		$health = $this->siteHealth( null, null, fn (): PartRenditions => $renditions );
 		// Cowork's recheck of 0.7.0, N1 (D-214): each wording only in its own case. Copies not made yet, with nothing
 		// failed: the logs hold no reason, so they are not named.
 		delete_transient( Options::RENDITIONS_FAILED );
@@ -485,13 +466,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$check->run();
 		self::assertNotSame( array(), $looks->asked, 'the check\'s own screen does' );
 		$looks->asked = array();
-		$health       = new SiteHealth(
-			fn (): Health => $this->service( Health::class ),
-			fn (): ShopSettings => $this->service( ShopSettings::class ),
-			fn (): MigrationStore => $this->service( MigrationStore::class ),
-			fn (): CatalogueCheck => $check,
-			fn (): ComposedPictures => $this->service( ComposedPictures::class )
-		);
+		$health       = $this->siteHealth( null, fn (): CatalogueCheck => $check );
 		self::assertSame( 'recommended', $health->catalogue()['status'] );
 		self::assertSame( array(), $looks->asked );
 	}
@@ -772,5 +747,23 @@ final class SiteHealthTest extends IntegrationTestCase {
 		} finally {
 			NetworkFile::remove();
 		}
+	}
+
+	/**
+	 * Site Health's hooks as the plugin builds them, with a stand-in for the pictures, the check or the renditions.
+	 *
+	 * @param \Closure|null $pictures   What gives the composed pictures, or null for the plugin's.
+	 * @param \Closure|null $check      What gives the catalogue check, or null for the plugin's.
+	 * @param \Closure|null $renditions What gives the renditions, or null for none.
+	 */
+	private function siteHealth( ?\Closure $pictures = null, ?\Closure $check = null, ?\Closure $renditions = null ): SiteHealth {
+		return new SiteHealth(
+			fn (): Health => $this->service( Health::class ),
+			fn (): ShopSettings => $this->service( ShopSettings::class ),
+			fn (): MigrationStore => $this->service( MigrationStore::class ),
+			$check ?? fn (): CatalogueCheck => $this->service( CatalogueCheck::class ),
+			$pictures ?? fn (): ComposedPictures => $this->service( ComposedPictures::class ),
+			$renditions
+		);
 	}
 }

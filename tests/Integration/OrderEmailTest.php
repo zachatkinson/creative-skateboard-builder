@@ -253,10 +253,7 @@ final class OrderEmailTest extends CartTestCase {
 
 	public function test_the_order_page_lists_parts_under_their_kit_with_the_builds_picture(): void {
 		$order = $this->order( true );
-		$deck  = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
-		$deck->save();
-		$this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
+		$this->drawPicture();
 		ob_start();
 		woocommerce_order_details_table( $order->get_id() );
 		$html = (string) ob_get_clean();
@@ -337,11 +334,8 @@ final class OrderEmailTest extends CartTestCase {
 	 * chooses there; the plugin's words and the slots' labels follow it, the part names are as sold.
 	 */
 	public function test_an_email_written_in_french_names_the_build_in_french_in_every_form(): void {
-		$order  = $this->order( true );
-		$deck   = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
-		$deck->save();
-		$this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
+		$order = $this->order( true );
+		$this->drawPicture();
 		$french = array(
 			'The build: %s.'      => 'La planche : %s.',
 			'The build, as drawn' => 'Le montage, tel que dessiné',
@@ -372,5 +366,15 @@ final class OrderEmailTest extends CartTestCase {
 			self::assertStringContainsString( 'alt="Le montage, tel que dessiné"', $page, 'layout ' . $improved );
 			self::assertStringNotContainsString( 'Deck : Deck', $page, 'the line, layout ' . $improved );
 		}
+	}
+
+	/**
+	 * Give the deck a layer image and draw the build's picture, as the job does once an order is placed.
+	 */
+	private function drawPicture(): void {
+		$deck = wc_get_product( $this->parts['deck'] );
+		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
+		$deck->save();
+		$this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
 	}
 }

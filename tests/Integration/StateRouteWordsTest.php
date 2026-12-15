@@ -62,15 +62,8 @@ final class StateRouteWordsTest extends StateRouteCase {
 	}
 
 	public function test_the_answer_is_in_the_language_asked_for_when_the_site_has_it_and_the_sites_own_otherwise(): void {
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-
 		$during = array();
-		$spy    = static function ( string $translation ) use ( &$during ): string {
-			$during[ determine_locale() ] = true;
-			return $translation;
-		};
+		$spy    = self::localeSpy( $during );
 		add_filter( 'gettext_creative-skateboard-builder', $spy );
 		$query = array(
 			'picks' => array( 'deck' => $this->parts['deck 8.5'] ),

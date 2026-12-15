@@ -153,9 +153,7 @@ final class MigrationTest extends IntegrationTestCase {
 		$parts = Tables::parts();
 		$this->withRealTables(
 			function () use ( $wpdb, $parts ): void {
-				delete_option( Options::DB_VERSION );
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$this->freshInstall();
 
 				// As 0.3.1 left the site.
 				$wpdb->query( 'DROP TABLE IF EXISTS ' . $parts ); // phpcs:ignore
@@ -193,9 +191,7 @@ final class MigrationTest extends IntegrationTestCase {
 		$parts = Tables::parts();
 		$this->withRealTables(
 			function () use ( $wpdb, $parts ): void {
-				delete_option( Options::DB_VERSION );
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$this->freshInstall();
 
 				// As 0.9.0 left the site, with one part's row kept.
 				$wpdb->query( 'ALTER TABLE ' . $parts . ' DROP COLUMN look, DROP COLUMN card' ); // phpcs:ignore
@@ -241,9 +237,7 @@ final class MigrationTest extends IntegrationTestCase {
 		$specs = Tables::specs();
 		$this->withRealTables(
 			function () use ( $wpdb, $specs ): void {
-				delete_option( Options::DB_VERSION );
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$this->freshInstall();
 				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'indexed_at' ), $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ), 'a new site never has them' ); // phpcs:ignore
 
 				// As 1.7.0 left the site: its table (v1.7.0's src/Install/Schema.php), each source with an empty default,
@@ -298,9 +292,7 @@ final class MigrationTest extends IntegrationTestCase {
 		$specs = Tables::specs();
 		$this->withRealTables(
 			function () use ( $wpdb, $specs ): void {
-				delete_option( Options::DB_VERSION );
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$this->freshInstall();
 				$wpdb->query( 'ALTER TABLE ' . $specs . " ADD COLUMN source varchar(16) NOT NULL DEFAULT '', ADD COLUMN source_ref varchar(191) NOT NULL DEFAULT ''" ); // phpcs:ignore
 				$states = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $states );
@@ -338,9 +330,7 @@ final class MigrationTest extends IntegrationTestCase {
 		$this->withRealTables(
 			function () use ( $wpdb, $parts ): void {
 				global $EZSQL_ERROR;
-				delete_option( Options::DB_VERSION );
-				delete_option( Options::MIGRATIONS );
-				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$this->freshInstall();
 				$wpdb->query( 'ALTER TABLE ' . $parts . ' DROP COLUMN look, DROP COLUMN card' ); // phpcs:ignore
 				$states = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $states );
@@ -819,5 +809,14 @@ final class MigrationTest extends IntegrationTestCase {
 		$now = $this->service( Clock::class )->now();
 		self::assertSame( 'UTC', $now->getTimezone()->getName() );
 		self::assertEqualsWithDelta( time(), $now->getTimestamp(), 2 );
+	}
+
+	/**
+	 * Install the schema from nothing, every migration run: a new site, before a test rewinds it to a release's.
+	 */
+	private function freshInstall(): void {
+		delete_option( Options::DB_VERSION );
+		delete_option( Options::MIGRATIONS );
+		self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
 	}
 }

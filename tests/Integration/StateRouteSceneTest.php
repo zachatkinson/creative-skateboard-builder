@@ -133,21 +133,7 @@ final class StateRouteSceneTest extends StateRouteCase {
 	// them, as when the pack was saved (M18.md:91). One drafted since gives no face, so its photo never reaches the
 	// answer: the list is passed over whole, as D-1954 passes over a source that gives some faces and not all.
 	public function test_a_packs_wheel_drafted_since_the_pack_was_saved_keeps_its_photo_out_of_the_answer(): void {
-		$whole     = $this->whole( null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
-		$this->kit = $whole['kit'];
-		$listed    = array();
-		foreach ( array( 'Red', 'Blue', 'Green', 'Gold' ) as $name ) {
-			$wheel   = $this->wheels( $name . ' single', '3' );
-			$product = wc_get_product( $wheel );
-			$product->set_image_id( LayerFiles::wheel() );
-			$product->save();
-			$listed[] = $wheel;
-		}
-		$pack = wc_get_product( $whole['picks']['wheels'] );
-		PackMeta::put( $pack, $listed, false );
-		$pack->save();
-		$review = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );
-		$photo  = (string) wp_get_attachment_image_url( (int) get_post_thumbnail_id( $listed[3] ), 'medium_large' );
+		[ $listed, $review, $photo ] = $this->packOfFour();
 		self::assertContains( $photo, array_column( $this->answer( $review )['view']['scene']['wheels']['faces'], 'url' ), 'published: its face is drawn' );
 
 		$drafted = wc_get_product( $listed[3] );
@@ -161,6 +147,24 @@ final class StateRouteSceneTest extends StateRouteCase {
 	// D-2010 left the read check at "published product"; D-2077 (Zach, 6 December) has it ask the kit too, at one more
 	// query cold: a listed wheel the kit's wheels slot no longer takes gives no face, as save and import refuse it.
 	public function test_a_packs_wheel_the_kits_wheels_slot_no_longer_takes_keeps_its_photo_out_of_the_answer(): void {
+		[ $listed, $review, $photo ] = $this->packOfFour();
+		self::assertContains( $photo, array_column( $this->answer( $review )['view']['scene']['wheels']['faces'], 'url' ), 'a wheel part of the kit: its face is drawn' );
+
+		// Moved to the deck's category: still published, no longer a wheel part of this kit.
+		wp_set_object_terms( $listed[3], array( $this->categories['deck'] ), 'product_cat' );
+		$this->service( SpecIndexer::class )->index( $listed[3] );
+		clean_post_cache( $listed[3] );
+		$answer = $this->answer( $review );
+		self::assertSame( array(), $answer['view']['scene']['wheels']['faces'], 'one wheel the kit no longer takes: no faces from the list' );
+		self::assertStringNotContainsString( $photo, (string) wp_json_encode( $answer, JSON_UNESCAPED_SLASHES ), 'its photo is nowhere in the answer' );
+	}
+
+	/**
+	 * A 3D kit whose picked wheels are a pack listing four single wheels, each with a face-on photo.
+	 *
+	 * @return array{list<int>, array<string, mixed>, string} The listed wheels, the review's query, and the fourth's photo.
+	 */
+	private function packOfFour(): array {
 		$whole     = $this->whole( null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
 		$this->kit = $whole['kit'];
 		$listed    = array();
@@ -176,14 +180,6 @@ final class StateRouteSceneTest extends StateRouteCase {
 		$pack->save();
 		$review = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );
 		$photo  = (string) wp_get_attachment_image_url( (int) get_post_thumbnail_id( $listed[3] ), 'medium_large' );
-		self::assertContains( $photo, array_column( $this->answer( $review )['view']['scene']['wheels']['faces'], 'url' ), 'a wheel part of the kit: its face is drawn' );
-
-		// Moved to the deck's category: still published, no longer a wheel part of this kit.
-		wp_set_object_terms( $listed[3], array( $this->categories['deck'] ), 'product_cat' );
-		$this->service( SpecIndexer::class )->index( $listed[3] );
-		clean_post_cache( $listed[3] );
-		$answer = $this->answer( $review );
-		self::assertSame( array(), $answer['view']['scene']['wheels']['faces'], 'one wheel the kit no longer takes: no faces from the list' );
-		self::assertStringNotContainsString( $photo, (string) wp_json_encode( $answer, JSON_UNESCAPED_SLASHES ), 'its photo is nowhere in the answer' );
+		return array( $listed, $review, $photo );
 	}
 }

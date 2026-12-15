@@ -133,8 +133,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->ordered( '0,0,101600,90' );
 		$this->approve();
 		$this->make_due_files();
-		$image = imagecreatefrompng( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
-		self::assertNotFalse( $image );
+		$image = $this->printed();
 		self::assertSame( array( 1275 + 150, 4800 + 150 ), array( imagesx( $image ), imagesy( $image ) ), 'half an inch on every side' );
 		// 4 in wide and 2 in high, turned a quarter: 300 across and 600 down round the middle (712, 2475).
 		self::assertSame( array( 255, 0, 0 ), self::rgb( $image, 712, 2475 + 280 ) );
@@ -270,8 +269,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->with_memory( 256 );
 		$this->approve();
 		$this->make_due_files();
-		$image = imagecreatefrompng( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
-		self::assertNotFalse( $image );
+		$image = $this->printed();
 		self::assertSame( array( 255, 0, 0 ), self::rgb( $image, 637 + 150, 2400 + 300 ), 'the graphic where it was placed' );
 		self::assertSame( array( 255, 255, 255 ), self::rgb( $image, 10, 10 ) );
 	}
@@ -674,5 +672,14 @@ final class PrintFileTest extends IntegrationTestCase {
 	private static function rgb( \GdImage $image, int $x, int $y ): array {
 		$colour = imagecolorsforindex( $image, (int) imagecolorat( $image, $x, $y ) );
 		return array( $colour['red'], $colour['green'], $colour['blue'] );
+	}
+
+	/**
+	 * The line's print file, read.
+	 */
+	private function printed(): \GdImage {
+		$image = imagecreatefrompng( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
+		self::assertNotFalse( $image );
+		return $image;
 	}
 }

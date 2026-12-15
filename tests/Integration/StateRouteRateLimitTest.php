@@ -66,14 +66,8 @@ final class StateRouteRateLimitTest extends StateRouteCase {
 
 	// The 1.6.0 audit's S10-4: the limit's refusal is worded in the language asked for, as every other answer is.
 	public function test_a_request_over_the_limit_is_refused_in_the_language_asked_for(): void {
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
 		$during = array();
-		$spy    = static function ( string $translation ) use ( &$during ): string {
-			$during[ determine_locale() ] = true;
-			return $translation;
-		};
+		$spy    = self::localeSpy( $during );
 		$this->terms( 10 );
 		$refused = $this->onStillClock(
 			1,

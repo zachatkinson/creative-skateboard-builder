@@ -68,10 +68,8 @@ final class SavedBuildRepositoryTest extends IntegrationTestCase {
 		$uuid   = 'a0000000-0000-4000-8000-000000000009';
 		$prices = new SavedPrices( 'CAD', array( 'deck' => 6000, 'trucks' => 5000 ), 11000 );
 		$build  = new SavedBuild( $uuid, 7, 12, array( 'deck' => 21, 'trucks' => 22 ), true, '', self::utc( '2026-11-17 10:00:00' ), self::utc( '2026-11-17 10:00:00' ), $prices );
-		self::assertTrue( $this->store->put( $build ) );
-		self::assertEquals( $build, $this->store->find( 7, $uuid ) );
+		$stored = $this->keptAndRead( $build );
 		global $wpdb;
-		$stored = json_decode( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT picks FROM %i WHERE uuid = %s', Tables::builds(), $uuid ) ), true );
 		self::assertSame( array( 'deck' => 21, 'trucks' => 22, '_prices' => array( 'currency' => 'CAD', 'lines' => array( 'deck' => 6000, 'trucks' => 5000 ), 'total' => 11000 ) ), $stored, 'one document, which 0.9.0 reads as its picks alone' );
 
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET picks = %s WHERE uuid = %s', Tables::builds(), '{"deck":21,"_prices":{"currency":"CAD","lines":{"deck":"60"},"total":6000}}', $uuid ) );
@@ -85,10 +83,8 @@ final class SavedBuildRepositoryTest extends IntegrationTestCase {
 		$uuid  = 'a0000000-0000-4000-8000-000000000010';
 		$art   = new SavedArt( '0123456789abcdef0123456789abcdef', '0,-1200,150000,90' );
 		$build = new SavedBuild( $uuid, 7, 12, array( 'deck' => 21 ), true, '', self::utc( '2026-12-07 10:00:00' ), self::utc( '2026-12-07 10:00:00' ), null, $art );
-		self::assertTrue( $this->store->put( $build ) );
-		self::assertEquals( $build, $this->store->find( 7, $uuid ) );
+		$stored = $this->keptAndRead( $build );
 		global $wpdb;
-		$stored = json_decode( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT picks FROM %i WHERE uuid = %s', Tables::builds(), $uuid ) ), true );
 		self::assertSame( array( 'deck' => 21, '_art' => $art->toArray() ), $stored );
 
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET picks = %s WHERE uuid = %s', Tables::builds(), '{"deck":21,"_art":{"token":"../x","at":"0,0,1,0"}}', $uuid ) );
@@ -157,5 +153,18 @@ final class SavedBuildRepositoryTest extends IntegrationTestCase {
 		foreach ( $asked as $sql ) {
 			self::assertMatchesRegularExpression( '/(LIMIT 1|AND uuid = \'[^\']+\')$/', trim( $sql ), 'one build at a time' );
 		}
+	}
+
+	/**
+	 * Keep a build of user 7's, read it back as it was kept, and give its picks document as the table holds it.
+	 *
+	 * @param SavedBuild $build The build.
+	 * @return mixed The document, decoded.
+	 */
+	private function keptAndRead( SavedBuild $build ): mixed {
+		self::assertTrue( $this->store->put( $build ) );
+		self::assertEquals( $build, $this->store->find( 7, $build->uuid ) );
+		global $wpdb;
+		return json_decode( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT picks FROM %i WHERE uuid = %s', Tables::builds(), $build->uuid ) ), true );
 	}
 }

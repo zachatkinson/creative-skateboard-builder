@@ -297,6 +297,22 @@ abstract class StateRouteCase extends IntegrationTestCase {
 	}
 
 	/**
+	 * Let the site switch to Canadian French, and give a spy that notes each locale a string is translated in.
+	 *
+	 * @param array<string, true> $during The locales noted, by reference.
+	 * @return \Closure(string): string The spy, for a gettext filter.
+	 */
+	protected static function localeSpy( array &$during ): \Closure {
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$GLOBALS['wp_locale_switcher'] = new \WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+		return static function ( string $translation ) use ( &$during ): string {
+			$during[ determine_locale() ] = true;
+			return $translation;
+		};
+	}
+
+	/**
 	 * A review of a product, as a shopper leaves one, and WooCommerce's numbers worked out again from its reviews: the
 	 * rating's meta is added after `wp_insert_comment()` counts the post's comments (wp-includes/comment.php:2206,
 	 * :2220), so the count is asked for again, as WooCommerce's own review form has it done.

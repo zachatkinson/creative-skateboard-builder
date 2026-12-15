@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RenditionsHistory;
 use WC_Product_Simple;
 
 /**
@@ -182,14 +183,7 @@ final class GripRenditionsTest extends CartTestCase {
 		$image = $this->layered( false );
 		self::work();
 		// What 1.1.0 left: a grip that gives no size, with its layer image and not one copy, and its schema at 7.
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
-		$states = get_option( Options::MIGRATIONS );
-		self::assertIsArray( $states );
-		unset( $states['layer_renditions_2'] );
-		update_option( Options::MIGRATIONS, $states, false );
-		update_option( Options::DB_VERSION, '7', true );
+		RenditionsHistory::leftBefore( 'layer_renditions_2', '7' );
 		self::assertSame( array( $this->parts['grip'] ), $this->service( PartRenditions::class )->unrenderedParts() );
 
 		self::assertTrue( $runner->needed(), 'the update has a step to run' );

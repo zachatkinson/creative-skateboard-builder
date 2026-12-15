@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RenditionsHistory;
 
 /**
  * Cowork's recheck of 0.7.0, N1 (D-214): six layer images set under 0.7.0-rc.1 had no resized copies on the demo, and
@@ -123,14 +124,7 @@ final class RenditionsUpgradeTest extends CartTestCase {
 		update_option( Options::DB_VERSION, '0', true );
 		self::assertSame( RunResult::Finished, $runner->run() );
 		self::work();
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
-		$states = get_option( Options::MIGRATIONS );
-		self::assertIsArray( $states );
-		unset( $states['layer_renditions_1'] );
-		update_option( Options::MIGRATIONS, $states, false );
-		update_option( Options::DB_VERSION, '5', true );
+		RenditionsHistory::leftBefore( 'layer_renditions_1', '5' );
 
 		self::assertTrue( $runner->needed() );
 		self::assertSame( RunResult::Finished, $runner->run() );

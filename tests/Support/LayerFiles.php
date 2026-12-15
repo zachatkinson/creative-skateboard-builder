@@ -137,6 +137,32 @@ final class LayerFiles {
 	}
 
 	/**
+	 * Put an image a test drew in the Media Library, as a PNG or a JPEG at quality 90, as a part's photo.
+	 *
+	 * @param \GdImage $image The image.
+	 * @param string   $name  What the file's name starts with, after `cbuild-`.
+	 * @param string   $type  `png` or `jpeg`.
+	 * @return int The attachment's ID.
+	 */
+	public static function uploadedImage( \GdImage $image, string $name, string $type ): int {
+		$path = sys_get_temp_dir() . '/cbuild-' . $name . '-' . wp_generate_password( 8, false ) . '.' . $type;
+		'png' === $type ? imagepng( $image, $path ) : imagejpeg( $image, $path, 90 );
+		return self::upload( $path );
+	}
+
+	/**
+	 * Write a plain near-black JPEG over a file, as a photo's bytes changed under the plugin's copy.
+	 *
+	 * @param string $file The file.
+	 */
+	public static function blacken( string $file ): void {
+		$black = imagecreatetruecolor( 300, 300 );
+		\PHPUnit\Framework\Assert::assertNotFalse( $black );
+		imagefill( $black, 0, 0, (int) imagecolorallocate( $black, 34, 34, 38 ) );
+		imagejpeg( $black, $file, 90 );
+	}
+
+	/**
 	 * Delete every file the attachments made since the last call. `IntegrationTestCase::tear_down()` calls it.
 	 */
 	public static function removeMade(): void {

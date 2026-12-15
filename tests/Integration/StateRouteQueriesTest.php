@@ -440,10 +440,7 @@ final class StateRouteQueriesTest extends StateRouteCase {
 
 		// The photo's bytes made black, the file's time kept: a decode would now read the trucks black.
 		self::assertIsString( $kept['file'] );
-		$black = imagecreatetruecolor( 300, 300 );
-		self::assertNotFalse( $black );
-		imagefill( $black, 0, 0, (int) imagecolorallocate( $black, 34, 34, 38 ) );
-		imagejpeg( $black, $kept['file'], 90 );
+		LayerFiles::blacken( $kept['file'] );
 		touch( $kept['file'], (int) $kept['at'] );
 		clearstatcache();
 		$review = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );

@@ -311,19 +311,16 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<img alt="" src="' . esc_url( (string) wp_get_attachment_image_url( $image, 'full' ) ) . '">', $group, 'the parent\'s, previewed' );
 
 		$own                              = LayerFiles::attachment( 80, 120, true, 'webp' );
-		$_POST['cbuild_variation_layer']  = array(
-			0 => '1',
-			3 => (string) $own,
+		$this->sendVariationLayer(
+			$variation,
+			array(
+				0 => '1',
+				3 => (string) $own,
+			)
 		);
-		$loaded                           = wc_get_product( $variation->get_id() );
-		$this->hooks()->saveVariation( $loaded, 3 );
-		$loaded->save();
 		self::assertSame( (string) $own, wc_get_product( $variation->get_id() )->get_meta( Options::META_LAYER, true ) );
 
-		$_POST['cbuild_variation_layer'] = array( 3 => 'none' );
-		$loaded                          = wc_get_product( $variation->get_id() );
-		$this->hooks()->saveVariation( $loaded, 3 );
-		$loaded->save();
+		$this->sendVariationLayer( $variation, array( 3 => 'none' ) );
 		self::assertSame( (string) $own, wc_get_product( $variation->get_id() )->get_meta( Options::META_LAYER, true ) );
 		self::assertSame(
 			array( '<a href="#cbuild_variation_' . $variation->get_id() . '">Variation #' . $variation->get_id() . ': Layer image was not saved: &quot;none&quot; is not the ID of an image in the Media Library. Use the ID or the file name of an image there.</a>' ),
@@ -383,5 +380,18 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 			self::assertSame( 40, $facts?->width, $libraries[0] );
 			self::assertNull( $facts?->clear, $libraries[0] . ': not known' );
 		}
+	}
+
+	/**
+	 * Send the variations' Layer image fields as WooCommerce's save does, for the variation in row 3.
+	 *
+	 * @param \WC_Product          $variation The variation.
+	 * @param array<int, string>    $sent      The fields, by row.
+	 */
+	private function sendVariationLayer( \WC_Product $variation, array $sent ): void {
+		$_POST['cbuild_variation_layer'] = $sent;
+		$loaded                          = wc_get_product( $variation->get_id() );
+		$this->hooks()->saveVariation( $loaded, 3 );
+		$loaded->save();
 	}
 }

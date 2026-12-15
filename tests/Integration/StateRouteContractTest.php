@@ -407,11 +407,7 @@ final class StateRouteContractTest extends StateRouteCase {
 			'cbuild' => array( 'step' => 'deck' ),
 			'page'   => $this->kit,
 		);
-		self::assertArrayNotHasKey( 'Server-Timing', $this->ask( $query )->get_headers(), 'a visitor' );
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'customer' ) ) );
-		self::assertArrayNotHasKey( 'Server-Timing', $this->ask( $query )->get_headers(), 'a customer' );
-
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->untimedButForShopManagers( $query );
 		$response = $this->ask( $query );
 		$timing   = $response->get_headers()['Server-Timing'] ?? '';
 		self::assertMatchesRegularExpression( '#^cbuild-route;dur=\d+\.\d, cbuild-queries;desc="\d+"(, cbuild-[a-z]+;dur=\d+\.\d)*$#', $timing );
@@ -433,11 +429,7 @@ final class StateRouteContractTest extends StateRouteCase {
 			'page'   => $this->kit,
 			'width'  => '8in',
 		);
-		self::assertArrayNotHasKey( 'Server-Timing', $this->ask( $query )->get_headers(), 'a visitor' );
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'customer' ) ) );
-		self::assertArrayNotHasKey( 'Server-Timing', $this->ask( $query )->get_headers(), 'a customer' );
-
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->untimedButForShopManagers( $query );
 		$timing = $this->ask( $query )->get_headers()['Server-Timing'] ?? '';
 		self::assertMatchesRegularExpression( '#^cbuild-route;dur=\d+\.\d, cbuild-queries;desc="\d+", cbuild-shelf;dur=\d+\.\d, cbuild-cards;dur=\d+\.\d, cbuild-boards;dur=\d+\.\d$#', $timing );
 		preg_match_all( '#cbuild-([a-z]+);dur=([\d.]+)#', $timing, $read );
@@ -445,5 +437,17 @@ final class StateRouteContractTest extends StateRouteCase {
 		// Each phase is this request's alone, inside the route's time: none is carried over from the requests before.
 		self::assertLessThanOrEqual( $took['route'] + 0.2, $took['shelf'] + $took['cards'] + $took['boards'], 'the phases are within the route' );
 		wp_set_current_user( 0 );
+	}
+
+	/**
+	 * Hold the route's answer to this query untimed for a visitor and a customer, then sign in a shop manager.
+	 *
+	 * @param array<string, mixed> $query The query.
+	 */
+	private function untimedButForShopManagers( array $query ): void {
+		self::assertArrayNotHasKey( 'Server-Timing', $this->ask( $query )->get_headers(), 'a visitor' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'customer' ) ) );
+		self::assertArrayNotHasKey( 'Server-Timing', $this->ask( $query )->get_headers(), 'a customer' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 	}
 }
