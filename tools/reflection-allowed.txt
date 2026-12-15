@@ -1,71 +1,70 @@
 # Gate 48 (tools/gate-reflection.php, D-3588): each test's reach into a member of the plugin's that is not public, or
-# one the scanner cannot name (its class or its member in a variable), with the decision that keeps it and why. One
-# line a reach: `<file>:<class from the plugin's namespace, or the variable>::<member> D-<n> <reason>`. A reach not
-# listed fails the gate, as does a line no test needs any more. A new reach goes through the public path where there
-# is one; this list is for the rest, each named so the next audit reads it.
+# one the scanner cannot name (its class or its member in a variable), with the decision that keeps it and why no
+# public path fits. One line a reach: `<file>:<class from the plugin's namespace, or the variable>::<member> D-<n>
+# <reason>`. A reach not listed fails the gate, as does a line no test needs any more. A new reach goes through the
+# public path where there is one; this list is for the rest, each named so the next audit reads it. The after-fixes
+# review's T-1 (D-3629) went through every line: five moved to a public path or a reading of the source, and each line
+# kept says why the public path does not reach what it reads.
 #
 # The address a builder page sends a visitor to: PageHooks redirects through it and exits, so its answer is read alone.
-tests/Integration/BuilderAddressTest.php:Front\PageHooks::elsewhere D-3588 the hook's public path redirects and exits; its answer is read alone
+tests/Integration/BuilderAddressTest.php:Front\PageHooks::elsewhere D-3588 no public path: toBuilder() redirects and exits, which ends the test's process
 tests/Integration/BuilderAddressTest.php:$hooks::elsewhere D-3588 PageHooks::elsewhere, as above
 tests/Integration/BuilderKitPageTest.php:$hooks::elsewhere D-3588 PageHooks::elsewhere, as above
-tests/Integration/BuilderAddressTest.php:Rest\StateRoute::base D-3588 the route's base address, read alone; its public path is the whole state answer
+tests/Integration/BuilderAddressTest.php:Rest\StateRoute::base D-3588 no public path: the route's base address is folded into the whole state answer, which the test cannot tell it from
 # What the container hands each service: the services keep their collaborators private, and the container's tests read
-# that each got the one the container built (D-1612, D-3522).
-tests/Unit/ContainerTest.php:$class::$property D-3588 a service's collaborator, as the container wired it
-tests/Unit/ContainerTest.php:$service::$property D-3588 a service's collaborator, as the container wired it
-tests/Unit/ContainerTest.php:Abilities\BuildAbility::limit D-3588 the ability's limit, as the container wired it
-tests/Unit/ContainerTest.php:Container::$list D-3588 the container's own lists of services, read to compare with the previous release's
-tests/Unit/ContainerTest.php:Container::instances D-3588 the services the container built, counted
-tests/Unit/ContainerTest.php:Container::lists D-3588 the container's own lists of services
-tests/Unit/ContainerTest.php:Front\StateAnswer::artwork D-3588 the state answer's artwork reader, as the container wired it
-tests/Unit/ContainerTest.php:Service\CatalogueCheck::packs D-3588 the check's packs reader, as the container wired it
-tests/Unit/ContainerTest.php:Service\ImportPlan::column D-3588 the plan's layer column, as the container wired it
-tests/Unit/ContainerTest.php:Service\SpecImport::planner D-3588 the import's planner, as the container wired it
-tests/Unit/PreviousContainerTest.php:$previous::$list D-3588 the previous release's container's lists, a class the tests load from the fixture
-tests/Unit/Service/ShopFitTest.php:$class::fit D-3588 each service's shop fit, the one engine the container shares
-tests/Unit/Service/ShopFitTest.php:$held::engine D-3588 each check's engine, the one the container shares
-tests/Unit/Service/ShopFitTest.php:Service\KitEditor::$check D-3588 the editor's checks, each holding the shared engine
-tests/Unit/Service/ShopFitTest.php:Service\KitEditor::fit D-3588 the editor's shop fit, the one engine the container shares
-tests/Unit/Port/KitCacheTest.php:Hooks\CardHooks::kits D-3588 the hooks' kit cache, as the container wired it
-tests/Unit/Service/SpecImportTest.php:Service\SpecImport::planner D-3588 the import's planner, as withLayers() wires it
-tests/Unit/Service/SpecImportTest.php:Service\ImportPlan::column D-3588 the plan's layer column, as withLayers() wires it
-tests/Unit/Service/SpecImportTest.php:Service\LayerColumn::check D-3588 the column's check, as withLayers() wires it
-tests/Unit/Service/SpecImportTest.php:Service\SpecImport::layers D-3588 that the import withLayers() was called on reads no layers
-tests/Integration/CheckScreenTest.php:Admin\CheckScreen::runs D-3588 that this release's container gives the screen its last run
-tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\WpWheelFaces::libraries D-3588 the libraries the reader is built with
-tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\WpWheelFaces::logger D-3588 that the reader built with no logger holds none
-tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\WpWheelFaces::most D-3588 the pixel cap the reader is built with
-tests/Unit/Adapter/PixelCapTest.php:Adapter\WpWheelFaces::libraries D-3588 one list of libraries for the readers (S4-9)
+# that each got the one the container built (D-1612, D-3522). A service's behaviour cannot tell the container's shared
+# collaborator from an equal one it made itself, which is the fault these tests catch.
+tests/Unit/ContainerTest.php:$class::$property D-3588 no public path: a service's collaborator, as the container wired it, which no answer of the service shows
+tests/Unit/ContainerTest.php:$service::$property D-3588 no public path: as above
+tests/Unit/ContainerTest.php:Abilities\BuildAbility::limit D-3588 no public path: the ability's limit is the shared one only by identity, which its answers cannot show
+tests/Unit/ContainerTest.php:Container::$list D-3588 no public path: the container's own lists of services, compared with the previous release's; a getter would be public code nothing in src/ calls (D-1196)
+tests/Unit/ContainerTest.php:Container::instances D-3588 no public path: the services the container built, counted; as above
+tests/Unit/ContainerTest.php:Container::lists D-3588 no public path: the container's own lists of services; as above
+tests/Unit/ContainerTest.php:Front\StateAnswer::artwork D-3588 no public path: the answer's artwork reader, shared only by identity
+tests/Unit/ContainerTest.php:Service\CatalogueCheck::packs D-3588 no public path: the check's packs reader, shared only by identity
+tests/Unit/ContainerTest.php:Service\ImportPlan::column D-3588 no public path: the plan's layer column, shared only by identity
+tests/Unit/ContainerTest.php:Service\SpecImport::planner D-3588 no public path: the import's planner, shared only by identity
+tests/Unit/PreviousContainerTest.php:$previous::$list D-3588 no public path: the previous release's container's lists, in a class the tests load from the fixture, which has no getter
+tests/Unit/Service/ShopFitTest.php:$class::fit D-3588 no public path: each service's shop fit is the one engine only by identity, which equal answers cannot show
+tests/Unit/Service/ShopFitTest.php:$held::engine D-3588 no public path: each check's engine, as above
+tests/Unit/Service/ShopFitTest.php:Service\KitEditor::$check D-3588 no public path: the editor's checks, each holding the shared engine, as above
+tests/Unit/Service/ShopFitTest.php:Service\KitEditor::fit D-3588 no public path: the editor's shop fit, as above
+tests/Unit/Port/KitCacheTest.php:Hooks\CardHooks::kits D-3588 no public path: the hooks' kit cache is the container's only by identity, and the hooks only forget through it
+tests/Unit/Service/SpecImportTest.php:Service\SpecImport::planner D-3588 no public path: the planner withLayers() wires, shared only by identity
+tests/Unit/Service/SpecImportTest.php:Service\ImportPlan::column D-3588 no public path: the column withLayers() wires, as above
+tests/Unit/Service/SpecImportTest.php:Service\LayerColumn::check D-3588 no public path: the column's check, as above
+tests/Unit/Service/SpecImportTest.php:Service\SpecImport::layers D-3588 no public path: that the import withLayers() was called on reads no layers, which a dry run without layer files cannot show
+tests/Integration/CheckScreenTest.php:Admin\CheckScreen::runs D-3588 no public path: the container's screen is drawn only on its admin page's request; the test draws its own screens for the words
+tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\WpWheelFaces::libraries D-3588 no public path: the libraries the reader is built with, which only a photo each library reads differently would show
+tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\WpWheelFaces::logger D-3588 no public path: that the reader built with no logger holds none, which nothing it answers shows
+tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\WpWheelFaces::most D-3588 no public path: the pixel cap the reader is built with, which only a file over 16 megapixels on disk would show
+tests/Unit/Adapter/PixelCapTest.php:Adapter\WpWheelFaces::libraries D-3588 no public path: one list of libraries for the readers (S4-9), as above
 # A private constant read for its value, which no other class may reach (D-1612): the words and checks built from it.
-tests/Unit/CountsInWordsTest.php:$owner::$name D-3588 a private constant's value, D-1612's helper
-tests/Unit/CountsInWordsTest.php:Domain\Kit\BuildTerms::HEADER D-3588 the terms' header pattern, private to the domain
-tests/Unit/CountsInWordsTest.php:Domain\Kit\BuildTerms::PERCENT D-3588 the terms' per cent pattern, private to the domain
-tests/Unit/OneCartReadTest.php:$class::MOST D-3588 the two graphics readers' private MOST, held equal
-tests/Unit/Admin/BuildTabNoticesTest.php:Service\KitEditor\SettingsAcceptance::OWN_FIELDS D-3588 the editor's own fields, private to it
-tests/Unit/Admin/DomainValuesTest.php:Admin\PartSpecs\Groups::SLOTS D-3588 the screen's slots, held to the domain's
-tests/Unit/Install/StuckMigrationsTest.php:Health\SiteHealth::PICTURES_ROUTE D-3588 the Site Health test's route, private to it
-tests/Integration/LayerImageFieldTest.php:Adapter\WpLayerFile::CODERS D-3588 the coders the layer file reads, held to the site's
+# Each is the limit a sentence or a list must agree with; behaviour shows the limit only at its edge, case by case.
+tests/Unit/CountsInWordsTest.php:$owner::$name D-3588 no public path: a private constant's value, D-1612's helper, compared with the number the words say
+tests/Unit/CountsInWordsTest.php:Domain\Kit\BuildTerms::HEADER D-3588 no public path: the terms' header pattern's length, private to the domain, compared with the words
+tests/Unit/CountsInWordsTest.php:Domain\Kit\BuildTerms::PERCENT D-3588 no public path: the terms' per cent pattern's runs, private to the domain, compared with the words
+tests/Unit/Admin/BuildTabNoticesTest.php:Service\KitEditor\SettingsAcceptance::OWN_FIELDS D-3588 no public path: the fields the editor refuses alone, each needing a save refused for it, which only the integration suite can make
+tests/Unit/Admin/DomainValuesTest.php:Admin\PartSpecs\Groups::SLOTS D-3588 no public path: the screen's slots, held to the domain's; Groups::of() needs a product and a site
+tests/Integration/LayerImageFieldTest.php:Adapter\WpLayerFile::CODERS D-3588 no public path: the coders the layer file reads, held to the site's own list, which no single upload shows whole
 # A step of a reader that only an image of a kind the test cannot make reaches, or one the reader would need a file on
 # disk and a site to reach, asked alone with its own input.
-tests/Unit/Adapter/PhotoAnswersTest.php:Adapter\PhotoFaces::face D-3588 the wheel face's crop, asked of a drawn image
-tests/Unit/Adapter/PhotoAnswersTest.php:Adapter\WpPartColours::colour D-3588 a photo's colour, asked of a drawn image
-tests/Unit/Adapter/PhotoAnswersTest.php:Adapter\WpWheelPacks::boxed D-3588 a pack photo's boxes, asked of a drawn image
-tests/Unit/Adapter/PhotoAnswersTest.php:Adapter\WpWheelPacks::split D-3588 a pack photo's split, asked of a drawn image
-tests/Unit/Adapter/PhotoReadersTest.php:$owner::$method D-3588 each photo reader's step, asked of a drawn image
-tests/Unit/Adapter/PhotoReadingTest.php:$owner::$method D-3588 each photo reader's step, asked of a drawn image
-tests/Unit/Adapter/PhotoReadingTest.php:Adapter\PhotoReading::decoded D-3588 the shared decode, given a reader that fails or throws
-tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\PhotoFaces::face D-3588 the wheel face's crop, asked of a drawn image
-tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\PhotoReading::decoded D-3588 the shared decode, given the face reader
-tests/Unit/Adapter/PictureRasterTest.php:Adapter\PictureRaster::cells D-3588 the raster's cells, asked of a size no picture reaches
-tests/Unit/Adapter/PictureRasterTest.php:Adapter\PictureRaster::gdBlurred D-3588 GD's blur, asked alone of an image either library draws
-tests/Unit/Adapter/PictureRasterTest.php:Adapter\PictureRaster::smoothing D-3588 the smoothing chosen for a scale
-tests/Unit/Adapter/PictureRasterTest.php:Domain\Picture\Composition::* D-3588 a composition with no rows, which the domain refuses to make
-tests/Unit/Adapter/WooPartLooksKeptTest.php:Adapter\WooPartLooks::read D-3588 a part's kept looks, read from a value no save writes
-tests/Unit/Admin/BuildTabLabelsTest.php:Admin\BuildTab\Refusals::named D-3588 a refusal's field label, for a path no form posts
-tests/Unit/Admin/BuildTabNoticesTest.php:Admin\BuildTab\Refusals::$method D-3588 each refusal's sentence, for a key no form posts
-tests/Unit/Admin/ScreenAddressesTest.php:Admin\ImportScreen::notice D-3588 the import screen's notice address, read alone
+tests/Unit/Adapter/PhotoAnswersTest.php:Adapter\PhotoFaces::face D-3588 no public path: the wheel face's crop, asked of a drawn image; the public read needs a photo on disk and a site
+tests/Unit/Adapter/PhotoAnswersTest.php:Adapter\WpPartColours::colour D-3588 no public path: a photo's colour, asked of a drawn image; as above
+tests/Unit/Adapter/PhotoAnswersTest.php:Adapter\WpWheelPacks::boxed D-3588 no public path: a pack photo's boxes, asked of a drawn image; as above
+tests/Unit/Adapter/PhotoAnswersTest.php:Adapter\WpWheelPacks::split D-3588 no public path: a pack photo's split, asked of a drawn image; as above
+tests/Unit/Adapter/PhotoReadersTest.php:$owner::$method D-3588 no public path: each photo reader's step, asked of a drawn image; as above
+tests/Unit/Adapter/PhotoReadingTest.php:$owner::$method D-3588 no public path: each photo reader's step, asked of a drawn image; as above
+tests/Unit/Adapter/PhotoReadingTest.php:Adapter\PhotoReading::decoded D-3588 no public path: the shared decode, given a reader that fails or throws, which no real library does on demand
+tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\PhotoFaces::face D-3588 no public path: the wheel face's crop, asked of a drawn image; the public read needs a photo on disk and a site
+tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\PhotoReading::decoded D-3588 no public path: the shared decode, given the face reader and no library
+tests/Unit/Adapter/PictureRasterTest.php:Adapter\PictureRaster::cells D-3588 no public path: the raster's cells, asked of a size no picture reaches
+tests/Unit/Adapter/PictureRasterTest.php:Adapter\PictureRaster::gdBlurred D-3588 no public path: GD's blur, asked alone of an image either library draws, with a scaler that refuses bicubic as a system libgd does (#265)
+tests/Unit/Adapter/PictureRasterTest.php:Adapter\PictureRaster::smoothing D-3588 no public path: the smoothing chosen for a GD the suite does not run on (a system libgd)
+tests/Unit/Adapter/PictureRasterTest.php:Domain\Picture\Composition::* D-3588 no public path: a composition with no rows, which the domain refuses to make
+tests/Unit/Adapter/WooPartLooksKeptTest.php:Adapter\WooPartLooks::read D-3588 no public path: a part's kept looks, read from a value no save writes
+tests/Unit/Admin/ScreenAddressesTest.php:Admin\ImportScreen::notice D-3588 no public path: the import screen's notice, which render() draws only with a site, a user and its form
 # The domain: the standard rules and a size's plain number have no public reader, and adding one for a test alone
 # would be public code nothing in src/ calls, which the dead-code detector refuses (D-1196).
-tests/Unit/Domain/Fit/RiserClearanceTest.php:Domain\Rule\RuleSet::rules D-3588 the standard rules, listed by RuleSet::standard() alone
-tests/Unit/Domain/Guide/ReadyBuildsTest.php:Domain\Rule\RuleSet::rules D-3588 the standard rules, listed by RuleSet::standard() alone
-tests/Unit/Domain/Spec/SpecTableTest.php:Domain\Spec\SpecTable::number D-3588 a size's plain number, for a size TableRow::read() trims first
+tests/Unit/Domain/Guide/ReadyBuildsTest.php:Domain\Rule\RuleSet::rules D-3588 no public path: the standard rules with one more, which RuleSet::standard() cannot extend; a with() for the test alone would be dead code (D-1196)
+tests/Unit/Domain/Spec/SpecTableTest.php:Domain\Spec\SpecTable::number D-3588 no public path: a size with a line break after it, which every public reader trims before it asks

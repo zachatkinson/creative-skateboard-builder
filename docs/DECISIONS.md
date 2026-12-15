@@ -1311,6 +1311,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3590 · The AR spec's cases of a device that says no wait on the answer read, not a second · 2026-12-14](#d-3590--the-ar-specs-cases-of-a-device-that-says-no-wait-on-the-answer-read-not-a-second--2026-12-14)
 - [D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14](#d-3591--the-sample-shop-says-the-browser-tests-reset-takes-its-attribute-mapping-and-to-run-it-again--2026-12-14)
 - [D-3592 · Board view's and the limit line's tests read the idle queue and the settled layout, not half a second · 2026-12-14](#d-3592--board-views-and-the-limit-lines-tests-read-the-idle-queue-and-the-settled-layout-not-half-a-second--2026-12-14)
+- [D-3629 · Five tests' reaches into private members go through a public path, and each kept says why none fits · 2026-12-15](#d-3629--five-tests-reaches-into-private-members-go-through-a-public-path-and-each-kept-says-why-none-fits--2026-12-15)
 
 ### Releases and the repository
 
@@ -29744,5 +29745,22 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The test, renamed `tests/js/words-joined.test.ts`, walks every `.ts` and `.tsx` module of `assets/src` and refuses `.join( ' ' )` (any quote) and a one-space string put on either side of `+`. It found one: `chips.ts`'s `marked()` joined each chip's mark with a space into the key a row of chips was last laid out for. That key is no words, but it is a join the rule cannot tell from one, so it joins with `|`, which reads as a separator and changes nothing the key is compared with. A template literal that puts two values either side of a space (`build-searches.ts`' `aria-labelledby` IDs, the 3D view's cache keys) is not refused: those are IDs and keys, and the server writes every sentence the scripts say.
 
 **Tests.** Red on the tree: `words-joined.test.ts` "never join words with a space they write" failed at words-joined.test.ts:39 naming `assets/src/builder/chips.ts`. Break: the space put back in `marked()` fails at the same line. It covers a space joined by `.join()` or `+`; it does not cover a template literal, or a join through a variable that holds the space.
+
+**Status:** Accepted.
+
+### D-3629 · Five tests' reaches into private members go through a public path, and each kept says why none fits · 2026-12-15
+
+**Context.** The 1.11.0 release audit's T-1 was part-fixed: gate 48 (D-3588) refuses a new reflective reach into what the plugin keeps to itself, but the 57 reaches it found were all allow-listed in `tools/reflection-allowed.txt`, none moved. The after-fixes review asked each moved to a public path where one exists, naming `RuleSet::rules` for two domain tests that could assert through the engine's answers, and each kept with a reason saying why none fits. No private code is made public for a test.
+
+**Decision.** Five move, 57 entries become 52:
+
+- `RiserClearanceTest` asks which standard rule reads both slots of a pair through `RuleSet::standard()->reading()`, with every rule but one switched off in the kit's rule settings, where it read the set's private list.
+- `BuildTabNoticesTest` calls `Refusals::refused()` and `Refusals::refusedField()` directly: both are public, and it asked them by reflection.
+- `BuildTabLabelsTest` reads a field's name as the start of `Refusals::problem()`'s sentence for a field left empty (the name, then ": fill this in."), where it asked the private `named()`.
+- `StuckMigrationsTest` and `OneCartReadTest` read the constants they compare from the source, as the rest of each case already reads the file: the route's one copy in `SiteHealth`, and the two graphics readers' `MOST`, which are rules about the code as written.
+
+`ReadyBuildsTest` keeps `RuleSet::rules`: it needs the standard rules with one more, and a `RuleSet::with()` only the test calls would be dead code (D-1196). The 52 kept each say "no public path" and why: the container's collaborators are shared only by identity, which no answer shows; the private constants are limits the words must agree with; the photo and raster steps need an image or a library the suite cannot make; and a few public paths end the process (`toBuilder()` exits) or need a site the unit suite does not have.
+
+**Tests.** Red: with the list unchanged, gate 48 failed naming the five entries no test reaches any more. Break: R4 made to read the wheels as well fails `RiserClearanceTest::test_one_standard_rule_alone_reads_each_pair_clearance_works_out_once` (the wheels with the risers) at RiserClearanceTest.php:132, as the reflective read did. The moved tests pass on the tree; `php tools/gate-reflection.php tests tools/reflection-allowed.txt` exits 0 with 52 reaches.
 
 **Status:** Accepted.

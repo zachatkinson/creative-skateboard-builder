@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Refusals;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
-use ReflectionMethod;
 
 /**
  * D-385: a settings field the editor refuses alone gets a notice of its own. Each field it may refuse alone names
@@ -51,14 +50,13 @@ final class BuildTabNoticesTest extends TestCase {
 	}
 
 	/**
-	 * One of the tab's sentences.
+	 * One of the tab's sentences, through its public method (the after-fixes review's T-1, D-3629: both are public, and
+	 * the test asked them by reflection).
 	 *
 	 * @param string $method The sentence's method.
 	 * @param string $key    Its document or field.
 	 */
 	private static function call( string $method, string $key ): string {
-		$sentence = ( new ReflectionMethod( Refusals::class, $method ) )->invoke( null, $key );
-		self::assertIsString( $sentence );
-		return $sentence;
+		return 'refused' === $method ? Refusals::refused( $key ) : Refusals::refusedField( $key );
 	}
 }

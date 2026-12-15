@@ -26,7 +26,12 @@ final class OneCartReadTest extends TestCase {
 	}
 
 	public function test_a_handover_reads_as_many_graphics_as_an_owners_list_does(): void {
-		$most = static fn( string $class ): mixed => ( new \ReflectionClassConstant( $class, 'MOST' ) )->getValue();
-		self::assertSame( $most( \CreativeBranding\SkateboardBuilder\Adapter\PostGraphics::class ), $most( \CreativeBranding\SkateboardBuilder\Adapter\PostGraphicHandover::class ) );
+		// Each cap read as written in its class (the after-fixes review's T-1, D-3629), where the test read the private
+		// constants by reflection.
+		$most = static function ( string $file ): string {
+			self::assertSame( 1, preg_match( '/\bconst int MOST = (\d+);/', SourceCode::code( $file ), $found ), $file );
+			return $found[1];
+		};
+		self::assertSame( $most( 'src/Adapter/PostGraphics.php' ), $most( 'src/Adapter/PostGraphicHandover.php' ) );
 	}
 }
