@@ -904,6 +904,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3555 · An order's emails make the graphic's copy once a request · 2026-12-14](#d-3555--an-orders-emails-make-the-graphics-copy-once-a-request--2026-12-14)
 - [D-3556 · The editor's plain form logs a failure and sends the shopper back told to try again · 2026-12-14](#d-3556--the-editors-plain-form-logs-a-failure-and-sends-the-shopper-back-told-to-try-again--2026-12-14)
 - [D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14](#d-3567--the-shops-defaults-read-every-kit-together-on-the-settings-page-and-when-they-are-saved--2026-12-14)
+- [D-3667 · The WooCommerce version whose variations ask their terms one at a time is told in one place, read by Products and its query test · 2026-12-15](#d-3667--the-woocommerce-version-whose-variations-ask-their-terms-one-at-a-time-is-told-in-one-place-read-by-products-and-its-query-test--2026-12-15)
 
 ### Compatibility, upgrades and uninstall
 
@@ -30093,5 +30094,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** The exemption is a `// Not words:` comment on a line of its own (`/^\s*\/\/ Not words:/`). It leaves out its own line and exactly the one after it. A comment written after code on its line exempts nothing. The four comments in `assets/src` are each on a line of their own above the join, so none moves.
 
 **Tests.** `words-joined.test.ts`, "exempt exactly the line after a comment of its own": the comment and its line give `''`; with a third line that joins, the third is kept and `JOINED` still finds it; an inline comment's line and the line after it are both kept. Red before: "expected '' to be 'const ids = `${ a } ${ b }`; // Not w…'" at `words-joined.test.ts:74`. Break: `said()` also leaving out the line two after a comment, and the test failed with "expected '' to be 'const said = `${ first } ${ second }`;'" at `:76`. The scan of `assets/src` still finds no join.
+
+**Status:** Accepted.
+
+### D-3667 · The WooCommerce version whose variations ask their terms one at a time is told in one place, read by Products and its query test · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-8, a minor: `PlacementColdQueriesTest.php:74` wrote `version_compare( WC()->version, '11.3', '<' )`, repeating `Adapter\Products.php:120`'s boundary for D-1110's term reads. The test's one-query allowance (D-3648) is earned by the code's branch; had the code's boundary moved, the test would have kept an allowance the code no longer earned.
+
+**Decision.** `Support\VariationTitleTerms::asked( $version )` says whether a WooCommerce version's variations ask a term for each attribute in their names, against a private `FIXED_IN = '11.3'`. `Products::variationNames()` and the test both ask it. A class of its own: `Products` shipped in 0.3.0 and may gain no constant or static method (D-1351), and the audit pointed to a `Support` class both read.
+
+**Tests.** `VariationTitleTermsTest`: 11.2.0 and 11.2.99 ask, 11.3, 11.3.0, 11.3.1 and 12.0.0 don't; and `'11.3'` is written in `src/` and `tests/` by `VariationTitleTerms.php` alone, with `Products.php` and `PlacementColdQueriesTest.php` each asking it. Red before: `Error: Class "CreativeBranding\SkateboardBuilder\Support\VariationTitleTerms" not found` at `VariationTitleTermsTest.php:26`, and "Failed asserting that two arrays are identical" at `:36`, naming `Products.php` and `PlacementColdQueriesTest.php`. Break: `FIXED_IN` set to `'11.2'`, and the first test failed at `:26`, "Failed asserting that false is true". `PlacementColdQueriesTest` passes on lane 1's newest pins (WordPress 7.2, WooCommerce 11.3.1); the oldest pins are CI's oldest leg.
 
 **Status:** Accepted.

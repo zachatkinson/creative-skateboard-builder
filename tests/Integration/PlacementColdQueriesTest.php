@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Support\VariationTitleTerms;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SendsPlacements;
 
@@ -71,7 +72,7 @@ final class PlacementColdQueriesTest extends CartTestCase {
 		$said = implode( "\n", array_column( $asked, 0 ) );
 		$own  = array_filter( $asked, static fn( array $one ): bool => ! self::theirs( $one[1] ) );
 		self::assertLessThanOrEqual( self::COLD + ( wp_using_ext_object_cache() ? self::PERSISTENT : 0 ), count( $asked ), $said );
-		$cap = self::OWN + ( version_compare( WC()->version, '11.3', '<' ) ? self::OWN_BEFORE_WC_11_3 : 0 );
+		$cap = self::OWN + ( VariationTitleTerms::asked( WC()->version ) ? self::OWN_BEFORE_WC_11_3 : 0 );
 		self::assertLessThanOrEqual( $cap, count( $own ), implode( "\n", array_column( $own, 0 ) ) );
 	}
 

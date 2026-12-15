@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
+use CreativeBranding\SkateboardBuilder\Support\VariationTitleTerms;
 use WC_Product;
 use WP_Term;
 use WP_Term_Query;
@@ -117,7 +118,7 @@ final class Products {
 	 * @return (Closure(mixed, WP_Term_Query): mixed)|null
 	 */
 	private static function variationNames( array $ids ): ?Closure {
-		if ( ! defined( 'WC_VERSION' ) || version_compare( WC_VERSION, '11.3', '>=' ) ) {
+		if ( ! defined( 'WC_VERSION' ) || ! VariationTitleTerms::asked( WC_VERSION ) ) {
 			return null;
 		}
 		$parents = self::parents( $ids );
