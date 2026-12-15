@@ -21,6 +21,7 @@ const {
 	stale,
 	titles,
 	uncounted,
+	unmapped,
 } = tool;
 const B = 'assets/src/builder';
 let dir = '';
@@ -311,6 +312,92 @@ describe( 'a stale map', () => {
 			stale(
 				JSON.parse( readFileSync( 'tools/browser-map.json', 'utf8' ) ),
 				modules()
+			)
+		).toEqual( [] );
+	} );
+} );
+
+describe( 'what no map picks (D-3528)', () => {
+	const map = { specs: { 'tests/e2e/a.spec.ts': 3 } };
+	const specs = [ 'tests/e2e/a.spec.ts', 'tests/e2e/new.spec.ts' ];
+	const tests = {
+		'tests/Integration/PickedTest.php':
+			'use CreativeBranding\\SkateboardBuilder\\Front\\Builder;',
+		'tests/Integration/AloneTest.php':
+			'/**\n * @package CreativeBranding\\SkateboardBuilder\\Tests\n */\nuse CreativeBranding\\SkateboardBuilder\\Tests\\Support\\IntegrationTestCase;',
+		'tests/Integration/QuotedTest.php':
+			"'CreativeBranding\\\\SkateboardBuilder\\\\Order\\\\Workshop'",
+	};
+
+	it( 'names a spec the map counts no tests for, and an integration test that names none of the plugin’s classes', () => {
+		expect( unmapped( map, {}, specs, tests ) ).toEqual( [
+			'tests/e2e/new.spec.ts is in neither the browser map nor its list of the specs no map picks.',
+			"tests/Integration/AloneTest.php names none of the plugin's classes, so focused.sh picks it for no change, and is not listed.",
+		] );
+	} );
+
+	it( 'is none where each is listed with its reason', () => {
+		expect(
+			unmapped(
+				map,
+				{
+					specs: { 'tests/e2e/new.spec.ts': 'why' },
+					integration: { 'tests/Integration/AloneTest.php': 'why' },
+				},
+				specs,
+				tests
+			)
+		).toEqual( [] );
+	} );
+
+	it( 'names a listed entry that is gone, or that the map or a class now picks', () => {
+		expect(
+			unmapped(
+				map,
+				{
+					specs: {
+						'tests/e2e/a.spec.ts': 'why',
+						'tests/e2e/gone.spec.ts': 'why',
+						'tests/e2e/new.spec.ts': 'why',
+					},
+					integration: {
+						'tests/Integration/AloneTest.php': 'why',
+						'tests/Integration/PickedTest.php': 'why',
+						'tests/Integration/GoneTest.php': 'why',
+					},
+				},
+				specs,
+				tests
+			)
+		).toEqual( [
+			'tests/e2e/a.spec.ts is listed as a spec no map picks, but it is in the map.',
+			'tests/e2e/gone.spec.ts is listed as a spec no map picks, but it is gone.',
+			'tests/Integration/PickedTest.php is listed as a test no class picks, but it is picked by a class it names.',
+			'tests/Integration/GoneTest.php is listed as a test no class picks, but it is gone.',
+		] );
+	} );
+
+	it( 'is none for the map and the list the repository holds', async () => {
+		const { existsSync, readdirSync, readFileSync } =
+			await import( 'node:fs' );
+		const read = ( file: string ) => readFileSync( file, 'utf8' );
+		const listed = ( folder: string, end: string ) =>
+			readdirSync( folder )
+				.filter( ( name ) => name.endsWith( end ) )
+				.map( ( name ) => `${ folder }/${ name }` );
+		expect(
+			unmapped(
+				JSON.parse( read( 'tools/browser-map.json' ) ),
+				existsSync( 'tools/browser-map-unmapped.json' )
+					? JSON.parse( read( 'tools/browser-map-unmapped.json' ) )
+					: {},
+				listed( 'tests/e2e', '.spec.ts' ),
+				Object.fromEntries(
+					listed( 'tests/Integration', 'Test.php' ).map( ( file ) => [
+						file,
+						read( file ),
+					] )
+				)
 			)
 		).toEqual( [] );
 	} );

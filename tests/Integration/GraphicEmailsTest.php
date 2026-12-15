@@ -9,12 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicRefusedEmail;
+use CreativeBranding\SkateboardBuilder\Order\Email\GraphicWaitingEmail;
 use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Email;
 use WC_Order;
 use WC_Order_Item_Product;
-use WC_Product_Simple;
 
 /**
  * Spec: the emails (M20's plan, D-2510). Three `WC_Email`s through `woocommerce_email_classes`, each on and off and
@@ -34,12 +36,13 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 	public function test_the_three_are_woocommerces_emails_each_worded_and_turned_on_or_off_in_its_settings(): void {
 		self::freshMailer();
 		$expected = array(
-			'cbuild_graphic_approved' => array( 'Graphic approved', true ),
-			'cbuild_graphic_refused'  => array( 'Graphic refused', true ),
-			'cbuild_graphic_waiting'  => array( 'Graphic waiting for approval', false ),
+			'cbuild_graphic_approved' => array( 'Graphic approved', true, GraphicApprovedEmail::class ),
+			'cbuild_graphic_refused'  => array( 'Graphic refused', true, GraphicRefusedEmail::class ),
+			'cbuild_graphic_waiting'  => array( 'Graphic waiting for approval', false, GraphicWaitingEmail::class ),
 		);
-		foreach ( $expected as $id => [ $title, $customer ] ) {
+		foreach ( $expected as $id => [ $title, $customer, $class ] ) {
 			$email = $this->email( $id );
+			self::assertInstanceOf( $class, $email, $id . ' is the plugin\'s own' );
 			self::assertSame( array( $title, $customer, true ), array( $email->get_title(), $email->is_customer_email(), $email->is_enabled() ), $id );
 			$fields = array_keys( $email->get_form_fields() );
 			foreach ( array( 'enabled', 'subject', 'heading', 'additional_content', 'email_type' ) as $field ) {

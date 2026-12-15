@@ -1253,6 +1253,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3474 · The tools read the schema constant typed or not · 2026-12-14](#d-3474--the-tools-read-the-schema-constant-typed-or-not--2026-12-14)
 - [D-3522 · The unit tests ask no private method of the plugin's by reflection · 2026-12-14](#d-3522--the-unit-tests-ask-no-private-method-of-the-plugins-by-reflection--2026-12-14)
 - [D-3526 · npm run env:newest -- --start starts both sites on the pins · 2026-12-14](#d-3526--npm-run-envnewest------start-starts-both-sites-on-the-pins--2026-12-14)
+- [D-3528 · Every spec and integration test is in the browser map or listed with its reason · 2026-12-14](#d-3528--every-spec-and-integration-test-is-in-the-browser-map-or-listed-with-its-reason--2026-12-14)
 - [D-3529 · The tickets' note is held to the line break its WordPress writes · 2026-12-14](#d-3529--the-tickets-note-is-held-to-the-line-break-its-wordpress-writes--2026-12-14)
 - [D-3530 · The helper's own test releases each answer itself, not by the clock · 2026-12-14](#d-3530--the-helpers-own-test-releases-each-answer-itself-not-by-the-clock--2026-12-14)
 
@@ -29103,6 +29104,16 @@ Two kinds of runner show. On the slow kind the fixed work takes 20 to 25 ms and 
 **Decision.** A series times the runner beside itself: `RunnerSpeed::beside()` times the fixed work once after each request the state route's series times, on a shared runner, and the series' limit takes the median of those timings where it is slower than the slowest figure so far (D-187's rule stands, so no limit is lower than it was). A runner that slows while a series runs is then read as it was, not by the one timing after the series. The calibration's other half, that the fixed work does not slow in step with the cold route on the fast kind of runner, is a proxy's mix and not noise: changing the work changes `REFERENCE`, measured on the Mac, and the budget every benchmark is held to, so it is left to a measured change with its own CI runs, not this lane, and the table above is its baseline. No floor moves.
 
 **Tests.** `RunnerSpeedTest`: "a runner slow while the series ran is held to its timing beside the series", red before ("Call to undefined method RunnerSpeed::beside()", RunnerSpeedTest.php:62), then green with the median of nine timings at 1.5 times the Mac's held to 120 ms where the timing after said 80; "a series timed beside is forgotten once its limit is read, but the slowest figure holds"; "off a shared runner nothing is timed beside".
+
+**Status:** Accepted.
+
+### D-3528 · Every spec and integration test is in the browser map or listed with its reason · 2026-12-14
+
+**Context.** The final lane's brief (step 4): `tools/browser-map.json` had gone stale, and a spec or an integration test that nothing picks is a test `focused.sh` never runs before a commit. On origin/m21-ux the map named no tests of eight specs (3d-visual, fixture, graphic-editor, name-key-health, part-specs-mixed-pack, proof, support, visual), and three integration tests named none of the plugin's classes, so no change picked them (KitYoastTest, LayerFilesLeftTest, LeftStateTest).
+
+**Decision.** `tools/browser-map.mjs --check`, in `npm run check`, also holds every spec under `tests/e2e` to the map or to `tools/browser-map-unmapped.json`, and every integration test to a class of the plugin it names in full (the way `focused.sh` picks it) or to that list, each entry with its reason. It refuses a listed entry that is gone, or that the map or a class now picks, so the list only holds what is true. The map is made again from coverage run 49439638960 on this branch. What is listed: the two visual specs (the visual project alone runs them, in Playwright's Linux container, which the Chromium coverage run never is), KitYoastTest (it runs only in `composer test:integration:yoast`), and LayerFilesLeftTest and LeftStateTest (each tests the tests' own support: `focused.sh` runs the suite whole for a change there). `GraphicEmailsTest` named the plugin only through two classes the step 3 sharing moved into `DeckOrder`; it now holds each email to its own class, which names the three it tests.
+
+**Tests.** Red: "is none for the map and the list the repository holds" on origin/m21-ux's map and no list, `expected [ …(11) ] to deeply equal []`, the eight specs and three tests above. Green with the refreshed map and the list; the self-tests name each kind of problem.
 
 **Status:** Accepted.
 

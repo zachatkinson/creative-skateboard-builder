@@ -1,0 +1,12 @@
+{
+	"about": "The browser specs and integration tests no map picks, each with its reason (D-3528). Read by tools/browser-map.mjs --check, in npm run check.",
+	"specs": {
+		"tests/e2e/3d-visual.spec.ts": "Runs in the visual project alone, in Playwright's Linux container (bash tools/visual.sh), which the Chromium coverage run the map is made from never runs; CI's Browser (visual) job runs it on every push.",
+		"tests/e2e/visual.spec.ts": "Runs in the visual project alone, in Playwright's Linux container (bash tools/visual.sh), which the Chromium coverage run the map is made from never runs; CI's Browser (visual) job runs it on every push."
+	},
+	"integration": {
+		"tests/Integration/KitYoastTest.php": "Runs only with Yoast SEO loaded, in composer test:integration:yoast, which focused.sh never runs; it skips anywhere else.",
+		"tests/Integration/LayerFilesLeftTest.php": "Tests the tests' own LayerFiles, which it names: focused.sh picks it when that support class changes.",
+		"tests/Integration/LeftStateTest.php": "Tests IntegrationTestCase's tear-down, whose change runs the whole integration suite."
+	}
+}
