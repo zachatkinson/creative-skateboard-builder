@@ -45,13 +45,21 @@ final class PaidBackWords {
 	}
 
 	/**
-	 * The order's note for staff where WooCommerce didn't record the refund.
+	 * The order's note for staff where WooCommerce didn't record the refund: with what it said, or without where it said
+	 * nothing, as where the order or its line was gone meanwhile, not an empty "It said:" (the 1.11.0 release audit's
+	 * A-11, D-3551).
 	 *
 	 * @since 1.11.0
+	 *
+	 * @param string $said What WooCommerce said, or empty.
 	 */
-	public static function failed(): string {
-		/* translators: %s: what WooCommerce said, which may be empty. */
-		return __( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back. It said: %s', 'creative-skateboard-builder' );
+	public static function failed( string $said ): string {
+		$failed = __( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back.', 'creative-skateboard-builder' );
+		if ( '' === trim( $said ) ) {
+			return $failed;
+		}
+		/* translators: %s: what WooCommerce said. */
+		return ListWords::sentences( $failed, sprintf( __( 'It said: %s', 'creative-skateboard-builder' ), $said ) );
 	}
 
 	/**

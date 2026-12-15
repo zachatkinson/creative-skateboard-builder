@@ -33,8 +33,6 @@ final class GraphicPayBackTest extends TestCase {
 
 	private const NOTE = 'Paid back.';
 
-	private const FAILED = 'Not recorded: %s';
-
 	private InMemoryGraphicReviews $reviews;
 
 	private FakePaidBackLines $lines;
@@ -50,7 +48,7 @@ final class GraphicPayBackTest extends TestCase {
 
 	public function test_marking_a_refusal_owed_by_hand_records_its_refund_once_with_who_and_when(): void {
 		self::assertTrue( $this->owed( self::ITEM ) );
-		self::assertNull( $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::FAILED ) );
+		self::assertNull( $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::failed( ... ) ) );
 		self::assertSame( array( array( self::ORDER, self::ITEM, 'Too soft.' ) ), $this->lines->recorded, 'the refund, with the refusal\'s reason' );
 		// The pre-audit walkthrough's defect 5 (D-3290): WooCommerce's refund email is sent as the refund is recorded, and
 		// its deck line reads the mark, so the mark is kept first.
@@ -59,14 +57,14 @@ final class GraphicPayBackTest extends TestCase {
 		self::assertSame( array( array( self::ORDER, self::NOTE, false ) ), $this->reviews->notes, 'staff\'s note, not the shopper\'s' );
 		self::assertSame( array( 'lock', 'unlock' ), $this->reviews->locks, 'under the line\'s hold' );
 		self::assertFalse( $this->owed( self::ITEM ) );
-		self::assertSame( PayBackRefusal::Paid, $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::FAILED ), 'once' );
+		self::assertSame( PayBackRefusal::Paid, $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::failed( ... ) ), 'once' );
 		self::assertCount( 1, $this->lines->recorded );
 	}
 
 	// The 1.11.0 release audit's A-8 (D-3548): staff's confirmation that they paid the shopper back is the mark's own rule,
 	// held here, where the form's handler held it: without it nothing is held, kept, recorded or noted.
 	public function test_a_mark_staff_have_not_confirmed_is_refused_and_records_nothing(): void {
-		self::assertSame( PayBackRefusal::Unconfirmed, $this->payBack->mark( self::ORDER, self::ITEM, 4, false, self::NOTE, self::FAILED ) );
+		self::assertSame( PayBackRefusal::Unconfirmed, $this->payBack->mark( self::ORDER, self::ITEM, 4, false, self::NOTE, self::failed( ... ) ) );
 		self::assertSame( array(), $this->reviews->locks, 'no hold taken' );
 		self::assertSame( array(), $this->lines->recorded );
 		self::assertSame( array(), $this->lines->marks );
@@ -75,13 +73,13 @@ final class GraphicPayBackTest extends TestCase {
 	}
 
 	public function test_a_line_not_owed_by_hand_is_not_marked(): void {
-		self::assertSame( PayBackRefusal::Missing, $this->payBack->mark( self::ORDER, 99, 4, true, self::NOTE, self::FAILED ) );
+		self::assertSame( PayBackRefusal::Missing, $this->payBack->mark( self::ORDER, 99, 4, true, self::NOTE, self::failed( ... ) ) );
 		self::assertSame( array(), $this->reviews->locks, 'a line the order hasn\'t takes no hold' );
 		$this->line( 8, Review::pending() );
 		$this->line( 9, Review::pending()->refuse( 'Too soft.', 1, self::at() ) );
 		foreach ( array( 'waiting' => 8, 'refunded by the gateway' => 9, 'not the order\'s' => 99 ) as $case => $item ) {
 			self::assertFalse( $this->owed( $item ), $case );
-			self::assertSame( PayBackRefusal::Missing, $this->payBack->mark( self::ORDER, $item, 4, true, self::NOTE, self::FAILED ), $case );
+			self::assertSame( PayBackRefusal::Missing, $this->payBack->mark( self::ORDER, $item, 4, true, self::NOTE, self::failed( ... ) ), $case );
 		}
 		self::assertSame( array(), $this->lines->recorded );
 		self::assertSame( array(), $this->lines->marks );
@@ -89,18 +87,18 @@ final class GraphicPayBackTest extends TestCase {
 
 	public function test_a_line_held_by_another_press_is_busy_and_a_line_gone_meanwhile_is_missing(): void {
 		$this->reviews->locked[ self::ORDER . ':' . self::ITEM ] = true;
-		self::assertSame( PayBackRefusal::Busy, $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::FAILED ) );
+		self::assertSame( PayBackRefusal::Busy, $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::failed( ... ) ) );
 		self::assertArrayHasKey( self::ORDER . ':' . self::ITEM, $this->reviews->locked, 'another press\'s hold is left alone' );
 		$this->reviews->locked = array();
 		$this->reviews->leaves = self::ORDER . ':' . self::ITEM;
-		self::assertSame( PayBackRefusal::Missing, $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::FAILED ) );
+		self::assertSame( PayBackRefusal::Missing, $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::failed( ... ) ) );
 		self::assertSame( array(), $this->reviews->locked, 'and let go' );
 		self::assertSame( array(), $this->lines->recorded );
 	}
 
 	public function test_a_refund_woocommerce_does_not_record_leaves_the_line_owed_and_says_why(): void {
 		$this->lines->failure = 'The amount is too much.';
-		self::assertSame( PayBackRefusal::NotRecorded, $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::FAILED ) );
+		self::assertSame( PayBackRefusal::NotRecorded, $this->payBack->mark( self::ORDER, self::ITEM, 4, true, self::NOTE, self::failed( ... ) ) );
 		self::assertNull( $this->lines->paidBack( self::ORDER, self::ITEM ), 'the mark kept for the refund is taken back' );
 		self::assertSame( array( array( self::ORDER, 'Not recorded: The amount is too much.', false ) ), $this->reviews->notes );
 		self::assertTrue( $this->owed( self::ITEM ), 'to try again' );
@@ -142,6 +140,15 @@ final class GraphicPayBackTest extends TestCase {
 	private function owed( int $item ): bool {
 		$found = $this->reviews->orders[ self::ORDER ][ $item ] ?? null;
 		return null !== $found && PaidBack::owed( $found['review'], $this->lines->paidBack( self::ORDER, $item ) );
+	}
+
+	/**
+	 * The note where the refund wasn't recorded, from what WooCommerce said.
+	 *
+	 * @param string $said What it said.
+	 */
+	private static function failed( string $said ): string {
+		return 'Not recorded: ' . $said;
 	}
 
 	/**

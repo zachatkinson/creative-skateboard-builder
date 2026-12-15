@@ -24,7 +24,10 @@ final class PaidBackWordsTest extends TestCase {
 		self::assertSame( 'Marked as paid back. The deck\'s refund is recorded in WooCommerce.', PaidBackWords::done() );
 		// The pre-audit walkthrough's defect 16 (D-3295): ticked before the mark is sent.
 		self::assertSame( 'I have paid the shopper back for this deck.', PaidBackWords::confirm() );
-		self::assertSame( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back. It said: The amount is too much.', sprintf( PaidBackWords::failed(), 'The amount is too much.' ) );
+		self::assertSame( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back. It said: The amount is too much.', PaidBackWords::failed( 'The amount is too much.' ) );
+		// The 1.11.0 release audit's A-11 (D-3551): where WooCommerce said nothing, as where the order or its line was gone
+		// meanwhile, the note says no empty "It said:".
+		self::assertSame( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back.', PaidBackWords::failed( '' ) );
 		self::assertSame(
 			array(
 				'This deck isn\'t one the shop pays back by hand. Reload the order to see where it stands.',

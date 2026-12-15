@@ -209,7 +209,7 @@ final class GraphicReviewActions {
 	 */
 	private function taken( string $decision, int $order, int $item, string $reason, array $reasons, bool $paid ): ReviewRefusal|PayBackRefusal|null {
 		if ( ReviewForms::PAID_BACK === $decision ) {
-			return null === $this->payBack ? PayBackRefusal::Missing : ( $this->payBack )()->mark( $order, $item, get_current_user_id(), $paid, PaidBackWords::note(), PaidBackWords::failed() );
+			return null === $this->payBack ? PayBackRefusal::Missing : ( $this->payBack )()->mark( $order, $item, get_current_user_id(), $paid, PaidBackWords::note(), PaidBackWords::failed( ... ) );
 		}
 		$approval = ( $this->approval )();
 		return match ( $decision ) {

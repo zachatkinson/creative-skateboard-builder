@@ -688,6 +688,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3548 · A mark as paid back needs staff's confirmation in GraphicPayBack, and its name has one home · 2026-12-14](#d-3548--a-mark-as-paid-back-needs-staffs-confirmation-in-graphicpayback-and-its-name-has-one-home--2026-12-14)
 - [D-3549 · A refund made another way reads the order's lines once · 2026-12-14](#d-3549--a-refund-made-another-way-reads-the-orders-lines-once--2026-12-14)
 - [D-3550 · A line's mark as paid back is read in one place, and asked once a line · 2026-12-14](#d-3550--a-lines-mark-as-paid-back-is-read-in-one-place-and-asked-once-a-line--2026-12-14)
+- [D-3551 · A paid-back note where WooCommerce said nothing has no empty "It said:" · 2026-12-14](#d-3551--a-paid-back-note-where-woocommerce-said-nothing-has-no-empty-it-said--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -29271,5 +29272,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `Support\DeckLineKeys::paidBack()`, new in 1.11.0 as the key is, reads the line's stored mark, and both readers decode what it gives with `PaidBack::read()`: the Order and Adapter layers can't call each other, and Support is the one layer both reach (deptrac). The writers, `keep()` and `forget()`, stay in the adapter beside it. The view asks `PaidBack::owed()` once a line and gives the answer to both fields.
 
 **Tests.** `PaidBackReadTest` reads `src/`: `get_meta( DeckLineKeys::PAID_BACK` is in `DeckLineKeys` alone, and `GraphicReviewView` asks `PaidBack::owed(` once. Red on the code before the fix: "Failed asserting that two arrays are identical", `[ 'Adapter/WooPaidBackLines.php', 'Order/PaidBackLine.php' ]` against `[ 'Support/DeckLineKeys.php' ]` (PaidBackReadTest.php:28), and two asks of `PaidBack::owed(` against one (:32). The break, either reader's own `get_meta` put back, fails it. `GraphicReviewTest`'s mark cases hold the behaviour, green on lane 2. The test reads the code, not a read written another way, such as `get_meta_data()`.
+
+**Status:** Accepted.
+
+### D-3551 · A paid-back note where WooCommerce said nothing has no empty "It said:" · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-11, its detail corrected by the verifier: a mark as paid back whose refund WooCommerce did not record leaves staff a note, "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. It said: %s". `Adapter\WooPaidBackLines::record()` answers `''` where the order or its line was gone meanwhile, and the note then ended "It said:" with nothing after. The audit's other case, a free deck, is not one the mark meets: `WooLineRefunds::byHand()` (src/Adapter/WooLineRefunds.php:44) owes a deck by hand only where something is left to refund, so a free deck is refunded at its refusal and never offered the mark; and a 1.10.0 refusal's refund was recorded then (D-3252's Status), so "its refund is recorded" holds for it.
+
+**Decision.** `PaidBackWords::failed()` takes what WooCommerce said and gives the sentence alone where it said nothing, or the sentence and "It said: %s" put together by `ListWords::sentences()`. `GraphicPayBack::mark()` takes the note as a `Closure(string): string`, both 1.11.0's own.
+
+**Tests.** `PaidBackWordsTest`: with what WooCommerce said, and with nothing, which says no "It said:". Red on the code before the fix: "expected '… It said: The amount is too much.' received '… It said: %s'" (PaidBackWordsTest.php:27), as the old `failed()` gave the pattern. `GraphicPayBackTest` passes a closure of its own and holds the note it makes. The break, the pattern put back, fails the first. The adapter's `''` is not run on a site: the order going between the hold and the refund is not staged.
 
 **Status:** Accepted.
