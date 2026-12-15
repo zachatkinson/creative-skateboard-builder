@@ -140,6 +140,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3520 · The graphics no order holds are named once, UnorderedGraphics::QUERY, for the plugin and the lane reset · 2026-12-14](#d-3520--the-graphics-no-order-holds-are-named-once-unorderedgraphicsquery-for-the-plugin-and-the-lane-reset--2026-12-14)
 - [D-3521 · The additions to services an earlier release built are listed by area · 2026-12-14](#d-3521--the-additions-to-services-an-earlier-release-built-are-listed-by-area--2026-12-14)
 - [D-3560 · A day's seconds are written once in all of src, Day::SECONDS · 2026-12-14](#d-3560--a-days-seconds-are-written-once-in-all-of-src-dayseconds--2026-12-14)
+- [D-3561 · The failed jobs' list is addressed from one place, Support\FailedJobs::ADDRESS · 2026-12-14](#d-3561--the-failed-jobs-list-is-addressed-from-one-place-supportfailedjobsaddress--2026-12-14)
 
 ### Fit rules and pricing in the domain
 
@@ -29161,5 +29162,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `ComposedPictures`, `PictureFolder` and `PhotoReading` read `Day::SECONDS`; the public constants keep their names and values (D-1351). `Day` and not WordPress's `DAY_IN_SECONDS`, as one home is the point. `GraphicJobs` and `PartsUpkeep` keep 86400: uninstall.php loads them by path below the PHP floor, without the autoloader, and `Day`'s constant is typed, which PHP 7.4 can't parse (gate 39, D-2002), so reading it there would break deleting the plugin on such a host. The test holds both to `Day::SECONDS` and to uninstall.php's list, so the exception goes once they leave it. A new unit test, `DaySecondsTest`, holds all of `src/` through `SourceCode::matching()`; `DayTest`, the domain's own, is lane S's for D-1 and is left as it is.
 
 **Tests.** `DaySecondsTest::test_a_day_s_seconds_are_written_in_day_alone_but_below_the_floor`. Red before: `Adapter/PhotoReading.php`, `Adapter/PictureFolder.php` and `Service/ComposedPictures.php` listed beside the expected three (DaySecondsTest.php:28). Break: `ComposedPictures::DAY` given 86400 again lists it at the same line. It reads code, not comments, and matches 86400 as a whole number; a day written as `24 * 60 * 60` would pass it.
+
+**Status:** Accepted.
+
+### D-3561 · The failed jobs' list is addressed from one place, Support\FailedJobs::ADDRESS · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-10, a should-fix by D-1085. Site Health's jobs test (`Health\JobsVerdict`, "See the failed jobs") and the Catalogue check's "Background work" row (`Admin\Check\FindingPlace::FAILED_JOBS`) each wrote Action Scheduler's failed list's address, `admin.php?page=wc-status&tab=action-scheduler&status=failed`.
+
+**Decision.** `Support\FailedJobs::ADDRESS` is its one home, and both read it. A class of its own in `Support`, which both layers may read, rather than `FindingPlace`'s constant made public: Site Health would then reach into the Catalogue check's place-finder for an address that is neither's, and the previous release ships `FindingPlace` (D-1351). `FindingPlace`'s private constant is gone.
+
+**Tests.** `FailedJobsTest::test_the_failed_jobs_address_is_written_once`. Red before: `Admin/Check/FindingPlace.php` and `Health/JobsVerdict.php` where `Support/FailedJobs.php` was expected (FailedJobsTest.php:22). Break: the literal written back into `JobsVerdict` lists it beside `FailedJobs.php` at the same line. `FindingPlaceTest`, `FindingRowsTest` and the integration `SiteHealthTest` and `CheckFindingsTest` still hold each link's address. The sweep reads `src/`'s code, not its comments or templates.
 
 **Status:** Accepted.
