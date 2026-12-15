@@ -5952,8 +5952,8 @@ msgid "Whether the shop assembles the build. Left out, the kit's own default."
 msgstr "Si la boutique assemble le montage. Omis, c’est la valeur par défaut de l’ensemble."
 
 #: src/Rest/GraphicAnswers.php:81
-msgid "This graphic isn't here."
-msgstr "Cette image n’est pas ici."
+msgid "This graphic can't be found. Upload it again."
+msgstr "Cette image est introuvable. Téléversez-la de nouveau."
 
 #. translators: %s: the argument's name, such as picks.
 #: src/Rest/StateRoute.php:313
@@ -6018,8 +6018,8 @@ msgstr "L’impression pourrait être un peu floue : %s PPP à la taille d’im
 #. translators: %s: dots an inch, such as 80. "Smaller" is the editor's button.
 #: src/Words/ArtWords.php:48
 #, php-format
-msgid "It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller."
-msgstr "C’est trop peu pour l’imprimer : %s PPP à la taille d’impression. Réduisez-la avec Plus petit."
+msgid "It is too low in resolution to print: %s DPI at print size. Smaller makes it sharper."
+msgstr "C’est trop peu pour l’imprimer : %s PPP à la taille d’impression. Plus petit la rend plus nette."
 
 #. translators: %s: dots an inch, such as 309.
 #: src/Words/ArtWords.php:52
@@ -7076,15 +7076,23 @@ msgstr "Refusée. Remboursée le %s."
 msgid "The shopper was paid back for the deck by hand, and its refund is recorded."
 msgstr "Le client a été remboursé de la planche à la main, et son remboursement est enregistré."
 
-#. translators: %s: what WooCommerce said, which may be empty.
 #: src/Words/PaidBackWords.php:54
+msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back."
+msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée."
+
+#. translators: %s: what WooCommerce said.
+#: src/Words/PaidBackWords.php:62
 #, php-format
-msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. It said: %s"
-msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée. Son message : %s"
+msgid "It said: %s"
+msgstr "Son message : %s"
 
 #: src/Words/PaidBackWords.php:63
 msgid "Marked as paid back. The deck's refund is recorded in WooCommerce."
 msgstr "Marquée comme remboursée. Le remboursement de la planche est enregistré dans WooCommerce."
+
+#: src/Words/PaidBackWords.php:83
+msgid "Marked as paid back. The deck's refund is recorded in WooCommerce, and the shopper is emailed."
+msgstr "Marquée comme remboursée. Le remboursement de la planche est enregistré dans WooCommerce, et le client en est avisé par courriel."
 
 #: src/Words/PaidBackWords.php:72
 msgid "I have paid the shopper back for this deck."
@@ -8124,8 +8132,8 @@ msgid "Mark as paid back"
 msgstr "Marquer comme remboursée"
 
 #: templates/admin/order-graphic.php:105
-msgid "Press it once you have paid the shopper back for the deck. It records the deck's refund in WooCommerce."
-msgstr "Appuyez une fois que vous avez remboursé la planche au client. Le remboursement de la planche est alors enregistré dans WooCommerce."
+msgid "Press it once you have paid the shopper back for the deck. It records the deck's refund in WooCommerce. A refund you record yourself marks it only when it refunds the deck's line."
+msgstr "Appuyez une fois que vous avez remboursé la planche au client. Le remboursement de la planche est alors enregistré dans WooCommerce. Un remboursement que vous enregistrez vous-même ne la marque que s’il rembourse la ligne de la planche."
 
 #: templates/admin/order-graphic.php:110
 msgid "Download the print file"
