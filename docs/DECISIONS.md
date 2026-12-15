@@ -143,6 +143,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3561 · The failed jobs' list is addressed from one place, Support\FailedJobs::ADDRESS · 2026-12-14](#d-3561--the-failed-jobs-list-is-addressed-from-one-place-supportfailedjobsaddress--2026-12-14)
 - [D-3562 · Site Health lists the shop's terms by the Settings tab's own labels and choices · 2026-12-14](#d-3562--site-health-lists-the-shops-terms-by-the-settings-tabs-own-labels-and-choices--2026-12-14)
 - [D-3563 · The shop's terms' fields are named once, Service\SettingsFields · 2026-12-14](#d-3563--the-shops-terms-fields-are-named-once-servicesettingsfields--2026-12-14)
+- [D-3564 · The Build tab's link script writes the IDs' prefix once, held to Cards::IDS · 2026-12-14](#d-3564--the-build-tabs-link-script-writes-the-ids-prefix-once-held-to-cardsids--2026-12-14)
 
 ### Fit rules and pricing in the domain
 
@@ -29194,5 +29195,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `Service\SettingsFields` holds the five names, and every reader uses them. In the service layer, since `SettingsEditor` may read nothing of the admin's (deptrac), and a class of its own, as the previous release ships every reader (D-1351). The values are unchanged, so the forms, the kit's fields and Site Health's keys are as they were. The assembly terms (`default_on`, `fee`, `lead_time`, `returns_notice`) are `AssemblyFields`' already.
 
 **Tests.** `SettingsFieldsTest::test_each_term_s_field_is_named_once`. Red before: 26 literals across the six files (SettingsFieldsTest.php:42). Break: `TabForm`'s `$terms['rate']` written back lists `src/Admin/Settings/TabForm.php: rate` at the same line. It reads those six files' code; a seventh file writing a name is not swept, and `recommended` is left free elsewhere, where it is a part's flag, not this field.
+
+**Status:** Accepted.
+
+### D-3564 · The Build tab's link script writes the IDs' prefix once, held to Cards::IDS · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-4, a should-fix by D-1085. `assets/src/admin/build-link.ts` wrote the Build tab's panel (`BuildTab::PANEL`) and its IDs' prefix (`Cards::IDS`), and its pattern for an address wrote the prefix a second time; no test tied either to PHP.
+
+**Decision.** The pattern is built from the script's `IDS`, so the script writes the prefix once, and a unit test holds `PANEL` and `IDS` to the PHP constants, as `FindingPlaceTest` holds `part-kit.ts`' panel. TypeScript can't read PHP's constants, so the script keeps its own copy; a printed setting would cost a request's markup for two words that never change apart.
+
+**Tests.** `BuildLinkTest::test_the_script_names_the_panel_and_the_ids_once_as_the_server_does`. Red before: "the script writes the IDs' prefix once. Failed asserting that 2 is identical to 1." (BuildLinkTest.php:30). Break: the literal written back into the pattern gives the same red. `tests/js/build-tab.test.ts` and the address properties still pass on the built pattern. The test reads the script's code with its comments left out.
 
 **Status:** Accepted.
