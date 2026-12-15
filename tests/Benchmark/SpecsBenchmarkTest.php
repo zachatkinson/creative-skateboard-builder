@@ -182,10 +182,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 			$text .= 'BENCH-' . $at . ",8.5\n";
 		}
 		$import               = $this->service( SpecImport::class );
-		[ $took, $queries ]   = self::timed( static fn() => $import->read( $text, SpecSheet::SKU ) );
-		$state                = $import->state();
-		self::assertInstanceOf( ImportState::class, $state );
-		[ $planned, $asked2, $plan ] = self::timed( static fn() => $import->plan( $state, 0, $state->total ) );
+		[ $took, $queries, $planned, $asked2, $plan ] = self::dryRun( $import, $text, SpecSheet::SKU );
 		$summary              = SpecImport::summary( (array) $plan );
 		self::say( sprintf( 'dry run by SKU: %d rows read in %.2f s (%d queries), planned in %.2f s (%d queries), %d would change', self::PARTS, $took, $queries, $planned, $asked2, count( $summary['changed'] ) ) );
 		self::assertSame( array(), $summary['refused'], 'every SKU names its part' );
@@ -209,10 +206,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		self::assertStringContainsString( ',bench-layer-0.png,', $sheet );
 		self::assertLessThan( self::request(), $took, 'the export answers in one request' );
 		self::assertLessThan( self::PARTS * 1.1 + 60, $queries, 'no query a row for its image\'s name' );
-		[ $took, $queries ]          = self::timed( static fn() => $import->read( $sheet ) );
-		$state                       = $import->state();
-		self::assertInstanceOf( ImportState::class, $state );
-		[ $planned, $asked2, $plan ] = self::timed( static fn() => $import->plan( $state, 0, $state->total ) );
+		[ $took, $queries, $planned, $asked2, $plan ] = self::dryRun( $import, $sheet );
 		$summary                     = SpecImport::summary( (array) $plan );
 		self::say( sprintf( 'dry run of an export with layer images: %d rows read in %.2f s (%d queries), planned in %.2f s (%d queries)', self::PARTS, $took, $queries, $planned, $asked2 ) );
 		self::assertSame( array(), $summary['refused'], 'every part keeps its own image' );
@@ -229,10 +223,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		for ( $at = 0; $at < SpecImport::MAX_ROWS - self::PARTS; $at++ ) {
 			$text .= ( 90000000 + $at ) . ",,8.5\n";
 		}
-		[ $took, $queries ]   = self::timed( static fn() => $import->read( $text ) );
-		$state                = $import->state();
-		self::assertInstanceOf( ImportState::class, $state );
-		[ $planned, $asked2, $plan ] = self::timed( static fn() => $import->plan( $state, 0, $state->total ) );
+		[ $took, $queries, $planned, $asked2, $plan ] = self::dryRun( $import, $text );
 		$changes              = count( array_filter( (array) $plan, static fn( array $row ): bool => array() !== $row['changes'] ) );
 		self::say( sprintf( 'dry run: 5,000 rows read in %.2f s (%d queries), planned in %.2f s (%d queries), %d would change; the waiting import is %d kB', $took, $queries, $planned, $asked2, $changes, strlen( (string) wp_json_encode( $this->service( ImportStore::class )->load() ) ) / 1024 ) );
 		self::assertGreaterThan( 0, $changes );
@@ -242,6 +233,8 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 
 		// The import confirmed: 100 rows a job, each a product written through WooCommerce and indexed. The first 20
 		// jobs are the 2,000 rows that are parts, every one a write; the rest name nothing and write nothing.
+		$state = $import->state();
+		self::assertInstanceOf( ImportState::class, $state );
 		self::assertTrue( $import->confirm( $state->token ) );
 		$batches = array();
 		do {
@@ -300,18 +293,11 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 	// part's slots worked out once, not once a check.
 	public function test_a_sheet_of_two_thousand_new_layer_images_is_planned_within_a_request(): void {
 		$ids   = self::parts();
-		$decks = self::factory()->term->create(
-			array(
-				'taxonomy' => 'product_cat',
-				'name'     => 'Bench decks',
-			)
-		);
+		$decks = self::benchDecks();
 		foreach ( $ids as $id ) {
 			wp_set_object_terms( $id, array( $decks ), 'product_cat' );
 		}
-		$slots                        = KitDocuments::slots();
-		$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
-		KitFactory::kit( 'Bench', array( Options::META_KIT_SLOTS => $slots ) );
+		self::benchKit( $decks );
 		$images = self::layers( self::PARTS );
 
 		$text = "id,layer_image\n";
@@ -319,10 +305,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 			$text .= $id . ',bench-layer-' . $at . ".png\n";
 		}
 		$import             = $this->service( SpecImport::class );
-		[ $took, $queries ] = self::timed( static fn() => $import->read( $text ) );
-		$state              = $import->state();
-		self::assertInstanceOf( ImportState::class, $state );
-		[ $planned, $asked, $plan ] = self::timed( static fn() => $import->plan( $state, 0, $state->total ) );
+		[ $took, $queries, $planned, $asked, $plan ] = self::dryRun( $import, $text );
 		$summary                    = SpecImport::summary( (array) $plan );
 		// Each new image is read whole to see its corners (`LayerImages::facts()`), which no batching saves; the plan's own
 		// work is held to a request apart from it, and the reading is said beside it.
@@ -341,12 +324,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 	// 2,000 drawn parts updates in runs that each end inside a request, and each part's job is asked for once.
 	public function test_the_renditions_update_queues_two_thousand_parts_a_batch_a_request(): void {
 		$ids    = self::parts();
-		$decks  = self::factory()->term->create(
-			array(
-				'taxonomy' => 'product_cat',
-				'name'     => 'Bench decks',
-			)
-		);
+		$decks  = self::benchDecks();
 		$images = array();
 		for ( $at = 0; $at < 20; $at++ ) {
 			$images[] = LayerFiles::attachment( 420, 1626 );
@@ -357,9 +335,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 			update_post_meta( $id, Options::META_LAYER, (string) $images[ $at % 20 ] );
 			wp_set_object_terms( $id, array( $decks ), 'product_cat' );
 		}
-		$slots                        = KitDocuments::slots();
-		$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
-		KitFactory::kit( 'Bench', array( Options::META_KIT_SLOTS => $slots ) );
+		self::benchKit( $decks );
 		$jobs = $this->service( IndexJobs::class );
 		$jobs->requestReindex();
 		do {
@@ -388,5 +364,44 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		$full = array_slice( array_column( $batches, 1 ), 0, -1 );
 		self::assertLessThanOrEqual( $full[0], max( array_slice( $full, 1 ) ), 'a later run asks no more than the first' );
 		as_unschedule_all_actions( IndexJobs::JOB_PART );
+	}
+
+	/**
+	 * Read a sheet and plan it whole, each timed, as the import screen's dry run does.
+	 *
+	 * @param SpecImport $import The import.
+	 * @param string     $text   The sheet.
+	 * @param string     $key    What its rows are matched by.
+	 * @return array{float, int, float, int, mixed} The read's seconds and queries, the plan's seconds and queries, and the plan.
+	 */
+	private static function dryRun( SpecImport $import, string $text, string $key = SpecSheet::ID ): array {
+		[ $took, $queries ] = self::timed( static fn() => $import->read( $text, $key ) );
+		$state              = $import->state();
+		self::assertInstanceOf( ImportState::class, $state );
+		[ $planned, $asked, $plan ] = self::timed( static fn() => $import->plan( $state, 0, $state->total ) );
+		return array( $took, $queries, $planned, $asked, $plan );
+	}
+
+	/**
+	 * A product category named Bench decks.
+	 */
+	private static function benchDecks(): int {
+		return self::factory()->term->create(
+			array(
+				'taxonomy' => 'product_cat',
+				'name'     => 'Bench decks',
+			)
+		);
+	}
+
+	/**
+	 * A kit whose deck slot takes a category.
+	 *
+	 * @param int $decks The category.
+	 */
+	private static function benchKit( int $decks ): void {
+		$slots                        = KitDocuments::slots();
+		$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
+		KitFactory::kit( 'Bench', array( Options::META_KIT_SLOTS => $slots ) );
 	}
 }

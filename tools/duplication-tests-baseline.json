@@ -1,7 +1,5 @@
 {
 	"clones": [
-		"tests/Benchmark/SpecsBenchmarkTest.php <-> tests/Benchmark/SpecsBenchmarkTest.php (6 lines)",
-		"tests/Benchmark/SpecsBenchmarkTest.php <-> tests/Benchmark/SpecsBenchmarkTest.php (6 lines)",
 		"tests/Integration/CartInvariantTest.php <-> tests/Support/CartTestCase.php (6 lines)",
 		"tests/Integration/CartInvariantTest.php <-> tests/Support/CartTestCase.php (8 lines)",
 		"tests/Support/Domain/Shop.php <-> tests/Unit/Domain/Fit/RecommenderTest.php (9 lines)",
@@ -61,7 +59,6 @@
 		"tools/upgrade/graph.php <-> tools/upgrade/straddle.php (15 lines)"
 	],
 	"reasons": {
-		"tests/Benchmark/SpecsBenchmarkTest.php <-> tests/Benchmark/SpecsBenchmarkTest.php (6 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
 		"tests/Integration/CartInvariantTest.php <-> tests/Support/CartTestCase.php (6 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
 		"tests/Integration/CartInvariantTest.php <-> tests/Support/CartTestCase.php (8 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
 		"tests/Support/Domain/Shop.php <-> tests/Unit/Domain/Fit/RecommenderTest.php (9 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
