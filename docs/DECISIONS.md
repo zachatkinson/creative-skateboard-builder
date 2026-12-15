@@ -787,6 +787,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2455 · `DeckSize::ofScene()` reads a deck with no holes as it reads one with holes: its early return was dead · 2026-12-08](#d-2455--decksizeofscene-reads-a-deck-with-no-holes-as-it-reads-one-with-holes-its-early-return-was-dead--2026-12-08)
 - [D-3524 · A unit test reads each translators' comment as make-pot attaches it · 2026-12-14](#d-3524--a-unit-test-reads-each-translators-comment-as-make-pot-attaches-it--2026-12-14)
 - [D-3565 · A sentence the admin, the CLI or Site Health says in two places is written once · 2026-12-14](#d-3565--a-sentence-the-admin-the-cli-or-site-health-says-in-two-places-is-written-once--2026-12-14)
+- [D-3569 · A plural of the admin takes its count through number_format_i18n() · 2026-12-14](#d-3569--a-plural-of-the-admin-takes-its-count-through-number_format_i18n--2026-12-14)
 
 ### Performance
 
@@ -29249,5 +29250,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Each was checked against v1.10.0's tree: it still calls `keys()` (on `Slots`), `set()` (on the shopper's session), `has()` (in `Admin\Form\Rows`) and `state()` (on its import) by name, which `tools/upgrade/calls.php` can't tell from these classes' methods, so `services.json` lists them and each stays. The five reasons now say 1.10.0. A unit test reads the previous release from `tools/upgrade-releases.sh`' list and refuses a reason that names another, so the pin's next move asks for each to be checked again.
 
 **Tests.** `ApiReasonsTest::test_each_reason_kept_for_the_previous_release_names_it`. Red before: the five reasons naming 1.6.0, "the previous release is 1.10.0" (ApiReasonsTest.php:36). The break is the comments as they were, the same red. It reads the version in the reason's own words; a reason worded otherwise is not seen, and it does not prove the call still exists.
+
+**Status:** Accepted.
+
+### D-3569 · A plural of the admin takes its count through number_format_i18n() · 2026-12-14
+
+**Context.** The 1.11.0 release audit's U-2, a minor, its detail corrected (VERIFIED.md): AUDIT.md asks numbers through `number_format_i18n()`, and the counts that matter are those a plural says, not the ordinals (Row %d) or a page's ID. The admin had seven plurals taking `%d`: the presets (`Presets.php:105`), the rules checked (`Rules.php:115`), the parts with no set size (`SaveNotices.php:58`), the 3D controls off (`ThreeCard.php:289`), the wheel guide's own styles (`WheelGuideCard.php:118`), the width guide's own rows (`WidthGuideCard.php:118`) and the fields to change (`Admin\Form\Mount.php:107`). Most are small today, but the parts and fields are not bounded, and one rule for all keeps the next plural from asking.
+
+**Decision.** Each takes `%s` and `number_format_i18n()`, its translator comment says `%s`, and the fr_CA catalogue's seven entries follow with their placeholders alone changed. A plural's `$n` is still the integer, so the form chosen is as before.
+
+**Tests.** `CountsGroupedTest::test_no_plural_of_the_admin_takes_its_count_as_a_bare_integer`: in `src/Admin`, `src/Health`, `src/Cli` and `templates/admin`, no `_n()` singular holds `%d` or `%N$d`. Red before: the seven above (CountsGroupedTest.php:34). The break is the code before the fix, the same red. It reads the singular as written on `_n(`'s line or the next; a count given outside a plural is not seen, and the shopper's side is lane Q's.
 
 **Status:** Accepted.

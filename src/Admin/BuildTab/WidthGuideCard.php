@@ -114,8 +114,8 @@ final class WidthGuideCard {
 				match ( true ) {
 					! $shownOn => __( 'Hidden', 'creative-skateboard-builder' ),
 					$plugins   => __( 'The builder\'s rows', 'creative-skateboard-builder' ),
-					/* translators: %d: how many rows of its own the width guide has. */
-					default    => sprintf( _n( '%d row of your own', '%d rows of your own', count( $rows ), 'creative-skateboard-builder' ), count( $rows ) ),
+					/* translators: %s: how many rows of its own the width guide has. */
+					default    => sprintf( _n( '%s row of your own', '%s rows of your own', count( $rows ), 'creative-skateboard-builder' ), number_format_i18n( count( $rows ) ) ),
 				}
 			),
 		);

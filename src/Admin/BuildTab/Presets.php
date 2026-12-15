@@ -102,7 +102,7 @@ final class Presets {
 					CardTitles::of( Codes::PRESETS ),
 					0 === $presets
 						? __( 'None yet', 'creative-skateboard-builder' )
-						: sprintf( /* translators: %d: how many presets the kit has, 1 to 6. */ _n( '%d preset', '%d presets', $presets, 'creative-skateboard-builder' ), $presets )
+						: sprintf( /* translators: %s: how many presets the kit has, 1 to 6. */ _n( '%s preset', '%s presets', $presets, 'creative-skateboard-builder' ), number_format_i18n( $presets ) )
 				),
 			),
 			'card'   => Card::of( 'presets_card', CardTitles::of( Codes::PRESETS ), array( 'presets' ) )->closed( 'presets_said' ),
