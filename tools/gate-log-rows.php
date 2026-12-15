@@ -57,28 +57,31 @@ function cbuild_log_rows_words( string $cbuild_privacy ): array {
 }
 
 /**
- * The problem with a file that logs through RouteGuard, where no Log row names its class or its mark; null where none.
+ * The problems with a file that logs through RouteGuard: one for each call whose mark no Log row names, where no row
+ * names the file's class either. Every call of the file is read, not the first alone (the 1.11.0 audit 2's N2-5,
+ * D-3664: a second route guarded in the same file, by another mark, passed unseen).
  *
  * @param string                $cbuild_file  The file.
  * @param string                $cbuild_code  Its code.
  * @param array<string, true>   $cbuild_named The classes the rows name.
  * @param array<string>         $cbuild_words Every backticked word of the rows.
  * @param string                $cbuild_path  PRIVACY.md.
+ * @return array<string>
  */
-function cbuild_log_rows_guarded( string $cbuild_file, string $cbuild_code, array $cbuild_named, array $cbuild_words, string $cbuild_path ): ?string {
-	if ( 1 !== preg_match( "/\\bRouteGuard::(?:failed|around)\\([^;]*?'([a-z][a-z0-9_]*_)'/s", $cbuild_code, $cbuild_mark ) ) {
-		return null;
-	}
+function cbuild_log_rows_guarded( string $cbuild_file, string $cbuild_code, array $cbuild_named, array $cbuild_words, string $cbuild_path ): array {
 	$cbuild_class = basename( $cbuild_file, '.php' );
 	if ( isset( $cbuild_named[ $cbuild_class ] ) ) {
-		return null;
+		return array();
 	}
-	foreach ( $cbuild_words as $cbuild_word ) {
-		if ( str_starts_with( $cbuild_word, $cbuild_mark[1] ) ) {
-			return null;
+	preg_match_all( "/\\bRouteGuard::(?:failed|around)\\([^;]*?'([a-z][a-z0-9_]*_)'/s", $cbuild_code, $cbuild_marks );
+	$cbuild_problems = array();
+	foreach ( array_unique( $cbuild_marks[1] ) as $cbuild_mark ) {
+		$cbuild_listed = array_filter( $cbuild_words, static fn( string $cbuild_word ): bool => str_starts_with( $cbuild_word, $cbuild_mark ) );
+		if ( array() === $cbuild_listed ) {
+			$cbuild_problems[] = "{$cbuild_file}: logs through RouteGuard by the mark `{$cbuild_mark}`, and no Log row of {$cbuild_path} names `{$cbuild_class}` or the mark";
 		}
 	}
-	return "{$cbuild_file}: logs through RouteGuard by the mark `{$cbuild_mark[1]}`, and no Log row of {$cbuild_path} names `{$cbuild_class}` or the mark";
+	return $cbuild_problems;
 }
 
 /**
@@ -98,10 +101,7 @@ function cbuild_log_rows( string $cbuild_path, array $cbuild_files ): array {
 			continue;
 		}
 		$cbuild_code    = (string) file_get_contents( $cbuild_file );
-		$cbuild_guarded = cbuild_log_rows_guarded( $cbuild_file, $cbuild_code, $cbuild_named, $cbuild_words, $cbuild_path );
-		if ( null !== $cbuild_guarded ) {
-			$cbuild_problems[] = $cbuild_guarded;
-		}
+		$cbuild_problems = array( ...$cbuild_problems, ...cbuild_log_rows_guarded( $cbuild_file, $cbuild_code, $cbuild_named, $cbuild_words, $cbuild_path ) );
 		if ( 1 !== preg_match( '/->(?:log|hourly)\(/', $cbuild_code ) ) {
 			continue;
 		}

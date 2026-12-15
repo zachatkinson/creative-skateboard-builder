@@ -389,6 +389,15 @@ if ! grep -q '^Gates: clean.$' <<<"$out"; then
 	echo "Gates self-test: gate 51 refused a document naming every mark RouteGuard logs by:"; echo "$out"; status=1
 fi
 count=$((count + 2))
+# A file that logs through RouteGuard twice is held to a row for each mark, not the first alone (the 1.11.0 audit 2's
+# N2-5, D-3664): the second call's mark, named by no row, is refused.
+printf '<?php\nRouteGuard::failed( $logger, '"'"'graphic_form_'"'"', '"'"'The form could not answer.'"'"', $failure );\nRouteGuard::failed( $logger, '"'"'graphic_proof_'"'"', '"'"'The proof could not answer.'"'"', $failure );\n' > "$logs_root/src/Front/FormAnswer.php"
+out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
+unlisted='src/Front/FormAnswer.php: logs through RouteGuard by the mark `graphic_proof_`, and no Log row of docs/PRIVACY.md names `FormAnswer` or the mark'
+if ! grep -q '^Gate 51: ' <<<"$out" || ! grep -qF -- "$unlisted" <<<"$out" || [ -n "$(grep -F 'graphic_form_' <<<"$out" || true)" ]; then
+	echo "Gates self-test: gate 51 did not refuse a second RouteGuard call whose mark no row names, alone:"; echo "$out"; status=1
+fi
+count=$((count + 1))
 rm -rf "$logs_root"
 
 # Gate 52 (the 1.11.0 audit's P-1, D-3606): a 1.11.0 section with the server's budgets alone is refused, each missing

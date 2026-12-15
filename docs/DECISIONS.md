@@ -1337,6 +1337,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3644 · The first placement's cold cap in the placement benchmark holds its measure under Redis too · 2026-12-15](#d-3644--the-first-placements-cold-cap-in-the-placement-benchmark-holds-its-measure-under-redis-too--2026-12-15)
 - [D-3647 · The names' rule and the start button's printing, moved by NF-2 and NF-6, are mutated, and ChosenNames' reads are left out with Cards' · 2026-12-15](#d-3647--the-names-rule-and-the-start-buttons-printing-moved-by-nf-2-and-nf-6-are-mutated-and-chosennames-reads-are-left-out-with-cards--2026-12-15)
 - [D-3648 · The first placement's own queries are held one higher before WooCommerce 11.3, where the plugin asks the deck's post that WP_Query asks after · 2026-12-15](#d-3648--the-first-placements-own-queries-are-held-one-higher-before-woocommerce-113-where-the-plugin-asks-the-decks-post-that-wp_query-asks-after--2026-12-15)
+- [D-3664 · Gate 51 reads every RouteGuard call of a file, not the first alone · 2026-12-15](#d-3664--gate-51-reads-every-routeguard-call-of-a-file-not-the-first-alone--2026-12-15)
 
 ### Releases and the repository
 
@@ -30060,5 +30061,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** A page whose report scores Lighthouse's `is-crawlable` audit 0, the audit that fails on noindex, is printed "(not held: noindex)", never "(under)"; any other page under the floor is still marked "(under)". The mark follows the reason the config gives for not asserting, read from the report, rather than a second list of the pages `lhci.sh` runs with the SEO assertion off. A page that said noindex by mistake would be printed "(not held: noindex)" here, but where Lighthouse CI asserts its SEO the run still fails on it, so the summary cannot hide a failure.
 
 **Tests.** `tools/site-tools-selftest.sh`: the review's report, crawlable 0 and SEO 0.61, is printed "0.61 (not held: noindex)", and a new page that can be indexed, at 0.85, "0.85 (under)". Red before: "FAILED: but a page that says noindex is not held to it, and says so (N2-4, D-3663)". Break: the crawlable test read as `1 ===`, and both "and says each page's SEO score, marked under its floor" and the noindex line failed.
+
+**Status:** Accepted.
+
+### D-3664 · Gate 51 reads every RouteGuard call of a file, not the first alone · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-5, a minor: gate 51 (`tools/gate-log-rows.php:69`) read only the first `RouteGuard::failed(` or `::around(` call of a file with `preg_match`. A file guarding two routes by two marks had its second mark unchecked, the class of gap NF-1 (D-3640) closed.
+
+**Decision.** `cbuild_log_rows_guarded()` reads every call with `preg_match_all` and returns a problem for each mark no Log row names, where no row names the file's class; a row naming the class still covers each of its marks, as the gate's header says.
+
+**Tests.** `tools/gates-selftest.sh`: a file with two `RouteGuard::failed()` calls, `graphic_form_` named by a row and `graphic_proof_` by none, is refused by the second mark alone. Red before: "Gates self-test: gate 51 did not refuse a second RouteGuard call whose mark no row names, alone:" with "Gates: clean.". Break: the loop given only the first mark (`array_slice( $cbuild_marks[1], 0, 1 )`), and the same line failed. The self-test now counts 243 snippets. On the tree, gate 51 is clean: no file of `src/` guards two routes today.
 
 **Status:** Accepted.
