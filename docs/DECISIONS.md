@@ -783,6 +783,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2454 · Each test that opens the product editor starts with every box open, and the Build tab's helper opens Product data before it clicks (#282) · 2026-12-08](#d-2454--each-test-that-opens-the-product-editor-starts-with-every-box-open-and-the-build-tabs-helper-opens-product-data-before-it-clicks-282--2026-12-08)
 - [D-2455 · `DeckSize::ofScene()` reads a deck with no holes as it reads one with holes: its early return was dead · 2026-12-08](#d-2455--decksizeofscene-reads-a-deck-with-no-holes-as-it-reads-one-with-holes-its-early-return-was-dead--2026-12-08)
 - [D-3524 · A unit test reads each translators' comment as make-pot attaches it · 2026-12-14](#d-3524--a-unit-test-reads-each-translators-comment-as-make-pot-attaches-it--2026-12-14)
+- [D-3544 · Each sentence the shopper's pages, the cart and the order say has one home · 2026-12-14](#d-3544--each-sentence-the-shoppers-pages-the-cart-and-the-order-say-has-one-home--2026-12-14)
 
 ### Performance
 
@@ -29194,5 +29195,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The script keeps its pattern, as its store is private and the names are fixed by the form the server renders, but a unit test, `ConfirmationNamesTest`, reads it from cart.ts and holds its names to the server's constants, in the same order, and its prefix to the builder's field name. As `PICK` beside it, the pattern says where its names come from.
 
 **Tests.** The names agree today, so the red run is the deliberate break: `GraphicSoftKey::SOFT` read as `'soft2'` in the test's expectation fails "Failed asserting that two arrays are identical" (ConfirmationNamesTest.php:29), and the pattern with `rights` dropped fails the same. It reads the one pattern; a second copy elsewhere in the script is jscpd's to find.
+
+**Status:** Accepted.
+
+### D-3544 · Each sentence the shopper's pages, the cart and the order say has one home · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-3, raised to should-fix by D-1085: "The builder cannot read this kit's settings…" was written in `Admin/Check/FindingSentence.php` and again in `Front/BuilderPage.php`, and "A part has changed since you saved it. Open the build to see which." in `Front/CompareView.php` and again in `templates/account/my-builds.php`. A sweep of every translated sentence found five more copies in the same areas: "The shop no longer sells this kit." (CompareView and My builds), "The build is back in My builds." (twice in `SavedBuildActs`), "No %1$s decks match %2$s." (twice in `EmptySearch`), "Nothing is chosen yet." (`NameWords` and `SummaryView`) and "Refused. Nothing was refunded, as the order isn't paid." (`ReviewWords` and `GraphicReviewBox`). A sentence written twice drifts: a fix to one leaves the other, and translators see one msgid with two meanings to keep.
+
+**Decision.** Each has one home. The two shared across areas go to Words classes of their own, as a class the previous release shipped takes no new member (D-1351, `PreviousMembersTest`): `Words\UnreadKitWords::sentence()` (the finding and the builder's page; the coordinator cleared the one-line edit in lane R's `FindingSentence.php`) and `Words\SavedWords::gone()` and `::changed()` (the compare view and My builds' template, which calls the class as order-graphic.php calls `ListWords`). The summary asks `NameWords::built( array() )` and the review box `ReviewWords::state( ReviewState::Refused, false )`, the methods that already said them. The copies inside one class become a private method: `SavedBuildActs::back()`, `EmptySearch::noWidth()`. No sentence's words change, so no translation does.
+
+**Tests.** `tests/Unit/Words/OneHomeSentencesTest.php` reads every translated sentence (three words or more, ending in a full stop) in `src/` and `templates/`, and refuses one written twice where any of its homes is in the shopper's pages, the cart, the order, the routes, the Words classes or their templates. Red on the code before the fix: `test_each_sentence_is_written_once`, "Failed asserting that two arrays are identical", the seven sentences above listed with their files (OneHomeSentencesTest.php:47). The admin's and Site Health's own copies are `SentencesOnceTest`'s (lane R); a copy wholly outside both, such as `Cli/CheckCommand.php` beside `templates/admin/check.php`, is neither test's, and is reported to the lead. A label of one or two words, such as a column's heading, may repeat.
 
 **Status:** Accepted.

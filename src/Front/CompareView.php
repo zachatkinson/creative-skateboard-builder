@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Words\SavedWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -371,10 +372,10 @@ final class CompareView {
 			return __( 'This build cannot be priced at the moment.', 'creative-skateboard-builder' );
 		}
 		if ( null === $state ) {
-			return __( 'The shop no longer sells this kit.', 'creative-skateboard-builder' );
+			return SavedWords::gone();
 		}
 		if ( ! $state->ready() ) {
-			return __( 'A part has changed since you saved it. Open the build to see which.', 'creative-skateboard-builder' );
+			return SavedWords::changed();
 		}
 		return null;
 	}

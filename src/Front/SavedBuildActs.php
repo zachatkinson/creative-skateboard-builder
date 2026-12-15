@@ -104,7 +104,7 @@ final class SavedBuildActs {
 		if ( null === $undo || null === $kept ) {
 			// Brought back already, as a second press of Undo finds it.
 			if ( null !== $saved->find( $user, $uuid ) ) {
-				$this->said( __( 'The build is back in My builds.', 'creative-skateboard-builder' ) );
+				$this->said( self::back() );
 				return;
 			}
 			$this->said( __( 'That build can no longer be brought back.', 'creative-skateboard-builder' ), 'error' );
@@ -113,7 +113,7 @@ final class SavedBuildActs {
 		$code = $saved->restore( $kept );
 		if ( SavedBuilds::SAVED === $code ) {
 			$undo->drop();
-			$this->said( __( 'The build is back in My builds.', 'creative-skateboard-builder' ) );
+			$this->said( self::back() );
 			return;
 		}
 		$this->refused( $code );
@@ -170,5 +170,13 @@ final class SavedBuildActs {
 	 */
 	private function said( string $words, string $type = 'success' ): void {
 		( $this->notice )( $words, $type );
+	}
+
+	/**
+	 * The notice once a deleted build is back, by Undo or by a second press of it (the 1.11.0 release audit's D-3,
+	 * D-3544).
+	 */
+	private static function back(): string {
+		return __( 'The build is back in My builds.', 'creative-skateboard-builder' );
 	}
 }
