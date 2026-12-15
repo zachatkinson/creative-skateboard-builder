@@ -7,6 +7,11 @@
  * tests expect: run it by hand, `npx wp-env run cli wp eval-file
  * wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/sample-shop.php`. A second run makes nothing new.
  *
+ * It maps the deck's and the trucks' size attributes in the shop's settings, as a shop does. The browser tests' reset
+ * (reset.php) deletes the settings before every run, the mapping with them, so after a browser run on the same site
+ * the sizes show as choices of their own: run it again to put the mapping back (the 1.11.0 release audit's G-1,
+ * D-3591).
+ *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
 

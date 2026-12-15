@@ -1265,6 +1265,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3585 · The lock's test holds the order of the two runs, by the holder's own times · 2026-12-14](#d-3585--the-locks-test-holds-the-order-of-the-two-runs-by-the-holders-own-times--2026-12-14)
 - [D-3586 · Two scripts' tests hold what a call did, not only that it did not throw · 2026-12-14](#d-3586--two-scripts-tests-hold-what-a-call-did-not-only-that-it-did-not-throw--2026-12-14)
 - [D-3587 · The tests of the previous release's fixture name the release it holds · 2026-12-14](#d-3587--the-tests-of-the-previous-releases-fixture-name-the-release-it-holds--2026-12-14)
+- [D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14](#d-3591--the-sample-shop-says-the-browser-tests-reset-takes-its-attribute-mapping-and-to-run-it-again--2026-12-14)
 
 ### Releases and the repository
 
@@ -29238,5 +29239,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Each says what it reads now: the previous release's fixture, 1.10.0's since D-3180; `withLayers()` without NamedLayers where 1.6.0's container adds the layers; the print outcomes each naming the deck, CMYK's gone with D-2503. `tests/Unit/Tools/PreviousReleaseNamesTest.php` reads the fixture's release from `reaches.json` and refuses a test title naming another release in any unit test that reads the fixture. `Caller.php`'s line count is kept, as `PreviousMethodsRuleTest` names its lines.
 
 **Tests.** Red: `PreviousReleaseNamesTest::test_a_test_of_the_fixture_is_titled_for_no_release_but_the_fixtures` failed at PreviousReleaseNamesTest.php:39 naming `PreviousCallsTest.php: test_the_committed_fixture_keeps_what_1_7_0_calls_and_drops_what_it_never_reaches`. It covers test titles; prose is not read, as a comment may name the release a member arrived in.
+
+**Status:** Accepted.
+
+### D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-1: `tests/e2e/fixtures/sample-shop.php`, run by hand for a walkthrough, merges the deck's and the trucks' size attributes into `cbuild_settings['attribute_mapping']`, and `tests/e2e/fixtures/reset.php` deletes the settings whole before every browser run (D-3003). A walkthrough after a browser run found the sizes offered as choices of their own, and nothing said why. D-3436 mended `shop.php`'s smoke parts, a different thing.
+
+**Decision.** The reset stays as it is: the mapping is a shop's setting, and the suite's shop must start from none. The sample shop's docblock says the reset takes the mapping and to run the sample shop again after a browser run, as the verified finding allows.
+
+**Tests.** `tests/Unit/Tools/SampleShopTest.php` holds that the sample shop writes the settings, the reset deletes them, and the docblock names `reset.php` and says to run it again. Red, the docblock as it was: `test_the_sample_shops_docblock_says_to_run_it_again_after_a_browser_run` failed at SampleShopTest.php:33. It covers the note; nothing puts the mapping back by itself.
 
 **Status:** Accepted.
