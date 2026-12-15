@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ComposesPictures;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use WP_REST_Request;
 
@@ -32,6 +33,8 @@ use WP_REST_Request;
  * Every part sits under it as its own line with its own photo." (D-199.)
  */
 final class CartPictureTest extends CartTestCase {
+
+	use ComposesPictures;
 
 	/**
 	 * The deck's photo, an ordinary product image.
@@ -59,11 +62,7 @@ final class CartPictureTest extends CartTestCase {
 	}
 
 	public function tear_down(): void {
-		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );
-		as_unschedule_all_actions( Options::JOB_PRUNE_PICTURES, array(), Options::QUEUE_GROUP );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		self::clearPictures();
 		parent::tear_down();
 	}
 

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SeoHooks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\VisitsBuilds;
 
 /**
  * Yoast SEO prints its own robots and canonical, and merges its robots over WordPress's at the last priority but ten
@@ -21,6 +22,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
  * through its filters"). Runs with Yoast SEO loaded, in `composer test:integration:yoast` (D-102).
  */
 final class BuilderYoastTest extends IntegrationTestCase {
+
+	use VisitsBuilds;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -45,12 +48,7 @@ final class BuilderYoastTest extends IntegrationTestCase {
 	 * @param array<string, string>|null $build The build, under `cbuild`.
 	 */
 	private function head( int $post, ?array $build = null ): string {
-		$url = (string) get_permalink( $post );
-		$this->go_to( null === $build ? $url : add_query_arg( array( BuildLink::PARAM => $build ), $url ) );
-		unset( $_GET[ BuildLink::PARAM ] );
-		if ( null !== $build ) {
-			$_GET[ BuildLink::PARAM ] = $build;
-		}
+		$this->visit( $post, $build );
 		// Yoast keeps one page's tags for the whole request (`src/memoizers/meta-tags-context-memoizer.php:167`), and a
 		// test visits several pages in one; a shop's visitor makes one request a page.
 		YoastSEO()->classes->get( \Yoast\WP\SEO\Memoizers\Meta_Tags_Context_Memoizer::class )->clear();

@@ -12,8 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
+use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ComposesPictures;
 
 /**
  * Plan, milestone 7, Performance: "the composer's time and memory in the benchmark suite", and the risk of "GD's
@@ -25,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 final class ComposerBenchmarkTest extends CartTestCase {
 
 	use BenchmarkReport;
+	use ComposesPictures;
 
 	/**
 	 * The budgets: a build's three pictures in seconds, and the job's peak memory above what it started with, in MB.
@@ -39,11 +41,7 @@ final class ComposerBenchmarkTest extends CartTestCase {
 	private const SCALE = 6.5;
 
 	public function tear_down(): void {
-		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );
-		as_unschedule_all_actions( Options::JOB_PRUNE_PICTURES, array(), Options::QUEUE_GROUP );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		self::clearPictures();
 		parent::tear_down();
 	}
 

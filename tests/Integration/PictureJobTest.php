@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
 use CreativeBranding\SkateboardBuilder\Hooks\PictureHooks;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ComposesPictures;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 
 /**
@@ -22,6 +22,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
  * "Composition only in Action Scheduler, a test asserting no page request composes" (D-197).
  */
 final class PictureJobTest extends CartTestCase {
+
+	use ComposesPictures;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -32,11 +34,7 @@ final class PictureJobTest extends CartTestCase {
 	}
 
 	public function tear_down(): void {
-		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );
-		as_unschedule_all_actions( Options::JOB_PRUNE_PICTURES, array(), Options::QUEUE_GROUP );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		self::clearPictures();
 		parent::tear_down();
 	}
 
@@ -46,7 +44,7 @@ final class PictureJobTest extends CartTestCase {
 	 * @return list<string>
 	 */
 	private static function files(): array {
-		return array_map( 'basename', array_map( 'strval', (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) ) );
+		return array_map( 'basename', self::pictureFiles() );
 	}
 
 	public function test_an_add_to_the_cart_asks_for_the_builds_pictures_once_and_the_job_draws_them(): void {

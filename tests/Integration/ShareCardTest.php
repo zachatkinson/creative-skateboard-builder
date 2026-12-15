@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
@@ -21,9 +22,10 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ComposesPictures;
 use CreativeBranding\SkateboardBuilder\Tests\Support\InFrench;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\VisitsBuilds;
 
 /**
  * Spec, SEO: "A build link's page carries Open Graph and X card tags with the build's composed picture, its name and
@@ -33,6 +35,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\InFrench;
  * `BuilderYoastTest` runs the card with Yoast SEO.
  */
 final class ShareCardTest extends CartTestCase {
+
+	use ComposesPictures;
+	use VisitsBuilds;
 
 	/**
 	 * The deck's layer image.
@@ -55,11 +60,7 @@ final class ShareCardTest extends CartTestCase {
 		remove_all_filters( 'get_canonical_url' );
 		remove_all_filters( 'wp_robots' );
 		add_filter( 'wp_robots', 'wp_robots_max_image_preview_large' );
-		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );
-		as_unschedule_all_actions( Options::JOB_PRUNE_PICTURES, array(), Options::QUEUE_GROUP );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		self::clearPictures();
 		parent::tear_down();
 	}
 
@@ -85,12 +86,7 @@ final class ShareCardTest extends CartTestCase {
 	 * @return array<string, list<string>>
 	 */
 	private function head( ?array $build, ?ShareHooks $hooks = null ): array {
-		$url = (string) get_permalink( $this->kit );
-		$this->go_to( null === $build ? $url : add_query_arg( array( BuildLink::PARAM => $build ), $url ) );
-		unset( $_GET[ BuildLink::PARAM ] );
-		if ( null !== $build ) {
-			$_GET[ BuildLink::PARAM ] = $build;
-		}
+		$this->visit( $this->kit, $build );
 		ob_start();
 		( $hooks ?? $this->hooks() )->tags();
 		$html = (string) ob_get_clean();
