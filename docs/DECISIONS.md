@@ -336,6 +336,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08](#d-2312--the-placement-routes-documented-answer-names-styles-and-a-unit-test-holds-the-row-to-the-editors-view--2026-12-08)
 - [D-2316 · The API snapshot reads the upload's refusals, the graphics' privacy tools, the check's wheel-face codes and the builder address's graphic parameters · 2026-12-08](#d-2316--the-api-snapshot-reads-the-uploads-refusals-the-graphics-privacy-tools-the-checks-wheel-face-codes-and-the-builder-addresss-graphic-parameters--2026-12-08)
 - [D-3502 · The graphic's lead days are calendar days, and the docs say so beside the kit's business days · 2026-12-14](#d-3502--the-graphics-lead-days-are-calendar-days-and-the-docs-say-so-beside-the-kits-business-days--2026-12-14)
+- [D-3604 · api-surface.php's header names every group it reads, and its check holds it · 2026-12-14](#d-3604--api-surfacephps-header-names-every-group-it-reads-and-its-check-holds-it--2026-12-14)
 
 ### The builder page
 
@@ -29194,5 +29195,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `upgrade.sh` asks `--live` for both. Its answer is the same: this version once it is published (D-1037), else the newest release below it by version, and no release below it fails with the same message.
 
 **Tests.** `tools/upgrade-releases-selftest.sh`: `upgrade.sh` holds no sort of the published list and no `grep -B1`, and asks `--live` twice. Red before: "upgrade.sh works out the release below outside upgrade-releases.sh --live (asked 1 times): 41: tag=\"$(printf … \"$published\" \"$version\" | sort -V | uniq | grep -B1 -x \"$version\" | sed -n 1p)\" (G-7)". The break is the same line put back. `--live`'s own answers are held by the self-test's cases since D-2046. The update itself runs on a site, in CI's update leg.
+
+**Status:** Accepted.
+
+### D-3604 · api-surface.php's header names every group it reads, and its check holds it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-4 (minor). `tools/api-surface.php`'s header lists what it reads and from where, and left out the groups 1.11.0 added or widened: `rest_error_codes`' new sources, `graphic_review_refusals` and `emails`, and more than twenty older groups besides (`upkeep_group`, `settings_keys`, `link_params`, `admin_scripts` and the rest). Nothing held the list to the groups.
+
+**Decision.** The header names every group by its key in the snapshot, with where it is read from. `--check` reads its own header and fails on a group the header does not name in backticks, so a group added later is written there in the same commit.
+
+**Tests.** `php tools/api-surface.php --check` (in `composer check`). Red before: 60 lines, from "tools/api-surface.php's header does not name the group `filters` it reads" to "… `import_codes` …". Break: `emails` written without its backticks, and the check said "tools/api-surface.php's header does not name the group `emails` it reads; write where it is read from." It checks that each group is named, not that what the header says of it is right.
 
 **Status:** Accepted.
