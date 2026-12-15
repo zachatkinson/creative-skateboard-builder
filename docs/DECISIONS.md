@@ -823,6 +823,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3622 · One test holds every sentence of src and templates to one home · 2026-12-15](#d-3622--one-test-holds-every-sentence-of-src-and-templates-to-one-home--2026-12-15)
 - [D-3623 · A graphic too low to print says what Smaller and Fit to deck do, in the editor and the cart · 2026-12-15](#d-3623--a-graphic-too-low-to-print-says-what-smaller-and-fit-to-deck-do-in-the-editor-and-the-cart--2026-12-15)
 - [D-3628 · No script of assets/src joins words with a space it writes · 2026-12-15](#d-3628--no-script-of-assetssrc-joins-words-with-a-space-it-writes--2026-12-15)
+- [D-3646 · The word-joins test sees a template literal's space, and a space that joins no words says so · 2026-12-15](#d-3646--the-word-joins-test-sees-a-template-literals-space-and-a-space-that-joins-no-words-says-so--2026-12-15)
 
 ### Performance
 
@@ -29983,5 +29984,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** A hook's callback is a named method of the class that owns its job. `SiteHealth` registers `spaceTests()`, `spaceInfo()`, `graphicsTests()`, `nameKeyTests()` and `adoptNameKey()`, each building its note or test when Site Health runs, as before, and the three tests asking `WhileGraphicsUsed::holds()`. `GraphicHooks` registers `signedIn()` and `carried()`. The start button's printing is a class of its own, `Front\StartPrint`, made with the page's address, words and variations, whose `button()`, `styles()` and `follow()` `StartButton` registers; its handle moves with it. The new methods are instance methods, not static ones or constants, so the previous release's classes gain nothing they could reach (D-1351). A filter added and taken off around one call by the variable that holds it (`EditorSave`, `GraphicEditors`, `Products`, `Updater`) is that call's setting, not a hook the class registers, and stays; so does code written into a string for another file (`NetworkFile`'s must-use plugin).
 
 **Tests.** `PageHooksAskTest::test_no_class_of_src_registers_a_closure_on_a_hook` reads every PHP file of `src/` with its strings emptied: no `add_action(` or `add_filter(` whose arguments hold `function (` or `fn (`, nor one given a variable the file sets to a closure unless the file takes that filter off again by the same variable. Red before, at PageHooksAskTest.php:84: ten closures, three in StartButton.php, five in SiteHealth.php and two in GraphicHooks.php. Break: `graphicsTests` registered through `fn( mixed $tests ): mixed => $this->graphicsTests( $tests )`, and the test failed at :84 naming SiteHealth.php. The integration suite, with the Site Health, sign-in and start button tests in it, passes on lane 2. It reads `add_action` and `add_filter` alone; a closure given to another registrar, such as a REST route's permission callback, is not a hook and is not read.
+
+**Status:** Accepted.
+
+### D-3646 · The word-joins test sees a template literal's space, and a space that joins no words says so · 2026-12-15
+
+**Context.** The 1.11.0 after-fixes audit's I-2, under Internationalisation: `tests/js/words-joined.test.ts` (D-3628) refused `.join( ' ' )` and a space put beside a string by `+`, and could not see a template literal that puts a space between two of its placeholders, `${ a } ${ b }`, which joins words as surely and leaves a translation no way to order them.
+
+**Decision.** The test's pattern also refuses a space between two placeholders of a template literal. Run over `assets/src`, it found four, none of them words: `aria-labelledby`'s list of two IDs in `admin/build-searches.ts`, a selector in `admin/part-link.ts`, and two cache keys in `builder/three/frames.ts` and `builder/three/parts.ts`. Each keeps its space and says what it joins in a `// Not words:` comment on the line above, which the test reads past; a sentence can't be let through without a comment a reviewer reads. A variable that holds the space stays out of reach, as D-3628 said; no module of `assets/src` has one.
+
+**Tests.** `words-joined.test.ts`: "see a space a template literal puts between its placeholders" holds the pattern to a planted `` `${ first } ${ second }` `` and the comment's reach to its next line, and "never join words with a space they write" scans every module. Red before: the planted one, "expected false to be true" at words-joined.test.ts:40; then, with the pattern widened and no comment yet, the scan named the four modules. Break: the comment taken off `frames.ts`' key, and the scan failed naming `assets/src/builder/three/frames.ts`.
 
 **Status:** Accepted.

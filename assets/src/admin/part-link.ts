@@ -194,6 +194,7 @@ function reachStock( doc: Document ): void {
 	// ALL-I-13).
 	const stock =
 		STOCKS.map( ( one ) =>
+			// Not words: a selector, the stock field inside the Inventory panel.
 			doc.querySelector< HTMLElement >( `#${ INVENTORY } ${ one }` )
 		).find( ( one ) => null !== one && shown( one ) ) ??
 		doc.getElementById( INVENTORY );

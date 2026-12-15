@@ -294,6 +294,7 @@ function wheelMaker(
 		one.add(
 			new Mesh(
 				outside,
+				// Not words: the texture's key in the photos kept.
 				kept( photos, `${ shown.url } ${ shown.tread }`, () =>
 					urethane( textures, shown.url, shown.tread )
 				)
