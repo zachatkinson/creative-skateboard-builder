@@ -591,6 +591,7 @@ export async function settled( page: Page ) {
 	let now = await fetched();
 	while ( now !== before ) {
 		before = now;
+		// Fixed wait: half a second with no new fetch is what settled means here, as networkidle meant it.
 		await page.waitForTimeout( 500 );
 		now = await fetched();
 	}

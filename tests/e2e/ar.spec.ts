@@ -725,8 +725,8 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		// The button shows once its model is made, on the page's main thread, which a loaded machine slows past an
 		// expect's 5 s (#310, D-2784, as D-2612 found for the banner's test): wait for the model, then look.
 		await offered( page );
-		await page.waitForTimeout( 500 );
-		// The shifts CLS counts, from the press on (support/shifts.ts, D-3434).
+		// The shifts CLS counts, from the press on (support/shifts.ts, D-3434), read two frames after the button showed,
+		// with any the engine has not yet reported (SR-3, D-3589).
 		const moved = await shiftsOf( page, { since: at } );
 		expect(
 			moved.map( ( shift ) => shift.value ),

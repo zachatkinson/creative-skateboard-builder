@@ -3,6 +3,7 @@ import { fullBuild } from './support/builds';
 import { addedToCart } from './support/cart';
 import { uncovered } from './support/covers';
 import { withLook } from './support/look';
+import { twoFrames } from './support/shifts';
 import * as runnerSpeed from './support/runner-speed';
 import { answerDrawn, holdState } from './support/state';
 import {
@@ -1206,7 +1207,8 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.mouse.down();
 		// The answer lands while the button is held, as a shopper's press takes a tenth of a second or more.
 		await expect.poll( () => build( page ) ).toContain( 'cbuild[deck]' );
-		await page.waitForTimeout( 100 );
+		// The answer drawn and laid out, two frames on, not a tenth of a second (SR-3, D-3589).
+		await twoFrames( page );
 		const moved = ( await button.boundingBox() )!;
 		expect(
 			Math.abs( moved.y - box.y ),
