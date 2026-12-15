@@ -45,10 +45,16 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 
 	/**
 	 * The most queries the first placement of a visit makes, with every cache emptied: what a shopper's first touch
-	 * after a cache flush pays once, before the drag's `QUERIES` each. 30 measured on lane 3 on 14 December
-	 * 2026, and a margin of two (the 1.10.0 audit's ALL-L-3, D-3462).
+	 * after a cache flush pays once, before the drag's `QUERIES` each, on each kind of object cache, as
+	 * StateRouteBenchmarkTest holds the state route's (D-3630). Without a persistent cache, 30 measured on lane 3 on
+	 * 14 December 2026, and a margin of two (the 1.10.0 audit's ALL-L-3, D-3462). Under Redis 8.10 with Redis Object
+	 * Cache 3.0.1, 27 measured on lane 2 on 15 December 2026, and the same margin (the 1.11.0 audit's NF-5, D-3644):
+	 * held to its own measure, so three reads added under Redis are not hidden by the room the other cache needs.
 	 */
-	private const COLD_QUERIES = 32;
+	private const COLD_QUERIES = array(
+		'cold'       => 32,
+		'persistent' => 29,
+	);
 
 	/**
 	 * The cold first placements measured, each after the caches are emptied.
@@ -89,8 +95,9 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 			wp_cache_flush();
 			[ $times[], $queries[] ] = $this->timed( sprintf( '%d,%d,%d,%d', 254 * $run, 2540 * $run, 215900 - 1270 * $run, $run ), $nonce );
 		}
-		self::say( sprintf( 'The first placement with every cache empty, %d runs: median %.1f ms, slowest %.1f ms, at most %d queries', self::COLD_RUNS, self::median( $times ), max( $times ), max( $queries ) ) );
-		self::assertLessThanOrEqual( self::COLD_QUERIES, max( $queries ), 'the first placement\'s queries, with every cache empty' );
+		$cache = wp_using_ext_object_cache() ? 'persistent' : 'cold';
+		self::say( sprintf( 'The first placement with every cache empty, %d runs (%s object cache): median %.1f ms, slowest %.1f ms, at most %d queries', self::COLD_RUNS, 'persistent' === $cache ? 'a persistent' : 'no persistent', self::median( $times ), max( $times ), max( $queries ) ) );
+		self::assertLessThanOrEqual( self::COLD_QUERIES[ $cache ], max( $queries ), 'the first placement\'s queries, with every cache empty' );
 	}
 
 	/**

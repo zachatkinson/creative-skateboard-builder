@@ -1329,6 +1329,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3630 · The first placement's cold cap holds a persistent cache's two more queries, WordPress's and WooCommerce's · 2026-12-15](#d-3630--the-first-placements-cold-cap-holds-a-persistent-caches-two-more-queries-wordpresss-and-woocommerces--2026-12-15)
 - [D-3640 · Gates 50 and 51 see a log through RouteGuard, and 1.11.0's walk and Log rows name the plain form's line · 2026-12-15](#d-3640--gates-50-and-51-see-a-log-through-routeguard-and-1110s-walk-and-log-rows-name-the-plain-forms-line--2026-12-15)
 - [D-3643 · The Lighthouse summary prints each page's SEO score, 1.11.0's table records it, and gate 52 asks for it · 2026-12-15](#d-3643--the-lighthouse-summary-prints-each-pages-seo-score-1110s-table-records-it-and-gate-52-asks-for-it--2026-12-15)
+- [D-3644 · The first placement's cold cap in the placement benchmark holds its measure under Redis too · 2026-12-15](#d-3644--the-first-placements-cold-cap-in-the-placement-benchmark-holds-its-measure-under-redis-too--2026-12-15)
 
 ### Releases and the repository
 
@@ -29962,6 +29963,16 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** `tools/lhci-summary.php` prints an SEO column, each page's median category score, marked "(under)" below the floor `lighthouserc.cjs` asserts, and the floor in its gates line. The Lighthouse leg was run alone on lane V's tree (run 49529764857, `gh workflow run ci.yml -f job=integration -f part=Lighthouse`, from a branch holding this summary and nothing else, deleted after): 0.92 on the builder page on both themes and the 3D kit, and 0.61 on the build link's review, which says noindex and is not asserted (D-147). 1.11.0's table carries them, with the run they came from; its other medians stay run 49460120618's, which the new run's meet within 41 ms, 1 ms and 0.000. Gate 52 asks, from 1.11.0, that a release's Lighthouse section has a table whose header names SEO.
 
 **Tests.** `tools/site-tools-selftest.sh`: a report with an SEO score of 0.92 is printed beside its metrics, one of 0.61 is marked "(under)", and the gates line says "SEO 0.9 or more", read from the config. `tools/gates-selftest.sh`: a 1.11.0 Lighthouse table without an SEO column is refused, and one with it passes. Red before: "FAILED: the Lighthouse summary marks a median against the config's own gate (ALL-N-12)", "FAILED: and says each page's SEO score, marked under its floor (NF-4, D-3643)" and "FAILED: with the real config it says today's gates"; "Gates self-test: gate 52 did not refuse a Lighthouse table without its SEO score"; and on the tree, "docs/BENCHMARK.md: v1.11.0's Lighthouse table has no SEO column". Break: the SEO column's header written as "Score", and gate 52 refused 1.11.0's table again.
+
+**Status:** Accepted.
+
+### D-3644 · The first placement's cold cap in the placement benchmark holds its measure under Redis too · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-5, a minor: `GraphicPlacementBenchmarkTest` held the first placement with every cache empty to 32 queries, its measure of 30 without a persistent cache and two, and no CI leg runs the benchmarks under Redis. D-3630 had found the state route's same path asks two more under Redis, so a cap at 32 meeting 30 and Redis's two would have been at its edge, and it was never measured.
+
+**Decision.** Measured on lane 2 under Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), on the cart's kit this benchmark uses: the first placement asks 27 queries, three fewer than without the cache, and a drag's placements 1 each, where they ask 3. So this path is not at its edge under Redis; the state route's kit of 2,000 parts differs from it. The test now holds the cold placement to each cache's own measure and two, as D-3630 holds the state route's: `COLD_QUERIES` is 32 without a persistent cache and 29 with one, chosen by `wp_using_ext_object_cache()`, and the line it prints names the cache. One cap of 32 would let three reads added on this path through under Redis. docs/BENCHMARK.md's v1.11.0 Redis section records both runs. The benchmarks still run under Redis only by hand; a leg for them is CI's to add, and the integration suite's object-cache leg already runs `PlacementColdQueriesTest`.
+
+**Tests.** `GraphicPlacementBenchmarkTest::test_the_first_placement_with_every_cache_empty_is_held_to_its_own_cap`, on lane 2: without the cache 30 queries (cap 32) and with Redis 27 (cap 29), both green. Before: the old cap of 32 held 27 under Redis with five to spare. Break: three queries planted in `ArtPlacing::place()`, and under Redis the test failed at GraphicPlacementBenchmarkTest.php:100, "Failed asserting that 30 is equal to 29 or is less than 29", which the old cap passed.
 
 **Status:** Accepted.
 
