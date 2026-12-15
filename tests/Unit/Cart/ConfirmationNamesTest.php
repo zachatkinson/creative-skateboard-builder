@@ -49,6 +49,26 @@ final class ConfirmationNamesTest extends TestCase {
 		self::assertSame( 2, preg_match_all( "/'cbuild\\[(\\w+)\\]' === name/", $cart ), 'no other name under cbuild is compared' );
 	}
 
+	public function test_the_servers_readers_and_writers_of_the_add_name_its_fields_by_the_constants(): void {
+		// The 1.11.0 audit 2's N2-3 (D-3662): every PHP file of src/ that reads or writes the add's request, by the
+		// field it is sent under or by its keys, names the picks, assembly and replace through BuildRequestKeys, never as
+		// a literal, as BuildCheck once read `$request['picks']` (the release audit's D-5).
+		$readers = array_values( array_unique( array( ...SourceCode::holding( 'CartHooks::REQUEST' ), ...SourceCode::holding( 'BuildRequestKeys::' ) ) ) );
+		sort( $readers );
+		self::assertSame( array( 'Cart/GraphicCartAnswer.php', 'Cart/GraphicCartHooks.php', 'Cart/PostedBuild.php', 'Front/BuilderView/ReviewView.php', 'Service/BuildCheck.php' ), $readers, 'the add\'s readers and writers, found by what they name' );
+		$keys  = implode( '|', array( BuildRequestKeys::PICKS, BuildRequestKeys::ASSEMBLY, BuildRequestKeys::REPLACE ) );
+		$field = '/([\'"])[^\'"\n]*\[(?:' . $keys . ')\][^\'"\n]*\1/';
+		$key   = '/([\'"])(?:' . $keys . ')\1/';
+		foreach ( $readers as $file ) {
+			$code = SourceCode::code( 'src/' . $file );
+			self::assertSame( 0, preg_match( $field, $code ), $file . ' writes a field of the add as a literal' );
+			// The review's view also shapes the state route's answer, whose `assembly` is another document's key.
+			if ( 'Front/BuilderView/ReviewView.php' !== $file ) {
+				self::assertSame( 0, preg_match( $key, $code ), $file . ' reads a key of the add as a literal' );
+			}
+		}
+	}
+
 	public function test_the_step_the_shelf_and_the_cards_ask_for_is_the_links_name(): void {
 		self::assertSame( 1, preg_match( "/\\\$query\\['(\\w+)'\\] = \\\$this->step;/", SourceCode::code( 'src/Front/BuildLink.php' ), $written ), 'BuildLink writes the step' );
 		$snapshot = (array) json_decode( (string) file_get_contents( SourceCode::path( 'tests/Fixtures/api-surface.json' ) ), true );
