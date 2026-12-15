@@ -710,13 +710,13 @@ msgstr "Modèle prêt %d"
 msgid "Name and parts"
 msgstr "Nom et pièces"
 
-#. translators: %d: how many presets the kit has, 1 to 6.
+#. translators: %s: how many presets the kit has, 1 to 6.
 #: src/Admin/BuildTab/Presets.php:105
 #, php-format
-msgid "%d preset"
-msgid_plural "%d presets"
-msgstr[0] "%d modèle prêt"
-msgstr[1] "%d modèles prêts"
+msgid "%s preset"
+msgid_plural "%s presets"
+msgstr[0] "%s modèle prêt"
+msgstr[1] "%s modèles prêts"
 
 #: src/Admin/BuildTab/Presets.php:165
 msgid "A rider photo for its tile, by its ID in the Media Library. Without one, the tile shows the build's picture."
@@ -864,10 +864,10 @@ msgstr "Aucune règle. Ces mesures changent la façon dont une planche tourne, p
 #. translators: 1: how many of the rules are checked. 2: how many rules there are, 6.
 #: src/Admin/BuildTab/Rules.php:115
 #, php-format
-msgid "%1$d of %2$d rule checked"
-msgid_plural "%1$d of %2$d rules checked"
-msgstr[0] "%1$d règle sur %2$d vérifiée"
-msgstr[1] "%1$d règles sur %2$d vérifiées"
+msgid "%1$s of %2$s rule checked"
+msgid_plural "%1$s of %2$s rules checked"
+msgstr[0] "%1$s règle sur %2$s vérifiée"
+msgstr[1] "%1$s règles sur %2$s vérifiées"
 
 #. translators: A card's help, under its heading, 140 characters at most.
 #: src/Admin/BuildTab/Rules.php:118
@@ -983,10 +983,10 @@ msgstr "%1$s contient %2$s, que l’emplacement %3$s n’offre pas en ce moment.
 #. translators: 1: a number of parts. 2: a slot's label, such as Wheels.
 #: src/Admin/BuildTab/SaveNotices.php:58
 #, php-format
-msgid "%1$d part the %2$s slot takes has no set size, so the builder cannot tell how many a build needs and does not offer it. Fill in Number in a set on its Part specs."
-msgid_plural "%1$d parts the %2$s slot takes have no set size, so the builder cannot tell how many a build needs and does not offer them. Fill in Number in a set on their Part specs."
-msgstr[0] "%1$d pièce que prend l’emplacement %2$s n’a pas de taille de jeu, donc le configurateur ne peut pas savoir combien il en faut pour un montage et ne la propose pas. Remplissez Nombre par jeu sous Caractéristiques de la pièce."
-msgstr[1] "%1$d pièces que prend l’emplacement %2$s n’ont pas de taille de jeu, donc le configurateur ne peut pas savoir combien il en faut pour un montage et ne les propose pas. Remplissez Nombre par jeu sous Caractéristiques de la pièce."
+msgid "%1$s part the %2$s slot takes has no set size, so the builder cannot tell how many a build needs and does not offer it. Fill in Number in a set on its Part specs."
+msgid_plural "%1$s parts the %2$s slot takes have no set size, so the builder cannot tell how many a build needs and does not offer them. Fill in Number in a set on their Part specs."
+msgstr[0] "%1$s pièce que prend l’emplacement %2$s n’a pas de taille de jeu, donc le configurateur ne peut pas savoir combien il en faut pour un montage et ne la propose pas. Remplissez Nombre par jeu sous Caractéristiques de la pièce."
+msgstr[1] "%1$s pièces que prend l’emplacement %2$s n’ont pas de taille de jeu, donc le configurateur ne peut pas savoir combien il en faut pour un montage et ne les propose pas. Remplissez Nombre par jeu sous Caractéristiques de la pièce."
 
 #. translators: %s: what the shop's default for a kit switch is now, such as On, Off or a board view's name.
 #: src/Admin/BuildTab/ShopChoice.php:107
@@ -1258,13 +1258,13 @@ msgstr "Pas de vue 3D"
 msgid "Every control on"
 msgstr "Toutes les commandes activées"
 
-#. translators: %d: how many of the 3D view's switches are off.
+#. translators: %s: how many of the 3D view's switches are off.
 #: src/Admin/BuildTab/ThreeCard.php:289
 #, php-format
-msgid "%d control off"
-msgid_plural "%d controls off"
-msgstr[0] "%d commande désactivée"
-msgstr[1] "%d commandes désactivées"
+msgid "%s control off"
+msgid_plural "%s controls off"
+msgstr[0] "%s commande désactivée"
+msgstr[1] "%s commandes désactivées"
 
 #. translators: 1: the smallest wheel size the builder recommends, such as 50 mm. 2: the largest, such as 54 mm.
 #: src/Admin/BuildTab/WheelGuideCard.php:75
@@ -1288,13 +1288,13 @@ msgstr "%s, plus grande roue"
 msgid "The builder's sizes"
 msgstr "Les tailles du configurateur"
 
-#. translators: %d: how many riding styles have wheel sizes of the kit's own.
+#. translators: %s: how many riding styles have wheel sizes of the kit's own.
 #: src/Admin/BuildTab/WheelGuideCard.php:118
 #, php-format
-msgid "Your own sizes for %d style"
-msgid_plural "Your own sizes for %d styles"
-msgstr[0] "Vos propres tailles pour %d style"
-msgstr[1] "Vos propres tailles pour %d styles"
+msgid "Your own sizes for %s style"
+msgid_plural "Your own sizes for %s styles"
+msgstr[0] "Vos propres tailles pour %s style"
+msgstr[1] "Vos propres tailles pour %s styles"
 
 #. translators: A card's help, under its heading, 140 characters at most.
 #: src/Admin/BuildTab/WheelGuideCard.php:121
@@ -1330,13 +1330,13 @@ msgstr "Masqué"
 msgid "The builder's rows"
 msgstr "Les lignes du configurateur"
 
-#. translators: %d: how many rows of its own the width guide has.
+#. translators: %s: how many rows of its own the width guide has.
 #: src/Admin/BuildTab/WidthGuideCard.php:118
 #, php-format
-msgid "%d row of your own"
-msgid_plural "%d rows of your own"
-msgstr[0] "%d ligne à vous"
-msgstr[1] "%d lignes à vous"
+msgid "%s row of your own"
+msgid_plural "%s rows of your own"
+msgstr[0] "%s ligne à vous"
+msgstr[1] "%s lignes à vous"
 
 #: src/Admin/BuildTab/WidthGuideCard.php:165
 msgid "Show the width guide"
@@ -1844,13 +1844,13 @@ msgctxt "a label and why it was refused"
 msgid "%1$s: %2$s"
 msgstr "%1$s : %2$s"
 
-#. translators: %d: how many fields were refused.
+#. translators: %s: how many fields were refused.
 #: src/Admin/Form/Mount.php:107
 #, php-format
-msgid "%d field needs a change before the form can be saved."
-msgid_plural "%d fields need a change before the form can be saved."
-msgstr[0] "%d champ doit être modifié avant que le formulaire puisse être enregistré."
-msgstr[1] "%d champs doivent être modifiés avant que le formulaire puisse être enregistré."
+msgid "%s field needs a change before the form can be saved."
+msgid_plural "%s fields need a change before the form can be saved."
+msgstr[0] "%s champ doit être modifié avant que le formulaire puisse être enregistré."
+msgstr[1] "%s champs doivent être modifiés avant que le formulaire puisse être enregistré."
 
 #: src/Admin/Import/Cells.php:36
 msgid "ID"
