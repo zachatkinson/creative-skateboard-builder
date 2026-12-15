@@ -682,6 +682,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3463 · No setting cancels the whole build when its graphic is refused · 2026-12-14](#d-3463--no-setting-cancels-the-whole-build-when-its-graphic-is-refused--2026-12-14)
 - [D-3503 · The space beside a part's slot in "Part of" sits inside the slot's span · 2026-12-14](#d-3503--the-space-beside-a-parts-slot-in-part-of-sits-inside-the-slots-span--2026-12-14)
 - [D-3540 · The review box asks PrintBand::of() whether a line prints soft · 2026-12-14](#d-3540--the-review-box-asks-printbandof-whether-a-line-prints-soft--2026-12-14)
+- [D-3543 · The cart script's confirmation names are held to the server's by a test · 2026-12-14](#d-3543--the-cart-scripts-confirmation-names-are-held-to-the-servers-by-a-test--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -29180,8 +29181,18 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 
 **Context.** The 1.11.0 release audit's D-12, raised to should-fix by D-1085: `assets/src/builder/picture.ts` wrote the camera's eight steps as the `Nudge` union and again as the `NUDGES` list, and `three/steps.ts` wrote the four pan steps a third time as `Pan`. A step added to one and not the others would have been refused by `nudgeOf()` or missing from the 3D view's keys with no error.
 
-**Decision.** `NUDGES` is the one list, `as const`; `Nudge` is `(typeof NUDGES)[number]` and `Pan` is `Extract< Nudge, \`pan-${ string }\` >`.`Step` drops its `| Pan`, which`Nudge` holds already. Where a step is used as a value, as `three/input.ts`'s keys and`steps()`'s record do, the name stays: TypeScript holds each to the list's type.
+**Decision.** `NUDGES` is the one list, `as const`; `Nudge` is `(typeof NUDGES)[number]` and `Pan` is the `Nudge` names that start `pan-`, by TypeScript's `Extract`.`Step` drops its `| Pan`, which`Nudge` holds already. Where a step is used as a value, as `three/input.ts`'s keys and`steps()`'s record do, the name stays: TypeScript holds each to the list's type.
 
 **Tests.** `tests/js/nudge-names.test.ts` reads both modules: each name is written once in picture.ts, and no type in either lists a step's name. Red on the code before the fix: "'left' in picture.ts: expected 2 to be 1" (nudge-names.test.ts:27). The deliberate break, `Pan` written out again, fails at its second assertion. It reads the source, so it does not cover a copy written in a third module; jscpd's duplication check is the net there.
+
+**Status:** Accepted.
+
+### D-3543 · The cart script's confirmation names are held to the server's by a test · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-5 (= A-7), raised to should-fix by D-1085: `assets/src/builder/cart.ts`'s `SAID`, `/^cbuild\[(proof|rights|soft)\]$/`, writes again the three confirmations' names the server reads, `GraphicLineKeys::PROOF` and `RIGHTS` and `GraphicSoftKey::SOFT`, and the builder's field prefix. No test tied them: a name changed on one side would have dropped the shopper's tick from the Store API's add, and the cart would refuse the build as unconfirmed.
+
+**Decision.** The script keeps its pattern, as its store is private and the names are fixed by the form the server renders, but a unit test, `ConfirmationNamesTest`, reads it from cart.ts and holds its names to the server's constants, in the same order, and its prefix to the builder's field name. As `PICK` beside it, the pattern says where its names come from.
+
+**Tests.** The names agree today, so the red run is the deliberate break: `GraphicSoftKey::SOFT` read as `'soft2'` in the test's expectation fails "Failed asserting that two arrays are identical" (ConfirmationNamesTest.php:29), and the pattern with `rights` dropped fails the same. It reads the one pattern; a second copy elsewhere in the script is jscpd's to find.
 
 **Status:** Accepted.
