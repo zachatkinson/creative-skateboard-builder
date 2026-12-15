@@ -520,6 +520,8 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					[ $took, $asked ] = $ask( $ids['deck'][ $request % 7 ], $move, $narrow, $swap, $on );
 					$times[]          = $took;
 					$queries[]        = $asked;
+					// The runner timed beside each request, so the limit reads it as it was while the series ran (D-3527).
+					self::beside();
 				}
 				$p95 = self::p95( $times );
 				$name = array(
@@ -561,6 +563,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			[ $took, $asked ] = $ask( $ids['deck'][0] );
 			$times[]          = $took;
 			$moved[]          = $asked;
+			self::beside();
 		}
 		self::say( sprintf( 'state route, the first request after one part moves: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', self::p95( $times ), self::median( $times ), max( $times ), max( $moved ) ) );
 		self::assertLessThanOrEqual( self::QUERIES['moved'], max( $moved ), 'The state route\'s queries, after one part moves.' );

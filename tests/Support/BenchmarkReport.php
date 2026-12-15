@@ -45,6 +45,14 @@ trait BenchmarkReport {
 	}
 
 	/**
+	 * The runner timed once beside a request of the series being run, on a shared runner, so the series' limit reads
+	 * the runner as it was while the series ran (D-3527).
+	 */
+	private static function beside(): void {
+		RunnerSpeed::beside();
+	}
+
+	/**
 	 * The time a budget is held to here, with the runner's line said once. Asked right after the series it holds, as
 	 * D-187 times a shared runner again then.
 	 *
