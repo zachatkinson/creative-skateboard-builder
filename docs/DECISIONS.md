@@ -1264,6 +1264,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3584 · RunnerSpeedTest puts the shared runner's setting back as the run had it · 2026-12-14](#d-3584--runnerspeedtest-puts-the-shared-runners-setting-back-as-the-run-had-it--2026-12-14)
 - [D-3585 · The lock's test holds the order of the two runs, by the holder's own times · 2026-12-14](#d-3585--the-locks-test-holds-the-order-of-the-two-runs-by-the-holders-own-times--2026-12-14)
 - [D-3586 · Two scripts' tests hold what a call did, not only that it did not throw · 2026-12-14](#d-3586--two-scripts-tests-hold-what-a-call-did-not-only-that-it-did-not-throw--2026-12-14)
+- [D-3587 · The tests of the previous release's fixture name the release it holds · 2026-12-14](#d-3587--the-tests-of-the-previous-releases-fixture-name-the-release-it-holds--2026-12-14)
 
 ### Releases and the repository
 
@@ -29227,5 +29228,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The first also holds that no builder is marked ready and a panel scrolled early is still watched; the second that a view chosen with no view kept is kept nowhere, so the next drawing opens on the server's view again.
 
 **Tests.** Deliberate breaks: `ready()` falling back to the page's first builder fails the first at scroll.test.ts:183 (a length of 1, not 0), and `drawTable()` keeping the last view chosen in the module fails the second at admin-form-table-view.test.ts:247. Both old cases passed under the same breaks.
+
+**Status:** Accepted.
+
+### D-3587 · The tests of the previous release's fixture name the release it holds · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-2: the previous release's fixture has been 1.10.0's since D-3180, yet `PreviousCallsTest` was titled `…_1_7_0_…` and its comment, `PreviousMethodsRuleTest`'s docblock and its `data/Caller.php` still described 1.7.0's or 1.6.0's fixture, `SpecImportTest` said `withLayers()` allowed no NamedLayers "to 1.10.0", and `ReviewWordsTest` named the CMYK outcome D-2503 removed.
+
+**Decision.** Each says what it reads now: the previous release's fixture, 1.10.0's since D-3180; `withLayers()` without NamedLayers where 1.6.0's container adds the layers; the print outcomes each naming the deck, CMYK's gone with D-2503. `tests/Unit/Tools/PreviousReleaseNamesTest.php` reads the fixture's release from `reaches.json` and refuses a test title naming another release in any unit test that reads the fixture. `Caller.php`'s line count is kept, as `PreviousMethodsRuleTest` names its lines.
+
+**Tests.** Red: `PreviousReleaseNamesTest::test_a_test_of_the_fixture_is_titled_for_no_release_but_the_fixtures` failed at PreviousReleaseNamesTest.php:39 naming `PreviousCallsTest.php: test_the_committed_fixture_keeps_what_1_7_0_calls_and_drops_what_it_never_reaches`. It covers test titles; prose is not read, as a comment may name the release a member arrived in.
 
 **Status:** Accepted.

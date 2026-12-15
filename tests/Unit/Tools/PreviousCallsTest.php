@@ -240,11 +240,12 @@ final class PreviousCallsTest extends TestCase {
 		self::assertStringContainsString( 'Usage:', implode( "\n", $lines ) );
 	}
 
-	// The committed fixture is 1.7.0's list as calls.php narrows it (`php tools/upgrade/calls.php <git archive v1.7.0>
-	// tests/Fixtures/previous-release/services.json`, D-1950). 1.7.0's BuildTab\Save calls KitEditor::draft, its
-	// Builder calls reopened(), a name BuilderView has, and its cart hooks call BuildCart::consider; KitEditor::fieldOf, the delegate
-	// 1.7.0's split left for 1.6.0, is reached by none of 1.7.0's code, which calls KitEditor\Codes::fieldOf.
-	public function test_the_committed_fixture_keeps_what_1_7_0_calls_and_drops_what_it_never_reaches(): void {
+	// The committed fixture is the previous release's list as calls.php narrows it (`php tools/upgrade/calls.php <the
+	// release's folder> tests/Fixtures/previous-release/services.json`, D-1950), 1.10.0's since D-3180. Its BuildTab\Save
+	// calls KitEditor::draft, its Builder calls reopened(), a name BuilderView has, and its cart hooks call
+	// BuildCart::consider; KitEditor::fieldOf, the delegate 1.7.0's split left for 1.6.0, is reached by none of its code,
+	// which calls KitEditor\Codes::fieldOf.
+	public function test_the_committed_fixture_keeps_what_1_10_0_calls_and_drops_what_it_never_reaches(): void {
 		$known  = (array) json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/Fixtures/previous-release/services.json' ), true );
 		$editor = (array) $known['CreativeBranding\\SkateboardBuilder\\Service\\KitEditor'];
 		self::assertArrayHasKey( 'draft', $editor );
