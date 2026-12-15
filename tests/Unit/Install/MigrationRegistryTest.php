@@ -12,8 +12,12 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Install;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\NoopMigration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\SchemaMigration;
+use CreativeBranding\SkateboardBuilder\Install\UpkeepOwed;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingMigration;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryImportStore;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -49,7 +53,7 @@ final class MigrationRegistryTest extends TestCase {
 		self::assertSame( 'schema_3', ( new \CreativeBranding\SkateboardBuilder\Install\Migrations\PartsLooksMigration() )->key() );
 		self::assertSame( 'schema_4', ( new \CreativeBranding\SkateboardBuilder\Install\Migrations\SpecSourcesMigration() )->key() );
 		self::assertSame( 'schema_5', ( new \CreativeBranding\SkateboardBuilder\Install\Migrations\SpecColumnsMigration() )->key() );
-		self::assertSame( 'upkeep_1', ( new \ReflectionClass( \CreativeBranding\SkateboardBuilder\Install\Migrations\UpkeepMigration::class ) )->newInstanceWithoutConstructor()->key() );
+		self::assertSame( 'upkeep_1', ( new \CreativeBranding\SkateboardBuilder\Install\Migrations\UpkeepMigration( new UpkeepOwed( new InMemoryImportStore(), new FakeQueue(), new FakeClock() ) ) )->key() );
 	}
 
 	public function test_the_noop_migration_does_nothing_and_is_done(): void {

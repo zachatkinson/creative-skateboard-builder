@@ -222,7 +222,7 @@ final class PreviousContainerTest extends TestCase {
 	}
 
 	public function test_a_widened_or_rewritten_type_still_takes_what_the_previous_releases_callers_pass(): void {
-		$accepts = static fn( string $is, string $was ): bool => (bool) ( new \ReflectionMethod( self::class, 'accepts' ) )->invoke( null, $is, $was );
+		$accepts = static fn( string $is, string $was ): bool => self::accepts( $is, $was );
 		self::assertTrue( $accepts( 'int|string', 'int' ), 'a widened type takes what the narrower took (D-1569)' );
 		self::assertTrue( $accepts( 'Foo|null', '?Foo' ), 'and `Foo|null` is `?Foo`' );
 		self::assertTrue( $accepts( '?\\A\\Foo', 'A\\Foo' ), 'a nullable type takes its type' );

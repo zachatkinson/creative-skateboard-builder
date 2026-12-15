@@ -135,8 +135,7 @@ final class BuilderViewTest extends TestCase {
 		self::assertSame( $none, $this->view( array(), SlotKey::TRUCKS )['bar']['back']['ahead'], 'a step with its own Back' );
 		self::assertSame( $none, $this->view( array(), State::REVIEW )['bar']['back']['ahead'], 'the review' );
 		// The review's Back is the last step's, whatever step the view names and whether or not it shows its own.
-		$back = ( new \ReflectionMethod( BarView::class, 'back' ) )->invoke(
-			null,
+		$back = BarView::back(
 			true,
 			array(
 				'slot' => SlotKey::DECK,

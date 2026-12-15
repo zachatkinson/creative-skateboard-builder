@@ -269,10 +269,11 @@ final class BuilderShelfTest extends TestCase {
 	public function test_no_width_remembered_leaves_the_address_as_it_was(): void {
 		$state = Answers::buildState( $this->kits );
 		$saved = Answers::savedBuilds( new InMemorySavedBuilds(), $this->kits, null, state: $state );
-		$given = ( new Builder( $state, Answers::state( $this->kits ), new BuilderView() ) )
-			->withSaved( new RememberedWidth( $saved, $this->kits ), $saved );
 		$link  = BuildLink::read( array( '_guide' => array( 'shoe' => '2' ) ) );
-		self::assertSame( $link, ( new \ReflectionMethod( Builder::class, 'remembering' ) )->invoke( $given, self::KIT, $link ) );
+		$url   = $this->shown( $link, new RememberedWidth( $saved, $this->kits ) )['view']['url'];
+		self::assertIsString( $url );
+		self::assertStringContainsString( 'cbuild%5B_guide%5D%5Bshoe%5D=2', $url, 'the guided start\'s answer is kept' );
+		self::assertSame( $this->shown( $link )['view']['url'], $url, 'the address is the one shown with no width to remember' );
 	}
 
 	// D-208: only this release's container asks the saved builds; a builder made without them still asks the width.

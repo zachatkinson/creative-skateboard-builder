@@ -1247,6 +1247,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3472 · The kses shim answers as WordPress 7.2, and the test holds 7.0 and 7.1 to their own answer · 2026-12-14](#d-3472--the-kses-shim-answers-as-wordpress-72-and-the-test-holds-70-and-71-to-their-own-answer--2026-12-14)
 - [D-3473 · The clones lane J's split moved or joined keep their place on the tests' list · 2026-12-14](#d-3473--the-clones-lane-js-split-moved-or-joined-keep-their-place-on-the-tests-list--2026-12-14)
 - [D-3474 · The tools read the schema constant typed or not · 2026-12-14](#d-3474--the-tools-read-the-schema-constant-typed-or-not--2026-12-14)
+- [D-3522 · The unit tests ask no private method of the plugin's by reflection · 2026-12-14](#d-3522--the-unit-tests-ask-no-private-method-of-the-plugins-by-reflection--2026-12-14)
 
 ### Releases and the repository
 
@@ -29017,5 +29018,15 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 **Decision.** `Additions::of()` merges one list an area: the catalogue's services (index, check, import, export, the part and kit adapters, the parts table), the builder's front (its page, view, scene, state answer and route), the cart's and order's, the admin's screens and settings, the saved builds (now with `ArtPlacing`, whose addition is the saved build's graphic), Site Health's, and the graphics' as before; the abilities' one entry stays in `of()`. Each list is a private method under 25 lines. The services and their additions are the same as before.
 
 **Tests.** No red run: a tidy with no behaviour changed. `ContainerTest` and `PreviousContainerTest`, which build every service through the additions, pass as before.
+
+**Status:** Accepted.
+
+### D-3522 · The unit tests ask no private method of the plugin's by reflection · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-K4-13, left in part by 28706608, which took BuilderTest's reflective reads out. Four stayed: BuilderShelfTest called `Builder::remembering()` by reflection, BuilderViewTest called `BarView::back()` through a `ReflectionMethod` though it is public, MigrationRegistryTest built `UpkeepMigration` with `newInstanceWithoutConstructor()` to read its key, and PreviousContainerTest called its own private `accepts()` through reflection.
+
+**Decision.** Each goes through its public seam. BuilderShelfTest asks `Builder::show()` with a guided start's answer and no width to remember, and holds the address it shows to keep the answer and to equal the address shown with no remembered width at all. BuilderViewTest calls `BarView::back()`. MigrationRegistryTest builds `UpkeepMigration` from an `UpkeepOwed` of fakes, as UpkeepOwedTest does. PreviousContainerTest calls `self::accepts()`. The finding named these files; reflection elsewhere in the unit tests that closes over a private static helper (the photo readers', PictureRaster's, Refusals', WooPartLooks') was outside the files its auditor read, and is listed for the next release's audit rather than changed unread here.
+
+**Tests.** `BuilderShelfTest::test_no_width_remembered_leaves_the_address_as_it_was`, deliberate break: `remembering()` given no early return for an empty width: "the guided start's answer is kept. Failed asserting that `'https://shop.test/kit/?cbuild%5Bstep%5D=deck'` contains "cbuild%5B_guide%5D%5Bshoe%5D=2"." (BuilderShelfTest.php:275). The other three are tidies with the same assertions.
 
 **Status:** Accepted.
