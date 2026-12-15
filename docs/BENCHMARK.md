@@ -907,14 +907,14 @@ The builder's script has 278 B left and the styles 234 B. The next milestone's c
 
 ### Lighthouse on the builder page
 
-CI's Lighthouse job (newest) in run 49460120618 on 0a80685a, mobile profile, five runs each, medians (`tools/lhci-summary.php`):
+CI's Lighthouse job (newest) in run 49460120618 on 0a80685a, mobile profile, five runs each, medians (`tools/lhci-summary.php`). The SEO scores are from the Lighthouse leg run alone, run 49529764857 on de456dc5 (4c589190, lane V's tree, with `tools/lhci-summary.php` printing the SEO category, which it left out before; the 1.11.0 audit's NF-4, D-3643); that run's LCP, TBT and CLS were within 41 ms, 1 ms and 0.000 of these:
 
-| Page | LCP | TBT | CLS | Held to |
-| --- | --- | --- | --- | --- |
-| The builder page, Kadence | 2,253 ms | 0 ms | 0.000 | LCP 2.5 s, TBT 200 ms, CLS 0.1 |
-| A kit that opens in 3D, Kadence | 2,248 ms | 0 ms | 0.000 | The same |
-| A build link's review, Kadence | 2,305 ms | 0 ms | 0.000 | The same; SEO not asserted (D-147) |
-| The builder page, Twenty Twenty-Five | 2,375 ms | 0 ms | 0.012 | LCP and TBT the same; CLS a warning (D-165) |
+| Page | LCP | TBT | CLS | SEO | Held to |
+| --- | --- | --- | --- | --- | --- |
+| The builder page, Kadence | 2,253 ms | 0 ms | 0.000 | 0.92 | LCP 2.5 s, TBT 200 ms, CLS 0.1, SEO 0.9 |
+| A kit that opens in 3D, Kadence | 2,248 ms | 0 ms | 0.000 | 0.92 | The same |
+| A build link's review, Kadence | 2,305 ms | 0 ms | 0.000 | 0.61 | The same; SEO not asserted, as the page says noindex (D-147) |
+| The builder page, Twenty Twenty-Five | 2,375 ms | 0 ms | 0.012 | 0.92 | LCP, TBT and SEO the same; CLS a warning (D-165) |
 
 ### With Redis
 

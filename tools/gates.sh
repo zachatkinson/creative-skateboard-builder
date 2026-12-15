@@ -1022,7 +1022,8 @@ fi
 # 1.11.0's held a table of the server's budgets alone: no builder's files from `npm run budget`, no Lighthouse medians
 # and no run with Redis, whose last was 1.7.0's. From 1.11.0 on, each minor or major release CHANGELOG.md has, and the
 # version the main file defines, has under its section `### The builder's files`, `### Lighthouse on the builder page`
-# and `### With Redis`. The earlier sections are kept as they were written.
+# and `### With Redis`, and from 1.11.0 the Lighthouse table has an SEO column (NF-4, D-3643). The earlier sections are
+# kept as they were written.
 if gate 52 && [ -f docs/BENCHMARK.md ]; then
 	releases="$(plugin_release "$main")"
 	if [ -f CHANGELOG.md ]; then
@@ -1037,6 +1038,12 @@ if gate 52 && [ -f docs/BENCHMARK.md ]; then
 		for part in "The builder's files" "Lighthouse on the builder page" "With Redis"; do
 			grep -qxF -- "### ${part}" <<<"$section" || hits+="docs/BENCHMARK.md: v${release} has no \"### ${part}\""$'\n'
 		done
+		# Its Lighthouse table says each page's SEO score (the 1.11.0 audit's NF-4, D-3643), as tools/lhci-summary.php
+		# prints it: AUDIT.md's dimension 7 asks for Lighthouse's SEO category.
+		lighthouse="$(awk '$0 == "### Lighthouse on the builder page" { on = 1; next } on && /^#/ { exit } on' <<<"$section")"
+		if grep -qxF -- "### Lighthouse on the builder page" <<<"$section" && [ -z "$(grep -E '^\| Page \|.*\| SEO \|' <<<"$lighthouse" || true)" ]; then
+			hits+="docs/BENCHMARK.md: v${release}'s Lighthouse table has no SEO column"$'\n'
+		fi
 	done < <(sort -u <<<"$releases")
 	if [ -n "$hits" ]; then
 		echo "Gate 52: a release's measures without its builder's files, its Lighthouse medians or its run with Redis; measure and write them:"; printf '%s' "$hits"; status=1

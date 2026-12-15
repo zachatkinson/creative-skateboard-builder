@@ -120,12 +120,15 @@ check "the integration site is looked for in wp-env-site.sh alone (ALL-J-4)" "[ 
 lh="$work/lh"
 mkdir -p "$lh/tmp/lhci/builder"
 sed 's/maxNumericValue: 2500,/maxNumericValue: 3000,/' lighthouserc.cjs > "$lh/lighthouserc.cjs"
-echo '{"audits":{"largest-contentful-paint":{"numericValue":2800},"total-blocking-time":{"numericValue":250},"cumulative-layout-shift":{"numericValue":0.02}}}' > "$lh/tmp/lhci/builder/1.report.json"
+echo '{"audits":{"largest-contentful-paint":{"numericValue":2800},"total-blocking-time":{"numericValue":250},"cumulative-layout-shift":{"numericValue":0.02}},"categories":{"seo":{"score":0.92}}}' > "$lh/tmp/lhci/builder/1.report.json"
+mkdir -p "$lh/tmp/lhci/review"
+echo '{"audits":{"largest-contentful-paint":{"numericValue":2000},"total-blocking-time":{"numericValue":0},"cumulative-layout-shift":{"numericValue":0}},"categories":{"seo":{"score":0.61}}}' > "$lh/tmp/lhci/review/1.report.json"
 php tools/lhci-summary.php "$lh/tmp/lhci" "$lh/lighthouserc.cjs" > "$work/lh.out" 2>&1 || true
-check "the Lighthouse summary marks a median against the config's own gate (ALL-N-12)" "grep -qF '| builder | 1 | 2,800 ms | 250 ms (over) | 0.020 |' '$work/lh.out' && grep -qF 'Gates: LCP 3,000 ms, TBT 200 ms, CLS 0.1' '$work/lh.out'"
+check "the Lighthouse summary marks a median against the config's own gate (ALL-N-12)" "grep -qF '| builder | 1 | 2,800 ms | 250 ms (over) | 0.020 | 0.92 |' '$work/lh.out' && grep -qF 'Gates: LCP 3,000 ms, TBT 200 ms, CLS 0.1, SEO 0.9 or more' '$work/lh.out'"
+check "and says each page's SEO score, marked under its floor (NF-4, D-3643)" "grep -qF '| SEO |' '$work/lh.out' && grep -qF '| review | 1 | 2,000 ms | 0 ms | 0.000 | 0.61 (under) |' '$work/lh.out'"
 echo 'module.exports = {};' > "$lh/lighthouserc.cjs"
 check "and fails where the config names no gate for a metric (ALL-N-12)" "! php tools/lhci-summary.php '$lh/tmp/lhci' '$lh/lighthouserc.cjs' > '$work/lh.out' 2>&1 && grep -q 'lighthouserc.cjs names no maxNumericValue for largest-contentful-paint' '$work/lh.out'"
-check "with the real config it says today's gates" "php tools/lhci-summary.php '$lh/tmp/lhci' > '$work/lh.out' && grep -qF 'Gates: LCP 2,500 ms, TBT 200 ms, CLS 0.1, each on the median of the runs.' '$work/lh.out'"
+check "with the real config it says today's gates" "php tools/lhci-summary.php '$lh/tmp/lhci' > '$work/lh.out' && grep -qF 'Gates: LCP 2,500 ms, TBT 200 ms, CLS 0.1, SEO 0.9 or more, each on the median of the runs.' '$work/lh.out'"
 
 # F7: forty requests record at once, each with a class of its own, through loaded.php with WordPress's few calls stood in.
 lp="$work/lp"

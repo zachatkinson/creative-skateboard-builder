@@ -407,12 +407,18 @@ done
 if grep -qF 'v1.10.0' <<<"$out"; then
 	echo "Gates self-test: gate 52 held a section from before 1.11.0:"; echo "$out"; status=1
 fi
-printf '# Benchmarks\n\n## v1.11.0\n\n### The builder'"'"'s files\n\n### Lighthouse on the builder page\n\n### With Redis\n\n## v1.10.0\n' > "$bench_root/docs/BENCHMARK.md"
+# A Lighthouse table without its SEO score is refused (the 1.11.0 audit's NF-4, D-3643).
+printf '# Benchmarks\n\n## v1.11.0\n\n### The builder'"'"'s files\n\n### Lighthouse on the builder page\n\n| Page | LCP | TBT | CLS | Held to |\n| --- | --- | --- | --- | --- |\n\n### With Redis\n\n## v1.10.0\n' > "$bench_root/docs/BENCHMARK.md"
+out="$(CBUILD_GATES_ROOT="$bench_root" CBUILD_GATES_ONLY=52 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gate 52: ' <<<"$out" || ! grep -qF 'v1.11.0'"'"'s Lighthouse table has no SEO column' <<<"$out"; then
+	echo "Gates self-test: gate 52 did not refuse a Lighthouse table without its SEO score:"; echo "$out"; status=1
+fi
+printf '# Benchmarks\n\n## v1.11.0\n\n### The builder'"'"'s files\n\n### Lighthouse on the builder page\n\n| Page | LCP | TBT | CLS | SEO | Held to |\n| --- | --- | --- | --- | --- | --- |\n\n### With Redis\n\n## v1.10.0\n' > "$bench_root/docs/BENCHMARK.md"
 out="$(CBUILD_GATES_ROOT="$bench_root" CBUILD_GATES_ONLY=52 bash "$tools/gates.sh" 2>&1 || true)"
 if ! grep -q '^Gates: clean.$' <<<"$out"; then
 	echo "Gates self-test: gate 52 refused a whole section:"; echo "$out"; status=1
 fi
-count=$((count + 5))
+count=$((count + 6))
 rm -rf "$bench_root"
 
 if [ "$status" -eq 0 ]; then echo "Gates self-test: ${count} snippets, each rejected by its gate (and the clean one passed)."; fi
