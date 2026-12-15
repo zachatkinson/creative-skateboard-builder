@@ -51,14 +51,26 @@ final class Additions {
 	 */
 	public static function of(): array {
 		return array_merge(
+			self::catalogue(),
+			self::front(),
+			self::cart(),
+			self::admin(),
+			self::saved(),
+			self::health(),
+			self::graphics(),
+			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
+		);
+	}
+
+	/**
+	 * What later releases add to the services that index, check, import and export the parts and kits.
+	 *
+	 * @return array<class-string, callable(object, Container): object>
+	 */
+	private static function catalogue(): array {
+		return array_merge(
 			self::adds( Service\IndexJobs::class, static fn( Service\IndexJobs $jobs, Container $c ): object => $jobs->withRenditions( $c->get( Service\PartRenditions::class ) )->withCache( $c->get( Port\KitCache::class ) )->withPhotos( $c->get( Service\PartPhotos::class ) ) ),
 			self::adds( Service\CatalogueCheck::class, static fn( Service\CatalogueCheck $check, Container $c ): object => $check->withLayers( $c->get( Port\LayerImages::class ) )->withLooks( $c->get( Port\PartLooks::class ) )->withKeptOut( $c->get( Port\PartsKeptOut::class ) )->withPacks( $c->get( Port\WheelPacks::class ), $c->get( Port\WheelPackFaces::class ) )->withWheelFaces( $c->get( Port\WheelFaces::class ) ) ),
-			self::adds( Front\StateAnswer::class, static fn( Front\StateAnswer $answer, Container $c ): object => $answer->withArtwork( $c->get( Service\LayerArtwork::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withPictures( self::tiles( $c ) )->withPhases( $c->get( Service\Phases::class ) )->withSwaps( $c->get( Service\BuildSwaps::class ) )->withLead( $c->lazy( Service\GraphicLead::class ) ) ),
-			self::adds( Admin\PartSpecsPanel::class, static fn( Admin\PartSpecsPanel $panel, Container $c ): object => $panel->withImages( $c->get( Port\LayerImages::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
-			self::adds( Front\BuilderPage::class, static fn( Front\BuilderPage $page, Container $c ): object => $page->withSaved( $c->get( Service\SavedBuilds::class ) )->withDecks( $c->get( Port\GraphicDecks::class ) ) ),
-			// 1.5.0: the wheels' faces, from their photos (M15).
-			self::adds( Front\SceneView::class, static fn( Front\SceneView $view, Container $c ): object => $view->withFaces( $c->get( Port\WheelFaces::class ) )->withColours( $c->get( Port\PartColours::class ) )->withPacks( $c->get( Port\WheelPackFaces::class ) )->withBushings( $c->get( Port\BushingColours::class ) ) ),
-			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) )->withGraphic( $c->get( Front\BuilderView\GraphicView::class ) )->withProof( $c->get( Front\BuilderView\ProofView::class ) ) ),
 			self::adds( Service\SpecImport::class, static fn( Service\SpecImport $import, Container $c ): object => $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ), $c->get( Port\NamedLayers::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Service\SpecExport::class, static fn( Service\SpecExport $export, Container $c ): object => $export->withLayers( $c->get( Port\PartLayers::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Adapter\WooKits::class, static fn( Adapter\WooKits $kits, Container $c ): object => $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) )->withQueue( $c->get( Port\Queue::class ) ) ),
@@ -67,10 +79,40 @@ final class Additions {
 			self::adds( Adapter\WooPartCards::class, static fn( Adapter\WooPartCards $cards, Container $c ): object => $cards->withPrices( $c->get( Port\PriceContext::class ) )->withMeta( $c->get( Port\ProductMeta::class ) ) ),
 			self::adds( Adapter\WooPartLooks::class, static fn( Adapter\WooPartLooks $looks, Container $c ): object => $looks->withPrices( $c->get( Port\PriceContext::class ) ) ),
 			self::adds( Service\ComposedPictures::class, static fn( Service\ComposedPictures $pictures, Container $c ): object => $pictures->withLayers( $c->get( Port\ComposedLayers::class ), $c->get( Port\PictureFailure::class ) ) ),
+			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).
+			self::adds( Repository\PartFactsRepository::class, static fn( Repository\PartFactsRepository $repository, Container $c ): object => $repository->withSchema( $c->get( Port\MigrationStore::class ) ) ),
+		);
+	}
+
+	/**
+	 * What later releases add to the services that draw the builder and answer its store.
+	 *
+	 * @return array<class-string, callable(object, Container): object>
+	 */
+	private static function front(): array {
+		return array_merge(
+			self::adds( Front\StateAnswer::class, static fn( Front\StateAnswer $answer, Container $c ): object => $answer->withArtwork( $c->get( Service\LayerArtwork::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withPictures( self::tiles( $c ) )->withPhases( $c->get( Service\Phases::class ) )->withSwaps( $c->get( Service\BuildSwaps::class ) )->withLead( $c->lazy( Service\GraphicLead::class ) ) ),
+			self::adds( Front\BuilderPage::class, static fn( Front\BuilderPage $page, Container $c ): object => $page->withSaved( $c->get( Service\SavedBuilds::class ) )->withDecks( $c->get( Port\GraphicDecks::class ) ) ),
+			// 1.5.0: the wheels' faces, from their photos (M15).
+			self::adds( Front\SceneView::class, static fn( Front\SceneView $view, Container $c ): object => $view->withFaces( $c->get( Port\WheelFaces::class ) )->withColours( $c->get( Port\PartColours::class ) )->withPacks( $c->get( Port\WheelPackFaces::class ) )->withBushings( $c->get( Port\BushingColours::class ) ) ),
+			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) )->withGraphic( $c->get( Front\BuilderView\GraphicView::class ) )->withProof( $c->get( Front\BuilderView\ProofView::class ) ) ),
 			// 1.2.0: the Builder page each kit's Build tab chose (#113, D-348).
 			self::adds( Front\PageHooks::class, static fn( Front\PageHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			self::adds( Front\StartButton::class, static fn( Front\StartButton $button, Container $c ): object => $button->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			self::adds( Front\MyBuildsView::class, static fn( Front\MyBuildsView $view, Container $c ): object => $view->withAddress( $c->get( Front\BuilderAddress::class ) )->withMeta( $c->get( Port\ProductMeta::class ) )->withGraphics( $c->get( Service\OwnGraphics::class ) )->withKept( $c->get( Front\SavedGraphicLine::class ) ) ),
+			self::adds( Rest\StateRoute::class, static fn( Rest\StateRoute $route, Container $c ): object => $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) ),
+			// 1.3.0: My builds' compare (#136, D-411).
+			self::adds( Front\SavedBuildHooks::class, static fn( Front\SavedBuildHooks $hooks, Container $c ): object => $hooks->withCompare( $c->lazy( Front\CompareView::class ) )->withSession( $c->lazy( Port\ShopperSession::class ) )->withKept( $c->lazy( Front\SavedGraphicLine::class ) ) ),
+		);
+	}
+
+	/**
+	 * What later releases add to the services of the cart and the order.
+	 *
+	 * @return array<class-string, callable(object, Container): object>
+	 */
+	private static function cart(): array {
+		return array_merge(
 			self::adds( Cart\ShowHooks::class, static fn( Cart\ShowHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			self::adds( Cart\GraphicCartHooks::class, static fn( Cart\GraphicCartHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) ) ),
 			// 1.11.0: Mark as paid back on a refusal the shop pays back by hand (#330, #331, D-3252).
@@ -80,14 +122,20 @@ final class Additions {
 			// 1.11.0: the deck's order line keeps the days its graphic adds (#344, D-3250), and a refund that settles a
 			// refused deck owed by hand marks it paid back (#330, D-3252).
 			self::adds( Order\GraphicOrderHooks::class, static fn( Order\GraphicOrderHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) )->withPayBack( $c->lazy( Service\GraphicPayBack::class ) ) ),
-			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).
-			self::adds( Repository\PartFactsRepository::class, static fn( Repository\PartFactsRepository $repository, Container $c ): object => $repository->withSchema( $c->get( Port\MigrationStore::class ) ) ),
-			self::adds( Rest\StateRoute::class, static fn( Rest\StateRoute $route, Container $c ): object => $route->withAddress( $c->get( Front\BuilderAddress::class ) )->withPhases( $c->get( Service\Phases::class ) )->withLogger( $c->lazy( Port\Logger::class ) ) ),
+		);
+	}
+
+	/**
+	 * What later releases add to the admin's screens and the settings they save.
+	 *
+	 * @return array<class-string, callable(object, Container): object>
+	 */
+	private static function admin(): array {
+		return array_merge(
+			self::adds( Admin\PartSpecsPanel::class, static fn( Admin\PartSpecsPanel $panel, Container $c ): object => $panel->withImages( $c->get( Port\LayerImages::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Admin\SettingsPage::class, static fn( Admin\SettingsPage $page, Container $c ): object => $page->withGraphics( $c->get( Port\GraphicTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) )->withCount( $c->get( Service\GraphicCount::class ) )->withUsed( $c->get( Port\GraphicsUsed::class ) )->withPrinting( $c->get( Port\PrintTerms::class ) ) ),
 			// 1.10.0: beside Your own graphic, where no image editor of the site saves a type (#294, D-2731).
 			self::adds( Admin\BuildTab::class, static fn( Admin\BuildTab $tab, Container $c ): object => $tab->withPlace( $c->get( Front\BuilderPlace::class ) )->withEditors( $c->get( Service\UnsavedTypes::class ) ) ),
-			// 1.3.0: My builds' compare (#136, D-411).
-			self::adds( Front\SavedBuildHooks::class, static fn( Front\SavedBuildHooks $hooks, Container $c ): object => $hooks->withCompare( $c->lazy( Front\CompareView::class ) )->withSession( $c->lazy( Port\ShopperSession::class ) )->withKept( $c->lazy( Front\SavedGraphicLine::class ) ) ),
 			// 1.5.0: how many parts name each chart, said before one is deleted (D-654, D-710).
 			self::adds( Admin\SpecTablesScreen::class, static fn( Admin\SpecTablesScreen $screen, Container $c ): object => $screen->withNames( $c->get( Port\ChartNames::class ) ) ),
 			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
@@ -95,17 +143,21 @@ final class Additions {
 			// 1.9.0: the settings for shoppers' graphics (Module A, D-2112); 1.10.0: their printing's (A3, D-2200) and the shop's
 			// defaults for the kits' switches (D-2492).
 			self::adds( Service\SettingsEditor::class, static fn( Service\SettingsEditor $editor, Container $c ): object => $editor->withGraphics( $c->get( Port\GraphicTerms::class ) )->withPrinting( $c->get( Port\PrintTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) ) ),
-			// 1.9.0: a saved build keeps the shopper's own graphic placed on its deck (Zach's answer to S6, D-2150).
-			// From 1.10.0, the decks measured with the shop's bleed (D-2511), and a placement's deck read alone (D-3055).
-			self::adds( Service\ArtPlacing::class, static fn( Service\ArtPlacing $placing, Container $c ): object => $placing->withPrinting( $c->get( Port\PrintTerms::class ) )->withRemoved( $c->get( Service\RemovedGraphics::class ) )->withOffered( $c->get( Service\OfferedDeck::class ) ) ),
-			self::saved(),
+		);
+	}
+
+	/**
+	 * What 1.10.0 adds to Site Health's tests.
+	 *
+	 * @return array<class-string, callable(object, Container): object>
+	 */
+	private static function health(): array {
+		return array_merge(
 			// 1.10.0: the free space's test and Info tab line (D-2549), the graphics' tests (#294, D-2731) and the graphics'
 			// name key's (D-2705), built when Site Health runs, none while the shop offers no graphic (D-2770).
 			self::adds( Health\SiteHealth::class, static fn( Health\SiteHealth $health, Container $c ): object => $health->withSpace( $c->lazy( Health\SpaceHealth::class ) )->withGraphics( $c->lazy( Health\GraphicHealth::class ) )->withUsed( $c->lazy( Port\GraphicsUsed::class ) )->withNameKey( $c->lazy( Health\NameKeyHealth::class ), $c->lazy( Health\NameKeyAction::class ) ) ),
 			// 1.10.0: no graphics' checks while the shop offers no graphic (D-2770).
 			self::adds( Health\GraphicMemoryHealth::class, static fn( Health\GraphicMemoryHealth $health, Container $c ): object => $health->withUsed( $c->lazy( Port\GraphicsUsed::class ) ) ),
-			self::graphics(),
-			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
 		);
 	}
 
@@ -143,6 +195,9 @@ final class Additions {
 	 */
 	private static function saved(): array {
 		return array_merge(
+			// 1.9.0: a saved build keeps the shopper's own graphic placed on its deck (Zach's answer to S6, D-2150).
+			// From 1.10.0, the decks measured with the shop's bleed (D-2511), and a placement's deck read alone (D-3055).
+			self::adds( Service\ArtPlacing::class, static fn( Service\ArtPlacing $placing, Container $c ): object => $placing->withPrinting( $c->get( Port\PrintTerms::class ) )->withRemoved( $c->get( Service\RemovedGraphics::class ) )->withOffered( $c->get( Service\OfferedDeck::class ) ) ),
 			self::adds( Service\SavedBuilds::class, static fn( Service\SavedBuilds $saved, Container $c ): object => $saved->withArt( $c->get( Service\ArtPlacing::class ) ) ),
 			self::adds( Front\RememberedWidth::class, static fn( Front\RememberedWidth $width, Container $c ): object => $width->withLast( $c->get( Port\LastSavedBuild::class ) ) ),
 		);

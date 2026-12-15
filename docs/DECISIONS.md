@@ -138,6 +138,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2368 · Every stylesheet the plugin prints is a stylesheet under Stylelint, none a PHP string · 2026-12-08](#d-2368--every-stylesheet-the-plugin-prints-is-a-stylesheet-under-stylelint-none-a-php-string--2026-12-08)
 - [D-2369 · An order's board places its layers by the builder's own rule · 2026-12-08](#d-2369--an-orders-board-places-its-layers-by-the-builders-own-rule--2026-12-08)
 - [D-3520 · The graphics no order holds are named once, UnorderedGraphics::QUERY, for the plugin and the lane reset · 2026-12-14](#d-3520--the-graphics-no-order-holds-are-named-once-unorderedgraphicsquery-for-the-plugin-and-the-lane-reset--2026-12-14)
+- [D-3521 · The additions to services an earlier release built are listed by area · 2026-12-14](#d-3521--the-additions-to-services-an-earlier-release-built-are-listed-by-area--2026-12-14)
 
 ### Fit rules and pricing in the domain
 
@@ -29006,5 +29007,15 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 **Decision.** `Adapter\UnorderedGraphics::QUERY`, a class of its own as `StockPlace` is (D-3501), holds the three arguments that pick the graphics out. `PostGraphics::unordered()` and the lane reset each add their own paging to it, and neither writes the condition again.
 
 **Tests.** `UnorderedGraphicsTest::test_the_graphics_no_order_holds_are_named_once_and_both_readers_take_that`. Red before, with the class in place and `PostGraphics` as it was: "src/Adapter/PostGraphics.php reads the condition from its home. Failed asserting that '<?php …' contains "UnorderedGraphics::QUERY"." (UnorderedGraphicsTest.php:34). LaneResetTest still holds the reset to `unordered()` on a site.
+
+**Status:** Accepted.
+
+### D-3521 · The additions to services an earlier release built are listed by area · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-F-14, left in part by D-3422, which split `Hookables::of()` and `Bindings::of()` by area. `Additions::of()` stayed at 58 lines, two under gate 27's ceiling, in a file the next release's every new `with` method touches.
+
+**Decision.** `Additions::of()` merges one list an area: the catalogue's services (index, check, import, export, the part and kit adapters, the parts table), the builder's front (its page, view, scene, state answer and route), the cart's and order's, the admin's screens and settings, the saved builds (now with `ArtPlacing`, whose addition is the saved build's graphic), Site Health's, and the graphics' as before; the abilities' one entry stays in `of()`. Each list is a private method under 25 lines. The services and their additions are the same as before.
+
+**Tests.** No red run: a tidy with no behaviour changed. `ContainerTest` and `PreviousContainerTest`, which build every service through the additions, pass as before.
 
 **Status:** Accepted.
