@@ -815,6 +815,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3569 · A plural of the admin takes its count through number_format_i18n() · 2026-12-14](#d-3569--a-plural-of-the-admin-takes-its-count-through-number_format_i18n--2026-12-14)
 - [D-3622 · One test holds every sentence of src and templates to one home · 2026-12-15](#d-3622--one-test-holds-every-sentence-of-src-and-templates-to-one-home--2026-12-15)
 - [D-3623 · A graphic too low to print says what Smaller and Fit to deck do, in the editor and the cart · 2026-12-15](#d-3623--a-graphic-too-low-to-print-says-what-smaller-and-fit-to-deck-do-in-the-editor-and-the-cart--2026-12-15)
+- [D-3628 · No script of assets/src joins words with a space it writes · 2026-12-15](#d-3628--no-script-of-assetssrc-joins-words-with-a-space-it-writes--2026-12-15)
 
 ### Performance
 
@@ -29733,5 +29734,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `Support\Primed` is the one home, in `Support` so the adapters and the admin may both reach it: `Primed::posts( $ids, $terms, $meta )` and `Primed::terms( $ids )`. Each calls WordPress's primer where it exists, and where it is gone fills the same caches through the public functions: `get_post()` for each ID and `update_post_caches()` (post.php:8240) with the terms and meta asked; `get_term()` for each ID and `update_termmeta_cache()` (taxonomy.php:1561). The fallback costs a query a post or term, which is slower but correct, and is taken on no WordPress the plugin supports. Every call site asks `Primed`, with the same arguments, so the integration tests' query counts are unchanged. Its constructor takes the two functions' names, so a test can name one that is missing.
 
 **Tests.** `PrimedTest::test_the_underscored_primers_are_named_in_primed_alone`: only `Support/Primed.php` names either function. Red before: the 18 files (PrimedTest.php:23). `PrimedCachesTest` (integration), for WordPress's primers and the fallback: each post, its meta and its terms cached; each term cached, and both terms' meta read in one query at most. Break: the fallback asked without the meta fails "its meta" at PrimedCachesTest.php:54. The query caps' tests (`ShopDefaultsQueriesTest`, the Build tab's, the Catalogue check's and the photo readers') pass unchanged on lane 1. A primer reached another way (`call_user_func`, a string built in parts) is not swept.
+
+**Status:** Accepted.
+
+### D-3628 · No script of assets/src joins words with a space it writes · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes I-1 (minor): `graphic-words-joined.test.ts` (D-3545) held only the graphic editor's modules against `.join( ' ' )`, and `JoinedSentencesTest` reads the PHP alone, so nothing stopped the rest of the builder's or the admin's TypeScript joining translated words with a space, which leaves a translation no way to order them as its language does.
+
+**Decision.** The test, renamed `tests/js/words-joined.test.ts`, walks every `.ts` and `.tsx` module of `assets/src` and refuses `.join( ' ' )` (any quote) and a one-space string put on either side of `+`. It found one: `chips.ts`'s `marked()` joined each chip's mark with a space into the key a row of chips was last laid out for. That key is no words, but it is a join the rule cannot tell from one, so it joins with `|`, which reads as a separator and changes nothing the key is compared with. A template literal that puts two values either side of a space (`build-searches.ts`' `aria-labelledby` IDs, the 3D view's cache keys) is not refused: those are IDs and keys, and the server writes every sentence the scripts say.
+
+**Tests.** Red on the tree: `words-joined.test.ts` "never join words with a space they write" failed at words-joined.test.ts:39 naming `assets/src/builder/chips.ts`. Break: the space put back in `marked()` fails at the same line. It covers a space joined by `.join()` or `+`; it does not cover a template literal, or a join through a variable that holds the space.
 
 **Status:** Accepted.
