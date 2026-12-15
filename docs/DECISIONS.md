@@ -471,6 +471,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2392 · A part's attribute names go through `woocommerce_attribute_label` · 2026-12-08](#d-2392--a-parts-attribute-names-go-through-woocommerce_attribute_label--2026-12-08)
 - [D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08](#d-2397--the-builders-template-declares-what-it-reads-and-the-findings-shape-names-short--2026-12-08)
 - [D-3542 · The camera steps' names are one list, and their types are read from it · 2026-12-14](#d-3542--the-camera-steps-names-are-one-list-and-their-types-are-read-from-it--2026-12-14)
+- [D-3547 · The page's hooks call ModuleOrder and StepTitle · 2026-12-14](#d-3547--the-pages-hooks-call-moduleorder-and-steptitle--2026-12-14)
 
 ### Accessibility
 
@@ -29227,5 +29228,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `Cart\GraphicCartAnswer`, new in 1.11.0, holds that work, unchanged: `form()` for the form's and wc-ajax's validation, `store()` for the Store API's add-item, each answering the deck's `GraphicLine` where the build may be ordered, its `OrderRefusal` where not, or null where the kit's deck holds no graphic. The hooks make it from the checkout they already take, keep a confirmed kit's line for its deck's line (`itemData()`), and say a refusal in their route's way: a notice and false, or the route's exception. It sits in Cart, not Service, as it reads the request's fields, as `Front\GraphicFormAnswer` does for the plain form (D-3412). `GraphicCartHooks`' constructor and `withLead()` are as 1.10.0 had them, so the previous release's container builds it as before (D-1450).
 
 **Tests.** `GraphicCartHooksAskTest` holds the rules to the answer: `SameOrigin::`, `PostedBuild::`, `LineRoles::`, the checkout's `->refusal(` and the confirmations' keys are in `GraphicCartAnswer` and not in the hooks. Red on the code before the fix: all five cases, "Failed asserting that '…' does not contain "SameOrigin::"" and the like (GraphicCartHooksAskTest.php:41). The break, the old hooks put back, fails the same. Behaviour is unchanged and held by the integration suite's graphic cases, run on lane 2 (258 tests, `Graphic`, `ProofTest`, `StoreApi` and the builder's page). The test reads the two files' code; it does not catch a rule written in other words.
+
+**Status:** Accepted.
+
+### D-3547 · The page's hooks call ModuleOrder and StepTitle · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-15, raised to should-fix by D-1085: `Front\PageHooks::storeFirst()` reordered the page's script module queue (#93, D-2080) and `title()` worked out the page's title from the request, the queried post, the kit and the page's own pattern, inside the class that registers the builder's page hooks. CLAUDE.md: hooks call services and hold no logic.
+
+**Decision.** Two classes, new in 1.11.0, hold the work unchanged: `Front\ModuleOrder::builderFirst()`, with the reasoning `storeFirst()`'s docblock gave, and `Front\StepTitle::of()`, made at the first title asked with the place, the renderer and the page's own title the hook already holds, each still made once a request. The hooks call them. `PageHooks`' constructor and public methods are as 1.10.0 had them (D-1450).
+
+**Tests.** `PageHooksAskTest`: the module queue read (`wp_script_modules()`) and a module put again are `ModuleOrder`'s, and the queried post and the title's pattern (`PageTitle::around(`) are `StepTitle`'s, and none is in `PageHooks`. Red on the code before the fix: all four cases, "Failed asserting that '…' does not contain "wp_script_modules()"" and the like (PageHooksAskTest.php:39). The break, the old hooks put back, fails the same. `StoreFirstTest`, `BuilderTitleTest`, `BuilderFailureTest`, `BuilderKitPageTest` and `BuilderAddressTest` hold the behaviour, run green on lane 2.
 
 **Status:** Accepted.
