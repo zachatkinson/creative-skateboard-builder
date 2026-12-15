@@ -18,7 +18,6 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use WC_Order;
-use WC_Order_Item_Product;
 use WP_Post;
 
 /**

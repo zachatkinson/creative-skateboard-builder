@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
-use WP_Locale_Switcher;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Port\Tally;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;

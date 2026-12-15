@@ -25,7 +25,6 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product_Simple;
-use WP_Query;
 
 /**
  * The unordered clock from an order's end and from a refusal (D-2448, D-2496, D-2507), on WooCommerce's orders: a
