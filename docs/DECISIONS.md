@@ -71,6 +71,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2113 · The settings option is written in one place, after the schema checks it · 2026-12-06](#d-2113--the-settings-option-is-written-in-one-place-after-the-schema-checks-it--2026-12-06)
 - [D-2120 · Milestone 19 is trimmed: fast-check and the OpenSSF silver practices move to milestone 20 · 2026-12-06](#d-2120--milestone-19-is-trimmed-fast-check-and-the-openssf-silver-practices-move-to-milestone-20--2026-12-06)
 - [D-3460 · CLAUDE.md takes lane I's catch-up diff and this lane's gates and tools · 2026-12-14](#d-3460--claudemd-takes-lane-is-catch-up-diff-and-this-lanes-gates-and-tools--2026-12-14)
+- [D-3605 · #340, #318 and #93 move to milestone 22, each armed for its next failure · 2026-12-14](#d-3605--340-318-and-93-move-to-milestone-22-each-armed-for-its-next-failure--2026-12-14)
 
 ### Architecture
 
@@ -29205,5 +29206,19 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The header names every group by its key in the snapshot, with where it is read from. `--check` reads its own header and fails on a group the header does not name in backticks, so a group added later is written there in the same commit.
 
 **Tests.** `php tools/api-surface.php --check` (in `composer check`). Red before: 60 lines, from "tools/api-surface.php's header does not name the group `filters` it reads" to "… `import_codes` …". Break: `emails` written without its backticks, and the check said "tools/api-surface.php's header does not name the group `emails` it reads; write where it is read from." It checks that each group is named, not that what the header says of it is right.
+
+**Status:** Accepted.
+
+### D-3605 · #340, #318 and #93 move to milestone 22, each armed for its next failure · 2026-12-14
+
+**Context.** The 1.11.0 spec review's SR-1 (minor). Three open issues on milestone 21 ended in comments: lane B's runs reproduced none of them, and nothing in the decisions said so or what was left armed for the next failure.
+
+**Decision.** The three move to milestone 22 (created for it on 14 December, "Milestone 22: UX tweaks and Cowork's 1.11.0 review (1.12.0)"), each open until it fails again and says why, or a milestone's runs pass without it:
+
+- **#340** (`GraphicBuildShownTest`'s Build box test, labelled `flaky`): on lane 3 at 1.11.0 the class alone passed 24 random-order seeds of 24 (101 to 124), and the whole integration suite at seed 3318 (1,496 tests) passed with it. Most likely another class's leftover in a long run. Armed: each assertion carries its message ("the box", "the ticket", "no stock picture in the …").
+- **#318** (`GraphicRouteTest`'s full-site refusal after earlier tests): the whole suite at seed 3318 passed with it. A 503 on the last upload is one of three refusals, `SiteFull`, `Unavailable` or `MemoryShort`. Armed: `assertAnswered()` puts the answer's JSON in the failure. It keeps `bug` and gets no `flaky`: an order dependency fails every time it runs in that order (D-3203).
+- **#93** (Firefox's ready mark after a load, labelled `flaky`): no "The builder's ready mark never came" in the failed and rerun logs of the 58 CI runs from 9 to 14 December, 12 with Firefox jobs, 76 Firefox jobs. Armed: `builderReady()` (`tests/e2e/support/test.ts`) throws with the start's counts, so the next failure says which wait the runtime stopped in.
+
+**Tests.** None: what changed is where the issues are filed. Each issue's last comment holds the runs above.
 
 **Status:** Accepted.
