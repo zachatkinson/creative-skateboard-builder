@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-15T10:51:57+00:00\n"
+"PO-Revision-Date: 2026-12-15T14:34:15+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
@@ -301,43 +301,43 @@ msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-
 msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
 msgstr "Avant la première étape, « Aidez-moi à choisir » demande où le client patine et recommande des roues de ces tailles, que ses montages suggérés ont aussi. Laissez un style vide pour les tailles du configurateur, tirées de guides de roues publiés."
 
-#: src/Admin/BuildTab/Cards.php:183
+#: src/Admin/BuildTab/Cards.php:180
 #: src/Admin/PartSpecs/Groups.php:183
 #: templates/admin/tickets.php:92
 msgid "Deck"
 msgstr "Planche"
 
-#: src/Admin/BuildTab/Cards.php:184
+#: src/Admin/BuildTab/Cards.php:181
 #: src/Admin/PartSpecs/Groups.php:184
 msgid "Trucks"
 msgstr "Trucks"
 
-#: src/Admin/BuildTab/Cards.php:185
+#: src/Admin/BuildTab/Cards.php:182
 #: src/Admin/PartSpecs/Groups.php:185
 msgid "Wheels"
 msgstr "Roues"
 
-#: src/Admin/BuildTab/Cards.php:186
+#: src/Admin/BuildTab/Cards.php:183
 #: src/Admin/PartSpecs/Groups.php:186
 msgid "Risers"
 msgstr "Risers"
 
-#: src/Admin/BuildTab/Cards.php:187
+#: src/Admin/BuildTab/Cards.php:184
 #: src/Admin/PartSpecs/Groups.php:188
 msgid "Bearings"
 msgstr "Roulements"
 
-#: src/Admin/BuildTab/Cards.php:188
+#: src/Admin/BuildTab/Cards.php:185
 #: src/Admin/PartSpecs/Groups.php:187
 msgid "Hardware"
 msgstr "Quincaillerie"
 
-#: src/Admin/BuildTab/Cards.php:189
+#: src/Admin/BuildTab/Cards.php:186
 #: src/Admin/PartSpecs/Groups.php:189
 msgid "Grip tape"
 msgstr "Grip"
 
-#: src/Admin/BuildTab/Cards.php:190
+#: src/Admin/BuildTab/Cards.php:187
 msgid "Spacers"
 msgstr "Entretoises"
 
@@ -1104,12 +1104,12 @@ msgid "Trick buttons"
 msgstr "Boutons de figures"
 
 #: src/Admin/BuildTab/Switches.php:138
-#: src/Front/BuilderView/ReviewView.php:167
+#: src/Front/BuilderView/ReviewView.php:168
 msgid "Save build"
 msgstr "Enregistrer le montage"
 
 #: src/Admin/BuildTab/Switches.php:139
-#: src/Front/BuilderView/ReviewView.php:161
+#: src/Front/BuilderView/ReviewView.php:162
 #: templates/builder/three-ar.php:46
 msgid "Link to this build"
 msgstr "Lien vers ce montage"
@@ -4417,48 +4417,48 @@ msgstr "Changer"
 msgid "Change %s"
 msgstr "Changer : %s"
 
-#: src/Front/BuilderView/ReviewView.php:59
+#: src/Front/BuilderView/ReviewView.php:60
 msgid "Add risers"
 msgstr "Ajouter des risers"
 
-#: src/Front/BuilderView/ReviewView.php:113
+#: src/Front/BuilderView/ReviewView.php:114
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
 
-#: src/Front/BuilderView/ReviewView.php:113
+#: src/Front/BuilderView/ReviewView.php:114
 msgid "Add to cart"
 msgstr "Ajouter au panier"
 
-#: src/Front/BuilderView/ReviewView.php:133
+#: src/Front/BuilderView/ReviewView.php:134
 msgid "Saving replaces the build in your cart."
 msgstr "L’enregistrement remplace le montage dans votre panier."
 
-#: src/Front/BuilderView/ReviewView.php:135
+#: src/Front/BuilderView/ReviewView.php:136
 msgid "Your cart has the changed build."
 msgstr "Votre panier contient le montage modifié."
 
-#: src/Front/BuilderView/ReviewView.php:135
+#: src/Front/BuilderView/ReviewView.php:136
 msgid "The build is in your cart."
 msgstr "Le montage est dans votre panier."
 
-#: src/Front/BuilderView/ReviewView.php:162
+#: src/Front/BuilderView/ReviewView.php:163
 #: templates/builder/three-ar.php:48
 msgid "Copy link"
 msgstr "Copier le lien"
 
-#: src/Front/BuilderView/ReviewView.php:163
+#: src/Front/BuilderView/ReviewView.php:164
 msgid "Link copied."
 msgstr "Lien copié."
 
-#: src/Front/BuilderView/ReviewView.php:168
+#: src/Front/BuilderView/ReviewView.php:169
 msgid "Name it (optional)"
 msgstr "Nommez-le (facultatif)"
 
-#: src/Front/BuilderView/ReviewView.php:171
+#: src/Front/BuilderView/ReviewView.php:172
 msgid "Sign in to save this build"
 msgstr "Connectez-vous pour enregistrer ce montage"
 
-#: src/Front/BuilderView/ReviewView.php:197
+#: src/Front/BuilderView/ReviewView.php:198
 msgid "Check your build"
 msgstr "Vérifiez votre montage"
 
@@ -4959,7 +4959,7 @@ msgstr "Encore %1$s d’achats pour la livraison gratuite vers cette destination
 msgid "Shipping to %1$s: %2$s."
 msgstr "Livraison vers cette destination (%1$s) : %2$s."
 
-#: src/Front/StartButton.php:109
+#: src/Front/StartButton.php:103
 msgid "Build a complete with this deck"
 msgstr "Monter une planche complète à partir de celle-ci"
 
@@ -5362,23 +5362,23 @@ msgstr "Baissez la résolution d’impression dans les réglages du configurateu
 msgid "Lower the print resolution in the builder's settings, or ask your host to raise ImageMagick's memory and disk limits in its policy.xml."
 msgstr "Baissez la résolution d’impression dans les réglages du configurateur, ou demandez à votre hébergeur de relever les limites de mémoire et de disque d’ImageMagick dans son policy.xml."
 
-#: src/Health/SiteHealth.php:244
+#: src/Health/SiteHealth.php:295
 msgid "The skateboard builder's specs index"
 msgstr "L’index des caractéristiques du configurateur de planches à roulettes"
 
-#: src/Health/SiteHealth.php:245
+#: src/Health/SiteHealth.php:296
 msgid "The skateboard builder's background jobs"
 msgstr "Les tâches en arrière-plan du configurateur de planches à roulettes"
 
-#: src/Health/SiteHealth.php:247
+#: src/Health/SiteHealth.php:298
 msgid "The skateboard builder on a network"
 msgstr "Le configurateur de planches à roulettes sur un réseau"
 
-#: src/Health/SiteHealth.php:251
+#: src/Health/SiteHealth.php:302
 msgid "The skateboard builder's Catalogue check"
 msgstr "La vérification du catalogue du configurateur de planches à roulettes"
 
-#: src/Health/SiteHealth.php:257
+#: src/Health/SiteHealth.php:308
 msgid "The skateboard builder's composed pictures"
 msgstr "Les images composées du configurateur de planches à roulettes"
 
@@ -5446,11 +5446,11 @@ msgstr "Illisible"
 msgid "Free space for shoppers' graphics"
 msgstr "Espace libre pour les images des clients"
 
-#: src/Hooks/GraphicHooks.php:112
+#: src/Hooks/GraphicHooks.php:123
 msgid "Shoppers' graphics"
 msgstr "Images des clients"
 
-#: src/Hooks/GraphicHooks.php:112
+#: src/Hooks/GraphicHooks.php:123
 msgid "Shopper's graphic"
 msgstr "Image d’un client"
 

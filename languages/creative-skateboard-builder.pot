@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T10:51:52+00:00\n"
+"POT-Creation-Date: 2026-12-15T14:34:11+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -302,43 +302,43 @@ msgstr ""
 msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:183
+#: src/Admin/BuildTab/Cards.php:180
 #: src/Admin/PartSpecs/Groups.php:183
 #: templates/admin/tickets.php:92
 msgid "Deck"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:184
+#: src/Admin/BuildTab/Cards.php:181
 #: src/Admin/PartSpecs/Groups.php:184
 msgid "Trucks"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:185
+#: src/Admin/BuildTab/Cards.php:182
 #: src/Admin/PartSpecs/Groups.php:185
 msgid "Wheels"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:186
+#: src/Admin/BuildTab/Cards.php:183
 #: src/Admin/PartSpecs/Groups.php:186
 msgid "Risers"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:187
+#: src/Admin/BuildTab/Cards.php:184
 #: src/Admin/PartSpecs/Groups.php:188
 msgid "Bearings"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:188
+#: src/Admin/BuildTab/Cards.php:185
 #: src/Admin/PartSpecs/Groups.php:187
 msgid "Hardware"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:189
+#: src/Admin/BuildTab/Cards.php:186
 #: src/Admin/PartSpecs/Groups.php:189
 msgid "Grip tape"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:190
+#: src/Admin/BuildTab/Cards.php:187
 msgid "Spacers"
 msgstr ""
 
@@ -1105,12 +1105,12 @@ msgid "Trick buttons"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:138
-#: src/Front/BuilderView/ReviewView.php:167
+#: src/Front/BuilderView/ReviewView.php:168
 msgid "Save build"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:139
-#: src/Front/BuilderView/ReviewView.php:161
+#: src/Front/BuilderView/ReviewView.php:162
 #: templates/builder/three-ar.php:46
 msgid "Link to this build"
 msgstr ""
@@ -4418,48 +4418,48 @@ msgstr ""
 msgid "Change %s"
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:59
+#: src/Front/BuilderView/ReviewView.php:60
 msgid "Add risers"
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:113
+#: src/Front/BuilderView/ReviewView.php:114
 msgid "Save changes"
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:113
+#: src/Front/BuilderView/ReviewView.php:114
 msgid "Add to cart"
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:133
+#: src/Front/BuilderView/ReviewView.php:134
 msgid "Saving replaces the build in your cart."
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:135
+#: src/Front/BuilderView/ReviewView.php:136
 msgid "Your cart has the changed build."
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:135
+#: src/Front/BuilderView/ReviewView.php:136
 msgid "The build is in your cart."
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:162
+#: src/Front/BuilderView/ReviewView.php:163
 #: templates/builder/three-ar.php:48
 msgid "Copy link"
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:163
+#: src/Front/BuilderView/ReviewView.php:164
 msgid "Link copied."
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:168
+#: src/Front/BuilderView/ReviewView.php:169
 msgid "Name it (optional)"
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:171
+#: src/Front/BuilderView/ReviewView.php:172
 msgid "Sign in to save this build"
 msgstr ""
 
-#: src/Front/BuilderView/ReviewView.php:197
+#: src/Front/BuilderView/ReviewView.php:198
 msgid "Check your build"
 msgstr ""
 
@@ -4960,7 +4960,7 @@ msgstr ""
 msgid "Shipping to %1$s: %2$s."
 msgstr ""
 
-#: src/Front/StartButton.php:109
+#: src/Front/StartButton.php:103
 msgid "Build a complete with this deck"
 msgstr ""
 
@@ -5363,23 +5363,23 @@ msgstr ""
 msgid "Lower the print resolution in the builder's settings, or ask your host to raise ImageMagick's memory and disk limits in its policy.xml."
 msgstr ""
 
-#: src/Health/SiteHealth.php:244
+#: src/Health/SiteHealth.php:295
 msgid "The skateboard builder's specs index"
 msgstr ""
 
-#: src/Health/SiteHealth.php:245
+#: src/Health/SiteHealth.php:296
 msgid "The skateboard builder's background jobs"
 msgstr ""
 
-#: src/Health/SiteHealth.php:247
+#: src/Health/SiteHealth.php:298
 msgid "The skateboard builder on a network"
 msgstr ""
 
-#: src/Health/SiteHealth.php:251
+#: src/Health/SiteHealth.php:302
 msgid "The skateboard builder's Catalogue check"
 msgstr ""
 
-#: src/Health/SiteHealth.php:257
+#: src/Health/SiteHealth.php:308
 msgid "The skateboard builder's composed pictures"
 msgstr ""
 
@@ -5447,11 +5447,11 @@ msgstr ""
 msgid "Free space for shoppers' graphics"
 msgstr ""
 
-#: src/Hooks/GraphicHooks.php:112
+#: src/Hooks/GraphicHooks.php:123
 msgid "Shoppers' graphics"
 msgstr ""
 
-#: src/Hooks/GraphicHooks.php:112
+#: src/Hooks/GraphicHooks.php:123
 msgid "Shopper's graphic"
 msgstr ""
 
