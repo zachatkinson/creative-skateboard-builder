@@ -338,6 +338,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2316 · The API snapshot reads the upload's refusals, the graphics' privacy tools, the check's wheel-face codes and the builder address's graphic parameters · 2026-12-08](#d-2316--the-api-snapshot-reads-the-uploads-refusals-the-graphics-privacy-tools-the-checks-wheel-face-codes-and-the-builder-addresss-graphic-parameters--2026-12-08)
 - [D-3502 · The graphic's lead days are calendar days, and the docs say so beside the kit's business days · 2026-12-14](#d-3502--the-graphics-lead-days-are-calendar-days-and-the-docs-say-so-beside-the-kits-business-days--2026-12-14)
 - [D-3604 · api-surface.php's header names every group it reads, and its check holds it · 2026-12-14](#d-3604--api-surfacephps-header-names-every-group-it-reads-and-its-check-holds-it--2026-12-14)
+- [D-3609 · The state route's move, scene and placed query caps held to their measure and two · 2026-12-14](#d-3609--the-state-routes-move-scene-and-placed-query-caps-held-to-their-measure-and-two--2026-12-14)
 
 ### The builder page
 
@@ -29221,6 +29222,23 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 - **#93** (Firefox's ready mark after a load, labelled `flaky`): no "The builder's ready mark never came" in the failed and rerun logs of the 58 CI runs from 9 to 14 December, 12 with Firefox jobs, 76 Firefox jobs. Armed: `builderReady()` (`tests/e2e/support/test.ts`) throws with the start's counts, so the next failure says which wait the runtime stopped in.
 
 **Tests.** None: what changed is where the issues are filed. Each issue's last comment holds the runs above.
+
+**Status:** Accepted.
+
+### D-3609 · The state route's move, scene and placed query caps held to their measure and two · 2026-12-14
+
+**Context.** The 1.11.0 audit's P-2. After D-3228, a build's state reads its slots' kept parts in a single query. The route's query counts fell by six cold and six warm, but `StateRouteBenchmarkTest` kept the old caps for the first request after a move (44), the three scene shapes (47, 49, 46) and the shapes with a graphic placed (46 and 15 for the deck step, 47 and 20 for the step after it). Its comments also still gave the counts from before D-3228. A regression of up to six queries on those shapes would have passed. Zach approved holding each of them to its measure plus 2 (14 Dec, night).
+
+**Decision.** Each cap is set to its measure in CI's benchmark job (run 49460120618, "The benchmarks at 2,000 parts (newest)", 14 Dec) plus 2:
+
+- the move: 38 measured, held at 40;
+- the scene shapes: 41, 43 and 40 measured, held at 43, 45 and 42;
+- the deck step with a graphic placed: 40 cold and 9 warm measured, held at 42 and 11;
+- the step after it: 41 cold and 14 warm measured, held at 43 and 16.
+
+The comments now give these measures.
+
+**Tests.** The benchmark itself, in CI's benchmark job. Break: a separate branch with one cap set one below its measure, where the job must fail on that assertion (recorded in the commit).
 
 **Status:** Accepted.
 
