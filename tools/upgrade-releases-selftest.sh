@@ -88,7 +88,8 @@ refuse 'a version that is no version' v1.3.0 '' "$published"
 unset CBUILD_SUPPORT_FLOOR CBUILD_SUPPORTED_FROM CBUILD_SCHEMAS
 listed="$(bash upgrade-releases.sh --schemas)"
 oldest="$(bash upgrade-releases.sh --supported-from)"
-build="$(grep -E '^ \* Version:' ../creative-skateboard-builder.php | awk '{print $3}')"
+# shellcheck source=tools/plugin-version.sh
+build="$(. ./plugin-version.sh && plugin_header_version ../creative-skateboard-builder.php)"
 schema_at() { git show "v$1:src/Install/Migrations/MigrationRegistry.php" 2>/dev/null | grep -E 'const (int )?VERSION' | sed -n 1p | sed -E "s/.*= *'?([0-9]+)'?;.*/\1/" || true; }
 at_or_above() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | sed -n 1p)" = "$2" ]; }
 for pair in $listed; do

@@ -1259,6 +1259,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3530 · The helper's own test releases each answer itself, not by the clock · 2026-12-14](#d-3530--the-helpers-own-test-releases-each-answer-itself-not-by-the-clock--2026-12-14)
 - [D-3531 · The tests' copies are shared helpers, and the three kept say why · 2026-12-14](#d-3531--the-tests-copies-are-shared-helpers-and-the-three-kept-say-why--2026-12-14)
 - [D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14](#d-3600--securitymds-walk-is-held-to-each-releases-diff-by-gate-50--2026-12-14)
+- [D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14](#d-3602--the-plugin-headers-version-is-read-by-plugin-versionsh-alone--2026-12-14)
 
 ### Releases and the repository
 
@@ -29172,5 +29173,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Two Log rows are added, the export's two warnings and the chart editor's line, each with what it holds and its test, and every Log row now ends with the classes that write it. The Export says the archive takes the first 1,000 orders billed to the address, a hundred pages of ten, and that the log says once where it stopped. Gate 51 (`tools/gate-log-rows.php`) holds it: each file under `src/` that calls the logger, `->log(` or `->hourly(`, is named by its class in backticks in a Log row, the logger's adapter left out; and where `Service\BilledGraphics` holds `PAGE` and `PAGES`, the Export states their product as "`<n>` orders". It is one of the documents' gates.
 
 **Tests.** `tools/gates-selftest.sh`: a class that logs with no row and an Export with no cap are each refused by name, while a class a row names and the logger's adapter are not; a document naming both passes. Red before, on today's tree: 24 files, from "src/Service/BilledGraphics.php: writes to the log, and no Log row of docs/PRIVACY.md names `BilledGraphics`" and "src/Service/SpecTableEditor.php: …" to "docs/PRIVACY.md: the graphics' Export does not say the archive stops at 1,000 orders, as `BilledGraphics` does". Break: the row check turned off, and the self-test said "gate 51 did not refuse a class that logs with no Log row and an Export with no cap, alone". It checks that a writer is listed, not that its row says what each line holds; that stays the release audit's to read.
+
+**Status:** Accepted.
+
+### D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-6 (minor). `tools/plugin-version.sh` became the one reader of the plugin's version and schema (D-3365), but the plugin header's `* Version:` line, which WordPress and the update read, was still read by a `grep | awk` of its own in four places: `release.yml`'s check of the tag, `tools/build-zip.sh`, `tools/sbom-selftest.sh` and `tools/upgrade-releases-selftest.sh`.
+
+**Decision.** `plugin_header_version` in `tools/plugin-version.sh` reads the header's line, and each of the four asks it. `release.yml`'s build job sources the script, which needs no secret: the job holds none (gate 9).
+
+**Tests.** `tools/site-tools-selftest.sh`: the header's version is read where the constant says another, nothing where the header has no Version line, this tree's header is its release, and no file under `tools/` or `.github/` greps the header but `plugin-version.sh`. Red before: "FAILED: plugin-version.sh reads the header's version (G-6, D-3602)", "FAILED: and this tree's header is its release (G-6)" and "FAILED: and no tool or workflow reads the header by a grep of its own (G-6)". Break: `build-zip.sh`'s own grep put back, and the last case failed: "FAILED: and no tool or workflow reads the header by a grep of its own (G-6)".
 
 **Status:** Accepted.
