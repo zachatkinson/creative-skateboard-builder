@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 use WP_Term;
 
@@ -250,7 +251,7 @@ final class Cards {
 		return self::named(
 			$ids,
 			static function ( array $ids ): void {
-				_prime_term_caches( $ids );
+				Primed::terms( $ids );
 			},
 			static function ( int $id ): ?string {
 				$term = get_term( $id );
@@ -269,7 +270,7 @@ final class Cards {
 		return self::named(
 			$ids,
 			static function ( array $ids ): void {
-				_prime_post_caches( $ids, true, true );
+				Primed::posts( $ids, true, true );
 			},
 			static function ( int $id ): ?string {
 				$product = wc_get_product( $id );

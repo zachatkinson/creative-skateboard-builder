@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PhotoReaders;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -173,7 +174,7 @@ final class PhotoReading {
 			$version = PhotoReaders::version( $kind );
 			$unseen  = array_values( array_filter( $attachments, static fn( int $attachment ): bool => null === self::seen( self::seenKey( $kind, $attachment ), $version ) ) );
 			if ( array() !== $unseen ) {
-				_prime_post_caches( $unseen, false, true );
+				Primed::posts( $unseen, false, true );
 			}
 			return;
 		}

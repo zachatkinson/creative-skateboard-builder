@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -110,7 +111,7 @@ final class OptionShopDefaults implements ShopDefaults {
 	 */
 	private static function kits(): array {
 		$kits = WooKitMeta::live();
-		_prime_post_caches( $kits, true, true );
+		Primed::posts( $kits, true, true );
 		return $kits;
 	}
 }

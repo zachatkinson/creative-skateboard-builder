@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 use WP_Term;
 use WP_Term_Query;
@@ -75,7 +76,7 @@ final class Products {
 	 * @return array<int, int>
 	 */
 	private static function parents( array $ids ): array {
-		_prime_post_caches( $ids, false, false );
+		Primed::posts( $ids, false, false );
 		$parents = array();
 		foreach ( $ids as $id ) {
 			$post = get_post( $id );

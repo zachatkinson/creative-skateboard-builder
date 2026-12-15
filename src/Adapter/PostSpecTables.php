@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WP_Error;
 use WP_Post;
 use WP_Query;
@@ -45,7 +46,7 @@ final class PostSpecTables implements SpecTables {
 	public function find( int ...$ids ): array {
 		$ids = array_values( array_unique( array_filter( $ids, static fn( int $id ): bool => $id > 0 ) ) );
 		// One query for the posts and one for their meta, however many tables a batch of parts names.
-		_prime_post_caches( $ids, false, true );
+		Primed::posts( $ids, false, true );
 		$tables = array();
 		foreach ( $ids as $id ) {
 			$post = get_post( $id );

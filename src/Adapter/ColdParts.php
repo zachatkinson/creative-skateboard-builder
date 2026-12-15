@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -37,7 +38,7 @@ final class ColdParts {
 		$meta?->prime( ...$ids );
 		$cold = array_values( array_filter( array_unique( $ids ), static fn( int $id ): bool => false === wp_cache_get( $id, 'post_meta' ) ) );
 		if ( count( $cold ) > 1 ) {
-			_prime_post_caches( $cold, true, true );
+			Primed::posts( $cold, true, true );
 		}
 	}
 }

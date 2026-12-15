@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -109,7 +110,7 @@ final class WpWheelPacks implements WheelPackFaces {
 	 * @return list<int>
 	 */
 	private function published( array $listed, int $kit ): array {
-		_prime_post_caches( $listed, true, true );
+		Primed::posts( $listed, true, true );
 		$wheels = WheelParts::ofKit( PublishedParts::of( ...$listed ), $kit, $this->kits );
 		if ( array() !== $wheels ) {
 			PhotoReading::prime( PhotoReadings::WHEEL_FACE, PartPhoto::ofEach( $wheels ) );
