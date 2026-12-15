@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
+use CreativeBranding\SkateboardBuilder\Support\Posted;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
@@ -135,7 +136,7 @@ final class GraphicReviewActions {
 	public function decide(): void {
 		$order = isset( $_POST['order'] ) && is_string( $_POST['order'] ) ? absint( $_POST['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the line's own nonce is checked next, and needs its IDs.
 		$item  = isset( $_POST['item'] ) && is_string( $_POST['item'] ) ? absint( $_POST['item'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
-		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce itself.
+		$nonce = Posted::text( '_wpnonce' );
 		self::allowed( $order );
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
 			self::expired();

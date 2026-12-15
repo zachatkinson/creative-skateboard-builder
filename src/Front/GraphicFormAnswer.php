@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Rest\Sender;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
+use CreativeBranding\SkateboardBuilder\Support\Posted;
 use CreativeBranding\SkateboardBuilder\Support\SentFile;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -55,15 +56,15 @@ final class GraphicFormAnswer {
 	 * @since 1.11.0
 	 */
 	public function taken(): ?string {
-		if ( '' === self::posted( GraphicForm::ASK ) ) {
+		if ( '' === Posted::text( GraphicForm::ASK ) ) {
 			// A file over the host's post_max_size empties the request: back to the form, saying it is too large (D-2222).
 			return OverflowedUpload::back();
 		}
 		$back = wp_validate_redirect( self::address(), home_url( '/' ) );
-		$ask  = sanitize_key( self::posted( GraphicForm::ASK ) );
-		$kit  = absint( self::posted( GraphicForm::KIT ) );
-		$deck = absint( self::posted( GraphicForm::DECK ) );
-		$sent = self::posted( GraphicForm::NONCE );
+		$ask  = sanitize_key( Posted::text( GraphicForm::ASK ) );
+		$kit  = absint( Posted::text( GraphicForm::KIT ) );
+		$deck = absint( Posted::text( GraphicForm::DECK ) );
+		$sent = Posted::text( GraphicForm::NONCE );
 		if ( false === wp_verify_nonce( $sent, GraphicAnswers::NONCE ) || ! SameOrigin::is() ) {
 			// Stale, not a lost session: the page was open too long, or the shopper signed in or out (audit #11, D-2229).
 			// A visitor's nonce is every visitor's, so a form from another site's page is refused with it (SEC-1, D-2270).
@@ -116,16 +117,6 @@ final class GraphicFormAnswer {
 		}
 		$placing->place( $kit, $deck, $graphic->token, Frame::Fit );
 		return '';
-	}
-
-	/**
-	 * A field the form sent, or '' where it sent none.
-	 *
-	 * @param string $field The field's name.
-	 */
-	private static function posted( string $field ): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce is checked in taken(), before anything is done.
-		return isset( $_POST[ $field ] ) && is_string( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : '';
 	}
 
 	/**

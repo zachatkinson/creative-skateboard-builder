@@ -145,6 +145,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3563 · The shop's terms' fields are named once, Service\SettingsFields · 2026-12-14](#d-3563--the-shops-terms-fields-are-named-once-servicesettingsfields--2026-12-14)
 - [D-3564 · The Build tab's link script writes the IDs' prefix once, held to Cards::IDS · 2026-12-14](#d-3564--the-build-tabs-link-script-writes-the-ids-prefix-once-held-to-cardsids--2026-12-14)
 - [D-3570 · No two blank lines in a row in src or templates, held by a unit test, not a sniff · 2026-12-14](#d-3570--no-two-blank-lines-in-a-row-in-src-or-templates-held-by-a-unit-test-not-a-sniff--2026-12-14)
+- [D-3571 · A posted text field is read through Support\Posted::text() alone · 2026-12-14](#d-3571--a-posted-text-field-is-read-through-supportpostedtext-alone--2026-12-14)
 
 ### Fit rules and pricing in the domain
 
@@ -29271,5 +29272,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The 28 are one blank line each, lane Q's three (`Front\PageHooks`, `Cart\LinePicture`, `Front\StateAnswer\ShelfAnswer`) among them, made by lane R ahead of lane Q's landing at the lead's word (lane Q merges this). The rule is a unit test, `BlankLinesTest`, beside `TrailingSpaceTest`, rather than a sniff: the Squiz sniff checks blank lines inside a function alone, and run over `src/` and `templates/` it reported none of the 28; slevomat's `MethodSpacing`, `ClassMemberSpacing`, `UseSpacing` and `EmptyLinesAroundClassBraces` together reported 95 changes of style beyond blank lines, across every lane's files, which is a restyle for its own decision, not this minor's fix.
 
 **Tests.** `BlankLinesTest::test_no_file_holds_two_blank_lines_in_a_row`. Red before: the 28 (BlankLinesTest.php:32). The break is the files before the fix, the same red. It reads every PHP file of `src/` and `templates/`, a line of spaces or tabs counted as blank, the file's last line left out; the tests and tools are not swept.
+
+**Status:** Accepted.
+
+### D-3571 · A posted text field is read through Support\Posted::text() alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-6, a should-fix by D-1085, its lines corrected (VERIFIED.md). `Front\SavedBuildForms::posted()` and `Front\GraphicFormAnswer::posted()` were the same method, and `Order\GraphicReviewActions` (the nonce), `Health\NameKeyAction` (the nonce), `Admin\SpecTables\ChartActions` (a chart's name) and `SavedBuildForms`' UUID wrote the line inline: set, a string, unslashed, cleaned, or empty.
+
+**Decision.** `Support\Posted::text()` is the one reader, a class of its own in `Support`, which every reader's layer may reach (D-1351 for the previous release's classes). Each caller still checks its form's nonce, or reads the nonce through it, so the reader's `phpcs:ignore` of `NonceVerification.Missing` says so; Plugin Check reads the same inline reason. The three files lane Q owns were changed by lane R ahead of lane Q's landing, at the lead's word; lane Q merges this. Their two private `posted()` methods are gone, their callers ask `Posted::text()`.
+
+**Tests.** `PostedTest::test_a_posted_text_field_is_read_in_one_place`: only `Support/Posted.php` holds `sanitize_text_field( wp_unslash( $_POST[`. Red before: the five files beside it (PostedTest.php:23). Break: `NameKeyAction`'s nonce read written back lists it at the same line. The integration suites still post each form (saved builds, the graphic's answer, the review's actions, the name key, the charts). A posted read written another way (`$_REQUEST`, `absint`) is not swept.
 
 **Status:** Accepted.

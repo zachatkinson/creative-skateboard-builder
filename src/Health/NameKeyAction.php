@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Health;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Service\NameKeyHolds;
+use CreativeBranding\SkateboardBuilder\Support\Posted;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -53,7 +54,7 @@ final class NameKeyAction {
 		if ( ! StaffCapability::held() ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to change the key shoppers\' graphics are named by.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
-		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		$nonce = Posted::text( '_wpnonce' );
 		if ( false === wp_verify_nonce( $nonce, self::ADOPT ) ) {
 			wp_die( esc_html__( 'This form has expired. Go back to Site Health and try again.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
