@@ -1268,6 +1268,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3588 · Gate 48 refuses a test's reach into what the plugin keeps to itself, but a reach listed with its decision · 2026-12-14](#d-3588--gate-48-refuses-a-tests-reach-into-what-the-plugin-keeps-to-itself-but-a-reach-listed-with-its-decision--2026-12-14)
 - [D-3590 · The AR spec's cases of a device that says no wait on the answer read, not a second · 2026-12-14](#d-3590--the-ar-specs-cases-of-a-device-that-says-no-wait-on-the-answer-read-not-a-second--2026-12-14)
 - [D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14](#d-3591--the-sample-shop-says-the-browser-tests-reset-takes-its-attribute-mapping-and-to-run-it-again--2026-12-14)
+- [D-3592 · Board view's and the limit line's tests read the idle queue and the settled layout, not half a second · 2026-12-14](#d-3592--board-views-and-the-limit-lines-tests-read-the-idle-queue-and-the-settled-layout-not-half-a-second--2026-12-14)
 
 ### Releases and the repository
 
@@ -29271,5 +29272,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The reset stays as it is: the mapping is a shop's setting, and the suite's shop must start from none. The sample shop's docblock says the reset takes the mapping and to run the sample shop again after a browser run, as the verified finding allows.
 
 **Tests.** `tests/Unit/Tools/SampleShopTest.php` holds that the sample shop writes the settings, the reset deletes them, and the docblock names `reset.php` and says to run it again. Red, the docblock as it was: `test_the_sample_shops_docblock_says_to_run_it_again_after_a_browser_run` failed at SampleShopTest.php:33. It covers the note; nothing puts the mapping back by itself.
+
+**Status:** Accepted.
+
+### D-3592 · Board view's and the limit line's tests read the idle queue and the settled layout, not half a second · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-8: `board-view.spec.ts`'s "both: the 2D picture with View in 3D, which opens nothing by itself" ran the page's held idle callbacks and waited half a second before checking the view had not opened, and `builder-theme.spec.ts`'s limit line case waited half a second "for anything the line moved to be reported". `board-view.spec.ts:113` waited the same before comparing the boxes after the view opened.
+
+**Decision.** The idle hold's `cbuildIdle()` says how many callbacks it ran; with the builder ready, the 2D-first case holds that none asked to open the view, the answer itself rather than a span after it. The boxes after the view opened, and the limit line, are read once they stay put from one drawn frame to the next (`twoFrames()` in `support/shifts.ts`, as the bar's clearance moves what it covers a frame after its size is heard). `recordShifts()` keeps its observer's `takeRecords()`, and `shiftsOf()` takes the shifts the engine has queued but not yet reported, so nothing waits on the observer's own task.
+
+**Tests.** Red on the tree before: gate 47 listed `board-view.spec.ts:113` and `:242` and `builder-theme.spec.ts:822` (D-3589). Deliberate break, the store asking to open the view on idle whatever the kit's Board view (`soon()` called without `solid()`): the 2D-first case fails at board-view.spec.ts:264, "nothing asked to open the view once the page is idle", 1 received, 0 expected. Green on lane 1, chromium-desktop and chromium-phone.
 
 **Status:** Accepted.

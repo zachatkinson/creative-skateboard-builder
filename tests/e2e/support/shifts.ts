@@ -52,8 +52,8 @@ export function recordShifts( scopes: string[] ): void {
 	seen.cbuildRecorded = recorded;
 	const rect = ( r: DOMRectReadOnly ) =>
 		[ r.x, r.y, r.width, r.height ].map( Math.round ).join( ',' );
-	new PerformanceObserver( ( list ) => {
-		for ( const entry of list.getEntries() as unknown as {
+	const note = ( entries: PerformanceEntryList ): void => {
+		for ( const entry of entries as unknown as {
 			value: number;
 			hadRecentInput: boolean;
 			startTime: number;
@@ -94,11 +94,35 @@ export function recordShifts( scopes: string[] ): void {
 				),
 			} );
 		}
-	} ).observe( { type: 'layout-shift', buffered: true } );
+	};
+	const observer = new PerformanceObserver( ( list ) =>
+		note( list.getEntries() )
+	);
+	observer.observe( { type: 'layout-shift', buffered: true } );
+	// The shifts the engine has queued for the observer and not yet handed it, taken now: read after a drawn frame,
+	// nothing reported waits on the observer's own task (the 1.11.0 release audit's T-8, D-3592).
+	( seen as { cbuildTakeShifts?: () => void } ).cbuildTakeShifts = () =>
+		note( observer.takeRecords() );
 }
 
 /**
- * The shifts recorded that a test counts, once the page has drawn two more frames for the observer to report.
+ * Waits for the page to draw two frames: what the page changed before it is laid out and painted, and what a resize
+ * observer or a frame's callback moved in answer to it laid out too.
+ *
+ * @param page The page.
+ */
+export async function twoFrames( page: Page ): Promise< void > {
+	await page.evaluate(
+		() =>
+			new Promise( ( done ) =>
+				requestAnimationFrame( () => requestAnimationFrame( done ) )
+			)
+	);
+}
+
+/**
+ * The shifts recorded that a test counts, once the page has drawn two more frames, with those the engine has queued
+ * and not yet reported taken from the observer.
  *
  * @param page  The page, recording (`recordShifts`).
  * @param which Which shifts count: none within 500 ms of an input unless said.
@@ -107,17 +131,15 @@ export async function shiftsOf(
 	page: Page,
 	which: Counted = {}
 ): Promise< Recorded[] > {
-	await page.evaluate(
-		() =>
-			new Promise( ( done ) =>
-				requestAnimationFrame( () => requestAnimationFrame( done ) )
-			)
-	);
-	const all = await page.evaluate(
-		() =>
-			( window as unknown as { cbuildRecorded?: Recorded[] } )
-				.cbuildRecorded ?? []
-	);
+	await twoFrames( page );
+	const all = await page.evaluate( () => {
+		const seen = window as unknown as {
+			cbuildRecorded?: Recorded[];
+			cbuildTakeShifts?: () => void;
+		};
+		seen.cbuildTakeShifts?.();
+		return seen.cbuildRecorded ?? [];
+	} );
 	return all.filter(
 		( shift ) =>
 			( true === which.withInput || ! shift.input ) &&
