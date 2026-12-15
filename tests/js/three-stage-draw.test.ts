@@ -301,6 +301,27 @@ describe( 'stage', () => {
 		expect( frames() ).toBe( 2 );
 	} );
 
+	// The 1.11.0 final lane (D-3525): the viewport's change while WebXR presents resized the canvas, and three refused
+	// the size and warned. While lent, the renderer's size is the session's; given back, the stage sizes it once more.
+	it( 'sizes nothing while its renderer is lent, and sizes it at the canvas’s last size once given back (D-3525)', () => {
+		const { shown, renderer } = open();
+		shown.show( scene(), false );
+		frame();
+		const back = shown.lend();
+		const sized = renderer.sizes.length;
+		Object.defineProperty( renderer.domElement, 'clientWidth', {
+			value: 320,
+		} );
+		Object.defineProperty( renderer.domElement, 'clientHeight', {
+			value: 480,
+		} );
+		resized!();
+		expect( renderer.sizes ).toHaveLength( sized );
+		back();
+		expect( renderer.sizes ).toHaveLength( sized + 1 );
+		expect( renderer.sizes.at( -1 ) ).toEqual( [ 320, 480, false ] );
+	} );
+
 	it( 'sizes nothing and draws nothing for a renderer given back after the stage has closed (D-906, C-14)', () => {
 		const { shown, frames, renderer } = open();
 		shown.show( scene(), false );

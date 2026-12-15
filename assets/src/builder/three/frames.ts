@@ -222,6 +222,11 @@ export class Frames {
 	 *              session's layer, and three's sizes, not the canvas's, are what changed (D-906).
 	 */
 	size( again = false ): void {
+		// While AR's session has the renderer, its size is the session's layer's, and three refuses another while WebXR
+		// presents; the renderer given back is sized again (D-3525).
+		if ( this.lent ) {
+			return;
+		}
 		const { canvas } = this;
 		const { renderer } = this.framed;
 		const width = Math.max( 1, canvas.clientWidth );

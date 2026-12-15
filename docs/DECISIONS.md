@@ -632,6 +632,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2333 · The answer looks for the ready builds' pictures only where the page draws their tiles, at the start BuildStart::is() tells · 2026-12-08](#d-2333--the-answer-looks-for-the-ready-builds-pictures-only-where-the-page-draws-their-tiles-at-the-start-buildstartis-tells--2026-12-08)
 - [D-2379 · An order email's picture keeps the pictures' 30 days, recorded · 2026-12-08](#d-2379--an-order-emails-picture-keeps-the-pictures-30-days-recorded--2026-12-08)
 - [D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08](#d-2380--fill-to-edges-stops-at-the-widest-a-graphic-prints-at--2026-12-08)
+- [D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14](#d-3525--the-3d-view-sizes-nothing-while-ars-session-has-its-renderer--2026-12-14)
 
 ### Cart, checkout and orders
 
@@ -29052,5 +29053,15 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 **Decision.** `tests/Unit/TranslatorCommentsTest` reads `src/` and `templates/` with PHP's tokenizer by that rule, with no site: each `translators:` comment must reach a gettext call, and no later call in the same expression past a reached call without a placeholder may hold one. A data provider holds the rule to the two lanes' shapes, refused, and the forms they were put right as, taken. It runs in `composer test:unit`, so the pre-commit hook and CI's static job find what the landing found. The site's gate stays: it reads the POT itself.
 
 **Tests.** `TranslatorCommentsTest::test_every_translators_comment_reaches_its_string`. Deliberate break, the two lanes' files as they were before their fixes: eight places, `src/Admin/Check/FindingSentence.php:113`, `src/Admin/Sentences.php:147, 149, 243, 245, 249, 251` and `src/Front/BuilderView/ShelfView.php:150` (TranslatorCommentsTest.php:133). Green on the tree, so no comment today strays.
+
+**Status:** Accepted.
+
+### D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14
+
+**Context.** `work/m21/SPLIT-CANDIDATES.md`, for the final lane, found by lane J's net (D-3430). `Frames.size()` sized the renderer on every change of the canvas's size, and the viewport's change at 320 px while WebXR presents called `setSize`, which three.js refuses then, with "THREE.WebGLRenderer: Can't change size while VR device is presenting". `ar.spec.ts`'s overlay test declared the warning until this fix.
+
+**Decision.** `size()` sizes nothing while the renderer is lent to AR's session (`Frames.lend()`, D-906), and the renderer given back is sized at the canvas's size then, as it already was (`size( true )`). The guard reads the frames' own `lent`, not `renderer.xr.isPresenting` as the brief put it: `lend()` runs before `setSession()` and its giving back after the session's end, so `lent` covers every moment `isPresenting` does and the moments around them, while three sizes the canvas for the session's layer itself, and `Drawing`, the stage's renderer as the tests' double has it, needs no `xr`. The declaration in `ar.spec.ts` is gone.
+
+**Tests.** `three-stage-draw.test.ts`, "sizes nothing while its renderer is lent, and sizes it at the canvas's last size once given back (D-3525)". Red before: "AssertionError: expected [ Array(2) ] to have a length of 1 but got 2" (three-stage-draw.test.ts:319). `ar.spec.ts`, "gives the overlay's controls targets of 44 px or more on a phone, and reflows it at 320 px", on chromium-phone, lane 1, without its declaration: red on the old `frames.ts`, "console warning: THREE.WebGLRenderer: Can't change size while VR device is presenting.", green with the guard.
 
 **Status:** Accepted.

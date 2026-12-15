@@ -1037,13 +1037,6 @@ test.describe( 'See it at real size (milestone 16)', () => {
 				! info.project.name.endsWith( '-phone' ),
 				'The phone project measures the targets.'
 			);
-			// A finding of the 1.11.0 release for the final lane: the viewport's change at 320 px resizes the 3D view
-			// while WebXR presents, and three.js declines and warns, as assets/src/builder/three/frames.ts's resize calls
-			// setSize with no guard for renderer.xr.isPresenting. Declared (D-3430) until that fix removes it.
-			expectedWarnings(
-				info,
-				/Can't change size while VR device is presenting/
-			);
 			await immersive( page );
 			await open( page, fixture().three.page );
 			await button( page ).click();
