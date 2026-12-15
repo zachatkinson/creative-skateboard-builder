@@ -691,6 +691,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3551 · A paid-back note where WooCommerce said nothing has no empty "It said:" · 2026-12-14](#d-3551--a-paid-back-note-where-woocommerce-said-nothing-has-no-empty-it-said--2026-12-14)
 - [D-3554 · The review box's view says a soft graphic was confirmed · 2026-12-14](#d-3554--the-review-boxs-view-says-a-soft-graphic-was-confirmed--2026-12-14)
 - [D-3557 · Mark as paid back's notice says the shopper is emailed where the refund email is on · 2026-12-14](#d-3557--mark-as-paid-backs-notice-says-the-shopper-is-emailed-where-the-refund-email-is-on--2026-12-14)
+- [D-3558 · The review box's reason to refuse and paid-back confirmation are named with their deck · 2026-12-14](#d-3558--the-review-boxs-reason-to-refuse-and-paid-back-confirmation-are-named-with-their-deck--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -29348,5 +29349,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `PaidBackWords::done()` takes whether WooCommerce's refunded order email (`WC_Email_Customer_Refunded_Order`) is on, and says "…, and the shopper is emailed." where it is. The box asks it as it asks its own emails (`GraphicReviewBox::emailed()`).
 
 **Tests.** `GraphicReviewTest::test_marking_a_refusal_paid_back_records_its_refund_then_and_the_box_says_when`, where the refund email went: the notice says the shopper is emailed. Red on the code before the fix: "Failed asserting that '…' contains 'Marked as paid back. The deck's refund is recorded in WooCommerce, and the shopper is emailed.'" (GraphicReviewTest.php:294). `test_the_notices_say_the_shopper_is_emailed_only_where_the_email_is_sent` holds the notice without it once the email is off, and `PaidBackWordsTest` both sentences. The break, the old notice put back, fails the first.
+
+**Status:** Accepted.
+
+### D-3558 · The review box's reason to refuse and paid-back confirmation are named with their deck · 2026-12-14
+
+**Context.** The 1.11.0 release audit's U-3 (= A-4), minor as the 1.10.0 audit graded the same defect (UX-6, D-2922): on an order with two decks carrying a graphic, the review box's "Reason to refuse" select and the "I have paid the shopper back for this deck." checkbox repeat with the same name, where the box's buttons and link are each named with their deck (`aria-labelledby` with the deck's heading).
+
+**Decision.** Each label takes an ID, and its control `aria-labelledby` the label and the deck's heading, as the buttons are named. The label stays `for` its control, so a click on it still reaches it.
+
+**Tests.** `GraphicReviewTest::test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus` holds the select's naming and its label's ID; `test_the_mark_asks_staff_to_confirm_they_have_paid_the_shopper_back` the checkbox's, its expected markup changed for the new attributes, which is the fix. Red on the code before the fix: "Failed asserting that '<div class="cbuild-review-graphics">…' contains …" (GraphicReviewTest.php:308 for the checkbox, :871 for the select). The break, the attributes taken out, fails both. A screen reader's reading is not run.
 
 **Status:** Accepted.

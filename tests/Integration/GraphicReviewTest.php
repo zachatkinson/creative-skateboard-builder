@@ -304,8 +304,9 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$this->sent( 'refuse', 1 );
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
 		$id  = 'cbuild-review-graphic-' . $this->item . '-paid';
-		self::assertStringContainsString( '<input type="checkbox" id="' . $id . '" form="cbuild-review-graphic-' . $this->item . '-paid_back" name="paid" value="1" required>', $box );
-		self::assertStringContainsString( '<label for="' . $id . '">I have paid the shopper back for this deck.</label>', $box );
+		// Named with its deck by the label and the deck's heading, from the 1.11.0 release audit's U-3 (D-3558).
+		self::assertStringContainsString( '<input type="checkbox" id="' . $id . '" aria-labelledby="' . $id . '-label cbuild-review-graphic-' . $this->item . '" form="cbuild-review-graphic-' . $this->item . '-paid_back" name="paid" value="1" required>', $box );
+		self::assertStringContainsString( '<label id="' . $id . '-label" for="' . $id . '">I have paid the shopper back for this deck.</label>', $box );
 		self::assertLessThan( strpos( $box, 'value="paid_back"' ), strpos( $box, $id ), 'before the press' );
 		reset_phpmailer_instance();
 		$this->ticked = false;
@@ -835,6 +836,9 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'id="' . $id . '-approve-button" aria-labelledby="' . $id . '-approve-button ' . $id . '"', $box );
 		self::assertStringContainsString( 'id="' . $id . '-refuse-button" aria-labelledby="' . $id . '-refuse-button ' . $id . '"', $box );
 		self::assertStringContainsString( '<h3 id="' . $id . '">Deck to print</h3>', $box );
+		// The 1.11.0 release audit's U-3 (D-3558): the refusal's reason is named with its deck too, as its label says it.
+		self::assertStringContainsString( 'id="' . $id . '-reason" aria-labelledby="' . $id . '-reason-label ' . $id . '"', $box );
+		self::assertStringContainsString( '<label id="' . $id . '-reason-label" for="' . $id . '-reason">', $box );
 		$said = $this->said( 'approve' );
 		self::assertStringContainsString( 'id="' . GraphicReviewBox::SAID_ID . '"', $said );
 		self::assertStringContainsString( 'tabindex="-1"', $said, 'focusable, so the redirect\'s fragment moves focus there (proof.spec.ts)' );
