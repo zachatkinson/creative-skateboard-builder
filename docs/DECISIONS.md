@@ -139,6 +139,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2369 · An order's board places its layers by the builder's own rule · 2026-12-08](#d-2369--an-orders-board-places-its-layers-by-the-builders-own-rule--2026-12-08)
 - [D-3520 · The graphics no order holds are named once, UnorderedGraphics::QUERY, for the plugin and the lane reset · 2026-12-14](#d-3520--the-graphics-no-order-holds-are-named-once-unorderedgraphicsquery-for-the-plugin-and-the-lane-reset--2026-12-14)
 - [D-3521 · The additions to services an earlier release built are listed by area · 2026-12-14](#d-3521--the-additions-to-services-an-earlier-release-built-are-listed-by-area--2026-12-14)
+- [D-3560 · A day's seconds are written once in all of src, Day::SECONDS · 2026-12-14](#d-3560--a-days-seconds-are-written-once-in-all-of-src-dayseconds--2026-12-14)
 
 ### Fit rules and pricing in the domain
 
@@ -29150,5 +29151,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 - `tests/Support/LayerFiles.php` beside `tools/upgrade/seed.php`: kept as D-3368 says; the seed runs through `wp eval-file` on a site of an earlier release, where the tests' support is not loaded.
 
 **Tests.** No test changed what it asserts. Each group was run green before its commit: the integration classes it touched on lane 1, the benchmark, the unit suite (5,455 tests), the touched self-tests, Vitest, and the touched browser specs on chromium-desktop, chromium-phone and fr-ca.
+
+**Status:** Accepted.
+
+### D-3560 · A day's seconds are written once in all of src, Day::SECONDS · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-9, a should-fix by D-1085. D-3323 gave a day's seconds one home in the domain, `Domain\Time\Day::SECONDS`, and `DayTest` held the domain to it, but five classes outside it wrote 86400 again: `ComposedPictures::DAY`, `PictureFolder`'s `TOUCHED`, `PhotoReading`'s `KEEP` (30 days), `GraphicJobs::EVERY` and `PartsUpkeep::UNREAD`.
+
+**Decision.** `ComposedPictures`, `PictureFolder` and `PhotoReading` read `Day::SECONDS`; the public constants keep their names and values (D-1351). `Day` and not WordPress's `DAY_IN_SECONDS`, as one home is the point. `GraphicJobs` and `PartsUpkeep` keep 86400: uninstall.php loads them by path below the PHP floor, without the autoloader, and `Day`'s constant is typed, which PHP 7.4 can't parse (gate 39, D-2002), so reading it there would break deleting the plugin on such a host. The test holds both to `Day::SECONDS` and to uninstall.php's list, so the exception goes once they leave it. A new unit test, `DaySecondsTest`, holds all of `src/` through `SourceCode::matching()`; `DayTest`, the domain's own, is lane S's for D-1 and is left as it is.
+
+**Tests.** `DaySecondsTest::test_a_day_s_seconds_are_written_in_day_alone_but_below_the_floor`. Red before: `Adapter/PhotoReading.php`, `Adapter/PictureFolder.php` and `Service/ComposedPictures.php` listed beside the expected three (DaySecondsTest.php:28). Break: `ComposedPictures::DAY` given 86400 again lists it at the same line. It reads code, not comments, and matches 86400 as a whole number; a day written as `24 * 60 * 60` would pass it.
 
 **Status:** Accepted.

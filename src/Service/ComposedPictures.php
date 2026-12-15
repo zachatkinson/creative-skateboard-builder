@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
+use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -59,7 +60,7 @@ final class ComposedPictures {
 	 *
 	 * @since 0.7.0
 	 */
-	public const int DAY = 86400;
+	public const int DAY = Day::SECONDS;
 
 	/**
 	 * How long a picture is kept after it was last shown, in days (spec: Options and jobs).
