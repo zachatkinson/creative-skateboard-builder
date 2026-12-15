@@ -1259,6 +1259,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3531 · The tests' copies are shared helpers, and the three kept say why · 2026-12-14](#d-3531--the-tests-copies-are-shared-helpers-and-the-three-kept-say-why--2026-12-14)
 - [D-3580 · The tests walk the plugin's source through SourceCode alone · 2026-12-14](#d-3580--the-tests-walk-the-plugins-source-through-sourcecode-alone--2026-12-14)
 - [D-3581 · The integration tests' base class holds its reset, and its helpers are traits by job · 2026-12-14](#d-3581--the-integration-tests-base-class-holds-its-reset-and-its-helpers-are-traits-by-job--2026-12-14)
+- [D-3582 · A test that needs ImageMagick fails where it is missing, and a skip for it is refused · 2026-12-14](#d-3582--a-test-that-needs-imagemagick-fails-where-it-is-missing-and-a-skip-for-it-is-refused--2026-12-14)
 
 ### Releases and the repository
 
@@ -29172,5 +29173,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Each job is a trait in `tests/Support`: `RunsTheQueue` (`waiting()`, `clearQueues()`, `work()`, `workAll()`, `pendingJobs()`, `queueGroup()`), `OnTheNetwork` (`dropLeftoverSites()`, `networkTakes()`), `AsksTheSite` (`signedInAs()`, `dispatched()`, `summary()`, `restRoutes()`) and `RunsWpCli` (the second site, `wp()`, `wpEval()`, `startWp()`, `finishWp()`, `onFreshSite()`). The base uses the first three, as its `set_up()` empties the queue and the network's leftover sites and most tests ask the queue and the site. `RunsWpCli` is used only by the six classes that spawn WP-CLI (`ActivationTest`, `CliTest`, `MigrationTest`, `SaveBuildTest`, `UninstallTest`, `UpdaterTest`), so the base holds none of it. The base keeps the reset around each test and the container, 300 lines. Its static "second site ready" answer is now each using class's, so each readies the second site once: three WP-CLI calls a class, and a class no longer leans on what an earlier class left on that site.
 
 **Tests.** `tests/Unit/Tools/IntegrationTestCaseJobsTest.php` holds the base to its reset and container, each trait to its own helpers, and the WP-CLI trait out of the base. Red on the base as it was: `test_the_base_class_declares_its_reset_and_the_container_alone` failed at IntegrationTestCaseJobsTest.php:51 and `test_only_the_classes_that_spawn_wp_cli_use_its_trait` at :63. The six classes and `QueueGroupHelperTest` ran green on lane 1 (99 tests, 906 assertions, the multisite cases skipped on a single site). It covers where each helper is declared; it does not judge a helper added to a trait, which a reviewer still reads.
+
+**Status:** Accepted.
+
+### D-3582 · A test that needs ImageMagick fails where it is missing, and a skip for it is refused · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-2: `GraphicAdapterFailuresTest` still skipped its ImageMagick case where the site had none (`markTestSkipped`), against D-3440's one rule that a test needing ImageMagick fails where it is missing.
+
+**Decision.** The case calls `ImageMagick::required()` and asserts WordPress takes the site's ImageMagick as an editor. `IntegrationTestsTest` refuses, in any integration test or benchmark, a skip whose message names ImageMagick and an `if ( ! … )` on `class_exists( Imagick )` or an `…Imagick…::test()`, and points at `ImageMagick::required()`.
+
+**Tests.** Red: `IntegrationTestsTest::test_no_integration_test_or_benchmark_writes_the_call_itself` with "a skip where ImageMagick is missing" failed at IntegrationTestsTest.php:50, naming GraphicAdapterFailuresTest.php's two lines. The case ran green on lane 1. It covers the three shapes a skip for ImageMagick has taken; a skip that names neither the class nor the library is not caught.
 
 **Status:** Accepted.
