@@ -213,7 +213,7 @@ final class Slots {
 				$name . '[categories][]',
 				ControlLabels::slot( 'sources.categories' ),
 				'search',
-				Cards::terms( $sources['categories'] ?? null ),
+				ChosenNames::terms( $sources['categories'] ?? null ),
 				array(
 					'class'    => 'wc-category-search',
 					'multiple' => true,
@@ -230,7 +230,7 @@ final class Slots {
 				$name . '[brands][]',
 				ControlLabels::slot( 'sources.brands' ),
 				'search',
-				Cards::terms( $sources['brands'] ?? null ),
+				ChosenNames::terms( $sources['brands'] ?? null ),
 				array(
 					'class'    => 'wc-taxonomy-term-search',
 					'multiple' => true,
@@ -261,7 +261,7 @@ final class Slots {
 				$name . '[products][]',
 				ControlLabels::slot( 'sources.products' ),
 				'search',
-				Cards::products( $sources['products'] ?? null ),
+				ChosenNames::products( $sources['products'] ?? null ),
 				array(
 					'class'    => 'wc-product-search',
 					'multiple' => true,
@@ -276,7 +276,7 @@ final class Slots {
 				$name . '[default]',
 				ControlLabels::slot( 'default' ),
 				'search',
-				Cards::products( array( $row['default'] ?? null ) ),
+				ChosenNames::products( array( $row['default'] ?? null ) ),
 				array(
 					'class' => 'wc-product-search',
 					'data'  => array(
@@ -366,7 +366,7 @@ final class Slots {
 				/* translators: %s: a product attribute's name, such as Width. */
 				sprintf( __( '%s values', 'creative-skateboard-builder' ), $attribute->attribute_label ),
 				'search',
-				Cards::terms( $chosen[ $taxonomy ] ?? null ),
+				ChosenNames::terms( $chosen[ $taxonomy ] ?? null ),
 				array(
 					'class'    => 'wc-taxonomy-term-search',
 					'multiple' => true,

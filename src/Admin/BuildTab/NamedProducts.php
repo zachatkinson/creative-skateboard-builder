@@ -25,7 +25,7 @@ final class NamedProducts {
 
 	/**
 	 * The products the two documents name, each once: each slot's own products and its default, and each preset's
-	 * picks. Only what `Cards::products()` names: a whole number above 0, so nothing typed and refused.
+	 * picks. Only what `ChosenNames::products()` names: a whole number above 0, so nothing typed and refused.
 	 *
 	 * @since 1.10.0
 	 *
