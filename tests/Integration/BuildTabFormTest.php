@@ -9,19 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
-use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
-use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BuildTabCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
-use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
 
 /**
@@ -32,7 +28,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
  * named by what they check, a slot a preset names says so and can't be removed, the layers are a list only moved, and
  * the trick buttons show as the 3D view is ticked (F53, #192).
  */
-final class BuildTabFormTest extends IntegrationTestCase {
+final class BuildTabFormTest extends BuildTabCase {
 
 	public function tear_down(): void {
 		unset( $_POST[ BuildTab::FIELD ], $GLOBALS['product_object'], $GLOBALS['post'] );
@@ -41,24 +37,6 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		wp_deregister_script( 'cbuild-admin-build-tab' );
 		set_current_screen( 'front' );
 		parent::tear_down();
-	}
-
-	private function hooks(): BuildTabHooks {
-		$tab = ( new BuildTab( $this->service( KitEditor::class ), $this->service( ShopSettings::class ) ) )->withPlace( $this->service( BuilderPlace::class ) );
-		return new BuildTabHooks( static fn(): BuildTab => $tab );
-	}
-
-	/**
-	 * The tab's panel as a later request draws it.
-	 *
-	 * @param \WC_Product $product The product on the screen.
-	 */
-	private function panel( \WC_Product $product ): string {
-		clean_post_cache( $product->get_id() );
-		$GLOBALS['product_object'] = wc_get_product( $product->get_id() );
-		ob_start();
-		$this->hooks()->panel();
-		return (string) ob_get_clean();
 	}
 
 	/**
@@ -109,16 +87,8 @@ final class BuildTabFormTest extends IntegrationTestCase {
 	 * @param \WC_Product          $kit  The kit.
 	 * @param array<string, mixed> $over The sections sent.
 	 */
-	private function send( \WC_Product $kit, array $over ): void {
-		$slots = array();
-		foreach ( KitDocuments::slots()['slots'] as $slot ) {
-			$slots[] = array(
-				'key'   => $slot['key'],
-				'label' => $slot['label'],
-				'units' => (string) $slot['units'],
-			) + ( $slot['required'] ? array( 'required' => '1' ) : array() );
-		}
-		$_POST[ BuildTab::FIELD ] = wp_slash( $over + array( 'slots' => $slots, BuildTab::END => '1' ) );
+	private function sendSections( \WC_Product $kit, array $over ): void {
+		$_POST[ BuildTab::FIELD ] = wp_slash( $over + array( 'slots' => self::sentSlots(), BuildTab::END => '1' ) );
 		$this->hooks()->save( $kit );
 		$kit->save();
 	}
@@ -256,7 +226,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 	public function test_a_refusal_opens_its_card_and_says_what_to_put_right_on_its_field(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit = KitFactory::kit();
-		$this->send( $kit, array( 'settings' => array( 'lead_days' => '4-2' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'lead_days' => '4-2' ) ) );
 
 		$described = self::described( $this->panel( $kit ) );
 		self::assertTrue( self::card( $described, 'assembly_card' )['open'], 'the card that holds it opens' );
@@ -339,7 +309,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 			'3d'   => 'Opens in 3D',
 			'both' => 'The 2D picture and View in 3D',
 		) as $view => $said ) {
-			$this->send( $kit, array( 'settings' => array( 'board_view' => $view ) ) );
+			$this->sendSections( $kit, array( 'settings' => array( 'board_view' => $view ) ) );
 			$panel = $this->panel( $kit );
 			self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, $view . ': shown with no script once it is saved' );
 			self::assertSame( $said, self::field( self::described( $panel ), 'layout_said' )['value'], $view );
@@ -366,7 +336,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		}
 		self::assertSame( array( 'board_view' => array( '3d', 'both', 'shop' ), 'tricks' => array( '1', 'shop' ) ), self::field( $described, 'trick_ollie' )['visibleWhen'], 'the Trick buttons on, the kit\'s own or the shop\'s (D-2543)' );
 
-		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'trick_kickflip' => '0', 'view_pan' => '0', 'view_top' => '0', 'view_3d_opens' => 'top' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d', 'trick_kickflip' => '0', 'view_pan' => '0', 'view_top' => '0', 'view_3d_opens' => 'top' ) ) );
 		$stored = self::settingsOf( $kit );
 		self::assertSame( array( false, false, false ), array( $stored['trick_kickflip'] ?? null, $stored['view_pan'] ?? null, $stored['view_top'] ?? null ), 'each stored as a boolean' );
 		$read = KitSettings::fromDocument( $stored );
@@ -389,11 +359,11 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertDoesNotMatchRegularExpression( '#id="cbuild-kit-settings-view_pan"[^>]*checked#', $panel, 'unticked as saved' );
 		self::assertDoesNotMatchRegularExpression( '#id="cbuild-kit-settings-view_3d_opens"(?:(?!</select>).)*value="top"#s', $panel, 'and no Top with no script' );
 
-		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d' ) ) );
 		self::assertFalse( self::settingsOf( $kit )['view_pan'] ?? null, 'a form without it keeps the kit\'s' );
-		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'tricks' => '0' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d', 'tricks' => '0' ) ) );
 		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-trick_ollie"#s', $this->panel( $kit ), 'a trick waits, with no script, for the Trick buttons' );
-		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'view_pan' => '1', 'view_top' => '1' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d', 'view_pan' => '1', 'view_top' => '1' ) ) );
 		self::assertSame( 'top', self::field( self::described( $this->panel( $kit ) ), 'view_3d_opens' )['value'], 'Top on again: the view opens there as stored' );
 	}
 
@@ -415,17 +385,17 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( array_search( 'view_3d_opens', $three, true ) + 1, array_search( 'ar', $three, true ), 'after where the 3D view opens' );
 		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*<select[^>]*id="cbuild-kit-settings-ar"(?:(?!</select>).)*<option value="1"\s+selected#s', $panel, 'drawn hidden and on with no script, on a kit whose 3D view is off; from 1.10.0 a list (D-2543)' );
 
-		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => '0' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => '0' ) ) );
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-ar"#s', $panel, 'shown with no script once 3D is saved' );
 		self::assertMatchesRegularExpression( '#<select[^>]*id="cbuild-kit-settings-ar"(?:(?!</select>).)*<option value="0"\s+selected#s', $panel, 'off as saved' );
 		self::assertFalse( KitSettings::fromDocument( self::settingsOf( $kit ) )->ar );
 
-		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d' ) ) );
 		self::assertFalse( self::settingsOf( $kit )['ar'] ?? null, 'a form without it keeps the kit\'s' );
-		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => array( '1' ) ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => array( '1' ) ) ) );
 		self::assertFalse( self::settingsOf( $kit )['ar'] ?? null, 'a list sent is unticked, stored as a boolean' );
-		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => '1' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => '1' ) ) );
 		self::assertTrue( self::settingsOf( $kit )['ar'] ?? null );
 	}
 
@@ -457,7 +427,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 			'the 3D view'           => array( array( 'board_view' => '3d' ), '3d' ),
 			'the 2D picture'        => array( array( 'board_view' => '2d' ), '2d' ),
 		) as $case => [ $settings, $value ] ) {
-			$this->send( $kit, array( 'settings' => $settings ) );
+			$this->sendSections( $kit, array( 'settings' => $settings ) );
 			self::assertSame( $value, self::field( self::described( $this->panel( $kit ) ), 'board_view' )['value'] ?? null, $case );
 		}
 	}
@@ -481,7 +451,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		$three = self::card( $described, 'three_card' )['fields'];
 		self::assertSame( array_search( 'view_graphic', $three, true ) + 1, array_search( 'view_3d_opens', $three, true ), 'after the view buttons it lists (D-1904)' );
 
-		$this->send( $kit, array( 'settings' => array( 'view_3d' => '1', 'view_3d_opens' => 'top' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'view_3d' => '1', 'view_3d_opens' => 'top' ) ) );
 		self::assertSame( 'top', self::field( self::described( $this->panel( $kit ) ), 'view_3d_opens' )['value'] );
 	}
 
@@ -498,7 +468,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		// The walkthrough of M15, finding 2: the closed card's summary names the layers in the order they are drawn.
 		self::assertSame( 'From the bottom: Deck, Grip, Trucks and Wheels', self::field( self::described( $this->panel( $kit ) ), 'picture_said' )['value'] );
 
-		$this->send(
+		$this->sendSections(
 			$kit,
 			array(
 				'picture' => array(
@@ -538,7 +508,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 	public function test_layers_no_form_posts_are_read_as_no_more_than_they_say( mixed $sent, array $order ): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit = KitFactory::kit();
-		$this->send(
+		$this->sendSections(
 			$kit,
 			array(
 				'picture' => array(
@@ -603,7 +573,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Ticked, every feature in this card and the 3D view card follows the shop&#039;s defaults, whatever its own list says.', $panel );
 
 		// Ticked, with each list as the kit had it: every feature follows the shop, at the shop's values.
-		$this->send(
+		$this->sendSections(
 			$kit,
 			array(
 				'settings' => array(
@@ -626,14 +596,14 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '#id="cbuild-kit-settings-follow_shop"[^>]*checked#', $panel );
 
 		// Unticked, the lists decide again: one of its own, and the box unticked.
-		$this->send( $kit, array( 'settings' => array( 'guide' => '0' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'guide' => '0' ) ) );
 		$written = self::settingsOf( $kit );
 		self::assertSame( array_values( array_diff( ShopSwitches::SWITCHES, array( 'guide' ) ) ), $written[ ShopSwitches::FOLLOWS ] ?? null );
 		self::assertFalse( $written['guide'] ?? null );
 		self::assertSame( '', array_column( self::described( $this->panel( $kit ) )['fields'], null, 'id' )['follow_shop']['value'] );
 
 		// Anything but a tick is not one.
-		$this->send( $kit, array( 'settings' => array( 'follow_shop' => 'yes' ) ) );
+		$this->sendSections( $kit, array( 'settings' => array( 'follow_shop' => 'yes' ) ) );
 		self::assertNotContains( 'guide', self::settingsOf( $kit )[ ShopSwitches::FOLLOWS ] ?? null );
 	}
 }

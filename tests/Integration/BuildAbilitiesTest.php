@@ -17,8 +17,10 @@ use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\AbilityAssertions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\StocksDecksAndTrucks;
 use WP_Ability;
 use WP_Error;
 use WP_REST_Request;
@@ -30,7 +32,8 @@ use WP_REST_Request;
  */
 final class BuildAbilitiesTest extends IntegrationTestCase {
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\StocksDecksAndTrucks;
+	use AbilityAssertions;
+	use StocksDecksAndTrucks;
 
 	/**
 	 * The kit.
@@ -131,16 +134,7 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 			self::assertSame( array( 'kit', 'picks', 'assembly' ), array_keys( $ability->get_input_schema()['properties'] ) );
 			self::assertFalse( $ability->get_input_schema()['additionalProperties'] );
 			self::assertSame( $required, $ability->get_output_schema()['required'] );
-			$meta = $ability->get_meta();
-			self::assertTrue( $meta['show_in_rest'] );
-			self::assertSame(
-				array(
-					'readonly'    => true,
-					'destructive' => false,
-					'idempotent'  => true,
-				),
-				array_intersect_key( $meta['annotations'], array_flip( array( 'readonly', 'destructive', 'idempotent' ) ) )
-			);
+			self::assertReadOnly( $ability );
 		}
 	}
 

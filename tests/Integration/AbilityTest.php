@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\AbilityAssertions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WP_Error;
 use WP_REST_Request;
@@ -22,6 +23,8 @@ use WP_REST_Request;
  * WooCommerce. Spec, Abilities: the shop's own tools get the answers the builder gives, under the same permissions.
  */
 final class AbilityTest extends IntegrationTestCase {
+
+	use AbilityAssertions;
 
 	private static function lost( string $name ): int {
 		$part = new \WC_Product_Simple();
@@ -46,16 +49,7 @@ final class AbilityTest extends IntegrationTestCase {
 		self::assertSame( 'Creative Skateboard Builder', wp_get_ability_category( CatalogueCheckAbility::CATEGORY )?->get_label() );
 		self::assertSame( array(), $ability->get_input_schema() );
 		self::assertSame( array( 'count', 'findings' ), $ability->get_output_schema()['required'] );
-		$meta = $ability->get_meta();
-		self::assertTrue( $meta['show_in_rest'] );
-		self::assertSame(
-			array(
-				'readonly'    => true,
-				'destructive' => false,
-				'idempotent'  => true,
-			),
-			array_intersect_key( $meta['annotations'], array_flip( array( 'readonly', 'destructive', 'idempotent' ) ) )
-		);
+		self::assertReadOnly( $ability );
 	}
 
 	// Issue #19: the schema's descriptions were English in every language.

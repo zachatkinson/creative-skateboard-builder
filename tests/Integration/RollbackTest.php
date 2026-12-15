@@ -10,21 +10,17 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
-use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
-use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BuildTabCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 
 /**
@@ -36,7 +32,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
  * `git show v<previous>:schema/<file>`. Refresh them at each release, from the tag of the release just made, so the
  * next release is held to it.
  */
-final class RollbackTest extends IntegrationTestCase {
+final class RollbackTest extends BuildTabCase {
 
 	/**
 	 * The kit documents of the release before, 1.10.0: each meta key and its schema's file in the fixtures, each taken
@@ -53,23 +49,6 @@ final class RollbackTest extends IntegrationTestCase {
 		'_cbuild_layout'   => 'kit-layout.json',
 		'_cbuild_settings' => 'kit-settings.json',
 	);
-
-	public function set_up(): void {
-		parent::set_up();
-		require_once WC_ABSPATH . 'includes/admin/class-wc-admin-meta-boxes.php';
-		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
-	}
-
-	public function tear_down(): void {
-		unset( $_POST[ BuildTab::FIELD ], $GLOBALS['product_object'] );
-		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
-		parent::tear_down();
-	}
-
-	private function hooks(): BuildTabHooks {
-		$tab = ( new BuildTab( $this->service( KitEditor::class ), $this->service( ShopSettings::class ) ) )->withPlace( $this->service( BuilderPlace::class ) );
-		return new BuildTabHooks( static fn(): BuildTab => $tab );
-	}
 
 	/**
 	 * The name a control is sent under, found by its label as the tab draws it, so the test sends what a browser

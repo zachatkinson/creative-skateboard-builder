@@ -62,12 +62,11 @@ abstract class BuildTabCase extends IntegrationTestCase {
 	}
 
 	/**
-	 * The tab's fields as a browser sends the fixtures' kit, with these in place of its sections.
+	 * The fixtures' slots as the tab's slot fields send them.
 	 *
-	 * @param array<string, mixed> $over Sections to send in place of the fixtures'.
-	 * @return array<string, mixed>
+	 * @return list<array<string, string>>
 	 */
-	protected static function form( array $over = array() ): array {
+	protected static function sentSlots(): array {
 		$slots = array();
 		foreach ( KitDocuments::slots()['slots'] as $slot ) {
 			$slots[] = array(
@@ -76,6 +75,17 @@ abstract class BuildTabCase extends IntegrationTestCase {
 				'units' => (string) $slot['units'],
 			) + ( $slot['required'] ? array( 'required' => '1' ) : array() );
 		}
+		return $slots;
+	}
+
+	/**
+	 * The tab's fields as a browser sends the fixtures' kit, with these in place of its sections.
+	 *
+	 * @param array<string, mixed> $over Sections to send in place of the fixtures'.
+	 * @return array<string, mixed>
+	 */
+	protected static function form( array $over = array() ): array {
+		$slots = self::sentSlots();
 		$on = array( 'enabled' => '1' );
 		return $over + array(
 			'slots'    => $slots,
