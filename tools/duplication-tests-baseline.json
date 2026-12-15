@@ -2,13 +2,11 @@
 	"clones": [
 		"tests/Integration/CartInvariantTest.php <-> tests/Support/CartTestCase.php (6 lines)",
 		"tests/Integration/CartInvariantTest.php <-> tests/Support/CartTestCase.php (8 lines)",
-		"tests/Support/LayerFiles.php <-> tools/upgrade/seed.php (7 lines)",
-		"tests/js/navigate.test.ts <-> tests/js/navigate.test.ts (7 lines)"
+		"tests/Support/LayerFiles.php <-> tools/upgrade/seed.php (7 lines)"
 	],
 	"reasons": {
 		"tests/Integration/CartInvariantTest.php <-> tests/Support/CartTestCase.php (6 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
 		"tests/Integration/CartInvariantTest.php <-> tests/Support/CartTestCase.php (8 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
-		"tests/Support/LayerFiles.php <-> tools/upgrade/seed.php (7 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
-		"tests/js/navigate.test.ts <-> tests/js/navigate.test.ts (7 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back."
+		"tests/Support/LayerFiles.php <-> tools/upgrade/seed.php (7 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back."
 	}
 }

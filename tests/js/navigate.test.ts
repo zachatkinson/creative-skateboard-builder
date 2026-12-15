@@ -118,6 +118,24 @@ async function settle(): Promise< void > {
 	}
 }
 
+/**
+ * Wait the route out: nothing is given up or said a millisecond short of LIMIT, and at LIMIT the first request is
+ * aborted and the late words said.
+ *
+ * @param h       The harness.
+ * @param aborted What the abort means, for its expectation's message.
+ */
+async function givenUpAtLimit( h: Harness, aborted: string ): Promise< void > {
+	await vi.advanceTimersByTimeAsync( LIMIT - 1 );
+	expect( h.inits[ 0 ]?.signal?.aborted ).toBe( false );
+	expect( h.limited ).toEqual( [] );
+	await vi.advanceTimersByTimeAsync( 1 );
+	await settle();
+	// The message as a template: vitest/valid-expect reads a second argument only as a string's own literal.
+	expect( h.inits[ 0 ]?.signal?.aborted, `${ aborted }` ).toBe( true );
+	expect( h.limited ).toEqual( [ LATE_WORDS ] );
+}
+
 describe( 'Navigator', () => {
 	beforeEach( () => {
 		vi.useFakeTimers();
@@ -528,15 +546,7 @@ describe( 'Navigator', () => {
 			history: 'push',
 			fallback: () => h.fallbacks.push( 'form' ),
 		} );
-		await vi.advanceTimersByTimeAsync( LIMIT - 1 );
-		expect( h.inits[ 0 ]?.signal?.aborted ).toBe( false );
-		expect( h.limited ).toEqual( [] );
-		await vi.advanceTimersByTimeAsync( 1 );
-		await settle();
-		expect( h.inits[ 0 ]?.signal?.aborted, 'the request is given up' ).toBe(
-			true
-		);
-		expect( h.limited ).toEqual( [ LATE_WORDS ] );
+		await givenUpAtLimit( h, 'the request is given up' );
 		expect( h.pending ).toEqual( [ true, false ] );
 		expect( h.shown, 'no view, so no moment' ).toEqual( [] );
 		expect( h.fallbacks ).toEqual( [] );
@@ -913,16 +923,7 @@ describe( 'Navigator', () => {
 				h.asked,
 				'the move waits for what was asked ahead'
 			).toHaveLength( 1 );
-			await vi.advanceTimersByTimeAsync( LIMIT - 1 );
-			expect( h.inits[ 0 ]?.signal?.aborted ).toBe( false );
-			expect( h.limited ).toEqual( [] );
-			await vi.advanceTimersByTimeAsync( 1 );
-			await settle();
-			expect(
-				h.inits[ 0 ]?.signal?.aborted,
-				'what was asked ahead is given up'
-			).toBe( true );
-			expect( h.limited ).toEqual( [ LATE_WORDS ] );
+			await givenUpAtLimit( h, 'what was asked ahead is given up' );
 			expect( h.pending ).toEqual( [ true, false ] );
 			expect( h.shown ).toEqual( [] );
 			expect( h.fallbacks ).toEqual( [] );
