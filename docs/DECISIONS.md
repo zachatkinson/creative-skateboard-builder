@@ -1251,6 +1251,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3473 · The clones lane J's split moved or joined keep their place on the tests' list · 2026-12-14](#d-3473--the-clones-lane-js-split-moved-or-joined-keep-their-place-on-the-tests-list--2026-12-14)
 - [D-3474 · The tools read the schema constant typed or not · 2026-12-14](#d-3474--the-tools-read-the-schema-constant-typed-or-not--2026-12-14)
 - [D-3522 · The unit tests ask no private method of the plugin's by reflection · 2026-12-14](#d-3522--the-unit-tests-ask-no-private-method-of-the-plugins-by-reflection--2026-12-14)
+- [D-3526 · npm run env:newest -- --start starts both sites on the pins · 2026-12-14](#d-3526--npm-run-envnewest------start-starts-both-sites-on-the-pins--2026-12-14)
 
 ### Releases and the repository
 
@@ -29063,5 +29064,15 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 **Decision.** `size()` sizes nothing while the renderer is lent to AR's session (`Frames.lend()`, D-906), and the renderer given back is sized at the canvas's size then, as it already was (`size( true )`). The guard reads the frames' own `lent`, not `renderer.xr.isPresenting` as the brief put it: `lend()` runs before `setSession()` and its giving back after the session's end, so `lent` covers every moment `isPresenting` does and the moments around them, while three sizes the canvas for the session's layer itself, and `Drawing`, the stage's renderer as the tests' double has it, needs no `xr`. The declaration in `ar.spec.ts` is gone.
 
 **Tests.** `three-stage-draw.test.ts`, "sizes nothing while its renderer is lent, and sizes it at the canvas's last size once given back (D-3525)". Red before: "AssertionError: expected [ Array(2) ] to have a length of 1 but got 2" (three-stage-draw.test.ts:319). `ar.spec.ts`, "gives the overlay's controls targets of 44 px or more on a phone, and reflows it at 320 px", on chromium-phone, lane 1, without its declaration: red on the old `frames.ts`, "console warning: THREE.WebGLRenderer: Can't change size while VR device is presenting.", green with the guard.
+
+**Status:** Accepted.
+
+### D-3526 · npm run env:newest -- --start starts both sites on the pins · 2026-12-14
+
+**Context.** `work/m21/SPLIT-CANDIDATES.md`, for the final lane (lane M, 14 December). CLAUDE.md says `npm run env:oldest -- --start` starts both sites on the oldest pair, and `env:newest` switches back. `tools/wp-env-newest.sh` removed the override files and took no `--start`, so `npm run env:newest -- --start` started nothing, and the integration site stayed on WordPress 7.0.8 until an `npm run env:start`.
+
+**Decision.** `env:newest -- --start` removes the override files and starts both sites, the browser site and then the integration site with Xdebug's coverage mode, as `env:oldest -- --start` does; each start fails unless its site then runs the pins in force (D-548). Without `--start` it only removes the files, as before, and says so.
+
+**Tests.** `tools/wp-env-retry-selftest.sh`, "env:newest --start removes the override files and starts both sites on the pins, checking each". Red on the old script: "FAILED: env:newest --start removes the override files and starts both sites on the pins, checking each" (no start ran). Green after, with the rest of the self-test.
 
 **Status:** Accepted.
