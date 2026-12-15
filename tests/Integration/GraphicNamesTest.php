@@ -246,13 +246,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$held   = $this->kept( (int) $order->get_id() );
 		$orphan = $this->kept( 0 );
 		self::assertSame( GraphicStem::mark( $was ), (string) file_get_contents( self::folder() . '/' . GraphicNameKey::MARK ), 'the folder keeps its key\'s mark' );
-		$hooks = $this->service( GraphicHooks::class );
-		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
-		try {
-			wp_delete_post( $this->postOf( $orphan ), true );
-		} finally {
-			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
-		}
+		$this->deleteRecordAlone( $orphan );
 		$heldFile   = self::stored( $held->fileName() );
 		$orphanFile = self::stored( $orphan->fileName() );
 		foreach ( array( $heldFile, $orphanFile ) as $file ) {
@@ -314,13 +308,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	private function sweptQueries( Graphic $held ): int {
 		global $wpdb;
 		$orphan = $this->kept( 0 );
-		$hooks  = $this->service( GraphicHooks::class );
-		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
-		try {
-			wp_delete_post( $this->postOf( $orphan ), true );
-		} finally {
-			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
-		}
+		$this->deleteRecordAlone( $orphan );
 		foreach ( array( self::stored( $held->fileName() ), self::stored( $orphan->fileName() ) ) as $file ) {
 			touch( $file, time() - 400 * DAY_IN_SECONDS );
 		}
@@ -504,13 +492,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$before = $this->kept( 0 );
 		$older  = $this->old( 0 );
 		$orphan = $this->kept( 0 );
-		$hooks  = $this->service( GraphicHooks::class );
-		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
-		try {
-			wp_delete_post( $this->postOf( $orphan ), true );
-		} finally {
-			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
-		}
+		$this->deleteRecordAlone( $orphan );
 		$health = $this->service( NameKeyHealth::class );
 		$mark   = self::folder() . '/' . GraphicNameKey::MARK;
 		$new    = str_repeat( 'e5', 32 );
@@ -723,5 +705,20 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	 */
 	private function purge( int $at ): int {
 		return $this->retention( $at )->withFolder( $this->service( GraphicFiles::class ) )->run( 0 );
+	}
+
+	/**
+	 * Delete a graphic's record with the plugin's hook off, so its file stays behind with no record: an orphan.
+	 *
+	 * @param Graphic $graphic The graphic.
+	 */
+	private function deleteRecordAlone( Graphic $graphic ): void {
+		$hooks = $this->service( GraphicHooks::class );
+		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
+		try {
+			wp_delete_post( $this->postOf( $graphic ), true );
+		} finally {
+			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
+		}
 	}
 }

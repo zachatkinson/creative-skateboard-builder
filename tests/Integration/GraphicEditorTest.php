@@ -57,13 +57,7 @@ final class GraphicEditorTest extends CartTestCase {
 	// Spec review B1 (SPEC: Rights, before the picker opens; D-2227): one line beside the upload button, read with the
 	// file field, says the shopper must own the image or have permission to print it, and that the shop can refuse any.
 	public function test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field(): void {
-		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
-		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
-		$dom  = new \DOMDocument();
-		libxml_use_internal_errors( true );
-		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
-		libxml_clear_errors();
-		$path   = new \DOMXPath( $dom );
+		[ $html, $path ] = $this->deckPage();
 		$rights = $path->query( '//form[contains(@class, "cbuild-graphic__upload")]/p[@id="cbuild-graphic-rights"]' );
 		self::assertNotFalse( $rights );
 		self::assertSame( 1, $rights->length );
@@ -98,13 +92,7 @@ final class GraphicEditorTest extends CartTestCase {
 	// #295 (D-2736): once a deck that takes a graphic is picked, its card links to the upload under the list, and the
 	// status says where it is; with no script too. No other card has the link.
 	public function test_the_picked_deck_that_takes_a_graphic_links_to_its_upload_and_the_status_says_where(): void {
-		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
-		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
-		$dom  = new \DOMDocument();
-		libxml_use_internal_errors( true );
-		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
-		libxml_clear_errors();
-		$path  = new \DOMXPath( $dom );
+		[ , $path, $link ] = $this->deckPage();
 		$shown = $path->query( '//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)][not(ancestor::template)]/a[contains(@class, "cbuild-card__upload")]' );
 		self::assertNotFalse( $shown );
 		self::assertSame( 1, $shown->length, 'on the picked card alone' );
@@ -148,13 +136,7 @@ final class GraphicEditorTest extends CartTestCase {
 	// #301: the file field has one label, whose words are the one shown: "Your image" before an upload, "Use another
 	// image" after; the other's words are hidden, so they are no part of its name, with no script too.
 	public function test_the_file_field_has_one_label_and_one_name_at_a_time(): void {
-		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
-		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
-		$dom  = new \DOMDocument();
-		libxml_use_internal_errors( true );
-		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
-		libxml_clear_errors();
-		$path   = new \DOMXPath( $dom );
+		[ , $path ] = $this->deckPage();
 		$labels = $path->query( '//label[@for="cbuild-graphic-file"]' );
 		self::assertNotFalse( $labels );
 		self::assertSame( 1, $labels->length, 'one label' );
@@ -177,15 +159,7 @@ final class GraphicEditorTest extends CartTestCase {
 	// draws, which works without the script, offers no upload and says so before it, with the lead that names the types
 	// hidden; with an editor back, the upload is offered again.
 	public function test_where_no_editor_saves_a_type_the_page_offers_no_upload_and_says_the_deck_keeps_its_own(): void {
-		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
-		$draw = function () use ( $link ): \DOMXPath {
-			$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
-			$dom  = new \DOMDocument();
-			libxml_use_internal_errors( true );
-			$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
-			libxml_clear_errors();
-			return new \DOMXPath( $dom );
-		};
+		$draw = fn(): \DOMXPath => $this->deckPage()[1];
 		add_filter( 'wp_image_editors', '__return_empty_array' );
 		try {
 			$path = $draw();
@@ -274,12 +248,21 @@ final class GraphicEditorTest extends CartTestCase {
 	 * Turn the kit's 3D view on.
 	 */
 	private function three(): void {
-		$kit = wc_get_product( $this->kit );
-		self::assertNotFalse( $kit );
-		$settings            = json_decode( (string) $kit->get_meta( Options::META_KIT_SETTINGS ), true );
-		$settings            = is_array( $settings ) ? $settings : array( 'schema_version' => 1 );
-		$settings['view_3d'] = true;
-		$kit->update_meta_data( Options::META_KIT_SETTINGS, (string) wp_json_encode( $settings ) );
-		$kit->save();
+		$this->setting( 'view_3d', true );
+	}
+
+	/**
+	 * The builder's page at the deck step with the kit's deck picked, and its markup to query.
+	 *
+	 * @return array{string, \DOMXPath, BuildLink} The markup, its query and the build's link.
+	 */
+	private function deckPage(): array {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		$dom  = new \DOMDocument();
+		libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+		libxml_clear_errors();
+		return array( $html, new \DOMXPath( $dom ), $link );
 	}
 }

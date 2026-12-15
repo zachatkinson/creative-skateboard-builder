@@ -150,11 +150,7 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 	 * @param bool $graphic Whether the deck carries one.
 	 */
 	private function ordered( bool $graphic ): WC_Order {
-		$deck = new WC_Product_Simple();
-		$deck->set_name( 'Deck to print' );
-		$deck->set_status( 'publish' );
-		$deck->set_regular_price( '80' );
-		$deck->save();
+		$deck = DeckOrder::deck();
 		$order = wc_create_order();
 		$id    = (int) $order->add_product( $deck, 1 );
 		$order->set_billing_email( 'shopper+3@example.com' );

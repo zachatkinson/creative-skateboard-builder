@@ -43,6 +43,18 @@ final class DeckOrder {
 	}
 
 	/**
+	 * A published deck to print, at 80.
+	 */
+	public static function deck(): WC_Product_Simple {
+		$deck = new WC_Product_Simple();
+		$deck->set_name( 'Deck to print' );
+		$deck->set_status( 'publish' );
+		$deck->set_regular_price( '80' );
+		$deck->save();
+		return $deck;
+	}
+
+	/**
 	 * Puts a graphic on a deck's order line, as checkout keeps it: placed at the deck's centre and unturned, at 300
 	 * pixels an inch, on a deck of 8.5 by 32 inches, and its review waiting unless told not to write one. Saved.
 	 *

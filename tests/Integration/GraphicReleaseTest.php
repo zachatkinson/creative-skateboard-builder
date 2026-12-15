@@ -252,11 +252,7 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 	 * @param bool $wheels Whether a line of wheels comes too, so refunding the deck leaves the order going.
 	 */
 	private function ordered( bool $wheels = false ): WC_Order {
-		$deck = new WC_Product_Simple();
-		$deck->set_name( 'Deck to print' );
-		$deck->set_status( 'publish' );
-		$deck->set_regular_price( '80' );
-		$deck->save();
+		$deck = DeckOrder::deck();
 		$order = wc_create_order();
 		$id    = (int) $order->add_product( $deck, 1 );
 		if ( $wheels ) {

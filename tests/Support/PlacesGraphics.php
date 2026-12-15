@@ -33,11 +33,21 @@ trait PlacesGraphics {
 	 * @param bool $on Whether it is on.
 	 */
 	protected function offer( bool $on ): void {
+		$this->setting( 'own_graphic', $on );
+	}
+
+	/**
+	 * Write one of the kit's settings, keeping the rest.
+	 *
+	 * @param string $key   The setting.
+	 * @param mixed  $value Its value.
+	 */
+	protected function setting( string $key, mixed $value ): void {
 		$kit = wc_get_product( $this->kit );
 		self::assertNotFalse( $kit );
-		$settings                = json_decode( (string) $kit->get_meta( Options::META_KIT_SETTINGS ), true );
-		$settings                = is_array( $settings ) ? $settings : array( 'schema_version' => 1 );
-		$settings['own_graphic'] = $on;
+		$settings         = json_decode( (string) $kit->get_meta( Options::META_KIT_SETTINGS ), true );
+		$settings         = is_array( $settings ) ? $settings : array( 'schema_version' => 1 );
+		$settings[ $key ] = $value;
 		$kit->update_meta_data( Options::META_KIT_SETTINGS, (string) wp_json_encode( $settings ) );
 		$kit->save();
 	}
