@@ -5985,8 +5985,8 @@ msgstr "L’impression pourrait être un peu floue : %s PPP à la taille d’im
 #. translators: %s: dots an inch, such as 80. "Smaller" and "Fit to deck" are the editor's buttons.
 #: src/Words/ArtWords.php:58
 #, php-format
-msgid "It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller or Fit to deck."
-msgstr "C’est trop peu pour l’imprimer : %s PPP à la taille d’impression. Réduisez-la avec Plus petit ou Ajuster à la planche."
+msgid "It is too low in resolution to print: %s DPI at print size. Smaller or Fit to deck makes it sharper."
+msgstr "C’est trop peu pour l’imprimer : %s PPP à la taille d’impression. Plus petit ou Ajuster à la planche la rend plus nette."
 
 #. translators: %s: the edges of the deck, such as "the nose and the left rail".
 #: src/Words/ArtWords.php:75
@@ -7166,8 +7166,8 @@ msgid "Your graphic isn't on this deck any more. Place it again on the deck step
 msgstr "Votre image n’est plus sur cette planche. Placez-la de nouveau à l’étape de la planche, ou retirez-la."
 
 #: src/Words/ProofWords.php:148
-msgid "Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck."
-msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. Réduisez-la à l’étape de la planche, avec Plus petit ou Ajuster à la planche."
+msgid "Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper."
+msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. À l’étape de la planche, Plus petit ou Ajuster à la planche la rend plus nette."
 
 #: src/Words/ProofWords.php:149
 msgid "Check the proof, then tick each box under it to add this build to your cart."
