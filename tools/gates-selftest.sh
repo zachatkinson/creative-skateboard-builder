@@ -334,5 +334,29 @@ fi
 count=$((count + 3))
 rm -rf "$logs_root"
 
+# Gate 52 (the 1.11.0 audit's P-1, D-3606): a 1.11.0 section with the server's budgets alone is refused, each missing
+# part named; 1.10.0's section, before the rule, is not; a whole 1.11.0 section passes.
+bench_root="$(mktemp -d)"
+mkdir -p "$bench_root/docs"
+printf '<?php\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.11.0'"'"' );\n' > "$bench_root/creative-skateboard-builder.php"
+printf '# Changelog\n\n## [1.10.0] - 2026-12-14\n' > "$bench_root/CHANGELOG.md"
+printf '# Benchmarks\n\n## v1.10.0\n\nA table.\n\n## v1.11.0\n\n### The server'"'"'s budgets\n\nA table.\n' > "$bench_root/docs/BENCHMARK.md"
+out="$(CBUILD_GATES_ROOT="$bench_root" CBUILD_GATES_ONLY=52 bash "$tools/gates.sh" 2>&1 || true)"
+for said in "v1.11.0 has no \"### The builder's files\"" 'v1.11.0 has no "### Lighthouse on the builder page"' 'v1.11.0 has no "### With Redis"'; do
+	if ! grep -q '^Gate 52: ' <<<"$out" || ! grep -qF -- "$said" <<<"$out"; then
+		echo "Gates self-test: gate 52 did not refuse a release's section without its measures ($said):"; echo "$out"; status=1
+	fi
+done
+if grep -qF 'v1.10.0' <<<"$out"; then
+	echo "Gates self-test: gate 52 held a section from before 1.11.0:"; echo "$out"; status=1
+fi
+printf '# Benchmarks\n\n## v1.11.0\n\n### The builder'"'"'s files\n\n### Lighthouse on the builder page\n\n### With Redis\n\n## v1.10.0\n' > "$bench_root/docs/BENCHMARK.md"
+out="$(CBUILD_GATES_ROOT="$bench_root" CBUILD_GATES_ONLY=52 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 52 refused a whole section:"; echo "$out"; status=1
+fi
+count=$((count + 5))
+rm -rf "$bench_root"
+
 if [ "$status" -eq 0 ]; then echo "Gates self-test: ${count} snippets, each rejected by its gate (and the clean one passed)."; fi
 exit "$status"

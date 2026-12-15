@@ -1264,6 +1264,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14](#d-3600--securitymds-walk-is-held-to-each-releases-diff-by-gate-50--2026-12-14)
 - [D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14](#d-3602--the-plugin-headers-version-is-read-by-plugin-versionsh-alone--2026-12-14)
 - [D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14](#d-3603--the-update-check-asks-upgrade-releasessh---live-for-the-release-below--2026-12-14)
+- [D-3606 · Each release's benchmarks carry the builder's files, Lighthouse and Redis, held by gate 52 · 2026-12-14](#d-3606--each-releases-benchmarks-carry-the-builders-files-lighthouse-and-redis-held-by-gate-52--2026-12-14)
 - [D-3607 · The browser suite fails a run whose plugin log names a person · 2026-12-14](#d-3607--the-browser-suite-fails-a-run-whose-plugin-log-names-a-person--2026-12-14)
 - [D-3608 · The update check keeps a placed, saved and ordered graphic and 1.11.0's floor under the old release · 2026-12-14](#d-3608--the-update-check-keeps-a-placed-saved-and-ordered-graphic-and-1110s-floor-under-the-old-release--2026-12-14)
 - [D-3610 · The pre-commit self-test copies the gates' scanners beside gates.sh · 2026-12-14](#d-3610--the-pre-commit-self-test-copies-the-gates-scanners-beside-gatessh--2026-12-14)
@@ -29224,6 +29225,16 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 - **#93** (Firefox's ready mark after a load, labelled `flaky`): no "The builder's ready mark never came" in the failed and rerun logs of the 58 CI runs from 9 to 14 December, 12 with Firefox jobs, 76 Firefox jobs. Armed: `builderReady()` (`tests/e2e/support/test.ts`) throws with the start's counts, so the next failure says which wait the runtime stopped in.
 
 **Tests.** None: what changed is where the issues are filed. Each issue's last comment holds the runs above.
+
+**Status:** Accepted.
+
+### D-3606 · Each release's benchmarks carry the builder's files, Lighthouse and Redis, held by gate 52 · 2026-12-14
+
+**Context.** The 1.11.0 audit's P-1. BENCHMARK.md's v1.11.0 section had the server's new and moved budgets, but not the three parts every release since 1.6.0 has had: the builder's files from `npm run budget`, Lighthouse's medians on the builder page, and the state route under Redis. Gate 43 checks that a release has a section with its benchmarks, not that the section has these three parts.
+
+**Decision.** The section now has all three. The files come from `npm run budget` on this lane's build. Lighthouse comes from CI's job in run 49460120618. The Redis run is the state route's benchmark on lane 3, run with and without Redis 8.10 and Redis Object Cache 3.0.1, as in 1.6.0 and 1.7.0. Under Redis, the first graphic placement with nothing kept asks 27 queries, against its cap of 25. No CI leg runs the benchmarks under Redis, so nothing holds that case. The section records it, as it records the cold rows over budget (O21). From 1.11.0 on, gate 52 (`tools/gates.sh`, "Lane T's gates") requires each release's section to have the headings `### The builder's files`, `### Lighthouse on the builder page` and `### With Redis`. Releases before 1.11.0 are left as they are, because some of them took a part in another form.
+
+**Tests.** `tools/gates-selftest.sh`: a section missing the three parts is refused, each one named; 1.10.0's section is not read; a section with all three passes. Red before: gate 52 on today's BENCHMARK.md named the three missing parts of v1.11.0.
 
 **Status:** Accepted.
 

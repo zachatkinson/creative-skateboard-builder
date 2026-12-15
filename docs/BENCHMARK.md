@@ -887,3 +887,51 @@ Milestone 21. One budget moved: the state route's query caps, tightened by the o
 - **The first placement after a cache flush has its own cap** (ALL-L-3, #329, D-3462): the drag's placements were held to 3 queries each, but only after one that filled the caches. The cold first placement reads the kit, the deck and the graphic again, 30 queries, and is now held to 32.
 - **The purge's page reads its orders once** (PERF-7, D-3227): two queries fewer a page of 200 held graphics.
 - **The placement keeps a moved graphic covering the deck** (D-3172): a few sums more a placement, inside the placement route's p95 of 10 ms, which `GraphicPlacementBenchmarkTest` holds.
+
+### The builder's files
+
+`npm run budget` on 14 December 2026, after `npm run build` on m21-lane-t, whose assets are `m21-ux`'s at 692a5508. Sizes are Brotli 11 unless said (the 1.11.0 audit's P-1, D-3606):
+
+| File | Result | Budget |
+| --- | --- | --- |
+| `build/builder/view.js`, the builder's script | 15,082 B | 15,360 B |
+| `build/builder/index.js` | 1,556 B | 15,360 B |
+| `build/builder/graphic.js`, the editor | 2,286 B | 5,120 B |
+| `build/builder/qr.js` | 3,750 B | 15,360 B |
+| `build/builder/style-index.css` and its RTL twin | 10,006 B each | 10,240 B |
+| `build/builder/three.js`, gzip | 161,501 B (133,097 B with Brotli) | 204,800 B |
+| `build/builder/three.js` with `build/builder/ar.js`, gzip | 174,596 B | 204,800 B |
+| The admin's heaviest page as it loads (the Spec tables) | 136,851 B | 174,080 B |
+
+The builder's script has 278 B left and the styles 234 B. The next milestone's changes to either must pay for what they add.
+
+### Lighthouse on the builder page
+
+CI's Lighthouse job (newest) in run 49460120618 on 0a80685a, mobile profile, five runs each, medians (`tools/lhci-summary.php`):
+
+| Page | LCP | TBT | CLS | Held to |
+| --- | --- | --- | --- | --- |
+| The builder page, Kadence | 2,253 ms | 0 ms | 0.000 | LCP 2.5 s, TBT 200 ms, CLS 0.1 |
+| A kit that opens in 3D, Kadence | 2,248 ms | 0 ms | 0.000 | The same |
+| A build link's review, Kadence | 2,305 ms | 0 ms | 0.000 | The same; SEO not asserted (D-147) |
+| The builder page, Twenty Twenty-Five | 2,375 ms | 0 ms | 0.012 | LCP and TBT the same; CLS a warning (D-165) |
+
+### With Redis
+
+Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), on lane 3 at 60df8732, 15 December 2026, at a load of 7 to 9 while other lanes ran. `StateRouteBenchmarkTest` ran twice, first without the cache and then with it, both with the time budget lifted for these runs alone, so every row ran, as in v1.7.0 (S14-7, O21). Each cell gives the p95 and the most queries:
+
+| Request | Cold, no cache | Cold, Redis | Warm, no cache | Warm, Redis |
+| --- | --- | --- | --- | --- |
+| The step | 72.6 ms (38) | 112.5 ms (33) | 60.3 ms (14) | 64.3 ms (11) |
+| A move | 76.7 ms | 104.3 ms | 64.3 ms | 67.6 ms |
+| A search with a chip and a sort | 72.5 ms | 111.7 ms | 63.5 ms | 67.3 ms |
+| The review with six slots picked and their swaps | 68.9 ms | 79.0 ms (34) | 59.9 ms (15) | 60.9 ms (11) |
+| The trucks step with a truck picked and its swaps | 80.1 ms | 115.3 ms (34) | 67.7 ms | 69.2 ms |
+| A move with the 3D view on | 78.0 ms | 121.2 ms | 63.5 ms | 68.1 ms |
+| The wheels step with a pack of four listed wheels | 84.2 ms (43) | 152.6 ms (40) | 92.6 ms | 69.6 ms (10) |
+| The deck step with the shopper's graphic placed | 104.1 ms (40) | 158.0 ms (36) | 82.8 ms (9) | 97.7 ms (5) |
+| The first request after one part moves | 72.7 ms (38) | 98.0 ms (34) | | |
+
+- **The cold rows are over the budget with Redis, as they have been since 0.9.0 (O21).** "Cold" empties the whole cache before each request. A Redis site meets that only after a flush, and each miss is then a round trip to Redis. Every warm row stays inside the 80 ms budget except the deck step with a graphic placed, which is 97.7 ms at this load against 82.8 ms without the cache. Redis saves queries on every row: 5 fewer cold and 3 or 4 fewer warm.
+- The first request after two idle hours took 1,694 ms and 48 queries, against 707 ms and 46 without the cache. A request with nothing kept took 1,581 ms and 55 queries, against 713 ms and 50.
+- **One cap does not hold under Redis.** The first graphic placement with nothing kept asked 27 queries, over the 25 it is held to. Without the cache it asks 25, and the 30 placements after it ask 1 each, as before. CI's object-cache leg does not run the benchmarks, so nothing holds this case. It is recorded here and is not a fix in 1.11.0, as the cold rows above are not.
