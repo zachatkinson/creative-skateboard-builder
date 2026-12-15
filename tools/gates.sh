@@ -991,7 +991,9 @@ fi
 # changed in one file, with no `$wpdb` and no logger call added, when the fix lanes had added both. Each walk line that
 # names "the diff since v<base>" is held to that diff, from the tag v<base> to the release's tag or HEAD before it:
 # "adds no `a` or `b`", "adds no logger call", "touches `A` only in `C`", "changes nothing in `A`", and "Each of the
-# <n> files added to `src/` outside the domain" (tools/gate-walk-claims.php). It needs the tags: a clone without them
+# <n> files added to `src/` outside the domain" (tools/gate-walk-claims.php). From 1.11.0 a walk line that says how many
+# log lines are added is held to the lines the diff adds that log, a log through RouteGuard::failed() or ::around()
+# among them and a moved line not counted (the 1.11.0 audit's NF-1, D-3640). It needs the tags: a clone without them
 # is a check that did not run, and fails. CBUILD_WALK_DIFF gives the self-test's tree, which is no repository, its diff.
 if gate 50 && [ -f docs/SECURITY.md ]; then
 	if [ -n "${CBUILD_WALK_DIFF:-}" ] || git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
@@ -1005,7 +1007,8 @@ fi
 # 51. PRIVACY.md lists every line the plugin logs (the 1.11.0 audit's S-2, D-3601; CLAUDE.md: everything stored in
 # PRIVACY.md). 1.11.0's export warning and 1.9.0's chart editor's line had no Log row, and the Export never said its
 # archive stops at 1,000 orders. Each file under src/ that calls the logger is named, by its class, in a Log row, and
-# the Export says the archive's cap, PAGE times PAGES of Service\BilledGraphics (tools/gate-log-rows.php).
+# the Export says the archive's cap, PAGE times PAGES of Service\BilledGraphics (tools/gate-log-rows.php). A class that logs
+# through RouteGuard is named, or its mark, though RouteGuard is in a row (NF-1, D-3640).
 if gate 51 && [ -f docs/PRIVACY.md ] && [ -d src ]; then
 	logs_from=()
 	while IFS= read -r file; do logs_from+=( "$file" ); done < <(find src -name '*.php' | sort)
@@ -1019,7 +1022,8 @@ fi
 # 1.11.0's held a table of the server's budgets alone: no builder's files from `npm run budget`, no Lighthouse medians
 # and no run with Redis, whose last was 1.7.0's. From 1.11.0 on, each minor or major release CHANGELOG.md has, and the
 # version the main file defines, has under its section `### The builder's files`, `### Lighthouse on the builder page`
-# and `### With Redis`. The earlier sections are kept as they were written.
+# and `### With Redis`, and from 1.11.0 the Lighthouse table has an SEO column (NF-4, D-3643). The earlier sections are
+# kept as they were written.
 if gate 52 && [ -f docs/BENCHMARK.md ]; then
 	releases="$(plugin_release "$main")"
 	if [ -f CHANGELOG.md ]; then
@@ -1034,6 +1038,12 @@ if gate 52 && [ -f docs/BENCHMARK.md ]; then
 		for part in "The builder's files" "Lighthouse on the builder page" "With Redis"; do
 			grep -qxF -- "### ${part}" <<<"$section" || hits+="docs/BENCHMARK.md: v${release} has no \"### ${part}\""$'\n'
 		done
+		# Its Lighthouse table says each page's SEO score (the 1.11.0 audit's NF-4, D-3643), as tools/lhci-summary.php
+		# prints it: AUDIT.md's dimension 7 asks for Lighthouse's SEO category.
+		lighthouse="$(awk '$0 == "### Lighthouse on the builder page" { on = 1; next } on && /^#/ { exit } on' <<<"$section")"
+		if grep -qxF -- "### Lighthouse on the builder page" <<<"$section" && [ -z "$(grep -E '^\| Page \|.*\| SEO \|' <<<"$lighthouse" || true)" ]; then
+			hits+="docs/BENCHMARK.md: v${release}'s Lighthouse table has no SEO column"$'\n'
+		fi
 	done < <(sort -u <<<"$releases")
 	if [ -n "$hits" ]; then
 		echo "Gate 52: a release's measures without its builder's files, its Lighthouse medians or its run with Redis; measure and write them:"; printf '%s' "$hits"; status=1

@@ -199,7 +199,7 @@ final class Presets {
 				Cards::FIELD . '[presets][' . $at . '][picks][' . $key . ']',
 				'' === $label ? $key : $label,
 				'search',
-				Cards::products( array( $picks[ $key ] ?? null ) ),
+				ChosenNames::products( array( $picks[ $key ] ?? null ) ),
 				array(
 					'class' => 'wc-product-search',
 					'data'  => array(

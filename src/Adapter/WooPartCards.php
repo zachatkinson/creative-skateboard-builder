@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 use WP_Term;
 
@@ -187,7 +188,7 @@ final class WooPartCards implements PartCards {
 				$images[] = $photo;
 			}
 		}
-		_prime_post_caches( array_values( array_unique( $images ) ), false, true );
+		Primed::posts( array_values( array_unique( $images ) ), false, true );
 		$cards = array();
 		foreach ( $owned as $id => [ $product, $owner ] ) {
 			$cards[ $id ] = self::card( $product, $layers[ $id ], $owner ?? $product );

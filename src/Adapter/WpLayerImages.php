@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 use WP_Post;
 
@@ -127,7 +128,7 @@ final class WpLayerImages implements LayerImages {
 			)
 		);
 		if ( count( array_unique( $images ) ) > 1 ) {
-			_prime_post_caches( array_values( array_unique( $images ) ), false, true );
+			Primed::posts( array_values( array_unique( $images ) ), false, true );
 		}
 		return array_filter( $images, static fn( int $image ): bool => wp_attachment_is_image( $image ) );
 	}

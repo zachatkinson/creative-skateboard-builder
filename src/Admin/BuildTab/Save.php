@@ -192,7 +192,7 @@ final class Save {
 			$part = (int) ( $kept['values']['part'] ?? 0 );
 			RefusalPlaces::notice(
 				Cards::id( Codes::PRESETS, $kept['path'] ),
-				SaveNotices::unoffered( $kept['values']['preset'] ?? '', Cards::products( array( $part ) )[ $part ] ?? '', Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' ) )
+				SaveNotices::unoffered( $kept['values']['preset'] ?? '', ChosenNames::products( array( $part ) )[ $part ] ?? '', Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' ) )
 			);
 		}
 	}

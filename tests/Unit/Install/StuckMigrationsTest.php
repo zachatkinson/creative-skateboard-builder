@@ -9,13 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Install;
 
-use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationState;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationStatus;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\StuckMigrations;
 use PHPUnit\Framework\TestCase;
-use ReflectionClassConstant;
 
 /**
  * The 1.9.0 release audit's COH-B4-11 and COH-B4-10 (D-2342): the rule that an update is stuck after two failures sat
@@ -45,9 +43,11 @@ final class StuckMigrationsTest extends TestCase {
 	}
 
 	public function test_the_pictures_route_is_the_one_registered(): void {
-		$route = ( new ReflectionClassConstant( SiteHealth::class, 'PICTURES_ROUTE' ) )->getValue();
-		self::assertIsString( $route );
+		// The route read from the constant as written, as the rest of the case reads the file (the after-fixes review's
+		// T-1, D-3629), where it read the private constant by reflection.
 		$code = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Health/SiteHealth.php' );
+		self::assertSame( 1, preg_match( "/PICTURES_ROUTE = '([^']+)'/", $code, $found ) );
+		$route = $found[1];
 		self::assertSame( 2, substr_count( $code, "'" . $route . "'" ), 'the constant and the route registered, as the snapshot reads it: no third copy' );
 		self::assertStringContainsString( 'self::PICTURES_ROUTE', $code );
 	}

@@ -210,7 +210,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::SOFT, Frame::Fill );
 		$view = $this->review();
 		self::assertSame( 'low', $view['proof']['band'] );
-		$said = 'Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck.';
+		$said = 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper.';
 		self::assertSame( $said, $view['proof']['refused'] );
 		self::assertTrue( $view['errors']['shown'] );
 		self::assertSame( $said, end( $view['errors']['items'] )['text'] );

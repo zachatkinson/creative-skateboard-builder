@@ -117,13 +117,16 @@ final class RiserClearanceTest extends TestCase {
 
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'pairs' )]
 	public function test_one_standard_rule_alone_reads_each_pair_clearance_works_out_once( string $one, string $other, RuleId $only ): void {
-		$rules = ( new \ReflectionProperty( RuleSet::class, 'rules' ) )->getValue( RuleSet::standard() );
-		self::assertIsArray( $rules );
+		// Asked of the standard rules through what each reads alone, with every other rule off (the after-fixes review's
+		// T-1, D-3629), where the test read the set's private list.
 		$both = array();
-		foreach ( $rules as $rule ) {
-			self::assertInstanceOf( Rule::class, $rule );
-			if ( in_array( $one, $rule->slots(), true ) && in_array( $other, $rule->slots(), true ) ) {
-				$both[] = $rule->id();
+		foreach ( RuleId::fit() as $rule ) {
+			$document = KitDocuments::rules();
+			foreach ( RuleId::fit() as $off ) {
+				$document[ $off->value ]['enabled'] = $off === $rule;
+			}
+			if ( in_array( $other, RuleSet::standard()->reading( $one, RuleSettings::fromDocument( $document ) ) ?? array(), true ) ) {
+				$both[] = $rule;
 			}
 		}
 		self::assertSame( array( $only ), $both );

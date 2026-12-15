@@ -1,0 +1,89 @@
+<?php
+/**
+ * The first placement's queries with nothing kept, with and without a persistent object cache.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SendsPlacements;
+
+/**
+ * Lane T's Redis run for 1.11.0 (D-3606, D-3630): under Redis the first placement with nothing kept asked 27 queries on
+ * the kit of 2,000 parts, against its cap of 25, the count without a persistent cache. The two more are WordPress's and
+ * WooCommerce's, not the plugin's: where a persistent cache keeps posts, WP_Query asks the graphic's ID and then the
+ * post by it (wp-includes/class-wp-query.php:3401), and WooCommerce's term counts, a transient kept in the persistent
+ * cache alone, are worked out again from the terms' meta once the cache is emptied (woocommerce/includes/
+ * wc-term-functions.php:659 and 666), where without one the transient stays in the options table. This test holds the
+ * placement to a cap under each, and holds what it asks beside those two to one count under both, so a read of the
+ * plugin's own added on the cold path fails it whichever cache the site has. The `:object-cache` leg runs it under Redis.
+ */
+final class PlacementColdQueriesTest extends CartTestCase {
+
+	use SendsPlacements;
+
+	/**
+	 * The most queries the first placement asks with every cache empty and no persistent cache: 25 on this kit, measured
+	 * on lane 1 on 15 December 2026, as on the kit of 2,000 parts (StateRouteBenchmarkTest).
+	 */
+	private const COLD = 25;
+
+	/**
+	 * What an emptied persistent cache adds to it: the graphic's post asked by its ID apart from the query that found it,
+	 * and WooCommerce's term counts read from the terms' meta in place of its transient's one row. 26 on this kit, 27 on
+	 * the kit of 2,000 parts, where the counts take two reads of the meta.
+	 */
+	private const PERSISTENT = 2;
+
+	/**
+	 * What the placement asks beside WordPress's posts fetched by ID and WooCommerce's term counts: the same under both.
+	 */
+	private const OWN = 23;
+
+	/**
+	 * What WooCommerce before 11.3 moves to the plugin's side: one query, not one more. Before 11.3 `Products::load()`
+	 * reads a batch's posts itself to find its variations' parents (src/Adapter/Products.php:123, through
+	 * `Primed::posts()` at :79, D-1110), so the deck's post is asked by the plugin before WooCommerce's WP_Query asks it,
+	 * and that query then finds it cached. The total is the same, 25 on WordPress 7.0 with WooCommerce 11.2.0 as on 7.2
+	 * with 11.3.1; the plugin's share is 24 (the oldest leg of run 49526034996, D-3648).
+	 */
+	private const OWN_BEFORE_WC_11_3 = 1;
+
+	public function test_the_first_placement_with_nothing_kept_asks_the_same_of_its_own_under_either_cache(): void {
+		$placing = $this->service( ArtPlacing::class );
+		wp_cache_flush();
+		$asked = array();
+		$heard = static function ( string $query ) use ( &$asked ): string {
+			// The calls innermost first as WordPress gives them, turned to read from the outermost.
+			$asked[] = array( $query, array_reverse( (array) wp_debug_backtrace_summary( null, 0, false ) ) );
+			return $query;
+		};
+		add_filter( 'query', $heard );
+		$placed = $placing->place( $this->kit, $this->parts['deck'], self::TOKEN, new Placement( 254, 2540, 50800, 1 ) );
+		remove_filter( 'query', $heard );
+		self::assertSame( $this->parts['deck'], $placed?->deck, 'placed on the deck' );
+		$said = implode( "\n", array_column( $asked, 0 ) );
+		$own  = array_filter( $asked, static fn( array $one ): bool => ! self::theirs( $one[1] ) );
+		self::assertLessThanOrEqual( self::COLD + ( wp_using_ext_object_cache() ? self::PERSISTENT : 0 ), count( $asked ), $said );
+		$cap = self::OWN + ( version_compare( WC()->version, '11.3', '<' ) ? self::OWN_BEFORE_WC_11_3 : 0 );
+		self::assertLessThanOrEqual( $cap, count( $own ), implode( "\n", array_column( $own, 0 ) ) );
+	}
+
+	/**
+	 * Whether a query is one a persistent cache changes: the posts a WP_Query found, fetched by their IDs, or
+	 * WooCommerce's term counts, from their transient or the terms' meta.
+	 *
+	 * @param array<int, string> $trace The calls that asked it, the outermost first.
+	 */
+	private static function theirs( array $trace ): bool {
+		$at = array_search( 'WP_Query->get_posts', $trace, true );
+		return in_array( 'wc_change_term_counts', $trace, true )
+			|| ( false !== $at && '_prime_post_caches' === ( $trace[ $at + 1 ] ?? '' ) && 'wpdb->get_results' === ( $trace[ $at + 2 ] ?? '' ) );
+	}
+}

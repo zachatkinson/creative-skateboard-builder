@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\Primed;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -53,7 +55,7 @@ final class PartPhoto {
 	 * @return list<int>
 	 */
 	public static function ofEach( array $parts ): array {
-		_prime_post_caches( $parts, false, true );
+		Primed::posts( $parts, false, true );
 		$products = array();
 		foreach ( $parts as $part ) {
 			$product = 'product_variation' === get_post_type( $part ) && 0 === (int) get_post_thumbnail_id( $part ) ? (int) wp_get_post_parent_id( $part ) : 0;
@@ -61,7 +63,7 @@ final class PartPhoto {
 				$products[] = $product;
 			}
 		}
-		_prime_post_caches( $products, false, true );
+		Primed::posts( $products, false, true );
 		return array_map( self::of( ... ), $parts );
 	}
 }

@@ -44,7 +44,7 @@ final class PlacementResolutionTest extends CartTestCase {
 		self::assertSame( 99, $low['dpi'] );
 		self::assertSame( 'low', $low['band'] );
 		self::assertFalse( $low['orderable'], 'under 100 can\'t be ordered' );
-		self::assertSame( 'It is too low in resolution to print: 99 DPI at print size. Make it smaller with Smaller or Fit to deck.', $low['resolution'] );
+		self::assertSame( 'It is too low in resolution to print: 99 DPI at print size. Smaller or Fit to deck makes it sharper.', $low['resolution'] );
 	}
 
 	public function test_the_shops_floor_moves_where_a_placement_is_too_low_to_order(): void {

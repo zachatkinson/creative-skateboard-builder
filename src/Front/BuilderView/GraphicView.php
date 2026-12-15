@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
@@ -292,8 +293,8 @@ final class GraphicView {
 	 * The code of the refusal the page's address carries, after an upload sent without the script.
 	 */
 	private static function said(): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a code to put in words, which changes nothing.
-		return isset( $_GET[ self::SAID ] ) && is_string( $_GET[ self::SAID ] ) ? sanitize_key( wp_unslash( $_GET[ self::SAID ] ) ) : '';
+		// A code to put in words, which changes nothing.
+		return Queried::key( self::SAID );
 	}
 
 	/**
@@ -301,8 +302,8 @@ final class GraphicView {
 	 * and an hour at most, whatever it says.
 	 */
 	private static function wait(): int {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a number to put in words, which changes nothing.
-		$wait = isset( $_GET[ self::WAIT ] ) && is_string( $_GET[ self::WAIT ] ) ? absint( wp_unslash( $_GET[ self::WAIT ] ) ) : 0;
+		// A number to put in words, which changes nothing.
+		$wait = Queried::number( self::WAIT );
 		return 0 === $wait ? MINUTE_IN_SECONDS : min( $wait, HOUR_IN_SECONDS );
 	}
 

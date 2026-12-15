@@ -30,11 +30,11 @@ final class ReviewFormsTest extends TestCase {
 		$root = dirname( __DIR__, 3 ) . '/templates/admin/';
 		self::assertStringContainsString( "\$cbuild_line['forms']", (string) file_get_contents( $root . 'order-graphic-forms.php' ) );
 		$box = (string) file_get_contents( $root . 'order-graphic.php' );
-		foreach ( array( 'approve', 'again' ) as $form ) {
-			self::assertStringContainsString( "in_array( '" . $form . "', \$cbuild_forms, true )", $box, $form );
+		// Each decision's name has one home from the 1.11.0 release audit's A-8 and its after-fixes N-1 (D-3548, D-3620),
+		// which the template reads.
+		foreach ( array( 'APPROVE', 'AGAIN', 'PAID_BACK' ) as $form ) {
+			self::assertStringContainsString( 'in_array( ReviewForms::' . $form . ', $cbuild_forms, true )', $box, $form );
 		}
-		// The mark's name has one home from the 1.11.0 release audit's A-8 (D-3548), which the template reads.
-		self::assertStringContainsString( 'in_array( \\CreativeBranding\\SkateboardBuilder\\Order\\ReviewForms::PAID_BACK, $cbuild_forms, true )', $box, 'paid_back' );
 		self::assertStringNotContainsString( "! \$cbuild_line['decided'] ) :", $box );
 	}
 }

@@ -32,6 +32,28 @@ final class ReviewForms {
 	public const string PAID_BACK = 'paid_back';
 
 	/**
+	 * The decision that approves the graphic for print: the form's name, the button's value, the notice's code and the
+	 * key of the button's words in the line's view (the 1.11.0 release audit's after-fixes N-1, D-3620).
+	 *
+	 * @since 1.11.0
+	 */
+	public const string APPROVE = 'approve';
+
+	/**
+	 * The decision that refuses the graphic with a reason, which refunds the deck where the order was paid; as above.
+	 *
+	 * @since 1.11.0
+	 */
+	public const string REFUSE = 'refuse';
+
+	/**
+	 * The decision that makes an approved graphic's print file again; as above.
+	 *
+	 * @since 1.11.0
+	 */
+	public const string AGAIN = 'again';
+
+	/**
 	 * The line's decisions, in the order the box shows them.
 	 *
 	 * @since 1.11.0
@@ -42,9 +64,9 @@ final class ReviewForms {
 	 * @return list<string>
 	 */
 	public static function of( bool $decided, bool $printable, bool $owed ): array {
-		$forms = $decided ? array() : array( 'approve', 'refuse' );
+		$forms = $decided ? array() : array( self::APPROVE, self::REFUSE );
 		if ( $printable ) {
-			$forms[] = 'again';
+			$forms[] = self::AGAIN;
 		}
 		if ( $owed ) {
 			$forms[] = self::PAID_BACK;

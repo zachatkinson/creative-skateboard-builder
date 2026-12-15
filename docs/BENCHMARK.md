@@ -907,14 +907,14 @@ The builder's script has 278 B left and the styles 234 B. The next milestone's c
 
 ### Lighthouse on the builder page
 
-CI's Lighthouse job (newest) in run 49460120618 on 0a80685a, mobile profile, five runs each, medians (`tools/lhci-summary.php`):
+CI's Lighthouse job (newest) in run 49460120618 on 0a80685a, mobile profile, five runs each, medians (`tools/lhci-summary.php`). The SEO scores are from the Lighthouse leg run alone, run 49529764857 on de456dc5 (4c589190, lane V's tree, with `tools/lhci-summary.php` printing the SEO category, which it left out before; the 1.11.0 audit's NF-4, D-3643); that run's LCP, TBT and CLS were within 41 ms, 1 ms and 0.000 of these:
 
-| Page | LCP | TBT | CLS | Held to |
-| --- | --- | --- | --- | --- |
-| The builder page, Kadence | 2,253 ms | 0 ms | 0.000 | LCP 2.5 s, TBT 200 ms, CLS 0.1 |
-| A kit that opens in 3D, Kadence | 2,248 ms | 0 ms | 0.000 | The same |
-| A build link's review, Kadence | 2,305 ms | 0 ms | 0.000 | The same; SEO not asserted (D-147) |
-| The builder page, Twenty Twenty-Five | 2,375 ms | 0 ms | 0.012 | LCP and TBT the same; CLS a warning (D-165) |
+| Page | LCP | TBT | CLS | SEO | Held to |
+| --- | --- | --- | --- | --- | --- |
+| The builder page, Kadence | 2,253 ms | 0 ms | 0.000 | 0.92 | LCP 2.5 s, TBT 200 ms, CLS 0.1, SEO 0.9 |
+| A kit that opens in 3D, Kadence | 2,248 ms | 0 ms | 0.000 | 0.92 | The same |
+| A build link's review, Kadence | 2,305 ms | 0 ms | 0.000 | 0.61 | The same; SEO not asserted, as the page says noindex (D-147) |
+| The builder page, Twenty Twenty-Five | 2,375 ms | 0 ms | 0.012 | 0.92 | LCP, TBT and SEO the same; CLS a warning (D-165) |
 
 ### With Redis
 
@@ -934,4 +934,5 @@ Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), on lane 3 at
 
 - **The cold rows are over the budget with Redis, as they have been since 0.9.0 (O21).** "Cold" empties the whole cache before each request. A Redis site meets that only after a flush, and each miss is then a round trip to Redis. Every warm row stays inside the 80 ms budget except the deck step with a graphic placed, which is 97.7 ms at this load against 82.8 ms without the cache. Redis saves queries on every row: 5 fewer cold and 3 or 4 fewer warm.
 - The first request after two idle hours took 1,694 ms and 48 queries, against 707 ms and 46 without the cache. A request with nothing kept took 1,581 ms and 55 queries, against 713 ms and 50.
-- **One cap does not hold under Redis.** The first graphic placement with nothing kept asked 27 queries, over the 25 it is held to. Without the cache it asks 25, and the 30 placements after it ask 1 each, as before. CI's object-cache leg does not run the benchmarks, so nothing holds this case. It is recorded here and is not a fix in 1.11.0, as the cold rows above are not.
+- **The first graphic placement with nothing kept asks two more queries under Redis, 27, and its cap now holds both measures** (D-3630). Without the cache it asks 25, and the 30 placements after it ask 1 each, as before. The two are WordPress's and WooCommerce's, not the plugin's: with a persistent cache, WP_Query fetches the graphic's post by its ID, apart from the query that found it, and WooCommerce works out its term counts from the terms' meta once the flush has emptied the transient that holds them. `StateRouteBenchmarkTest` allows those two under a persistent cache. `PlacementColdQueriesTest` runs in the integration suite, and so under Redis in CI's object-cache leg. It holds the plugin's own queries on that path to one count under both caches.
+- **`GraphicPlacementBenchmarkTest` under Redis** (lane 2 at 36fb1911 with lane V's changes, 15 December 2026; the 1.11.0 audit's NF-5, D-3644): the first placement with every cache empty, on the cart's kit, asks 27 queries at most over five runs, median 14.0 ms, against 30 and 6.3 ms without the cache; a drag's placements ask 1 each, p95 4.8 ms, against 3 and 3.9 ms. Its cold cap is now held to each measure and two, 32 without a persistent cache and 29 with one, so three reads added on that path fail it under Redis too, where the one cap of 32 let them through.

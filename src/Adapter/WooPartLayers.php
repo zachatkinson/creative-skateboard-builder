@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -54,7 +55,7 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 		// export's column and the import's own-image check) asks no query of its own (the 1.9.0 audit's ALL-A2-2).
 		$images = array_values( array_unique( array_filter( array_column( $owned, 'own' ), static fn( int $image ): bool => $image > 0 ) ) );
 		if ( array() !== $images ) {
-			_prime_post_caches( $images, false, true );
+			Primed::posts( $images, false, true );
 		}
 		return $owned;
 	}

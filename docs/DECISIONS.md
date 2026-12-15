@@ -147,6 +147,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3564 · The Build tab's link script writes the IDs' prefix once, held to Cards::IDS · 2026-12-14](#d-3564--the-build-tabs-link-script-writes-the-ids-prefix-once-held-to-cardsids--2026-12-14)
 - [D-3570 · No two blank lines in a row in src or templates, held by a unit test, not a sniff · 2026-12-14](#d-3570--no-two-blank-lines-in-a-row-in-src-or-templates-held-by-a-unit-test-not-a-sniff--2026-12-14)
 - [D-3571 · A posted text field is read through Support\Posted::text() alone · 2026-12-14](#d-3571--a-posted-text-field-is-read-through-supportpostedtext-alone--2026-12-14)
+- [D-3621 · A field of the address is read through Support\Queried alone · 2026-12-15](#d-3621--a-field-of-the-address-is-read-through-supportqueried-alone--2026-12-15)
+- [D-3627 · WordPress's underscored cache primers are called from Support\Primed alone, with a public fallback · 2026-12-15](#d-3627--wordpresss-underscored-cache-primers-are-called-from-supportprimed-alone-with-a-public-fallback--2026-12-15)
 
 ### Fit rules and pricing in the domain
 
@@ -313,6 +315,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08](#d-2390--a-refused-settings-documents-notice-names-every-card-and-field-it-holds--2026-12-08)
 - [D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08](#d-2396--the-settings-tabs-docblocks-count-its-five-cards--2026-12-08)
 - [D-3566 · The Build tab names its terms and products through one reader · 2026-12-14](#d-3566--the-build-tab-names-its-terms-and-products-through-one-reader--2026-12-14)
+- [D-3625 · Follow the shop's help is the short form of its note, by design · 2026-12-15](#d-3625--follow-the-shops-help-is-the-short-form-of-its-note-by-design--2026-12-15)
+- [D-3641 · The Build tab's names of terms and products are read by ChosenNames, a class of its own · 2026-12-15](#d-3641--the-build-tabs-names-of-terms-and-products-are-read-by-chosennames-a-class-of-its-own--2026-12-15)
 
 ### The state route and the public API
 
@@ -483,6 +487,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08](#d-2397--the-builders-template-declares-what-it-reads-and-the-findings-shape-names-short--2026-12-08)
 - [D-3542 · The camera steps' names are one list, and their types are read from it · 2026-12-14](#d-3542--the-camera-steps-names-are-one-list-and-their-types-are-read-from-it--2026-12-14)
 - [D-3547 · The page's hooks call ModuleOrder and StepTitle · 2026-12-14](#d-3547--the-pages-hooks-call-moduleorder-and-steptitle--2026-12-14)
+- [D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15](#d-3626--the-kit-pages-layout-and-its-block-template-are-classes-of-their-own-and-pagehooks-registers-named-methods--2026-12-15)
+- [D-3645 · No class of src registers a closure on a hook; Site Health, the graphics' sign-in and the start button register named methods · 2026-12-15](#d-3645--no-class-of-src-registers-a-closure-on-a-hook-site-health-the-graphics-sign-in-and-the-start-button-register-named-methods--2026-12-15)
 
 ### Accessibility
 
@@ -704,6 +710,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3557 · Mark as paid back's notice says the shopper is emailed where the refund email is on · 2026-12-14](#d-3557--mark-as-paid-backs-notice-says-the-shopper-is-emailed-where-the-refund-email-is-on--2026-12-14)
 - [D-3558 · The review box's reason to refuse and paid-back confirmation are named with their deck · 2026-12-14](#d-3558--the-review-boxs-reason-to-refuse-and-paid-back-confirmation-are-named-with-their-deck--2026-12-14)
 - [D-3559 · Mark as paid back says which refund marks the deck · 2026-12-14](#d-3559--mark-as-paid-back-says-which-refund-marks-the-deck--2026-12-14)
+- [D-3620 · The review's decisions are each named once, beside ReviewForms::PAID_BACK · 2026-12-15](#d-3620--the-reviews-decisions-are-each-named-once-beside-reviewformspaid_back--2026-12-15)
+- [D-3624 · The review box's fallback for the previous release's view asks with the line's soft band · 2026-12-15](#d-3624--the-review-boxs-fallback-for-the-previous-releases-view-asks-with-the-lines-soft-band--2026-12-15)
+- [D-3642 · The cart script's picks, assembly, replace and step names are held to the server's too · 2026-12-15](#d-3642--the-cart-scripts-picks-assembly-replace-and-step-names-are-held-to-the-servers-too--2026-12-15)
 
 ### Saved builds and privacy
 
@@ -811,6 +820,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3553 · A graphic the routes can't find says to upload it again · 2026-12-14](#d-3553--a-graphic-the-routes-cant-find-says-to-upload-it-again--2026-12-14)
 - [D-3565 · A sentence the admin, the CLI or Site Health says in two places is written once · 2026-12-14](#d-3565--a-sentence-the-admin-the-cli-or-site-health-says-in-two-places-is-written-once--2026-12-14)
 - [D-3569 · A plural of the admin takes its count through number_format_i18n() · 2026-12-14](#d-3569--a-plural-of-the-admin-takes-its-count-through-number_format_i18n--2026-12-14)
+- [D-3622 · One test holds every sentence of src and templates to one home · 2026-12-15](#d-3622--one-test-holds-every-sentence-of-src-and-templates-to-one-home--2026-12-15)
+- [D-3623 · A graphic too low to print says what Smaller and Fit to deck do, in the editor and the cart · 2026-12-15](#d-3623--a-graphic-too-low-to-print-says-what-smaller-and-fit-to-deck-do-in-the-editor-and-the-cart--2026-12-15)
+- [D-3628 · No script of assets/src joins words with a space it writes · 2026-12-15](#d-3628--no-script-of-assetssrc-joins-words-with-a-space-it-writes--2026-12-15)
+- [D-3646 · The word-joins test sees a template literal's space, and a space that joins no words says so · 2026-12-15](#d-3646--the-word-joins-test-sees-a-template-literals-space-and-a-space-that-joins-no-words-says-so--2026-12-15)
 
 ### Performance
 
@@ -1313,6 +1326,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3607 · The browser suite fails a run whose plugin log names a person · 2026-12-14](#d-3607--the-browser-suite-fails-a-run-whose-plugin-log-names-a-person--2026-12-14)
 - [D-3608 · The update check keeps a placed, saved and ordered graphic and 1.11.0's floor under the old release · 2026-12-14](#d-3608--the-update-check-keeps-a-placed-saved-and-ordered-graphic-and-1110s-floor-under-the-old-release--2026-12-14)
 - [D-3610 · The pre-commit self-test copies the gates' scanners beside gates.sh · 2026-12-14](#d-3610--the-pre-commit-self-test-copies-the-gates-scanners-beside-gatessh--2026-12-14)
+- [D-3629 · Five tests' reaches into private members go through a public path, and each kept says why none fits · 2026-12-15](#d-3629--five-tests-reaches-into-private-members-go-through-a-public-path-and-each-kept-says-why-none-fits--2026-12-15)
+- [D-3630 · The first placement's cold cap holds a persistent cache's two more queries, WordPress's and WooCommerce's · 2026-12-15](#d-3630--the-first-placements-cold-cap-holds-a-persistent-caches-two-more-queries-wordpresss-and-woocommerces--2026-12-15)
+- [D-3640 · Gates 50 and 51 see a log through RouteGuard, and 1.11.0's walk and Log rows name the plain form's line · 2026-12-15](#d-3640--gates-50-and-51-see-a-log-through-routeguard-and-1110s-walk-and-log-rows-name-the-plain-forms-line--2026-12-15)
+- [D-3643 · The Lighthouse summary prints each page's SEO score, 1.11.0's table records it, and gate 52 asks for it · 2026-12-15](#d-3643--the-lighthouse-summary-prints-each-pages-seo-score-1110s-table-records-it-and-gate-52-asks-for-it--2026-12-15)
+- [D-3644 · The first placement's cold cap in the placement benchmark holds its measure under Redis too · 2026-12-15](#d-3644--the-first-placements-cold-cap-in-the-placement-benchmark-holds-its-measure-under-redis-too--2026-12-15)
+- [D-3647 · The names' rule and the start button's printing, moved by NF-2 and NF-6, are mutated, and ChosenNames' reads are left out with Cards' · 2026-12-15](#d-3647--the-names-rule-and-the-start-buttons-printing-moved-by-nf-2-and-nf-6-are-mutated-and-chosennames-reads-are-left-out-with-cards--2026-12-15)
+- [D-3648 · The first placement's own queries are held one higher before WooCommerce 11.3, where the plugin asks the deck's post that WP_Query asks after · 2026-12-15](#d-3648--the-first-placements-own-queries-are-held-one-higher-before-woocommerce-113-where-the-plugin-asks-the-decks-post-that-wp_query-asks-after--2026-12-15)
 
 ### Releases and the repository
 
@@ -29784,5 +29804,217 @@ The comments now give these measures.
 **Decision.** The self-test copies every `tools/gate-*.php` beside `gates.sh`, so the worktree runs the gates and their scanners as this checkout has them.
 
 **Tests.** `tools/pre-commit-selftest.sh` itself: every case holds on this tree with gates 50 to 52, and it still exits 1 on a failed case (its last line). Red before: the FAILED line above. No break run: dropping the copy brings back the red only while a scanner is uncommitted.
+
+**Status:** Accepted.
+
+### D-3620 · The review's decisions are each named once, beside ReviewForms::PAID_BACK · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes review, N-1 (should-fix by D-1085): A-8 gave `paid_back` one home (D-3548), but its siblings `approve`, `refuse` and `again` were still written as literals in `ReviewForms`, `GraphicReviewActions` (the match and the notice's code), `GraphicReviewBox` (the notice's words), `GraphicReviewView` (the keys of the buttons' words) and `templates/admin/order-graphic.php` (the forms' IDs, the buttons' values). A renamed value would leave the handler matching a button the box no longer sends, with no test failing.
+
+**Decision.** `ReviewForms::APPROVE`, `REFUSE` and `AGAIN` sit beside `PAID_BACK`, and every one of those places reads them; the template takes a `use` line for `ReviewForms` in place of the class's full name. The values are unchanged, so a form printed by the previous release still posts what the handler reads. The view's keys for the two buttons' words are the decisions' own names, as the template reads them by decision. `refuse_by_hand` and `refuse_unpaid` are notice codes, not decisions, and stay where they are.
+
+**Tests.** `PaidBackNameTest::test_each_decisions_name_is_written_in_review_forms_alone`, one case a decision: the name, in quotes or after an ID's hyphen, is written only in `src/Order/ReviewForms.php`, across `src/` and `templates/` for `approve`, `refuse` and `paid_back`, and across `src/Order` and `templates/admin` for `again`, which also names a shopper's order again and the index's second run. Red before: approve, refuse and again failed at PaidBackNameTest.php:53, naming GraphicReviewActions, GraphicReviewBox, GraphicReviewView and the template. Break: `'again'` written back in the actions' match fails the again case at the same line. `ReviewFormsTest` still holds each state's list to the literal values, so the wire values cannot change unseen. A decision's name built from parts (`'ap' . 'prove'`) is not swept.
+
+**Status:** Accepted.
+
+### D-3621 · A field of the address is read through Support\Queried alone · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes N-2 (should-fix by D-1085): D-3571 gave the posted form's text field one reader, `Support\Posted::text()`, but the same reader of the address's query (set, a string, unslashed, cleaned, or empty) was still written inline: as text five times (`GraphicReviewActions`' nonce, `TicketPage`'s nonce, orders and more, `SaveBuildState`'s saved build), and the sweep found it as a key five more (`GraphicReviewBox`, `ScreenNotice`, `SettingsHooks`, `BuilderRequest`, `GraphicView`) and as a number four (`GraphicReviewActions`' order and line, `SpecTablesScreen`, `GraphicView`'s wait).
+
+**Decision.** `Support\Queried` is the one reader, a class of its own beside `Posted`, which every reader's layer may reach (D-3571): `text()`, `key()` and `number()`, each through one private read of the field as sent. Its `phpcs:ignore` of `NonceVerification.Recommended` says each caller checks the nonce where the read changes anything, or reads the nonce through it; each caller keeps a plain comment saying why its read needs none. `GraphicReviewActions`' order and line were read with `absint()` and no `wp_unslash()`, which a whole number does not need; through `number()` they are unslashed first, with the same answer.
+
+**Tests.** `QueriedTest::test_a_field_of_the_address_is_read_in_one_place`: only `Support/Queried.php` holds `isset( $_GET[…] ) && is_string(`. Red before: the nine files (QueriedTest.php:24). Break: `TicketPage`'s nonce read written back lists it at the same line. `QueriedReadTest` holds the three readers on text, a number, a negative number, a field not sent, a list and an empty field. The integration suites still request each screen. A read of `$_GET` written another way (`map_deep`, `isset` alone, `$_REQUEST`) is not swept: `RequestedBuild`'s list, `CompareView`'s list and `SignInReturn`'s address are not text fields.
+
+**Status:** Accepted.
+
+### D-3622 · One test holds every sentence of src and templates to one home · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes N-3 (should-fix by D-1085): the rule "a sentence is written once" lived in two tests with different patterns and scopes. `tests/Unit/Admin/SentencesOnceTest.php` (D-3565) read `src/Admin`, `src/Health`, `src/Cli` and `templates/admin` without `_e()`, `esc_html_e()` or `esc_attr_e()`, so a sentence echoed twice in an admin template passed; `tests/Unit/Words/OneHomeSentencesTest.php` (D-3544) read everything but refused a repeat only where one home was in the shopper's pages, the cart, the order, the routes or the words, and took sentences of three words or more. `src/Service`, `src/Adapter`, `src/Support` and `templates/emails` were in neither. D-3565 said one test would cover everything once both landed, and none was written.
+
+**Decision.** `OneHomeSentencesTest` alone holds the rule: every translated string ending in a full stop, as written (the singular for a plural), by any of `__`, `_e`, `_x`, `_n`, `esc_html__`, `esc_html_e`, `esc_attr__`, `esc_attr_e`, `esc_html_x` and `esc_attr_x`, in every PHP file of `src/` and `templates/`, emails included, is written once, in one file or across two. No word count: the admin's test had none, and a scan without one finds no repeat today, so the stricter rule costs nothing. `SentencesOnceTest` is removed. A label of a word or two with no full stop may still repeat.
+
+**Tests.** The scan finds no repeat on the tree, so the red run is a plant: `templates/admin/check.php`'s "Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is." echoed a second time with `esc_html_e()` fails `OneHomeSentencesTest::test_each_sentence_is_written_once` at OneHomeSentencesTest.php:47, naming the file twice, while the two old tests both pass on it. It covers a sentence written as one literal; it does not cover one built with `sprintf()` from parts, or a sentence in the TypeScript, which the server's words reach.
+
+**Status:** Accepted.
+
+### D-3623 · A graphic too low to print says what Smaller and Fit to deck do, in the editor and the cart · 2026-12-15
+
+**Context.** The 1.11.0 release audit's A-12 was part-fixed (the after-fixes review's N-4, minor): D-3552 changed the Low band's sentence without Fit to deck to "Smaller makes it sharper." (`ArtWords.php:50`), but the Low band with Fit to deck (`:58`), the more common path, still said "Make it smaller with Smaller or Fit to deck.", the construction D-3552's own comment said it removed. The cart's refusal of the same graphic (`ProofWords::refused( OrderRefusal::TooSoft )`) said "Make it smaller on the deck step, with Smaller or Fit to deck."
+
+**Decision.** Both say what the buttons do, as the soft band's sentence does: "It is too low in resolution to print: %s DPI at print size. Smaller or Fit to deck makes it sharper." and "Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper." The fr_CA translations follow in their own commit ("Plus petit ou Ajuster à la planche la rend plus nette."). `french.spec.ts` held the fr-ca editor to D-3552's earlier French ("Réduisez-la avec Plus petit."), which the landed `.po` no longer says; it now reads "Plus petit la rend plus nette.".
+
+**Tests.** `ArtWordsTest::test_each_band_says_what_it_means_then_its_resolution_and_names_the_editors_controls` failed at ArtWordsTest.php:30 and `ProofWordsTest::test_each_refusal_says_what_to_do` at ProofWordsTest.php:84 before the change; `PlacementResolutionTest` and `GraphicCheckoutTest` hold the same sentences through the routes and the cart. Break: the old Low sentence put back fails ArtWordsTest.php:30 again. The French is held by `french.spec.ts` for the band without Fit to deck only.
+
+**Status:** Accepted.
+
+### D-3624 · The review box's fallback for the previous release's view asks with the line's soft band · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes N-5 (minor): `templates/admin/order-graphic.php` prints the view's `prints`, and where a line has none, as the previous release's view gives none (D-1611, D-3410), it worded the sentence itself through `PrintsAtWords::of()` without `$soft`, a second path that would word a soft graphic as a sharp one. The review offered to remove the path or pass the band.
+
+**Decision.** The path stays, since D-1611 holds that a request begun on 1.10.0 can include this release's template with 1.10.0's lines, which carry no `prints`, and printing nothing there would warn of an undefined key. It now passes `(bool) ( $cbuild_line['soft'] ?? false )`: a line of this release's view carries `soft` (and `prints`, so the path is not taken), and 1.10.0's carries neither, rightly, as 1.10.0 ordered no graphic in the soft band (#323 came in 1.11.0).
+
+**Tests.** `PrintsAtWordsTest::test_every_call_says_whether_the_line_prints_soft`: each `PrintsAtWords::of()` call in `src/` and `templates/` passes the line's band, and there are two, the view's and the template's. Red before: the template's call without it failed at PrintsAtWordsTest.php:49. Break: the argument removed again fails at the same line. It reads the call's arguments for the word `soft`; it does not draw the template with a 1.10.0 line, which `GraphicReviewTest` covers only for this release's view.
+
+**Status:** Accepted.
+
+### D-3625 · Follow the shop's help is the short form of its note, by design · 2026-12-15
+
+**Context.** The 1.11.0 release audit's A-14 (minor; VERIFIED.md kept it minor with this reason, and the after-fixes review found no decision recording it): `Admin\BuildTab\FollowShop` says nearly the same thing twice, in the box's help in the admin kit (`field()`) and in its note on the page with no script (`box()`). The help reads "Every feature in this card and the 3D view card follows the shop's defaults, set under WooCommerce > Settings > Builder."; the note adds "whatever its own list says" and "in Kit features".
+
+**Decision.** Both stay. The admin kit's help is held to 140 characters (its translator comment, as every field's help), and the note is 175, so one string cannot serve both; the help is the short form of the note, as `AssemblyFields` does for the lead time (a note and its 140-character help). Joining them would either cut the note's two clauses from the page with no script, where no list is hidden and the clause says why a list is ignored, or break the help's cap. D-3565's one-home rule is for the same sentence written twice, and these are two sentences, so `OneHomeSentencesTest` (D-3622) does not and should not join them.
+
+**Tests.** None new: no code changes. `OneHomeSentencesTest` would catch either sentence written a second time.
+
+**Status:** Accepted.
+
+### D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes AP-1 (should-fix): `Front\PageHooks` was still 360 lines, and `kitLayout()` took WooCommerce's sale flash, gallery, price, title and form off a kit's page and registered two closures (the body class and the price filter) inside the hook. `template()` and `hierarchy()` held the kit template's registration, its markup and its place in the hierarchy. CLAUDE.md: hooks call services and hold no logic. D-3547 had moved the module order and the title out (D-15).
+
+**Decision.** `Front\KitPageLayout`, made with the kit's ID, lays the page out (`apply()`, given the hook's `kitWide` to draw the builder full width) and owns the body class and the price filter as named methods, `bodyClass()` and `price()`. `Front\KitTemplate` registers the template with its markup and puts its slug first in a block theme (`register()`, `first()`). `PageHooks` keeps every public member the previous release's container and requests reach (its constructor, `withAddress()`, `TEMPLATE`, `BLOCK` and each callback), decides only whether the page is a kit's own with its builder on it, and calls them; `title()` hands `StepTitle` first-class callables, not arrow functions. It is 302 lines. The block's render and the redirect stay, each a call to `BuilderPage` or `KitRedirect`.
+
+**Tests.** `PageHooksAskTest`: six more rules, each held to its new home (`remove_action(`, the `body_class` and `woocommerce_get_price_html` filters, `wp_add_inline_style(` in `KitPageLayout`; `register_block_template(` and `templates/block/kit.php` in `KitTemplate`), and `test_the_hooks_register_named_methods_and_no_closure`. Red before: all seven failed, at PageHooksAskTest.php:48 and :53. Break: one arrow function put back in `title()` fails at :53. `BuilderKitPageTest`, `BuilderAddressTest`, `StoreFirstTest` and `BuilderFailureTest` hold the page's behaviour, green on lane 1; `OwnTitleTest` reads the template's title from `KitTemplate.php`. Other hook classes' closures (`SiteHealth`, `StartButton`, `SavedBuildHooks` and more) are not swept; most are lazy factories handed to services, not callbacks.
+
+**Status:** Accepted.
+
+### D-3627 · WordPress's underscored cache primers are called from Support\Primed alone, with a public fallback · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes AP-2 (should-fix): `_prime_post_caches()` and `_prime_term_caches()` were called in 24 places across 18 classes (the adapters, the Build tab, its cards and the Catalogue check's owners), an established practice, with no decision naming the risk of a function whose name marks it private. Checked in the source wp-env installed, WordPress 7.2: `_prime_post_caches()` is at wp-includes/post.php:8736 and `_prime_term_caches()` at wp-includes/taxonomy.php:4291, and the docblock of each says "@since 6.1.0 This function is no longer marked as "private"" (post.php:8724, taxonomy.php:4283). So the risk is the name, not the contract: WordPress keeps both as API since 6.1.0, below our floor of 7.0. `_prime_term_caches()` lazy-loads the terms' meta (`wp_lazyload_term_meta()`, from 6.3.0), so the meta is read in one query at the first read.
+
+**Decision.** `Support\Primed` is the one home, in `Support` so the adapters and the admin may both reach it: `Primed::posts( $ids, $terms, $meta )` and `Primed::terms( $ids )`. Each calls WordPress's primer where it exists, and where it is gone fills the same caches through the public functions: `get_post()` for each ID and `update_post_caches()` (post.php:8240) with the terms and meta asked; `get_term()` for each ID and `update_termmeta_cache()` (taxonomy.php:1561). The fallback costs a query a post or term, which is slower but correct, and is taken on no WordPress the plugin supports. Every call site asks `Primed`, with the same arguments, so the integration tests' query counts are unchanged. Its constructor takes the two functions' names, so a test can name one that is missing.
+
+**Tests.** `PrimedTest::test_the_underscored_primers_are_named_in_primed_alone`: only `Support/Primed.php` names either function. Red before: the 18 files (PrimedTest.php:23). `PrimedCachesTest` (integration), for WordPress's primers and the fallback: each post, its meta and its terms cached; each term cached, and both terms' meta read in one query at most. Break: the fallback asked without the meta fails "its meta" at PrimedCachesTest.php:54. The query caps' tests (`ShopDefaultsQueriesTest`, the Build tab's, the Catalogue check's and the photo readers') pass unchanged on lane 1. A primer reached another way (`call_user_func`, a string built in parts) is not swept.
+
+**Status:** Accepted.
+
+### D-3628 · No script of assets/src joins words with a space it writes · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes I-1 (minor): `graphic-words-joined.test.ts` (D-3545) held only the graphic editor's modules against `.join( ' ' )`, and `JoinedSentencesTest` reads the PHP alone, so nothing stopped the rest of the builder's or the admin's TypeScript joining translated words with a space, which leaves a translation no way to order them as its language does.
+
+**Decision.** The test, renamed `tests/js/words-joined.test.ts`, walks every `.ts` and `.tsx` module of `assets/src` and refuses `.join( ' ' )` (any quote) and a one-space string put on either side of `+`. It found one: `chips.ts`'s `marked()` joined each chip's mark with a space into the key a row of chips was last laid out for. That key is no words, but it is a join the rule cannot tell from one, so it joins with `|`, which reads as a separator and changes nothing the key is compared with. A template literal that puts two values either side of a space (`build-searches.ts`' `aria-labelledby` IDs, the 3D view's cache keys) is not refused: those are IDs and keys, and the server writes every sentence the scripts say.
+
+**Tests.** Red on the tree: `words-joined.test.ts` "never join words with a space they write" failed at words-joined.test.ts:39 naming `assets/src/builder/chips.ts`. Break: the space put back in `marked()` fails at the same line. It covers a space joined by `.join()` or `+`; it does not cover a template literal, or a join through a variable that holds the space.
+
+**Status:** Accepted.
+
+### D-3629 · Five tests' reaches into private members go through a public path, and each kept says why none fits · 2026-12-15
+
+**Context.** The 1.11.0 release audit's T-1 was part-fixed: gate 48 (D-3588) refuses a new reflective reach into what the plugin keeps to itself, but the 57 reaches it found were all allow-listed in `tools/reflection-allowed.txt`, none moved. The after-fixes review asked each moved to a public path where one exists, naming `RuleSet::rules` for two domain tests that could assert through the engine's answers, and each kept with a reason saying why none fits. No private code is made public for a test.
+
+**Decision.** Five move, 57 entries become 52:
+
+- `RiserClearanceTest` asks which standard rule reads both slots of a pair through `RuleSet::standard()->reading()`, with every rule but one switched off in the kit's rule settings, where it read the set's private list.
+- `BuildTabNoticesTest` calls `Refusals::refused()` and `Refusals::refusedField()` directly: both are public, and it asked them by reflection.
+- `BuildTabLabelsTest` reads a field's name as the start of `Refusals::problem()`'s sentence for a field left empty (the name, then ": fill this in."), where it asked the private `named()`.
+- `StuckMigrationsTest` and `OneCartReadTest` read the constants they compare from the source, as the rest of each case already reads the file: the route's one copy in `SiteHealth`, and the two graphics readers' `MOST`, which are rules about the code as written.
+
+`ReadyBuildsTest` keeps `RuleSet::rules`: it needs the standard rules with one more, and a `RuleSet::with()` only the test calls would be dead code (D-1196). The 52 kept each say "no public path" and why: the container's collaborators are shared only by identity, which no answer shows; the private constants are limits the words must agree with; the photo and raster steps need an image or a library the suite cannot make; and a few public paths end the process (`toBuilder()` exits) or need a site the unit suite does not have.
+
+**Tests.** Red: with the list unchanged, gate 48 failed naming the five entries no test reaches any more. Break: R4 made to read the wheels as well fails `RiserClearanceTest::test_one_standard_rule_alone_reads_each_pair_clearance_works_out_once` (the wheels with the risers) at RiserClearanceTest.php:132, as the reflective read did. The moved tests pass on the tree; `php tools/gate-reflection.php tests tools/reflection-allowed.txt` exits 0 with 52 reaches.
+
+**Status:** Accepted.
+
+### D-3630 · The first placement's cold cap holds a persistent cache's two more queries, WordPress's and WooCommerce's · 2026-12-15
+
+**Context.** Lane T's Redis run for 1.11.0 (D-3606): the first graphic placement with nothing kept, on the kit of 2,000 parts, asked 27 queries under Redis 8.10 and Redis Object Cache 3.0.1, against its cap of 25 (PERF-4, D-3055). Without the cache it asks 25. No CI leg runs the benchmarks under Redis, so nothing held that case. The two query lists, logged side by side on lane 1, differ in three places, and none of them is the plugin's own read:
+
+- **WordPress splits the graphic's query.** `GraphicPosts::found()` asks for the graphic by its name, a singular query with no LIMIT. Without a persistent cache WP_Query asks for the whole row in one query. With one, it asks for the ID and then the post by that ID (wp-includes/class-wp-query.php:3401 to 3407, WordPress 7.2), so the post is kept by its ID and a later request finds it even after `last_changed` has emptied the query's cache. That is one more query, paid only when the cache is cold.
+- **WooCommerce's term counts.** Priming a product's terms runs `wc_change_term_counts()`, which reads the `wc_term_counts` transient (woocommerce/includes/wc-term-functions.php:659). Without a persistent cache the transient is a row of the options table, which `wp_cache_flush()` leaves alone: one query. With one, the transient lives only in the cache, so the flush empties it and WooCommerce reads each term's count from its meta (line 666): one query on a kit of seven parts, and two on the kit of 2,000, whose terms are read in two batches. That is one more query, and once the transient is kept again it is none, where the options table still takes one.
+
+Turning off WordPress's split for the graphic's query would save one query on a cold cache and lose the post kept by ID that a warm one uses. WooCommerce's term counts are its own. The plugin can't skip either without reaching into code that isn't its own.
+
+**Decision.** The cold cap holds both measures, each with its reason. `StateRouteBenchmarkTest`'s `PLACING` keeps `cold` at 25 and adds `persistent`, 2, which the first placement may ask beyond 25 when `wp_using_ext_object_cache()` is true. The new `PlacementColdQueriesTest` runs in the integration suite, and so also in its `:object-cache` leg under Redis. It holds the first placement with every cache empty, on the cart's kit of seven parts, to 25 queries without a persistent cache and 27 with one. It also counts what the placement asks beside the posts a WP_Query fetches by their IDs and WooCommerce's term counts, read from the trace that asked each query, and holds that to one count under both, 23. So a read of the plugin's own added to the cold path fails it on whichever cache the site has, and the two queries a persistent cache adds can't hide one. docs/BENCHMARK.md's v1.11.0 section records the reason and that the case is now held.
+
+**Tests.** Before: under Redis, `StateRouteBenchmarkTest::test_a_placement_on_a_kit_of_2000_parts_reads_the_one_deck` failed ("A placement's queries, with nothing kept.", 27 against 25), as lane T measured. After, on lane 1: the benchmark passes under Redis at 27. `PlacementColdQueriesTest` passes without the cache (25 queries, 23 of its own) and under Redis (26, 23). Break 1: with `PERSISTENT` set to 0, under Redis it fails on the cap's assertion, PlacementColdQueriesTest.php:64 ("26 is equal to 25 or is less than 25"). Break 2: a `get_option()` planted in `ArtPlacing::place()` fails it under both, without the cache at :64 (26 against 25) and under Redis at :65 (24 against 23).
+
+**Status:** Accepted.
+
+### D-3640 · Gates 50 and 51 see a log through RouteGuard, and 1.11.0's walk and Log rows name the plain form's line · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-1, a should-fix: `docs/SECURITY.md`'s A09 walk of v1.11.0 said one log line was added, and the diff since v1.10.0 adds two, `Service\BilledGraphics`' warning and the graphic form's failure, which `Front\GraphicFormAnswer` logs through `RouteGuard::failed( …, 'graphic_form_', … )` (D-3556). No Log row of `docs/PRIVACY.md` described that line. Both gates passed: gate 50 read only "adds no logger call" and only an added `->log(` or `->hourly(`, and gate 51 asked for the class holding `->hourly(`, which is RouteGuard, already named for the graphics route and the state route. The same gap was moved, not closed, by D-3600 and D-3601.
+
+**Decision.** The walk says two log lines, with the plain form's, its mark, its test and the class that writes it. The graphics' Log row names the plain form's line (`graphic_form_<hash of the class>`, at error, class and code, never the message) and the graphics route's mark, and says which classes RouteGuard writes for, `Rest\GraphicGuard` and `Front\GraphicFormAnswer`; the state route's row names its mark `route_<hash of the class>` and `Rest\StateRoute`. A line logs, for both gates, where it calls `->log(`, `->hourly(`, `RouteGuard::failed(` or `RouteGuard::around(`. Gate 50 now reads, from 1.11.0 on, "`<n>` log lines are added" (a word or a figure, "No log line is added" included) in a walk line, with or without "the diff since", and holds it to the diff's added lines that log, a line removed and added again with the same text counted as moved, not added; its base is the release the line names, else the walk line just above it. Earlier walks are left as written: 1.10.0's "three" and 1.8.0's "one" count lines moved and changed in ways a diff can't tell from added. Gate 51 holds each file that calls `RouteGuard::failed(` or `::around(` with its mark written out to a Log row naming its class or a word starting with its mark.
+
+**Tests.** `tools/gates-selftest.sh`: a repository tagged v1.10.0 and a commit adding a `RouteGuard::failed(` line and a `->log(` line and moving 1.10.0's log line to another file; a 1.11.0 walk that says one, or none, is refused with the count and both files, "adds no logger call" is refused naming the RouteGuard file, the moved line and 1.10.0's line are not held, and "two" passes. A file logging through RouteGuard with no row naming it or its mark is refused though a row names RouteGuard, and `RouteGuard::around(`'s caller whose mark a row names is not. Red before, on the self-test: "gate 50 did not count the log lines the diff adds (SECURITY.md:2: v1.11.0 says one log line is added, and the diff since v1.10.0 adds 2: src/Front/Form.php, src/Service/Billed.php)" with the two other claims, and "gate 51 did not refuse a class that logs through RouteGuard with no row naming it or its mark, alone". Red on the tree, after the gates and before the docs: "docs/SECURITY.md:287: v1.11.0 says one log line is added, and the diff since v1.10.0 adds 2: src/Front/GraphicFormAnswer.php, src/Service/BilledGraphics.php", and gate 51 named `GraphicFormAnswer`, `GraphicGuard` and `StateRoute`. Break 1: `CBUILD_WALK_LOGS` back to `->log(` and `->hourly(` alone, and the self-test failed on the three gate 50 cases. Break 2: gate 51's RouteGuard problem not reported, and the self-test failed on its case. The gates read a logger call by its name, so a log through another helper that takes the logger is not counted; RouteGuard is the only one in `src/` that logs for its caller.
+
+**Status:** Accepted.
+
+### D-3641 · The Build tab's names of terms and products are read by ChosenNames, a class of its own · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-2, a should-fix by D-1085: `Admin\BuildTab\Cards` named the tab's controls and IDs, its kinds and slot labels and its row readers, and also read the names of terms and products from WordPress and WooCommerce (`Primed::terms()`, `get_term()`, `Primed::posts()`, `wc_get_product()`). Its sentence needed "and" three times, and a cache change and a field's ID met in one file.
+
+**Decision.** `Admin\BuildTab\ChosenNames` holds `terms()`, `products()` and the one rule over the IDs they share (D-3566), and the tab's classes that show a name ask it: `Slots` (five calls), `Presets`, `Refusals` and `Save`. `Cards` keeps `terms()` and `products()` as `@api` delegates to it, because 1.10.0's `Slots`, `Presets`, `Refusals` and `Save` call them across an update (D-208, D-1610; `PreviousReachesTest` reads that from `reaches.json`); they go when no release a shop updates from reaches them. `NamedTerms` and `NamedProducts` say whose names they read ahead. The queries are unchanged: `BuildTabQueriesTest` still holds the tab's counts.
+
+**Tests.** `CardsNamesTest`: the rule over the IDs is written once, in `ChosenNames`; `Cards.php` holds no `get_term(`, `wc_get_product(`, `Primed::`, `WP_Term`, `WC_Product` or `wp_strip_all_tags(`; and no class of `src/` that means the Build tab's `Cards` (in its folder, or by a `use` line, aliased or not) calls its `terms()` or `products()`, while `Cards`' two delegates call `ChosenNames`. Red before: `test_cards_reads_nothing_from_wordpress_or_woocommerce` at CardsNamesTest.php:38 (the code "does not contain "get_term(""), and `test_the_tabs_classes_ask_the_reader_and_not_cards` at :54 listing `Presets.php`, `Refusals.php`, `Save.php` and `Slots.php`. Break: one of `Slots`' calls put back on `Cards::terms()`, and the test failed at :54 naming `Slots.php`. The integration suite's Build tab tests, `BuildTabQueriesTest` among them, pass on lane 2. It does not judge whether `Cards`' remaining helpers are one job; the auditor's sentence test does.
+
+**Status:** Accepted.
+
+### D-3642 · The cart script's picks, assembly, replace and step names are held to the server's too · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-3, a minor: D-3543 tied `cart.ts`'s `SAID` to the server's names, and four more names the script writes are the server's too, tied only by the browser runs: `cbuild[picks][<key>]`, `cbuild[assembly]` and `cbuild[replace]` in `cart.ts`'s add, read by `Service\BuildCheck`, `Cart\PostedBuild` and `Cart\GraphicCartAnswer` and written by `Front\BuilderView\ReviewView`, each as its own literal; and `cbuild[step]` in `nav.ts` and `card-actions.ts`, which `Front\BuildLink` reads and writes.
+
+**Decision.** The add's three names are constants of a new class, `Service\BuildRequestKeys` (`PICKS`, `ASSEMBLY`, `REPLACE`), and the review's form writes them and `BuildCheck`, `PostedBuild` and `GraphicCartAnswer` read them through it. A new class, not constants on `BuildCheck` or `BuildLink`: both shipped in 1.10.0, and a release adds no constant to a class the previous release shipped (D-1351, `PreviousMembersTest`, `PreviousReachesTest`). The step stays `BuildLink`'s `$query['step']`, which the public API's snapshot reads as a link parameter (`link_params`), so `api:check` already refuses a change on the PHP side. `ConfirmationNamesTest` reads each name from the script's source and holds it to its PHP home: `PICK`'s field and the two names `body()` compares under `CartHooks::REQUEST`, and the step each of the two modules sends, to the name `BuildLink` writes and the snapshot lists.
+
+**Tests.** `ConfirmationNamesTest::test_the_adds_picks_assembly_and_replace_are_the_servers_names` and `::test_the_step_the_shelf_and_the_cards_ask_for_is_the_links_name`. Red before: the add's test failed at ConfirmationNamesTest.php:44, `Error: Class "CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys" not found` (the names had no PHP home to hold them to). Break: `nav.ts` sent `cbuild[steps]`, and the step's test failed at :57, "'step'" expected and "'steps'" found. The integration suite passes on lane 2. It reads the names where the script writes them today, in those shapes; a name built another way in the script is the browser runs' to catch.
+
+**Status:** Accepted.
+
+### D-3643 · The Lighthouse summary prints each page's SEO score, 1.11.0's table records it, and gate 52 asks for it · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-4, a minor: docs/BENCHMARK.md's 1.11.0 Lighthouse table gave LCP, TBT and CLS and no SEO score, though `lighthouserc.cjs` asserts the SEO category and AUDIT.md's dimension 7 asks for it as evidence. The number was not in CI's run either: `tools/lhci-summary.php`, which writes the job's summary, printed the three metrics alone, Lighthouse CI prints values only for an assertion that fails, and the reports are uploaded only from a job that failed. So run 49460120618's SEO scores cannot be read back.
+
+**Decision.** `tools/lhci-summary.php` prints an SEO column, each page's median category score, marked "(under)" below the floor `lighthouserc.cjs` asserts, and the floor in its gates line. The Lighthouse leg was run alone on lane V's tree (run 49529764857, `gh workflow run ci.yml -f job=integration -f part=Lighthouse`, from a branch holding this summary and nothing else, deleted after): 0.92 on the builder page on both themes and the 3D kit, and 0.61 on the build link's review, which says noindex and is not asserted (D-147). 1.11.0's table carries them, with the run they came from; its other medians stay run 49460120618's, which the new run's meet within 41 ms, 1 ms and 0.000. Gate 52 asks, from 1.11.0, that a release's Lighthouse section has a table whose header names SEO.
+
+**Tests.** `tools/site-tools-selftest.sh`: a report with an SEO score of 0.92 is printed beside its metrics, one of 0.61 is marked "(under)", and the gates line says "SEO 0.9 or more", read from the config. `tools/gates-selftest.sh`: a 1.11.0 Lighthouse table without an SEO column is refused, and one with it passes. Red before: "FAILED: the Lighthouse summary marks a median against the config's own gate (ALL-N-12)", "FAILED: and says each page's SEO score, marked under its floor (NF-4, D-3643)" and "FAILED: with the real config it says today's gates"; "Gates self-test: gate 52 did not refuse a Lighthouse table without its SEO score"; and on the tree, "docs/BENCHMARK.md: v1.11.0's Lighthouse table has no SEO column". Break: the SEO column's header written as "Score", and gate 52 refused 1.11.0's table again.
+
+**Status:** Accepted.
+
+### D-3644 · The first placement's cold cap in the placement benchmark holds its measure under Redis too · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-5, a minor: `GraphicPlacementBenchmarkTest` held the first placement with every cache empty to 32 queries, its measure of 30 without a persistent cache and two, and no CI leg runs the benchmarks under Redis. D-3630 had found the state route's same path asks two more under Redis, so a cap at 32 meeting 30 and Redis's two would have been at its edge, and it was never measured.
+
+**Decision.** Measured on lane 2 under Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), on the cart's kit this benchmark uses: the first placement asks 27 queries, three fewer than without the cache, and a drag's placements 1 each, where they ask 3. So this path is not at its edge under Redis; the state route's kit of 2,000 parts differs from it. The test now holds the cold placement to each cache's own measure and two, as D-3630 holds the state route's: `COLD_QUERIES` is 32 without a persistent cache and 29 with one, chosen by `wp_using_ext_object_cache()`, and the line it prints names the cache. One cap of 32 would let three reads added on this path through under Redis. docs/BENCHMARK.md's v1.11.0 Redis section records both runs. The benchmarks still run under Redis only by hand; a leg for them is CI's to add, and the integration suite's object-cache leg already runs `PlacementColdQueriesTest`.
+
+**Tests.** `GraphicPlacementBenchmarkTest::test_the_first_placement_with_every_cache_empty_is_held_to_its_own_cap`, on lane 2: without the cache 30 queries (cap 32) and with Redis 27 (cap 29), both green. Before: the old cap of 32 held 27 under Redis with five to spare. Break: three queries planted in `ArtPlacing::place()`, and under Redis the test failed at GraphicPlacementBenchmarkTest.php:100, "Failed asserting that 30 is equal to 29 or is less than 29", which the old cap passed.
+
+**Status:** Accepted.
+
+### D-3645 · No class of src registers a closure on a hook; Site Health, the graphics' sign-in and the start button register named methods · 2026-12-15
+
+**Context.** The 1.11.0 audit's NF-6, a minor: `Health\SiteHealth::register()` added five closures as hook callbacks, three of them deciding in the hook, `$on() ? … : $tests`, whether the graphics' tests run. D-3626 took PageHooks' closures out and held PageHooks alone to it. Widened to every file of `src/`, the same rule found five more: `Hooks\GraphicHooks` registered two for the sign-in (`wp_login`, `woocommerce_guest_session_to_user_id`), and `Front\StartButton::print()` three for the button, its rules and the variation script, each holding what the page prints in its `use`.
+
+**Decision.** A hook's callback is a named method of the class that owns its job. `SiteHealth` registers `spaceTests()`, `spaceInfo()`, `graphicsTests()`, `nameKeyTests()` and `adoptNameKey()`, each building its note or test when Site Health runs, as before, and the three tests asking `WhileGraphicsUsed::holds()`. `GraphicHooks` registers `signedIn()` and `carried()`. The start button's printing is a class of its own, `Front\StartPrint`, made with the page's address, words and variations, whose `button()`, `styles()` and `follow()` `StartButton` registers; its handle moves with it. The new methods are instance methods, not static ones or constants, so the previous release's classes gain nothing they could reach (D-1351). A filter added and taken off around one call by the variable that holds it (`EditorSave`, `GraphicEditors`, `Products`, `Updater`) is that call's setting, not a hook the class registers, and stays; so does code written into a string for another file (`NetworkFile`'s must-use plugin).
+
+**Tests.** `PageHooksAskTest::test_no_class_of_src_registers_a_closure_on_a_hook` reads every PHP file of `src/` with its strings emptied: no `add_action(` or `add_filter(` whose arguments hold `function (` or `fn (`, nor one given a variable the file sets to a closure unless the file takes that filter off again by the same variable. Red before, at PageHooksAskTest.php:84: ten closures, three in StartButton.php, five in SiteHealth.php and two in GraphicHooks.php. Break: `graphicsTests` registered through `fn( mixed $tests ): mixed => $this->graphicsTests( $tests )`, and the test failed at :84 naming SiteHealth.php. The integration suite, with the Site Health, sign-in and start button tests in it, passes on lane 2. It reads `add_action` and `add_filter` alone; a closure given to another registrar, such as a REST route's permission callback, is not a hook and is not read.
+
+**Status:** Accepted.
+
+### D-3646 · The word-joins test sees a template literal's space, and a space that joins no words says so · 2026-12-15
+
+**Context.** The 1.11.0 after-fixes audit's I-2, under Internationalisation: `tests/js/words-joined.test.ts` (D-3628) refused `.join( ' ' )` and a space put beside a string by `+`, and could not see a template literal that puts a space between two of its placeholders, `${ a } ${ b }`, which joins words as surely and leaves a translation no way to order them.
+
+**Decision.** The test's pattern also refuses a space between two placeholders of a template literal. Run over `assets/src`, it found four, none of them words: `aria-labelledby`'s list of two IDs in `admin/build-searches.ts`, a selector in `admin/part-link.ts`, and two cache keys in `builder/three/frames.ts` and `builder/three/parts.ts`. Each keeps its space and says what it joins in a `// Not words:` comment on the line above, which the test reads past; a sentence can't be let through without a comment a reviewer reads. A variable that holds the space stays out of reach, as D-3628 said; no module of `assets/src` has one.
+
+**Tests.** `words-joined.test.ts`: "see a space a template literal puts between its placeholders" holds the pattern to a planted `` `${ first } ${ second }` `` and the comment's reach to its next line, and "never join words with a space they write" scans every module. Red before: the planted one, "expected false to be true" at words-joined.test.ts:40; then, with the pattern widened and no comment yet, the scan named the four modules. Break: the comment taken off `frames.ts`' key, and the scan failed naming `assets/src/builder/three/frames.ts`.
+
+**Status:** Accepted.
+
+### D-3647 · The names' rule and the start button's printing, moved by NF-2 and NF-6, are mutated, and ChosenNames' reads are left out with Cards' · 2026-12-15
+
+**Context.** Lane V's handback ran `composer infection:diff` against `origin/m21-ux` and failed at 49 % MSI: 41 mutants on lines no unit test ran. They were the lines NF-2 (D-3641) moved from `Cards` into `ChosenNames` and NF-6 (D-3645) moved from `StartButton`'s closures into `StartPrint`. Both old homes are on `infection.json5`'s exclude list (D-1061, D-2140), so the lines were never mutated before they moved; on new files the diff run mutates them whole, `--with-uncovered`.
+
+**Decision.** As D-2141 has it, a rule of its own goes in a class that takes plain values. `ChosenNames`' rule, which IDs count, when they are read together and what one that is gone shows, moves to `Admin\BuildTab\IdNames::of()`, which takes the reading as callables; `ChosenNames` keeps the two reads (`get_term()` with `Primed::terms()`, `wc_get_product()` with `Primed::posts()`) and joins `Cards` on the exclude list, with BuildTabQueriesTest proving them in WordPress. `StartPrint` is unit-tested whole, with two shims added to `tests/Support/wp-shims.php`: `wp_print_inline_script_tag()` and `esc_url_raw()`. No floor moves.
+
+**Tests.** `IdNamesTest` (IDs that count, reading together only for two or more, `#<id>` for one gone, nothing for a value that is not a list) and `StartPrintTest` (the button with and without variations' addresses, each address made safe by `esc_url_raw()`, the rules under a handle with no file, and the script after WooCommerce's variation script). `CardsNamesTest::test_the_ids_are_filtered_once` now reads the rule in `IdNames` and both reads going through it. Red before: the handback's `composer infection:diff`, "The minimum required MSI percentage should be 98%, but actual is 49.38%", 41 uncovered in `ChosenNames.php` and `StartPrint.php`; with the tests and the move, one escaped, `StartPrint.php:57` UnwrapArrayMap, killed by giving a variation an address `esc_url_raw()` changes. Green: 72 of 72 killed, 100 %.
+
+**Status:** Accepted.
+
+### D-3648 · The first placement's own queries are held one higher before WooCommerce 11.3, where the plugin asks the deck's post that WP_Query asks after · 2026-12-15
+
+**Context.** CI's full run on `origin/m21-ux` (bab60c40, run 49526034996) failed on Integration (oldest), WordPress 7.0 with WooCommerce 11.2.0: lane U's `PlacementColdQueriesTest::test_the_first_placement_with_nothing_kept_asks_the_same_of_its_own_under_either_cache` counted 24 of the plugin's own queries against its 23. Each query's trace, taken on lane 2 on both pins, gives the same 25 queries on each, in the same order but one. On WooCommerce 11.2.0, `Products::load()` reads the batch's posts itself to find its variations' parents before `wc_get_products()` runs (`src/Adapter/Products.php:123`, `Primed::posts()` at `:79`, D-1110: before 11.3 a variation's name asks a term query an attribute). That read is the plugin's. On 11.3.1 the same `SELECT … WHERE ID IN (<deck>)` comes later, from WP_Query's `_prime_post_caches()` (WordPress 7.2, `wp-includes/class-wp-query.php:3401`), which the test counts as WordPress's. `_prime_post_caches()` is the same on 7.0.8 and 7.2 (`wp-includes/post.php:8279` and `:8736`), so the difference is WooCommerce's, not WordPress's.
+
+**Decision.** The test holds the plugin's own count per WooCommerce version, 23 from 11.3 and 24 before it, with the reason and the lines in the constant's comment, as D-3529 held the tickets' count per version. The plugin's code doesn't change. The read moves the query earlier and adds none: dropping it would leave `get_post()` asking each of a batch's posts one at a time, and D-1110's term reads with them. The total cap, 25, is the same on both pins.
+
+**Tests.** `PlacementColdQueriesTest`. Red before: on lane 2 on the oldest pins (WordPress 7.0.8, WooCommerce 11.2.0), "Failed asserting that 24 is equal to 23 or is less than 23" at `PlacementColdQueriesTest.php:66`, as on CI. Green: the same pins, and lane 2 back on WordPress 7.2 with WooCommerce 11.3.1. Break: `OWN_BEFORE_WC_11_3` set to 0 gives the red run again on the oldest pins.
 
 **Status:** Accepted.

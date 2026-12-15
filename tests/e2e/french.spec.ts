@@ -70,8 +70,9 @@ test.describe( 'The builder in French', () => {
 		await expect(
 			editor.locator( '.cbuild-graphic__resolution' )
 		).toHaveText(
-			// As uploaded it is at Fit to deck, which makes it no sharper: Plus petit alone (D-3297).
-			/^C’est trop peu pour l’imprimer\s:\s\d+\sPPP à la taille d’impression\. Réduisez-la avec Plus petit\.$/
+			// As uploaded it is at Fit to deck, which makes it no sharper: Plus petit alone (D-3297), said as what it does
+			// (D-3552).
+			/^C’est trop peu pour l’imprimer\s:\s\d+\sPPP à la taille d’impression\. Plus petit la rend plus nette\.$/
 		);
 		await expect(
 			editor.getByText( /^Ligne pleine\s:\sla ligne de coupe/ )

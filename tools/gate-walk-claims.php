@@ -7,7 +7,14 @@
  * "the diff since v<base>", is held to the diff from the tag v<base> to the tag v<version>, or to HEAD before the tag:
  *
  * - "adds no `a`, `b` or `c`": no added line under src/ holds any of them;
- * - "adds no logger call": no added line under src/ calls `->log(` or `->hourly(`;
+ * - "adds no logger call": no added line under src/ logs;
+ * - from 1.11.0, "<n> log lines are added" (or "No log line is added", "one log line is added"), in a walk line with
+ *   or without "the diff since": the diff adds that many lines that log, its base the release the line names or, where
+ *   it names none, the walk line above it (D-3640).
+ *
+ * A line logs where it calls the logger, `->log(` or `->hourly(`, or the routes' boundary that logs for its caller,
+ * `RouteGuard::failed(` or `RouteGuard::around(` (the 1.11.0 audit's NF-1: the plain form's line went through
+ * RouteGuard and no count saw it). A line the diff removes and adds again, its text the same, is moved, not added.
  * - "touches `A` and `B` only in `C`[, `D`…]": every file under src/A or src/B the diff changes ends with one of those;
  * - "changes nothing in `A` or `B`": the diff changes no file under them;
  * - "Each of the <n> files added to `src/` outside the domain": the diff adds that many files under src/ outside
@@ -26,17 +33,22 @@
 
 declare( strict_types=1 );
 
+const CBUILD_WALK_LOGS = '/->(?:log|hourly)\(|\bRouteGuard::(?:failed|around)\(/';
+const CBUILD_WALK_COUNTED_FROM = '1.11.0';
+const CBUILD_WALK_NUMBERS = array( 'no' => 0, 'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9, 'ten' => 10 );
+
 /**
  * The diff of src/ between two refs: the files it adds, the files it changes and each added line with its file.
  *
  * @param string $cbuild_text The unified diff.
- * @return array{added: array<string>, touched: array<string>, lines: array<array{string, string}>}
+ * @return array{added: array<string>, touched: array<string>, lines: array<array{string, string}>, gone: array<string>}
  */
 function cbuild_walk_read_diff( string $cbuild_text ): array {
 	$cbuild_diff = array(
 		'added'   => array(),
 		'touched' => array(),
 		'lines'   => array(),
+		'gone'    => array(),
 	);
 	$cbuild_file = '';
 	foreach ( explode( "\n", $cbuild_text ) as $cbuild_line ) {
@@ -47,9 +59,34 @@ function cbuild_walk_read_diff( string $cbuild_text ): array {
 			$cbuild_diff['added'][] = $cbuild_file;
 		} elseif ( str_starts_with( $cbuild_line, '+' ) && ! str_starts_with( $cbuild_line, '+++ ' ) ) {
 			$cbuild_diff['lines'][] = array( $cbuild_file, substr( $cbuild_line, 1 ) );
+		} elseif ( str_starts_with( $cbuild_line, '-' ) && ! str_starts_with( $cbuild_line, '--- ' ) ) {
+			$cbuild_diff['gone'][] = trim( substr( $cbuild_line, 1 ) );
 		}
 	}
 	return $cbuild_diff;
+}
+
+/**
+ * The lines the diff adds that log, each with its file: a line removed elsewhere with the same text is moved, not added.
+ *
+ * @param array{added: array<string>, touched: array<string>, lines: array<array{string, string}>, gone: array<string>} $cbuild_diff The diff.
+ * @return array<array{string, string}>
+ */
+function cbuild_walk_logged( array $cbuild_diff ): array {
+	$cbuild_gone   = array_count_values( $cbuild_diff['gone'] );
+	$cbuild_logged = array();
+	foreach ( $cbuild_diff['lines'] as list( $cbuild_file, $cbuild_line ) ) {
+		if ( 1 !== preg_match( CBUILD_WALK_LOGS, $cbuild_line ) ) {
+			continue;
+		}
+		$cbuild_text = trim( $cbuild_line );
+		if ( ( $cbuild_gone[ $cbuild_text ] ?? 0 ) > 0 ) {
+			--$cbuild_gone[ $cbuild_text ];
+			continue;
+		}
+		$cbuild_logged[] = array( $cbuild_file, $cbuild_line );
+	}
+	return $cbuild_logged;
 }
 
 /**
@@ -107,7 +144,7 @@ function cbuild_walk_under( string $cbuild_file, array $cbuild_folders ): bool {
  * Each claim of one sentence that the diff shows false.
  *
  * @param string                                                                             $cbuild_sentence The sentence, from "the diff since" on.
- * @param array{added: array<string>, touched: array<string>, lines: array<array{string, string}>} $cbuild_diff     The diff.
+ * @param array{added: array<string>, touched: array<string>, lines: array<array{string, string}>, gone: array<string>} $cbuild_diff     The diff.
  * @return array<string>
  */
 function cbuild_walk_sentence( string $cbuild_sentence, array $cbuild_diff ): array {
@@ -130,7 +167,7 @@ function cbuild_walk_sentence( string $cbuild_sentence, array $cbuild_diff ): ar
 		}
 	}
 	if ( str_contains( $cbuild_sentence, 'adds no logger call' ) ) {
-		$cbuild_files = $cbuild_adds( static fn( string $cbuild_line ): bool => 1 === preg_match( '/->(log|hourly)\(/', $cbuild_line ) );
+		$cbuild_files = array_keys( array_column( cbuild_walk_logged( $cbuild_diff ), 1, 0 ) );
 		if ( array() !== $cbuild_files ) {
 			$cbuild_problems[] = 'says the diff adds no logger call, and it adds one in ' . implode( ', ', $cbuild_files );
 		}
@@ -158,6 +195,38 @@ function cbuild_walk_sentence( string $cbuild_sentence, array $cbuild_diff ): ar
 }
 
 /**
+ * The count of log lines a walk line says are added, from 1.11.0 on, held to the diff since its base: the release the
+ * line's "the diff since" names, else the walk line above it. Null when the diff cannot be read; nothing to say where
+ * the line says no count, is from before 1.11.0, or has no base.
+ *
+ * @param string      $cbuild_line     The walk line.
+ * @param string      $cbuild_release  Its release.
+ * @param string|null $cbuild_previous The release of the walk line just above it, where there is one.
+ * @return array<string>|null
+ */
+function cbuild_walk_count( string $cbuild_line, string $cbuild_release, ?string $cbuild_previous ): ?array {
+	if ( version_compare( $cbuild_release, CBUILD_WALK_COUNTED_FROM, '<' ) || 1 !== preg_match( '/\b(' . implode( '|', array_keys( CBUILD_WALK_NUMBERS ) ) . '|\d+) log lines? (?:is|are) added\b/i', $cbuild_line, $cbuild_said ) ) {
+		return array();
+	}
+	$cbuild_base = 1 === preg_match( '/\b[Tt]he diff since v(\d+\.\d+\.\d+)/', $cbuild_line, $cbuild_since ) ? $cbuild_since[1] : $cbuild_previous;
+	if ( null === $cbuild_base ) {
+		return array();
+	}
+	$cbuild_text = cbuild_walk_diff( $cbuild_base, $cbuild_release );
+	if ( null === $cbuild_text ) {
+		return null;
+	}
+	$cbuild_word   = strtolower( $cbuild_said[1] );
+	$cbuild_number = CBUILD_WALK_NUMBERS[ $cbuild_word ] ?? (int) $cbuild_word;
+	$cbuild_logged = cbuild_walk_logged( cbuild_walk_read_diff( $cbuild_text ) );
+	if ( count( $cbuild_logged ) === $cbuild_number ) {
+		return array();
+	}
+	$cbuild_files = array_column( $cbuild_logged, 0 );
+	return array( 'says ' . strtolower( $cbuild_said[0] ) . ", and the diff since v{$cbuild_base} adds " . count( $cbuild_logged ) . ( array() === $cbuild_files ? '' : ': ' . implode( ', ', $cbuild_files ) ) );
+}
+
+/**
  * Every claim of the walk that the diffs show false, as `<file>:<line>: <what>`; null when a diff cannot be read.
  *
  * @param string $cbuild_path The walk.
@@ -165,12 +234,22 @@ function cbuild_walk_sentence( string $cbuild_sentence, array $cbuild_diff ): ar
  */
 function cbuild_walk_claims( string $cbuild_path ): ?array {
 	$cbuild_problems = array();
+	$cbuild_previous = null;
 	foreach ( (array) file( $cbuild_path, FILE_IGNORE_NEW_LINES ) as $cbuild_index => $cbuild_line ) {
 		$cbuild_line = (string) $cbuild_line;
 		if ( 1 !== preg_match( '/^- \*\*v(\d+\.\d+\.\d+):\*\*/', $cbuild_line, $cbuild_release ) ) {
+			$cbuild_previous = null;
 			continue;
 		}
 		$cbuild_where = $cbuild_path . ':' . ( $cbuild_index + 1 ) . ': v' . $cbuild_release[1] . ' ';
+		$cbuild_count = cbuild_walk_count( $cbuild_line, $cbuild_release[1], $cbuild_previous );
+		if ( null === $cbuild_count ) {
+			return null;
+		}
+		foreach ( $cbuild_count as $cbuild_problem ) {
+			$cbuild_problems[] = $cbuild_where . $cbuild_problem;
+		}
+		$cbuild_previous = $cbuild_release[1];
 		preg_match_all( '/\b[Tt]he diff since v(\d+\.\d+\.\d+) ([^.;]*(?:\.(?=\w)[^.;]*)*)/', $cbuild_line, $cbuild_sentences, PREG_SET_ORDER );
 		preg_match_all( '/Each of the (\d+) files added to `src\/` outside the domain since v(\d+\.\d+\.\d+)/', $cbuild_line, $cbuild_counts, PREG_SET_ORDER );
 		foreach ( $cbuild_sentences as $cbuild_sentence ) {

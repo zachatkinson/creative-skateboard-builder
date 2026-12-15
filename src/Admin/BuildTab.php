@@ -42,6 +42,7 @@ use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 use WP_Post;
 
@@ -286,10 +287,10 @@ final class BuildTab {
 		$this->shown = $shown;
 		$known       = array_column( Cards::rows( $stored[ Codes::SLOTS ] ?? null, 'slots' ), 'key' );
 		// Every product the Slots and Presets cards name, read together before they draw (ALL-A-2, D-2970).
-		_prime_post_caches( NamedProducts::ids( $shown[ Codes::SLOTS ], $shown[ Codes::PRESETS ] ), true, true );
+		Primed::posts( NamedProducts::ids( $shown[ Codes::SLOTS ], $shown[ Codes::PRESETS ] ), true, true );
 		// And every term the Slots card names: a slot's one category, brand or value no longer asks a query of its own
 		// (the 1.11.0 audit's ALL-A-6, D-3313).
-		_prime_term_caches( NamedTerms::ids( $shown[ Codes::SLOTS ] ) );
+		Primed::terms( NamedTerms::ids( $shown[ Codes::SLOTS ] ) );
 
 		$sections = array();
 		foreach ( $this->groups( $shown, $known, $product->get_id(), new Fields( $errors ) ) as $name => $section ) {

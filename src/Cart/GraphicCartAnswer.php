@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
+use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -73,7 +74,7 @@ final class GraphicCartAnswer {
 	 * @param mixed $sent The request's `cbuild` parameter.
 	 */
 	public function store( int $kit, mixed $sent ): GraphicLine|OrderRefusal|null {
-		$placed = KitType::is( $kit ) ? $this->checkout->placed( $kit, Cast::map( Cast::map( $sent )['picks'] ?? null ) ) : null;
+		$placed = KitType::is( $kit ) ? $this->checkout->placed( $kit, Cast::map( Cast::map( $sent )[ BuildRequestKeys::PICKS ] ?? null ) ) : null;
 		return null === $placed ? null : $this->judged( $placed, $sent );
 	}
 
@@ -85,7 +86,7 @@ final class GraphicCartAnswer {
 	 */
 	private function judged( PlacedGraphic $placed, mixed $sent ): GraphicLine|OrderRefusal {
 		$sent    = Cast::map( $sent );
-		$deck    = Cast::int( Cast::map( $sent['picks'] ?? null )[ SlotKey::DECK ] ?? null );
+		$deck    = Cast::int( Cast::map( $sent[ BuildRequestKeys::PICKS ] ?? null )[ SlotKey::DECK ] ?? null );
 		$refusal = $this->checkout->refusal( $placed, $deck, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ), Cast::bool( $sent[ GraphicSoftKey::SOFT ] ?? null ) );
 		return $refusal ?? $this->checkout->line( $placed );
 	}

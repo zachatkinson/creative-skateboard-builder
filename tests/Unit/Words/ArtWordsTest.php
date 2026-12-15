@@ -27,7 +27,7 @@ final class ArtWordsTest extends TestCase {
 	public function test_each_band_says_what_it_means_then_its_resolution_and_names_the_editors_controls(): void {
 		self::assertSame( 'It will print sharp: 1,309 DPI at print size.', ArtWords::resolution( self::placed( 1309, PrintBand::Sharp ) ) );
 		self::assertSame( 'It may print a little soft: 199 DPI at print size. Smaller or Fit to deck makes it sharper, or you can order it as it is.', ArtWords::resolution( self::placed( 199, PrintBand::Soft ) ) );
-		self::assertSame( 'It is too low in resolution to print: 99 DPI at print size. Make it smaller with Smaller or Fit to deck.', ArtWords::resolution( self::placed( 99, PrintBand::Low ) ) );
+		self::assertSame( 'It is too low in resolution to print: 99 DPI at print size. Smaller or Fit to deck makes it sharper.', ArtWords::resolution( self::placed( 99, PrintBand::Low ) ) );
 		foreach ( PrintBand::cases() as $band ) {
 			self::assertStringNotContainsString( 'larger image', ArtWords::resolution( self::placed( 150, $band ) ) );
 		}

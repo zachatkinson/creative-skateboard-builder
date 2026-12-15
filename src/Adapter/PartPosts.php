@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -41,7 +42,7 @@ final class PartPosts {
 		if ( array() === $ids ) {
 			return array();
 		}
-		_prime_post_caches( $ids, false, false );
+		Primed::posts( $ids, false, false );
 		$posts   = array();
 		$parents = array();
 		foreach ( $ids as $id ) {
@@ -53,7 +54,7 @@ final class PartPosts {
 				}
 			}
 		}
-		_prime_post_caches( array_values( array_unique( $parents ) ), false, false );
+		Primed::posts( array_values( array_unique( $parents ) ), false, false );
 		return $posts;
 	}
 

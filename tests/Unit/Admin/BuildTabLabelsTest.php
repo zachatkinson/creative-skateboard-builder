@@ -21,9 +21,9 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Slots;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\SwitchBox;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
  * The cohesion review's C-88 (D-1226): each card owns its labels and its title, and a save's notices name a field as
@@ -90,15 +90,25 @@ final class BuildTabLabelsTest extends TestCase {
 	}
 
 	/**
-	 * A field's name as a save's notices say it.
+	 * A field's name as a save's notices say it: the start of the notice of a field left empty, which names its field
+	 * and says to fill it in (the after-fixes review's T-1, D-3629), where the test asked the private reader by
+	 * reflection.
 	 *
 	 * @param string                           $document The document's name.
 	 * @param string                           $path     The field's path in it.
 	 * @param array<string, array<mixed>|null> $shown    The kit's documents as the tab shows them.
 	 */
 	private static function named( string $document, string $path, array $shown ): string {
-		$named = ( new ReflectionMethod( Refusals::class, 'named' ) )->invoke( null, $document, $path, $shown );
-		self::assertIsString( $named );
-		return $named;
+		$said = Refusals::problem(
+			array(
+				'document' => $document,
+				'code'     => DocumentError::Missing->value,
+				'path'     => $path,
+				'values'   => array(),
+			),
+			$shown
+		);
+		self::assertStringEndsWith( ': fill this in.', $said );
+		return substr( $said, 0, -strlen( ': fill this in.' ) );
 	}
 }

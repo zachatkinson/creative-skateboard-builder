@@ -54,8 +54,9 @@ final class ArtWords {
 			PrintBand::Sharp => sprintf( __( 'It will print sharp: %s DPI at print size.', 'creative-skateboard-builder' ), $dpi ),
 			/* translators: %s: dots an inch, such as 150. "Smaller" and "Fit to deck" are the editor's buttons. */
 			PrintBand::Soft  => sprintf( __( 'It may print a little soft: %s DPI at print size. Smaller or Fit to deck makes it sharper, or you can order it as it is.', 'creative-skateboard-builder' ), $dpi ),
+			// Says what the two buttons do, as the soft band's sentence does (the 1.11.0 release audit's after-fixes N-4, D-3623).
 			/* translators: %s: dots an inch, such as 80. "Smaller" and "Fit to deck" are the editor's buttons. */
-			PrintBand::Low   => sprintf( __( 'It is too low in resolution to print: %s DPI at print size. Make it smaller with Smaller or Fit to deck.', 'creative-skateboard-builder' ), $dpi ),
+			PrintBand::Low   => sprintf( __( 'It is too low in resolution to print: %s DPI at print size. Smaller or Fit to deck makes it sharper.', 'creative-skateboard-builder' ), $dpi ),
 		};
 	}
 

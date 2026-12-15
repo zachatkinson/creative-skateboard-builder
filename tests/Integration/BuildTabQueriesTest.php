@@ -36,8 +36,8 @@ final class BuildTabQueriesTest extends BuildTabCase {
 		}
 		// Each read through its public method, not by reflection (the 1.11.0 release audit's T-1, D-3588).
 		$read = array(
-			'products' => static fn( array $some ): array => \CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards::products( $some ),
-			'terms'    => static fn( array $some ): array => \CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards::terms( $some ),
+			'products' => static fn( array $some ): array => \CreativeBranding\SkateboardBuilder\Admin\BuildTab\ChosenNames::products( $some ),
+			'terms'    => static fn( array $some ): array => \CreativeBranding\SkateboardBuilder\Admin\BuildTab\ChosenNames::terms( $some ),
 		);
 		foreach ( array( 'products' => $products, 'terms' => $terms ) as $method => $ids ) {
 			$named   = $read[ $method ];

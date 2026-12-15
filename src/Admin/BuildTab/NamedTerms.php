@@ -25,7 +25,7 @@ final class NamedTerms {
 
 	/**
 	 * The terms the slots document names, each once: each slot's categories, brands and attribute values. Only what
-	 * `Cards::terms()` names: a whole number above 0, so nothing typed and refused.
+	 * `ChosenNames::terms()` names: a whole number above 0, so nothing typed and refused.
 	 *
 	 * @since 1.11.0
 	 *

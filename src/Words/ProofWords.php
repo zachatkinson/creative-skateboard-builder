@@ -145,7 +145,7 @@ final class ProofWords {
 	public static function refused( OrderRefusal $refusal ): string {
 		return match ( $refusal ) {
 			OrderRefusal::NotOnDeck   => __( 'Your graphic isn\'t on this deck any more. Place it again on the deck step, or remove it.', 'creative-skateboard-builder' ),
-			OrderRefusal::TooSoft     => __( 'Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck.', 'creative-skateboard-builder' ),
+			OrderRefusal::TooSoft     => __( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper.', 'creative-skateboard-builder' ),
 			OrderRefusal::Unconfirmed => __( 'Check the proof, then tick each box under it to add this build to your cart.', 'creative-skateboard-builder' ),
 		};
 	}

@@ -233,6 +233,7 @@ export class Frames {
 		const height = Math.max( 1, canvas.clientHeight );
 		const pixels = ratio( this.view.devicePixelRatio, this.framed.memory );
 		// The same size again draws nothing: a resize observer may report one that has not changed.
+		// Not words: the size's key, compared with the last one measured.
 		const now = `${ width } ${ height } ${ pixels }`;
 		if ( ! again && now === this.measured ) {
 			return;

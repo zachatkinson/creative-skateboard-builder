@@ -37,7 +37,7 @@ const laid = new WeakMap< Element, string >();
 export function marked( group: NonNullable< Chipped[ 'group' ] > ): string {
 	return ( group.inputs ?? [] )
 		.map( ( chip ) => [ chip.value, chip.count, chip.checked ].join( ':' ) )
-		.join( ' ' );
+		.join( '|' );
 }
 
 /**

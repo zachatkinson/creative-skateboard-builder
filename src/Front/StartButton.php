@@ -13,7 +13,6 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Inline;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -45,11 +44,6 @@ final class StartButton implements Hookable {
 	 * Where the button goes unless a shop moves it.
 	 */
 	private const string HOOK = 'woocommerce_after_add_to_cart_form';
-
-	/**
-	 * The handle the button's few rules are printed under: a handle with no file, as the carts' (D-377).
-	 */
-	private const string HANDLE = 'cbuild-start';
 
 	/**
 	 * Constructor.
@@ -134,8 +128,8 @@ final class StartButton implements Hookable {
 
 	/**
 	 * Print the button on its hook, with the script that matches it to Add to cart, and its rules; on a variable
-	 * product's page, the script that follows the variation chosen too. Each is built from assets/src/inline/
-	 * (start-match.ts, start.css and start-follow.ts, S3-10), where its reasons are written.
+	 * product's page, the script that follows the variation chosen too. Each callback is a named method of
+	 * `StartPrint`, which holds what this page prints (the 1.11.0 audit's NF-6, D-3645).
 	 *
 	 * @param string             $hook     The action it prints on.
 	 * @param int                $priority Its priority there.
@@ -144,41 +138,12 @@ final class StartButton implements Hookable {
 	 * @param array<int, string> $starts   Each variation's address, by its ID, or none.
 	 */
 	private static function print( string $hook, int $priority, string $url, string $text, array $starts ): void {
-		add_action(
-			$hook,
-			static function () use ( $url, $text, $starts ): void {
-				if ( array() === $starts ) {
-					printf( '<p class="cbuild-start"><a class="button wp-element-button cbuild-start__link" href="%1$s" rel="nofollow">%2$s</a></p>', esc_url( $url ), esc_html( $text ) );
-				} else {
-					printf(
-						'<p class="cbuild-start"><a class="button wp-element-button cbuild-start__link" href="%1$s" rel="nofollow" data-cbuild-start="%1$s" data-cbuild-starts="%2$s">%3$s</a></p>',
-						esc_url( $url ),
-						esc_attr( (string) wp_json_encode( array_map( 'esc_url_raw', $starts ) ) ),
-						esc_html( $text )
-					);
-				}
-				wp_print_inline_script_tag( Inline::text( Inline::START_MATCH ) );
-			},
-			$priority
-		);
-		add_action(
-			'wp_enqueue_scripts',
-			static function (): void {
-				// A handle with no file: WordPress prints what is added to it and asks for nothing.
-				wp_register_style( self::HANDLE, false, array(), CBUILD_VERSION );
-				wp_add_inline_style( self::HANDLE, Inline::text( Inline::START_STYLES ) );
-				wp_enqueue_style( self::HANDLE );
-			}
-		);
+		$print = new StartPrint( $url, $text, $starts );
+		add_action( $hook, array( $print, 'button' ), $priority );
+		add_action( 'wp_enqueue_scripts', array( $print, 'styles' ) );
 		if ( array() !== $starts ) {
 			// After WooCommerce registers its variation script (class-wc-frontend-scripts.php:56, :238 in 11.3.0).
-			add_action(
-				'wp_enqueue_scripts',
-				static function (): void {
-					wp_add_inline_script( 'wc-add-to-cart-variation', Inline::text( Inline::START_FOLLOW ) );
-				},
-				20
-			);
+			add_action( 'wp_enqueue_scripts', array( $print, 'follow' ), 20 );
 		}
 	}
 }

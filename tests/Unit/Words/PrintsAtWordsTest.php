@@ -35,6 +35,26 @@ final class PrintsAtWordsTest extends TestCase {
 		self::assertSame( 'Prints at 300 DPI at its placed size.', PrintsAtWords::of( true, true, 300 ), 'sharp' );
 	}
 
+	// The after-fixes review's N-5 (D-3624): the template's fallback, for a line the previous release's view drew
+	// without `prints` (D-1611), asked without the line's soft band, so it would word a soft graphic as a sharp one. Every
+	// call passes the line's band.
+	public function test_every_call_says_whether_the_line_prints_soft(): void {
+		$calls = array();
+		foreach ( array_merge( SourceCode::files(), SourceCode::files( 'templates' ) ) as $file ) {
+			preg_match_all( '/PrintsAtWords::of\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/', SourceCode::code( $file ), $found );
+			foreach ( $found[1] as $arguments ) {
+				$calls[ $file ][] = str_contains( $arguments, 'soft' );
+			}
+		}
+		self::assertSame(
+			array(
+				'src/Order/GraphicReviewView.php'   => array( true ),
+				'templates/admin/order-graphic.php' => array( true ),
+			),
+			$calls
+		);
+	}
+
 	public function test_the_box_template_words_none_of_it_itself(): void {
 		self::assertStringNotContainsString( 'may print a little soft', SourceCode::code( 'templates/admin/order-graphic.php' ) );
 	}

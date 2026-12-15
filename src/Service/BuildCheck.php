@@ -72,7 +72,7 @@ final class BuildCheck {
 	 * @param int   $quantity How many of the build.
 	 */
 	public function consider( int $kit, mixed $request, int $quantity ): Verdict {
-		$picks = is_array( $request ) ? ( $request['picks'] ?? null ) : null;
+		$picks = is_array( $request ) ? ( $request[ BuildRequestKeys::PICKS ] ?? null ) : null;
 		if ( ! is_array( $request ) || ! is_array( $picks ) ) {
 			return Verdict::refused( CartRefusal::NoBuild );
 		}
@@ -94,8 +94,8 @@ final class BuildCheck {
 		}
 		// The kit decides where it says always or never, whatever the request sends (B6, D-651); a build with nothing to
 		// put on the deck, counting only the slots given a part, is not assembled (walkthrough D-4, D-2825).
-		$assembly = BuildAssembly::of( $read, array_key_exists( 'assembly', $request ) ? self::flag( $request['assembly'] ) : null, BuildAssembly::filled( $asked ) );
-		$replace  = $request['replace'] ?? null;
+		$assembly = BuildAssembly::of( $read, array_key_exists( BuildRequestKeys::ASSEMBLY, $request ) ? self::flag( $request[ BuildRequestKeys::ASSEMBLY ] ) : null, BuildAssembly::filled( $asked ) );
+		$replace  = $request[ BuildRequestKeys::REPLACE ] ?? null;
 		$replace  = is_string( $replace ) && 1 === preg_match( UuidPattern::PATTERN, $replace ) ? $replace : '';
 		$asking   = array( $kit, $asked, $assembly, $quantity, $replace );
 		$verdict  = $this->taken->recall( $asking );

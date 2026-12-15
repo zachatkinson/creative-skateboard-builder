@@ -81,7 +81,7 @@ final class ProofWordsTest extends TestCase {
 	public function test_each_refusal_says_what_to_do(): void {
 		self::assertStringStartsWith( 'Your graphic isn\'t on this deck any more.', ProofWords::refused( OrderRefusal::NotOnDeck ) );
 		// #323 (D-3182): the editor's own controls, never a larger image; and the boxes are two or three.
-		self::assertSame( 'Your graphic is too low in resolution to print at this size. Make it smaller on the deck step, with Smaller or Fit to deck.', ProofWords::refused( OrderRefusal::TooSoft ) );
+		self::assertSame( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper.', ProofWords::refused( OrderRefusal::TooSoft ) );
 		self::assertSame( 'Check the proof, then tick each box under it to add this build to your cart.', ProofWords::refused( OrderRefusal::Unconfirmed ) );
 	}
 }
