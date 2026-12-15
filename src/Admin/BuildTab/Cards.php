@@ -247,16 +247,16 @@ final class Cards {
 	 * @return array<int, string>
 	 */
 	public static function terms( mixed $ids ): array {
-		$names = array();
-		$ids   = is_array( $ids ) ? array_values( array_filter( $ids, static fn( mixed $id ): bool => is_int( $id ) && $id > 0 ) ) : array();
-		if ( count( $ids ) > 1 ) {
-			_prime_term_caches( $ids );
-		}
-		foreach ( $ids as $id ) {
-			$term         = get_term( $id );
-			$names[ $id ] = $term instanceof WP_Term ? $term->name : '#' . $id;
-		}
-		return $names;
+		return self::named(
+			$ids,
+			static function ( array $ids ): void {
+				_prime_term_caches( $ids );
+			},
+			static function ( int $id ): ?string {
+				$term = get_term( $id );
+				return $term instanceof WP_Term ? $term->name : null;
+			}
+		);
 	}
 
 	/**
@@ -266,15 +266,36 @@ final class Cards {
 	 * @return array<int, string>
 	 */
 	public static function products( mixed $ids ): array {
+		return self::named(
+			$ids,
+			static function ( array $ids ): void {
+				_prime_post_caches( $ids, true, true );
+			},
+			static function ( int $id ): ?string {
+				$product = wc_get_product( $id );
+				return $product instanceof WC_Product ? wp_strip_all_tags( $product->get_formatted_name() ) : null;
+			}
+		);
+	}
+
+	/**
+	 * The names a list of IDs holds, by ID: the IDs that are whole and above 0, read together where there are several,
+	 * so a slot's long list asks no query an ID (the M9 audit's minor 11), and one that is gone shown by its number (the
+	 * 1.11.0 release audit's D-7, D-3566).
+	 *
+	 * @param mixed                        $ids   The IDs.
+	 * @param callable(list<int>): void    $prime Reads them together.
+	 * @param callable(int): (string|null) $name One's name, or null where it is gone.
+	 * @return array<int, string>
+	 */
+	private static function named( mixed $ids, callable $prime, callable $name ): array {
 		$names = array();
 		$ids   = is_array( $ids ) ? array_values( array_filter( $ids, static fn( mixed $id ): bool => is_int( $id ) && $id > 0 ) ) : array();
-		// Read together, so a slot's long list of products asks no query a product (the M9 audit's minor 11).
 		if ( count( $ids ) > 1 ) {
-			_prime_post_caches( $ids, true, true );
+			$prime( $ids );
 		}
 		foreach ( $ids as $id ) {
-			$product      = wc_get_product( $id );
-			$names[ $id ] = $product instanceof WC_Product ? wp_strip_all_tags( $product->get_formatted_name() ) : '#' . $id;
+			$names[ $id ] = $name( $id ) ?? '#' . $id;
 		}
 		return $names;
 	}

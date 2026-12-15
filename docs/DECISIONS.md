@@ -309,6 +309,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2335 · A kit document's keys are named once for its reader and its writer, and an enum's choices are read from its cases · 2026-12-08](#d-2335--a-kit-documents-keys-are-named-once-for-its-reader-and-its-writer-and-an-enums-choices-are-read-from-its-cases--2026-12-08)
 - [D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08](#d-2390--a-refused-settings-documents-notice-names-every-card-and-field-it-holds--2026-12-08)
 - [D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08](#d-2396--the-settings-tabs-docblocks-count-its-five-cards--2026-12-08)
+- [D-3566 · The Build tab names its terms and products through one reader · 2026-12-14](#d-3566--the-build-tab-names-its-terms-and-products-through-one-reader--2026-12-14)
 
 ### The state route and the public API
 
@@ -29216,5 +29217,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Each is written once and read where it is said: a local in `AssemblyFields::all()`, a private method in `Layout`, `WidthGuideCard` (as its `shownHelp()` already is) and `Rules`, and four new classes for the sentences two classes share, `Admin\Settings\WholeNumberWords`, `Admin\Check\CheckResultWords`, `Admin\Import\DryRunWords` and `Admin\SpecTables\SizeWords`: new classes, as the previous release ships every reader (docs/STANDARDS.md: Members across an update). The msgids and translator comments are unchanged, so no translation moves; a note now carries the help's "140 characters at most" comment, which it meets. The shopper's side is lane Q's sweep (`Front\SavedBuildActs`' "The build is back in My builds." was handed to it); once both land, one test covers everything.
 
 **Tests.** `SentencesOnceTest::test_the_admin_writes_each_sentence_once`: across `src/Admin`, `src/Health`, `src/Cli` and `templates/admin`, no sentence (a msgid ending in a full stop, singular for a plural) is passed to a translation call twice. Red before: the eleven above (SentencesOnceTest.php:43). Breaks: the width guide's note written back lists `WidthGuideCard.php`, and `CheckCommand`'s "nothing to fix" written back lists it beside `CheckResultWords.php`, each at the same line. It does not see words without a full stop, or one sentence written with other words.
+
+**Status:** Accepted.
+
+### D-3566 · The Build tab names its terms and products through one reader · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-7, a minor with its reason (VERIFIED.md: two APIs, one shared rule inside one class). `Admin\BuildTab\Cards::terms()` and `::products()` each kept the IDs that are whole and above 0, read them together where there were several, and named each, by its number where it is gone.
+
+**Decision.** A private `Cards::named()` holds the filter, the priming's threshold and the fallback; `terms()` and `products()` each pass how they prime (`_prime_term_caches()`, `_prime_post_caches()`) and how they name one. Their signatures and answers are unchanged.
+
+**Tests.** `CardsNamesTest::test_the_ids_are_filtered_once`. Red before: "Failed asserting that 2 is identical to 1." (CardsNamesTest.php:24), the filter written in both. The break is the code before the fix, which gives the same red. `BuildTabQueriesTest` (integration) still holds the query counts and names of both, gone IDs included. The test counts two expressions in one file; it does not prove the methods behave alike.
 
 **Status:** Accepted.
