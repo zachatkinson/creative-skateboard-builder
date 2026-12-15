@@ -1263,6 +1263,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3583 · A passing integration test writes nothing to the console · 2026-12-14](#d-3583--a-passing-integration-test-writes-nothing-to-the-console--2026-12-14)
 - [D-3584 · RunnerSpeedTest puts the shared runner's setting back as the run had it · 2026-12-14](#d-3584--runnerspeedtest-puts-the-shared-runners-setting-back-as-the-run-had-it--2026-12-14)
 - [D-3585 · The lock's test holds the order of the two runs, by the holder's own times · 2026-12-14](#d-3585--the-locks-test-holds-the-order-of-the-two-runs-by-the-holders-own-times--2026-12-14)
+- [D-3586 · Two scripts' tests hold what a call did, not only that it did not throw · 2026-12-14](#d-3586--two-scripts-tests-hold-what-a-call-did-not-only-that-it-did-not-throw--2026-12-14)
 
 ### Releases and the repository
 
@@ -29216,5 +29217,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The other process says, by its own clock, when it took the lock and when it was done, before it lets go. The case holds that it held past the limit and that this process's run came at or after the other was done.
 
 **Tests.** Deliberate break, `abandoned()` taking a lock whose holder still runs once it is older than the limit: the new case fails at e2e-lock.test.ts:303 ("this one ran once the other was done: expected 1797307969240 to be greater than or equal to 1797307969320"), and the old one passed under the same break. It covers the order of the two runs; it does not time the wait itself.
+
+**Status:** Accepted.
+
+### D-3586 · Two scripts' tests hold what a call did, not only that it did not throw · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-6: `scroll.test.ts`'s "marks nothing ready outside a builder" and `admin-form-table-view.test.ts`'s "opens on the view the server gave, with no view kept" asserted only that a call did not throw, which a wrong answer passes.
+
+**Decision.** The first also holds that no builder is marked ready and a panel scrolled early is still watched; the second that a view chosen with no view kept is kept nowhere, so the next drawing opens on the server's view again.
+
+**Tests.** Deliberate breaks: `ready()` falling back to the page's first builder fails the first at scroll.test.ts:183 (a length of 1, not 0), and `drawTable()` keeping the last view chosen in the module fails the second at admin-form-table-view.test.ts:247. Both old cases passed under the same breaks.
 
 **Status:** Accepted.
