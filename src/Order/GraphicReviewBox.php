@@ -167,7 +167,7 @@ final class GraphicReviewBox {
 			'refuse_by_hand' => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. The shopper is emailed why.', 'creative-skateboard-builder' ) : __( 'Refused.', 'creative-skateboard-builder' ),
 			'refuse_unpaid'  => self::emailed( GraphicRefusedEmail::class ) ? __( 'Refused. Nothing was refunded, as the order isn\'t paid, and the shopper is emailed why.', 'creative-skateboard-builder' ) : ReviewWords::state( ReviewState::Refused, false ),
 			'again'          => __( 'The print file is being made again.', 'creative-skateboard-builder' ),
-			'paid_back'      => PaidBackWords::done(),
+			ReviewForms::PAID_BACK => PaidBackWords::done(),
 			default          => match ( true ) {
 				$refusal instanceof ReviewRefusal  => ReviewWords::refused( $refusal ),
 				$refusal instanceof PayBackRefusal => PaidBackWords::refused( $refusal ),

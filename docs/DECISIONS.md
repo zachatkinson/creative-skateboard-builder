@@ -685,6 +685,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3540 · The review box asks PrintBand::of() whether a line prints soft · 2026-12-14](#d-3540--the-review-box-asks-printbandof-whether-a-line-prints-soft--2026-12-14)
 - [D-3543 · The cart script's confirmation names are held to the server's by a test · 2026-12-14](#d-3543--the-cart-scripts-confirmation-names-are-held-to-the-servers-by-a-test--2026-12-14)
 - [D-3546 · The cart's graphic hooks ask GraphicCartAnswer whether an add may go in · 2026-12-14](#d-3546--the-carts-graphic-hooks-ask-graphiccartanswer-whether-an-add-may-go-in--2026-12-14)
+- [D-3548 · A mark as paid back needs staff's confirmation in GraphicPayBack, and its name has one home · 2026-12-14](#d-3548--a-mark-as-paid-back-needs-staffs-confirmation-in-graphicpayback-and-its-name-has-one-home--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -29238,5 +29239,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Two classes, new in 1.11.0, hold the work unchanged: `Front\ModuleOrder::builderFirst()`, with the reasoning `storeFirst()`'s docblock gave, and `Front\StepTitle::of()`, made at the first title asked with the place, the renderer and the page's own title the hook already holds, each still made once a request. The hooks call them. `PageHooks`' constructor and public methods are as 1.10.0 had them (D-1450).
 
 **Tests.** `PageHooksAskTest`: the module queue read (`wp_script_modules()`) and a module put again are `ModuleOrder`'s, and the queried post and the title's pattern (`PageTitle::around(`) are `StepTitle`'s, and none is in `PageHooks`. Red on the code before the fix: all four cases, "Failed asserting that '…' does not contain "wp_script_modules()"" and the like (PageHooksAskTest.php:39). The break, the old hooks put back, fails the same. `StoreFirstTest`, `BuilderTitleTest`, `BuilderFailureTest`, `BuilderKitPageTest` and `BuilderAddressTest` hold the behaviour, run green on lane 2.
+
+**Status:** Accepted.
+
+### D-3548 · A mark as paid back needs staff's confirmation in GraphicPayBack, and its name has one home · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-8, raised to should-fix by D-1085: the rule that a mark as paid back needs staff's ticked confirmation (D-3295) sat in `GraphicReviewActions::decide()`, the form's handler, not in `GraphicPayBack::mark()`, which every other rule of the mark is in; and the decision's name, `'paid_back'`, was written in five places: the handler twice, `ReviewForms`, `GraphicReviewBox`'s notices and the box's template.
+
+**Decision.** `GraphicPayBack::mark()` takes `$confirmed` and refuses an unconfirmed mark with `PayBackRefusal::Unconfirmed` before it reads or holds anything, as the handler did; the handler passes the box's tick through. `ReviewForms::PAID_BACK` is the name's one home: the forms list, the handler, the notice's code, and in the template the form's ID, the button's value and its name. Both are 1.11.0's own, so the change reaches nothing a previous release calls.
+
+**Tests.** `GraphicPayBackTest::test_a_mark_staff_have_not_confirmed_is_refused_and_records_nothing`: no hold, mark, refund or note, and the line still owed. Red on the code before the fix: "TypeError: GraphicPayBack::mark(): Argument #4 ($note) must be of type string, false given" (GraphicPayBackTest.php:69). Its other cases pass `true`, the confirmation the handler sent. `PaidBackNameTest` reads `src/` and `templates/` for `'paid_back'`: red on the code before the fix, the review box, its actions, its forms and the template listed beside `ReviewForms` (PaidBackNameTest.php:25). The break, the handler's rule put back and the mark's taken out, fails the first; the integration suite's `GraphicReviewTest` (the unticked press records nothing, D-3295) holds the whole path, green on lane 2.
 
 **Status:** Accepted.

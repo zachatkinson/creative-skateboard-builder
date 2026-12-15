@@ -63,13 +63,19 @@ final class GraphicPayBack {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @param int    $order  The order's ID.
-	 * @param int    $item   The line's ID.
-	 * @param int    $by     Who marks it.
-	 * @param string $note   The note for staff once it is marked.
-	 * @param string $failed The note for staff where WooCommerce didn't record the refund: `%s` is what it said.
+	 * @param int    $order     The order's ID.
+	 * @param int    $item      The line's ID.
+	 * @param int    $by        Who marks it.
+	 * @param bool   $confirmed Whether staff confirmed they paid the shopper back: a mark needs it, as WooCommerce's own
+	 *                          refund asks before it records one (D-3295); the rule here, not in the form's handler,
+	 *                          from the 1.11.0 release audit (A-8, D-3548).
+	 * @param string $note      The note for staff once it is marked.
+	 * @param string $failed    The note for staff where WooCommerce didn't record the refund: `%s` is what it said.
 	 */
-	public function mark( int $order, int $item, int $by, string $note, string $failed ): ?PayBackRefusal {
+	public function mark( int $order, int $item, int $by, bool $confirmed, string $note, string $failed ): ?PayBackRefusal {
+		if ( ! $confirmed ) {
+			return PayBackRefusal::Unconfirmed;
+		}
 		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
 			return PayBackRefusal::Missing;
 		}

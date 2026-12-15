@@ -24,6 +24,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ReviewForms {
 
 	/**
+	 * The decision that marks a refusal paid back by hand: the form's name, the button's value and the notice's code,
+	 * each of which wrote it out (the 1.11.0 release audit's A-8, D-3548).
+	 *
+	 * @since 1.11.0
+	 */
+	public const string PAID_BACK = 'paid_back';
+
+	/**
 	 * The line's decisions, in the order the box shows them.
 	 *
 	 * @since 1.11.0
@@ -39,7 +47,7 @@ final class ReviewForms {
 			$forms[] = 'again';
 		}
 		if ( $owed ) {
-			$forms[] = 'paid_back';
+			$forms[] = self::PAID_BACK;
 		}
 		return $forms;
 	}
