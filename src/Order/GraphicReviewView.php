@@ -103,6 +103,8 @@ final class GraphicReviewView {
 		}
 		$approved = ReviewState::Approved === $review->state;
 		$decided  = $review->decided();
+		// Asked once, for the mark and for the forms (the 1.11.0 release audit's A-5, D-3550).
+		$owed = PaidBack::owed( $review, PaidBackLine::of( $product ) );
 		// Whether the order is paid and how a refusal pays the deck back, asked only while the decision is offered.
 		[ $paid, $byHand ] = $decided ? array( true, false ) : ( $this->approval )()->payBack( $order->get_id(), $item );
 		return array(
@@ -111,7 +113,7 @@ final class GraphicReviewView {
 			// Paid back by hand on a day, once staff mark it (#331, D-3252).
 			'state'     => ReviewWords::state( $review->state, $review->refunded, $review->byHand, PaidBackLine::day( $product ) ),
 			// The mark is offered while the shop owes the deck by hand (#330, D-3176).
-			'owed'      => PaidBack::owed( $review, PaidBackLine::of( $product ) ),
+			'owed'      => $owed,
 			// Ticked before the mark is sent, as WooCommerce's own refund asks first (D-3295).
 			'confirm'   => PaidBackWords::confirm(),
 			'reason'    => ReviewWords::told( $review->reason ),
@@ -140,7 +142,7 @@ final class GraphicReviewView {
 			'making'    => $approved && '' === $file && ( $this->jobs )()->making( $order->get_id(), $item ),
 			// From 1.11.0 the forms the line's buttons submit, and what it prints at, which the templates chose themselves
 			// (the 1.11.0 audit's ALL-D-3 and ALL-D-7, D-3410, D-3409).
-			'forms'     => ReviewForms::of( $decided, $approved, PaidBack::owed( $review, PaidBackLine::of( $product ) ) ),
+			'forms'     => ReviewForms::of( $decided, $approved, $owed ),
 			'prints'    => PrintsAtWords::of( $approved, $decided, $line->dpi ),
 		);
 	}

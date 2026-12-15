@@ -38,7 +38,7 @@ final class WooPaidBackLines implements PaidBackLines {
 	 */
 	public function paidBack( int $order, int $item ): ?PaidBack {
 		$line = WooOrderLine::of( $order, $item );
-		return null === $line ? null : PaidBack::read( $line->get_meta( DeckLineKeys::PAID_BACK, true ) );
+		return null === $line ? null : PaidBack::read( DeckLineKeys::paidBack( $line ) );
 	}
 
 	/**

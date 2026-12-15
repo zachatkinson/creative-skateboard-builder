@@ -687,6 +687,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3546 · The cart's graphic hooks ask GraphicCartAnswer whether an add may go in · 2026-12-14](#d-3546--the-carts-graphic-hooks-ask-graphiccartanswer-whether-an-add-may-go-in--2026-12-14)
 - [D-3548 · A mark as paid back needs staff's confirmation in GraphicPayBack, and its name has one home · 2026-12-14](#d-3548--a-mark-as-paid-back-needs-staffs-confirmation-in-graphicpayback-and-its-name-has-one-home--2026-12-14)
 - [D-3549 · A refund made another way reads the order's lines once · 2026-12-14](#d-3549--a-refund-made-another-way-reads-the-orders-lines-once--2026-12-14)
+- [D-3550 · A line's mark as paid back is read in one place, and asked once a line · 2026-12-14](#d-3550--a-lines-mark-as-paid-back-is-read-in-one-place-and-asked-once-a-line--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -29260,5 +29261,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `settled()` reads the order's lines once for all the lines the refund settles, and not at all where it settles none, and asks `PaidBack::owed()` of each, which is what `owed()` asked.
 
 **Tests.** `GraphicPayBackTest::test_a_refund_made_another_way_reads_the_orders_lines_once`: a refund that settles none reads nothing; one that settles two owed lines reads the order once and marks both. Red on the code before the fix: the reads were `[ 40, 40 ]` against `[ 40 ]` (GraphicPayBackTest.php:131). The break, `owed()` asked again in the loop, fails the same. It counts the fake's reads; the adapter's cost of a read is not measured.
+
+**Status:** Accepted.
+
+### D-3550 · A line's mark as paid back is read in one place, and asked once a line · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-5, raised to should-fix by D-1085: a deck's line's mark as paid back (`_cbuild_graphic_paid_back`, D-3252) was read from the line in two places, `Order\PaidBackLine::of()` and `Adapter\WooPaidBackLines::paidBack()`, each with `get_meta( DeckLineKeys::PAID_BACK, true )`; and the review box's view asked `PaidBack::owed( $review, PaidBackLine::of( $product ) )` twice a line, for `owed` and for `forms`.
+
+**Decision.** `Support\DeckLineKeys::paidBack()`, new in 1.11.0 as the key is, reads the line's stored mark, and both readers decode what it gives with `PaidBack::read()`: the Order and Adapter layers can't call each other, and Support is the one layer both reach (deptrac). The writers, `keep()` and `forget()`, stay in the adapter beside it. The view asks `PaidBack::owed()` once a line and gives the answer to both fields.
+
+**Tests.** `PaidBackReadTest` reads `src/`: `get_meta( DeckLineKeys::PAID_BACK` is in `DeckLineKeys` alone, and `GraphicReviewView` asks `PaidBack::owed(` once. Red on the code before the fix: "Failed asserting that two arrays are identical", `[ 'Adapter/WooPaidBackLines.php', 'Order/PaidBackLine.php' ]` against `[ 'Support/DeckLineKeys.php' ]` (PaidBackReadTest.php:28), and two asks of `PaidBack::owed(` against one (:32). The break, either reader's own `get_meta` put back, fails it. `GraphicReviewTest`'s mark cases hold the behaviour, green on lane 2. The test reads the code, not a read written another way, such as `get_meta_data()`.
 
 **Status:** Accepted.
