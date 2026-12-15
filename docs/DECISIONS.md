@@ -932,6 +932,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2427 · The words on the stage's and the bar's ground take the accent's guard · 2026-12-08](#d-2427--the-words-on-the-stages-and-the-bars-ground-take-the-accents-guard--2026-12-08)
 - [D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08](#d-2428--the-graphics-file-field-reads-on-a-classic-dark-theme-and-a-refusal-leaves-the-focused-button-clear--2026-12-08)
 - [D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08](#d-2429--the-primary-button-works-its-accent-out-from-its-own-words-a-themes-accent-comes-first-and-axes-equal-ratio-fails-a-test--2026-12-08)
+- [D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14](#d-3568--an-api-kept-for-the-previous-releases-calls-names-that-release-and-a-test-holds-it-to-the-pin--2026-12-14)
 
 ### Tooling, CI and tests
 
@@ -29238,5 +29239,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Both take the kits from a private `kits()`, which primes the posts, their meta and their terms with `_prime_post_caches()` first. What is left grows by one query a kit: WooCommerce reads a product's meta through its own query in `WC_Data::read_meta_data()` (`includes/abstracts/abstract-wc-data.php`, `read_meta()` in `class-wc-data-store-wp.php:83`, read in lane 3's WooCommerce 11.3.1), and products are read only through the CRUD (CLAUDE.md), so it stays.
 
 **Tests.** `ShopDefaultsQueriesTest::test_the_kits_are_read_together_however_many_there_are` (integration): six kits that set their own features ask at most four more queries than two, listed and saved. Red before: "the kits that set their own, listed. Failed asserting that 32 is equal to 21 or is less than 21." (ShopDefaultsQueriesTest.php:60). The break is the code before the fix, which gives the same red. `ShopSwitchesTest` is green beside it. The save's kits write nothing; a kit that follows the defaults is written, which asks its own queries, and is not held here.
+
+**Status:** Accepted.
+
+### D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-3, a minor. `MigrationRegistry::keys()` is kept `@api` because "1.6.0 calls `keys()` by name, on a kit's slots", but the pinned previous release has been 1.10.0 since D-3180. `Container::set()` and `::has()`, `MigrationStore::state()` and `MigrationRepository::state()` gave the same stale release.
+
+**Decision.** Each was checked against v1.10.0's tree: it still calls `keys()` (on `Slots`), `set()` (on the shopper's session), `has()` (in `Admin\Form\Rows`) and `state()` (on its import) by name, which `tools/upgrade/calls.php` can't tell from these classes' methods, so `services.json` lists them and each stays. The five reasons now say 1.10.0. A unit test reads the previous release from `tools/upgrade-releases.sh`' list and refuses a reason that names another, so the pin's next move asks for each to be checked again.
+
+**Tests.** `ApiReasonsTest::test_each_reason_kept_for_the_previous_release_names_it`. Red before: the five reasons naming 1.6.0, "the previous release is 1.10.0" (ApiReasonsTest.php:36). The break is the comments as they were, the same red. It reads the version in the reason's own words; a reason worded otherwise is not seen, and it does not prove the call still exists.
 
 **Status:** Accepted.
