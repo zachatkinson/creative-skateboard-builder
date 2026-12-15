@@ -308,6 +308,9 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<input type="checkbox" id="' . $id . '" aria-labelledby="' . $id . '-label cbuild-review-graphic-' . $this->item . '" form="cbuild-review-graphic-' . $this->item . '-paid_back" name="paid" value="1" required>', $box );
 		self::assertStringContainsString( '<label id="' . $id . '-label" for="' . $id . '">I have paid the shopper back for this deck.</label>', $box );
 		self::assertLessThan( strpos( $box, 'value="paid_back"' ), strpos( $box, $id ), 'before the press' );
+		// The 1.11.0 release audit's A-10 (D-3559): a refund of an amount alone names no line, so it marks nothing, and
+		// the box says which refund does.
+		self::assertStringContainsString( 'A refund you record yourself marks it only when it refunds the deck\'s line.', $box );
 		reset_phpmailer_instance();
 		$this->ticked = false;
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_payback_unconfirmed', $this->sent( 'paid_back' ) );
@@ -362,6 +365,34 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
 		self::assertStringContainsString( 'Refused. Paid back on ', $box );
 		self::assertStringNotContainsString( 'value="paid_back"', $box );
+	}
+
+	// The 1.11.0 release audit's G-5: D-3252's Status promises a 1.10.0 refusal by hand, whose refund was recorded at
+	// the refusal and which has no mark, is offered the mark, and the press records nothing more and keeps the day.
+	// Staged as 1.10.0 left it: the deck's line refunded with 1.11.0's refund hook off, so no mark is kept.
+	public function test_a_1_10_0_refusal_by_hand_refunded_then_is_marked_without_a_second_refund(): void {
+		$this->sent( 'refuse', 1 );
+		remove_all_actions( 'woocommerce_order_refunded' );
+		wc_create_refund(
+			array(
+				'amount'     => '80.00',
+				'order_id'   => $this->order->get_id(),
+				'line_items' => array(
+					$this->item => array(
+						'qty'          => 1,
+						'refund_total' => 80,
+					),
+				),
+			)
+		);
+		self::assertSame( '', wc_get_order( $this->order->get_id() )?->get_item( $this->item )?->get_meta( '_cbuild_graphic_paid_back', true ), 'no mark, as 1.10.0 kept none' );
+		self::assertStringContainsString( 'value="paid_back"', $this->box(), 'offered the mark' );
+		self::assertStringContainsString( GraphicReviewActions::SAID . '=paid_back', $this->sent( 'paid_back' ) );
+		self::assertCount( 1, wc_get_order( $this->order->get_id() )?->get_refunds() ?? array(), 'nothing more recorded' );
+		$kept = wc_get_order( $this->order->get_id() )?->get_item( $this->item )?->get_meta( '_cbuild_graphic_paid_back', true );
+		self::assertIsArray( $kept, 'the day staff say it was paid is kept' );
+		self::assertSame( get_current_user_id(), $kept['by'] ?? null );
+		self::assertStringContainsString( 'Refused. Paid back on ', html_entity_decode( $this->box(), ENT_QUOTES ) );
 	}
 
 	// The release walkthrough's note 2 (D-3161): staff's refusal button says what pressing it does, in the words the box

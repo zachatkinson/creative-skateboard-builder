@@ -98,7 +98,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</p>
 					<p>
 						<button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-' . \CreativeBranding\SkateboardBuilder\Order\ReviewForms::PAID_BACK ); ?>" id="<?php echo esc_attr( $cbuild_id . '-' . \CreativeBranding\SkateboardBuilder\Order\ReviewForms::PAID_BACK . '-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-' . \CreativeBranding\SkateboardBuilder\Order\ReviewForms::PAID_BACK . '-button ' . $cbuild_id ); ?>" name="decision" value="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Order\ReviewForms::PAID_BACK ); ?>"><?php esc_html_e( 'Mark as paid back', 'creative-skateboard-builder' ); ?></button>
-						<span class="description"><?php esc_html_e( 'Press it once you have paid the shopper back for the deck. It records the deck\'s refund in WooCommerce.', 'creative-skateboard-builder' ); ?></span>
+						<?php // A refund staff record themselves marks the deck only where it refunds the deck's line (the 1.11.0 release audit's A-10, D-3559). ?>
+						<span class="description"><?php esc_html_e( 'Press it once you have paid the shopper back for the deck. It records the deck\'s refund in WooCommerce. A refund you record yourself marks it only when it refunds the deck\'s line.', 'creative-skateboard-builder' ); ?></span>
 					</p>
 				<?php endif; ?>
 				<?php if ( in_array( 'again', $cbuild_forms, true ) ) : ?>

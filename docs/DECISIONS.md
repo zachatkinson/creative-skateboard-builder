@@ -692,6 +692,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3554 · The review box's view says a soft graphic was confirmed · 2026-12-14](#d-3554--the-review-boxs-view-says-a-soft-graphic-was-confirmed--2026-12-14)
 - [D-3557 · Mark as paid back's notice says the shopper is emailed where the refund email is on · 2026-12-14](#d-3557--mark-as-paid-backs-notice-says-the-shopper-is-emailed-where-the-refund-email-is-on--2026-12-14)
 - [D-3558 · The review box's reason to refuse and paid-back confirmation are named with their deck · 2026-12-14](#d-3558--the-review-boxs-reason-to-refuse-and-paid-back-confirmation-are-named-with-their-deck--2026-12-14)
+- [D-3559 · Mark as paid back says which refund marks the deck · 2026-12-14](#d-3559--mark-as-paid-back-says-which-refund-marks-the-deck--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -29359,5 +29360,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Each label takes an ID, and its control `aria-labelledby` the label and the deck's heading, as the buttons are named. The label stays `for` its control, so a click on it still reaches it.
 
 **Tests.** `GraphicReviewTest::test_each_lines_buttons_are_named_by_its_deck_and_the_notice_takes_focus` holds the select's naming and its label's ID; `test_the_mark_asks_staff_to_confirm_they_have_paid_the_shopper_back` the checkbox's, its expected markup changed for the new attributes, which is the fix. Red on the code before the fix: "Failed asserting that '<div class="cbuild-review-graphics">…' contains …" (GraphicReviewTest.php:308 for the checkbox, :871 for the select). The break, the attributes taken out, fails both. A screen reader's reading is not run.
+
+**Status:** Accepted.
+
+### D-3559 · Mark as paid back says which refund marks the deck · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-10: a refund staff record themselves marks a refusal paid back where it refunds the deck's line (`WooPaidBackLines::settled()`, D-3252). A refund of an amount alone names no line, so it marks nothing; the box keeps offering the mark, and a press then asks `wc_create_refund()` for the line's whole amount again, which WooCommerce refuses where the order has less left (`PaidBackWords::failed()` tells staff why). Reading an amount-only refund as the deck's would guess which line it paid.
+
+**Decision.** Nothing is guessed: the mark's description says it, "A refund you record yourself marks it only when it refunds the deck's line.", so staff record the deck's refund on its line, as WooCommerce's Refund screen offers. Also, D-3252's Status for a 1.10.0 refusal refunded at the time (the audit's G-5) gets the test it lacked: the mark is offered, the press records no second refund (`LineRefund::make()` finds nothing left), and the mark keeps the day.
+
+**Tests.** `GraphicReviewTest::test_the_mark_asks_staff_to_confirm_they_have_paid_the_shopper_back` holds the description. Red on the code before the fix: "Failed asserting that '…' contains 'A refund you record yourself marks it only when it refunds the deck's line.'" (GraphicReviewTest.php). `test_a_1_10_0_refusal_by_hand_refunded_then_is_marked_without_a_second_refund` passes on today's code, being the promised path untested; its break, `LineRefund::make()`'s nothing-left guard taken out, records a second refund: "actual size 2 matches expected size 1" (GraphicReviewTest.php:391).
 
 **Status:** Accepted.
