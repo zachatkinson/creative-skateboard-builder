@@ -153,10 +153,8 @@ export async function placed(
 	graphic.said = '';
 	graphic.art = art;
 	pictured( state, art );
-	say(
-		state,
-		[ art.resolution, art.safe, art.bare ].filter( Boolean ).join( ' ' )
-	);
+	// The server's sentences as it put them together, in the shopper's language, never joined here (U-1, D-3545).
+	say( state, art.spoken );
 }
 
 /**

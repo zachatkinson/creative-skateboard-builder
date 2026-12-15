@@ -502,7 +502,7 @@
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
         "schema/settings.json": "c1ea4720c8f79d3d9535ead8d2d5ffaca9d0877d4957929cdfd866c82fcbc4ad",
-        "schema/state.json": "d4d89aa42f791214b49c3fc5e636c6d6be497f1c46e48c92108864790abe5ad9"
+        "schema/state.json": "5e618a9a62da38bdff6f3a4c4b500bf904edd43648a21fb0d9ad41343bd66783"
     },
     "spec_keys": [
         "deck_width",

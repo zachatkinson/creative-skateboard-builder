@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Words\ArtWords;
 use CreativeBranding\SkateboardBuilder\Words\BareWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -106,23 +107,31 @@ final class ArtView {
 
 	/**
 	 * What the editor says of a placed graphic: its resolution and the advice that would help, and of the deck's edges,
-	 * those past the safe area, those it may be cut off at and those it leaves bare.
+	 * those past the safe area, those it may be cut off at and those it leaves bare; and from 1.11.0 what the editor says
+	 * aloud once a move is placed, those sentences put together here, not by the script (the 1.11.0 release audit's U-1,
+	 * D-3545).
 	 *
 	 * @param PlacedGraphic $placed The graphic on its deck.
 	 * @param ArtSize       $art    Its size.
-	 * @return array{resolution: string, edges: list<string>, safe: string, bare: string}
+	 * @return array{resolution: string, edges: list<string>, safe: string, bare: string, spoken: string}
 	 */
 	private static function said( PlacedGraphic $placed, ArtSize $art ): array {
-		$at   = $placed->placed->placement;
-		$bare = Covering::bare( $placed->size, $art, $at );
-		return array(
+		$at    = $placed->placed->placement;
+		$bare  = Covering::bare( $placed->size, $art, $at );
+		$words = array(
 			// Fit to deck named only where it makes the graphic smaller, and so sharper (D-3297).
 			'resolution' => ArtWords::resolution( $placed->placed, Framing::fit( $placed->size, $art, $at->turn )->width < $at->width ),
-			'edges'      => array_map( static fn( $edge ): string => $edge->value, $placed->placed->edges ),
 			// The safe area's edges it covers: at one it leaves bare, the blank is said alone (D-3298).
 			'safe'       => ArtWords::safe( new PlacedArt( $at, $placed->placed->dpi, $placed->placed->band, Covering::cutOff( $placed->placed->edges, $bare ) ) ),
 			// From 1.11.0, the edges the graphic leaves bare, which the covering rule may now leave (#343, D-3181).
 			'bare'       => BareWords::of( $bare ),
+		);
+		return array(
+			'resolution' => $words['resolution'],
+			'edges'      => array_map( static fn( $edge ): string => $edge->value, $placed->placed->edges ),
+			'safe'       => $words['safe'],
+			'bare'       => $words['bare'],
+			'spoken'     => ListWords::sentencesOf( array_values( array_filter( $words, static fn( string $said ): bool => '' !== $said ) ) ),
 		);
 	}
 
@@ -160,13 +169,8 @@ final class ArtView {
 			'token'      => '',
 			'src'        => '',
 			'at'         => '',
-			'place'      => array(
-				'x'      => 0,
-				'y'      => 0,
-				'width'  => 0,
-				'height' => 0,
-				'turn'   => 0,
-			),
+			// The placement's box and turn, and below the image's box and transform: the guides' rectangle without its rx.
+			'place'      => array_diff_key( $rect, array( 'rx' => 0 ) ) + array( 'turn' => 0 ),
 			'pixels'     => array(
 				'width'  => 0,
 				'height' => 0,
@@ -178,14 +182,9 @@ final class ArtView {
 			'edges'      => array(),
 			'safe'       => '',
 			'bare'       => '',
+			'spoken'     => '',
 			'box'        => '0 0 0 0',
-			'image'      => array(
-				'x'         => 0,
-				'y'         => 0,
-				'width'     => 0,
-				'height'    => 0,
-				'transform' => '',
-			),
+			'image'      => array_diff_key( $rect, array( 'rx' => 0 ) ) + array( 'transform' => '' ),
 			'styles'     => array(
 				'frame'   => '',
 				'outside' => '',

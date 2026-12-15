@@ -1359,6 +1359,10 @@ export interface CbuildState {
 				 */
 				bare: string;
 				/**
+				 * From 1.11.0 (the release audit's U-1, D-3545): what the editor says aloud once a move is placed, the resolution, the safe area's warning and the bare edges put together by the server in the shopper's language; empty where none is placed.
+				 */
+				spoken: string;
+				/**
 				 * The editor's viewBox: the bleed with a 1/2 in margin.
 				 */
 				box: string;
