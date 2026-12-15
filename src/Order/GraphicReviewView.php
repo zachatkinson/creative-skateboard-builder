@@ -129,8 +129,9 @@ final class GraphicReviewView {
 			'art'       => $art,
 			'dpi'       => $line->dpi,
 			// Under the sharp line, the cart ordered it once the shopper confirmed it may print a little soft, as one under
-			// the floor isn't ordered (#323, D-3182; the pre-audit walkthrough's defect 12, D-3293).
-			'soft'      => $line->dpi < PrintBand::SHARP,
+			// the floor isn't ordered (#323, D-3182; the pre-audit walkthrough's defect 12, D-3293); by the band's one rule
+			// (the 1.11.0 release audit's A-1, D-3540).
+			'soft'      => PrintBand::Sharp !== PrintBand::of( $line->dpi ),
 			'action'    => admin_url( 'admin-post.php' ),
 			'nonce'     => wp_create_nonce( GraphicReviewActions::nonce( $order->get_id(), $item ) ),
 			'download'  => $approved && '' !== $file ? GraphicReviewActions::download( $order->get_id(), $item ) : '',

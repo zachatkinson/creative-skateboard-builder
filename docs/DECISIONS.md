@@ -680,6 +680,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2818 · The Build box and the assembly ticket say the deck is custom printed and where its review stands · 2026-12-11](#d-2818--the-build-box-and-the-assembly-ticket-say-the-deck-is-custom-printed-and-where-its-review-stands--2026-12-11)
 - [D-3463 · No setting cancels the whole build when its graphic is refused · 2026-12-14](#d-3463--no-setting-cancels-the-whole-build-when-its-graphic-is-refused--2026-12-14)
 - [D-3503 · The space beside a part's slot in "Part of" sits inside the slot's span · 2026-12-14](#d-3503--the-space-beside-a-parts-slot-in-part-of-sits-inside-the-slots-span--2026-12-14)
+- [D-3540 · The review box asks PrintBand::of() whether a line prints soft · 2026-12-14](#d-3540--the-review-box-asks-printbandof-whether-a-line-prints-soft--2026-12-14)
 
 ### Saved builds and privacy
 
@@ -29150,5 +29151,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 - `tests/Support/LayerFiles.php` beside `tools/upgrade/seed.php`: kept as D-3368 says; the seed runs through `wp eval-file` on a site of an earlier release, where the tests' support is not loaded.
 
 **Tests.** No test changed what it asserts. Each group was run green before its commit: the integration classes it touched on lane 1, the benchmark, the unit suite (5,455 tests), the touched self-tests, Vitest, and the touched browser specs on chromium-desktop, chromium-phone and fr-ca.
+
+**Status:** Accepted.
+
+### D-3540 · The review box asks PrintBand::of() whether a line prints soft · 2026-12-14
+
+**Context.** The 1.11.0 release audit's A-1: the order's Your own graphic box decided whether a line prints a little soft with `$line->dpi < PrintBand::SHARP` (`Order/GraphicReviewView.php:133`), the band's rule written again beside `PrintBand::of()`, its one home (`Domain/Graphic/PrintBand.php:60-65`). The answer is the same today; a change to the bands would have moved one and not the other.
+
+**Decision.** The view asks `PrintBand::of()`: soft is any band but `Sharp`, which keeps the line's meaning (a line under the floor is never ordered, so `Low` never reaches the box, and were it to, it is not sharp either). A unit test, `PrintBandCalledTest`, refuses any comparison with `PrintBand::SHARP` or `PrintBand::SOFT` in `src/` outside the enum; reading a line as a value, as the settings' range does, is no comparison and passes.
+
+**Tests.** Red on the code before the fix: `PrintBandCalledTest::test_no_file_compares_a_resolution_with_the_bands_lines_itself`, "Failed asserting that two arrays are identical", actual `[ 'Order/GraphicReviewView.php' ]` (PrintBandCalledTest.php:24). The deliberate break, the comparison put back, fails the same way. The test reads the code alone, so it catches a comparison written with the constants, not one written with the numbers 200 or 100.
 
 **Status:** Accepted.
