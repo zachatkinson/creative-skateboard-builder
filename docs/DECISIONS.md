@@ -1341,6 +1341,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3647 · The names' rule and the start button's printing, moved by NF-2 and NF-6, are mutated, and ChosenNames' reads are left out with Cards' · 2026-12-15](#d-3647--the-names-rule-and-the-start-buttons-printing-moved-by-nf-2-and-nf-6-are-mutated-and-chosennames-reads-are-left-out-with-cards--2026-12-15)
 - [D-3648 · The first placement's own queries are held one higher before WooCommerce 11.3, where the plugin asks the deck's post that WP_Query asks after · 2026-12-15](#d-3648--the-first-placements-own-queries-are-held-one-higher-before-woocommerce-113-where-the-plugin-asks-the-decks-post-that-wp_query-asks-after--2026-12-15)
 - [D-3664 · Gate 51 reads every RouteGuard call of a file, not the first alone · 2026-12-15](#d-3664--gate-51-reads-every-routeguard-call-of-a-file-not-the-first-alone--2026-12-15)
+- [D-3680 · A test that marks a graphic held gives it a real order as parent, and checks the parent took · 2026-12-15](#d-3680--a-test-that-marks-a-graphic-held-gives-it-a-real-order-as-parent-and-checks-the-parent-took--2026-12-15)
 
 ### Releases and the repository
 
@@ -30104,5 +30105,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** `Support\VariationTitleTerms::asked( $version )` says whether a WooCommerce version's variations ask a term for each attribute in their names, against a private `FIXED_IN = '11.3'`. `Products::variationNames()` and the test both ask it. A class of its own: `Products` shipped in 0.3.0 and may gain no constant or static method (D-1351), and the audit pointed to a `Support` class both read.
 
 **Tests.** `VariationTitleTermsTest`: 11.2.0 and 11.2.99 ask, 11.3, 11.3.0, 11.3.1 and 12.0.0 don't; and `'11.3'` is written in `src/` and `tests/` by `VariationTitleTerms.php` alone, with `Products.php` and `PlacementColdQueriesTest.php` each asking it. Red before: `Error: Class "CreativeBranding\SkateboardBuilder\Support\VariationTitleTerms" not found` at `VariationTitleTermsTest.php:26`, and "Failed asserting that two arrays are identical" at `:36`, naming `Products.php` and `PlacementColdQueriesTest.php`. Break: `FIXED_IN` set to `'11.2'`, and the first test failed at `:26`, "Failed asserting that false is true". `PlacementColdQueriesTest` passes on lane 1's newest pins (WordPress 7.2, WooCommerce 11.3.1); the oldest pins are CI's oldest leg.
+
+**Status:** Accepted.
+
+### D-3680 · A test that marks a graphic held gives it a real order as parent, and checks the parent took · 2026-12-15
+
+**Context.** The final full run on 08b77b5e (49597589035) failed `GraphicLimitsTest::test_a_full_site_refuses_an_upload_that_replaces_none` on Integration (newest, shard 3 of 3): "one an order holds takes no room", 503 against 201. The test marked one of the site's ten graphics held with `'post_parent' => 42`. WordPress drops a parent equal to the post's own ID (`wp_check_post_hierarchy_for_loops()`, `wp-includes/post.php:8075`, hooked on `wp_insert_post_parent` at `default-filters.php:193`), so whenever the graphic picked had ID 42, which turns on the tests a shard ran before it, the mark did nothing and the site stayed full. The plugin's count (`UnorderedGraphics::QUERY`) was right; the test was not. It passed on every earlier run by the IDs it happened to get. No other test sets a fixed parent ID (`git grep "post_parent' *=> *[0-9]" -- tests`).
+
+**Decision.** The test makes an order with `wc_create_order()` and gives the graphic that order's ID as its parent, as `GraphicNamesTest` does, and asserts the parent took before it uploads, so a mark WordPress drops fails on its own line, not as a full site.
+
+**Tests.** Red: with the parent set to the graphic's own ID (the case ID 42 met by chance), "the order holds it: Failed asserting that 0 is identical to 66" at `GraphicLimitsTest.php:192`. Green with the order's ID: `GraphicLimitsTest`, 7 tests, 1332 assertions, on lane 3 at WordPress 7.2 and WooCommerce 11.3.1. It covers the held mark and the site's count; it does not cover a parent that is some other graphic.
 
 **Status:** Accepted.

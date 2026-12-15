@@ -183,8 +183,13 @@ final class GraphicLimitsTest extends IntegrationTestCase {
 		self::assertAnswered( 503, $refused );
 		self::assertSame( 'cbuild_graphic_site_full', $refused->get_data()['code'] ?? null );
 		self::assertSame( 10, self::records() );
-		$held = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) );
-		wp_update_post( array( 'ID' => (int) $held[0], 'post_parent' => 42 ) );
+		$held = (int) get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) )[0];
+		// A real order holds it (D-3680): a fixed parent ID was dropped by WordPress whenever it was the graphic's own
+		// ID (wp_check_post_hierarchy_for_loops(), wp-includes/post.php:8075), and the site stayed full.
+		$order = wc_create_order();
+		$order->save();
+		wp_update_post( array( 'ID' => $held, 'post_parent' => (int) $order->get_id() ) );
+		self::assertSame( (int) $order->get_id(), (int) get_post_field( 'post_parent', $held ), 'the order holds it' );
 		self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'one an order holds takes no room' );
 	}
 
