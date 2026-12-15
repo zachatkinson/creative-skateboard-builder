@@ -25,4 +25,24 @@ final class SiteInfoLabelsTest extends TestCase {
 		$again = array_values( array_filter( $labels[1], static fn( string $label ): bool => str_contains( $site, "'" . $label . "'" ) ) );
 		self::assertSame( array(), $again );
 	}
+
+	/**
+	 * The 1.11.0 release audit's D-2 (D-3562): `settingsInfo()` wrote again the terms' labels `Terms` holds, the
+	 * source order's `TabForm` held (now `SourceOrderWords`), and the coupons' choices `Choices` holds. Every label and
+	 * choice those write is read, not written, in Site Health.
+	 */
+	public function test_no_word_of_the_shop_s_terms_is_written_again_in_site_health(): void {
+		$root  = dirname( __DIR__, 3 );
+		$words = array();
+		foreach ( array( 'Terms', 'TabForm', 'SourceOrderWords', 'Choices' ) as $class ) {
+			preg_match_all( "/__\\(\\s*'((?:[^'\\\\]|\\\\.)+)'/", (string) file_get_contents( $root . '/src/Admin/Settings/' . $class . '.php' ), $found );
+			$words = array_merge( $words, $found[1] );
+		}
+		self::assertContains( 'Which source wins', $words );
+		self::assertContains( 'Build discount (%)', $words );
+		self::assertContains( 'The kit alone', $words );
+		$site  = (string) file_get_contents( $root . '/src/Health/SiteInfo.php' );
+		$again = array_values( array_unique( array_filter( $words, static fn( string $word ): bool => str_contains( $site, "'" . $word . "'" ) ) ) );
+		self::assertSame( array(), $again );
+	}
 }

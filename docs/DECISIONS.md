@@ -141,6 +141,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3521 · The additions to services an earlier release built are listed by area · 2026-12-14](#d-3521--the-additions-to-services-an-earlier-release-built-are-listed-by-area--2026-12-14)
 - [D-3560 · A day's seconds are written once in all of src, Day::SECONDS · 2026-12-14](#d-3560--a-days-seconds-are-written-once-in-all-of-src-dayseconds--2026-12-14)
 - [D-3561 · The failed jobs' list is addressed from one place, Support\FailedJobs::ADDRESS · 2026-12-14](#d-3561--the-failed-jobs-list-is-addressed-from-one-place-supportfailedjobsaddress--2026-12-14)
+- [D-3562 · Site Health lists the shop's terms by the Settings tab's own labels and choices · 2026-12-14](#d-3562--site-health-lists-the-shops-terms-by-the-settings-tabs-own-labels-and-choices--2026-12-14)
+- [D-3563 · The shop's terms' fields are named once, Service\SettingsFields · 2026-12-14](#d-3563--the-shops-terms-fields-are-named-once-servicesettingsfields--2026-12-14)
 
 ### Fit rules and pricing in the domain
 
@@ -29172,5 +29174,25 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `Support\FailedJobs::ADDRESS` is its one home, and both read it. A class of its own in `Support`, which both layers may read, rather than `FindingPlace`'s constant made public: Site Health would then reach into the Catalogue check's place-finder for an address that is neither's, and the previous release ships `FindingPlace` (D-1351). `FindingPlace`'s private constant is gone.
 
 **Tests.** `FailedJobsTest::test_the_failed_jobs_address_is_written_once`. Red before: `Admin/Check/FindingPlace.php` and `Health/JobsVerdict.php` where `Support/FailedJobs.php` was expected (FailedJobsTest.php:22). Break: the literal written back into `JobsVerdict` lists it beside `FailedJobs.php` at the same line. `FindingPlaceTest`, `FindingRowsTest` and the integration `SiteHealthTest` and `CheckFindingsTest` still hold each link's address. The sweep reads `src/`'s code, not its comments or templates.
+
+**Status:** Accepted.
+
+### D-3562 · Site Health lists the shop's terms by the Settings tab's own labels and choices · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-2, a should-fix by D-1085 (ALL-F-6's rest, which D-3418 fixed for the graphics alone). `SiteInfo::settingsInfo()` wrote again five labels `Admin\Settings\Terms` holds (Build discount, the fixed product discount coupon, Recommended order, Requests a minute, Trusted proxy header), `TabForm`'s "Which source wins", and `Choices::coupons()`' two choices. A label changed on the tab would stay old on the Info tab, which support requests copy.
+
+**Decision.** `settingsInfo()` reads `Terms::described()`'s labels and `Choices::coupons()`, as `printInfo()` already reads the print terms'. "Which source wins" moves to a new `Admin\Settings\SourceOrderWords::label()`, which `TabForm` and Site Health both call: a new class, as the previous release ships `TabForm` (docs/STANDARDS.md: Members across an update). "A new kit starts with assembly chosen" stays: it is the Info tab's own sentence, written nowhere else.
+
+**Tests.** `SiteInfoLabelsTest::test_no_word_of_the_shop_s_terms_is_written_again_in_site_health` reads every translated string of `Terms`, `TabForm`, `SourceOrderWords` and `Choices` and refuses any written in `SiteInfo.php`. Red before: the eight strings above (SiteInfoLabelsTest.php:46). Break: "Recommended order" written back lists it at the same line. The integration `SiteHealthTest` still holds the coupons' value ("The kit alone") and each field. It holds words, not order or keys; and a label written with other words in Site Health passes.
+
+**Status:** Accepted.
+
+### D-3563 · The shop's terms' fields are named once, Service\SettingsFields · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-8, a should-fix by D-1085. The Settings tab sends five of the shop's terms under `discount`, `coupons`, `recommended`, `rate` and `header`, and each name was a literal in `SettingsEditor` (read and refused, twice each), `Terms`, `Settings\Cards`, `TabForm`, `SettingsPage` and Site Health, where the graphics' are `PrintSettings`' constants.
+
+**Decision.** `Service\SettingsFields` holds the five names, and every reader uses them. In the service layer, since `SettingsEditor` may read nothing of the admin's (deptrac), and a class of its own, as the previous release ships every reader (D-1351). The values are unchanged, so the forms, the kit's fields and Site Health's keys are as they were. The assembly terms (`default_on`, `fee`, `lead_time`, `returns_notice`) are `AssemblyFields`' already.
+
+**Tests.** `SettingsFieldsTest::test_each_term_s_field_is_named_once`. Red before: 26 literals across the six files (SettingsFieldsTest.php:42). Break: `TabForm`'s `$terms['rate']` written back lists `src/Admin/Settings/TabForm.php: rate` at the same line. It reads those six files' code; a seventh file writing a name is not swept, and `recommended` is left free elsewhere, where it is a part's flag, not this field.
 
 **Status:** Accepted.

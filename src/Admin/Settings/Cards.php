@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -71,7 +72,7 @@ final class Cards {
 			self::PRICING           => array(
 				'title' => __( 'Builds', 'creative-skateboard-builder' ),
 				'desc'  => __( 'What every build is sold on, and the order each step lists its parts in.', 'creative-skateboard-builder' ),
-				'terms' => array( 'discount', 'coupons', 'recommended' ),
+				'terms' => array( SettingsFields::DISCOUNT, SettingsFields::COUPONS, SettingsFields::RECOMMENDED ),
 			),
 			self::KITS              => array(
 				'title' => __( 'New kits', 'creative-skateboard-builder' ),
@@ -96,7 +97,7 @@ final class Cards {
 			self::REQUESTS          => array(
 				'title' => __( 'Advanced: visitor requests', 'creative-skateboard-builder' ),
 				'desc'  => __( 'The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
-				'terms' => array( 'rate', 'header' ),
+				'terms' => array( SettingsFields::RATE, SettingsFields::HEADER ),
 			),
 		);
 	}

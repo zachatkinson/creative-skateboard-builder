@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
+use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 use CreativeBranding\SkateboardBuilder\Words\CountWords;
 use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
 
@@ -71,7 +72,7 @@ final class TabForm {
 		$fields[] = Field::says( 'switches_said', $cards[ SwitchTermFields::CARD ]['title'], SwitchTermFields::summary( $terms ) );
 		$fields[] = Field::says( 'graphics_said', $cards[ GraphicTermFields::CARD ]['title'], $unused ? NoGraphicDeckWords::line() : GraphicTermFields::summary( $terms ) );
 		$fields[] = Field::says( 'printing_said', $cards[ PrintTermFields::CARD ]['title'], $unused ? NoGraphicDeckWords::line() : PrintTermFields::summary( $terms ) );
-		$fields[] = Field::says( 'requests_said', $cards[ Cards::REQUESTS ]['title'], CardSummaries::requests( $terms['rate'] ?? '' ) );
+		$fields[] = Field::says( 'requests_said', $cards[ Cards::REQUESTS ]['title'], CardSummaries::requests( $terms[ SettingsFields::RATE ] ?? '' ) );
 		$graphics = $cards[ GraphicTermFields::CARD ]['terms'];
 		if ( null !== $kept ) {
 			// Read-only, after the field it counts against (#297, D-2732).
@@ -149,7 +150,7 @@ final class TabForm {
 					->fixed( /* translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are. */ __( '%1$s is now source %2$d of %3$d.', 'creative-skateboard-builder' ) )
 			)
 			->listed( array_map( static fn( string $name ): array => array( 'source' => $name ), $order ) );
-		return RowsField::of( $rows, Controls::ORDER, __( 'Which source wins', 'creative-skateboard-builder' ) )
+		return RowsField::of( $rows, Controls::ORDER, SourceOrderWords::label() )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'Where two sources say different things, the one placed first is used, and the Catalogue check lists the part.', 'creative-skateboard-builder' ) )
 			->at( Controls::order( 0 ) );
 	}

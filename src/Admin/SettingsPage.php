@@ -40,6 +40,7 @@ use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
+use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
@@ -489,11 +490,11 @@ final class SettingsPage extends WC_Settings_Page {
 		$assembly = $terms->assembly;
 		$text     = static fn( mixed $value ): string => is_string( $value ) ? $value : '';
 		return array(
-			'discount'    => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
-			'coupons'     => $terms->fixedCoupons,
-			'recommended' => $terms->recommendedOrder,
-			'rate'        => (string) $route->rateLimit,
-			'header'      => $route->proxyHeader,
+			SettingsFields::DISCOUNT    => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
+			SettingsFields::COUPONS     => $terms->fixedCoupons,
+			SettingsFields::RECOMMENDED => $terms->recommendedOrder,
+			SettingsFields::RATE        => (string) $route->rateLimit,
+			SettingsFields::HEADER      => $route->proxyHeader,
 		) + array_diff_key( AssemblyShown::values( $assembly, array() ), array_flip( array( 'assembly', 'lead_days' ) ) );
 	}
 }
