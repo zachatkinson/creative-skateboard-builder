@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
 use CreativeBranding\SkateboardBuilder\Support\Posted;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
@@ -160,9 +161,10 @@ final class GraphicReviewActions {
 	 * @since 1.10.0
 	 */
 	public function deliver(): void {
-		$order = isset( $_GET['order'] ) && is_string( $_GET['order'] ) ? absint( $_GET['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the line's own nonce is checked next, and needs its IDs.
-		$item  = isset( $_GET['item'] ) && is_string( $_GET['item'] ) ? absint( $_GET['item'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- as above.
-		$nonce = isset( $_GET['_wpnonce'] ) && is_string( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the nonce itself.
+		// The line's own nonce is checked next, and needs its IDs.
+		$order = Queried::number( 'order' );
+		$item  = Queried::number( 'item' );
+		$nonce = Queried::text( '_wpnonce' );
 		self::allowed( $order );
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
 			self::expired();

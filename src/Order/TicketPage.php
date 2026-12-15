@@ -13,6 +13,7 @@ use Automattic\WooCommerce\Utilities\OrderUtil;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
@@ -137,13 +138,13 @@ final class TicketPage {
 		if ( ! current_user_can( 'edit_shop_orders' ) ) {
 			wp_die( esc_html__( 'You are not allowed to print assembly tickets.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
-		$nonce = isset( $_GET['_wpnonce'] ) && is_string( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+		$nonce = Queried::text( '_wpnonce' );
 		if ( false === wp_verify_nonce( $nonce, self::ACTION ) ) {
 			wp_die( esc_html__( 'This link to the assembly tickets has expired. Go back to the order and print it again.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
 		[ $ids, $more ]       = self::ids(
-			isset( $_GET['orders'] ) && is_string( $_GET['orders'] ) ? sanitize_text_field( wp_unslash( $_GET['orders'] ) ) : '',
-			isset( $_GET['more'] ) && is_string( $_GET['more'] ) ? sanitize_text_field( wp_unslash( $_GET['more'] ) ) : ''
+			Queried::text( 'orders' ),
+			Queried::text( 'more' )
 		);
 		[ $orders, $skipped ] = $this->views( $ids );
 		$pages                = self::pages( $orders );

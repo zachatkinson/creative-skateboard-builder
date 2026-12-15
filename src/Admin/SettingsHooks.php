@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -53,8 +54,8 @@ final class SettingsHooks implements Hookable {
 	 * @param mixed $screen The admin page's hook name.
 	 */
 	public function scripts( mixed $screen ): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Which tab is shown; nothing is saved.
-		$tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+		// Which tab is shown; nothing is saved.
+		$tab = Queried::key( 'tab' );
 		if ( 'woocommerce_page_wc-settings' === $screen && SettingsTab::ID === $tab ) {
 			KitAssets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL );
 		}

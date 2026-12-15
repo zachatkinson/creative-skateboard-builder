@@ -146,6 +146,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3564 · The Build tab's link script writes the IDs' prefix once, held to Cards::IDS · 2026-12-14](#d-3564--the-build-tabs-link-script-writes-the-ids-prefix-once-held-to-cardsids--2026-12-14)
 - [D-3570 · No two blank lines in a row in src or templates, held by a unit test, not a sniff · 2026-12-14](#d-3570--no-two-blank-lines-in-a-row-in-src-or-templates-held-by-a-unit-test-not-a-sniff--2026-12-14)
 - [D-3571 · A posted text field is read through Support\Posted::text() alone · 2026-12-14](#d-3571--a-posted-text-field-is-read-through-supportpostedtext-alone--2026-12-14)
+- [D-3621 · A field of the address is read through Support\Queried alone · 2026-12-15](#d-3621--a-field-of-the-address-is-read-through-supportqueried-alone--2026-12-15)
 
 ### Fit rules and pricing in the domain
 
@@ -29656,5 +29657,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `ReviewForms::APPROVE`, `REFUSE` and `AGAIN` sit beside `PAID_BACK`, and every one of those places reads them; the template takes a `use` line for `ReviewForms` in place of the class's full name. The values are unchanged, so a form printed by the previous release still posts what the handler reads. The view's keys for the two buttons' words are the decisions' own names, as the template reads them by decision. `refuse_by_hand` and `refuse_unpaid` are notice codes, not decisions, and stay where they are.
 
 **Tests.** `PaidBackNameTest::test_each_decisions_name_is_written_in_review_forms_alone`, one case a decision: the name, in quotes or after an ID's hyphen, is written only in `src/Order/ReviewForms.php`, across `src/` and `templates/` for `approve`, `refuse` and `paid_back`, and across `src/Order` and `templates/admin` for `again`, which also names a shopper's order again and the index's second run. Red before: approve, refuse and again failed at PaidBackNameTest.php:53, naming GraphicReviewActions, GraphicReviewBox, GraphicReviewView and the template. Break: `'again'` written back in the actions' match fails the again case at the same line. `ReviewFormsTest` still holds each state's list to the literal values, so the wire values cannot change unseen. A decision's name built from parts (`'ap' . 'prove'`) is not swept.
+
+**Status:** Accepted.
+
+### D-3621 · A field of the address is read through Support\Queried alone · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes N-2 (should-fix by D-1085): D-3571 gave the posted form's text field one reader, `Support\Posted::text()`, but the same reader of the address's query (set, a string, unslashed, cleaned, or empty) was still written inline: as text five times (`GraphicReviewActions`' nonce, `TicketPage`'s nonce, orders and more, `SaveBuildState`'s saved build), and the sweep found it as a key five more (`GraphicReviewBox`, `ScreenNotice`, `SettingsHooks`, `BuilderRequest`, `GraphicView`) and as a number four (`GraphicReviewActions`' order and line, `SpecTablesScreen`, `GraphicView`'s wait).
+
+**Decision.** `Support\Queried` is the one reader, a class of its own beside `Posted`, which every reader's layer may reach (D-3571): `text()`, `key()` and `number()`, each through one private read of the field as sent. Its `phpcs:ignore` of `NonceVerification.Recommended` says each caller checks the nonce where the read changes anything, or reads the nonce through it; each caller keeps a plain comment saying why its read needs none. `GraphicReviewActions`' order and line were read with `absint()` and no `wp_unslash()`, which a whole number does not need; through `number()` they are unslashed first, with the same answer.
+
+**Tests.** `QueriedTest::test_a_field_of_the_address_is_read_in_one_place`: only `Support/Queried.php` holds `isset( $_GET[…] ) && is_string(`. Red before: the nine files (QueriedTest.php:24). Break: `TicketPage`'s nonce read written back lists it at the same line. `QueriedReadTest` holds the three readers on text, a number, a negative number, a field not sent, a list and an empty field. The integration suites still request each screen. A read of `$_GET` written another way (`map_deep`, `isset` alone, `$_REQUEST`) is not swept: `RequestedBuild`'s list, `CompareView`'s list and `SignInReturn`'s address are not text fields.
 
 **Status:** Accepted.

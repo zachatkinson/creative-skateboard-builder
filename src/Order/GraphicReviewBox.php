@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicRefusedEmail;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
@@ -156,8 +157,8 @@ final class GraphicReviewBox {
 	 * @return array{text: string, error: bool}
 	 */
 	private static function said(): array {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a code to put in words, which changes nothing.
-		$code    = isset( $_GET[ GraphicReviewActions::SAID ] ) && is_string( $_GET[ GraphicReviewActions::SAID ] ) ? sanitize_key( wp_unslash( $_GET[ GraphicReviewActions::SAID ] ) ) : '';
+		// A code to put in words, which changes nothing.
+		$code    = Queried::key( GraphicReviewActions::SAID );
 		$refusal = ReviewRefusal::tryFrom( $code ) ?? PayBackRefusal::tryFrom( $code );
 		// Each says the shopper is emailed only where the shop sends that email (A4's audit, F10, D-2695).
 		$text = match ( $code ) {

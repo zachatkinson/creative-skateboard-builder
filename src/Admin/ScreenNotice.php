@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Support\Queried;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -96,7 +98,7 @@ final class ScreenNotice {
 	 * @since 1.9.0
 	 */
 	public static function read(): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Chooses what is shown and changes nothing.
-		return isset( $_GET[ self::KEY ] ) && is_string( $_GET[ self::KEY ] ) ? sanitize_key( wp_unslash( $_GET[ self::KEY ] ) ) : '';
+		// Chooses what is shown and changes nothing.
+		return Queried::key( self::KEY );
 	}
 }

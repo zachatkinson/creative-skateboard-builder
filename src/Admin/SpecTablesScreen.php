@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Port\ChartNames;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
+use CreativeBranding\SkateboardBuilder\Support\Queried;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -143,7 +144,7 @@ final class SpecTablesScreen {
 		}
 		$tables = $this->tables->all();
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- These choose what is shown and change nothing.
-		$id     = isset( $_GET[ ChartAddress::TABLE ] ) && is_string( $_GET[ ChartAddress::TABLE ] ) ? absint( wp_unslash( $_GET[ ChartAddress::TABLE ] ) ) : 0;
+		$id     = Queried::number( ChartAddress::TABLE );
 		$asking = isset( $_GET[ ChartAddress::DELETE ] );
 		$notice = ChartWords::notice( ScreenNotice::read() );
 		// phpcs:enable
