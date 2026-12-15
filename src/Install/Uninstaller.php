@@ -219,7 +219,7 @@ final class Uninstaller {
 					'count_total' => false,
 				)
 			);
-			array_push( $users, ...array_map( 'intval', $found ) );
+			array_push( $users, ...array_filter( array_map( 'intval', $found ), static fn( int $id ): bool => $id > 0 ) );
 			++$page;
 			$read = count( $found );
 		} while ( self::USERS_PAGE === $read );

@@ -42,11 +42,12 @@ final class FolderDiskSpace implements DiskSpace {
 	 */
 	public function free(): ?int {
 		$folder = wp_get_upload_dir()['basedir'] ?? null;
-		if ( ! is_string( $folder ) || '' === $folder || ! function_exists( $this->reader ) ) {
+		$reader = $this->reader;
+		if ( ! is_string( $folder ) || '' === $folder || ! is_callable( $reader ) ) {
 			return null;
 		}
 		// An open_basedir warning is kept off the page, and the answer, false, says enough.
-		$free = Quietly::run( fn(): mixed => call_user_func( $this->reader, $folder ) );
+		$free = Quietly::run( static fn(): mixed => call_user_func( $reader, $folder ) );
 		return is_float( $free ) || is_int( $free ) ? max( 0, (int) $free ) : null;
 	}
 }
