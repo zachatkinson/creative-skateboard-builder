@@ -703,6 +703,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3558 · The review box's reason to refuse and paid-back confirmation are named with their deck · 2026-12-14](#d-3558--the-review-boxs-reason-to-refuse-and-paid-back-confirmation-are-named-with-their-deck--2026-12-14)
 - [D-3559 · Mark as paid back says which refund marks the deck · 2026-12-14](#d-3559--mark-as-paid-back-says-which-refund-marks-the-deck--2026-12-14)
 - [D-3620 · The review's decisions are each named once, beside ReviewForms::PAID_BACK · 2026-12-15](#d-3620--the-reviews-decisions-are-each-named-once-beside-reviewformspaid_back--2026-12-15)
+- [D-3624 · The review box's fallback for the previous release's view asks with the line's soft band · 2026-12-15](#d-3624--the-review-boxs-fallback-for-the-previous-releases-view-asks-with-the-lines-soft-band--2026-12-15)
 
 ### Saved builds and privacy
 
@@ -29689,5 +29690,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Both say what the buttons do, as the soft band's sentence does: "It is too low in resolution to print: %s DPI at print size. Smaller or Fit to deck makes it sharper." and "Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper." The fr_CA translations follow in their own commit ("Plus petit ou Ajuster à la planche la rend plus nette."). `french.spec.ts` held the fr-ca editor to D-3552's earlier French ("Réduisez-la avec Plus petit."), which the landed `.po` no longer says; it now reads "Plus petit la rend plus nette.".
 
 **Tests.** `ArtWordsTest::test_each_band_says_what_it_means_then_its_resolution_and_names_the_editors_controls` failed at ArtWordsTest.php:30 and `ProofWordsTest::test_each_refusal_says_what_to_do` at ProofWordsTest.php:84 before the change; `PlacementResolutionTest` and `GraphicCheckoutTest` hold the same sentences through the routes and the cart. Break: the old Low sentence put back fails ArtWordsTest.php:30 again. The French is held by `french.spec.ts` for the band without Fit to deck only.
+
+**Status:** Accepted.
+
+### D-3624 · The review box's fallback for the previous release's view asks with the line's soft band · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes N-5 (minor): `templates/admin/order-graphic.php` prints the view's `prints`, and where a line has none, as the previous release's view gives none (D-1611, D-3410), it worded the sentence itself through `PrintsAtWords::of()` without `$soft`, a second path that would word a soft graphic as a sharp one. The review offered to remove the path or pass the band.
+
+**Decision.** The path stays, since D-1611 holds that a request begun on 1.10.0 can include this release's template with 1.10.0's lines, which carry no `prints`, and printing nothing there would warn of an undefined key. It now passes `(bool) ( $cbuild_line['soft'] ?? false )`: a line of this release's view carries `soft` (and `prints`, so the path is not taken), and 1.10.0's carries neither, rightly, as 1.10.0 ordered no graphic in the soft band (#323 came in 1.11.0).
+
+**Tests.** `PrintsAtWordsTest::test_every_call_says_whether_the_line_prints_soft`: each `PrintsAtWords::of()` call in `src/` and `templates/` passes the line's band, and there are two, the view's and the template's. Red before: the template's call without it failed at PrintsAtWordsTest.php:49. Break: the argument removed again fails at the same line. It reads the call's arguments for the word `soft`; it does not draw the template with a 1.10.0 line, which `GraphicReviewTest` covers only for this release's view.
 
 **Status:** Accepted.

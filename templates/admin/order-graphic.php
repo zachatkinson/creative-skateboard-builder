@@ -63,8 +63,10 @@ use CreativeBranding\SkateboardBuilder\Order\ReviewForms;
 						<?php
 						// What it prints at once approved, what it would print at while it waits, and none once refused,
 						// as nothing prints (Cowork's 1.10.0 review, #348, D-3256), and in the soft band that the shopper
-						// confirmed it (D-3293), as the view words it (ALL-D-7, D-3409; the 1.11.0 release audit's A-6).
-						echo esc_html( (string) ( $cbuild_line['prints'] ?? \CreativeBranding\SkateboardBuilder\Words\PrintsAtWords::of( (bool) $cbuild_line['approved'], (bool) $cbuild_line['decided'], (int) $cbuild_line['dpi'] ) ) );
+						// confirmed it (D-3293), as the view words it (ALL-D-7, D-3409; the 1.11.0 release audit's A-6). Where the
+						// previous release's view gives no words (D-1611), worded here with the line's band, which that view
+						// does not give either, as it ordered no soft graphic (the after-fixes review's N-5, D-3624).
+						echo esc_html( (string) ( $cbuild_line['prints'] ?? \CreativeBranding\SkateboardBuilder\Words\PrintsAtWords::of( (bool) $cbuild_line['approved'], (bool) $cbuild_line['decided'], (int) $cbuild_line['dpi'], (bool) ( $cbuild_line['soft'] ?? false ) ) ) );
 						?>
 						<?php // Named with its deck, as the buttons are, and said to open a new tab (the 1.10.0 audit's UX-6, D-2922). ?>
 						<a id="<?php echo esc_attr( $cbuild_id . '-original' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-original ' . $cbuild_id ); ?>" href="<?php echo esc_url( (string) $cbuild_line['original'] ); ?>" target="_blank" rel="noopener">
