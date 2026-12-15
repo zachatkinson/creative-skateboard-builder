@@ -39,6 +39,7 @@ test.describe( '3D view (milestone 14)', () => {
 	test( 'draws nothing over 5 s left alone', async ( { page } ) => {
 		await open( page );
 		const before = await frames( page );
+		// Fixed wait: the five seconds with no frame are the case.
 		await page.waitForTimeout( 5000 );
 		expect( await frames( page ) ).toBe( before );
 	} );
@@ -66,6 +67,7 @@ test.describe( '3D view (milestone 14)', () => {
 				} )
 			)
 		);
+		// Fixed wait: a key's turn draws within a frame or two; a second with none drawn is the answer off the screen.
 		await page.waitForTimeout( 1000 );
 		expect( await frames( page ) ).toBe( before );
 		await page.locator( '.cbuild-3d__canvas' ).scrollIntoViewIfNeeded();
@@ -92,6 +94,7 @@ test.describe( '3D view (milestone 14)', () => {
 		const before = await frames( page );
 		await page.locator( '.cbuild-3d__canvas' ).focus();
 		await page.keyboard.press( 'ArrowLeft' );
+		// Fixed wait: a key's turn draws within a frame or two; a second with none drawn is the answer while hidden.
 		await page.waitForTimeout( 1000 );
 		expect( await frames( page ) ).toBe( before );
 		await hide( false );

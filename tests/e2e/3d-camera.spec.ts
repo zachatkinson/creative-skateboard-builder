@@ -87,12 +87,14 @@ test.describe( '3D view (milestone 14)', () => {
 		await expect
 			.poll( aside, { message: 'over the board' } )
 			.toBeLessThan( 0.1 );
+		// Fixed wait: the frames are counted over a second, twice a move's 500 ms, so a move would show as some 30.
 		await page.waitForTimeout( 1000 );
 		// One frame for the new place, where a move would draw some 30 over its 500 ms.
 		const drawn = ( await frames( page ) ) - before;
 		expect( drawn ).toBeGreaterThanOrEqual( 1 );
 		expect( drawn ).toBeLessThanOrEqual( 2 );
 		const after = await frames( page );
+		// Fixed wait: that nothing more is drawn is a span with no frame in it.
 		await page.waitForTimeout( 3000 );
 		expect( await frames( page ) ).toBe( after );
 	} );

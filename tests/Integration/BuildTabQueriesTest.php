@@ -34,13 +34,18 @@ final class BuildTabQueriesTest extends BuildTabCase {
 			$products[] = $product->save();
 			$terms[]    = (int) wp_insert_term( 'Category ' . $n, 'product_cat' )['term_id'];
 		}
+		// Each read through its public method, not by reflection (the 1.11.0 release audit's T-1, D-3588).
+		$read = array(
+			'products' => static fn( array $some ): array => \CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards::products( $some ),
+			'terms'    => static fn( array $some ): array => \CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards::terms( $some ),
+		);
 		foreach ( array( 'products' => $products, 'terms' => $terms ) as $method => $ids ) {
-			$named   = new \ReflectionMethod( \CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards::class, $method );
+			$named   = $read[ $method ];
 			$queries = static function ( array $some ) use ( $named ): int {
 				global $wpdb;
 				wp_cache_flush();
 				$before = $wpdb->num_queries;
-				self::assertCount( count( $some ), $named->invoke( null, $some ) );
+				self::assertCount( count( $some ), $named( $some ) );
 				return $wpdb->num_queries - $before;
 			};
 			self::assertSame( $queries( array_slice( $ids, 0, 2 ) ), $queries( $ids ), $method );

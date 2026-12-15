@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\IdList;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -289,12 +290,11 @@ final class FindingSentenceTest extends TestCase {
 	 */
 	public function test_no_admin_file_writes_a_fit_problems_code_of_its_own(): void {
 		$copies = array();
-		$root   = __DIR__ . '/../../../../src/Admin';
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$source = (string) file_get_contents( (string) $file );
+		foreach ( SourceCode::files( 'src/Admin' ) as $file ) {
+			$source = (string) file_get_contents( SourceCode::path( $file ) );
 			foreach ( Problem::cases() as $problem ) {
 				if ( str_contains( $source, "'" . $problem->value . "'" ) ) {
-					$copies[] = substr( (string) $file, strlen( $root ) + 1 ) . ': ' . $problem->value;
+					$copies[] = substr( $file, strlen( 'src/Admin/' ) ) . ': ' . $problem->value;
 				}
 			}
 		}

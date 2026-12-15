@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\SrgbFile;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ImageMagick;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use DateTimeImmutable;
 
@@ -75,9 +76,8 @@ final class GraphicAdapterFailuresTest extends IntegrationTestCase {
 	}
 
 	public function test_imagemagicks_editor_forgets_nothing_before_it_loads_or_where_the_profile_is_not_one(): void {
-		if ( ! GraphicImagickEditor::test() ) {
-			self::markTestSkipped( 'The site has no ImageMagick.' );
-		}
+		ImageMagick::required();
+		self::assertTrue( GraphicImagickEditor::test(), 'WordPress takes the site\'s ImageMagick as an editor' );
 		$editor = new GraphicImagickEditor( self::FIXTURES . 'p3.png' );
 		self::assertFalse( $editor->forget(), 'nothing loaded' );
 		self::assertTrue( $editor->load() );

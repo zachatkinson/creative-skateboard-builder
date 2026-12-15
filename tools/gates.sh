@@ -58,6 +58,10 @@
 #  45. In tests/e2e, a test's own option named under the plugin's prefix, but a name tools/e2e-options-allowed.txt
 #      lists with its decision (ALL-M-8, D-2864).
 #  46. A test file under tests/ over 2,000 lines, the fixtures and snapshots left out (D-3467).
+#  47. In tests/e2e, a fixed wait (waitForTimeout) without its reason in the comment just above it, which starts
+#      "Fixed wait:" (the 1.11.0 release audit's SR-3, D-3589).
+#  48. A test reaching a member of the plugin's that is not public by reflection or Closure::bind(), but a reach
+#      tools/reflection-allowed.txt lists with its decision (the 1.11.0 release audit's T-1, D-3588).
 # Gate 1 also covers the database's clock in a statement (1c), and gate 8 each shipped translation (8b); SQL built from
 # strings is PHPCS's (D-1561). Numbers 25 and 26 are not used. Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
@@ -938,6 +942,38 @@ if gate 46; then
 		scanned 46 php "$tools/gate-size-tests.php" tests || true
 		if [ -n "$hits" ]; then
 			echo "Gate 46: a test file over 2,000 lines; split it by what it tests, one job a file:"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
+# Gates 47 to 49: the tests' own (the 1.11.0 release audit's lane S).
+# 47. A fixed wait in a browser test without its reason (SR-3, D-3589): a wait for a span of time passes or fails by
+# the machine's speed, so a test waits on the signal it means, and a wait kept, to see that nothing happens over a
+# span, says so in the comment just above it, which starts "Fixed wait:". The comment and the wait are each one line
+# or more; a blank line between them breaks the pair.
+if gate 47; then
+	hits=""
+	if [ -d tests/e2e ]; then
+		hits="$(find tests/e2e \( -name node_modules -o -name __snapshots__ \) -prune -o \( -name '*.ts' -o -name '*.mjs' \) -type f -print | LC_ALL=C sort | xargs awk '
+			FNR == 1 { said = 0 }
+			/waitForTimeout\(/ && $0 !~ /^[[:space:]]*(\/\/|\*)/ { if ( ! said ) { print FILENAME ":" FNR ": " $0 } }
+			/^[[:space:]]*\/\// { if ( $0 ~ /\/\/[[:space:]]*Fixed wait:/ ) { said = 1 } ; next }
+			{ said = 0 }
+		' || true)"
+	fi
+	if [ -n "$hits" ]; then
+		echo "Gate 47: a fixed wait without its reason: wait on the signal the test means, or say why the span is the point in a comment just above, starting \"Fixed wait:\":"; echo "$hits"; status=1
+	fi
+fi
+
+# 48. A test reaching what the plugin keeps to itself (T-1, D-3588): ReflectionMethod, ReflectionProperty,
+# ReflectionClassConstant or Closure::bind() on a member of the plugin's that is not public, or one the scanner cannot
+# name, unless tools/reflection-allowed.txt lists the reach with its decision; and a listed reach no test makes.
+if gate 48; then
+	if [ -d tests ]; then
+		scanned 48 php "$tools/gate-reflection.php" tests tools/reflection-allowed.txt || true
+		if [ -n "$hits" ]; then
+			echo "Gate 48: a test reaching a member of the plugin's that is not public; ask through its public path, or list the reach in tools/reflection-allowed.txt with its decision:"; echo "$hits"; status=1
 		fi
 	fi
 fi

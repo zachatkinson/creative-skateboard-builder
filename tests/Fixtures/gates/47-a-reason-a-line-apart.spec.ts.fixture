@@ -1,0 +1,7 @@
+import { test } from '@playwright/test';
+
+test( 'says its reason too far up', async ( { page } ) => {
+	// Fixed wait: the span is the case.
+
+	await page.waitForTimeout( 500 );
+} );

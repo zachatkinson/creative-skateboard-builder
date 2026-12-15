@@ -240,7 +240,11 @@ describe( 'drawing and giving back', () => {
 			page: 1,
 			perPage: 2,
 		} );
-		expect( () => props.onView( props.start ) ).not.toThrow();
+		// With no view kept, a view chosen is kept nowhere: the next drawing opens on the server's again (the 1.11.0
+		// release audit's T-6, D-3586).
+		const chosen = { ...props.start, page: 2, perPage: 1 } as View;
+		expect( props.onView( chosen ) ).toBeUndefined();
+		expect( drawn( table ).props.start ).toEqual( props.start );
 	} );
 
 	it( "opens on the user's kept view, and keeps each they choose", () => {

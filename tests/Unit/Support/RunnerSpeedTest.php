@@ -20,16 +20,38 @@ final class RunnerSpeedTest extends TestCase {
 
 	use TimedFigures;
 
+	private const SHARED = 'CBUILD_BENCHMARK_SHARED';
+
+	/**
+	 * The shared runner's setting as the run had it, put back after each test: CI sets it for the whole run (ci.yml), so
+	 * unsetting it took it from every later test in the process (the 1.11.0 release audit's T-7, D-3584).
+	 *
+	 * @var string|false
+	 */
+	private string|false $shared = false;
+
 	protected function setUp(): void {
 		parent::setUp();
-		putenv( 'CBUILD_BENCHMARK_SHARED=1' );
+		$this->shared = getenv( self::SHARED );
+		putenv( self::SHARED . '=1' );
 		RunnerSpeed::timeWith( $this->timer() );
 	}
 
 	protected function tearDown(): void {
-		putenv( 'CBUILD_BENCHMARK_SHARED' );
+		putenv( false === $this->shared ? self::SHARED : self::SHARED . '=' . $this->shared );
 		RunnerSpeed::timeWith( null );
 		parent::tearDown();
+	}
+
+	public function test_the_runs_own_setting_is_put_back_after_each_test(): void {
+		foreach ( array( 'as the run set it', false ) as $run ) {
+			putenv( false === $run ? self::SHARED : self::SHARED . '=' . $run );
+			$test = new self( 'test_the_scale_stops_at_its_cap_however_slow_the_runner' );
+			$test->setUp();
+			self::assertSame( '1', getenv( self::SHARED ), 'a shared runner while the test runs' );
+			$test->tearDown();
+			self::assertSame( $run, getenv( self::SHARED ) );
+		}
 	}
 
 	public function test_a_runner_as_fast_as_the_mac_holds_the_budget_itself(): void {
@@ -76,7 +98,7 @@ final class RunnerSpeedTest extends TestCase {
 	}
 
 	public function test_off_a_shared_runner_nothing_is_timed_beside(): void {
-		putenv( 'CBUILD_BENCHMARK_SHARED' );
+		putenv( self::SHARED );
 		$this->runs( RunnerSpeed::REFERENCE * 2 );
 		RunnerSpeed::beside();
 		self::assertCount( 23, $this->figures );
@@ -88,7 +110,7 @@ final class RunnerSpeedTest extends TestCase {
 	}
 
 	public function test_off_a_shared_runner_the_budget_holds_and_nothing_is_timed(): void {
-		putenv( 'CBUILD_BENCHMARK_SHARED' );
+		putenv( self::SHARED );
 		$this->runs( RunnerSpeed::REFERENCE * 2 );
 		self::assertSame( 80.0, RunnerSpeed::limit( 80.0 ) );
 		self::assertCount( 23, $this->figures );

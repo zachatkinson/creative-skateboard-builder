@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use RuntimeException;
 use WP_CLI;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
 
 require_once dirname( __DIR__ ) . '/Support/wp-cli-double.php';
 
@@ -39,6 +40,8 @@ require_once dirname( __DIR__ ) . '/Support/wp-cli-double.php';
  * a real `wp` process.
  */
 final class CliTest extends IntegrationTestCase {
+
+	use RunsWpCli;
 
 	/**
 	 * Files this test wrote.

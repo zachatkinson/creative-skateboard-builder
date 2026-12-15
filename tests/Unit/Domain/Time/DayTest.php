@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Time;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,12 +23,11 @@ final class DayTest extends TestCase {
 	public function test_a_day_and_an_inch_are_each_written_once_in_the_domain(): void {
 		self::assertSame( 24 * 60 * 60, Day::SECONDS );
 		self::assertSame( 254 * 100, ArtSize::INCH );
-		$root   = __DIR__ . '/../../../../src/Domain';
 		$copies = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			$name = substr( (string) $file, strlen( $root ) + 1 );
+		foreach ( SourceCode::files( 'src/Domain' ) as $file ) {
+			$name = substr( $file, strlen( 'src/Domain/' ) );
 			foreach ( array( '86400' => 'Time/Day.php', '25400' => 'Graphic/ArtSize.php' ) as $number => $home ) {
-				if ( $name !== $home && 1 === preg_match( '/\b' . $number . '\b/', (string) file_get_contents( (string) $file ) ) ) {
+				if ( $name !== $home && 1 === preg_match( '/\b' . $number . '\b/', (string) file_get_contents( SourceCode::path( $file ) ) ) ) {
 					$copies[] = $name . ': ' . $number;
 				}
 			}
