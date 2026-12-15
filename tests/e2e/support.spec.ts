@@ -142,12 +142,20 @@ test.describe( 'Waiting for the answer a press asked for (D-3431)', () => {
 		test.skip( ! javaScriptEnabled, 'The builder draws with its script.' );
 	} );
 
+	// Each step is the test's to release, not a clock's (D-3530): the earlier answer is held until the test lets it
+	// go, and the press's own is drawn only when the test says. A 400 ms answer against an 800 ms timer let a slow
+	// runner hear the earlier request after the helper had settled, or draw it late (CI run 49431338129, the oldest
+	// leg: "the press's own answer was drawn", received undefined).
 	test( 'lets a drawing still due from before the press come first, and then waits for the press’s own', async ( {
 		page,
 	} ) => {
 		const route = `${ SITE }/wp-json/cbuild/v1/kits/1/state?cbuild%5Bstep%5D=deck`;
+		let release = () => {};
+		const released = new Promise< void >( ( done ) => {
+			release = done;
+		} );
 		await page.route( route, async ( held ) => {
-			await new Promise( ( done ) => setTimeout( done, 400 ) );
+			await released;
 			await held.fulfill( {
 				status: 200,
 				contentType: 'application/json',
@@ -157,22 +165,78 @@ test.describe( 'Waiting for the answer a press asked for (D-3431)', () => {
 		} );
 		await page.goto( `${ SITE }/` );
 		await page.setContent( '<button type="button">Pick</button>' );
+		const heard = page.waitForRequest( route );
 		await page.evaluate( ( url ) => {
+			const seen = window as Window & {
+				own?: boolean;
+				earlier?: boolean;
+				draw?: () => void;
+			};
 			const drawn = () =>
 				document.dispatchEvent( new CustomEvent( 'cbuild:rendered' ) );
 			// An earlier pick's answer, still on its way at the press, drawn when it comes.
-			void fetch( url ).then( drawn );
-			// The press's own answer, drawn well after the earlier one.
+			void fetch( url ).then( () => {
+				seen.earlier = true;
+				drawn();
+			} );
+			// The press's own answer, drawn when the test says.
 			document
 				.querySelector( 'button' )!
 				.addEventListener( 'click', () => {
-					setTimeout( () => {
-						( window as Window & { own?: boolean } ).own = true;
+					seen.draw = () => {
+						seen.own = true;
 						drawn();
-					}, 800 );
+					};
 				} );
 		}, route );
-		await answerDrawn( page, () => page.getByRole( 'button' ).click() );
+		await heard;
+		let returned = false;
+		const waited = answerDrawn( page, () =>
+			page.getByRole( 'button' ).click()
+		).then( () => {
+			returned = true;
+		} );
+		// The helper settles on the earlier answer first: while it is held, nothing is pressed. A helper that pressed
+		// now would count the earlier drawing as the press's own.
+		await page.evaluate(
+			() => new Promise( ( done ) => setTimeout( done, 1000 ) )
+		);
+		expect(
+			await page.evaluate(
+				() =>
+					'function' ===
+					typeof ( window as Window & { draw?: () => void } ).draw
+			),
+			'nothing is pressed while an earlier answer is on its way'
+		).toBe( false );
+		// Let go, the earlier answer is drawn, and then the press comes.
+		release();
+		await expect
+			.poll( () =>
+				page.evaluate(
+					() =>
+						'function' ===
+						typeof ( window as Window & { draw?: () => void } ).draw
+				)
+			)
+			.toBe( true );
+		expect(
+			await page.evaluate(
+				() => ( window as Window & { earlier?: boolean } ).earlier
+			),
+			'the earlier answer was drawn before the press'
+		).toBe( true );
+		// Pressed, with the earlier answer drawn: the helper still waits, for the press's own.
+		await page.evaluate(
+			() => new Promise( ( done ) => setTimeout( done, 300 ) )
+		);
+		expect( returned, 'the helper waits past the earlier drawing' ).toBe(
+			false
+		);
+		await page.evaluate( () =>
+			( window as Window & { draw?: () => void } ).draw!()
+		);
+		await waited;
 		expect(
 			await page.evaluate(
 				() => ( window as Window & { own?: boolean } ).own

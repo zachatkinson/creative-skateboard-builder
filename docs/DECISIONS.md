@@ -1254,6 +1254,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3522 · The unit tests ask no private method of the plugin's by reflection · 2026-12-14](#d-3522--the-unit-tests-ask-no-private-method-of-the-plugins-by-reflection--2026-12-14)
 - [D-3526 · npm run env:newest -- --start starts both sites on the pins · 2026-12-14](#d-3526--npm-run-envnewest------start-starts-both-sites-on-the-pins--2026-12-14)
 - [D-3529 · The tickets' note is held to the line break its WordPress writes · 2026-12-14](#d-3529--the-tickets-note-is-held-to-the-line-break-its-wordpress-writes--2026-12-14)
+- [D-3530 · The helper's own test releases each answer itself, not by the clock · 2026-12-14](#d-3530--the-helpers-own-test-releases-each-answer-itself-not-by-the-clock--2026-12-14)
 
 ### Releases and the repository
 
@@ -29114,5 +29115,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The test holds each version to its own break, as D-3472 holds the shim: `<br>` from WordPress 7.2, `<br />` before it, with the line end after it and the markup as text on both sides, and still refuses `<b>trucks</b>` and `<i>wax</i>`. Nothing is weaker: what it asserts on each version is that version's whole answer. The other tests that read wp_kses() output through the plugin's templates assert words, not a void element's form, and the oldest leg's run failed on this test alone.
 
 **Tests.** Red: CI run 49431342642, Integration (oldest): `Failed asserting that '<!DOCTYPE html>…' contains "Tight &lt;b&gt;trucks&lt;/b&gt;<br>…"` (WorkshopTest.php:330), the page holding `<br />`. Green on lane 1, WordPress 7.2. The oldest leg runs it on the next CI run.
+
+**Status:** Accepted.
+
+### D-3530 · The helper's own test releases each answer itself, not by the clock · 2026-12-14
+
+**Context.** CI's "Browser shard (oldest, chromium-desktop, 2 of 2)" on m21-ux 76a3f0f3 (run 49431338129) failed `support.spec.ts`'s "lets a drawing still due from before the press come first, and then waits for the press's own" (D-3431): "the press's own answer was drawn", expected true, received undefined (support.spec.ts:181). The test leaned on two clocks: the earlier answer held 400 ms by the route, the press's own drawn by an 800 ms timer. `answerDrawn()` settles on the state requests the page fixture has heard, then two frames, then resets its count and presses. The earlier request was asked inside the test's own `page.evaluate()`, and Playwright reports a request from the browser's network side, not in step with the evaluation's answer, so on a slow runner the helper could settle before it heard that request, and count its drawing as the press's own. Neither clock proved the helper's rule; each only made the race unlikely.
+
+**Decision.** The test releases each step itself. The earlier request is held by the route until the test lets it go, and is heard (`waitForRequest`) before the helper is called; the press's own drawing waits for the test's call. The test then holds the helper to its rule at each step: nothing is pressed while the earlier answer is on its way (a second's look), the earlier answer is drawn before the press, the helper is still waiting after it, and it returns once the press's own is drawn. The helper itself is unchanged: in 120 runs under load (below) it never returned on the earlier drawing, and the late-heard request is the test's own shape, an answer asked in the same breath as the helper's call, where the builder's presses each wait for their answer before the next.
+
+**Tests.** Deliberate break, `answerDrawn()` without its settle: "Error: nothing is pressed while an earlier answer is on its way / Expected: false / Received: true" (support.spec.ts:211). Green, lane 1: 20 runs at `--repeat-each=20 --workers=4`, and 60 more on chromium-, webkit- and firefox-desktop with `CBUILD_CPU_SLOW=4`, none failed.
 
 **Status:** Accepted.
