@@ -810,6 +810,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3565 · A sentence the admin, the CLI or Site Health says in two places is written once · 2026-12-14](#d-3565--a-sentence-the-admin-the-cli-or-site-health-says-in-two-places-is-written-once--2026-12-14)
 - [D-3569 · A plural of the admin takes its count through number_format_i18n() · 2026-12-14](#d-3569--a-plural-of-the-admin-takes-its-count-through-number_format_i18n--2026-12-14)
 - [D-3622 · One test holds every sentence of src and templates to one home · 2026-12-15](#d-3622--one-test-holds-every-sentence-of-src-and-templates-to-one-home--2026-12-15)
+- [D-3623 · A graphic too low to print says what Smaller and Fit to deck do, in the editor and the cart · 2026-12-15](#d-3623--a-graphic-too-low-to-print-says-what-smaller-and-fit-to-deck-do-in-the-editor-and-the-cart--2026-12-15)
 
 ### Performance
 
@@ -29678,5 +29679,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `OneHomeSentencesTest` alone holds the rule: every translated string ending in a full stop, as written (the singular for a plural), by any of `__`, `_e`, `_x`, `_n`, `esc_html__`, `esc_html_e`, `esc_attr__`, `esc_attr_e`, `esc_html_x` and `esc_attr_x`, in every PHP file of `src/` and `templates/`, emails included, is written once, in one file or across two. No word count: the admin's test had none, and a scan without one finds no repeat today, so the stricter rule costs nothing. `SentencesOnceTest` is removed. A label of a word or two with no full stop may still repeat.
 
 **Tests.** The scan finds no repeat on the tree, so the red run is a plant: `templates/admin/check.php`'s "Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is." echoed a second time with `esc_html_e()` fails `OneHomeSentencesTest::test_each_sentence_is_written_once` at OneHomeSentencesTest.php:47, naming the file twice, while the two old tests both pass on it. It covers a sentence written as one literal; it does not cover one built with `sprintf()` from parts, or a sentence in the TypeScript, which the server's words reach.
+
+**Status:** Accepted.
+
+### D-3623 · A graphic too low to print says what Smaller and Fit to deck do, in the editor and the cart · 2026-12-15
+
+**Context.** The 1.11.0 release audit's A-12 was part-fixed (the after-fixes review's N-4, minor): D-3552 changed the Low band's sentence without Fit to deck to "Smaller makes it sharper." (`ArtWords.php:50`), but the Low band with Fit to deck (`:58`), the more common path, still said "Make it smaller with Smaller or Fit to deck.", the construction D-3552's own comment said it removed. The cart's refusal of the same graphic (`ProofWords::refused( OrderRefusal::TooSoft )`) said "Make it smaller on the deck step, with Smaller or Fit to deck."
+
+**Decision.** Both say what the buttons do, as the soft band's sentence does: "It is too low in resolution to print: %s DPI at print size. Smaller or Fit to deck makes it sharper." and "Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper." The fr_CA translations follow in their own commit ("Plus petit ou Ajuster à la planche la rend plus nette."). `french.spec.ts` held the fr-ca editor to D-3552's earlier French ("Réduisez-la avec Plus petit."), which the landed `.po` no longer says; it now reads "Plus petit la rend plus nette.".
+
+**Tests.** `ArtWordsTest::test_each_band_says_what_it_means_then_its_resolution_and_names_the_editors_controls` failed at ArtWordsTest.php:30 and `ProofWordsTest::test_each_refusal_says_what_to_do` at ProofWordsTest.php:84 before the change; `PlacementResolutionTest` and `GraphicCheckoutTest` hold the same sentences through the routes and the cart. Break: the old Low sentence put back fails ArtWordsTest.php:30 again. The French is held by `french.spec.ts` for the band without Fit to deck only.
 
 **Status:** Accepted.
