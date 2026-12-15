@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Health;
 
 use CreativeBranding\SkateboardBuilder\Health\GraphicMemoryHealth;
+use CreativeBranding\SkateboardBuilder\Tests\Support\AddsDirectTests;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use PHPUnit\Framework\TestCase;
 
@@ -17,6 +18,8 @@ use PHPUnit\Framework\TestCase;
  * D-2238: Site Health says when GD's memory holds a shopper's graphic below the setting, and nothing otherwise.
  */
 final class GraphicMemoryHealthTest extends TestCase {
+
+	use AddsDirectTests;
 
 	// D-2240: below a megapixel the note names no size: the memory is nearly used up.
 	public function test_where_the_memory_is_nearly_used_up_it_says_so_with_no_size(): void {
@@ -47,12 +50,10 @@ final class GraphicMemoryHealthTest extends TestCase {
 		$graphics       = new InMemoryGraphics();
 		$graphics->room = 19500000;
 		$health         = new GraphicMemoryHealth( static fn(): InMemoryGraphics => $graphics );
-		$tests          = $health->tests( array( 'direct' => array( 'theirs' => array( 'label' => 'x' ) ) ) );
-		self::assertIsArray( $tests );
-		self::assertSame( array( 'theirs', GraphicMemoryHealth::TEST_MEMORY ), array_keys( $tests['direct'] ) );
-		self::assertSame( array( $health, 'memory' ), $tests['direct']['cbuild_graphic_memory']['test'] );
-		self::assertSame( 'The skateboard builder\'s graphics and PHP\'s memory', $tests['direct']['cbuild_graphic_memory']['label'] );
-		self::assertSame( array( 'direct' => array( GraphicMemoryHealth::TEST_MEMORY => $tests['direct']['cbuild_graphic_memory'] ) ), $health->tests( array() ) );
+		$direct = self::addedAfterTheirs( $health, array( GraphicMemoryHealth::TEST_MEMORY ) );
+		self::assertSame( array( $health, 'memory' ), $direct['cbuild_graphic_memory']['test'] );
+		self::assertSame( 'The skateboard builder\'s graphics and PHP\'s memory', $direct['cbuild_graphic_memory']['label'] );
+		self::assertSame( array( 'direct' => array( GraphicMemoryHealth::TEST_MEMORY => $direct['cbuild_graphic_memory'] ) ), $health->tests( array() ) );
 		$result = $health->memory();
 		self::assertSame( 'Shoppers\' graphics are held to 19.5 megapixels by PHP\'s memory', $result['label'] );
 		self::assertSame( array( 'recommended', 'cbuild_graphic_memory', 'orange', 'Skateboard builder' ), array( $result['status'], $result['test'], $result['badge']['color'], $result['badge']['label'] ) );

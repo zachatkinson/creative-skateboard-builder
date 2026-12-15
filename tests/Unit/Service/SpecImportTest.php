@@ -682,6 +682,21 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( ImportState::WAITING, $this->import->state()?->status );
 	}
 
+	/**
+	 * A file of this many rows read and confirmed, each giving a wheelbase of 14 to a part of its own, 101 on.
+	 *
+	 * @param int $rows How many rows.
+	 */
+	private function confirmedRows( int $rows ): void {
+		$text = "id,wheelbase\n";
+		for ( $id = 1; $id <= $rows; $id++ ) {
+			$this->parts->add( 100 + $id );
+			$text .= ( 100 + $id ) . ",14\n";
+		}
+		$this->import->read( $text );
+		$this->import->confirm( (string) $this->import->state()?->token );
+	}
+
 	public function test_a_long_file_runs_a_batch_at_a_time_from_where_it_got_to(): void {
 		$text = "id,wheelbase\n";
 		for ( $id = 1; $id <= SpecImport::BATCH + 2; $id++ ) {
@@ -715,13 +730,7 @@ final class SpecImportTest extends TestCase {
 	}
 
 	public function test_a_file_of_exactly_one_batch_is_done_in_one_and_refusals_add_up_across_batches(): void {
-		$text = "id,wheelbase\n";
-		for ( $id = 1; $id <= SpecImport::BATCH; $id++ ) {
-			$this->parts->add( 100 + $id );
-			$text .= ( 100 + $id ) . ",14\n";
-		}
-		$this->import->read( $text );
-		$this->import->confirm( (string) $this->import->state()?->token );
+		$this->confirmedRows( SpecImport::BATCH );
 		$this->import->run();
 		self::assertSame( ImportState::DONE, $this->import->state()?->status );
 		self::assertSame( array(), $this->queue->plain );
@@ -814,13 +823,7 @@ final class SpecImportTest extends TestCase {
 	}
 
 	public function test_a_batch_that_works_after_one_that_failed_goes_on_and_clears_the_count(): void {
-		$text = "id,wheelbase\n";
-		for ( $id = 1; $id <= SpecImport::BATCH + 1; $id++ ) {
-			$this->parts->add( 100 + $id );
-			$text .= ( 100 + $id ) . ",14\n";
-		}
-		$this->import->read( $text );
-		$this->import->confirm( (string) $this->import->state()?->token );
+		$this->confirmedRows( SpecImport::BATCH + 1 );
 		$this->parts->fails   = new RuntimeException( 'Once.' );
 		$this->parts->failsOn = 150;
 		$this->import->run();

@@ -550,12 +550,36 @@ final class KitEditorTest extends TestCase {
 		self::assertSame( array( 'schema_version' => 1, 'start_button' => false ), $draft->documents[ Codes::SETTINGS ] );
 	}
 
-	// #135: Offer smart swaps sends 0 unticked, so it is stored where sent and kept where not (D-397).
-	public function test_smart_swaps_are_stored_as_sent_and_kept_as_the_kit_has_them_where_not(): void {
+	/**
+	 * The kit as sent with only its Start button ticked, held to its first answer: the settings left out, on.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function startButtonOn(): array {
 		$sent             = self::sent();
 		$sent['settings'] = array( 'start_button' => '1' );
 		$draft            = $this->editor->draft( $sent, self::stored() );
 		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ Codes::SETTINGS ], 'none stored and none sent: left out, on' );
+		return $sent;
+	}
+
+	/**
+	 * The kit as sent with two presets, the second, Narrow, on a 7.75 in deck the slot now offers, narrower than the
+	 * 149 trucks' range.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withNarrowPreset(): array {
+		$this->kits->found['1'][] = Builds::deck( '7.75', 102 );
+		$sent                     = self::sent();
+		$sent['presets'][]        = self::preset();
+		$sent['presets'][]        = self::preset( array( 'deck' => '102' ), 'Narrow' );
+		return $sent;
+	}
+
+	// #135: Offer smart swaps sends 0 unticked, so it is stored where sent and kept where not (D-397).
+	public function test_smart_swaps_are_stored_as_sent_and_kept_as_the_kit_has_them_where_not(): void {
+		$sent = $this->startButtonOn();
 		foreach ( array( '0' => false, '1' => true, '' => false, 'yes' => true ) as $box => $on ) {
 			$sent['settings']['swaps'] = (string) $box;
 			self::assertSame( $on, $this->editor->draft( $sent, self::stored() )->documents[ Codes::SETTINGS ]['swaps'] ?? null, var_export( $box, true ) );
@@ -571,10 +595,7 @@ final class KitEditorTest extends TestCase {
 	// the 3D view and its tricks the same (D-474), from 1.5.0 Save build and the build's link (S1, S2, D-650), and from
 	// 1.6.0 See it at real size (D-909). Only a boolean is stored: a list or a number sent in a hostile POST is unticked.
 	public function test_the_shown_switches_are_stored_as_sent_and_kept_as_the_kit_has_them_where_not(): void {
-		$sent             = self::sent();
-		$sent['settings'] = array( 'start_button' => '1' );
-		$draft            = $this->editor->draft( $sent, self::stored() );
-		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ Codes::SETTINGS ], 'none stored and none sent: left out, on' );
+		$sent = $this->startButtonOn();
 		foreach ( array( 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'ar', 'save_build', 'build_link' ) as $key ) {
 			foreach ( array( array( '0', false ), array( '1', true ), array( '', false ), array( 'yes', true ), array( array( '1' ), false ), array( 1, false ) ) as [ $box, $on ] ) {
 				$with                    = $sent;
@@ -1188,10 +1209,7 @@ final class KitEditorTest extends TestCase {
 
 	public function test_a_preset_the_rules_refuse_is_not_saved_and_says_which_part_and_which_rule(): void {
 		// A 7.75 in deck is narrower than the 149's range: R1 blocks the trucks.
-		$this->kits->found['1'][] = Builds::deck( '7.75', 102 );
-		$sent                     = self::sent();
-		$sent['presets'][]        = self::preset();
-		$sent['presets'][]        = self::preset( array( 'deck' => '102' ), 'Narrow' );
+		$sent = $this->withNarrowPreset();
 		$draft                    = $this->editor->draft( $sent, self::stored() );
 
 		self::assertSame( array( 'presets preset_part_blocked presets[1].picks.trucks' ), self::problems( $draft ) );
@@ -1215,10 +1233,7 @@ final class KitEditorTest extends TestCase {
 	 * and named, not refused. Any other fault, or any edit, and they are held to the slots as before.
 	 */
 	public function test_unchanged_presets_whose_parts_the_slots_no_longer_offer_are_kept_and_named(): void {
-		$this->kits->found['1'][] = Builds::deck( '7.75', 102 );
-		$sent                     = self::sent();
-		$sent['presets'][]        = self::preset();
-		$sent['presets'][]        = self::preset( array( 'deck' => '102' ), 'Narrow' );
+		$sent = $this->withNarrowPreset();
 		unset( $sent['rules']['r1']['enabled'] );
 		$stored                  = self::stored();
 		$stored[ self::PRESETS ] = $this->editor->draft( $sent, $stored )->documents[ self::PRESETS ];

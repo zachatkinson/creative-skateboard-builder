@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Health;
 
 use CreativeBranding\SkateboardBuilder\Health\SpaceHealth;
+use CreativeBranding\SkateboardBuilder\Tests\Support\AddsDirectTests;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeDiskSpace;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use PHPUnit\Framework\TestCase;
@@ -20,6 +21,8 @@ use PHPUnit\Framework\TestCase;
  * the host gives none to read, that no check is made.
  */
 final class SpaceHealthTest extends TestCase {
+
+	use AddsDirectTests;
 
 	private const MIB = 1048576;
 
@@ -32,12 +35,10 @@ final class SpaceHealthTest extends TestCase {
 
 	public function test_the_test_is_added_to_the_direct_ones(): void {
 		$health = $this->health( null );
-		$tests  = $health->tests( array( 'direct' => array( 'theirs' => array( 'label' => 'x' ) ) ) );
-		self::assertIsArray( $tests );
-		self::assertSame( array( 'theirs', 'cbuild_graphic_space' ), array_keys( $tests['direct'] ) );
-		self::assertSame( array( $health, 'space' ), $tests['direct']['cbuild_graphic_space']['test'] );
-		self::assertSame( 'Free space for shoppers\' graphics', $tests['direct']['cbuild_graphic_space']['label'] );
-		self::assertSame( array( 'direct' => array( 'cbuild_graphic_space' => $tests['direct']['cbuild_graphic_space'] ) ), $health->tests( array() ) );
+		$direct = self::addedAfterTheirs( $health, array( 'cbuild_graphic_space' ) );
+		self::assertSame( array( $health, 'space' ), $direct['cbuild_graphic_space']['test'] );
+		self::assertSame( 'Free space for shoppers\' graphics', $direct['cbuild_graphic_space']['label'] );
+		self::assertSame( array( 'direct' => array( 'cbuild_graphic_space' => $direct['cbuild_graphic_space'] ) ), $health->tests( array() ) );
 		self::assertSame( 'not tests', $health->tests( 'not tests' ) );
 	}
 

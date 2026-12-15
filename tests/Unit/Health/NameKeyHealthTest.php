@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Health;
 
 use CreativeBranding\SkateboardBuilder\Health\NameKeyHealth;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\AddsDirectTests;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -21,6 +22,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass( NameKeyHealth::class )]
 final class NameKeyHealthTest extends TestCase {
+
+	use AddsDirectTests;
 
 	private InMemoryGraphics $graphics;
 
@@ -35,12 +38,10 @@ final class NameKeyHealthTest extends TestCase {
 
 	public function test_the_test_is_added_to_the_direct_ones(): void {
 		$health = $this->health();
-		$tests  = $health->tests( array( 'direct' => array( 'theirs' => array( 'label' => 'x' ) ) ) );
-		self::assertIsArray( $tests );
-		self::assertSame( array( 'theirs', 'cbuild_graphic_name_key' ), array_keys( $tests['direct'] ) );
-		self::assertSame( array( $health, 'key' ), $tests['direct']['cbuild_graphic_name_key']['test'] );
-		self::assertSame( 'The key shoppers\' graphics are named by', $tests['direct']['cbuild_graphic_name_key']['label'] );
-		self::assertSame( array( 'direct' => array( 'cbuild_graphic_name_key' => $tests['direct']['cbuild_graphic_name_key'] ) ), $health->tests( array() ) );
+		$direct = self::addedAfterTheirs( $health, array( 'cbuild_graphic_name_key' ) );
+		self::assertSame( array( $health, 'key' ), $direct['cbuild_graphic_name_key']['test'] );
+		self::assertSame( 'The key shoppers\' graphics are named by', $direct['cbuild_graphic_name_key']['label'] );
+		self::assertSame( array( 'direct' => array( 'cbuild_graphic_name_key' => $direct['cbuild_graphic_name_key'] ) ), $health->tests( array() ) );
 		self::assertSame( 'not tests', $health->tests( 'not tests' ) );
 	}
 

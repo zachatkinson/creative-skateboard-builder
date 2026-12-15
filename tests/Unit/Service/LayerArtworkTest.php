@@ -26,6 +26,19 @@ use PHPUnit\Framework\TestCase;
  */
 final class LayerArtworkTest extends TestCase {
 
+	/**
+	 * Layer images for deck 100 (attachment 10, 420 by 1626) and trucks 200 (attachment 20, 420 by 152).
+	 */
+	private static function deckAndTrucksLayers(): InMemoryLayerImages {
+		$layers              = new InMemoryLayerImages();
+		$layers->attachments = array( 100 => 10, 200 => 20 );
+		$layers->images      = array(
+			10 => new ImageFacts( 'image/png', 420, 1626, true ),
+			20 => new ImageFacts( 'image/png', 420, 152, true ),
+		);
+		return $layers;
+	}
+
 	public function test_each_drawn_part_with_a_layer_image_has_its_master_and_the_renditions_made_at_its_size(): void {
 		$deck   = Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32' ), 100 );
 		$trucks = Parts::of( array( 'axle_width' => '8.25' ), 200 );
@@ -33,12 +46,7 @@ final class LayerArtworkTest extends TestCase {
 		$picks  = array( SlotKey::DECK => $deck, SlotKey::TRUCKS => $trucks, SlotKey::WHEELS => $wheels );
 		$layout = Layout::of( Parts::picks( $picks ) );
 
-		$layers              = new InMemoryLayerImages();
-		$layers->attachments = array( 100 => 10, 200 => 20 );
-		$layers->images      = array(
-			10 => new ImageFacts( 'image/png', 420, 1626, true ),
-			20 => new ImageFacts( 'image/png', 420, 152, true ),
-		);
+		$layers              = self::deckAndTrucksLayers();
 		$renditions = new InMemoryLayerRenditions();
 		$sizes      = Renditions::drawn( SlotKey::DECK, $deck->specs, 420, 1626 );
 		$renditions->make( 10, $sizes );
@@ -84,12 +92,7 @@ final class LayerArtworkTest extends TestCase {
 		$deck                = Parts::of( array( 'deck_width' => '8.25' ), 100 );
 		$trucks              = Parts::of( array( 'axle_width' => '8.25' ), 200 );
 		$layout              = Layout::of( Parts::picks( array( SlotKey::DECK => $deck, SlotKey::TRUCKS => $trucks ) ) );
-		$layers              = new InMemoryLayerImages();
-		$layers->attachments = array( 100 => 10, 200 => 20 );
-		$layers->images      = array(
-			10 => new ImageFacts( 'image/png', 420, 1626, true ),
-			20 => new ImageFacts( 'image/png', 420, 152, true ),
-		);
+		$layers              = self::deckAndTrucksLayers();
 		$art                 = new LayerArtwork( $layers, new InMemoryLayerRenditions() );
 		self::assertSame( array( 200 ), array_keys( $art->of( $layout, array( SlotKey::TRUCKS => $trucks ) ) ), 'no part for the deck\'s slot' );
 		self::assertSame( array( 200 ), array_keys( $art->of( $layout, array( SlotKey::DECK => $trucks, SlotKey::TRUCKS => $trucks ) ) ), 'the trucks handed in as the deck' );
