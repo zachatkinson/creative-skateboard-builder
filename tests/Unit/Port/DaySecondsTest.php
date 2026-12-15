@@ -7,7 +7,7 @@
 
 declare( strict_types=1 );
 
-namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Time;
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Port;
 
 use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
