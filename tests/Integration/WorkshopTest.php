@@ -327,7 +327,11 @@ final class WorkshopTest extends CartTestCase {
 		$order->set_customer_note( "Tight <b>trucks</b>\nNo <i>wax</i>" );
 		$order->save();
 		$page = self::tickets( array( $order->get_id() ) );
-		self::assertStringContainsString( 'Tight &lt;b&gt;trucks&lt;/b&gt;<br>' . "\n" . 'No &lt;i&gt;wax&lt;/i&gt;', $page );
+		// The line's break as wp_kses() writes it: WordPress 7.2's kses, on the HTML API, writes `<br>`; 7.0's and 7.1's
+		// keep nl2br()'s `<br />` (wp-includes/kses.php:1443-1451 in 7.0; D-3472, D-3529). Each is held to its own.
+		global $wp_version;
+		$break = version_compare( $wp_version, '7.2-alpha', '>=' ) ? '<br>' : '<br />';
+		self::assertStringContainsString( 'Tight &lt;b&gt;trucks&lt;/b&gt;' . $break . "\n" . 'No &lt;i&gt;wax&lt;/i&gt;', $page );
 		self::assertStringNotContainsString( '<b>trucks</b>', $page );
 		self::assertStringNotContainsString( '<i>wax</i>', $page );
 	}

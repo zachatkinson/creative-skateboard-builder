@@ -1253,6 +1253,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3474 · The tools read the schema constant typed or not · 2026-12-14](#d-3474--the-tools-read-the-schema-constant-typed-or-not--2026-12-14)
 - [D-3522 · The unit tests ask no private method of the plugin's by reflection · 2026-12-14](#d-3522--the-unit-tests-ask-no-private-method-of-the-plugins-by-reflection--2026-12-14)
 - [D-3526 · npm run env:newest -- --start starts both sites on the pins · 2026-12-14](#d-3526--npm-run-envnewest------start-starts-both-sites-on-the-pins--2026-12-14)
+- [D-3529 · The tickets' note is held to the line break its WordPress writes · 2026-12-14](#d-3529--the-tickets-note-is-held-to-the-line-break-its-wordpress-writes--2026-12-14)
 
 ### Releases and the repository
 
@@ -29101,5 +29102,17 @@ Two kinds of runner show. On the slow kind the fixed work takes 20 to 25 ms and 
 **Decision.** A series times the runner beside itself: `RunnerSpeed::beside()` times the fixed work once after each request the state route's series times, on a shared runner, and the series' limit takes the median of those timings where it is slower than the slowest figure so far (D-187's rule stands, so no limit is lower than it was). A runner that slows while a series runs is then read as it was, not by the one timing after the series. The calibration's other half, that the fixed work does not slow in step with the cold route on the fast kind of runner, is a proxy's mix and not noise: changing the work changes `REFERENCE`, measured on the Mac, and the budget every benchmark is held to, so it is left to a measured change with its own CI runs, not this lane, and the table above is its baseline. No floor moves.
 
 **Tests.** `RunnerSpeedTest`: "a runner slow while the series ran is held to its timing beside the series", red before ("Call to undefined method RunnerSpeed::beside()", RunnerSpeedTest.php:62), then green with the median of nine timings at 1.5 times the Mac's held to 120 ms where the timing after said 80; "a series timed beside is forgotten once its limit is read, but the slowest figure holds"; "off a shared runner nothing is timed beside".
+
+**Status:** Accepted.
+
+### D-3529 · The tickets' note is held to the line break its WordPress writes · 2026-12-14
+
+**Context.** CI's "Integration (oldest)" leg on m21-ux 76a3f0f3 (run 49431342642), WordPress 7.0, failed `WorkshopTest::test_the_tickets_note_prints_markup_as_text_and_keeps_its_lines` (lane J's b2d888b6): it expected `Tight &lt;b&gt;trucks&lt;/b&gt;<br>` and a line end, and 7.0 printed `<br />`. `templates/admin/tickets.php` prints the shopper's note through `wp_kses( nl2br( esc_html( … ) ), array( 'br' => array() ) )`.
+
+Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8's `wp_kses()` is the same, D-3472), `wp_kses()` (`wp-includes/kses.php:958-968`) runs `wp_kses_split()`, and `wp_kses_attr()` keeps an element's XHTML slash (`kses.php:1443-1451`), so nl2br()'s `<br />` stays. On 7.2 (lane 1's site), `wp eval` of the same call gives `a &lt;b&gt;x&lt;/b&gt;<br>` and a line end: the HTML API's serialiser writes `<br>` (D-3472's `kses.php:990`).
+
+**Decision.** The test holds each version to its own break, as D-3472 holds the shim: `<br>` from WordPress 7.2, `<br />` before it, with the line end after it and the markup as text on both sides, and still refuses `<b>trucks</b>` and `<i>wax</i>`. Nothing is weaker: what it asserts on each version is that version's whole answer. The other tests that read wp_kses() output through the plugin's templates assert words, not a void element's form, and the oldest leg's run failed on this test alone.
+
+**Tests.** Red: CI run 49431342642, Integration (oldest): `Failed asserting that '<!DOCTYPE html>…' contains "Tight &lt;b&gt;trucks&lt;/b&gt;<br>…"` (WorkshopTest.php:330), the page holding `<br />`. Green on lane 1, WordPress 7.2. The oldest leg runs it on the next CI run.
 
 **Status:** Accepted.
