@@ -1,6 +1,7 @@
 import { test, expect, inLocale, Locator, Page } from './support/test';
 import { editProduct, updateProduct } from './support/product-editor';
 import { axe } from './support/axe';
+import { moveRow } from './support/admin-kit/rows';
 import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
 
@@ -95,35 +96,29 @@ async function act( page: Page, list: string, first: string, action: string ) {
 	);
 }
 
-// A fixed set's row moved by its own arrow button, which it shows in place of a menu (Should 2, D-1063). At a phone's
-// width DataViews puts every action of a row in its menu, the arrows with them.
+// The 3D view card of the kit's Build tab, open, signed in: its Board view radios, the 2D picture's and the 3D view's.
+async function boardView( page: Page ) {
+	await login( page );
+	await edit( page );
+	await tab( page );
+	await card( page, 'Layout' );
+	await card( page, '3D view' );
+	const board = kit( page ).getByRole( 'radiogroup', {
+		name: 'Board view',
+	} );
+	const flat = board.getByRole( 'radio', {
+		name: '2D picture',
+		exact: true,
+	} );
+	const solid = board.getByRole( 'radio', {
+		name: '3D view: the board opens in 3D',
+	} );
+	return { board, flat, solid };
+}
+
+// A fixed set's row moved by its own arrow button (support/admin-kit/rows.ts).
 async function move( page: Page, list: string, first: string, action: string ) {
-	const row = kit( page )
-		.getByRole( 'group', { name: list } )
-		.getByRole( 'row' )
-		.filter( {
-			has: page.getByRole( 'cell', { name: first, exact: true } ),
-		} );
-	const menu = row.getByRole( 'button', { name: `Actions for ${ first }` } );
-	if ( ( page.viewportSize()?.width ?? 0 ) < 768 ) {
-		await menu.click();
-		await page.getByRole( 'menuitem', { name: action } ).click();
-		return;
-	}
-	await expect(
-		menu,
-		'a fixed set has no menu: its moves are its buttons'
-	).toHaveCount( 0 );
-	// Each arrow names its row, so the tab's buttons tell the rows apart (S9-7).
-	await expect(
-		page.getByRole( 'button', {
-			name: `${ action } ${ first }`,
-			exact: true,
-		} )
-	).toHaveCount( 1 );
-	await row
-		.getByRole( 'button', { name: `${ action } ${ first }`, exact: true } )
-		.click();
+	await moveRow( page, kit( page ), list, first, action );
 }
 
 // The slots' labels in the order their rows stand in, the new slot's empty one left out.
@@ -964,21 +959,7 @@ test.describe( 'The Build tab', () => {
 	test( 'the trick buttons show as Board view takes in 3D, and go with the 2D picture; the choice is kept as saved', async ( {
 		page,
 	} ) => {
-		await login( page );
-		await edit( page );
-		await tab( page );
-		await card( page, 'Layout' );
-		await card( page, '3D view' );
-		const board = kit( page ).getByRole( 'radiogroup', {
-			name: 'Board view',
-		} );
-		const flat = board.getByRole( 'radio', {
-			name: '2D picture',
-			exact: true,
-		} );
-		const solid = board.getByRole( 'radio', {
-			name: '3D view: the board opens in 3D',
-		} );
+		const { board, flat, solid } = await boardView( page );
 		const both = board.getByRole( 'radio', {
 			name: 'Both: the 2D picture with View in 3D',
 			exact: true,
@@ -1044,21 +1025,7 @@ test.describe( 'The Build tab', () => {
 	test( 'See it at real size shows with the 3D view, is on for a kit that never set it, and is kept as saved', async ( {
 		page,
 	} ) => {
-		await login( page );
-		await edit( page );
-		await tab( page );
-		await card( page, 'Layout' );
-		await card( page, '3D view' );
-		const board = kit( page ).getByRole( 'radiogroup', {
-			name: 'Board view',
-		} );
-		const flat = board.getByRole( 'radio', {
-			name: '2D picture',
-			exact: true,
-		} );
-		const solid = board.getByRole( 'radio', {
-			name: '3D view: the board opens in 3D',
-		} );
+		const { flat, solid } = await boardView( page );
 		const ar = kit( page ).getByLabel( 'See it at real size', {
 			exact: true,
 		} );
@@ -1098,21 +1065,7 @@ test.describe( 'The Build tab', () => {
 	test( 'the 3D view card shows each trick with the Trick buttons, and where it opens lists only the views left on', async ( {
 		page,
 	} ) => {
-		await login( page );
-		await edit( page );
-		await tab( page );
-		await card( page, 'Layout' );
-		await card( page, '3D view' );
-		const board = kit( page ).getByRole( 'radiogroup', {
-			name: 'Board view',
-		} );
-		const flat = board.getByRole( 'radio', {
-			name: '2D picture',
-			exact: true,
-		} );
-		const solid = board.getByRole( 'radio', {
-			name: '3D view: the board opens in 3D',
-		} );
+		const { flat, solid } = await boardView( page );
 		const tricks = kit( page ).getByLabel( 'Trick buttons' );
 		const ollie = kit( page ).getByLabel( 'Ollie', { exact: true } );
 		const top = kit( page ).getByLabel( 'Top', { exact: true } );

@@ -1,8 +1,7 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import type { BrowserContext } from '@playwright/test';
 import { probing, still } from './support/probe';
 import { test, expect, Page, SITE } from './support/test';
+import { threeKitAtWheels } from './support/fixture';
 
 /**
  * Milestone 14: the 3D view's canvas at its fixed places, top, underside, three-quarter and the graphic close-up; side
@@ -17,14 +16,6 @@ import { test, expect, Page, SITE } from './support/test';
  * brings another SwiftShader, remakes the baselines on purpose.
  */
 const EXACT = { maxDiffPixels: 0 } as const;
-
-const fixture = () =>
-	JSON.parse(
-		readFileSync(
-			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
-			'utf8'
-		)
-	) as { parts: Record< string, number >; three: { page: string } };
 
 /**
  * Open the 3D view on the 3D kit's page, with the probe on and reduced motion, and wait until it is still.
@@ -47,19 +38,7 @@ async function opened(
 	await probing( page );
 	await page.emulateMedia( { reducedMotion: 'reduce', colorScheme: scheme } );
 	await page.setViewportSize( { width: 1280, height: 900 } );
-	const url = new URL( fixture().three.page );
-	for ( const [ slot, sku ] of [
-		[ 'deck', 'builder-test-deck-8-0' ],
-		[ 'trucks', 'builder-test-trucks-139' ],
-		[ 'wheels', 'builder-test-wheels-52' ],
-	] as const ) {
-		url.searchParams.set(
-			`cbuild[${ slot }]`,
-			String( fixture().parts[ sku ] )
-		);
-	}
-	url.searchParams.set( 'cbuild[step]', 'wheels' );
-	await page.goto( url.toString() );
+	await page.goto( threeKitAtWheels() );
 	await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 	await still( page );
 }

@@ -3,7 +3,7 @@ import { STREET } from './support/builds';
 import { BUILDER_KIT_PAGE } from './support/fixture';
 import { withLook } from './support/look';
 import { STATE } from './support/state';
-import { test, expect, SITE } from './support/test';
+import { test, expect, Page, SITE } from './support/test';
 import {
 	fixture,
 	id,
@@ -18,9 +18,33 @@ import {
  * graphic editor read. Split from builder.spec.ts by job (the 1.11.0 audit's ALL-J-12, D-3439).
  */
 
-test.describe( 'The phone bar', () => {
-	const PHONE = { width: 390, height: 700 };
+const PHONE = { width: 390, height: 700 };
 
+/**
+ * At a phone's width, the first card pressed on a builder whose state route's answers are held until `release()` is
+ * called: the request has left when it returns.
+ *
+ * @param page The page.
+ * @return What lets the answers through.
+ */
+async function pickHeld( page: Page ): Promise< () => void > {
+	await page.setViewportSize( PHONE );
+	let release = (): void => {};
+	const held = new Promise< void >( ( done ) => ( release = done ) );
+	await page.route( STATE, async ( route ) => {
+		await held;
+		// A request the store has given up on, as the one asked ahead for Next once a pick is made, is gone.
+		await route.continue().catch( () => undefined );
+	} );
+	await page.goto( linkTo( { _width: '8in' } ) );
+	// Listened for first: a press asks at once (D-308), so the request leaves with the click.
+	const asked = page.waitForRequest( STATE );
+	await page.locator( '.cbuild-card' ).first().click();
+	await asked;
+	return release;
+}
+
+test.describe( 'The phone bar', () => {
 	// The prototype's footer: the same bar holds the total on a phone and under the panel on a desktop, and the
 	// summary's sidebar is gone (D-271).
 	test( 'holds the total on a phone and on a desktop, with no summary beside it', async ( {
@@ -402,20 +426,8 @@ test.describe( 'The phone bar', () => {
 			! javaScriptEnabled,
 			'Without JavaScript a pick is answered by a page load.'
 		);
-		await page.setViewportSize( PHONE );
-		let release = (): void => {};
-		const held = new Promise< void >( ( done ) => ( release = done ) );
-		await page.route( STATE, async ( route ) => {
-			await held;
-			// A request the store has given up on, as the one asked ahead for Next once a pick is made, is gone.
-			await route.continue().catch( () => undefined );
-		} );
-		await page.goto( linkTo( { _width: '8in' } ) );
+		const release = await pickHeld( page );
 		const bar = page.locator( '.cbuild-bar' );
-		// Listened for first: a press asks at once (D-308), so the request leaves with the click.
-		const asked = page.waitForRequest( STATE );
-		await page.locator( '.cbuild-card' ).first().click();
-		await asked;
 		await bar.locator( 'summary' ).click();
 		const lines = bar.locator( '.cbuild-bar__lines' );
 		await expect( lines ).toBeVisible();
@@ -434,19 +446,7 @@ test.describe( 'The phone bar', () => {
 			! javaScriptEnabled,
 			'Without JavaScript a pick is answered by a page load.'
 		);
-		await page.setViewportSize( PHONE );
-		let release = (): void => {};
-		const held = new Promise< void >( ( done ) => ( release = done ) );
-		await page.route( STATE, async ( route ) => {
-			await held;
-			// A request the store has given up on, as the one asked ahead for Next once a pick is made, is gone.
-			await route.continue().catch( () => undefined );
-		} );
-		await page.goto( linkTo( { _width: '8in' } ) );
-		// Listened for first: a press asks at once (D-308), so the request leaves with the click.
-		const asked = page.waitForRequest( STATE );
-		await page.locator( '.cbuild-card' ).first().click();
-		await asked;
+		const release = await pickHeld( page );
 		const total = await page.locator( '.cbuild-bar summary' ).boundingBox();
 		await page.mouse.move(
 			( total?.x ?? 0 ) + ( total?.width ?? 0 ) / 2,

@@ -46,6 +46,31 @@ function earlyTiming() {
 	};
 }
 
+/**
+ * A mouse press held across hydration let go once the builder is ready, and the page closed once the press has gone
+ * through: a page load or the store's answer.
+ *
+ * @param page  The page.
+ * @param moves What counts the page's loads and answers since the press.
+ */
+async function upOnceReady(
+	page: Page,
+	moves: ReturnType< typeof movesFrom >
+) {
+	await page.locator( '.cbuild[data-ready]' ).waitFor( {
+		state: 'attached',
+		timeout: 15000,
+	} );
+	await page.mouse.up();
+	await expect
+		.poll( moves.count, {
+			message: "a page load or the store's answer",
+			timeout: 5000,
+		} )
+		.toBeGreaterThan( 0 );
+	await page.close();
+}
+
 test.describe( "The builder's store, before its regions are hydrated (#93)", () => {
 	for ( const theme of [ 'twentytwentyfive', 'storefront' ] ) {
 		test( `is ready on ${ theme } when the runtime hydrates before DOMContentLoaded and the builder's script comes late`, async ( {
@@ -365,18 +390,7 @@ test.describe( 'A mouse press held while the builder hydrates', () => {
 			);
 			moves.start();
 			await page.mouse.down();
-			await page.locator( '.cbuild[data-ready]' ).waitFor( {
-				state: 'attached',
-				timeout: 15000,
-			} );
-			await page.mouse.up();
-			await expect
-				.poll( moves.count, {
-					message: "a page load or the store's answer",
-					timeout: 5000,
-				} )
-				.toBeGreaterThan( 0 );
-			await page.close();
+			await upOnceReady( page, moves );
 		} );
 	}
 } );
@@ -424,18 +438,7 @@ test.describe( "A mouse press that starts before the builder's script runs", () 
 			false
 		);
 		down();
-		await page.locator( '.cbuild[data-ready]' ).waitFor( {
-			state: 'attached',
-			timeout: 15000,
-		} );
-		await page.mouse.up();
-		await expect
-			.poll( moves.count, {
-				message: "a page load or the store's answer",
-				timeout: 5000,
-			} )
-			.toBeGreaterThan( 0 );
-		await page.close();
+		await upOnceReady( page, moves );
 	} );
 } );
 

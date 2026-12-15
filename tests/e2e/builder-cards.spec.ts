@@ -1,6 +1,7 @@
 import { axe } from './support/axe';
 import { now as pageNow } from './support/held';
 import { withLook } from './support/look';
+import type { BrowserContext, TestInfo } from '@playwright/test';
 import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
 import { test, expect, Page, gotoAsServed } from './support/test';
 import { fixture, id, linkTo, cardSwitches } from './support/builder';
@@ -14,6 +15,81 @@ import { fixture, id, linkTo, cardSwitches } from './support/builder';
 // with the most decks first, and "N more" at the end opens the rest in place with focus on the first new chip. Phones
 // keep the Filters fold (D-279), and without the script every chip shows. The shelf kit's four brands fit in one row
 // at 1280 px, so the test widens each chip until they don't: the store measures the row as the page lays it out.
+/**
+ * The shelf's first brand chips at least `rem` wide from the first paint: the style goes in the page's own head, so
+ * the row the server sends wraps before any script runs.
+ *
+ * @param page  The page.
+ * @param shelf The shelf's address.
+ * @param rem   The chips' least width, in rem.
+ */
+async function wideChips( page: Page, shelf: string, rem: number ) {
+	await page.route(
+		( url ) => url.href.startsWith( shelf.split( '?' )[ 0 ]! ),
+		async ( route ) => {
+			const response = await route.fetch();
+			const body = ( await response.text() ).replace(
+				'</head>',
+				`<style>.cbuild .cbuild-chips__group:first-of-type .cbuild-chip { min-inline-size: ${ rem }rem; }</style></head>`
+			);
+			await route.fulfill( { response, body } );
+		}
+	);
+}
+
+/**
+ * The builder's script held back a second, as on a slow phone or network, so the page the server sent is painted
+ * before the store runs, and one measure of it read as that page is laid out, into `window.first`.
+ *
+ * @param page     The page.
+ * @param selector What is measured.
+ * @param measure  Its top or its height.
+ */
+async function firstLayout(
+	page: Page,
+	selector: string,
+	measure: 'top' | 'height'
+) {
+	await page.route( /\/build\/builder\/view\.js/, async ( route ) => {
+		await new Promise( ( done ) => setTimeout( done, 1000 ) );
+		await route.continue();
+	} );
+	await page.addInitScript(
+		( [ at, side ] ) => {
+			document.addEventListener( 'DOMContentLoaded', () => {
+				( window as unknown as { first?: number | undefined } ).first =
+					document.querySelector( at )?.getBoundingClientRect()[
+						side
+					];
+			} );
+		},
+		[ selector, measure ] as const
+	);
+}
+
+/**
+ * The theme's look at a phone's width or a desktop's, by the project.
+ *
+ * @param page    The page.
+ * @param context Its context.
+ * @param theme   The theme.
+ * @param info    The test's info.
+ * @return Whether it is a phone's width.
+ */
+async function lookAtWidth(
+	page: Page,
+	context: BrowserContext,
+	theme: string,
+	info: TestInfo
+): Promise< boolean > {
+	const phone = info.project.name.includes( 'phone' );
+	await withLook( context, { theme } );
+	await page.setViewportSize(
+		phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }
+	);
+	return phone;
+}
+
 test.describe( 'The brand chips in one row', () => {
 	const shelfAt = (): string => {
 		const url = new URL( fixture().shelf.page );
@@ -161,17 +237,7 @@ test.describe( 'The brand chips in one row', () => {
 			'Only a desktop with the script clips the row.'
 		);
 		await page.setViewportSize( { width: 1280, height: 900 } );
-		await page.route(
-			( url ) => url.href.startsWith( shelfAt().split( '?' )[ 0 ]! ),
-			async ( route ) => {
-				const response = await route.fetch();
-				const body = ( await response.text() ).replace(
-					'</head>',
-					'<style>.cbuild .cbuild-chips__group:first-of-type .cbuild-chip { min-inline-size: 15rem; }</style></head>'
-				);
-				await route.fulfill( { response, body } );
-			}
-		);
+		await wideChips( page, shelfAt(), 15 );
 		await page.route( /\/build\/builder\/view\.js/, ( route ) =>
 			route.abort()
 		);
@@ -202,18 +268,7 @@ test.describe( 'The brand chips in one row', () => {
 			'Only a page with the script hides the submits; a phone folds the chips behind Filters.'
 		);
 		await page.setViewportSize( { width: 1280, height: 2000 } );
-		await page.route( /\/build\/builder\/view\.js/, async ( route ) => {
-			await new Promise( ( done ) => setTimeout( done, 1000 ) );
-			await route.continue();
-		} );
-		await page.addInitScript( () => {
-			document.addEventListener( 'DOMContentLoaded', () => {
-				( window as unknown as { first?: number | undefined } ).first =
-					document
-						.querySelector( '.cbuild-cards' )
-						?.getBoundingClientRect().top;
-			} );
-		} );
+		await firstLayout( page, '.cbuild-cards', 'top' );
 		await page.goto( shelfAt() );
 		await page.locator( '.cbuild[data-ready]' ).waitFor();
 		const cards = await page.evaluate( () => ( {
@@ -256,32 +311,10 @@ test.describe( 'The brand chips in one row', () => {
 		await page.setViewportSize( { width: 1280, height: 900 } );
 		// Chips a third of the row wide from the first paint, so the row the server sends wraps and the script folds it.
 		// The style goes in the page's own head, so the row wraps from the first paint, before any script runs.
-		await page.route(
-			( url ) => url.href.startsWith( shelfAt().split( '?' )[ 0 ]! ),
-			async ( route ) => {
-				const response = await route.fetch();
-				const body = ( await response.text() ).replace(
-					'</head>',
-					'<style>.cbuild .cbuild-chips__group:first-of-type .cbuild-chip { min-inline-size: 12rem; }</style></head>'
-				);
-				await route.fulfill( { response, body } );
-			}
-		);
+		await wideChips( page, shelfAt(), 12 );
 		// The builder's script held back a second, as on a slow phone or network, so the page the server sent is
 		// painted before the store folds the row: a fast local site would hydrate before its first paint and hide a shift.
-		await page.route( /\/build\/builder\/view\.js/, async ( route ) => {
-			await new Promise( ( done ) => setTimeout( done, 1000 ) );
-			await route.continue();
-		} );
-		// The row's height as the page the server sent is laid out, before the store runs.
-		await page.addInitScript( () => {
-			document.addEventListener( 'DOMContentLoaded', () => {
-				( window as unknown as { first?: number | undefined } ).first =
-					document
-						.querySelector( '.cbuild-chips__options--row' )
-						?.getBoundingClientRect().height;
-			} );
-		} );
+		await firstLayout( page, '.cbuild-chips__options--row', 'height' );
 		await page.goto( shelfAt() );
 		await page.locator( '.cbuild[data-ready]' ).waitFor();
 		const group = page.locator( '.cbuild-chips__group' ).first();
@@ -707,13 +740,7 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 					'chromium-phone' !== info.project.name,
 				'A layout count, one engine at each width.'
 			);
-			const phone = info.project.name.includes( 'phone' );
-			await withLook( context, { theme } );
-			await page.setViewportSize(
-				phone
-					? { width: 390, height: 844 }
-					: { width: 1440, height: 900 }
-			);
+			const phone = await lookAtWidth( page, context, theme, info );
 			const counted = await countWhole( page, true );
 			for ( const [ step, least ] of Object.entries(
 				sizes[ phone ? 'phone' : 'desktop' ]
@@ -736,13 +763,7 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 					'chromium-phone' !== info.project.name,
 				'A layout count, one engine at each width.'
 			);
-			const phone = info.project.name.includes( 'phone' );
-			await withLook( context, { theme } );
-			await page.setViewportSize(
-				phone
-					? { width: 390, height: 844 }
-					: { width: 1440, height: 900 }
-			);
+			const phone = await lookAtWidth( page, context, theme, info );
 			cardSwitches( false, false );
 			try {
 				const counted = await countWhole( page, false );

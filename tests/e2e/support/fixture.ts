@@ -73,6 +73,20 @@ export function partId( sku: string ): number {
 	return found;
 }
 
+/** The 3D kit's page on its wheels step, a deck, trucks and wheels picked: the board the 3D view draws whole. */
+export function threeKitAtWheels(): string {
+	const url = new URL( builderFixture().three.page );
+	for ( const [ slot, sku ] of [
+		[ 'deck', 'builder-test-deck-8-0' ],
+		[ 'trucks', 'builder-test-trucks-139' ],
+		[ 'wheels', 'builder-test-wheels-52' ],
+	] as const ) {
+		url.searchParams.set( `cbuild[${ slot }]`, String( partId( sku ) ) );
+	}
+	url.searchParams.set( 'cbuild[step]', 'wheels' );
+	return url.toString();
+}
+
 /** The builder test kit's product page, under the site. */
 export const BUILDER_KIT_PAGE = '/product/builder-test-kit/';
 

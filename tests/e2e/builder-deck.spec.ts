@@ -6,6 +6,36 @@ import { id, linkTo, isRoute } from './support/builder';
  * builder.spec.ts by job (the 1.11.0 audit's ALL-J-12, D-3439).
  */
 
+/**
+ * The 8.5 deck chosen from the keyboard while the state route's answers are held until `release()` is called: the
+ * picture says it is busy when it returns.
+ *
+ * @param page The page.
+ * @return What lets the answers through.
+ */
+async function deckPressedHeld( page: Page ): Promise< () => void > {
+	let release: () => void = () => undefined;
+	const held = new Promise< void >( ( done ) => ( release = done ) );
+	await page.route(
+		( url ) => isRoute( url ),
+		async ( route ) => {
+			const answer = await route.fetch();
+			await held;
+			await route.fulfill( { response: answer } ).catch( () => null );
+		}
+	);
+	await page
+		.getByRole( 'radio', { name: 'Choose Builder test deck 8.5' } )
+		.focus();
+	await page.keyboard.press( 'Space' );
+	await expect( page.locator( '#cbuild-picture' ) ).toHaveAttribute(
+		'aria-busy',
+		'true',
+		{ timeout: 10_000 }
+	);
+	return release;
+}
+
 test.describe( 'The largest paint', () => {
 	// Roadmap, milestone 7, Tests that must pass: "Speed: the deck layer as the largest paint, within 2.5 s in the
 	// lab". Lighthouse holds the time (lighthouserc.cjs); this names the element, from the browser's own entry.
@@ -205,26 +235,8 @@ test.describe( 'The deck swap', () => {
 					root.classList.add( 'cbuild--subtle' )
 				);
 			}
-			let release: () => void = () => undefined;
-			const held = new Promise< void >( ( done ) => ( release = done ) );
-			await page.route(
-				( url ) => isRoute( url ),
-				async ( route ) => {
-					const answer = await route.fetch();
-					await held;
-					await route
-						.fulfill( { response: answer } )
-						.catch( () => null );
-				}
-			);
-			await page
-				.getByRole( 'radio', { name: 'Choose Builder test deck 8.5' } )
-				.focus();
-			await page.keyboard.press( 'Space' );
+			const release = await deckPressedHeld( page );
 			const picture = page.locator( '#cbuild-picture' );
-			await expect( picture ).toHaveAttribute( 'aria-busy', 'true', {
-				timeout: 10_000,
-			} );
 			await expect( picture ).toHaveClass( /cbuild-picture--drawing/ );
 			const moving = await page.evaluate( () =>
 				document
@@ -271,24 +283,8 @@ test.describe( 'The deck swap', () => {
 		await page.emulateMedia( { reducedMotion: 'no-preference' } );
 		await start( page );
 		await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount( 1 );
-		let release: () => void = () => undefined;
-		const held = new Promise< void >( ( done ) => ( release = done ) );
-		await page.route(
-			( url ) => isRoute( url ),
-			async ( route ) => {
-				const answer = await route.fetch();
-				await held;
-				await route.fulfill( { response: answer } ).catch( () => null );
-			}
-		);
-		await page
-			.getByRole( 'radio', { name: 'Choose Builder test deck 8.5' } )
-			.focus();
-		await page.keyboard.press( 'Space' );
+		const release = await deckPressedHeld( page );
 		const picture = page.locator( '#cbuild-picture' );
-		await expect( picture ).toHaveAttribute( 'aria-busy', 'true', {
-			timeout: 10_000,
-		} );
 		const running = () =>
 			page.evaluate(
 				() =>

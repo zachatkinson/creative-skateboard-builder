@@ -112,6 +112,28 @@ async function editable( kit: Locator, part: Locator ) {
 	).toHaveCount( 0 );
 }
 
+/**
+ * A part's line under its kit's: the kit's line shows no price of its own, the part is indented under it on whichever
+ * side the language starts, and only the kit's line edits the build.
+ *
+ * @param kit  The kit's line.
+ * @param part One of its parts' lines.
+ */
+async function groupedUnder( kit: Locator, part: Locator ) {
+	await expect( kit.locator( '.wc-block-cart-item__total' ) ).toBeHidden();
+	await expect( kit.locator( '.wc-block-cart-item__prices' ) ).toBeHidden();
+	const indent = ( row: Locator ) =>
+		row.locator( '> :first-child' ).evaluate( ( cell ) => {
+			const style = getComputedStyle( cell );
+			return (
+				parseFloat( style.paddingInlineStart ) +
+				parseFloat( style.borderInlineStartWidth )
+			);
+		} );
+	expect( await indent( part ) ).toBeGreaterThan( await indent( kit ) );
+	await editable( kit, part );
+}
+
 test.describe( 'A build in the Cart block', () => {
 	test.beforeEach( ( {}, info ) => {
 		test.skip(
@@ -161,24 +183,8 @@ test.describe( 'A build in the Cart block', () => {
 		// no label before it (Cowork should-fix 3, minor 12).
 		await expect( kit.locator( '.cbuild-assembly' ) ).toBeVisible();
 		await expect( kit ).toContainText( /Assembly: (free|not added|\$\d)/ );
-		await expect(
-			kit.locator( '.wc-block-cart-item__total' )
-		).toBeHidden();
-		await expect(
-			kit.locator( '.wc-block-cart-item__prices' )
-		).toBeHidden();
+		await groupedUnder( kit, trucks );
 		await expect( kit ).not.toContainText( 'Build:' );
-		// The part is indented under its kit, on whichever side the language starts.
-		const indent = ( row: typeof kit ) =>
-			row.locator( '> :first-child' ).evaluate( ( cell ) => {
-				const style = getComputedStyle( cell );
-				return (
-					parseFloat( style.paddingInlineStart ) +
-					parseFloat( style.borderInlineStartWidth )
-				);
-			} );
-		expect( await indent( trucks ) ).toBeGreaterThan( await indent( kit ) );
-		await editable( kit, trucks );
 		await axe( page, 'a build in the Cart block', '.wc-block-cart-items' );
 
 		// The kit's line has the one quantity and the one remove link, and takes the build with it.
@@ -380,22 +386,7 @@ test.describe( 'A build in the Mini-Cart', () => {
 		await expect(
 			kit.locator( '.cbuild-edit' ).filter( { visible: true } )
 		).toHaveCount( 1 );
-		await expect(
-			kit.locator( '.wc-block-cart-item__total' )
-		).toBeHidden();
-		await expect(
-			kit.locator( '.wc-block-cart-item__prices' )
-		).toBeHidden();
-		const indent = ( row: typeof kit ) =>
-			row.locator( '> :first-child' ).evaluate( ( cell ) => {
-				const style = getComputedStyle( cell );
-				return (
-					parseFloat( style.paddingInlineStart ) +
-					parseFloat( style.borderInlineStartWidth )
-				);
-			} );
-		expect( await indent( trucks ) ).toBeGreaterThan( await indent( kit ) );
-		await editable( kit, trucks );
+		await groupedUnder( kit, trucks );
 		// A part's quantity is a number nobody can change: its buttons are hidden and its field is locked
 		// (src/Blocks/BlockTypes/MiniCartProductsTableBlock.php:179, :191 and :200).
 		await expect(

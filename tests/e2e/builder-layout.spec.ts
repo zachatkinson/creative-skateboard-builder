@@ -12,6 +12,60 @@ import {
 	isRoute,
 	runPhp,
 } from './support/builder';
+import { smallTargets } from './support/targets';
+
+// Three of the builder's pages: the deck step, the deck step at a width, and the wheels step with a deck and trucks.
+const threeSteps = () => [
+	linkTo( { step: 'deck' } ),
+	linkTo( { step: 'deck', _width: '8in' } ),
+	linkTo( {
+		deck: id( 'builder-test-deck-8-0' ),
+		trucks: id( 'builder-test-trucks-139' ),
+		step: 'wheels',
+	} ),
+];
+
+/**
+ * Each build at a phone's three widths, 320, 390 and 430 px, its page open: what each is, said for a message.
+ *
+ * @param page   The page.
+ * @param builds The builds, each with its step.
+ */
+async function* phoneSteps(
+	page: Page,
+	builds: Array< Parameters< typeof linkTo >[ 0 ] & { step: string } >
+) {
+	for ( const width of [ 320, 390, 430 ] ) {
+		await page.setViewportSize( { width, height: 844 } );
+		for ( const picks of builds ) {
+			await page.goto( linkTo( picks ) );
+			await expect( heading( page ) ).toBeVisible();
+			yield `${ width } px, step ${ picks.step }`;
+		}
+	}
+}
+
+/**
+ * A filter as the step's template draws it, pressed, added to the builder unless one is there.
+ *
+ * @param page The page.
+ */
+async function addPressedFilter( page: Page ) {
+	await page.evaluate( () => {
+		if (
+			document.querySelector(
+				'.cbuild-filters__option[aria-pressed="true"]'
+			)
+		) {
+			return;
+		}
+		const option = document.createElement( 'button' );
+		option.className = 'cbuild-filters__option';
+		option.setAttribute( 'aria-pressed', 'true' );
+		option.textContent = 'Pressed';
+		document.querySelector( '.cbuild' )?.append( option );
+	} );
+}
 
 /**
  * The builder's layout and styles: its stylesheet's states at each width and zoom, and the board's size on a desktop.
@@ -303,44 +357,36 @@ test.describe( "The builder's styles", () => {
 				step: 'review',
 			},
 		];
-		for ( const width of [ 320, 390, 430 ] ) {
-			await page.setViewportSize( { width, height: 844 } );
-			for ( const picks of builds ) {
-				await page.goto( linkTo( picks ) );
-				await expect( heading( page ) ).toBeVisible();
-				const at = `${ width } px, step ${ picks.step }`;
-				const drawn = await rail();
-				expect( drawn.scrolls, `${ at }: the rail scrolls` ).toBe(
-					false
-				);
+		for await ( const at of phoneSteps( page, builds ) ) {
+			const drawn = await rail();
+			expect( drawn.scrolls, `${ at }: the rail scrolls` ).toBe( false );
+			expect(
+				drawn.steps.map( ( step ) => step.tip ),
+				`${ at }: each step's name is its tooltip`
+			).toEqual( names );
+			expect(
+				drawn.steps.filter( ( step ) => step.visible ),
+				`${ at }: every step is shown`
+			).toHaveLength( 7 );
+			expect(
+				new Set( drawn.steps.map( ( step ) => step.top ) ).size,
+				`${ at }: the steps are in one row`
+			).toBe( 1 );
+			for ( const step of drawn.steps ) {
 				expect(
-					drawn.steps.map( ( step ) => step.tip ),
-					`${ at }: each step's name is its tooltip`
-				).toEqual( names );
+					step.left >= drawn.left - 1 &&
+						step.right <= drawn.right + 1,
+					`${ at }: ${ step.name } is inside the rail`
+				).toBe( true );
 				expect(
-					drawn.steps.filter( ( step ) => step.visible ),
-					`${ at }: every step is shown`
-				).toHaveLength( 7 );
-				expect(
-					new Set( drawn.steps.map( ( step ) => step.top ) ).size,
-					`${ at }: the steps are in one row`
-				).toBe( 1 );
-				for ( const step of drawn.steps ) {
+					step.named,
+					`${ at }: ${ step.name } shows its name`
+				).toBe( step.current );
+				if ( step.link ) {
 					expect(
-						step.left >= drawn.left - 1 &&
-							step.right <= drawn.right + 1,
-						`${ at }: ${ step.name } is inside the rail`
-					).toBe( true );
-					expect(
-						step.named,
-						`${ at }: ${ step.name } shows its name`
-					).toBe( step.current );
-					if ( step.link ) {
-						expect(
-							Math.min( step.width, step.height ),
-							`${ at }: ${ step.name } is a 44 px target`
-						).toBeGreaterThanOrEqual( 44 );
-					}
+						Math.min( step.width, step.height ),
+						`${ at }: ${ step.name } is a 44 px target`
+					).toBeGreaterThanOrEqual( 44 );
 				}
 			}
 		}
@@ -376,91 +422,79 @@ test.describe( "The builder's styles", () => {
 					step: 'hardware',
 				},
 			];
-			for ( const width of [ 320, 390, 430 ] ) {
-				await page.setViewportSize( { width, height: 844 } );
-				for ( const picks of builds ) {
-					await page.goto( linkTo( picks ) );
-					await expect( heading( page ) ).toBeVisible();
-					const at = `${ width } px, step ${ picks.step }`;
-					const drawn = await page
-						.locator( '.cbuild-progress' )
-						.evaluate( ( nav ) => {
-							const edge = nav.getBoundingClientRect();
-							const pills = [
-								...nav.querySelectorAll< HTMLElement >(
-									'.cbuild-progress__step > :not([hidden])'
+			for await ( const at of phoneSteps( page, builds ) ) {
+				const drawn = await page
+					.locator( '.cbuild-progress' )
+					.evaluate( ( nav ) => {
+						const edge = nav.getBoundingClientRect();
+						const pills = [
+							...nav.querySelectorAll< HTMLElement >(
+								'.cbuild-progress__step > :not([hidden])'
+							),
+						].map( ( pill ) => pill.getBoundingClientRect() );
+						const name = nav
+							.querySelector(
+								'.cbuild-progress__step--current .cbuild-progress__label > [aria-hidden="true"]'
+							)
+							?.getBoundingClientRect();
+						return {
+							left: edge.left,
+							right: edge.right,
+							// The border's top edge: the rail's foot.
+							foot:
+								edge.bottom -
+								parseFloat(
+									getComputedStyle( nav ).borderBottomWidth
 								),
-							].map( ( pill ) => pill.getBoundingClientRect() );
-							const name = nav
-								.querySelector(
-									'.cbuild-progress__step--current .cbuild-progress__label > [aria-hidden="true"]'
-								)
-								?.getBoundingClientRect();
-							return {
-								left: edge.left,
-								right: edge.right,
-								// The border's top edge: the rail's foot.
-								foot:
-									edge.bottom -
-									parseFloat(
-										getComputedStyle( nav )
-											.borderBottomWidth
-									),
-								rows: new Set(
-									pills.map( ( box ) =>
-										Math.round( box.top )
-									)
-								).size,
-								first: Math.min(
-									...pills.map( ( box ) => box.left )
-								),
-								last: Math.max(
-									...pills.map( ( box ) => box.right )
-								),
-								// The row's own width: the pills and the least space between them.
-								row:
-									pills.reduce(
-										( sum, box ) => sum + box.width,
-										0
-									) +
-									( pills.length - 1 ) * 2,
-								name: name
-									? {
-											bottom: name.bottom,
-											left: name.left,
-											right: name.right,
-										}
-									: null,
-							};
-						} );
-					// The gutter the row leaves room for: 16 px a side at most, none where the pills fill the rail.
-					const room = drawn.right - drawn.left - drawn.row;
-					const gutter = Math.max( 0, Math.min( 16, room / 2 ) );
-					if ( room >= 0 ) {
-						expect( drawn.rows, `${ at }: one row` ).toBe( 1 );
-					}
-					expect(
-						Math.round( drawn.first - drawn.left ),
-						`${ at }: the rail's start inside the gutter`
-					).toBeGreaterThanOrEqual( Math.floor( gutter ) - 1 );
-					expect(
-						Math.round( drawn.right - drawn.last ),
-						`${ at }: the rail's end inside the gutter`
-					).toBeGreaterThanOrEqual( Math.floor( gutter ) - 1 );
-					expect(
-						drawn.name,
-						`${ at }: the name shows`
-					).not.toBeNull();
-					expect(
-						Math.round( drawn.name!.bottom - drawn.foot ),
-						`${ at }: the name above the rail's border`
-					).toBeLessThanOrEqual( 0 );
-					expect(
-						drawn.name!.left >= drawn.left - 0.5 &&
-							drawn.name!.right <= drawn.right + 0.5,
-						`${ at }: the name inside the rail`
-					).toBe( true );
+							rows: new Set(
+								pills.map( ( box ) => Math.round( box.top ) )
+							).size,
+							first: Math.min(
+								...pills.map( ( box ) => box.left )
+							),
+							last: Math.max(
+								...pills.map( ( box ) => box.right )
+							),
+							// The row's own width: the pills and the least space between them.
+							row:
+								pills.reduce(
+									( sum, box ) => sum + box.width,
+									0
+								) +
+								( pills.length - 1 ) * 2,
+							name: name
+								? {
+										bottom: name.bottom,
+										left: name.left,
+										right: name.right,
+									}
+								: null,
+						};
+					} );
+				// The gutter the row leaves room for: 16 px a side at most, none where the pills fill the rail.
+				const room = drawn.right - drawn.left - drawn.row;
+				const gutter = Math.max( 0, Math.min( 16, room / 2 ) );
+				if ( room >= 0 ) {
+					expect( drawn.rows, `${ at }: one row` ).toBe( 1 );
 				}
+				expect(
+					Math.round( drawn.first - drawn.left ),
+					`${ at }: the rail's start inside the gutter`
+				).toBeGreaterThanOrEqual( Math.floor( gutter ) - 1 );
+				expect(
+					Math.round( drawn.right - drawn.last ),
+					`${ at }: the rail's end inside the gutter`
+				).toBeGreaterThanOrEqual( Math.floor( gutter ) - 1 );
+				expect( drawn.name, `${ at }: the name shows` ).not.toBeNull();
+				expect(
+					Math.round( drawn.name!.bottom - drawn.foot ),
+					`${ at }: the name above the rail's border`
+				).toBeLessThanOrEqual( 0 );
+				expect(
+					drawn.name!.left >= drawn.left - 0.5 &&
+						drawn.name!.right <= drawn.right + 0.5,
+					`${ at }: the name inside the rail`
+				).toBe( true );
 			}
 		} );
 	}
@@ -511,35 +545,14 @@ test.describe( "The builder's styles", () => {
 			( page.viewportSize()?.width ?? 1280 ) >= 640,
 			"A phone's targets; a desktop's are 24 px."
 		);
+		// "Back to the shop" and "Sign in to save this build" too (#86), and every link the builder draws on its
+		// own line: a part that does not fit, See why, Back, the error summary's (the 1.7.0 audit's UX-12).
 		const small = () =>
-			page.locator( '.cbuild' ).evaluate( ( root ) => {
-				const found: string[] = [];
-				for ( const node of root.querySelectorAll< HTMLElement >(
-					// "Back to the shop" and "Sign in to save this build" too (#86), and every link the builder draws on its
-					// own line: a part that does not fit, See why, Back, the error summary's (the 1.7.0 audit's UX-12).
-					'button, select, input[type="search"], summary, .cbuild-chip, .cbuild-progress__link, .cbuild-card__page, .cbuild__back, .cbuild-save__sign-in a, .cbuild-hidden__name, .cbuild-found__why, .cbuild-step__back, .cbuild-errors a, .cbuild-swap, .cbuild-guide__skip'
-				) ) {
-					const box = node.getBoundingClientRect();
-					if (
-						box.width > 0 &&
-						( box.width < 44 || box.height < 44 )
-					) {
-						found.push(
-							`${ node.className || node.tagName } ${ Math.round( box.width ) }x${ Math.round( box.height ) }`
-						);
-					}
-				}
-				return found;
-			} );
-		for ( const link of [
-			linkTo( { step: 'deck' } ),
-			linkTo( { step: 'deck', _width: '8in' } ),
-			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				step: 'wheels',
-			} ),
-		] ) {
+			smallTargets(
+				page.locator( '.cbuild' ),
+				'button, select, input[type="search"], summary, .cbuild-chip, .cbuild-progress__link, .cbuild-card__page, .cbuild__back, .cbuild-save__sign-in a, .cbuild-hidden__name, .cbuild-found__why, .cbuild-step__back, .cbuild-errors a, .cbuild-swap, .cbuild-guide__skip'
+			);
+		for ( const link of threeSteps() ) {
 			await page.goto( link );
 			await expect( heading( page ) ).toBeVisible();
 			expect( await small(), link ).toEqual( [] );
@@ -584,15 +597,7 @@ test.describe( "The builder's styles", () => {
 		page,
 	} ) => {
 		await page.setViewportSize( { width: 640, height: 450 } );
-		for ( const link of [
-			linkTo( { step: 'deck' } ),
-			linkTo( { step: 'deck', _width: '8in' } ),
-			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				step: 'wheels',
-			} ),
-		] ) {
+		for ( const link of threeSteps() ) {
 			await page.goto( link );
 			await expect( heading( page ) ).toBeVisible();
 			expect( await overflows( page ), link ).toEqual( [] );
@@ -658,20 +663,7 @@ test.describe( "The builder's styles", () => {
 		// pieces, and on a slow runner took a button added before it away (CI run 44737515082, webkit-phone): added
 		// again until it stays and holds focus.
 		await expect( async () => {
-			await page.evaluate( () => {
-				if (
-					document.querySelector(
-						'.cbuild-filters__option[aria-pressed="true"]'
-					)
-				) {
-					return;
-				}
-				const option = document.createElement( 'button' );
-				option.className = 'cbuild-filters__option';
-				option.setAttribute( 'aria-pressed', 'true' );
-				option.textContent = 'Pressed';
-				document.querySelector( '.cbuild' )?.append( option );
-			} );
+			await addPressedFilter( page );
 			await page.keyboard.press( 'Shift' );
 			await pressed.focus( { timeout: 1000 } );
 			await expect( pressed ).toBeFocused( { timeout: 1000 } );
@@ -780,20 +772,7 @@ test.describe( "The builder's styles", () => {
 		);
 		// A filter as the step's template draws it, pressed, added again until the store's hydration leaves it.
 		await expect( async () => {
-			await page.evaluate( () => {
-				if (
-					document.querySelector(
-						'.cbuild-filters__option[aria-pressed="true"]'
-					)
-				) {
-					return;
-				}
-				const option = document.createElement( 'button' );
-				option.className = 'cbuild-filters__option';
-				option.setAttribute( 'aria-pressed', 'true' );
-				option.textContent = 'Pressed';
-				document.querySelector( '.cbuild' )?.append( option );
-			} );
+			await addPressedFilter( page );
 			await expect( pressed ).toBeAttached( { timeout: 1000 } );
 		} ).toPass();
 		const border = () =>

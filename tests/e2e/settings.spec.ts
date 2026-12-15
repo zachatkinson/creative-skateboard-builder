@@ -1,5 +1,6 @@
 import { test, expect, Page, answered } from './support/test';
 import { axe } from './support/axe';
+import { moveRow } from './support/admin-kit/rows';
 import { login } from './support/login';
 import { wp } from './support/cli';
 
@@ -34,35 +35,9 @@ function cells( page: Page, list: string ) {
 		.locator( 'td:first-of-type' );
 }
 
-// A fixed set's row moved by its own arrow button, which it shows in place of a menu (Should 2, D-1063). At a phone's
-// width DataViews puts every action of a row in its menu, the arrows with them.
+// A fixed set's row moved by its own arrow button (support/admin-kit/rows.ts).
 async function move( page: Page, list: string, first: string, action: string ) {
-	const row = page
-		.getByRole( 'group', { name: list } )
-		.getByRole( 'row' )
-		.filter( {
-			has: page.getByRole( 'cell', { name: first, exact: true } ),
-		} );
-	const menu = row.getByRole( 'button', { name: `Actions for ${ first }` } );
-	if ( ( page.viewportSize()?.width ?? 0 ) < 768 ) {
-		await menu.click();
-		await page.getByRole( 'menuitem', { name: action } ).click();
-		return;
-	}
-	await expect(
-		menu,
-		'a fixed set has no menu: its moves are its buttons'
-	).toHaveCount( 0 );
-	// Each arrow names its row, so the tab's buttons tell the rows apart (S9-7).
-	await expect(
-		page.getByRole( 'button', {
-			name: `${ action } ${ first }`,
-			exact: true,
-		} )
-	).toHaveCount( 1 );
-	await row
-		.getByRole( 'button', { name: `${ action } ${ first }`, exact: true } )
-		.click();
+	await moveRow( page, page, list, first, action );
 }
 
 test.describe( 'WooCommerce > Settings > Builder', () => {

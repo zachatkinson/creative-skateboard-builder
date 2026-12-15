@@ -16,6 +16,7 @@ import { signedIn } from './support/login';
 import { drawsWebGL } from './support/webgl';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
 import { expect, expectedFailures, test, Page } from './support/test';
+import { smallTargets } from './support/targets';
 
 const fixture = builderFixture;
 
@@ -1345,23 +1346,10 @@ test.describe( 'the graphic editor', () => {
 			'The controls need the script; the no-js test covers the form.'
 		);
 		const small = () =>
-			page.locator( '#cbuild-graphic' ).evaluate( ( editor ) => {
-				const found: string[] = [];
-				for ( const node of editor.querySelectorAll< HTMLElement >(
-					'button, input:not([type="hidden"]), select, summary, a'
-				) ) {
-					const box = node.getBoundingClientRect();
-					if (
-						box.width > 0 &&
-						( box.width < 44 || box.height < 44 )
-					) {
-						found.push(
-							`${ node.className || node.tagName } ${ Math.round( box.width ) }x${ Math.round( box.height ) }`
-						);
-					}
-				}
-				return found;
-			} );
+			smallTargets(
+				page.locator( '#cbuild-graphic' ),
+				'button, input:not([type="hidden"]), select, summary, a'
+			);
 		expect( await small(), 'the editor before an upload' ).toEqual( [] );
 		await upload( page );
 		expect( await small(), 'the editor with a graphic placed' ).toEqual(

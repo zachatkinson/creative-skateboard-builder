@@ -1,4 +1,4 @@
-import { builderFixture } from './support/fixture';
+import { builderFixture, threeKitAtWheels } from './support/fixture';
 import { STATE } from './support/state';
 import { withLook } from './support/look';
 import path from 'node:path';
@@ -292,19 +292,7 @@ test.describe( 'The builder in French', () => {
 	} ) => {
 		test.skip( ! javaScriptEnabled, 'See it at real size is the store’s.' );
 		await immersive( page );
-		const url = new URL( fixture().three.page );
-		for ( const [ slot, sku ] of [
-			[ 'deck', 'builder-test-deck-8-0' ],
-			[ 'trucks', 'builder-test-trucks-139' ],
-			[ 'wheels', 'builder-test-wheels-52' ],
-		] as const ) {
-			url.searchParams.set(
-				`cbuild[${ slot }]`,
-				String( fixture().parts[ sku ] )
-			);
-		}
-		url.searchParams.set( 'cbuild[step]', 'wheels' );
-		await page.goto( url.toString() );
+		await page.goto( threeKitAtWheels() );
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here.'
