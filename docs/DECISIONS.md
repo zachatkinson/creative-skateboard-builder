@@ -149,6 +149,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3571 · A posted text field is read through Support\Posted::text() alone · 2026-12-14](#d-3571--a-posted-text-field-is-read-through-supportpostedtext-alone--2026-12-14)
 - [D-3621 · A field of the address is read through Support\Queried alone · 2026-12-15](#d-3621--a-field-of-the-address-is-read-through-supportqueried-alone--2026-12-15)
 - [D-3627 · WordPress's underscored cache primers are called from Support\Primed alone, with a public fallback · 2026-12-15](#d-3627--wordpresss-underscored-cache-primers-are-called-from-supportprimed-alone-with-a-public-fallback--2026-12-15)
+- [D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15](#d-3660--site-health-asks-whether-graphics-are-used-in-one-method-for-the-three-tests-it-adds--2026-12-15)
 
 ### Fit rules and pricing in the domain
 
@@ -30016,5 +30017,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** The test holds the plugin's own count per WooCommerce version, 23 from 11.3 and 24 before it, with the reason and the lines in the constant's comment, as D-3529 held the tickets' count per version. The plugin's code doesn't change. The read moves the query earlier and adds none: dropping it would leave `get_post()` asking each of a batch's posts one at a time, and D-1110's term reads with them. The total cap, 25, is the same on both pins.
 
 **Tests.** `PlacementColdQueriesTest`. Red before: on lane 2 on the oldest pins (WordPress 7.0.8, WooCommerce 11.2.0), "Failed asserting that 24 is equal to 23 or is less than 23" at `PlacementColdQueriesTest.php:66`, as on CI. Green: the same pins, and lane 2 back on WordPress 7.2 with WooCommerce 11.3.1. Break: `OWN_BEFORE_WC_11_3` set to 0 gives the red run again on the oldest pins.
+
+**Status:** Accepted.
+
+### D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-1, a minor: D-3645 gave `Health\SiteHealth` three hook callbacks, `spaceTests()`, `graphicsTests()` and `nameKeyTests()`, each the same expression, `null !== $this->X && WhileGraphicsUsed::holds( $this->used ) ? ( $this->X )()->tests( $tests ) : $tests`, differing only in the property it called. A fourth graphics test would have copied it again.
+
+**Decision.** One private method, `whileUsed( ?Closure $make, mixed $tests )`, asks `WhileGraphicsUsed::holds()` and builds the test; the three named methods each call it with their own property. They stay three methods, since a hook needs a callable of its own and D-3645 refuses a closure on a hook. Behaviour is unchanged.
+
+**Tests.** `WhileGraphicsUsedTest::test_site_health_asks_it_once_for_every_test_it_adds_while_graphics_are_used`: `WhileGraphicsUsed::holds(` written once in SiteHealth.php's code, its comments left out. Red before: "Failed asserting that 3 is identical to 1" at `WhileGraphicsUsedTest.php:52`. Break: `spaceTests()` given its own question again, and the test failed with "2 is identical to 1". It counts the call, not the shape: a test that skipped the question altogether would pass it, and the Site Health integration tests hold that.
 
 **Status:** Accepted.

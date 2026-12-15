@@ -201,7 +201,7 @@ final class SiteHealth implements Hookable {
 	 * @param mixed $tests Site Health's tests.
 	 */
 	public function spaceTests( mixed $tests ): mixed {
-		return null !== $this->space && WhileGraphicsUsed::holds( $this->used ) ? ( $this->space )()->tests( $tests ) : $tests;
+		return $this->whileUsed( $this->space, $tests );
 	}
 
 	/**
@@ -223,7 +223,7 @@ final class SiteHealth implements Hookable {
 	 * @param mixed $tests Site Health's tests.
 	 */
 	public function graphicsTests( mixed $tests ): mixed {
-		return null !== $this->graphics && WhileGraphicsUsed::holds( $this->used ) ? ( $this->graphics )()->tests( $tests ) : $tests;
+		return $this->whileUsed( $this->graphics, $tests );
 	}
 
 	/**
@@ -234,7 +234,18 @@ final class SiteHealth implements Hookable {
 	 * @param mixed $tests Site Health's tests.
 	 */
 	public function nameKeyTests( mixed $tests ): mixed {
-		return null !== $this->nameKey && WhileGraphicsUsed::holds( $this->used ) ? ( $this->nameKey )()->tests( $tests ) : $tests;
+		return $this->whileUsed( $this->nameKey, $tests );
+	}
+
+	/**
+	 * A test's own tests added while the shop uses graphics, which `WhileGraphicsUsed` decides; the three named
+	 * methods above each call it, as a hook needs a callable of its own (the 1.11.0 audit's N2-1, D-3660).
+	 *
+	 * @param (Closure(): (SpaceHealth|GraphicHealth|NameKeyHealth))|null $make  Builds the test, when Site Health runs.
+	 * @param mixed                                                       $tests Site Health's tests.
+	 */
+	private function whileUsed( ?Closure $make, mixed $tests ): mixed {
+		return null !== $make && WhileGraphicsUsed::holds( $this->used ) ? $make()->tests( $tests ) : $tests;
 	}
 
 	/**
