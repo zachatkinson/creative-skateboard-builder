@@ -1,6 +1,6 @@
 <?php
 /**
- * A sentence the shopper's pages, the cart, the order or the routes say is written once.
+ * A sentence the plugin says is written in its code once.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -13,34 +13,34 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The 1.11.0 release audit's D-3 (D-3544), under D-1085's rule that a message with two homes is a should-fix: "The
- * builder cannot read this kit's settings…" was written in the Catalogue check's finding and again on the builder's
- * page, "A part has changed since you saved it…" and "The shop no longer sells this kit." in the compare view and again
- * in My builds' template, and the sweep found four more ("The build is back in My builds.", "No %1$s decks match
- * %2$s.", "Nothing is chosen yet." and the unpaid refusal's state). A translated sentence of three words or more is
- * written in the code once where any of its homes is in the shopper's pages, the cart, the order, the routes, the
- * words or their templates; the admin's and Site Health's are `SentencesOnceTest`'s. A label of a word or two, such as
- * a column's heading, may repeat.
+ * D-1085's rule that a message with two homes is a should-fix, held once for the whole plugin. The 1.11.0 release
+ * audit's D-3 (D-3544) held it for the shopper's pages, the cart, the order, the routes and the words, and its D-11
+ * (D-3565) for the admin, the CLI and Site Health, in two tests with different patterns: the admin's read no `_e()`,
+ * `esc_html_e()` or `esc_attr_e()`, so a sentence echoed twice in an admin template passed, and neither read
+ * `src/Service`, `src/Adapter`, `src/Support` or the emails' templates. Its after-fixes N-3 (D-3622): one test reads
+ * every translated sentence (a string ending in a full stop, as written, singular form for a plural) in all of `src/`
+ * and `templates/`, by every translation call either read, and refuses one written twice, in one file or two.
  */
 final class OneHomeSentencesTest extends TestCase {
 
-	private const OURS = '#^(?:src/(?:Front|Order|Cart|Rest|Words)/|templates/(?:builder|account)/|templates/admin/order-graphic\.php$)#';
+	/**
+	 * A translation call and its first string, as written.
+	 */
+	private const string CALLED = "/\\b(?:__|_e|_x|_n|esc_html__|esc_html_e|esc_attr__|esc_attr_e|esc_html_x|esc_attr_x)\\(\\s*('(?:[^'\\\\]|\\\\.)*\\.')/";
 
 	public function test_each_sentence_is_written_once(): void {
 		$homes = array();
 		foreach ( array( 'src', 'templates' ) as $folder ) {
 			foreach ( SourceCode::files( $folder ) as $file ) {
-				preg_match_all( "/\\b(?:__|_e|esc_html__|esc_html_e|esc_attr__|esc_attr_e|_x|_n)\\(\\s*('(?:[^'\\\\]|\\\\.)*\\.')/", SourceCode::code( $file ), $found );
+				preg_match_all( self::CALLED, SourceCode::code( $file ), $found );
 				foreach ( $found[1] as $sentence ) {
-					if ( str_word_count( $sentence ) >= 3 ) {
-						$homes[ $sentence ][] = $file;
-					}
+					$homes[ $sentence ][] = $file;
 				}
 			}
 		}
 		$twice = array();
 		foreach ( $homes as $sentence => $files ) {
-			if ( count( $files ) > 1 && array() !== preg_grep( self::OURS, $files ) ) {
+			if ( count( $files ) > 1 ) {
 				$twice[] = $sentence . ': ' . implode( ', ', $files );
 			}
 		}

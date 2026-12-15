@@ -809,6 +809,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3553 · A graphic the routes can't find says to upload it again · 2026-12-14](#d-3553--a-graphic-the-routes-cant-find-says-to-upload-it-again--2026-12-14)
 - [D-3565 · A sentence the admin, the CLI or Site Health says in two places is written once · 2026-12-14](#d-3565--a-sentence-the-admin-the-cli-or-site-health-says-in-two-places-is-written-once--2026-12-14)
 - [D-3569 · A plural of the admin takes its count through number_format_i18n() · 2026-12-14](#d-3569--a-plural-of-the-admin-takes-its-count-through-number_format_i18n--2026-12-14)
+- [D-3622 · One test holds every sentence of src and templates to one home · 2026-12-15](#d-3622--one-test-holds-every-sentence-of-src-and-templates-to-one-home--2026-12-15)
 
 ### Performance
 
@@ -29667,5 +29668,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `Support\Queried` is the one reader, a class of its own beside `Posted`, which every reader's layer may reach (D-3571): `text()`, `key()` and `number()`, each through one private read of the field as sent. Its `phpcs:ignore` of `NonceVerification.Recommended` says each caller checks the nonce where the read changes anything, or reads the nonce through it; each caller keeps a plain comment saying why its read needs none. `GraphicReviewActions`' order and line were read with `absint()` and no `wp_unslash()`, which a whole number does not need; through `number()` they are unslashed first, with the same answer.
 
 **Tests.** `QueriedTest::test_a_field_of_the_address_is_read_in_one_place`: only `Support/Queried.php` holds `isset( $_GET[…] ) && is_string(`. Red before: the nine files (QueriedTest.php:24). Break: `TicketPage`'s nonce read written back lists it at the same line. `QueriedReadTest` holds the three readers on text, a number, a negative number, a field not sent, a list and an empty field. The integration suites still request each screen. A read of `$_GET` written another way (`map_deep`, `isset` alone, `$_REQUEST`) is not swept: `RequestedBuild`'s list, `CompareView`'s list and `SignInReturn`'s address are not text fields.
+
+**Status:** Accepted.
+
+### D-3622 · One test holds every sentence of src and templates to one home · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes N-3 (should-fix by D-1085): the rule "a sentence is written once" lived in two tests with different patterns and scopes. `tests/Unit/Admin/SentencesOnceTest.php` (D-3565) read `src/Admin`, `src/Health`, `src/Cli` and `templates/admin` without `_e()`, `esc_html_e()` or `esc_attr_e()`, so a sentence echoed twice in an admin template passed; `tests/Unit/Words/OneHomeSentencesTest.php` (D-3544) read everything but refused a repeat only where one home was in the shopper's pages, the cart, the order, the routes or the words, and took sentences of three words or more. `src/Service`, `src/Adapter`, `src/Support` and `templates/emails` were in neither. D-3565 said one test would cover everything once both landed, and none was written.
+
+**Decision.** `OneHomeSentencesTest` alone holds the rule: every translated string ending in a full stop, as written (the singular for a plural), by any of `__`, `_e`, `_x`, `_n`, `esc_html__`, `esc_html_e`, `esc_attr__`, `esc_attr_e`, `esc_html_x` and `esc_attr_x`, in every PHP file of `src/` and `templates/`, emails included, is written once, in one file or across two. No word count: the admin's test had none, and a scan without one finds no repeat today, so the stricter rule costs nothing. `SentencesOnceTest` is removed. A label of a word or two with no full stop may still repeat.
+
+**Tests.** The scan finds no repeat on the tree, so the red run is a plant: `templates/admin/check.php`'s "Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is." echoed a second time with `esc_html_e()` fails `OneHomeSentencesTest::test_each_sentence_is_written_once` at OneHomeSentencesTest.php:47, naming the file twice, while the two old tests both pass on it. It covers a sentence written as one literal; it does not cover one built with `sprintf()` from parts, or a sentence in the TypeScript, which the server's words reach.
 
 **Status:** Accepted.
