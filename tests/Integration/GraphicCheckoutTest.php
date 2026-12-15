@@ -220,6 +220,15 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertTrue( $view['review']['ready'], 'Save build is not held' );
 		self::assertTrue( $view['bar']['next']['disabled'] );
 		self::assertNull( $view['review']['banner'] );
+		// Cowork's 1.11.0 review, #364 (D-3710): at Fit to deck, as every upload starts, Fit to deck makes it no sharper, so
+		// the summary gives the proof's advice, Smaller alone (D-3297).
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::SOFT, Frame::Fit );
+		$fitted = $this->review();
+		$alone  = 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller makes it sharper.';
+		self::assertSame( 'low', $fitted['proof']['band'] );
+		self::assertSame( $alone, $fitted['proof']['refused'] );
+		self::assertSame( $alone, end( $fitted['errors']['items'] )['text'] );
+		self::assertStringEndsWith( 'Smaller makes it sharper.', $fitted['proof']['resolution'], 'the proof under it says the same' );
 		// Another graphic, which prints: nothing is said and Add to cart is not held.
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$fit = $this->review();

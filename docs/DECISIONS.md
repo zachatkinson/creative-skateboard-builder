@@ -2189,6 +2189,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3514 · CheckScreenTest is split by job, and the check's screen is built in one place · 2026-12-14](#d-3514--checkscreentest-is-split-by-job-and-the-checks-screen-is-built-in-one-place--2026-12-14)
 - [D-3515 · GraphicRouteTest and PlacementRouteTest are split by job, and the graphics routes' tests send and stream in one place · 2026-12-14](#d-3515--graphicroutetest-and-placementroutetest-are-split-by-job-and-the-graphics-routes-tests-send-and-stream-in-one-place--2026-12-14)
 - [D-3516 · The Mixed pack's browser tests are a spec of their own, picked with the Part specs panel's · 2026-12-14](#d-3516--the-mixed-packs-browser-tests-are-a-spec-of-their-own-picked-with-the-part-specs-panels--2026-12-14)
+- [D-3710 · The review's error summary names Fit to deck only where the proof's advice does, by one rule · 2026-12-15](#d-3710--the-reviews-error-summary-names-fit-to-deck-only-where-the-proofs-advice-does-by-one-rule--2026-12-15)
 
 ## The decisions
 
@@ -30126,5 +30127,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** Each try's output is kept (`$RUNNER_TEMP/playwright-try-<n>.log`, through `tee`) and handed to `tools/apt-mirror.sh`. A host its "Failed to fetch" lines name, unless it is Ubuntu's archive, ports or security host, has each file under `sources.list.d` that names it moved to `<file>.set-aside`, which apt does not read, and the tool says which. Ubuntu's own hosts are never set aside; their regional mirrors are switched as before. Generic over the host, so the next third-party source that fails is set aside the same way.
 
 **Tests.** `tools/apt-mirror-selftest.sh`: with the run's own log, `microsoft-prod.list` is set aside and named; a PPA no failure names stays; `ubuntu.sources` stays though the log names a failed fetch from archive.ubuntu.com; the action hands the tool the try's log. Red before: "a source whose fetch failed is set aside" and "the Playwright action hands it the failed try's log". Break: the move replaced by `true`, and the first failed again. ShellCheck and the workflow lint clean. It covers the sources apt reads under `sources.list.d`, not a failing source written into `sources.list` itself.
+
+**Status:** Accepted.
+
+### D-3710 · The review's error summary names Fit to deck only where the proof's advice does, by one rule · 2026-12-15
+
+**Context.** Cowork's 1.11.0 review, #364, a minor. Under the shop's floor, a graphic at Fit to deck (as every upload starts) was told in the review's error summary "Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper.", while the proof under it said "… Smaller makes it sharper." D-3297 named Fit to deck in the editor's advice only where it would make the graphic sharper, and kept both names in `ProofWords::refused()`, which the review's summary (D-3300) then reused although the placement is known there.
+
+**Decision.** The rule is written once, in a new domain class, `Domain\Graphic\FitAdvice::sharpens()` (a 1.12.0 method can't go on 1.9.0's `PlacedGraphic`, D-1351): Fit to deck's width at the graphic's turn (`Framing::fit()`) is less than the placed width. `Front\BuilderView\ArtView` asks it for the editor's and the proof's advice, in place of its own comparison, and `Front\BuilderView\ProofView` asks it for the summary. `ProofWords::refused()` takes, as a last argument true unless given, whether Fit to deck would help; false, a graphic too soft reads "… On the deck step, Smaller makes it sharper." The cart's refusal, said where the placement isn't read, keeps both names, as D-3297 has it.
+
+**Tests.** `FitAdviceTest::test_fit_to_deck_sharpens_only_a_graphic_placed_wider_than_it_places_one` (at Fit, smaller, a micrometre wider, filled, and turned a quarter); `ProofWordsTest::test_each_refusal_says_what_to_do`; `GraphicCheckoutTest::test_the_review_says_why_a_graphic_under_the_floor_cant_go_to_the_cart_and_holds_add_to_cart`, the soft graphic at Fit to deck: the summary and the proof both say Smaller alone. Red before: 'Class "…\Domain\Graphic\FitAdvice" not found' (FitAdviceTest.php:29) and the summary's "Smaller or Fit to deck" (ProofWordsTest.php:87). Break: the rule with `<=`: FitAdviceTest.php:29 and ArtViewTest.php:159 red.
 
 **Status:** Accepted.

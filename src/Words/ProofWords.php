@@ -141,8 +141,16 @@ final class ProofWords {
 	 * @since 1.10.0
 	 *
 	 * @param OrderRefusal $refusal Why.
+	 * @param bool         $fit     From 1.12.0, whether Fit to deck would make the graphic sharper, by
+	 *                              `Domain\Graphic\FitAdvice::sharpens()`: where it would not, a graphic too soft is told Smaller
+	 *                              alone, as the proof under the review's summary says (#364, D-3710). True unless given,
+	 *                              as where the placement isn't known, the cart's refusal.
 	 */
-	public static function refused( OrderRefusal $refusal ): string {
+	public static function refused( OrderRefusal $refusal, bool $fit = true ): string {
+		if ( ! $fit && OrderRefusal::TooSoft === $refusal ) {
+			// "Smaller" is the editor's button, as in the proof's sentence.
+			return __( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller makes it sharper.', 'creative-skateboard-builder' );
+		}
 		return match ( $refusal ) {
 			OrderRefusal::NotOnDeck   => __( 'Your graphic isn\'t on this deck any more. Place it again on the deck step, or remove it.', 'creative-skateboard-builder' ),
 			OrderRefusal::TooSoft     => __( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper.', 'creative-skateboard-builder' ),

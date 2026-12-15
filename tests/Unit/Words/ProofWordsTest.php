@@ -82,6 +82,11 @@ final class ProofWordsTest extends TestCase {
 		self::assertStringStartsWith( 'Your graphic isn\'t on this deck any more.', ProofWords::refused( OrderRefusal::NotOnDeck ) );
 		// #323 (D-3182): the editor's own controls, never a larger image; and the boxes are two or three.
 		self::assertSame( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper.', ProofWords::refused( OrderRefusal::TooSoft ) );
+		// Cowork's 1.11.0 review, #364 (D-3710): where Fit to deck would make it no sharper, Smaller alone, as the proof
+		// under it says (D-3297).
+		self::assertSame( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller makes it sharper.', ProofWords::refused( OrderRefusal::TooSoft, false ) );
+		self::assertSame( ProofWords::refused( OrderRefusal::TooSoft ), ProofWords::refused( OrderRefusal::TooSoft, true ), 'both named unless told' );
+		self::assertSame( ProofWords::refused( OrderRefusal::NotOnDeck ), ProofWords::refused( OrderRefusal::NotOnDeck, false ), 'the rule speaks to the resolution alone' );
 		self::assertSame( 'Check the proof, then tick each box under it to add this build to your cart.', ProofWords::refused( OrderRefusal::Unconfirmed ) );
 	}
 }
