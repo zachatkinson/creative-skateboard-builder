@@ -36,11 +36,7 @@
 		"tests/Unit/Service/LayerArtworkTest.php <-> tests/Unit/Service/LayerArtworkTest.php (9 lines)",
 		"tests/Unit/Service/SavedBuildsTest.php <-> tests/Unit/Service/SavedBuildsTest.php (6 lines)",
 		"tests/Unit/Service/SpecImportTest.php <-> tests/Unit/Service/SpecImportTest.php (7 lines)",
-		"tests/js/navigate.test.ts <-> tests/js/navigate.test.ts (7 lines)",
-		"tools/gate-domain-declares.php <-> tools/gate-domain-strings.php (27 lines)",
-		"tools/landing-selftest.sh <-> tools/mutate-js-selftest.sh (15 lines)",
-		"tools/mutate-js-selftest.sh <-> tools/worktree-done-selftest.sh (18 lines)",
-		"tools/upgrade/graph.php <-> tools/upgrade/straddle.php (15 lines)"
+		"tests/js/navigate.test.ts <-> tests/js/navigate.test.ts (7 lines)"
 	],
 	"reasons": {
 		"tests/Integration/CartInvariantTest.php <-> tests/Support/CartTestCase.php (6 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
@@ -76,10 +72,6 @@
 		"tests/Unit/Service/LayerArtworkTest.php <-> tests/Unit/Service/LayerArtworkTest.php (9 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
 		"tests/Unit/Service/SavedBuildsTest.php <-> tests/Unit/Service/SavedBuildsTest.php (6 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
 		"tests/Unit/Service/SpecImportTest.php <-> tests/Unit/Service/SpecImportTest.php (7 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
-		"tests/js/navigate.test.ts <-> tests/js/navigate.test.ts (7 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
-		"tools/gate-domain-declares.php <-> tools/gate-domain-strings.php (27 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
-		"tools/landing-selftest.sh <-> tools/mutate-js-selftest.sh (15 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
-		"tools/mutate-js-selftest.sh <-> tools/worktree-done-selftest.sh (18 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back.",
-		"tools/upgrade/graph.php <-> tools/upgrade/straddle.php (15 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back."
+		"tests/js/navigate.test.ts <-> tests/js/navigate.test.ts (7 lines)": "The clones the tests and the tools held when the gate first read them (the 1.10.0 audit's ALL-J-5 and ALL-K-1, D-2882): fixtures, kits and probes written again from test to test. Each goes as its test or tool is next changed, and none comes back."
 	}
 }

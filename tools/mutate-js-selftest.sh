@@ -9,21 +9,10 @@
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
-cd "$(dirname "$0")/.."
-root="$PWD"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
-
-repo="$work/repo"
-git init -q -b main "$repo"
-cd "$repo"
-git config user.email selftest@example.com
-git config user.name selftest
-git config commit.gpgsign false
+# The scaffold: $root, $work, check() and the throwaway repository (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
+selftest_repo
 mkdir -p tools assets/src/builder assets/src/admin src
 cp "$root/tools/mutate-js.sh" tools/
 cat > "$work/stryker" <<'STUB'

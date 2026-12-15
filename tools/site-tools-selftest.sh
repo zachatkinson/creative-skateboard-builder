@@ -398,6 +398,8 @@ for script in tools/upgrade/*; do
 	name="$(basename "$script")"
 	# A module another of these scripts imports is run by that script (D-3120).
 	if grep -qF "upgrade/$name" tools/*.sh tools/upgrade/*.sh tools/*.mjs tests/Support/*.php tests/Unit/Tools/*.php package.json composer.json .github/workflows/*.yml 2> /dev/null; then continue; fi
+	# And a PHP file another of them requires, as graph.php and straddle.php require replace.php.
+	grep -qF "require_once __DIR__ . '/$name';" tools/upgrade/*.php 2> /dev/null && continue
 	grep -qF "from './$name'" tools/upgrade/*.mjs 2> /dev/null || unrun="$unrun $name"
 done
 check "nothing in tools/upgrade/ is left for a hand to run:${unrun:- none} (ALL-N-6)" '[ -z "$unrun" ]'
