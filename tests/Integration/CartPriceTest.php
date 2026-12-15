@@ -40,17 +40,7 @@ final class CartPriceTest extends CartTestCase {
 	 * @param int  $quantity How many.
 	 */
 	private function added( bool $assembly = false, int $quantity = 1 ): string {
-		$response = $this->store(
-			array(
-				'id'       => $this->kit,
-				'quantity' => $quantity,
-				'cbuild'   => array(
-					'picks'    => $this->picks(),
-					'assembly' => $assembly,
-				),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->addBuild( array( 'assembly' => $assembly ), $quantity );
 		foreach ( WC()->cart->get_cart() as $key => $item ) {
 			if ( isset( $item[ Options::CART_BUILD ] ) ) {
 				return $key;

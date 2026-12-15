@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Order\TicketPage;
 use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use WC_Order;
 use WC_Order_Item_Product;
 use WP_Post;
@@ -29,25 +30,20 @@ use WP_Post;
  */
 final class WorkshopTest extends CartTestCase {
 
+	use ChequeCheckout;
+
 	public function set_up(): void {
 		parent::set_up();
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
 		$this->service( WorkshopHooks::class )->register();
-		update_option( 'woocommerce_ship_to_countries', 'disabled' );
-		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
-		WC()->payment_gateways()->init();
-		$trucks = wc_get_product( $this->parts['trucks'] );
-		$trucks->set_sku( 'TRK-149' );
-		$trucks->save();
+		$this->takeCheques();
 	}
 
 	public function tear_down(): void {
 		global $wp_meta_boxes;
 		$wp_meta_boxes = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WordPress's own, emptied between tests.
 		unset( $_GET['orders'], $_GET['more'], $_GET['_wpnonce'] );
-		delete_option( 'woocommerce_ship_to_countries' );
-		delete_option( 'woocommerce_cheque_settings' );
-		WC()->payment_gateways()->init();
+		$this->stopCheques();
 		wp_dequeue_style( BuildBox::STYLE );
 		wp_deregister_style( BuildBox::STYLE );
 		wp_deregister_style( TicketPage::HANDLE );
@@ -62,17 +58,7 @@ final class WorkshopTest extends CartTestCase {
 	 * @param int  $quantity How many boards.
 	 */
 	private function ordered( bool $assembly = true, int $quantity = 1 ): WC_Order {
-		$response = $this->store(
-			array(
-				'id'       => $this->kit,
-				'quantity' => $quantity,
-				'cbuild'   => array(
-					'picks'    => $this->picks(),
-					'assembly' => $assembly,
-				),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->addBuild( array( 'assembly' => $assembly ), $quantity );
 		$id = WC()->checkout()->create_order(
 			array(
 				'billing_first_name' => 'Sam',
@@ -160,21 +146,6 @@ final class WorkshopTest extends CartTestCase {
 			[ $GLOBALS['wp_styles'], $GLOBALS['wp_scripts'] ] = $queues;
 		}
 		return $page;
-	}
-
-	/**
-	 * A part's line on the order.
-	 *
-	 * @param WC_Order $order The order.
-	 * @param string   $slot  The part's slot.
-	 */
-	private static function line( WC_Order $order, string $slot ): WC_Order_Item_Product {
-		foreach ( $order->get_items() as $item ) {
-			if ( $item instanceof WC_Order_Item_Product && $slot === $item->get_meta( Options::ORDER_SLOT ) ) {
-				return $item;
-			}
-		}
-		self::fail( 'No ' . $slot . ' line on the order.' );
 	}
 
 	public function test_the_build_box_is_on_an_order_with_a_build_for_who_can_edit_orders(): void {
@@ -267,8 +238,8 @@ final class WorkshopTest extends CartTestCase {
 	public function test_the_build_box_says_where_the_lines_no_longer_match_the_build(): void {
 		$this->signedInAs( 'shop_manager' );
 		$order = $this->ordered();
-		$order->remove_item( self::line( $order, 'grip' )->get_id() );
-		$wheels = self::line( $order, 'wheels' );
+		$order->remove_item( self::orderLine( $order, 'grip' )->get_id() );
+		$wheels = self::orderLine( $order, 'wheels' );
 		$wheels->set_quantity( 2 );
 		$wheels->save();
 		$order->save();
@@ -286,7 +257,7 @@ final class WorkshopTest extends CartTestCase {
 	public function test_a_line_copied_without_its_keys_is_said(): void {
 		$this->signedInAs( 'shop_manager' );
 		$order = $this->ordered();
-		$order->remove_item( self::line( $order, 'deck' )->get_id() );
+		$order->remove_item( self::orderLine( $order, 'deck' )->get_id() );
 		$order->add_product( wc_get_product( $this->parts['deck'] ), 1 );
 		$order->save();
 		$order = wc_get_order( $order->get_id() );

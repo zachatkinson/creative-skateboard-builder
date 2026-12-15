@@ -9,8 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use WC_Coupon;
 use WC_Order;
 use WC_Order_Item_Product;
@@ -18,7 +20,6 @@ use WC_Product_Simple;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
-use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 
 /**
  * Spec, Cart, checkout and orders, Orders; Data model, Order items. Roadmap, milestone 5: both checkouts write the
@@ -29,21 +30,15 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
  */
 final class OrderTest extends CartTestCase {
 
+	use ChequeCheckout;
+
 	public function set_up(): void {
 		parent::set_up();
-		update_option( 'woocommerce_ship_to_countries', 'disabled' );
-		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
-		WC()->payment_gateways()->init();
-		// One part with a SKU, for the snapshot; the rest have none.
-		$trucks = wc_get_product( $this->parts['trucks'] );
-		$trucks->set_sku( 'TRK-149' );
-		$trucks->save();
+		$this->takeCheques();
 	}
 
 	public function tear_down(): void {
-		delete_option( 'woocommerce_ship_to_countries' );
-		delete_option( 'woocommerce_cheque_settings' );
-		WC()->payment_gateways()->init();
+		$this->stopCheques();
 		WC()->session->set( 'store_api_draft_order', null );
 		WC()->session->set( 'order_awaiting_payment', null );
 		parent::tear_down();
@@ -56,17 +51,7 @@ final class OrderTest extends CartTestCase {
 	 * @param int  $quantity How many.
 	 */
 	private function added( bool $assembly = false, int $quantity = 1 ): void {
-		$response = $this->store(
-			array(
-				'id'       => $this->kit,
-				'quantity' => $quantity,
-				'cbuild'   => array(
-					'picks'    => $this->picks(),
-					'assembly' => $assembly,
-				),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->addBuild( array( 'assembly' => $assembly ), $quantity );
 	}
 
 	/**

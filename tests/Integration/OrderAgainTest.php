@@ -41,17 +41,7 @@ final class OrderAgainTest extends CartTestCase {
 	 * A completed order of the usual build, twice, with a deck beside it.
 	 */
 	private function ordered(): WC_Order {
-		$response = $this->store(
-			array(
-				'id'       => $this->kit,
-				'quantity' => 2,
-				'cbuild'   => array(
-					'picks'    => $this->picks(),
-					'assembly' => true,
-				),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->addBuild( array( 'assembly' => true ), 2 );
 		WC()->cart->add_to_cart( $this->parts['deck'], 1 );
 		$id = WC()->checkout()->create_order(
 			array(

@@ -48,12 +48,8 @@ final class PictureJobTest extends CartTestCase {
 	}
 
 	public function test_an_add_to_the_cart_asks_for_the_builds_pictures_once_and_the_job_draws_them(): void {
-		$body = array(
-			'id'     => $this->kit,
-			'cbuild' => array( 'picks' => $this->picks() ),
-		);
-		self::assertSame( 201, $this->store( $body )->get_status() );
-		self::assertSame( 201, $this->store( $body )->get_status(), 'the same build again' );
+		$this->addBuild();
+		$this->addBuild( array(), 0, 'the same build again' );
 		$this->form( array( 'picks' => array_map( 'strval', $this->picks() ) ) );
 		self::assertSame(
 			array(

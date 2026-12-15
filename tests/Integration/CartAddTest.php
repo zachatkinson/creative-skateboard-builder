@@ -28,17 +28,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 final class CartAddTest extends CartTestCase {
 
 	public function test_the_store_api_adds_the_kit_with_its_build_and_a_line_for_each_part(): void {
-		$response = $this->store(
-			array(
-				'id'       => $this->kit,
-				'quantity' => 2,
-				'cbuild'   => array(
-					'picks'    => $this->picks(),
-					'assembly' => true,
-				),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->addBuild( array( 'assembly' => true ), 2 );
 
 		$builds = self::builds();
 		self::assertCount( 1, $builds );
@@ -87,16 +77,7 @@ final class CartAddTest extends CartTestCase {
 			$product->save();
 			foreach ( array( true, false, 'yes', '0' ) as $sent ) {
 				WC()->cart->empty_cart();
-				$response = $this->store(
-					array(
-						'id'     => $this->kit,
-						'cbuild' => array(
-							'picks'    => $this->picks(),
-							'assembly' => $sent,
-						),
-					)
-				);
-				self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+				$this->addBuild( array( 'assembly' => $sent ) );
 				self::assertSame( array( $assembled, $price ), array( self::builds()[0]['build']->assembly, self::builds()[0]['price'] ), $choice . ', the Store API, sent ' . var_export( $sent, true ) );
 
 				WC()->cart->empty_cart();
@@ -153,26 +134,13 @@ final class CartAddTest extends CartTestCase {
 			self::assertStringNotContainsString( 'Assembly', (string) wp_json_encode( $data ), $choice . ': its line names no assembly' );
 		}
 		WC()->cart->empty_cart();
-		$response = $this->store(
-			array(
-				'id'     => $this->kit,
-				'cbuild' => array(
-					'picks'    => $this->picks(),
-					'assembly' => true,
-				),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->addBuild( array( 'assembly' => true ) );
 		self::assertSame( array( true, '15.00' ), array( self::builds()[0]['build']->assembly, self::builds()[0]['price'] ), 'with its parts, it is assembled' );
 	}
 
 	public function test_two_builds_alike_are_two_lines_each_with_parts_of_its_own(): void {
-		$body = array(
-			'id'     => $this->kit,
-			'cbuild' => array( 'picks' => $this->picks() ),
-		);
-		self::assertSame( 201, $this->store( $body )->get_status() );
-		self::assertSame( 201, $this->store( $body )->get_status() );
+		$this->addBuild();
+		$this->addBuild();
 		$builds = self::builds();
 		self::assertCount( 2, $builds );
 		self::assertCount( 14, WC()->cart->get_cart() );
@@ -219,25 +187,11 @@ final class CartAddTest extends CartTestCase {
 	}
 
 	public function test_an_edited_build_keeps_the_quantity_the_cart_held_of_the_one_it_replaces_by_both_routes(): void {
-		$body = array(
-			'id'     => $this->kit,
-			'cbuild' => array( 'picks' => $this->picks() ),
-		);
-		self::assertSame( 201, $this->store( $body )->get_status() );
+		$this->addBuild();
 		$old = self::builds()[0];
 		WC()->cart->set_quantity( $old['key'], 3 );
 
-		$response = $this->store(
-			array(
-				'id'     => $this->kit,
-				'cbuild' => array(
-					'picks'    => $this->picks(),
-					'assembly' => true,
-					'replace'  => $old['build']->id,
-				),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->addBuild( array( 'assembly' => true, 'replace' => $old['build']->id ) );
 		$builds = self::builds();
 		self::assertCount( 1, $builds );
 		self::assertSame( 3, $builds[0]['quantity'], 'the review sends 1; the cart held 3, and keeps 3 (D-157)' );
@@ -258,15 +212,7 @@ final class CartAddTest extends CartTestCase {
 	}
 
 	public function test_an_edited_build_whose_parts_the_old_one_holds_the_last_of_is_taken(): void {
-		self::assertSame(
-			201,
-			$this->store(
-				array(
-					'id'     => $this->kit,
-					'cbuild' => array( 'picks' => $this->picks() ),
-				)
-			)->get_status()
-		);
+		$this->addBuild();
 		$old = self::builds()[0];
 		WC()->cart->set_quantity( $old['key'], 2 );
 		$deck = wc_get_product( $this->parts['deck'] );
@@ -274,17 +220,7 @@ final class CartAddTest extends CartTestCase {
 		$deck->set_stock_quantity( 2 );
 		$deck->save();
 
-		$response = $this->store(
-			array(
-				'id'     => $this->kit,
-				'cbuild' => array(
-					'picks'    => $this->picks(),
-					'assembly' => true,
-					'replace'  => $old['build']->id,
-				),
-			)
-		);
-		self::assertSame( 201, $response->get_status(), 'the two decks the old build holds are the new one\'s once it goes: ' . wp_json_encode( $response->get_data() ) );
+		$this->addBuild( array( 'assembly' => true, 'replace' => $old['build']->id ), 0, 'the two decks the old build holds are the new one\'s once it goes' );
 		$builds = self::builds();
 		self::assertCount( 1, $builds );
 		self::assertTrue( $builds[0]['build']->assembly );
@@ -292,26 +228,11 @@ final class CartAddTest extends CartTestCase {
 	}
 
 	public function test_an_edited_build_with_a_part_woocommerce_will_not_add_puts_the_old_one_back_whole(): void {
-		self::assertSame(
-			201,
-			$this->store(
-				array(
-					'id'     => $this->kit,
-					'cbuild' => array( 'picks' => $this->picks() ),
-				)
-			)->get_status()
-		);
+		$this->addBuild();
 		$old = self::builds()[0];
 		WC()->cart->set_quantity( $old['key'], 2 );
 		$before = self::builds();
-		$wheels = $this->parts['wheels'];
-		add_action(
-			'woocommerce_add_to_cart',
-			static function () use ( $wheels ): void {
-				add_filter( 'woocommerce_is_purchasable', static fn( $purchasable, $product ) => $wheels === $product->get_id() ? false : $purchasable, 99, 2 );
-			},
-			5
-		);
+		$this->wheelsStopSelling();
 
 		$response = $this->store(
 			array(
@@ -328,15 +249,7 @@ final class CartAddTest extends CartTestCase {
 	}
 
 	public function test_an_edited_build_the_cart_refuses_leaves_the_one_it_came_from_in_the_cart(): void {
-		self::assertSame(
-			201,
-			$this->store(
-				array(
-					'id'     => $this->kit,
-					'cbuild' => array( 'picks' => $this->picks() ),
-				)
-			)->get_status()
-		);
+		$this->addBuild();
 		$before = WC()->cart->get_cart();
 		$old    = self::builds()[0]['build'];
 		$sold   = wc_get_product( $this->parts['wheels'] );
@@ -377,15 +290,7 @@ final class CartAddTest extends CartTestCase {
 		$sold->save();
 		$picks = array_diff_key( $this->picks(), array( 'grip' => 0 ) );
 
-		$response = $this->store(
-			array(
-				'id'     => $this->kit,
-				'cbuild' => array( 'picks' => $picks ),
-			)
-		);
-		self::assertSame( 400, $response->get_status() );
-		$data = $response->get_data();
-		self::assertSame( 'cbuild_build_refused', $data['code'] );
+		$data = $this->refusedBuild( $picks );
 		$codes = array_column( $data['data']['problems'], 'slot', 'code' );
 		self::assertSame( 'wheels', $codes['part_sold_out'] );
 		self::assertSame( 'grip', $codes['slot_empty'] );
@@ -464,15 +369,7 @@ final class CartAddTest extends CartTestCase {
 				break;
 		}
 
-		$response = $this->store(
-			array(
-				'id'     => $this->kit,
-				'cbuild' => array( 'picks' => $picks ),
-			)
-		);
-		self::assertSame( 400, $response->get_status() );
-		$data = $response->get_data();
-		self::assertSame( 'cbuild_build_refused', $data['code'] );
+		$data = $this->refusedBuild( $picks );
 		// The Store API's messages are HTML, as WooCommerce's own are: the Cart block decodes them. The add says every
 		// sentence, as a change of quantity does (COH-B4-1, D-2334).
 		self::assertSame( esc_html( implode( ' ', $sentences ) ), $data['message'] );
@@ -563,15 +460,8 @@ final class CartAddTest extends CartTestCase {
 	}
 
 	public function test_a_part_woocommerce_will_not_add_takes_the_whole_build_out_and_fails_the_add(): void {
-		$wheels = $this->parts['wheels'];
 		// Once the build has been judged and its kit added, the wheels stop being for sale.
-		add_action(
-			'woocommerce_add_to_cart',
-			static function () use ( $wheels ): void {
-				add_filter( 'woocommerce_is_purchasable', static fn( $purchasable, $product ) => $wheels === $product->get_id() ? false : $purchasable, 99, 2 );
-			},
-			5
-		);
+		$this->wheelsStopSelling();
 		$this->form( array( 'picks' => $this->picks() ) );
 		self::assertSame( array(), WC()->cart->get_cart(), 'nothing of the build stays' );
 		self::assertContains( 'One of the parts could not be added, so nothing of the build was. Check the parts and add the build again.', self::errors() );
@@ -657,5 +547,20 @@ final class CartAddTest extends CartTestCase {
 		$errors = self::errors();
 		self::assertCount( 1, $errors );
 		self::assertStringContainsString( 'has been removed from your cart because it can no longer be purchased', $errors[0] );
+	}
+
+	/**
+	 * Once a build has been judged and its kit added, the wheels stop being for sale: WooCommerce will not add them.
+	 * The filter goes with `remove_all_filters( 'woocommerce_is_purchasable', 99 )`.
+	 */
+	private function wheelsStopSelling(): void {
+		$wheels = $this->parts['wheels'];
+		add_action(
+			'woocommerce_add_to_cart',
+			static function () use ( $wheels ): void {
+				add_filter( 'woocommerce_is_purchasable', static fn( $purchasable, $product ) => $wheels === $product->get_id() ? false : $purchasable, 99, 2 );
+			},
+			5
+		);
 	}
 }
