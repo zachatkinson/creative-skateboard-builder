@@ -65,7 +65,12 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
   - a release without its `docs/A11Y.md` section and results row, or its benchmarks (gate 43, D-2446);
   - `docs/DECISIONS.md` out of step: a number given two headings, a heading without exactly one index line, or headings or an area's index lines out of number order (gate 44, `tools/gate-decisions.php`, D-2786);
   - in `tests/e2e`, a test's own option named under the plugin's prefix, unless `tools/e2e-options-allowed.txt` lists it with its decision (gate 45, D-2864);
-  - a test file under `tests/` over 2,000 lines, the fixtures and snapshots left out (gate 46, `tools/gate-size-tests.php`, D-3467).
+  - a test file under `tests/` over 2,000 lines, the fixtures and snapshots left out (gate 46, `tools/gate-size-tests.php`, D-3467);
+  - in `tests/e2e`, a fixed wait without a comment above it starting "Fixed wait:" (gate 47, D-3589);
+  - a test reaching a member of the plugin's that is not public, unless `tools/reflection-allowed.txt` lists it with its decision (gate 48, `tools/gate-reflection.php`, D-3588);
+  - `docs/SECURITY.md`'s walk saying of a release's diff what the diff shows false (gate 50, `tools/gate-walk-claims.php`, D-3600);
+  - a log line `docs/PRIVACY.md` does not list, or an export that does not say where it stops (gate 51, `tools/gate-log-rows.php`, D-3601);
+  - a release's benchmarks without its builder's files, its Lighthouse medians or its run with Redis (gate 52, D-3606).
 - `composer test:unit`: PHPUnit 13, no WordPress
 - `composer test:coverage`: unit tests with the domain's floors: 100 % of lines and branches in `src/Domain` (Xdebug's path coverage, since pcov measures lines only)
 - `composer test:coverage:all`: the unit and integration suites' line coverage merged, with the floor: 95 % of all of `src/`, each file's direct-access guard left out (D-050, D-061). Needs the integration site, which `npm run env:start` starts with Xdebug in coverage mode. `CBUILD_COVERAGE_DRIVER=pcov` runs the integration half with pcov and Xdebug off (`tools/pcov.sh` builds it into the cli container), about 2.7 times faster, and /verify uses it; `=xdebug` forces Xdebug on both halves (D-312). In CI the integration suite runs in three shards (`tools/integration-shards.php`), and `CBUILD_COVERAGE_SHARDS=<folder>` merges their reports in place of a run of the suite (D-323). `php tools/integration-shards.php weigh <folder>` writes each class's time from a green run's shard reports into `tools/integration-shards.json`, and `node tools/e2e-shards.mjs weigh <folder>` each browser spec's into `tools/e2e-shards.json`; commit both once a milestone, as each plan fails once a quarter of its classes or specs have no time (D-1539, D-3350)
