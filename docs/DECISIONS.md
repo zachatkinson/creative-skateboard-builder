@@ -866,6 +866,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3527 · The state route's series times the runner beside each request · 2026-12-14](#d-3527--the-state-routes-series-times-the-runner-beside-each-request--2026-12-14)
 - [D-3541 · The early scroll listener comes off once every builder on the page is ready · 2026-12-14](#d-3541--the-early-scroll-listener-comes-off-once-every-builder-on-the-page-is-ready--2026-12-14)
 - [D-3555 · An order's emails make the graphic's copy once a request · 2026-12-14](#d-3555--an-orders-emails-make-the-graphics-copy-once-a-request--2026-12-14)
+- [D-3556 · The editor's plain form logs a failure and sends the shopper back told to try again · 2026-12-14](#d-3556--the-editors-plain-form-logs-a-failure-and-sends-the-shopper-back-told-to-try-again--2026-12-14)
 
 ### Compatibility, upgrades and uninstall
 
@@ -29326,5 +29327,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The adapter keeps each copy it made, or that it could not, by type and path, for the request: the container gives one adapter a request. Nothing is kept on the disk, as before, and the next request makes it again.
 
 **Tests.** `GraphicMailPartTest::test_the_copy_is_made_once_for_every_email_of_the_request`: two emails, one image editor opened (counted on `wp_image_editors`), the same bytes, in the graphic's own type. Red on the code before the fix: "2 is identical to 1" (GraphicMailPartTest.php:119). The break, the memo taken out, fails the same. It counts the editor opened, not the time taken.
+
+**Status:** Accepted.
+
+### D-3556 · The editor's plain form logs a failure and sends the shopper back told to try again · 2026-12-14
+
+**Context.** The 1.11.0 release audit's P-5: the editor's plain form, without JavaScript, caught only the refusals it words (`GraphicRefused`, `SpaceRefused`, `EditorRefused`). Anything else thrown while it took an upload or removed a graphic, a database gone or a plugin's filter failing, reached WordPress's error page, and nothing was logged, where the routes log it and answer `BuildArguments::unavailable()` (`RouteGuard`, D-1210).
+
+**Decision.** `GraphicFormAnswer::taken()` catches a `Throwable` from the work after the nonce, origin and rate limit are checked, logs it as the routes do (`RouteGuard::failed()`, hourly by class, mark `graphic_form_`), and sends the shopper back to the editor with `GraphicFormAnswer::UNAVAILABLE`, which the editor says in the routes' words, "The builder could not answer just now. Try again in a moment." `GraphicForm`'s constructor takes the logger last and optional, so the previous release's container builds it as before (D-1450).
+
+**Tests.** `GraphicPlainFormTest::test_a_plain_upload_that_fails_is_logged_and_comes_back_saying_try_again`: a `wp_insert_post_data` filter that throws; the form sends the shopper back with the code, one log entry names the class, and the editor says the words. Red on the code before the fix: "RuntimeException: The database went away." (GraphicPlainFormTest.php:136, through `answer()`). The break, the catch taken out, fails the same.
 
 **Status:** Accepted.

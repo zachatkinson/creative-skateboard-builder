@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
+use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
@@ -253,6 +254,8 @@ final class GraphicView {
 			GraphicForm::NO_DECK === $said => GraphicWords::noDeck(),
 			SpaceRefused::CODE === $said   => SpaceWords::refused(),
 			EditorRefused::CODE === $said  => EditorWords::refused(),
+			// Something failed the shopper can't help (the 1.11.0 release audit's P-5, D-3556).
+			GraphicFormAnswer::UNAVAILABLE === $said => BuildArguments::unavailable()->get_error_message(),
 			default                        => '',
 		};
 	}

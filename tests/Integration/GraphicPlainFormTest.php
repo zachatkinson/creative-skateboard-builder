@@ -24,9 +24,11 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector;
 use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use DomainException;
+use RuntimeException;
 
 /**
  * Spec: The editor (A2): without JavaScript the upload is a plain form and the graphic is placed with Fit to deck, the
@@ -124,6 +126,29 @@ final class GraphicPlainFormTest extends CartTestCase {
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 		$_GET[ GraphicView::SAID ] = 'cbuild_graphic_no_editor';
 		self::assertSame( EditorWords::refused(), $this->editor( $this->parts['deck'] )['said'] );
+	}
+
+	// The 1.11.0 release audit's P-5 (D-3556): a failure the shopper can't help, here WordPress refusing to keep the
+	// graphic's record, is logged and sends the shopper back to the editor told to try again, not to an error page.
+	public function test_a_plain_upload_that_fails_is_logged_and_comes_back_saying_try_again(): void {
+		LogCollector::$entries = array();
+		$fail = static function (): never {
+			throw new RuntimeException( 'The database went away.' );
+		};
+		add_filter( 'wp_insert_post_data', $fail );
+		$back = home_url( '/build/' );
+		try {
+			$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
+			$sent = $this->sent();
+		} finally {
+			remove_filter( 'wp_insert_post_data', $fail );
+		}
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_unavailable', $back ) . '#cbuild-graphic', $sent );
+		$logged = array_values( array_filter( LogCollector::$entries, static fn( array $entry ): bool => 'The graphic form could not answer.' === $entry['message'] ) );
+		self::assertCount( 1, $logged );
+		self::assertSame( RuntimeException::class, $logged[0]['context']['class'] ?? null );
+		$_GET[ GraphicView::SAID ] = 'cbuild_unavailable';
+		self::assertSame( 'The builder could not answer just now. Try again in a moment.', $this->editor( $this->parts['deck'] )['said'] );
 	}
 
 	public function test_a_plain_upload_for_a_kit_whose_switch_is_off_is_refused_and_keeps_nothing(): void {

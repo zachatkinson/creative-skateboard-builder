@@ -15,13 +15,16 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Rest\RouteGuard;
 use CreativeBranding\SkateboardBuilder\Rest\Sender;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Support\SentFile;
+use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -38,6 +41,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GraphicFormAnswer {
 
 	/**
+	 * The code the form comes back with where something failed that the shopper can't help: the builder couldn't answer
+	 * just now, as the routes say it (`BuildArguments::unavailable()`), not WordPress's error page (the 1.11.0 release
+	 * audit's P-5, D-3556).
+	 *
+	 * @since 1.11.0
+	 */
+	public const string UNAVAILABLE = 'cbuild_unavailable';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.11.0
@@ -46,8 +58,9 @@ final class GraphicFormAnswer {
 	 * @param Closure(): ArtPlacing     $placing Places it on the deck.
 	 * @param Closure(): RateLimit      $limit   The builder's rate limit.
 	 * @param Closure(): SentFiles      $sent    Whether PHP received the file sent (D-2230).
+	 * @param (Closure(): Logger)|null  $logger  Where a failure is logged (P-5, D-3556).
 	 */
-	public function __construct( private Closure $uploads, private Closure $placing, private Closure $limit, private Closure $sent ) {}
+	public function __construct( private Closure $uploads, private Closure $placing, private Closure $limit, private Closure $sent, private ?Closure $logger = null ) {}
 
 	/**
 	 * What the form asked, done, and where to go back to; null where no form was sent.
@@ -81,12 +94,31 @@ final class GraphicFormAnswer {
 				$back
 			);
 		}
+		try {
+			$said = $this->done( $ask, $kit, $deck, Sender::who( $limit->header() ) );
+		} catch ( Throwable $failure ) {
+			// Logged, and the shopper sent back to the editor, told to try again, not left on WordPress's error page
+			// (P-5, D-3556).
+			RouteGuard::failed( null === $this->logger ? null : ( $this->logger )(), 'graphic_form_', 'The graphic form could not answer.', $failure );
+			$said = self::UNAVAILABLE;
+		}
+		return '' === $said ? $back : add_query_arg( GraphicView::SAID, $said, $back );
+	}
+
+	/**
+	 * Remove the graphic, or take the file sent: '' where it is done, a refusal's code otherwise.
+	 *
+	 * @param string $ask  What the form asked.
+	 * @param int    $kit  The kit product's ID.
+	 * @param int    $deck The deck's part ID.
+	 * @param string $who  What the sender is counted as.
+	 */
+	private function done( string $ask, int $kit, int $deck, string $who ): string {
 		if ( 'remove' === $ask ) {
 			( $this->placing )()->remove( $kit );
-			return $back;
+			return '';
 		}
-		$said = $this->upload( $kit, $deck, Sender::who( $limit->header() ) );
-		return '' === $said ? $back : add_query_arg( GraphicView::SAID, $said, $back );
+		return $this->upload( $kit, $deck, $who );
 	}
 
 	/**
