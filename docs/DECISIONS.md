@@ -482,6 +482,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08](#d-2397--the-builders-template-declares-what-it-reads-and-the-findings-shape-names-short--2026-12-08)
 - [D-3542 · The camera steps' names are one list, and their types are read from it · 2026-12-14](#d-3542--the-camera-steps-names-are-one-list-and-their-types-are-read-from-it--2026-12-14)
 - [D-3547 · The page's hooks call ModuleOrder and StepTitle · 2026-12-14](#d-3547--the-pages-hooks-call-moduleorder-and-steptitle--2026-12-14)
+- [D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15](#d-3626--the-kit-pages-layout-and-its-block-template-are-classes-of-their-own-and-pagehooks-registers-named-methods--2026-12-15)
 
 ### Accessibility
 
@@ -29711,5 +29712,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Both stay. The admin kit's help is held to 140 characters (its translator comment, as every field's help), and the note is 175, so one string cannot serve both; the help is the short form of the note, as `AssemblyFields` does for the lead time (a note and its 140-character help). Joining them would either cut the note's two clauses from the page with no script, where no list is hidden and the clause says why a list is ignored, or break the help's cap. D-3565's one-home rule is for the same sentence written twice, and these are two sentences, so `OneHomeSentencesTest` (D-3622) does not and should not join them.
 
 **Tests.** None new: no code changes. `OneHomeSentencesTest` would catch either sentence written a second time.
+
+**Status:** Accepted.
+
+### D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15
+
+**Context.** The 1.11.0 release audit's after-fixes AP-1 (should-fix): `Front\PageHooks` was still 360 lines, and `kitLayout()` took WooCommerce's sale flash, gallery, price, title and form off a kit's page and registered two closures (the body class and the price filter) inside the hook. `template()` and `hierarchy()` held the kit template's registration, its markup and its place in the hierarchy. CLAUDE.md: hooks call services and hold no logic. D-3547 had moved the module order and the title out (D-15).
+
+**Decision.** `Front\KitPageLayout`, made with the kit's ID, lays the page out (`apply()`, given the hook's `kitWide` to draw the builder full width) and owns the body class and the price filter as named methods, `bodyClass()` and `price()`. `Front\KitTemplate` registers the template with its markup and puts its slug first in a block theme (`register()`, `first()`). `PageHooks` keeps every public member the previous release's container and requests reach (its constructor, `withAddress()`, `TEMPLATE`, `BLOCK` and each callback), decides only whether the page is a kit's own with its builder on it, and calls them; `title()` hands `StepTitle` first-class callables, not arrow functions. It is 302 lines. The block's render and the redirect stay, each a call to `BuilderPage` or `KitRedirect`.
+
+**Tests.** `PageHooksAskTest`: six more rules, each held to its new home (`remove_action(`, the `body_class` and `woocommerce_get_price_html` filters, `wp_add_inline_style(` in `KitPageLayout`; `register_block_template(` and `templates/block/kit.php` in `KitTemplate`), and `test_the_hooks_register_named_methods_and_no_closure`. Red before: all seven failed, at PageHooksAskTest.php:48 and :53. Break: one arrow function put back in `title()` fails at :53. `BuilderKitPageTest`, `BuilderAddressTest`, `StoreFirstTest` and `BuilderFailureTest` hold the page's behaviour, green on lane 1; `OwnTitleTest` reads the template's title from `KitTemplate.php`. Other hook classes' closures (`SiteHealth`, `StartButton`, `SavedBuildHooks` and more) are not swept; most are lazy factories handed to services, not callbacks.
 
 **Status:** Accepted.

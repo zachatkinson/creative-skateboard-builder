@@ -58,7 +58,7 @@ final class OwnTitleTest extends TestCase {
 	public function test_the_kit_template_is_named_as_the_product_type_is(): void {
 		$root = dirname( __DIR__, 3 );
 		preg_match( "/PRODUCT_TYPE_KIT \\] = __\\( '([^']+)'/", (string) file_get_contents( $root . '/src/Hooks/KitHooks.php' ), $type );
-		preg_match( "/'title'\\s+=> __\\( '([^']+)'/", (string) file_get_contents( $root . '/src/Front/PageHooks.php' ), $template );
+		preg_match( "/'title'\\s+=> __\\( '([^']+)'/", (string) file_get_contents( $root . '/src/Front/KitTemplate.php' ), $template );
 		self::assertSame( 'Builder kit', $type[1] ?? null );
 		self::assertSame( $type[1] ?? null, $template[1] ?? null );
 	}

@@ -12,9 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -164,16 +162,13 @@ final class PageHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function title( mixed $title ): mixed {
-		$this->titles ??= new StepTitle( $this->place, fn(): BuilderPage => $this->page(), fn(): OwnTitle => $this->own() );
+		$this->titles ??= new StepTitle( $this->place, $this->page( ... ), $this->own( ... ) );
 		return $this->titles->of( $title );
 	}
 
 	/**
-	 * A kit's own page, where its builder is: the builder takes the content's width (Cowork's review, should-fix 2,
-	 * D-174). A kit has no photo of its own, so a classic template's gallery and sale badge go, and the price under
-	 * its title, which is the assembly fee and read as the board's (should-fix 3). The body class lets the page's
-	 * styles widen the summary column, or a block template's column, and the builder's stylesheet goes in the head
-	 * with them, so that nothing moves as the builder arrives.
+	 * A kit's own page, where its builder is, laid out for it by `KitPageLayout` (D-174, D-238), with the builder drawn
+	 * full width before a classic theme's summary (the 1.11.0 release audit's after-fixes AP-1, D-3626).
 	 *
 	 * @since 0.6.0
 	 */
@@ -182,34 +177,7 @@ final class PageHooks implements Hookable {
 		if ( $kit < 1 || null !== $this->elsewhere() ) {
 			return;
 		}
-		// WooCommerce 11.3.0, includes/wc-template-hooks.php:40, :127 and :153.
-		remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_sale_flash', 10 );
-		remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20 );
-		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_price', 10 );
-		// A classic theme's product page: the builder takes the page's width before the summary, and prints the
-		// product's name as the page's h1 in place of the summary's title; the summary's form goes with it (spec:
-		// Where it renders; D-238). WooCommerce 11.3.0, includes/wc-template-hooks.php:126 and :131.
-		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_title', 5 );
-		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30 );
-		add_action( 'woocommerce_before_single_product_summary', array( $this, 'kitWide' ), 5, 0 );
-		add_filter(
-			'body_class',
-			static function ( mixed $classes ): mixed {
-				return is_array( $classes ) ? array( ...$classes, 'cbuild-kit-page' ) : $classes;
-			}
-		);
-		// A block template prints the price through the Product Price block, which asks the product the same.
-		add_filter(
-			'woocommerce_get_price_html',
-			static function ( mixed $html, mixed $product = null ) use ( $kit ): mixed {
-				return $product instanceof WC_Product && $kit === $product->get_id() ? '' : $html;
-			},
-			10,
-			2
-		);
-		wp_enqueue_style( BuilderPage::STYLE );
-		// The page's own rules, around the builder: the theme's and WooCommerce's classes (D-174).
-		wp_add_inline_style( BuilderPage::STYLE, Inline::text( Sheets::KIT_PAGE ) );
+		( new KitPageLayout( $kit ) )->apply( array( $this, 'kitWide' ) );
 	}
 
 	/**
@@ -289,32 +257,12 @@ final class PageHooks implements Hookable {
 	}
 
 	/**
-	 * Register the template kits take in a block theme: the theme's header, the builder at the page's width with the
-	 * product's name as the h1, the product's description, specs and reviews, and the theme's footer. The shop can
-	 * edit it in the Site Editor (spec: Where it renders).
+	 * Register the template kits take in a block theme, as `KitTemplate` makes it (spec: Where it renders; D-3626).
 	 *
 	 * @since 1.0.0
 	 */
 	public function template(): void {
-		// WordPress 7.1.5, wp-includes/block-template.php:506.
-		register_block_template(
-			'creative-skateboard-builder//' . self::TEMPLATE,
-			array(
-				'title'       => __( 'Builder kit', 'creative-skateboard-builder' ),
-				'description' => __( 'A kit product: its builder at the page\'s width, then its description, specs and reviews.', 'creative-skateboard-builder' ),
-				'post_types'  => array( 'product' ),
-				'content'     => self::markup(),
-			)
-		);
-	}
-
-	/**
-	 * The kit template's block markup, from the plugin's own file.
-	 */
-	private static function markup(): string {
-		ob_start();
-		require CBUILD_PATH . 'templates/block/kit.php';
-		return (string) ob_get_clean();
+		KitTemplate::register( self::TEMPLATE );
 	}
 
 	/**
@@ -327,14 +275,8 @@ final class PageHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function hierarchy( mixed $templates ): mixed {
-		if ( ! is_array( $templates ) || ! wp_is_block_theme() ) {
-			return $templates;
-		}
 		$kit = $this->ownKit();
-		if ( $kit < 1 || null !== $this->elsewhere() ) {
-			return $templates;
-		}
-		return array( self::TEMPLATE, ...$templates );
+		return $kit < 1 || null !== $this->elsewhere() ? $templates : KitTemplate::first( $templates, self::TEMPLATE );
 	}
 
 	/**
