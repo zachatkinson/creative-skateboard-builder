@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
@@ -200,6 +201,18 @@ final class BuilderGraphicTest extends TestCase {
 		}
 		self::assertSame( 1, $this->graphics->roomReads );
 		self::assertStringContainsString( '2.5 megapixels', $view['graphic']['said'] );
+	}
+
+	// The 1.11.0 release audit's P-5 (D-3556): a plain form that failed comes back with the routes' code, and the editor
+	// says the routes' words.
+	public function test_a_plain_form_that_failed_is_said_in_the_routes_words(): void {
+		$_GET[ GraphicView::SAID ] = GraphicFormAnswer::UNAVAILABLE;
+		try {
+			$view = $this->view( SlotKey::DECK );
+		} finally {
+			unset( $_GET[ GraphicView::SAID ] );
+		}
+		self::assertSame( 'The builder could not answer just now. Try again in a moment.', $view['graphic']['said'] );
 	}
 
 	// D-2511: the legend names the shop's bleed, and the guides draw it, on the deck step; off it, the legend is empty.

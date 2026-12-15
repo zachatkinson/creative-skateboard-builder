@@ -225,6 +225,9 @@
 			// GraphicCartHoldTest, GraphicEmailsTest, GraphicReviewTest and PrintFileTest prove them in wp-env; what they decide is Service\GraphicCheckout's,
 			// GraphicApproval's and PrintFiles', Domain\Graphic's, and Words\ProofWords' and ReviewWords', which are mutated.
 			"Cart/GraphicCartHooks.php",
+			// From 1.11.0 the add's judging is GraphicCartAnswer's, moved from GraphicCartHooks unchanged: the form's
+			// $_POST, the Store API line's items and the request's origin (the release audit's D-14, D-3546).
+			"Cart/GraphicCartAnswer.php",
 			"Front/BuilderView/ProofView.php",
 			"Adapter/PostGraphicHolds.php",
 			"Adapter/WooGraphicReviews.php",
@@ -430,6 +433,11 @@
 			// What the builder shows is decided in Front\Builder and BuilderView, which are mutated.
 			"Front/BuilderPage.php",
 			"Front/PageHooks.php",
+			// From 1.11.0 PageHooks' module order and title are ModuleOrder's (wp_script_modules()) and StepTitle's
+			// (is_singular(), the queried WP_Post, get_permalink()), moved unchanged (the release audit's D-15, D-3547).
+			// StoreFirstTest and BuilderTitleTest prove them.
+			"Front/ModuleOrder.php",
+			"Front/StepTitle.php",
 			"Front/BuilderUrl.php",
 			// get_post(), parse_blocks() and WooCommerce's product type. Which kit a page shows is decided in
 			// Front\BuilderPlace, which is mutated (audit 14, milestone 6).
@@ -497,6 +505,9 @@
 			// is_post_publicly_viewable() and WC()->cart (TEST-1, D-2140). KitTypeTest, SpecsMetaTest, SchemaAndDiskTest,
 			// LineRolesTest, SpecTablesTest and DeprecatedCopiesTest prove them.
 			"Support/KitType.php",
+			// From 1.11.0 a deck line's mark read from WooCommerce's order item (the release audit's A-5, D-3550);
+			// GraphicReviewTest proves it, and what it means is Domain\Graphic\PaidBack's, which is mutated.
+			"Support/DeckLineKeys.php",
 			"Support/LocalDisk.php",
 			"Support/NotOffered.php",
 			// The graphics' name key in WordPress's options, made and read back past the object cache (1.10.0, D-2704), and its

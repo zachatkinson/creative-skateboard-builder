@@ -131,8 +131,23 @@ final class ArtView {
 			'edges'      => array_map( static fn( $edge ): string => $edge->value, $placed->placed->edges ),
 			'safe'       => $words['safe'],
 			'bare'       => $words['bare'],
-			'spoken'     => ListWords::sentencesOf( array_values( array_filter( $words, static fn( string $said ): bool => '' !== $said ) ) ),
+			'spoken'     => self::spoken( $words ),
 		);
+	}
+
+	/**
+	 * The sentences said, those not empty, put together as the shop's language puts sentences together (U-1, D-3545).
+	 *
+	 * @param array<string, string> $words The sentences, by field.
+	 */
+	private static function spoken( array $words ): string {
+		$said = array();
+		foreach ( $words as $sentence ) {
+			if ( '' !== $sentence ) {
+				$said[] = $sentence;
+			}
+		}
+		return ListWords::sentencesOf( $said );
 	}
 
 	/**
@@ -155,13 +170,14 @@ final class ArtView {
 	 * @return array<string, mixed>
 	 */
 	public static function none(): array {
-		$rect = array(
+		// The placement's box and turn, and the image's box and transform: the guides' rectangle without its rx.
+		$box  = array(
 			'x'      => 0,
 			'y'      => 0,
 			'width'  => 0,
 			'height' => 0,
-			'rx'     => 0,
 		);
+		$rect = $box + array( 'rx' => 0 );
 		return array(
 			'shown'      => false,
 			'kit'        => 0,
@@ -169,8 +185,7 @@ final class ArtView {
 			'token'      => '',
 			'src'        => '',
 			'at'         => '',
-			// The placement's box and turn, and below the image's box and transform: the guides' rectangle without its rx.
-			'place'      => array_diff_key( $rect, array( 'rx' => 0 ) ) + array( 'turn' => 0 ),
+			'place'      => $box + array( 'turn' => 0 ),
 			'pixels'     => array(
 				'width'  => 0,
 				'height' => 0,
@@ -184,7 +199,7 @@ final class ArtView {
 			'bare'       => '',
 			'spoken'     => '',
 			'box'        => '0 0 0 0',
-			'image'      => array_diff_key( $rect, array( 'rx' => 0 ) ) + array( 'transform' => '' ),
+			'image'      => $box + array( 'transform' => '' ),
 			'styles'     => array(
 				'frame'   => '',
 				'outside' => '',

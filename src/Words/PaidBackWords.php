@@ -55,7 +55,7 @@ final class PaidBackWords {
 	 */
 	public static function failed( string $said ): string {
 		$failed = __( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back.', 'creative-skateboard-builder' );
-		if ( '' === trim( $said ) ) {
+		if ( '' === $said ) {
 			return $failed;
 		}
 		/* translators: %s: what WooCommerce said. */
