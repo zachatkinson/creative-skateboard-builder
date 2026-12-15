@@ -163,10 +163,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 	 */
 	public function unordered(): int {
 		$found = new WP_Query(
-			array(
-				'post_type'              => GraphicKeys::POST_TYPE,
-				'post_status'            => 'private',
-				'post_parent'            => 0,
+			UnorderedGraphics::QUERY + array(
 				'fields'                 => 'ids',
 				'posts_per_page'         => 1,
 				'ignore_sticky_posts'    => true,

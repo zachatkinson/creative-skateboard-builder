@@ -137,6 +137,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2367 · The kit's fields in Part specs keep DataForm's layout by the kit's rules, with no copy of Part specs' own · 2026-12-08](#d-2367--the-kits-fields-in-part-specs-keep-dataforms-layout-by-the-kits-rules-with-no-copy-of-part-specs-own--2026-12-08)
 - [D-2368 · Every stylesheet the plugin prints is a stylesheet under Stylelint, none a PHP string · 2026-12-08](#d-2368--every-stylesheet-the-plugin-prints-is-a-stylesheet-under-stylelint-none-a-php-string--2026-12-08)
 - [D-2369 · An order's board places its layers by the builder's own rule · 2026-12-08](#d-2369--an-orders-board-places-its-layers-by-the-builders-own-rule--2026-12-08)
+- [D-3520 · The graphics no order holds are named once, UnorderedGraphics::QUERY, for the plugin and the lane reset · 2026-12-14](#d-3520--the-graphics-no-order-holds-are-named-once-unorderedgraphicsquery-for-the-plugin-and-the-lane-reset--2026-12-14)
 
 ### Fit rules and pricing in the domain
 
@@ -28995,5 +28996,15 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 - What it saves is the CI shards' balance and a spec of a third the length; a commit that changes a class or script of the panel still runs both, as it must.
 
 **Tests.** `npx playwright test --list`: 99 before in `part-specs.spec.ts`; 72 and 27 after (99), over the nine projects. `docs/A11Y.md`, the fixtures' comments and `tests/js/pack-order.test.ts` name the new spec.
+
+**Status:** Accepted.
+
+### D-3520 · The graphics no order holds are named once, UnorderedGraphics::QUERY, for the plugin and the lane reset · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-I2-10, left in part by D-3369. `tools/lane-reset.php` deleted the graphics no order holds by its own query (a private `cbuild_graphic` post with no parent), which restated the rule `PostGraphics::unordered()` counts by. LaneResetTest held the two to one result on a site, but the rule still had two homes, and D-3369 had found no place for a shared constant: a release adds no member to a class the previous release shipped (D-1351).
+
+**Decision.** `Adapter\UnorderedGraphics::QUERY`, a class of its own as `StockPlace` is (D-3501), holds the three arguments that pick the graphics out. `PostGraphics::unordered()` and the lane reset each add their own paging to it, and neither writes the condition again.
+
+**Tests.** `UnorderedGraphicsTest::test_the_graphics_no_order_holds_are_named_once_and_both_readers_take_that`. Red before, with the class in place and `PostGraphics` as it was: "src/Adapter/PostGraphics.php reads the condition from its home. Failed asserting that '<?php …' contains "UnorderedGraphics::QUERY"." (UnorderedGraphicsTest.php:34). LaneResetTest still holds the reset to `unordered()` on a site.
 
 **Status:** Accepted.

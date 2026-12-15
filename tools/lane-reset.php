@@ -28,7 +28,7 @@
 declare( strict_types=1 );
 
 use CreativeBranding\SkateboardBuilder\Adapter\CacheTally;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Adapter\UnorderedGraphics;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! function_exists( 'cbuild_lane_reset' ) ) {
@@ -62,10 +62,7 @@ if ( ! function_exists( 'cbuild_lane_reset' ) ) {
 	function cbuild_lane_reset(): array {
 		global $wpdb;
 		$graphics = get_posts(
-			array(
-				'post_type'      => GraphicKeys::POST_TYPE,
-				'post_status'    => 'private',
-				'post_parent'    => 0,
+			UnorderedGraphics::QUERY + array(
 				'fields'         => 'ids',
 				'posts_per_page' => -1,
 			)
