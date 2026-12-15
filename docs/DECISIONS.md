@@ -2190,6 +2190,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3515 · GraphicRouteTest and PlacementRouteTest are split by job, and the graphics routes' tests send and stream in one place · 2026-12-14](#d-3515--graphicroutetest-and-placementroutetest-are-split-by-job-and-the-graphics-routes-tests-send-and-stream-in-one-place--2026-12-14)
 - [D-3516 · The Mixed pack's browser tests are a spec of their own, picked with the Part specs panel's · 2026-12-14](#d-3516--the-mixed-packs-browser-tests-are-a-spec-of-their-own-picked-with-the-part-specs-panels--2026-12-14)
 - [D-3710 · The review's error summary names Fit to deck only where the proof's advice does, by one rule · 2026-12-15](#d-3710--the-reviews-error-summary-names-fit-to-deck-only-where-the-proofs-advice-does-by-one-rule--2026-12-15)
+- [D-3711 · The deck's note doesn't name its own label again when it says the days · 2026-12-15](#d-3711--the-decks-note-doesnt-name-its-own-label-again-when-it-says-the-days--2026-12-15)
 
 ## The decisions
 
@@ -30137,5 +30138,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** The rule is written once, in a new domain class, `Domain\Graphic\FitAdvice::sharpens()` (a 1.12.0 method can't go on 1.9.0's `PlacedGraphic`, D-1351): Fit to deck's width at the graphic's turn (`Framing::fit()`) is less than the placed width. `Front\BuilderView\ArtView` asks it for the editor's and the proof's advice, in place of its own comparison, and `Front\BuilderView\ProofView` asks it for the summary. `ProofWords::refused()` takes, as a last argument true unless given, whether Fit to deck would help; false, a graphic too soft reads "… On the deck step, Smaller makes it sharper." The cart's refusal, said where the placement isn't read, keeps both names, as D-3297 has it.
 
 **Tests.** `FitAdviceTest::test_fit_to_deck_sharpens_only_a_graphic_placed_wider_than_it_places_one` (at Fit, smaller, a micrometre wider, filled, and turned a quarter); `ProofWordsTest::test_each_refusal_says_what_to_do`; `GraphicCheckoutTest::test_the_review_says_why_a_graphic_under_the_floor_cant_go_to_the_cart_and_holds_add_to_cart`, the soft graphic at Fit to deck: the summary and the proof both say Smaller alone. Red before: 'Class "…\Domain\Graphic\FitAdvice" not found' (FitAdviceTest.php:29) and the summary's "Smaller or Fit to deck" (ProofWordsTest.php:87). Break: the rule with `<=`: FitAdviceTest.php:29 and ArtViewTest.php:159 red.
+
+**Status:** Accepted.
+
+### D-3711 · The deck's note doesn't name its own label again when it says the days · 2026-12-15
+
+**Context.** Cowork's 1.11.0 review, #366, a minor. The cart, the checkout, the order pages and every order email showed "Your own graphic: Printed once the shop approves it. A one-off deck can't be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck."; once approved, "… Your own graphic adds 21 days, for the shop to print the deck." The days' sentence named the line's label again.
+
+**Decision.** Under the label, the sentence says "The graphic adds 21 days, for the shop to check it and print the deck." (`ProofWords::line()` and `ordered()` while waiting) and "The graphic adds 21 days, for the shop to print the deck." once approved (`ApprovedWords::line()`). Not Cowork's "It adds": after the returns notice, "it" would read as the deck. The proof has no label and keeps `ProofWords::lead()`'s "Your own graphic adds …", as does 1.10.0's `GraphicLineSaid::leads()`, kept `@api` (D-3253). The new sentence is written in `ProofWords::adding()`'s body, not a new method on a shipped class (D-1351).
+
+**Tests.** `ProofWordsTest`: the cart's line, the order's line waiting and approved, paid or not, and one day; the proof's sentence unchanged. `GraphicBuildShownTest`, `GraphicCheckoutTest`, `GraphicReviewTest` and `proof.spec.ts` read the new sentence. Red before: "Failed asserting that two strings are identical." at ProofWordsTest.php:33, :45, :55 and :74. Break: `adding()` with the old sentence: :33, :45 and :55 red.
 
 **Status:** Accepted.

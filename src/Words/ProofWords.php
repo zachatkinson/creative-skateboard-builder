@@ -94,14 +94,25 @@ final class ProofWords {
 	}
 
 	/**
-	 * A sentence of the deck's line, with the days a one-off deck adds after it where it adds any.
+	 * A sentence of the deck's line, with the days a one-off deck adds after it where it adds any, under the line's label.
 	 *
 	 * @param string $said The sentence.
 	 * @param int    $days The days.
 	 */
 	private static function adding( string $said, int $days ): string {
-		$lead = self::lead( $days );
-		return '' === $lead ? $said : ListWords::sentences( $said, $lead );
+		if ( $days < 1 ) {
+			return $said;
+		}
+		// Under the line's label, "Your own graphic", so it doesn't name it again; the proof, with no label, says `lead()`
+		// (Cowork's 1.11.0 review, #366, D-3711).
+		return ListWords::sentences(
+			$said,
+			sprintf(
+				/* translators: %s: the days a deck with the shopper's own graphic adds, such as 21. Said after the label "Your own graphic". */
+				_n( 'The graphic adds %s day, for the shop to check it and print the deck.', 'The graphic adds %s days, for the shop to check it and print the deck.', $days, 'creative-skateboard-builder' ),
+				number_format_i18n( $days )
+			)
+		);
 	}
 
 	/**

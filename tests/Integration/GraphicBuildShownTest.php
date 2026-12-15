@@ -242,7 +242,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 		ob_start();
 		woocommerce_order_details_table( $order->get_id() );
 		$page = self::words( (string) ob_get_clean() );
-		$said = 'Your own graphic: Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.';
+		$said = 'Your own graphic: Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. The graphic adds 21 days, for the shop to check it and print the deck.';
 		self::assertStringContainsString( $said, $page, 'the order received page and My account\'s view-order' );
 		$email = WC()->mailer()->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
 		self::assertInstanceOf( WC_Email::class, $email );
@@ -282,10 +282,10 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->approve( 1, $at )?->toArray() );
 		// The pre-audit walkthrough's defects 6 and 14 (D-3291): on hold, the order isn't paid, so printing waits for it, as
 		// the approval email's lead says; and the days are the print's, as the check is done.
-		self::assertStringContainsString( 'Your own graphic: The shop approved it. It goes to print once your payment is received. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to print the deck.', $said() );
+		self::assertStringContainsString( 'Your own graphic: The shop approved it. It goes to print once your payment is received. A one-off deck can\'t be returned unless it arrives faulty. The graphic adds 21 days, for the shop to print the deck.', $said() );
 		$order->set_status( 'processing' );
 		$order->save();
-		self::assertStringContainsString( 'Your own graphic: The shop approved it, and it goes to print. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to print the deck.', $said(), 'paid' );
+		self::assertStringContainsString( 'Your own graphic: The shop approved it, and it goes to print. A one-off deck can\'t be returned unless it arrives faulty. The graphic adds 21 days, for the shop to print the deck.', $said(), 'paid' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, $at )?->toArray() );
 		self::assertStringContainsString( 'Your own graphic: The shop can\'t print it, and has refunded the deck.', $said() );
 		self::assertStringNotContainsString( 'adds 21 days', $said(), 'a deck that isn\'t printed adds no days' );
@@ -303,10 +303,10 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$said = static fn( WC_Order_Item_Product $deck ): string => self::words( wc_display_item_meta( $deck, array( 'echo' => false ) ) );
 		$deck = self::orderLine( $order, 'deck' );
 		self::assertSame( '21', $deck->get_meta( DeckLineKeys::LEAD_DAYS, true ), 'kept at checkout' );
-		self::assertStringContainsString( 'Your own graphic adds 21 days', $said( $deck ), 'the days the shopper was promised' );
+		self::assertStringContainsString( 'The graphic adds 21 days', $said( $deck ), 'the days the shopper was promised' );
 		self::assertStringNotContainsString( 'adds 5 days', $said( $deck ) );
 		$deck->delete_meta_data( DeckLineKeys::LEAD_DAYS );
-		self::assertStringContainsString( 'Your own graphic adds 5 days', $said( $deck ), 'an order placed before 1.11.0 reads the setting' );
+		self::assertStringContainsString( 'The graphic adds 5 days', $said( $deck ), 'an order placed before 1.11.0 reads the setting' );
 	}
 
 	// Cowork's 1.10.0 review, F9 (#351, D-3253): the days were said on the deck's line and again under the order's
@@ -319,7 +319,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$notes         = 'Assembly time: Two business days An assembled board comes back as parts.';
 		foreach ( array( 'the HTML email' => self::words( $email->get_content_html() ), 'the plain-text email' => self::words( $email->get_content_plain() ) ) as $where => $words ) {
 			self::assertStringContainsString( $notes, $words, $where );
-			self::assertSame( 1, substr_count( $words, 'Your own graphic adds 21 days, for the shop to check it and print the deck.' ), $where );
+			self::assertSame( 1, substr_count( $words, 'The graphic adds 21 days, for the shop to check it and print the deck.' ), $where );
 		}
 		$deck = self::orderLine( $order, 'deck' );
 		$deck->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->refuse( 'Not ours.', 1, new DateTimeImmutable( '2026-12-10 12:00:00', new DateTimeZone( 'UTC' ) ) )?->toArray() );

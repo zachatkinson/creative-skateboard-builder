@@ -204,7 +204,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'The shop approved your graphic, and your deck goes to print.', $body );
 		self::assertSame( 1, substr_count( $body, 'Deck to print' ), 'the deck named once, in the order\'s details' );
 		self::assertSame( 1, substr_count( $body, '21 days' ), 'the shop\'s lead days, said once' );
-		self::assertStringContainsString( 'Your own graphic adds 21 days, for the shop to print the deck.', $body, 'the check is done (D-3291)' );
+		self::assertStringContainsString( 'The graphic adds 21 days, for the shop to print the deck.', $body, 'the check is done (D-3291)' );
 		self::assertStringNotContainsString( 'to check it', $body );
 		self::assertSame( array( array( 'cbuild_graphic_approved', array( $this->order->get_id(), $this->item ) ) ), $this->fired );
 		self::assertStringContainsString( 'Approved for print.', $this->box() );

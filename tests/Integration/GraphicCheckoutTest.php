@@ -123,7 +123,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$said = wc_get_formatted_cart_item_data( $deck, true );
 		self::assertStringContainsString( 'Your own graphic', $said );
 		// The days the graphic adds, as the proof said them and the order's line will (ALL-S-1, D-2904).
-		self::assertStringContainsString( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.', html_entity_decode( $said, ENT_QUOTES ) );
+		self::assertStringContainsString( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. The graphic adds 21 days, for the shop to check it and print the deck.', html_entity_decode( $said, ENT_QUOTES ) );
 		// Cowork's 1.10.0 review (#352, D-3257): the note is marked up with a class of the builder's own, which a theme or
 		// Creative Checkout styles, in the classic cart and through the Store API, whatever the label's language.
 		$note = '<span class="cbuild-graphic-note">Printed once the shop approves it.';
@@ -140,7 +140,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$this->settings( array( 'graphic_lead_days' => 0 ) );
 		$said = html_entity_decode( wc_get_formatted_cart_item_data( $deck, true ), ENT_QUOTES );
 		self::assertStringContainsString( 'A one-off deck can\'t be returned unless it arrives faulty.', $said );
-		self::assertStringNotContainsString( 'Your own graphic adds', $said, 'no days added, none said' );
+		self::assertStringNotContainsString( 'graphic adds', $said, 'no days added, none said' );
 		foreach ( WC()->cart->get_cart() as $line ) {
 			if ( 'deck' !== ( $line[ Options::CART_SLOT ] ?? null ) ) {
 				self::assertArrayNotHasKey( GraphicLineKeys::CART, $line, 'only the deck\'s line carries it' );
