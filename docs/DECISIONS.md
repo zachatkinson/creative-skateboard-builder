@@ -1260,6 +1260,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3531 · The tests' copies are shared helpers, and the three kept say why · 2026-12-14](#d-3531--the-tests-copies-are-shared-helpers-and-the-three-kept-say-why--2026-12-14)
 - [D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14](#d-3600--securitymds-walk-is-held-to-each-releases-diff-by-gate-50--2026-12-14)
 - [D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14](#d-3602--the-plugin-headers-version-is-read-by-plugin-versionsh-alone--2026-12-14)
+- [D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14](#d-3603--the-update-check-asks-upgrade-releasessh---live-for-the-release-below--2026-12-14)
 
 ### Releases and the repository
 
@@ -29183,5 +29184,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** `plugin_header_version` in `tools/plugin-version.sh` reads the header's line, and each of the four asks it. `release.yml`'s build job sources the script, which needs no secret: the job holds none (gate 9).
 
 **Tests.** `tools/site-tools-selftest.sh`: the header's version is read where the constant says another, nothing where the header has no Version line, this tree's header is its release, and no file under `tools/` or `.github/` greps the header but `plugin-version.sh`. Red before: "FAILED: plugin-version.sh reads the header's version (G-6, D-3602)", "FAILED: and this tree's header is its release (G-6)" and "FAILED: and no tool or workflow reads the header by a grep of its own (G-6)". Break: `build-zip.sh`'s own grep put back, and the last case failed: "FAILED: and no tool or workflow reads the header by a grep of its own (G-6)".
+
+**Status:** Accepted.
+
+### D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-7 (minor). With no zip given, `tools/upgrade.sh` worked out the newest published release below this build by a sort of its own (`sort -V | uniq | grep -B1`), and later asked `tools/upgrade-releases.sh --live` the same question for the release the update is made live from: one rule in two places.
+
+**Decision.** `upgrade.sh` asks `--live` for both. Its answer is the same: this version once it is published (D-1037), else the newest release below it by version, and no release below it fails with the same message.
+
+**Tests.** `tools/upgrade-releases-selftest.sh`: `upgrade.sh` holds no sort of the published list and no `grep -B1`, and asks `--live` twice. Red before: "upgrade.sh works out the release below outside upgrade-releases.sh --live (asked 1 times): 41: tag=\"$(printf … \"$published\" \"$version\" | sort -V | uniq | grep -B1 -x \"$version\" | sed -n 1p)\" (G-7)". The break is the same line put back. `--live`'s own answers are held by the self-test's cases since D-2046. The update itself runs on a site, in CI's update leg.
 
 **Status:** Accepted.

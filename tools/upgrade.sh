@@ -33,14 +33,9 @@ previous="${1:-}"
 if [ -z "$previous" ]; then
 	# The newest published release a shop could be on: this version itself once it is published, as the tree after a
 	# release's tag is past it until the next milestone moves the version (D-1037), and otherwise the newest below it, by
-	# version, not by date.
+	# version, not by date. It is the release the update is made live from, so --live answers both (G-7, D-3603).
 	published="$(bash tools/upgrade-releases.sh --published)"
-	if grep -qx "$version" <<< "$published"; then
-		tag="$version"
-	else
-		tag="$(printf '%s\n%s\n' "$published" "$version" | sort -V | uniq | grep -B1 -x "$version" | sed -n 1p)"
-		[ -n "$tag" ] && [ "$tag" != "$version" ] || { echo "upgrade: no release below $version" >&2; exit 1; }
-	fi
+	tag="$(printf '%s\n' "$published" | bash tools/upgrade-releases.sh --live "$version")" || { echo "upgrade: no release below $version" >&2; exit 1; }
 	mkdir -p tmp/releases
 	gh release download "$slug-$tag" -R "$releases" -p "$slug-$tag.zip" -D tmp/releases --clobber
 	previous="tmp/releases/$slug-$tag.zip"
