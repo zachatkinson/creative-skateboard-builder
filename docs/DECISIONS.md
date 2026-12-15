@@ -1256,6 +1256,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3528 · Every spec and integration test is in the browser map or listed with its reason · 2026-12-14](#d-3528--every-spec-and-integration-test-is-in-the-browser-map-or-listed-with-its-reason--2026-12-14)
 - [D-3529 · The tickets' note is held to the line break its WordPress writes · 2026-12-14](#d-3529--the-tickets-note-is-held-to-the-line-break-its-wordpress-writes--2026-12-14)
 - [D-3530 · The helper's own test releases each answer itself, not by the clock · 2026-12-14](#d-3530--the-helpers-own-test-releases-each-answer-itself-not-by-the-clock--2026-12-14)
+- [D-3531 · The tests' copies are shared helpers, and the three kept say why · 2026-12-14](#d-3531--the-tests-copies-are-shared-helpers-and-the-three-kept-say-why--2026-12-14)
 
 ### Releases and the repository
 
@@ -29136,5 +29137,18 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The test releases each step itself. The earlier request is held by the route until the test lets it go, and is heard (`waitForRequest`) before the helper is called; the press's own drawing waits for the test's call. The test then holds the helper to its rule at each step: nothing is pressed while the earlier answer is on its way (a second's look), the earlier answer is drawn before the press, the helper is still waiting after it, and it returns once the press's own is drawn. The helper itself is unchanged: in 120 runs under load (below) it never returned on the earlier drawing, and the late-heard request is the test's own shape, an answer asked in the same breath as the helper's call, where the builder's presses each wait for their answer before the next.
 
 **Tests.** Deliberate break, `answerDrawn()` without its settle: "Error: nothing is pressed while an earlier answer is on its way / Expected: false / Received: true" (support.spec.ts:211). Green, lane 1: 20 runs at `--repeat-each=20 --workers=4`, and 60 more on chromium-, webkit- and firefox-desktop with `CBUILD_CPU_SLOW=4`, none failed.
+
+**Status:** Accepted.
+
+### D-3531 · The tests' copies are shared helpers, and the three kept say why · 2026-12-14
+
+**Context.** The final lane's brief (step 3): `tools/duplication-tests-baseline.json` held 126 clones after lane M. Each real copy that does the same job goes into one shared helper; a copy stays only where a reader needs the steps in the test, and each one kept says why.
+
+**Decision.** 123 clones are folded into shared helpers, traits and private methods: the tests' support (`ComposesPictures`, `VisitsBuilds`, `GraphicRetention`, `ChequeCheckout`, `PartSpecsPanels`, `AdminPosts`, `SpecTablesScreens`, `AbilityAssertions`, `RenditionsHistory`, `AddsDirectTests`, `ForwardingKits`, `PhotoFixtures`, `WcLogSpy`, and in the browser specs `support/admin-kit/rows.ts`, `support/targets.ts` and `threeKitAtWheels()`), the tools' (`tools/lib/php-files.php`, `tools/lib/selftest.sh`, `tools/upgrade/replace.php`), and each test's own helpers where only it wrote a step twice. No assertion changed. Three are kept, each with its reason in the baseline:
+
+- `CartInvariantTest` beside `CartTestCase` (two clones, the hooks registered and the slots' categories): the invariant walks a catalogue `Catalogue::generate()` makes, hundreds of parts a slot, with four of the cart's hooks and a raised rate limit; `CartTestCase` builds one fixed part a slot and a kit with nine hooks. Extending it would register the order, shipping and express hooks the walk does not test and make a kit it never uses, and a helper taking both would hide which hooks each test stands on.
+- `tests/Support/LayerFiles.php` beside `tools/upgrade/seed.php`: kept as D-3368 says; the seed runs through `wp eval-file` on a site of an earlier release, where the tests' support is not loaded.
+
+**Tests.** No test changed what it asserts. Each group was run green before its commit: the integration classes it touched on lane 1, the benchmark, the unit suite (5,455 tests), the touched self-tests, Vitest, and the touched browser specs on chromium-desktop, chromium-phone and fr-ca.
 
 **Status:** Accepted.
