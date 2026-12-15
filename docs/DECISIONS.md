@@ -783,6 +783,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1583 · The second pass's findings in the cart's check and the customer's order hooks](#d-1583--the-second-passs-findings-in-the-carts-check-and-the-customers-order-hooks--2026-12-03)
 - [D-1821 · The saved builds' columns and a kept time are each written once, on classes of their own](#d-1821--the-saved-builds-columns-and-a-kept-time-are-each-written-once-on-classes-of-their-own--2026-12-03)
 - [D-3523 · A build link's page says through a public keptUncached() whether it kept the page out of caches · 2026-12-14](#d-3523--a-build-links-page-says-through-a-public-keptuncached-whether-it-kept-the-page-out-of-caches--2026-12-14)
+- [D-3663 · The Lighthouse summary marks a page that says noindex as not held, never under the SEO floor · 2026-12-15](#d-3663--the-lighthouse-summary-marks-a-page-that-says-noindex-as-not-held-never-under-the-seo-floor--2026-12-15)
 
 ### Languages
 
@@ -30049,5 +30050,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** `ConfirmationNamesTest` holds the PHP side too. The add's readers and writers are found by what they name, `CartHooks::REQUEST` or `BuildRequestKeys::`, and the list is pinned, so a file that stops naming either drops out loudly: `Cart\GraphicCartAnswer`, `Cart\GraphicCartHooks`, `Cart\PostedBuild`, `Front\BuilderView\ReviewView` and `Service\BuildCheck`. None writes a field of the add as a literal (`'[picks]'`, `'cbuild[assembly]'`), and the readers hold no `'picks'`, `'assembly'` or `'replace'` literal at all. `ReviewView` is held to the field's form alone: it also shapes the state route's answer, whose `total.assembly` is another document's key. No code changes; the test guards what NF-3 did.
 
 **Tests.** `ConfirmationNamesTest::test_the_servers_readers_and_writers_of_the_add_name_its_fields_by_the_constants`. It passed on its first run, as the code already reads the constants; its first draft, refusing every literal in all five files, failed on `ReviewView.php` ("names a field of the add as a literal / Failed asserting that 1 is identical to 0" at `ConfirmationNamesTest.php:61`), the state route's `total.assembly`, which is why the review's view is held to the field's form alone. Breaks: `BuildCheck.php:75` reading `$request['picks']`, and the test failed with "Service/BuildCheck.php reads a key of the add as a literal"; `ReviewView.php:123` writing `'cbuild[replace]'`, and it failed with "Front/BuilderView/ReviewView.php writes a field of the add as a literal". It reads the files' code, not their behaviour: a key built by concatenation (`'pi' . 'cks'`) passes it.
+
+**Status:** Accepted.
+
+### D-3663 · The Lighthouse summary marks a page that says noindex as not held, never under the SEO floor · 2026-12-15
+
+**Context.** The 1.11.0 audit 2's N2-4, a minor: `tools/lhci-summary.php` marked any page under the SEO floor "(under)", so the build link's review, which says noindex on purpose and whose SEO score is not asserted (D-147, `tools/lhci.sh` runs it with `CBUILD_LHCI_SEO=off`), printed "0.61 (under)" in CI's summary beside real failures. The script's own comment said such a page "is not held to it", and `site-tools-selftest.sh` codified the mark.
+
+**Decision.** A page whose report scores Lighthouse's `is-crawlable` audit 0, the audit that fails on noindex, is printed "(not held: noindex)", never "(under)"; any other page under the floor is still marked "(under)". The mark follows the reason the config gives for not asserting, read from the report, rather than a second list of the pages `lhci.sh` runs with the SEO assertion off. A page that said noindex by mistake would be printed "(not held: noindex)" here, but where Lighthouse CI asserts its SEO the run still fails on it, so the summary cannot hide a failure.
+
+**Tests.** `tools/site-tools-selftest.sh`: the review's report, crawlable 0 and SEO 0.61, is printed "0.61 (not held: noindex)", and a new page that can be indexed, at 0.85, "0.85 (under)". Red before: "FAILED: but a page that says noindex is not held to it, and says so (N2-4, D-3663)". Break: the crawlable test read as `1 ===`, and both "and says each page's SEO score, marked under its floor" and the noindex line failed.
 
 **Status:** Accepted.

@@ -31,7 +31,8 @@ foreach ( $cbuild_audits as $cbuild_id => $cbuild_audit ) {
 	$cbuild_audits[ $cbuild_id ][2] = (float) $cbuild_m[1];
 }
 // The SEO category's floor, where the config asserts one; a page that says noindex is not held to it (D-147), and
-// its score is shown all the same.
+// its score is shown all the same, marked as not held, never as under (the 1.11.0 audit 2's N2-4, D-3663). Lighthouse's
+// `is-crawlable` audit scores 0 for a page that says noindex.
 $cbuild_seo_floor = 1 === preg_match( "/'categories:seo'\s*:\s*\[[^\]]*?minScore:\s*([0-9.]+)/s", $cbuild_config, $cbuild_m ) ? (float) $cbuild_m[1] : null;
 
 /**
@@ -46,7 +47,8 @@ function cbuild_median( array $values ): float {
 	return 0 === $count % 2 ? ( $values[ $mid - 1 ] + $values[ $mid ] ) / 2 : $values[ $mid ];
 }
 
-$cbuild_rows = array();
+$cbuild_rows    = array();
+$cbuild_noindex = array();
 foreach ( glob( "{$cbuild_dir}/*/*.report.json" ) ?: array() as $cbuild_file ) {
 	$cbuild_report = json_decode( (string) file_get_contents( $cbuild_file ), true );
 	if ( ! is_array( $cbuild_report ) || ! isset( $cbuild_report['audits'] ) ) {
@@ -62,6 +64,10 @@ foreach ( glob( "{$cbuild_dir}/*/*.report.json" ) ?: array() as $cbuild_file ) {
 	$cbuild_score = $cbuild_report['categories']['seo']['score'] ?? null;
 	if ( is_numeric( $cbuild_score ) ) {
 		$cbuild_rows[ $cbuild_page ]['seo'][] = (float) $cbuild_score;
+	}
+	$cbuild_crawl = $cbuild_report['audits']['is-crawlable']['score'] ?? null;
+	if ( is_numeric( $cbuild_crawl ) && 0.0 === (float) $cbuild_crawl ) {
+		$cbuild_noindex[ $cbuild_page ] = true;
 	}
 }
 
@@ -91,7 +97,8 @@ foreach ( $cbuild_rows as $cbuild_page => $cbuild_values ) {
 	}
 	if ( isset( $cbuild_values['seo'] ) ) {
 		$cbuild_median = cbuild_median( $cbuild_values['seo'] );
-		$cbuild_out   .= ' ' . number_format( $cbuild_median, 2 ) . ( null !== $cbuild_seo_floor && $cbuild_median < $cbuild_seo_floor ? ' (under)' : '' ) . ' |';
+		$cbuild_mark   = null !== $cbuild_seo_floor && $cbuild_median < $cbuild_seo_floor ? ' (under)' : '';
+		$cbuild_out   .= ' ' . number_format( $cbuild_median, 2 ) . ( isset( $cbuild_noindex[ $cbuild_page ] ) ? ' (not held: noindex)' : $cbuild_mark ) . ' |';
 	} else {
 		$cbuild_out .= ' |';
 	}
