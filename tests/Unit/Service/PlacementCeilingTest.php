@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Service\PlacementCeiling;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -32,9 +33,9 @@ final class PlacementCeilingTest extends TestCase {
 
 	public function test_no_other_file_works_the_ceiling_out(): void {
 		$copies = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( 'PlacementCeiling.php' !== $file->getFilename() && 1 === preg_match( '/(?:PlacementRate|self)::TIMES \*/', (string) file_get_contents( (string) $file ) ) ) {
-				$copies[] = $file->getFilename();
+		foreach ( SourceCode::files() as $file ) {
+			if ( 'src/Service/PlacementCeiling.php' !== $file && 1 === preg_match( '/(?:PlacementRate|self)::TIMES \*/', (string) file_get_contents( SourceCode::path( $file ) ) ) ) {
+				$copies[] = basename( $file );
 			}
 		}
 		self::assertSame( array(), $copies );

@@ -1059,6 +1059,7 @@ test.describe( 'What another plugin may rely on (#143)', () => {
 		await expect(
 			page.locator( 'details.cbuild-width__pick' )
 		).toHaveAttribute( 'open', '' );
+		// Fixed wait: no event is the case; the fold asks the shop nothing, so a span with none fired is the answer.
 		await page.waitForTimeout( 300 );
 		expect( await rendered( page ), 'a fold opened' ).toEqual( steps );
 		expect( await kept( page ) ).toEqual( all );
@@ -1124,6 +1125,7 @@ test.describe( 'What another plugin may rely on (#143)', () => {
 				: sides.first();
 		await turn.click();
 		await expect( turn ).toHaveAttribute( 'aria-pressed', 'true' );
+		// Fixed wait: no event is the case; the turn asks the shop nothing, so a span with none fired is the answer.
 		await page.waitForTimeout( 600 );
 		expect( await rendered( page ), 'a turn of the board' ).toEqual(
 			steps

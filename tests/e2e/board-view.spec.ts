@@ -2,7 +2,7 @@ import { axe } from './support/axe';
 import { expect, expectedWarnings, test, Page } from './support/test';
 import { build, fixture, withoutWebGL } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
-import { shiftsOf, movedSaid, recordShifts } from './support/shifts';
+import { shiftsOf, movedSaid, recordShifts, twoFrames } from './support/shifts';
 
 /**
  * Board view (1.5.0, #156, D-690): the kit's 2D picture, 3D view or both. The 3D view's kit is the 3D test kit's parts
@@ -24,13 +24,18 @@ async function holding( page: Page ) {
 	await page.addInitScript( () => {
 		const held: Array< () => void > = [];
 		const win = window as Window & {
-			cbuildIdle?: () => void;
+			cbuildIdle?: () => number;
 		};
 		win.requestIdleCallback = ( ( go: () => void ) => {
 			held.push( go );
 			return held.length;
 		} ) as typeof window.requestIdleCallback;
-		win.cbuildIdle = () => held.splice( 0 ).forEach( ( go ) => go() );
+		// How many it ran, so a test reads whether anything waited on the page's idle time (D-3592).
+		win.cbuildIdle = () => {
+			const ran = held.splice( 0 );
+			ran.forEach( ( go ) => go() );
+			return ran.length;
+		};
 	} );
 	await page.addInitScript( recordShifts, [ '.cbuild' ] );
 }
@@ -110,8 +115,17 @@ test.describe( 'Board view (1.5.0)', () => {
 		).toBeVisible();
 		// No View in 2D, and no board turn beside the view's own Top and Underside.
 		await expect( page.locator( '.cbuild-picture__sides' ) ).toBeHidden();
-		await page.waitForTimeout( 500 );
-		expect( await boxes( page ) ).toEqual( before );
+		// Once the page's boxes stop moving from one drawn frame to the next, not after half a second (D-3592).
+		await expect
+			.poll(
+				async () => {
+					const now = await boxes( page );
+					await twoFrames( page );
+					return now;
+				},
+				{ message: 'the boxes as they settle' }
+			)
+			.toEqual( before );
 		// Every shift as it opened, one within 500 ms of an input too: the view opens on an idle callback, not a press.
 		const moved = await shiftsOf( page, { since: at, withInput: true } );
 		expect(
@@ -236,10 +250,18 @@ test.describe( 'Board view (1.5.0)', () => {
 	} ) => {
 		await holding( page );
 		await page.goto( build( fixture().three.page ) );
-		await page.evaluate( () =>
-			( window as Window & { cbuildIdle?: () => void } ).cbuildIdle?.()
-		);
-		await page.waitForTimeout( 500 );
+		// The builder ready, its first view shown: had it asked to open the 3D view once idle, it would have asked by
+		// now. Nothing waits on the idle time, which is the answer, not a span after it (T-8, D-3592).
+		await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount( 1 );
+		expect(
+			await page.evaluate(
+				() =>
+					(
+						window as Window & { cbuildIdle?: () => number }
+					 ).cbuildIdle?.() ?? -1
+			),
+			'nothing asked to open the view once the page is idle'
+		).toBe( 0 );
 		await expect(
 			page.getByRole( 'button', { name: 'View in 3D' } )
 		).toBeVisible();

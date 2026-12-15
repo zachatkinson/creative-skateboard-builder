@@ -28,12 +28,15 @@ use CreativeBranding\SkateboardBuilder\Support\ReviewLockKey;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
 
 /**
  * Uninstall leaves nothing: no table, option, transient, scheduled action or cache entry, with WooCommerce on or off
  * (D-024), and keeps the shop's own records.
  */
 final class UninstallTest extends IntegrationTestCase {
+
+	use RunsWpCli;
 
 	/**
 	 * Rows of the plugin's group in Action Scheduler's tables, whatever their status, and their log lines.

@@ -302,6 +302,7 @@ test.describe( 'The deck swap', () => {
 		await expect
 			.poll( running, { message: 'the line runs at first' } )
 			.toBe( 1 );
+		// Fixed wait: the five seconds are the limit under test; the line must have stopped by then.
 		await page.waitForTimeout( 5000 );
 		expect( await running(), 'the line has stopped' ).toBe( 0 );
 		await expect( picture ).toHaveAttribute( 'aria-busy', 'true' );

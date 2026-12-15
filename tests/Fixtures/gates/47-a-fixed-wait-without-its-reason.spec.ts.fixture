@@ -1,0 +1,6 @@
+import { test } from '@playwright/test';
+
+test( 'waits a moment and hopes', async ( { page } ) => {
+	// A moment for the answer.
+	await page.waitForTimeout( 500 );
+} );

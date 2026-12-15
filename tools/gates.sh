@@ -58,6 +58,10 @@
 #  45. In tests/e2e, a test's own option named under the plugin's prefix, but a name tools/e2e-options-allowed.txt
 #      lists with its decision (ALL-M-8, D-2864).
 #  46. A test file under tests/ over 2,000 lines, the fixtures and snapshots left out (D-3467).
+#  47. In tests/e2e, a fixed wait (waitForTimeout) without its reason in the comment just above it, which starts
+#      "Fixed wait:" (the 1.11.0 release audit's SR-3, D-3589).
+#  48. A test reaching a member of the plugin's that is not public by reflection or Closure::bind(), but a reach
+#      tools/reflection-allowed.txt lists with its decision (the 1.11.0 release audit's T-1, D-3588).
 #  50. A claim SECURITY.md's walk makes of a release's diff (no `$wpdb`, no logger call, the files it touches or adds)
 #      that the diff since the base it names shows false (the 1.11.0 audit's S-1, D-3600).
 #  51. A file under src/ that writes to the log with no Log row of PRIVACY.md naming its class, or the graphics' Export
@@ -948,7 +952,39 @@ if gate 46; then
 	fi
 fi
 
-# --- Lane T's gates (50 to 53), the 1.11.0 audit ---
+# Gates 47 to 49: the tests' own (the 1.11.0 release audit's lane S).
+# 47. A fixed wait in a browser test without its reason (SR-3, D-3589): a wait for a span of time passes or fails by
+# the machine's speed, so a test waits on the signal it means, and a wait kept, to see that nothing happens over a
+# span, says so in the comment just above it, which starts "Fixed wait:". The comment and the wait are each one line
+# or more; a blank line between them breaks the pair.
+if gate 47; then
+	hits=""
+	if [ -d tests/e2e ]; then
+		hits="$(find tests/e2e \( -name node_modules -o -name __snapshots__ \) -prune -o \( -name '*.ts' -o -name '*.mjs' \) -type f -print | LC_ALL=C sort | xargs awk '
+			FNR == 1 { said = 0 }
+			/waitForTimeout\(/ && $0 !~ /^[[:space:]]*(\/\/|\*)/ { if ( ! said ) { print FILENAME ":" FNR ": " $0 } }
+			/^[[:space:]]*\/\// { if ( $0 ~ /\/\/[[:space:]]*Fixed wait:/ ) { said = 1 } ; next }
+			{ said = 0 }
+		' || true)"
+	fi
+	if [ -n "$hits" ]; then
+		echo "Gate 47: a fixed wait without its reason: wait on the signal the test means, or say why the span is the point in a comment just above, starting \"Fixed wait:\":"; echo "$hits"; status=1
+	fi
+fi
+
+# 48. A test reaching what the plugin keeps to itself (T-1, D-3588): ReflectionMethod, ReflectionProperty,
+# ReflectionClassConstant or Closure::bind() on a member of the plugin's that is not public, or one the scanner cannot
+# name, unless tools/reflection-allowed.txt lists the reach with its decision; and a listed reach no test makes.
+if gate 48; then
+	if [ -d tests ]; then
+		scanned 48 php "$tools/gate-reflection.php" tests tools/reflection-allowed.txt || true
+		if [ -n "$hits" ]; then
+			echo "Gate 48: a test reaching a member of the plugin's that is not public; ask through its public path, or list the reach in tools/reflection-allowed.txt with its decision:"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
+# --- Lane T's gates (50 to 52), the 1.11.0 audit ---
 
 # 50. SECURITY.md's walk says true things of the diff (the 1.11.0 audit's S-1, D-3600). 1.9.0's, 1.10.0's and
 # 1.11.0's walks each said something of the release's diff that `git diff` showed false: 1.11.0's that `src/Repository`

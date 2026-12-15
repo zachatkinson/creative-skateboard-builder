@@ -1,0 +1,8 @@
+import { test } from '@playwright/test';
+
+test( 'draws nothing over a span left alone', async ( { page } ) => {
+	// Nothing is drawn while the page is left alone.
+	// Fixed wait: the span with no frame drawn is the case.
+	await page.waitForTimeout( 1000 );
+	// A comment that names page.waitForTimeout( 500 ) is not a wait.
+} );

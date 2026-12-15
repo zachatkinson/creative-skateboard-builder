@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
 
 /**
  * Roadmap, milestone 8: "saved builds under My builds: save ... with nonces; owner-only" (D-217). Save build on the
@@ -33,6 +34,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
  */
 final class SaveBuildTest extends CartTestCase {
 
+	use RunsWpCli;
 	use PostsSavedBuildForms;
 
 	use PlacesGraphics;

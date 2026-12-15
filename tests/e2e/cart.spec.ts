@@ -199,6 +199,7 @@ test.describe( 'A build in the Cart block', () => {
 		await expect( notices ).toHaveText( [
 			'Cart test kit was removed from your cart.',
 		] );
+		// Fixed wait: that no second notice comes is a span with none in it; the block's own answer is in by now.
 		await page.waitForTimeout( 500 );
 		await expect( notices, 'and none comes after it' ).toHaveCount( 1 );
 	} );

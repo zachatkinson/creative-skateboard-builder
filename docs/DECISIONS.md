@@ -1261,6 +1261,19 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3529 · The tickets' note is held to the line break its WordPress writes · 2026-12-14](#d-3529--the-tickets-note-is-held-to-the-line-break-its-wordpress-writes--2026-12-14)
 - [D-3530 · The helper's own test releases each answer itself, not by the clock · 2026-12-14](#d-3530--the-helpers-own-test-releases-each-answer-itself-not-by-the-clock--2026-12-14)
 - [D-3531 · The tests' copies are shared helpers, and the three kept say why · 2026-12-14](#d-3531--the-tests-copies-are-shared-helpers-and-the-three-kept-say-why--2026-12-14)
+- [D-3580 · The tests walk the plugin's source through SourceCode alone · 2026-12-14](#d-3580--the-tests-walk-the-plugins-source-through-sourcecode-alone--2026-12-14)
+- [D-3581 · The integration tests' base class holds its reset, and its helpers are traits by job · 2026-12-14](#d-3581--the-integration-tests-base-class-holds-its-reset-and-its-helpers-are-traits-by-job--2026-12-14)
+- [D-3582 · A test that needs ImageMagick fails where it is missing, and a skip for it is refused · 2026-12-14](#d-3582--a-test-that-needs-imagemagick-fails-where-it-is-missing-and-a-skip-for-it-is-refused--2026-12-14)
+- [D-3583 · A passing integration test writes nothing to the console · 2026-12-14](#d-3583--a-passing-integration-test-writes-nothing-to-the-console--2026-12-14)
+- [D-3584 · RunnerSpeedTest puts the shared runner's setting back as the run had it · 2026-12-14](#d-3584--runnerspeedtest-puts-the-shared-runners-setting-back-as-the-run-had-it--2026-12-14)
+- [D-3585 · The lock's test holds the order of the two runs, by the holder's own times · 2026-12-14](#d-3585--the-locks-test-holds-the-order-of-the-two-runs-by-the-holders-own-times--2026-12-14)
+- [D-3586 · Two scripts' tests hold what a call did, not only that it did not throw · 2026-12-14](#d-3586--two-scripts-tests-hold-what-a-call-did-not-only-that-it-did-not-throw--2026-12-14)
+- [D-3587 · The tests of the previous release's fixture name the release it holds · 2026-12-14](#d-3587--the-tests-of-the-previous-releases-fixture-name-the-release-it-holds--2026-12-14)
+- [D-3588 · Gate 48 refuses a test's reach into what the plugin keeps to itself, but a reach listed with its decision · 2026-12-14](#d-3588--gate-48-refuses-a-tests-reach-into-what-the-plugin-keeps-to-itself-but-a-reach-listed-with-its-decision--2026-12-14)
+- [D-3589 · Gate 47 refuses a fixed wait in a browser test without its reason · 2026-12-14](#d-3589--gate-47-refuses-a-fixed-wait-in-a-browser-test-without-its-reason--2026-12-14)
+- [D-3590 · The AR spec's cases of a device that says no wait on the answer read, not a second · 2026-12-14](#d-3590--the-ar-specs-cases-of-a-device-that-says-no-wait-on-the-answer-read-not-a-second--2026-12-14)
+- [D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14](#d-3591--the-sample-shop-says-the-browser-tests-reset-takes-its-attribute-mapping-and-to-run-it-again--2026-12-14)
+- [D-3592 · Board view's and the limit line's tests read the idle queue and the settled layout, not half a second · 2026-12-14](#d-3592--board-views-and-the-limit-lines-tests-read-the-idle-queue-and-the-settled-layout-not-half-a-second--2026-12-14)
 - [D-3600 · SECURITY.md's walk is held to each release's diff by gate 50 · 2026-12-14](#d-3600--securitymds-walk-is-held-to-each-releases-diff-by-gate-50--2026-12-14)
 - [D-3602 · The plugin header's version is read by plugin-version.sh alone · 2026-12-14](#d-3602--the-plugin-headers-version-is-read-by-plugin-versionsh-alone--2026-12-14)
 - [D-3603 · The update check asks upgrade-releases.sh --live for the release below · 2026-12-14](#d-3603--the-update-check-asks-upgrade-releasessh---live-for-the-release-below--2026-12-14)
@@ -29161,6 +29174,136 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 - `tests/Support/LayerFiles.php` beside `tools/upgrade/seed.php`: kept as D-3368 says; the seed runs through `wp eval-file` on a site of an earlier release, where the tests' support is not loaded.
 
 **Tests.** No test changed what it asserts. Each group was run green before its commit: the integration classes it touched on lane 1, the benchmark, the unit suite (5,455 tests), the touched self-tests, Vitest, and the touched browser specs on chromium-desktop, chromium-phone and fr-ca.
+
+**Status:** Accepted.
+
+### D-3580 · The tests walk the plugin's source through SourceCode alone · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-1 (should-fix): after `tests/Support/SourceCode.php` became the one reader of the plugin's source (ALL-K5-3), six unit tests (`TrailingSpaceTest`, `FindingSentenceTest`, `QuietlyTest`, `PrintJobTest`, `PlacementCeilingTest`, `DayTest`) and `Integration/ActivationTest` still walked `src/` or `templates/` with a `RecursiveDirectoryIterator` of their own, each with its own edges. A rule with two homes is a should-fix (D-1085).
+
+**Decision.** Each reads its files through `SourceCode::files()` and `SourceCode::path()`, and reads each file as it did before (raw text where it read raw text), so no rule is narrowed. `tests/Unit/OneSourceWalkTest.php` refuses a walk built anywhere under `tests/` but in the files it keeps, each with its reason: `SourceCode` itself; `bootstrap-domain.php`, which runs before any autoloader; `TemplateScopes` and `TemplateTypes`, which walk the root they are given, the previous release's as well; and `PrintFileTest`, which empties a temporary uploads folder. A second case fails when a kept file no longer walks, so the list cannot go stale.
+
+**Tests.** Red on the tree before the move: `OneSourceWalkTest::test_no_test_walks_a_folder_but_through_the_one_reader` failed at OneSourceWalkTest.php:49 naming the seven files. Deliberate break, `QuietlyTest` put back as it was: it fails naming `tests/Unit/Support/QuietlyTest.php`. It covers a walk built by `RecursiveDirectoryIterator`; it does not cover a `glob()` or `scandir()` loop, which none of the tests uses on the source.
+
+**Status:** Accepted.
+
+### D-3581 · The integration tests' base class holds its reset, and its helpers are traits by job · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-18 (regraded should-fix): `tests/Support/IntegrationTestCase.php` had grown to 686 lines and 31 functions. Beside the reset around each test it held the queue's helpers, WP-CLI's second process, the multisite leg's and a request's, a class with several jobs (D-1085), and the tests are in dimension 1's scope since 1.10.0 (D-2882).
+
+**Decision.** Each job is a trait in `tests/Support`: `RunsTheQueue` (`waiting()`, `clearQueues()`, `work()`, `workAll()`, `pendingJobs()`, `queueGroup()`), `OnTheNetwork` (`dropLeftoverSites()`, `networkTakes()`), `AsksTheSite` (`signedInAs()`, `dispatched()`, `summary()`, `restRoutes()`) and `RunsWpCli` (the second site, `wp()`, `wpEval()`, `startWp()`, `finishWp()`, `onFreshSite()`). The base uses the first three, as its `set_up()` empties the queue and the network's leftover sites and most tests ask the queue and the site. `RunsWpCli` is used only by the six classes that spawn WP-CLI (`ActivationTest`, `CliTest`, `MigrationTest`, `SaveBuildTest`, `UninstallTest`, `UpdaterTest`), so the base holds none of it. The base keeps the reset around each test and the container, 300 lines. Its static "second site ready" answer is now each using class's, so each readies the second site once: three WP-CLI calls a class, and a class no longer leans on what an earlier class left on that site.
+
+**Tests.** `tests/Unit/Tools/IntegrationTestCaseJobsTest.php` holds the base to its reset and container, each trait to its own helpers, and the WP-CLI trait out of the base. Red on the base as it was: `test_the_base_class_declares_its_reset_and_the_container_alone` failed at IntegrationTestCaseJobsTest.php:51 and `test_only_the_classes_that_spawn_wp_cli_use_its_trait` at :63. The six classes and `QueueGroupHelperTest` ran green on lane 1 (99 tests, 906 assertions, the multisite cases skipped on a single site). It covers where each helper is declared; it does not judge a helper added to a trait, which a reviewer still reads.
+
+**Status:** Accepted.
+
+### D-3582 · A test that needs ImageMagick fails where it is missing, and a skip for it is refused · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-2: `GraphicAdapterFailuresTest` still skipped its ImageMagick case where the site had none (`markTestSkipped`), against D-3440's one rule that a test needing ImageMagick fails where it is missing.
+
+**Decision.** The case calls `ImageMagick::required()` and asserts WordPress takes the site's ImageMagick as an editor. `IntegrationTestsTest` refuses, in any integration test or benchmark, a skip whose message names ImageMagick and an `if ( ! … )` on `class_exists( Imagick )` or an `…Imagick…::test()`, and points at `ImageMagick::required()`.
+
+**Tests.** Red: `IntegrationTestsTest::test_no_integration_test_or_benchmark_writes_the_call_itself` with "a skip where ImageMagick is missing" failed at IntegrationTestsTest.php:50, naming GraphicAdapterFailuresTest.php's two lines. The case ran green on lane 1. It covers the three shapes a skip for ImageMagick has taken; a skip that names neither the class nor the library is not caught.
+
+**Status:** Accepted.
+
+### D-3583 · A passing integration test writes nothing to the console · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-3: `PictureFilesTest` wrote GD's and Imagick's measured difference to STDERR on every run, and no decision kept it. A passing test's line on the console is read by no one and buries a real warning; ALL-L3-20 took the same out of `StateRouteQueriesTest`.
+
+**Decision.** The measure goes into both assertions' messages, where it is read when the tolerance fails. `IntegrationTestsTest` refuses a write to STDERR or STDOUT (`fwrite( STDERR`, `php://stderr`) in an integration test or benchmark, and names the assertion's message or `BenchmarkReport`, which the benchmarks report through.
+
+**Tests.** Red: `IntegrationTestsTest::test_no_integration_test_or_benchmark_writes_the_call_itself` with "a line written to the console" failed at IntegrationTestsTest.php:55 naming PictureFilesTest.php. `PictureFilesTest` ran green on lane 1. Not covered: `echo` or `print` in a test, which PHPUnit itself marks risky.
+
+**Status:** Accepted.
+
+### D-3584 · RunnerSpeedTest puts the shared runner's setting back as the run had it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-7: `RunnerSpeedTest` set `CBUILD_BENCHMARK_SHARED=1` before each test and unset it after. CI sets it for the whole run (`ci.yml`, the benchmark steps), so a later test in the same process found it gone.
+
+**Decision.** The test reads the setting before each test and puts it back after as it found it: set to its value, or unset where the run had none.
+
+**Tests.** `RunnerSpeedTest::test_the_runs_own_setting_is_put_back_after_each_test` runs another case's `setUp()` and `tearDown()` with the setting set and with it unset. Red, the tear-down as it was: it failed at RunnerSpeedTest.php:53 (`'as the run set it'` expected, `false` found). It covers this class; no other test under `tests/` calls `putenv()`.
+
+**Status:** Accepted.
+
+### D-3585 · The lock's test holds the order of the two runs, by the holder's own times · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-5: `tests/js/e2e-lock.test.ts`'s case of a holder still running past its limit read its start time only once the other process already held the lock, then asked for 300 ms on the wall clock. How long the wait took depended on how late the read came, and a lock broken at the limit, the fault the case is for, still passed it.
+
+**Decision.** The other process says, by its own clock, when it took the lock and when it was done, before it lets go. The case holds that it held past the limit and that this process's run came at or after the other was done.
+
+**Tests.** Deliberate break, `abandoned()` taking a lock whose holder still runs once it is older than the limit: the new case fails at e2e-lock.test.ts:303 ("this one ran once the other was done: expected 1797307969240 to be greater than or equal to 1797307969320"), and the old one passed under the same break. It covers the order of the two runs; it does not time the wait itself.
+
+**Status:** Accepted.
+
+### D-3586 · Two scripts' tests hold what a call did, not only that it did not throw · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-6: `scroll.test.ts`'s "marks nothing ready outside a builder" and `admin-form-table-view.test.ts`'s "opens on the view the server gave, with no view kept" asserted only that a call did not throw, which a wrong answer passes.
+
+**Decision.** The first also holds that no builder is marked ready and a panel scrolled early is still watched; the second that a view chosen with no view kept is kept nowhere, so the next drawing opens on the server's view again.
+
+**Tests.** Deliberate breaks: `ready()` falling back to the page's first builder fails the first at scroll.test.ts:183 (a length of 1, not 0), and `drawTable()` keeping the last view chosen in the module fails the second at admin-form-table-view.test.ts:247. Both old cases passed under the same breaks.
+
+**Status:** Accepted.
+
+### D-3587 · The tests of the previous release's fixture name the release it holds · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-2: the previous release's fixture has been 1.10.0's since D-3180, yet `PreviousCallsTest` was titled `…_1_7_0_…` and its comment, `PreviousMethodsRuleTest`'s docblock and its `data/Caller.php` still described 1.7.0's or 1.6.0's fixture, `SpecImportTest` said `withLayers()` allowed no NamedLayers "to 1.10.0", and `ReviewWordsTest` named the CMYK outcome D-2503 removed.
+
+**Decision.** Each says what it reads now: the previous release's fixture, 1.10.0's since D-3180; `withLayers()` without NamedLayers where 1.6.0's container adds the layers; the print outcomes each naming the deck, CMYK's gone with D-2503. `tests/Unit/Tools/PreviousReleaseNamesTest.php` reads the fixture's release from `reaches.json` and refuses a test title naming another release in any unit test that reads the fixture. `Caller.php`'s line count is kept, as `PreviousMethodsRuleTest` names its lines.
+
+**Tests.** Red: `PreviousReleaseNamesTest::test_a_test_of_the_fixture_is_titled_for_no_release_but_the_fixtures` failed at PreviousReleaseNamesTest.php:39 naming `PreviousCallsTest.php: test_the_committed_fixture_keeps_what_1_7_0_calls_and_drops_what_it_never_reaches`. It covers test titles; prose is not read, as a comment may name the release a member arrived in.
+
+**Status:** Accepted.
+
+### D-3588 · Gate 48 refuses a test's reach into what the plugin keeps to itself, but a reach listed with its decision · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-1: tests still reached members of the plugin's that are not public by reflection, new ones in 1.11.0's domain among them (`SpecTableTest`, `ReadyBuildsTest`, `RiserClearanceTest`), and `BuildTabQueriesTest` reflected on `Cards::products()` and `terms()`, which are public. D-3522's title said no private method was asked by reflection any more, while its body deferred the closure helpers to this audit.
+
+**Decision.** Gate 48 (`tools/gate-reflection.php`) reads every PHP file under `tests/` but the fixtures for `ReflectionMethod`, `ReflectionProperty` and `ReflectionClassConstant` on a class of the plugin's, and `Closure::bind()` into one. A member the class's own file declares public passes, as does a class outside the plugin's namespace or the tests' own, and a constructor, read for its parameters. Any other reach, and one whose class or member is in a variable, fails unless `tools/reflection-allowed.txt` lists it as `<file>:<class>::<member>` with its decision and reason; a listed reach no test makes fails too, so the list only shrinks. `BuildTabQueriesTest` calls `Cards::products()` and `terms()` directly. The 57 reaches kept are listed in five groups, each with why there is no public path: the address `PageHooks` redirects through and exits on, and the state route's base; what the container hands each service, which the services keep private (D-1612); private constants read for their value (D-1612); a reader's step only an image or file the test cannot otherwise make reaches; and the domain's standard rules and a size's plain number, whose public reader would be public code nothing in `src/` calls, which the dead-code detector refuses (D-1196). This replaces D-3522's claim: reaches remain, and each is now named.
+
+**Tests.** Red on the tree before: gate 48 listed 71 reaches, `BuildTabQueriesTest.php:38`'s among them. `tools/gates-selftest.sh` holds two snippets it must reject (a private method by `ReflectionMethod`, a `Closure::bind()` into a plugin class) and one it must pass (a WooCommerce property). Not covered: a reach through `ReflectionClass::getMethod()` or `getProperty()` on a plugin class, which no test makes; a new one would show as a review finding, not here.
+
+**Status:** Accepted.
+
+### D-3589 · Gate 47 refuses a fixed wait in a browser test without its reason · 2026-12-14
+
+**Context.** The 1.11.0 release audit's SR-3: M21's plan named a gate on fixed waits (docs/reviews/M21.md), which was never built, and 21 `waitForTimeout` calls stood in `tests/e2e` beside `support/test.ts`'s. D-3201 had replaced nine. A fixed wait passes or fails by the machine's speed: a check after it that something did not happen passes on a machine too slow for it to have happened yet.
+
+**Decision.** Gate 47 refuses a `waitForTimeout(` in `tests/e2e` unless the comment just above it, with no blank line between, holds `Fixed wait:` and the reason the span is the point. Six waits are replaced by the signal they meant: the AR spec's three by the device's answer read (D-3590), `board-view.spec.ts`'s two and `builder-theme.spec.ts`'s by the layout settled and the idle queue read (D-3592), `builder-store.spec.ts`'s tenth of a second by two drawn frames, and `ar.spec.ts`'s half second before reading shifts by `shiftsOf()`, which now takes the shifts not yet reported. Fifteen keep their span, each with its reason: a span with no frame drawn in the 3D specs, the five seconds a line must stop by, a span with no event or no second notice, and `settled()`'s half second with no fetch.
+
+**Tests.** Red on the tree before: gate 47 listed the 21 waits and `support/test.ts:594`. `tools/gates-selftest.sh` holds two snippets it must reject (a wait under a comment with no reason, and one whose reason is a blank line away) and one it must pass. It covers `waitForTimeout`; a wait written as a promise around `setTimeout` in a spec is not read.
+
+**Status:** Accepted.
+
+### D-3590 · The AR spec's cases of a device that says no wait on the answer read, not a second · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-4: three of `ar.spec.ts`'s cases waited a second, then checked that See it at real size was hidden and that AR's chunk had not been asked for (the phone branch of "loads no AR code where the device says no", "makes the same requests with a session as without", and "reads a rejected answer as no"). On a machine too slow for the device's answer to have been read in that second, each passed whatever the builder did with it.
+
+**Decision.** `support/xr.ts`'s `askedAboutAr()` notes, before the page's scripts run, each time the page asks an anchor whether it supports `ar`, which `ar-offered.ts` does once WebXR's answer is in and was not yes, with the stub or with the browser's own; `arAnswered()` waits until it has. The three cases check after it.
+
+**Tests.** Red on the tree before: gate 47 listed `ar.spec.ts:479`, `:1111` and `:1200` (D-3589). Green on lane 1, chromium-desktop and chromium-phone. Deliberate break, `askedAboutAr()` left out of the rejected answer's case: `arAnswered()` times out ("the builder has read the device's answer on AR"), so the wait stands on the signal and not on time. It covers a device that says no; a yes is the other cases' button.
+
+**Status:** Accepted.
+
+### D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14
+
+**Context.** The 1.11.0 release audit's G-1: `tests/e2e/fixtures/sample-shop.php`, run by hand for a walkthrough, merges the deck's and the trucks' size attributes into `cbuild_settings['attribute_mapping']`, and `tests/e2e/fixtures/reset.php` deletes the settings whole before every browser run (D-3003). A walkthrough after a browser run found the sizes offered as choices of their own, and nothing said why. D-3436 mended `shop.php`'s smoke parts, a different thing.
+
+**Decision.** The reset stays as it is: the mapping is a shop's setting, and the suite's shop must start from none. The sample shop's docblock says the reset takes the mapping and to run the sample shop again after a browser run, as the verified finding allows.
+
+**Tests.** `tests/Unit/Tools/SampleShopTest.php` holds that the sample shop writes the settings, the reset deletes them, and the docblock names `reset.php` and says to run it again. Red, the docblock as it was: `test_the_sample_shops_docblock_says_to_run_it_again_after_a_browser_run` failed at SampleShopTest.php:33. It covers the note; nothing puts the mapping back by itself.
+
+**Status:** Accepted.
+
+### D-3592 · Board view's and the limit line's tests read the idle queue and the settled layout, not half a second · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-8: `board-view.spec.ts`'s "both: the 2D picture with View in 3D, which opens nothing by itself" ran the page's held idle callbacks and waited half a second before checking the view had not opened, and `builder-theme.spec.ts`'s limit line case waited half a second "for anything the line moved to be reported". `board-view.spec.ts:113` waited the same before comparing the boxes after the view opened.
+
+**Decision.** The idle hold's `cbuildIdle()` says how many callbacks it ran; with the builder ready, the 2D-first case holds that none asked to open the view, the answer itself rather than a span after it. The boxes after the view opened, and the limit line, are read once they stay put from one drawn frame to the next (`twoFrames()` in `support/shifts.ts`, as the bar's clearance moves what it covers a frame after its size is heard). `recordShifts()` keeps its observer's `takeRecords()`, and `shiftsOf()` takes the shifts the engine has queued but not yet reported, so nothing waits on the observer's own task.
+
+**Tests.** Red on the tree before: gate 47 listed `board-view.spec.ts:113` and `:242` and `builder-theme.spec.ts:822` (D-3589). Deliberate break, the store asking to open the view on idle whatever the kit's Board view (`soon()` called without `solid()`): the 2D-first case fails at board-view.spec.ts:264, "nothing asked to open the view once the page is idle", 1 received, 0 expected. Green on lane 1, chromium-desktop and chromium-phone.
 
 **Status:** Accepted.
 

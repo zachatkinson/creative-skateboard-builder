@@ -174,7 +174,14 @@ describe( "the panel's own scroll while the builder hydrates", () => {
 	} );
 
 	it( 'marks nothing ready outside a builder', () => {
+		// Not only that it does not throw: no builder is marked, and a panel scrolled early is still watched (the 1.11.0
+		// release audit's T-6, D-3586).
+		const disconnect = vi.spyOn( MutationObserver.prototype, 'disconnect' );
+		scroll( panels[ 0 ], 447 );
 		setElement( null );
 		expect( () => callbacks.ready() ).not.toThrow();
+		expect( document.querySelectorAll( '[data-ready]' ) ).toHaveLength( 0 );
+		expect( disconnect ).not.toHaveBeenCalled();
+		disconnect.mockRestore();
 	} );
 } );

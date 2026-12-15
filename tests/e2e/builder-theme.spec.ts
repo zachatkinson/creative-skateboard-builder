@@ -15,7 +15,12 @@ import { BUILDER_KIT_PAGE } from './support/fixture';
 import { now as pageNow } from './support/held';
 import { tab } from './support/keys';
 import { withLook } from './support/look';
-import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
+import {
+	shiftsOf,
+	recordShifts,
+	shiftTotal,
+	twoFrames,
+} from './support/shifts';
 import { holdState } from './support/state';
 import { test, expect, Page, type Locator, SITE } from './support/test';
 import { type BrowserContext } from '@playwright/test';
@@ -818,8 +823,22 @@ test.describe( 'The full-width builder on a theme', () => {
 			await expect( page.locator( '.cbuild__status' ) ).toHaveText(
 				late
 			);
-			// A moment for anything the line moved to be reported.
-			await page.waitForTimeout( 500 );
+			// The line measured once it stays where it is drawn from one frame to the next, as the bar's clearance moves
+			// what it covers a frame after its size is heard (clearance.ts); what it moved is then read by shiftsOf(),
+			// with the shifts not yet reported (T-8, D-3592).
+			await expect
+				.poll(
+					async () => {
+						const box = await line.boundingBox();
+						await twoFrames( page );
+						return (
+							JSON.stringify( box ) ===
+							JSON.stringify( await line.boundingBox() )
+						);
+					},
+					{ message: 'the line stays where it is drawn' }
+				)
+				.toBe( true );
 			const seen = await line.evaluate( ( element ) => {
 				const box = element.getBoundingClientRect();
 				const words = document
