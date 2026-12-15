@@ -744,6 +744,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1582 · X-2's cohesion moves: each rule read from its one owner in the services, the route and the order](#d-1582--x-2s-cohesion-moves-each-rule-read-from-its-one-owner-in-the-services-the-route-and-the-order--2026-12-03)
 - [D-1583 · The second pass's findings in the cart's check and the customer's order hooks](#d-1583--the-second-passs-findings-in-the-carts-check-and-the-customers-order-hooks--2026-12-03)
 - [D-1821 · The saved builds' columns and a kept time are each written once, on classes of their own](#d-1821--the-saved-builds-columns-and-a-kept-time-are-each-written-once-on-classes-of-their-own--2026-12-03)
+- [D-3523 · A build link's page says through a public keptUncached() whether it kept the page out of caches · 2026-12-14](#d-3523--a-build-links-page-says-through-a-public-keptuncached-whether-it-kept-the-page-out-of-caches--2026-12-14)
 
 ### Languages
 
@@ -29028,5 +29029,15 @@ What they share, the two customers, My builds' hooks, the posted form and the pa
 **Decision.** Each goes through its public seam. BuilderShelfTest asks `Builder::show()` with a guided start's answer and no width to remember, and holds the address it shows to keep the answer and to equal the address shown with no remembered width at all. BuilderViewTest calls `BarView::back()`. MigrationRegistryTest builds `UpkeepMigration` from an `UpkeepOwed` of fakes, as UpkeepOwedTest does. PreviousContainerTest calls `self::accepts()`. The finding named these files; reflection elsewhere in the unit tests that closes over a private static helper (the photo readers', PictureRaster's, Refusals', WooPartLooks') was outside the files its auditor read, and is listed for the next release's audit rather than changed unread here.
 
 **Tests.** `BuilderShelfTest::test_no_width_remembered_leaves_the_address_as_it_was`, deliberate break: `remembering()` given no early return for an empty width: "the guided start's answer is kept. Failed asserting that `'https://shop.test/kit/?cbuild%5Bstep%5D=deck'` contains "cbuild%5B_guide%5D%5Bshoe%5D=2"." (BuilderShelfTest.php:275). The other three are tidies with the same assertions.
+
+**Status:** Accepted.
+
+### D-3523 · A build link's page says through a public keptUncached() whether it kept the page out of caches · 2026-12-14
+
+**Context.** The 1.11.0 release audit's ALL-L3-13, left in part by 6de39f6f, which read the SEO plugin's choice through what the hooks print. ShareCardTest still called `ShareHooks::keptUncached()`, a private method, by reflection: `uncached()`, the `template_redirect` callback, returns nothing, and `DONOTCACHEPAGE`, once an earlier test's page defines it, says nothing of a later one.
+
+**Decision.** `keptUncached()` is public: it is what the hook does, with its answer. `uncached()` stays the hook's callback and returns nothing, since PHPStan's WordPress rules refuse an action callback that returns a value (`return.void`). A new instance method on a shipped class is what D-1351 allows. ShareCardTest calls it as the hook does.
+
+**Tests.** `ShareCardTest::test_a_build_links_page_is_kept_out_of_page_caches_while_its_card_falls_back_and_not_after`. Red with the method private, lane 1: "Error: Call to private method CreativeBranding\SkateboardBuilder\Front\ShareHooks::keptUncached() from scope CreativeBranding\SkateboardBuilder\Tests\Integration\ShareCardTest" (ShareCardTest.php:187). Green: ShareCardTest, 14 tests with LaneResetTest.
 
 **Status:** Accepted.

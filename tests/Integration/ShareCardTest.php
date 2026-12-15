@@ -184,7 +184,7 @@ final class ShareCardTest extends CartTestCase {
 		self::work();
 		$made = $this->hooks();
 		$this->head( $build, $made );
-		self::assertFalse( ( new \ReflectionMethod( $made, 'keptUncached' ) )->invoke( $made ), 'with its picture, the page caches as any other' );
+		self::assertFalse( $made->keptUncached(), 'with its picture, the page caches as any other' );
 		self::assertSame( 0, $sent );
 
 		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
@@ -193,7 +193,7 @@ final class ShareCardTest extends CartTestCase {
 		$falls = $this->hooks();
 		$tags  = $this->head( $build, $falls );
 		self::assertSame( array( (string) wp_get_attachment_url( $this->layer ) ), $tags['og:image'], 'the card falls back' );
-		self::assertTrue( ( new \ReflectionMethod( $falls, 'keptUncached' ) )->invoke( $falls ) );
+		self::assertTrue( $falls->keptUncached() );
 		// ALL-Q-5 (a), D-2962: where an earlier test's page said it, this line shows nothing, and the answer above and
 		// the headers below are what hold; where none did, as the random order often has it, the page said it itself.
 		self::assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE, $said ? 'said before this page' : 'this page said it' );
@@ -216,7 +216,7 @@ final class ShareCardTest extends CartTestCase {
 		);
 		$never = $this->hooks();
 		$this->head( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ), $never );
-		self::assertFalse( ( new \ReflectionMethod( $never, 'keptUncached' ) )->invoke( $never ) );
+		self::assertFalse( $never->keptUncached() );
 		self::assertSame( 0, $sent );
 		self::assertFalse( as_has_scheduled_action( Options::JOB_COMPOSE_PICTURE, null, Options::QUEUE_GROUP ) );
 	}

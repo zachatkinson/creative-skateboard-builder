@@ -93,13 +93,14 @@ final class ShareHooks implements Hookable {
 
 	/**
 	 * What `uncached()` does, with whether it kept the page out of caches: the constant, once defined, says nothing of
-	 * a later page in the same process.
+	 * a later page in the same process. Public from 1.11.0, so a test asks it as the hook does, not by reflection (the
+	 * 1.11.0 audit's ALL-L3-13, D-3523); an action's callback returns nothing, so `uncached()` stays the hook's.
 	 *
 	 * @since 0.7.0
 	 *
 	 * @return bool Whether the page was kept out of caches.
 	 */
-	private function keptUncached(): bool {
+	public function keptUncached(): bool {
 		// Another SEO plugin prints its own card, which this one does not change.
 		if ( 'other' === $this->seoPlugin() || true !== ( $this->card()['waiting'] ?? null ) ) {
 			return false;
