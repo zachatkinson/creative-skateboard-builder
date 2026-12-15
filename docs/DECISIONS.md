@@ -785,6 +785,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2454 · Each test that opens the product editor starts with every box open, and the Build tab's helper opens Product data before it clicks (#282) · 2026-12-08](#d-2454--each-test-that-opens-the-product-editor-starts-with-every-box-open-and-the-build-tabs-helper-opens-product-data-before-it-clicks-282--2026-12-08)
 - [D-2455 · `DeckSize::ofScene()` reads a deck with no holes as it reads one with holes: its early return was dead · 2026-12-08](#d-2455--decksizeofscene-reads-a-deck-with-no-holes-as-it-reads-one-with-holes-its-early-return-was-dead--2026-12-08)
 - [D-3524 · A unit test reads each translators' comment as make-pot attaches it · 2026-12-14](#d-3524--a-unit-test-reads-each-translators-comment-as-make-pot-attaches-it--2026-12-14)
+- [D-3565 · A sentence the admin, the CLI or Site Health says in two places is written once · 2026-12-14](#d-3565--a-sentence-the-admin-the-cli-or-site-health-says-in-two-places-is-written-once--2026-12-14)
 
 ### Performance
 
@@ -29205,5 +29206,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The pattern is built from the script's `IDS`, so the script writes the prefix once, and a unit test holds `PANEL` and `IDS` to the PHP constants, as `FindingPlaceTest` holds `part-kit.ts`' panel. TypeScript can't read PHP's constants, so the script keeps its own copy; a printed setting would cost a request's markup for two words that never change apart.
 
 **Tests.** `BuildLinkTest::test_the_script_names_the_panel_and_the_ids_once_as_the_server_does`. Red before: "the script writes the IDs' prefix once. Failed asserting that 2 is identical to 1." (BuildLinkTest.php:30). Break: the literal written back into the pattern gives the same red. `tests/js/build-tab.test.ts` and the address properties still pass on the built pattern. The test reads the script's code with its comments left out.
+
+**Status:** Accepted.
+
+### D-3565 · A sentence the admin, the CLI or Site Health says in two places is written once · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-11, a should-fix by D-1085. A Build tab field's note (the page with no script) and its help (the admin kit) wrote the same sentence twice in one class: the assembly fee's and returns notice's (`AssemblyFields.php:61-62`, `:85-86`), the motion field's (`Layout.php:227`, `:241`), the width guide's last To field's (`WidthGuideCard.php:219`, `:243`) and the clearance's low limit's (`Rules.php:209`, `:271`). A sweep of the admin found "Type a whole number from %1$s to %2$s." in `ProblemWords` twice and in `PrintTermFields`, and lane Q's sweep four more written in two files: "The check found nothing to fix." and "The check found %s thing to fix." (`Cli\CheckCommand`, `templates/admin/check.php`), the parts with no layer image (`Health\CatalogueVerdict`, the same template), "%s part would change." (`Cli\SpecsCommand`, `templates/admin/import.php`) and "The size is too long. Use %s character or fewer." (`Admin\Sentences`, `SpecTables\ChartWords`).
+
+**Decision.** Each is written once and read where it is said: a local in `AssemblyFields::all()`, a private method in `Layout`, `WidthGuideCard` (as its `shownHelp()` already is) and `Rules`, and four new classes for the sentences two classes share, `Admin\Settings\WholeNumberWords`, `Admin\Check\CheckResultWords`, `Admin\Import\DryRunWords` and `Admin\SpecTables\SizeWords`: new classes, as the previous release ships every reader (docs/STANDARDS.md: Members across an update). The msgids and translator comments are unchanged, so no translation moves; a note now carries the help's "140 characters at most" comment, which it meets. The shopper's side is lane Q's sweep (`Front\SavedBuildActs`' "The build is back in My builds." was handed to it); once both land, one test covers everything.
+
+**Tests.** `SentencesOnceTest::test_the_admin_writes_each_sentence_once`: across `src/Admin`, `src/Health`, `src/Cli` and `templates/admin`, no sentence (a msgid ending in a full stop, singular for a plural) is passed to a translation call twice. Red before: the eleven above (SentencesOnceTest.php:43). Breaks: the width guide's note written back lists `WidthGuideCard.php`, and `CheckCommand`'s "nothing to fix" written back lists it beside `CheckResultWords.php`, each at the same line. It does not see words without a full stop, or one sentence written with other words.
 
 **Status:** Accepted.

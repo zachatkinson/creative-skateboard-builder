@@ -60,8 +60,7 @@ final class ChartWords {
 			SpecTableEditor::NAME_TAKEN     => __( 'Another chart has this name. Give this one a name of its own.', 'creative-skateboard-builder' ),
 			SpecTableEditor::TABLE_MISSING  => __( 'That chart is no longer there. Choose another from the list.', 'creative-skateboard-builder' ),
 			SpecTableEditor::SIZE_MISSING   => __( 'Type the size this row is for, or clear the row.', 'creative-skateboard-builder' ),
-			/* translators: %s: the most characters a size holds, 40. */
-			SpecTableEditor::SIZE_LONG      => sprintf( _n( 'The size is too long. Use %s character or fewer.', 'The size is too long. Use %s characters or fewer.', TableRow::MAX_SIZE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SIZE ) ),
+			SpecTableEditor::SIZE_LONG      => SizeWords::tooLong(),
 			SpecTableEditor::SIZE_DUPLICATE => __( 'This size is on a row above. Clear one of the two.', 'creative-skateboard-builder' ),
 			/* translators: %s: the most characters a source holds, 200. */
 			SpecTableEditor::SOURCE_LONG    => sprintf( _n( 'The source is too long. Use %s character or fewer.', 'The source is too long. Use %s characters or fewer.', TableRow::MAX_SOURCE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SOURCE ) ),

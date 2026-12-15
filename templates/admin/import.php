@@ -58,8 +58,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<ul>
 			<li>
 				<?php
-				/* translators: %s: a number of parts. */
-				echo esc_html( sprintf( _n( '%s part would change.', '%s parts would change.', $counts['changed'], 'creative-skateboard-builder' ), number_format_i18n( $counts['changed'] ) ) );
+				echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Import\DryRunWords::changed( $counts['changed'] ) );
 				?>
 			</li>
 			<li>

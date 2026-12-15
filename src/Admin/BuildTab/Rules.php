@@ -206,7 +206,7 @@ final class Rules {
 	private function third( array $r3 ): array {
 		$limits = is_array( $r3['limits'] ?? null ) ? $r3['limits'] : array();
 		$third  = array(
-			$this->text( 'r3', 'limits.low', UnitLabel::of( ControlLabels::rule( 'limits.low' ), Labels::sign( Unit::Millimetre ) ), $limits['low'] ?? '', __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ),
+			$this->text( 'r3', 'limits.low', UnitLabel::of( ControlLabels::rule( 'limits.low' ), Labels::sign( Unit::Millimetre ) ), $limits['low'] ?? '', self::lowNote() ),
 			$this->text( 'r3', 'limits.mid', UnitLabel::of( ControlLabels::rule( 'limits.mid' ), Labels::sign( Unit::Millimetre ) ), $limits['mid'] ?? '' ),
 			$this->text( 'r3', 'limits.high', UnitLabel::of( ControlLabels::rule( 'limits.high' ), Labels::sign( Unit::Millimetre ) ), $limits['high'] ?? '' ),
 		);
@@ -268,7 +268,7 @@ final class Rules {
 			}
 		}
 		return array(
-			Cards::when( Cards::typed( 'r3_low', 'rules.r3.limits.low', ControlLabels::rule( 'limits.low' ), $limits['low'] ?? '' )->suffix( $millimetres )->help( /* translators: A field's help, 140 characters at most. */ __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ), 'r3_on' ),
+			Cards::when( Cards::typed( 'r3_low', 'rules.r3.limits.low', ControlLabels::rule( 'limits.low' ), $limits['low'] ?? '' )->suffix( $millimetres )->help( self::lowNote() ), 'r3_on' ),
 			Cards::when( Cards::typed( 'r3_mid', 'rules.r3.limits.mid', ControlLabels::rule( 'limits.mid' ), $limits['mid'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
 			Cards::when( Cards::typed( 'r3_high', 'rules.r3.limits.high', ControlLabels::rule( 'limits.high' ), $limits['high'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
 			Cards::when(
@@ -313,5 +313,13 @@ final class Rules {
 					__( 'The suggestion for %1$s is now %2$d of %3$d.', 'creative-skateboard-builder' )
 				)
 			);
+	}
+
+	/**
+	 * What the clearance's low limit is for, the same beside it with no script and under it in the admin kit (the 1.11.0
+	 * release audit's D-11, D-3565).
+	 */
+	private static function lowNote(): string {
+		return /* translators: A field's help, 140 characters at most. */ __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' );
 	}
 }
