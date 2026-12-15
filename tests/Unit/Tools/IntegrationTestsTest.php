@@ -27,7 +27,7 @@ final class IntegrationTestsTest extends TestCase {
 	public static function calls(): iterable {
 		// `do_action( 'rest_api_init', rest_get_server() )` builds a server not yet built, which fires the hook, and
 		// then fires it again: every route's handlers are on the server twice. `restRoutes()` fires it once (D-2603).
-		yield 'rest_api_init fired by hand' => array( '/do_action\(\s*\'rest_api_init\'/', 'IntegrationTestCase::restRoutes()' );
+		yield 'rest_api_init fired by hand' => array( '/do_action\(\s*\'rest_api_init\'/', 'AsksTheSite::restRoutes()' );
 		// `unload_textdomain()` without its third argument marks the domain as never to be loaded just in time for the
 		// rest of the process. `PluginFrench::during()` unloads it as one WordPress may load again.
 		yield 'a text domain unloaded for good' => array( '/unload_textdomain\(\s*[^,()]+\)/', 'PluginFrench::during()' );

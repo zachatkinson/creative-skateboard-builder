@@ -31,12 +31,15 @@ use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use CreativeBranding\SkateboardBuilder\Updates\Updater;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
 
 /**
  * Activation creates the two tables and seeds nothing; deactivation leaves the data; the plugin boots once with its
  * headers, constants and declarations as the spec says (docs/ROADMAP.md, milestone 1: Lifecycle, Platform).
  */
 final class ActivationTest extends IntegrationTestCase {
+
+	use RunsWpCli;
 
 	/**
 	 * Whether a table exists, read from the server.

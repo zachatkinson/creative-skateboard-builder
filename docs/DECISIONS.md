@@ -1258,6 +1258,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3530 · The helper's own test releases each answer itself, not by the clock · 2026-12-14](#d-3530--the-helpers-own-test-releases-each-answer-itself-not-by-the-clock--2026-12-14)
 - [D-3531 · The tests' copies are shared helpers, and the three kept say why · 2026-12-14](#d-3531--the-tests-copies-are-shared-helpers-and-the-three-kept-say-why--2026-12-14)
 - [D-3580 · The tests walk the plugin's source through SourceCode alone · 2026-12-14](#d-3580--the-tests-walk-the-plugins-source-through-sourcecode-alone--2026-12-14)
+- [D-3581 · The integration tests' base class holds its reset, and its helpers are traits by job · 2026-12-14](#d-3581--the-integration-tests-base-class-holds-its-reset-and-its-helpers-are-traits-by-job--2026-12-14)
 
 ### Releases and the repository
 
@@ -29161,5 +29162,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Each reads its files through `SourceCode::files()` and `SourceCode::path()`, and reads each file as it did before (raw text where it read raw text), so no rule is narrowed. `tests/Unit/OneSourceWalkTest.php` refuses a walk built anywhere under `tests/` but in the files it keeps, each with its reason: `SourceCode` itself; `bootstrap-domain.php`, which runs before any autoloader; `TemplateScopes` and `TemplateTypes`, which walk the root they are given, the previous release's as well; and `PrintFileTest`, which empties a temporary uploads folder. A second case fails when a kept file no longer walks, so the list cannot go stale.
 
 **Tests.** Red on the tree before the move: `OneSourceWalkTest::test_no_test_walks_a_folder_but_through_the_one_reader` failed at OneSourceWalkTest.php:49 naming the seven files. Deliberate break, `QuietlyTest` put back as it was: it fails naming `tests/Unit/Support/QuietlyTest.php`. It covers a walk built by `RecursiveDirectoryIterator`; it does not cover a `glob()` or `scandir()` loop, which none of the tests uses on the source.
+
+**Status:** Accepted.
+
+### D-3581 · The integration tests' base class holds its reset, and its helpers are traits by job · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-18 (regraded should-fix): `tests/Support/IntegrationTestCase.php` had grown to 686 lines and 31 functions. Beside the reset around each test it held the queue's helpers, WP-CLI's second process, the multisite leg's and a request's, a class with several jobs (D-1085), and the tests are in dimension 1's scope since 1.10.0 (D-2882).
+
+**Decision.** Each job is a trait in `tests/Support`: `RunsTheQueue` (`waiting()`, `clearQueues()`, `work()`, `workAll()`, `pendingJobs()`, `queueGroup()`), `OnTheNetwork` (`dropLeftoverSites()`, `networkTakes()`), `AsksTheSite` (`signedInAs()`, `dispatched()`, `summary()`, `restRoutes()`) and `RunsWpCli` (the second site, `wp()`, `wpEval()`, `startWp()`, `finishWp()`, `onFreshSite()`). The base uses the first three, as its `set_up()` empties the queue and the network's leftover sites and most tests ask the queue and the site. `RunsWpCli` is used only by the six classes that spawn WP-CLI (`ActivationTest`, `CliTest`, `MigrationTest`, `SaveBuildTest`, `UninstallTest`, `UpdaterTest`), so the base holds none of it. The base keeps the reset around each test and the container, 300 lines. Its static "second site ready" answer is now each using class's, so each readies the second site once: three WP-CLI calls a class, and a class no longer leans on what an earlier class left on that site.
+
+**Tests.** `tests/Unit/Tools/IntegrationTestCaseJobsTest.php` holds the base to its reset and container, each trait to its own helpers, and the WP-CLI trait out of the base. Red on the base as it was: `test_the_base_class_declares_its_reset_and_the_container_alone` failed at IntegrationTestCaseJobsTest.php:51 and `test_only_the_classes_that_spawn_wp_cli_use_its_trait` at :63. The six classes and `QueueGroupHelperTest` ran green on lane 1 (99 tests, 906 assertions, the multisite cases skipped on a single site). It covers where each helper is declared; it does not judge a helper added to a trait, which a reviewer still reads.
 
 **Status:** Accepted.
