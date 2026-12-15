@@ -857,6 +857,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2374 · A page's own layer images are read with it, so their file names cost no query a row · 2026-12-08](#d-2374--a-pages-own-layer-images-are-read-with-it-so-their-file-names-cost-no-query-a-row--2026-12-08)
 - [D-3500 · A step's cards read their parts' meta in one query · 2026-12-14](#d-3500--a-steps-cards-read-their-parts-meta-in-one-query--2026-12-14)
 - [D-3527 · The state route's series times the runner beside each request · 2026-12-14](#d-3527--the-state-routes-series-times-the-runner-beside-each-request--2026-12-14)
+- [D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14](#d-3567--the-shops-defaults-read-every-kit-together-on-the-settings-page-and-when-they-are-saved--2026-12-14)
 
 ### Compatibility, upgrades and uninstall
 
@@ -29227,5 +29228,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** A private `Cards::named()` holds the filter, the priming's threshold and the fallback; `terms()` and `products()` each pass how they prime (`_prime_term_caches()`, `_prime_post_caches()`) and how they name one. Their signatures and answers are unchanged.
 
 **Tests.** `CardsNamesTest::test_the_ids_are_filtered_once`. Red before: "Failed asserting that 2 is identical to 1." (CardsNamesTest.php:24), the filter written in both. The break is the code before the fix, which gives the same red. `BuildTabQueriesTest` (integration) still holds the query counts and names of both, gone IDs included. The test counts two expressions in one file; it does not prove the methods behave alike.
+
+**Status:** Accepted.
+
+### D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14
+
+**Context.** The 1.11.0 release audit's D-16, a minor (performance). `Adapter\OptionShopDefaults::overriding()`, which the settings page asks on every view, and `::save()` read each kit's product and meta one kit at a time: about four queries a kit.
+
+**Decision.** Both take the kits from a private `kits()`, which primes the posts, their meta and their terms with `_prime_post_caches()` first. What is left grows by one query a kit: WooCommerce reads a product's meta through its own query in `WC_Data::read_meta_data()` (`includes/abstracts/abstract-wc-data.php`, `read_meta()` in `class-wc-data-store-wp.php:83`, read in lane 3's WooCommerce 11.3.1), and products are read only through the CRUD (CLAUDE.md), so it stays.
+
+**Tests.** `ShopDefaultsQueriesTest::test_the_kits_are_read_together_however_many_there_are` (integration): six kits that set their own features ask at most four more queries than two, listed and saved. Red before: "the kits that set their own, listed. Failed asserting that 32 is equal to 21 or is less than 21." (ShopDefaultsQueriesTest.php:60). The break is the code before the fix, which gives the same red. `ShopSwitchesTest` is green beside it. The save's kits write nothing; a kit that follows the defaults is written, which asks its own queries, and is not held here.
 
 **Status:** Accepted.

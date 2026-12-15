@@ -60,7 +60,7 @@ final class OptionShopDefaults implements ShopDefaults {
 	 */
 	public function save( ShopSwitches $switches ): void {
 		StoredSettings::over( array( ShopSwitches::SETTING => $switches->toArray() ) );
-		foreach ( WooKitMeta::live() as $kit ) {
+		foreach ( self::kits() as $kit ) {
 			$product  = wc_get_product( $kit );
 			$settings = $product instanceof WC_Product ? KitDocuments::read( $product, Options::META_KIT_SETTINGS ) : null;
 			if ( null === $settings || array() === ShopSwitches::follows( $settings ) || ! $product instanceof WC_Product ) {
@@ -80,7 +80,7 @@ final class OptionShopDefaults implements ShopDefaults {
 	 */
 	public function overriding(): array {
 		$kits = array();
-		foreach ( WooKitMeta::live() as $kit ) {
+		foreach ( self::kits() as $kit ) {
 			$product = wc_get_product( $kit );
 			if ( ! $product instanceof WC_Product ) {
 				continue;
@@ -99,6 +99,18 @@ final class OptionShopDefaults implements ShopDefaults {
 				);
 			}
 		}
+		return $kits;
+	}
+
+	/**
+	 * Every kit but those binned, each read with its meta and terms together first, so the list on every view of the
+	 * settings and the save ask as many queries for six kits as for two (the 1.11.0 release audit's D-16, D-3567).
+	 *
+	 * @return list<int>
+	 */
+	private static function kits(): array {
+		$kits = WooKitMeta::live();
+		_prime_post_caches( $kits, true, true );
 		return $kits;
 	}
 }
