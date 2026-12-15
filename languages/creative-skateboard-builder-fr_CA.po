@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-15T14:34:15+00:00\n"
+"PO-Revision-Date: 2026-12-15T16:49:27+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
@@ -301,43 +301,43 @@ msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-
 msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
 msgstr "Avant la première étape, « Aidez-moi à choisir » demande où le client patine et recommande des roues de ces tailles, que ses montages suggérés ont aussi. Laissez un style vide pour les tailles du configurateur, tirées de guides de roues publiés."
 
-#: src/Admin/BuildTab/Cards.php:180
+#: src/Admin/BuildTab/Cards.php:182
 #: src/Admin/PartSpecs/Groups.php:183
 #: templates/admin/tickets.php:92
 msgid "Deck"
 msgstr "Planche"
 
-#: src/Admin/BuildTab/Cards.php:181
+#: src/Admin/BuildTab/Cards.php:183
 #: src/Admin/PartSpecs/Groups.php:184
 msgid "Trucks"
 msgstr "Trucks"
 
-#: src/Admin/BuildTab/Cards.php:182
+#: src/Admin/BuildTab/Cards.php:184
 #: src/Admin/PartSpecs/Groups.php:185
 msgid "Wheels"
 msgstr "Roues"
 
-#: src/Admin/BuildTab/Cards.php:183
+#: src/Admin/BuildTab/Cards.php:185
 #: src/Admin/PartSpecs/Groups.php:186
 msgid "Risers"
 msgstr "Risers"
 
-#: src/Admin/BuildTab/Cards.php:184
+#: src/Admin/BuildTab/Cards.php:186
 #: src/Admin/PartSpecs/Groups.php:188
 msgid "Bearings"
 msgstr "Roulements"
 
-#: src/Admin/BuildTab/Cards.php:185
+#: src/Admin/BuildTab/Cards.php:187
 #: src/Admin/PartSpecs/Groups.php:187
 msgid "Hardware"
 msgstr "Quincaillerie"
 
-#: src/Admin/BuildTab/Cards.php:186
+#: src/Admin/BuildTab/Cards.php:188
 #: src/Admin/PartSpecs/Groups.php:189
 msgid "Grip tape"
 msgstr "Grip"
 
-#: src/Admin/BuildTab/Cards.php:187
+#: src/Admin/BuildTab/Cards.php:189
 msgid "Spacers"
 msgstr "Entretoises"
 
@@ -733,7 +733,7 @@ msgstr "Choisir une photo pour %s"
 #: src/Admin/BuildTab/Slots.php:285
 #: src/Admin/PartSpecs/Chart.php:88
 #: src/Front/BuilderView/ReviewRows.php:59
-#: src/Front/BuilderView/StepView.php:205
+#: src/Front/BuilderView/StepView.php:206
 #: src/Health/SiteInfo.php:212
 #: templates/account/compare.php:53
 msgid "None"
@@ -4584,16 +4584,16 @@ msgstr[1] "%s pièces ne sont plus compatibles."
 msgid "Review"
 msgstr "Récapitulatif"
 
-#: src/Front/BuilderView/StepView.php:182
+#: src/Front/BuilderView/StepView.php:183
 msgid "Start with a width. Every later step offers only what fits the deck you choose."
 msgstr "Commencez par une largeur. Chaque étape suivante ne propose que ce qui est compatible avec la planche choisie."
 
-#: src/Front/BuilderView/StepView.php:205
+#: src/Front/BuilderView/StepView.php:206
 msgid "No risers"
 msgstr "Sans risers"
 
 #. translators: %s: the next step's name, such as Wheels.
-#: src/Front/BuilderView/StepView.php:255
+#: src/Front/BuilderView/StepView.php:256
 #, php-format
 msgid "Next: %s"
 msgstr "Suivant : %s"
@@ -5362,23 +5362,23 @@ msgstr "Baissez la résolution d’impression dans les réglages du configurateu
 msgid "Lower the print resolution in the builder's settings, or ask your host to raise ImageMagick's memory and disk limits in its policy.xml."
 msgstr "Baissez la résolution d’impression dans les réglages du configurateur, ou demandez à votre hébergeur de relever les limites de mémoire et de disque d’ImageMagick dans son policy.xml."
 
-#: src/Health/SiteHealth.php:295
+#: src/Health/SiteHealth.php:306
 msgid "The skateboard builder's specs index"
 msgstr "L’index des caractéristiques du configurateur de planches à roulettes"
 
-#: src/Health/SiteHealth.php:296
+#: src/Health/SiteHealth.php:307
 msgid "The skateboard builder's background jobs"
 msgstr "Les tâches en arrière-plan du configurateur de planches à roulettes"
 
-#: src/Health/SiteHealth.php:298
+#: src/Health/SiteHealth.php:309
 msgid "The skateboard builder on a network"
 msgstr "Le configurateur de planches à roulettes sur un réseau"
 
-#: src/Health/SiteHealth.php:302
+#: src/Health/SiteHealth.php:313
 msgid "The skateboard builder's Catalogue check"
 msgstr "La vérification du catalogue du configurateur de planches à roulettes"
 
-#: src/Health/SiteHealth.php:308
+#: src/Health/SiteHealth.php:319
 msgid "The skateboard builder's composed pictures"
 msgstr "Les images composées du configurateur de planches à roulettes"
 

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T14:34:11+00:00\n"
+"POT-Creation-Date: 2026-12-15T16:49:23+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -302,43 +302,43 @@ msgstr ""
 msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:180
+#: src/Admin/BuildTab/Cards.php:182
 #: src/Admin/PartSpecs/Groups.php:183
 #: templates/admin/tickets.php:92
 msgid "Deck"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:181
+#: src/Admin/BuildTab/Cards.php:183
 #: src/Admin/PartSpecs/Groups.php:184
 msgid "Trucks"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:182
+#: src/Admin/BuildTab/Cards.php:184
 #: src/Admin/PartSpecs/Groups.php:185
 msgid "Wheels"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:183
+#: src/Admin/BuildTab/Cards.php:185
 #: src/Admin/PartSpecs/Groups.php:186
 msgid "Risers"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:184
+#: src/Admin/BuildTab/Cards.php:186
 #: src/Admin/PartSpecs/Groups.php:188
 msgid "Bearings"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:185
+#: src/Admin/BuildTab/Cards.php:187
 #: src/Admin/PartSpecs/Groups.php:187
 msgid "Hardware"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:186
+#: src/Admin/BuildTab/Cards.php:188
 #: src/Admin/PartSpecs/Groups.php:189
 msgid "Grip tape"
 msgstr ""
 
-#: src/Admin/BuildTab/Cards.php:187
+#: src/Admin/BuildTab/Cards.php:189
 msgid "Spacers"
 msgstr ""
 
@@ -734,7 +734,7 @@ msgstr ""
 #: src/Admin/BuildTab/Slots.php:285
 #: src/Admin/PartSpecs/Chart.php:88
 #: src/Front/BuilderView/ReviewRows.php:59
-#: src/Front/BuilderView/StepView.php:205
+#: src/Front/BuilderView/StepView.php:206
 #: src/Health/SiteInfo.php:212
 #: templates/account/compare.php:53
 msgid "None"
@@ -4585,16 +4585,16 @@ msgstr[1] ""
 msgid "Review"
 msgstr ""
 
-#: src/Front/BuilderView/StepView.php:182
+#: src/Front/BuilderView/StepView.php:183
 msgid "Start with a width. Every later step offers only what fits the deck you choose."
 msgstr ""
 
-#: src/Front/BuilderView/StepView.php:205
+#: src/Front/BuilderView/StepView.php:206
 msgid "No risers"
 msgstr ""
 
 #. translators: %s: the next step's name, such as Wheels.
-#: src/Front/BuilderView/StepView.php:255
+#: src/Front/BuilderView/StepView.php:256
 #, php-format
 msgid "Next: %s"
 msgstr ""
@@ -5363,23 +5363,23 @@ msgstr ""
 msgid "Lower the print resolution in the builder's settings, or ask your host to raise ImageMagick's memory and disk limits in its policy.xml."
 msgstr ""
 
-#: src/Health/SiteHealth.php:295
+#: src/Health/SiteHealth.php:306
 msgid "The skateboard builder's specs index"
 msgstr ""
 
-#: src/Health/SiteHealth.php:296
+#: src/Health/SiteHealth.php:307
 msgid "The skateboard builder's background jobs"
 msgstr ""
 
-#: src/Health/SiteHealth.php:298
+#: src/Health/SiteHealth.php:309
 msgid "The skateboard builder on a network"
 msgstr ""
 
-#: src/Health/SiteHealth.php:302
+#: src/Health/SiteHealth.php:313
 msgid "The skateboard builder's Catalogue check"
 msgstr ""
 
-#: src/Health/SiteHealth.php:308
+#: src/Health/SiteHealth.php:319
 msgid "The skateboard builder's composed pictures"
 msgstr ""
 
