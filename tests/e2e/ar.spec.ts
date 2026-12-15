@@ -26,7 +26,13 @@ import {
 } from './support/test';
 import { build, fixture } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
-import { immersive, recorded, session } from './support/xr';
+import {
+	arAnswered,
+	askedAboutAr,
+	immersive,
+	recorded,
+	session,
+} from './support/xr';
 
 /**
  * Tell the page its anchors support `rel="ar"`, as Safari on an iPhone does, and count the models made and the
@@ -470,13 +476,15 @@ test.describe( 'See it at real size (milestone 16)', () => {
 				asked.push( request.url() );
 			}
 		} );
+		await askedAboutAr( page );
 		await open( page, fixture().three.page );
 		await expect( page.locator( '.cbuild-3d__ar' ) ).toHaveCount( 1 );
 		const fine = await page.evaluate(
 			() => window.matchMedia( '(pointer: fine)' ).matches
 		);
 		if ( ! fine ) {
-			await page.waitForTimeout( 1000 );
+			// Once the device's no is read, not after a second (T-4, D-3590): hidden and nothing asked are then answers.
+			await arAnswered( page );
 			await expect( button( page ) ).toBeHidden();
 			expect( asked ).toEqual( [] );
 			return;
@@ -1107,8 +1115,10 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			const use = info.project.use as BrowserContextOptions;
 			const without = await requested( browser, use, async ( page ) => {
 				await immersive( page, { supported: 'no', session: 'grant' } );
+				await askedAboutAr( page );
 				await open( page, fixture().three.page );
-				await page.waitForTimeout( 1000 );
+				// Its requests counted once the device's no is read, not after a second (T-4, D-3590).
+				await arAnswered( page );
 			} );
 			const withAr = await requested( browser, use, async ( page ) => {
 				await immersive( page );
@@ -1196,8 +1206,10 @@ test.describe( 'See it at real size (milestone 16)', () => {
 
 		test( 'reads a rejected answer as no', async ( { page } ) => {
 			await immersive( page, { supported: 'reject', session: 'grant' } );
+			await askedAboutAr( page );
 			await open( page, fixture().three.page );
-			await page.waitForTimeout( 1000 );
+			// Read once the rejection is taken as no, not after a second (T-4, D-3590).
+			await arAnswered( page );
 			const fine = await page.evaluate(
 				() => window.matchMedia( '(pointer: fine)' ).matches
 			);

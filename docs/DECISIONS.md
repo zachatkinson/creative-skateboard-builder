@@ -1266,6 +1266,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3586 · Two scripts' tests hold what a call did, not only that it did not throw · 2026-12-14](#d-3586--two-scripts-tests-hold-what-a-call-did-not-only-that-it-did-not-throw--2026-12-14)
 - [D-3587 · The tests of the previous release's fixture name the release it holds · 2026-12-14](#d-3587--the-tests-of-the-previous-releases-fixture-name-the-release-it-holds--2026-12-14)
 - [D-3588 · Gate 48 refuses a test's reach into what the plugin keeps to itself, but a reach listed with its decision · 2026-12-14](#d-3588--gate-48-refuses-a-tests-reach-into-what-the-plugin-keeps-to-itself-but-a-reach-listed-with-its-decision--2026-12-14)
+- [D-3590 · The AR spec's cases of a device that says no wait on the answer read, not a second · 2026-12-14](#d-3590--the-ar-specs-cases-of-a-device-that-says-no-wait-on-the-answer-read-not-a-second--2026-12-14)
 - [D-3591 · The sample shop says the browser tests' reset takes its attribute mapping, and to run it again · 2026-12-14](#d-3591--the-sample-shop-says-the-browser-tests-reset-takes-its-attribute-mapping-and-to-run-it-again--2026-12-14)
 
 ### Releases and the repository
@@ -29250,6 +29251,16 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** Gate 48 (`tools/gate-reflection.php`) reads every PHP file under `tests/` but the fixtures for `ReflectionMethod`, `ReflectionProperty` and `ReflectionClassConstant` on a class of the plugin's, and `Closure::bind()` into one. A member the class's own file declares public passes, as does a class outside the plugin's namespace or the tests' own, and a constructor, read for its parameters. Any other reach, and one whose class or member is in a variable, fails unless `tools/reflection-allowed.txt` lists it as `<file>:<class>::<member>` with its decision and reason; a listed reach no test makes fails too, so the list only shrinks. `BuildTabQueriesTest` calls `Cards::products()` and `terms()` directly. The 57 reaches kept are listed in five groups, each with why there is no public path: the address `PageHooks` redirects through and exits on, and the state route's base; what the container hands each service, which the services keep private (D-1612); private constants read for their value (D-1612); a reader's step only an image or file the test cannot otherwise make reaches; and the domain's standard rules and a size's plain number, whose public reader would be public code nothing in `src/` calls, which the dead-code detector refuses (D-1196). This replaces D-3522's claim: reaches remain, and each is now named.
 
 **Tests.** Red on the tree before: gate 48 listed 71 reaches, `BuildTabQueriesTest.php:38`'s among them. `tools/gates-selftest.sh` holds two snippets it must reject (a private method by `ReflectionMethod`, a `Closure::bind()` into a plugin class) and one it must pass (a WooCommerce property). Not covered: a reach through `ReflectionClass::getMethod()` or `getProperty()` on a plugin class, which no test makes; a new one would show as a review finding, not here.
+
+**Status:** Accepted.
+
+### D-3590 · The AR spec's cases of a device that says no wait on the answer read, not a second · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-4: three of `ar.spec.ts`'s cases waited a second, then checked that See it at real size was hidden and that AR's chunk had not been asked for (the phone branch of "loads no AR code where the device says no", "makes the same requests with a session as without", and "reads a rejected answer as no"). On a machine too slow for the device's answer to have been read in that second, each passed whatever the builder did with it.
+
+**Decision.** `support/xr.ts`'s `askedAboutAr()` notes, before the page's scripts run, each time the page asks an anchor whether it supports `ar`, which `ar-offered.ts` does once WebXR's answer is in and was not yes, with the stub or with the browser's own; `arAnswered()` waits until it has. The three cases check after it.
+
+**Tests.** Red on the tree before: gate 47 listed `ar.spec.ts:479`, `:1111` and `:1200` (D-3589). Green on lane 1, chromium-desktop and chromium-phone. Deliberate break, `askedAboutAr()` left out of the rejected answer's case: `arAnswered()` times out ("the builder has read the device's answer on AR"), so the wait stands on the signal and not on time. It covers a device that says no; a yes is the other cases' button.
 
 **Status:** Accepted.
 

@@ -16,6 +16,7 @@
  * What it can't hold, a real floor and the size in the room, is the device passes' (D-916).
  */
 import type { Page } from '@playwright/test';
+import { expect } from './test';
 
 /** How the stub answers: whether the device says yes, and what a request for a session gets. */
 export interface Answers {
@@ -303,3 +304,44 @@ export const session = (
 		},
 		[ what, state ] as const
 	);
+
+/**
+ * Note, before the page's scripts run, each time the page asks an anchor whether it supports AR Quick Look: the
+ * builder asks it once the device's WebXR answer is in and was not yes (ar-offered.ts), with the stub or without it.
+ * A test of a device that says no waits on it, not on a span of time (the 1.11.0 release audit's T-4, D-3590).
+ *
+ * @param page The page.
+ */
+export async function askedAboutAr( page: Page ): Promise< void > {
+	await page.addInitScript( () => {
+		const supports = DOMTokenList.prototype.supports;
+		const seen = window as Window & { cbuildArAnswered?: number };
+		seen.cbuildArAnswered = 0;
+		DOMTokenList.prototype.supports = function ( token: string ) {
+			if ( 'ar' === token ) {
+				seen.cbuildArAnswered = ( seen.cbuildArAnswered ?? 0 ) + 1;
+			}
+			return supports.call( this, token );
+		};
+	} );
+}
+
+/**
+ * Waits until the builder has read the device's answers on AR, both WebXR's and Quick Look's (`askedAboutAr()`), and
+ * what it does with a no has run.
+ *
+ * @param page The page.
+ */
+export async function arAnswered( page: Page ): Promise< void > {
+	await expect
+		.poll(
+			() =>
+				page.evaluate(
+					() =>
+						( window as Window & { cbuildArAnswered?: number } )
+							.cbuildArAnswered ?? 0
+				),
+			{ message: "the builder has read the device's answer on AR" }
+		)
+		.toBeGreaterThan( 0 );
+}
