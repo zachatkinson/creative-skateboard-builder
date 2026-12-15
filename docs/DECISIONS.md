@@ -792,6 +792,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3544 · Each sentence the shopper's pages, the cart and the order say has one home · 2026-12-14](#d-3544--each-sentence-the-shoppers-pages-the-cart-and-the-order-say-has-one-home--2026-12-14)
 - [D-3545 · The graphic editor says the server's sentences as the server put them together · 2026-12-14](#d-3545--the-graphic-editor-says-the-servers-sentences-as-the-server-put-them-together--2026-12-14)
 - [D-3552 · The editor says what Smaller does for a graphic too low to print · 2026-12-14](#d-3552--the-editor-says-what-smaller-does-for-a-graphic-too-low-to-print--2026-12-14)
+- [D-3553 · A graphic the routes can't find says to upload it again · 2026-12-14](#d-3553--a-graphic-the-routes-cant-find-says-to-upload-it-again--2026-12-14)
 
 ### Performance
 
@@ -29293,5 +29294,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** "It is too low in resolution to print: %s DPI at print size. Smaller makes it sharper.", as the soft band's sentence beside it says what Smaller does. fr_CA follows: "Plus petit la rend plus nette." The sentence with Fit to deck is unchanged.
 
 **Tests.** `ArtWordsTest::test_the_advice_names_fit_to_deck_only_where_it_would_make_the_graphic_sharper` holds the new sentence. Red on the code before the fix: "expected '… Smaller makes it sharper.' received '… Make it smaller with Smaller.'" (ArtWordsTest.php:40). The test's expected words change as the words do; nothing else in it moves.
+
+**Status:** Accepted.
+
+### D-3553 · A graphic the routes can't find says to upload it again · 2026-12-14
+
+**Context.** The 1.11.0 release audit's U-4: the graphics' routes answer a graphic that is not there, or not the asker's, with "This graphic isn't here." (`Rest\GraphicAnswers::missing()`), which the editor shows as sent (assets/src/builder/graphic/client.ts). It named no next step (UX-RESEARCH W-series: an error says what to do).
+
+**Decision.** "This graphic can't be found. Upload it again." It says the same to a shopper whose graphic was cleared and to one asking for another's, so it tells neither whose it was. fr_CA follows.
+
+**Tests.** `PlacementRouteTest::test_another_shoppers_graphic_is_not_there` holds the message. Red on the code before the fix: "expected 'This graphic can't be found. Upload it again.' received 'This graphic isn't here.'" (PlacementRouteTest.php:44). The break, the old words put back, fails the same. The editor's showing of it is the script's, unchanged.
 
 **Status:** Accepted.
