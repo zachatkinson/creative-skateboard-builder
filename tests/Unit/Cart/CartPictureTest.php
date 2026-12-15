@@ -39,14 +39,7 @@ final class CartPictureTest extends TestCase {
 
 	private const int KIT = 77;
 
-	private const array STREET = array(
-		SlotKey::DECK     => 101,
-		SlotKey::TRUCKS   => 139,
-		SlotKey::WHEELS   => 301,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
+	private const array STREET = Shop::STREET;
 
 	private ComposedPictures $pictures;
 

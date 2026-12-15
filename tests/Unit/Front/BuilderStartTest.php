@@ -31,6 +31,26 @@ final class BuilderStartTest extends BuilderTestCase {
 	// Spec, Presets: "Up to six tiles at the start ... Each shows its picture, its total and a line on who it's for".
 	// Spec, Search: presets are buttons in GET forms. #104 (R1) replaces "A preset holding a sold-out part says so on
 	// its tile": Park, whose wheels are sold out, is left out, and the Catalogue check tells the owner.
+	/**
+	 * The kit with one ready build, Street, whose trucks, 139, the shop no longer has.
+	 */
+	private function streetWithoutItsTrucks(): void {
+		$parts                    = Shop::parts();
+		$parts[ SlotKey::TRUCKS ] = array_values( array_filter( $parts[ SlotKey::TRUCKS ], static fn( Part $part ): bool => 139 !== $part->id ) );
+		$this->kits->add(
+			self::KIT,
+			Shop::kit(
+				presets: array(
+					array(
+						'name'  => 'Street',
+						'picks' => self::STREET,
+					),
+				)
+			),
+			$parts
+		);
+	}
+
 	public function test_a_blank_build_starts_with_a_tile_for_each_preset_that_starts_its_build_at_the_review(): void {
 		$this->presets();
 		$presets = $this->show( new BuildLink() )['view']['presets'];
@@ -88,20 +108,7 @@ final class BuilderStartTest extends BuilderTestCase {
 	 * `cbuild[preset]`.
 	 */
 	public function test_a_ready_build_with_a_part_gone_or_sold_out_is_left_out_and_the_rest_keep_their_place(): void {
-		$parts                    = Shop::parts();
-		$parts[ SlotKey::TRUCKS ] = array_values( array_filter( $parts[ SlotKey::TRUCKS ], static fn( Part $part ): bool => 139 !== $part->id ) );
-		$this->kits->add(
-			self::KIT,
-			Shop::kit(
-				presets: array(
-					array(
-						'name'  => 'Street',
-						'picks' => self::STREET,
-					),
-				)
-			),
-			$parts
-		);
+		$this->streetWithoutItsTrucks();
 		$shown = $this->show( new BuildLink() );
 		self::assertSame( array( 'Street' ), array_column( $shown['answer']['presets'], 'name' ), 'a part gone: still listed, at its place (the auditor\'s 1.1.0 should-fix 2)' );
 		self::assertSame( array( false ), array_column( $shown['answer']['presets'], 'shown' ) );
@@ -173,20 +180,7 @@ final class BuilderStartTest extends BuilderTestCase {
 	 * slot. It says it once, in the tile's own words.
 	 */
 	public function test_a_ready_build_with_a_part_no_longer_offered_opens_on_one_line_for_its_slot_in_the_tiles_words(): void {
-		$parts                    = Shop::parts();
-		$parts[ SlotKey::TRUCKS ] = array_values( array_filter( $parts[ SlotKey::TRUCKS ], static fn( Part $part ): bool => 139 !== $part->id ) );
-		$this->kits->add(
-			self::KIT,
-			Shop::kit(
-				presets: array(
-					array(
-						'name'  => 'Street',
-						'picks' => self::STREET,
-					),
-				)
-			),
-			$parts
-		);
+		$this->streetWithoutItsTrucks();
 		$sent = array_map( 'strval', self::STREET ) + array(
 			'preset' => '0',
 			'step'   => 'review',

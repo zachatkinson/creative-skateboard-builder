@@ -83,11 +83,7 @@ final class BuilderShelfTest extends TestCase {
 	 */
 	private function stock( array $parts ): void {
 		$this->kits->add( self::KIT, Shop::kit(), $parts );
-		foreach ( $parts as $list ) {
-			foreach ( $list as $part ) {
-				$this->looks->facts[ $part->id ] = new LookFact( $part->id, $part->id, 0, 'Part ' . $part->id, array(), array(), false, 0, 0 );
-			}
-		}
+		$this->looks->plainEach( $parts );
 	}
 
 	/**
@@ -135,6 +131,45 @@ final class BuilderShelfTest extends TestCase {
 	 */
 	private static function tail( array $step ): array {
 		return array_column( $step['tail'], 'value', 'name' );
+	}
+
+	/**
+	 * Decks 101 (8.0) and 103 (8.5) as one look, Hard Hat (#81), or one with the name given.
+	 *
+	 * @param string $name The look's name.
+	 */
+	private function hardHat( string $name = 'Hard Hat' ): void {
+		foreach ( array( 101, 103 ) as $part ) {
+			$this->looks->facts[ $part ] = new LookFact( 900, 5, 0, $name, array(), array(), false, 0, 0 );
+		}
+	}
+
+	/**
+	 * The deck step shown with this deck picked and 8.5 in asked for.
+	 *
+	 * @param string $deck The deck picked.
+	 * @return array<string, mixed>
+	 */
+	private function widened( string $deck ): array {
+		return $this->shown(
+			BuildLink::read(
+				array(
+					'deck'   => $deck,
+					'step'   => 'deck',
+					'_width' => '8.5in',
+				)
+			)
+		);
+	}
+
+	/**
+	 * The graphic editor's placing, over the graphics given, with the kit offering a graphic.
+	 *
+	 * @param InMemoryGraphics $graphics The graphics.
+	 */
+	private function placing( InMemoryGraphics $graphics ): ArtPlacing {
+		$graphics->offering = array( self::KIT );
+		return new ArtPlacing( Answers::buildState( $this->kits ), new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
 	}
 
 	public function test_the_deck_step_asks_the_width_first_with_how_many_decks_are_in_stock_in_each(): void {
@@ -300,10 +335,8 @@ final class BuilderShelfTest extends TestCase {
 	// PHP threw away for its size is still said, and the script has a fixed sentence for an answer it can't read. Off
 	// the deck step neither is given, and the shop's limits are not read.
 	public function test_the_editor_gives_its_marked_address_and_its_fallback_words_on_the_deck_step_alone(): void {
-		$graphics           = new InMemoryGraphics();
-		$graphics->offering = array( self::KIT );
-		$state              = Answers::buildState( $this->kits );
-		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
+		$graphics = new InMemoryGraphics();
+		$placing  = $this->placing( $graphics );
 		$read               = 0;
 		$view               = new GraphicView(
 			static fn(): ArtPlacing => $placing,
@@ -390,10 +423,8 @@ final class BuilderShelfTest extends TestCase {
 	// every deck, so the editor offers none: it says so before the upload, and that the deck, a blank, comes with no graphic.
 	// Where one type is still saved, the upload is offered as before; off the deck step the editors are not asked.
 	public function test_where_no_type_the_shop_takes_is_saved_the_editor_offers_no_upload_and_says_why(): void {
-		$graphics           = new InMemoryGraphics();
-		$graphics->offering = array( self::KIT );
-		$state              = Answers::buildState( $this->kits );
-		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
+		$graphics = new InMemoryGraphics();
+		$placing  = $this->placing( $graphics );
 		$view               = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics, null, static fn(): UnsavedTypes => new UnsavedTypes( $graphics, $graphics ) );
 		$deck               = BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) );
 		self::assertContains( GraphicWords::takes(), array_column( $this->shown( $deck, null, null, $view )['view']['step']['options'], 'graphic' ), 'a card claims it where the upload is offered' );
@@ -784,18 +815,8 @@ final class BuilderShelfTest extends TestCase {
 
 	public function test_a_new_width_moves_the_picked_deck_to_its_look_in_that_width_and_says_so(): void {
 		// Decks 101 (8.0) and 103 (8.5) are one look, Hard Hat (#81).
-		foreach ( array( 101, 103 ) as $part ) {
-			$this->looks->facts[ $part ] = new LookFact( 900, 5, 0, 'Hard Hat', array(), array(), false, 0, 0 );
-		}
-		$shown = $this->shown(
-			BuildLink::read(
-				array(
-					'deck'   => '101',
-					'step'   => 'deck',
-					'_width' => '8.5in',
-				)
-			)
-		);
+		$this->hardHat();
+		$shown = $this->widened( '101' );
 		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=103', Cast::str( $shown['view']['url'] ), 'the build holds Hard Hat at 8.5″' );
 		self::assertStringStartsWith( 'Hard Hat is now 8.5″.', Cast::str( $shown['view']['status'] ) );
 		$ticked = array_values( array_filter( $shown['view']['step']['options'], static fn( array $card ): bool => (bool) $card['checked'] ) );
@@ -805,32 +826,14 @@ final class BuilderShelfTest extends TestCase {
 
 	// The interim audit of milestone 11: a look with no name said " is now 8.5″." It moves all the same, and says nothing.
 	public function test_a_new_width_moves_a_deck_with_no_name_and_says_nothing_of_it(): void {
-		foreach ( array( 101, 103 ) as $part ) {
-			$this->looks->facts[ $part ] = new LookFact( 900, 5, 0, '', array(), array(), false, 0, 0 );
-		}
-		$shown = $this->shown(
-			BuildLink::read(
-				array(
-					'deck'   => '101',
-					'step'   => 'deck',
-					'_width' => '8.5in',
-				)
-			)
-		);
+		$this->hardHat( '' );
+		$shown = $this->widened( '101' );
 		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=103', Cast::str( $shown['view']['url'] ), 'the build holds the deck at 8.5″' );
 		self::assertStringNotContainsString( 'is now', Cast::str( $shown['view']['status'] ) );
 	}
 
 	public function test_a_new_width_the_picked_decks_look_is_not_made_in_keeps_the_pick_and_its_card_says_which_width_it_is(): void {
-		$shown = $this->shown(
-			BuildLink::read(
-				array(
-					'deck'   => '102',
-					'step'   => 'deck',
-					'_width' => '8.5in',
-				)
-			)
-		);
+		$shown = $this->widened( '102' );
 		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=102', Cast::str( $shown['view']['url'] ), 'the 8.25″ deck is kept' );
 		$ticked = array_values( array_filter( $shown['view']['step']['options'], static fn( array $card ): bool => (bool) $card['checked'] ) );
 		self::assertCount( 1, $ticked );
@@ -845,26 +848,14 @@ final class BuilderShelfTest extends TestCase {
 		$parts                     = Shop::parts();
 		$parts[ SlotKey::DECK ][2] = Shop::priced( $parts[ SlotKey::DECK ][2], 7000, false );
 		$this->stock( $parts );
-		foreach ( array( 101, 103 ) as $part ) {
-			$this->looks->facts[ $part ] = new LookFact( 900, 5, 0, 'Hard Hat', array(), array(), false, 0, 0 );
-		}
-		$shown = $this->shown(
-			BuildLink::read(
-				array(
-					'deck'   => '101',
-					'step'   => 'deck',
-					'_width' => '8.5in',
-				)
-			)
-		);
+		$this->hardHat();
+		$shown = $this->widened( '101' );
 		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=103', Cast::str( $shown['view']['url'] ), 'the sold-out card is the look in 8.5″' );
 		self::assertStringStartsWith( 'Hard Hat is now 8.5″.', Cast::str( $shown['view']['status'] ) );
 	}
 
 	public function test_a_new_width_keeps_the_picks_before_the_change_the_link_was_explaining(): void {
-		foreach ( array( 101, 103 ) as $part ) {
-			$this->looks->facts[ $part ] = new LookFact( 900, 5, 0, 'Hard Hat', array(), array(), false, 0, 0 );
-		}
+		$this->hardHat();
 		$shown = $this->shown(
 			BuildLink::read(
 				array(
@@ -886,9 +877,7 @@ final class BuilderShelfTest extends TestCase {
 	}
 
 	public function test_a_picked_deck_with_no_width_asked_reads_the_shelf_once_and_moves_nowhere(): void {
-		foreach ( array( 101, 103 ) as $part ) {
-			$this->looks->facts[ $part ] = new LookFact( 900, 5, 0, 'Hard Hat', array(), array(), false, 0, 0 );
-		}
+		$this->hardHat();
 		$shown = $this->shown(
 			BuildLink::read(
 				array(
@@ -919,9 +908,7 @@ final class BuilderShelfTest extends TestCase {
 	}
 
 	public function test_a_builder_given_the_shelf_is_a_copy_and_the_one_without_moves_no_deck(): void {
-		foreach ( array( 101, 103 ) as $part ) {
-			$this->looks->facts[ $part ] = new LookFact( 900, 5, 0, 'Hard Hat', array(), array(), false, 0, 0 );
-		}
+		$this->hardHat();
 		$settings = new InMemoryShopSettings();
 		$cards    = new InMemoryPartCards();
 		$shelf    = Answers::shelf( $this->looks, $cards, $settings );
@@ -965,9 +952,7 @@ final class BuilderShelfTest extends TestCase {
 	// TEST-1 (D-2140): a kit gone between the build's first reading and its reading with the deck moved to the width
 	// asked (#81) shows nothing, as a kit the shop does not have.
 	public function test_a_kit_gone_while_the_deck_moves_to_the_width_asked_shows_nothing(): void {
-		foreach ( array( 101, 103 ) as $part ) {
-			$this->looks->facts[ $part ] = new LookFact( 900, 5, 0, 'Hard Hat', array(), array(), false, 0, 0 );
-		}
+		$this->hardHat();
 		$link  = BuildLink::read(
 			array(
 				'deck'   => '101',

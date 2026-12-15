@@ -58,16 +58,9 @@ final class StateAnswerTest extends TestCase {
 
 	private const int KIT = 77;
 
-	private const array STREET = array(
-		SlotKey::DECK     => 101,
-		SlotKey::TRUCKS   => 139,
-		SlotKey::WHEELS   => 301,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
+	private const array STREET = Shop::STREET;
 
-	private const array PARK = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 302 ) + self::STREET;
+	private const array PARK = Shop::COMPLETE;
 
 	/**
 	 * Picks as the answer lists them.
@@ -129,6 +122,18 @@ final class StateAnswerTest extends TestCase {
 	}
 
 	/**
+	 * The wheels' shelf, the 8.5 deck and 149 trucks picked, with these looks, and its cards by key.
+	 *
+	 * @param array<int, LookFact> $looks Looks by part, beside the usual.
+	 * @return array{array<string, mixed>, array<mixed>}
+	 */
+	private function wheelLooks( array $looks ): array {
+		$shelf = $this->shelf( array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149 ), SlotKey::WHEELS, null, $looks );
+		self::assertNotNull( $shelf );
+		return array( $shelf, array_column( $shelf['looks'], null, 'key' ) );
+	}
+
+	/**
 	 * The answer's shelf for a build of the usual kit, with each part a look of its own product unless set.
 	 *
 	 * @param array<mixed>         $picks The picks.
@@ -141,7 +146,7 @@ final class StateAnswerTest extends TestCase {
 		$facts = new InMemoryPartLooks();
 		foreach ( Shop::parts() as $parts ) {
 			foreach ( $parts as $part ) {
-				$facts->facts[ $part->id ] = $looks[ $part->id ] ?? new LookFact( $part->id, $part->id, 0, 'Part ' . $part->id, array(), array(), false, 0, 0 );
+				$facts->facts[ $part->id ] = $looks[ $part->id ] ?? InMemoryPartLooks::plain( $part );
 			}
 		}
 		// A part of the test's own, beside the usual.
@@ -1323,7 +1328,7 @@ final class StateAnswerTest extends TestCase {
 		self::assertNotNull( $state );
 		$facts = new InMemoryPartLooks();
 		foreach ( $parts[ SlotKey::DECK ] as $part ) {
-			$facts->facts[ $part->id ] = new LookFact( $part->id, $part->id, 0, 'Part ' . $part->id, array(), array(), false, 0, 0 );
+			$facts->facts[ $part->id ] = InMemoryPartLooks::plain( $part );
 		}
 		$answer = ( Answers::state( $this->kits, $this->cards ) )
 			->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) )
@@ -1539,9 +1544,7 @@ final class StateAnswerTest extends TestCase {
 			301 => new LookFact( 30, 5, 0, 'Retna', array( 'pa_colour' => array( 'mint' ) ), array( 'pa_colour' => array( 'mint' => 'Mint' ) ), false, 0, 0 ),
 			302 => new LookFact( 30, 5, 0, 'Retna', array( 'pa_colour' => array( 'black' ) ), array( 'pa_colour' => array( 'black' => 'Black' ) ), false, 0, 0 ),
 		);
-		$shelf = $this->shelf( array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149 ), SlotKey::WHEELS, null, $looks );
-		self::assertNotNull( $shelf );
-		$cards = array_column( $shelf['looks'], null, 'key' );
+		list( $shelf, $cards ) = $this->wheelLooks( $looks );
 		self::assertArrayHasKey( '30:5:0', $cards, 'two wheels on one photo, one card' );
 		$card = $cards['30:5:0'];
 		self::assertSame( 30, $card['product'] );
@@ -1593,9 +1596,7 @@ final class StateAnswerTest extends TestCase {
 			302 => new LookFact( 30, 6, 0, 'Conical', array( 'pa_colour' => array( 'black' ) ), $colour( 'black', 'Black' ), false, 0, 0 ),
 			303 => new LookFact( 40, 7, 0, 'Classic', array( 'pa_colour' => array( 'red' ) ), $colour( 'red', 'Red' ), false, 0, 0 ),
 		);
-		$shelf = $this->shelf( array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149 ), SlotKey::WHEELS, null, $looks );
-		self::assertNotNull( $shelf );
-		$cards = array_column( $shelf['looks'], null, 'key' );
+		list( $shelf, $cards ) = $this->wheelLooks( $looks );
 		ksort( $cards );
 		self::assertSame(
 			array(

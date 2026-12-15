@@ -159,10 +159,7 @@ final class CompareViewTableTest extends TestCase {
 		$two   = $this->save( array( SlotKey::WHEELS => 301, SlotKey::RISERS => 401, SlotKey::HARDWARE => 602 ), true );
 		$three = $this->save( array(), false, 'Same' );
 
-		$parts                    = Shop::parts();
-		$parts[ SlotKey::WHEELS ] = array_map( static fn( Part $part ): Part => 302 === $part->id ? Shop::priced( $part, $part->price, false, 0 ) : $part, $parts[ SlotKey::WHEELS ] );
-		$parts[ SlotKey::TRUCKS ] = array_map( static fn( Part $part ): Part => 149 === $part->id ? Shop::priced( $part, 5900 ) : $part, $parts[ SlotKey::TRUCKS ] );
-		$this->kits->add( self::KIT, Shop::kit(), $parts );
+		$this->kits->add( self::KIT, Shop::kit(), Shop::changedSinceSaved() );
 
 		$sold   = 'Part 301 | $30.00 | Wheels: Part 302 is sold out. / Closest fit: Part 301';
 		$priced = 'Part 149 | $59.00 | Part 149: $54.00 when you saved, $59.00 now';

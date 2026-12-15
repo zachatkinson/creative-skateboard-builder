@@ -37,14 +37,7 @@ final class BuildDrawingsTest extends TestCase {
 
 	private const int KIT = 77;
 
-	private const array STREET = array(
-		SlotKey::DECK     => 101,
-		SlotKey::TRUCKS   => 139,
-		SlotKey::WHEELS   => 301,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
+	private const array STREET = Shop::STREET;
 
 	public function test_a_valid_build_has_a_drawing_for_each_use_and_each_layer_as_the_filter_answers(): void {
 		$kits = new InMemoryKits();

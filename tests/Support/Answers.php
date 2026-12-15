@@ -32,6 +32,7 @@ use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -39,6 +40,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeRanking;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeTextFolding;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 
@@ -109,6 +111,17 @@ final class Answers {
 	 */
 	public static function buildCart( Kits $kits, Cart $cart, ShopSettings $settings = new InMemoryShopSettings(), Uuids $uuids = new CountingUuids(), Money $money = new FakeMoney() ): BuildCart {
 		return new BuildCart( $kits, $cart, $settings, $uuids, $money, new ShopFit() );
+	}
+
+	/**
+	 * The shop's usual kit, with the usual parts, under the ID given.
+	 *
+	 * @param int $kit The kit's ID.
+	 */
+	public static function shopKits( int $kit ): InMemoryKits {
+		$kits = new InMemoryKits();
+		$kits->add( $kit, Shop::kit(), Shop::parts() );
+		return $kits;
 	}
 
 	/**

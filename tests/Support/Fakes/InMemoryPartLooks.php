@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 
@@ -37,6 +38,28 @@ final class InMemoryPartLooks implements PartLooks {
 	 * @var array<string, string>
 	 */
 	public array $names = array();
+
+	/**
+	 * A part's plain look: a look of its own, named "Part <ID>", no colours, no photo.
+	 *
+	 * @param Part $part The part.
+	 */
+	public static function plain( Part $part ): LookFact {
+		return new LookFact( $part->id, $part->id, 0, 'Part ' . $part->id, array(), array(), false, 0, 0 );
+	}
+
+	/**
+	 * Each part its plain look.
+	 *
+	 * @param array<string, list<Part>> $parts The parts by slot.
+	 */
+	public function plainEach( array $parts ): void {
+		foreach ( $parts as $list ) {
+			foreach ( $list as $part ) {
+				$this->facts[ $part->id ] = self::plain( $part );
+			}
+		}
+	}
 
 	/**
 	 * The facts of these parts, by ID, in the order asked.

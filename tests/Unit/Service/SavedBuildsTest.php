@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
@@ -99,10 +98,7 @@ final class SavedBuildsTest extends TestCase {
 		$then = $this->builds->find( self::ANA, $saved['uuid'] )?->prices;
 		self::assertNotNull( $then );
 
-		$parts                    = Shop::parts();
-		$parts[ SlotKey::WHEELS ] = array_map( static fn( Part $part ): Part => 302 === $part->id ? Shop::priced( $part, $part->price, false, 0 ) : $part, $parts[ SlotKey::WHEELS ] );
-		$parts[ SlotKey::TRUCKS ] = array_map( static fn( Part $part ): Part => 149 === $part->id ? Shop::priced( $part, 5900 ) : $part, $parts[ SlotKey::TRUCKS ] );
-		$this->kits->add( self::KIT, Shop::kit(), $parts );
+		$this->kits->add( self::KIT, Shop::kit(), Shop::changedSinceSaved() );
 
 		$reopened = $this->builds->reopened( self::ANA, $saved['uuid'] );
 		self::assertNotNull( $reopened );
@@ -128,9 +124,7 @@ final class SavedBuildsTest extends TestCase {
 		$saved = $plain->save( self::ANA, self::KIT, Shop::COMPLETE, false, '' );
 		self::assertNull( $plain->find( self::ANA, $saved['uuid'] )?->prices );
 
-		$parts                    = Shop::parts();
-		$parts[ SlotKey::WHEELS ] = array_map( static fn( Part $part ): Part => 302 === $part->id ? Shop::priced( $part, $part->price, false, 0 ) : $part, $parts[ SlotKey::WHEELS ] );
-		$this->kits->add( self::KIT, Shop::kit(), $parts );
+		$this->kits->add( self::KIT, Shop::kit(), Shop::changedSinceSaved( false ) );
 		$reopened = $this->builds->reopened( self::ANA, $saved['uuid'] );
 		self::assertNotNull( $reopened );
 		self::assertSame( array( SlotKey::WHEELS ), array_map( static fn( $change ): string => $change->slot, $reopened->check->changes ) );

@@ -42,16 +42,9 @@ final class StateAnswerDetailTest extends TestCase {
 
 	private const int KIT = 77;
 
-	private const array STREET = array(
-		SlotKey::DECK     => 101,
-		SlotKey::TRUCKS   => 139,
-		SlotKey::WHEELS   => 301,
-		SlotKey::BEARINGS => 501,
-		SlotKey::HARDWARE => 601,
-		SlotKey::GRIP     => 701,
-	);
+	private const array STREET = Shop::STREET;
 
-	private const array PARK = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 302 ) + self::STREET;
+	private const array PARK = Shop::COMPLETE;
 
 	private InMemoryKits $kits;
 
@@ -98,7 +91,7 @@ final class StateAnswerDetailTest extends TestCase {
 		);
 		foreach ( $parts as $list ) {
 			foreach ( $list as $part ) {
-				$this->looks->facts[ $part->id ] ??= new LookFact( $part->id, $part->id, 0, 'Part ' . $part->id, array(), array(), false, 0, 0 );
+				$this->looks->facts[ $part->id ] ??= InMemoryPartLooks::plain( $part );
 			}
 		}
 	}

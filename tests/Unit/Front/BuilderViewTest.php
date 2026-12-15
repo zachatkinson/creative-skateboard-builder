@@ -112,6 +112,70 @@ final class BuilderViewTest extends TestCase {
 
 	// Spec: The layout, Footer. The footer's Back is the step's own, none on the first step, and the last step at the
 	// review; the change panel has none.
+	/**
+	 * The change panel's answer: the wheels, Retna, to change, nothing kept and nothing proposed.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function retnaChanged(): array {
+		return array(
+			'kept'     => array(),
+			'changes'  => array(
+				array(
+					'slot'     => 'wheels',
+					'label'    => 'Wheels',
+					'name'     => 'Retna',
+					'messages' => array(),
+					'closest'  => array(),
+				),
+			),
+			'proposed' => array(),
+		);
+	}
+
+	/**
+	 * What ChangedWords says of the wheels, by this name, changed for each reason: gone, sold out, blocked.
+	 *
+	 * @param string $name The wheels' name, empty for none.
+	 * @return list<mixed>
+	 */
+	private static function wheelsChanged( string $name ): array {
+		$change = static fn( string $reason ): array => array(
+			'slot'    => 'wheels',
+			'label'   => 'Wheels',
+			'was'     => 1,
+			'name'    => $name,
+			'reason'  => $reason,
+			'closest' => null,
+		);
+		$words  = ChangedWords::of(
+			array(
+				'changes' => array( $change( 'gone' ), $change( 'sold_out' ), $change( 'blocked' ) ),
+				'prices'  => array(),
+				'then'    => null,
+				'now'     => '$100.00',
+			)
+		);
+		return array_column( $words['changes'], 'text' );
+	}
+
+	/**
+	 * The guide's answer with nothing asked of it but one recommended build, deck 101 at $140.00.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function oneBuildGuide(): array {
+		return array(
+			'shoe'   => '',
+			'width'  => null,
+			'noDeck' => false,
+			'wheels' => null,
+			'budget' => null,
+			'over'   => false,
+			'builds' => array( self::recommendedBuild( Tier::Only, array( SlotKey::DECK => 101 ), '$140.00' ) ),
+		);
+	}
+
 	public function test_the_footers_back_goes_to_the_step_before_or_from_the_review_to_the_last(): void {
 		$review = $this->view( array(), State::REVIEW )['bar']['back'];
 		self::assertTrue( $review['shown'] );
@@ -236,19 +300,7 @@ final class BuilderViewTest extends TestCase {
 	// Spec: A change that breaks later picks. The panel asks for Use these or Undo, so the footer has no Back.
 	public function test_the_change_panel_has_its_items_no_prices_and_no_back_in_the_footer(): void {
 		$answer = array(
-			'changes' => array(
-				'kept'     => array(),
-				'changes'  => array(
-					array(
-						'slot'     => 'wheels',
-						'label'    => 'Wheels',
-						'name'     => 'Retna',
-						'messages' => array(),
-						'closest'  => array(),
-					),
-				),
-				'proposed' => array(),
-			),
+			'changes' => self::retnaChanged(),
 			'steps'   => self::steps( array( 'trucks' => array( 'required' => true ) ) ),
 		);
 		$view   = $this->view( $answer, SlotKey::TRUCKS );
@@ -761,49 +813,17 @@ final class BuilderViewTest extends TestCase {
 	 * put in the named sentence's slot, which a language with gender and agreement cannot word.
 	 */
 	public function test_a_changed_part_with_no_name_is_said_by_a_sentence_of_its_own(): void {
-		$change = static fn( string $reason ): array => array(
-			'slot'    => 'wheels',
-			'label'   => 'Wheels',
-			'was'     => 1,
-			'name'    => '',
-			'reason'  => $reason,
-			'closest' => null,
-		);
-		$words  = ChangedWords::of(
-			array(
-				'changes' => array( $change( 'gone' ), $change( 'sold_out' ), $change( 'blocked' ) ),
-				'prices'  => array(),
-				'then'    => null,
-				'now'     => '$100.00',
-			)
-		);
 		self::assertSame(
 			array( 'Wheels: the part chosen is no longer in the shop.', 'Wheels: the part chosen is sold out.', 'Wheels: the part chosen no longer fits.' ),
-			array_column( $words['changes'], 'text' )
+			self::wheelsChanged( '' )
 		);
 	}
 
 	// A named part says why it changed in a sentence for each reason, as one with no name does.
 	public function test_a_changed_part_with_a_name_says_why_for_each_reason(): void {
-		$change = static fn( string $reason ): array => array(
-			'slot'    => 'wheels',
-			'label'   => 'Wheels',
-			'was'     => 1,
-			'name'    => 'Bones',
-			'reason'  => $reason,
-			'closest' => null,
-		);
-		$words  = ChangedWords::of(
-			array(
-				'changes' => array( $change( 'gone' ), $change( 'sold_out' ), $change( 'blocked' ) ),
-				'prices'  => array(),
-				'then'    => null,
-				'now'     => '$100.00',
-			)
-		);
 		self::assertSame(
 			array( 'Wheels: Bones is no longer in the shop.', 'Wheels: Bones is sold out.', 'Wheels: Bones no longer fits.' ),
-			array_column( $words['changes'], 'text' )
+			self::wheelsChanged( 'Bones' )
 		);
 	}
 
@@ -1169,30 +1189,14 @@ final class BuilderViewTest extends TestCase {
 		// Builds with no budget asked: the count alone.
 		$any = $this->guide(
 			BuildLink::read( array( '_guide' => array( 'asked' => '1' ) ) ),
-			array(
-				'shoe'   => '',
-				'width'  => null,
-				'noDeck' => false,
-				'wheels' => null,
-				'budget' => null,
-				'over'   => false,
-				'builds' => array( self::recommendedBuild( Tier::Only, array( SlotKey::DECK => 101 ), '$140.00' ) ),
-			)
+			self::oneBuildGuide()
 		);
 		self::assertSame( array( array( 'text' => '1 build fits and is in stock.' ) ), $any['reasons'] );
 
 		// Builds with a budget left out: said first, then the count.
 		$left = $this->guide(
 			BuildLink::read( array( '_guide' => array( 'budget' => 'ten', 'asked' => '1' ) ) ),
-			array(
-				'shoe'   => '',
-				'width'  => null,
-				'noDeck' => false,
-				'wheels' => null,
-				'budget' => null,
-				'over'   => false,
-				'builds' => array( self::recommendedBuild( Tier::Only, array( SlotKey::DECK => 101 ), '$140.00' ) ),
-			)
+			self::oneBuildGuide()
 		);
 		self::assertSame( array( array( 'text' => 'Your budget was left out: type an amount, such as 150.' ), array( 'text' => '1 build fits and is in stock.' ) ), $left['reasons'] );
 	}
@@ -1253,19 +1257,7 @@ final class BuilderViewTest extends TestCase {
 	// #135, D-397: the change panel shows no swap's notice, though the address still holds the swap's Undo.
 	public function test_the_change_panel_shows_no_swaps_notice(): void {
 		$answer = array(
-			'changes' => array(
-				'kept'     => array(),
-				'changes'  => array(
-					array(
-						'slot'     => 'wheels',
-						'label'    => 'Wheels',
-						'name'     => 'Retna',
-						'messages' => array(),
-						'closest'  => array(),
-					),
-				),
-				'proposed' => array(),
-			),
+			'changes' => self::retnaChanged(),
 		);
 		$link   = new BuildLink( array( SlotKey::DECK => 101, SlotKey::WHEELS => 301 ), null, SlotKey::TRUCKS, undo: array( SlotKey::WHEELS => 302 ) );
 		self::assertTrue( $this->view( array(), SlotKey::TRUCKS, $link )['swapped']['shown'], 'a step says the swap' );

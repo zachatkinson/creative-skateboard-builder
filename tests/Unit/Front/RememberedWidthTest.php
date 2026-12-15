@@ -14,8 +14,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\RememberedWidth;
 use CreativeBranding\SkateboardBuilder\Port\LastSavedBuild;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -36,8 +34,7 @@ final class RememberedWidthTest extends TestCase {
 	private RememberedWidth $remembered;
 
 	protected function setUp(): void {
-		$kits = new InMemoryKits();
-		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
+		$kits = Answers::shopKits( self::KIT );
 		$this->store      = new InMemorySavedBuilds();
 		$saved            = Answers::savedBuilds( $this->store, $kits, null );
 		$this->remembered = new RememberedWidth( $saved, $kits );

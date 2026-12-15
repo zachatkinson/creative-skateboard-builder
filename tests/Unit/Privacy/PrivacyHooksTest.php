@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use LogicException;
 use PHPUnit\Framework\TestCase;
@@ -32,8 +31,7 @@ final class PrivacyHooksTest extends TestCase {
 	private PrivacyHooks $hooks;
 
 	protected function setUp(): void {
-		$kits = new InMemoryKits();
-		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
+		$kits = Answers::shopKits( self::KIT );
 		$this->store = new InMemorySavedBuilds();
 		$saved       = Answers::savedBuilds( $this->store, $kits, new FakeMoney() );
 		foreach ( array( 7, 8 ) as $user ) {
