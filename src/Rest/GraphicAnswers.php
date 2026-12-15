@@ -117,6 +117,7 @@ final class GraphicAnswers {
 	 * @since 1.9.0
 	 *
 	 * @param UploadRefusal $reason Why.
+	 * @return int<400, 499>|int<500, 599>
 	 */
 	public static function status( UploadRefusal $reason ): int {
 		return match ( $reason ) {
