@@ -1261,6 +1261,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3581 · The integration tests' base class holds its reset, and its helpers are traits by job · 2026-12-14](#d-3581--the-integration-tests-base-class-holds-its-reset-and-its-helpers-are-traits-by-job--2026-12-14)
 - [D-3582 · A test that needs ImageMagick fails where it is missing, and a skip for it is refused · 2026-12-14](#d-3582--a-test-that-needs-imagemagick-fails-where-it-is-missing-and-a-skip-for-it-is-refused--2026-12-14)
 - [D-3583 · A passing integration test writes nothing to the console · 2026-12-14](#d-3583--a-passing-integration-test-writes-nothing-to-the-console--2026-12-14)
+- [D-3584 · RunnerSpeedTest puts the shared runner's setting back as the run had it · 2026-12-14](#d-3584--runnerspeedtest-puts-the-shared-runners-setting-back-as-the-run-had-it--2026-12-14)
 
 ### Releases and the repository
 
@@ -29194,5 +29195,15 @@ Checked in the source wp-env installed: on 7.0 (`~/.wp-env`'s 7.0.2 tree; 7.0.8'
 **Decision.** The measure goes into both assertions' messages, where it is read when the tolerance fails. `IntegrationTestsTest` refuses a write to STDERR or STDOUT (`fwrite( STDERR`, `php://stderr`) in an integration test or benchmark, and names the assertion's message or `BenchmarkReport`, which the benchmarks report through.
 
 **Tests.** Red: `IntegrationTestsTest::test_no_integration_test_or_benchmark_writes_the_call_itself` with "a line written to the console" failed at IntegrationTestsTest.php:55 naming PictureFilesTest.php. `PictureFilesTest` ran green on lane 1. Not covered: `echo` or `print` in a test, which PHPUnit itself marks risky.
+
+**Status:** Accepted.
+
+### D-3584 · RunnerSpeedTest puts the shared runner's setting back as the run had it · 2026-12-14
+
+**Context.** The 1.11.0 release audit's T-7: `RunnerSpeedTest` set `CBUILD_BENCHMARK_SHARED=1` before each test and unset it after. CI sets it for the whole run (`ci.yml`, the benchmark steps), so a later test in the same process found it gone.
+
+**Decision.** The test reads the setting before each test and puts it back after as it found it: set to its value, or unset where the run had none.
+
+**Tests.** `RunnerSpeedTest::test_the_runs_own_setting_is_put_back_after_each_test` runs another case's `setUp()` and `tearDown()` with the setting set and with it unset. Red, the tear-down as it was: it failed at RunnerSpeedTest.php:53 (`'as the run set it'` expected, `false` found). It covers this class; no other test under `tests/` calls `putenv()`.
 
 **Status:** Accepted.
