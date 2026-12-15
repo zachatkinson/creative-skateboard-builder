@@ -9,8 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Email;
 use WC_Order;
@@ -164,20 +163,7 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 		$item = $order->get_item( $id );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
 		if ( $graphic ) {
-			$item->update_meta_data(
-				GraphicLineKeys::LINE,
-				array(
-					'token'  => self::TOKEN,
-					'kit'    => 1,
-					'deck'   => $deck->get_id(),
-					'at'     => '0,0,203200,0',
-					'dpi'    => 300,
-					'width'  => 215900,
-					'length' => 812800,
-				)
-			);
-			$item->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
-			$item->save();
+			DeckOrder::carries( $item, self::TOKEN, $deck->get_id() );
 		}
 		$saved = wc_get_order( $order->get_id() );
 		self::assertInstanceOf( WC_Order::class, $saved );

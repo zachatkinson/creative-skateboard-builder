@@ -13,22 +13,14 @@ use CreativeBranding\SkateboardBuilder\Adapter\WooGraphicOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
-use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
-use CreativeBranding\SkateboardBuilder\Port\Logger;
-use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
-use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
-use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Order;
 use WC_Order_Item_Product;
@@ -42,6 +34,8 @@ use WP_Query;
  * line lets its graphic go at the refusal. A held graphic is held in the indexed column the site's count reads.
  */
 final class GraphicReleaseTest extends IntegrationTestCase {
+
+	use GraphicRetention;
 
 	private const string TOKEN = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
 
@@ -279,20 +273,7 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		$order->save();
 		$item = $order->get_item( $id );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
-		$item->update_meta_data(
-			GraphicLineKeys::LINE,
-			array(
-				'token'  => self::TOKEN,
-				'kit'    => 1,
-				'deck'   => $deck->get_id(),
-				'at'     => '0,0,203200,0',
-				'dpi'    => 300,
-				'width'  => 215900,
-				'length' => 812800,
-			)
-		);
-		$item->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
-		$item->save();
+		DeckOrder::carries( $item, self::TOKEN, $deck->get_id() );
 		// Read again, as checkout's hook gets it: the saved line with its graphic.
 		$saved = wc_get_order( $order->get_id() );
 		self::assertInstanceOf( WC_Order::class, $saved );
@@ -323,16 +304,7 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 	 * The graphic's post.
 	 */
 	private function post(): int {
-		$found = new WP_Query(
-			array(
-				'post_type'   => GraphicKeys::POST_TYPE,
-				'post_status' => 'private',
-				'name'        => self::TOKEN,
-				'fields'      => 'ids',
-			)
-		);
-		self::assertCount( 1, $found->posts );
-		return (int) $found->posts[0];
+		return $this->postOfToken( self::TOKEN );
 	}
 
 	/**
@@ -341,15 +313,6 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 	 * @param int $at When.
 	 */
 	private function purge( int $at ): int {
-		return ( new GraphicPurge(
-			$this->service( GraphicStore::class ),
-			$this->service( GraphicOrders::class ),
-			$this->service( GraphicTerms::class ),
-			$this->service( GraphicRemoval::class ),
-			new FakeClock( $at ),
-			$this->service( Queue::class ),
-			$this->service( GraphicLeftovers::class ),
-			$this->service( Logger::class )
-		) )->run( 0 );
+		return $this->retention( $at )->run( 0 );
 	}
 }

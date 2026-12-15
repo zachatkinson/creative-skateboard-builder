@@ -10,36 +10,37 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\KitSwitchesMigration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Migration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationState;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationStatus;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\ReservedSlotKeysMigration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\SpecColumnsMigration;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
-use CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository;
-use DateTimeImmutable;
-use DateTimeZone;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\KitMeta;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
+use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Repository\MigrationRepository;
+use CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationState;
-use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationStatus;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\BatchMigration;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ThrowingMigration;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\WcLogSpy;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use DateTimeImmutable;
+use DateTimeZone;
 
 /**
  * The repository's lock and versions as rows (D-021), and the runner over the real store, clock, queue and log: a
@@ -775,26 +776,7 @@ final class MigrationTest extends IntegrationTestCase {
 
 	public function test_a_failure_is_logged_under_the_plugin_source_and_leaves_the_version_behind(): void {
 		delete_option( Options::DB_VERSION );
-		$entries = array();
-		$logger  = new class( $entries ) implements \WC_Logger_Interface {
-			/**
-			 * @param array<int, array<string, mixed>> $entries By reference.
-			 */
-			public function __construct( public array &$entries ) {}
-			public function add( $handle, $message, $level = \WC_Log_Levels::NOTICE ) {}
-			public function log( $level, $message, $context = array() ) {
-				$this->entries[] = array( 'level' => $level, 'message' => $message, 'context' => $context );
-			}
-			public function emergency( $message, $context = array() ) {}
-			public function alert( $message, $context = array() ) {}
-			public function critical( $message, $context = array() ) {}
-			public function error( $message, $context = array() ) {}
-			public function warning( $message, $context = array() ) {}
-			public function notice( $message, $context = array() ) {}
-			public function info( $message, $context = array() ) {}
-			public function debug( $message, $context = array() ) {}
-		};
-		add_filter( 'woocommerce_logging_class', static fn() => $logger );
+		$logger = WcLogSpy::given();
 
 		self::assertSame( RunResult::Failed, $this->runner( new ThrowingMigration() )->run() );
 

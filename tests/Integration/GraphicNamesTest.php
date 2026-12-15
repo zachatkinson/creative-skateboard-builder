@@ -18,35 +18,28 @@ use CreativeBranding\SkateboardBuilder\Health\NameKeyHealth;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
+use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
-use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
 use CreativeBranding\SkateboardBuilder\Port\GraphicRecordNames;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
-use CreativeBranding\SkateboardBuilder\Port\Logger;
-use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
-use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use WC_Product_Simple;
-use WC_Order_Item_Product;
-use WC_Order;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PrintsContract;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
+use WC_Order;
+use WC_Order_Item_Product;
+use WC_Product_Simple;
 
 /**
  * A4's audit, Routes F7 (D-2700, amending D-2102; Zach, 9 Dec): a graphic uploaded from 1.10.0 is stored under the
@@ -58,6 +51,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
 final class GraphicNamesTest extends IntegrationTestCase {
 
 	use GraphicKit;
+	use GraphicRetention;
 	use PrintsContract;
 	use ServesGraphics;
 	use StoredGraphics;
@@ -619,19 +613,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$id   = $order->add_product( $deck, 1 );
 		$item = $order->get_item( $id );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
-		$item->update_meta_data(
-			GraphicLineKeys::LINE,
-			array(
-				'token'  => $graphic->token,
-				'kit'    => 1,
-				'deck'   => $deck->get_id(),
-				'at'     => '0,0,203200,0',
-				'dpi'    => 300,
-				'width'  => 215900,
-				'length' => 812800,
-			)
-		);
-		$item->save();
+		DeckOrder::carries( $item, $graphic->token, $deck->get_id(), array(), false );
 		$order->save();
 		$saved = wc_get_order( $order->get_id() );
 		self::assertInstanceOf( WC_Order::class, $saved );
@@ -671,15 +653,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	 * Upload the plain PNG as Ana.
 	 */
 	private function upload(): Graphic {
-		wp_set_current_user( $this->ana );
-		$copy = (string) wp_tempnam( 'plain.png' );
-		copy( self::FIXTURE, $copy );
-		try {
-			return $this->service( GraphicUploads::class )->upload( $copy, (int) filesize( $copy ), self::graphicKit(), 'cb007109' );
-		} finally {
-			wp_delete_file( $copy );
-			wp_set_current_user( 0 );
-		}
+		return $this->uploadAs( $this->ana );
 	}
 
 	/**
@@ -743,31 +717,11 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * The post a graphic is recorded as.
-	 *
-	 * @param Graphic $graphic The graphic.
-	 */
-	private function postOf( Graphic $graphic ): int {
-		$posts = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private', 'name' => $graphic->token, 'fields' => 'ids' ) );
-		self::assertCount( 1, $posts );
-		return (int) $posts[0];
-	}
-
-	/**
 	 * Run the retention at a moment. How many were deleted.
 	 *
 	 * @param int $at The moment, as a timestamp.
 	 */
 	private function purge( int $at ): int {
-		return ( new GraphicPurge(
-			$this->service( GraphicStore::class ),
-			$this->service( GraphicOrders::class ),
-			$this->service( GraphicTerms::class ),
-			$this->service( GraphicRemoval::class ),
-			new FakeClock( $at ),
-			$this->service( Queue::class ),
-			$this->service( GraphicLeftovers::class ),
-			$this->service( Logger::class )
-		) )->withFolder( $this->service( GraphicFiles::class ) )->run( 0 );
+		return $this->retention( $at )->withFolder( $this->service( GraphicFiles::class ) )->run( 0 );
 	}
 }

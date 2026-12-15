@@ -10,18 +10,17 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use Automattic\WooCommerce\Utilities\OrderUtil;
+use CreativeBranding\SkateboardBuilder\Adapter\GraphicPosts;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
-use CreativeBranding\SkateboardBuilder\Adapter\GraphicPosts;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewBox;
-use CreativeBranding\SkateboardBuilder\Order\GraphicReviewView;
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewHooks;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewView;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
@@ -30,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RefundingGateway;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
@@ -919,21 +919,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		$order->save();
 		$item = $order->get_item( $this->item );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
-		$item->update_meta_data(
-			GraphicLineKeys::LINE,
-			array(
-				'token'  => self::TOKEN,
-				'kit'    => 1,
-				'deck'   => $deck->get_id(),
-				'at'     => '0,0,203200,0',
-				'dpi'    => 300,
-				'width'  => 215900,
-				'length' => 812800,
-				'holes'  => array( array( -20638, 177800 ), array( 20638, 177800 ), array( -20638, -177800 ), array( 20638, -177800 ) ),
-			)
-		);
-		$item->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
-		$item->save();
+		DeckOrder::carries( $item, self::TOKEN, $deck->get_id(), array( 'holes' => array( array( -20638, 177800 ), array( 20638, 177800 ), array( -20638, -177800 ), array( 20638, -177800 ) ) ) );
 		$this->order = $order;
 		if ( null === $this->service( GraphicStore::class )->find( self::TOKEN ) ) {
 			$this->service( GraphicStore::class )->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 1000, new DateTimeImmutable( '2026-12-06 12:00:00' ), $order->get_id() ) );

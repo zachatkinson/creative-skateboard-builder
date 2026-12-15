@@ -20,17 +20,12 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
-use CreativeBranding\SkateboardBuilder\Port\Logger;
-use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
-use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
-use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\WcLogSpy;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
 use ZipArchive;
@@ -43,6 +38,7 @@ use ZipArchive;
 final class GraphicKeepingTest extends IntegrationTestCase {
 
 	use GraphicKit;
+	use GraphicRetention;
 	use StoredGraphics;
 
 	private const FIXTURE = __DIR__ . '/../Fixtures/graphics/plain.png';
@@ -223,20 +219,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		$graphic = $this->kept( $order->get_id() );
 		$item    = $order->get_item( $id );
 		self::assertInstanceOf( \WC_Order_Item_Product::class, $item );
-		$item->update_meta_data(
-			\CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::LINE,
-			array(
-				'token'  => $graphic->token,
-				'kit'    => 1,
-				'deck'   => $deck->get_id(),
-				'at'     => '0,0,203200,0',
-				'dpi'    => 300,
-				'width'  => 215900,
-				'length' => 812800,
-			)
-		);
-		$item->update_meta_data( \CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys::REVIEW, \CreativeBranding\SkateboardBuilder\Domain\Graphic\Review::pending()->toArray() );
-		$item->save();
+		DeckOrder::carries( $item, $graphic->token, $deck->get_id() );
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		$answer    = call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+195@example.com', 1 );
 		self::assertTrue( $answer['done'] );
@@ -281,31 +264,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		$this->upload( $this->ana );
 		$request = wp_create_user_request( 'shopper+191@example.com', 'export_personal_data' );
 		self::assertIsInt( $request );
-		$logger = new class() implements \WC_Logger_Interface {
-			/**
-			 * The lines written.
-			 *
-			 * @var list<array{level: string, message: string, context: array<mixed>}>
-			 */
-			public array $entries = array();
-			public function add( $handle, $message, $level = \WC_Log_Levels::NOTICE ) {}
-			public function log( $level, $message, $context = array() ) {
-				$this->entries[] = array(
-					'level'   => $level,
-					'message' => $message,
-					'context' => $context,
-				);
-			}
-			public function emergency( $message, $context = array() ) {}
-			public function alert( $message, $context = array() ) {}
-			public function critical( $message, $context = array() ) {}
-			public function error( $message, $context = array() ) {}
-			public function warning( $message, $context = array() ) {}
-			public function notice( $message, $context = array() ) {}
-			public function info( $message, $context = array() ) {}
-			public function debug( $message, $context = array() ) {}
-		};
-		add_filter( 'woocommerce_logging_class', static fn() => $logger );
+		$logger = WcLogSpy::given();
 		$archive = (string) wp_tempnam( 'not-a-zip.zip' );
 		file_put_contents( $archive, 'not a zip' );
 
@@ -623,31 +582,12 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * The post a graphic is recorded as.
-	 *
-	 * @param Graphic $graphic The graphic.
-	 */
-	private function postOf( Graphic $graphic ): int {
-		$posts = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private', 'name' => $graphic->token, 'fields' => 'ids' ) );
-		self::assertCount( 1, $posts );
-		return (int) $posts[0];
-	}
-
-	/**
 	 * Upload the plain PNG as a signed-in user.
 	 *
 	 * @param int $user The user.
 	 */
 	private function upload( int $user ): Graphic {
-		wp_set_current_user( $user );
-		$copy = (string) wp_tempnam( 'plain.png' );
-		copy( self::FIXTURE, $copy );
-		try {
-			return $this->service( GraphicUploads::class )->upload( $copy, (int) filesize( $copy ), self::graphicKit(), 'cb007109' );
-		} finally {
-			wp_delete_file( $copy );
-			wp_set_current_user( 0 );
-		}
+		return $this->uploadAs( $user );
 	}
 
 	/**
@@ -681,16 +621,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	 * @param int $at The moment, as a timestamp.
 	 */
 	private function purge( int $at ): int {
-		return ( new GraphicPurge(
-			$this->service( GraphicStore::class ),
-			$this->service( GraphicOrders::class ),
-			$this->service( GraphicTerms::class ),
-			$this->service( GraphicRemoval::class ),
-			new FakeClock( $at ),
-			$this->service( Queue::class ),
-			$this->service( GraphicLeftovers::class ),
-			$this->service( Logger::class )
-		) )->run( 0 );
+		return $this->retention( $at )->run( 0 );
 	}
 
 

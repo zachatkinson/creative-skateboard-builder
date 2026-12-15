@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\ChartNames;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\WcLogSpy;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
 /**
@@ -650,30 +651,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	public function test_a_chart_wordpress_refuses_to_save_keeps_the_rows_and_logs_one_line(): void {
 		$this->signedInAs( 'shop_manager' );
 		$id     = $this->independent();
-		$logger = new class() implements \WC_Logger_Interface {
-			/**
-			 * The lines written.
-			 *
-			 * @var list<array{level: string, message: string}>
-			 */
-			public array $entries = array();
-			public function add( $handle, $message, $level = \WC_Log_Levels::NOTICE ) {}
-			public function log( $level, $message, $context = array() ) {
-				$this->entries[] = array(
-					'level'   => $level,
-					'message' => $message,
-				);
-			}
-			public function emergency( $message, $context = array() ) {}
-			public function alert( $message, $context = array() ) {}
-			public function critical( $message, $context = array() ) {}
-			public function error( $message, $context = array() ) {}
-			public function warning( $message, $context = array() ) {}
-			public function notice( $message, $context = array() ) {}
-			public function info( $message, $context = array() ) {}
-			public function debug( $message, $context = array() ) {}
-		};
-		add_filter( 'woocommerce_logging_class', static fn() => $logger );
+		$logger = WcLogSpy::given();
 		add_filter( 'wp_insert_post_empty_content', '__return_true' );
 		try {
 			[ $screen, $next ] = $this->send(
