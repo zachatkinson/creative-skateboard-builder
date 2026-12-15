@@ -322,7 +322,8 @@ printf '<?php\nwc_get_logger()->log( $level, $message );\n' > "$logs_root/src/Ad
 printf '<?php\nfinal class BilledGraphics {\n\tpublic const int PAGE = 10;\n\tpublic const int PAGES = 100;\n\tpublic function files() { $this->logger->log( "warning", "Stopped." ); }\n}\n' > "$logs_root/src/Service/BilledGraphics.php"
 printf -- '- **Export.** Each graphic is listed.\n\n| Log | Source | Something. Written by `Service\\Quiet` and `BilledGraphics`. | No |\n' > "$logs_root/docs/PRIVACY.md"
 out="$(CBUILD_GATES_ROOT="$logs_root" CBUILD_GATES_ONLY=51 bash "$tools/gates.sh" 2>&1 || true)"
-if ! grep -q '^Gate 51: ' <<<"$out" || ! grep -qF 'src/Service/Talks.php: writes to the log, and no Log row of docs/PRIVACY.md names `Talks`' <<<"$out" || ! grep -qF 'does not say the archive stops at 1,000 orders' <<<"$out" || grep -qE 'Quiet|WooCommerceLogger' <<<"$out"; then
+unlisted='src/Service/Talks.php: writes to the log, and no Log row of docs/PRIVACY.md names `Talks`'
+if ! grep -q '^Gate 51: ' <<<"$out" || ! grep -qF -- "$unlisted" <<<"$out" || ! grep -qF 'does not say the archive stops at 1,000 orders' <<<"$out" || [ -n "$(grep -E 'Quiet|WooCommerceLogger' <<<"$out" || true)" ]; then
 	echo "Gates self-test: gate 51 did not refuse a class that logs with no Log row and an Export with no cap, alone:"; echo "$out"; status=1
 fi
 printf -- '- **Export.** The archive stops at 1,000 orders.\n\n| Log | Source | Something. Written by `Service\\Quiet`, `Talks` and `BilledGraphics`. | No |\n' > "$logs_root/docs/PRIVACY.md"
