@@ -5,6 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setElement } from './support/interactivity';
 import {
+	STEP_NAME,
 	START,
 	actions,
 	answer,
@@ -64,6 +65,7 @@ describe( 'the store', () => {
 				...START,
 				step: {
 					slot: 'deck',
+					stepName: STEP_NAME,
 					options: [
 						{
 							id: 11,
@@ -162,6 +164,7 @@ describe( 'the store', () => {
 				...state.view,
 				step: {
 					slot: 'deck',
+					stepName: STEP_NAME,
 					options: [
 						{
 							id: 12,
@@ -523,6 +526,7 @@ describe( 'the store', () => {
 				...state.view,
 				step: {
 					slot: 'deck',
+					stepName: STEP_NAME,
 					options: [
 						{ id: 12, value: '12', preload: bare },
 						{

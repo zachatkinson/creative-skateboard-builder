@@ -131,7 +131,7 @@ final readonly class BuildLink {
 	public static function read( mixed $sent ): self {
 		$sent = is_array( $sent ) ? $sent : array();
 		$on   = self::key( $sent[ LinkKeys::ON ] ?? null );
-		$step = self::key( $sent['step'] ?? $on );
+		$step = self::key( $sent[ StepField::KEY ] ?? $on );
 		// A step's filters and Show more are that step's: Next, sent from the same form, leaves them behind.
 		$own = null === $on || $on === $step;
 		$was = self::ids( $sent[ LinkKeys::WAS ] ?? null );

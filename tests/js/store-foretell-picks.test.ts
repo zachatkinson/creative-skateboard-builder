@@ -6,6 +6,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { setElement } from './support/interactivity';
 import {
+	STEP_NAME,
 	START,
 	NEXT,
 	actions,
@@ -29,6 +30,7 @@ describe( 'what a press foretells', () => {
 			bar: { next: { ready: false, missing: '' }, started: false },
 			step: {
 				slot: 'deck',
+				stepName: STEP_NAME,
 				hasLead: true,
 				compact: true,
 				options: [
@@ -88,6 +90,7 @@ describe( 'what a press foretells', () => {
 			...START,
 			step: {
 				slot: 'risers',
+				stepName: STEP_NAME,
 				hasLead: true,
 				options: [
 					{ value: '40', hasDelta: true, recommended: true },
@@ -125,7 +128,7 @@ describe( 'what a press foretells', () => {
 
 		state.view = {
 			...START,
-			step: { slot: 'deck', hasLead: true },
+			step: { slot: 'deck', stepName: STEP_NAME, hasLead: true },
 		};
 		actions.pick( { target: radio } as unknown as Event );
 		expect(
@@ -137,7 +140,7 @@ describe( 'what a press foretells', () => {
 	const READY = {
 		...NEXT,
 		url: window.location.origin + '/?picked',
-		step: { slot: 'deck' },
+		step: { slot: 'deck', stepName: STEP_NAME },
 		bar: {
 			next: {
 				ready: true,
@@ -157,6 +160,7 @@ describe( 'what a press foretells', () => {
 			...START,
 			step: {
 				slot: 'wheels',
+				stepName: STEP_NAME,
 				options: [
 					{ value: '11', hasSwaps: swaps },
 					{ value: '12', hasSwaps: false },

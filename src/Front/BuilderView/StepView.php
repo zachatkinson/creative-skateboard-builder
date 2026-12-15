@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\StepField;
 use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StepStop;
@@ -82,7 +83,7 @@ final class StepView {
 			// custom properties the lists hold once (D-2781).
 			'room'      => array( 'style' => StepRoom::of( $options, Cast::str( $answer['dearest'] ?? null ), Cast::int( $answer['step_parts'] ?? null ) ) ),
 		) + self::moves( $state, $link, $url, $steps, $about, isset( $counted[ $slot ] ) ) + array(
-			'stepName' => BuildLink::PARAM . '[step]',
+			'stepName' => StepField::name(),
 		);
 	}
 

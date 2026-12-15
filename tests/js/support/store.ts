@@ -52,9 +52,11 @@ export const defined = stores.get( NAME )!;
 export const { state, actions } = defined.definition as Defined;
 export const ENDPOINT =
 	window.location.origin + '/wp-json/cbuild/v1/kits/7/state';
+// The step's field name the server sends, as the step's view does (StepView, D-3661).
+export const STEP_NAME = 'cbuild[step]';
 export const START = {
 	url: window.location.origin + '/?page_id=25',
-	step: { slot: 'deck' },
+	step: { slot: 'deck', stepName: STEP_NAME },
 	title: 'Step 1 of 7: Deck',
 	status: '',
 	isChanges: false,
@@ -62,7 +64,7 @@ export const START = {
 };
 export const NEXT = {
 	url: window.location.origin + '/?next',
-	step: { slot: 'trucks' },
+	step: { slot: 'trucks', stepName: STEP_NAME },
 	title: 'Step 2 of 7: Trucks',
 	status: 'A deck with trucks. Total: $97.00.',
 	isChanges: false,
@@ -73,7 +75,7 @@ export const CART = window.location.origin + '/wp-json/wc/store/v1/cart';
 export const REVIEW = {
 	...START,
 	url: window.location.origin + '/?review',
-	step: { slot: 'review' },
+	step: { slot: 'review', stepName: '' },
 	review: {
 		added: 'The build is in your cart.',
 		copied: 'Link copied.',

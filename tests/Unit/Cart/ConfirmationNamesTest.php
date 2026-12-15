@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Cart;
 
 use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\StepField;
 use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
@@ -52,9 +53,25 @@ final class ConfirmationNamesTest extends TestCase {
 		self::assertSame( 1, preg_match( "/\\\$query\\['(\\w+)'\\] = \\\$this->step;/", SourceCode::code( 'src/Front/BuildLink.php' ), $written ), 'BuildLink writes the step' );
 		$snapshot = (array) json_decode( (string) file_get_contents( SourceCode::path( 'tests/Fixtures/api-surface.json' ) ), true );
 		self::assertContains( BuildLink::PARAM . '[' . $written[1] . ']', (array) ( $snapshot['link_params'] ?? array() ), 'the public API holds the name' );
+		// The 1.11.0 audit 2's N2-2 (D-3661): the field's name has one PHP home, StepField, which the step's view sends
+		// the script as `stepName`; BuildLink writes the same key, as a literal tools/api-surface.php reads.
+		self::assertSame( StepField::KEY, $written[1], 'BuildLink writes the key StepField names' );
+		self::assertSame( BuildLink::PARAM . '[' . StepField::KEY . ']', StepField::name() );
+		self::assertStringContainsString( "'stepName' => StepField::name(),", SourceCode::code( 'src/Front/BuilderView/StepView.php' ) );
+		self::assertSame( array(), SourceCode::holding( "'[step]'" ), 'no PHP file writes the field but through StepField' );
 		foreach ( array( 'assets/src/builder/nav.ts', 'assets/src/builder/card-actions.ts' ) as $module ) {
-			self::assertSame( 1, preg_match_all( "/\\[ '(\\w+)\\[(\\w+)\\]', state\\.view\\.step\\.slot \\]/", SourceCode::code( $module ), $step, PREG_SET_ORDER ), $module );
-			self::assertSame( array( BuildLink::PARAM, $written[1] ), array( $step[0][1], $step[0][2] ), $module );
+			self::assertSame( 1, substr_count( SourceCode::code( $module ), '[ state.view.step.stepName, state.view.step.slot ]' ), $module . ' sends the step by the name the server gives' );
 		}
+		self::assertSame( array(), self::writing( "'" . BuildLink::PARAM . '[' . StepField::KEY . "]'" ), 'no module of the plugin writes the name itself' );
+	}
+
+	/**
+	 * The plugin's TypeScript modules holding a literal.
+	 *
+	 * @param string $literal The literal.
+	 * @return list<string>
+	 */
+	private static function writing( string $literal ): array {
+		return array_values( array_filter( SourceCode::files( 'assets/src', array( 'ts' ) ), static fn( string $file ): bool => str_contains( SourceCode::code( $file ), $literal ) ) );
 	}
 }
