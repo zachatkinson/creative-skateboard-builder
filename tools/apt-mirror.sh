@@ -23,6 +23,26 @@ set -euo pipefail
 apt="${CBUILD_APT_DIR:-/etc/apt}"
 read -r -a sudo <<< "${CBUILD_SUDO-sudo}"
 
+# A source the failed try could not fetch, named by its log ($1), is set aside (D-3681): apt-get update refuses every
+# try while any source fails, as packages.microsoft.com's did on run 49605071222 (403, "is no longer signed"), and
+# Playwright's packages come from Ubuntu's archive alone. A file under sources.list.d naming the host becomes
+# <file>.set-aside, which apt does not read. Ubuntu's own archive, ports and security hosts are never set aside: a
+# regional mirror of theirs is switched below.
+tried="${1:-}"
+if [ -n "$tried" ] && [ -f "$tried" ]; then
+	failed="$(grep -oE 'Failed to fetch https?://[^/ ]+' "$tried" | sed -E 's#.*://##' | sort -u || true)"
+	for host in $failed; do
+		[[ "$host" =~ (^|\.)(archive|ports|security)\.ubuntu\.com$ ]] && continue
+		for file in "$apt"/sources.list.d/*.list "$apt"/sources.list.d/*.sources; do
+			[ -f "$file" ] || continue
+			if grep -qF "://$host/" "$file"; then
+				${sudo[@]+"${sudo[@]}"} mv "$file" "$file.set-aside"
+				echo "apt: set aside $file, whose $host the failed try could not fetch."
+			fi
+		done
+	done
+fi
+
 # The URIs of the binary sources apt reads: `deb` lines, and deb822 stanzas of type deb that are not `Enabled: no`.
 source_uris() {
 	local file

@@ -1342,6 +1342,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3648 · The first placement's own queries are held one higher before WooCommerce 11.3, where the plugin asks the deck's post that WP_Query asks after · 2026-12-15](#d-3648--the-first-placements-own-queries-are-held-one-higher-before-woocommerce-113-where-the-plugin-asks-the-decks-post-that-wp_query-asks-after--2026-12-15)
 - [D-3664 · Gate 51 reads every RouteGuard call of a file, not the first alone · 2026-12-15](#d-3664--gate-51-reads-every-routeguard-call-of-a-file-not-the-first-alone--2026-12-15)
 - [D-3680 · A test that marks a graphic held gives it a real order as parent, and checks the parent took · 2026-12-15](#d-3680--a-test-that-marks-a-graphic-held-gives-it-a-real-order-as-parent-and-checks-the-parent-took--2026-12-15)
+- [D-3681 · Playwright's install sets aside a package source its failed try could not fetch · 2026-12-15](#d-3681--playwrights-install-sets-aside-a-package-source-its-failed-try-could-not-fetch--2026-12-15)
 
 ### Releases and the repository
 
@@ -30115,5 +30116,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** The test makes an order with `wc_create_order()` and gives the graphic that order's ID as its parent, as `GraphicNamesTest` does, and asserts the parent took before it uploads, so a mark WordPress drops fails on its own line, not as a full site.
 
 **Tests.** Red: with the parent set to the graphic's own ID (the case ID 42 met by chance), "the order holds it: Failed asserting that 0 is identical to 66" at `GraphicLimitsTest.php:192`. Green with the order's ID: `GraphicLimitsTest`, 7 tests, 1332 assertions, on lane 3 at WordPress 7.2 and WooCommerce 11.3.1. It covers the held mark and the site's count; it does not cover a parent that is some other graphic.
+
+**Status:** Accepted.
+
+### D-3681 · Playwright's install sets aside a package source its failed try could not fetch · 2026-12-15
+
+**Context.** On the final run 49605071222, Browser (visual) failed in `.github/actions/playwright`: all three tries of Playwright's system packages stopped at `apt-get update`, because the runner image's source for `packages.microsoft.com/ubuntu/26.04/prod` answered "403 Forbidden" and "is no longer signed", and apt refuses an update while any source fails. `tools/apt-mirror.sh`, run between tries, switches Ubuntu's regional mirrors (D-126, D-2604) and writes Ubuntu's own sources where none is named (D-2772); it left the failing third-party source, so tries 2 and 3 met it again. Playwright's packages come from Ubuntu's archive alone.
+
+**Decision.** Each try's output is kept (`$RUNNER_TEMP/playwright-try-<n>.log`, through `tee`) and handed to `tools/apt-mirror.sh`. A host its "Failed to fetch" lines name, unless it is Ubuntu's archive, ports or security host, has each file under `sources.list.d` that names it moved to `<file>.set-aside`, which apt does not read, and the tool says which. Ubuntu's own hosts are never set aside; their regional mirrors are switched as before. Generic over the host, so the next third-party source that fails is set aside the same way.
+
+**Tests.** `tools/apt-mirror-selftest.sh`: with the run's own log, `microsoft-prod.list` is set aside and named; a PPA no failure names stays; `ubuntu.sources` stays though the log names a failed fetch from archive.ubuntu.com; the action hands the tool the try's log. Red before: "a source whose fetch failed is set aside" and "the Playwright action hands it the failed try's log". Break: the move replaced by `true`, and the first failed again. ShellCheck and the workflow lint clean. It covers the sources apt reads under `sources.list.d`, not a failing source written into `sources.list` itself.
 
 **Status:** Accepted.
