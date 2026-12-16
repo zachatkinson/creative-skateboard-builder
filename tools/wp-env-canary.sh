@@ -8,8 +8,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 wc="${CBUILD_CANARY_WC:-}"
 if [ -z "$wc" ]; then
-	wc="$(curl -sfg 'https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=woocommerce&request[fields][versions]=1' \
-		| node tools/wc-pick.mjs)"
+	# The answer goes to a file and each command is checked alone: piped, a runner's abort ("double free or corruption",
+	# exit 134, 16 December) could not say whether curl or node had failed (M22).
+	info="$(mktemp)"
+	curl -sfg -o "$info" 'https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=woocommerce&request[fields][versions]=1' \
+		|| { echo "wp-env-canary: curl could not read WooCommerce's versions from WordPress.org" >&2; exit 1; }
+	wc="$(node tools/wc-pick.mjs "$info")" || { echo "wp-env-canary: tools/wc-pick.mjs could not pick a version" >&2; exit 1; }
+	rm -f "$info"
 fi
 cat > .wp-env.override.json <<JSON
 {
