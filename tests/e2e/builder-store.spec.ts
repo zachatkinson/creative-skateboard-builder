@@ -1346,13 +1346,12 @@ test.describe( 'The builder with JavaScript', () => {
 		);
 		// The pick is timed, not core's emoji polyfill reading the page after its load (#49).
 		await emojiDone( page );
-		// On a shared runner the 100 ms is scaled by how much slower than the Mac its browser does a fixed piece of
-		// work of the pick's kind, timed here before the CPU is slowed, at most 1.5 times; locally it holds as it is
-		// (D-2489, as D-171 for the server's benchmarks).
+		// The 100 ms is scaled by how much slower than the Mac this machine's browser does a fixed piece of work of the
+		// pick's kind, timed here before the CPU is slowed, at most 1.5 times: a shared runner, and this Mac while other
+		// lanes load it (D-2489, D-3692; as D-171 for the server's benchmarks).
 		const runner = runnerSpeed.held(
 			100,
-			await runnerSpeed.timeRunner( page ),
-			runnerSpeed.shared()
+			await runnerSpeed.timeRunner( page )
 		);
 		const devtools = await page.context().newCDPSession( page );
 		await devtools.send( 'Emulation.setCPUThrottlingRate', { rate: 4 } );
@@ -1405,9 +1404,13 @@ test.describe( 'The builder with JavaScript', () => {
 				description: durations.join( ', ' ) || 'all under 16',
 			}
 		);
-		expect( Math.max( 0, ...durations ) ).toBeLessThanOrEqual(
-			runner.limit
-		);
+		// Event Timing rounds each duration to 8 ms, so a reading is over the limit only when its rounding leaves it
+		// over (runnerSpeed.over(), D-3692).
+		expect(
+			durations.filter( ( took ) =>
+				runnerSpeed.over( took, runner.limit )
+			)
+		).toEqual( [] );
 	} );
 
 	// Audit, spec review S5. The Quality bar's Privacy: "no cookie of the plugin's own; no request to another host",
