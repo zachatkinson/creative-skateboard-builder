@@ -45,6 +45,26 @@ export interface Held {
 }
 
 /**
+ * A held route's answer from the site, or null once its test has ended (#357): a test that lets a held answer go as
+ * its last line can end with the fetch still in flight, and an unguarded fetch then fails it with "Test ended". The
+ * route is left aborted, so the page waits on nothing.
+ *
+ * @param route   The route held.
+ * @param options What `route.fetch()` takes.
+ * @return The answer, or null where the test has ended.
+ */
+export async function fetchHeld(
+	route: Route,
+	options?: Parameters< Route[ 'fetch' ] >[ 0 ]
+): Promise< Awaited< ReturnType< Route[ 'fetch' ] > > | null > {
+	const answer = await route.fetch( options ).catch( () => null );
+	if ( ! answer ) {
+		await route.abort( 'failed' ).catch( () => null );
+	}
+	return answer;
+}
+
+/**
  * Hold each answer of the state route for `delay` ms, as the demo's host takes. `edit` may change an answer's JSON
  * before the page has it.
  *
@@ -67,11 +87,10 @@ export async function holdAnswers(
 	let held = 0;
 	const pass = async ( route: Route ) => {
 		held++;
-		const answer = await route.fetch().catch( () => null );
+		const answer = await fetchHeld( route );
+		// Fixed wait: the delay is what the caller asked the held answer to take.
 		await new Promise( ( done ) => setTimeout( done, delay ) );
 		if ( ! answer ) {
-			// The page is not left waiting on a request no one will answer.
-			await route.abort( 'failed' ).catch( () => null );
 			return;
 		}
 		if ( ! edit ) {

@@ -1343,6 +1343,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3664 · Gate 51 reads every RouteGuard call of a file, not the first alone · 2026-12-15](#d-3664--gate-51-reads-every-routeguard-call-of-a-file-not-the-first-alone--2026-12-15)
 - [D-3680 · A test that marks a graphic held gives it a real order as parent, and checks the parent took · 2026-12-15](#d-3680--a-test-that-marks-a-graphic-held-gives-it-a-real-order-as-parent-and-checks-the-parent-took--2026-12-15)
 - [D-3681 · Playwright's install sets aside a package source its failed try could not fetch · 2026-12-15](#d-3681--playwrights-install-sets-aside-a-package-source-its-failed-try-could-not-fetch--2026-12-15)
+- [D-3682 · A held route's fetch ends quietly when its test has ended · 2026-12-15](#d-3682--a-held-routes-fetch-ends-quietly-when-its-test-has-ended--2026-12-15)
+- [D-3683 · The tests count a product's reviews through core, not WooCommerce's deprecated clear_transients · 2026-12-15](#d-3683--the-tests-count-a-products-reviews-through-core-not-woocommerces-deprecated-clear_transients--2026-12-15)
+- [D-3685 · Milestone 22 releases Cowork's 1.11.0 fixes and the pipeline's debt as 1.12.0; the owner's UX tweaks are milestone 23 · 2026-12-15](#d-3685--milestone-22-releases-coworks-1110-fixes-and-the-pipelines-debt-as-1120-the-owners-ux-tweaks-are-milestone-23--2026-12-15)
 
 ### Releases and the repository
 
@@ -30126,5 +30129,37 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** Each try's output is kept (`$RUNNER_TEMP/playwright-try-<n>.log`, through `tee`) and handed to `tools/apt-mirror.sh`. A host its "Failed to fetch" lines name, unless it is Ubuntu's archive, ports or security host, has each file under `sources.list.d` that names it moved to `<file>.set-aside`, which apt does not read, and the tool says which. Ubuntu's own hosts are never set aside; their regional mirrors are switched as before. Generic over the host, so the next third-party source that fails is set aside the same way.
 
 **Tests.** `tools/apt-mirror-selftest.sh`: with the run's own log, `microsoft-prod.list` is set aside and named; a PPA no failure names stays; `ubuntu.sources` stays though the log names a failed fetch from archive.ubuntu.com; the action hands the tool the try's log. Red before: "a source whose fetch failed is set aside" and "the Playwright action hands it the failed try's log". Break: the move replaced by `true`, and the first failed again. ShellCheck and the workflow lint clean. It covers the sources apt reads under `sources.list.d`, not a failing source written into `sources.list` itself.
+
+**Status:** Accepted.
+
+### D-3682 · A held route's fetch ends quietly when its test has ended · 2026-12-15
+
+**Context.** Run 49609600104 (the pull request's run on 8719a3f6) failed `builder-deck.spec.ts`'s "stops the line that says the board is drawing within five seconds, and keeps the board dimmed" on the oldest leg's chromium-desktop with "route.fetch: Test ended" (#357). The test's `deckPressedHeld()` held the state route and called `route.fetch()` without a guard; the test lets the answer go as its last line, so on a slow runner the fetch was still in flight when the test ended, and Playwright fails a test whose route handler throws. Three more held routes had the same unguarded call (`builder-cards.spec.ts:30`, `builder-late.spec.ts:158`, `builder-store.spec.ts:1168`). `support/held.ts`'s `holdAnswers()` already caught it, in its own words. A fetch called after the test has ended throws nothing; only one in flight as it ends does.
+
+**Decision.** One helper, `fetchHeld( route, options )` in `tests/e2e/support/held.ts`: the answer, or null where the fetch failed, with the route then aborted so the page waits on nothing. `holdAnswers()` and the four held routes use it, and fulfil only an answer they have. `shelf.spec.ts:352` keeps `route.fetch()`, as its test waits for it in its own body.
+
+**Tests.** `support.spec.ts`, "A held answer (#357) still in flight as its test ends fails nothing": the state route's fetch sent to a local socket that takes the request and never answers, the test ending as it is in flight. Red with the bare fetch: exit 1, "route.fetch: Test ended" at `support/held.ts:60`. Green with the helper; the self-test and the four specs on chromium-desktop, 81 passed, 1 skipped. Break: the catch taken out of `fetchHeld`, and "Test ended" again. It covers a held fetch in flight at the test's end, not a `route.fulfill()` or `route.continue()` there, which each caller already catches.
+
+**Status:** Accepted.
+
+### D-3683 · The tests count a product's reviews through core, not WooCommerce's deprecated clear_transients · 2026-12-15
+
+**Context.** The canary's run 49456264960 (WordPress trunk with WooCommerce's pre-release) failed four tests in `StateRouteCardsTest` and `StateRouteQueriesTest` on "Unexpected deprecation notice for WC_Comments::clear_transients". The caller was the plugin's own test support, not WooCommerce: `tests/Support/StateRouteCase.php:333` and `tests/e2e/fixtures/shop.php:354` call it after adding a review, as the rating's meta is added after the comment is counted. WooCommerce 11.4.0-rc.2 (15 December) deprecates it (`includes/class-wc-comments.php:290`, `wc_deprecated_function( __METHOD__, '11.4.0' )`) and hooks `maybe_update_product_average_rating` to `wp_update_comment_count` in its place (`:44`, `:315`). 11.3.1 hooks `clear_transients` there (`:45`). The plugin itself never calls either (`src/` has no `WC_Comments`). The owner asked on 15 December that 1.12.0 be ready before 11.4 ships, as the demo updates WooCommerce by itself (D-145).
+
+**Decision.** Both helpers call core's `wp_update_comment_count_now()` after the reviews are added. It fires `wp_update_comment_count` on every call (`wp-includes/comment.php:2896` on 7.0, `:3318` on trunk), so each WooCommerce version runs its own updater there, 11.2 and 11.3 `clear_transients` and 11.4 `maybe_update_product_average_rating`, with no check of the version. Not chosen: expecting the notice under 11.4 only, which keeps a call to a deprecated function in the tests.
+
+**Tests.** Red: canary run 49456264960, the four tests. Green on lane 1 (WooCommerce 11.3.1): `StateRouteCardsTest` and `StateRouteQueriesTest`, 9 tests, 1,060 assertions, the ratings drawn as before. The canary run on `m22-ux-tweaks` with 11.4.0-rc.2 is the green on 11.4. It covers the tests' review counts; the plugin reads the rating WooCommerce keeps, which its own updater writes in each version.
+
+**Status:** Accepted.
+
+### D-3685 · Milestone 22 releases Cowork's 1.11.0 fixes and the pipeline's debt as 1.12.0; the owner's UX tweaks are milestone 23 · 2026-12-15
+
+**Context.** D-3175 gave milestone 22 to the owner's own UX tweaks with Cowork's 1.11.0 review. On 15 December Cowork's review came in (#361 to #367, two should-fix), beside wave 0's items (#253, #357, #358, WooCommerce 11.4) and the pipeline's debt from `work/m22/PLAN-NOTES.md`. The owner chose to take his UX notes only once that debt has cleared. The demo changes only at a release, so notes taken while milestone 22 held both would be taken on 1.11.0, with #361's bare 3D board and #362's stale refusal still showing.
+
+**Decision.** The owner's word, 15 December ("sounds perfect to me", to the recommendation):
+
+- Milestone 22 releases as 1.12.0 with Cowork's 1.11.0 findings, wave 0's items and the pipeline's debt, and no UX tweaks of the owner's.
+- The owner's UX tweaks are milestone 23, 1.13.0, taken on the demo once it runs 1.12.0, with Cowork's 1.12.0 review.
+- The GitHub milestones are renamed and made to say so; the roadmap's row for 22 is split into 22 and 23. This amends D-3175's milestone 22.
 
 **Status:** Accepted.

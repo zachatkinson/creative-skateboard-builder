@@ -1,5 +1,5 @@
 import { axe } from './support/axe';
-import { now as pageNow } from './support/held';
+import { now as pageNow, fetchHeld } from './support/held';
 import { withLook } from './support/look';
 import type { BrowserContext, TestInfo } from '@playwright/test';
 import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
@@ -27,12 +27,15 @@ async function wideChips( page: Page, shelf: string, rem: number ) {
 	await page.route(
 		( url ) => url.href.startsWith( shelf.split( '?' )[ 0 ]! ),
 		async ( route ) => {
-			const response = await route.fetch();
+			const response = await fetchHeld( route );
+			if ( ! response ) {
+				return;
+			}
 			const body = ( await response.text() ).replace(
 				'</head>',
 				`<style>.cbuild .cbuild-chips__group:first-of-type .cbuild-chip { min-inline-size: ${ rem }rem; }</style></head>`
 			);
-			await route.fulfill( { response, body } );
+			await route.fulfill( { response, body } ).catch( () => null );
 		}
 	);
 }
