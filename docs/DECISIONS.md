@@ -1343,6 +1343,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3664 · Gate 51 reads every RouteGuard call of a file, not the first alone · 2026-12-15](#d-3664--gate-51-reads-every-routeguard-call-of-a-file-not-the-first-alone--2026-12-15)
 - [D-3680 · A test that marks a graphic held gives it a real order as parent, and checks the parent took · 2026-12-15](#d-3680--a-test-that-marks-a-graphic-held-gives-it-a-real-order-as-parent-and-checks-the-parent-took--2026-12-15)
 - [D-3681 · Playwright's install sets aside a package source its failed try could not fetch · 2026-12-15](#d-3681--playwrights-install-sets-aside-a-package-source-its-failed-try-could-not-fetch--2026-12-15)
+- [D-3682 · A held route's fetch ends quietly when its test has ended · 2026-12-15](#d-3682--a-held-routes-fetch-ends-quietly-when-its-test-has-ended--2026-12-15)
+- [D-3683 · The tests count a product's reviews through core, not WooCommerce's deprecated clear_transients · 2026-12-15](#d-3683--the-tests-count-a-products-reviews-through-core-not-woocommerces-deprecated-clear_transients--2026-12-15)
+- [D-3684 · The bar's buttons take their own row on the first frame, before their words are drawn (#253) · 2026-12-15](#d-3684--the-bars-buttons-take-their-own-row-on-the-first-frame-before-their-words-are-drawn-253--2026-12-15)
+- [D-3685 · Milestone 22 releases Cowork's 1.11.0 fixes and the pipeline's debt as 1.12.0; the owner's UX tweaks are milestone 23 · 2026-12-15](#d-3685--milestone-22-releases-coworks-1110-fixes-and-the-pipelines-debt-as-1120-the-owners-ux-tweaks-are-milestone-23--2026-12-15)
+- [D-3687 · The release audit reads the whole codebase for DRY and SOLID and for testing; the other ten read the diff, and whole in rotation · 2026-12-16](#d-3687--the-release-audit-reads-the-whole-codebase-for-dry-and-solid-and-for-testing-the-other-ten-read-the-diff-and-whole-in-rotation--2026-12-16)
 
 ### Releases and the repository
 
@@ -2189,6 +2194,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3514 · CheckScreenTest is split by job, and the check's screen is built in one place · 2026-12-14](#d-3514--checkscreentest-is-split-by-job-and-the-checks-screen-is-built-in-one-place--2026-12-14)
 - [D-3515 · GraphicRouteTest and PlacementRouteTest are split by job, and the graphics routes' tests send and stream in one place · 2026-12-14](#d-3515--graphicroutetest-and-placementroutetest-are-split-by-job-and-the-graphics-routes-tests-send-and-stream-in-one-place--2026-12-14)
 - [D-3516 · The Mixed pack's browser tests are a spec of their own, picked with the Part specs panel's · 2026-12-14](#d-3516--the-mixed-packs-browser-tests-are-a-spec-of-their-own-picked-with-the-part-specs-panels--2026-12-14)
+- [D-3686 · 1.12.0's move: the previous release's fixture is 1.11.0's, what 1.11.0 still lists or reaches waits for 1.13.0, and the version waits on fifteen removals and gate 21 · 2026-12-16](#d-3686--1120s-move-the-previous-releases-fixture-is-1110s-what-1110-still-lists-or-reaches-waits-for-1130-and-the-version-waits-on-fifteen-removals-and-gate-21--2026-12-16)
 - [D-3710 · The review's error summary names Fit to deck only where the proof's advice does, by one rule · 2026-12-15](#d-3710--the-reviews-error-summary-names-fit-to-deck-only-where-the-proofs-advice-does-by-one-rule--2026-12-15)
 - [D-3711 · The deck's note doesn't name its own label again when it says the days · 2026-12-15](#d-3711--the-decks-note-doesnt-name-its-own-label-again-when-it-says-the-days--2026-12-15)
 - [D-3712 · The graphic's order notes are written for staff, and an unpaid approval's goes to print once the order is paid · 2026-12-15](#d-3712--the-graphics-order-notes-are-written-for-staff-and-an-unpaid-approvals-goes-to-print-once-the-order-is-paid--2026-12-15)
@@ -30132,6 +30138,82 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Tests.** `tools/apt-mirror-selftest.sh`: with the run's own log, `microsoft-prod.list` is set aside and named; a PPA no failure names stays; `ubuntu.sources` stays though the log names a failed fetch from archive.ubuntu.com; the action hands the tool the try's log. Red before: "a source whose fetch failed is set aside" and "the Playwright action hands it the failed try's log". Break: the move replaced by `true`, and the first failed again. ShellCheck and the workflow lint clean. It covers the sources apt reads under `sources.list.d`, not a failing source written into `sources.list` itself.
 
 **Status:** Accepted.
+
+### D-3682 · A held route's fetch ends quietly when its test has ended · 2026-12-15
+
+**Context.** Run 49609600104 (the pull request's run on 8719a3f6) failed `builder-deck.spec.ts`'s "stops the line that says the board is drawing within five seconds, and keeps the board dimmed" on the oldest leg's chromium-desktop with "route.fetch: Test ended" (#357). The test's `deckPressedHeld()` held the state route and called `route.fetch()` without a guard; the test lets the answer go as its last line, so on a slow runner the fetch was still in flight when the test ended, and Playwright fails a test whose route handler throws. Three more held routes had the same unguarded call (`builder-cards.spec.ts:30`, `builder-late.spec.ts:158`, `builder-store.spec.ts:1168`). `support/held.ts`'s `holdAnswers()` already caught it, in its own words. A fetch called after the test has ended throws nothing; only one in flight as it ends does.
+
+**Decision.** One helper, `fetchHeld( route, options )` in `tests/e2e/support/held.ts`: the answer, or null where the fetch failed, with the route then aborted so the page waits on nothing. `holdAnswers()` and the four held routes use it, and fulfil only an answer they have. `shelf.spec.ts:352` keeps `route.fetch()`, as its test waits for it in its own body.
+
+**Tests.** `support.spec.ts`, "A held answer (#357) still in flight as its test ends fails nothing": the state route's fetch sent to a local socket that takes the request and never answers, the test ending as it is in flight. Red with the bare fetch: exit 1, "route.fetch: Test ended" at `support/held.ts:60`. Green with the helper; the self-test and the four specs on chromium-desktop, 81 passed, 1 skipped. Break: the catch taken out of `fetchHeld`, and "Test ended" again. It covers a held fetch in flight at the test's end, not a `route.fulfill()` or `route.continue()` there, which each caller already catches.
+
+**Status:** Accepted.
+
+### D-3683 · The tests count a product's reviews through core, not WooCommerce's deprecated clear_transients · 2026-12-15
+
+**Context.** The canary's run 49456264960 (WordPress trunk with WooCommerce's pre-release) failed four tests in `StateRouteCardsTest` and `StateRouteQueriesTest` on "Unexpected deprecation notice for WC_Comments::clear_transients". The caller was the plugin's own test support, not WooCommerce: `tests/Support/StateRouteCase.php:333` and `tests/e2e/fixtures/shop.php:354` call it after adding a review, as the rating's meta is added after the comment is counted. WooCommerce 11.4.0-rc.2 (15 December) deprecates it (`includes/class-wc-comments.php:290`, `wc_deprecated_function( __METHOD__, '11.4.0' )`) and hooks `maybe_update_product_average_rating` to `wp_update_comment_count` in its place (`:44`, `:315`). 11.3.1 hooks `clear_transients` there (`:45`). The plugin itself never calls either (`src/` has no `WC_Comments`). The owner asked on 15 December that 1.12.0 be ready before 11.4 ships, as the demo updates WooCommerce by itself (D-145).
+
+**Decision.** Both helpers call core's `wp_update_comment_count_now()` after the reviews are added. It fires `wp_update_comment_count` on every call (`wp-includes/comment.php:2896` on 7.0, `:3318` on trunk), so each WooCommerce version runs its own updater there, 11.2 and 11.3 `clear_transients` and 11.4 `maybe_update_product_average_rating`, with no check of the version. Not chosen: expecting the notice under 11.4 only, which keeps a call to a deprecated function in the tests.
+
+**Tests.** Red: canary run 49456264960, the four tests. Green on lane 1 (WooCommerce 11.3.1): `StateRouteCardsTest` and `StateRouteQueriesTest`, 9 tests, 1,060 assertions, the ratings drawn as before. The canary run on `m22-ux-tweaks` with 11.4.0-rc.2 is the green on 11.4. It covers the tests' review counts; the plugin reads the rating WooCommerce keeps, which its own updater writes in each version.
+
+**Status:** Accepted.
+
+### D-3684 · The bar's buttons take their own row on the first frame, before their words are drawn (#253) · 2026-12-15
+
+**Context.** #253: CI's rtl shard read a first-paint shift of 0.027 against 0.001 on the 3D page at 320 px in French. The bar's actions had `flex-basis: 100%` under the narrow container rule, but `max-inline-size: max-content` clamped that basis to the buttons' own width. Before the buttons' words were drawn they measured 98 px and fitted beside the total, and once the words came the row broke and the page moved. The narrow line, 16.25rem, sat below the width the French step labels need beside the total (up to 281 px on Twenty Twenty-Five).
+
+**Decision.**
+
+- Under `bar-narrow` the actions lift the cap (`max-inline-size: none`), so their basis is the full row whatever their words.
+- `bar-narrow` moves to 19rem (304 px), above the 281 px French needs and 8.7 px below Storefront's 312.7 px bar at 390 px, so a 390 px phone keeps its one row.
+
+**Tests.** `builder-bar.spec.ts`, "The bar's first frame (#253)": English and French, three themes, 320 to 390 px with the bar nudged a quarter pixel each way, the row with words against the row with the words at size 0, no difference. Red at Twenty Twenty-Five 320 (and 340 in French); green; break (the cap back) red at Twenty Twenty-Five 320. `style-breakpoints.test.ts` holds the line's value.
+
+**Status:** Accepted.
+
+### D-3685 · Milestone 22 releases Cowork's 1.11.0 fixes and the pipeline's debt as 1.12.0; the owner's UX tweaks are milestone 23 · 2026-12-15
+
+**Context.** D-3175 gave milestone 22 to the owner's own UX tweaks with Cowork's 1.11.0 review. On 15 December Cowork's review came in (#361 to #367, two should-fix), beside wave 0's items (#253, #357, #358, WooCommerce 11.4) and the pipeline's debt from `work/m22/PLAN-NOTES.md`. The owner chose to take his UX notes only once that debt has cleared. The demo changes only at a release, so notes taken while milestone 22 held both would be taken on 1.11.0, with #361's bare 3D board and #362's stale refusal still showing.
+
+**Decision.** The owner's word, 15 December ("sounds perfect to me", to the recommendation):
+
+- Milestone 22 releases as 1.12.0 with Cowork's 1.11.0 findings, wave 0's items and the pipeline's debt, and no UX tweaks of the owner's.
+- The owner's UX tweaks are milestone 23, 1.13.0, taken on the demo once it runs 1.12.0, with Cowork's 1.12.0 review.
+- The GitHub milestones are renamed and made to say so; the roadmap's row for 22 is split into 22 and 23. This amends D-3175's milestone 22.
+
+**Status:** Accepted.
+
+### D-3686 · 1.12.0's move: the previous release's fixture is 1.11.0's, what 1.11.0 still lists or reaches waits for 1.13.0, and the version waits on fifteen removals and gate 21 · 2026-12-16
+
+**Context.** M22's version move, as D-3180 made M21's (67301793). 1.11.0 is tagged and published, so the release a shop updates from to 1.12.0 is 1.11.0, and the checks that hold this release to the previous one read 1.10.0's fixture. 1.12.0 adds no feature: it is Cowork's 1.11.0 fixes, WooCommerce 11.4's readiness and the pipeline's debt (D-3685). The lead, 15 December: the move is its own agent's, in its own worktree, with no wp-env site free.
+
+**Decision.**
+
+- **The previous-release fixture is 1.11.0's, but for the two parts a site makes.** By D-2580's method on `git archive v1.11.0`: `Container.php.txt` (1.11.0 reorders one `use` line and names itself in two `@api` notes) and `Wiring/*.php.txt` are its `src/`; `constructions.json` (294 classes) and `members.json` (1,281) are from `php tools/upgrade/calls.php`, given a scratch copy of the services list so the committed one is not narrowed by another release's calls; `reaches.json` (3,038 reaches, 75 template includes) from `php tests/Support/write-previous-reaches.php`; `boot-only.json`'s proofs at v1.11.0's lines (`Hookables.php:55`, `:71` and `:88`; `Container.php:95` and `:199` to `:203` and `Plugin.php:173` unchanged); `previous-schemas/` are v1.11.0's `schema/`. The method was first checked on v1.10.0: `calls.php` on its archive gives the committed `members.json`, `constructions.json` and services list byte for byte. `services.json` and `loaded.json` are not remade: `graph.php`'s services pass and the loaded classes need `npm run upgrade` on a site, and none was free. Until the lead's run on a lane replaces them, they are 1.10.0's (`loaded.json` 1.9.0's, D-3180), and `npm run upgrade` says the fixture is not 1.11.0's. 1.10.0's list narrowed by 1.11.0's calls keeps every method it kept with 1.10.0's, so the tests that read it stand.
+- **Tests read the new fixture.** `PreviousCallsTest`'s fixture test is titled for 1.11.0 (`PreviousReleaseNamesTest`); its four assertions hold on 1.10.0's list narrowed by 1.11.0's calls. `PreviousTemplatesTest` gives the Catalogue check the scope 1.11.0's `CheckScreen` gives, its result from `FoundResult::of()` (1.11.0 changed `CheckScreen.php:164`), and names 1.11.0. `tools/upgrade-releases.sh` lists `1.11.0:12`, the v1.11.0 tag's schema, so `ApiReasonsTest`'s previous release is 1.11.0: the five `@api` reasons that named 1.10.0's calls by name (`Container::set()` and `::has()`, `MigrationRegistry::keys()`, `MigrationStore::state()`, `MigrationRepository::state()`) name 1.11.0, whose code makes each call (`WooShopperSession.php:46`, `KitLayout.php:49`, `BuildState.php:96`, `ImportScreen.php:162`).
+- **What 1.11.0 still lists or reaches waits for 1.13.0.** Of the 40 notes naming 1.12.0, 25 are held by D-2110's rule on the new fixture, and each now names 1.13.0 and 1.11.0's list or code: 1.11.0's `RouteTerms` reads `BuildTerms`' route members (`reaches.json`); its `OrderReading` builds `Mismatch` with 2, 3 and 7 arguments and `OrderedPick` with 8 (`constructions.json`); and the methods of `Port\Kits`, `Front\PageTitle`, `BuildLink`, `BuilderPage`, `WooPartCards`, `WooPartLooks`, `WooPartLayers`, `ArtPlacing` and `GraphicWords`, and the classes `Front\Words`, `Admin\PartSpecsLayout` and the four `Support` copies, are on 1.10.0's services list and on that list narrowed by 1.11.0's calls, as calls.php keeps a method any code calls by name. Five notes said "with 1.9.0's other removals"; their condition was the list's all along, and now says so.
+- **Fifteen removals are due, and are not made here.** By their own notes and the fixture, 1.12.0 removes: the fourteen 1.7.0 names that only alias a class (`Front\Words\AssemblyWords` to `SwapWords`, `Front\RangeWords`, `Front\StateAnswer\OwnerWords` and `Admin\Form\Assets`, D-2581), which 1.10.0's list already leaves out (D-2608) and no code of 1.11.0 reaches; and `Domain\Graphic\GraphicRetention::due()`, which no code of 1.10.0 or 1.11.0 reaches and no list names. Each is a deletion with its tests (`DeprecatedWordsTest`, `KitAssetsTest`, and the cases of `due()`) and a changelog line, not a version string, so the version move's brief stops at them and hands them to the lead.
+- **Gate 21 has no fixes-only release.** It wants a Features bullet "from 1.12.0", and 1.12.0 brings no feature. No bullet is written: a bullet that names fixes as a feature would make the gate pass by saying something false. The recommendation, for the lead: gate 21 accepts, in place of the bullet, a line in Features saying the release adds no feature ("1.12.0 adds no feature: its changes are fixes, listed in the changelog."), held to the Stable tag's minor as the bullet is.
+
+- **Gate 21 accepts that line (the lead's call, 16 December).** `tools/gates.sh` takes, in place of a bullet "from X.Y.0", a Features line reading exactly "X.Y.0 adds no feature: its changes are fixes, listed in the changelog.", with X.Y from the Stable tag as the bullet's check takes it. A line for another minor does not pass. The self-test holds both: `0-clean-a-fixes-only-release` passes, and `21-fixes-only-line-of-another-minor` is rejected. The gate still refuses a feature-less readme, so a release that forgets its Features line fails, and no bullet has to call a fix a feature.
+- **The release's documents are plans until its audit,** as D-3180's were: readme's 1.12.0 changelog entry and upgrade notice, ten `v1.12.0` lines in `SECURITY.md` (A01 to A10), "What 1.12.0 draws" and a results row "not yet walked" in `A11Y.md`, and `BENCHMARK.md`'s `v1.12.0` with its three sections (gate 52) and an empty Lighthouse table. No result is written before it is taken; the release audit replaces each.
+- **The version strings wait in the worktree,** made and checked but not committed: the header, `CBUILD_VERSION`, `package.json`, `package-lock.json`, `block.json`, readme's Stable tag and "This is version", and the French `.po` header's `Project-Id-Version`. With them, `RemovalNotesTest` lists the fifteen above and nothing else, and gate 21 fails; they land in one commit with the removals and gate 21's answer.
+
+**Status:** Accepted for the fixture, the notes and the documents; the version commit waits on the lead's two calls above.
+
+### D-3687 · The release audit reads the whole codebase for DRY and SOLID and for testing; the other ten read the diff, and whole in rotation · 2026-12-16
+
+**Context.** Since 8 December every release audit read the whole codebase in all twelve dimensions. The owner asked whether every dimension earns that. 1.11.0's first pass, by dimension (should-fix, minor): DRY and SOLID 26, 62; testing 8, 109; performance 4, 13; upgrades 4, 13; internationalisation 3, 9; UX and content 2, 19; resilience 1, 16; security 1, 10; anti-patterns 0, 18; privacy 0, 5; accessibility 0, 3; SEO 0, 2. Two dimensions held 34 of 49 should-fix findings. Five found none, and for them the gates and runs already cover the whole codebase on every push (axe, Lighthouse, the i18n checks, gate 51), and the walkthrough covers every screen.
+
+**Decision.** The owner's choice, 16 December, of the recommendation ("Tiered"):
+
+- DRY and SOLID, with the cohesion read, and testing read the whole codebase every release.
+- The other ten read every file changed since the last tag whole, and trace each changed entry point into the unchanged code it reaches.
+- Each of the ten reads whole at least every third release; security at any release that changes a route, a permission check or an upload; all twelve before 2.0.0.
+- The audit file names which dimensions read whole that release. `docs/AUDIT.md` and the `audit-milestone` skill say so. This narrows the 8 December standard; it doesn't change the walkthrough, the diff reviews or the verification of every finding.
+
+**Status:** Accepted. 1.12.0 is the first: as the rotation starts, performance, upgrades and internationalisation, the three with should-fix findings in 1.11.0's pass, read whole at 1.12.0 too.
 
 ### D-3710 · The review's error summary names Fit to deck only where the proof's advice does, by one rule · 2026-12-15
 

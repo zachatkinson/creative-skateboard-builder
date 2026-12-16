@@ -330,7 +330,10 @@ abstract class StateRouteCase extends IntegrationTestCase {
 			)
 		);
 		self::assertIsInt( $comment );
-		\WC_Comments::clear_transients( $product );
+		// The rating's meta is added after the comment is counted, so the count is taken again: core fires
+		// wp_update_comment_count on every call (wp-includes/comment.php:2896 on 7.0), and each WooCommerce runs its own
+		// updater there. WC_Comments::clear_transients() itself is deprecated in 11.4.0 (M22).
+		wp_update_comment_count_now( $product );
 	}
 
 	/**

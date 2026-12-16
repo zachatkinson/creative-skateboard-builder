@@ -47,7 +47,7 @@ deptrac:
         - type: classLike
           value: ^CreativeBranding\\SkateboardBuilder\\Words\\
     # The shopper's pages, which read nothing of the admin's (D-1743). Front\Words keeps 1.7.0's delegates of the words,
-    # each asking its moved class (D-2001); Front\RangeWords and Front\Words\ are aliases of Words\ (D-2581).
+    # each asking its moved class (D-2001).
     - name: Front
       collectors:
         - type: classLike

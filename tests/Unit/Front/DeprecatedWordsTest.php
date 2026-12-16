@@ -1,6 +1,6 @@
 <?php
 /**
- * The words kept at their 1.7.0 names say what their moved classes say.
+ * The delegates `Front\Words` keeps say what their moved classes say.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -19,22 +19,16 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
-use CreativeBranding\SkateboardBuilder\Front\RangeWords;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * SPEC-12 (D-2001) and COH-13 (D-2055): `Front\Words\`, `Front\RangeWords` and `Front\StateAnswer\OwnerWords` are,
- * from 1.10.0, their moved classes under their 1.7.0 names (D-2581). The delegates `Front\Words` keeps stay, each
- * asking its moved class; each is called here with no WordPress, so Infection mutates them (TEST-1, D-2140): a
+ * SPEC-12 (D-2001): the delegates `Front\Words` keeps stay (the 1.7.0 names that aliased moved classes went in 1.12.0,
+ * D-3686), each asking its moved class; each is called here with no WordPress, so Infection mutates them (TEST-1, D-2140): a
  * delegate that stops asking its moved class fails.
  */
 final class DeprecatedWordsTest extends TestCase {
-
-	private const OLD = 'CreativeBranding\\SkateboardBuilder\\Front\\Words\\';
-	private const NEW = 'CreativeBranding\\SkateboardBuilder\\Words\\';
 
 	/**
 	 * A finding of R3's on the wheels, with its values.
@@ -49,35 +43,6 @@ final class DeprecatedWordsTest extends TestCase {
 			'riser'          => Measure::inches( 2500 ),
 		);
 		return new Finding( RuleId::R3, Severity::Block, $code, Source::Maker, array( 'wheels' ), array_intersect_key( $values, array_flip( $code->values() ) ) );
-	}
-
-	/**
-	 * Each 1.7.0 name with its moved class.
-	 *
-	 * @return array<string, array{string, string}>
-	 */
-	public static function copies(): array {
-		$copies = array();
-		foreach ( array( 'AssemblyWords', 'CardWords', 'FindingWords', 'GuideWords', 'LineWords', 'ListWords', 'NameWords', 'PriceWords', 'RefusalWords', 'SpecWords', 'SwapWords' ) as $name ) {
-			$copies[ $name ] = array( self::OLD . $name, self::NEW . $name );
-		}
-		$copies['RangeWords'] = array( RangeWords::class, self::NEW . 'RangeWords' );
-		$copies['OwnerWords'] = array( 'CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\OwnerWords', self::NEW . 'OwnerWords' );
-		return $copies;
-	}
-
-	/**
-	 * M20's 1.10.0 removals (D-2581): each 1.7.0 name is its moved class, a `class_alias()`, whose public methods take
-	 * what the copy's took, so 1.9.0's container, which lists each name (`services.json`), builds it, and 1.12.0 can
-	 * delete the file, as `Order\EmailHooks` went (D-1613).
-	 *
-	 * @param string $old The 1.7.0 name.
-	 * @param string $new Its moved class.
-	 */
-	#[DataProvider( 'copies' )]
-	public function test_each_1_7_0_name_is_its_moved_class( string $old, string $new ): void {
-		self::assertTrue( class_exists( $old ), $old . ' still loads, for 1.9.0\'s container' );
-		self::assertSame( $new, ( new \ReflectionClass( $old ) )->getName() );
 	}
 
 	public function test_the_delegates_words_keeps_say_what_their_moved_classes_say(): void {

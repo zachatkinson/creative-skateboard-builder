@@ -6,9 +6,12 @@ import {
 	SITE,
 	type Page,
 } from './support/test';
+import { createServer } from 'node:net';
+import type { AddressInfo } from 'node:net';
 import { PLUGIN } from './support/net';
 import { answerDrawn, STATE } from './support/state';
 import { fixture, pickDeck, ride } from './support/builder';
+import { fetchHeld } from './support/held';
 
 /**
  * The suites' own support, tested where a test leans on it to be right.
@@ -17,6 +20,7 @@ import { fixture, pickDeck, ride } from './support/builder';
  *   the net fails is marked `test.fail()`, so it passes only where the net threw.
  * - `answerDrawn` (support/state.ts, D-3431): the press's own answer drawn, not a drawing still due before it.
  * - The shared picks (support/builder.ts, D-3432): a pick returns with its answer drawn.
+ * - `fetchHeld` (support/held.ts, #357): a held answer fetched after its test has ended fails nothing.
  */
 
 /** A file under the plugin's folder that the server doesn't have. */
@@ -267,5 +271,45 @@ test.describe( 'A shared pick (D-3432)', () => {
 			new URL( page.url() ).searchParams.has( 'cbuild[deck]' ),
 			'the pick’s answer is in the page'
 		).toBe( true );
+	} );
+} );
+
+test.describe( 'A held answer (#357)', () => {
+	test.beforeEach( ( { javaScriptEnabled } ) => {
+		test.skip( ! javaScriptEnabled, 'The answer is asked by the script.' );
+	} );
+
+	test( 'still in flight as its test ends fails nothing', async ( {
+		page,
+	} ) => {
+		// A site that takes the request and never answers, so the fetch is in flight when the test ends, as on CI's
+		// slow runner (run 49609600104).
+		const silent = createServer( () => undefined );
+		await new Promise< void >( ( done ) =>
+			silent.listen( 0, '127.0.0.1', done )
+		);
+		const { port } = silent.address() as AddressInfo;
+		test.info().attach( 'port', { body: String( port ) } );
+		await page.goto( fixture().page );
+		let inFlight: () => void = () => undefined;
+		const fetching = new Promise< void >( ( done ) => ( inFlight = done ) );
+		await page.route( STATE, async ( route ) => {
+			const answered = fetchHeld( route, {
+				url: `http://127.0.0.1:${ port }/`,
+			} );
+			inFlight();
+			const answer = await answered;
+			if ( answer ) {
+				await route.fulfill( { response: answer } ).catch( () => null );
+			}
+		} );
+		// The press alone, not ride(), which waits for the answer.
+		await page
+			.locator( '.cbuild-width__option', {
+				has: page.locator( '.cbuild-chip__text', { hasText: /^8″$/ } ),
+			} )
+			.click();
+		await fetching;
+		silent.unref();
 	} );
 } );

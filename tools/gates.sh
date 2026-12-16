@@ -407,7 +407,8 @@ if gate 20; then
 fi
 
 # 21. readme.txt's Features name what the release's minor version brought: a bullet "from X.Y.0" for the minor its
-# Stable tag is in. 1.4.0's list stopped at 1.3.0 while the 3D view shipped (M14's audit, F11). A tree with no
+# Stable tag is in, or, for a release of fixes alone, the line "X.Y.0 adds no feature: its changes are fixes, listed in
+# the changelog." for that minor (D-3686). 1.4.0's list stopped at 1.3.0 while the 3D view shipped (M14's audit, F11). A tree with no
 # readme.txt, as the self-test's, has nothing to hold.
 if gate 21; then
 	if [ -f readme.txt ]; then
@@ -415,7 +416,8 @@ if gate 21; then
 		features="$(awk '/^= Features =/{on=1; next} /^=/{on=0} on' readme.txt)"
 		if [ -z "$stable" ]; then
 			echo "Gate 21: readme.txt has no Stable tag of the form X.Y.Z."; status=1
-		elif ! grep -qE "^\* .*from ${stable//./\\.}\.0" <<<"$features"; then
+		elif ! grep -qE "^\* .*from ${stable//./\\.}\.0" <<<"$features" \
+			&& ! grep -qxF "${stable}.0 adds no feature: its changes are fixes, listed in the changelog." <<<"$features"; then
 			echo "Gate 21: readme.txt's Features name nothing from ${stable}.0, the Stable tag's minor release."; status=1
 		fi
 	fi
