@@ -8648,3 +8648,57 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Words/ProofWords.php:163
+msgid "Your graphic is too low in resolution to print at this size. On the deck step, Smaller makes it sharper."
+msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. À l’étape de la planche, Plus petit la rend plus nette."
+
+#. translators: %s: the days a deck with the shopper's own graphic adds, such as 21. Said after the label "Your own graphic".
+#: src/Words/ProofWords.php:112
+#, php-format
+msgid "The graphic adds %s day, for the shop to check it and print the deck."
+msgid_plural "The graphic adds %s days, for the shop to check it and print the deck."
+msgstr[0] "L’image ajoute %s jour, le temps que la boutique la vérifie et imprime la planche."
+msgstr[1] "L’image ajoute %s jours, le temps que la boutique la vérifie et imprime la planche."
+
+#. translators: %s: the days printing a deck with the shopper's own graphic adds, such as 21. Said after the label "Your own graphic".
+#: src/Words/ApprovedWords.php:46
+#, php-format
+msgid "The graphic adds %s day, for the shop to print the deck."
+msgid_plural "The graphic adds %s days, for the shop to print the deck."
+msgstr[0] "L’image ajoute %s jour, le temps que la boutique imprime la planche."
+msgstr[1] "L’image ajoute %s jours, le temps que la boutique imprime la planche."
+
+#. translators: %s: the deck's name, as its order line has it.
+#: src/Words/ReviewWords.php:230
+#, php-format
+msgid "The shopper's graphic for %s is approved. It goes to print once the order is paid."
+msgstr "L’image du client pour %s est approuvée. Elle part à l’impression une fois la commande payée."
+
+#. translators: %s: the deck's name, as its order line has it.
+#: src/Words/ReviewWords.php:233
+#, php-format
+msgid "The shopper's graphic for %s is approved and goes to print."
+msgstr "L’image du client pour %s est approuvée et part à l’impression."
+
+#. translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence.
+#: src/Words/ReviewWords.php:250
+#, php-format
+msgid "The shopper's graphic for %1$s is refused. Nothing was taken for the deck, so there is nothing to refund. %2$s"
+msgstr "L’image du client pour %1$s est refusée. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser. %2$s"
+
+#. translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence.
+#: src/Words/ReviewWords.php:254
+#, php-format
+msgid "The shopper's graphic for %1$s is refused, and the deck is to be paid back by hand. %2$s"
+msgstr "L’image du client pour %1$s est refusée, et la planche est à rembourser à la main. %2$s"
+
+#. translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence.
+#: src/Words/ReviewWords.php:257
+#, php-format
+msgid "The shopper's graphic for %1$s is refused, and the deck is refunded. %2$s"
+msgstr "L’image du client pour %1$s est refusée, et la planche est remboursée. %2$s"
+
+#: src/Words/GraphicEmailLines.php:73
+msgid "Your board waits for its deck, as the shop can't assemble it without one."
+msgstr "Votre montage attend sa planche, car la boutique ne peut pas l’assembler sans elle."
