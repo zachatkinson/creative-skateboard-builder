@@ -52,6 +52,44 @@ describe( 'threeCallbacks.scene', () => {
 		expect( order ).toEqual( [ 'show', 'drawn', 'offer' ] );
 	} );
 
+	// Cowork's 1.11.0 review, #361 (D-3700): the store's watch follows what it reads. The board's renderer reads none
+	// of the scene, and the 3D view opens outside the watch, so on the step where it opened the watch had read only
+	// the scene's address, and the graphic the editor placed in the scene was not drawn until the next view.
+	it( 'reads the whole scene, whichever renderer draws it, so a change made in place draws it again (#361)', () => {
+		const read: string[] = [];
+		const followed = < T extends object >( value: T, path: string ): T =>
+			new Proxy( value, {
+				get( target, key, receiver ) {
+					const name = `${ path }${ String( key ) }`;
+					read.push( name );
+					const got: unknown = Reflect.get( target, key, receiver );
+					return 'object' === typeof got && null !== got
+						? followed( got, `${ name }.` )
+						: got;
+				},
+			} );
+		const placed = followed(
+			{
+				deck: {
+					width: 8,
+					texture: { top: 'grip.png', bottom: 'graphic.png' },
+					art: { x: 0, y: 0, scale: 1, turn: 90 },
+				},
+			},
+			''
+		);
+		hold( { view: { scene: placed } } as unknown as State );
+		threeCallbacks.scene();
+		expect( read ).toEqual(
+			expect.arrayContaining( [
+				'deck.width',
+				'deck.texture.top',
+				'deck.texture.bottom',
+				'deck.art.turn',
+			] )
+		);
+	} );
+
 	it( 'draws nothing, and says nothing drawn, for a view with no scene', () => {
 		hold( { view: {} } as unknown as State );
 		threeCallbacks.scene();

@@ -655,6 +655,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2379 · An order email's picture keeps the pictures' 30 days, recorded · 2026-12-08](#d-2379--an-order-emails-picture-keeps-the-pictures-30-days-recorded--2026-12-08)
 - [D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08](#d-2380--fill-to-edges-stops-at-the-widest-a-graphic-prints-at--2026-12-08)
 - [D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14](#d-3525--the-3d-view-sizes-nothing-while-ars-session-has-its-renderer--2026-12-14)
+- [D-3700 · The 3D view's watch reads the whole scene, whichever renderer draws it (#361) · 2026-12-16](#d-3700--the-3d-views-watch-reads-the-whole-scene-whichever-renderer-draws-it-361--2026-12-16)
 
 ### Cart, checkout and orders
 
@@ -30175,5 +30176,15 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 - Milestone 22 releases as 1.12.0 with Cowork's 1.11.0 findings, wave 0's items and the pipeline's debt, and no UX tweaks of the owner's.
 - The owner's UX tweaks are milestone 23, 1.13.0, taken on the demo once it runs 1.12.0, with Cowork's 1.12.0 review.
 - The GitHub milestones are renamed and made to say so; the roadmap's row for 22 is split into 22 and 23. This amends D-3175's milestone 22.
+
+**Status:** Accepted.
+
+### D-3700 · The 3D view's watch reads the whole scene, whichever renderer draws it (#361) · 2026-12-16
+
+**Context.** #361, Cowork's 1.11.0 review: on the deck step, with the 3D view open, the board stayed a bare deck while the shopper's graphic was uploaded and moved, and took it only on the next step. The store's watch `threeCallbacks.scene` (`assets/src/builder/three-actions.ts`, bound in `templates/builder/three.php`) reruns only for what it read on its last run. On the step where the 3D view opens it last ran under the board's renderer, which reads none of the scene, and the view opens outside the watch (`rise()` to `drawn()` in `assets/src/builder/three-view.ts` calls `renderer.show` itself). The editor's `pictured()` writes the graphic into `scene.deck` in place, so the watch never ran again on that step.
+
+**Decision.** Before it hands the scene to the renderer, the watch reads the whole scene (`JSON.stringify( shown )`), whichever renderer draws it, so any change written into the scene in place draws it again. Reading only the fields `pictured()` writes (`deck.texture.bottom`, `deck.art`) was weighed and not taken: the next in-place writer would meet the same bug. The cost is small: the scene is a few dozen numbers per part and the deck's and bolts' hole points (eight or so each), a few hundred bytes, read once per new view, far inside the 100 ms paint budget at a CPU slowed four times.
+
+**Tests.** Vitest, `three-actions.test.ts`, "reads the whole scene, whichever renderer draws it, so a change made in place draws it again (#361)": red at line 83 (`expected [] to deeply equal ArrayContaining{…}`). Playwright, `graphic-editor.spec.ts`, "draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)": red at line 852 (the 3D deck not drawn again after the upload). Both green with the read; the break (the read commented out) turned both red again.
 
 **Status:** Accepted.
