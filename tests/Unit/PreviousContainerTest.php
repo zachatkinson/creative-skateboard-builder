@@ -38,6 +38,7 @@ final class PreviousContainerTest extends TestCase {
 		'CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct',
 		'CreativeBranding\\SkateboardBuilder\\Admin\\SettingsPage',
 		'CreativeBranding\\SkateboardBuilder\\Cart\\LinesIntegration',
+		'CreativeBranding\\SkateboardBuilder\\Order\\Email\\GraphicApprovedEmail',
 		'CreativeBranding\\SkateboardBuilder\\Order\\Email\\GraphicRefusedEmail',
 	);
 
