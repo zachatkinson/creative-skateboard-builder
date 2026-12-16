@@ -1345,6 +1345,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3681 · Playwright's install sets aside a package source its failed try could not fetch · 2026-12-15](#d-3681--playwrights-install-sets-aside-a-package-source-its-failed-try-could-not-fetch--2026-12-15)
 - [D-3682 · A held route's fetch ends quietly when its test has ended · 2026-12-15](#d-3682--a-held-routes-fetch-ends-quietly-when-its-test-has-ended--2026-12-15)
 - [D-3683 · The tests count a product's reviews through core, not WooCommerce's deprecated clear_transients · 2026-12-15](#d-3683--the-tests-count-a-products-reviews-through-core-not-woocommerces-deprecated-clear_transients--2026-12-15)
+- [D-3684 · The bar's buttons take their own row on the first frame, before their words are drawn (#253) · 2026-12-15](#d-3684--the-bars-buttons-take-their-own-row-on-the-first-frame-before-their-words-are-drawn-253--2026-12-15)
 - [D-3685 · Milestone 22 releases Cowork's 1.11.0 fixes and the pipeline's debt as 1.12.0; the owner's UX tweaks are milestone 23 · 2026-12-15](#d-3685--milestone-22-releases-coworks-1110-fixes-and-the-pipelines-debt-as-1120-the-owners-ux-tweaks-are-milestone-23--2026-12-15)
 
 ### Releases and the repository
@@ -30149,6 +30150,19 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** Both helpers call core's `wp_update_comment_count_now()` after the reviews are added. It fires `wp_update_comment_count` on every call (`wp-includes/comment.php:2896` on 7.0, `:3318` on trunk), so each WooCommerce version runs its own updater there, 11.2 and 11.3 `clear_transients` and 11.4 `maybe_update_product_average_rating`, with no check of the version. Not chosen: expecting the notice under 11.4 only, which keeps a call to a deprecated function in the tests.
 
 **Tests.** Red: canary run 49456264960, the four tests. Green on lane 1 (WooCommerce 11.3.1): `StateRouteCardsTest` and `StateRouteQueriesTest`, 9 tests, 1,060 assertions, the ratings drawn as before. The canary run on `m22-ux-tweaks` with 11.4.0-rc.2 is the green on 11.4. It covers the tests' review counts; the plugin reads the rating WooCommerce keeps, which its own updater writes in each version.
+
+**Status:** Accepted.
+
+### D-3684 · The bar's buttons take their own row on the first frame, before their words are drawn (#253) · 2026-12-15
+
+**Context.** #253: CI's rtl shard read a first-paint shift of 0.027 against 0.001 on the 3D page at 320 px in French. The bar's actions had `flex-basis: 100%` under the narrow container rule, but `max-inline-size: max-content` clamped that basis to the buttons' own width. Before the buttons' words were drawn they measured 98 px and fitted beside the total, and once the words came the row broke and the page moved. The narrow line, 16.25rem, sat below the width the French step labels need beside the total (up to 281 px on Twenty Twenty-Five).
+
+**Decision.**
+
+- Under `bar-narrow` the actions lift the cap (`max-inline-size: none`), so their basis is the full row whatever their words.
+- `bar-narrow` moves to 19rem (304 px), above the 281 px French needs and 8.7 px below Storefront's 312.7 px bar at 390 px, so a 390 px phone keeps its one row.
+
+**Tests.** `builder-bar.spec.ts`, "The bar's first frame (#253)": English and French, three themes, 320 to 390 px with the bar nudged a quarter pixel each way, the row with words against the row with the words at size 0, no difference. Red at Twenty Twenty-Five 320 (and 340 in French); green; break (the cap back) red at Twenty Twenty-Five 320. `style-breakpoints.test.ts` holds the line's value.
 
 **Status:** Accepted.
 

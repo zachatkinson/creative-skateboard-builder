@@ -71,11 +71,18 @@
  * before the theme's font had painted any text, Next measured 46 px and shrank beside the total, and as the words
  * came it grew to its 170 px and the row broke, a layout shift of 0.0157 (runs 48468877396, 48477092194). At this
  * width the end state was the row of its own already (D-510), so only the first frame changes. The bar is the
- * container (above).
+ * container (above). The line is 19rem (304 px), not the 16.25rem first set (#253, D-3684): that was Twenty Twenty-Five's
+ * bar at 320 px to the pixel, and the buttons fit beside the total with their words only from 281 px (French, Twenty
+ * Twenty-Five, every step; 272 on Kadence and Storefront, 271.5 in English), so a bar between the two took one layout
+ * before the words and the other after. 304 px is 23 px above that and 8.7 px below the narrowest bar a 390 px screen
+ * gives (Storefront's 312.7), where #153 keeps the buttons beside the total. Measured on the three themes.
  */
 @include cbuild-at(bar-narrow) {
 	:where(.cbuild-bar__actions) {
 		flex-basis: 100%;
+		// The cap above clamped the basis to the buttons' own width, so before the words were drawn (98 px) they fitted
+		// beside the total and the row broke once they came (#253, D-3684).
+		max-inline-size: none;
 	}
 }
 
