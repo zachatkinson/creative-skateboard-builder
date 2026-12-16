@@ -53,7 +53,7 @@ Through the whole build:
 | Every push and pull request | CI | Every gate, on the full version matrix | GitHub Actions |
 | End of a milestone | Claude Code, with the `audit-milestone` skill | Two reviewer agents with fresh context read the milestone's diff (`git diff $(git merge-base main HEAD)..HEAD`): `spec-reviewer` (does the code do what the milestone and the spec say) and `auditor` (these twelve dimensions). Every blocker and should-fix is fixed, each with a test or gate that fails on the old code where one can be written | `docs/reviews/M<n>.md`: gates, the twelve verdicts, the findings |
 | Milestone review | Claude in Cowork | An independent review of the code against the spec and this matrix, and a check on the demo once the milestone shows there | Findings to Zach, after the release is tagged; fixed in the next milestone (D-223) |
-| Every release, from 1.0 | Claude Code, then Claude in Cowork | An audit of the whole codebase: every dimension, every rule, open items carried forward | `docs/AUDIT-<version>.md` |
+| Every release, from 1.0 | Claude Code, then Claude in Cowork | The release audit, tiered (D-3687): DRY and SOLID with cohesion, and testing, read the whole codebase; the other ten read the diff since the last tag, tracing changed code into the code it reaches, and read whole in rotation; every rule marked, open items carried forward | `docs/AUDIT-<version>.md` |
 
 ## Severity and verdicts
 
@@ -392,5 +392,13 @@ Anything that needs his decision, and any should-fix he is asked to defer.
 ```
 
 ## The release audit
+
+Which dimensions read the whole codebase (D-3687, from 1.12.0):
+
+- **Every release, whole:** 1 (DRY and SOLID, with the cohesion read) and 9 (testing). Between them they found 34 of 1.11.0's 49 should-fix findings and 171 of its 279 minors: duplication and weak tests sit in files no diff touches.
+- **Every release, the diff:** the other ten read every file the release changed since the last tag, whole, and follow each changed entry point (a route, a hook, a template, a migration) into the unchanged code it reaches.
+- **Whole in rotation:** each of the ten reads the whole codebase at least every third release; the release audit's file names which ones read whole and when each last did. Security reads whole at any release that changes a route, a permission check or an upload, whatever the rotation says.
+- **Every dimension whole:** before 2.0.0, and whenever the owner asks.
+- The gates, the browser runs with axe, Lighthouse, the i18n checks and the benchmarks still run on the whole codebase on every push.
 
 `docs/AUDIT-<version>.md` at 1.0 and every release after, in the shape Creative Reviews' `AUDIT-1.0.5.md` uses: a section per dimension with a table of rules and the evidence that holds the code to each, then the open items, each with an owner and a date. Open items from the last audit are carried until closed.
