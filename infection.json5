@@ -786,9 +786,9 @@
 				// Equivalent (D-2003): the list is read for its values alone, and ViewControls' tricks and views share no
 				// key, so spread with their keys they give the same values in the same order.
 				"CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\SettingsDocument::from",
-				// Equivalent (#353, D-3274): the three are read for their values alone, imploded one a line and quoted
+				// Equivalent (#353, D-3274; in PluginReasons from #363, D-3720): the three are read for their values alone, imploded one a line and quoted
 				// through array_map(), and ListWords joins them by their values, so their keys change nothing said.
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\ReasonsShown::three"
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\PluginReasons::three"
 			]
 		},
 		"UnwrapFinally": {

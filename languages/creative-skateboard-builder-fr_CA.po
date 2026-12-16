@@ -2665,7 +2665,7 @@ msgstr "D’où viennent les caractéristiques"
 
 #: src/Admin/Settings/Cards.php:68
 msgid "Where the builder reads each part's specs. Saving a change here reads every part again, in the background."
-msgstr "L’endroit où le configurateur lit les caractéristiques de chaque pièce. Enregistrer une modification ici relit toutes les pièces, en arrière-plan."
+msgstr "Où le configurateur lit les caractéristiques de chaque pièce. Enregistrer une modification ici relit toutes les pièces, en arrière-plan."
 
 #: src/Admin/Settings/Cards.php:72
 msgid "Builds"
@@ -2991,11 +2991,6 @@ msgstr "Jusqu’où le fichier d’impression dépasse la ligne de coupe de chaq
 #: src/Admin/Settings/PrintTermFields.php:186
 msgid "Reasons to refuse a graphic"
 msgstr "Raisons de refuser une image"
-
-#. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:190
-msgid "One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin's own."
-msgstr "Une par ligne. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, celles de l’extension."
 
 #. translators: 1: the print file's dots an inch, such as 300. 2: the days a one-off deck adds to the lead time, such as 21.
 #: src/Admin/Settings/PrintTermFields.php:213
@@ -8702,3 +8697,32 @@ msgstr "L’image du client pour %1$s est refusée, et la planche est remboursé
 #: src/Words/GraphicEmailLines.php:73
 msgid "Your board waits for its deck, as the shop can't assemble it without one."
 msgstr "Votre montage attend sa planche, car la boutique ne peut pas l’assembler sans elle."
+
+#. translators: A card's help, 140 characters at most.
+#: src/Admin/Settings/Cards.php:84
+msgid "A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards."
+msgstr "Un nouvel ensemble part de ces valeurs. Un ensemble configuré avant ces valeurs garde ses propres fonctions et figure sous les cartes."
+
+#. translators: A card's help, 140 characters at most.
+#: src/Admin/Settings/Cards.php:90
+msgid "Only a kit whose Your own graphic switch is on offers an upload. Staff approve a confirmed proof before it is printed."
+msgstr "Seul un ensemble avec l’option Votre propre image activée propose un téléversement. L’équipe approuve l’épreuve confirmée avant impression."
+
+#. translators: A card's help, 140 characters at most.
+#: src/Admin/Settings/Cards.php:96
+msgid "What a proof shows, why staff may refuse a graphic, and the print file. Set them from the print supplier's own file spec."
+msgstr "Ce que montre l’épreuve, pourquoi refuser une image, et le fichier d’impression. Réglez-les selon les exigences de fichier de l’imprimeur."
+
+#. translators: A card's help, 140 characters at most.
+#: src/Admin/Settings/Cards.php:102
+msgid "The address is never stored: a scrambled form of it is kept for the minute it is counted in."
+msgstr "L’adresse n’est jamais enregistrée : une forme brouillée en est gardée pendant la minute où elle est comptée."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:190
+msgid "One a line, told to the shopper when staff refuse a graphic. A reason typed here takes the place of all three of the plugin's own."
+msgstr "Une par ligne, transmise au client quand l’équipe refuse une image. Une raison saisie ici remplace les trois de l’extension."
+
+#: src/Admin/Settings/TabForm.php:89
+msgid "The plugin's own reasons"
+msgstr "Les raisons de l’extension"
