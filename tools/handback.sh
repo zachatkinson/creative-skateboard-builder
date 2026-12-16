@@ -65,6 +65,7 @@ not_run() {
 		bash tools/ci-code-hash.sh	CI's own choice of what a run skips (D-188); tools/ci-code-hash-selftest.sh in composer gates holds it.
 		bash tools/ci-code-passed.sh	The same choice: it asks GitHub for the marker of a run that passed this code.
 		bash tools/ci-pick.sh	A manual run's choice of legs (D-1082); tools/ci-pick-selftest.sh in composer gates holds it.
+		bash tools/release-fixes-check.sh	A pull request into main's check of its body and milestone (D-3693); a lane has neither, and tools/release-fixes-selftest.sh in composer gates holds it.
 		bash tools/visual.sh	Named in the scope job's list of browser parts for CI's browser jobs, which run the full set (D-1660); the handback runs focused.sh.
 		npm run test:e2e	The same list: the coverage map's run is a browser job's.
 		npm run upgrade:all	The same list: the update from each release is a browser job's, and a release's.

@@ -81,6 +81,7 @@ jobs:
       contents: read
       pull-requests: read # gitleaks lists the pull request's commits; the scope step reads its state
       actions: read # the code-passed markers are other runs' artifacts
+      issues: read # the release fixes check lists the pull request's milestone's issues
     outputs:
       full: ${{ steps.scope.outputs.full }}
       browsers: ${{ steps.scope.outputs.browsers }}
@@ -291,6 +292,20 @@ jobs:
         if: github.event_name != 'workflow_dispatch'
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # A pull request into main closes the milestone's issues on merge, by "Fixes #N" lines in its body: lanes' pull
+      # requests go to the milestone branch, where GitHub's closing keywords do nothing (D-3693). The body and the
+      # milestone are read live, with the read-only token, so a body edited after the push is what is checked; an
+      # edit alone starts no run, so push or rerun after pasting the lines (`bash tools/release-fixes.sh "<milestone>"`).
+      - name: The pull request names the milestone's open issues
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p tmp
+          gh pr view "$PR" --json body --jq .body > tmp/pr-body.md
+          milestone="$(gh pr view "$PR" --json milestone --jq '.milestone.title // ""')"
+          bash tools/release-fixes-check.sh tmp/pr-body.md "$milestone"
       # The workflows' own lint (#74, D-299), here beside the secrets scan, for the same reason: seconds, and nothing
       # waits on it but what needs this job. actionlint checks the syntax, the expressions and, with ShellCheck, every
       # run script; zizmor checks them for security at its pedantic persona, with its online audits. Each is its

@@ -1351,6 +1351,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3687 · The release audit reads the whole codebase for DRY and SOLID and for testing; the other ten read the diff, and whole in rotation · 2026-12-16](#d-3687--the-release-audit-reads-the-whole-codebase-for-dry-and-solid-and-for-testing-the-other-ten-read-the-diff-and-whole-in-rotation--2026-12-16)
 - [D-3688 · The picker reads code references, resolved by namespace, and a class that implements an interface is not its user · 2026-12-16](#d-3688--the-picker-reads-code-references-resolved-by-namespace-and-a-class-that-implements-an-interface-is-not-its-user--2026-12-16)
 - [D-3690 · The update check's floor case compares the other print settings, since 1.11.0 reads the floor itself · 2026-12-16](#d-3690--the-update-checks-floor-case-compares-the-other-print-settings-since-1110-reads-the-floor-itself--2026-12-16)
+- [D-3693 · A release pull request names its milestone's open issues on Fixes lines, and CI fails one that does not · 2026-12-16](#d-3693--a-release-pull-request-names-its-milestones-open-issues-on-fixes-lines-and-ci-fails-one-that-does-not--2026-12-16)
 
 ### Releases and the repository
 
@@ -30242,6 +30243,20 @@ A change that stops an interface's own file from reaching its implementers is ac
 **Decision.** The step leaves the floor out of both readings. Every other setting must still read as before. The check after the update, that this release reads 150, is unchanged.
 
 **Tests.** `npm run upgrade` from 1.11.0 on the newest and the oldest pins: "floor beside 1.11.0's settings: kept there, 150 after the update". Red before: the failure above on both pins. Break: the step also wrote `graphic_print_dpi` 600, and the update check failed with a reading of 300 against 600.
+
+**Status:** Accepted.
+
+### D-3693 · A release pull request names its milestone's open issues on Fixes lines, and CI fails one that does not · 2026-12-16
+
+**Context.** The owner, 15 December: "seems like a mistake not to have the fixes part". v1.11.0's release pull request, #356, named no "Fixes #N", so the issues its milestone fixed stayed open after the merge. Lanes' pull requests go to the milestone branch, where GitHub's closing keywords do nothing, so the release pull request into main is the one place they work.
+
+**Decision.**
+
+- **`tools/release-fixes.sh "<milestone title>"`** prints `Fixes #N: <title>` for each open issue of the milestone, sorted by number, from `gh issue list --state open`. The audit skill's pull request step and the template's Fixes section say to paste it into the body.
+- **`tools/release-fixes-check.sh <body file> <milestone title>`** fails, naming them, when an open issue of the milestone is not on a `Fixes`, `Closes` or `Resolves` line of the body. An issue moved to another milestone is no longer open in it, so it needs no line. A pull request with no milestone has nothing to check.
+- **CI runs it in the `scope` job**, on a pull request whose base is main alone, with the job's read-only token (`issues: read` added). The body and the milestone are read with `gh pr view` when the step runs, and no secret is written anywhere. An edit to the body starts no run, so the lines are pasted before the push or the run is started again.
+
+**Tests.** `tools/release-fixes-selftest.sh`, in `composer gates`, with no network: #356's real body (`tests/Fixtures/release-fixes/pr-356-body.txt`) against milestone 21's issues (`m21-issues.json`) fails naming all of them; the body with every Fixes line passes; one line short fails naming that one; #12 does not pass for #1; a milestone with no open issue passes; the workflow runs the check on a pull request into main.
 
 **Status:** Accepted.
 

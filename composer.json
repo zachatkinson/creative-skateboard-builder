@@ -72,6 +72,7 @@
 			"bash tools/apt-mirror-selftest.sh",
 			"bash tools/tested-up-to-selftest.sh",
 			"bash tools/canary-issue-selftest.sh",
+			"bash tools/release-fixes-selftest.sh",
 			"bash tools/sort-failures-selftest.sh",
 			"bash tools/pre-commit-selftest.sh",
 			"bash tools/phone-selftest.sh",
