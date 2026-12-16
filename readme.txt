@@ -145,6 +145,10 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 
 == Changelog ==
 
+= 1.12.0 =
+* No new feature: fixes from the 1.11.0 review, listed in CHANGELOG.md, and the plugin's tests made ready for WooCommerce 11.4.
+* For developers: what 1.11.0's code still reaches, or its container still lists, stays until 1.13.0.
+
 = 1.11.0 =
 * A graphic that may print a little soft is ordered once the shopper confirms it, a graphic can be slid anywhere it still covers the deck, and a refusal paid back by hand is recorded when staff mark it paid back.
 * Fixes from the 1.10.0 review, listed in CHANGELOG.md.
@@ -281,6 +285,9 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 Releases before 1.0.0 are listed in CHANGELOG.md.
 
 == Upgrade Notice ==
+
+= 1.12.0 =
+From 1.11.0 no step is needed. From a release before 1.11.0, deactivate the plugin before updating, then activate it again.
 
 = 1.11.0 =
 From 1.10.0 no step is needed. From a release before 1.10.0, deactivate the plugin before updating, then activate it again.
