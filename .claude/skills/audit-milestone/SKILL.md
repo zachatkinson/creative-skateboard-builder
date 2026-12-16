@@ -26,7 +26,7 @@ description: Close a milestone. Run the full gates, review the diff and the whol
 3. **Fix.**
    - **Blocker or should-fix:** write a test or gate that fails on the current code, fix the code, and show the test passing. Then revert the fix once and show the test failing (the deliberate break). Note both in the findings table. The fix's commit message carries the red run and the break, and names what its test covers and what it doesn't (`docs/STANDARDS.md`, Git; D-2641). Every brief that hands fixes to agents says so too.
    - **Should-fix you can't fix now:** stop and ask Zach to defer it. Record his answer.
-   - **Minor:** fix it, or list it.
+   - **Minor:** fix it too, with its test where one can be written (Zach, 3 Dec and 16 Dec). A minor is left open only when it needs an owner call, asked with one recommendation, or a decision records why fixing it costs more than it saves.
 4. **Rerun** step 1's gates on what changed. When the fixes changed much, run the whole-codebase reads of step 2 again on the scopes they touched, until a pass finds no blocker or should-fix.
 5. **Write the review.** Fill the rest of `docs/reviews/M<n>.md`:
    - what was built, against the plan;
