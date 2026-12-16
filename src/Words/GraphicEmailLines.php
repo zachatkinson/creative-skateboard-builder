@@ -60,11 +60,22 @@ final class GraphicEmailLines {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @param bool $rest Whether the order holds more than the refused deck.
+	 * @param bool $rest      Whether the order holds more than the refused deck: from 1.12.0, where the deck's build is
+	 *                        assembled, more than that build.
+	 * @param bool $assembled From 1.12.0, whether the deck's build is assembled: then the board waits for its deck, as
+	 *                        the Build box and the ticket say (D-3294), and the shop can't assemble it without one
+	 *                        (Cowork's 1.11.0 review, #365, D-3713). False unless given.
 	 * @return list<string>
 	 */
-	public static function next( bool $rest ): array {
-		$deck = __( 'To get a deck, reply to this email to choose one of the shop\'s decks, or upload another graphic in the builder and order the deck again.', 'creative-skateboard-builder' );
-		return $rest ? array( __( 'The rest of your order goes ahead as ordered.', 'creative-skateboard-builder' ), $deck ) : array( $deck );
+	public static function next( bool $rest, bool $assembled = false ): array {
+		$said = array();
+		if ( $assembled ) {
+			$said[] = __( 'Your board waits for its deck, as the shop can\'t assemble it without one.', 'creative-skateboard-builder' );
+		}
+		if ( $rest ) {
+			$said[] = __( 'The rest of your order goes ahead as ordered.', 'creative-skateboard-builder' );
+		}
+		$said[] = __( 'To get a deck, reply to this email to choose one of the shop\'s decks, or upload another graphic in the builder and order the deck again.', 'creative-skateboard-builder' );
+		return $said;
 	}
 }

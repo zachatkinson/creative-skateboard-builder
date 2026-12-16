@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
 use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -510,6 +511,28 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertLessThan( strpos( $body, 'Wheels' ), strpos( $body, self::NEXT ), 'above the order\'s details' );
 	}
 
+	// Cowork's 1.11.0 review, #365 (D-3713): an assembled board waits for its deck, so the email says so and doesn't say
+	// the rest of the order goes ahead; a build that isn't assembled goes ahead as before.
+	public function test_the_refusal_email_says_an_assembled_board_waits_for_its_deck(): void {
+		foreach ( array( true, false ) as $assembled ) {
+			reset_phpmailer_instance();
+			$this->ordered( 'cbuild_refunding' );
+			$this->built( $assembled );
+			$this->sent( 'refuse', 0 );
+			$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
+			self::assertCount( 1, $ours );
+			$body = html_entity_decode( $ours[0]['body'], ENT_QUOTES );
+			self::assertStringContainsString( self::NEXT, $body );
+			if ( $assembled ) {
+				self::assertStringContainsString( 'Your board waits for its deck, as the shop can\'t assemble it without one.', $body );
+				self::assertStringNotContainsString( 'The rest of your order goes ahead as ordered.', $body, 'nothing outside the build' );
+			} else {
+				self::assertStringNotContainsString( 'Your board waits', $body );
+				self::assertStringContainsString( 'The rest of your order goes ahead as ordered.', $body, 'the kit\'s line goes ahead' );
+			}
+		}
+	}
+
 	// From 1.11.0 the same refund is made at the refusal where the gateway sends it, and when staff mark a refusal paid
 	// back by hand (D-3252): both through Adapter\LineRefund.
 	public function test_a_refusal_refunds_the_decks_line_and_its_tax_and_nothing_else(): void {
@@ -972,6 +995,33 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		// Read again, as checkout's hook reads the order it is handed: the line's meta saved above is in it.
 		$this->service( GraphicOrderHooks::class )->hold( wc_get_order( $order->get_id() ) );
 		self::assertContains( $order->get_id(), self::holders(), 'the order holds its graphic' );
+	}
+
+	/**
+	 * Make the order's deck line part of a build, with the build's kit line, assembled or not, as checkout writes them.
+	 *
+	 * @param bool $assembled Whether the build is assembled.
+	 */
+	private function built( bool $assembled ): void {
+		$kit = new WC_Product_Simple();
+		$kit->set_name( 'Kit' );
+		$kit->set_status( 'publish' );
+		$kit->set_regular_price( '0' );
+		$kit->save();
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$line = $order->get_item( (int) $order->add_product( $kit, 1 ) );
+		$deck = $order->get_item( $this->item );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $line );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $deck );
+		$line->update_meta_data( Options::ORDER_BUILD, 'build-365' );
+		$line->update_meta_data( Options::ORDER_ROLE, Options::ROLE_KIT );
+		$line->update_meta_data( Options::ORDER_SNAPSHOT, array( 'assembly' => $assembled ) );
+		$line->save();
+		$deck->update_meta_data( Options::ORDER_BUILD, 'build-365' );
+		$deck->update_meta_data( Options::ORDER_ROLE, Options::ROLE_PART );
+		$deck->save();
+		$this->order = $order;
 	}
 
 	/**

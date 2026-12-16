@@ -2192,6 +2192,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3710 · The review's error summary names Fit to deck only where the proof's advice does, by one rule · 2026-12-15](#d-3710--the-reviews-error-summary-names-fit-to-deck-only-where-the-proofs-advice-does-by-one-rule--2026-12-15)
 - [D-3711 · The deck's note doesn't name its own label again when it says the days · 2026-12-15](#d-3711--the-decks-note-doesnt-name-its-own-label-again-when-it-says-the-days--2026-12-15)
 - [D-3712 · The graphic's order notes are written for staff, and an unpaid approval's goes to print once the order is paid · 2026-12-15](#d-3712--the-graphics-order-notes-are-written-for-staff-and-an-unpaid-approvals-goes-to-print-once-the-order-is-paid--2026-12-15)
+- [D-3713 · The refusal email says an assembled board waits for its deck, read from the order, with nothing new stored · 2026-12-16](#d-3713--the-refusal-email-says-an-assembled-board-waits-for-its-deck-read-from-the-order-with-nothing-new-stored--2026-12-16)
 
 ## The decisions
 
@@ -30159,5 +30160,18 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** The notes speak of the shopper, to staff: "The shopper's graphic for Deck 8.5 is approved and goes to print.", on an order not paid "… is approved. It goes to print once the order is paid.", and "The shopper's graphic for … is refused, and the deck is refunded." (or "… and the deck is to be paid back by hand.", or "… is refused. Nothing was taken for the deck, so there is nothing to refund."), each refusal with its reason. `ReviewWords::approved()` takes whether the order is paid, true unless given, and `Order\ReviewDecisions::approved()` reads it from the order, as the deck's line does (D-3291). The deck's name stays, against Cowork's example, as D-3253 kept it: a note stands alone on the order screen, and an order with two builds has two decks with graphics. What the label added is gone; a shop whose deck's own name says "your own graphic" still shows that name.
 
 **Tests.** `ReviewWordsTest::test_the_staffs_notes_of_the_decision`: every note, paid and not, and none says "you" or "your". `GraphicReviewTest`'s approval, its unpaid approval and its by-hand refusal read the notes on the order. Red before: "Failed asserting that two strings are identical." at ReviewWordsTest.php:136. Break: the unpaid branch skipped: ReviewWordsTest.php:138 red.
+
+**Status:** Accepted.
+
+### D-3713 · The refusal email says an assembled board waits for its deck, read from the order, with nothing new stored · 2026-12-16
+
+**Context.** Cowork's 1.11.0 review, #365, a minor. `Order\Email\GraphicRefusedEmail` told the shopper "The rest of your order goes ahead as ordered." wherever the order had more than one line. For an assembled board that is false: the shop can't assemble it without its deck, and the order's Build box and ticket already say "The deck waits for the shopper to choose one of the shop's decks or order another graphic." (D-3294). Cowork asked whether to store, on the order, that the board waits, so Creative Checkout can stop giving it an arrival date.
+
+**Decision.**
+
+- **The words.** Where the refused deck's build is assembled, the email says "Your board waits for its deck, as the shop can't assemble it without one.", then "The rest of your order goes ahead as ordered." only where the order holds a line outside that build, then how to get a deck (D-3254). A build that isn't assembled reads as before. `GraphicEmailLines::next()` takes, as a last argument false unless given, whether the build is assembled. This says what the shop already does, as the Build box does; it promises no new date, so it is not the owner's call.
+- **Read, not stored.** A new class, `Order\RefusedDeckBuild::of()` (a 1.12.0 method doesn't go on the 1.10.0 email, D-1351), reads the build from the order: the deck line's `_cbuild_id`, and that build's kit line's `_cbuild_snapshot` `assembly`, as the workshop reads it (`HOOKS.md`: code reads the snapshot, never `_cbuild_line_assembly`). No meta is added. Everything that decides it is kept and documented already (`_cbuild_graphic_review`'s `state`, `_cbuild_id`, `_cbuild_role`, `_cbuild_snapshot`), so a stored flag would only copy it, and nothing would clear the copy when staff settle the deck by hand on the order screen, so it would go stale. `docs/HOOKS.md` says how another plugin, Creative Checkout among them, tells an assembled board that waits from those keys. No API is added, so no snapshot or `PRIVACY.md` change.
+
+**Tests.** `GraphicEmailLinesTest::test_the_refused_email_says_an_assembled_board_waits_for_its_deck` (the build alone, and with more); `GraphicReviewTest::test_the_refusal_email_says_an_assembled_board_waits_for_its_deck`, an order with the deck and its kit line, assembled and not. Red before: "Failed asserting that two arrays are identical." at GraphicEmailLinesTest.php:41, and the integration test's "Failed asserting that '<!DOCTYPE html>…' contains 'Your board waits for its deck, …'" at GraphicReviewTest.php:527. Break: `RefusedDeckBuild` never assembled: GraphicReviewTest.php:527 red.
 
 **Status:** Accepted.

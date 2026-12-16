@@ -29,5 +29,16 @@ final class GraphicEmailLinesTest extends TestCase {
 		$deck = 'To get a deck, reply to this email to choose one of the shop\'s decks, or upload another graphic in the builder and order the deck again.';
 		self::assertSame( array( 'The rest of your order goes ahead as ordered.', $deck ), GraphicEmailLines::next( true ) );
 		self::assertSame( array( $deck ), GraphicEmailLines::next( false ), 'a deck ordered alone' );
+		self::assertSame( GraphicEmailLines::next( true ), GraphicEmailLines::next( true, false ), 'not assembled unless told' );
+	}
+
+	// Cowork's 1.11.0 review, #365 (D-3713): an assembled board can't go ahead without its deck, so the email says the
+	// board waits for it, as the Build box and the ticket say the deck waits (D-3294); the rest of the order, outside
+	// the build, still goes ahead.
+	public function test_the_refused_email_says_an_assembled_board_waits_for_its_deck(): void {
+		$deck  = 'To get a deck, reply to this email to choose one of the shop\'s decks, or upload another graphic in the builder and order the deck again.';
+		$waits = 'Your board waits for its deck, as the shop can\'t assemble it without one.';
+		self::assertSame( array( $waits, $deck ), GraphicEmailLines::next( false, true ), 'the build alone' );
+		self::assertSame( array( $waits, 'The rest of your order goes ahead as ordered.', $deck ), GraphicEmailLines::next( true, true ), 'more than the build' );
 	}
 }
