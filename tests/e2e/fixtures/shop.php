@@ -350,8 +350,10 @@ foreach (
 			)
 		);
 	}
-	// The rating's meta is added after the comment is counted (wp-includes/comment.php:2206, :2220).
-	WC_Comments::clear_transients( $cbuild_id );
+	// The rating's meta is added after the comment is counted (wp-includes/comment.php:2206, :2220), so the count is
+	// taken again: core fires wp_update_comment_count on every call (:2896), and each WooCommerce runs its own updater
+	// there. WC_Comments::clear_transients() itself is deprecated in 11.4.0 (M22).
+	wp_update_comment_count_now( $cbuild_id );
 }
 // Layer images for the picture (milestone 7): clean test art drawn by tools/layer-art.php to the shooting template,
 // at two pixels to the millimetre, in the Media Library. The 8.25 in deck and the trucks 144 have none, so the
