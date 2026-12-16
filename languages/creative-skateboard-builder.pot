@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T16:49:23+00:00\n"
-"Project-Id-Version: Creative Skateboard Builder 1.11.0\n"
+"POT-Creation-Date: 2026-12-16T21:54:05+00:00\n"
+"Project-Id-Version: Creative Skateboard Builder 1.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -512,7 +512,7 @@ msgid "On the review and on the chosen card, offers the same board for less and 
 msgstr ""
 
 #: src/Admin/BuildTab/Layout.php:100
-#: src/Admin/Settings/Cards.php:82
+#: src/Admin/Settings/Cards.php:86
 msgid "Kit features"
 msgstr ""
 
@@ -1912,7 +1912,7 @@ msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Import/ReportTables.php:67
-#: src/Admin/Settings/TabForm.php:111
+#: src/Admin/Settings/TabForm.php:133
 #: templates/admin/import.php:157
 #: templates/admin/settings-mapping.php:84
 msgid "Spec"
@@ -2660,56 +2660,79 @@ msgstr ""
 msgid "%1$s: %2$s does not fit the other parts of \"%4$s\". The rule \"%3$s\" does not let them go together."
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:67
+#: src/Admin/Settings/Cards.php:71
 msgid "Where specs come from"
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:68
+#. translators: A card's description, and its help in the admin kit, 140 characters at most.
+#: src/Admin/Settings/Cards.php:72
 msgid "Where the builder reads each part's specs. Saving a change here reads every part again, in the background."
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:72
+#: src/Admin/Settings/Cards.php:76
 msgid "Builds"
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:73
+#. translators: A card's description, and its help in the admin kit, 140 characters at most.
+#: src/Admin/Settings/Cards.php:77
 msgid "What every build is sold on, and the order each step lists its parts in."
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:77
+#: src/Admin/Settings/Cards.php:81
 msgid "New kits"
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:78
+#. translators: A card's description, and its help in the admin kit, 140 characters at most.
+#: src/Admin/Settings/Cards.php:82
 msgid "What the assembly settings of a new kit start from. A kit that is already set up keeps its own."
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:83
+#: src/Admin/Settings/Cards.php:87
 msgid "The default for each kit feature that its Build tab sets to Shop default. A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards."
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:87
-msgid "Shoppers' own graphics"
-msgstr ""
-
+#. translators: A card's help, 140 characters at most.
 #: src/Admin/Settings/Cards.php:88
-msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it."
+msgid "A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards."
 msgstr ""
 
 #: src/Admin/Settings/Cards.php:92
-msgid "Proofs, approval and printing"
+msgid "Shoppers' own graphics"
 msgstr ""
 
 #: src/Admin/Settings/Cards.php:93
-msgid "What a shopper's proof shows, why staff may refuse a graphic, the file made for the print supplier once one is approved, and how much longer a one-off deck takes. Set them from the print supplier's own file spec."
+msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it."
 msgstr ""
 
-#: src/Admin/Settings/Cards.php:97
-msgid "Advanced: visitor requests"
+#. translators: A card's help, 140 characters at most.
+#: src/Admin/Settings/Cards.php:94
+msgid "Only a kit whose Your own graphic switch is on offers an upload. Staff approve a confirmed proof before it is printed."
 msgstr ""
 
 #: src/Admin/Settings/Cards.php:98
+msgid "Proofs, approval and printing"
+msgstr ""
+
+#: src/Admin/Settings/Cards.php:99
+msgid "What a shopper's proof shows, why staff may refuse a graphic, the file made for the print supplier once one is approved, and how much longer a one-off deck takes. Set them from the print supplier's own file spec."
+msgstr ""
+
+#. translators: A card's help, 140 characters at most.
+#: src/Admin/Settings/Cards.php:100
+msgid "What a proof shows, why staff may refuse a graphic, and the print file. Set them from the print supplier's own file spec."
+msgstr ""
+
+#: src/Admin/Settings/Cards.php:104
+msgid "Advanced: visitor requests"
+msgstr ""
+
+#: src/Admin/Settings/Cards.php:105
 msgid "The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in."
+msgstr ""
+
+#. translators: A card's help, 140 characters at most.
+#: src/Admin/Settings/Cards.php:106
+msgid "The address is never stored: a scrambled form of it is kept for the minute it is counted in."
 msgstr ""
 
 #. translators: %s: how many requests one address may make in a minute, such as 120.
@@ -2882,6 +2905,13 @@ msgstr ""
 msgid "A graphic is refused when the disk would have less free space than this after it."
 msgstr ""
 
+#. translators: %s: a reason to refuse a graphic, quoted in the field's note, such as "The graphic shows something the shop doesn't print."
+#: src/Admin/Settings/PluginReasons.php:50
+#, php-format
+msgctxt "a reason quoted"
+msgid "\"%s\""
+msgstr ""
+
 #: src/Admin/Settings/PrintTermFields.php:74
 msgid "Print resolution"
 msgstr ""
@@ -2995,7 +3025,7 @@ msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/PrintTermFields.php:190
-msgid "One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin's own."
+msgid "One a line, told to the shopper when staff refuse a graphic. A reason typed here takes the place of all three of the plugin's own."
 msgstr ""
 
 #. translators: 1: the print file's dots an inch, such as 300. 2: the days a one-off deck adds to the lead time, such as 21.
@@ -3082,15 +3112,8 @@ msgstr ""
 msgid "The returns notice is too long. Use 1,000 characters or fewer."
 msgstr ""
 
-#. translators: %s: a reason to refuse a graphic, quoted in the field's note, such as "The graphic shows something the shop doesn't print."
-#: src/Admin/Settings/ReasonsShown.php:39
-#, php-format
-msgctxt "a reason quoted"
-msgid "\"%s\""
-msgstr ""
-
 #. translators: %s: the plugin's own three reasons to refuse a graphic, each quoted, joined as a list.
-#: src/Admin/Settings/ReasonsShown.php:44
+#: src/Admin/Settings/ReasonsShown.php:36
 #, php-format
 msgid "One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own three: %s. A reason typed here takes the place of all three, so type in any of them you want to keep."
 msgstr ""
@@ -3125,79 +3148,83 @@ msgid_plural "%1$s of %2$s features are on"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Settings/TabForm.php:79
+#: src/Admin/Settings/TabForm.php:84
 msgid "Kept now"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:104
+#: src/Admin/Settings/TabForm.php:89
+msgid "The plugin's own reasons"
+msgstr ""
+
+#: src/Admin/Settings/TabForm.php:126
 #: templates/admin/settings-mapping.php:111
 msgid "The spec's own"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:108
+#: src/Admin/Settings/TabForm.php:130
 #: templates/admin/settings-mapping.php:67
 msgid "Attribute"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:110
+#: src/Admin/Settings/TabForm.php:132
 msgid "One of the shop's attributes, such as pa_width, or the name of an attribute a product has of its own."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:115
+#: src/Admin/Settings/TabForm.php:137
 #: templates/admin/settings-mapping.php:101
 msgid "Unit"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:118
+#: src/Admin/Settings/TabForm.php:140
 msgid "What a value with no unit of its own is in."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:126
+#: src/Admin/Settings/TabForm.php:148
 msgid "Add a mapping"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:127
+#: src/Admin/Settings/TabForm.php:149
 msgid "Edit the mapping"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:128
+#: src/Admin/Settings/TabForm.php:150
 msgid "No attribute feeds a spec yet. Parts take their specs from their own fields and the makers' charts. Add a mapping to read a spec, such as the deck's width, from an attribute."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:129
+#: src/Admin/Settings/TabForm.php:151
 msgid "The mapping holds 50 lines at most."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:131
+#: src/Admin/Settings/TabForm.php:153
 msgid "This attribute already feeds this spec."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:134
+#: src/Admin/Settings/TabForm.php:156
 #: templates/admin/settings-mapping.php:23
 msgid "Attribute mapping"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:135
+#: src/Admin/Settings/TabForm.php:157
 msgid "Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent's."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:146
+#: src/Admin/Settings/TabForm.php:168
 #: src/Admin/SpecTables/SizesField.php:131
 #: templates/admin/spec-table.php:160
 msgid "Source"
 msgstr ""
 
 #. translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are.
-#: src/Admin/Settings/TabForm.php:150
+#: src/Admin/Settings/TabForm.php:172
 #, php-format
 msgid "%1$s is now source %2$d of %3$d."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:154
+#: src/Admin/Settings/TabForm.php:176
 msgid "Where two sources say different things, the one placed first is used, and the Catalogue check lists the part."
 msgstr ""
 
@@ -5951,11 +5978,11 @@ msgstr ""
 msgid "The shop approved it. It goes to print once your payment is received."
 msgstr ""
 
-#. translators: %s: the days printing a deck with the shopper's own graphic adds, such as 21.
-#: src/Words/ApprovedWords.php:45
+#. translators: %s: the days printing a deck with the shopper's own graphic adds, such as 21. Said after the label "Your own graphic".
+#: src/Words/ApprovedWords.php:46
 #, php-format
-msgid "Your own graphic adds %s day, for the shop to print the deck."
-msgid_plural "Your own graphic adds %s days, for the shop to print the deck."
+msgid "The graphic adds %s day, for the shop to print the deck."
+msgid_plural "The graphic adds %s days, for the shop to print the deck."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -6570,12 +6597,16 @@ msgstr ""
 msgid "The shop can't print your graphic, and has refunded the deck. %s"
 msgstr ""
 
-#: src/Words/GraphicEmailLines.php:67
-msgid "To get a deck, reply to this email to choose one of the shop's decks, or upload another graphic in the builder and order the deck again."
+#: src/Words/GraphicEmailLines.php:73
+msgid "Your board waits for its deck, as the shop can't assemble it without one."
 msgstr ""
 
-#: src/Words/GraphicEmailLines.php:68
+#: src/Words/GraphicEmailLines.php:76
 msgid "The rest of your order goes ahead as ordered."
+msgstr ""
+
+#: src/Words/GraphicEmailLines.php:78
+msgid "To get a deck, reply to this email to choose one of the shop's decks, or upload another graphic in the builder and order the deck again."
 msgstr ""
 
 #: src/Words/GraphicEmailWords.php:33
@@ -7146,31 +7177,43 @@ msgstr ""
 msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
 msgstr ""
 
+#. translators: %s: the days a deck with the shopper's own graphic adds, such as 21. Said after the label "Your own graphic".
+#: src/Words/ProofWords.php:112
+#, php-format
+msgid "The graphic adds %s day, for the shop to check it and print the deck."
+msgid_plural "The graphic adds %s days, for the shop to check it and print the deck."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: the days a deck with the shopper's own graphic adds, such as 21.
-#: src/Words/ProofWords.php:120
+#: src/Words/ProofWords.php:131
 #, php-format
 msgid "Your own graphic adds %s day, for the shop to check it and print the deck."
 msgid_plural "Your own graphic adds %s days, for the shop to check it and print the deck."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Words/ProofWords.php:134
+#: src/Words/ProofWords.php:145
 msgid "White in your graphic prints white."
 msgstr ""
 
-#: src/Words/ProofWords.php:135
+#: src/Words/ProofWords.php:146
 msgid "White in your graphic isn't printed, so the wood shows through, as the proof shows."
 msgstr ""
 
-#: src/Words/ProofWords.php:147
+#: src/Words/ProofWords.php:163
+msgid "Your graphic is too low in resolution to print at this size. On the deck step, Smaller makes it sharper."
+msgstr ""
+
+#: src/Words/ProofWords.php:166
 msgid "Your graphic isn't on this deck any more. Place it again on the deck step, or remove it."
 msgstr ""
 
-#: src/Words/ProofWords.php:148
+#: src/Words/ProofWords.php:167
 msgid "Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper."
 msgstr ""
 
-#: src/Words/ProofWords.php:149
+#: src/Words/ProofWords.php:168
 msgid "Check the proof, then tick each box under it to add this build to your cart."
 msgstr ""
 
@@ -7352,104 +7395,110 @@ msgstr ""
 msgid "This order is cancelled, failed or refunded, so its graphic isn't printed."
 msgstr ""
 
-#. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:225
+#. translators: %s: the deck's name, as its order line has it.
+#: src/Words/ReviewWords.php:230
 #, php-format
-msgid "Your own graphic on %s is approved and goes to print."
+msgid "The shopper's graphic for %s is approved. It goes to print once the order is paid."
 msgstr ""
 
-#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:241
+#. translators: %s: the deck's name, as its order line has it.
+#: src/Words/ReviewWords.php:233
 #, php-format
-msgid "The shop can't print your own graphic on %1$s. Nothing was taken for the deck, so there is nothing to refund. %2$s"
+msgid "The shopper's graphic for %s is approved and goes to print."
 msgstr ""
 
-#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:245
+#. translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence.
+#: src/Words/ReviewWords.php:250
 #, php-format
-msgid "The shop can't print your own graphic on %1$s, and will pay you back for the deck. %2$s"
+msgid "The shopper's graphic for %1$s is refused. Nothing was taken for the deck, so there is nothing to refund. %2$s"
 msgstr ""
 
-#. translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence.
-#: src/Words/ReviewWords.php:248
+#. translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence.
+#: src/Words/ReviewWords.php:254
 #, php-format
-msgid "The shop can't print your own graphic on %1$s, and has refunded the deck. %2$s"
+msgid "The shopper's graphic for %1$s is refused, and the deck is to be paid back by hand. %2$s"
 msgstr ""
 
+#. translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence.
 #: src/Words/ReviewWords.php:257
+#, php-format
+msgid "The shopper's graphic for %1$s is refused, and the deck is refunded. %2$s"
+msgstr ""
+
+#: src/Words/ReviewWords.php:266
 msgid "Nothing was refunded, as the order isn't paid. Take the deck off the order before it is paid."
 msgstr ""
 
 #. translators: %s: what WooCommerce or the payment method said, which may be empty.
-#: src/Words/ReviewWords.php:267
+#: src/Words/ReviewWords.php:276
 #, php-format
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. It said: %s"
 msgstr ""
 
-#: src/Words/ReviewWords.php:277
+#: src/Words/ReviewWords.php:286
 msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back."
 msgstr ""
 
-#: src/Words/ReviewWords.php:287
+#: src/Words/ReviewWords.php:296
 msgid "The deck isn't refunded yet, as the payment method can't send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:301
+#: src/Words/ReviewWords.php:310
 #, php-format
 msgid "The print file for %s is made. Download it from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:303
+#: src/Words/ReviewWords.php:312
 #, php-format
 msgid "No print file was made for %s, as its graphic isn't approved."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:305
+#: src/Words/ReviewWords.php:314
 #, php-format
 msgid "No print file was made for %s: the shopper's graphic is gone from the server."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:307
+#: src/Words/ReviewWords.php:316
 #, php-format
 msgid "No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:309
+#: src/Words/ReviewWords.php:318
 #, php-format
 msgid "No print file was made for %s: the server couldn't read the graphic or write the file. Make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:311
+#: src/Words/ReviewWords.php:320
 #, php-format
 msgid "No print file was made for %s: the server hasn't the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:313
+#: src/Words/ReviewWords.php:322
 #, php-format
 msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:315
+#: src/Words/ReviewWords.php:324
 #, php-format
 msgid "No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are."
 msgstr ""
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:317
+#: src/Words/ReviewWords.php:326
 #, php-format
 msgid "No print file was made for %s: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's memory and disk limits, then make it again from the Your own graphic box. Site Health says more."
 msgstr ""
 
 #. translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes.
-#: src/Words/ReviewWords.php:335
+#: src/Words/ReviewWords.php:344
 #, php-format
 msgid "No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr ""
