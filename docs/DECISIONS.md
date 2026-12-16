@@ -1348,6 +1348,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3684 · The bar's buttons take their own row on the first frame, before their words are drawn (#253) · 2026-12-15](#d-3684--the-bars-buttons-take-their-own-row-on-the-first-frame-before-their-words-are-drawn-253--2026-12-15)
 - [D-3685 · Milestone 22 releases Cowork's 1.11.0 fixes and the pipeline's debt as 1.12.0; the owner's UX tweaks are milestone 23 · 2026-12-15](#d-3685--milestone-22-releases-coworks-1110-fixes-and-the-pipelines-debt-as-1120-the-owners-ux-tweaks-are-milestone-23--2026-12-15)
 - [D-3687 · The release audit reads the whole codebase for DRY and SOLID and for testing; the other ten read the diff, and whole in rotation · 2026-12-16](#d-3687--the-release-audit-reads-the-whole-codebase-for-dry-and-solid-and-for-testing-the-other-ten-read-the-diff-and-whole-in-rotation--2026-12-16)
+- [D-3690 · The update check's floor case compares the other print settings, since 1.11.0 reads the floor itself · 2026-12-16](#d-3690--the-update-checks-floor-case-compares-the-other-print-settings-since-1110-reads-the-floor-itself--2026-12-16)
 
 ### Releases and the repository
 
@@ -30214,6 +30215,16 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 - The audit file names which dimensions read whole that release. `docs/AUDIT.md` and the `audit-milestone` skill say so. This narrows the 8 December standard; it doesn't change the walkthrough, the diff reviews or the verification of every finding.
 
 **Status:** Accepted. 1.12.0 is the first: as the rotation starts, performance, upgrades and internationalisation, the three with should-fix findings in 1.11.0's pass, read whole at 1.12.0 too.
+
+### D-3690 · The update check's floor case compares the other print settings, since 1.11.0 reads the floor itself · 2026-12-16
+
+**Context.** D-3608's `least-dpi` step writes 1.11.0's `graphic_least_dpi` into `cbuild_settings` under the old release and fails if any setting the old release reads changes. It left the floor out of the later reading only, which held for a start from 1.10.0, where the old release does not know the key. From 1.11.0 the old release reads the key itself (the default 100 before, 150 after), so the update check failed on the first start from 1.11.0: "1.11.0 read its print settings otherwise with 1.11.0's floor beside them".
+
+**Decision.** The step leaves the floor out of both readings. Every other setting must still read as before. The check after the update, that this release reads 150, is unchanged.
+
+**Tests.** `npm run upgrade` from 1.11.0 on the newest and the oldest pins: "floor beside 1.11.0's settings: kept there, 150 after the update". Red before: the failure above on both pins. Break: the step also wrote `graphic_print_dpi` 600, and the update check failed with a reading of 300 against 600.
+
+**Status:** Accepted.
 
 ### D-3710 · The review's error summary names Fit to deck only where the proof's advice does, by one rule · 2026-12-15
 
