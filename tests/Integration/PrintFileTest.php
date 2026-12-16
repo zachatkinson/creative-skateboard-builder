@@ -520,7 +520,9 @@ final class PrintFileTest extends IntegrationTestCase {
 		add_action( 'cbuild_graphic_refused', $hears, 10, 2 );
 		$this->approve();
 		self::assertSame( array( array( 'cbuild_graphic_approved', $this->order->get_id(), $this->item ) ), $heard );
-		self::assertContains( ReviewWords::approved( 'Deck to print' ), $this->notes() );
+		// The order isn't paid, so the deck goes to print once it is (#367, D-3712).
+		self::assertFalse( $this->order->is_paid() );
+		self::assertContains( ReviewWords::approved( 'Deck to print', false ), $this->notes() );
 		// The line waits again, as a second deck's would, so it can be refused.
 		$line = $this->line();
 		$line->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
