@@ -1351,6 +1351,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3687 · The release audit reads the whole codebase for DRY and SOLID and for testing; the other ten read the diff, and whole in rotation · 2026-12-16](#d-3687--the-release-audit-reads-the-whole-codebase-for-dry-and-solid-and-for-testing-the-other-ten-read-the-diff-and-whole-in-rotation--2026-12-16)
 - [D-3688 · The picker reads code references, resolved by namespace, and a class that implements an interface is not its user · 2026-12-16](#d-3688--the-picker-reads-code-references-resolved-by-namespace-and-a-class-that-implements-an-interface-is-not-its-user--2026-12-16)
 - [D-3690 · The update check's floor case compares the other print settings, since 1.11.0 reads the floor itself · 2026-12-16](#d-3690--the-update-checks-floor-case-compares-the-other-print-settings-since-1110-reads-the-floor-itself--2026-12-16)
+- [D-3694 · The .po merge driver merges the header field by field against the base, not whole from ours · 2026-12-16](#d-3694--the-po-merge-driver-merges-the-header-field-by-field-against-the-base-not-whole-from-ours--2026-12-16)
 
 ### Releases and the repository
 
@@ -30242,6 +30243,16 @@ A change that stops an interface's own file from reaching its implementers is ac
 **Decision.** The step leaves the floor out of both readings. Every other setting must still read as before. The check after the update, that this release reads 150, is unchanged.
 
 **Tests.** `npm run upgrade` from 1.11.0 on the newest and the oldest pins: "floor beside 1.11.0's settings: kept there, 150 after the update". Red before: the failure above on both pins. Break: the step also wrote `graphic_print_dpi` 600, and the update check failed with a reading of 300 against 600.
+
+**Status:** Accepted.
+
+### D-3694 · The .po merge driver merges the header field by field against the base, not whole from ours · 2026-12-16
+
+**Context.** D-463 made `tools/merge-po.php` join two .po files by entry and keep ours' header whole, the landing remaking the dates with `composer i18n:po`. On 16 December two lanes merged the milestone branch, whose header said `Project-Id-Version: Creative Skateboard Builder 1.12.0` (theirs, moved from the base's 1.11.0), into a lane whose header was unchanged from the base. The driver kept 1.11.0, FrenchTypographyTest went red, and each lane needed a fix-up commit to set the version by hand.
+
+**Decision.** The header is merged field by field, three-way against the base: a field only theirs changed takes theirs, one only ours changed stays ours, and one both changed stays ours (the landing's `composer i18n:po` remakes the dates). Ours keeps its field order; a field only theirs added goes after the field before it in theirs; a field one side removed and the other left goes. Entries are merged as before.
+
+**Tests.** `MergeDriversTest`: `test_a_header_field_only_theirs_changed_takes_theirs` (line 59), `test_a_header_field_both_changed_stays_ours_while_the_others_follow_their_side` (78) and `test_a_header_field_only_theirs_has_is_added` (86) red before; `test_a_header_field_only_ours_changed_stays_ours` held before and after. Break: the header ours whole again, the three red as before.
 
 **Status:** Accepted.
 

@@ -7,7 +7,9 @@
  * Two lanes that each add strings both change the .po's header dates and add entries beside one another, which git's
  * line merge calls conflicts. This merges by entry instead, an entry being its msgctxt and msgid:
  *
- * - the header is ours (the landing remakes the dates with `composer i18n:po`);
+ * - the header is merged field by field against the base: a field only theirs changed takes theirs (a version the
+ *   milestone branch moved), one only ours changed stays ours, and one both changed stays ours, the landing remaking
+ *   the dates with `composer i18n:po` (D-3694);
  * - an entry only one side changed or added takes that side's;
  * - an entry one side removed and the other left as the base had it goes;
  * - an entry both sides changed differently stays ours, and the driver fails so a person looks.
@@ -74,6 +76,59 @@ function cbuild_po_key( string $block ): string {
 }
 
 /**
+ * A header entry's lines: those before its first quoted line, and its quoted lines by field name (`Name: value\n`),
+ * or by their own text where one has no name.
+ *
+ * @param string $block The header entry, or '' where the file has none.
+ * @return array{0: list<string>, 1: array<string, string>}
+ */
+function cbuild_po_header_fields( string $block ): array {
+	$head   = array();
+	$fields = array();
+	foreach ( '' === $block ? array() : explode( "\n", $block ) as $line ) {
+		if ( array() === $fields && ! str_starts_with( $line, '"' ) ) {
+			$head[] = $line;
+			continue;
+		}
+		$name            = 1 === preg_match( '/^"([^:"\\\\]+):/', $line, $found ) ? $found[1] : $line;
+		$fields[ $name ] = $line;
+	}
+	return array( $head, $fields );
+}
+
+/**
+ * The header merged field by field against the base (D-3694): ours unless only theirs changed the field, a field
+ * only theirs has added after the field before it there, and a field one side removed, the other having left it, gone.
+ *
+ * @param string $base   The base's header entry.
+ * @param string $ours   Ours.
+ * @param string $theirs Theirs.
+ */
+function cbuild_po_merge_header( string $base, string $ours, string $theirs ): string {
+	[ , $was ]            = cbuild_po_header_fields( $base );
+	[ $head, $mine ]      = cbuild_po_header_fields( $ours );
+	[ , $other ]          = cbuild_po_header_fields( $theirs );
+	$names                = array();
+	foreach ( $mine as $name => $line ) {
+		$before = $was[ $name ] ?? null;
+		$after  = $other[ $name ] ?? null;
+		if ( null === $after && $before === $line ) {
+			continue;
+		}
+		$names[ $name ] = null !== $after && $line === $before ? $after : $line;
+	}
+	$previous = null;
+	foreach ( $other as $name => $line ) {
+		if ( ! isset( $mine[ $name ] ) && ! isset( $was[ $name ] ) ) {
+			$at      = null === $previous || ! array_key_exists( $previous, $names ) ? 0 : array_search( $previous, array_keys( $names ), true ) + 1;
+			$names   = array_slice( $names, 0, (int) $at, true ) + array( $name => $line ) + array_slice( $names, (int) $at, null, true );
+		}
+		$previous = $name;
+	}
+	return implode( "\n", array_merge( $head, array_values( $names ) ) );
+}
+
+/**
  * The three sides merged by entry.
  *
  * @param string $base   The base.
@@ -89,7 +144,7 @@ function cbuild_po_merge( string $base, string $ours, string $theirs ): array {
 	$clashes = array();
 	foreach ( $mine as $key => $block ) {
 		if ( '' === $key ) {
-			$out[ $key ] = $block;
+			$out[ $key ] = cbuild_po_merge_header( $was[''] ?? '', $block, $other[''] ?? $block );
 			continue;
 		}
 		$before = $was[ $key ] ?? null;
