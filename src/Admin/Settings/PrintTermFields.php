@@ -187,7 +187,7 @@ final class PrintTermFields {
 				'type'        => 'textarea',
 				// From 1.11.0 the plugin's three, listed in the note and shown in the empty field (#353, D-3274).
 				'note'        => ReasonsShown::note(),
-				'help'        => /* translators: A field's help, 140 characters at most. */ __( 'One a line. Staff choose one when they refuse a graphic, and the shopper is told it. Empty keeps the plugin\'s own.', 'creative-skateboard-builder' ),
+				'help'        => /* translators: A field's help, 140 characters at most. */ __( 'One a line, told to the shopper when staff refuse a graphic. A reason typed here takes the place of all three of the plugin\'s own.', 'creative-skateboard-builder' ),
 				'max'         => self::REASONS_LENGTH,
 				'placeholder' => ReasonsShown::lines(),
 			),

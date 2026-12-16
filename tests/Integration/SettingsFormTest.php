@@ -90,7 +90,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 				array( 'kits', array( 'default_on', 'fee', 'lead_time', 'returns_notice' ), 'kits_said' ),
 				array( 'switches', array( 'switch_start_button', 'switch_swaps', 'switch_guide', 'switch_picks', 'switch_ratings', 'switch_board_view', 'switch_tricks', 'switch_view_graphic', 'switch_ar', 'switch_save_build', 'switch_build_link', 'switch_own_graphic' ), 'switches_said' ),
 				array( 'graphics', array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_space_margin' ), 'graphics_said' ),
-				array( 'printing', array( 'graphic_print_dpi', 'graphic_least_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals' ), 'printing_said' ),
+				array( 'printing', array( 'graphic_print_dpi', 'graphic_least_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_bleed', 'graphic_refusals', 'graphic_refusals_own' ), 'printing_said' ),
 				array( 'requests', array( 'rate', 'header' ), 'requests_said' ),
 			),
 			$cards
@@ -200,9 +200,12 @@ final class SettingsFormTest extends IntegrationTestCase {
 	 */
 	public function test_the_page_and_the_kit_hold_the_same_terms_per_card_and_say_each_refusal_alike(): void {
 		$page  = $this->page();
+		$form = $page->form()->toArray();
+		// A line the kit only says (`Field::says()`), such as the plugin's own reasons under theirs (#363), has no control on the page.
+		$read  = array_column( array_filter( $form['fields'], static fn( array $field ): bool => true === ( $field['readOnly'] ?? false ) && ! isset( $field['source'] ) ), 'id' );
 		$cards = array();
-		foreach ( $page->form()->toArray()['cards'] as $card ) {
-			$cards[ $card['id'] ] = $card['fields'];
+		foreach ( $form['cards'] as $card ) {
+			$cards[ $card['id'] ] = array_values( array_diff( $card['fields'], $read ) );
 		}
 		// ALL-T-3 (D-2965): every card that holds terms, 1.9.0's and 1.10.0's three among them, where the first three
 		// alone were read.

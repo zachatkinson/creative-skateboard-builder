@@ -71,6 +71,7 @@ final class HelpLengthTest extends TestCase {
 				'Admin/Form/FittedHelp.php',
 				'Admin/PartSpecs/InBuilderFields.php',
 				'Admin/PartSpecs/PackForm.php',
+				'Admin/Settings/TabForm.php',
 				'Admin/Settings/TermField.php',
 			),
 			$passed

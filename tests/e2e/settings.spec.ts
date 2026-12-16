@@ -356,4 +356,52 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 			kit.getByLabel( 'Assembly time', { exact: true } )
 		).toHaveValue( '2 business days' );
 	} );
+
+	// Cowork's 1.11.0 review, #363: the kit drew no card's description and only each field's short help, so the kits
+	// that keep their own features (#347) and the plugin's reasons to copy (#353) were only on the page it hides.
+	test( "each card says what it is for under its heading, and the reasons field says what a typed one replaces and lists the plugin's own", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await page.goto( TAB );
+		const kit = page.locator( '.cbuild-form__app' );
+		await expect(
+			kit.getByText(
+				'What every build is sold on, and the order each step lists its parts in.'
+			)
+		).toBeVisible();
+		await kit.getByRole( 'button', { name: 'Kit features' } ).click();
+		await expect(
+			kit.getByText(
+				'A kit set up before these defaults existed keeps its own features, and is listed under the cards.',
+				{ exact: false }
+			)
+		).toBeVisible();
+		await kit
+			.getByRole( 'button', { name: 'Advanced: visitor requests' } )
+			.click();
+		await expect(
+			kit.getByText(
+				'The address is never stored: a scrambled form of it is kept for the minute it is counted in.'
+			)
+		).toBeVisible();
+		await kit
+			.getByRole( 'button', { name: 'Proofs, approval and printing' } )
+			.click();
+		const reasons = kit.getByLabel( 'Reasons to refuse a graphic' );
+		// The help tied to the field, so a screen reader hears it with the field.
+		await expect( reasons ).toHaveAccessibleDescription(
+			/A reason typed here takes the place of all three/
+		);
+		await expect(
+			kit.getByText(
+				`"The graphic uses art you don't own or have permission to print.", "The graphic is too low in resolution to print well on the deck." and "The graphic shows something the shop doesn't print."`
+			)
+		).toBeVisible();
+		await axe(
+			page,
+			'the cards with their descriptions, open',
+			'#mainform'
+		);
+	} );
 } );
