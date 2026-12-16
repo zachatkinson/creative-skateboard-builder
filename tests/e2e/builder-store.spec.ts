@@ -14,6 +14,7 @@ import {
 	emojiDone,
 	inLocale,
 } from './support/test';
+import { fetchHeld } from './support/held';
 import {
 	fixture,
 	id,
@@ -1165,12 +1166,16 @@ test.describe( 'The builder with JavaScript', () => {
 				isRoute( url ) &&
 				url.searchParams.get( 'cbuild[step]' ) === 'deck',
 			async ( route ) => {
-				const answer = await route.fetch();
+				const answer = await fetchHeld( route );
 				await Promise.race( [
 					pressed,
 					new Promise( ( done ) => setTimeout( done, 3000 ) ),
 				] );
-				await route.fulfill( { response: answer } );
+				if ( answer ) {
+					await route
+						.fulfill( { response: answer } )
+						.catch( () => null );
+				}
 			}
 		);
 		await page.goto( linkTo( { _width: '8in' } ) );

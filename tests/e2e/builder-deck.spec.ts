@@ -1,5 +1,6 @@
 import { test, expect, Page } from './support/test';
 import { id, linkTo, isRoute } from './support/builder';
+import { fetchHeld } from './support/held';
 
 /**
  * The deck drawn: the deck swap, the deck drawn at its press, and the deck's layer as the largest paint. Split from
@@ -19,9 +20,11 @@ async function deckPressedHeld( page: Page ): Promise< () => void > {
 	await page.route(
 		( url ) => isRoute( url ),
 		async ( route ) => {
-			const answer = await route.fetch();
+			const answer = await fetchHeld( route );
 			await held;
-			await route.fulfill( { response: answer } ).catch( () => null );
+			if ( answer ) {
+				await route.fulfill( { response: answer } ).catch( () => null );
+			}
 		}
 	);
 	await page

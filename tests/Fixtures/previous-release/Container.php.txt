@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder;
 
-use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use Closure;
+use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use ReflectionClass;
 use ReflectionNamedType;
 
@@ -142,7 +142,7 @@ final class Container {
 	 * docs/HOOKS.md.
 	 *
 	 * @since 0.1.0
-	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.6.0 calls a `set()` by name, on
+	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.10.0 calls a `set()` by name, on
 	 *      the shopper's session.
 	 *
 	 * @param string $id       Service class or interface.
@@ -156,7 +156,7 @@ final class Container {
 	 * Whether a service has been built or set.
 	 *
 	 * @since 0.1.0
-	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.6.0 calls a `has()` by name, on
+	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.10.0 calls a `has()` by name, on
 	 *      a document's fields.
 	 *
 	 * @param string $id Service class or interface.

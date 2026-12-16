@@ -144,6 +144,12 @@
 			"minimum": 150,
 			"maximum": 600
 		},
+		"graphic_least_dpi": {
+			"description": "The fewest dots an inch at print size a shopper's graphic may be ordered at, from 1.11.0 (#323, D-3182): under it the cart refuses it, and from it to 199 the shopper confirms that it may print a little soft. Left out, 100.",
+			"type": "integer",
+			"minimum": 50,
+			"maximum": 200
+		},
 		"graphic_lead_days": {
 			"description": "The days a deck with the shopper's own graphic adds to the build's lead time, from 1.10.0. Left out, 21.",
 			"type": "integer",

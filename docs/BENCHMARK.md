@@ -936,3 +936,22 @@ Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), on lane 3 at
 - The first request after two idle hours took 1,694 ms and 48 queries, against 707 ms and 46 without the cache. A request with nothing kept took 1,581 ms and 55 queries, against 713 ms and 50.
 - **The first graphic placement with nothing kept asks two more queries under Redis, 27, and its cap now holds both measures** (D-3630). Without the cache it asks 25, and the 30 placements after it ask 1 each, as before. The two are WordPress's and WooCommerce's, not the plugin's: with a persistent cache, WP_Query fetches the graphic's post by its ID, apart from the query that found it, and WooCommerce works out its term counts from the terms' meta once the flush has emptied the transient that holds them. `StateRouteBenchmarkTest` allows those two under a persistent cache. `PlacementColdQueriesTest` runs in the integration suite, and so under Redis in CI's object-cache leg. It holds the plugin's own queries on that path to one count under both caches.
 - **`GraphicPlacementBenchmarkTest` under Redis** (lane 2 at 36fb1911 with lane V's changes, 15 December 2026; the 1.11.0 audit's NF-5, D-3644): the first placement with every cache empty, on the cart's kit, asks 27 queries at most over five runs, median 14.0 ms, against 30 and 6.3 ms without the cache; a drag's placements ask 1 each, p95 4.8 ms, against 3 and 3.9 ms. Its cold cap is now held to each measure and two, 32 without a persistent cache and 29 with one, so three reads added on that path fail it under Redis too, where the one cap of 32 let them through.
+
+## v1.12.0
+
+Milestone 22. The release's measurements are taken at its audit and written here then; none is taken yet. No budget is planned to move. What changes, and so what the audit measures: #253's fix to the bar's first frame adds to the builder's stylesheet, which had 234 B left at 1.11.0, and the benchmarks gain a CI leg under Redis (`docs/reviews/M22.md`, item 11), whose run replaces the hand-taken one below.
+
+### The builder's files
+
+`npm run budget` is run at the release audit, on the release's tree, and its sizes written here then.
+
+### Lighthouse on the builder page
+
+CI's Lighthouse job on the release's tree, its medians written here at the release audit, with each page's SEO score:
+
+| Page | LCP | TBT | CLS | SEO | Held to |
+| --- | --- | --- | --- | --- | --- |
+
+### With Redis
+
+Taken at the release audit, by the CI leg under Redis where it has landed, or by hand with `tools/object-cache.sh` as 1.11.0's were.
