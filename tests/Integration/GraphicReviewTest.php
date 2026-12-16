@@ -501,10 +501,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 	// rest of the order goes ahead, as D-2206 keeps it, and how to get a deck.
 	public function test_the_refusal_email_says_the_rest_of_the_order_goes_ahead_and_how_to_get_a_deck(): void {
 		$this->ordered( 'cbuild_refunding', true );
-		$this->sent( 'refuse', 0 );
-		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
-		self::assertCount( 1, $ours );
-		$body = html_entity_decode( $ours[0]['body'], ENT_QUOTES );
+		$body = $this->refusedMail();
 		self::assertStringContainsString( 'The shop can\'t print your graphic, and has refunded the deck.', $body );
 		self::assertStringContainsString( 'The rest of your order goes ahead as ordered.', $body );
 		self::assertStringContainsString( self::NEXT, $body );
@@ -518,10 +515,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			reset_phpmailer_instance();
 			$this->ordered( 'cbuild_refunding' );
 			$this->built( $assembled );
-			$this->sent( 'refuse', 0 );
-			$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
-			self::assertCount( 1, $ours );
-			$body = html_entity_decode( $ours[0]['body'], ENT_QUOTES );
+			$body = $this->refusedMail();
 			self::assertStringContainsString( self::NEXT, $body );
 			if ( $assembled ) {
 				self::assertStringContainsString( 'Your board waits for its deck, as the shop can\'t assemble it without one.', $body );
@@ -995,6 +989,16 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		// Read again, as checkout's hook reads the order it is handed: the line's meta saved above is in it.
 		$this->service( GraphicOrderHooks::class )->hold( wc_get_order( $order->get_id() ) );
 		self::assertContains( $order->get_id(), self::holders(), 'the order holds its graphic' );
+	}
+
+	/**
+	 * Refuse the line for the first reason: the one "can't print your graphic" email sent, its body as read.
+	 */
+	private function refusedMail(): string {
+		$this->sent( 'refuse', 0 );
+		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
+		self::assertCount( 1, $ours );
+		return html_entity_decode( $ours[0]['body'], ENT_QUOTES );
 	}
 
 	/**

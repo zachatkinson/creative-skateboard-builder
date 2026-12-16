@@ -43,7 +43,7 @@ final class RefusedDeckBuild {
 		$rest      = false;
 		foreach ( $order->get_items() as $item ) {
 			$ours = '' !== $build && Cast::str( $item->get_meta( Options::ORDER_BUILD ) ) === $build;
-			if ( $ours && Options::ROLE_KIT === $item->get_meta( Options::ORDER_ROLE ) ) {
+			if ( $ours && ItemRole::kit( $item ) ) {
 				$assembled = true === ( Cast::map( $item->get_meta( Options::ORDER_SNAPSHOT ) )['assembly'] ?? null );
 			}
 			$rest = $rest || ( ! $ours && $item->get_id() !== $deck->get_id() );
