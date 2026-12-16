@@ -1343,6 +1343,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3664 · Gate 51 reads every RouteGuard call of a file, not the first alone · 2026-12-15](#d-3664--gate-51-reads-every-routeguard-call-of-a-file-not-the-first-alone--2026-12-15)
 - [D-3680 · A test that marks a graphic held gives it a real order as parent, and checks the parent took · 2026-12-15](#d-3680--a-test-that-marks-a-graphic-held-gives-it-a-real-order-as-parent-and-checks-the-parent-took--2026-12-15)
 - [D-3681 · Playwright's install sets aside a package source its failed try could not fetch · 2026-12-15](#d-3681--playwrights-install-sets-aside-a-package-source-its-failed-try-could-not-fetch--2026-12-15)
+- [D-3684 · The bar's buttons take their own row on the first frame, before their words are drawn (#253) · 2026-12-15](#d-3684--the-bars-buttons-take-their-own-row-on-the-first-frame-before-their-words-are-drawn-253--2026-12-15)
 
 ### Releases and the repository
 
@@ -30126,5 +30127,18 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 **Decision.** Each try's output is kept (`$RUNNER_TEMP/playwright-try-<n>.log`, through `tee`) and handed to `tools/apt-mirror.sh`. A host its "Failed to fetch" lines name, unless it is Ubuntu's archive, ports or security host, has each file under `sources.list.d` that names it moved to `<file>.set-aside`, which apt does not read, and the tool says which. Ubuntu's own hosts are never set aside; their regional mirrors are switched as before. Generic over the host, so the next third-party source that fails is set aside the same way.
 
 **Tests.** `tools/apt-mirror-selftest.sh`: with the run's own log, `microsoft-prod.list` is set aside and named; a PPA no failure names stays; `ubuntu.sources` stays though the log names a failed fetch from archive.ubuntu.com; the action hands the tool the try's log. Red before: "a source whose fetch failed is set aside" and "the Playwright action hands it the failed try's log". Break: the move replaced by `true`, and the first failed again. ShellCheck and the workflow lint clean. It covers the sources apt reads under `sources.list.d`, not a failing source written into `sources.list` itself.
+
+**Status:** Accepted.
+
+### D-3684 · The bar's buttons take their own row on the first frame, before their words are drawn (#253) · 2026-12-15
+
+**Context.** #253: CI's rtl shard read a first-paint shift of 0.027 against 0.001 on the 3D page at 320 px in French. The bar's actions had `flex-basis: 100%` under the narrow container rule, but `max-inline-size: max-content` clamped that basis to the buttons' own width. Before the buttons' words were drawn they measured 98 px and fitted beside the total, and once the words came the row broke and the page moved. The narrow line, 16.25rem, sat below the width the French step labels need beside the total (up to 281 px on Twenty Twenty-Five).
+
+**Decision.**
+
+- Under `bar-narrow` the actions lift the cap (`max-inline-size: none`), so their basis is the full row whatever their words.
+- `bar-narrow` moves to 19rem (304 px), above the 281 px French needs and 8.7 px below Storefront's 312.7 px bar at 390 px, so a 390 px phone keeps its one row.
+
+**Tests.** `builder-bar.spec.ts`, "The bar's first frame (#253)": English and French, three themes, 320 to 390 px with the bar nudged a quarter pixel each way, the row with words against the row with the words at size 0, no difference. Red at Twenty Twenty-Five 320 (and 340 in French); green; break (the cap back) red at Twenty Twenty-Five 320. `style-breakpoints.test.ts` holds the line's value.
 
 **Status:** Accepted.

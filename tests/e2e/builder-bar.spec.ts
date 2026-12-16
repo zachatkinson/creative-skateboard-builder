@@ -717,6 +717,110 @@ test.describe( 'The bar on a phone (#153)', () => {
 	}
 } );
 
+// #253 (D-3684): the bar's first frame, drawn before the theme's font has painted any words, lays Back and Next out as
+// the bar does once they are drawn. D-2811's narrow row was drawn at the bar's 16.25rem, which is Twenty Twenty-Five's
+// bar at 320 px exactly, so a frame a quarter of a pixel wider put the buttons beside the total and the words then
+// broke the row (CI run 49609582760, rtl: 0.0266). Each theme's bar at the widths a phone gives it, in English and
+// French, and a quarter of a pixel either side.
+test.describe( "The bar's first frame (#253)", () => {
+	for ( const french of [ false, true ] ) {
+		const language = french ? 'French' : 'English';
+		test( `lays Back and Next out before their words are drawn as after, on every theme in ${ language }`, async ( {
+			context,
+			page,
+			baseURL,
+			javaScriptEnabled,
+		} ) => {
+			test.skip(
+				! javaScriptEnabled,
+				'The bar is the same without the script; once is enough.'
+			);
+			if ( french ) {
+				await page.setExtraHTTPHeaders( {
+					'x-cbuild-e2e-locale': 'fr_CA',
+					'x-cbuild-e2e-translated': '1',
+				} );
+			}
+			const kit = new URL( BUILDER_KIT_PAGE, baseURL || SITE );
+			kit.searchParams.set(
+				'cbuild[deck]',
+				String( id( 'builder-test-deck-8-0' ) )
+			);
+			kit.searchParams.set( 'cbuild[step]', 'trucks' );
+			const differ: string[] = [];
+			for ( const theme of [
+				'twentytwentyfive',
+				'kadence',
+				'storefront',
+			] ) {
+				await context.clearCookies();
+				await withLook( context, { theme } );
+				for ( const width of [ 320, 340, 360, 375, 390 ] ) {
+					await page.setViewportSize( { width, height: 700 } );
+					await page.goto( kit.toString() );
+					await expect(
+						page.locator( '.cbuild[data-ready]' )
+					).toHaveCount( 1 );
+					await page.evaluate( () => document.fonts.ready );
+					const rows = await page
+						.locator( '.cbuild-bar' )
+						.evaluate( ( bar ) => {
+							const style = getComputedStyle( bar );
+							const pad =
+								parseFloat( style.paddingInlineStart ) +
+								parseFloat( style.paddingInlineEnd );
+							const content =
+								bar.getBoundingClientRect().width - pad;
+							const sheet = document.createElement( 'style' );
+							const own = (): boolean =>
+								bar
+									.querySelector( '.cbuild-bar__actions' )!
+									.getBoundingClientRect().top >=
+								bar
+									.querySelector( '.cbuild-bar__parts' )!
+									.getBoundingClientRect().bottom -
+									1;
+							const read: Record< string, boolean > = {};
+							for ( const nudge of [ -0.25, 0, 0.25 ] ) {
+								bar.style.boxSizing = 'border-box';
+								bar.style.inlineSize = `${ content + nudge + pad }px`;
+								sheet.textContent = '';
+								document.head.append( sheet );
+								read[ `${ nudge } words` ] = own();
+								// No words drawn, as before the theme's font arrives: the buttons at their narrowest.
+								sheet.textContent =
+									'.cbuild-bar__actions, .cbuild-bar__actions * { font-size: 0 !important; }';
+								read[ `${ nudge } none` ] = own();
+							}
+							sheet.remove();
+							bar.style.inlineSize = '';
+							bar.style.boxSizing = '';
+							return { content, read };
+						} );
+					for ( const nudge of [ -0.25, 0, 0.25 ] ) {
+						if (
+							rows.read[ `${ nudge } words` ] !==
+							rows.read[ `${ nudge } none` ]
+						) {
+							differ.push(
+								`${ theme } at ${ width } px, the bar ${ rows.content + nudge } px: ${
+									rows.read[ `${ nudge } words` ]
+										? 'a row of their own'
+										: 'beside the total'
+								} with words, ${ rows.read[ `${ nudge } none` ] ? 'a row of their own' : 'beside the total' } before them`
+							);
+						}
+					}
+				}
+			}
+			expect(
+				differ,
+				'the first frame against the bar with its words'
+			).toEqual( [] );
+		} );
+	}
+} );
+
 // A theme's rules that outrank the builder's own (Cowork's review of 1.2.0, F32 and F33, D-416): the hostile theme
 // fixture (tests/e2e/mu-plugins/cbuild-e2e-hostile.php) prints, after every stylesheet, a row's link colour, a
 // paragraph's and a heading's margins at a class and an element, and every button in its own padding and colours.
