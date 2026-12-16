@@ -48,9 +48,8 @@
 			"Admin/BuildTabHooks.php",
 			"Admin/PartSpecsHooks.php",
 			"Admin/SettingsHooks.php",
-			// The admin's script and styles, registered and enqueued with their translations, and 1.6.0's name for them.
+			// The admin's script and styles, registered and enqueued with their translations.
 			// AdminFormMountTest and PartSpecsPanelTest prove them (TEST-1, D-2140).
-			"Admin/Form/Assets.php",
 			"Admin/Form/KitAssets.php",
 			// The Settings tab's terms and its form (D-1175): the currency symbol and wc_price() in the words they describe.
 			// Its lists and its IDs, Choices and Ids, are mutated.

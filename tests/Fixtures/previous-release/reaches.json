@@ -1,5 +1,5 @@
 {
-    "release": "1.10.0",
+    "release": "1.11.0",
     "members": {
         "Abilities\\BuildAbility->withLimit()": [
             "Wiring\\Additions"
@@ -26,7 +26,8 @@
         ],
         "Adapter\\EditorSave::to()": [
             "Adapter\\WpGraphicImages",
-            "Adapter\\WpLayerRenditions"
+            "Adapter\\WpLayerRenditions",
+            "Adapter\\WpMailImages"
         ],
         "Adapter\\EmbeddedProfile::START": [
             "Adapter\\ProfiledFile"
@@ -57,6 +58,7 @@
         "Adapter\\GraphicFileNames->folder()": [
             "Adapter\\GraphicFolder",
             "Adapter\\GraphicFolderKey",
+            "Adapter\\GraphicFolderWalk",
             "Adapter\\GraphicPrintFiles"
         ],
         "Adapter\\GraphicFileNames->fresh()": [
@@ -151,6 +153,7 @@
             "Adapter\\WooKitCache"
         ],
         "Adapter\\KeptPartFacts->fresh()": [
+            "Adapter\\KitSlotOffers",
             "Adapter\\WooKitOffers"
         ],
         "Adapter\\KeptPartFacts->keep()": [
@@ -175,6 +178,17 @@
         "Adapter\\KitFromDocuments::of()": [
             "Adapter\\WooKitReading"
         ],
+        "Adapter\\KitSlotOffers::taken()": [
+            "Adapter\\WooKitOffers"
+        ],
+        "Adapter\\LineRefund::make()": [
+            "Adapter\\WooLineRefunds",
+            "Adapter\\WooPaidBackLines"
+        ],
+        "Adapter\\LineRefund::owed()": [
+            "Adapter\\WooLineRefunds",
+            "Adapter\\WooPaidBackLines"
+        ],
         "Adapter\\LookParts::asked()": [
             "Adapter\\WooPartLooks"
         ],
@@ -186,6 +200,10 @@
         ],
         "Adapter\\LookParts::ordered()": [
             "Adapter\\WooPartLooks"
+        ],
+        "Adapter\\OldGraphicFile::is()": [
+            "Adapter\\GraphicFolder",
+            "Adapter\\GraphicFolderWalk"
         ],
         "Adapter\\OptionShopDefaults::stored()": [
             "Adapter\\KitDocuments"
@@ -401,9 +419,11 @@
         "Adapter\\StoredSettings::read()": [
             "Adapter\\OptionShopSettings"
         ],
+        "Adapter\\UnorderedGraphics::QUERY": [
+            "Adapter\\PostGraphics"
+        ],
         "Adapter\\UploadsFolder::of()": [
             "Adapter\\GraphicFileNames",
-            "Adapter\\GraphicFolderWalk",
             "Adapter\\WpLayerRenditions",
             "Adapter\\WpPictureFiles"
         ],
@@ -461,7 +481,11 @@
         ],
         "Adapter\\WooOrderLine::of()": [
             "Adapter\\WooGraphicReviews",
-            "Adapter\\WooLineRefunds"
+            "Adapter\\WooLineRefunds",
+            "Adapter\\WooPaidBackLines"
+        ],
+        "Adapter\\WooPartCards->withMeta()": [
+            "Wiring\\Additions"
         ],
         "Adapter\\WooPartCards->withPrices()": [
             "Wiring\\Additions"
@@ -483,6 +507,7 @@
         ],
         "Adapter\\WooSlotParts::of()": [
             "Adapter\\AskedParts",
+            "Adapter\\KitSlotOffers",
             "Adapter\\WooKitOffers"
         ],
         "Adapter\\WooSlotParts::slugged()": [
@@ -493,6 +518,7 @@
         ],
         "Adapter\\WooSourceFinds::found()": [
             "Adapter\\AskedParts",
+            "Adapter\\KitSlotOffers",
             "Adapter\\WooKitCache",
             "Adapter\\WooKitOffers",
             "Adapter\\WooPartSlots"
@@ -611,6 +637,9 @@
             "Admin\\BuildTab\\Switches",
             "Admin\\Settings\\SwitchTermFields"
         ],
+        "Admin\\BuildTab\\CardIntros::of()": [
+            "Admin\\BuildTab"
+        ],
         "Admin\\BuildTab\\CardTitles::of()": [
             "Admin\\BuildTab",
             "Admin\\BuildTab\\Assembly",
@@ -634,6 +663,7 @@
         ],
         "Admin\\BuildTab\\Cards::GUIDE": [
             "Admin\\BuildTab",
+            "Admin\\BuildTab\\CardIntros",
             "Admin\\BuildTab\\RefusalPlaces",
             "Admin\\BuildTab\\Save",
             "Admin\\BuildTab\\WidthGuideCard"
@@ -667,6 +697,8 @@
         "Admin\\BuildTab\\Cards::at()": [
             "Admin\\BlockLinks",
             "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\FollowShop",
+            "Admin\\BuildTab\\Layout",
             "Admin\\BuildTab\\Picture",
             "Admin\\BuildTab\\Rules",
             "Admin\\BuildTab\\ShopChoice",
@@ -704,6 +736,7 @@
         ],
         "Admin\\BuildTab\\Cards::name()": [
             "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\FollowShop",
             "Admin\\BuildTab\\Layout",
             "Admin\\BuildTab\\Page",
             "Admin\\BuildTab\\Picture",
@@ -713,15 +746,10 @@
             "Admin\\BuildTab\\ThreeCard",
             "Admin\\BuildTab\\WidthGuideCard"
         ],
-        "Admin\\BuildTab\\Cards::products()": [
-            "Admin\\BuildTab\\Presets",
-            "Admin\\BuildTab\\Refusals",
-            "Admin\\BuildTab\\Save",
-            "Admin\\BuildTab\\Slots"
-        ],
         "Admin\\BuildTab\\Cards::rows()": [
             "Admin\\BuildTab",
             "Admin\\BuildTab\\NamedProducts",
+            "Admin\\BuildTab\\NamedTerms",
             "Admin\\BuildTab\\Picture",
             "Admin\\BuildTab\\Presets",
             "Admin\\BuildTab\\Refusals",
@@ -734,9 +762,6 @@
         "Admin\\BuildTab\\Cards::slotLabel()": [
             "Admin\\BuildTab\\Refusals",
             "Admin\\BuildTab\\Save"
-        ],
-        "Admin\\BuildTab\\Cards::terms()": [
-            "Admin\\BuildTab\\Slots"
         ],
         "Admin\\BuildTab\\Cards::text()": [
             "Admin\\BuildTab\\AssemblyShown",
@@ -752,6 +777,7 @@
             "Admin\\BuildTab\\Rules"
         ],
         "Admin\\BuildTab\\Cards::toggle()": [
+            "Admin\\BuildTab\\FollowShop",
             "Admin\\BuildTab\\Rules",
             "Admin\\BuildTab\\ThreeCard",
             "Admin\\BuildTab\\WidthGuideCard"
@@ -763,6 +789,17 @@
         ],
         "Admin\\BuildTab\\Cards::when()": [
             "Admin\\BuildTab\\Rules"
+        ],
+        "Admin\\BuildTab\\ChosenNames::products()": [
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Presets",
+            "Admin\\BuildTab\\Refusals",
+            "Admin\\BuildTab\\Save",
+            "Admin\\BuildTab\\Slots"
+        ],
+        "Admin\\BuildTab\\ChosenNames::terms()": [
+            "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Slots"
         ],
         "Admin\\BuildTab\\ControlLabels::page()": [
             "Admin\\BuildTab\\Page",
@@ -795,6 +832,7 @@
         ],
         "Admin\\BuildTab\\Fields->field()": [
             "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\FollowShop",
             "Admin\\BuildTab\\Layout",
             "Admin\\BuildTab\\Page",
             "Admin\\BuildTab\\Picture",
@@ -810,6 +848,22 @@
             "Admin\\BuildTab\\Presets",
             "Admin\\BuildTab\\Slots"
         ],
+        "Admin\\BuildTab\\FollowShop::KEY": [
+            "Admin\\BuildTab\\Layout",
+            "Admin\\BuildTab\\ShopChoice"
+        ],
+        "Admin\\BuildTab\\FollowShop::box()": [
+            "Admin\\BuildTab\\Layout"
+        ],
+        "Admin\\BuildTab\\FollowShop::field()": [
+            "Admin\\BuildTab\\Layout"
+        ],
+        "Admin\\BuildTab\\FollowShop::hidden()": [
+            "Admin\\BuildTab\\Switches"
+        ],
+        "Admin\\BuildTab\\FollowShop::sent()": [
+            "Admin\\BuildTab\\Save"
+        ],
         "Admin\\BuildTab\\Fresh::document()": [
             "Admin\\BuildTab"
         ],
@@ -823,6 +877,9 @@
         "Admin\\BuildTab\\HeldDocuments::put()": [
             "Admin\\BuildTab\\Save"
         ],
+        "Admin\\BuildTab\\IdNames::of()": [
+            "Admin\\BuildTab\\ChosenNames"
+        ],
         "Admin\\BuildTab\\KeptRefusal::take()": [
             "Admin\\BuildTab"
         ],
@@ -831,6 +888,9 @@
             "Admin\\Settings\\SwitchTermFields"
         ],
         "Admin\\BuildTab\\NamedProducts::ids()": [
+            "Admin\\BuildTab"
+        ],
+        "Admin\\BuildTab\\NamedTerms::ids()": [
             "Admin\\BuildTab"
         ],
         "Admin\\BuildTab\\NoticeFields::ASSEMBLY": [
@@ -1060,7 +1120,19 @@
             "Admin\\Check\\CheckActions"
         ],
         "Admin\\CheckScreen::url()": [
-            "Health\\SiteHealth"
+            "Health\\CheckLink"
+        ],
+        "Admin\\Check\\CheckResultWords::found()": [
+            "Cli\\CheckCommand",
+            "templates/admin/check.php"
+        ],
+        "Admin\\Check\\CheckResultWords::nothing()": [
+            "Cli\\CheckCommand",
+            "templates/admin/check.php"
+        ],
+        "Admin\\Check\\CheckResultWords::unlaid()": [
+            "Health\\CatalogueVerdict",
+            "templates/admin/check.php"
         ],
         "Admin\\Check\\FaceSentence::of()": [
             "Admin\\Check\\FindingSentence"
@@ -1074,6 +1146,13 @@
         "Admin\\Check\\FindingPlace::unread()": [
             "Admin\\Check\\FindingRows"
         ],
+        "Admin\\Check\\FindingRecord::FIELDS": [
+            "Cli\\CheckCommand"
+        ],
+        "Admin\\Check\\FindingRecord::of()": [
+            "Abilities\\CatalogueCheckAbility",
+            "Cli\\CheckCommand"
+        ],
         "Admin\\Check\\FindingRows->of()": [
             "Admin\\Check\\FindingsTable"
         ],
@@ -1081,10 +1160,9 @@
             "Admin\\Check\\FindingsTable"
         ],
         "Admin\\Check\\FindingSentence::of()": [
-            "Abilities\\CatalogueCheckAbility",
+            "Admin\\Check\\FindingRecord",
             "Admin\\Check\\FindingRows",
-            "Admin\\Sentences",
-            "Cli\\CheckCommand"
+            "Admin\\Sentences"
         ],
         "Admin\\Check\\Findings->all()": [
             "Admin\\Check\\FindingsTable"
@@ -1099,7 +1177,8 @@
             "Admin\\Check\\FindingsTable"
         ],
         "Admin\\Check\\Findings::OUT": [
-            "Admin\\Check\\FindingsTable"
+            "Admin\\Check\\FindingsTable",
+            "Admin\\Check\\FoundResult"
         ],
         "Admin\\Check\\Findings::SCENES": [
             "Admin\\Check\\FindingsTable"
@@ -1112,6 +1191,10 @@
         ],
         "Admin\\Check\\FindingsTable::of()": [
             "Admin\\CheckScreen"
+        ],
+        "Admin\\Check\\FoundResult::of()": [
+            "Admin\\CheckScreen",
+            "templates/admin/check.php"
         ],
         "Admin\\Check\\ImageHost::elsewhere()": [
             "Admin\\CheckScreen"
@@ -1155,12 +1238,12 @@
             "templates/admin/check.php"
         ],
         "Admin\\Check\\RunResult::of()": [
-            "Admin\\CheckScreen",
-            "templates/admin/check.php"
+            "Admin\\Check\\FoundResult"
         ],
         "Admin\\Described::by()": [
             "templates/admin/build-tab.php",
             "templates/admin/part-specs.php",
+            "templates/admin/settings-mapping.php",
             "templates/admin/settings-terms.php"
         ],
         "Admin\\Form\\BuiltScript::needs()": [
@@ -1259,7 +1342,7 @@
             "Admin\\PartSpecs\\InBuilderFields",
             "Admin\\PartSpecs\\PackForm",
             "Admin\\PartSpecs\\SpecsFields",
-            "Admin\\Settings\\Terms",
+            "Admin\\Settings\\TermField",
             "Admin\\SpecTables\\ChartForms"
         ],
         "Admin\\Form\\Field->choices()": [
@@ -1306,7 +1389,7 @@
             "Admin\\PartSpecs\\InBuilderFields",
             "Admin\\PartSpecs\\PackForm",
             "Admin\\Settings\\TabForm",
-            "Admin\\Settings\\Terms",
+            "Admin\\Settings\\TermField",
             "Admin\\SpecTables\\SizesField"
         ],
         "Admin\\Form\\Field->linking()": [
@@ -1348,11 +1431,13 @@
             "Admin\\PartSpecs\\InBuilderFields",
             "Admin\\PartSpecs\\PackForm",
             "Admin\\PartSpecs\\SpecsFields",
-            "Admin\\Settings\\Terms",
+            "Admin\\Settings\\TermField",
             "Admin\\SpecTables\\ChartForms"
         ],
         "Admin\\Form\\Field->visibleWhen()": [
             "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\FollowShop",
+            "Admin\\BuildTab\\ShopChoice",
             "Admin\\Settings\\TabForm"
         ],
         "Admin\\Form\\Field->words()": [
@@ -1384,7 +1469,7 @@
             "Admin\\PartSpecs\\PackForm",
             "Admin\\PartSpecs\\SpecsFields",
             "Admin\\Settings\\TabForm",
-            "Admin\\Settings\\Terms",
+            "Admin\\Settings\\TermField",
             "Admin\\SpecTables\\ChartForms",
             "Admin\\SpecTables\\SizesField"
         ],
@@ -1736,13 +1821,17 @@
         "Admin\\ImportScreen::url()": [
             "Admin\\Check\\FindingPlace",
             "Admin\\Import\\ImportActions",
-            "Health\\SiteHealth"
+            "Health\\JobsVerdict"
         ],
         "Admin\\Import\\Cells::column()": [
             "Admin\\Import\\ImportReport"
         ],
         "Admin\\Import\\Cells::shown()": [
             "Admin\\Import\\ImportReport"
+        ],
+        "Admin\\Import\\DryRunWords::changed()": [
+            "Cli\\SpecsCommand",
+            "templates/admin/import.php"
         ],
         "Admin\\Import\\ImportActions::asked()": [
             "Admin\\ImportScreen"
@@ -1752,6 +1841,9 @@
         ],
         "Admin\\Import\\ImportReport::of()": [
             "Admin\\ImportScreen"
+        ],
+        "Admin\\Import\\LabelOrder::sorted()": [
+            "Admin\\Import\\ReportTables"
         ],
         "Admin\\Import\\ReportTables::of()": [
             "Admin\\ImportScreen"
@@ -1805,7 +1897,8 @@
             "Admin\\BuildTab\\Picture",
             "Admin\\BuildTab\\Rules",
             "Admin\\BuildTab\\WheelGuideCard",
-            "Admin\\BuildTab\\WidthGuideCard"
+            "Admin\\BuildTab\\WidthGuideCard",
+            "Admin\\Settings\\PrintTermFields"
         ],
         "Admin\\Labels::source()": [
             "Admin\\Check\\FindingSentence",
@@ -2045,7 +2138,8 @@
         ],
         "Admin\\PartSpecs\\PanelPlaces::PANEL": [
             "Admin\\Check\\FindingPlace",
-            "Admin\\PartSpecsPanel"
+            "Admin\\PartSpecsPanel",
+            "templates/admin/part-specs.php"
         ],
         "Admin\\PartSpecs\\PanelPlaces::variation()": [
             "Admin\\Check\\FindingPlace",
@@ -2089,6 +2183,9 @@
         ],
         "Admin\\PartSpecs\\SpecsSent::typed()": [
             "Admin\\PartSpecs\\SpecsSave"
+        ],
+        "Admin\\PartSpecs\\StockPlace::ANCHOR": [
+            "Admin\\Check\\FindingPlace"
         ],
         "Admin\\PartSpecs\\Ticked::ON": [
             "Admin\\PartSpecs\\InBuilderFields",
@@ -2171,6 +2268,9 @@
         "Admin\\SettingsPage->withGraphics()": [
             "Wiring\\Additions"
         ],
+        "Admin\\SettingsPage->withPrinting()": [
+            "Wiring\\Additions"
+        ],
         "Admin\\SettingsPage->withSwitches()": [
             "Wiring\\Additions"
         ],
@@ -2210,7 +2310,8 @@
             "Admin\\SettingsPage"
         ],
         "Admin\\Settings\\Choices::coupons()": [
-            "Admin\\Settings\\Terms"
+            "Admin\\Settings\\Terms",
+            "Health\\SiteInfo"
         ],
         "Admin\\Settings\\Choices::lengths()": [
             "Admin\\Settings\\TabForm"
@@ -2258,11 +2359,11 @@
         "Admin\\Settings\\Controls::term()": [
             "Admin\\BlockLinks",
             "Admin\\SettingsPage",
-            "Admin\\Settings\\Terms"
+            "Admin\\Settings\\TermField"
         ],
         "Admin\\Settings\\Controls::termName()": [
             "Admin\\SettingsPage",
-            "Admin\\Settings\\Terms"
+            "Admin\\Settings\\TermField"
         ],
         "Admin\\Settings\\GraphicTermFields::CARD": [
             "Admin\\SettingsPage",
@@ -2292,6 +2393,12 @@
         "Admin\\Settings\\ProblemWords::of()": [
             "Admin\\Settings\\Refused"
         ],
+        "Admin\\Settings\\ReasonsShown::lines()": [
+            "Admin\\Settings\\PrintTermFields"
+        ],
+        "Admin\\Settings\\ReasonsShown::note()": [
+            "Admin\\Settings\\PrintTermFields"
+        ],
         "Admin\\Settings\\Refused->errors()": [
             "Admin\\SettingsPage"
         ],
@@ -2306,6 +2413,10 @@
         ],
         "Admin\\Settings\\Refused->units()": [
             "Admin\\SettingsPage"
+        ],
+        "Admin\\Settings\\SourceOrderWords::label()": [
+            "Admin\\Settings\\TabForm",
+            "Health\\SiteInfo"
         ],
         "Admin\\Settings\\Submission::sent()": [
             "Admin\\SettingsPage"
@@ -2332,22 +2443,28 @@
         "Admin\\Settings\\TabForm::of()": [
             "Admin\\SettingsPage"
         ],
+        "Admin\\Settings\\TermField::of()": [
+            "Admin\\Settings\\TabForm",
+            "Admin\\Settings\\Terms"
+        ],
         "Admin\\Settings\\Terms::described()": [
             "Admin\\SettingsPage",
             "Admin\\Settings\\Submission",
+            "Admin\\Settings\\TabForm",
             "Health\\SiteInfo"
-        ],
-        "Admin\\Settings\\Terms::field()": [
-            "Admin\\Settings\\TabForm"
         ],
         "Admin\\Settings\\Terms::rows()": [
             "Admin\\SettingsPage"
         ],
         "Admin\\Settings\\UploadCap->help()": [
-            "Admin\\Settings\\Terms"
+            "Admin\\Settings\\TermField"
         ],
         "Admin\\Settings\\UploadCap->said()": [
             "Admin\\Settings\\Terms"
+        ],
+        "Admin\\Settings\\WholeNumberWords::problem()": [
+            "Admin\\Settings\\PrintTermFields",
+            "Admin\\Settings\\ProblemWords"
         ],
         "Admin\\SiteTime::said()": [
             "Admin\\CheckScreen",
@@ -2424,6 +2541,10 @@
         ],
         "Admin\\SpecTables\\Refusal->problems()": [
             "Admin\\SpecTablesScreen"
+        ],
+        "Admin\\SpecTables\\SizeWords::tooLong()": [
+            "Admin\\Sentences",
+            "Admin\\SpecTables\\ChartWords"
         ],
         "Admin\\SpecTables\\SizesField::drawn()": [
             "Admin\\SpecTablesScreen"
@@ -2520,7 +2641,7 @@
             "Cart\\CartGraphic",
             "Cart\\CartHooks",
             "Cart\\CartPicture",
-            "Cart\\GraphicCartHooks",
+            "Cart\\GraphicCartAnswer",
             "Cart\\KitLineEntries",
             "Cart\\LineHooks",
             "Cart\\LineTold",
@@ -2538,11 +2659,11 @@
             "Cart\\BuildLine"
         ],
         "Cart\\PostedBuild::picks()": [
-            "Cart\\GraphicCartHooks"
+            "Cart\\GraphicCartAnswer"
         ],
         "Cart\\PostedBuild::sent()": [
             "Cart\\CartHooks",
-            "Cart\\GraphicCartHooks"
+            "Cart\\GraphicCartAnswer"
         ],
         "Cart\\Refusals->held()": [
             "Cart\\HeldWords"
@@ -2633,6 +2754,7 @@
             "Words\\RefusalWords"
         ],
         "Domain\\Fit\\Problem::PartNotInSlot": [
+            "Admin\\Check\\FindingSentence",
             "Domain\\Fit\\BuildValidator",
             "Front\\BuilderView\\PresetsView",
             "Service\\BuildCheck",
@@ -2646,6 +2768,8 @@
             "Words\\RefusalWords"
         ],
         "Domain\\Fit\\Problem::PartSoldOut": [
+            "Admin\\Check\\FindingRows",
+            "Admin\\Check\\FindingSentence",
             "Domain\\Fit\\BuildValidator",
             "Words\\RefusalWords"
         ],
@@ -2723,7 +2847,11 @@
         "Domain\\Graphic\\ArtSize->dpi()": [
             "Domain\\Graphic\\PlacedArt"
         ],
+        "Domain\\Graphic\\ArtSize->height()": [
+            "Domain\\Graphic\\Covering"
+        ],
         "Domain\\Graphic\\ArtSize::INCH": [
+            "Domain\\Graphic\\GraphicLine",
             "Domain\\Graphic\\PrintLayout",
             "Domain\\Graphic\\PrintSettings"
         ],
@@ -2734,7 +2862,17 @@
             "Domain\\Graphic\\Framing",
             "Domain\\Graphic\\PrintLayout"
         ],
+        "Domain\\Graphic\\Covering::bare()": [
+            "Front\\BuilderView\\ArtView"
+        ],
+        "Domain\\Graphic\\Covering::cutOff()": [
+            "Front\\BuilderView\\ArtView"
+        ],
+        "Domain\\Graphic\\Covering::kept()": [
+            "Domain\\Graphic\\PlacedArt"
+        ],
         "Domain\\Graphic\\DeckSize->bleed()": [
+            "Domain\\Graphic\\Covering",
             "Domain\\Graphic\\Framing",
             "Domain\\Graphic\\Placement",
             "Front\\BuilderView\\ArtView"
@@ -2761,14 +2899,14 @@
         ],
         "Domain\\Graphic\\EditorRefused::CODE": [
             "Front\\BuilderView\\GraphicView",
-            "Front\\GraphicForm",
+            "Front\\GraphicFormAnswer",
             "Rest\\GraphicRoute"
         ],
         "Domain\\Graphic\\EditorRefused::now()": [
             "Service\\GraphicUploads"
         ],
         "Domain\\Graphic\\Frame::Fit": [
-            "Front\\GraphicForm",
+            "Front\\GraphicFormAnswer",
             "Rest\\PlacementRoute",
             "Service\\ArtPlacing"
         ],
@@ -2782,7 +2920,8 @@
             "Domain\\Graphic\\Frame"
         ],
         "Domain\\Graphic\\Framing::fit()": [
-            "Domain\\Graphic\\Frame"
+            "Domain\\Graphic\\Frame",
+            "Front\\BuilderView\\ArtView"
         ],
         "Domain\\Graphic\\Framing::reset()": [
             "Domain\\Graphic\\Frame"
@@ -2814,6 +2953,9 @@
         ],
         "Domain\\Graphic\\GraphicFile::VIEW_SIDE": [
             "Adapter\\WpGraphicImages"
+        ],
+        "Domain\\Graphic\\GraphicFile::VIEW_TYPE": [
+            "Order\\GraphicMail"
         ],
         "Domain\\Graphic\\GraphicFile::all()": [
             "Domain\\Graphic\\Graphic",
@@ -2851,6 +2993,7 @@
             "Cart\\GraphicCartHooks",
             "Order\\BuildGraphic",
             "Order\\CustomerOrderHooks",
+            "Order\\GraphicLineLead",
             "Order\\GraphicOrderLine",
             "Service\\GraphicCheckout"
         ],
@@ -2986,13 +3129,13 @@
         ],
         "Domain\\Graphic\\GraphicToken::ofFile()": [
             "Adapter\\GraphicFileNames",
-            "Adapter\\GraphicFolder",
             "Adapter\\GraphicFolderKey",
-            "Adapter\\GraphicFolderWalk",
+            "Adapter\\OldGraphicFile",
             "Domain\\Graphic\\GraphicStem",
             "Service\\GraphicLeftovers"
         ],
         "Domain\\Graphic\\GraphicType->extension()": [
+            "Adapter\\WpMailImages",
             "Domain\\Graphic\\GraphicFile"
         ],
         "Domain\\Graphic\\GraphicType::Jpeg": [
@@ -3030,6 +3173,7 @@
             "Adapter\\WooOrderStanding"
         ],
         "Domain\\Graphic\\OrderEnd::is()": [
+            "Adapter\\WooGraphicOrders",
             "Service\\GraphicRelease"
         ],
         "Domain\\Graphic\\OrderRefusal::NotOnDeck": [
@@ -3039,6 +3183,7 @@
         ],
         "Domain\\Graphic\\OrderRefusal::TooSoft": [
             "Cart\\GraphicRefusalStatus",
+            "Front\\BuilderView\\ProofView",
             "Words\\ProofWords"
         ],
         "Domain\\Graphic\\OrderRefusal::Unconfirmed": [
@@ -3049,7 +3194,43 @@
             "Service\\GraphicCheckout"
         ],
         "Domain\\Graphic\\Outline->round()": [
+            "Domain\\Graphic\\Covering",
             "Front\\BuilderView\\ArtView"
+        ],
+        "Domain\\Graphic\\PaidBack->toArray()": [
+            "Adapter\\WooPaidBackLines"
+        ],
+        "Domain\\Graphic\\PaidBack::owed()": [
+            "Order\\GraphicReviewView",
+            "Service\\GraphicPayBack"
+        ],
+        "Domain\\Graphic\\PaidBack::read()": [
+            "Adapter\\WooPaidBackLines",
+            "Order\\PaidBackLine"
+        ],
+        "Domain\\Graphic\\PayBackRefusal::Busy": [
+            "Service\\GraphicPayBack",
+            "Words\\PaidBackWords"
+        ],
+        "Domain\\Graphic\\PayBackRefusal::Missing": [
+            "Order\\GraphicReviewActions",
+            "Service\\GraphicPayBack",
+            "Words\\PaidBackWords"
+        ],
+        "Domain\\Graphic\\PayBackRefusal::NotRecorded": [
+            "Service\\GraphicPayBack",
+            "Words\\PaidBackWords"
+        ],
+        "Domain\\Graphic\\PayBackRefusal::Paid": [
+            "Service\\GraphicPayBack",
+            "Words\\PaidBackWords"
+        ],
+        "Domain\\Graphic\\PayBackRefusal::Unconfirmed": [
+            "Service\\GraphicPayBack",
+            "Words\\PaidBackWords"
+        ],
+        "Domain\\Graphic\\PayBackRefusal::tryFrom()": [
+            "Order\\GraphicReviewBox"
         ],
         "Domain\\Graphic\\PlacedArt->safe()": [
             "Words\\ArtWords"
@@ -3059,8 +3240,8 @@
             "Service\\ArtPlacing"
         ],
         "Domain\\Graphic\\Placement->within()": [
-            "Domain\\Graphic\\Frame",
-            "Domain\\Graphic\\PlacedArt"
+            "Domain\\Graphic\\Covering",
+            "Domain\\Graphic\\Frame"
         ],
         "Domain\\Graphic\\Placement->written()": [
             "Domain\\Graphic\\GraphicLine"
@@ -3077,14 +3258,28 @@
         "Domain\\Graphic\\PrintBand::Low": [
             "Words\\ArtWords"
         ],
+        "Domain\\Graphic\\PrintBand::SHARP": [
+            "Admin\\Settings\\PrintTermFields",
+            "Domain\\Graphic\\PrintSettings"
+        ],
+        "Domain\\Graphic\\PrintBand::SOFT": [
+            "Domain\\Graphic\\PlacedArt",
+            "Domain\\Graphic\\PrintFloor",
+            "Domain\\Graphic\\PrintSettings",
+            "Service\\ArtPlacing"
+        ],
         "Domain\\Graphic\\PrintBand::Sharp": [
+            "Order\\GraphicReviewView",
             "Words\\ArtWords"
         ],
         "Domain\\Graphic\\PrintBand::Soft": [
+            "Domain\\Graphic\\OrderRefusal",
+            "Front\\BuilderView\\ProofView",
             "Words\\ArtWords"
         ],
         "Domain\\Graphic\\PrintBand::of()": [
-            "Domain\\Graphic\\PlacedArt"
+            "Domain\\Graphic\\PlacedArt",
+            "Order\\GraphicReviewView"
         ],
         "Domain\\Graphic\\PrintFile::ENDINGS": [
             "Order\\PrintDownload"
@@ -3101,6 +3296,19 @@
         "Domain\\Graphic\\PrintFile::of()": [
             "Adapter\\GraphicPrintFiles",
             "Domain\\Graphic\\GraphicToken"
+        ],
+        "Domain\\Graphic\\PrintFloor::KEY": [
+            "Admin\\Settings\\PrintTermFields",
+            "Domain\\Graphic\\PrintSettings",
+            "Health\\SiteInfo"
+        ],
+        "Domain\\Graphic\\PrintFloor::LEAST": [
+            "Domain\\Graphic\\PrintSettings"
+        ],
+        "Domain\\Graphic\\PrintFloor::of()": [
+            "Health\\SiteInfo",
+            "Order\\GraphicReviewView",
+            "Service\\ArtPlacing"
         ],
         "Domain\\Graphic\\PrintLayout->box()": [
             "Domain\\Graphic\\PrintLimits",
@@ -3182,6 +3390,7 @@
         "Domain\\Graphic\\PrintSettings::read()": [
             "Adapter\\OptionPrintTerms",
             "Admin\\SettingsPage",
+            "Admin\\Settings\\ReasonsShown",
             "Health\\SiteInfo"
         ],
         "Domain\\Graphic\\PrintSettings::sent()": [
@@ -3225,7 +3434,7 @@
             "Words\\ReviewWords"
         ],
         "Domain\\Graphic\\ReviewRefusal::NotRefunded": [
-            "Service\\GraphicApproval",
+            "Service\\LineRefusal",
             "Words\\ReviewWords"
         ],
         "Domain\\Graphic\\ReviewRefusal::tryFrom()": [
@@ -3245,31 +3454,43 @@
             "Words\\ReviewWords"
         ],
         "Domain\\Graphic\\ReviewState::Refused": [
+            "Domain\\Graphic\\PaidBack",
             "Domain\\Graphic\\Review",
             "Order\\BuildGraphic",
+            "Order\\GraphicReviewBox",
             "Service\\GraphicRelease",
-            "Words\\ProofWords"
+            "Words\\ProofWords",
+            "Words\\ReviewWords"
         ],
         "Domain\\Graphic\\ReviewState::tryFrom()": [
             "Domain\\Graphic\\Review"
         ],
         "Domain\\Graphic\\SafeEdge::Left": [
+            "Domain\\Graphic\\Covering",
             "Domain\\Graphic\\PlacedArt",
-            "Words\\ArtWords"
+            "Words\\ArtWords",
+            "Words\\BareWords"
         ],
         "Domain\\Graphic\\SafeEdge::Nose": [
+            "Domain\\Graphic\\Covering",
             "Domain\\Graphic\\PlacedArt",
-            "Words\\ArtWords"
+            "Words\\ArtWords",
+            "Words\\BareWords"
         ],
         "Domain\\Graphic\\SafeEdge::Right": [
+            "Domain\\Graphic\\Covering",
             "Domain\\Graphic\\PlacedArt",
-            "Words\\ArtWords"
+            "Words\\ArtWords",
+            "Words\\BareWords"
         ],
         "Domain\\Graphic\\SafeEdge::Tail": [
+            "Domain\\Graphic\\Covering",
             "Domain\\Graphic\\PlacedArt",
-            "Words\\ArtWords"
+            "Words\\ArtWords",
+            "Words\\BareWords"
         ],
         "Domain\\Graphic\\SafeEdge::cases()": [
+            "Domain\\Graphic\\Covering",
             "Domain\\Graphic\\PlacedArt"
         ],
         "Domain\\Graphic\\SaveQuality::MOST": [
@@ -3325,7 +3546,7 @@
         ],
         "Domain\\Graphic\\SpaceRefused::CODE": [
             "Front\\BuilderView\\GraphicView",
-            "Front\\GraphicForm",
+            "Front\\GraphicFormAnswer",
             "Rest\\GraphicRoute"
         ],
         "Domain\\Graphic\\SpaceRefused::now()": [
@@ -3386,6 +3607,7 @@
         ],
         "Domain\\Graphic\\UploadLimits::BYTES_KEY": [
             "Admin\\Settings\\GraphicTermFields",
+            "Admin\\Settings\\TermField",
             "Admin\\Settings\\Terms",
             "Domain\\Graphic\\GraphicSettings",
             "Health\\SiteInfo"
@@ -3479,6 +3701,7 @@
         ],
         "Domain\\Graphic\\UploadRefusal::Bytes": [
             "Domain\\Graphic\\UploadLimits",
+            "Front\\BuilderView\\GraphicView",
             "Front\\OverflowedUpload",
             "Rest\\GraphicAnswers",
             "Words\\GraphicWords"
@@ -3561,16 +3784,20 @@
             "Service\\GuidedBuilds"
         ],
         "Domain\\Guide\\RidingStyle::Bowl": [
+            "Domain\\Guide\\WheelGuide",
             "Words\\GuideWords"
         ],
         "Domain\\Guide\\RidingStyle::Cruising": [
+            "Domain\\Guide\\WheelGuide",
             "Words\\GuideWords"
         ],
         "Domain\\Guide\\RidingStyle::Park": [
+            "Domain\\Guide\\WheelGuide",
             "Words\\GuideWords"
         ],
         "Domain\\Guide\\RidingStyle::Street": [
             "Admin\\BuildTab\\WheelGuideCard",
+            "Domain\\Guide\\WheelGuide",
             "Words\\GuideWords"
         ],
         "Domain\\Guide\\RidingStyle::cases()": [
@@ -3679,6 +3906,7 @@
         ],
         "Domain\\Kit\\BoardView::Both": [
             "Admin\\BuildTab\\BoardViews",
+            "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Layout",
             "Domain\\Kit\\ShopSwitches"
         ],
@@ -3691,6 +3919,7 @@
         ],
         "Domain\\Kit\\BoardView::Solid": [
             "Admin\\BuildTab\\BoardViews",
+            "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Layout",
             "Front\\BuilderView\\ThreeSwitches"
         ],
@@ -3731,11 +3960,12 @@
             "Service\\OrderBuilds"
         ],
         "Domain\\Kit\\BuildParts::ids()": [
+            "Service\\BuildDrawings",
             "Service\\ComposedPictures"
         ],
         "Domain\\Kit\\BuildParts::picks()": [
-            "Service\\BuildSwaps",
-            "Service\\ComposedPictures"
+            "Service\\BuildDrawings",
+            "Service\\BuildSwaps"
         ],
         "Domain\\Kit\\BuildTerms->toArray()": [
             "Adapter\\OptionShopSettings",
@@ -3757,7 +3987,6 @@
         ],
         "Domain\\Kit\\BuildTerms::ON_PARTS": [
             "Admin\\Settings\\Choices",
-            "Health\\SiteInfo",
             "Service\\CartPricing"
         ],
         "Domain\\Kit\\BuildTerms::ORDER": [
@@ -4137,7 +4366,8 @@
             "Service\\GraphicCheckout",
             "Service\\KitEditor\\PresetsDocument",
             "Service\\LayerCheck",
-            "Service\\PackColumn"
+            "Service\\PackColumn",
+            "Service\\SentFields"
         ],
         "Domain\\Kit\\Preset::MAX_DESCRIPTION": [
             "Admin\\BuildTab\\Presets"
@@ -4148,6 +4378,10 @@
         "Domain\\Kit\\Preset::fromFields()": [
             "Domain\\Kit\\Kit",
             "Service\\KitEditor\\PresetCheck"
+        ],
+        "Domain\\Kit\\RankLimit::MOST": [
+            "Admin\\PartSpecs\\InBuilderFields",
+            "templates/admin/part-specs.php"
         ],
         "Domain\\Kit\\RankText::inUse()": [
             "Adapter\\PartMeta"
@@ -4279,11 +4513,13 @@
             "Health\\SiteInfo"
         ],
         "Domain\\Kit\\ShopSwitches::SHOP": [
+            "Admin\\BuildTab\\FollowShop",
             "Admin\\BuildTab\\ShopChoice",
             "Service\\KitEditor\\SettingsDocument"
         ],
         "Domain\\Kit\\ShopSwitches::SWITCHES": [
             "Adapter\\OptionShopDefaults",
+            "Admin\\BuildTab\\FollowShop",
             "Admin\\BuildTab\\ShopChoice",
             "Admin\\Settings\\SwitchTermFields",
             "Service\\KitEditor\\SettingsDocument",
@@ -4291,6 +4527,7 @@
         ],
         "Domain\\Kit\\ShopSwitches::follows()": [
             "Adapter\\OptionShopDefaults",
+            "Admin\\BuildTab\\FollowShop",
             "Admin\\BuildTab\\ShopChoice",
             "Service\\KitEditor\\SettingsDocument"
         ],
@@ -4334,6 +4571,7 @@
         "Domain\\Kit\\SlotKey::BEARINGS": [
             "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Fresh",
+            "Admin\\PartSpecs\\Groups",
             "Domain\\Fit\\SlotSize",
             "Domain\\Rule\\BearingRule",
             "Domain\\Rule\\BearingSlot",
@@ -4341,7 +4579,6 @@
             "Front\\Builder",
             "Front\\BuilderView\\EmptySearch",
             "Front\\BuilderView\\ReviewRows",
-            "Front\\BuilderView\\ShelfView",
             "Front\\BuilderView\\StepWords",
             "Front\\StateAnswer\\SizeWords",
             "Order\\WorkshopWords",
@@ -4353,7 +4590,9 @@
             "Admin\\BuildTab\\Fresh",
             "Admin\\BuildTab\\Picture",
             "Admin\\PartSpecs\\GraphicBox",
+            "Admin\\PartSpecs\\Groups",
             "Cart\\CartPicture",
+            "Cart\\GraphicCartAnswer",
             "Cart\\GraphicCartHooks",
             "Domain\\Fit\\Recommender",
             "Domain\\Fit\\SizePicker",
@@ -4407,6 +4646,7 @@
         "Domain\\Kit\\SlotKey::GRIP": [
             "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Fresh",
+            "Admin\\PartSpecs\\Groups",
             "Domain\\Fit\\SizePicker",
             "Domain\\Fit\\SlotSize",
             "Domain\\Picture\\Layout",
@@ -4414,7 +4654,6 @@
             "Domain\\Scene\\Scene",
             "Front\\BuilderView\\BoardPicture",
             "Front\\BuilderView\\EmptySearch",
-            "Front\\BuilderView\\ShelfView",
             "Front\\BuilderView\\StepWords",
             "Front\\BuilderView\\ThreeSwitches",
             "Front\\SceneView\\SceneTextures",
@@ -4425,6 +4664,7 @@
         "Domain\\Kit\\SlotKey::HARDWARE": [
             "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Fresh",
+            "Admin\\PartSpecs\\Groups",
             "Domain\\Fit\\RiserClearance",
             "Domain\\Fit\\SizePicker",
             "Domain\\Fit\\SlotSize",
@@ -4433,7 +4673,6 @@
             "Domain\\Rule\\BoltLengthRule",
             "Domain\\Scene\\Scene",
             "Front\\BuilderView\\EmptySearch",
-            "Front\\BuilderView\\ShelfView",
             "Front\\BuilderView\\StepWords",
             "Order\\TicketSpecs",
             "Service\\BuildState",
@@ -4443,6 +4682,7 @@
         "Domain\\Kit\\SlotKey::RISERS": [
             "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Fresh",
+            "Admin\\PartSpecs\\Groups",
             "Domain\\Fit\\RiserClearance",
             "Domain\\Fit\\SizePicker",
             "Domain\\Fit\\SlotSize",
@@ -4453,7 +4693,6 @@
             "Front\\Builder",
             "Front\\BuilderView\\EmptySearch",
             "Front\\BuilderView\\ReviewView",
-            "Front\\BuilderView\\ShelfView",
             "Front\\BuilderView\\StepView",
             "Front\\BuilderView\\StepWords",
             "Order\\TicketSpecs",
@@ -4469,6 +4708,7 @@
         "Domain\\Kit\\SlotKey::TRUCKS": [
             "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Fresh",
+            "Admin\\PartSpecs\\Groups",
             "Domain\\Fit\\SizePicker",
             "Domain\\Fit\\SizeTarget",
             "Domain\\Fit\\SlotSize",
@@ -4479,7 +4719,6 @@
             "Domain\\Rule\\MountingRule",
             "Domain\\Rule\\WheelClearanceRule",
             "Front\\BuilderView\\EmptySearch",
-            "Front\\BuilderView\\ShelfView",
             "Front\\BuilderView\\StepWords",
             "Front\\ShareCard",
             "Order\\TicketSpecs",
@@ -4491,6 +4730,7 @@
             "Adapter\\WheelParts",
             "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Fresh",
+            "Admin\\PartSpecs\\Groups",
             "Admin\\PartSpecs\\PackCard",
             "Domain\\Fit\\RiserClearance",
             "Domain\\Fit\\SlotSize",
@@ -4503,7 +4743,6 @@
             "Front\\Builder",
             "Front\\BuilderView\\EmptySearch",
             "Front\\BuilderView\\ReviewRows",
-            "Front\\BuilderView\\ShelfView",
             "Front\\BuilderView\\StepWords",
             "Front\\BuilderView\\ThreeSwitches",
             "Front\\SceneView\\SceneTextures",
@@ -4818,6 +5057,7 @@
             "Admin\\BuildTab\\Rules",
             "Admin\\BuildTab\\WidthGuideCard",
             "Admin\\Labels",
+            "Admin\\Settings\\PrintTermFields",
             "Domain\\Fit\\SizePicker",
             "Domain\\Guide\\ReadyBuilds",
             "Domain\\Kit\\RuleSettings",
@@ -4913,7 +5153,7 @@
             "Service\\ComposedPictures"
         ],
         "Domain\\Picture\\Composition::of()": [
-            "Service\\ComposedPictures"
+            "Service\\BuildDrawings"
         ],
         "Domain\\Picture\\DrawnLayer::inUse()": [
             "Adapter\\PartMeta",
@@ -4982,7 +5222,7 @@
             "Front\\StateAnswer\\DeckBoards",
             "Front\\StateAnswer\\PictureAnswer",
             "Order\\WorkshopView",
-            "Service\\ComposedPictures"
+            "Service\\BuildDrawings"
         ],
         "Domain\\Picture\\Layout::onTop()": [
             "Front\\BuilderView\\PictureView"
@@ -4996,6 +5236,10 @@
         "Domain\\Picture\\PictureSettings::fromDocument()": [
             "Domain\\Kit\\Kit",
             "Service\\KitEditor\\DocumentProblems"
+        ],
+        "Domain\\Picture\\PixelsAt::of()": [
+            "Domain\\Picture\\LayerImage",
+            "Domain\\Picture\\Renditions"
         ],
         "Domain\\Picture\\Renditions::TYPES": [
             "Adapter\\RenditionNames"
@@ -5452,12 +5696,15 @@
             "Admin\\PartSpecs\\InUseWords"
         ],
         "Domain\\Spec\\HeightClass::High": [
+            "Domain\\Scene\\Scene",
             "Words\\SpecWords"
         ],
         "Domain\\Spec\\HeightClass::Low": [
+            "Domain\\Scene\\Scene",
             "Words\\SpecWords"
         ],
         "Domain\\Spec\\HeightClass::Mid": [
+            "Domain\\Scene\\Scene",
             "Words\\SpecWords"
         ],
         "Domain\\Spec\\HeightClass::cases()": [
@@ -5640,6 +5887,7 @@
         ],
         "Domain\\Spec\\SpecKey::DeckLength": [
             "Admin\\PartSpecs\\Groups",
+            "Admin\\PartSpecs\\SpecsForm",
             "Domain\\Picture\\Board",
             "Domain\\Picture\\Layout",
             "Domain\\Rule\\GripRule",
@@ -5648,6 +5896,7 @@
         "Domain\\Spec\\SpecKey::DeckMax": [
             "Admin\\PartSpecs\\Groups",
             "Admin\\PartSpecs\\ProblemWords",
+            "Admin\\PartSpecs\\SpecsForm",
             "Admin\\Sentences",
             "Admin\\SpecTables\\SizesField",
             "Domain\\Rule\\DeckWidthRule",
@@ -5658,6 +5907,7 @@
         "Domain\\Spec\\SpecKey::DeckMin": [
             "Admin\\PartSpecs\\Groups",
             "Admin\\PartSpecs\\ProblemWords",
+            "Admin\\PartSpecs\\SpecsForm",
             "Admin\\Sentences",
             "Admin\\SpecTables\\SizesField",
             "Domain\\Rule\\DeckWidthRule",
@@ -5667,6 +5917,7 @@
         ],
         "Domain\\Spec\\SpecKey::DeckWidth": [
             "Admin\\PartSpecs\\Groups",
+            "Admin\\PartSpecs\\SpecsForm",
             "Domain\\Fit\\SizeTarget",
             "Domain\\Fit\\SlotSize",
             "Domain\\Guide\\ReadyBuilds",
@@ -5684,6 +5935,7 @@
         ],
         "Domain\\Spec\\SpecKey::GripLength": [
             "Admin\\PartSpecs\\Groups",
+            "Admin\\PartSpecs\\SpecsForm",
             "Domain\\Fit\\SizePicker",
             "Domain\\Picture\\Layout",
             "Domain\\Rule\\GripRule",
@@ -5692,6 +5944,7 @@
         ],
         "Domain\\Spec\\SpecKey::GripWidth": [
             "Admin\\PartSpecs\\Groups",
+            "Admin\\PartSpecs\\SpecsForm",
             "Domain\\Fit\\SlotSize",
             "Domain\\Picture\\Layout",
             "Domain\\Rule\\GripRule",
@@ -5701,6 +5954,7 @@
         ],
         "Domain\\Spec\\SpecKey::HeightClass": [
             "Admin\\PartSpecs\\Groups",
+            "Admin\\PartSpecs\\SpecsForm",
             "Domain\\Rule\\WheelClearanceRule",
             "Domain\\Scene\\Scene",
             "Words\\SpecWords"
@@ -5725,6 +5979,7 @@
         ],
         "Domain\\Spec\\SpecKey::NoseLength": [
             "Admin\\PartSpecs\\Groups",
+            "Admin\\PartSpecs\\SpecsForm",
             "Domain\\Scene\\Scene",
             "Words\\SpecWords"
         ],
@@ -5754,17 +6009,20 @@
         ],
         "Domain\\Spec\\SpecKey::TailLength": [
             "Admin\\PartSpecs\\Groups",
+            "Admin\\PartSpecs\\SpecsForm",
             "Domain\\Scene\\Scene",
             "Words\\SpecWords"
         ],
         "Domain\\Spec\\SpecKey::TruckHeight": [
             "Admin\\PartSpecs\\Groups",
+            "Admin\\PartSpecs\\SpecsForm",
             "Admin\\SpecTables\\SizesField",
             "Domain\\Scene\\Scene",
             "Words\\SpecWords"
         ],
         "Domain\\Spec\\SpecKey::WheelDiameter": [
             "Admin\\PartSpecs\\Groups",
+            "Admin\\PartSpecs\\SpecsForm",
             "Domain\\Fit\\SlotSize",
             "Domain\\Guide\\ReadyBuilds",
             "Domain\\Picture\\Board",
@@ -5775,6 +6033,7 @@
         ],
         "Domain\\Spec\\SpecKey::WheelWidth": [
             "Admin\\PartSpecs\\Groups",
+            "Admin\\PartSpecs\\SpecsForm",
             "Domain\\Picture\\Board",
             "Domain\\Scene\\Scene",
             "Words\\SpecWords"
@@ -5913,9 +6172,8 @@
             "Domain\\Spec\\SpecTable"
         ],
         "Domain\\Spec\\TableRow::MAX_SIZE": [
-            "Admin\\Sentences",
             "Admin\\SpecTablesScreen",
-            "Admin\\SpecTables\\ChartWords",
+            "Admin\\SpecTables\\SizeWords",
             "Admin\\SpecTables\\SizesField",
             "Service\\SpecWriter",
             "Service\\TypedChart"
@@ -5929,14 +6187,28 @@
         "Domain\\Spec\\TableRow::read()": [
             "Domain\\Spec\\SpecTable"
         ],
+        "Domain\\Spec\\TextLength::over()": [
+            "Domain\\Spec\\TableRow",
+            "Service\\SpecWriter",
+            "Service\\TypedChart"
+        ],
+        "Domain\\Time\\Day::SECONDS": [
+            "Adapter\\PhotoReading",
+            "Adapter\\PictureFolder",
+            "Domain\\Graphic\\GraphicRetention",
+            "Domain\\Graphic\\UnorderedDays",
+            "Service\\ComposedPictures"
+        ],
         "Domain\\Time\\Moment::read()": [
             "Adapter\\PostGraphics",
+            "Domain\\Graphic\\PaidBack",
             "Domain\\Graphic\\Review",
             "Domain\\Saved\\KeptBuild"
         ],
         "Domain\\Time\\Moment::write()": [
             "Adapter\\PostGraphicHolds",
             "Adapter\\PostGraphics",
+            "Domain\\Graphic\\PaidBack",
             "Domain\\Graphic\\Review",
             "Domain\\Saved\\KeptBuild",
             "Repository\\SpecIndexRepository",
@@ -5946,6 +6218,7 @@
             "Front\\PageHooks"
         ],
         "Front\\BuildLink->address()": [
+            "Front\\Builder",
             "Front\\BuilderView",
             "Front\\ShareCard"
         ],
@@ -6054,10 +6327,10 @@
             "Wiring\\Additions"
         ],
         "Front\\BuilderPage::MODULE": [
-            "Front\\PageHooks"
+            "Front\\ModuleOrder"
         ],
         "Front\\BuilderPage::STYLE": [
-            "Front\\PageHooks"
+            "Front\\KitPageLayout"
         ],
         "Front\\BuilderPlace->holds()": [
             "Rest\\StateRoute"
@@ -6065,7 +6338,8 @@
         "Front\\BuilderPlace->kit()": [
             "Front\\PageHooks",
             "Front\\SeoHooks",
-            "Front\\ShareHooks"
+            "Front\\ShareHooks",
+            "Front\\StepTitle"
         ],
         "Front\\BuilderPlace->opens()": [
             "Front\\BuilderAddress"
@@ -6174,7 +6448,8 @@
             "Front\\BuilderView"
         ],
         "Front\\BuilderView\\ErrorsView::shown()": [
-            "Front\\BuilderView"
+            "Front\\BuilderView",
+            "Front\\BuilderView\\GraphicHeld"
         ],
         "Front\\BuilderView\\FiltersView::filters()": [
             "Front\\BuilderView\\StepView"
@@ -6210,6 +6485,9 @@
         ],
         "Front\\BuilderView\\FormFields::tail()": [
             "Front\\BuilderView\\StepView"
+        ],
+        "Front\\BuilderView\\GraphicHeld::onto()": [
+            "Front\\Builder"
         ],
         "Front\\BuilderView\\GraphicShown::address()": [
             "Cart\\LinePicture",
@@ -6247,12 +6525,12 @@
             "Front\\Builder"
         ],
         "Front\\BuilderView\\GraphicView::SAID": [
-            "Front\\GraphicForm",
+            "Front\\GraphicFormAnswer",
             "Front\\OverflowedUpload",
             "Order\\GraphicReviewActions"
         ],
         "Front\\BuilderView\\GraphicView::WAIT": [
-            "Front\\GraphicForm"
+            "Front\\GraphicFormAnswer"
         ],
         "Front\\BuilderView\\GuideView::guide()": [
             "Front\\Builder",
@@ -6390,6 +6668,12 @@
         "Front\\BuilderView\\ThreeSwitches::three()": [
             "Front\\BuilderView"
         ],
+        "Front\\BuilderView\\ThreeWords::hint()": [
+            "templates/builder/three.php"
+        ],
+        "Front\\BuilderView\\ThreeWords::moves()": [
+            "templates/builder/three.php"
+        ],
         "Front\\BuilderView\\UploadLink::onto()": [
             "Front\\Builder"
         ],
@@ -6427,27 +6711,38 @@
             "Front\\StateAnswer"
         ],
         "Front\\GraphicForm::ASK": [
+            "Front\\GraphicFormAnswer",
             "templates/builder/graphic.php"
         ],
         "Front\\GraphicForm::BACK": [
+            "Front\\GraphicFormAnswer",
             "templates/builder/graphic.php"
         ],
         "Front\\GraphicForm::DECK": [
+            "Front\\GraphicFormAnswer",
             "templates/builder/graphic.php"
         ],
         "Front\\GraphicForm::FILE": [
+            "Front\\GraphicFormAnswer",
             "templates/builder/graphic.php"
         ],
         "Front\\GraphicForm::KIT": [
+            "Front\\GraphicFormAnswer",
             "templates/builder/graphic.php"
         ],
         "Front\\GraphicForm::LIMITED": [
-            "Front\\BuilderView\\GraphicView"
+            "Front\\BuilderView\\GraphicView",
+            "Front\\GraphicFormAnswer"
         ],
         "Front\\GraphicForm::NONCE": [
+            "Front\\GraphicFormAnswer",
             "templates/builder/graphic.php"
         ],
         "Front\\GraphicForm::NO_DECK": [
+            "Front\\BuilderView\\GraphicView",
+            "Front\\GraphicFormAnswer"
+        ],
+        "Front\\GraphicFormAnswer::UNAVAILABLE": [
             "Front\\BuilderView\\GraphicView"
         ],
         "Front\\GuideAnswers->isEmpty()": [
@@ -6472,6 +6767,12 @@
         "Front\\KitOrder::sort()": [
             "Front\\StartAddress",
             "Front\\StartChoice"
+        ],
+        "Front\\KitTemplate::first()": [
+            "Front\\PageHooks"
+        ],
+        "Front\\KitTemplate::register()": [
+            "Front\\PageHooks"
         ],
         "Front\\LinkKeys::BRAND": [
             "Front\\BuildLink",
@@ -6535,7 +6836,11 @@
             "Front\\BuilderView\\GuideView",
             "Front\\BuilderView\\ShelfView",
             "Front\\BuilderView\\ShowMore",
-            "Front\\BuilderView\\WidthQuestion"
+            "Front\\BuilderView\\WidthQuestion",
+            "Front\\StepField"
+        ],
+        "Front\\ModuleOrder::builderFirst()": [
+            "Front\\PageHooks"
         ],
         "Front\\MyBuildsField::filters()": [
             "Front\\SavedBuildHooks"
@@ -6566,7 +6871,7 @@
             "Front\\BuilderView\\GraphicView"
         ],
         "Front\\OverflowedUpload::back()": [
-            "Front\\GraphicForm"
+            "Front\\GraphicFormAnswer"
         ],
         "Front\\PageHooks->withAddress()": [
             "Wiring\\Additions"
@@ -6581,10 +6886,10 @@
         ],
         "Front\\PageTitle::around()": [
             "Front\\BuilderPage",
-            "Front\\PageHooks"
+            "Front\\StepTitle"
         ],
         "Front\\PageTitle::asking()": [
-            "Front\\PageHooks"
+            "Front\\StepTitle"
         ],
         "Front\\RememberedWidth->of()": [
             "Front\\Builder"
@@ -6594,17 +6899,18 @@
         ],
         "Front\\RequestedBuild::link()": [
             "Front\\PageHooks",
-            "Front\\ShareHooks"
+            "Front\\ShareHooks",
+            "Front\\StepTitle"
         ],
         "Front\\RequestedBuild::sent()": [
             "Front\\BuilderPage",
             "Front\\KitRedirect",
-            "Front\\PageHooks",
-            "Front\\ShareHooks"
+            "Front\\ShareHooks",
+            "Front\\StepTitle"
         ],
         "Front\\SameOrigin::is()": [
-            "Cart\\GraphicCartHooks",
-            "Front\\GraphicForm",
+            "Cart\\GraphicCartAnswer",
+            "Front\\GraphicFormAnswer",
             "Hooks\\GraphicHooks"
         ],
         "Front\\SavedBuildHooks->withCompare()": [
@@ -6890,6 +7196,15 @@
         "Front\\StateAnswer\\TotalAnswer::of()": [
             "Front\\StateAnswer"
         ],
+        "Front\\StepField::KEY": [
+            "Front\\BuildLink"
+        ],
+        "Front\\StepField::name()": [
+            "Front\\BuilderView\\StepView"
+        ],
+        "Front\\StepTitle->of()": [
+            "Front\\PageHooks"
+        ],
         "Front\\WidthGuide::defaults()": [
             "Admin\\BuildTab\\WidthGuideCard"
         ],
@@ -6899,6 +7214,12 @@
         "Front\\WidthGuide::structured()": [
             "Front\\BuilderView\\GuideView",
             "Front\\GuidedStart"
+        ],
+        "Health\\CheckLink::html()": [
+            "Health\\CatalogueVerdict",
+            "Health\\IndexVerdict",
+            "Health\\JobsVerdict",
+            "Health\\PicturesVerdict"
         ],
         "Health\\DirectTests::add()": [
             "Health\\GraphicHealth",
@@ -6912,15 +7233,22 @@
             "Wiring\\Additions"
         ],
         "Health\\HealthResult::of()": [
+            "Health\\CatalogueVerdict",
             "Health\\GraphicHealth",
             "Health\\GraphicMemoryHealth",
+            "Health\\IndexVerdict",
+            "Health\\JobsVerdict",
             "Health\\NameKeyHealth",
+            "Health\\NetworkVerdict",
+            "Health\\PicturesVerdict",
             "Health\\PrintHealth",
-            "Health\\SiteHealth",
             "Health\\SpaceHealth"
         ],
         "Health\\NameKeyAction::ADOPT": [
             "Health\\NameKeyHealth",
+            "Health\\SiteHealth"
+        ],
+        "Health\\NetworkVerdict::result()": [
             "Health\\SiteHealth"
         ],
         "Health\\SiteHealth->withGraphics()": [
@@ -6938,6 +7266,21 @@
         "Health\\SiteHealth::SECTION": [
             "Health\\SiteInfo",
             "Health\\SpaceHealth"
+        ],
+        "Health\\SiteHealth::TEST_CATALOGUE": [
+            "Health\\CatalogueVerdict"
+        ],
+        "Health\\SiteHealth::TEST_INDEX": [
+            "Health\\IndexVerdict"
+        ],
+        "Health\\SiteHealth::TEST_JOBS": [
+            "Health\\JobsVerdict"
+        ],
+        "Health\\SiteHealth::TEST_NETWORK": [
+            "Health\\NetworkVerdict"
+        ],
+        "Health\\SiteHealth::TEST_PICTURES": [
+            "Health\\PicturesVerdict"
         ],
         "Health\\WhileGraphicsUsed::holds()": [
             "Health\\GraphicMemoryHealth",
@@ -7080,10 +7423,10 @@
             "Install\\Migrations\\SeedBaseplatesMigration"
         ],
         "Install\\Migrations\\StuckMigrations::first()": [
-            "Health\\SiteHealth"
+            "Health\\JobsVerdict"
         ],
         "Install\\NetworkFile::NAME": [
-            "Health\\SiteHealth"
+            "Health\\NetworkVerdict"
         ],
         "Install\\NetworkFile::ensure()": [
             "Install\\Activator"
@@ -7092,7 +7435,7 @@
             "Hooks\\InstallHooks"
         ],
         "Install\\NetworkFile::inPlace()": [
-            "Health\\SiteHealth",
+            "Health\\NetworkVerdict",
             "Privacy\\PrivacyHooks"
         ],
         "Install\\NetworkFile::remove()": [
@@ -7171,11 +7514,23 @@
         "Order\\EmailNotesText::of()": [
             "Order\\EmailNotes"
         ],
+        "Order\\GraphicLineLead::keep()": [
+            "Order\\GraphicOrderHooks"
+        ],
+        "Order\\GraphicOrderHooks->withLead()": [
+            "Wiring\\Additions"
+        ],
+        "Order\\GraphicOrderHooks->withPayBack()": [
+            "Wiring\\Additions"
+        ],
         "Order\\GraphicOrderLine::keep()": [
             "Order\\GraphicOrderHooks"
         ],
         "Order\\GraphicOrderLine::tokens()": [
             "Order\\GraphicOrderHooks"
+        ],
+        "Order\\GraphicReviewActions->withPayBack()": [
+            "Wiring\\Additions"
         ],
         "Order\\GraphicReviewActions::ACTION": [
             "Order\\GraphicReviewHooks",
@@ -7273,6 +7628,16 @@
             "Order\\OrderLineWords",
             "Order\\WorkshopView"
         ],
+        "Order\\PaidBackLine::day()": [
+            "Order\\GraphicReviewView"
+        ],
+        "Order\\PaidBackLine::dayOf()": [
+            "Order\\WorkshopView"
+        ],
+        "Order\\PaidBackLine::of()": [
+            "Order\\GraphicLineSaid",
+            "Order\\GraphicReviewView"
+        ],
         "Order\\PartKitItem::of()": [
             "Cart\\PriceHooks",
             "Order\\OrderLineWords"
@@ -7288,6 +7653,36 @@
         ],
         "Order\\PrintDownload::headers()": [
             "Order\\GraphicReviewActions"
+        ],
+        "Order\\PromisedDays::of()": [
+            "Order\\GraphicLineSaid"
+        ],
+        "Order\\ReviewForms::AGAIN": [
+            "Order\\GraphicReviewActions",
+            "Order\\GraphicReviewBox",
+            "templates/admin/order-graphic.php"
+        ],
+        "Order\\ReviewForms::APPROVE": [
+            "Order\\GraphicReviewActions",
+            "Order\\GraphicReviewBox",
+            "Order\\GraphicReviewView",
+            "templates/admin/order-graphic.php"
+        ],
+        "Order\\ReviewForms::PAID_BACK": [
+            "Order\\GraphicReviewActions",
+            "Order\\GraphicReviewBox",
+            "templates/admin/order-graphic.php"
+        ],
+        "Order\\ReviewForms::REFUSE": [
+            "Order\\GraphicReviewActions",
+            "Order\\GraphicReviewBox",
+            "Order\\GraphicReviewView",
+            "templates/admin/order-graphic.php"
+        ],
+        "Order\\ReviewForms::of()": [
+            "Order\\GraphicReviewView",
+            "templates/admin/order-graphic-forms.php",
+            "templates/admin/order-graphic.php"
         ],
         "Order\\ScreenOrder::of()": [
             "Order\\BuildBox",
@@ -7414,6 +7809,7 @@
             "Adapter\\ActionSchedulerQueue",
             "Adapter\\CacheTally",
             "Adapter\\KeptPartFacts",
+            "Adapter\\KitSlotOffers",
             "Adapter\\WooKitCache",
             "Adapter\\WooKitOffers",
             "Admin\\Check\\CheckActions",
@@ -7425,6 +7821,7 @@
             "Service\\ComposedPictures",
             "Service\\ErasedBuilds",
             "Service\\GraphicApproval",
+            "Service\\GraphicPayBack",
             "Service\\GraphicPurge",
             "Service\\GraphicReadRate",
             "Service\\GraphicRelease",
@@ -7434,9 +7831,11 @@
             "Service\\MinuteCount",
             "Service\\PartsUpkeepJobs",
             "Service\\Phases",
+            "Service\\PictureUpkeep",
             "Service\\PlacementRate",
             "Service\\PurgeDaily",
             "Service\\RenditionBatch",
+            "Service\\ReviewHold",
             "Service\\SavedBuilds",
             "Service\\SheetReader",
             "Service\\SpecImport",
@@ -7446,17 +7845,18 @@
         ],
         "Port\\ComposedLayers->answer()": [
             "Front\\SceneView\\SceneTextures",
-            "Service\\ComposedPictures"
+            "Service\\BuildDrawings"
         ],
         "Port\\ComposedLayers::AS_IS": [
             "Front\\SceneView\\SceneTextures",
+            "Service\\BuildDrawings",
             "Service\\ComposedPictures"
         ],
         "Port\\ComposedLayers::BLURRED": [
-            "Service\\ComposedPictures"
+            "Service\\BuildDrawings"
         ],
         "Port\\ComposedLayers::LEFT_OUT": [
-            "Service\\ComposedPictures"
+            "Service\\BuildDrawings"
         ],
         "Port\\DiskSpace->free()": [
             "Service\\PrintFiles",
@@ -7599,13 +7999,15 @@
             "Service\\GraphicPrintNames"
         ],
         "Port\\GraphicReviews->decide()": [
-            "Service\\GraphicApproval"
+            "Service\\GraphicApproval",
+            "Service\\LineRefusal"
         ],
         "Port\\GraphicReviews->lines()": [
             "Order\\BuildGraphic",
             "Order\\ReviewDecisions",
             "Service\\BilledGraphics",
             "Service\\GraphicApproval",
+            "Service\\GraphicPayBack",
             "Service\\GraphicRelease",
             "Service\\OrderGraphics",
             "Service\\PrintFiles",
@@ -7766,6 +8168,7 @@
             "Order\\OrderSlotLabel",
             "Order\\WorkshopView",
             "Service\\BuildCheck",
+            "Service\\BuildDrawings",
             "Service\\BuildLines",
             "Service\\BuildState",
             "Service\\CartPricing",
@@ -7793,9 +8196,13 @@
             "Service\\PartRenditions",
             "Service\\PartSlotsOf"
         ],
+        "Port\\Kits->slotsOfEach()": [
+            "Admin\\PartSpecs\\PanelLookups"
+        ],
         "Port\\Kits->together()": [
             "Front\\CompareView",
-            "Front\\MyBuildsView"
+            "Front\\MyBuildsView",
+            "Service\\BuildState"
         ],
         "Port\\Kits->warm()": [
             "Service\\PartsUpkeepJobs"
@@ -7835,7 +8242,10 @@
             "Service\\GraphicApproval"
         ],
         "Port\\LineRefunds->refund()": [
-            "Service\\GraphicApproval"
+            "Service\\LineRefusal"
+        ],
+        "Port\\LineStock->restock()": [
+            "Service\\LineRefusal"
         ],
         "Port\\Logger->hourly()": [
             "Adapter\\WpGraphicImages",
@@ -7857,6 +8267,7 @@
             "Install\\Migrations\\ReservedSlotKeysMigration",
             "Install\\Migrations\\SeedBaseplatesMigration",
             "Order\\PrintFileJob",
+            "Service\\BilledGraphics",
             "Service\\GraphicPurge",
             "Service\\IndexJobs",
             "Service\\SavedBuilds",
@@ -7889,6 +8300,7 @@
             "Adapter\\WpGraphicImages",
             "Adapter\\WpLayerRenditions",
             "Install\\Migrations\\ReservedSlotKeysMigration",
+            "Service\\BilledGraphics",
             "Service\\BuildState",
             "Service\\ComposedPictures",
             "Service\\GraphicUploads"
@@ -7943,7 +8355,8 @@
         "Port\\OrderNotes->note()": [
             "Order\\PrintFileJob",
             "Order\\ReviewDecisions",
-            "Service\\GraphicApproval"
+            "Service\\GraphicPayBack",
+            "Service\\LineRefusal"
         ],
         "Port\\OrderStanding->ended()": [
             "Service\\GraphicApproval",
@@ -7951,6 +8364,21 @@
         ],
         "Port\\OrderStanding->paid()": [
             "Service\\GraphicApproval"
+        ],
+        "Port\\PaidBackLines->forget()": [
+            "Service\\GraphicPayBack"
+        ],
+        "Port\\PaidBackLines->keep()": [
+            "Service\\GraphicPayBack"
+        ],
+        "Port\\PaidBackLines->paidBack()": [
+            "Service\\GraphicPayBack"
+        ],
+        "Port\\PaidBackLines->record()": [
+            "Service\\GraphicPayBack"
+        ],
+        "Port\\PaidBackLines->settled()": [
+            "Service\\GraphicPayBack"
         ],
         "Port\\PartCards->brands()": [
             "Front\\ShareCard",
@@ -8100,6 +8528,9 @@
         "Port\\PictureFailure->failure()": [
             "Service\\PictureHealth"
         ],
+        "Port\\PictureFiles->bytes()": [
+            "Service\\PictureUpkeep"
+        ],
         "Port\\PictureFiles->draw()": [
             "Service\\ComposedPictures"
         ],
@@ -8108,7 +8539,7 @@
             "Service\\PictureHealth"
         ],
         "Port\\PictureFiles->prune()": [
-            "Service\\ComposedPictures"
+            "Service\\PictureUpkeep"
         ],
         "Port\\PictureFiles->url()": [
             "Service\\ComposedPictures"
@@ -8130,6 +8561,7 @@
             "Service\\GraphicCheckout"
         ],
         "Port\\PriceContext->key()": [
+            "Adapter\\KitSlotOffers",
             "Adapter\\WooKitCache",
             "Adapter\\WooKitOffers",
             "Adapter\\WooPartCards",
@@ -8146,6 +8578,7 @@
             "Service\\PrintFiles"
         ],
         "Port\\PrintTerms->settings()": [
+            "Admin\\SettingsPage",
             "Service\\ArtPlacing",
             "Service\\GraphicLead",
             "Service\\PrintFiles"
@@ -8171,10 +8604,10 @@
             "Adapter\\KeptPartFacts",
             "Install\\PrintFilesOwed",
             "Service\\ComposedPictures",
-            "Service\\GraphicApproval",
             "Service\\GraphicPurge",
             "Service\\IndexJobs",
             "Service\\IndexTriggers",
+            "Service\\PrintJob",
             "Service\\PrintsOwed"
         ],
         "Port\\Queue->enqueueUnique()": [
@@ -8230,10 +8663,10 @@
             "Service\\IndexTriggers"
         ],
         "Port\\ReviewLocks->lock()": [
-            "Service\\GraphicApproval"
+            "Service\\ReviewHold"
         ],
         "Port\\ReviewLocks->unlock()": [
-            "Service\\GraphicApproval"
+            "Service\\ReviewHold"
         ],
         "Port\\ReviewTold->approved()": [
             "Service\\GraphicApproval"
@@ -8296,10 +8729,9 @@
             "Service\\BuildCheck",
             "Service\\BuildState",
             "Service\\CartPricing",
-            "Service\\GraphicReadRate",
             "Service\\MinuteCount",
             "Service\\OfferedDeck",
-            "Service\\PlacementRate",
+            "Service\\PlacementCeiling",
             "Service\\RateLimit",
             "Service\\SettingsEditor",
             "Service\\StepShelf"
@@ -8492,6 +8924,10 @@
             "Repository\\ProductMetaRepository",
             "Repository\\SpecIndexRepository"
         ],
+        "Repository\\OptionLock::take()": [
+            "Repository\\MigrationRepository",
+            "Repository\\ReviewLockRepository"
+        ],
         "Repository\\PartFactsRepository->withSchema()": [
             "Wiring\\Additions"
         ],
@@ -8527,16 +8963,28 @@
             "Abilities\\BuildAbility",
             "Rest\\StateRoute"
         ],
+        "Rest\\BuildFieldWords::assembly()": [
+            "Abilities\\BuildAbility",
+            "Rest\\BuildArguments"
+        ],
+        "Rest\\BuildFieldWords::kit()": [
+            "Abilities\\BuildAbility",
+            "Rest\\BuildArguments"
+        ],
+        "Rest\\BuildFieldWords::picks()": [
+            "Abilities\\BuildAbility",
+            "Rest\\BuildArguments"
+        ],
         "Rest\\GraphicAnswers::NONCE": [
             "Front\\BuilderView\\GraphicView",
-            "Front\\GraphicForm"
+            "Front\\GraphicFormAnswer"
         ],
         "Rest\\GraphicAnswers::PLACEMENT": [
             "Front\\BuilderView\\GraphicView"
         ],
         "Rest\\GraphicAnswers::STALE": [
             "Front\\BuilderView\\GraphicView",
-            "Front\\GraphicForm"
+            "Front\\GraphicFormAnswer"
         ],
         "Rest\\GraphicAnswers::UPLOADS": [
             "Front\\BuilderView\\GraphicView",
@@ -8618,14 +9066,15 @@
             "Rest\\GraphicGuard"
         ],
         "Rest\\RouteGuard::failed()": [
+            "Front\\GraphicFormAnswer",
             "Rest\\StateRoute"
         ],
         "Rest\\Sender::of()": [
-            "Front\\GraphicForm",
+            "Front\\GraphicFormAnswer",
             "Rest\\LimitAnswer"
         ],
         "Rest\\Sender::who()": [
-            "Front\\GraphicForm",
+            "Front\\GraphicFormAnswer",
             "Rest\\GraphicRoute",
             "Rest\\PlacementRoute"
         ],
@@ -8696,6 +9145,9 @@
         "Service\\BilledGraphics->page()": [
             "Privacy\\BilledGraphicAnswers"
         ],
+        "Service\\BilledGraphics->withLogger()": [
+            "Wiring\\Additions"
+        ],
         "Service\\Build::read()": [
             "Cart\\HeldSentences",
             "Cart\\LineRoles",
@@ -8729,13 +9181,27 @@
         "Service\\BuildPackages::together()": [
             "Cart\\ShipHooks"
         ],
+        "Service\\BuildRequestKeys::ASSEMBLY": [
+            "Front\\BuilderView\\ReviewView",
+            "Service\\BuildCheck"
+        ],
+        "Service\\BuildRequestKeys::PICKS": [
+            "Cart\\GraphicCartAnswer",
+            "Cart\\PostedBuild",
+            "Front\\BuilderView\\ReviewView",
+            "Service\\BuildCheck"
+        ],
+        "Service\\BuildRequestKeys::REPLACE": [
+            "Front\\BuilderView\\ReviewView",
+            "Service\\BuildCheck"
+        ],
         "Service\\BuildState->check()": [
             "Service\\SavedBuildCheck"
         ],
         "Service\\BuildState->of()": [
             "Front\\Builder",
             "Service\\ArtPlacing",
-            "Service\\ComposedPictures",
+            "Service\\BuildDrawings",
             "Service\\GraphicCheckout",
             "Service\\SavedBuildCheck"
         ],
@@ -8880,6 +9346,10 @@
             "Admin\\SpecTables\\ChartWords",
             "Service\\SpecTableEditor"
         ],
+        "Service\\ChartProblem::of()": [
+            "Service\\SpecTableEditor",
+            "Service\\TypedChart"
+        ],
         "Service\\ComposedPictures->drawable()": [
             "Front\\ShareCard"
         ],
@@ -8899,6 +9369,7 @@
             "Cart\\LinePicture",
             "Front\\ShareCard",
             "Front\\StateAnswer\\PresetTile",
+            "Service\\BuildDrawings",
             "Service\\PictureHealth"
         ],
         "Service\\ComposedPictures::CART": [
@@ -8908,6 +9379,9 @@
             "Front\\StateAnswer\\PresetTile",
             "Wiring\\Additions"
         ],
+        "Service\\ComposedPictures::DAY": [
+            "Service\\PictureUpkeep"
+        ],
         "Service\\ComposedPictures::EMAIL": [
             "Order\\EmailPicture"
         ],
@@ -8915,12 +9389,18 @@
             "Service\\PictureHealth"
         ],
         "Service\\ComposedPictures::HEALTH_NO_LIBRARY": [
-            "Health\\SiteHealth",
+            "Health\\PicturesVerdict",
             "Service\\PictureHealth"
         ],
         "Service\\ComposedPictures::HEALTH_UNWRITABLE": [
-            "Health\\SiteHealth",
+            "Health\\PicturesVerdict",
             "Service\\PictureHealth"
+        ],
+        "Service\\ComposedPictures::KEPT_DAYS": [
+            "Service\\PictureUpkeep"
+        ],
+        "Service\\ComposedPictures::MOST_BYTES": [
+            "Service\\PictureUpkeep"
         ],
         "Service\\ComposedPictures::SHARE": [
             "Front\\ShareCard"
@@ -8958,15 +9438,21 @@
         "Service\\FolderBatch::over()": [
             "Service\\GraphicPurge"
         ],
+        "Service\\GraphicApproval->withStock()": [
+            "Wiring\\Additions"
+        ],
         "Service\\GraphicApproval::PRINT_JOB": [
             "Order\\PrintFileHooks",
-            "Service\\PrintsOwed"
+            "Service\\PrintJob"
         ],
         "Service\\GraphicCheckout->line()": [
-            "Cart\\GraphicCartHooks"
+            "Cart\\GraphicCartAnswer"
+        ],
+        "Service\\GraphicCheckout->placed()": [
+            "Cart\\GraphicCartAnswer"
         ],
         "Service\\GraphicCheckout->refusal()": [
-            "Cart\\GraphicCartHooks"
+            "Cart\\GraphicCartAnswer"
         ],
         "Service\\GraphicCount->now()": [
             "Admin\\SettingsPage"
@@ -8991,7 +9477,7 @@
             "Wiring\\Additions"
         ],
         "Service\\GraphicRelease->refused()": [
-            "Service\\GraphicApproval"
+            "Service\\LineRefusal"
         ],
         "Service\\GraphicRemoval->remove()": [
             "Service\\GraphicPrivacy",
@@ -9028,10 +9514,10 @@
             "Front\\GuidedStart"
         ],
         "Service\\Health::CHECK_FOUND": [
-            "Health\\SiteHealth"
+            "Health\\CatalogueVerdict"
         ],
         "Service\\Health::CHECK_LAYERS": [
-            "Health\\SiteHealth"
+            "Health\\CatalogueVerdict"
         ],
         "Service\\Health::CRITICAL": [
             "Health\\GraphicHealth",
@@ -9043,45 +9529,47 @@
             "Health\\GraphicHealth",
             "Health\\HealthResult",
             "Health\\NameKeyHealth",
+            "Health\\NetworkVerdict",
             "Health\\PrintHealth",
-            "Health\\SiteHealth",
             "Health\\SpaceHealth",
             "Service\\PictureHealth"
         ],
         "Service\\Health::IMPORT_FAILED": [
-            "Health\\SiteHealth"
+            "Health\\JobsVerdict"
         ],
         "Service\\Health::IMPORT_STALLED": [
-            "Health\\SiteHealth"
+            "Health\\JobsVerdict"
         ],
         "Service\\Health::INDEX_BUILDING": [
             "Admin\\Labels",
-            "Health\\SiteHealth"
+            "Health\\IndexVerdict"
         ],
         "Service\\Health::INDEX_CURRENT": [
             "Admin\\Labels"
         ],
         "Service\\Health::INDEX_FAILED": [
             "Admin\\Labels",
-            "Health\\SiteHealth"
+            "Health\\IndexVerdict"
         ],
         "Service\\Health::INDEX_STALLED": [
             "Admin\\Labels",
-            "Health\\SiteHealth"
+            "Health\\IndexVerdict"
         ],
         "Service\\Health::JOBS_FAILED": [
-            "Health\\SiteHealth"
+            "Health\\JobsVerdict"
         ],
         "Service\\Health::RECOMMENDED": [
             "Health\\GraphicHealth",
             "Health\\GraphicMemoryHealth",
+            "Health\\JobsVerdict",
+            "Health\\NetworkVerdict",
+            "Health\\PicturesVerdict",
             "Health\\PrintHealth",
-            "Health\\SiteHealth",
             "Health\\SpaceHealth",
             "Service\\PictureHealth"
         ],
         "Service\\Health::catalogue()": [
-            "Health\\SiteHealth"
+            "Health\\CatalogueVerdict"
         ],
         "Service\\HeldBuild::in()": [
             "Service\\BuildAttach",
@@ -9098,6 +9586,12 @@
         ],
         "Service\\ImportPlan::summary()": [
             "Service\\SpecImport"
+        ],
+        "Service\\ImportProblem::of()": [
+            "Service\\LayerColumn",
+            "Service\\PackColumn",
+            "Service\\SpecRow",
+            "Service\\SpecWriter"
         ],
         "Service\\ImportState::DONE": [
             "Cli\\SpecsCommand"
@@ -9181,6 +9675,7 @@
         "Service\\KitEditor\\Codes::ASSEMBLY": [
             "Admin\\BuildTab",
             "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\CardIntros",
             "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Fresh",
             "Admin\\BuildTab\\RefusalPlaces",
@@ -9204,6 +9699,7 @@
         ],
         "Service\\KitEditor\\Codes::LAYOUT": [
             "Admin\\BuildTab",
+            "Admin\\BuildTab\\CardIntros",
             "Admin\\BuildTab\\CardTitles",
             "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Fresh",
@@ -9235,6 +9731,7 @@
         ],
         "Service\\KitEditor\\Codes::PICTURE": [
             "Admin\\BuildTab",
+            "Admin\\BuildTab\\CardIntros",
             "Admin\\BuildTab\\CardTitles",
             "Admin\\BuildTab\\Fresh",
             "Admin\\BuildTab\\Picture",
@@ -9245,6 +9742,7 @@
         ],
         "Service\\KitEditor\\Codes::PRESETS": [
             "Admin\\BuildTab",
+            "Admin\\BuildTab\\CardIntros",
             "Admin\\BuildTab\\CardTitles",
             "Admin\\BuildTab\\Presets",
             "Admin\\BuildTab\\Refusals",
@@ -9260,6 +9758,7 @@
         ],
         "Service\\KitEditor\\Codes::RULES": [
             "Admin\\BuildTab",
+            "Admin\\BuildTab\\CardIntros",
             "Admin\\BuildTab\\CardTitles",
             "Admin\\BuildTab\\Fresh",
             "Admin\\BuildTab\\RefusalPlaces",
@@ -9290,6 +9789,7 @@
         ],
         "Service\\KitEditor\\Codes::SLOTS": [
             "Admin\\BuildTab",
+            "Admin\\BuildTab\\CardIntros",
             "Admin\\BuildTab\\CardTitles",
             "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\Fresh",
@@ -9405,7 +9905,7 @@
             "Front\\SceneView",
             "Front\\StateAnswer\\PictureAnswer",
             "Order\\WorkshopView",
-            "Service\\ComposedPictures"
+            "Service\\BuildDrawings"
         ],
         "Service\\LayerCheck->cutOut()": [
             "Service\\LayerColumn"
@@ -9636,22 +10136,30 @@
             "Rest\\StateRoute"
         ],
         "Service\\PictureHealth::FAILED": [
-            "Health\\SiteHealth"
+            "Health\\PicturesVerdict"
         ],
         "Service\\PictureHealth::of()": [
             "Service\\ComposedPictures"
         ],
+        "Service\\PlacementCeiling::of()": [
+            "Service\\GraphicReadRate",
+            "Service\\PlacementRate"
+        ],
         "Service\\PlacementRate::LEAST": [
-            "Service\\GraphicReadRate"
+            "Service\\PlacementCeiling"
         ],
         "Service\\PlacementRate::TIMES": [
-            "Service\\GraphicReadRate"
+            "Service\\PlacementCeiling"
         ],
         "Service\\PrintFiles->make()": [
             "Order\\PrintFileJob"
         ],
         "Service\\PrintFiles->needs()": [
             "Order\\PrintFileJob"
+        ],
+        "Service\\PrintJob::queue()": [
+            "Service\\GraphicApproval",
+            "Service\\PrintsOwed"
         ],
         "Service\\PrintOutcome::Failed": [
             "Order\\PrintFileJob",
@@ -9742,6 +10250,10 @@
         "Service\\RenditionBatch::queue()": [
             "Service\\IndexTriggers"
         ],
+        "Service\\ReviewHold::during()": [
+            "Service\\GraphicApproval",
+            "Service\\GraphicPayBack"
+        ],
         "Service\\RiserNeed::of()": [
             "Front\\Builder",
             "Front\\BuilderView\\StepView"
@@ -9770,9 +10282,8 @@
         "Service\\RouteTerms::read()": [
             "Admin\\SettingsPage",
             "Health\\SiteInfo",
-            "Service\\GraphicReadRate",
             "Service\\MinuteCount",
-            "Service\\PlacementRate",
+            "Service\\PlacementCeiling",
             "Service\\RateLimit"
         ],
         "Service\\SavedArtTokens::of()": [
@@ -9809,6 +10320,10 @@
         ],
         "Service\\SavedBuilds::MOST": [
             "Front\\SavedBuildActs"
+        ],
+        "Service\\SavedBuilds::NAME": [
+            "templates/account/my-builds.php",
+            "templates/builder/review.php"
         ],
         "Service\\SavedBuilds::NOT_OFFERED": [
             "Front\\SavedBuildActs"
@@ -9948,13 +10463,50 @@
             "Admin\\Settings\\ProblemWords",
             "Admin\\Settings\\Refused"
         ],
+        "Service\\SettingsFields::COUPONS": [
+            "Admin\\SettingsPage",
+            "Admin\\Settings\\Cards",
+            "Admin\\Settings\\Terms",
+            "Health\\SiteInfo",
+            "Service\\SettingsEditor"
+        ],
+        "Service\\SettingsFields::DISCOUNT": [
+            "Admin\\SettingsPage",
+            "Admin\\Settings\\Cards",
+            "Admin\\Settings\\Terms",
+            "Health\\SiteInfo",
+            "Service\\SettingsEditor"
+        ],
+        "Service\\SettingsFields::HEADER": [
+            "Admin\\SettingsPage",
+            "Admin\\Settings\\Cards",
+            "Admin\\Settings\\Terms",
+            "Health\\SiteInfo",
+            "Service\\SettingsEditor"
+        ],
+        "Service\\SettingsFields::RATE": [
+            "Admin\\SettingsPage",
+            "Admin\\Settings\\Cards",
+            "Admin\\Settings\\TabForm",
+            "Admin\\Settings\\Terms",
+            "Health\\SiteInfo",
+            "Service\\SettingsEditor"
+        ],
+        "Service\\SettingsFields::RECOMMENDED": [
+            "Admin\\SettingsPage",
+            "Admin\\Settings\\Cards",
+            "Admin\\Settings\\Terms",
+            "Health\\SiteInfo",
+            "Service\\SettingsEditor"
+        ],
         "Service\\SheetReader->read()": [
             "Service\\SpecImport"
         ],
         "Service\\ShelfQuery::QUERY": [
             "Front\\BuildLink",
             "Rest\\BuildArguments",
-            "Service\\StepShelf"
+            "Service\\StepShelf",
+            "templates/builder/step.php"
         ],
         "Service\\ShopDecimals::of()": [
             "Front\\StateAnswer\\Amounts",
@@ -10299,6 +10851,7 @@
             "Front\\MyBuildsView",
             "Front\\ShareCard",
             "Front\\StateAnswer\\ReopenedAnswer",
+            "Service\\BuildDrawings",
             "Service\\BuildState",
             "Service\\BuildSwaps",
             "Service\\ComposedPictures",
@@ -10414,7 +10967,7 @@
         ],
         "Support\\Cast::bool()": [
             "Abilities\\BuildAbility",
-            "Cart\\GraphicCartHooks",
+            "Cart\\GraphicCartAnswer",
             "Front\\BuilderView\\BarView",
             "Front\\BuilderView\\CardFit",
             "Front\\BuilderView\\ChipsView",
@@ -10446,13 +10999,16 @@
             "Adapter\\WooCart",
             "Adapter\\WooKitCache",
             "Adapter\\WooNamedLayers",
+            "Adapter\\WooPaidBackLines",
             "Adapter\\WooPartCards",
             "Adapter\\WooPartLooks",
             "Adapter\\WooPartSlots",
             "Adapter\\WooPartSpecs",
             "Adapter\\WooShopFacts",
             "Adapter\\WpGraphicImages",
+            "Adapter\\WpMailImages",
             "Adapter\\WpWheelPacks",
+            "Cart\\GraphicCartAnswer",
             "Cart\\GraphicCartHooks",
             "Cart\\LineShown",
             "Cart\\PriceHooks",
@@ -10532,6 +11088,7 @@
             "Front\\BuilderView\\EmptySearch",
             "Front\\BuilderView\\ErrorsView",
             "Front\\BuilderView\\FiltersView",
+            "Front\\BuilderView\\GraphicHeld",
             "Front\\BuilderView\\GraphicShown",
             "Front\\BuilderView\\GraphicView",
             "Front\\BuilderView\\GuideView",
@@ -10562,7 +11119,7 @@
             "Adapter\\WooPartSlots",
             "Adapter\\WooPartsKeptOut",
             "Cart\\AgainHooks",
-            "Cart\\GraphicCartHooks",
+            "Cart\\GraphicCartAnswer",
             "Front\\Builder",
             "Front\\BuilderPage",
             "Front\\BuilderPlace",
@@ -10578,6 +11135,7 @@
             "Front\\BuilderView\\EmptySearch",
             "Front\\BuilderView\\ErrorsView",
             "Front\\BuilderView\\FiltersView",
+            "Front\\BuilderView\\GraphicHeld",
             "Front\\BuilderView\\GraphicShown",
             "Front\\BuilderView\\GraphicView",
             "Front\\BuilderView\\GuideView",
@@ -10635,6 +11193,7 @@
             "Front\\BuilderView\\ErrorsView",
             "Front\\BuilderView\\FiltersView",
             "Front\\BuilderView\\FormFields",
+            "Front\\BuilderView\\GraphicHeld",
             "Front\\BuilderView\\GraphicShown",
             "Front\\BuilderView\\GuideView",
             "Front\\BuilderView\\HiddenParts",
@@ -10662,6 +11221,7 @@
             "Order\\GraphicLineSaid",
             "Order\\OrderLineWords",
             "Order\\OrderLines",
+            "Order\\PaidBackLine",
             "Order\\TicketPage",
             "Privacy\\GraphicExportItem",
             "Privacy\\GraphicPrivacyHooks",
@@ -10692,6 +11252,23 @@
             "Front\\BuilderView\\SummaryView",
             "Order\\OrderLineWords"
         ],
+        "Support\\DeckLineKeys::LEAD_DAYS": [
+            "Order\\GraphicLineLead",
+            "Order\\GraphicLineSaid",
+            "Support\\Options"
+        ],
+        "Support\\DeckLineKeys::PAID_BACK": [
+            "Adapter\\WooPaidBackLines",
+            "Support\\Options"
+        ],
+        "Support\\DeckLineKeys::paidBack()": [
+            "Adapter\\WooPaidBackLines",
+            "Order\\PaidBackLine"
+        ],
+        "Support\\FailedJobs::ADDRESS": [
+            "Admin\\Check\\FindingPlace",
+            "Health\\JobsVerdict"
+        ],
         "Support\\FolderFiles::starting()": [
             "Adapter\\GraphicFolderKey",
             "Adapter\\GraphicPrintFiles",
@@ -10709,7 +11286,6 @@
         ],
         "Support\\GraphicKeys::FOLDER": [
             "Adapter\\GraphicFileNames",
-            "Adapter\\GraphicFolderWalk",
             "Install\\NetworkFile"
         ],
         "Support\\GraphicKeys::META": [
@@ -10725,6 +11301,7 @@
             "Adapter\\GraphicPosts",
             "Adapter\\GraphicRecordsRead",
             "Adapter\\PostGraphics",
+            "Adapter\\UnorderedGraphics",
             "Hooks\\GraphicHooks",
             "Install\\NetworkFile",
             "Support\\Options"
@@ -10757,6 +11334,7 @@
             "Adapter\\WooGraphicReviews",
             "Order\\BuildGraphic",
             "Order\\CustomerOrderHooks",
+            "Order\\GraphicLineLead",
             "Order\\GraphicLineSaid",
             "Order\\GraphicOrderLine",
             "Support\\Options"
@@ -10783,18 +11361,17 @@
             "Install\\QueueGroups"
         ],
         "Support\\GraphicLineKeys::PROOF": [
-            "Cart\\GraphicCartHooks",
+            "Cart\\GraphicCartAnswer",
             "Front\\BuilderView\\ProofView"
         ],
         "Support\\GraphicLineKeys::REVIEW": [
             "Adapter\\WooGraphicReviews",
-            "Order\\BuildGraphic",
-            "Order\\Email\\GraphicRefusedEmail",
             "Order\\GraphicOrderLine",
-            "Support\\Options"
+            "Support\\Options",
+            "Support\\ReviewMeta"
         ],
         "Support\\GraphicLineKeys::RIGHTS": [
-            "Cart\\GraphicCartHooks",
+            "Cart\\GraphicCartAnswer",
             "Front\\BuilderView\\ProofView"
         ],
         "Support\\GraphicNameKey::ALGO": [
@@ -10829,24 +11406,32 @@
             "Adapter\\GraphicFolderKey",
             "Adapter\\PostGraphics"
         ],
+        "Support\\GraphicNoteClass::NOTE": [
+            "Cart\\GraphicCartHooks",
+            "Support\\ThemeClasses"
+        ],
+        "Support\\GraphicSoftKey::SOFT": [
+            "Cart\\GraphicCartAnswer",
+            "Front\\BuilderView\\ProofView"
+        ],
         "Support\\Inline::MY_BUILDS_STYLES": [
             "Front\\SavedBuildHooks"
         ],
         "Support\\Inline::START_FOLLOW": [
-            "Front\\StartButton"
+            "Front\\StartPrint"
         ],
         "Support\\Inline::START_MATCH": [
-            "Front\\StartButton"
+            "Front\\StartPrint"
         ],
         "Support\\Inline::START_STYLES": [
-            "Front\\StartButton"
+            "Front\\StartPrint"
         ],
         "Support\\Inline::text()": [
             "Admin\\InlineStyles",
             "Cart\\CartAssets",
-            "Front\\PageHooks",
+            "Front\\KitPageLayout",
             "Front\\SavedBuildHooks",
-            "Front\\StartButton",
+            "Front\\StartPrint",
             "Order\\BuildBox",
             "Order\\GraphicReviewBox",
             "Order\\PartRowIndent",
@@ -10859,7 +11444,7 @@
             "Admin\\BuildTab",
             "Cart\\CartHooks",
             "Cart\\ExpressHooks",
-            "Cart\\GraphicCartHooks",
+            "Cart\\GraphicCartAnswer",
             "Order\\KitByHand",
             "Order\\OrderLines"
         ],
@@ -10883,6 +11468,7 @@
             "Adapter\\GraphicFolderKey",
             "Adapter\\PartFile",
             "Adapter\\RequestUploads",
+            "Adapter\\WpMailImages",
             "Install\\NetworkFile",
             "Install\\Uninstaller",
             "Support\\SrgbFile"
@@ -10904,6 +11490,7 @@
         "Support\\OptionCache::forget()": [
             "Adapter\\FreshOption",
             "Repository\\MigrationRepository",
+            "Repository\\OptionLock",
             "Repository\\ReviewLockRepository",
             "Support\\GraphicNameKey"
         ],
@@ -11073,6 +11660,7 @@
             "Order\\BuildGraphic",
             "Order\\BuildWriter",
             "Order\\OrderLines",
+            "Order\\PaidBackLine",
             "Order\\PartKitItem"
         ],
         "Support\\Options::ORDER_CHILDREN": [
@@ -11105,6 +11693,7 @@
             "Hooks\\SpecTableHooks"
         ],
         "Support\\Options::PREFERENCES_SCOPE": [
+            "Admin\\Check\\FindingsTable",
             "Install\\Uninstaller"
         ],
         "Support\\Options::PRODUCT_TYPE_KIT": [
@@ -11123,7 +11712,7 @@
         ],
         "Support\\Options::RENDITIONS_FAILED": [
             "Adapter\\WpLayerRenditions",
-            "Health\\SiteHealth"
+            "Health\\PicturesVerdict"
         ],
         "Support\\Options::ROLE_KIT": [
             "Cart\\LineRoles",
@@ -11175,7 +11764,6 @@
         ],
         "Support\\Options::UPLOADS_FOLDER": [
             "Adapter\\GraphicFileNames",
-            "Adapter\\GraphicFolderWalk",
             "Adapter\\WpLayerRenditions",
             "Adapter\\WpPictureFiles",
             "Install\\NetworkFile",
@@ -11209,6 +11797,7 @@
         ],
         "Support\\Options::productTypes()": [
             "Adapter\\WooKitMeta",
+            "Admin\\BlockLinks",
             "Admin\\BuildTab",
             "Cart\\ExpressHooks",
             "Front\\PageHooks",
@@ -11294,6 +11883,37 @@
             "Front\\PageTitle",
             "Privacy\\SavedBuildExport"
         ],
+        "Support\\Posted::text()": [
+            "Admin\\SpecTables\\ChartActions",
+            "Front\\GraphicFormAnswer",
+            "Front\\SavedBuildForms",
+            "Health\\NameKeyAction",
+            "Order\\GraphicReviewActions"
+        ],
+        "Support\\Primed::posts()": [
+            "Adapter\\ColdParts",
+            "Adapter\\KeptPartFacts",
+            "Adapter\\OptionShopDefaults",
+            "Adapter\\PartPhoto",
+            "Adapter\\PartPosts",
+            "Adapter\\PhotoReading",
+            "Adapter\\PostSpecTables",
+            "Adapter\\Products",
+            "Adapter\\PublishedParts",
+            "Adapter\\WooKitCache",
+            "Adapter\\WooPartCards",
+            "Adapter\\WooPartLayers",
+            "Adapter\\WooWheelPacks",
+            "Adapter\\WpLayerImages",
+            "Adapter\\WpWheelPacks",
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\ChosenNames",
+            "Admin\\Check\\Owners"
+        ],
+        "Support\\Primed::terms()": [
+            "Admin\\BuildTab",
+            "Admin\\BuildTab\\ChosenNames"
+        ],
         "Support\\PrivatePostType::args()": [
             "Hooks\\GraphicHooks",
             "Hooks\\SpecTableHooks"
@@ -11301,6 +11921,29 @@
         "Support\\PublicPost::is()": [
             "Adapter\\WpBuilderPosts",
             "Rest\\StateRoute"
+        ],
+        "Support\\Queried::key()": [
+            "Admin\\BuilderRequest",
+            "Admin\\ScreenNotice",
+            "Admin\\SettingsHooks",
+            "Front\\BuilderView\\GraphicView",
+            "Order\\GraphicReviewBox"
+        ],
+        "Support\\Queried::number()": [
+            "Admin\\SpecTablesScreen",
+            "Front\\BuilderView\\GraphicView",
+            "Order\\GraphicReviewActions"
+        ],
+        "Support\\Queried::text()": [
+            "Front\\SaveBuildState",
+            "Order\\GraphicReviewActions",
+            "Order\\TicketPage"
+        ],
+        "Support\\Quietly::run()": [
+            "Adapter\\FolderDiskSpace",
+            "Adapter\\GdPrintSheet",
+            "Adapter\\PhotoGrid",
+            "Adapter\\WpLayerFile"
         ],
         "Support\\Requirements::notice()": [
             "Plugin",
@@ -11322,23 +11965,29 @@
         "Support\\ReviewLockKey::of()": [
             "Repository\\ReviewLockRepository"
         ],
+        "Support\\ReviewMeta::of()": [
+            "Adapter\\WooGraphicReviews",
+            "Order\\BuildGraphic",
+            "Order\\Email\\GraphicRefusedEmail"
+        ],
         "Support\\SchemaFile::read()": [
             "Adapter\\KitSchemas",
             "Adapter\\SettingsOption"
         ],
         "Support\\SentFile::of()": [
-            "Front\\GraphicForm",
+            "Front\\GraphicFormAnswer",
             "Rest\\GraphicRoute"
         ],
         "Support\\Sheets::BOARD_LAYER": [
             "Order\\BuildBox",
+            "Order\\GraphicReviewBox",
             "Order\\TicketPage"
         ],
         "Support\\Sheets::CART_LINES": [
             "Cart\\CartAssets"
         ],
         "Support\\Sheets::KIT_PAGE": [
-            "Front\\PageHooks"
+            "Front\\KitPageLayout"
         ],
         "Support\\Sheets::ORDER_BOARD": [
             "Order\\BuildBox",
@@ -11376,7 +12025,8 @@
         ],
         "Support\\ShopDate::of()": [
             "Front\\MyBuildsView",
-            "Front\\SavedGraphicLine"
+            "Front\\SavedGraphicLine",
+            "Order\\PaidBackLine"
         ],
         "Support\\SpecsMeta::put()": [
             "Adapter\\WooPartSpecs",
@@ -11389,11 +12039,28 @@
         "Support\\SrgbProfile::FILE": [
             "Support\\SrgbFile"
         ],
+        "Support\\StaffCapability::held()": [
+            "Abilities\\BuildAbility",
+            "Abilities\\CatalogueCheckAbility",
+            "Adapter\\WooGraphicOwners",
+            "Admin\\Capability",
+            "Front\\BuilderPage",
+            "Health\\NameKeyAction",
+            "Install\\Migrations\\InlineRule",
+            "Order\\TicketPage",
+            "Rest\\StateRoute"
+        ],
         "Support\\StaffSeesGraphic::may()": [
+            "Support\\StaffSeesOrder"
+        ],
+        "Support\\StaffSeesOrder::byId()": [
             "Adapter\\WooGraphicStaff",
+            "Order\\GraphicReviewActions"
+        ],
+        "Support\\StaffSeesOrder::of()": [
             "Order\\BuildBox",
-            "Order\\GraphicReviewActions",
-            "Order\\GraphicReviewBox"
+            "Order\\GraphicReviewBox",
+            "Order\\TicketPage"
         ],
         "Support\\StoredNames::ERASED": [
             "Install\\ErasedTimes",
@@ -11493,6 +12160,9 @@
             "Adapter\\EditorSave",
             "Adapter\\WpGraphicImages"
         ],
+        "Support\\VariationTitleTerms::asked()": [
+            "Adapter\\Products"
+        ],
         "Updates\\HttpManifestSource::flush()": [
             "Updates\\Updater"
         ],
@@ -11557,6 +12227,9 @@
         "Wiring\\ServiceWiring::of()": [
             "Container"
         ],
+        "Words\\ApprovedWords::line()": [
+            "Words\\ProofWords"
+        ],
         "Words\\ArtWords::resolution()": [
             "Front\\BuilderView\\ArtView"
         ],
@@ -11566,6 +12239,13 @@
         "Words\\AssemblyWords::said()": [
             "Front\\BuilderView\\ReviewView",
             "Order\\EmailNotes"
+        ],
+        "Words\\BareWords::of()": [
+            "Front\\BuilderView\\ArtView"
+        ],
+        "Words\\BrandWords::legend()": [
+            "Front\\BuilderView\\FiltersView",
+            "Front\\StateAnswer\\ShelfAnswer"
         ],
         "Words\\BushingWords::colours()": [
             "Admin\\PartSpecs\\Groups"
@@ -11638,14 +12318,20 @@
             "Front\\StateAnswer\\FindingMessages",
             "Front\\Words"
         ],
+        "Words\\GraphicEmailLines::approved()": [
+            "Order\\Email\\GraphicApprovedEmail"
+        ],
+        "Words\\GraphicEmailLines::next()": [
+            "Order\\Email\\GraphicRefusedEmail"
+        ],
+        "Words\\GraphicEmailLines::refused()": [
+            "Order\\Email\\GraphicRefusedEmail"
+        ],
         "Words\\GraphicEmailWords::description()": [
             "Order\\Email\\GraphicEmail"
         ],
         "Words\\GraphicEmailWords::heading()": [
             "Order\\Email\\GraphicEmail"
-        ],
-        "Words\\GraphicEmailWords::lead()": [
-            "Order\\Email\\GraphicApprovedEmail"
         ],
         "Words\\GraphicEmailWords::open()": [
             "Order\\Email\\GraphicEmail"
@@ -11775,10 +12461,12 @@
             "Admin\\Check\\FindingSentence",
             "Admin\\IdList",
             "Admin\\SettingsPage",
+            "Admin\\Settings\\ReasonsShown",
             "Front\\BuilderView\\CardFit",
-            "Health\\SiteHealth",
+            "Health\\PicturesVerdict",
             "Privacy\\BuildExport",
             "Words\\ArtWords",
+            "Words\\BareWords",
             "Words\\CardWords",
             "Words\\EditorWords",
             "Words\\NameWords",
@@ -11792,9 +12480,12 @@
             "Admin\\PartSpecs\\Layer",
             "Front\\BuilderView\\EmptySearch",
             "Front\\BuilderView\\StatusLine",
-            "Health\\SiteHealth",
+            "Health\\CatalogueVerdict",
+            "Health\\PicturesVerdict",
             "Privacy\\PrivacyHooks",
             "Words\\CountWords",
+            "Words\\PaidBackWords",
+            "Words\\PrintsAtWords",
             "Words\\ProofWords",
             "templates/admin/check.php"
         ],
@@ -11806,8 +12497,15 @@
             "Cart\\HeldSentences",
             "Cart\\StoreRefusal",
             "Cli\\SpecsCommand",
+            "Front\\BuilderView\\ArtView",
+            "Front\\BuilderView\\UploadLink",
+            "Words\\ApprovedWords",
             "Words\\ReviewWords",
             "templates/account/my-builds.php"
+        ],
+        "Words\\Listed::of()": [
+            "Front\\BuilderView\\PartCard",
+            "Words\\ListWords"
         ],
         "Words\\MeasureWords::measure()": [
             "Admin\\BuildTab\\WheelGuideCard",
@@ -11832,6 +12530,7 @@
             "Front\\ShareCard"
         ],
         "Words\\NameWords::built()": [
+            "Front\\BuilderView\\SummaryView",
             "Front\\StateAnswer\\PictureAnswer"
         ],
         "Words\\NameWords::complete()": [
@@ -11840,6 +12539,7 @@
         "Words\\NameWords::inSentence()": [
             "Front\\BuilderView\\CardFit",
             "Front\\BuilderView\\ReviewRows",
+            "Front\\BuilderView\\ShelfView",
             "Words\\SwapWords"
         ],
         "Words\\NameWords::parts()": [
@@ -11872,6 +12572,24 @@
             "Front\\WidthGuide",
             "Order\\BuildWriter"
         ],
+        "Words\\PaidBackWords::confirm()": [
+            "Order\\GraphicReviewView"
+        ],
+        "Words\\PaidBackWords::done()": [
+            "Order\\GraphicReviewBox"
+        ],
+        "Words\\PaidBackWords::failed()": [
+            "Order\\GraphicReviewActions"
+        ],
+        "Words\\PaidBackWords::note()": [
+            "Order\\GraphicReviewActions"
+        ],
+        "Words\\PaidBackWords::refused()": [
+            "Order\\GraphicReviewBox"
+        ],
+        "Words\\PaidBackWords::state()": [
+            "Words\\ReviewWords"
+        ],
         "Words\\PriceWords::change()": [
             "Front\\BuilderView\\StepRoom",
             "Front\\StateAnswer\\OptionAnswer"
@@ -11880,6 +12598,10 @@
             "Front\\BuilderView\\StepView",
             "Front\\BuilderView\\SummaryView",
             "Front\\StateAnswer\\OptionAnswer"
+        ],
+        "Words\\PrintsAtWords::of()": [
+            "Order\\GraphicReviewView",
+            "templates/admin/order-graphic.php"
         ],
         "Words\\ProofWords::lead()": [
             "Front\\BuilderView\\ProofView",
@@ -11899,7 +12621,8 @@
             "Order\\GraphicLineSaid"
         ],
         "Words\\ProofWords::refused()": [
-            "Cart\\GraphicCartHooks"
+            "Cart\\GraphicCartHooks",
+            "Front\\BuilderView\\ProofView"
         ],
         "Words\\ProofWords::returns()": [
             "Front\\BuilderView\\ProofView"
@@ -11930,7 +12653,6 @@
             "Front\\Words"
         ],
         "Words\\ReviewWords::approved()": [
-            "Order\\Email\\GraphicApprovedEmail",
             "Order\\ReviewDecisions"
         ],
         "Words\\ReviewWords::byHand()": [
@@ -11948,13 +12670,11 @@
         "Words\\ReviewWords::notRefunded()": [
             "Order\\GraphicReviewActions"
         ],
-        "Words\\ReviewWords::paidBack()": [
-            "Order\\GraphicReviewBox"
-        ],
         "Words\\ReviewWords::printed()": [
             "Order\\PrintFileJob"
         ],
         "Words\\ReviewWords::reasons()": [
+            "Admin\\Settings\\ReasonsShown",
             "Order\\GraphicReviewView"
         ],
         "Words\\ReviewWords::refuse()": [
@@ -11964,10 +12684,10 @@
             "Order\\GraphicReviewBox"
         ],
         "Words\\ReviewWords::refusedNote()": [
-            "Order\\Email\\GraphicRefusedEmail",
             "Order\\ReviewDecisions"
         ],
         "Words\\ReviewWords::state()": [
+            "Order\\GraphicReviewBox",
             "Order\\GraphicReviewView"
         ],
         "Words\\ReviewWords::told()": [
@@ -11980,6 +12700,14 @@
         ],
         "Words\\ReviewWords::workshop()": [
             "Order\\WorkshopView"
+        ],
+        "Words\\SavedWords::changed()": [
+            "Front\\CompareView",
+            "templates/account/my-builds.php"
+        ],
+        "Words\\SavedWords::gone()": [
+            "Front\\CompareView",
+            "templates/account/my-builds.php"
         ],
         "Words\\SpaceWords::actions()": [
             "Health\\SpaceHealth"
@@ -12011,7 +12739,28 @@
         ],
         "Words\\TitleWords::erred()": [
             "Front\\Builder",
+            "Front\\BuilderView\\GraphicHeld",
             "Front\\BuilderView\\RailView"
+        ],
+        "Words\\UnavailableWords::said()": [
+            "Front\\BuilderView\\GraphicView",
+            "Rest\\BuildArguments"
+        ],
+        "Words\\UnpaidWords::approve()": [
+            "Order\\GraphicReviewView"
+        ],
+        "Words\\UnpaidWords::approved()": [
+            "Order\\Email\\GraphicApprovedEmail"
+        ],
+        "Words\\UnpaidWords::warning()": [
+            "Order\\GraphicReviewView"
+        ],
+        "Words\\UnreadKitWords::sentence()": [
+            "Admin\\Check\\FindingSentence",
+            "Front\\BuilderPage"
+        ],
+        "Words\\UploadBusyWords::said()": [
+            "Front\\BuilderView\\GraphicView"
         ],
         "Words\\UploadWords::below()": [
             "Front\\BuilderView\\UploadLink"
@@ -12055,9 +12804,10 @@
         },
         {
             "template": "templates/admin/../graphic/proof-deck.php",
-            "from": "src/Order/GraphicReviewBox.php:129 > templates/admin/order-graphic.php:43",
+            "from": "src/Order/GraphicReviewBox.php:136 > templates/admin/order-graphic.php:49",
             "variables": [
                 "$cbuild_art",
+                "$cbuild_forms",
                 "$cbuild_id",
                 "$cbuild_item",
                 "$cbuild_line",
@@ -12072,7 +12822,7 @@
         },
         {
             "template": "templates/admin/build-tab.php",
-            "from": "src/Admin/BuildTab.php:243",
+            "from": "src/Admin/BuildTab.php:246",
             "variables": [
                 "$marker",
                 "$mount",
@@ -12083,7 +12833,7 @@
         },
         {
             "template": "templates/admin/builder-header.php",
-            "from": "src/Admin/SpecTablesScreen.php:233 > templates/admin/spec-table.php:44",
+            "from": "src/Admin/SpecTablesScreen.php:232 > templates/admin/spec-table.php:44",
             "variables": [
                 "$action",
                 "$back",
@@ -12108,7 +12858,7 @@
         },
         {
             "template": "templates/admin/builder-header.php",
-            "from": "src/Admin/SpecTablesScreen.php:188 > templates/admin/spec-tables.php:37",
+            "from": "src/Admin/SpecTablesScreen.php:187 > templates/admin/spec-tables.php:37",
             "variables": [
                 "$adding",
                 "$back",
@@ -12158,7 +12908,7 @@
         },
         {
             "template": "templates/admin/builder-header.php",
-            "from": "src/Admin/ImportScreen.php:192 > templates/admin/import.php:44",
+            "from": "src/Admin/ImportScreen.php:191 > templates/admin/import.php:44",
             "variables": [
                 "$back",
                 "$cbuild_header",
@@ -12300,7 +13050,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/SpecTablesScreen.php:233 > templates/admin/spec-table.php:172",
+            "from": "src/Admin/SpecTablesScreen.php:232 > templates/admin/spec-table.php:172",
             "variables": [
                 "$action",
                 "$back",
@@ -12340,7 +13090,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/SpecTablesScreen.php:233 > templates/admin/spec-table.php:138",
+            "from": "src/Admin/SpecTablesScreen.php:232 > templates/admin/spec-table.php:138",
             "variables": [
                 "$action",
                 "$back",
@@ -12378,7 +13128,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/SpecTablesScreen.php:233 > templates/admin/spec-table.php:119",
+            "from": "src/Admin/SpecTablesScreen.php:232 > templates/admin/spec-table.php:119",
             "variables": [
                 "$action",
                 "$back",
@@ -12413,7 +13163,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/SpecTablesScreen.php:233 > templates/admin/spec-table.php:72",
+            "from": "src/Admin/SpecTablesScreen.php:232 > templates/admin/spec-table.php:72",
             "variables": [
                 "$action",
                 "$back",
@@ -12441,7 +13191,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/SpecTablesScreen.php:188 > templates/admin/spec-tables.php:109",
+            "from": "src/Admin/SpecTablesScreen.php:187 > templates/admin/spec-tables.php:109",
             "variables": [
                 "$adding",
                 "$back",
@@ -12465,12 +13215,13 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/SettingsPage.php:259 > templates/admin/settings-terms.php:58",
+            "from": "src/Admin/SettingsPage.php:271 > templates/admin/settings-terms.php:59",
             "variables": [
                 "$all",
                 "$card",
                 "$cbuild_capped",
                 "$cbuild_describes",
+                "$cbuild_holder",
                 "$cbuild_id",
                 "$cbuild_invalid",
                 "$cbuild_kept",
@@ -12493,12 +13244,13 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/SettingsPage.php:259 > templates/admin/settings-terms.php:42",
+            "from": "src/Admin/SettingsPage.php:271 > templates/admin/settings-terms.php:43",
             "variables": [
                 "$all",
                 "$card",
                 "$cbuild_capped",
                 "$cbuild_describes",
+                "$cbuild_holder",
                 "$cbuild_id",
                 "$cbuild_invalid",
                 "$cbuild_kept",
@@ -12519,7 +13271,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/SettingsPage.php:286 > templates/admin/settings-mapping.php:108",
+            "from": "src/Admin/SettingsPage.php:298 > templates/admin/settings-mapping.php:108",
             "variables": [
                 "$attributes",
                 "$blank",
@@ -12548,7 +13300,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/SettingsPage.php:286 > templates/admin/settings-mapping.php:79",
+            "from": "src/Admin/SettingsPage.php:298 > templates/admin/settings-mapping.php:79",
             "variables": [
                 "$attributes",
                 "$blank",
@@ -12576,7 +13328,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/ImportScreen.php:192 > templates/admin/import.php:200",
+            "from": "src/Admin/ImportScreen.php:191 > templates/admin/import.php:199",
             "variables": [
                 "$back",
                 "$cbuild_change",
@@ -12615,7 +13367,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/BuildTab.php:243 > templates/admin/build-tab.php:211",
+            "from": "src/Admin/BuildTab.php:246 > templates/admin/build-tab.php:211",
             "variables": [
                 "$cbuild_adds",
                 "$cbuild_arrows",
@@ -12646,7 +13398,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/BuildTab.php:243 > templates/admin/build-tab.php:161",
+            "from": "src/Admin/BuildTab.php:246 > templates/admin/build-tab.php:161",
             "variables": [
                 "$cbuild_adds",
                 "$cbuild_arrows",
@@ -12860,7 +13612,7 @@
         },
         {
             "template": "templates/admin/field.php",
-            "from": "src/Admin/SettingsPage.php:303 > templates/admin/settings-order.php:39",
+            "from": "src/Admin/SettingsPage.php:315 > templates/admin/settings-order.php:39",
             "variables": [
                 "$cbuild_describes",
                 "$cbuild_invalid",
@@ -12875,7 +13627,7 @@
         },
         {
             "template": "templates/admin/import-list.php",
-            "from": "src/Admin/ImportScreen.php:192 > templates/admin/import.php:168",
+            "from": "src/Admin/ImportScreen.php:191 > templates/admin/import.php:167",
             "variables": [
                 "$back",
                 "$cbuild_change",
@@ -12912,7 +13664,7 @@
         },
         {
             "template": "templates/admin/import-list.php",
-            "from": "src/Admin/ImportScreen.php:192 > templates/admin/import.php:145",
+            "from": "src/Admin/ImportScreen.php:191 > templates/admin/import.php:144",
             "variables": [
                 "$back",
                 "$cbuild_header",
@@ -12948,7 +13700,7 @@
         },
         {
             "template": "templates/admin/import.php",
-            "from": "src/Admin/ImportScreen.php:192",
+            "from": "src/Admin/ImportScreen.php:191",
             "variables": [
                 "$back",
                 "$changes",
@@ -12979,9 +13731,8 @@
         },
         {
             "template": "templates/admin/order-board.php",
-            "from": "src/Order/TicketPage.php:160 > templates/admin/tickets.php:120 > templates/admin/order-picture.php:29",
+            "from": "src/Order/TicketPage.php:163 > templates/admin/tickets.php:120 > templates/admin/order-picture.php:29",
             "variables": [
-                "$_GET",
                 "$back",
                 "$cbuild_board",
                 "$cbuild_build",
@@ -13006,7 +13757,7 @@
         },
         {
             "template": "templates/admin/order-board.php",
-            "from": "src/Order/BuildBox.php:107 > templates/admin/order-build.php:56 > templates/admin/order-picture.php:29",
+            "from": "src/Order/BuildBox.php:108 > templates/admin/order-build.php:56 > templates/admin/order-picture.php:29",
             "variables": [
                 "$cbuild_at",
                 "$cbuild_board",
@@ -13028,7 +13779,7 @@
         },
         {
             "template": "templates/admin/order-build.php",
-            "from": "src/Order/BuildBox.php:107",
+            "from": "src/Order/BuildBox.php:108",
             "variables": [
                 "$order",
                 "$print",
@@ -13041,7 +13792,7 @@
         },
         {
             "template": "templates/admin/order-graphic-forms.php",
-            "from": "src/Order/GraphicReviewBox.php:144",
+            "from": "src/Order/GraphicReviewBox.php:151",
             "variables": [
                 "$shown",
                 "$this"
@@ -13049,7 +13800,7 @@
         },
         {
             "template": "templates/admin/order-graphic.php",
-            "from": "src/Order/GraphicReviewBox.php:129",
+            "from": "src/Order/GraphicReviewBox.php:136",
             "variables": [
                 "$lines",
                 "$order",
@@ -13060,9 +13811,8 @@
         },
         {
             "template": "templates/admin/order-picture.php",
-            "from": "src/Order/TicketPage.php:160 > templates/admin/tickets.php:120",
+            "from": "src/Order/TicketPage.php:163 > templates/admin/tickets.php:120",
             "variables": [
-                "$_GET",
                 "$back",
                 "$cbuild_build",
                 "$cbuild_columns",
@@ -13084,7 +13834,7 @@
         },
         {
             "template": "templates/admin/order-picture.php",
-            "from": "src/Order/BuildBox.php:107 > templates/admin/order-build.php:56",
+            "from": "src/Order/BuildBox.php:108 > templates/admin/order-build.php:56",
             "variables": [
                 "$cbuild_at",
                 "$cbuild_build",
@@ -13103,7 +13853,7 @@
         },
         {
             "template": "templates/admin/outcome.php",
-            "from": "src/Admin/SpecTablesScreen.php:233 > templates/admin/spec-table.php:46",
+            "from": "src/Admin/SpecTablesScreen.php:232 > templates/admin/spec-table.php:46",
             "variables": [
                 "$action",
                 "$back",
@@ -13128,7 +13878,7 @@
         },
         {
             "template": "templates/admin/outcome.php",
-            "from": "src/Admin/SpecTablesScreen.php:188 > templates/admin/spec-tables.php:39",
+            "from": "src/Admin/SpecTablesScreen.php:187 > templates/admin/spec-tables.php:39",
             "variables": [
                 "$adding",
                 "$back",
@@ -13148,7 +13898,7 @@
         },
         {
             "template": "templates/admin/outcome.php",
-            "from": "src/Admin/ImportScreen.php:192 > templates/admin/import.php:46",
+            "from": "src/Admin/ImportScreen.php:191 > templates/admin/import.php:46",
             "variables": [
                 "$back",
                 "$cbuild_header",
@@ -13201,9 +13951,8 @@
         },
         {
             "template": "templates/admin/parts-table.php",
-            "from": "src/Order/TicketPage.php:160 > templates/admin/tickets.php:117",
+            "from": "src/Order/TicketPage.php:163 > templates/admin/tickets.php:117",
             "variables": [
-                "$_GET",
                 "$back",
                 "$cbuild_build",
                 "$cbuild_columns",
@@ -13225,7 +13974,7 @@
         },
         {
             "template": "templates/admin/parts-table.php",
-            "from": "src/Order/BuildBox.php:107 > templates/admin/order-build.php:52",
+            "from": "src/Order/BuildBox.php:108 > templates/admin/order-build.php:52",
             "variables": [
                 "$cbuild_at",
                 "$cbuild_build",
@@ -13244,7 +13993,7 @@
         },
         {
             "template": "templates/admin/settings-kits-own.php",
-            "from": "src/Admin/SettingsPage.php:225",
+            "from": "src/Admin/SettingsPage.php:237",
             "variables": [
                 "$key",
                 "$kit",
@@ -13256,7 +14005,7 @@
         },
         {
             "template": "templates/admin/settings-mapping.php",
-            "from": "src/Admin/SettingsPage.php:286",
+            "from": "src/Admin/SettingsPage.php:298",
             "variables": [
                 "$attributes",
                 "$blank",
@@ -13272,7 +14021,7 @@
         },
         {
             "template": "templates/admin/settings-order.php",
-            "from": "src/Admin/SettingsPage.php:303",
+            "from": "src/Admin/SettingsPage.php:315",
             "variables": [
                 "$order",
                 "$places",
@@ -13283,7 +14032,7 @@
         },
         {
             "template": "templates/admin/settings-terms.php",
-            "from": "src/Admin/SettingsPage.php:259",
+            "from": "src/Admin/SettingsPage.php:271",
             "variables": [
                 "$all",
                 "$card",
@@ -13296,7 +14045,7 @@
         },
         {
             "template": "templates/admin/spec-table-delete.php",
-            "from": "src/Admin/SpecTablesScreen.php:202",
+            "from": "src/Admin/SpecTablesScreen.php:201",
             "variables": [
                 "$back",
                 "$chart",
@@ -13309,7 +14058,7 @@
         },
         {
             "template": "templates/admin/spec-table.php",
-            "from": "src/Admin/SpecTablesScreen.php:233",
+            "from": "src/Admin/SpecTablesScreen.php:232",
             "variables": [
                 "$action",
                 "$back",
@@ -13333,7 +14082,7 @@
         },
         {
             "template": "templates/admin/spec-tables.php",
-            "from": "src/Admin/SpecTablesScreen.php:188",
+            "from": "src/Admin/SpecTablesScreen.php:187",
             "variables": [
                 "$adding",
                 "$back",
@@ -13352,9 +14101,8 @@
         },
         {
             "template": "templates/admin/tickets.php",
-            "from": "src/Order/TicketPage.php:160",
+            "from": "src/Order/TicketPage.php:163",
             "variables": [
-                "$_GET",
                 "$back",
                 "$handle",
                 "$ids",
@@ -13370,14 +14118,14 @@
         },
         {
             "template": "templates/block/kit.php",
-            "from": "src/Front/PageHooks.php:351",
+            "from": "src/Front/KitTemplate.php:65",
             "variables": [
                 "$this"
             ]
         },
         {
             "template": "templates/builder/../graphic/proof-deck.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:65 > templates/builder/review.php:60 > templates/builder/proof.php:22",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:65 > templates/builder/review.php:60 > templates/builder/proof.php:22",
             "variables": [
                 "$base",
                 "$cbuild_carry",
@@ -13397,7 +14145,7 @@
         },
         {
             "template": "templates/builder/bar.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:72",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:72",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13414,7 +14162,7 @@
         },
         {
             "template": "templates/builder/builder.php",
-            "from": "src/Front/BuilderPage.php:174",
+            "from": "src/Front/BuilderPage.php:176",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13431,7 +14179,7 @@
         },
         {
             "template": "templates/builder/card-head.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:57 > templates/builder/step.php:151",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:57 > templates/builder/step.php:151",
             "variables": [
                 "$base",
                 "$cbuild_carry",
@@ -13449,7 +14197,7 @@
         },
         {
             "template": "templates/builder/carry.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:54 > templates/builder/guide.php:21",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:54 > templates/builder/guide.php:21",
             "variables": [
                 "$base",
                 "$cbuild_carry",
@@ -13467,7 +14215,7 @@
         },
         {
             "template": "templates/builder/changes.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:64",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:64",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13484,7 +14232,7 @@
         },
         {
             "template": "templates/builder/errors.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:47",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:47",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13501,7 +14249,7 @@
         },
         {
             "template": "templates/builder/graphic.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:60",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:60",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13518,7 +14266,7 @@
         },
         {
             "template": "templates/builder/guide.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:54",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:54",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13535,7 +14283,7 @@
         },
         {
             "template": "templates/builder/picture.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:35",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:35",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13552,7 +14300,7 @@
         },
         {
             "template": "templates/builder/presets.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:63",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:63",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13569,7 +14317,7 @@
         },
         {
             "template": "templates/builder/progress.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:28",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:28",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13586,7 +14334,7 @@
         },
         {
             "template": "templates/builder/proof.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:65 > templates/builder/review.php:60",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:65 > templates/builder/review.php:60",
             "variables": [
                 "$base",
                 "$cbuild_carry",
@@ -13604,7 +14352,7 @@
         },
         {
             "template": "templates/builder/review.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:65",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:65",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13621,7 +14369,7 @@
         },
         {
             "template": "templates/builder/step.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:57",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:57",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13638,7 +14386,7 @@
         },
         {
             "template": "templates/builder/swapped.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:56",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:56",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13655,7 +14403,7 @@
         },
         {
             "template": "templates/builder/three-ar.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:35 > templates/builder/picture.php:58 > templates/builder/three.php:37",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:35 > templates/builder/picture.php:58 > templates/builder/three.php:37",
             "variables": [
                 "$base",
                 "$cbuild_first",
@@ -13673,7 +14421,7 @@
         },
         {
             "template": "templates/builder/three-open.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:35 > templates/builder/picture.php:55",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:35 > templates/builder/picture.php:55",
             "variables": [
                 "$base",
                 "$cbuild_first",
@@ -13691,7 +14439,7 @@
         },
         {
             "template": "templates/builder/three.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:35 > templates/builder/picture.php:58",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:35 > templates/builder/picture.php:58",
             "variables": [
                 "$base",
                 "$cbuild_first",
@@ -13709,7 +14457,7 @@
         },
         {
             "template": "templates/builder/tile.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:54 > templates/builder/guide.php:69",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:54 > templates/builder/guide.php:69",
             "variables": [
                 "$base",
                 "$cbuild_carry",
@@ -13727,7 +14475,7 @@
         },
         {
             "template": "templates/builder/tile.php",
-            "from": "src/Front/BuilderPage.php:174 > templates/builder/builder.php:63 > templates/builder/presets.php:18",
+            "from": "src/Front/BuilderPage.php:176 > templates/builder/builder.php:63 > templates/builder/presets.php:18",
             "variables": [
                 "$base",
                 "$graphic",
@@ -13826,6 +14574,7 @@
         "adapter\\graphicfolderkey::holds": "0|",
         "adapter\\graphicfolderkey::keyed": "2|string,string",
         "adapter\\graphicfolderkey::stemof": "1|string",
+        "adapter\\graphicfolderwalk::__construct": "1|graphicfilenames",
         "adapter\\graphicfolderwalk::each": "3|int,int,closure",
         "adapter\\graphicimagickeditor::forget": "0|srgbfile",
         "adapter\\graphicownercolumns::of": "1|string",
@@ -13867,10 +14616,17 @@
         "adapter\\kitproduct::save": "0|",
         "adapter\\kitproduct::set_catalog_visibility": "1|mixed",
         "adapter\\kitschemas::refusal": "2|string,mixed",
+        "adapter\\kitslotoffers::__construct": "4|keptpartfacts,clock,pricecontext,closure",
+        "adapter\\kitslotoffers::of": "1|array",
+        "adapter\\kitslotoffers::taken": "3|array|null,slot,closure",
+        "adapter\\linerefund::left": "3|wc_order,wc_order_item_product,int",
+        "adapter\\linerefund::make": "5|wc_order,wc_order_item_product,int,string,bool",
+        "adapter\\linerefund::owed": "3|wc_order,wc_order_item_product,int",
         "adapter\\lookparts::asked": "1|array",
         "adapter\\lookparts::attributes": "3|bool,mixed,array",
         "adapter\\lookparts::named": "2|array,array",
         "adapter\\lookparts::ordered": "3|array,array,closure",
+        "adapter\\oldgraphicfile::is": "2|splfileinfo,int",
         "adapter\\optioncheckruns::changed": "0|",
         "adapter\\optioncheckruns::keep": "2|int,array",
         "adapter\\optioncheckruns::last": "0|",
@@ -14061,6 +14817,7 @@
         "adapter\\wookits::withqueue": "1|queue",
         "adapter\\woolinerefunds::byhand": "2|int,int",
         "adapter\\woolinerefunds::refund": "4|int,int,string,string",
+        "adapter\\woolinestock::restock": "2|int,int",
         "adapter\\woonamedlayers::allnamed": "0|...string",
         "adapter\\woonamedlayers::filename": "1|int",
         "adapter\\woonamedlayers::named": "1|string",
@@ -14068,6 +14825,11 @@
         "adapter\\wooordernotes::note": "3|int,string,bool",
         "adapter\\wooorderstanding::ended": "1|int",
         "adapter\\wooorderstanding::paid": "1|int",
+        "adapter\\woopaidbacklines::forget": "2|int,int",
+        "adapter\\woopaidbacklines::keep": "3|int,int,paidback",
+        "adapter\\woopaidbacklines::paidback": "2|int,int",
+        "adapter\\woopaidbacklines::record": "3|int,int,string",
+        "adapter\\woopaidbacklines::settled": "2|int,int",
         "adapter\\woopartcards::__construct": "2|products,partfacts",
         "adapter\\woopartcards::brands": "1|array",
         "adapter\\woopartcards::byaddress": "0|",
@@ -14075,6 +14837,7 @@
         "adapter\\woopartcards::forget": "0|...int",
         "adapter\\woopartcards::photo": "1|int",
         "adapter\\woopartcards::settle": "0|",
+        "adapter\\woopartcards::withmeta": "1|productmeta",
         "adapter\\woopartcards::withprices": "1|pricecontext",
         "adapter\\woopartcatalogue::holds": "1|string",
         "adapter\\woopartcatalogue::page": "2|int,int",
@@ -14157,6 +14920,7 @@
         "adapter\\wplayerrenditions::forget": "1|int",
         "adapter\\wplayerrenditions::make": "2|int,array",
         "adapter\\wplayerrenditions::sources": "2|int,array",
+        "adapter\\wpmailimages::copy": "2|string,graphictype",
         "adapter\\wppartcolours::__construct": "0|array,int,logger|null",
         "adapter\\wppartcolours::of": "1|int",
         "adapter\\wppartcolours::prime": "1|array",
@@ -14214,6 +14978,7 @@
         "admin\\buildtab\\assemblyshown::summary": "3|string,string,bool",
         "admin\\buildtab\\assemblyshown::values": "2|array,array",
         "admin\\buildtab\\boardviews::named": "0|",
+        "admin\\buildtab\\cardintros::of": "1|string",
         "admin\\buildtab\\cards::at": "1|string",
         "admin\\buildtab\\cards::group": "2|string,array,string",
         "admin\\buildtab\\cards::home": "1|string",
@@ -14231,6 +14996,8 @@
         "admin\\buildtab\\cards::typed": "4|string,string,string,mixed",
         "admin\\buildtab\\cards::when": "2|field,string",
         "admin\\buildtab\\cardtitles::of": "1|string",
+        "admin\\buildtab\\chosennames::products": "1|mixed",
+        "admin\\buildtab\\chosennames::terms": "1|mixed",
         "admin\\buildtab\\controllabels::page": "0|",
         "admin\\buildtab\\controllabels::picture": "1|string",
         "admin\\buildtab\\controllabels::preset": "1|string",
@@ -14242,6 +15009,10 @@
         "admin\\buildtab\\fields::__construct": "0|array",
         "admin\\buildtab\\fields::field": "5|string,string,string,string,array|string,array",
         "admin\\buildtab\\fields::wrong": "1|array",
+        "admin\\buildtab\\followshop::box": "2|fields,array",
+        "admin\\buildtab\\followshop::field": "1|array",
+        "admin\\buildtab\\followshop::hidden": "1|field",
+        "admin\\buildtab\\followshop::sent": "1|array",
         "admin\\buildtab\\fresh::document": "3|string,bool,array",
         "admin\\buildtab\\fresh::slots": "0|",
         "admin\\buildtab\\guides::__construct": "1|fields",
@@ -14252,12 +15023,14 @@
         "admin\\buildtab\\guides::widthform": "1|array",
         "admin\\buildtab\\helddocuments::of": "1|wc_product",
         "admin\\buildtab\\helddocuments::put": "3|wc_product,string,array",
+        "admin\\buildtab\\idnames::of": "3|mixed,callable,callable",
         "admin\\buildtab\\keptrefusal::take": "1|int",
         "admin\\buildtab\\layout::__construct": "2|fields,null|page,array",
         "admin\\buildtab\\layout::form": "3|array,array,int",
         "admin\\buildtab\\layout::groups": "3|array,array,int",
         "admin\\buildtab\\layout::label": "1|string",
         "admin\\buildtab\\namedproducts::ids": "2|mixed,mixed",
+        "admin\\buildtab\\namedterms::ids": "1|mixed",
         "admin\\buildtab\\page::__construct": "2|fields,builderplace",
         "admin\\buildtab\\page::field": "2|array,int",
         "admin\\buildtab\\page::form": "2|array,int",
@@ -14340,10 +15113,14 @@
         "admin\\check\\checkactions::handle": "0|",
         "admin\\check\\checkactions::recalled": "0|bool",
         "admin\\check\\checkanswer::__construct": "0|array|null,datetimeimmutable|null,bool,bool,array|null",
+        "admin\\check\\checkresultwords::found": "1|int",
+        "admin\\check\\checkresultwords::nothing": "0|",
+        "admin\\check\\checkresultwords::unlaid": "1|int",
         "admin\\check\\facesentence::of": "1|checkfinding",
         "admin\\check\\findingplace::anchor": "3|checkfinding,int,int",
         "admin\\check\\findingplace::named": "3|string,string,string",
         "admin\\check\\findingplace::unread": "3|checkfinding,string,string",
+        "admin\\check\\findingrecord::of": "1|checkfinding",
         "admin\\check\\findingrows::__construct": "2|array,string",
         "admin\\check\\findingrows::of": "1|array",
         "admin\\check\\findingrows::slot": "1|checkfinding",
@@ -14356,6 +15133,7 @@
         "admin\\check\\findingsentence::of": "1|checkfinding,string",
         "admin\\check\\findingstable::kinds": "0|",
         "admin\\check\\findingstable::of": "2|findings,findingrows",
+        "admin\\check\\foundresult::of": "3|int,int,array",
         "admin\\check\\imagehost::elsewhere": "1|array",
         "admin\\check\\lastrun::__construct": "1|checkruns",
         "admin\\check\\lastrun::keep": "2|datetimeimmutable,array",
@@ -14499,12 +15277,15 @@
         "admin\\idlist::of": "1|string",
         "admin\\import\\cells::column": "1|string",
         "admin\\import\\cells::shown": "2|string,string",
+        "admin\\import\\dryrunwords::changed": "1|int",
         "admin\\import\\importactions::__construct": "2|specimport,uploads",
         "admin\\import\\importactions::asked": "0|",
         "admin\\import\\importactions::handle": "0|",
         "admin\\import\\importanswer::__construct": "0|null|string,array,string",
         "admin\\import\\importreport::of": "2|importstate|null,specimport",
         "admin\\import\\importreport::worded": "0|",
+        "admin\\import\\labelorder::by": "2|collator|null,array",
+        "admin\\import\\labelorder::sorted": "1|array",
         "admin\\import\\reporttables::of": "1|importreport",
         "admin\\importscreen::__construct": "3|specimport,specexport,uploads",
         "admin\\importscreen::download": "0|",
@@ -14645,24 +15426,29 @@
         "admin\\settings\\printtermfields::problem": "1|string",
         "admin\\settings\\printtermfields::summary": "1|array",
         "admin\\settings\\problemwords::of": "1|string",
+        "admin\\settings\\reasonsshown::lines": "0|",
+        "admin\\settings\\reasonsshown::note": "0|",
         "admin\\settings\\refused::__construct": "4|array,array,array|null,settingsdraft",
         "admin\\settings\\refused::errors": "0|",
         "admin\\settings\\refused::lines": "0|",
         "admin\\settings\\refused::order": "0|",
         "admin\\settings\\refused::terms": "0|",
         "admin\\settings\\refused::units": "0|",
+        "admin\\settings\\sourceorderwords::label": "0|",
         "admin\\settings\\submission::sent": "0|",
         "admin\\settings\\switchtermfields::described": "0|",
         "admin\\settings\\switchtermfields::names": "0|",
         "admin\\settings\\switchtermfields::shown": "1|shopswitches",
         "admin\\settings\\switchtermfields::summary": "1|array",
         "admin\\settings\\tabform::of": "4|array,array,array,errors,null|uploadcap,null|sitecount,bool",
+        "admin\\settings\\termfield::of": "3|string,array,string,null|uploadcap",
         "admin\\settings\\terms::described": "0|",
         "admin\\settings\\terms::field": "2|string,string,null|uploadcap",
         "admin\\settings\\terms::rows": "1|array,null|uploadcap,null|sitecount",
         "admin\\settings\\uploadcap::__construct": "2|int,bool",
         "admin\\settings\\uploadcap::help": "1|string",
         "admin\\settings\\uploadcap::said": "1|string",
+        "admin\\settings\\wholenumberwords::problem": "2|int,int",
         "admin\\settingshooks::__construct": "1|closure",
         "admin\\settingshooks::add": "1|mixed",
         "admin\\settingshooks::register": "0|",
@@ -14676,6 +15462,7 @@
         "admin\\settingspage::termsfield": "1|mixed",
         "admin\\settingspage::withcount": "1|graphiccount",
         "admin\\settingspage::withgraphics": "1|graphicterms",
+        "admin\\settingspage::withprinting": "1|printterms",
         "admin\\settingspage::withswitches": "1|shopdefaults",
         "admin\\settingspage::withused": "1|graphicsused",
         "admin\\sitetime::said": "1|datetimeimmutable",
@@ -14704,6 +15491,7 @@
         "admin\\spectables\\sizesfield::drawn": "0|",
         "admin\\spectables\\sizesfield::of": "1|array",
         "admin\\spectables\\sizesfield::withunit": "2|string,speckey",
+        "admin\\spectables\\sizewords::toolong": "0|",
         "admin\\spectables\\typedrows::of": "1|array",
         "admin\\spectables\\typedrows::sent": "1|mixed",
         "admin\\spectablesscreen::__construct": "2|spectables,spectableeditor",
@@ -14756,6 +15544,9 @@
         "cart\\expresshooks::register": "0|",
         "cart\\expresshooks::supported": "1|mixed,mixed",
         "cart\\expresshooks::types": "1|mixed",
+        "cart\\graphiccartanswer::__construct": "1|graphiccheckout",
+        "cart\\graphiccartanswer::form": "2|int,mixed",
+        "cart\\graphiccartanswer::store": "2|int,mixed",
         "cart\\graphiccarthooks::__construct": "1|closure",
         "cart\\graphiccarthooks::checked": "0|",
         "cart\\graphiccarthooks::itemdata": "2|mixed,mixed,mixed",
@@ -14912,6 +15703,9 @@
         "domain\\graphic\\artsize::height": "1|int",
         "domain\\graphic\\artsize::inches": "1|int",
         "domain\\graphic\\artsize::turned": "1|int",
+        "domain\\graphic\\covering::bare": "3|decksize,artsize,placement",
+        "domain\\graphic\\covering::cutoff": "2|array,array",
+        "domain\\graphic\\covering::kept": "3|decksize,artsize,placement",
         "domain\\graphic\\decksize::__construct": "3|int,int,array,int",
         "domain\\graphic\\decksize::bleed": "0|",
         "domain\\graphic\\decksize::cut": "0|",
@@ -14969,23 +15763,28 @@
         "domain\\graphic\\holdingorders::from": "2|array,int",
         "domain\\graphic\\holdingorders::of": "1|graphic",
         "domain\\graphic\\orderend::is": "1|string",
-        "domain\\graphic\\orderrefusal::of": "3|null|placedart,bool,bool",
+        "domain\\graphic\\orderrefusal::of": "3|null|placedart,bool,bool,bool",
         "domain\\graphic\\outline::__construct": "2|int,int",
         "domain\\graphic\\outline::contains": "2|int,int",
         "domain\\graphic\\outline::round": "0|",
+        "domain\\graphic\\paidback::__construct": "2|int,datetimeimmutable",
+        "domain\\graphic\\paidback::owed": "2|review,null|self",
+        "domain\\graphic\\paidback::read": "1|mixed",
+        "domain\\graphic\\paidback::toarray": "0|",
         "domain\\graphic\\placedart::__construct": "4|placement,int,printband,array",
-        "domain\\graphic\\placedart::check": "3|decksize,artsize,placement",
+        "domain\\graphic\\placedart::check": "3|decksize,artsize,placement,int",
         "domain\\graphic\\placedart::safe": "0|",
         "domain\\graphic\\placement::__construct": "4|int,int,int,int",
         "domain\\graphic\\placement::read": "1|mixed",
         "domain\\graphic\\placement::within": "1|decksize",
         "domain\\graphic\\placement::written": "0|",
-        "domain\\graphic\\printband::of": "1|int",
+        "domain\\graphic\\printband::of": "1|int,int",
         "domain\\graphic\\printband::orderable": "0|",
         "domain\\graphic\\printfile::most": "1|printlayout",
         "domain\\graphic\\printfile::name": "3|string,string,int",
         "domain\\graphic\\printfile::names": "2|string,int",
         "domain\\graphic\\printfile::of": "1|string",
+        "domain\\graphic\\printfloor::of": "1|printsettings",
         "domain\\graphic\\printlayout::box": "0|",
         "domain\\graphic\\printlayout::of": "4|graphicline,artsize,int,int",
         "domain\\graphic\\printlayout::sheet": "4|int,int,int,int",
@@ -15235,6 +16034,7 @@
         "domain\\picture\\picturesettings::fromdocument": "1|mixed",
         "domain\\picture\\picturesettings::only": "0|...string",
         "domain\\picture\\picturesettings::rank": "1|string",
+        "domain\\picture\\pixelsat::of": "2|int,int",
         "domain\\picture\\placement::__construct": "6|int,string,int,int,int,int,bool",
         "domain\\picture\\renditions::drawn": "4|string,specs,int,int",
         "domain\\picture\\renditions::of": "3|array,int,int",
@@ -15364,6 +16164,7 @@
         "domain\\spec\\storedspecs::named": "1|mixed",
         "domain\\spec\\tablerow::read": "1|mixed",
         "domain\\spec\\tablerow::toarray": "0|",
+        "domain\\spec\\textlength::over": "2|string,int",
         "domain\\spec\\unread::__construct": "5|string,string,origin,string,string",
         "domain\\time\\moment::read": "1|mixed",
         "domain\\time\\moment::write": "1|datetimeimmutable",
@@ -15428,6 +16229,7 @@
         "front\\builderview\\formfields::form": "1|string",
         "front\\builderview\\formfields::pair": "2|string,string",
         "front\\builderview\\formfields::tail": "5|buildlink,string,bool,string,array",
+        "front\\builderview\\graphicheld::onto": "2|array,string",
         "front\\builderview\\graphicshown::address": "1|string,int",
         "front\\builderview\\graphicshown::img": "5|string,string,string,int,int",
         "front\\builderview\\graphicshown::original": "2|string,int",
@@ -15458,7 +16260,7 @@
         "front\\builderview\\reviewrows::rows": "9|state,array,buildlink,callable,array,array,array,callable,array",
         "front\\builderview\\reviewview::heading": "0|",
         "front\\builderview\\reviewview::review": "9|state,array,buildlink,callable,array,array,array,callable,array,array",
-        "front\\builderview\\shelfview::shelf": "4|array,string,array,int,null|sizeguide",
+        "front\\builderview\\shelfview::shelf": "4|array,string,array,int,null|sizeguide,string",
         "front\\builderview\\showmore::more": "2|array,int",
         "front\\builderview\\showmore::none": "0|",
         "front\\builderview\\showmore::page": "3|array,int,buildlink",
@@ -15479,6 +16281,8 @@
         "front\\builderview\\swapsview::swaps": "5|state,array,buildlink,callable,callable",
         "front\\builderview\\threebuttons::of": "2|array,array",
         "front\\builderview\\threeswitches::three": "2|state,array",
+        "front\\builderview\\threewords::hint": "2|bool,bool",
+        "front\\builderview\\threewords::moves": "2|bool,bool",
         "front\\builderview\\uploadlink::onto": "2|array,array",
         "front\\builderview\\uploadlink::said": "3|string,array,buildlink",
         "front\\builderview\\widthquestion::question": "3|array,int,null|sizeguide",
@@ -15508,9 +16312,11 @@
         "front\\compareview::table": "2|int,array",
         "front\\delivery::__construct": "3|kits,shippingzones,shippingwords,closure|null",
         "front\\delivery::said": "4|int,bool,int,int,array,string,int",
-        "front\\graphicform::__construct": "4|closure,closure,closure,closure",
+        "front\\graphicform::__construct": "4|closure,closure,closure,closure,closure|null",
         "front\\graphicform::answer": "0|",
         "front\\graphicform::register": "0|",
+        "front\\graphicformanswer::__construct": "4|closure,closure,closure,closure,closure|null",
+        "front\\graphicformanswer::taken": "0|",
         "front\\guideanswers::__construct": "0|int|null,null|string,int|null,bool,bool",
         "front\\guideanswers::isempty": "0|",
         "front\\guideanswers::query": "0|",
@@ -15519,9 +16325,16 @@
         "front\\guidedstart::of": "2|state,guideanswers",
         "front\\kitaddress::of": "2|builderaddress|null,int,kit|null",
         "front\\kitorder::sort": "1|array",
+        "front\\kitpagelayout::__construct": "1|int",
+        "front\\kitpagelayout::apply": "1|callable",
+        "front\\kitpagelayout::bodyclass": "1|mixed",
+        "front\\kitpagelayout::price": "1|mixed,mixed",
         "front\\kitredirect::__construct": "1|builderaddress|null",
         "front\\kitredirect::of": "1|int",
+        "front\\kittemplate::first": "2|mixed,string",
+        "front\\kittemplate::register": "1|string",
         "front\\linkkeys::field": "1|string",
+        "front\\moduleorder::builderfirst": "0|",
         "front\\mybuildsfield::fields": "1|mixed",
         "front\\mybuildsfield::filters": "0|",
         "front\\mybuildsfield::sanitize": "1|mixed",
@@ -15614,6 +16427,7 @@
         "front\\sharecard::title": "1|array",
         "front\\sharehooks::__construct": "3|builderplace,closure,closure,array",
         "front\\sharehooks::description": "1|mixed",
+        "front\\sharehooks::keptuncached": "0|",
         "front\\sharehooks::presentation": "1|mixed",
         "front\\sharehooks::register": "0|",
         "front\\sharehooks::tags": "0|",
@@ -15642,6 +16456,10 @@
         "front\\startchoice::chosen": "2|mixed,kits",
         "front\\startchoice::first": "3|kits,int,array",
         "front\\startchoice::variations": "6|kits,array,int,slot,kit,string",
+        "front\\startprint::__construct": "3|string,string,array",
+        "front\\startprint::button": "0|",
+        "front\\startprint::follow": "0|",
+        "front\\startprint::styles": "0|",
         "front\\stateanswer::__construct": "4|partcards,money,delivery,pagerenderer",
         "front\\stateanswer::label": "3|string,string,int",
         "front\\stateanswer::of": "1|state,buildlink|null,null|shelfquery",
@@ -15697,6 +16515,9 @@
         "front\\stateanswer\\swapsanswer::of": "3|array,array,amounts",
         "front\\stateanswer\\swapsoffer::wanted": "1|state",
         "front\\stateanswer\\totalanswer::of": "3|state,array,amounts",
+        "front\\stepfield::name": "0|",
+        "front\\steptitle::__construct": "3|builderplace,closure,closure",
+        "front\\steptitle::of": "1|mixed",
         "front\\widthguide::defaults": "0|",
         "front\\widthguide::rows": "1|int,null|sizeguide",
         "front\\widthguide::structured": "1|int,null|sizeguide",
@@ -15709,6 +16530,9 @@
         "front\\words::short": "1|finding",
         "front\\words::span": "1|span",
         "front\\words::style": "1|ridingstyle",
+        "health\\catalogueverdict::__construct": "1|closure",
+        "health\\catalogueverdict::result": "0|",
+        "health\\checklink::html": "0|",
         "health\\directtests::add": "4|mixed,string,string,callable",
         "health\\graphichealth::__construct": "4|closure,closure,closure,closure",
         "health\\graphichealth::count": "0|",
@@ -15720,23 +16544,35 @@
         "health\\graphicmemoryhealth::tests": "1|mixed",
         "health\\graphicmemoryhealth::withused": "1|closure",
         "health\\healthresult::of": "5|string,string,string,string,string",
+        "health\\indexverdict::__construct": "1|closure",
+        "health\\indexverdict::result": "0|",
+        "health\\jobsverdict::__construct": "2|closure,closure",
+        "health\\jobsverdict::result": "0|",
         "health\\namekeyaction::__construct": "1|closure",
         "health\\namekeyaction::adopt": "0|",
         "health\\namekeyhealth::__construct": "1|closure",
         "health\\namekeyhealth::key": "0|",
         "health\\namekeyhealth::tests": "1|mixed",
+        "health\\networkverdict::result": "0|",
+        "health\\picturesverdict::__construct": "1|closure,closure|null",
+        "health\\picturesverdict::result": "0|",
         "health\\printhealth::__construct": "2|closure,closure",
         "health\\printhealth::limited": "0|",
         "health\\printhealth::tests": "1|mixed",
         "health\\sitehealth::__construct": "5|closure,closure,closure,closure,closure,closure|null",
+        "health\\sitehealth::adoptnamekey": "0|",
         "health\\sitehealth::catalogue": "0|",
+        "health\\sitehealth::graphicstests": "1|mixed",
         "health\\sitehealth::index": "0|",
         "health\\sitehealth::info": "1|mixed",
         "health\\sitehealth::jobs": "0|",
+        "health\\sitehealth::namekeytests": "1|mixed",
         "health\\sitehealth::network": "0|",
         "health\\sitehealth::pictures": "0|",
         "health\\sitehealth::register": "0|",
         "health\\sitehealth::routes": "0|",
+        "health\\sitehealth::spaceinfo": "1|mixed",
+        "health\\sitehealth::spacetests": "1|mixed",
         "health\\sitehealth::tests": "1|mixed",
         "health\\sitehealth::withgraphics": "1|closure",
         "health\\sitehealth::withnamekey": "2|closure,closure",
@@ -15763,10 +16599,12 @@
         "hooks\\clihooks::__construct": "3|specscommand,checkcommand,reindexcommand",
         "hooks\\clihooks::register": "0|",
         "hooks\\graphichooks::__construct": "2|closure,closure",
+        "hooks\\graphichooks::carried": "1|mixed,mixed",
         "hooks\\graphichooks::deleted": "1|mixed,mixed",
         "hooks\\graphichooks::purge": "0|mixed",
         "hooks\\graphichooks::register": "0|",
         "hooks\\graphichooks::registertype": "0|",
+        "hooks\\graphichooks::signedin": "0|",
         "hooks\\graphichooks::withsignin": "1|closure",
         "hooks\\importexpiryjob::__construct": "1|closure",
         "hooks\\importexpiryjob::run": "0|",
@@ -15938,7 +16776,7 @@
         "order\\customerorderhooks::writing": "0|mixed,mixed,mixed,mixed",
         "order\\customerorderhooks::written": "0|",
         "order\\decklinename::of": "2|int,int",
-        "order\\email\\graphicapprovedemail::__construct": "1|closure",
+        "order\\email\\graphicapprovedemail::__construct": "0|",
         "order\\email\\graphicapprovedemail::trigger": "1|mixed,mixed",
         "order\\email\\graphicemail::__construct": "2|string,bool",
         "order\\email\\graphicemail::get_content_html": "0|",
@@ -15959,17 +16797,21 @@
         "order\\graphicemailhooks::actions": "1|mixed",
         "order\\graphicemailhooks::emails": "1|mixed",
         "order\\graphicemailhooks::register": "0|",
+        "order\\graphiclinelead::keep": "2|wc_order_item_product,int",
         "order\\graphiclinesaid::__construct": "1|closure",
         "order\\graphiclinesaid::leads": "1|mixed",
         "order\\graphiclinesaid::meta": "2|mixed,mixed",
-        "order\\graphicmail::__construct": "2|closure,closure",
+        "order\\graphicmail::__construct": "2|closure,closure,closure|null",
         "order\\graphicmail::attach": "1|mixed",
         "order\\graphicmail::img": "4|string,string,string,int",
         "order\\graphicorderhooks::__construct": "2|closure,closure",
         "order\\graphicorderhooks::changed": "1|mixed,mixed,mixed",
         "order\\graphicorderhooks::hold": "1|mixed",
         "order\\graphicorderhooks::item": "1|mixed,mixed,mixed",
+        "order\\graphicorderhooks::refunded": "1|mixed,mixed",
         "order\\graphicorderhooks::register": "0|",
+        "order\\graphicorderhooks::withlead": "1|closure",
+        "order\\graphicorderhooks::withpayback": "1|closure",
         "order\\graphicorderline::keep": "2|wc_order_item_product,mixed",
         "order\\graphicorderline::tokens": "1|wc_order",
         "order\\graphicreviewactions::__construct": "4|closure,closure,closure,closure",
@@ -15977,6 +16819,7 @@
         "order\\graphicreviewactions::deliver": "0|",
         "order\\graphicreviewactions::download": "2|int,int",
         "order\\graphicreviewactions::nonce": "2|int,int",
+        "order\\graphicreviewactions::withpayback": "1|closure",
         "order\\graphicreviewbox::__construct": "1|graphicreviewview",
         "order\\graphicreviewbox::add": "1|mixed,mixed",
         "order\\graphicreviewbox::forms": "0|",
@@ -16024,6 +16867,9 @@
         "order\\orderslist::columns": "1|mixed",
         "order\\orderslist::handle": "2|mixed,mixed,mixed",
         "order\\orderslotlabel::of": "4|kits,int,string,string",
+        "order\\paidbackline::day": "1|mixed",
+        "order\\paidbackline::dayof": "2|wc_order,orderedbuild",
+        "order\\paidbackline::of": "1|mixed",
         "order\\partkititem::of": "1|wc_order_item_product",
         "order\\partrowindent::inemail": "1|mixed",
         "order\\partrowindent::marked": "2|mixed,mixed",
@@ -16035,9 +16881,11 @@
         "order\\printfilehooks::register": "0|",
         "order\\printfilejob::__construct": "3|printfiles,ordernotes,logger",
         "order\\printfilejob::run": "2|int,int",
+        "order\\promiseddays::of": "2|mixed,int",
         "order\\reviewdecisions::__construct": "2|graphicreviews,ordernotes",
         "order\\reviewdecisions::approved": "2|int,int",
         "order\\reviewdecisions::refused": "4|int,int,string,bool",
+        "order\\reviewforms::of": "3|bool,bool,bool",
         "order\\screenorder::of": "1|mixed",
         "order\\ticketpage::__construct": "1|workshopview",
         "order\\ticketpage::ids": "1|mixed,mixed",
@@ -16191,9 +17039,11 @@
         "port\\layerrenditions::sources": "2|int,array",
         "port\\linerefunds::byhand": "2|int,int",
         "port\\linerefunds::refund": "4|int,int,string,string",
+        "port\\linestock::restock": "2|int,int",
         "port\\logger::hourly": "3|string,string,string,array",
         "port\\logger::log": "2|string,string,array",
         "port\\lookfact::__construct": "9|int,int,int,string,array,array,bool,int,int,int",
+        "port\\mailimages::copy": "2|string,graphictype",
         "port\\migrationstore::acquirelock": "2|int,int",
         "port\\migrationstore::clearlock": "0|",
         "port\\migrationstore::freshschemaversion": "0|",
@@ -16214,6 +17064,11 @@
         "port\\orderstanding::ended": "1|int",
         "port\\orderstanding::paid": "1|int",
         "port\\packholders::holders": "0|...int",
+        "port\\paidbacklines::forget": "2|int,int",
+        "port\\paidbacklines::keep": "3|int,int,paidback",
+        "port\\paidbacklines::paidback": "2|int,int",
+        "port\\paidbacklines::record": "3|int,int,string",
+        "port\\paidbacklines::settled": "2|int,int",
         "port\\partcards::brands": "1|array",
         "port\\partcards::cards": "1|array",
         "port\\partcards::forget": "0|...int",
@@ -16389,6 +17244,7 @@
         "repository\\migrationrepository::schemaversion": "0|",
         "repository\\migrationrepository::state": "1|string",
         "repository\\migrationrepository::states": "0|",
+        "repository\\optionlock::take": "3|string,string,closure",
         "repository\\partfactsrepository::__construct": "1|clock",
         "repository\\partfactsrepository::age": "1|int",
         "repository\\partfactsrepository::clear": "0|...int",
@@ -16424,6 +17280,9 @@
         "rest\\buildarguments::toomany": "1|int",
         "rest\\buildarguments::unavailable": "0|",
         "rest\\buildarguments::unknownslot": "1|kit|null,...int|string",
+        "rest\\buildfieldwords::assembly": "0|",
+        "rest\\buildfieldwords::kit": "0|",
+        "rest\\buildfieldwords::picks": "0|",
         "rest\\graphicanswers::kit": "0|",
         "rest\\graphicanswers::missing": "0|",
         "rest\\graphicanswers::nonce": "1|wp_rest_request",
@@ -16489,6 +17348,7 @@
         "service\\billedgraphics::__construct": "4|billedorders,graphicreviews,graphicstore,graphicfiles",
         "service\\billedgraphics::files": "2|string,int",
         "service\\billedgraphics::page": "3|string,int,int",
+        "service\\billedgraphics::withlogger": "1|logger",
         "service\\build::__construct": "5|string,int,array,array,bool",
         "service\\build::read": "1|mixed",
         "service\\build::toarray": "0|",
@@ -16509,6 +17369,10 @@
         "service\\buildcheck::__construct": "7|kits,cart,shopsettings,uuids,takenbuilds,money,shopfit",
         "service\\buildcheck::consider": "3|int,mixed,int",
         "service\\buildcheck::recheck": "1|build",
+        "service\\builddrawings::__construct": "3|kits,buildstate,layerartwork,composedlayers|null",
+        "service\\builddrawings::answer": "4|int,string,int,string",
+        "service\\builddrawings::of": "2|int,array",
+        "service\\builddrawings::on": "4|int,kit,array,array",
         "service\\buildlines::__construct": "3|cart,kits,buildcart",
         "service\\buildlines::editable": "1|string",
         "service\\buildlines::limit": "1|string",
@@ -16539,6 +17403,7 @@
         "service\\cataloguecheck::withpacks": "2|wheelpacks,wheelpackfaces",
         "service\\cataloguecheck::withwheelfaces": "1|wheelfaces",
         "service\\chartnames::same": "2|string,string",
+        "service\\chartproblem::of": "3|int,string,string",
         "service\\checkfinding::__construct": "1|string,int,int,string,string,array",
         "service\\composedpictures::__construct": "7|kits,buildstate,layerartwork,picturefiles,queue,clock,logger",
         "service\\composedpictures::ask": "2|int,array,string",
@@ -16573,11 +17438,12 @@
         "service\\graphicapproval::approve": "3|int,int,int",
         "service\\graphicapproval::payback": "2|int,int",
         "service\\graphicapproval::refuse": "7|int,int,string,array,int,string,string",
+        "service\\graphicapproval::withstock": "1|linestock",
         "service\\graphiccheckout::__construct": "4|buildstate,artplacing,owngraphics,placedarts",
         "service\\graphiccheckout::gone": "1|mixed",
         "service\\graphiccheckout::line": "1|placedgraphic",
         "service\\graphiccheckout::placed": "2|int,array",
-        "service\\graphiccheckout::refusal": "4|placedgraphic,int,bool,bool",
+        "service\\graphiccheckout::refusal": "4|placedgraphic,int,bool,bool,bool",
         "service\\graphiccount::__construct": "2|graphicstore,graphicterms",
         "service\\graphiccount::now": "0|",
         "service\\graphiclead::__construct": "2|artplacing,printterms",
@@ -16587,6 +17453,9 @@
         "service\\graphicleftovers::forget": "1|string",
         "service\\graphicleftovers::sweep": "1|int",
         "service\\graphicleftovers::withwalk": "1|oldgraphicfiles",
+        "service\\graphicpayback::__construct": "5|graphicreviews,paidbacklines,reviewlocks,clock,ordernotes",
+        "service\\graphicpayback::mark": "6|int,int,int,bool,string,closure",
+        "service\\graphicpayback::settled": "3|int,int,int",
         "service\\graphicprintnames::of": "2|graphicfiles,string",
         "service\\graphicprivacy::__construct": "3|graphicstore,graphicremoval,graphicfiles",
         "service\\graphicprivacy::erase": "1|int",
@@ -16630,6 +17499,7 @@
         "service\\importplan::plan": "3|importstate,int,int,null|packcolumn",
         "service\\importplan::summary": "1|array",
         "service\\importplan::withlayers": "2|layercheck,partlayers,layerneeds|null,namedlayers|null",
+        "service\\importproblem::of": "3|string,string,string",
         "service\\importstate::__construct": "8|string,string,string,string,int,array,array,int,int,int,int,array,int,int,array",
         "service\\importstate::advanced": "5|int,int,int,array,int",
         "service\\importstate::failed": "1|int",
@@ -16715,6 +17585,8 @@
         "service\\layercolumn::page": "3|array,array,array",
         "service\\layerneeds::__construct": "2|specindexer,kits",
         "service\\layerneeds::of": "0|...int",
+        "service\\linerefusal::__construct": "4|graphicreviews,linerefunds,ordernotes,graphicrelease,linestock|null",
+        "service\\linerefusal::carry": "5|int,int,review,string,string",
         "service\\minutecount::__construct": "3|tally,clock,shopsettings",
         "service\\minutecount::of": "1|string",
         "service\\mismatch::__construct": "2|string,string,string,int,int,int,string",
@@ -16772,7 +17644,11 @@
         "service\\phases::run": "2|string,closure",
         "service\\phases::took": "0|",
         "service\\picturehealth::of": "2|picturefiles,null|picturefailure",
+        "service\\pictureupkeep::__construct": "2|picturefiles,clock",
+        "service\\pictureupkeep::full": "0|",
+        "service\\pictureupkeep::prune": "0|",
         "service\\placedgraphic::__construct": "5|int,int,graphic,decksize,placedart",
+        "service\\placementceiling::of": "1|shopsettings",
         "service\\placementrate::__construct": "3|tally,clock,shopsettings",
         "service\\placementrate::wait": "1|string",
         "service\\presetstate::__construct": "3|validation,quote,array",
@@ -16780,6 +17656,7 @@
         "service\\printfiles::__construct": "7|graphicreviews,graphicstore,graphicfiles,printimages,printterms,diskspace,graphicterms",
         "service\\printfiles::make": "2|int,int",
         "service\\printfiles::needs": "2|int,int",
+        "service\\printjob::queue": "3|queue,int,int",
         "service\\printsowed::__construct": "4|graphicstore,graphicreviews,queue,orderstanding",
         "service\\printsowed::run": "1|int",
         "service\\purgedaily::queue": "2|queue,clock",
@@ -16802,6 +17679,7 @@
         "service\\renditionbatch::after": "2|int,int",
         "service\\renditionbatch::queue": "3|queue,clock,array",
         "service\\reopened::__construct": "5|savedbuild,savedcheck,state,array,int|null",
+        "service\\reviewhold::during": "6|reviewlocks,clock,int,int,closure,mixed",
         "service\\riserneed::of": "1|state",
         "service\\routeterms::headerfrom": "1|mixed",
         "service\\routeterms::ratefrom": "1|mixed",
@@ -16949,6 +17827,7 @@
         "support\\cast::map": "1|mixed",
         "support\\cast::str": "1|mixed,string",
         "support\\cast::strings": "1|mixed",
+        "support\\decklinekeys::paidback": "1|wc_order_item",
         "support\\folderfiles::starting": "2|string,string",
         "support\\graphicnamekey::current": "0|",
         "support\\graphicnamekey::made": "0|",
@@ -16990,14 +17869,25 @@
         "support\\photoreaders::version": "1|string",
         "support\\photoreadings::all": "0|",
         "support\\plaintext::of": "1|string",
+        "support\\posted::text": "1|string",
+        "support\\primed::__construct": "0|string,string",
+        "support\\primed::posts": "3|array,bool,bool",
+        "support\\primed::primeposts": "3|array,bool,bool",
+        "support\\primed::primeterms": "1|array",
+        "support\\primed::terms": "1|array",
         "support\\privateposttype::args": "4|string,string,bool,array",
         "support\\publicpost::is": "1|wp_post",
+        "support\\queried::key": "1|string",
+        "support\\queried::number": "1|string",
+        "support\\queried::text": "1|string",
+        "support\\quietly::run": "1|closure",
         "support\\requirements::notice": "0|",
         "support\\requirements::noticemarkup": "1|string",
         "support\\requirements::platformshortfall": "2|string,string",
         "support\\requirements::printnotice": "1|string",
         "support\\requirements::woocommerceshortfall": "1|null|string",
         "support\\reviewlockkey::of": "2|int,int",
+        "support\\reviewmeta::of": "1|wc_order_item",
         "support\\schemafile::read": "1|string",
         "support\\sentfile::of": "2|mixed,closure",
         "support\\shopcart::held": "0|",
@@ -17008,7 +17898,10 @@
         "support\\srgbfile::__construct": "0|string",
         "support\\srgbfile::bytes": "0|",
         "support\\srgbprofile::bytes": "0|",
+        "support\\staffcapability::held": "0|",
         "support\\staffseesgraphic::may": "1|int,string",
+        "support\\staffseesorder::byid": "1|int",
+        "support\\staffseesorder::of": "1|wc_abstract_order",
         "support\\storedkit::named": "1|wc_product",
         "support\\storedkit::read": "2|wc_product,string",
         "support\\storedkit::write": "3|wc_product,string,array",
@@ -17020,6 +17913,7 @@
         "support\\takesgraphic::of": "1|wc_product",
         "support\\themeclasses::all": "0|",
         "support\\throwncode::of": "1|throwable",
+        "support\\variationtitleterms::asked": "1|string",
         "updates\\httpmanifestsource::__construct": "1|string",
         "updates\\httpmanifestsource::flush": "0|",
         "updates\\httpmanifestsource::forget": "0|",
@@ -17053,9 +17947,12 @@
         "wiring\\orderwiring::of": "0|",
         "wiring\\routewiring::of": "0|",
         "wiring\\servicewiring::of": "0|",
-        "words\\artwords::resolution": "1|placedart",
+        "words\\approvedwords::line": "3|bool,string,int",
+        "words\\artwords::resolution": "1|placedart,bool",
         "words\\artwords::safe": "1|placedart",
         "words\\assemblywords::said": "1|string",
+        "words\\barewords::of": "1|array",
+        "words\\brandwords::legend": "0|",
         "words\\bushingwords::colours": "0|",
         "words\\bushingwords::name": "0|",
         "words\\cardwords::also": "1|array",
@@ -17077,6 +17974,9 @@
         "words\\findingwords::hidden": "2|messagecode,int",
         "words\\findingwords::riserlead": "1|finding",
         "words\\findingwords::short": "1|finding",
+        "words\\graphicemaillines::approved": "0|",
+        "words\\graphicemaillines::next": "1|bool",
+        "words\\graphicemaillines::refused": "3|string,bool,bool",
         "words\\graphicemailwords::description": "1|string",
         "words\\graphicemailwords::heading": "1|string",
         "words\\graphicemailwords::lead": "1|int",
@@ -17117,6 +18017,7 @@
         "words\\linewords::assemblyline": "2|string,string",
         "words\\linewords::assemblytext": "2|string,string",
         "words\\linewords::named": "2|string,string",
+        "words\\listed::of": "1|array",
         "words\\listwords::either": "1|array",
         "words\\listwords::joined": "1|array",
         "words\\listwords::sentences": "2|string,string",
@@ -17133,11 +18034,18 @@
         "words\\ownerwords::label": "3|string,string,int",
         "words\\ownerwords::preset": "3|string,int,int",
         "words\\ownerwords::text": "3|string,string,int,string",
+        "words\\paidbackwords::confirm": "0|",
+        "words\\paidbackwords::done": "1|bool",
+        "words\\paidbackwords::failed": "1|string",
+        "words\\paidbackwords::note": "0|",
+        "words\\paidbackwords::refused": "1|paybackrefusal",
+        "words\\paidbackwords::state": "1|string",
         "words\\pricewords::change": "2|string,string",
         "words\\pricewords::delta": "2|string,string",
+        "words\\printsatwords::of": "3|bool,bool,int,bool",
         "words\\proofwords::lead": "1|int",
         "words\\proofwords::line": "1|int",
-        "words\\proofwords::ordered": "3|reviewstate,bool,int,bool",
+        "words\\proofwords::ordered": "3|reviewstate,bool,int,bool,bool,bool",
         "words\\proofwords::own": "0|",
         "words\\proofwords::refused": "1|orderrefusal",
         "words\\proofwords::returns": "0|",
@@ -17159,10 +18067,12 @@
         "words\\reviewwords::refuse": "2|bool,bool",
         "words\\reviewwords::refused": "1|reviewrefusal",
         "words\\reviewwords::refusednote": "2|string,string,bool,bool",
-        "words\\reviewwords::state": "1|reviewstate,bool,bool",
+        "words\\reviewwords::state": "1|reviewstate,bool,bool,string",
         "words\\reviewwords::told": "1|string",
         "words\\reviewwords::unpaid": "0|",
-        "words\\reviewwords::workshop": "3|reviewstate,bool,bool,bool",
+        "words\\reviewwords::workshop": "3|reviewstate,bool,bool,bool,string",
+        "words\\savedwords::changed": "0|",
+        "words\\savedwords::gone": "0|",
         "words\\spacewords::actions": "0|",
         "words\\spacewords::heading": "1|spacestate",
         "words\\spacewords::refused": "0|",
@@ -17172,6 +18082,12 @@
         "words\\swapwords::swap": "4|string,string,int,string",
         "words\\swapwords::swapped": "1|array",
         "words\\titlewords::erred": "1|string",
+        "words\\unavailablewords::said": "0|",
+        "words\\unpaidwords::approve": "1|bool",
+        "words\\unpaidwords::approved": "0|",
+        "words\\unpaidwords::warning": "1|bool",
+        "words\\unreadkitwords::sentence": "0|",
+        "words\\uploadbusywords::said": "0|",
         "words\\uploadwords::below": "0|",
         "words\\uploadwords::link": "0|"
     },
@@ -17181,7 +18097,7 @@
             "$back": "string"
         },
         "templates/account/my-builds.php": {
-            "$rows": "list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}>",
+            "$rows": "list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null, graphic?: string}>",
             "$action": "string",
             "$undo": "array{uuid: string, name: string}|null",
             "$compare": "array{action: string, fields: array<string, string>}|null",
@@ -17191,7 +18107,7 @@
         "templates/admin/build-tab.php": {
             "$marker": "string",
             "$mount": "array{string, string}",
-            "$sections": "list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string, card?: array{count: string}}>, add: string}>"
+            "$sections": "list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string, removeNamed?: string, card?: array{count: string}}>, add: string}>"
         },
         "templates/admin/builder-header.php": {
             "$cbuild_header": "array{title: string, sentence: string, crumbs: list<array{label: string, url: string}>, tabs: list<array{label: string, url: string, current: bool}>, action: array{label: string, link?: string, post?: string, nonce?: string, do?: string}|null}"

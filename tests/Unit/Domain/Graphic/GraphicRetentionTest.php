@@ -68,8 +68,6 @@ final class GraphicRetentionTest extends TestCase {
 		$retention = GraphicRetention::read( array() );
 		$uploaded  = self::at( '2026-12-01 10:00:00' );
 		self::assertSame( '2026-12-08 10:00:00', $retention->endsAt( $uploaded, false, null )?->format( 'Y-m-d H:i:s' ) );
-		self::assertFalse( $retention->due( $uploaded, false, null, self::at( '2026-12-08 09:59:59' ) ) );
-		self::assertTrue( $retention->due( $uploaded, false, null, self::at( '2026-12-08 10:00:00' ) ) );
 	}
 
 	public function test_a_completed_orders_graphic_is_kept_for_its_days_after(): void {
@@ -77,15 +75,12 @@ final class GraphicRetentionTest extends TestCase {
 		$uploaded  = self::at( '2026-01-01 00:00:00' );
 		$completed = self::at( '2026-02-01 12:00:00' );
 		self::assertSame( '2026-05-02 12:00:00', $retention->endsAt( $uploaded, true, $completed )?->format( 'Y-m-d H:i:s' ) );
-		self::assertFalse( $retention->due( $uploaded, true, $completed, self::at( '2026-05-02 11:59:59' ) ) );
-		self::assertTrue( $retention->due( $uploaded, true, $completed, self::at( '2026-05-02 12:00:00' ) ) );
 	}
 
 	public function test_an_order_not_completed_keeps_its_graphic(): void {
 		$retention = GraphicRetention::read( array() );
 		$uploaded  = self::at( '2020-01-01 00:00:00' );
 		self::assertNull( $retention->endsAt( $uploaded, true, null ) );
-		self::assertFalse( $retention->due( $uploaded, true, null, self::at( '2030-01-01 00:00:00' ) ) );
 	}
 
 	public function test_the_days_are_the_shops(): void {

@@ -9,38 +9,39 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
-use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
-use CreativeBranding\SkateboardBuilder\Order\GraphicReviewBox;
-use CreativeBranding\SkateboardBuilder\Order\GraphicEmailHooks;
-use CreativeBranding\SkateboardBuilder\Order\GraphicLineSaid;
-use CreativeBranding\SkateboardBuilder\Order\GraphicMail;
-use CreativeBranding\SkateboardBuilder\Order\GraphicReviewHooks;
-use CreativeBranding\SkateboardBuilder\Order\GraphicReviewView;
-use CreativeBranding\SkateboardBuilder\Order\PrintFileHooks;
-use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
-use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
-use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
-use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use CreativeBranding\SkateboardBuilder\Port\Logger;
-use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
-use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
-use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
-use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
-use CreativeBranding\SkateboardBuilder\Service\PrintsOwed;
-use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
-use CreativeBranding\SkateboardBuilder\Service\GraphicTaken;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Order\BuildBox;
 use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
+use CreativeBranding\SkateboardBuilder\Order\GraphicEmailHooks;
+use CreativeBranding\SkateboardBuilder\Order\GraphicLineSaid;
+use CreativeBranding\SkateboardBuilder\Order\GraphicMail;
+use CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewBox;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewHooks;
+use CreativeBranding\SkateboardBuilder\Order\GraphicReviewView;
 use CreativeBranding\SkateboardBuilder\Order\OrderHooks;
 use CreativeBranding\SkateboardBuilder\Order\OrdersList;
+use CreativeBranding\SkateboardBuilder\Order\PrintFileHooks;
 use CreativeBranding\SkateboardBuilder\Order\TicketPage;
 use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
 use CreativeBranding\SkateboardBuilder\Order\WorkshopView;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\MailImages;
+use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
+use CreativeBranding\SkateboardBuilder\Port\PrintJobs;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
+use CreativeBranding\SkateboardBuilder\Service\GraphicTaken;
 use CreativeBranding\SkateboardBuilder\Service\OrderBuilds;
+use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
+use CreativeBranding\SkateboardBuilder\Service\PrintsOwed;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -70,7 +71,7 @@ final class OrderWiring {
 			GraphicReviewHooks::class   => static fn( Container $c ): object => new GraphicReviewHooks( $c->lazy( GraphicReviewBox::class ), $c->lazy( GraphicReviewActions::class ) ),
 			GraphicEmailHooks::class    => static fn( Container $c ): object => new GraphicEmailHooks( $c->lazy( PrintTerms::class ), $c->lazy( GraphicReviews::class ) ),
 			PrintFileHooks::class       => static fn( Container $c ): object => new PrintFileHooks( $c->lazy( PrintFiles::class ), $c->lazy( OrderNotes::class ), $c->lazy( PrintsOwed::class ), $c->lazy( Logger::class ) ),
-			GraphicMail::class          => static fn( Container $c ): object => new GraphicMail( $c->lazy( GraphicStore::class ), $c->lazy( GraphicFiles::class ) ),
+			GraphicMail::class          => static fn( Container $c ): object => new GraphicMail( $c->lazy( GraphicStore::class ), $c->lazy( GraphicFiles::class ), $c->lazy( MailImages::class ) ),
 			GraphicLineSaid::class      => static fn( Container $c ): object => new GraphicLineSaid( $c->lazy( PrintTerms::class ) ),
 			CustomerOrderHooks::class   => static fn( Container $c ): object => new CustomerOrderHooks( $c->lazy( ComposedPictures::class ), $c->lazy( WorkshopView::class ) ),
 		);
