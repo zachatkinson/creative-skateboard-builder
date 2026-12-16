@@ -1348,6 +1348,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3684 · The bar's buttons take their own row on the first frame, before their words are drawn (#253) · 2026-12-15](#d-3684--the-bars-buttons-take-their-own-row-on-the-first-frame-before-their-words-are-drawn-253--2026-12-15)
 - [D-3685 · Milestone 22 releases Cowork's 1.11.0 fixes and the pipeline's debt as 1.12.0; the owner's UX tweaks are milestone 23 · 2026-12-15](#d-3685--milestone-22-releases-coworks-1110-fixes-and-the-pipelines-debt-as-1120-the-owners-ux-tweaks-are-milestone-23--2026-12-15)
 - [D-3687 · The release audit reads the whole codebase for DRY and SOLID and for testing; the other ten read the diff, and whole in rotation · 2026-12-16](#d-3687--the-release-audit-reads-the-whole-codebase-for-dry-and-solid-and-for-testing-the-other-ten-read-the-diff-and-whole-in-rotation--2026-12-16)
+- [D-3688 · The picker reads code references, resolved by namespace, and a class that implements an interface is not its user · 2026-12-16](#d-3688--the-picker-reads-code-references-resolved-by-namespace-and-a-class-that-implements-an-interface-is-not-its-user--2026-12-16)
 
 ### Releases and the repository
 
@@ -30214,6 +30215,23 @@ Turning off WordPress's split for the graphic's query would save one query on a 
 - The audit file names which dimensions read whole that release. `docs/AUDIT.md` and the `audit-milestone` skill say so. This narrows the 8 December standard; it doesn't change the walkthrough, the diff reviews or the verification of every finding.
 
 **Status:** Accepted. 1.12.0 is the first: as the rotation starts, performance, upgrades and internationalisation, the three with should-fix findings in 1.11.0's pass, read whole at 1.12.0 too.
+
+### D-3688 · The picker reads code references, resolved by namespace, and a class that implements an interface is not its user · 2026-12-16
+
+**Context.** `tools/browser-php.mjs` picks the browser specs a changed PHP class reaches by walking the classes that use it. It counted any mention of a class's name as a use: a docblock's `SettingsPage::problem()` made `Settings/ProblemWords` a user of the class it named, a short name beside the file in its folder matched whatever else was called that, and a class that implements an interface joined every other class that implements it. A change to `src/Admin/Settings/CardHelp.php`, used only by `TabForm`, picked 31 specs (cart, 3D, the builder's store), which costs an hour a lane.
+
+**Decision.** The walk reads code, not text:
+
+- Comments are stripped first (`//`, `#`, `/* */`, docblocks), by a scanner that leaves strings whole, so a `//` in a string hides nothing. `#[` stays code.
+- A reference is resolved to a full class name through the file's `namespace` and `use` lines (group and aliased imports included); a name with no use line is in the file's own namespace, from the declaration or else from the path. A name after `->`, `::` or `$` is a member, not a class. A full name written in a string still counts.
+- A class that implements an interface is not a user of it. The reverse edge stays (ALL-I2-14, D-3364): the implementer's users include the interface, and the interface's other users are reached through it. A marker interface such as `Hookable` no longer joins every class that implements it.
+- The reasons a spec is picked, and the exclusion of the container, the plugin's entry and the wiring lists, are unchanged. An unsure case reads wider: a kept string, an unreadable import and a short implements name all pick more.
+
+A change that stops an interface's own file from reaching its implementers is accepted: an interface's change comes with a change to each implementer, which is then a changed class itself.
+
+**Tests.** `tests/js/browser-php.test.ts`: a class named only in a comment is no user; a `//` in a string does not hide the code after it; two classes with one short name are told apart by namespace and an aliased import; an implementer is not a user of its interface; and on the real tree `Settings/ProblemWords` picks `settings.spec.ts` and none of `cart`, `3d-page` and `builder-store`. Lane C's change to `CardHelp`, `TabForm`, `PluginReasons`, `ReasonsShown` and `Cards` picked 31 specs before and picks 1 after.
+
+**Status:** Accepted
 
 ### D-3710 · The review's error summary names Fit to deck only where the proof's advice does, by one rule · 2026-12-15
 

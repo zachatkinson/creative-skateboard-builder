@@ -1,9 +1,15 @@
 /**
  * tools/browser-php.mjs: who uses each PHP file, as the focused browser run reads it (D-1531).
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error -- a plain ES module of the tools, with no types of its own.
-import { servedBy, usersOf } from '../../tools/browser-php.mjs';
+import {
+	phpFiles,
+	reach,
+	servedBy,
+	usersOf,
+	// @ts-expect-error -- a plain ES module of the tools, with no types of its own.
+} from '../../tools/browser-php.mjs';
 
 describe( 'usersOf', () => {
 	it( 'counts a sibling named by its short name as a user of it', () => {
@@ -64,6 +70,94 @@ describe( 'usersOf', () => {
 		expect( [ ...users.get( 'src/Adapter/SystemClock.php' ) ] ).toEqual( [
 			'src/Port/Clock.php',
 		] );
+	} );
+	// D-3688: a name in a comment or a docblock is no use of the class.
+	it( 'does not count a class named only in a comment or a docblock as used', () => {
+		const files = [ 'src/Front/Alpha.php', 'src/Front/Beta.php' ];
+		const code: Record< string, string > = {
+			'src/Front/Alpha.php':
+				'<?php\n// Beta was here\n# Beta again\n/** From 1.0, `Beta::run()`. */\n/* Beta */\nclass Alpha { /** @see Beta */ }',
+			'src/Front/Beta.php': '<?php class Beta {}',
+		};
+		const users = usersOf( files, ( file: string ) => code[ file ] );
+		expect( [ ...users.get( 'src/Front/Beta.php' ) ] ).toEqual( [] );
+	} );
+
+	it( 'keeps a // inside a string from hiding the code after it', () => {
+		const files = [ 'src/Front/Alpha.php', 'src/Front/Beta.php' ];
+		const code: Record< string, string > = {
+			'src/Front/Alpha.php':
+				"<?php class Alpha { function a() { $u = 'http://x'; return new Beta(); } }",
+			'src/Front/Beta.php': '<?php class Beta {}',
+		};
+		const users = usersOf( files, ( file: string ) => code[ file ] );
+		expect( [ ...users.get( 'src/Front/Beta.php' ) ] ).toEqual( [
+			'src/Front/Alpha.php',
+		] );
+	} );
+
+	// D-3688: two classes with one short name are told apart by namespace and use lines.
+	it( 'resolves a short name by the namespace and use lines, not by the name alone', () => {
+		const ns = 'CreativeBranding\\SkateboardBuilder\\Admin';
+		const files = [
+			'src/Admin/Settings/Words.php',
+			'src/Admin/PartSpecs/Words.php',
+			'src/Admin/Settings/Form.php',
+			'src/Admin/PartSpecs/Table.php',
+			'src/Admin/PartSpecs/Other.php',
+		];
+		const code: Record< string, string > = {
+			'src/Admin/Settings/Words.php': `<?php namespace ${ ns }\\Settings; class Words {}`,
+			'src/Admin/PartSpecs/Words.php': `<?php namespace ${ ns }\\PartSpecs; class Words {}`,
+			'src/Admin/Settings/Form.php': `<?php namespace ${ ns }\\Settings; class Form { function a() { return new Words(); } }`,
+			'src/Admin/PartSpecs/Table.php': `<?php namespace ${ ns }\\PartSpecs; use ${ ns }\\Settings\\Words as W; class Table { function a() { return W::class; } }`,
+			'src/Admin/PartSpecs/Other.php': '<?php class Other {}',
+		};
+		const users = usersOf( files, ( file: string ) => code[ file ] );
+		expect(
+			[ ...users.get( 'src/Admin/Settings/Words.php' ) ].sort()
+		).toEqual( [
+			'src/Admin/PartSpecs/Table.php',
+			'src/Admin/Settings/Form.php',
+		] );
+		expect( [ ...users.get( 'src/Admin/PartSpecs/Words.php' ) ] ).toEqual(
+			[]
+		);
+	} );
+	// D-3688: a marker interface does not join the classes that implement it.
+	it( 'does not make a class that implements an interface a user of it', () => {
+		const files = [
+			'src/Hookable.php',
+			'src/Front/AHooks.php',
+			'src/Front/BHooks.php',
+		];
+		const code: Record< string, string > = {
+			'src/Hookable.php': '<?php interface Hookable {}',
+			'src/Front/AHooks.php':
+				'<?php use CreativeBranding\\SkateboardBuilder\\Hookable; class AHooks implements Hookable {}',
+			'src/Front/BHooks.php':
+				'<?php use CreativeBranding\\SkateboardBuilder\\Hookable; class BHooks implements Hookable {}',
+		};
+		const users = usersOf( files, ( file: string ) => code[ file ] );
+		expect( [ ...users.get( 'src/Hookable.php' ) ] ).toEqual( [] );
+		expect( [ ...users.get( 'src/Front/AHooks.php' ) ] ).toEqual( [
+			'src/Hookable.php',
+		] );
+	} );
+} );
+
+// D-3688: on the real tree, a settings class used by the form alone reaches the settings spec and not the builder's.
+describe( 'reach, on the real tree', () => {
+	it( "picks the settings spec for a settings class and none of the builder's", () => {
+		const found = reach(
+			[ 'src/Admin/Settings/ProblemWords.php' ],
+			phpFiles(),
+			( file: string ) => readFileSync( file, 'utf8' )
+		);
+		expect( found.has( 'tests/e2e/settings.spec.ts' ) ).toBe( true );
+		for ( const spec of [ 'cart', '3d-page', 'builder-store' ] ) {
+			expect( found.has( `tests/e2e/${ spec }.spec.ts` ) ).toBe( false );
+		}
 	} );
 } );
 
