@@ -20,6 +20,9 @@
     "CreativeBranding\\SkateboardBuilder\\Adapter\\KeptPartFacts": [
         3
     ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\KitSlotOffers": [
+        4
+    ],
     "CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoFaces": [
         3
     ],
@@ -207,6 +210,9 @@
     "CreativeBranding\\SkateboardBuilder\\Cart\\ExpressHooks": [
         0
     ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\GraphicCartAnswer": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\GraphicCartHooks": [
         1
     ],
@@ -320,6 +326,12 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\Outline": [
         2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\PaidBack": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\PlacedArt": [
+        4
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\Placement": [
         4
@@ -474,10 +486,16 @@
         4
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\GraphicForm": [
-        4
+        5
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\GraphicFormAnswer": [
+        5
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers": [
         0
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\KitPageLayout": [
+        1
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\KitRedirect": [
         1
@@ -515,6 +533,9 @@
     "CreativeBranding\\SkateboardBuilder\\Front\\StartButton": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\StartPrint": [
+        3
+    ],
     "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\DeckBoards": [
         2
     ],
@@ -533,17 +554,32 @@
     "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\ReopenedAnswer": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\StepTitle": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\CatalogueVerdict": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Health\\GraphicHealth": [
         4
     ],
     "CreativeBranding\\SkateboardBuilder\\Health\\GraphicMemoryHealth": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\IndexVerdict": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\JobsVerdict": [
+        2
+    ],
     "CreativeBranding\\SkateboardBuilder\\Health\\NameKeyAction": [
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Health\\NameKeyHealth": [
         1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\PicturesVerdict": [
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Health\\PrintHealth": [
         2
@@ -612,7 +648,7 @@
         4
     ],
     "CreativeBranding\\SkateboardBuilder\\Order\\Email\\GraphicApprovedEmail": [
-        1
+        0
     ],
     "CreativeBranding\\SkateboardBuilder\\Order\\Email\\GraphicRefusedEmail": [
         0
@@ -627,7 +663,7 @@
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Order\\GraphicMail": [
-        2
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Order\\GraphicOrderHooks": [
         2
@@ -709,6 +745,9 @@
     "CreativeBranding\\SkateboardBuilder\\Service\\BuildCheck": [
         7
     ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildDrawings": [
+        4
+    ],
     "CreativeBranding\\SkateboardBuilder\\Service\\CartPricing": [
         3
     ],
@@ -765,6 +804,9 @@
     "CreativeBranding\\SkateboardBuilder\\Service\\LayerNeeds": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\LineRefusal": [
+        5
+    ],
     "CreativeBranding\\SkateboardBuilder\\Service\\MinuteCount": [
         3
     ],
@@ -787,6 +829,9 @@
         8
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\PackColumn": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\PictureUpkeep": [
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\PlacedGraphic": [

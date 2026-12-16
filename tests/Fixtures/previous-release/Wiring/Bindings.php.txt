@@ -34,36 +34,56 @@ final class Bindings {
 	 * @return array<class-string, class-string>
 	 */
 	public static function of(): array {
+		// By area (the 1.11.0 audit's ALL-F-14, D-3422).
+		return self::catalogueBindings() + self::shopBindings() + GraphicWiring::bindings();
+	}
+
+	/**
+	 * The clock, the log, the queue, the settings, and the parts, their specs, cards and looks.
+	 *
+	 * @return array<class-string, class-string>
+	 */
+	private static function catalogueBindings(): array {
 		return array(
-			Port\Clock::class            => Adapter\SystemClock::class,
-			Port\Logger::class           => Adapter\WooCommerceLogger::class,
-			Port\Queue::class            => Adapter\ActionSchedulerQueue::class,
-			Port\MigrationStore::class   => Repository\MigrationRepository::class,
-			Port\SpecIndex::class        => Repository\SpecIndexRepository::class,
-			Port\ShopSettings::class     => Adapter\OptionShopSettings::class,
-			Port\ShopDefaults::class     => Adapter\OptionShopDefaults::class,
-			Port\DiskSpace::class        => Adapter\FolderDiskSpace::class,
-			Port\PartCatalogue::class    => Adapter\WooPartCatalogue::class,
-			Port\ReindexStore::class     => Adapter\OptionReindexStore::class,
-			Port\CheckRuns::class        => Adapter\OptionCheckRuns::class,
-			Port\SpecTables::class       => Adapter\PostSpecTables::class,
-			Port\PartSpecs::class        => Adapter\WooPartSpecs::class,
-			Port\ImportStore::class      => Adapter\OptionImportStore::class,
-			Port\Uploads::class          => Adapter\RequestUploads::class,
-			Port\Kits::class             => Adapter\WooKits::class,
-			Port\PartCards::class        => Adapter\WooPartCards::class,
-			Port\PartNames::class        => Adapter\WooPartNames::class,
-			Port\PartLooks::class        => Adapter\WooPartLooks::class,
-			Port\ShopperSession::class   => Adapter\WooShopperSession::class,
-			Port\StoredSessions::class   => Adapter\WooStoredSessions::class,
-			Port\PriceContext::class     => Adapter\WooPriceContext::class,
-			Port\Ranking::class          => Adapter\CreativeSearchRanking::class,
-			Port\ComposedLayers::class   => Adapter\WpComposedLayers::class,
-			Port\WheelFaces::class       => Adapter\WpWheelFaces::class,
-			Port\PartColours::class      => Adapter\WpPartColours::class,
-			Port\BushingColours::class   => Adapter\WooBushingColours::class,
-			Port\WheelPackFaces::class   => Adapter\WpWheelPacks::class,
-			Port\TextFolding::class      => Adapter\WpTextFolding::class,
+			Port\Clock::class          => Adapter\SystemClock::class,
+			Port\Logger::class         => Adapter\WooCommerceLogger::class,
+			Port\Queue::class          => Adapter\ActionSchedulerQueue::class,
+			Port\MigrationStore::class => Repository\MigrationRepository::class,
+			Port\SpecIndex::class      => Repository\SpecIndexRepository::class,
+			Port\ShopSettings::class   => Adapter\OptionShopSettings::class,
+			Port\ShopDefaults::class   => Adapter\OptionShopDefaults::class,
+			Port\DiskSpace::class      => Adapter\FolderDiskSpace::class,
+			Port\PartCatalogue::class  => Adapter\WooPartCatalogue::class,
+			Port\ReindexStore::class   => Adapter\OptionReindexStore::class,
+			Port\CheckRuns::class      => Adapter\OptionCheckRuns::class,
+			Port\SpecTables::class     => Adapter\PostSpecTables::class,
+			Port\PartSpecs::class      => Adapter\WooPartSpecs::class,
+			Port\ImportStore::class    => Adapter\OptionImportStore::class,
+			Port\Uploads::class        => Adapter\RequestUploads::class,
+			Port\Kits::class           => Adapter\WooKits::class,
+			Port\PartCards::class      => Adapter\WooPartCards::class,
+			Port\PartNames::class      => Adapter\WooPartNames::class,
+			Port\PartLooks::class      => Adapter\WooPartLooks::class,
+			Port\ShopperSession::class => Adapter\WooShopperSession::class,
+			Port\StoredSessions::class => Adapter\WooStoredSessions::class,
+			Port\PriceContext::class   => Adapter\WooPriceContext::class,
+			Port\Ranking::class        => Adapter\CreativeSearchRanking::class,
+			Port\ComposedLayers::class => Adapter\WpComposedLayers::class,
+			Port\WheelFaces::class     => Adapter\WpWheelFaces::class,
+			Port\PartColours::class    => Adapter\WpPartColours::class,
+			Port\BushingColours::class => Adapter\WooBushingColours::class,
+			Port\WheelPackFaces::class => Adapter\WpWheelPacks::class,
+			Port\TextFolding::class    => Adapter\WpTextFolding::class,
+		);
+	}
+
+	/**
+	 * The parts' facts, the cart, the kits' documents, the pictures and saved builds.
+	 *
+	 * @return array<class-string, class-string>
+	 */
+	private static function shopBindings(): array {
+		return array(
 			Port\PartFacts::class        => Repository\PartFactsRepository::class,
 			Port\PartRows::class         => Repository\PartFactsRepository::class,
 			Port\Tally::class            => Adapter\CacheTally::class,
@@ -91,6 +111,6 @@ final class Bindings {
 			Port\LastSavedBuild::class   => Repository\LastSavedBuildRepository::class,
 			Port\ErasureMarks::class     => Repository\SavedBuildRepository::class,
 			Port\WheelPacks::class       => Adapter\WooWheelPacks::class,
-		) + GraphicWiring::bindings();
+		);
 	}
 }
