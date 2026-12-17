@@ -93,6 +93,7 @@
 			"bash tools/linux-lane-selftest.sh",
 			"bash tools/fresh-lane-selftest.sh",
 			"bash tools/site-tools-selftest.sh",
+			"bash tools/upgrade-vendor-selftest.sh",
 			"bash tools/dcd-cache-selftest.sh phpstan-domain.neon",
 			"bash tools/shellcheck.sh",
 			"@php tools/changelog.php --check"
