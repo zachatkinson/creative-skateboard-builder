@@ -267,6 +267,88 @@ test.describe( 'A build in the Cart block', () => {
 		} );
 	}
 
+	// Cowork's 1.11.0 review, #362 (D-3701): Edit build fixed a build the cart refused, a part sold out, and Save
+	// changes put the fixed build in the cart, yet the builder then showed the old build's refusal. Another refused
+	// build in the cart is still said there.
+	test( 'Save changes of a build the cart refused says the changed build is in, and no refusal of the old (#362)', async ( {
+		page,
+	} ) => {
+		const name = `Cart test wheels ${ process.pid } ${ Date.now() }`;
+		const part = ownPart( 'wheels', name );
+		const otherName = `Other test wheels ${ process.pid } ${ Date.now() }`;
+		const other = ownPart( 'wheels', otherName );
+		const soldOut =
+			'$p->set_manage_stock( true ); $p->set_stock_quantity( 0 );';
+		try {
+			await page.goto( '/cart/' );
+			await addWith( page, { wheels: part } );
+			change( part, soldOut );
+			await page.goto( '/cart/' );
+			const kit = page.locator( '.wc-block-cart-items__row.cbuild-kit' );
+			await expect(
+				page.locator( '.wc-block-components-notice-banner.is-error' )
+			).toContainText( `Wheels: ${ name } is sold out.` );
+			const edit = new URL(
+				( await kit
+					.getByRole( 'link', { name: 'Edit build' } )
+					.getAttribute( 'href' ) ) ?? ''
+			);
+			// A second build the cart refuses, which the page that edits the first goes on saying.
+			await addWith( page, { wheels: other } );
+			change( other, soldOut );
+			// The shopper picks other wheels: the fixture's own, in stock.
+			edit.searchParams.set(
+				'cbuild[wheels]',
+				String( fixture().picks.wheels )
+			);
+			await page.goto( edit.toString() );
+			await builderReady( page );
+			const review = page.locator( '.cbuild-review' );
+			await expect( review ).toContainText(
+				'Saving replaces the build in your cart.'
+			);
+			await page
+				.locator( '.cbuild' )
+				.getByRole( 'button', { name: 'Save changes' } )
+				.click();
+			await expect(
+				page.locator( '.cbuild-review__added' )
+			).toContainText( 'Your cart has the changed build.' );
+			await expect(
+				page.getByText( `Wheels: ${ name } is sold out.` ),
+				"the old build's refusal"
+			).toHaveCount( 0 );
+			await expect(
+				page.getByText( `Wheels: ${ otherName } is sold out.` ),
+				"the other build's refusal, still said"
+			).not.toHaveCount( 0 );
+			// Nor on the next page the shopper opens: no refusal of it waits in the session. The Store API saves the
+			// session once its answer is sent, so the cart is read until it holds the change before that page opens.
+			await expect
+				.poll( async () =>
+					(
+						( await (
+							await page.request.get(
+								'/wp-json/wc/store/v1/cart'
+							)
+						).json() ) as { items: { id: number }[] }
+					 ).items.map( ( item ) => item.id )
+				)
+				.not.toContain( part );
+			await page.goto( '/cart/' );
+			await expect(
+				page.locator( '.wc-block-components-notice-banner.is-error' )
+			).toContainText( `Wheels: ${ otherName } is sold out.` );
+			await expect(
+				page.getByText( `Wheels: ${ name } is sold out.` ),
+				"the old build's refusal, on the next page"
+			).toHaveCount( 0 );
+		} finally {
+			php( `wc_get_product( ${ part } )->delete( true );` );
+			php( `wc_get_product( ${ other } )->delete( true );` );
+		}
+	} );
+
 	// Cowork's review, blocker 1: on the demo the Cart block drew before the plugin's script had registered its
 	// filters, and nothing drew it again, so no build was grouped. Here the script is held back, as a slow or
 	// uncached one would be, and the block's first drawing is read once, with no waiting for a later one.

@@ -10,15 +10,18 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Cart;
 
+use CreativeBranding\SkateboardBuilder\Cart\EditedBuild;
 use CreativeBranding\SkateboardBuilder\Cart\HeldSentences;
 use CreativeBranding\SkateboardBuilder\Cart\Refusals;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\CartLine;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartNames;
+use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
+use CreativeBranding\SkateboardBuilder\Service\Tidied;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryCart;
@@ -54,11 +57,14 @@ final class HeldRefusalsTest extends TestCase {
 
 	private HeldSentences $said;
 
+	private BuildLines $lines;
+
 	protected function setUp(): void {
 		$this->kits   = new InMemoryKits();
 		$this->cart   = new InMemoryCart();
 		$this->builds = Answers::buildCart( $this->kits, $this->cart );
 		$lines        = new BuildLines( $this->cart, $this->kits, $this->builds );
+		$this->lines  = $lines;
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
 		$this->cart->hears = $lines;
 		$this->names       = new InMemoryPartNames( array( self::KIT => 'Complete' ) );
@@ -115,6 +121,48 @@ final class HeldRefusalsTest extends TestCase {
 		self::assertNotNull( $held );
 		self::assertSame( array( 'part_sold_out', 'wheels', 302 ), array( $held->problems[0]['code'], $held->problems[0]['slot'], $held->problems[0]['part'] ) );
 		self::assertCount( 3, $held->problems );
+	}
+
+	/**
+	 * Whether a kit's line is the edited build's, which the cart refuses, as StoreHeldHooks asks.
+	 *
+	 * @param string $key    The kit's line's key.
+	 * @param string $edited The edited build's UUID.
+	 */
+	private function edited( string $key, string $edited ): bool {
+		$cart  = $this->cart;
+		$lines = $this->lines;
+		return ( new EditedBuild( fn(): Tidied => $lines->tidy(), fn(): Cart => $cart ) )->refused( $key, $edited );
+	}
+
+	/**
+	 * Cowork's 1.11.0 review, #362 (D-3701): the page Edit build opens draws WooCommerce's Mini-Cart once, with the
+	 * cart's errors, and nothing draws them again after Save changes. The build that page edits is left out of the words,
+	 * and its kit line is told apart, so its own refusal can be left out of what the page draws; every other refused
+	 * build is still said.
+	 */
+	public function test_the_build_a_page_edits_is_left_out_of_the_words_and_its_line_told_apart(): void {
+		$keys                 = array( $this->build(), $this->build() );
+		$edited               = Build::read( $this->cart->lines[ $keys[0] ]->build )->id ?? '';
+		$this->kits->now[302] = Shop::priced( Shop::parts()['wheels'][1], 3200, false );
+		self::assertSame( 2, substr_count( $this->said->refusal( $keys[0] )->message ?? '', 'Complete cannot be bought as it is now.' ), 'a page that edits none says both' );
+		self::assertTrue( $this->edited( $keys[0], $edited ), 'the edited build\'s line' );
+		self::assertFalse( $this->edited( $keys[1], $edited ), 'another build\'s line' );
+		self::assertFalse( $this->edited( $keys[0], '' ), 'a page that edits none' );
+		self::assertNull( $this->said->refusal( $keys[0], $edited ), 'the edited build\'s line says nothing' );
+		$held = $this->said->refusal( $keys[1], $edited );
+		self::assertSame( CartRefusal::BuildRefused, $held?->code, 'the other build, now first, says it' );
+		self::assertSame( 1, substr_count( $held->message ?? '', 'Complete cannot be bought as it is now.' ), 'and only itself' );
+		self::assertCount( 1, $held->problems ?? array() );
+		$second = Build::read( $this->cart->lines[ $keys[1] ]->build )->id ?? '';
+		self::assertSame( 1, substr_count( $this->said->refusal( $keys[0], $second )->message ?? '', 'Complete cannot be bought as it is now.' ), 'nor only the first line\'s build is left out' );
+	}
+
+	public function test_a_build_a_page_edits_that_nothing_stops_is_not_told_apart(): void {
+		$key    = $this->build();
+		$edited = Build::read( $this->cart->lines[ $key ]->build )->id ?? '';
+		self::assertFalse( $this->edited( $key, $edited ) );
+		self::assertNull( $this->said->refusal( $key, $edited ) );
 	}
 
 	public function test_a_build_that_came_apart_is_said_on_every_kit_line_until_one_is_refused(): void {
