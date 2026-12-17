@@ -14,7 +14,7 @@
 # the newest release below this one is downloaded from the releases repository with gh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# The plugin loads nothing without Composer's autoloader: keep.php's first call would fail on "Class ...\Plugin not found"
+# The plugin loads nothing without Composer's autoloader: the first call that keeps the site's data would fail on "Class ...\Plugin not found"
 # after the build and the downloads (D-3695). Worded as the plugin's own notice (creative-skateboard-builder.php).
 [ -r vendor/autoload.php ] || { echo 'upgrade: vendor/ is missing: run "composer install" first.' >&2; exit 1; }
 # shellcheck source=tools/ports.sh
