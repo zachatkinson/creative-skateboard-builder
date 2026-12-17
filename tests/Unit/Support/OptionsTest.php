@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Cart\CartLineExtension;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNoteClass;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HooksRow;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
@@ -224,8 +225,8 @@ final class OptionsTest extends TestCase {
 		};
 		$find( $schema );
 		self::assertContains( 'shown', $keys, 'the keys are read from the schema' );
-		preg_match( '/^\| `view\.three` \|.*$/m', (string) file_get_contents( $root . '/docs/HOOKS.md' ), $row );
-		self::assertNotSame( array(), $row );
+		$row = array( HooksRow::of( (string) file_get_contents( $root . '/docs/HOOKS.md' ), '| `view.three` |' ) );
+		self::assertNotSame( array( '' ), $row );
 		$missing = array();
 		foreach ( $keys as $key ) {
 			if ( ! str_contains( $row[0], '`' . $key . '`' ) ) {

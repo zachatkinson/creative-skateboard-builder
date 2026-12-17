@@ -1354,6 +1354,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3692 · The pick's 100 ms is scaled by the machine's speed on the Mac too, and read through Event Timing's 8 ms steps (#268) · 2026-12-16](#d-3692--the-picks-100-ms-is-scaled-by-the-machines-speed-on-the-mac-too-and-read-through-event-timings-8-ms-steps-268--2026-12-16)
 - [D-3693 · A release pull request names its milestone's open issues on Fixes lines, and CI fails one that does not · 2026-12-16](#d-3693--a-release-pull-request-names-its-milestones-open-issues-on-fixes-lines-and-ci-fails-one-that-does-not--2026-12-16)
 - [D-3694 · The .po merge driver merges the header field by field against the base, not whole from ours · 2026-12-16](#d-3694--the-po-merge-driver-merges-the-header-field-by-field-against-the-base-not-whole-from-ours--2026-12-16)
+- [D-3696 · A line of docs/HOOKS.md is held to 400 characters, with a row's detail in a section under its table, and the sentence sweep stays one test · 2026-12-16](#d-3696--a-line-of-docshooksmd-is-held-to-400-characters-with-a-rows-detail-in-a-section-under-its-table-and-the-sentence-sweep-stays-one-test--2026-12-16)
 
 ### Releases and the repository
 
@@ -30283,6 +30284,16 @@ A change that stops an interface's own file from reaching its implementers is ac
 **Decision.** The header is merged field by field, three-way against the base: a field only theirs changed takes theirs, one only ours changed stays ours, and one both changed stays ours (the landing's `composer i18n:po` remakes the dates). Ours keeps its field order; a field only theirs added goes after the field before it in theirs; a field one side removed and the other left goes. Entries are merged as before.
 
 **Tests.** `MergeDriversTest`: `test_a_header_field_only_theirs_changed_takes_theirs` (line 59), `test_a_header_field_both_changed_stays_ours_while_the_others_follow_their_side` (78) and `test_a_header_field_only_theirs_has_is_added` (86) red before; `test_a_header_field_only_ours_changed_stays_ours` held before and after. Break: the header ours whole again, the three red as before.
+
+**Status:** Accepted.
+
+### D-3696 · A line of docs/HOOKS.md is held to 400 characters, with a row's detail in a section under its table, and the sentence sweep stays one test · 2026-12-16
+
+**Context.** docs/HOOKS.md had grown rows that no one could read or review: the `_cbuild_settings` meta key's was 5,839 characters, and 154 lines ran past 400 (118 KB of the file's 227 KB), so a diff showed a whole row for one changed fact and a table could not be scanned. The same cleanup list named two "sentence once" sweeps said to test D-1085's rule twice, `tests/Unit/Admin/SentencesOnceTest.php` and a second from an M21 lane. Only one is left: D-3622 (21705873) joined the two sweeps into `tests/Unit/Words/OneHomeSentencesTest.php`, which reads every translated sentence in all of `src/` and `templates/`, and deleted `SentencesOnceTest.php`; `grep` finds no other test that reads the source for a doubled sentence.
+
+**Decision.** A table row of docs/HOOKS.md keeps its name, its version and a short summary, and ends in a link to `#### Detail of <name>` under the table; the detail holds the cell's whole text, one sentence to a bullet. A paragraph or list item over 400 characters is wrapped at sentence ends. Nothing was dropped: the long cell is the detail, word for word. `composer api:check` finds an item by the first line that names it, so where a moved text names an item the row's version dated, the detail starts with a line "Since X: `item`" giving the version the row gave (22 items). No sentence test is added: D-3622's covers the rule and a third copy would be the duplication this item removes.
+
+**Tests.** `HooksLineLengthTest::test_no_line_of_hooks_md_is_past_the_limit` (the docs' habit, as `ReadmeChangelogLengthTest`) red on the file before, 154 lines listed, the longest 5,839 characters (line 542), green after with none over 400; `composer api:check` (492 items match), gate 31, markdownlint-cli2 on the file. Four tests that read a row for what it names (`KitSettingsDocsTest`, `OptionsTest`'s `view.three` key test, `PlacementAnswerDocTest`) failed on the shortened rows, and now read the row and its detail through `tests/Support/HooksRow.php`.
 
 **Status:** Accepted.
 

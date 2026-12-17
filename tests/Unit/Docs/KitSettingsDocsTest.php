@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Docs;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\HooksRow;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -37,13 +38,7 @@ final class KitSettingsDocsTest extends TestCase {
 		$schema = json_decode( (string) file_get_contents( self::ROOT . 'schema/kit-settings.json' ), true );
 		self::assertIsArray( $schema );
 		self::assertIsArray( $schema['properties'] );
-		$row = '';
-		foreach ( explode( "\n", (string) file_get_contents( self::ROOT . $doc ) ) as $line ) {
-			if ( str_starts_with( $line, $start ) ) {
-				$row = $line;
-				break;
-			}
-		}
+		$row = HooksRow::of( (string) file_get_contents( self::ROOT . $doc ), $start );
 		self::assertNotSame( '', $row, "the row in {$doc}" );
 		$missing = array();
 		foreach ( array_keys( $schema['properties'] ) as $key ) {
