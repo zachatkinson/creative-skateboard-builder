@@ -14,6 +14,7 @@ import { wp } from './support/cli';
 import { uncovered } from './support/covers';
 import { signedIn } from './support/login';
 import { drawsWebGL } from './support/webgl';
+import { probe, probing, still } from './support/probe';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
 import { expect, expectedFailures, test, Page } from './support/test';
 import { smallTargets } from './support/targets';
@@ -85,6 +86,25 @@ async function upload( page: Page, scripted = true, image = IMAGE ) {
 	await choose( page, image, scripted );
 	await fitted;
 	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+}
+
+/**
+ * Turn the placed graphic right by 90° with the editor's button, and wait for the server to keep the move.
+ *
+ * @param page The page.
+ */
+async function turnRight( page: Page ) {
+	const kept = page.waitForResponse(
+		( answer ) =>
+			answer.url().includes( '/placement' ) &&
+			( answer.request().postData() ?? '' ).includes( ',90"' )
+	);
+	await page
+		.getByRole( 'button', {
+			name: /^(Turn right 90°|Tourner à droite de 90°)$/,
+		} )
+		.click();
+	expect( ( await kept ).status() ).toBe( 200 );
 }
 
 /**
@@ -775,17 +795,7 @@ test.describe( 'the graphic editor', () => {
 			)
 			.toBeGreaterThan( 0 );
 		// Each placement the server keeps moves it at once, with no new page.
-		const kept = page.waitForResponse(
-			( answer ) =>
-				answer.url().includes( '/placement' ) &&
-				( answer.request().postData() ?? '' ).includes( ',90"' )
-		);
-		await page
-			.getByRole( 'button', {
-				name: /^(Turn right 90°|Tourner à droite de 90°)$/,
-			} )
-			.click();
-		expect( ( await kept ).status() ).toBe( 200 );
+		await turnRight( page );
 		await expect( image ).toHaveAttribute( 'style', /rotate: ?90deg/ );
 		// And on the next step, where the 3D deck's underside takes it too.
 		const trucks = new URL( page.url() );
@@ -814,6 +824,52 @@ test.describe( 'the graphic editor', () => {
 			} )
 			.click();
 		await expect( layer ).toBeHidden();
+	} );
+
+	// Cowork's 1.11.0 review, #361 (D-3700): on the deck step the 3D board stayed a bare deck while the graphic was
+	// uploaded and moved, and took it only on the next step. The store's watch had read none of the scene on the step
+	// the view opened on, so the editor's placement, written into the scene, was never drawn there.
+	test( 'draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'The 3D view needs the script.'
+		);
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here (D-538, D-2476); the 3D view never shows.'
+		);
+		await probing( page );
+		await page.goto( deckStep() );
+		const open = page.getByRole( 'button', {
+			name: /^(View in 3D|Voir en 3D)$/,
+		} );
+		if ( await open.isVisible() ) {
+			await open.click();
+		}
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		await still( page );
+		const deck = async () => ( await probe( page ) )?.groups.deck;
+		const bare = await deck();
+		expect( bare, 'the 3D deck, drawn' ).toBeTruthy();
+		await upload( page );
+		// The deck is drawn again with the graphic on its underside, on this step, with no new page or view.
+		await expect
+			.poll( deck, { message: 'the 3D deck, drawn with the graphic' } )
+			.not.toBe( bare );
+		await still( page );
+		const fitted = await deck();
+		await turnRight( page );
+		// And again as the server keeps a move.
+		await expect
+			.poll( deck, { message: 'the 3D deck, drawn with the move' } )
+			.not.toBe( fitted );
+		// Still on the deck step: no next view drew it.
+		expect( new URL( page.url() ).searchParams.get( 'cbuild[step]' ) ).toBe(
+			'deck'
+		);
 	} );
 
 	test( "places a signed-in shopper's graphic as theirs, kept across pages (D-2158)", async ( {

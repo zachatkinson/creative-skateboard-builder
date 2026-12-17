@@ -60,14 +60,17 @@ final class HeldSentences {
 	/**
 	 * What the Store API's check of a kit's line says, or null where it says nothing: on the first refused build's
 	 * line, every refused build, after a build that came apart; on another kit's line, only a build that came apart.
+	 * From 1.12.0 the build the page edits is left out (#362, D-3701).
 	 *
 	 * @since 1.8.0
+	 * @since 1.12.0 The edited build's UUID.
 	 *
-	 * @param string $key The kit's line's cart key.
+	 * @param string $key    The kit's line's cart key.
+	 * @param string $edited The UUID of the build the request's page edits, or ''.
 	 */
-	public function refusal( string $key ): ?HeldRefusal {
+	public function refusal( string $key, string $edited = '' ): ?HeldRefusal {
 		$cart   = ( $this->cart )();
-		$tidied = $this->looked( $cart );
+		$tidied = EditedBuild::left( $this->looked( $cart ), self::builds( $cart ), $edited );
 		$first  = array_key_first( $tidied->refused ) === $key;
 		if ( 0 === $tidied->dropped && ! $first ) {
 			return null;
@@ -117,6 +120,20 @@ final class HeldSentences {
 		$tidied     = ( $this->lines )()->tidy();
 		$this->kept = array( self::print( $cart->lines() ), $tidied );
 		return $tidied;
+	}
+
+	/**
+	 * Each line's build UUID, '' for a line with none, by cart key.
+	 *
+	 * @param Cart $cart The cart.
+	 * @return array<string, string>
+	 */
+	private static function builds( Cart $cart ): array {
+		$builds = array();
+		foreach ( $cart->lines() as $key => $line ) {
+			$builds[ $key ] = Build::read( $line->build )->id ?? '';
+		}
+		return $builds;
 	}
 
 	/**
