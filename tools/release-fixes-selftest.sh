@@ -38,6 +38,7 @@ check 'and names each of them' '[ "$(grep -c "^Fixes #" "$work/out")" -eq "$tota
 run "$work/all.md"
 check 'the body with every Fixes line passes' '[ "$code" = 0 ]'
 
+# shellcheck disable=SC2034 # read by check's eval below
 first="$(head -1 <<< "$lines")"
 { cat "$fixtures/pr-356-body.txt"; printf '\n'; tail -n +2 <<< "$lines"; } > "$work/one-short.md"
 run "$work/one-short.md"
@@ -57,6 +58,7 @@ code=0
 CBUILD_RELEASE_FIXES_ISSUES="$work/none.json" bash tools/release-fixes-check.sh "$fixtures/pr-356-body.txt" "$title" > "$work/out" 2>&1 || code=$?
 check 'a milestone with no open issue passes with no line' '[ "$code" = 0 ]'
 code=0
+# shellcheck disable=SC2034 # read by check's eval below
 bash tools/release-fixes-check.sh "$fixtures/pr-356-body.txt" '' > "$work/out" 2>&1 || code=$?
 check 'a pull request with no milestone has nothing to check' '[ "$code" = 0 ] && grep -q "no milestone" "$work/out"'
 
