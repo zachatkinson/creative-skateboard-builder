@@ -152,11 +152,14 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	 * (PERF-4, D-3055). Under a persistent object cache the first asks two more, WordPress's and WooCommerce's: the
 	 * graphic's post fetched by its ID apart from the query that found it, and WooCommerce's term counts read from the
 	 * terms' meta once the cache that held their transient is emptied. 27 under Redis on lane 1, 15 Dec (D-3630).
-	 * PlacementColdQueriesTest holds the plugin's own queries to one count under both.
+	 * PlacementColdQueriesTest holds the plugin's own queries to one count under both. From WooCommerce 11.4 the first
+	 * asks one more, WooCommerce's own: its fulfillments feature reads a second option when a data store is first loaded
+	 * (src/Admin/Features/Fulfillments/FulfillmentsController.php:68, D-3691), 26 on lane 3, 16 Dec.
 	 */
 	private const PLACING = array(
 		'cold'       => 25,
 		'persistent' => 2,
+		'wc_11_4'    => 1,
 		'warm'       => 1,
 	);
 
@@ -675,6 +678,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			self::assertSame( $ids['deck'][0], $placed?->deck, 'placed on the deck' );
 			return array( $took, get_num_queries() - $before );
 		};
+		// The visitor's session stored, as a visitor with a graphic's is, so its save is one query whatever an earlier
+		// test left in the process's session handler (PlacementColdQueriesTest, D-3691).
+		WC()->session->save_data();
 		wp_cache_flush();
 		[ $first, $cold ] = $place( 1 );
 		$times            = array();
@@ -684,7 +690,8 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		}
 		self::say( sprintf( 'a placement on the kit of 2,000 parts, the first with nothing kept: %.1f ms, %d queries; the 30 after it: median %.1f ms, slowest %.1f ms, %d queries at most', $first, $cold, self::median( $times ), max( $times ), max( $warm ) ) );
 		self::assertNull( $placing->place( $own, $ids['trucks'][0], 'abcdefabcdefabcdefabcdefabcdef34', new Placement( 0, 0, 215900, 0 ) ), 'a truck is no deck of the kit\'s' );
-		self::assertLessThanOrEqual( self::PLACING['cold'] + ( wp_using_ext_object_cache() ? self::PLACING['persistent'] : 0 ), $cold, 'A placement\'s queries, with nothing kept.' );
+		$cap = self::PLACING['cold'] + ( wp_using_ext_object_cache() ? self::PLACING['persistent'] : 0 ) + ( version_compare( WC()->version, '11.4', '>=' ) ? self::PLACING['wc_11_4'] : 0 );
+		self::assertLessThanOrEqual( $cap, $cold, 'A placement\'s queries, with nothing kept.' );
 		self::assertLessThanOrEqual( self::PLACING['warm'], max( $warm ), 'A placement\'s queries, in a drag.' );
 	}
 }
