@@ -98,6 +98,8 @@ fi
 
 # shellcheck source=tools/ports.sh
 source tools/ports.sh
+# The checkout's sites in another lane than this run's: refused now, before any static step (D-3695).
+refuse_other_lane_sites bash tools/handback.sh "$@"
 # The lane's own lock, as verify.sh takes it (D-567, D-918).
 in_own_lane tools/handback.sh "$@"
 

@@ -384,6 +384,21 @@ check "it checks every decision on the wave base is still here" "grep -qE '^  ok
 handback main > "$work/hb-lost.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a lane that lost a decision on the wave base fails the handback, which names it" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +bash tools/decisions-kept.sh ' '$work/hb-lost.out' && grep -q 'D-1, \"D-1 · The lead' '$work/hb-lost.out'"
 : > "$hb_log"
+# D-3695: the checkout's sites running in another lane stop the handback before its first step, naming the lane's command.
+cat > "$work/docker-stub.sh" << 'FAKE'
+#!/usr/bin/env bash
+case "$1" in
+	ps) echo held ;;
+	inspect) echo "$CBUILD_STUB_HERE" ;;
+	port) echo "0.0.0.0:${CBUILD_STUB_HELD_PORT}" ;;
+esac
+FAKE
+: > "$hb_log"
+CBUILD_DOCKER="bash $work/docker-stub.sh" CBUILD_STUB_HERE="$hb" CBUILD_STUB_HELD_PORT=8900 handback main > "$work/hb-lane.out" 2>&1 && hb_code=0 || hb_code=$?
+check "sites held in another lane stop the handback before its first step, naming the right command" "[ '$hb_code' = 1 ] && [ ! -s '$hb_log' ] && grep -q 'already run on :8900' '$work/hb-lane.out' && grep -q 'Run: bash tools/lane.sh 2 bash tools/handback.sh main' '$work/hb-lane.out'"
+CBUILD_DOCKER="bash $work/docker-stub.sh" CBUILD_STUB_HERE="$hb" CBUILD_STUB_HELD_PORT=9990 handback main > "$work/hb-own.out" 2>&1 && hb_code=0 || hb_code=$?
+check "sites in this run's own lane let it go on: the steps run" "! grep -q 'already run on' '$work/hb-own.out' && [ -s '$hb_log' ]"
+: > "$hb_log"
 check "with no base, it stops with its usage" "! handback > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
 
 # The handback runs what CI's scope, static, js and mutation jobs run, so the two can't drift: each command those jobs

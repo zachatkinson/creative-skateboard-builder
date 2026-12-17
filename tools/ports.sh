@@ -30,3 +30,25 @@ in_own_lane() {
 		*) exec bash tools/lane.sh "$lane" --no-wait bash "$@" ;;
 	esac
 }
+
+# refuse_other_lane_sites [<command…>]: exits 1 when this checkout's sites already run on ports other than this run's,
+# which wp-env would move, and says so; given the command, it names the lane the sites run in and that command in it.
+# tools/wp-env.sh asks before a start or clean, and tools/handback.sh before its first step, so a wrong lane fails in
+# seconds, not after the static steps (D-3695). CBUILD_DOCKER stands in for Docker in the self-tests.
+refuse_other_lane_sites() {
+	local docker here container published lane
+	read -r -a docker <<< "${CBUILD_DOCKER:-docker}"
+	here="$(pwd)"
+	for container in $("${docker[@]}" ps -q --filter label=com.docker.compose.service=wordpress 2> /dev/null); do
+		"${docker[@]}" inspect "$container" --format '{{range .Mounts}}{{println .Source}}{{end}}' | grep -x "$here" > /dev/null || continue
+		published="$({ "${docker[@]}" port "$container" 80/tcp 2> /dev/null || true; } | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | sed -n 1p)"
+		if [ -n "$published" ] && [ "$published" != "$CBUILD_PORT" ] && [ "$published" != "$CBUILD_TESTS_PORT" ]; then
+			echo "This checkout's sites already run on :$published, not :$CBUILD_PORT and :$CBUILD_TESTS_PORT. Run it with the lane they were started in, or stop them first." >&2
+			lane="$(lane_of_port "$published")"
+			if [ "$#" -gt 0 ] && [ -n "$lane" ]; then
+				echo "Run: bash tools/lane.sh $lane $*" >&2
+			fi
+			exit 1
+		fi
+	done
+}

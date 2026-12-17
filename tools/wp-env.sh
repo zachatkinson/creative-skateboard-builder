@@ -31,16 +31,8 @@ if [ -n "$mysql" ]; then
 fi
 case "${1:-}" in
 	start | clean | reset)
-		here="$(pwd)"
-		for container in $(docker ps -q --filter label=com.docker.compose.service=wordpress 2>/dev/null); do
-			if docker inspect "$container" --format '{{range .Mounts}}{{println .Source}}{{end}}' | grep -x "$here" >/dev/null; then
-				published="$({ docker port "$container" 80/tcp 2>/dev/null || true; } | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | sed -n 1p)"
-				if [ -n "$published" ] && [ "$published" != "$CBUILD_PORT" ] && [ "$published" != "$CBUILD_TESTS_PORT" ]; then
-					echo "This checkout's sites already run on :$published, not :$CBUILD_PORT and :$CBUILD_TESTS_PORT. Run it with the lane they were started in, or stop them first." >&2
-					exit 1
-				fi
-			fi
-		done
+		# shellcheck disable=SC2119 # no command to name: the run is wp-env's own.
+		refuse_other_lane_sites
 		;;
 esac
 read -r -a wp_env <<< "${CBUILD_WP_ENV_COMMAND:-npx wp-env}"
