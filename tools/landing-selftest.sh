@@ -281,6 +281,7 @@ hb_stub() { # <name> <what it logs and does>
 # Each logs its command, with the diff base the run hands Infection; a step is named "composer <script>",
 # "npm run <script>", "focused" or "verify". The named one fails.
 hb_stub composer 'echo "composer $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE}" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
+echo "${COMPOSER_PROCESS_TIMEOUT-unset}" >> "$CBUILD_STUB_LOG.timeouts"
 if [ "$1" = check ] && [ -n "${CBUILD_STUB_LEAVE:-}" ]; then mkdir -p tests/Support/left && echo x > tests/Support/left/inline.php; fi
 if [ "$1" = i18n:pot ]; then echo made >> languages/plugin.pot; fi
 if [ "$1" = i18n:compile ]; then echo made > languages/plugin.l10n.php; fi
@@ -398,6 +399,10 @@ CBUILD_DOCKER="bash $work/docker-stub.sh" CBUILD_STUB_HERE="$hb" CBUILD_STUB_HEL
 check "sites held in another lane stop the handback before its first step, naming the right command" "[ '$hb_code' = 1 ] && [ ! -s '$hb_log' ] && grep -q 'already run on :8900' '$work/hb-lane.out' && grep -q 'Run: bash tools/lane.sh 2 bash tools/handback.sh main' '$work/hb-lane.out'"
 CBUILD_DOCKER="bash $work/docker-stub.sh" CBUILD_STUB_HERE="$hb" CBUILD_STUB_HELD_PORT=9990 handback main > "$work/hb-own.out" 2>&1 && hb_code=0 || hb_code=$?
 check "sites in this run's own lane let it go on: the steps run" "! grep -q 'already run on' '$work/hb-own.out' && [ -s '$hb_log' ]"
+: > "$hb_log"
+# D-3695: Composer's 30-minute script limit is lifted for each of its steps, as CI's jobs lift it.
+handback main > /dev/null 2>&1 || true
+check "every Composer step of the handback runs with Composer's process limit lifted (D-3695)" "[ -s '$hb_log.timeouts' ] && ! grep -qvx 0 '$hb_log.timeouts'"
 : > "$hb_log"
 check "with no base, it stops with its usage" "! handback > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
 

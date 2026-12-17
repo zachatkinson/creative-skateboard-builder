@@ -37,6 +37,9 @@
 # static, js and mutation jobs so the two can't drift.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Composer's script limit (composer.json: 1800 s,) stopped a coverage run on a loaded Mac with no test
+# failing (16 Dec). The run lifts it, as CI's jobs (their timeout-minutes hold a hang) and a lane's own steps do (D-3695).
+export COMPOSER_PROCESS_TIMEOUT=0
 
 # The steps, in order: <group> <command> <when>. php and js run side by side; after runs after both.
 steps() {
