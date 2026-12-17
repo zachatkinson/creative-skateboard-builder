@@ -171,7 +171,7 @@ stub_tree() { # <dir> <failing script…>
 	git worktree add -q --detach "$dir" HEAD
 	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh tools/deps-digest.sh "$dir/tools/"
 	for json in composer.json package.json; do
-		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"" end))' \
+		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"; printf \u0027%s\\n\u0027 \"${COMPOSER_PROCESS_TIMEOUT-unset}\" >> \"${CBUILD_STUB_TIMEOUT_LOG:-/dev/null}\"" end))' \
 			"$dir/$json" > "$dir/$json.new"
 		mv "$dir/$json.new" "$dir/$json"
 	done
@@ -193,6 +193,14 @@ stub_tree "$work/c" lint
 reason="$(stub_run "$work/c" "$work/reason.log")"
 git worktree remove --force "$work/c"
 check "a failing gate prints its own reason (F1)" '[ "$reason" = 1 ] && grep -q "the reason: lint found a fault" "$work/reason.log" && grep -q "^FAILED: composer" "$work/reason.log"'
+
+# D-3695: Composer's 30 minutes are a default for a bare `composer`, not a limit on a loaded machine's coverage run, so
+# the run lifts it for every step it starts, as CI's runs do (COMPOSER_PROCESS_TIMEOUT=0).
+stub_tree "$work/t"
+# shellcheck disable=SC2034 # read by check's eval.
+timeout_code="$(CBUILD_STUB_TIMEOUT_LOG="$work/timeouts.log" stub_run "$work/t" "$work/timeouts-run.log")"
+git worktree remove --force "$work/t"
+check "every Composer step runs with Composer's process limit lifted (D-3695)" '[ -s "$work/timeouts.log" ] && ! grep -qvx 0 "$work/timeouts.log"'
 
 # A site that answers on the stand-in tree's ports: Python's file server, the gates' and Composer's scripts being
 # stand-ins, so the run reaches its browser step.

@@ -1354,6 +1354,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3692 · The pick's 100 ms is scaled by the machine's speed on the Mac too, and read through Event Timing's 8 ms steps (#268) · 2026-12-16](#d-3692--the-picks-100-ms-is-scaled-by-the-machines-speed-on-the-mac-too-and-read-through-event-timings-8-ms-steps-268--2026-12-16)
 - [D-3693 · A release pull request names its milestone's open issues on Fixes lines, and CI fails one that does not · 2026-12-16](#d-3693--a-release-pull-request-names-its-milestones-open-issues-on-fixes-lines-and-ci-fails-one-that-does-not--2026-12-16)
 - [D-3694 · The .po merge driver merges the header field by field against the base, not whole from ours · 2026-12-16](#d-3694--the-po-merge-driver-merges-the-header-field-by-field-against-the-base-not-whole-from-ours--2026-12-16)
+- [D-3695 · The handback fails a wrong lane in seconds, the update refuses a checkout with no vendor/, and /verify and the handback lift Composer's process limit · 2026-12-16](#d-3695--the-handback-fails-a-wrong-lane-in-seconds-the-update-refuses-a-checkout-with-no-vendor-and-verify-and-the-handback-lift-composers-process-limit--2026-12-16)
 
 ### Releases and the repository
 
@@ -30283,6 +30284,16 @@ A change that stops an interface's own file from reaching its implementers is ac
 **Decision.** The header is merged field by field, three-way against the base: a field only theirs changed takes theirs, one only ours changed stays ours, and one both changed stays ours (the landing's `composer i18n:po` remakes the dates). Ours keeps its field order; a field only theirs added goes after the field before it in theirs; a field one side removed and the other left goes. Entries are merged as before.
 
 **Tests.** `MergeDriversTest`: `test_a_header_field_only_theirs_changed_takes_theirs` (line 59), `test_a_header_field_both_changed_stays_ours_while_the_others_follow_their_side` (78) and `test_a_header_field_only_theirs_has_is_added` (86) red before; `test_a_header_field_only_ours_changed_stays_ours` held before and after. Break: the header ours whole again, the three red as before.
+
+**Status:** Accepted.
+
+### D-3695 · The handback fails a wrong lane in seconds, the update refuses a checkout with no vendor/, and /verify and the handback lift Composer's process limit · 2026-12-16
+
+**Context.** Three tool failures from 15 and 16 December, each late or unhelpful. (1) A landing ran 15 minutes of static checks, then failed at the env start because the checkout's sites already ran in another lane; `tools/wp-env.sh` already refused such a start, naming the ports, but nothing asked before the static steps. (2) `tools/upgrade.sh` in a checkout with no `vendor/` failed at `keep.php`'s first call with "Class ...\Plugin not found", after the build and the download. (3) `composer test:coverage:all` stopped at 82 % on Composer's process limit while the Mac was loaded, with no test failing. D-137 set `process-timeout` to 1800 because Composer's default of 300 seconds had stopped the integration suite mid-run with every test passing, so the limit was raised to fit a long suite, and was never a guard against a hang. CI's workflows do not set `COMPOSER_PROCESS_TIMEOUT`; they hold a hang with each job's `timeout-minutes`.
+
+**Decision.** (1) The check moves from `tools/wp-env.sh` to `refuse_other_lane_sites` in `tools/ports.sh`, which both read. `tools/handback.sh` calls it before its lock and its first step, and a refusal names the lane the sites run in and the command to run in it (`bash tools/lane.sh <n> bash tools/handback.sh <base>`). (2) `tools/upgrade.sh` checks for `vendor/autoload.php` first and exits 1 with `upgrade: vendor/ is missing: run "composer install" first.`, worded as the plugin's own notice. (3) `tools/verify.sh` and `tools/handback.sh` export `COMPOSER_PROCESS_TIMEOUT=0`. The 1800 stays in `composer.json` as the default of a bare `composer` call. A hang is held where it was: by each CI job's `timeout-minutes`, by the tests' own timeouts in the browser, Lighthouse and Playwright steps, and by the person who watches a local run; a limit that a loaded machine can trip while the run is healthy guards nothing a hang would not also show. Setting it in CI's workflows is left alone, as they already run within their job limits.
+
+**Tests.** `tools/landing-selftest.sh`: "sites held in another lane stop the handback before its first step, naming the right command" and "every Composer step of the handback runs with Composer's process limit lifted (D-3695)", with a stand-in Docker. `tools/upgrade-vendor-selftest.sh` (new, in `composer gates`): "the line names vendor/ and composer install". `tools/verify-selftest.sh`: "every Composer step runs with Composer's process limit lifted (D-3695)". Each was red before its change, and green after.
 
 **Status:** Accepted.
 

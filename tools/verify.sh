@@ -34,6 +34,9 @@
 # It runs in bash: under zsh, set -e in a subshell let a run print VERIFIED past a failed gate (`verify-runs-in-bash`).
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+# Composer's script limit (composer.json: 1800 s) stopped a coverage run on a loaded Mac with no test failing (16 Dec).
+# The run lifts it, as CI's jobs do (their timeout-minutes hold a hang) and a lane's own steps do (D-3695).
+export COMPOSER_PROCESS_TIMEOUT=0
 # shellcheck source=tools/ports.sh
 source tools/ports.sh
 
