@@ -49,19 +49,41 @@ final class EditedBuild {
 	 *                                     the cart of its own took out a build that came apart before `HeldSentences`'
 	 *                                     look could say so (the 1.12.0 diff audit, RES-1, D-3750).
 	 * @param Closure(): Cart      $cart   Builds the cart.
+	 * @param Closure(): string    $page   Reads the UUID of the build the request's page edits, or '' for none: the
+	 *                                     request is read at the edge, in the wiring, not by the hook (the 1.12.0 diff
+	 *                                     audit, AP-1, D-3750).
 	 */
-	public function __construct( private Closure $builds, private Closure $cart ) {}
+	public function __construct( private Closure $builds, private Closure $cart, private Closure $page ) {}
 
 	/**
-	 * Whether a kit's line is that of the build the request's page edits, and the cart refuses that build: the Store
-	 * API's check raises `CODE` there, so WooCommerce's stock errors for its parts are not said in its place.
+	 * The UUID of the build the request's page edits, or '' for none.
 	 *
 	 * @since 1.12.0
+	 */
+	public function edits(): string {
+		return ( $this->page )();
+	}
+
+	/**
+	 * The code a kit's line raises of its own: `CODE` where it is the line of the build the request's page edits, and
+	 * the shop would no longer sell that build, so WooCommerce's stock errors for its parts are not said in its place and
+	 * the page drawn leaves it out; null on every other line.
+	 *
+	 * @since 1.12.0
+	 *
+	 * @param string $key The kit's line's cart key.
+	 */
+	public function raised( string $key ): ?string {
+		return $this->refused( $key, $this->edits() ) ? self::CODE : null;
+	}
+
+	/**
+	 * Whether a kit's line is the edited build's, and the shop would no longer sell that build.
 	 *
 	 * @param string $key    The kit's line's cart key.
 	 * @param string $edited The edited build's UUID, or '' for none.
 	 */
-	public function refused( string $key, string $edited ): bool {
+	private function refused( string $key, string $edited ): bool {
 		$lines = ( $this->cart )()->lines();
 		$build = Build::read( $lines[ $key ]->build ?? null );
 		if ( null === $build || BuildLine::key( $lines, $edited ) !== $key ) {

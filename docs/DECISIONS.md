@@ -30767,10 +30767,11 @@ The summary logs of both configurations are the same before and after, byte for 
 **Decision.**
 
 - **The edited build is judged alone.** `EditedBuild` takes the `BuildCart` service in place of the look, and `refused()` finds the kit line the edited build's UUID names and asks `BuildCart::recheck()` of that build, which changes nothing. The cart is looked over once a request, by `HeldSentences`, which alone takes out a build that came apart and says so. A shared look was the first choice, but a new method on `HeldSentences` is refused by `cbuild.previousMethod` (D-1351), and the audit names this one.
+- **The hook raises what the services give (AP-1).** `StoreHeldHooks::check()` read the page's address through `Front\RequestedBuild` and decided that the edited build's refused line raises `EditedBuild::CODE`. The wiring now hands `EditedBuild` a reader of the edited build's UUID, so the request is read at the edge; `EditedBuild::edits()` gives the UUID and `raised( $key )` the code a line raises of its own, or null; the hook throws what it is given. The Cart layer no longer reads `Front`.
 - **The test wires as `CartWiring` does.** `HeldRefusalsTest` builds `EditedBuild` with the `BuildCart` the cart uses; there is no closure left that could look the cart over on its own.
 
 What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right before it judges it again. A build whose parts' quantities had drifted could be judged differently alone than in the look. Its line then raises the quiet `cbuild_build_edited`, or nothing and the look leaves it out of the words; either way the page's review of the build says what stops it.
 
-**Tests.** Unit, `HeldRefusalsTest::test_on_the_edit_page_a_build_that_came_apart_is_said_and_the_cart_looked_over_once` (the edited build's line first, a second build that lost a part: `BuildIncomplete` said, the build gone, one look) and `test_only_the_edited_builds_own_refused_line_is_told_apart` (moved from `EditedBuildTest`, which faked the look).
+**Tests.** Unit, `HeldRefusalsTest::test_on_the_edit_page_a_build_that_came_apart_is_said_and_the_cart_looked_over_once` (the edited build's line first, a second build that lost a part: `BuildIncomplete` said, the build gone, one look), `test_only_the_edited_builds_own_refused_line_is_told_apart` (moved from `EditedBuildTest`, which faked the look) and `test_the_service_reads_the_edited_build_and_gives_the_code_its_line_raises` (AP-1).
 
 **Status:** Accepted.

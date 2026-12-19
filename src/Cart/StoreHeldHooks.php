@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
-use CreativeBranding\SkateboardBuilder\Front\RequestedBuild;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WP_REST_Response;
@@ -30,8 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * shop would no longer sell, in the classic cart's sentences one after another (the kit, Edit build or remove it,
  * each part that changed). A build that came apart is taken out by the first kit's line checked, which says so first,
  * as `cbuild_build_incomplete` where no build is refused. The hook holds no rule: `HeldSentences` decides which line
- * says what, from one look over the cart a request while its lines stay as they are (D-2012), and the service judges
- * each build.
+ * says what, from one look over the cart a request while its lines stay as they are (D-2012), the service judges
+ * each build, and `EditedBuild`, given the request's edited build by the wiring, gives the code the edited build's
+ * line raises (D-3750).
  *
  * @since 1.8.0
  */
@@ -110,12 +110,12 @@ final class StoreHeldHooks implements Hookable {
 			return;
 		}
 		// The build the page edits raises a refusal of its own, which the page drawn leaves out, and the others leave it
-		// out of their words (#362, D-3701).
-		$edited = RequestedBuild::link()->replace;
-		if ( true === $this->edited?->refused( $item['key'], $edited ) ) {
-			throw new RouteException( esc_html( EditedBuild::CODE ), '', 409 );
+		// out of their words (#362, D-3701). The services decide; the hook raises what they give (AP-1, D-3750).
+		$own = $this->edited?->raised( $item['key'] );
+		if ( null !== $own ) {
+			throw new RouteException( esc_html( $own ), '', 409 );
 		}
-		$held = $this->said->refusal( $item['key'], $edited );
+		$held = $this->said->refusal( $item['key'], $this->edited?->edits() ?? '' );
 		if ( null === $held ) {
 			return;
 		}

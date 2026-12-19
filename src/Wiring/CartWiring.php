@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
 use CreativeBranding\SkateboardBuilder\Cart\StoreHeldHooks;
 use CreativeBranding\SkateboardBuilder\Cart\ThumbnailHooks;
 use CreativeBranding\SkateboardBuilder\Container;
+use CreativeBranding\SkateboardBuilder\Front\RequestedBuild;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartNames;
@@ -69,7 +70,8 @@ final class CartWiring {
 	 */
 	private static function held( Container $c ): StoreHeldHooks {
 		$said = new HeldSentences( $c->get( Refusals::class ), $c->lazy( BuildLines::class ), $c->lazy( Cart::class ), $c->lazy( PartNames::class ) );
-		// The edited build judged alone, so the cart is looked over once, by HeldSentences (the 1.12.0 diff audit, RES-1).
-		return new StoreHeldHooks( $said, new EditedBuild( $c->lazy( BuildCart::class ), $c->lazy( Cart::class ) ) );
+		// The edited build judged alone, so the cart is looked over once, by HeldSentences (the 1.12.0 diff audit, RES-1),
+		// and read from the request here, at the edge, not by the hook (AP-1, D-3750).
+		return new StoreHeldHooks( $said, new EditedBuild( $c->lazy( BuildCart::class ), $c->lazy( Cart::class ), static fn(): string => RequestedBuild::link()->replace ) );
 	}
 }

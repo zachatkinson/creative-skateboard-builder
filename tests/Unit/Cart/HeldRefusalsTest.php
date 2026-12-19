@@ -130,9 +130,18 @@ final class HeldRefusalsTest extends TestCase {
 	 * @param string $edited The edited build's UUID.
 	 */
 	private function edited( string $key, string $edited ): bool {
+		return EditedBuild::CODE === $this->page( $edited )->raised( $key );
+	}
+
+	/**
+	 * The service that tells the edited build apart, wired as `CartWiring` wires it, on a page that edits a build.
+	 *
+	 * @param string $edited The UUID the page's address carries, or ''.
+	 */
+	private function page( string $edited ): EditedBuild {
 		$cart   = $this->cart;
 		$builds = $this->builds;
-		return ( new EditedBuild( fn(): BuildCart => $builds, fn(): Cart => $cart ) )->refused( $key, $edited );
+		return new EditedBuild( fn(): BuildCart => $builds, fn(): Cart => $cart, fn(): string => $edited );
 	}
 
 	/**
@@ -192,6 +201,20 @@ final class HeldRefusalsTest extends TestCase {
 		self::assertTrue( $this->edited( $keys[0], $edited ) );
 		self::assertGreaterThan( $before, $this->kits->read, 'the edited build judged' );
 		self::assertSame( 0, $this->looks, 'and the cart never looked over' );
+	}
+
+	// The 1.12.0 diff audit, AP-1 (D-3750): the hook read the page's address itself, and decided the edited build's line
+	// raised its own code. The service reads the page through what it is given, and gives the code to raise.
+	public function test_the_service_reads_the_edited_build_and_gives_the_code_its_line_raises(): void {
+		$keys                 = array( $this->build(), $this->build() );
+		$edited               = Build::read( $this->cart->lines[ $keys[0] ]->build )->id ?? '';
+		$this->kits->now[302] = Shop::priced( Shop::parts()['wheels'][1], 3200, false );
+		$page                 = $this->page( $edited );
+		self::assertSame( $edited, $page->edits(), 'the build the page edits' );
+		self::assertSame( 'cbuild_build_edited', $page->raised( $keys[0] ), 'its line raises the code the page drawn leaves out' );
+		self::assertNull( $page->raised( $keys[1] ), 'another build\'s line raises none of its own' );
+		self::assertSame( '', $this->page( '' )->edits() );
+		self::assertNull( $this->page( '' )->raised( $keys[0] ), 'nor any line on a page that edits none' );
 	}
 
 	public function test_a_build_a_page_edits_that_nothing_stops_is_not_told_apart(): void {
