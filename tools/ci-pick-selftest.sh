@@ -89,6 +89,15 @@ check "every browser shard runs the check after its set-up and before its site s
 check "and no other job runs it" "[ \"\$(grep -c 'runner-check.php' '$workflow')\" = 1 ]"
 check "the static job forces the domain's path coverage on main, on tags and on a full manual run, and no pull request's push (D-3741)" "step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F \"inputs.job == 'all' && inputs.form != 'draft'\" | grep -F \"github.ref == 'refs/heads/main'\" | grep -F \"startsWith(github.ref, 'refs/tags/')\" > /dev/null && ! step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F pull_request > /dev/null"
 
+# A rerun of a failed shard runs only what failed (D-3744; tools/e2e-shards-selftest.sh holds the script's cases): the
+# shard job runs tools/e2e-shard-run.sh, and on a run attempt after the first downloads its own earlier upload, the
+# report and last-run.json, into the folder the script reads, which it may lack (a shard that left none runs whole).
+check "ci.yml's shard job runs its tests by tools/e2e-shard-run.sh" "step_of e2e | grep -F 'bash tools/e2e-shard-run.sh \"\$PROJECT\" \"\$SHARD\"' > /dev/null"
+check "and downloads its earlier attempt's upload only on a rerun, into the folder the script reads" "step_of e2e | grep -B2 -A8 'actions/download-artifact@' | grep -F 'if: github.run_attempt > 1' > /dev/null && step_of e2e | grep -A8 'actions/download-artifact@' | grep -F 'name: unit-\${{ matrix.slug }}--\${{ matrix.project }}-\${{ matrix.shard }}' > /dev/null && step_of e2e | grep -A8 'actions/download-artifact@' | grep -F 'path: tmp/e2e-unit' > /dev/null"
+check "which a missing upload does not fail" "step_of e2e | grep -A8 'actions/download-artifact@' | grep -F 'continue-on-error: true' > /dev/null"
+check "the download comes before the shard's tests" "step_of e2e | awk '/actions\\/download-artifact@/ && ! d { d = NR } /e2e-shard-run\\.sh/ && ! r { r = NR } END { exit ! ( d && r > d ) }'"
+check "the upload carries last-run.json with the report, replacing the earlier attempt's (gate 42)" "step_of e2e | grep -A8 'name: unit-' | grep -F 'overwrite: true' > /dev/null && step_of e2e | grep -F 'path: tmp/e2e-unit' > /dev/null"
+
 if [ "$fail" -ne 0 ]; then
 	echo "ci-pick selftest: FAILED"
 	exit 1

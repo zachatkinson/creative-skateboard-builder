@@ -84,8 +84,9 @@ check 'and writes no comment and no issue' '! grep -qE "^gh issue (comment|creat
 flow=.github/workflows/canary.yml
 # shellcheck disable=SC2034 # read by check's eval.
 token="$(grep -B4 -A8 'GH_TOKEN: ${{ github.token }}' "$flow" || true)"
+# shellcheck disable=SC2329 # called by check's eval.
 job_of() { awk -v job="$1" '$0 == "  " job ":" { on = 1; next } on && /^  [a-z-]+:$/ { on = 0 } on' "$flow"; }
-check 'the canary runs the script when red, in the report job' 'job_of report | grep -q "run: bash tools/canary-issue.sh"'
+check 'the canary runs the script when red, in the report job' 'grep -q "run: bash tools/canary-issue.sh" <<<"$(job_of report)"'
 for step in pins start trunk; do
 	check "the workflow has a step with the id ${step}" "grep -qE '^      - id: ${step}\$|^        id: ${step}\$' \"\$flow\""
 	check "and gives the script its outcome" "grep -q 'steps.${step}.outcome' \"\$flow\""
@@ -96,8 +97,9 @@ check 'the three steps come before the tests' '[ "$(grep -nE "id: (pins|start|tr
 # The browser step is sharded (D-3744): the nightly run's single step outran its hour, cancelled at 60 minutes with the
 # rest of the run skipped, so no comment reached #95. Chromium's two projects run as the shards tools/e2e-shards.mjs
 # plans, a job each on its own trunk site, and one report job checks they all finished and comments once.
-canary_projects='chromium-desktop chromium-phone'
-planned="$(node tools/e2e-shards.mjs matrix $canary_projects 2> /dev/null || true)"
+# shellcheck disable=SC2034 # read by check's eval.
+planned="$(node tools/e2e-shards.mjs matrix chromium-desktop chromium-phone 2> /dev/null || true)"
+# shellcheck disable=SC2034 # read by check's eval.
 want="$(jq '[.shards["chromium-desktop"], .shards["chromium-phone"]] | add' tools/e2e-shards.json)"
 check 'the matrix command plans a shard for each of the two projects, as many as e2e-shards.json gives them' '[ "$(jq length <<<"$planned" 2> /dev/null)" = "$want" ]'
 check "and each shard's plan is under 25 minutes by the weights" '[ -n "$planned" ] && jq -e "all(.[]; .minutes < 25)" <<<"$planned" > /dev/null'
@@ -105,9 +107,10 @@ check 'the shards job takes its matrix from that plan, not from a list written i
 check 'the canary job no longer runs the browser tests' '! job_of canary | grep -E "test:e2e|actions/playwright" > /dev/null'
 check 'a shard has its own timeout, under the canary job'"'"'s hour' 'job_of shards | grep -E "^    timeout-minutes: (3[0-9]|4[0-5])$" > /dev/null'
 check 'a shard writes the pins, starts its own site and checks it runs trunk' 'job_of shards | grep -F "tools/wp-env-canary.sh" > /dev/null && job_of shards | grep -F "npm run env:start" > /dev/null && job_of shards | grep -F "The site is running WordPress trunk" > /dev/null'
-check 'a shard runs its own spec files, by the plan' 'job_of shards | grep -F "node tools/e2e-shards.mjs filters" > /dev/null'
 check 'a shard checks its runner'"'"'s speed after its set-up and before its site (D-3741)' 'job_of shards | awk "/uses: ramsey\\/composer-install/ { c = NR } /runner-check\\.php/ { r = NR } /npm run env:start/ { e = NR } END { exit ! ( c && r > c && e > r ) }"'
 check 'a shard uploads its report and list under the unit-canary name, replacing an earlier attempt'"'"'s' 'job_of shards | grep -F "name: unit-canary--\${{ matrix.project }}-\${{ matrix.shard }}" > /dev/null && job_of shards | grep -F "overwrite: true" > /dev/null'
+check 'a shard runs its tests by tools/e2e-shard-run.sh, which runs only the failed ones on a rerun (D-3744)' 'job_of shards | grep -F "bash tools/e2e-shard-run.sh \"\$PROJECT\" \"\$SHARD\"" > /dev/null'
+check 'and downloads its earlier attempt'"'"'s upload only on a rerun, before the tests' 'job_of shards | grep -B2 -A8 "actions/download-artifact@" | grep -F "if: github.run_attempt > 1" > /dev/null && job_of shards | grep -A8 "actions/download-artifact@" | grep -F "path: tmp/e2e-unit" > /dev/null && job_of shards | awk "/actions\\/download-artifact@/ { d = NR } /e2e-shard-run\\.sh/ { r = NR } END { exit ! ( d && r > d ) }"'
 check 'the report job needs the canary job and the shards, and runs when they fail' 'job_of report | grep -E "needs: \\[(plan, )?canary, shards\\]|needs: \\[canary, shards" > /dev/null && job_of report | grep -F "!cancelled()" > /dev/null'
 check 'it checks every shard finished with e2e-shards.mjs verify, for both projects' 'job_of report | grep -F "node tools/e2e-shards.mjs verify tmp/units chromium-desktop chromium-phone" > /dev/null && job_of report | grep -F "pattern: unit-canary--*" > /dev/null'
 check 'and comments once: the script runs in no other job' '[ "$(grep -c "bash tools/canary-issue.sh" "$flow")" = 1 ]'

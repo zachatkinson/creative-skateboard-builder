@@ -167,16 +167,21 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           engines: chromium
+      # A rerun of the failed jobs (attempt 2 or more) runs only the tests that failed on the attempt before (D-3744):
+      # that attempt's upload, its report and Playwright's last-run.json, comes back to where the script reads it.
+      # A shard that left none, or whose artifact has expired, runs whole.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: github.run_attempt > 1
+        continue-on-error: true
+        with:
+          name: unit-canary--${{ matrix.project }}-${{ matrix.shard }}
+          path: tmp/e2e-unit
       - name: The shard's spec files
         env:
           PROJECT: ${{ matrix.project }}
           SHARD: ${{ matrix.shard }}
           CBUILD_BENCHMARK_SHARED: '1'
-        run: |
-          mkdir -p tmp/e2e-unit
-          mapfile -t filters < <(node tools/e2e-shards.mjs filters "$PROJECT" "$SHARD")
-          [ "${#filters[@]}" -gt 0 ]
-          PLAYWRIGHT_JSON_OUTPUT_FILE=tmp/e2e-unit/report.json npm run test:e2e -- "--project=${PROJECT}" --reporter=list,json "${filters[@]}"
+        run: bash tools/e2e-shard-run.sh "$PROJECT" "$SHARD"
       # The project's whole list, as ci.yml's shards make it, after a failed run as well, so the report job names what
       # failed and counts the rest.
       - name: The project's list of tests
