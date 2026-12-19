@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { userInfo } from 'node:os';
 import path from 'node:path';
 import { withLock } from './lock';
 
@@ -90,12 +91,98 @@ export function locked( command: string ): string {
 }
 
 /**
- * Runs a command in the browser site's cli container.
+ * The docker command: CBUILD_DOCKER stands in for it in tests/js/e2e-cli.test.ts, as in tools/docker-retry.sh.
+ */
+const docker = (): string => process.env.CBUILD_DOCKER || 'docker';
+
+/**
+ * What docker says of a container that has gone since it was found: a site restarted mid-run has new ones.
+ */
+const GONE = /No such container|is not running/;
+
+/**
+ * Runs a docker command, giving what it printed, or nothing where it failed.
+ *
+ * @param args The command after `docker`.
+ */
+function ask( args: string ): string {
+	try {
+		return execSync( `${ docker() } ${ args }`, {
+			stdio: [ 'ignore', 'pipe', 'ignore' ],
+			encoding: 'utf8',
+		} ).trim();
+	} catch {
+		return '';
+	}
+}
+
+/**
+ * The browser site's cli container, as tools/wp-env-site.sh finds the integration site's: the Compose project of the
+ * wordpress container that serves `port` and mounts `here`, and that project's cli service. Nothing where none is
+ * running, or docker can't be asked.
+ *
+ * @param port The site's port: CBUILD_PORT, which picks the lane's site.
+ * @param here The checkout the site mounts.
+ */
+export function cliContainer( port: string, here: string ): string {
+	for ( const id of ask(
+		`ps -q --filter label=com.docker.compose.service=wordpress --filter publish=${ port }`
+	)
+		.split( '\n' )
+		.filter( Boolean ) ) {
+		const [ project = '', ...mounts ] = ask(
+			`inspect ${ id } --format '{{index .Config.Labels "com.docker.compose.project"}}{{range .Mounts}}{{println}}{{.Source}}{{end}}'`
+		).split( '\n' );
+		if ( '' !== project && mounts.includes( here ) ) {
+			return (
+				ask(
+					`ps -q --filter label=com.docker.compose.project=${ project } --filter label=com.docker.compose.service=cli`
+				).split( '\n' )[ 0 ] ?? ''
+			);
+		}
+	}
+	return '';
+}
+
+/**
+ * The cli container this worker found, looked for on its first command and again after one that had gone; nothing
+ * where none was found.
+ */
+let found: string | undefined;
+
+/**
+ * Runs a command in the browser site's cli container, under the lock (D-422), tried again where the channel lost its
+ * connection (retried()). It goes straight to the container with `docker exec`, as `wp-env run` does through
+ * `docker compose exec` (@wordpress/env 12, lib/runtime/docker/index.js, _spawnCommandDirectly()): in /var/www/html,
+ * as the host's user. That skips the second or so wp-env takes to load its config and ask api.wordpress.org for
+ * WordPress's latest version on every call (1.4 s a call on CI, D-3762). Where the container can't be found, or has
+ * gone since, the command goes through `npx wp-env run cli` as before.
  *
  * @param command The command, after `wp-env run cli --`.
  */
 export function cli( command: string ): string {
-	return locked( `npx wp-env run cli -- ${ command }` );
+	return withLock( LOCK, () => {
+		found ??= cliContainer(
+			process.env.CBUILD_PORT || '8898',
+			process.cwd()
+		);
+		const viaWpEnv = () => retried( `npx wp-env run cli -- ${ command }` );
+		if ( '' === found ) {
+			return viaWpEnv();
+		}
+		const { uid, gid } = userInfo();
+		try {
+			return retried(
+				`${ docker() } exec -w /var/www/html -u ${ uid }:${ gid } ${ found } ${ command }`
+			);
+		} catch ( error ) {
+			if ( ! GONE.test( ( error as Error ).message ) ) {
+				throw error;
+			}
+			found = undefined;
+			return viaWpEnv();
+		}
+	} );
 }
 
 /**
@@ -116,13 +203,16 @@ export function wp( command: string ): string {
  * @param fixture A file of tests/e2e/fixtures to run in the same call, by its name without `.php`: the product the
  *                test edits, written again as the fixture makes it, so the test starts from that whatever the one
  *                before it saved (ALL-K-3, D-3000). One call, as each `wp-env run` costs a second or two.
+ * @param more    PHP of the test's own to run in the same call, after the rest, for the same reason (D-3762).
  */
-export function openProductBoxes( fixture = '' ): void {
+export function openProductBoxes( fixture = '', more = '' ): void {
 	const again =
 		'' === fixture
 			? ''
 			: ` require WP_PLUGIN_DIR . '/creative-skateboard-builder/tests/e2e/fixtures/${ fixture }.php';`;
 	wp(
-		`eval "delete_user_meta( 1, 'closedpostboxes_product' ); delete_user_meta( 1, 'metaboxhidden_product' );${ again }"`
+		`eval "delete_user_meta( 1, 'closedpostboxes_product' ); delete_user_meta( 1, 'metaboxhidden_product' );${ again }${
+			'' === more ? '' : ` ${ more }`
+		}"`
 	);
 }

@@ -41,8 +41,10 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		( { javaScriptEnabled } ) => ! javaScriptEnabled,
 		"WooCommerce's settings screen keeps its save button disabled until a script sees a change."
 	);
+	// Each test starts from no settings, and the file leaves none behind: the reset after each test was the next
+	// one's before it, a WP-CLI call each (D-3762).
 	test.beforeEach( () => reset() );
-	test.afterEach( () => reset() );
+	test.afterAll( () => reset() );
 
 	test( 'the mapping is added in a modal that shows Unit for a length and refuses a line twice, and the sources move', async ( {
 		page,

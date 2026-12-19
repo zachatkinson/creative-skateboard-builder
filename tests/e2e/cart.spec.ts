@@ -1,4 +1,4 @@
-import { php } from './support/php';
+import { php, phpValue } from './support/php';
 import { deleteOrdersPlaced, placeClassic } from './support/checkout';
 import { cartFixture } from './support/fixture';
 import { withLook } from './support/look';
@@ -63,19 +63,31 @@ async function addWith( page: Page, picks: Record< string, number > ) {
 }
 
 /**
- * A part of this test's own, a copy of the fixture's part in a slot under another name, so changing it changes no
- * other test's build. Gives its ID.
+ * Parts of this test's own, copies of the fixture's part in a slot under other names, so changing one changes no other
+ * test's build, made in one call (D-3762). Gives their IDs, in the names' order.
+ *
+ * @param slot  The slot.
+ * @param names Their names.
+ */
+function ownParts( slot: string, names: string[] ): number[] {
+	const from = fixture().picks[ slot ];
+	return php(
+		`$f = wc_get_product( ${ from } ); foreach ( ${ phpValue(
+			names
+		) } as $name ) { $p = new WC_Product_Simple(); $p->set_name( $name ); $p->set_regular_price( $f->get_regular_price() ); $p->set_status( 'publish' ); $p->set_category_ids( $f->get_category_ids() ); $p->update_meta_data( '_cbuild_specs', $f->get_meta( '_cbuild_specs' ) ); $p->save(); CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer::class )->index( $p->get_id() ); echo $p->get_id(), "\\n"; }`
+	)
+		.split( '\n' )
+		.map( Number );
+}
+
+/**
+ * A part of this test's own, as ownParts() makes them. Gives its ID.
  *
  * @param slot The slot.
  * @param name Its name.
  */
 function ownPart( slot: string, name: string ): number {
-	const from = fixture().picks[ slot ];
-	return Number(
-		php(
-			`$f = wc_get_product( ${ from } ); $p = new WC_Product_Simple(); $p->set_name( '${ name }' ); $p->set_regular_price( $f->get_regular_price() ); $p->set_status( 'publish' ); $p->set_category_ids( $f->get_category_ids() ); $p->update_meta_data( '_cbuild_specs', $f->get_meta( '_cbuild_specs' ) ); $p->save(); CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer::class )->index( $p->get_id() ); echo $p->get_id();`
-		)
-	);
+	return ownParts( slot, [ name ] )[ 0 ] ?? 0;
 }
 
 /**
@@ -274,9 +286,11 @@ test.describe( 'A build in the Cart block', () => {
 		page,
 	} ) => {
 		const name = `Cart test wheels ${ process.pid } ${ Date.now() }`;
-		const part = ownPart( 'wheels', name );
 		const otherName = `Other test wheels ${ process.pid } ${ Date.now() }`;
-		const other = ownPart( 'wheels', otherName );
+		const [ part = 0, other = 0 ] = ownParts( 'wheels', [
+			name,
+			otherName,
+		] );
 		const soldOut =
 			'$p->set_manage_stock( true ); $p->set_stock_quantity( 0 );';
 		try {
@@ -339,8 +353,9 @@ test.describe( 'A build in the Cart block', () => {
 				"the old build's refusal, on the next page"
 			).toHaveCount( 0 );
 		} finally {
-			php( `wc_get_product( ${ part } )->delete( true );` );
-			php( `wc_get_product( ${ other } )->delete( true );` );
+			php(
+				`wc_get_product( ${ part } )->delete( true ); wc_get_product( ${ other } )->delete( true );`
+			);
 		}
 	} );
 

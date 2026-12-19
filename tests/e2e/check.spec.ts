@@ -27,11 +27,6 @@ async function run( page: Page, button: string ) {
 	await expect( page.getByRole( 'status' ) ).toBeVisible();
 }
 
-// Every box of the product editor open, whatever a test before left (#282, D-2454).
-test.beforeEach( () => {
-	openProductBoxes();
-} );
-
 test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 	let deck = '';
 
@@ -43,10 +38,12 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		forget( deck );
 	} );
 
-	// The last run is kept until the next (D-790): each test starts from a check never run.
+	// The last run is kept until the next (D-790): each test starts from a check never run, and with every box of the
+	// product editor open, whatever a test before left (#282, D-2454), in one call (D-3762).
 	test.beforeEach( () => {
-		wp(
-			`eval "delete_option( 'cbuild_check_run' ); delete_option( 'cbuild_check_fresh' );"`
+		openProductBoxes(
+			'',
+			"delete_option( 'cbuild_check_run' ); delete_option( 'cbuild_check_fresh' );"
 		);
 	} );
 

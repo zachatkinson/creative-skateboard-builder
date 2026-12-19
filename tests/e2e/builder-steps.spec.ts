@@ -17,6 +17,7 @@ import {
 	moveTo,
 	runPhp,
 	setSpecs,
+	specsCode,
 } from './support/builder';
 
 /** A variable deck of two widths of one look, for a picked deck moved to a new width (#81). */
@@ -38,33 +39,29 @@ const LOOK_DECK: VariableDeck = {
 };
 
 /**
- * A part of the test kit made for one test, in a slot's category, or deleted with its SKU.
+ * The PHP that makes a part of the test kit for one test, in a slot's category, or deletes it with its SKU, for
+ * runPhp() to run with the test's other changes in one call (D-3762).
  *
  * @param sku   Its SKU.
  * @param slot  The slot whose category it is in, or '' to delete it.
  * @param price Its price.
  * @param own   Its specs.
  */
-function tempPart(
+function tempPartCode(
 	sku: string,
 	slot: string,
 	price = '5',
 	own: Record< string, string > = {}
-): void {
+): string {
 	if ( '' === slot ) {
-		runPhp(
-			`$i = wc_get_product_id_by_sku( '${ sku }' ); if ( $i ) { wc_get_product( $i )->delete( true ); }`
-		);
-		return;
+		return `$i = wc_get_product_id_by_sku( '${ sku }' ); if ( $i ) { wc_get_product( $i )->delete( true ); }`;
 	}
-	runPhp(
-		`$p = new WC_Product_Simple( wc_get_product_id_by_sku( '${ sku }' ) ); $p->set_name( '${ sku.replace(
-			/-/g,
-			' '
-		) }' ); $p->set_sku( '${ sku }' ); $p->set_regular_price( '${ price }' ); $p->set_status( 'publish' ); $p->set_category_ids( array( get_term_by( 'slug', 'builder-test-${ slot }', 'product_cat' )->term_id ) ); $p->update_meta_data( '_cbuild_specs', json_decode( '${ JSON.stringify(
-			own
-		) }', true ) ); $cbuild_index( $p );`
-	);
+	return `$p = new WC_Product_Simple( wc_get_product_id_by_sku( '${ sku }' ) ); $p->set_name( '${ sku.replace(
+		/-/g,
+		' '
+	) }' ); $p->set_sku( '${ sku }' ); $p->set_regular_price( '${ price }' ); $p->set_status( 'publish' ); $p->set_category_ids( array( get_term_by( 'slug', 'builder-test-${ slot }', 'product_cat' )->term_id ) ); $p->update_meta_data( '_cbuild_specs', json_decode( '${ JSON.stringify(
+		own
+	) }', true ) ); $cbuild_index( $p );`;
 }
 
 /**
@@ -79,15 +76,21 @@ function tempPart(
 // riser and without". The spec reviewer's M10 finding B2.
 test.describe( 'The steps that appear only when needed', () => {
 	test.afterAll( () => {
-		setSpecs( 'builder-test-wheels-54', { bearings_included: null } );
-		setSpecs( 'builder-test-trucks-139', { max_wheel: '56.0000' } );
 		runPhp(
-			`$p = wc_get_product( ${ id(
-				'builder-test-wheels-56'
-			) } ); $p->set_stock_status( 'outofstock' ); $cbuild_index( $p );`
+			[
+				specsCode( 'builder-test-wheels-54', {
+					bearings_included: null,
+				} ),
+				specsCode( 'builder-test-trucks-139', {
+					max_wheel: '56.0000',
+				} ),
+				`$p = wc_get_product( ${ id(
+					'builder-test-wheels-56'
+				) } ); $p->set_stock_status( 'outofstock' ); $cbuild_index( $p );`,
+				tempPartCode( 'builder-test-risers-1-2', '' ),
+				tempPartCode( 'builder-test-bolts-1-5', '' ),
+			].join( ' ' )
 		);
-		tempPart( 'builder-test-risers-1-2', '' );
-		tempPart( 'builder-test-bolts-1-5', '' );
 	} );
 
 	test( 'wheels sold with their bearings skip the bearings step, and the review says so', async ( {
@@ -133,16 +136,20 @@ test.describe( 'The steps that appear only when needed', () => {
 	} ) => {
 		// The trucks take 52 mm: 54 mm wheels are 2 mm over and need ¼″ risers, 56 mm wheels 4 mm over and ½″
 		// (R3's table). A ½″ riser needs a bolt of 1⅜″ (R4), longer than the kit's 1¼″.
-		setSpecs( 'builder-test-trucks-139', { max_wheel: '52.0000' } );
 		runPhp(
-			`$p = wc_get_product( ${ id(
-				'builder-test-wheels-56'
-			) } ); $p->set_stock_status( 'instock' ); $cbuild_index( $p );`
+			[
+				specsCode( 'builder-test-trucks-139', {
+					max_wheel: '52.0000',
+				} ),
+				`$p = wc_get_product( ${ id(
+					'builder-test-wheels-56'
+				) } ); $p->set_stock_status( 'instock' ); $cbuild_index( $p );`,
+				tempPartCode( 'builder-test-risers-1-2', 'risers', '7', {
+					riser_thickness: '0.5000',
+					set_size: '2',
+				} ),
+			].join( ' ' )
 		);
-		tempPart( 'builder-test-risers-1-2', 'risers', '7', {
-			riser_thickness: '0.5000',
-			set_size: '2',
-		} );
 		const wheels = linkTo( {
 			deck: id( 'builder-test-deck-8-0' ),
 			trucks: id( 'builder-test-trucks-139' ),
@@ -172,10 +179,12 @@ test.describe( 'The steps that appear only when needed', () => {
 		).toBeVisible();
 
 		// With a 1½″ bolt: the 56 mm wheels are offered, the risers step opens on the ½″ riser, and the bolts follow.
-		tempPart( 'builder-test-bolts-1-5', 'hardware', '6', {
-			bolt_length: '1.5000',
-			set_size: '8',
-		} );
+		runPhp(
+			tempPartCode( 'builder-test-bolts-1-5', 'hardware', '6', {
+				bolt_length: '1.5000',
+				set_size: '8',
+			} )
+		);
 		await page.goto( wheels );
 		await expect(
 			page

@@ -27,13 +27,26 @@ export function saveBuilds(
 	kit: number,
 	builds: Saved[]
 ): void {
-	php(
-		`$u = get_user_by( 'login', ${ phpValue(
-			login
-		) } ); $s = ${ SERVICE }; foreach ( ${ phpValue(
-			builds
-		) } as $b ) { if ( 'saved' !== $s->save( $u->ID, ${ kit }, $b['picks'], true, $b['name'] )['code'] ) { throw new RuntimeException( $b['name'] ); } }`
-	);
+	php( saveCode( login, kit, builds ) );
+}
+
+/**
+ * The PHP saveBuilds() runs, for a call that does more (D-3762).
+ *
+ * @param login  The customer's login.
+ * @param kit    The kit's ID.
+ * @param builds The builds.
+ */
+export function saveCode(
+	login: string,
+	kit: number,
+	builds: Saved[]
+): string {
+	return `$u = get_user_by( 'login', ${ phpValue(
+		login
+	) } ); $s = ${ SERVICE }; foreach ( ${ phpValue(
+		builds
+	) } as $b ) { if ( 'saved' !== $s->save( $u->ID, ${ kit }, $b['picks'], true, $b['name'] )['code'] ) { throw new RuntimeException( $b['name'] ); } }`;
 }
 
 /**
@@ -43,11 +56,19 @@ export function saveBuilds(
  * @param names The builds' names.
  */
 export function clearBuilds( login: string, names: string[] ): void {
-	php(
-		`$u = get_user_by( 'login', ${ phpValue(
-			login
-		) } ); if ( $u ) { $s = ${ SERVICE }; foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ phpValue(
-			names
-		) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`
-	);
+	php( clearCode( login, names ) );
+}
+
+/**
+ * The PHP clearBuilds() runs, for a call that does more (D-3762).
+ *
+ * @param login The customer's login.
+ * @param names The builds' names.
+ */
+export function clearCode( login: string, names: string[] ): string {
+	return `$u = get_user_by( 'login', ${ phpValue(
+		login
+	) } ); if ( $u ) { $s = ${ SERVICE }; foreach ( $s->of( $u->ID ) as $b ) { if ( in_array( $b->name, ${ phpValue(
+		names
+	) }, true ) ) { $s->delete( $u->ID, $b->uuid ); } } }`;
 }
