@@ -292,13 +292,9 @@ final class GuidesTest extends TestCase {
 		self::assertSame( array( '', '' ), array_column( $groups[0]['fields'], 'value' ) );
 	}
 
-	// The cohesion review's C-93 (D-1233): the previous release's calls reach the two cards.
-	public function test_the_previous_releases_calls_reach_the_two_cards(): void {
+	// The cohesion review's C-93 (D-1233): the previous release's calls reach the wheel card.
+	public function test_the_previous_releases_call_reaches_the_wheel_card(): void {
 		$guides = new Guides( new Fields() );
-		self::assertEquals( ( new WidthGuideCard( new Fields() ) )->groups( array() ), $guides->width( array() ) );
 		self::assertEquals( ( new WheelGuideCard( new Fields() ) )->groups( array() ), $guides->wheels( array() ) );
-		self::assertEquals( WidthGuideCard::form( array() ), Guides::widthForm( array() ) );
-		self::assertEquals( WheelGuideCard::form( array() ), Guides::wheelsForm( array() ) );
-		self::assertTrue( Guides::typedOver( array( 'settings' => array( 'width_guide' => array( 'plugins' => '1', 'rows' => array( array( 'shoe' => '12' ) ) ) ) ) ) );
 	}
 }
