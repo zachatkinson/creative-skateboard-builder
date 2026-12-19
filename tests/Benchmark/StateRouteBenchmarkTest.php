@@ -33,6 +33,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\WooCommerceReads;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -153,13 +154,11 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	 * graphic's post fetched by its ID apart from the query that found it, and WooCommerce's term counts read from the
 	 * terms' meta once the cache that held their transient is emptied. 27 under Redis on lane 1, 15 Dec (D-3630).
 	 * PlacementColdQueriesTest holds the plugin's own queries to one count under both. From WooCommerce 11.4 the first
-	 * asks one more, WooCommerce's own: its fulfillments feature reads a second option when a data store is first loaded
-	 * (src/Admin/Features/Fulfillments/FulfillmentsController.php:68, D-3691), 26 on lane 3, 16 Dec.
+	 * asks one more, WooCommerce's own (WooCommerceReads, D-3691), 26 on lane 3, 16 Dec.
 	 */
 	private const PLACING = array(
 		'cold'       => 25,
 		'persistent' => 2,
-		'wc_11_4'    => 1,
 		'warm'       => 1,
 	);
 
@@ -690,7 +689,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		}
 		self::say( sprintf( 'a placement on the kit of 2,000 parts, the first with nothing kept: %.1f ms, %d queries; the 30 after it: median %.1f ms, slowest %.1f ms, %d queries at most', $first, $cold, self::median( $times ), max( $times ), max( $warm ) ) );
 		self::assertNull( $placing->place( $own, $ids['trucks'][0], 'abcdefabcdefabcdefabcdefabcdef34', new Placement( 0, 0, 215900, 0 ) ), 'a truck is no deck of the kit\'s' );
-		$cap = self::PLACING['cold'] + ( wp_using_ext_object_cache() ? self::PLACING['persistent'] : 0 ) + ( version_compare( WC()->version, '11.4', '>=' ) ? self::PLACING['wc_11_4'] : 0 );
+		$cap = self::PLACING['cold'] + ( wp_using_ext_object_cache() ? self::PLACING['persistent'] : 0 ) + WooCommerceReads::on_first_data_store( WC()->version );
 		self::assertLessThanOrEqual( $cap, $cold, 'A placement\'s queries, with nothing kept.' );
 		self::assertLessThanOrEqual( self::PLACING['warm'], max( $warm ), 'A placement\'s queries, in a drag.' );
 	}
