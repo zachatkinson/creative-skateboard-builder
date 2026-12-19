@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
@@ -30,19 +28,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.6.0
  */
 final class Refusals {
-
-	/**
-	 * As `RefusalPlaces::onForm()` says it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @param Form                                                   $form The form, as yet with none.
-	 * @param list<array{field: string, text: string, said: string}> $kept What was not saved, as the tab read it.
-	 */
-	public static function onForm( Form $form, array $kept ): Errors {
-		return RefusalPlaces::onForm( $form, $kept );
-	}
 
 	/**
 	 * A problem as a sentence that names its field.
@@ -102,19 +87,6 @@ final class Refusals {
 	}
 
 	/**
-	 * As `RefusalPlaces::refusedFields()` says it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
-	 * @return array<string, string>
-	 */
-	public static function refusedFields( array $problems ): array {
-		return RefusalPlaces::refusedFields( $problems );
-	}
-
-	/**
 	 * That one of the settings' fields was not saved, while the rest was (D-385).
 	 *
 	 * @since 1.6.0
@@ -134,19 +106,6 @@ final class Refusals {
 	}
 
 	/**
-	 * As `RefusalPlaces::section()` says it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @param string                                                                                   $document The document's name.
-	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
-	 */
-	public static function section( string $document, array $problems = array() ): string {
-		return RefusalPlaces::section( $document, $problems );
-	}
-
-	/**
 	 * As `RefusalPlaces::first()` says it.
 	 *
 	 * @since 1.6.0
@@ -157,19 +116,6 @@ final class Refusals {
 	 */
 	public static function first( string $document, array $problems ): string {
 		return RefusalPlaces::first( $document, $problems );
-	}
-
-	/**
-	 * As `RefusalPlaces::notice()` says it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @param string $field The field's ID.
-	 * @param string $text  The sentence.
-	 */
-	public static function notice( string $field, string $text ): void {
-		RefusalPlaces::notice( $field, $text );
 	}
 
 	/**

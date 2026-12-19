@@ -349,22 +349,7 @@ final class Field {
 	}
 
 	/**
-	 * The first field it is shown with, or null. A field may be shown with more than one from 1.8.0: `Conditions::of()`
-	 * names each (COH-C-6, D-2358).
-	 *
-	 * @since 1.5.0
-	 * @api For a request that began on 1.8.0, whose `Rows` calls it (D-1351). It stays while a release a shop updates
-	 *      from reads it.
-	 */
-	public function condition(): ?string {
-		return Conditions::of( $this )[0] ?? null;
-	}
-
-	/**
 	 * The list with its rows, each keyed by its columns' ids.
-	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param list<array<string, string>> $rows The rows.
 	 */
@@ -432,9 +417,6 @@ final class Field {
 	/**
 	 * The list with columns each row carries that its table does not show.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
-	 *
 	 * @param list<string> $columns The columns.
 	 */
 	public function carries( array $columns ): self {
@@ -444,9 +426,6 @@ final class Field {
 
 	/**
 	 * The list's table with a range: two columns shown as one.
-	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param string                $id        The range's id.
 	 * @param string                $label     Its label, translated.

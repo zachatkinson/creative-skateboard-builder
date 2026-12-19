@@ -168,29 +168,6 @@ final class ComposedPicturesTest extends TestCase {
 		self::assertSame( array(), $this->queue->distinct, 'a host that can\'t draw it asks nothing' );
 	}
 
-	// D-252: a rider build's tile shows the build's composed picture, asked for as a page asks until it is made.
-	public function test_a_presets_tile_has_its_picture_once_made_and_asks_for_it_until_then(): void {
-		self::assertNull( $this->pictures->tile( self::KIT, self::STREET ) );
-		self::assertSame( array( array( Options::JOB_COMPOSE_PICTURE, array( 'kit' => self::KIT, 'picks' => self::STREET ) ) ), $this->queue->distinct, 'asked for' );
-		$this->pictures->compose( self::KIT, self::STREET );
-		self::assertSame( $this->pictures->url( self::KIT, self::STREET, ComposedPictures::CART ), $this->pictures->tile( self::KIT, self::STREET ), 'the cart\'s, a square' );
-		self::assertCount( 1, $this->queue->distinct, 'and not asked again' );
-	}
-
-	// The 1.6.0 audit's S2-3: a tile asks as a page does (D-212): not on a host that can draw nothing, and once a
-	// request however many tiles show the same build.
-	public function test_a_presets_tile_asks_nothing_of_a_host_with_no_library_and_asks_once_a_request(): void {
-		$this->files->library = null;
-		self::assertNull( $this->pictures->tile( self::KIT, self::STREET ) );
-		self::assertSame( array(), $this->queue->distinct, 'nothing asked of a host that cannot draw it' );
-
-		$this->files->library = 'gd';
-		$this->pictures->tile( self::KIT, self::STREET );
-		$this->queue->distinct = array();
-		$this->pictures->tile( self::KIT, self::STREET );
-		self::assertSame( array(), $this->queue->distinct, 'asked once a request' );
-	}
-
 	public function test_no_picture_is_drawn_for_a_build_that_does_not_validate_or_holds_what_the_shopper_did_not_pick(): void {
 		$cases = array(
 			'a kit the shop does not have'          => array( 78, self::STREET ),

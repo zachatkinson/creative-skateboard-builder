@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
-use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\SizeWords;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
@@ -21,7 +20,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerError;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
-use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\PackOnSize;
@@ -43,19 +41,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 0.3.0
  */
 final class Sentences {
-
-	/**
-	 * A finding of the Catalogue check as a sentence.
-	 *
-	 * @since 0.3.0
-	 * @api The previous release's container (PreviousContainerTest, D-208); `Check\FindingSentence::of()` is its home.
-	 *
-	 * @param CheckFinding $finding   The finding.
-	 * @param string       $slotLabel The label of the slot it names, where known (1.5.0); its key is said otherwise.
-	 */
-	public static function finding( CheckFinding $finding, string $slotLabel = '' ): string {
-		return FindingSentence::of( $finding, $slotLabel );
-	}
 
 	/**
 	 * Why a file was not read, as a sentence.

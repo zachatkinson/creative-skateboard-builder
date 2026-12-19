@@ -84,23 +84,6 @@ final class GraphicLineSaid {
 	}
 
 	/**
-	 * The sentence that says the days a build's own graphic adds, by the build's ID, for each build of the order whose
-	 * deck is to be printed with one; none where the shop's one-off decks add no days.
-	 *
-	 * @since 1.10.0
-	 * @api Nothing of this release calls it: from 1.11.0 an email says the days once, on the deck's line (#351, D-3253).
-	 *      1.10.0's `CustomerOrderHooks::notes()` does, and a request that began on 1.10.0 still runs it (D-208). It
-	 *      goes in 2.0.0, with the other removals.
-	 *
-	 * @param mixed $order The order.
-	 * @return array<string, string>
-	 */
-	public function leads( mixed $order ): array {
-		$builds = $order instanceof WC_Order ? BuildGraphic::printing( $order ) : array();
-		return array() === $builds ? array() : array_fill_keys( $builds, ProofWords::lead( $this->days() ) );
-	}
-
-	/**
 	 * The days a one-off deck adds: those the line's checkout promised, or the shop's setting as it is now where the
 	 * line keeps none, as an order placed before 1.11.0 does, and for `leads()` (the 1.11.0 audit's ALL-F-2, D-3424).
 	 *

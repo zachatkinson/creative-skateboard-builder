@@ -122,10 +122,8 @@ final class RefusalPlacesTest extends TestCase {
 	}
 
 	public function test_the_previous_releases_calls_say_the_same(): void {
-		self::assertSame( RefusalPlaces::section( Codes::RULES ), Refusals::section( Codes::RULES ) );
 		self::assertSame( Cards::IDS . '-' . Codes::RULES, RefusalPlaces::first( Codes::RULES, array() ) );
 		self::assertSame( RefusalPlaces::first( Codes::RULES, array() ), Refusals::first( Codes::RULES, array() ) );
-		self::assertSame( array(), Refusals::refusedFields( array() ) );
 	}
 
 	/**
