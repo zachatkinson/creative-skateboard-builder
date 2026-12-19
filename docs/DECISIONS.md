@@ -722,6 +722,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3662 · The server's readers and writers of the add name its fields through BuildRequestKeys, held by a test · 2026-12-15](#d-3662--the-servers-readers-and-writers-of-the-add-name-its-fields-through-buildrequestkeys-held-by-a-test--2026-12-15)
 - [D-3697 · The cart is kept before a build's add answers, so a cart page opened at once holds the change, and a test waits for what the shopper sees, not for hidden text (#368) · 2026-12-16](#d-3697--the-cart-is-kept-before-a-builds-add-answers-so-a-cart-page-opened-at-once-holds-the-change-and-a-test-waits-for-what-the-shopper-sees-not-for-hidden-text-368--2026-12-16)
 - [D-3701 · The page that edits a build leaves that build's refusal out of the cart it draws, so the Mini-Cart keeps none past Save changes (#362) · 2026-12-16](#d-3701--the-page-that-edits-a-build-leaves-that-builds-refusal-out-of-the-cart-it-draws-so-the-mini-cart-keeps-none-past-save-changes-362--2026-12-16)
+- [D-3750 · The page that edits a build judges that build alone, so the cart is looked over once and a build that came apart is still said · 2026-12-19](#d-3750--the-page-that-edits-a-build-judges-that-build-alone-so-the-cart-is-looked-over-once-and-a-build-that-came-apart-is-still-said--2026-12-19)
 
 ### Saved builds and privacy
 
@@ -30756,5 +30757,20 @@ The summary logs of both configurations are the same before and after, byte for 
 - **Nothing else moves.** The shard plan, the required check names and e2e-merge are as D-1479 and D-3350 have them. The artifact is the existing per-shard upload, not one per attempt: the attempt's name would only be found by the one that wanted it.
 
 **Tests.** `tools/e2e-shards-selftest.sh` (with a stub `npm`): attempt 1 runs whole and ignores an earlier list; attempt 2 with failures listed passes `--last-failed` and the merged report passes verify with every test; attempt 2 with no earlier upload, an empty list, an unreadable list or no report runs whole; a rerun that fails again fails the job and the shard's verify. `tools/canary-issue-selftest.sh`: the plan has as many shards as the file gives the two projects, each under 25 minutes, the shards job's matrix is the plan's, its timeout, set-up, runner check, upload and rerun download, the report job's needs, verify and single comment. `tools/ci-pick-selftest.sh`: ci.yml's shard job runs the script and downloads on a rerun only, before its tests. Each was red before and fails when the code is broken (the merge a no-op, the empty-list guard dropped, the report job's needs cut, a timeout of 90).
+
+**Status:** Accepted.
+
+### D-3750 · The page that edits a build judges that build alone, so the cart is looked over once and a build that came apart is still said · 2026-12-19
+
+**Context.** The 1.12.0 diff audit (`work/m22/audit/diff-sec-priv-res-ap.md`, RES-1; and PERF-1 in `diff-a11y-seo-ux-perf.md`). On the page Edit build opens (`cbuild[_replace]`), `EditedBuild::refused()` asked a closure the wiring made, which called `BuildLines::tidy()` itself, apart from `HeldSentences`' kept look. Checked first, the edited build's line took out a second build that had come apart; `HeldSentences`' own look then found nothing to take out, so no line raised `cbuild_build_incomplete` and the build left the cart with no word. Every build was also judged twice on that page, against D-2012's one look a request. The unit test built the same uncached closure, so it hid both.
+
+**Decision.**
+
+- **The edited build is judged alone.** `EditedBuild` takes the `BuildCart` service in place of the look, and `refused()` finds the kit line the edited build's UUID names and asks `BuildCart::recheck()` of that build, which changes nothing. The cart is looked over once a request, by `HeldSentences`, which alone takes out a build that came apart and says so. A shared look was the first choice, but a new method on `HeldSentences` is refused by `cbuild.previousMethod` (D-1351), and the audit names this one.
+- **The test wires as `CartWiring` does.** `HeldRefusalsTest` builds `EditedBuild` with the `BuildCart` the cart uses; there is no closure left that could look the cart over on its own.
+
+What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right before it judges it again. A build whose parts' quantities had drifted could be judged differently alone than in the look. Its line then raises the quiet `cbuild_build_edited`, or nothing and the look leaves it out of the words; either way the page's review of the build says what stops it.
+
+**Tests.** Unit, `HeldRefusalsTest::test_on_the_edit_page_a_build_that_came_apart_is_said_and_the_cart_looked_over_once` (the edited build's line first, a second build that lost a part: `BuildIncomplete` said, the build gone, one look) and `test_only_the_edited_builds_own_refused_line_is_told_apart` (moved from `EditedBuildTest`, which faked the look).
 
 **Status:** Accepted.

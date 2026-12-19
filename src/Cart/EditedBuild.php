@@ -11,6 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
+use CreativeBranding\SkateboardBuilder\Service\Build;
+use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildLine;
 use CreativeBranding\SkateboardBuilder\Service\Tidied;
 
@@ -42,10 +44,13 @@ final class EditedBuild {
 	 *
 	 * @since 1.12.0
 	 *
-	 * @param Closure(): Tidied $look Looks the cart over, asked only for the edited build's line.
-	 * @param Closure(): Cart   $cart Builds the cart.
+	 * @param Closure(): BuildCart $builds Builds the service that judges a build again, asked only for the edited
+	 *                                     build's line: the edited build alone, with nothing changed, as a look over
+	 *                                     the cart of its own took out a build that came apart before `HeldSentences`'
+	 *                                     look could say so (the 1.12.0 diff audit, RES-1, D-3750).
+	 * @param Closure(): Cart      $cart   Builds the cart.
 	 */
-	public function __construct( private Closure $look, private Closure $cart ) {}
+	public function __construct( private Closure $builds, private Closure $cart ) {}
 
 	/**
 	 * Whether a kit's line is that of the build the request's page edits, and the cart refuses that build: the Store
@@ -57,10 +62,12 @@ final class EditedBuild {
 	 * @param string $edited The edited build's UUID, or '' for none.
 	 */
 	public function refused( string $key, string $edited ): bool {
-		if ( BuildLine::key( ( $this->cart )()->lines(), $edited ) !== $key ) {
+		$lines = ( $this->cart )()->lines();
+		$build = Build::read( $lines[ $key ]->build ?? null );
+		if ( null === $build || BuildLine::key( $lines, $edited ) !== $key ) {
 			return false;
 		}
-		return isset( ( $this->look )()->refused[ $key ] );
+		return null !== ( $this->builds )()->recheck( $build );
 	}
 
 	/**

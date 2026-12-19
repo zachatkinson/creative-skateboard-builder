@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
-use Closure;
 use CreativeBranding\SkateboardBuilder\Cart\AgainHooks;
 use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\EditedBuild;
@@ -29,7 +28,6 @@ use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
-use CreativeBranding\SkateboardBuilder\Service\Tidied;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -53,7 +51,7 @@ final class CartWiring {
 		return array(
 			CartHooks::class        => static fn( Container $c ): object => new CartHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
 			LineHooks::class        => static fn( Container $c ): object => new LineHooks( $c->lazy( BuildLines::class ), $c->get( Refusals::class ) ),
-			StoreHeldHooks::class   => static fn( Container $c ): object => new StoreHeldHooks( new HeldSentences( $c->get( Refusals::class ), $c->lazy( BuildLines::class ), $c->lazy( Cart::class ), $c->lazy( PartNames::class ) ), new EditedBuild( self::look( $c ), $c->lazy( Cart::class ) ) ),
+			StoreHeldHooks::class   => static fn( Container $c ): object => self::held( $c ),
 			ThumbnailHooks::class   => static fn( Container $c ): object => new ThumbnailHooks( $c->lazy( ComposedPictures::class ) ),
 			AgainHooks::class       => static fn( Container $c ): object => new AgainHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
 			PriceHooks::class       => static fn( Container $c ): object => new PriceHooks( $c->lazy( BuildCart::class ) ),
@@ -65,12 +63,13 @@ final class CartWiring {
 	}
 
 	/**
-	 * The look over the cart, made when the edited build's line is first checked (#362, D-3701).
+	 * The Store API's cart's hooks.
 	 *
 	 * @param Container $c The container.
-	 * @return Closure(): Tidied
 	 */
-	private static function look( Container $c ): Closure {
-		return static fn(): Tidied => $c->get( BuildLines::class )->tidy();
+	private static function held( Container $c ): StoreHeldHooks {
+		$said = new HeldSentences( $c->get( Refusals::class ), $c->lazy( BuildLines::class ), $c->lazy( Cart::class ), $c->lazy( PartNames::class ) );
+		// The edited build judged alone, so the cart is looked over once, by HeldSentences (the 1.12.0 diff audit, RES-1).
+		return new StoreHeldHooks( $said, new EditedBuild( $c->lazy( BuildCart::class ), $c->lazy( Cart::class ) ) );
 	}
 }
