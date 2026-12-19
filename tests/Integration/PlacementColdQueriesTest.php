@@ -77,6 +77,12 @@ final class PlacementColdQueriesTest extends CartTestCase {
 		// process's and the database is rolled back under it, so after an earlier test's save it would remember a row
 		// that is gone, and the save would ask three queries in place of one (src/Internal/Session/
 		// SessionDataWriter.php:43, :49 and :53, D-3691). A real request loads its session from storage.
+		$this->leave_a_session_the_handler_remembers();
+		// A save writes nothing while the handler is not dirty, and the plugin's own (SessionKept::keep()) holds the
+		// session's cookie before it saves, so this does the same and changes a key, whatever the handler remembers
+		// (D-3691, amended 18 December).
+		WC()->session->set_customer_session_cookie( true );
+		WC()->session->set( 'cbuild_stored_before_the_placement', uniqid( '', true ) );
 		WC()->session->save_data();
 		wp_cache_flush();
 		$asked = array();
@@ -97,6 +103,19 @@ final class PlacementColdQueriesTest extends CartTestCase {
 		self::assertLessThanOrEqual( self::COLD + ( wp_using_ext_object_cache() ? self::PERSISTENT : 0 ), count( $asked ), $said );
 		$cap = self::OWN + ( VariationTitleTerms::asked( WC()->version ) ? self::OWN_BEFORE_WC_11_3 : 0 );
 		self::assertLessThanOrEqual( $cap, count( $own ), implode( "\n", array_column( $own, 0 ) ) );
+	}
+
+	/**
+	 * What an earlier test leaves in the process's handler: a saved session it remembers as loaded, whose row the test's
+	 * rollback has since removed (D-3691, amended 18 December). Run in the order CI gave the HPOS-off leg, a save then
+	 * has nothing to write, as the handler is not dirty, and the placement's own save asks three queries.
+	 */
+	private function leave_a_session_the_handler_remembers(): void {
+		global $wpdb;
+		WC()->session->set_customer_session_cookie( true );
+		WC()->session->set( 'cbuild_left_by_an_earlier_test', 'a value that was saved' );
+		WC()->session->save_data();
+		$wpdb->delete( $wpdb->prefix . 'woocommerce_sessions', array( 'session_key' => (string) WC()->session->get_customer_id() ) );
 	}
 
 	/**
