@@ -723,6 +723,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3697 · The cart is kept before a build's add answers, so a cart page opened at once holds the change, and a test waits for what the shopper sees, not for hidden text (#368) · 2026-12-16](#d-3697--the-cart-is-kept-before-a-builds-add-answers-so-a-cart-page-opened-at-once-holds-the-change-and-a-test-waits-for-what-the-shopper-sees-not-for-hidden-text-368--2026-12-16)
 - [D-3701 · The page that edits a build leaves that build's refusal out of the cart it draws, so the Mini-Cart keeps none past Save changes (#362) · 2026-12-16](#d-3701--the-page-that-edits-a-build-leaves-that-builds-refusal-out-of-the-cart-it-draws-so-the-mini-cart-keeps-none-past-save-changes-362--2026-12-16)
 - [D-3750 · The page that edits a build judges that build alone, so the cart is looked over once and a build that came apart is still said · 2026-12-19](#d-3750--the-page-that-edits-a-build-judges-that-build-alone-so-the-cart-is-looked-over-once-and-a-build-that-came-apart-is-still-said--2026-12-19)
+- [D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19](#d-3760--the-plain-graphic-emails-write-their-words-as-text-escaped-then-decoded-so-an-apostrophe-is-kept--2026-12-19)
 - [D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19](#d-3761--the-refused-email-leaves-what-became-of-the-decks-price-to-the-decks-line-said-once--2026-12-19)
 
 ### Saved builds and privacy
@@ -30775,6 +30776,16 @@ The summary logs of both configurations are the same before and after, byte for 
 What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right before it judges it again. A build whose parts' quantities had drifted could be judged differently alone than in the look. Its line then raises the quiet `cbuild_build_edited`, or nothing and the look leaves it out of the words; either way the page's review of the build says what stops it.
 
 **Tests.** Unit, `HeldRefusalsTest::test_on_the_edit_page_a_build_that_came_apart_is_said_and_the_cart_looked_over_once` (the edited build's line first, a second build that lost a part: `BuildIncomplete` said, the build gone, one look), `test_only_the_edited_builds_own_refused_line_is_told_apart` (moved from `EditedBuildTest`, which faked the look) `test_the_service_reads_the_edited_build_and_gives_the_code_its_line_raises` (AP-1) and `test_a_rest_request_that_carries_the_edited_build_in_its_query_edits_none` (RES-2).
+
+**Status:** Accepted.
+
+### D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19
+
+**Context.** The 1.12.0 diff audit noted, outside its dimensions, that `templates/emails/plain/graphic.php` ran each line through `esc_html()`, which writes an apostrophe as `&#039;`. WooCommerce makes an email's plain text by stripping tags and then replacing entities by its own list (`includes/emails/class-wc-email.php:206-224`, WooCommerce 11.4.0): `&#039;` is on none of its rows (its single quotes are `&apos;` and `&#8216;`/`&#8217;`), so the last row, "Unknown/unhandled entities" (`:224`, replaced by nothing at `:252`), drops it. The plain email (`:931`) and a multipart email's text part (`:394`) read "The shop cant print your graphic", and the refused email's heading "Your graphic cant be printed". It predates 1.12.0 (D-2510). `templates/emails/plain/` holds this one template; the HTML template is not affected.
+
+**Decision.** Each text the plain template writes (the heading, the lines, the link's words, the shop's closing words) is escaped and then decoded, `wp_specialchars_decode( esc_html( … ), ENT_QUOTES )`, as WooCommerce writes a sender's name for a header (`class-wc-email.php:1105`). The text is plain, so it goes out as text; tags are stripped by WooCommerce before it is sent. Each echo carries an inline `phpcs:ignore` of `OutputNotEscaped` with its reason, since Plugin Check does not read the ruleset. WooCommerce's own plain templates still escape (`templates/emails/plain/customer-note.php:21-26`) and would drop an apostrophe the same way; that is theirs.
+
+**Tests.** Integration, `GraphicEmailsTest::test_as_plain_text_an_apostrophe_is_kept`: the refused email as plain text, with the shop's reason "We can't print a photo we don't own.", keeps "can't" in the heading, the email's line and the reason, and holds no "cant" or entity.
 
 **Status:** Accepted.
 
