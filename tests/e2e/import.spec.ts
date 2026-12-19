@@ -197,8 +197,12 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 			'Choose a CSV file first.'
 		);
 		const summary = page.locator( '.cbuild-form__summary' );
+		// The limits as the site's language writes them, its words in English: fr-ca's French site writes WordPress's
+		// "Mo" and a space between thousands (D-435).
 		await expect( summary ).toContainText(
-			'CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first.'
+			'fr-ca' === testInfo.project.name
+				? /CSV file, 2 Mo and 5\s000 rows at most: Choose a CSV file first\./
+				: 'CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first.'
 		);
 		if ( scripted ) {
 			await expect( summary ).toBeFocused();
