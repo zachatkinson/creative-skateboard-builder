@@ -1367,6 +1367,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3733 · A template runs the browser specs of the classes that render it, and the whole step only where nothing places it · 2026-12-18](#d-3733--a-template-runs-the-browser-specs-of-the-classes-that-render-it-and-the-whole-step-only-where-nothing-places-it--2026-12-18)
 - [D-3734 · Browser shards weighed again and two projects split in three, CI keeps PHPStan's and ESLint's caches, and the handback runs its independent steps side by side · 2026-12-18](#d-3734--browser-shards-weighed-again-and-two-projects-split-in-three-ci-keeps-phpstans-and-eslints-caches-and-the-handback-runs-its-independent-steps-side-by-side--2026-12-18)
 - [D-3737 · Local unit runs stop at the first defect, and the scope job stays on ubuntu-26.04 because ubuntu-slim's ShellCheck is older than the pin · 2026-12-19](#d-3737--local-unit-runs-stop-at-the-first-defect-and-the-scope-job-stays-on-ubuntu-2604-because-ubuntu-slims-shellcheck-is-older-than-the-pin--2026-12-19)
+- [D-3738 · Infection runs the unit suite once for both configurations, and its coverage is reused only on the tree it was made from · 2026-12-19](#d-3738--infection-runs-the-unit-suite-once-for-both-configurations-and-its-coverage-is-reused-only-on-the-tree-it-was-made-from--2026-12-19)
 
 ### Releases and the repository
 
@@ -30554,5 +30555,30 @@ What the tests do not cover: the graphic case was reproduced by a probe, not kep
 - **`scope` stays on `ubuntu-26.04`.** GitHub's docs list `ubuntu-slim` as available in public and private repositories, 1 CPU, 5 GB, a 15 minute job limit, in a container with no Docker-in-Docker (<https://docs.github.com/en/actions/reference/runners/github-hosted-runners>). The job needs git, jq, gh, bash, curl, Node for two actions, and the actionlint and zizmor binaries (x86-64), all of which the slim image has, with no PHP or Docker. But the slim image's ShellCheck is 0.9.0 and the 26.04 image's is 0.11.0 (<https://github.com/actions/runner-images>, `ubuntu-slim-Readme.md` and `Ubuntu2604-Readme.md`), and `tools/workflow-lint.sh` runs actionlint with the ShellCheck on the PATH, so the workflows' scripts would be linted by an older ShellCheck than the 0.11.0 the repository pins (D-467). The saving is a few seconds of start. Nothing is changed. Whether the label is open to a personal account was not found in the docs; it is not the reason.
 
 **Tests.** `tools/verify-selftest.sh`: two cases, that `composer check` and the hook pass both flags, and that the coverage scripts, CI's workflow and the plain `test:unit` script pass neither. The first failed before the change; with the flag taken off `composer check` again it fails.
+
+**Status:** Accepted.
+
+### D-3738 · Infection runs the unit suite once for both configurations, and its coverage is reused only on the tree it was made from · 2026-12-19
+
+**Context.** The pipeline benchmark (`work/m22/pipeline-benchmark.md`, G1 and (b)) found that `tools/infection.sh` ran Infection twice, the non-domain configuration and then the domain's, and each run started with its own initial run of the 5,500-test unit suite under coverage. Infection takes an existing report with `--coverage=<folder>` (the `coverage-xml` folder and `junit.xml`) and `--skip-initial-tests`, and then trusts that the suite is green. The two configurations differ in their bootstrap (`tests/bootstrap.php` and `tests/bootstrap-domain.php`) and in the groups they leave out (the domain's also leaves out `invariant`, a group only the domain's tests are in).
+
+**Decision.**
+
+- **One coverage run.** `tools/infection.sh` runs PHPUnit once, with pcov, over the unit suite without the `benchmark` and `invariant` groups, writing `tmp/infection-coverage/coverage-xml` and `junit.xml`. Both Infection runs take `--coverage=tmp/infection-coverage --skip-initial-tests`, with `--with-uncovered`, `--git-diff-lines` and every other option as before, so the mutants generated and the floors (98 % outside the domain, 100 % inside it) are unchanged. Each configuration still runs its mutants under its own bootstrap. Leaving `invariant` out of the shared run takes no test from the non-domain configuration: the counts below are the same.
+- **A report is the tree's.** `tmp/infection-coverage/tree.key` holds a hash of the commit, `git diff HEAD --binary`, the untracked files, this PHP and the test options, as `tools/coverage-driver.sh`'s `unit_key` does for the coverage report (D-1524). A key that differs, or none, deletes the folder and makes it again, so an edit never meets a report from before it. A run on the same tree, such as `composer infection:diff` run twice, makes no coverage the second time.
+- **Every caller is the same script.** `composer infection`, `composer infection:diff`, the handback's step and CI's mutation job all run `tools/infection.sh`, so none needed its own change. Trusting the suite's green is no new trust: the static job and the lane's `/verify` run the unit suite, and a red suite fails there first.
+
+**Measured.** `composer infection:diff` with `CBUILD_DIFF_BASE` set to the commit 50 before 6bb48c02 (58 files, three in the domain), nine threads:
+
+| | Before | After |
+| --- | --- | --- |
+| Whole run | 8m09s | 2m41s |
+| Coverage run | inside each Infection run | 2m02s, once |
+| Non-domain run | 4m37s, 115 mutants, 115 killed, 0 escaped, MSI 100 % | 13s, 115 mutants, 115 killed, 0 escaped, MSI 100 % |
+| Domain run | 3m28s, 3 mutants, 3 killed, 0 escaped, MSI 100 % | 6s, 3 mutants, 3 killed, 0 escaped, MSI 100 % |
+
+The summary logs of both configurations are the same before and after, byte for byte. A second base (the commit 42 before) ran 6m45s before, with 87 mutants outside the domain, all killed, and none in it. A run on a tree whose coverage is already made saves the 2m02s as well.
+
+**Tests.** `tools/gates-selftest.sh`: both Infection runs carry `--skip-initial-tests` and the same `--coverage=` folder; one coverage run serves both; a second run on the same tree makes none; a folder with another tree's key is made again. Red before: "tools/infection.sh did not give both Infection runs the shared coverage with --skip-initial-tests", "did not make the coverage once for both configurations" and "made the coverage again for a tree it was made from". Green after. Break: with the key comparison never true the self-test fails on the reuse and the stale-tree cases, and with `--skip-initial-tests` taken out it fails on the shared-coverage case.
 
 **Status:** Accepted.
