@@ -1295,13 +1295,13 @@ describe( 'See it at real size', () => {
 			document.querySelector( '.cbuild-3d__ar-button' )!.remove();
 			ended();
 			expect(
-				document.activeElement,
+				document.body.ownerDocument.activeElement,
 				'the button has gone, so nothing takes the focus'
 			).toBe( document.body );
 			reset();
 			ended();
 			expect(
-				document.activeElement,
+				document.body.ownerDocument.activeElement,
 				'the builder has gone, so nothing takes the focus'
 			).toBe( document.body );
 		} );
