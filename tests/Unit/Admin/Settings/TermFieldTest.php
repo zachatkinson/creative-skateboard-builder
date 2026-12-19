@@ -47,4 +47,18 @@ final class TermFieldTest extends TestCase {
 		self::assertSame( 'text', $text['type'] );
 		self::assertSame( array( 'maxLength' => 12 ), $text['rules'] );
 	}
+
+	// The 1.12.0 walkthrough, defect 2: French's thousands separator is the entity WordPress keeps, and the admin kit
+	// draws a field's description as text, so the note read "10&nbsp;000". The description holds the real no-break space.
+	public function test_a_ranges_numbers_reach_the_admin_kit_with_a_real_no_break_space(): void {
+		$GLOBALS['cbuild_test_thousands'] = '&nbsp;';
+		try {
+			$field = TermField::of( 'size', array( 'label' => 'Size', 'type' => 'number', 'note' => '', 'help' => 'How many.', 'most' => 10000, 'unit' => 'MB' ), '3' )->toArray();
+			self::assertSame( "How many. From 0 to 10\u{A0}000 MB.", $field['description'] );
+			$bare = TermField::of( 'days', array( 'label' => 'Days', 'type' => 'number', 'note' => '', 'help' => 'How long.', 'most' => 3650 ), '3' )->toArray();
+			self::assertSame( "How long. From 0 to 3\u{A0}650.", $bare['description'] );
+		} finally {
+			unset( $GLOBALS['cbuild_test_thousands'] );
+		}
+	}
 }
