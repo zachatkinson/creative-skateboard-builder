@@ -69,13 +69,6 @@ trait SendsPlacements {
 	 * @param string|null          $nonce The nonce, a fresh one by default.
 	 */
 	private function place( array $sent, string $token = self::TOKEN, ?int $deck = null, ?string $nonce = null ): WP_REST_Response {
-		$request = new WP_REST_Request( 'PUT', '/cbuild/v1/graphics/' . $token . '/placement' );
-		$request->set_param( 'kit', $this->kit );
-		$request->set_param( 'deck', $deck ?? $this->parts['deck'] );
-		foreach ( $sent as $name => $value ) {
-			$request->set_param( $name, $value );
-		}
-		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
-		return self::dispatched( $request );
+		return $this->putPlacement( $sent, $token, $deck, $nonce );
 	}
 }

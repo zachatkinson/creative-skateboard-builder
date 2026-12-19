@@ -39,6 +39,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  */
 final class ImportScreenTest extends IntegrationTestCase {
 
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
+
 	use AdminPosts;
 
 	private const FIELDS = array( 'cbuild_action', 'cbuild_token', 'cbuild_key', '_wpnonce' );
@@ -124,15 +126,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 	 * @param string                $name   Its name.
 	 */
 	private static function part( string $sku, array $fields = array(), string $name = 'Katie 7.75' ): \WC_Product_Simple {
-		$product = new \WC_Product_Simple();
-		$product->set_name( $name );
-		$product->set_sku( $sku );
-		$product->set_regular_price( '10' );
-		if ( array() !== $fields ) {
-			$product->update_meta_data( Options::META_SPECS, $fields );
-		}
-		$product->save();
-		return $product;
+		return self::simple( $fields, $sku, $name );
 	}
 
 	/**
