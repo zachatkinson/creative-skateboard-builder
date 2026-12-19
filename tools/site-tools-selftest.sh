@@ -326,6 +326,44 @@ set -e
 check "coverage.sh refuses a shard count that is no number, before it runs anything (ALL-J-2)" "[ \"\$code\" = 2 ] && grep -q 'CBUILD_COVERAGE_DOMAIN_SHARDS is a number of shards from 1 up, not tmp/shards' '$work/cov.out'"
 check "and reads no CBUILD_COVERAGE_SHARDS, the merged run's folder (ALL-J-2)" "! grep -qF '{CBUILD_COVERAGE_SHARDS' tools/coverage.sh && grep -qF '{CBUILD_COVERAGE_SHARDS' tools/coverage-all.sh"
 
+# D-3736: a domain shard that hangs is stopped at its own limit and named, with its files and its log's tail, not left for
+# the CI job's timeout, which cancelled the step after 16 silent minutes. A stand-in php: shard 1's list holds a.php, whose
+# run sleeps; the other shard ends at once.
+cov="$work/cov"
+mkdir -p "$cov/bin" "$cov/tools" "$cov/src/Domain" "$cov/tmp"
+cp tools/coverage.sh tools/coverage-driver.sh tools/domain-present.sh tools/domain-phpunit.sh "$cov/tools/"
+echo '<?php' > "$cov/src/Domain/X.php"
+printf '<?php // a longer file, so it goes first, to shard 1\n// padding padding padding padding\n' > "$cov/a.php"
+echo '<?php' > "$cov/b.php"
+printf '%s\n' '#!/usr/bin/env bash' \
+	'case "$*" in' \
+	'	"-m") echo xdebug ;;' \
+	'	-r*) echo 8.5.0 ;;' \
+	'	*--list-test-files*) printf " - a.php\n - b.php\n" ;;' \
+	'	*--path-coverage*)' \
+	'		args="$*"; list="${args#*--test-files-file }"; list="${list%% *}"' \
+	'		if grep -q a.php "$list"; then echo "stub shard hangs"; exec sleep 60; fi ;;' \
+	'esac' > "$cov/bin/php"
+chmod +x "$cov/bin/php"
+git -C "$cov" init -q -b main
+git -C "$cov" -c user.email=selftest@example.com -c user.name=selftest -c commit.gpgsign=false commit -q --allow-empty -m base
+cov_started="$SECONDS"
+set +e
+( cd "$cov" && PATH="$cov/bin:$PATH" CBUILD_COVERAGE_DOMAIN_SHARDS=2 CBUILD_COVERAGE_SHARD_SECONDS=2 bash tools/coverage.sh > "$work/cov-hang.out" 2>&1 )
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+cov_took=$((SECONDS - cov_started))
+check "a domain shard that hangs is stopped at its limit, the run fails, and the report names it (D-3736)" "[ \"\$code\" = 1 ] && [ '$cov_took' -lt 40 ] && grep -q 'shard 1 ran past its 2 seconds' '$work/cov-hang.out'"
+check "with its files and the end of its log, and the shard that ended is not blamed (D-3736)" "grep -qx '  a.php' '$work/cov-hang.out' && grep -qx 'stub shard hangs' '$work/cov-hang.out' && grep -q 'shard 2: 1 files, done' '$work/cov-hang.out' && ! grep -q 'shard 2 ran past' '$work/cov-hang.out'"
+check "and leaves no shard process behind (D-3736)" "! pgrep -f 'sleep 60' > /dev/null"
+set +e
+( cd "$cov" && PATH="$cov/bin:$PATH" CBUILD_COVERAGE_SHARD_SECONDS=0 bash tools/coverage.sh > "$work/cov-zero.out" 2>&1 )
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "a shard limit that is no number from 1 up is refused (D-3736)" "[ \"\$code\" = 2 ] && grep -q 'CBUILD_COVERAGE_SHARD_SECONDS is a number of seconds' '$work/cov-zero.out'"
+
 # ALL-N-5 (D-2867): the manifest's changelog is the shop owner's, and a decision number of any length is refused in
 # it, not one of three digits alone, as every decision since D-1000 is longer.
 rm_="$work/rm"
