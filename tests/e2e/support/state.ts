@@ -219,3 +219,60 @@ export async function holdState( page: Page ): Promise< () => void > {
 	} );
 	return () => release();
 }
+
+/** How long the store gives the state route to answer: navigate.ts's LIMIT (D-364). */
+export const LIMIT = 10_000;
+
+/**
+ * The page's clock taken over, Playwright's, so a test reaches the route's limit by moving it on rather than waiting
+ * the 10 s out (D-3765). Taken just before the press that asks the route, so what the store times is on it: it runs at
+ * the real pace until moved, and the page's frames and timers go on as they did. A time taken before, as a shift's
+ * from the page's own clock, stays the browser's.
+ *
+ * @param page The page.
+ * @return The page's time as it is taken, which the press follows.
+ */
+export async function clockTaken( page: Page ): Promise< number > {
+	await page.clock.install();
+	return page.evaluate( () => Date.now() );
+}
+
+/**
+ * The route's limit reached for a press made after `asked`, once the route is asked. The clock is stopped short of the limit, by more than the
+ * press can have come after `asked`, and run on a little there, frame by frame, so what an answer would draw is drawn;
+ * `before` then reads that nothing is said yet, on a page that cannot move. The clock is then moved past the limit,
+ * each timer due by then run in order, and set going again.
+ *
+ * @param page   The page, its clock taken (clockTaken()).
+ * @param asked  The page's time the clock was taken at, before the press.
+ * @param before What the test reads short of the limit.
+ */
+export async function pastLimit(
+	page: Page,
+	asked: number,
+	before: () => Promise< void > = async () => undefined
+): Promise< void > {
+	// The route asked: a pick waits a moment for the next before it asks, and the clock stopped as it waited would let
+	// it ask only once stopped. The builder says it is busy once the shopper has waited longer than that moment.
+	await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
+		'aria-busy',
+		'true'
+	);
+	await page.clock.pauseAt( asked + LIMIT - SHORT );
+	// In steps, each with a trip to the page between, so what a timer set going, a request given up on among it, has
+	// its turn in the page's own tasks before the next frame is run.
+	for ( let step = 0; step < 4; step++ ) {
+		await page.clock.runFor( SHORT / 8 );
+		await page.evaluate( () => undefined );
+	}
+	await before();
+	// The press came after `asked`, by as long as the test took to make it: a second more is past the limit.
+	await page.clock.runFor( SHORT / 2 + 1000 );
+	await page.clock.resume();
+}
+
+/**
+ * How far short of the limit the clock stops, in ms: more than a press made just after the clock was taken comes after
+ * it, so the limit is not reached there.
+ */
+const SHORT = 200;

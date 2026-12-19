@@ -1,5 +1,5 @@
 import { builderFixture, threeKitAtWheels } from './support/fixture';
-import { STATE } from './support/state';
+import { clockTaken, holdState, pastLimit } from './support/state';
 import { withLook } from './support/look';
 import path from 'node:path';
 import { test, expect, expectedWarnings, settled } from './support/test';
@@ -100,29 +100,26 @@ test.describe( 'The builder in French', () => {
 		javaScriptEnabled,
 	} ) => {
 		test.skip( ! javaScriptEnabled, "The limit is the store's." );
-		test.slow();
 		await page.goto(
 			fixture().page + '?cbuild%5B_on%5D=deck&cbuild%5B_width%5D=8.25in'
 		);
 		await page.locator( '.cbuild[data-ready]' ).waitFor( {
 			state: 'attached',
 		} );
-		// Held past the store's 10 s, then let go.
-		await page.route( STATE, async ( route ) => {
-			// Fixed wait: the state answer is held past the store's 10 s, then let go; the span is the case.
-			await new Promise( ( done ) => setTimeout( done, 12000 ) );
-			await route.continue().catch( () => undefined );
-		} );
+		// Held past the store's 10 s, which the page's clock is moved on through, then let go.
+		const release = await holdState( page );
+		const asked = await clockTaken( page );
 		await page
 			.getByRole( 'radio', { name: /^Choisir Builder test deck 8\.25/ } )
 			.check();
+		await pastLimit( page, asked );
 		await expect( page.locator( '.cbuild__limited' ) ).toHaveText(
-			'La boutique n’a pas répondu à temps. Réessayez dans un instant.',
-			{ timeout: 20000 }
+			'La boutique n’a pas répondu à temps. Réessayez dans un instant.'
 		);
 		await expect( page.locator( '.cbuild__status' ) ).toHaveText(
 			'La boutique n’a pas répondu à temps. Réessayez dans un instant.'
 		);
+		release();
 	} );
 
 	// Milestone 13's walkthrough (D-460): a swap of two parts says them as French joins two, in the plugin's own

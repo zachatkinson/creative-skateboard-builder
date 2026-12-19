@@ -4,7 +4,7 @@
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { twoFrames } from './support/shifts';
-import { holdState } from './support/state';
+import { clockTaken, holdState, pastLimit } from './support/state';
 import { test, expect, answered } from './support/test';
 import { fetchHeld } from './support/held';
 import {
@@ -159,25 +159,25 @@ test.describe( 'The builder with JavaScript', () => {
 	test( 'gives the route 10 s to answer, then stops waiting, keeps the step and says the answer did not come (D-364)', async ( {
 		page,
 	} ) => {
-		test.slow();
 		await ride( page, '8″' );
 		const release = await holdState( page );
 		const deck = page.getByRole( 'radio', {
 			name: 'Choose Builder test deck 8.0',
 		} );
-		const asked = Date.now();
+		const asked = await clockTaken( page );
 		await deck.check();
 		const builder = page.locator( '.cbuild' );
 		await expect( builder ).toHaveAttribute( 'aria-busy', 'true' );
 		// In English in every project, fr-ca's included: french.spec.ts reads it in French.
 		const late = 'The shop did not answer in time. Try again in a moment.';
-		await expect( page.locator( '.cbuild__limited' ) ).toHaveText( late, {
-			timeout: 20000,
+		await pastLimit( page, asked, async () => {
+			await expect(
+				page.locator( '.cbuild__limited' ),
+				'not before the limit'
+			).not.toHaveText( late );
+			await expect( builder ).toHaveAttribute( 'aria-busy', 'true' );
 		} );
-		expect(
-			Date.now() - asked,
-			'not before the limit'
-		).toBeGreaterThanOrEqual( 10000 );
+		await expect( page.locator( '.cbuild__limited' ) ).toHaveText( late );
 		await expect( page.locator( '.cbuild__status' ) ).toHaveText( late );
 		await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
 		await expect( deck, 'the step keeps what it shows' ).toBeChecked();
@@ -250,17 +250,16 @@ test.describe( 'The builder with JavaScript', () => {
 	test( 'passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)', async ( {
 		page,
 	} ) => {
-		test.slow();
 		const release = await holdState( page );
 		const button = page.locator( '.cbuild-width__option', {
 			has: page.locator( '.cbuild-chip__text', { hasText: /^8″$/ } ),
 		} );
+		const asked = await clockTaken( page );
 		await button.click();
 		// In English in every project, fr-ca's included: french.spec.ts reads it in French.
 		const late = 'The shop did not answer in time. Try again in a moment.';
-		await expect( page.locator( '.cbuild__limited' ) ).toHaveText( late, {
-			timeout: 20000,
-		} );
+		await pastLimit( page, asked );
+		await expect( page.locator( '.cbuild__limited' ) ).toHaveText( late );
 		await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
 			'aria-busy',
 			'false'

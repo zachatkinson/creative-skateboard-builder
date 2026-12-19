@@ -10,7 +10,7 @@ import {
 	shiftTotal,
 	twoFrames,
 } from './support/shifts';
-import { holdState } from './support/state';
+import { clockTaken, holdState, pastLimit } from './support/state';
 import { test, expect, Page } from './support/test';
 import { fixture, id, linkTo, isRoute } from './support/builder';
 
@@ -100,7 +100,6 @@ test.describe( 'The full-width builder on a theme', () => {
 			javaScriptEnabled,
 		} ) => {
 			test.skip( ! javaScriptEnabled, "The limit is the store's." );
-			test.slow();
 			await withLook( context, { theme: 'kadence' } );
 			await page.setViewportSize( screen );
 			await page.goto( linkTo( { _width: '8in' } ) );
@@ -120,11 +119,13 @@ test.describe( 'The full-width builder on a theme', () => {
 			await page.evaluate( recordShifts, [ '.cbuild' ] );
 			const since = await pageNow( page );
 			const release = await holdState( page );
+			const asked = await clockTaken( page );
 			await deck.check();
 			const late =
 				'The shop did not answer in time. Try again in a moment.';
 			const line = page.locator( '.cbuild__limited' );
-			await expect( line ).toHaveText( late, { timeout: 20000 } );
+			await pastLimit( page, asked );
+			await expect( line ).toHaveText( late );
 			await expect( page.locator( '.cbuild__status' ) ).toHaveText(
 				late
 			);
@@ -198,7 +199,6 @@ test.describe( 'The full-width builder on a theme', () => {
 			javaScriptEnabled,
 		} ) => {
 			test.skip( ! javaScriptEnabled, "The limit is the store's." );
-			test.slow();
 			await withLook( context, { theme: 'kadence' } );
 			await page.setViewportSize( screen );
 			if ( long ) {
@@ -261,10 +261,12 @@ test.describe( 'The full-width builder on a theme', () => {
 			);
 			expect( placed, 'the card just above the bar' ).toBeLessThan( 12 );
 			const release = await holdState( page );
+			const asked = await clockTaken( page );
 			await page.keyboard.press( 'Space' );
 			await expect( card ).toBeChecked();
 			const line = page.locator( '.cbuild__limited' );
-			await expect( line ).not.toBeEmpty( { timeout: 20000 } );
+			await pastLimit( page, asked );
+			await expect( line ).not.toBeEmpty();
 			await expect
 				.poll(
 					() =>
