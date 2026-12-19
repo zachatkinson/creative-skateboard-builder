@@ -65,7 +65,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
   - a release without its `docs/A11Y.md` section and results row, or its benchmarks (gate 43, D-2446);
   - `docs/DECISIONS.md` out of step: a number given two headings, a heading without exactly one index line, or headings or an area's index lines out of number order (gate 44, `tools/gate-decisions.php`, D-2786);
   - in `tests/e2e`, a test's own option named under the plugin's prefix, unless `tools/e2e-options-allowed.txt` lists it with its decision (gate 45, D-2864);
-  - a test file under `tests/` over 2,000 lines, the fixtures and snapshots left out (gate 46, `tools/gate-size-tests.php`, D-3467);
+  - a test file under `tests/` over 1,000 lines, the fixtures and snapshots left out (gate 46, `tools/gate-size-tests.php`, D-3467, D-3735);
   - in `tests/e2e`, a fixed wait without a comment above it starting "Fixed wait:" (gate 47, D-3589);
   - a test reaching a member of the plugin's that is not public, unless `tools/reflection-allowed.txt` lists it with its decision (gate 48, `tools/gate-reflection.php`, D-3588);
   - `docs/SECURITY.md`'s walk saying of a release's diff what the diff shows false (gate 50, `tools/gate-walk-claims.php`, D-3600);
