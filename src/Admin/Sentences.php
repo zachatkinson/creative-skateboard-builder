@@ -28,6 +28,8 @@ use CreativeBranding\SkateboardBuilder\Service\PackOnSize;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -66,10 +68,12 @@ final class Sentences {
 			UploadRefused::MISSING   => __( 'Choose a CSV file first.', 'creative-skateboard-builder' ),
 			UploadRefused::FAILED    => __( 'The file did not arrive whole. Choose it again.', 'creative-skateboard-builder' ),
 			UploadRefused::NOT_CSV   => __( 'That is not a .csv file. Save the sheet as CSV and choose it again.', 'creative-skateboard-builder' ),
-			SpecImport::FILE_BIG     => __( 'The file is over 2 MB. Split it into smaller files.', 'creative-skateboard-builder' ),
+			/* translators: %s: the largest file the import takes, such as 2 MB. */
+			SpecImport::FILE_BIG     => sprintf( __( 'The file is over %s. Split it into smaller files.', 'creative-skateboard-builder' ), Cast::str( size_format( SpecImport::MAX_BYTES ) ) ),
 			SpecImport::FILE_NOT_UTF => __( 'The file is not saved as UTF-8. Save it as CSV UTF-8 and choose it again.', 'creative-skateboard-builder' ),
 			SpecImport::FILE_EMPTY   => __( 'The file has no rows under its headings. Add a row for each part, and choose the file again.', 'creative-skateboard-builder' ),
-			SpecImport::ROWS_MANY    => __( 'The file has more than 5,000 rows. Split it into smaller files.', 'creative-skateboard-builder' ),
+			/* translators: %s: the most rows the import takes, such as 5,000. */
+			SpecImport::ROWS_MANY    => sprintf( __( 'The file has more than %s rows. Split it into smaller files.', 'creative-skateboard-builder' ), PlainNumber::of( SpecImport::MAX_ROWS ) ),
 			SpecImport::KEY_COLUMN   => __( 'The file has no column for what parts are matched by. Add an id or a sku column, or change the choice below.', 'creative-skateboard-builder' ),
 			SpecImport::COLUMN_TWICE => __( 'A column is in the file twice. Keep one of each.', 'creative-skateboard-builder' ),
 			SpecImport::NO_SPECS     => __( 'The file has no spec columns, so there is nothing to import. Add a column for each spec, and choose the file again.', 'creative-skateboard-builder' ),

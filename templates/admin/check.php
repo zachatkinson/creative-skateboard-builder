@@ -73,7 +73,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php endif; ?>
 
 	<?php if ( $asked ) : ?>
-		<div class="notice notice-success inline" role="status"><p><?php esc_html_e( 'Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is.', 'creative-skateboard-builder' ); ?></p></div>
+		<div class="notice notice-success inline" role="status"><p>
+		<?php
+			echo esc_html(
+				sprintf(
+					/* translators: %s: how many parts a batch reads, such as 100. */
+					__( 'Every part is being read again in the background, %s at a time. Tools > Site Health shows how far it is.', 'creative-skateboard-builder' ),
+					number_format_i18n( \CreativeBranding\SkateboardBuilder\Service\IndexJobs::BATCH )
+				)
+			);
+		?>
+			</p></div>
 	<?php endif; ?>
 	<?php
 	// The admin styling research's Should 1 (D-1063): one notice, the result with when it ran and, where the catalogue

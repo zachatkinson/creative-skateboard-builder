@@ -41,7 +41,7 @@ final class ReindexCommand {
 	 * ## OPTIONS
 	 *
 	 * [--background]
-	 * : Queue it and return at once. The queue then runs it 100 parts at a time.
+	 * : Queue it and return at once. The queue then runs it in batches.
 	 *
 	 * ## EXAMPLES
 	 *
@@ -61,7 +61,8 @@ final class ReindexCommand {
 		unset( $args );
 		if ( isset( $assoc['background'] ) && false !== $assoc['background'] ) {
 			$this->jobs->requestReindex();
-			WP_CLI::success( __( 'The reindex is queued. It runs in the background, 100 parts at a time.', 'creative-skateboard-builder' ) );
+			/* translators: %s: how many parts a batch reads, such as 100. */
+			WP_CLI::success( sprintf( __( 'The reindex is queued. It runs in the background, %s parts at a time.', 'creative-skateboard-builder' ), PlainNumber::of( IndexJobs::BATCH ) ) );
 			return;
 		}
 		$state = $this->jobs->reindexNow();

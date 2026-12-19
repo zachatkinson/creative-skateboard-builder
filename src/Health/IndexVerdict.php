@@ -11,6 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -56,8 +58,8 @@ final class IndexVerdict {
 				break;
 			case Health::INDEX_BUILDING:
 				$label = __( 'The skateboard builder\'s specs index is being rebuilt', 'creative-skateboard-builder' );
-				/* translators: %s: a number of parts. */
-				$says     = sprintf( __( 'Every part is being read again in the background, 100 at a time: %s so far. Parts keep what they held until they are reached.', 'creative-skateboard-builder' ), $parts );
+				/* translators: 1: how many parts a batch reads, such as 100. 2: a number of parts. */
+				$says     = sprintf( __( 'Every part is being read again in the background, %1$s at a time: %2$s so far. Parts keep what they held until they are reached.', 'creative-skateboard-builder' ), PlainNumber::of( IndexJobs::BATCH ), $parts );
 				$settings = '';
 				break;
 			default:

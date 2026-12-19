@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 use CreativeBranding\SkateboardBuilder\Words\CountWords;
 use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -148,7 +149,8 @@ final class TabForm {
 						__( 'Add a mapping', 'creative-skateboard-builder' ),
 						__( 'Edit the mapping', 'creative-skateboard-builder' ),
 						__( 'No attribute feeds a spec yet. Parts take their specs from their own fields and the makers\' charts. Add a mapping to read a spec, such as the deck\'s width, from an attribute.', 'creative-skateboard-builder' ),
-						__( 'The mapping holds 50 lines at most.', 'creative-skateboard-builder' )
+						/* translators: %s: the most lines the mapping holds, such as 50. */
+						sprintf( __( 'The mapping holds %s lines at most.', 'creative-skateboard-builder' ), PlainNumber::of( SettingsEditor::MAX_LINES ) )
 					)
 					->distinct( array( 'attribute', 'spec' ), __( 'This attribute already feeds this spec.', 'creative-skateboard-builder' ) )
 			)

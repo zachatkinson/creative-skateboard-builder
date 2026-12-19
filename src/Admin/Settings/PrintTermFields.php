@@ -240,7 +240,8 @@ final class PrintTermFields {
 		return match ( $code ) {
 			/* translators: 1: the most the bleed may be, such as 0.5. 2: an example bleed in inches, such as 0.125. */
 			PrintSettings::BLEED_KEY . PrintSettings::INVALID   => sprintf( __( 'Type the bleed in inches, from 0 to %1$s, with up to three decimals, such as %2$s.', 'creative-skateboard-builder' ), self::most(), self::example() ),
-			PrintSettings::REASONS_KEY . PrintSettings::INVALID => __( 'Type up to 10 reasons, one a line, each 200 characters or fewer.', 'creative-skateboard-builder' ),
+			/* translators: 1: the most reasons, such as 10. 2: the most characters in a reason, such as 200. */
+			PrintSettings::REASONS_KEY . PrintSettings::INVALID => sprintf( __( 'Type up to %1$s reasons, one a line, each %2$s characters or fewer.', 'creative-skateboard-builder' ), PlainNumber::of( PrintSettings::REASONS_MOST ), PlainNumber::of( PrintSettings::REASON_LONGEST ) ),
 			default                                             => null,
 		};
 	}
