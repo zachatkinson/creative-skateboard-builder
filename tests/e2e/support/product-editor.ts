@@ -4,10 +4,35 @@
  * Part specs panel's specs drive the tabs and cards (D-3516).
  */
 import { expect, type Page } from '@playwright/test';
+import { editedId } from './html';
 import { answered } from './test';
 
 /**
- * Open the editor on a product, found in the products list by a search, as its ID differs from site to site.
+ * A product's ID, read from the products list searched for it, as its ID differs from site to site: the list's page
+ * is asked for and read here, not drawn, and only the editor is opened in the browser (D-3765).
+ *
+ * @param page   The page, signed in: its cookies ask for the list.
+ * @param search What the list is searched for: the product's SKU, or its name where it has none, as a kit.
+ * @param name   The product's name, as its row's link says it.
+ */
+export async function productId(
+	page: Page,
+	search: string,
+	name: string
+): Promise< number > {
+	const list = await page.request.get(
+		`/wp-admin/edit.php?post_type=product&s=${ encodeURIComponent(
+			search
+		) }`
+	);
+	expect( list.status(), 'the products list' ).toBe( 200 );
+	const id = editedId( await list.text(), name );
+	expect( id, `${ name } in the products list` ).toBeGreaterThan( 0 );
+	return id;
+}
+
+/**
+ * Open the editor on a product by its address, its ID found in the products list (productId()).
  *
  * @param page   The page, signed in.
  * @param search What the list is searched for: the product's SKU, or its name where it has none, as a kit.
@@ -19,15 +44,12 @@ export async function editProduct(
 	name: string
 ): Promise< void > {
 	await page.goto(
-		`/wp-admin/edit.php?post_type=product&s=${ encodeURIComponent(
-			search
-		) }`
+		`/wp-admin/post.php?post=${ await productId(
+			page,
+			search,
+			name
+		) }&action=edit`
 	);
-	await page
-		.locator( '#the-list' )
-		.getByRole( 'link', { name, exact: true } )
-		.first()
-		.click();
 	// The product editor is the heaviest admin page; Firefox on CI's runner took longer than five seconds to show it
 	// once (run 43832149023), with the page whole by the failure's snapshot. A page load's wait, not the check's.
 	await expect( page.locator( '#woocommerce-product-data' ) ).toBeVisible( {

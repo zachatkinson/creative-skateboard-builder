@@ -3,6 +3,7 @@ import { tieToMissingChart } from './support/spec-table';
 import { core } from './support/admin-kit/core-words';
 import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
+import { editProduct } from './support/product-editor';
 
 /**
  * The admin kit's tables fit their box (the M15 walkthrough's #3, D-792): at 1,440 pixels and at a phone's 390, no
@@ -690,19 +691,10 @@ test.describe( "The admin kit's tables look as core's do", () => {
 	} ) => {
 		await page.setViewportSize( WIDTHS[ 1 ]! );
 		await login( page );
-		await page.goto(
-			'/wp-admin/edit.php?post_type=product&s=' +
-				encodeURIComponent( 'Builder test deck 8.0' )
-		);
-		await page
-			.locator( '#the-list' )
-			.getByRole( 'link', { name: 'Builder test deck 8.0', exact: true } )
-			.first()
-			.click();
-		await expect( page.locator( '#woocommerce-product-data' ) ).toBeVisible(
-			{
-				timeout: 15_000,
-			}
+		await editProduct(
+			page,
+			'Builder test deck 8.0',
+			'Builder test deck 8.0'
 		);
 		await expect( async () => {
 			await page.locator( 'a[href="#cbuild_part_specs"]' ).click();
