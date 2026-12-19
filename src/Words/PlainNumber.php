@@ -33,6 +33,17 @@ final class PlainNumber {
 	 * @param int       $decimals How many decimals.
 	 */
 	public static function of( int|float $number, int $decimals = 0 ): string {
-		return html_entity_decode( number_format_i18n( $number, $decimals ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return self::plain( number_format_i18n( $number, $decimals ) );
+	}
+
+	/**
+	 * Words WordPress formatted a number into, their entities as characters: a heading made with `number_format_i18n()`.
+	 *
+	 * @since 1.12.0
+	 *
+	 * @param string $words The words.
+	 */
+	public static function plain( string $words ): string {
+		return html_entity_decode( $words, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	}
 }
