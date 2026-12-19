@@ -224,6 +224,12 @@ test.describe( "The builder's styles", () => {
 								'.cbuild-progress__step--current .cbuild-progress__label > [aria-hidden="true"]'
 							)
 							?.getBoundingClientRect();
+						const current = nav.querySelector(
+							'.cbuild-progress__step--current'
+						);
+						const pill = current
+							?.querySelector( '.cbuild-progress__label' )
+							?.getBoundingClientRect();
 						return {
 							left: edge.left,
 							right: edge.right,
@@ -256,6 +262,20 @@ test.describe( "The builder's styles", () => {
 										right: name.right,
 									}
 								: null,
+							// The step shown, where its name sits under its pill and not at either end of the row.
+							under:
+								name &&
+								pill &&
+								name.top >= pill.bottom - 1 &&
+								current?.previousElementSibling &&
+								current.nextElementSibling
+									? {
+											name:
+												( name.left + name.right ) / 2,
+											pill:
+												( pill.left + pill.right ) / 2,
+										}
+									: null,
 						};
 					} );
 				// The gutter the row leaves room for: 16 px a side at most, none where the pills fill the rail.
@@ -282,6 +302,15 @@ test.describe( "The builder's styles", () => {
 						drawn.name!.right <= drawn.right + 0.5,
 					`${ at }: the name inside the rail`
 				).toBe( true );
+				// A name under its pill is centred on it, right to left as left to right: right to left, the centring
+				// moved it its whole width toward the row's end, and past the rail's edge where the name was wide
+				// (CI run 50538672884, rtl, D-3773).
+				if ( drawn.under ) {
+					expect(
+						Math.abs( drawn.under.name - drawn.under.pill ),
+						`${ at }: the name centred under its pill`
+					).toBeLessThanOrEqual( 1 );
+				}
 			}
 		} );
 	}
