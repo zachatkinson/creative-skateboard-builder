@@ -143,8 +143,8 @@ final class CountsInWordsTest extends TestCase {
 			yield $name . ', its lines' => array( $in, $words, 10, PrintSettings::REASONS_MOST );
 			yield $name . ', a line\'s length' => array( $in, $words, 200, PrintSettings::REASON_LONGEST );
 		}
-		yield 'the bleed\'s note' => array( $file, 'From 0 to 0.5, with up to three decimals.', 500, PrintSettings::BLEED_MOST );
-		yield 'the bleed refused' => array( $file, 'Type the bleed in inches, from 0 to 0.5, with up to three decimals', 500, PrintSettings::BLEED_MOST );
+		// The bleed's words write its most through the language's number format, from the constant, in thousandths.
+		yield 'the bleed\'s most, in its words' => array( $file, 'number_format_i18n( PrintSettings::BLEED_MOST / 1000, 1 )', 500, PrintSettings::BLEED_MOST );
 	}
 
 	/**

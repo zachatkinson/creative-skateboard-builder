@@ -175,8 +175,10 @@ final class PrintTermFields {
 			PrintSettings::BLEED_KEY   => array(
 				'label' => __( 'Print bleed', 'creative-skateboard-builder' ),
 				'type'  => 'text',
-				'note'  => __( 'How far the print file runs past the cut line on every side, in inches, such as 0.125 for 1/8 in. From 0 to 0.5, with up to three decimals.', 'creative-skateboard-builder' ),
-				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'How far the print file runs past the cut line on every side, such as 0.125 for 1/8 in.', 'creative-skateboard-builder' ),
+				/* translators: 1: an example bleed in inches, such as 0.125. 2: the most it may be, such as 0.5. */
+				'note'  => sprintf( __( 'How far the print file runs past the cut line on every side, in inches, such as %1$s for 1/8 in. From 0 to %2$s, with up to three decimals.', 'creative-skateboard-builder' ), self::example(), self::most() ),
+				/* translators: 1: an example bleed in inches, such as 0.125. A field's help, 140 characters at most. */
+				'help'  => sprintf( __( 'How far the print file runs past the cut line on every side, such as %s for 1/8 in.', 'creative-skateboard-builder' ), self::example() ),
 				// The longest bleed typed, under 1/2 in: a nought, a point and three decimals, thousandths as it is kept.
 				'max'   => strlen( '0.000' ),
 				'mode'  => 'decimal',
@@ -235,9 +237,25 @@ final class PrintTermFields {
 			}
 		}
 		return match ( $code ) {
-			PrintSettings::BLEED_KEY . PrintSettings::INVALID   => __( 'Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.', 'creative-skateboard-builder' ),
+			/* translators: 1: the most the bleed may be, such as 0.5. 2: an example bleed in inches, such as 0.125. */
+			PrintSettings::BLEED_KEY . PrintSettings::INVALID   => sprintf( __( 'Type the bleed in inches, from 0 to %1$s, with up to three decimals, such as %2$s.', 'creative-skateboard-builder' ), self::most(), self::example() ),
 			PrintSettings::REASONS_KEY . PrintSettings::INVALID => __( 'Type up to 10 reasons, one a line, each 200 characters or fewer.', 'creative-skateboard-builder' ),
 			default                                             => null,
 		};
+	}
+
+	/**
+	 * The bleed's example, an eighth of an inch, as the language writes it: French writes 0,125, which the field takes
+	 * (the 1.12.0 walkthrough, D-3732).
+	 */
+	private static function example(): string {
+		return number_format_i18n( 0.125, 3 );
+	}
+
+	/**
+	 * The most a bleed may be, half an inch, as the language writes it.
+	 */
+	private static function most(): string {
+		return number_format_i18n( PrintSettings::BLEED_MOST / 1000, 1 );
 	}
 }
