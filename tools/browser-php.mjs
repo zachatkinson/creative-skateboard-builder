@@ -27,6 +27,7 @@ import path from 'node:path';
 
 const NS = 'CreativeBranding\\SkateboardBuilder\\';
 const E2E = 'tests/e2e';
+const WIRING = /^src\/Wiring\//;
 const WIRES = /^src\/(Container|Plugin)\.php$|^src\/Wiring\//;
 const CART = /['"]woocommerce_[a-z_]*(cart|checkout|order)[a-z_]*['"]/;
 const FULL_NAME =
@@ -65,6 +66,7 @@ export function classOf( file ) {
 		NS +
 		file
 			.replace( /^src\//, '' )
+			.replace( /^tests\//, 'Tests/' )
 			.replace( /\.php$/, '' )
 			.split( '/' )
 			.join( '\\' )
@@ -167,6 +169,34 @@ function importsOf( code ) {
 }
 
 /**
+ * The full names of the classes a stretch of code names, by the namespace and imports of its file.
+ *
+ * @param {string}              code      The code, comments and strings out.
+ * @param {string}              namespace The file's namespace.
+ * @param {Map<string, string>} aliases   The file's imports.
+ * @return {Set<string>} The full class names.
+ */
+function resolveNames( code, namespace, aliases ) {
+	const found = new Set();
+	for ( const [ , lead, name ] of code.matchAll(
+		/(->|::|\$|\\)?([A-Za-z_]\w*(?:\\[A-Za-z_]\w*)*)/g
+	) ) {
+		if ( '->' === lead || '::' === lead || '$' === lead ) {
+			continue;
+		}
+		const [ first, ...rest ] = name.split( '\\' );
+		if ( '\\' === lead ) {
+			found.add( name );
+		} else if ( aliases.has( first ) ) {
+			found.add( [ aliases.get( first ), ...rest ].join( '\\' ) );
+		} else {
+			found.add( `${ namespace }\\${ name }` );
+		}
+	}
+	return found;
+}
+
+/**
  * The full names of the classes a file's code refers to, resolved by its namespace and use lines: a use import, new X,
  * X::, a type, instanceof, extends, implements; a name with no use line is in the file's own namespace. Comments are
  * out, and a name after -> or :: or $ is a member, not a class.
@@ -183,26 +213,118 @@ export function referencesOf( file, text ) {
 		: classOf( file ).split( '\\' ).slice( 0, -1 ).join( '\\' );
 	const aliases = importsOf( bare );
 	const found = new Set( aliases.values() );
-	for ( const [ , lead, name ] of bare.matchAll(
-		/(->|::|\$|\\)?([A-Za-z_]\w*(?:\\[A-Za-z_]\w*)*)/g
-	) ) {
-		if ( '->' === lead || '::' === lead || '$' === lead ) {
-			continue;
-		}
-		const [ first, ...rest ] = name.split( '\\' );
-		if ( '\\' === lead ) {
-			found.add( name );
-		} else if ( aliases.has( first ) ) {
-			found.add( [ aliases.get( first ), ...rest ].join( '\\' ) );
-		} else {
-			found.add( `${ namespace }\\${ name }` );
-		}
+	for ( const name of resolveNames( bare, namespace, aliases ) ) {
+		found.add( name );
 	}
 	// A class named in full in a string, as 'A\\B\\C' written out.
 	for ( const [ full ] of kept.matchAll( FULL_NAME ) ) {
 		found.add( full.replace( /\\\\/g, '\\' ) );
 	}
 	return found;
+}
+
+/**
+ * What a wiring file says one class takes: each entry starts with the class it builds or adds to (`X::class =>`, or
+ * `self::adds( X::class,`), and the other classes the entry names are what it passes in, `new X( $c->get( Y::class ) )`
+ * or `->withY( $c->get( Y::class ) )` (D-3740). The container is every entry's own and is left out.
+ *
+ * @param {string} file The wiring file, by its path from the repository's root.
+ * @param {string} text The file's text.
+ * @return {Array<[string, Set<string>]>} Each entry's class, with the classes it passes in.
+ */
+export function wiredWith( file, text ) {
+	const { bare } = stripComments( text );
+	const declared = /^\s*namespace\s+([\w\\]+)\s*[;{]/m.exec( bare );
+	const namespace = declared
+		? declared[ 1 ]
+		: classOf( file ).split( '\\' ).slice( 0, -1 ).join( '\\' );
+	const aliases = importsOf( bare );
+	const entries = bare.split(
+		/^(?=\s*(?:self::adds\(\s*)?\\?[\w\\]+::class\s*(?:=>|,))/m
+	);
+	const wired = [];
+	for ( const entry of entries.slice( 1 ) ) {
+		const names = [ ...resolveNames( entry, namespace, aliases ) ].filter(
+			( name ) =>
+				name.startsWith( NS ) &&
+				! /\\(?:self|static|parent)$/.test( name ) &&
+				name !== `${ NS }Container`
+		);
+		const [ builds, ...taken ] = names;
+		if ( builds && taken.length > 0 ) {
+			wired.push( [ builds, new Set( taken ) ] );
+		}
+	}
+	return wired;
+}
+
+/**
+ * The classes a template names in full, by the template: `\Ns\Admin\Described::by()` (D-3740).
+ *
+ * @param {string[]}                 files Every PHP file under src/.
+ * @param {(file: string) => string} read  Reads a file.
+ * @return {Map<string, Set<string>>} Each template's path from the plugin's root, with the files of the classes it names.
+ */
+function templateUses( files, read ) {
+	const byClass = new Map(
+		files.map( ( file ) => [ classOf( file ), file ] )
+	);
+	const uses = new Map();
+	for ( const template of phpFiles( 'templates' ) ) {
+		const named = new Set();
+		for ( const [ full ] of read( template ).matchAll( FULL_NAME ) ) {
+			const file = byClass.get( full.replace( /\\\\/g, '\\' ) );
+			if ( file ) {
+				named.add( file );
+			}
+		}
+		if ( named.size > 0 ) {
+			uses.set( template, named );
+		}
+	}
+	return uses;
+}
+
+/**
+ * The files that load a template: a class that names its path, or the name below templates/ WooCommerce is given, and
+ * the templates that require it, followed up (as tools/focused.sh's map_template() reads them).
+ *
+ * @param {string}                   template The template's path from the plugin's root.
+ * @param {string[]}                 files    Every PHP file under src/.
+ * @param {(file: string) => string} read     Reads a file.
+ * @return {string[]} The classes' files.
+ */
+function loadersOf( template, files, read ) {
+	const seen = new Set( [ template ] );
+	const queue = [ template ];
+	const loaders = new Set();
+	while ( queue.length > 0 ) {
+		const current = queue.shift();
+		const wanted = current.replace( /^templates\//, '' );
+		for ( const file of files ) {
+			const text = read( file );
+			if (
+				text.includes( current ) ||
+				text.includes( `'${ wanted }'` )
+			) {
+				loaders.add( file );
+			}
+		}
+		const name = path.posix.basename( current );
+		const folder = path.posix.basename( path.posix.dirname( current ) );
+		for ( const other of phpFiles( 'templates' ) ) {
+			if (
+				! seen.has( other ) &&
+				new RegExp(
+					`__DIR__ \\. '/(?:\\.\\./)*(?:${ escaped( folder ) }/)?${ escaped( name ) }'`
+				).test( read( other ) )
+			) {
+				seen.add( other );
+				queue.push( other );
+			}
+		}
+	}
+	return [ ...loaders ];
 }
 
 /**
@@ -261,6 +383,29 @@ export function usersOf( files, read ) {
 			const used = byClass.get( name );
 			if ( used && used !== file && ! contracts.has( used ) ) {
 				users.get( used ).add( file );
+			}
+		}
+	}
+	// A class a template names is used by the classes that load the template (D-3740).
+	for ( const [ template, named ] of templateUses( files, read ) ) {
+		const loaders = loadersOf( template, files, read );
+		for ( const used of named ) {
+			for ( const loader of loaders ) {
+				if ( loader !== used ) {
+					users.get( used ).add( loader );
+				}
+			}
+		}
+	}
+	// A class a wiring file passes into another's constructor or `with…` call is used by it (D-3740).
+	for ( const file of files.filter( ( name ) => WIRING.test( name ) ) ) {
+		for ( const [ builds, taken ] of wiredWith( file, read( file ) ) ) {
+			const consumer = byClass.get( builds );
+			for ( const name of taken ) {
+				const service = byClass.get( name );
+				if ( consumer && service && service !== consumer ) {
+					users.get( service ).add( consumer );
+				}
 			}
 		}
 	}

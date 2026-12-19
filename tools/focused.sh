@@ -18,7 +18,9 @@
 #   src/<A>/<B>.php        the integration tests that name the class in full (a use statement or \A\B::class), and
 #                          the tests that name a class using it (one step out: a class in src/ or tests/Support/ that
 #                          names it, or names it beside it in its namespace). An adapter counts its port's users too.
-#                          With none, the whole suite. And the browser specs that drive it through what it serves,
+#                          With none, the users' users, followed out through what src/Wiring/ passes in and the
+#                          classes of a template, until a test is reached (tools/php-tests.mjs, D-3740); with
+#                          still none, the whole suite. And the browser specs that drive it through what it serves,
 #                          followed up through the classes that use it (tools/browser-php.mjs, U1): the builder's for
 #                          a class that renders its templates or a REST route, the spec named after a template it
 #                          names, after it or its folder, and the cart's for WooCommerce's cart hooks.
@@ -211,9 +213,31 @@ map_class() {
 			pick_builder_specs "$ref, which uses ${short}, renders the builder's templates"
 		fi
 	done
+	# None names it or a class using it: the users' users, followed out one class's worth at a time, with what a
+	# wiring file passes in and a template's classes counted (tools/php-tests.mjs, D-3740). Asked once for all of them.
 	if [ "$found" -eq 0 ]; then
-		pick int-all '' "no integration test names ${short} or a class using it (${file})"
+		echo "$file" >> "$work/unreached"
 	fi
+}
+
+# The classes no test named or a class using it: the nearest test the code reaches, or the whole suite.
+map_unreached() {
+	local file test reason
+	[ -s "$work/unreached" ] || return 0
+	sort -u "$work/unreached" > "$work/unreached.list"
+	# shellcheck disable=SC2046 # one word a path, none with spaces
+	node tools/php-tests.mjs $(cat "$work/unreached.list") > "$work/reached"
+	while IFS="$(printf '\t')" read -r file test reason; do
+		pick int "$test" "${reason} (${file})"
+	done < "$work/reached"
+	cut -f1 "$work/reached" > "$work/reached.files"
+	while IFS= read -r file; do
+		# A class the change deletes has no users left to test: each one that named it changed with it.
+		[ -f "$file" ] || continue
+		if ! grep -qxF "$file" "$work/reached.files"; then
+			pick int-all '' "no integration test names $(basename "$file" .php) or a class using it, however far out (${file})"
+		fi
+	done < "$work/unreached.list"
 }
 
 # A template: the classes that name it, or the templates that require it, followed up to a class (D-3733). A class
@@ -486,6 +510,8 @@ while IFS= read -r file; do
 		*) pick full "$file" "can't be mapped with confidence" ;;
 	esac
 done < "$work/changed"
+
+map_unreached
 
 # The browser specs that drive a changed class through what it serves, read from the code (U1, D-1531): the classes
 # that use it, followed up through src/, and each that renders the builder, is a REST route, names a template, hooks
