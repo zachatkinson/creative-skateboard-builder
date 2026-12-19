@@ -33,6 +33,9 @@
 # StrykerJS; the steps that need the build and the sites run after all of them, in order. A red step does not stop the
 # others, so one run shows every red line (D-1834). Each step's output is in tmp/handback/, and a red step's last lines are printed above the block. Last,
 # an untracked file under tests/ fails it, named: a test removes what it writes (W0-4, D-1835).
+# The i18n check and focused.sh need the lane's two sites. While either is down they fail, each saying "the lane's sites
+# are down: start them (npm run env:start in this lane)", and run nothing; the run says so before its first step too,
+# and a fallback /verify that skipped its site steps for want of them fails the same way (D-3776).
 # Run in a lane's ports, it takes the lane's lock as /verify does, and refuses while another command holds it.
 # CBUILD_COMPOSER, CBUILD_NPM, CBUILD_FOCUSED, CBUILD_VERIFY and CBUILD_WORKFLOW_LINT stand in for Composer, npm,
 # focused.sh, verify.sh and workflow-lint.sh in tools/landing-selftest.sh, which also holds the steps to CI's scope,
@@ -60,8 +63,8 @@ steps() {
 		jsmutants	npm run mutate:js	ts
 		build	npm run build	always
 		build	npm run budget	assets
-		after	composer i18n:check	always
-		after	bash tools/focused.sh	always
+		after	composer i18n:check	site
+		after	bash tools/focused.sh	site
 	EOF
 }
 # The commands CI's scope, static, js and mutation jobs run that the handback leaves out, and why.
@@ -126,7 +129,7 @@ mkdir -p "$logs"
 skip_reason() {
 	local pattern why
 	case "$1" in
-		always) return 1 ;;
+		always | site) return 1 ;;
 		domain) pattern='^(src/Domain/|tests/Unit/Domain/|phpunit-domain\.xml\.dist$|tools/coverage)' why='nothing in src/Domain or its tests changed' ;;
 		src) pattern='^src/' why='nothing in src/ changed' ;;
 		locks) pattern='^(composer\.lock|package-lock\.json|tools/integration/composer\.lock)$' why='no lock file changed' ;;
@@ -156,12 +159,19 @@ focused_step() {
 		return 1
 	fi
 	if grep -q '^Not run: ' "$out"; then
-		rm -f "$out"
 		echo "== focused.sh can't map a change: the full /verify, as it asks"
 		# Its browser step against the merge base: the lane's change is committed, and against HEAD it saw none and
 		# ran no browser test (D-3753).
-		CBUILD_DIFF_BASE="$from" "${verify[@]}"
-		return
+		if ! CBUILD_DIFF_BASE="$from" "${verify[@]}" 2>&1 | tee "$out"; then
+			rm -f "$out"
+			return 1
+		fi
+		# With both sites down /verify passes, its site steps skipped: owed here, never passed (D-3776).
+		if grep -q '^VERIFIED, but wp-env is down' "$out"; then
+			rm -f "$out"
+			echo "$sites_said"
+			return 1
+		fi
 	fi
 	rm -f "$out"
 }
@@ -197,6 +207,11 @@ run_step() { # <number> <command> <when>
 		printf 'skipped\t%s\t%s\n' "$2" "$why" > "$result"
 		return 0
 	fi
+	# A step that needs the lane's sites, with them down: owed, so red, and nothing run (D-3776).
+	if [ "$3" = site ] && [ -n "$down" ]; then
+		printf 'FAILED\t%s\t%s\n' "$2" "$sites_said" > "$result"
+		return 0
+	fi
 	echo "== $2"
 	start="$(date +%s)"
 	code=0
@@ -218,6 +233,14 @@ group() { # <group>: its steps, in order
 	done <<< "$(steps)"
 }
 
+# The lane's sites, which the i18n check and focused.sh need (D-3776): said before the first step, and read again before
+# those steps, so sites started while the static steps run are used.
+sites_said="the lane's sites are down: start them (npm run env:start in this lane)"
+down="$(sites_down)"
+if [ -n "$down" ]; then
+	echo "The lane's sites are down (${down}): the i18n check and focused.sh will fail unless they are started (npm run env:start in this lane) before the static steps end."
+fi
+
 started="$(date +%s)"
 # Each group but the last in its own background job, as /verify's static steps run (D-1536), and the last group when
 # they are done. A group's steps record their own results, so a red one does not stop the others (D-1834).
@@ -229,6 +252,7 @@ done
 for pid in "${pids[@]}"; do
 	wait "$pid" || true
 done
+down="$(sites_down)"
 group after
 
 # Nothing a step made is left under tests/ (W0-4, D-1835): a test that writes a file removes it, so a run's leftover

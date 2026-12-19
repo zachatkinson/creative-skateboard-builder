@@ -1389,6 +1389,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3763 · SCRIPT_DEBUG is off in every browser shard but the newest pair's chromium-desktop · 2026-12-19](#d-3763--script_debug-is-off-in-every-browser-shard-but-the-newest-pairs-chromium-desktop--2026-12-19)
 - [D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19](#d-3764--each-browser-shard-keeps-its-tests-times-30-days-apart-from-its-folders-3--2026-12-19)
 - [D-3765 · Browser tests open the product editor by its address, reach the state route's limit by Playwright's clock, set the proof's cart up by the shop's forms and watch a still 3D view for 1 s · 2026-12-19](#d-3765--browser-tests-open-the-product-editor-by-its-address-reach-the-state-routes-limit-by-playwrights-clock-set-the-proofs-cart-up-by-the-shops-forms-and-watch-a-still-3d-view-for-1-s--2026-12-19)
+- [D-3776 · A handback whose lane's sites are down fails its site steps, saying so, and never passes a /verify that skipped them · 2026-12-19](#d-3776--a-handback-whose-lanes-sites-are-down-fails-its-site-steps-saying-so-and-never-passes-a-verify-that-skipped-them--2026-12-19)
 
 ### Releases and the repository
 
@@ -30949,5 +30950,15 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 - **Left as it was: the motion recorder's 1.5 s floor** (`support/builder-motion.ts` `watch()`). The watch starts before the test's presses, which can come later than 1.5 s on, and a Next that takes the answer asked ahead can be still for up to `HOLD` (1 s) before its crossing. No page signal says the test's last press has been made, and a shorter floor would bring back the late crossing of CI run 45356034288. So the floor stays.
 
 **Tests.** The changed tests themselves, three runs each on chromium-desktop and one on webkit-desktop, on lane 3 before and after (medians, seconds). The editor's 43 tests: 357 to 336 on Chromium, 379 to 358 on WebKit; CI's list page costs more than a lane's, so the saving there is larger. The limit's tests: 11.4 to 2.0 and 11.7 to 1.9 (`builder-store-answers.spec.ts`), 10.7 to 0.8 (two) and 10.9 to 1.2 (three) (`builder-theme-full-width.spec.ts`), 10.9 to 1.0 in fr-ca (`french.spec.ts`); WebKit the same within 2 s. The proof's three: 7.2, 20.6 and 9.7 to 6.8, 20.3 and 8.7, as the server's work on the 1300 by 5000 upload stays. The camera's: 6.9 to 5.0, and 6.0 to 4.3 on WebKit.
+
+**Status:** Accepted.
+
+### D-3776 · A handback whose lane's sites are down fails its site steps, saying so, and never passes a /verify that skipped them · 2026-12-19
+
+**Context.** M22's plan, item 4: a lane may not hand back while a check that needs a site is owed. On 19 Dec two of a landing's checks went red only because the lane's sites had been stopped, and the handback said nothing plainer than each step's own failure. Worse, where focused.sh can't map a change the handback runs the full /verify, and /verify with both sites down prints "VERIFIED, but wp-env is down" and exits 0, its integration suite, i18n check, Plugin Check and browsers skipped (B1, D-1522): the handback passed it.
+
+**Decision.** `tools/handback.sh` marks the two steps that need the lane's sites, `composer i18n:check` and `bash tools/focused.sh`, as `site` steps. Before them it asks `sites_down` (moved from `tools/verify.sh` to `tools/ports.sh`, so both read one function). With either site down each fails, its note "the lane's sites are down: start them (npm run env:start in this lane)", and runs nothing; the steps that need no site still run, so one run shows every red line. The run says so before its first step as well, naming the ports, and reads the sites again before the site steps, so sites started while the static steps run are used. A fallback /verify whose output says it skipped its site steps for want of them fails the focused step with the same note: never a pass.
+
+**Tests.** `tools/landing-selftest.sh`, with a stand-in curl: with the sites down the handback is red, both site steps fail with the note and neither ran, the static steps ran, and the first line names the ports; a fallback /verify that printed the skipped line fails it. Red on the old script: "FAILED: and the i18n check and focused.sh each fail, saying the sites are down and how to start them". The deliberate break (the guard made `false`) failed the same two cases, and the /verify line's check made `false` failed "a fallback /verify that skipped its site steps fails the handback".
 
 **Status:** Accepted.

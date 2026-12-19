@@ -296,11 +296,15 @@ hb_stub focused 'echo "focused $*" >> "$CBUILD_STUB_LOG"
 hb_stub verify 'echo "verify $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE}" | sed "s/  */ /g; s/ *$//" >> "$CBUILD_STUB_LOG"
 [ verify != "${CBUILD_STUB_FAIL:-}" ]'
 hb_stub workflow-lint 'echo "workflow-lint" >> "$CBUILD_STUB_LOG"'
+# The lane's sites, as curl finds them: up, unless CBUILD_STUB_SITES_DOWN is set (D-3776).
+mkdir -p "$work/hb-bin"
+printf '#!/usr/bin/env bash\n[ -z "${CBUILD_STUB_SITES_DOWN:-}" ]\n' > "$work/hb-bin/curl"
+chmod +x "$work/hb-bin/curl"
 export CBUILD_STUB_LOG="$hb_log"
 handback() {
-	( cd "$hb" && CBUILD_PORT=9990 CBUILD_TESTS_PORT=9991 CBUILD_COMPOSER="bash $work/composer-stub.sh" \
+	( cd "$hb" && PATH="$work/hb-bin:$PATH" CBUILD_PORT=9990 CBUILD_TESTS_PORT=9991 CBUILD_COMPOSER="bash $work/composer-stub.sh" \
 		CBUILD_NPM="bash $work/npm-stub.sh" CBUILD_FOCUSED="bash $work/focused-stub.sh" \
-		CBUILD_VERIFY="bash $work/verify-stub.sh" CBUILD_WORKFLOW_LINT="bash $work/workflow-lint-stub.sh" bash tools/handback.sh "$@" )
+		CBUILD_VERIFY="${hb_verify:-bash $work/verify-stub.sh}" CBUILD_WORKFLOW_LINT="bash $work/workflow-lint-stub.sh" bash tools/handback.sh "$@" )
 }
 git init -q -b main "$hb"
 (
@@ -427,6 +431,22 @@ handback main > /dev/null 2>&1 || true
 check "every Composer step of the handback runs with Composer's process limit lifted (D-3695)" "[ -s '$hb_log.timeouts' ] && ! grep -qvx 0 '$hb_log.timeouts'"
 : > "$hb_log"
 check "with no base, it stops with its usage" "! handback > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
+# D-3776: a step that needs the lane's sites is owed while they are down. The i18n check and focused.sh fail, saying so
+# plainly, and run nothing; the steps that need no site still run, so one run shows every red line. Twice on 19 Dec a
+# landing's two site checks went red only because the lane's sites had been stopped, and /verify's fallback, which skips
+# its site steps with both sites down, would have passed.
+: > "$hb_log"
+CBUILD_STUB_SITES_DOWN=1 handback main > "$work/hb-down.out" 2>&1 && hb_code=0 || hb_code=$?
+check "with the lane's sites down, the handback is red (D-3776)" "[ '$hb_code' = 1 ] && grep -q '^Handback: red, ' '$work/hb-down.out'"
+check "and the i18n check and focused.sh each fail, saying the sites are down and how to start them" "grep -qE \"^  FAILED +composer i18n:check +the lane's sites are down: start them \\(npm run env:start in this lane\\)\$\" '$work/hb-down.out' && grep -qE \"^  FAILED +bash tools/focused.sh +the lane's sites are down: start them \\(npm run env:start in this lane\\)\$\" '$work/hb-down.out'"
+check "with neither run, and the steps that need no site still run" "! grep -qE '^composer i18n:|^focused [^-]' '$hb_log' && grep -qx 'composer check' '$hb_log' && grep -qx 'npm run build' '$hb_log'"
+check "and it says so before its first step, naming the ports" "grep -q \"^The lane's sites are down (the browser site on :9990 and the integration site on :9991)\" '$work/hb-down.out'"
+# /verify, the fallback for a change focused.sh can't map, passes with both sites down, its site steps skipped: the
+# handback reads that line as the sites being down, never as a pass (D-3776).
+hb_stub verify-down 'echo "VERIFIED, but wp-env is down on :9990 and :9991: the integration suite, i18n, Plugin Check and the browsers were skipped"'
+: > "$hb_log"
+CBUILD_STUB_UNMAPPED=1 hb_verify="bash $work/verify-down-stub.sh" handback main > "$work/hb-verify-down.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a fallback /verify that skipped its site steps fails the handback, saying the sites are down (D-3776)" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +bash tools/focused.sh ' '$work/hb-verify-down.out' && grep -q \"the lane's sites are down: start them (npm run env:start in this lane)\" '$work/hb-verify-down.out'"
 
 # The handback runs what CI's scope, static, js and mutation jobs run, so the two can't drift: each command those jobs
 # run (a Composer or npm script, a tools/ script, php -l, the secrets scan) is one the handback runs, or reaches through

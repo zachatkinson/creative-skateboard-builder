@@ -240,16 +240,6 @@ if [ "$(cat "$mark" 2> /dev/null)" != "$locks" ]; then
 	echo "$locks" > "$mark"
 fi
 
-# Which of the lane's two sites is down, in words, or nothing when both answer (B1, D-1522).
-sites_down() {
-	local said=''
-	curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || said="the browser site on :${CBUILD_PORT}"
-	if ! curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null; then
-		said="${said:+${said} and }the integration site on :${CBUILD_TESTS_PORT}"
-	fi
-	printf '%s' "$said"
-}
-
 if [ -n "$half" ]; then
 	step npm run build
 	# The half's sites are cleaned and started again before its browsers, as the fresh-lane check does this run's
