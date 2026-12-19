@@ -139,6 +139,11 @@ function cbuild_typography( string $locale, string $text ): array {
 	if ( 1 === preg_match( '/(?<!\\x{00A0})[?;!](?=\\s|$)/u', $text ) ) {
 		$problems[] = 'has no no-break space before ?, ; or ! (fr_CA wants U+00A0)';
 	}
+	// A number or a placeholder, a plain space and a unit: a line can break between them (the 1.12.0 audit's UX-5,
+	// D-3752). Not a placeholder after it (%1$s %2$s) nor a word that starts with a unit's letters (2 pour).
+	if ( 1 === preg_match( '/(?:%(?:\\d+\\$)?[sd]|\\d) (?:Mo|Ko|Go|PPP|px|mm|cm|po|%)(?![\\p{L}\\p{N}$])/u', $text ) ) {
+		$problems[] = 'has a plain space between a number and its unit (fr_CA wants a no-break space, U+00A0)';
+	}
 	if ( str_contains( $text, "'" ) ) {
 		$problems[] = 'has a straight apostrophe (fr_CA wants ’, U+2019)';
 	}
@@ -149,6 +154,8 @@ function cbuild_typography( string $locale, string $text ): array {
 		'/\\bGlissez\\b/u'            => 'says « Glissez » (the glossary says « Faites glisser », D-2025)',
 		// The shopper's own graphic is « image » throughout; a deck's printed design stays « graphisme » (D-2263).
 		'/\\bgraphiques?\\b/iu'      => 'says « graphique » for the shopper\'s graphic (the glossary says « image », D-2263)',
+		// The shoppers are « les clients » throughout, as 108 strings say them (the 1.12.0 audit's UX-4, D-3752).
+		'/\\bclientèle\\b/iu'        => 'says « clientèle » (the glossary says « clients », D-3752)',
 	);
 	foreach ( $glossary as $refused => $problem ) {
 		if ( 1 === preg_match( $refused, $text ) ) {

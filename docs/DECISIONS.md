@@ -836,6 +836,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3646 · The word-joins test sees a template literal's space, and a space that joins no words says so · 2026-12-15](#d-3646--the-word-joins-test-sees-a-template-literals-space-and-a-space-that-joins-no-words-says-so--2026-12-15)
 - [D-3666 · A word-joins exemption reaches its own comment's next line exactly, and the test proves it · 2026-12-15](#d-3666--a-word-joins-exemption-reaches-its-own-comments-next-line-exactly-and-the-test-proves-it--2026-12-15)
 - [D-3742 · Numbers in plain-text sinks come from one helper, and the 1.12.0 release audit's other i18n and upgrade findings · 2026-12-19](#d-3742--numbers-in-plain-text-sinks-come-from-one-helper-and-the-1120-release-audits-other-i18n-and-upgrade-findings--2026-12-19)
+- [D-3752 · The 1.12.0 audit's copy minors: the visitor-requests help names the IP address, the French says « clients » and holds a number to its unit, and the scene watch reads nothing while the 3D view is closed · 2026-12-19](#d-3752--the-1120-audits-copy-minors-the-visitor-requests-help-names-the-ip-address-the-french-says--clients--and-holds-a-number-to-its-unit-and-the-scene-watch-reads-nothing-while-the-3d-view-is-closed--2026-12-19)
 
 ### Performance
 
@@ -30756,5 +30757,23 @@ The summary logs of both configurations are the same before and after, byte for 
 - **Nothing else moves.** The shard plan, the required check names and e2e-merge are as D-1479 and D-3350 have them. The artifact is the existing per-shard upload, not one per attempt: the attempt's name would only be found by the one that wanted it.
 
 **Tests.** `tools/e2e-shards-selftest.sh` (with a stub `npm`): attempt 1 runs whole and ignores an earlier list; attempt 2 with failures listed passes `--last-failed` and the merged report passes verify with every test; attempt 2 with no earlier upload, an empty list, an unreadable list or no report runs whole; a rerun that fails again fails the job and the shard's verify. `tools/canary-issue-selftest.sh`: the plan has as many shards as the file gives the two projects, each under 25 minutes, the shards job's matrix is the plan's, its timeout, set-up, runner check, upload and rerun download, the report job's needs, verify and single comment. `tools/ci-pick-selftest.sh`: ci.yml's shard job runs the script and downloads on a rerun only, before its tests. Each was red before and fails when the code is broken (the merge a no-op, the empty-list guard dropped, the report job's needs cut, a timeout of 90).
+
+**Status:** Accepted.
+
+### D-3752 · The 1.12.0 audit's copy minors: the visitor-requests help names the IP address, the French says « clients » and holds a number to its unit, and the scene watch reads nothing while the 3D view is closed · 2026-12-19
+
+**Context.** The 1.12.0 diff audit (`work/m22/audit/diff-a11y-seo-ux-perf.md`) left five minors. UX-2: the admin kit shows a card's help in place of its description, and the visitor-requests card's help began "The address is never stored" with no address named. UX-3: the reindex notice's French, "montre où elle en est", had no noun for « elle ». UX-4: one field's note said « Les clients » and its help « La clientèle ». UX-5: French strings put a plain space between a number and its unit, so a line could break between them. PERF-2: the store's scene watch serialised the whole scene on every view (#361's fix, D-3700), even while the 3D view was closed and the board's renderer draws nothing.
+
+**Decision.**
+
+- **The help names the address.** "Counts each visitor's requests by IP address. The address is never stored: a scrambled form of it is kept for the minute it is counted in." `RateLimit` and `MinuteCount` keep a hash of the address, the minute and the site's secret, never the address, so "scrambled form" stays the plain word for it.
+- **The French names what Site Health follows:** « Outils > Santé du site montre où en est la relecture. » The English "how far it is" is left: "it" reads as the reading the sentence starts.
+- **« Les clients » throughout.** The French file says « client » or « clients » in 108 strings and « clientèle » in 3; the 3 now say « clients » or « le client ». `cbuild_typography()` refuses « clientèle » as a glossary word, as it refuses « magasin » (D-1790).
+- **A no-break space between a number and its unit.** `cbuild_typography()` refuses a digit or a placeholder (`%s`, `%1$s`, `%d`) followed by a plain space and Mo, Ko, Go, PPP, px, mm, cm, po or %, not followed by a letter, a digit or `$` (so "%1$s %2$s" and "2 pour" pass). The 26 such translations, in 24 entries, take U+00A0. Days and other words after a number are not units and are left.
+- **The scene is read only once the 3D view is open.** The watch reads `state.three.open` first and serialises the scene only when it is true. The watch so runs again as the view opens and follows the scene from then, which is what #361 needed; while the view is closed it reads none of the scene.
+
+**Consequences.** The watch runs once more as the 3D view opens and once as it closes; each run hands the renderer the scene it already has (the board's renderer draws nothing, the 3D view's swaps only what changed). A unit written into a French string later takes the no-break space or `FrenchTypographyTest` and `composer i18n:check` fail.
+
+**Tests.** `KitWordsTest` holds the help's start; `FrenchWordingTest::test_the_reindex_notice_names_what_site_health_shows` the notice's French; `FrenchTypographyTest` the unit rule's cases, the glossary's « clientèle » entry and the shipped file; `tests/js/three-actions.test.ts` that a closed view reads none of the scene and an open one reads it whole.
 
 **Status:** Accepted.
