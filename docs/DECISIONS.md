@@ -151,6 +151,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3627 · WordPress's underscored cache primers are called from Support\Primed alone, with a public fallback · 2026-12-15](#d-3627--wordpresss-underscored-cache-primers-are-called-from-supportprimed-alone-with-a-public-fallback--2026-12-15)
 - [D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15](#d-3660--site-health-asks-whether-graphics-are-used-in-one-method-for-the-three-tests-it-adds--2026-12-15)
 - [D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15](#d-3665--the-build-tabs-cards-is-one-job-drawing-a-documents-field-on-a-card-redocumented-rather-than-split--2026-12-15)
+- [D-3730 · The 1.12.0 release audit's DRY and SOLID findings: each rule, value or message written twice has one home, and what stays has its reason · 2026-12-18](#d-3730--the-1120-release-audits-dry-and-solid-findings-each-rule-value-or-message-written-twice-has-one-home-and-what-stays-has-its-reason--2026-12-18)
 
 ### Fit rules and pricing in the domain
 
@@ -30480,5 +30481,34 @@ What the tests do not cover: the graphic case was reproduced by a probe, not kep
 - **The page with no script is unchanged**: every card's description, every field's note tied to its control.
 
 **Tests.** `KitWordsTest` (unit): every card of the kit's form has a description within 140 characters, the three short ones the page's own words, Kit features with #347's sentence, the requests card with the address sentence; the reasons' help says a typed reason takes the place of all three, and `graphic_refusals_own` is read-only, quoted as the note quotes them, and last in the printing card. Red before: "specs has a description" (`KitWordsTest.php:43`) and the reasons' help without the sentence (`:59`). `SettingsPageTest::test_the_page_with_no_script_keeps_each_cards_description_and_the_reasons_note_beside_the_kits_helps` (integration): each card's description on the page, the reasons' note tied to its textarea with the three quoted, and the kit's card descriptions as `CardHelp::of()` gives them. `settings.spec.ts` (browser): the Builds card's description shown, Kit features' and the requests' once opened, the reasons' help as the textarea's accessible description, the quoted three shown, and axe on the open cards. `HelpLengthTest` holds every new help to 140 characters in English and in French, and names `TabForm.php` among the files that pass a help from elsewhere; it caught the French of Where specs come from at 146, now 136. It does not cover how the card's sentence reads in a screen reader's card navigation beyond the text being in the card's body.
+
+**Status:** Accepted.
+
+### D-3730 · The 1.12.0 release audit's DRY and SOLID findings: each rule, value or message written twice has one home, and what stays has its reason · 2026-12-18
+
+**Context.** The 1.12.0 release audit's DRY and SOLID dimension (`work/m22/audit/dry-solid.md`, 7 of 10 as found) found four should-fixes and fourteen minors, none a blocker. Each was checked on the tree before it was fixed. Every new member below is on a new class, as the previous release's classes gain no constant or static method (D-1351), and each class that was reached by the previous release's code keeps its member as `@api`.
+
+**Decision.**
+
+- **Finding 1, should-fix.** `GraphicReadRate::wait()` and `PlacementRate::wait()` differed in a prefix. `Service\CeilingCount` holds the call and takes the prefix; both classes build one and pass on. `PlacementCeiling::of(` is written in it alone.
+- **Finding 2, should-fix.** "The cart line of the build with this ID" had four homes (`HeldBuild::in()`, `Delivery::replaced()`, `EditedBuild::refused()` and `HeldSentences::builds()`). `Service\BuildLine::key()` is the one; the first three ask it, and `HeldSentences::builds()` and the ID map `EditedBuild::left()` took are gone (1.12.0 code, never released), `left()` taking the cart. `HeldSentences::print()`'s fingerprint is the one other reader of a line's build ID, and a test names it.
+- **Finding 3, should-fix.** Gate 46's ceiling. Not touched here: another lane owns it.
+- **Finding 4, should-fix.** `empty()` moved to `StoredGraphics` (three copies gone), the placement request to `PlacesGraphics::putPlacement()` (`SendsPlacements` and `GraphicDisplayTest` call it), `PartSpecsPanels::simple()` takes a SKU and a name (`ImportScreenTest::part()` is one line), and `WheelPackCardTest` uses `PartSpecsPanels` and keeps its own `hooks()`.
+- **Finding 5.** `GraphicRecordsRead` asks `GraphicToken::is()`; `GraphicKeys::TOKEN` is read by the must-use file's writer alone.
+- **Finding 6.** `Support\PartSpecsMeta::stored()` is the one read of a product's own specs; the five callers ask it. The finding named `PartSettings`, 1.8.0's class, which gains no member.
+- **Finding 7, not fixed.** `Admin\Form\RowsField::items()` against `Support\Cast::items()`: the admin kit's layer may use WordPress and nothing of the builder's (deptrac, `AdminKit`), and `composer arch` refuses the call. The private copy stays, one line.
+- **Finding 8.** `Domain\Graphic\SettingRanges` holds the ranged read and the `_invalid` suffix; `GraphicSettings::INVALID` and `PrintSettings::INVALID` name it and keep their values. `UploadLimits` is 1.9.0's.
+- **Finding 9.** `Domain\Kit\OrderSnapshot::assembled()` is the one read of whether a snapshot says the build was assembled; `OrderReading`, `BuildAgain`, `OrderLineWords` and `GraphicRefusedEmail` ask it. It is in the domain, not Support as the finding put it, since Service reaches Domain and not Support. The kit and label reads stay: they differ in how they cast.
+- **Finding 10.** `PictureRaster::QUALITY` is `WpLayerRenditions::QUALITY`; both stay public.
+- **Finding 11.** `Front\MyBuildsName::text()` is "My builds"; the menu, the title and the address field ask it.
+- **Finding 12.** `progress.ts` names the two IDs once.
+- **Finding 13, not fixed.** `Field`'s thirteen list forwards stay: 1.11.0's `RowsField` still reaches them (`tests/Fixtures/previous-release/reaches.json`), so D-1610 and D-1900 hold them as `@api` until the release after the one whose screens stop calling them. They go with 1.13.0's removals (D-3686), and `Field` is then well under the ceiling.
+- **Finding 14.** `Front\BuildLinkReader` holds the eleven parsing helpers; `BuildLink::read()` passes on, and `BuildLink` is 436 lines, writers and withers. Its docblock says what it is.
+- **Finding 15.** `Service\StateBearings::included()` holds the rule the state answer and the review ask; `Builder::bearingsIncluded()` stays as `@api` for 1.11.0's callers.
+- **Finding 16.** `Admin\Settings\CardHelp` is folded into `TabForm::card()`, its one caller; the integration test names the expected help for a card with and without one.
+- **Finding 17.** `assets/src/admin/form/icon.ts` draws the 24 pixel outline frame; the pencil and the arrows are paths in it.
+- **Finding 18.** `HeldRefusalsTest` and `BuildLinesTest` use `Shop::COMPLETE`.
+
+**Tests.** `CeilingCountTest`, `BuildLineTest`, `OneTestHelperTest` (findings 1, 2, 4, 18), `OneHomeTest` (5, 6, 10, 11, 15), `SettingRangesTest` (8), `OrderSnapshotTest` (9), `BuildLinkReaderTest` (14) and `admin-form-icon.test.ts` (17), each with a source check that the second copy would fail. The existing tests of each moved behaviour, unit and integration, pass unchanged.
 
 **Status:** Accepted.
