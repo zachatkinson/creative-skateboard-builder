@@ -86,6 +86,7 @@ check "a runner just under the limit passes, just over fails" "runner \"\$(times
 check "the threshold and the reference are MachineSpeed's, written nowhere else" "! grep -vE '^\\s*(\\*|/\\*|//)' tools/runner-check.php | grep -E '[^0-9.]2\\.5[^0-9]|5\\.2[^0-9]' > /dev/null"
 check "every browser shard runs the check after its set-up and before its site starts" "step_of browsers | awk '/uses: shivammathur\\/setup-php/ { s = NR } /uses: ramsey\\/composer-install/ { c = NR } /runner-check\\.php/ { r = NR } /npm run env:start/ { e = NR } END { exit ! ( s && c && r > c && e > r ) }'"
 check "and no other job runs it" "[ \"\$(grep -c 'runner-check.php' '$workflow')\" = 1 ]"
+check "the static job forces the domain's path coverage on main, on tags and on a full manual run, and no pull request's push (D-3741)" "step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F \"inputs.job == 'all' && inputs.form != 'draft'\" | grep -F \"github.ref == 'refs/heads/main'\" | grep -F \"startsWith(github.ref, 'refs/tags/')\" > /dev/null && ! step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F pull_request > /dev/null"
 
 if [ "$fail" -ne 0 ]; then
 	echo "ci-pick selftest: FAILED"

@@ -331,7 +331,7 @@ check "and reads no CBUILD_COVERAGE_SHARDS, the merged run's folder (ALL-J-2)" "
 # run sleeps; the other shard ends at once.
 cov="$work/cov"
 mkdir -p "$cov/bin" "$cov/tools" "$cov/src/Domain" "$cov/tmp"
-cp tools/coverage.sh tools/coverage-driver.sh tools/domain-present.sh tools/domain-phpunit.sh "$cov/tools/"
+cp tools/coverage.sh tools/coverage-path-pick.sh tools/coverage-driver.sh tools/domain-present.sh tools/domain-phpunit.sh "$cov/tools/"
 echo '<?php' > "$cov/src/Domain/X.php"
 printf '<?php // a longer file, so it goes first, to shard 1\n// padding padding padding padding\n' > "$cov/a.php"
 echo '<?php' > "$cov/b.php"
@@ -370,6 +370,37 @@ set +e
 code=$?
 set -e
 check "a shard limit that is no number from 1 up is refused (D-3736)" "[ \"\$code\" = 2 ] && grep -q 'CBUILD_COVERAGE_SHARD_SECONDS is a number of seconds' '$work/cov-zero.out'"
+
+# D-3741: the domain's path coverage runs only when the change can alter it. A repository on main holding the stand-in
+# tree, a base commit, and a change per case; the stand-in php's shard list is three files that end at once.
+cp tools/coverage-path-pick.sh "$cov/tools/"
+mkdir -p "$cov/tests/Unit" "$cov/docs"
+touch "$cov/tests/Unit/.gitkeep" "$cov/docs/.gitkeep"
+printf 'bin/\ntmp/\n' > "$cov/.gitignore"
+printf '{\n"name": "a",\n"require": {\n"php": ">=8.5"\n}\n}\n' > "$cov/composer.json"
+git -C "$cov" add -A
+git -C "$cov" -c user.email=selftest@example.com -c user.name=selftest -c commit.gpgsign=false commit -q -m tree
+cov_base="$(git -C "$cov" rev-parse HEAD)"
+# cov_case <change command> [VAR=value...]: the change made, coverage.sh run, the tree put back; "ran" or "skipped".
+cov_case() {
+	local change="$1"
+	shift
+	rm -f "$cov"/tmp/coverage-domain-*.txt
+	( cd "$cov" && eval "$change" )
+	( cd "$cov" && env PATH="$cov/bin:$PATH" CBUILD_DIFF_BASE="$cov_base" CBUILD_STUB_FILES=3 "$@" bash tools/coverage.sh > "$work/cov-pick.out" 2>&1 ) || echo "coverage.sh failed" >&2
+	git -C "$cov" reset -q --hard "$cov_base"
+	git -C "$cov" clean -fdq
+	if [ -e "$cov/tmp/coverage-domain-1.txt" ]; then echo ran; else echo skipped; fi
+}
+check "a change to docs alone skips the path run, says why and passes (D-3741)" "[ \"\$(cov_case 'echo x > docs/a.md')\" = skipped ] && grep -qF 'Domain path coverage: skipped, nothing it measures changed since $cov_base' '$work/cov-pick.out'"
+check "a change in src/Domain runs it (D-3741)" "[ \"\$(cov_case 'echo // >> src/Domain/X.php')\" = ran ]"
+check "a unit test that names a domain class runs it (D-3741)" "[ \"\$(cov_case \"printf '<?php\nuse CreativeBranding\\\\SkateboardBuilder\\\\Domain\\\\Fit\\\\Fit;\n' > tests/Unit/AFitTest.php\")\" = ran ]"
+check "a unit test that names none does not (D-3741)" "[ \"\$(cov_case \"printf '<?php\nuse CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\Screen;\n' > tests/Unit/AScreenTest.php\")\" = skipped ]"
+check "composer.lock runs it (D-3741)" "[ \"\$(cov_case 'echo {} > composer.lock')\" = ran ]"
+check "the PHP version in composer.json runs it, another line of it does not (D-3741)" "[ \"\$(cov_case \"sed -i.bak 's/>=8.5/>=8.6/' composer.json\")\" = ran ] && [ \"\$(cov_case \"sed -i.bak 's/\\\"name\\\": \\\"a\\\"/\\\"name\\\": \\\"b\\\"/' composer.json\")\" = skipped ]"
+check "phpunit's config and the bootstrap run it (D-3741)" "[ \"\$(cov_case 'echo x > phpunit-domain.xml.dist')\" = ran ] && [ \"\$(cov_case 'echo x > tests/bootstrap-domain.php')\" = ran ]"
+check "CBUILD_COVERAGE_PATH=always runs it on a docs-only change (D-3741)" "[ \"\$(cov_case 'echo x > docs/a.md' CBUILD_COVERAGE_PATH=always)\" = ran ]"
+check "a base that is no commit runs it, as nothing is known (D-3741)" "[ \"\$(cov_case 'echo x > docs/a.md' CBUILD_DIFF_BASE=nowhere)\" = ran ]"
 
 # ALL-N-5 (D-2867): the manifest's changelog is the shop owner's, and a decision number of any length is refused in
 # it, not one of three digits alone, as every decision since D-1000 is longer.

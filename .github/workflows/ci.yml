@@ -367,8 +367,12 @@ jobs:
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
+      # The domain's path coverage runs on every run of main and of a tag, and on a full manual run (every job, not a
+      # draft's form); a pull request's push runs it only when what it measures changed (D-3741).
       - name: Unit tests with the domain's coverage floors (100 % of src/Domain's lines and branches)
         run: composer test:coverage
+        env:
+          CBUILD_COVERAGE_PATH: ${{ ((github.event_name == 'workflow_dispatch' && inputs.job == 'all' && inputs.form != 'draft') || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) && 'always' || '' }}
       - run: composer api:check
       # The audits read the three lock files, so nothing more has to be installed for them.
       - run: composer audit:deps
