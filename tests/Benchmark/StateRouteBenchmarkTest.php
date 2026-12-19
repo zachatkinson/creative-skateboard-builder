@@ -679,6 +679,8 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		};
 		// The visitor's session stored, as a visitor with a graphic's is, so its save is one query whatever an earlier
 		// test left in the process's session handler (PlacementColdQueriesTest, D-3691).
+		WC()->session->set_customer_session_cookie( true );
+		WC()->session->set( 'cbuild_stored_before_the_placement', uniqid( '', true ) );
 		WC()->session->save_data();
 		wp_cache_flush();
 		[ $first, $cold ] = $place( 1 );
