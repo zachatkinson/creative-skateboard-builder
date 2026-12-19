@@ -36,7 +36,10 @@
 		"tests/e2e/build-tab-setup.spec.ts": 3,
 		"tests/e2e/build-tab-views.spec.ts": 3,
 		"tests/e2e/builder-bar.spec.ts": 27,
-		"tests/e2e/builder-board.spec.ts": 38,
+		"tests/e2e/builder-board-direction.spec.ts": 3,
+		"tests/e2e/builder-board-no-layer.spec.ts": 9,
+		"tests/e2e/builder-board-top.spec.ts": 13,
+		"tests/e2e/builder-board-turned.spec.ts": 13,
 		"tests/e2e/builder-cards.spec.ts": 24,
 		"tests/e2e/builder-deck.spec.ts": 9,
 		"tests/e2e/builder-entry.spec.ts": 9,
@@ -159,7 +162,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -220,7 +226,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -281,7 +290,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -342,7 +354,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -403,7 +418,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -500,7 +518,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -573,8 +594,10 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board.spec.ts": [
-				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show",
+			"tests/e2e/builder-board-no-layer.spec.ts": [
+				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
+			],
+			"tests/e2e/builder-board-top.spec.ts": [
 				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
 			],
 			"tests/e2e/builder-cards.spec.ts": [
@@ -741,7 +764,10 @@
 				"The phone bar > stays at the foot of the screen on twentytwentyfive, with nothing of the theme's over it",
 				"The phone bar > stops where the builder ends, and never covers the theme's footer"
 			],
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
 				"Cards side by side on every step (#131) > moves nothing as the pictures load",
 				"Cards side by side on every step (#131) > puts the picture in a 5rem square beside the words on the wheels step",
@@ -846,7 +872,10 @@
 				"The phone bar > stays at the foot of the screen on twentytwentyfive, with nothing of the theme's over it",
 				"The phone bar > stops where the builder ends, and never covers the theme's footer"
 			],
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
 				"Cards side by side on every step (#131) > moves nothing as the pictures load",
 				"Cards side by side on every step (#131) > puts the picture in a 5rem square beside the words on the wheels step",
@@ -938,7 +967,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -1007,7 +1039,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -1084,7 +1119,10 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
 				"The brand chips in one row > keeps the chips behind Filters on a phone, every brand there and no N more",
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
@@ -1223,7 +1261,10 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
 				"The brand chips in one row > keeps the chips behind Filters on a phone, every brand there and no N more",
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
@@ -1359,7 +1400,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -1441,7 +1485,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -1502,7 +1549,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -1595,7 +1645,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -1680,7 +1733,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -1741,7 +1797,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -1846,22 +1905,28 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board.spec.ts": [
-				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show",
+			"tests/e2e/builder-board-direction.spec.ts": [
 				"The board on the stage > is drawn whole inside the stage on kadence at 1000 by 800",
 				"The board on the stage > is drawn whole inside the stage on kadence at 1280 by 900",
 				"The board on the stage > is drawn whole inside the stage on kadence at 390 by 844",
 				"The board on the stage > is drawn whole inside the stage on kadence at 820 by 1180",
-				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900",
+				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900"
+			],
+			"tests/e2e/builder-board-no-layer.spec.ts": [
+				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
+			],
+			"tests/e2e/builder-board-top.spec.ts": [
+				"The board turned over > the grip step shows the top, filled with the grip and the bolt heads, and the next step the underside",
+				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
+			],
+			"tests/e2e/builder-board-turned.spec.ts": [
 				"The board turned over > keeps the button that turns the board clear of either side of it at 1280 by 900, on the review",
 				"The board turned over > keeps the button that turns the board clear of either side of it at 390 by 844, on the review",
 				"The board turned over > keeps the button that turns the board clear of either side of it at 820 by 1180, on the review",
 				"The board turned over > keeps the button under either side of the board on kadence at 390 by 844",
 				"The board turned over > keeps the button under either side of the board on kadence at 820 by 1180",
 				"The board turned over > keeps the button under either side of the board on storefront at 390 by 844",
-				"The board turned over > keeps the button under either side of the board on storefront at 820 by 1180",
-				"The board turned over > the grip step shows the top, filled with the grip and the bolt heads, and the next step the underside",
-				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
+				"The board turned over > keeps the button under either side of the board on storefront at 820 by 1180"
 			],
 			"tests/e2e/builder-cards.spec.ts": [
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
@@ -1971,21 +2036,27 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board.spec.ts": [
-				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show",
+			"tests/e2e/builder-board-direction.spec.ts": [
 				"The board on the stage > is drawn whole inside the stage on kadence at 1000 by 800",
 				"The board on the stage > is drawn whole inside the stage on kadence at 1280 by 900",
 				"The board on the stage > is drawn whole inside the stage on kadence at 390 by 844",
 				"The board on the stage > is drawn whole inside the stage on kadence at 820 by 1180",
-				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900",
+				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900"
+			],
+			"tests/e2e/builder-board-no-layer.spec.ts": [
+				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
+			],
+			"tests/e2e/builder-board-top.spec.ts": [
+				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
+			],
+			"tests/e2e/builder-board-turned.spec.ts": [
 				"The board turned over > keeps the button that turns the board clear of either side of it at 1280 by 900, on the review",
 				"The board turned over > keeps the button that turns the board clear of either side of it at 390 by 844, on the review",
 				"The board turned over > keeps the button that turns the board clear of either side of it at 820 by 1180, on the review",
 				"The board turned over > keeps the button under either side of the board on kadence at 390 by 844",
 				"The board turned over > keeps the button under either side of the board on kadence at 820 by 1180",
 				"The board turned over > keeps the button under either side of the board on storefront at 390 by 844",
-				"The board turned over > keeps the button under either side of the board on storefront at 820 by 1180",
-				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
+				"The board turned over > keeps the button under either side of the board on storefront at 820 by 1180"
 			],
 			"tests/e2e/builder-deck.spec.ts": [
 				"The deck drawn at its press > draws the pressed deck's board, whole, before its late answer, with the cue on the rest",
@@ -2077,7 +2148,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -2138,7 +2212,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -2199,7 +2276,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -2289,8 +2369,10 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board.spec.ts": [
-				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show",
+			"tests/e2e/builder-board-no-layer.spec.ts": [
+				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
+			],
+			"tests/e2e/builder-board-top.spec.ts": [
 				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
 			],
 			"tests/e2e/builder-deck.spec.ts": "whole",
@@ -2376,7 +2458,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -2437,7 +2522,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -2506,22 +2594,28 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board.spec.ts": [
-				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show",
+			"tests/e2e/builder-board-direction.spec.ts": [
 				"The board on the stage > is drawn whole inside the stage on kadence at 1000 by 800",
 				"The board on the stage > is drawn whole inside the stage on kadence at 1280 by 900",
 				"The board on the stage > is drawn whole inside the stage on kadence at 390 by 844",
 				"The board on the stage > is drawn whole inside the stage on kadence at 820 by 1180",
-				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900",
+				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900"
+			],
+			"tests/e2e/builder-board-no-layer.spec.ts": [
+				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
+			],
+			"tests/e2e/builder-board-top.spec.ts": [
+				"The board turned over > the grip step shows the top, filled with the grip and the bolt heads, and the next step the underside",
+				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
+			],
+			"tests/e2e/builder-board-turned.spec.ts": [
 				"The board turned over > keeps the button that turns the board clear of either side of it at 1280 by 900, on the review",
 				"The board turned over > keeps the button that turns the board clear of either side of it at 390 by 844, on the review",
 				"The board turned over > keeps the button that turns the board clear of either side of it at 820 by 1180, on the review",
 				"The board turned over > keeps the button under either side of the board on kadence at 390 by 844",
 				"The board turned over > keeps the button under either side of the board on kadence at 820 by 1180",
 				"The board turned over > keeps the button under either side of the board on storefront at 390 by 844",
-				"The board turned over > keeps the button under either side of the board on storefront at 820 by 1180",
-				"The board turned over > the grip step shows the top, filled with the grip and the bolt heads, and the next step the underside",
-				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
+				"The board turned over > keeps the button under either side of the board on storefront at 820 by 1180"
 			],
 			"tests/e2e/builder-hostile-theme.spec.ts": [
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme"
@@ -2604,7 +2698,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -2677,7 +2774,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -2751,7 +2851,10 @@
 				"The phone bar > stays at the foot of the screen on twentytwentyfive, with nothing of the theme's over it",
 				"The phone bar > stops where the builder ends, and never covers the theme's footer"
 			],
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
 				"Cards side by side on every step (#131) > moves nothing as the pictures load",
 				"Cards side by side on every step (#131) > puts the picture in a 5rem square beside the words on the wheels step",
@@ -2870,7 +2973,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -2952,7 +3058,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -3029,7 +3138,10 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
 				"The brand chips in one row > keeps the chips behind Filters on a phone, every brand there and no N more",
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
@@ -3151,7 +3263,10 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)"
 			],
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
 				"The brand chips in one row > keeps the chips behind Filters on a phone, every brand there and no N more",
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
@@ -3274,7 +3389,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -3373,7 +3491,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -3990,7 +4111,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -4051,7 +4175,10 @@
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
-			"tests/e2e/builder-board.spec.ts": "whole",
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
 			"tests/e2e/builder-entry.spec.ts": "whole",
@@ -4123,7 +4250,10 @@
 		"tests/e2e/build-tab-setup.spec.ts": 4,
 		"tests/e2e/build-tab-views.spec.ts": 4,
 		"tests/e2e/builder-bar.spec.ts": 20,
-		"tests/e2e/builder-board.spec.ts": 21,
+		"tests/e2e/builder-board-direction.spec.ts": 2,
+		"tests/e2e/builder-board-no-layer.spec.ts": 5,
+		"tests/e2e/builder-board-top.spec.ts": 7,
+		"tests/e2e/builder-board-turned.spec.ts": 7,
 		"tests/e2e/builder-cards.spec.ts": 24,
 		"tests/e2e/builder-deck.spec.ts": 12,
 		"tests/e2e/builder-entry.spec.ts": 10,
@@ -4388,25 +4518,33 @@
 			"`says \"Show the parts\" whole under the total on ${ theme }, with no marker, and keeps its height`",
 			"`stays at the foot of the screen on ${ theme }, with nothing of the theme's over it`"
 		],
-		"tests/e2e/builder-board.spec.ts": [
-			"\"each step opens on the side its part is seen on, the hardware's bolt heads on the top\"",
-			"\"shows the deck's photo at the board's size, and the stage sticks only once there is a part to show\"",
-			"'A deck with no layer image on the stage (#82)'",
+		"tests/e2e/builder-board-direction.spec.ts": [
 			"'The board in either direction'",
 			"'The board on the stage'",
+			"'draws each layer from the left in every direction, and lays the labelled photos out in the page’s'",
+			"`is drawn whole inside the stage on ${ theme } at ${ width } by ${ height }`"
+		],
+		"tests/e2e/builder-board-no-layer.spec.ts": [
+			"\"shows the deck's photo at the board's size, and the stage sticks only once there is a part to show\"",
+			"'A deck with no layer image on the stage (#82)'",
+			"'The board turned over'",
+			"'has no button without the script, and a deck with no layer image has no top'",
+			"`keeps the deck's photo inside its own place on ${ theme } at ${ width } by ${ height }, clear of its caption and the other tiles`"
+		],
+		"tests/e2e/builder-board-top.spec.ts": [
+			"\"each step opens on the side its part is seen on, the hardware's bolt heads on the top\"",
 			"'The board turned over'",
 			"'a grip sheet is drawn once at its size centred on the deck, and a 1.0.x swatch is repeated as before'",
-			"'draws each layer from the left in every direction, and lays the labelled photos out in the page’s'",
-			"'has no button without the script, and a deck with no layer image has no top'",
 			"'marks the side shown on its button by more than colour, each a target of 24 px or more with a focus ring'",
 			"'the grip step shows the top, filled with the grip and the bolt heads, and the next step the underside'",
-			"'turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes'",
+			"'turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes'"
+		],
+		"tests/e2e/builder-board-turned.spec.ts": [
+			"'The board turned over'",
 			"`draws the board at least 261 by 69 with no words over each other, held sideways at ${ width } by ${ height } on ${ theme }`",
 			"`draws the board clear of the button on a phone held sideways on ${ theme }`",
-			"`is drawn whole inside the stage on ${ theme } at ${ width } by ${ height }`",
 			"`keeps the button that turns the board clear of either side of it at ${ width } by ${ height }, on the ${ at }`",
-			"`keeps the button under either side of the board on ${ theme } at ${ width } by ${ height }`",
-			"`keeps the deck's photo inside its own place on ${ theme } at ${ width } by ${ height }, clear of its caption and the other tiles`"
+			"`keeps the button under either side of the board on ${ theme } at ${ width } by ${ height }`"
 		],
 		"tests/e2e/builder-cards.spec.ts": [
 			"\"draws a deck's layer image small and upright, its photo where it has none, and keeps other steps' cards\"",
