@@ -47,7 +47,12 @@
 		"tests/e2e/fixture.spec.ts": 1,
 		"tests/e2e/focus.spec.ts": 2,
 		"tests/e2e/french.spec.ts": 8,
-		"tests/e2e/graphic-editor.spec.ts": 32,
+		"tests/e2e/graphic-editor-guides.spec.ts": 4,
+		"tests/e2e/graphic-editor-moves.spec.ts": 8,
+		"tests/e2e/graphic-editor-picture.spec.ts": 3,
+		"tests/e2e/graphic-editor-signed-in.spec.ts": 3,
+		"tests/e2e/graphic-editor-theme.spec.ts": 7,
+		"tests/e2e/graphic-editor-upload.spec.ts": 7,
 		"tests/e2e/guide.spec.ts": 12,
 		"tests/e2e/import.spec.ts": 1,
 		"tests/e2e/name-key-health.spec.ts": 1,
@@ -85,7 +90,12 @@
 				"An answer a second late > a first deck’s answer a second late moves nothing on storefront, the stage in view",
 				"An answer a second late > a first deck’s answer a second late moves nothing on twentytwentyfive, the stage in view"
 			],
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused",
@@ -108,7 +118,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -141,7 +151,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -183,7 +198,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -225,7 +245,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -267,7 +292,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -309,7 +339,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -385,7 +420,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -487,7 +527,7 @@
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-upload.spec.ts": [
 				"the graphic editor > links the picked deck to its upload, under the list, and takes focus there"
 			],
 			"tests/e2e/shelf.spec.ts": "whole",
@@ -756,7 +796,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -806,7 +851,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -904,20 +954,28 @@
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
-				"the graphic editor > Remove graphic moves focus to the file field and says so",
+			"tests/e2e/graphic-editor-guides.spec.ts": [
+				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art"
+			],
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > drags the graphic with a pointer, after the keys",
-				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art",
+				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
+				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
+				"the graphic editor > names its move buttons apart from the 3D view's",
+				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)"
+			],
+			"tests/e2e/graphic-editor-theme.spec.ts": [
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on kadence, filled to the edges",
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on storefront, filled to the edges",
 				"the graphic editor > draws the graphic at the size and place it is given on kadence, filled to the edges",
-				"the graphic editor > draws the graphic at the size and place it is given on storefront, filled to the edges",
-				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)",
-				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
-				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
-				"the graphic editor > links the picked deck to its upload, under the list, and takes focus there",
-				"the graphic editor > names its move buttons apart from the 3D view's",
-				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
+				"the graphic editor > draws the graphic at the size and place it is given on storefront, filled to the edges"
+			],
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > links the picked deck to its upload, under the list, and takes focus there"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -1020,20 +1078,28 @@
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
-				"the graphic editor > Remove graphic moves focus to the file field and says so",
+			"tests/e2e/graphic-editor-guides.spec.ts": [
+				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art"
+			],
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > drags the graphic with a pointer, after the keys",
-				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art",
+				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
+				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
+				"the graphic editor > names its move buttons apart from the 3D view's",
+				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)"
+			],
+			"tests/e2e/graphic-editor-theme.spec.ts": [
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on kadence, filled to the edges",
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on storefront, filled to the edges",
 				"the graphic editor > draws the graphic at the size and place it is given on kadence, filled to the edges",
-				"the graphic editor > draws the graphic at the size and place it is given on storefront, filled to the edges",
-				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)",
-				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
-				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
-				"the graphic editor > links the picked deck to its upload, under the list, and takes focus there",
-				"the graphic editor > names its move buttons apart from the 3D view's",
-				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
+				"the graphic editor > draws the graphic at the size and place it is given on storefront, filled to the edges"
+			],
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > links the picked deck to its upload, under the list, and takes focus there"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -1093,7 +1159,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -1152,7 +1223,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -1194,7 +1270,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -1208,16 +1289,36 @@
 			]
 		},
 		"assets/src/builder/graphic-actions.ts": {
-			"tests/e2e/graphic-editor.spec.ts": "whole"
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
 		},
 		"assets/src/builder/graphic/client.ts": {
-			"tests/e2e/graphic-editor.spec.ts": "whole"
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
 		},
 		"assets/src/builder/graphic/files.ts": {
-			"tests/e2e/graphic-editor.spec.ts": "whole"
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
 		},
 		"assets/src/builder/graphic/gestures.ts": {
-			"tests/e2e/graphic-editor.spec.ts": "whole"
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
 		},
 		"assets/src/builder/graphic/keys.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -1248,7 +1349,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -1262,13 +1368,28 @@
 			]
 		},
 		"assets/src/builder/graphic/moves.ts": {
-			"tests/e2e/graphic-editor.spec.ts": "whole"
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
 		},
 		"assets/src/builder/graphic/place.ts": {
-			"tests/e2e/graphic-editor.spec.ts": "whole"
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
 		},
 		"assets/src/builder/graphic/said.ts": {
-			"tests/e2e/graphic-editor.spec.ts": "whole"
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
 		},
 		"assets/src/builder/held-control.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -1299,7 +1420,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -1341,7 +1467,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -1482,9 +1613,11 @@
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
-				"the graphic editor > Remove graphic moves focus to the file field and says so",
+			"tests/e2e/graphic-editor-picture.spec.ts": [
 				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)"
+			],
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -1636,7 +1769,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -1678,7 +1816,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -1720,7 +1863,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -1870,7 +2018,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -1912,7 +2065,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -2056,7 +2214,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -2110,7 +2273,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -2263,7 +2431,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -2322,7 +2495,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -2417,20 +2595,28 @@
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
-				"the graphic editor > Remove graphic moves focus to the file field and says so",
+			"tests/e2e/graphic-editor-guides.spec.ts": [
+				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art"
+			],
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > drags the graphic with a pointer, after the keys",
-				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art",
+				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
+				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
+				"the graphic editor > names its move buttons apart from the 3D view's",
+				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)"
+			],
+			"tests/e2e/graphic-editor-theme.spec.ts": [
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on kadence, filled to the edges",
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on storefront, filled to the edges",
 				"the graphic editor > draws the graphic at the size and place it is given on kadence, filled to the edges",
-				"the graphic editor > draws the graphic at the size and place it is given on storefront, filled to the edges",
-				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)",
-				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
-				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
-				"the graphic editor > links the picked deck to its upload, under the list, and takes focus there",
-				"the graphic editor > names its move buttons apart from the 3D view's",
-				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
+				"the graphic editor > draws the graphic at the size and place it is given on storefront, filled to the edges"
+			],
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > links the picked deck to its upload, under the list, and takes focus there"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -2518,20 +2704,28 @@
 				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": [
-				"the graphic editor > Remove graphic moves focus to the file field and says so",
+			"tests/e2e/graphic-editor-guides.spec.ts": [
+				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art"
+			],
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > drags the graphic with a pointer, after the keys",
-				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art",
+				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
+				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
+				"the graphic editor > names its move buttons apart from the 3D view's",
+				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)"
+			],
+			"tests/e2e/graphic-editor-theme.spec.ts": [
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on kadence, filled to the edges",
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on storefront, filled to the edges",
 				"the graphic editor > draws the graphic at the size and place it is given on kadence, filled to the edges",
-				"the graphic editor > draws the graphic at the size and place it is given on storefront, filled to the edges",
-				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)",
-				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
-				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
-				"the graphic editor > links the picked deck to its upload, under the list, and takes focus there",
-				"the graphic editor > names its move buttons apart from the 3D view's",
-				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
+				"the graphic editor > draws the graphic at the size and place it is given on storefront, filled to the edges"
+			],
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > links the picked deck to its upload, under the list, and takes focus there"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -2579,7 +2773,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -2614,7 +2813,12 @@
 				"An answer a second late > a first deck’s answer a second late moves nothing on storefront, the stage in view",
 				"An answer a second late > a first deck’s answer a second late moves nothing on twentytwentyfive, the stage in view"
 			],
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused",
@@ -2651,7 +2855,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -2679,7 +2888,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2726,7 +2935,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2743,7 +2952,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2761,7 +2970,7 @@
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2780,7 +2989,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2797,7 +3006,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2814,7 +3023,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2831,7 +3040,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2850,7 +3059,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2867,7 +3076,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2884,7 +3093,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2903,7 +3112,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2920,7 +3129,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2937,7 +3146,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2954,7 +3163,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2971,7 +3180,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -2988,7 +3197,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -3005,7 +3214,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -3024,7 +3233,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -3041,7 +3250,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -3058,7 +3267,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -3075,7 +3284,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -3126,7 +3335,7 @@
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
 			],
-			"tests/e2e/graphic-editor.spec.ts": [
+			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
 			]
 		},
@@ -3159,7 +3368,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -3201,7 +3415,12 @@
 			"tests/e2e/builder-theme.spec.ts": "whole",
 			"tests/e2e/builder.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
-			"tests/e2e/graphic-editor.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/proof.spec.ts": [
 				"the graphic on the deck's photo > places the graphic on the deck's photo where it is saved, on a right-to-left page too",
@@ -3249,7 +3468,12 @@
 		"tests/e2e/fixture.spec.ts": 2,
 		"tests/e2e/focus.spec.ts": 4,
 		"tests/e2e/french.spec.ts": 15,
-		"tests/e2e/graphic-editor.spec.ts": 54,
+		"tests/e2e/graphic-editor-guides.spec.ts": 7,
+		"tests/e2e/graphic-editor-moves.spec.ts": 14,
+		"tests/e2e/graphic-editor-picture.spec.ts": 5,
+		"tests/e2e/graphic-editor-signed-in.spec.ts": 6,
+		"tests/e2e/graphic-editor-theme.spec.ts": 13,
+		"tests/e2e/graphic-editor-upload.spec.ts": 12,
 		"tests/e2e/guide.spec.ts": 14,
 		"tests/e2e/import.spec.ts": 2,
 		"tests/e2e/name-key-health.spec.ts": 2,
@@ -3768,37 +3992,53 @@
 			"'says in French that the answer did not come in time (D-364)'",
 			"'says what a swap changed as French joins a list'"
 		],
-		"tests/e2e/graphic-editor.spec.ts": [
-			"\"a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped\"",
-			"\"draws the file field and Upload as the editor's controls, readable on a dark theme\"",
-			"\"draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)\"",
-			"\"keeps View in 3D clear of the deck's photo and of the drawn board on a phone, scrolled or not (#287)\"",
-			"\"keeps its heading's margins and its legend against a theme's rules for a bare heading and list\"",
-			"\"keeps the editor inside the stage's edges on a narrow phone under Kadence\"",
-			"\"names a phone's gestures where the pointer is coarse, the keys where it is fine\"",
-			"\"names its move buttons apart from the 3D view's\"",
-			"\"places a signed-in shopper's graphic as theirs, kept across pages (D-2158)\"",
-			"'Remove graphic moves focus to the file field and says so'",
-			"'drags the graphic with a pointer, after the keys'",
+		"tests/e2e/graphic-editor-guides.spec.ts": [
 			"'draws each guide in two tones, in its own line style, so it shows on black art'",
 			"'draws the copy past the bleed faint, yet seen by 3:1 or better on each theme, light and dark'",
 			"'gives every control of the editor a target of at least 44 CSS pixels on a phone'",
+			"'the graphic editor'"
+		],
+		"tests/e2e/graphic-editor-moves.spec.ts": [
+			"\"names a phone's gestures where the pointer is coarse, the keys where it is fine\"",
+			"\"names its move buttons apart from the 3D view's\"",
+			"'drags the graphic with a pointer, after the keys'",
 			"'keeps a large turned graphic where a drag leaves it covering the deck, with no jump back'",
 			"'keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)'",
-			"'keeps the file field and Upload clear of the bar when Tab reaches them without the script'",
-			"'links the picked deck to its upload, under the list, and takes focus there'",
 			"'places, scales and turns the graphic by its buttons and keys, the server keeping each'",
+			"'says the graphic is kept while the deck picked takes none, and puts it back'",
+			"'the graphic editor'"
+		],
+		"tests/e2e/graphic-editor-picture.spec.ts": [
+			"\"draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)\"",
+			"'draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)'",
+			"'the graphic editor'"
+		],
+		"tests/e2e/graphic-editor-signed-in.spec.ts": [
+			"\"places a signed-in shopper's graphic as theirs, kept across pages (D-2158)\"",
 			"'says beside the upload whose image may be printed, and that the proof comes at the review'",
 			"'says no hold while a graphic is placed, in the editor or at the review'",
-			"'says the graphic is kept while the deck picked takes none, and puts it back'",
+			"'the graphic editor'"
+		],
+		"tests/e2e/graphic-editor-theme.spec.ts": [
+			"\"draws the file field and Upload as the editor's controls, readable on a dark theme\"",
+			"\"keeps View in 3D clear of the deck's photo and of the drawn board on a phone, scrolled or not (#287)\"",
+			"\"keeps its heading's margins and its legend against a theme's rules for a bare heading and list\"",
+			"\"keeps the editor inside the stage's edges on a narrow phone under Kadence\"",
+			"'the graphic editor'",
+			"`draws the board picture's graphic at the size and place it is given on ${ theme }, filled to the edges`",
+			"`draws the graphic at the size and place it is given on ${ theme }, filled to the edges`",
+			"`passes axe on ${ theme }, dark, with a resolution too low to print and with a refusal`"
+		],
+		"tests/e2e/graphic-editor-upload.spec.ts": [
+			"\"a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped\"",
+			"'Remove graphic moves focus to the file field and says so'",
+			"'keeps the file field and Upload clear of the bar when Tab reaches them without the script'",
+			"'links the picked deck to its upload, under the list, and takes focus there'",
 			"'says why a file is refused, at the editor, with and without the script'",
 			"'says, before the picker opens, that the image must be yours to print'",
 			"'the graphic editor'",
 			"'uploads as the file is chosen, focus kept on the field'",
-			"'uploads through the plain form without the script, placed with Fit to deck'",
-			"`draws the board picture's graphic at the size and place it is given on ${ theme }, filled to the edges`",
-			"`draws the graphic at the size and place it is given on ${ theme }, filled to the edges`",
-			"`passes axe on ${ theme }, dark, with a resolution too low to print and with a refusal`"
+			"'uploads through the plain form without the script, placed with Fit to deck'"
 		],
 		"tests/e2e/guide.spec.ts": [
 			"\"A build's tile shows its whole picture\"",
