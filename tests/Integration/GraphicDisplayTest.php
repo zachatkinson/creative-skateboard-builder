@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicBody;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
@@ -319,12 +318,7 @@ final class GraphicDisplayTest extends CartTestCase {
 	 * @return array<string, mixed>
 	 */
 	private function placed( string $token ): array {
-		$request = new WP_REST_Request( 'PUT', '/cbuild/v1/graphics/' . $token . '/placement' );
-		$request->set_param( 'kit', $this->kit );
-		$request->set_param( 'deck', $this->parts['deck'] );
-		$request->set_param( 'fit', '1' );
-		$request->set_header( 'X-CBuild-Nonce', wp_create_nonce( GraphicAnswers::NONCE ) );
-		$answer = self::dispatched( $request );
+		$answer = $this->putPlacement( array( 'fit' => '1' ), $token );
 		self::assertSame( 200, $answer->get_status(), (string) wp_json_encode( $answer->get_data() ) );
 		$view = $answer->get_data();
 		self::assertIsArray( $view );
@@ -372,14 +366,5 @@ final class GraphicDisplayTest extends CartTestCase {
 		$files = is_dir( self::folder() ) ? array_values( array_diff( (array) scandir( self::folder() ), array( '.', '..', '.htaccess', 'index.php', 'web.config', GraphicNameKey::MARK ) ) ) : array();
 		sort( $files );
 		return array_map( 'strval', $files );
-	}
-
-	/**
-	 * Delete the graphics' folder, which the database's rollback does not reach.
-	 */
-	private static function empty(): void {
-		foreach ( glob( self::folder() . '/{,.}[!.]*', GLOB_BRACE ) ?: array() as $file ) {
-			wp_delete_file( $file );
-		}
 	}
 }

@@ -30,16 +30,18 @@ final class EditedBuildTest extends TestCase {
 	public function test_the_edited_build_alone_is_left_out_of_the_refusals(): void {
 		$refused = Verdict::refused( CartRefusal::BuildRefused );
 		$tidied  = new Tidied( 1, array( 'mine' => $refused, 'other' => $refused, '12' => $refused ) );
-		$builds  = array(
-			'mine'  => self::EDITED,
-			'other' => '0b6f3a52-6a3c-4f4e-9d2a-2a8c1c0c5f7e',
-			'12'    => '',
-		);
-		$left    = EditedBuild::left( $tidied, $builds, self::EDITED );
+		$cart    = new InMemoryCart();
+		$cart->lines['mine']  = new CartLine( 'mine', 7, 1, self::stored( self::EDITED ) );
+		$cart->lines['other'] = new CartLine( 'other', 7, 1, self::stored( '0b6f3a52-6a3c-4f4e-9d2a-2a8c1c0c5f7e' ) );
+		$cart->lines['12']    = new CartLine( '12', 7, 1 );
+		$left    = EditedBuild::left( $tidied, $cart, self::EDITED );
 		self::assertSame( array( 'other', 12 ), array_keys( $left->refused ), 'the others, a numeric key among them' );
 		self::assertSame( 1, $left->dropped, 'a build that came apart is still said' );
-		self::assertSame( $tidied, EditedBuild::left( $tidied, $builds, '' ), 'a page that edits none leaves all' );
-		self::assertSame( array( 'mine', 'other', 12 ), array_keys( EditedBuild::left( $tidied, array(), self::EDITED )->refused ), 'a line with no build is kept' );
+		$numbered = new InMemoryCart();
+		$numbered->lines['12'] = new CartLine( '12', 7, 1, self::stored( self::EDITED ) );
+		self::assertSame( array( 'mine', 'other' ), array_keys( EditedBuild::left( $tidied, $numbered, self::EDITED )->refused ), 'a numeric key is the edited build\'s line too' );
+		self::assertSame( $tidied, EditedBuild::left( $tidied, $cart, '' ), 'a page that edits none leaves all' );
+		self::assertSame( array( 'mine', 'other', 12 ), array_keys( EditedBuild::left( $tidied, new InMemoryCart(), self::EDITED )->refused ), 'a line with no build is kept' );
 	}
 
 	public function test_only_the_edited_builds_own_refused_line_is_told_apart(): void {

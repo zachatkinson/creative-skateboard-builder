@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Bushings;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\BushingColours;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PartSpecsMeta;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -42,16 +42,6 @@ final class WooBushingColours implements BushingColours {
 			return Bushings::of( array() );
 		}
 		$parent = 0 === $product->get_parent_id() ? null : wc_get_product( $product->get_parent_id() );
-		return Bushings::of( self::fields( $product ), $parent instanceof WC_Product ? self::fields( $parent ) : array() );
-	}
-
-	/**
-	 * A product's own fields.
-	 *
-	 * @param WC_Product $product The product.
-	 * @return array<string, string>
-	 */
-	private static function fields( WC_Product $product ): array {
-		return StoredSpecs::fields( $product->get_meta( Options::META_SPECS, true ) );
+		return Bushings::of( StoredSpecs::fields( PartSpecsMeta::stored( $product ) ), $parent instanceof WC_Product ? StoredSpecs::fields( PartSpecsMeta::stored( $parent ) ) : array() );
 	}
 }

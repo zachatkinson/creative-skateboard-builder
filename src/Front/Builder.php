@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
@@ -29,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\StateBearings;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 use CreativeBranding\SkateboardBuilder\Service\StepStop;
@@ -471,7 +471,7 @@ final class Builder {
 	private static function steps( State $state ): array {
 		$steps    = array();
 		$needed   = RiserNeed::of( $state );
-		$included = self::bearingsIncluded( $state );
+		$included = StateBearings::included( $state );
 		foreach ( $state->steps as $step ) {
 			if ( ( $needed || ! self::skipped( $step ) ) && ! ( $included && SlotKey::BEARINGS === $step->slot->key && null === $step->counted() ) ) {
 				$steps[] = $step->slot->key;
@@ -485,11 +485,13 @@ final class Builder {
 	 * filled (spec: Bearings, D-246). A bearing picked before such wheels stays a step until the change list takes it.
 	 *
 	 * @since 1.0.0
+	 * @api 1.11.0's state answer and review call it while an update runs (PreviousContainerTest, D-208); this release's
+	 * ask `Service\StateBearings` (the 1.12.0 release audit's DRY finding 15, D-3730).
 	 *
 	 * @param State $state The build's state.
 	 */
 	public static function bearingsIncluded( State $state ): bool {
-		return BearingRule::comesWith( $state->counted()[ SlotKey::WHEELS ] ?? null );
+		return StateBearings::included( $state );
 	}
 
 	/**

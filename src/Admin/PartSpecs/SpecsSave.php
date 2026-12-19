@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PartSpecsMeta;
 use CreativeBranding\SkateboardBuilder\Support\SpecsMeta;
 use WC_Product;
 
@@ -54,7 +55,7 @@ final class SpecsSave {
 		}
 		$draft = $this->writer->draft(
 			SpecsSent::typed( $sent ),
-			StoredSpecs::fields( $product->get_meta( Options::META_SPECS, true ) ),
+			StoredSpecs::fields( PartSpecsMeta::stored( $product ) ),
 			wc_get_price_decimal_separator(),
 			Chart::named( $chart ),
 			StoredSpecs::named( $product->get_meta( Options::META_SPEC_TABLE, true ) )

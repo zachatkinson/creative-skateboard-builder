@@ -14,7 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Pricing\Line;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\ShippingZones;
-use CreativeBranding\SkateboardBuilder\Service\Build;
+use CreativeBranding\SkateboardBuilder\Service\BuildLine;
 use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -138,11 +138,6 @@ final class Delivery {
 		if ( '' === $id || null === $this->cart ) {
 			return '';
 		}
-		foreach ( ( $this->cart )()->held() as $key => $line ) {
-			if ( Build::read( $line->build )?->id === $id ) {
-				return $key;
-			}
-		}
-		return '';
+		return BuildLine::key( ( $this->cart )()->held(), $id ) ?? '';
 	}
 }

@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
-use CreativeBranding\SkateboardBuilder\Service\Build;
+use CreativeBranding\SkateboardBuilder\Service\BuildLine;
 use CreativeBranding\SkateboardBuilder\Service\Tidied;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -57,8 +57,7 @@ final class EditedBuild {
 	 * @param string $edited The edited build's UUID, or '' for none.
 	 */
 	public function refused( string $key, string $edited ): bool {
-		$line = ( $this->cart )()->lines()[ $key ] ?? null;
-		if ( '' === $edited || null === $line || ( Build::read( $line->build )->id ?? '' ) !== $edited ) {
+		if ( BuildLine::key( ( $this->cart )()->lines(), $edited ) !== $key ) {
 			return false;
 		}
 		return isset( ( $this->look )()->refused[ $key ] );
@@ -69,15 +68,16 @@ final class EditedBuild {
 	 *
 	 * @since 1.12.0
 	 *
-	 * @param Tidied                $tidied What the look over the cart found.
-	 * @param array<string, string> $builds Each line's build UUID, by cart key.
-	 * @param string                $edited The edited build's UUID, or '' for none.
+	 * @param Tidied $tidied What the look over the cart found.
+	 * @param Cart   $cart   The cart.
+	 * @param string $edited The edited build's UUID, or '' for none.
 	 */
-	public static function left( Tidied $tidied, array $builds, string $edited ): Tidied {
+	public static function left( Tidied $tidied, Cart $cart, string $edited ): Tidied {
 		if ( '' === $edited ) {
 			return $tidied;
 		}
-		$refused = array_filter( $tidied->refused, static fn( int|string $key ): bool => ( $builds[ $key ] ?? '' ) !== $edited, ARRAY_FILTER_USE_KEY );
+		$line    = BuildLine::key( $cart->lines(), $edited );
+		$refused = array_filter( $tidied->refused, static fn( int|string $key ): bool => (string) $key !== $line, ARRAY_FILTER_USE_KEY );
 		return new Tidied( $tidied->dropped, $refused );
 	}
 

@@ -33,13 +33,8 @@ final class HeldBuild {
 	 * @return array{list<string>, int}|null
 	 */
 	public static function in( Cart $cart, string $id ): ?array {
-		if ( '' !== $id ) {
-			foreach ( $cart->lines() as $key => $line ) {
-				if ( Build::read( $line->build )?->id === $id ) {
-					return array( array( ...$line->children, $key ), $line->quantity );
-				}
-			}
-		}
-		return null;
+		$lines = $cart->lines();
+		$key   = BuildLine::key( $lines, $id );
+		return null === $key ? null : array( array( ...$lines[ $key ]->children, $key ), $lines[ $key ]->quantity );
 	}
 }

@@ -623,18 +623,4 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	private function purge( int $at ): int {
 		return $this->retention( $at )->run( 0 );
 	}
-
-
-	/**
-	 * Delete the graphics' folder, which the database's rollback does not reach.
-	 */
-	private static function empty(): void {
-		foreach ( glob( self::folder() . '/{,.}[!.]*', GLOB_BRACE ) ?: array() as $file ) {
-			wp_delete_file( $file );
-		}
-		if ( is_dir( self::folder() ) ) {
-			rmdir( self::folder() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- The test's own folder, emptied.
-		}
-	}
-
 }

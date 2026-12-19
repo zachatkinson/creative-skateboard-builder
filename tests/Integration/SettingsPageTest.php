@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\Settings\CardHelp;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\PluginReasons;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsHooks;
@@ -919,7 +918,14 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/<textarea[^>]*id="cbuild-terms-graphic_refusals"[^>]*aria-describedby="cbuild-terms-graphic_refusals-note[" ]/', $drawn, 'the note read with the field' );
 		self::assertStringContainsString( esc_html( PluginReasons::quoted() ), $drawn, 'the three, quoted, to copy' );
 		$cards = array_column( $page->form()->toArray()['cards'], 'description', 'id' );
-		self::assertSame( array_map( static fn( array $card ): string => CardHelp::of( $card ), Cards::all() ), $cards, 'the kit says each card\'s help' );
+		$helped = 0;
+		foreach ( Cards::all() as $key => $card ) {
+			// A card with a help says it, one without says its description.
+			self::assertSame( isset( $card['help'] ) ? $card['help'] : $card['desc'], $cards[ $key ], $key . ': the kit says the card\'s help' );
+			$helped += isset( $card['help'] ) ? 1 : 0;
+		}
+		self::assertGreaterThan( 0, $helped, 'a card with a help is among them' );
+		self::assertCount( count( Cards::all() ), $cards, 'and no card besides' );
 	}
 }
 

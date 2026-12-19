@@ -39,7 +39,7 @@ final readonly class GraphicSettings {
 	 *
 	 * @since 1.9.0
 	 */
-	public const string INVALID = '_invalid';
+	public const string INVALID = SettingRanges::INVALID;
 
 	/**
 	 * Constructor.
@@ -57,11 +57,7 @@ final readonly class GraphicSettings {
 	 */
 	public static function read( mixed $stored ): self {
 		$stored = is_array( $stored ) ? $stored : array();
-		$values = array();
-		foreach ( self::RANGES as $key => [ $least, $most, $default ] ) {
-			$values[ $key ] = UploadLimits::whole( $stored[ $key ] ?? null, $least, $most ) ?? $default;
-		}
-		return new self( $values );
+		return new self( SettingRanges::read( self::RANGES, $stored ) );
 	}
 
 	/**
