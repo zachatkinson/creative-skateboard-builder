@@ -19,7 +19,7 @@
 		"start": "wp-scripts start --experimental-modules --webpack-src-dir=assets/src --output-path=build",
 		"lint:js": "bash tools/js-scope.sh wp-scripts lint-js --cache --cache-strategy content --cache-location tmp/cache/eslint/ --no-error-on-unmatched-pattern",
 		"lint:md": "markdownlint-cli2",
-		"lint:css": "wp-scripts lint-style --allow-empty-input 'assets/**/*.{css,scss}'",
+		"lint:css": "wp-scripts lint-style 'assets/**/*.{css,scss}' --allow-empty-input",
 		"format:check": "bash tools/js-scope.sh prettier --check --no-error-on-unmatched-pattern .prettierrc.js",
 		"format": "bash tools/js-scope.sh prettier --write --no-error-on-unmatched-pattern .prettierrc.js",
 		"types": "node tools/types.mjs",
