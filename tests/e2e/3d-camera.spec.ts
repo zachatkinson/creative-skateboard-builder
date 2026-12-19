@@ -94,8 +94,10 @@ test.describe( '3D view (milestone 14)', () => {
 		expect( drawn ).toBeGreaterThanOrEqual( 1 );
 		expect( drawn ).toBeLessThanOrEqual( 2 );
 		const after = await frames( page );
-		// Fixed wait: that nothing more is drawn is a span with no frame in it.
-		await page.waitForTimeout( 3000 );
+		// Fixed wait: that nothing more is drawn is a span with no frame in it. A second, as above: a view moving on its
+		// own draws a frame each of the screen's, some 60 in it, and the frames are counted over the move's span twice
+		// over. It was 3 s, which proved no more (D-3765).
+		await page.waitForTimeout( 1000 );
 		expect( await frames( page ) ).toBe( after );
 	} );
 
