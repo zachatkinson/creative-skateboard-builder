@@ -1,10 +1,8 @@
 /**
  * The admin kit's one frame for its icons (assets/src/admin/form/icon.ts, the 1.12.0 release audit's DRY finding 17,
- * D-3730): the pencil and the two arrows are each their own paths in it.
+ * D-3730): the pencil and the two arrows are each their own paths in it. That the frame is written in no other
+ * module is held in tests/Unit/OneTestHelperTest.php.
  */
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { icon } from '../../assets/src/admin/form/icon';
 
@@ -35,18 +33,5 @@ describe( 'the admin kit icon frame', () => {
 		};
 		expect( drawn.props[ 'data-icon' ] ).toBe( 'arrow-up' );
 		expect( drawn.props.viewBox ).toBe( '0 0 24 24' );
-	} );
-
-	it( 'is the one place in the admin kit that writes the frame', () => {
-		const folder = join(
-			dirname( fileURLToPath( import.meta.url ) ),
-			'../../assets/src/admin/form'
-		);
-		const holders = readdirSync( folder ).filter( ( file ) =>
-			readFileSync( `${ folder }/${ file }`, 'utf8' ).includes(
-				"viewBox: '0 0 24 24'"
-			)
-		);
-		expect( holders ).toEqual( [ 'icon.ts' ] );
 	} );
 } );

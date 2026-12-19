@@ -57,4 +57,16 @@ final class OneTestHelperTest extends TestCase {
 		// The 1.12.0 release audit's DRY finding 18: two unit tests wrote the same six picks beside `Shop::COMPLETE`.
 		self::assertSame( array(), self::declaring( '/\x27trucks\x27\s*=>\s*149,\s*\x27wheels\x27\s*=>\s*302,\s*\x27bearings\x27\s*=>\s*501/' ) );
 	}
+
+	public function test_the_admin_kits_icon_frame_is_drawn_in_one_module(): void {
+		// The 1.12.0 release audit's DRY finding 17 (D-3730). Read here, not in the script's own test, since StrykerJS
+		// instruments the source it runs and a string it breaks up is not found.
+		$holders = array();
+		foreach ( SourceCode::files( 'assets/src/admin', array( 'ts' ) ) as $file ) {
+			if ( str_contains( SourceCode::code( $file ), "viewBox: '0 0 24 24'" ) ) {
+				$holders[] = $file;
+			}
+		}
+		self::assertSame( array( 'assets/src/admin/form/icon.ts' ), $holders );
+	}
 }
