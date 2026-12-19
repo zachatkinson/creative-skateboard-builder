@@ -364,22 +364,6 @@ final class ComposedPictures {
 	}
 
 	/**
-	 * A preset's tile picture: the cart's square, once made; until then null, and it is asked for as a page asks
-	 * (D-252): once a request, and not on a host that can draw nothing (D-212, S2-3). Kept for a 1.6.0 container
-	 * (D-208); this release's tiles call wanted() (C-104).
-	 *
-	 * @since 1.0.0
-	 * @since 1.7.0 Asked for through wanted().
-	 * @api
-	 *
-	 * @param int                $kit   The kit product's ID.
-	 * @param array<string, int> $picks The preset's picks.
-	 */
-	public function tile( int $kit, array $picks ): ?string {
-		return $this->wanted( $kit, $picks, self::CART );
-	}
-
-	/**
 	 * Whether a part may be shown as it is where a use's picture is not made: false where another plugin blurs it or
 	 * leaves it out of that use's picture, so its own photo is no stand-in for it (#106; D-309).
 	 *

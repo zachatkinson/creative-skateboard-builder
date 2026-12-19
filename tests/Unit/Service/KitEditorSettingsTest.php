@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitEditorFixture;
 use PHPUnit\Framework\TestCase;
@@ -365,9 +364,9 @@ final class KitEditorSettingsTest extends TestCase {
 			'width_guide.shown'        => 'width_guide',
 			''                         => '',
 		) as $path => $field ) {
-			self::assertSame( $field, KitEditor::fieldOf( (string) $path ), (string) $path );
+			self::assertSame( $field, Codes::fieldOf( (string) $path ), (string) $path );
 		}
-		self::assertSame( 'width_guide', KitEditor::fieldOf( "width_guide.rows[0]\n.from" ), 'a line in the rest' );
+		self::assertSame( 'width_guide', Codes::fieldOf( "width_guide.rows[0]\n.from" ), 'a line in the rest' );
 	}
 
 	// The walkthrough of M12, finding 6 (D-385): one field of the settings that is wrong is refused alone. The Builder

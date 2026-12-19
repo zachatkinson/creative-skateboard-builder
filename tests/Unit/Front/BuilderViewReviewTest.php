@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeButtons;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -382,11 +381,6 @@ final class BuilderViewReviewTest extends TestCase {
 			'isReview'  => true,
 			'isChanges' => false,
 		);
-		self::assertSame( GuideView::guide( $state, $answer, $link, self::BASE, null ), BuilderView::guide( $state, $answer, $link, self::BASE, null ) );
-		self::assertTrue( BuilderView::atStart( $state->at( SlotKey::DECK ), $link ) );
-		self::assertFalse( BuilderView::atStart( $state, new BuildLink( array(), null, State::REVIEW ) ) );
-		self::assertSame( ChangedWords::of( $reopened ), BuilderView::changedWords( $reopened ) );
-		self::assertNotSame( array(), BuilderView::changedWords( $reopened )['changes'] );
 		self::assertSame( ChangesView::reopened( $view, $reopened, $state, true ), ( new BuilderView() )->reopened( $view, $reopened, $state, true ) );
 		self::assertTrue( ( new BuilderView() )->reopened( $view, $reopened, $state, true )['isChanges'] );
 	}

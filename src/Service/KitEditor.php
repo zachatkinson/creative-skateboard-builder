@@ -155,19 +155,6 @@ final class KitEditor {
 	}
 
 	/**
-	 * The settings field a problem's path is in.
-	 *
-	 * @since 1.2.0
-	 * @api Kept for the update's request: the previous release's code may call it while this release's files are in
-	 *      place (tests/Unit/PreviousContainerTest.php fails on a service method that is gone). `Codes` holds it.
-	 *
-	 * @param string $path A problem's path in the settings.
-	 */
-	public static function fieldOf( string $path ): string {
-		return Codes::fieldOf( $path );
-	}
-
-	/**
 	 * Each document sent, made by its translator, and the slots' questions, or null where no slots were sent. A section
 	 * that was not sent, or is not a list of fields, makes no document.
 	 *
