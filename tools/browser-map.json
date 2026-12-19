@@ -50,7 +50,10 @@
 		"tests/e2e/builder-kit-plugins.spec.ts": 2,
 		"tests/e2e/builder-kit-switches.spec.ts": 7,
 		"tests/e2e/builder-late.spec.ts": 7,
-		"tests/e2e/builder-layout.spec.ts": 21,
+		"tests/e2e/builder-layout-board.spec.ts": 4,
+		"tests/e2e/builder-layout-focus.spec.ts": 4,
+		"tests/e2e/builder-layout-reflow.spec.ts": 7,
+		"tests/e2e/builder-layout-targets.spec.ts": 6,
 		"tests/e2e/builder-motion-board.spec.ts": 3,
 		"tests/e2e/builder-motion-calm.spec.ts": 3,
 		"tests/e2e/builder-motion-parts.spec.ts": 5,
@@ -181,7 +184,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -250,7 +256,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -319,7 +328,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -388,7 +400,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -457,7 +472,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -562,7 +580,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -656,7 +677,7 @@
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-focus.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
 			],
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -840,7 +861,10 @@
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": [
 				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
 			],
@@ -954,7 +978,10 @@
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": [
 				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
 			],
@@ -1032,7 +1059,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1109,7 +1139,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1212,8 +1245,10 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
-				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -1360,8 +1395,10 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
-				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -1489,7 +1526,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1579,7 +1619,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1648,7 +1691,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1749,7 +1795,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1842,7 +1891,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1911,7 +1963,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2070,7 +2125,7 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -2200,7 +2255,7 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -2277,7 +2332,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2346,7 +2404,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2415,7 +2476,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2467,7 +2531,7 @@
 			"tests/e2e/builder-cards.spec.ts": [
 				"The brand chips in one row > keeps the chips behind Filters on a phone, every brand there and no N more"
 			],
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > the stage is sticky at 320 px and not below it"
 			],
 			"tests/e2e/builder-store.spec.ts": [
@@ -2522,7 +2586,7 @@
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-focus.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
 			],
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -2604,7 +2668,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2673,7 +2740,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2777,7 +2847,7 @@
 				"An answer a second late > a pick’s answer a second late moves nothing on the page: the wheels, a swap and No risers",
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -2860,7 +2930,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2941,7 +3014,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -3046,7 +3122,10 @@
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": [
 				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
 			],
@@ -3151,7 +3230,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -3241,7 +3323,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -3344,8 +3429,10 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
-				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -3475,9 +3562,11 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view",
-				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width",
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -3589,7 +3678,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -3696,7 +3788,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -4321,7 +4416,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -4390,7 +4488,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -4470,7 +4571,6 @@
 		"tests/e2e/builder-kit-plugins.spec.ts": 2,
 		"tests/e2e/builder-kit-switches.spec.ts": 6,
 		"tests/e2e/builder-late.spec.ts": 10,
-		"tests/e2e/builder-layout.spec.ts": 21,
 		"tests/e2e/builder-motion-board.spec.ts": 2,
 		"tests/e2e/builder-motion-calm.spec.ts": 2,
 		"tests/e2e/builder-motion-parts.spec.ts": 4,
@@ -4511,7 +4611,11 @@
 		"tests/e2e/spec-tables.spec.ts": 4,
 		"tests/e2e/support.spec.ts": 17,
 		"tests/e2e/theme-header.spec.ts": 4,
-		"tests/e2e/workshop.spec.ts": 2
+		"tests/e2e/workshop.spec.ts": 2,
+		"tests/e2e/builder-layout-board.spec.ts": 3,
+		"tests/e2e/builder-layout-focus.spec.ts": 6,
+		"tests/e2e/builder-layout-reflow.spec.ts": 10,
+		"tests/e2e/builder-layout-targets.spec.ts": 6
 	},
 	"titles": {
 		"tests/e2e/3d-camera.spec.ts": [
@@ -4870,27 +4974,6 @@
 			"'the cart’s answer a second late shifts nothing on the page'",
 			"'what an answer a second late moves is no layout shift: a width, a deck, Next and a truck'",
 			"`a first deck’s answer a second late moves nothing on ${ theme }, the stage in view`"
-		],
-		"tests/e2e/builder-layout.spec.ts": [
-			"\"The builder's styles\"",
-			"\"draws a pressed filter's thick border in forced colours\"",
-			"\"keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width\"",
-			"\"keeps a pressed filter's inset line under the focus ring\"",
-			"'Board size on a desktop (#97)'",
-			"'asks the width open on a phone, each width a full-size target, and the same wider (D-241)'",
-			"'at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view'",
-			"'dims a width with no deck in stock and a sold-out size of the wheels picked'",
-			"'draws no marker beside the total or the chosen width'",
-			"'gives every control a target of at least 24 by 24 CSS pixels'",
-			"'gives every control a target of at least 44 CSS pixels on a phone'",
-			"'keeps every word in view with the text spacing WCAG 1.4.12 asks a page to take'",
-			"'reflows at 320 CSS pixels with nothing scrolling sideways'",
-			"'says the chosen card and the focus by a border and an outline in forced colours'",
-			"'shows every step in one row on a phone, the one shown named, and every step named on a desktop'",
-			"'takes 200 % zoom with nothing scrolling sideways'",
-			"'the stage is sticky at 320 px and not below it'",
-			"`keeps the board at 60 % on large and 50 % on balanced at ${ width } px`",
-			"`keeps the phone rail inside the gutter, and the step's name above its border, on ${ theme }`"
 		],
 		"tests/e2e/builder-motion-board.spec.ts": [
 			"'Motion'",
@@ -5257,6 +5340,41 @@
 			"'The workshop'",
 			"'the Build box and the ticket pass axe, work from the keyboard, and the ticket prints a board a page'",
 			"( { javaScriptEnabled } ) => ! javaScriptEnabled"
+		],
+		"tests/e2e/builder-layout-board.spec.ts": [
+			"\"The builder's styles\"",
+			"'Board size on a desktop (#97)'",
+			"'dims a width with no deck in stock and a sold-out size of the wheels picked'",
+			"'draws no marker beside the total or the chosen width'",
+			"`keeps the board at 60 % on large and 50 % on balanced at ${ width } px`"
+		],
+		"tests/e2e/builder-layout-focus.spec.ts": [
+			"\"The builder's styles\"",
+			"\"draws a pressed filter's thick border in forced colours\"",
+			"\"keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width\"",
+			"\"keeps a pressed filter's inset line under the focus ring\"",
+			"'says the chosen card and the focus by a border and an outline in forced colours'"
+		],
+		"tests/e2e/builder-layout-reflow.spec.ts": [
+			"\"The bar's height at 320 px in French (walkthrough 3)\"",
+			"\"The builder's styles\"",
+			"\"The review's rows at 320 px (walkthrough 1)\"",
+			"'at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view'",
+			"'is one across the steps'",
+			"'keep each part’s name readable'",
+			"'keep the price and Change in the row, whole, at 320 px'",
+			"'keeps every word in view with the text spacing WCAG 1.4.12 asks a page to take'",
+			"'reflows at 320 CSS pixels with nothing scrolling sideways'",
+			"'takes 200 % zoom with nothing scrolling sideways'",
+			"'the stage is sticky at 320 px and not below it'"
+		],
+		"tests/e2e/builder-layout-targets.spec.ts": [
+			"\"The builder's styles\"",
+			"'asks the width open on a phone, each width a full-size target, and the same wider (D-241)'",
+			"'gives every control a target of at least 24 by 24 CSS pixels'",
+			"'gives every control a target of at least 44 CSS pixels on a phone'",
+			"'shows every step in one row on a phone, the one shown named, and every step named on a desktop'",
+			"`keeps the phone rail inside the gutter, and the step's name above its border, on ${ theme }`"
 		]
 	}
 }
