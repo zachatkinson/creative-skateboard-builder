@@ -41,7 +41,7 @@ final class PictureRaster {
 	 *
 	 * @since 1.7.0
 	 */
-	public const int QUALITY = 82;
+	public const int QUALITY = WpLayerRenditions::QUALITY;
 
 	/**
 	 * How many cells a blurred layer is averaged down to across its shorter side (D-309).

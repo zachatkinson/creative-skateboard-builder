@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\BushingColour;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PartSpecsMeta;
 use CreativeBranding\SkateboardBuilder\Words\BushingWords;
 use WC_Product;
 
@@ -65,7 +65,7 @@ final class Groups {
 	 * @return list<array{label: string, open: bool, kind: bool, fields: list<array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> None when no kit takes the product and it holds nothing.
 	 */
 	public function of( WC_Product $product, Inputs $inputs ): array {
-		$own    = StoredSpecs::fields( $product->get_meta( Options::META_SPECS, true ) );
+		$own    = StoredSpecs::fields( PartSpecsMeta::stored( $product ) );
 		$notes  = $this->notes->inUse( $product );
 		$groups = array();
 		$slots  = $this->part->slots( $product->get_id() );

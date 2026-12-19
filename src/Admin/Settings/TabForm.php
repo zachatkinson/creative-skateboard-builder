@@ -114,7 +114,7 @@ final class TabForm {
 	 */
 	private static function card( array $cards, string $key, array $held ): Card {
 		$about = $cards[ $key ];
-		return Card::of( $key, $about['title'], $held )->help( CardHelp::of( $about ) );
+		return Card::of( $key, $about['title'], $held )->help( $about['help'] ?? $about['desc'] );
 	}
 
 	/**

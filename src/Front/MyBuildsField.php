@@ -57,7 +57,7 @@ final class MyBuildsField {
 		foreach ( $fields as $field ) {
 			if ( is_array( $field ) && 'sectionend' === ( $field['type'] ?? null ) && 'account_endpoint_options' === ( $field['id'] ?? null ) ) {
 				$out[] = array(
-					'title'       => __( 'My builds', 'creative-skateboard-builder' ),
+					'title'       => MyBuildsName::text(),
 					/* translators: %s: the address used when the field is left blank. */
 					'desc'        => sprintf( __( 'Endpoint for the "My account &rarr; My builds" page. Left blank, it is %s.', 'creative-skateboard-builder' ), MyBuildsAddress::DEFAULT ),
 					'id'          => MyBuildsAddress::OPTION,
