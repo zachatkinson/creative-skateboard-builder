@@ -149,14 +149,10 @@ test.describe( "The admin kit's tables fit their box", () => {
 			// The findings are kept until the next run, so each width draws them (D-790).
 			await fitsAtEachWidth( page, CHECK, 1 );
 
-			await importWaiting( page );
-			await expect(
-				page.getByRole( 'heading', { name: 'Check the import' } )
-			).toBeVisible();
+			// Waiting, its check is the page's two tables, which fitsAtEachWidth() counts.
+			importWaiting();
 			await fitsAtEachWidth( page, IMPORT, 2 );
-			await answered( page, () =>
-				page.getByRole( 'button', { name: 'Discard the file' } ).click()
-			);
+			importWaiting( 'discard' );
 
 			await fitsAtEachWidth( page, TABLES, 1 );
 			await page.setViewportSize( WIDTHS[ 0 ]! );
@@ -492,34 +488,15 @@ async function withFinding( page: Page, body: () => Promise< void > ) {
 }
 
 /**
- * An import waiting to be confirmed, whose check lists a change and a row that cannot be read.
+ * An import waiting to be confirmed, whose check lists a change and a row that cannot be read, or none: set up by
+ * WP-CLI (fixtures/import.php), as import.spec.ts proves the tab's form that makes one.
  *
- * @param page The page.
+ * @param what `waiting`, or `discard` to put it away.
  */
-async function importWaiting( page: Page ) {
-	await page.goto( IMPORT );
-	const waiting = page.locator(
-		'button[name="cbuild_action"][value="discard"]'
+function importWaiting( what: 'waiting' | 'discard' = 'waiting' ) {
+	wp(
+		`eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/import.php ${ what }`
 	);
-	if ( ( await waiting.count() ) > 0 ) {
-		await answered( page, () => waiting.click() );
-	}
-	await page.getByLabel( /^CSV file/ ).setInputFiles( {
-		name: 'fit.csv',
-		mimeType: 'text/csv',
-		buffer: Buffer.from(
-			`sku,wheelbase,deck_width\n${ SKU },14.375,\nno-such-part,14,wide\n`
-		),
-	} );
-	await page.getByRole( 'radio', { name: 'SKU, the sku column' } ).check();
-	await answered( page, () =>
-		page
-			.getByRole( 'button', { name: 'Check the file', exact: true } )
-			.click()
-	);
-	await expect(
-		page.locator( 'button[name="cbuild_action"][value="discard"]' )
-	).toBeVisible();
 }
 
 /**
@@ -552,7 +529,7 @@ test.describe( "The admin kit's tables look as core's do", () => {
 		await page.setViewportSize( WIDTHS[ 0 ]! );
 		await withFinding( page, async () => {
 			const chart = await chartOf( page );
-			await importWaiting( page );
+			importWaiting();
 			const pages: Array< [ string, number ] > = [
 				[ CHECK, 1 ],
 				[ IMPORT, 2 ],
@@ -588,12 +565,7 @@ test.describe( "The admin kit's tables look as core's do", () => {
 				await looksAsCore( page, url, tables, false );
 			}
 			await page.setExtraHTTPHeaders( {} );
-			await page.goto( IMPORT );
-			await answered( page, () =>
-				page
-					.locator( 'button[name="cbuild_action"][value="discard"]' )
-					.click()
-			);
+			importWaiting( 'discard' );
 		} );
 	} );
 
