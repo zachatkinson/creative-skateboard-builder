@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-19T07:23:12+00:00\n"
+"PO-Revision-Date: 2026-12-19T07:31:40+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.12.0\n"
@@ -3009,28 +3009,46 @@ msgstr "JPEG"
 msgid "Print bleed"
 msgstr "Fond perdu"
 
-#: src/Admin/Settings/PrintTermFields.php:186
+#. translators: 1: an example bleed in inches, such as 0.125. 2: the most it may be, such as 0.5.
+#: src/Admin/Settings/PrintTermFields.php:179
+#, php-format
+msgid "How far the print file runs past the cut line on every side, in inches, such as %1$s for 1/8 in. From 0 to %2$s, with up to three decimals."
+msgstr "Jusqu’où le fichier d’impression dépasse la ligne de coupe de chaque côté, en pouces, par exemple %1$s pour 1/8 po. De 0 à %2$s, avec jusqu’à trois décimales."
+
+#. translators: 1: an example bleed in inches, such as 0.125. A field's help, 140 characters at most.
+#: src/Admin/Settings/PrintTermFields.php:181
+#, php-format
+msgid "How far the print file runs past the cut line on every side, such as %s for 1/8 in."
+msgstr "Jusqu’où le fichier d’impression dépasse la ligne de coupe de chaque côté, par exemple %s pour 1/8 po."
+
+#: src/Admin/Settings/PrintTermFields.php:188
 msgid "Reasons to refuse a graphic"
 msgstr "Raisons de refuser une image"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:190
+#: src/Admin/Settings/PrintTermFields.php:192
 msgid "One a line, told to the shopper when staff refuse a graphic. A reason typed here takes the place of all three of the plugin's own."
 msgstr "Une par ligne, transmise au client quand l’équipe refuse une image. Une raison saisie ici remplace les trois de l’extension."
 
 #. translators: 1: the print file's dots an inch, such as 300. 2: the days a one-off deck adds to the lead time, such as 21.
-#: src/Admin/Settings/PrintTermFields.php:213
+#: src/Admin/Settings/PrintTermFields.php:215
 #, php-format
 msgid "Printed at %1$s DPI, %2$s day more"
 msgid_plural "Printed at %1$s DPI, %2$s days more"
 msgstr[0] "Imprimé à %1$s PPP, %2$s jour de plus"
 msgstr[1] "Imprimé à %1$s PPP, %2$s jours de plus"
 
-#: src/Admin/Settings/PrintTermFields.php:234
+#: src/Admin/Settings/PrintTermFields.php:236
 msgid "Choose one from the list."
 msgstr "Choisissez-en un dans la liste."
 
-#: src/Admin/Settings/PrintTermFields.php:239
+#. translators: 1: the most the bleed may be, such as 0.5. 2: an example bleed in inches, such as 0.125.
+#: src/Admin/Settings/PrintTermFields.php:241
+#, php-format
+msgid "Type the bleed in inches, from 0 to %1$s, with up to three decimals, such as %2$s."
+msgstr "Tapez le fond perdu en pouces, de 0 à %1$s, avec jusqu’à trois décimales, par exemple %2$s."
+
+#: src/Admin/Settings/PrintTermFields.php:242
 msgid "Type up to 10 reasons, one a line, each 200 characters or fewer."
 msgstr "Tapez jusqu’à 10 raisons, une par ligne, de 200 caractères ou moins chacune."
 
@@ -6562,6 +6580,10 @@ msgstr[1] "%s pièces masquées : elles ne sont pas compatibles avec le reste d
 msgid "The shop approved your graphic, and your deck goes to print."
 msgstr "La boutique a approuvé votre image, et votre planche part à l’impression."
 
+#: src/Words/GraphicEmailLines.php:47
+msgid "The shop can't print your graphic. Nothing was taken for the deck, so there is nothing to refund."
+msgstr "La boutique ne peut pas imprimer votre image. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
+
 #. translators: %s: why the shop refused the graphic, a sentence.
 #: src/Words/GraphicEmailLines.php:51
 #, php-format
@@ -6573,10 +6595,6 @@ msgstr "La boutique ne peut pas imprimer votre image, et vous remboursera la pla
 #, php-format
 msgid "The shop can't print your graphic, and has refunded the deck. %s"
 msgstr "La boutique ne peut pas imprimer votre image, et a remboursé la planche. %s"
-
-#: src/Words/GraphicEmailLines.php:73
-msgid "Your board waits for its deck, as the shop can't assemble it without one."
-msgstr "Votre montage attend sa planche, car la boutique ne peut pas l’assembler sans elle."
 
 #: src/Words/GraphicEmailLines.php:76
 msgid "The rest of your order goes ahead as ordered."
@@ -7142,20 +7160,20 @@ msgstr "Une planche unique ne peut pas être retournée, sauf si elle arrive dé
 msgid "Printed once the shop approves it. %s"
 msgstr "Imprimée une fois approuvée par la boutique. %s"
 
-#: src/Words/ProofWords.php:85
+#: src/Words/ProofWords.php:87
 msgid "The shop can't print it, and will pay you back for the deck."
 msgstr "La boutique ne peut pas l’imprimer, et vous remboursera la planche."
 
-#: src/Words/ProofWords.php:86
+#: src/Words/ProofWords.php:88
 msgid "The shop can't print it, and has refunded the deck."
 msgstr "La boutique ne peut pas l’imprimer, et a remboursé la planche."
 
-#: src/Words/ProofWords.php:87
+#: src/Words/ProofWords.php:89
 msgid "The shop can't print it. Nothing was taken for the deck, so there is nothing to refund."
 msgstr "La boutique ne peut pas l’imprimer. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
 
 #. translators: %s: the days a deck with the shopper's own graphic adds, such as 21. Said after the label "Your own graphic".
-#: src/Words/ProofWords.php:112
+#: src/Words/ProofWords.php:115
 #, php-format
 msgid "The graphic adds %s day, for the shop to check it and print the deck."
 msgid_plural "The graphic adds %s days, for the shop to check it and print the deck."
@@ -7163,34 +7181,34 @@ msgstr[0] "L’image ajoute %s jour, le temps que la boutique la vérifie et imp
 msgstr[1] "L’image ajoute %s jours, le temps que la boutique la vérifie et imprime la planche."
 
 #. translators: %s: the days a deck with the shopper's own graphic adds, such as 21.
-#: src/Words/ProofWords.php:131
+#: src/Words/ProofWords.php:134
 #, php-format
 msgid "Your own graphic adds %s day, for the shop to check it and print the deck."
 msgid_plural "Your own graphic adds %s days, for the shop to check it and print the deck."
 msgstr[0] "Votre propre image ajoute %s jour, le temps que la boutique la vérifie et imprime la planche."
 msgstr[1] "Votre propre image ajoute %s jours, le temps que la boutique la vérifie et imprime la planche."
 
-#: src/Words/ProofWords.php:145
+#: src/Words/ProofWords.php:148
 msgid "White in your graphic prints white."
 msgstr "Le blanc de votre image s’imprime en blanc."
 
-#: src/Words/ProofWords.php:146
+#: src/Words/ProofWords.php:149
 msgid "White in your graphic isn't printed, so the wood shows through, as the proof shows."
 msgstr "Le blanc de votre image n’est pas imprimé, donc le bois paraît, comme le montre l’épreuve."
 
-#: src/Words/ProofWords.php:163
+#: src/Words/ProofWords.php:166
 msgid "Your graphic is too low in resolution to print at this size. On the deck step, Smaller makes it sharper."
 msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. À l’étape de la planche, Plus petit la rend plus nette."
 
-#: src/Words/ProofWords.php:166
+#: src/Words/ProofWords.php:169
 msgid "Your graphic isn't on this deck any more. Place it again on the deck step, or remove it."
 msgstr "Votre image n’est plus sur cette planche. Placez-la de nouveau à l’étape de la planche, ou retirez-la."
 
-#: src/Words/ProofWords.php:167
+#: src/Words/ProofWords.php:170
 msgid "Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper."
 msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. À l’étape de la planche, Plus petit ou Ajuster à la planche la rend plus nette."
 
-#: src/Words/ProofWords.php:168
+#: src/Words/ProofWords.php:171
 msgid "Check the proof, then tick each box under it to add this build to your cart."
 msgstr "Vérifiez l’épreuve, puis cochez chaque case en dessous pour ajouter ce montage à votre panier."
 
@@ -7287,6 +7305,14 @@ msgstr "%1$s : %2$s ne fait plus partie de l’offre ici. Choisissez une autre 
 #, php-format
 msgid "%1$s: %2$s does not fit the rest of the build. Choose another part, or change the parts it does not fit."
 msgstr "%1$s : %2$s n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
+
+#: src/Words/RefusedLines.php:30
+msgid "Your board waits for its deck, as the shop can't assemble it without one."
+msgstr "Votre montage attend sa planche, car la boutique ne peut pas l’assembler sans elle."
+
+#: src/Words/RefusedLines.php:39
+msgid "The deck comes off what you pay."
+msgstr "La planche est retirée du montant que vous payez."
 
 #: src/Words/ReviewWords.php:62
 msgid "The graphic uses art you don't own or have permission to print."
@@ -7402,80 +7428,86 @@ msgstr "L’image du client pour %1$s est refusée, et la planche est à rembour
 msgid "The shopper's graphic for %1$s is refused, and the deck is refunded. %2$s"
 msgstr "L’image du client pour %1$s est refusée, et la planche est remboursée. %2$s"
 
-#: src/Words/ReviewWords.php:266
+#. translators: %s: the reason the shop gave the shopper for refusing their graphic, a sentence, quoted.
+#: src/Words/ReviewWords.php:268
+#, php-format
+msgid "Reason given to the shopper: “%s”"
+msgstr "Raison donnée au client : « %s »"
+
+#: src/Words/ReviewWords.php:277
 msgid "Nothing was refunded, as the order isn't paid. Take the deck off the order before it is paid."
 msgstr "Rien n’a été remboursé, car la commande n’est pas payée. Retirez la planche de la commande avant qu’elle soit payée."
 
 #. translators: %s: what WooCommerce or the payment method said, which may be empty.
-#: src/Words/ReviewWords.php:276
+#: src/Words/ReviewWords.php:287
 #, php-format
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting. It said: %s"
 msgstr "WooCommerce n’a pas pu rembourser la planche, l’image attend donc toujours. Son message : %s"
 
-#: src/Words/ReviewWords.php:286
+#: src/Words/ReviewWords.php:297
 msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back."
 msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis marquez-la comme remboursée."
 
-#: src/Words/ReviewWords.php:296
+#: src/Words/ReviewWords.php:307
 msgid "The deck isn't refunded yet, as the payment method can't send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund."
 msgstr "La planche n’est pas encore remboursée, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis appuyez sur Marquer comme remboursée dans la boîte Votre propre image, ce qui enregistre le remboursement."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:310
+#: src/Words/ReviewWords.php:321
 #, php-format
 msgid "The print file for %s is made. Download it from the Your own graphic box."
 msgstr "Le fichier d’impression de %s est prêt. Téléchargez-le depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:312
+#: src/Words/ReviewWords.php:323
 #, php-format
 msgid "No print file was made for %s, as its graphic isn't approved."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s, car son image n’est pas approuvée."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:314
+#: src/Words/ReviewWords.php:325
 #, php-format
 msgid "No print file was made for %s: the shopper's graphic is gone from the server."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : l’image du client n’est plus sur le serveur."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:316
+#: src/Words/ReviewWords.php:327
 #, php-format
 msgid "No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : à cette résolution, il est trop grand. Baissez la résolution d’impression dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:318
+#: src/Words/ReviewWords.php:329
 #, php-format
 msgid "No print file was made for %s: the server couldn't read the graphic or write the file. Make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas pu lire l’image ou écrire le fichier. Préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:320
+#: src/Words/ReviewWords.php:331
 #, php-format
 msgid "No print file was made for %s: the server hasn't the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas la mémoire nécessaire. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:322
+#: src/Words/ReviewWords.php:333
 #, php-format
 msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas l’espace libre pour le garder. Libérez de l’espace chez l’hébergeur, demandez-lui-en plus, ou baissez Espace libre à garder dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:324
+#: src/Words/ReviewWords.php:335
 #, php-format
 msgid "No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : il est plus grand que ce qu’ImageMagick peut dessiner sur ce serveur. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur de relever les limites de largeur et de hauteur d’ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image. Santé du site donne les limites."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:326
+#: src/Words/ReviewWords.php:337
 #, php-format
 msgid "No print file was made for %s: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's memory and disk limits, then make it again from the Your own graphic box. Site Health says more."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le dessiner demande plus de mémoire et d’espace disque que ce qu’ImageMagick peut utiliser sur ce serveur. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur de relever les limites de mémoire et de disque d’ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image. Santé du site en dit plus."
 
 #. translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes.
-#: src/Words/ReviewWords.php:344
+#: src/Words/ReviewWords.php:355
 #, php-format
 msgid "No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %1$s : à %2$s sur %3$s pixels, il demande environ %4$s Mo de mémoire, plus que ce que le serveur laisse aux images. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
@@ -8675,33 +8707,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#. translators: 1: an example bleed in inches, such as 0.125. 2: the most it may be, such as 0.5.
-#: src/Admin/Settings/PrintTermFields.php:178
-#, php-format
-msgid "How far the print file runs past the cut line on every side, in inches, such as %1$s for 1/8 in. From 0 to %2$s, with up to three decimals."
-msgstr "Jusqu’où le fichier d’impression dépasse la ligne de coupe de chaque côté, en pouces, par exemple %1$s pour 1/8 po. De 0 à %2$s, avec jusqu’à trois décimales."
-
-#. translators: 1: an example bleed in inches, such as 0.125. A field's help, 140 characters at most.
-#: src/Admin/Settings/PrintTermFields.php:179
-#, php-format
-msgid "How far the print file runs past the cut line on every side, such as %s for 1/8 in."
-msgstr "Jusqu’où le fichier d’impression dépasse la ligne de coupe de chaque côté, par exemple %s pour 1/8 po."
-
-#: src/Admin/Settings/PrintTermFields.php:238
-msgid "Type the bleed in inches, from 0 to %1$s, with up to three decimals, such as %2$s."
-msgstr "Tapez le fond perdu en pouces, de 0 à %1$s, avec jusqu’à trois décimales, par exemple %2$s."
-
-#: src/Words/GraphicEmailLines.php:47
-msgid "The shop can't print your graphic. Nothing was taken for the deck, so there is nothing to refund."
-msgstr "La boutique ne peut pas imprimer votre image. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
-
-#: src/Words/RefusedLines.php:34
-msgid "The deck comes off what you pay."
-msgstr "La planche est retirée du montant que vous payez."
-
-#. translators: %s: the reason the shop gave the shopper for refusing their graphic, a sentence, quoted.
-#: src/Words/ReviewWords.php:266
-#, php-format
-msgid "Reason given to the shopper: “%s”"
-msgstr "Raison donnée au client : « %s »"
