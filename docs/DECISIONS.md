@@ -1389,7 +1389,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3763 · SCRIPT_DEBUG is off in every browser shard but the newest pair's chromium-desktop · 2026-12-19](#d-3763--script_debug-is-off-in-every-browser-shard-but-the-newest-pairs-chromium-desktop--2026-12-19)
 - [D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19](#d-3764--each-browser-shard-keeps-its-tests-times-30-days-apart-from-its-folders-3--2026-12-19)
 - [D-3766 · A CI browser shard can run two sites, one a Playwright worker, piloted on chromium-desktop · 2026-12-19](#d-3766--a-ci-browser-shard-can-run-two-sites-one-a-playwright-worker-piloted-on-chromium-desktop--2026-12-19)
-- [D-3767 · The integration shards' test database flushes its log once a second, which took a quarter off their tests on CI · 2026-12-19](#d-3767--the-integration-shards-test-database-flushes-its-log-once-a-second-which-took-a-quarter-off-their-tests-on-ci--2026-12-19)
+- [D-3767 · The integration shards' test database can flush its log once a second, off as two timed runs showed no steady saving · 2026-12-19](#d-3767--the-integration-shards-test-database-can-flush-its-log-once-a-second-off-as-two-timed-runs-showed-no-steady-saving--2026-12-19)
 - [D-3768 · The browser shards keep their own build: building once and sharing it would cost more than it saves · 2026-12-19](#d-3768--the-browser-shards-keep-their-own-build-building-once-and-sharing-it-would-cost-more-than-it-saves--2026-12-19)
 
 ### Releases and the repository
@@ -30953,17 +30953,23 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 
 **Tests.** Vitest: `tests/js/e2e-site.test.ts` (the list read, refused when malformed, a worker's site by index, a site's address and tmp/), `tests/js/e2e-cli.test.ts` (a worker's command goes to its own site's container under a lock in its checkout; with the container looked up by `CBUILD_PORT` and the cwd, as before, it fails: `npx wp-env run cli -- wp option get blogname failed with exit code 1`). `tools/e2e-shards-selftest.sh`: more than one site refused outside CI, a count that is not a number refused, `each` in each site's checkout with its ports, and in this one alone where none are listed. CI: the chromium-desktop shards on `m22-ci-par`, against run 50533278604's one-worker shards.
 
-**Status:** Accepted. Pilot.
+**Measured.** chromium-desktop, both pairs, three shards each, 623 tests (572 passed, 51 skipped) in every run, the one-worker run as the two-worker. The shards' test step, newest then oldest, in seconds: one worker (run 50533278604) 724, 1,019, 1,055 and 704, 766, 701; two workers (runs 50546004658 and 50546013111) 398, 496, 678 and 391, 450, 482, then 407, 526, 605 and 567, 459, 450. The newest pair's longest shard fell from 1,055 to 678 s and its sum by 44 %; the oldest's by 35 %. The two sites start at once in 64 to 99 s, against one in 68 to 81 s.
 
-### D-3767 · The integration shards' test database flushes its log once a second, which took a quarter off their tests on CI · 2026-12-19
+**Found by the pilot.** `tests/e2e/3d-page.spec.ts`'s caption test failed three times on the second site, its reads waiting out a 5 s poll behind the open view's first draw on a runner shared by two browsers: it now waits for the view to be still, as `open()` does, and passed in both runs after. StrykerJS's sandbox needed `site.ts`, and the landing self-test needed to clear a handback's `CBUILD_DIFF_BASE` (it failed inside the handback's full /verify).
+
+**Next.** Two workers for the other projects once the tests' time is weighed again (`tools/e2e-shards.json`), with each project run twice on CI first, as here; the shard count can then be cut where the time allows.
+
+**Status:** Accepted.
+
+### D-3767 · The integration shards' test database can flush its log once a second, off as two timed runs showed no steady saving · 2026-12-19
 
 **Context.** The pipeline benchmark's G5 and (f): a test database's durability settings may save time, or none, as WordPress's suite rolls back each test's transaction; try it on one shard and keep it only if it saves 5 % or more.
 
-**Decision.** `tools/db-relaxed.sh` sets `innodb_flush_log_at_trx_commit = 2` in the integration site's database server, a global it takes at once, so no restart or override of wp-env's compose file is needed; wp-env's MariaDB already runs with the binary log off and `sync_binlog = 0`. A tmpfs data folder is not used: wp-env 12 gives no way to mount one, and its compose file is made again at each start. ci.yml's `suite` job runs it after the site starts when `CBUILD_DB_RELAXED` is `'1'`, which it is. The variants' servers are never changed, as they exist to catch a server's differences.
+**Decision.** `tools/db-relaxed.sh` sets `innodb_flush_log_at_trx_commit = 2` in the integration site's database server, a global it takes at once, so no restart or override of wp-env's compose file is needed; wp-env's MariaDB already runs with the binary log off and `sync_binlog = 0`. A tmpfs data folder is not used: wp-env 12 gives no way to mount one, and its compose file is made again at each start. ci.yml's `suite` job runs it after the site starts when `CBUILD_DB_RELAXED` is `'1'`; it is `'0'`. The variants' servers are never changed, as they exist to catch a server's differences.
 
-**Measured.** On CI, the three shards' test step with it on (run 50542883985, the server reporting 2): 403, 403 and 521 s, 1,327 s in all; without it, 722, 401 and 709 s (run 50533278604) and 608, 544 and 683 s (run 50540816848), 1,832 and 1,835 s; the suite green each time. On lane 1 on the Mac, shard 2 alone took 277 and 276 s without and 259 and 272 s with, 4 %: the Mac's disk under OrbStack is not CI's.
+**Measured.** The three shards' test step on CI, with it (the server reporting 2): 403, 403 and 521 s, 1,327 s in all (run 50542883985), then 553, 533 and 811 s, 1,897 s (run 50544615833); without it: 722, 401 and 709 s, 1,832 s (run 50533278604), and 608, 544 and 683 s, 1,835 s (run 50540816848). The suite was green each time. On lane 1 on the Mac, shard 2 alone took 277 and 276 s without and 259 and 272 s with, 4 %.
 
-**Why.** A quarter off the newest integration suite's critical path, past the benchmark's 5 % bar, with nothing the tests assert depending on a commit's reaching the disk: a test database that a crash would lose is made again by the next job.
+**Why.** The benchmark's bar was a steady 5 %: the runs with it spread wider than the gap between their means and those without, and the Mac's 4 % is under the bar. WordPress's suite rolls back each test's transaction, so few commits reach the log. The switch stays, so a later run can try it again in one line.
 
 **Status:** Accepted.
 
