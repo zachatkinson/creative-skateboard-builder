@@ -1389,6 +1389,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3763 · SCRIPT_DEBUG is off in every browser shard but the newest pair's chromium-desktop · 2026-12-19](#d-3763--script_debug-is-off-in-every-browser-shard-but-the-newest-pairs-chromium-desktop--2026-12-19)
 - [D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19](#d-3764--each-browser-shard-keeps-its-tests-times-30-days-apart-from-its-folders-3--2026-12-19)
 - [D-3765 · Browser tests open the product editor by its address, reach the state route's limit by Playwright's clock, set the proof's cart up by the shop's forms and watch a still 3D view for 1 s · 2026-12-19](#d-3765--browser-tests-open-the-product-editor-by-its-address-reach-the-state-routes-limit-by-playwrights-clock-set-the-proofs-cart-up-by-the-shops-forms-and-watch-a-still-3d-view-for-1-s--2026-12-19)
+- [D-3780 · The decisions are one file each, in MADR's shape with their release, and the two indexes are written from them · 2026-12-19](#d-3780--the-decisions-are-one-file-each-in-madrs-shape-with-their-release-and-the-two-indexes-are-written-from-them--2026-12-19)
 
 ### Releases and the repository
 
@@ -30951,3 +30952,26 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 **Tests.** The changed tests themselves, three runs each on chromium-desktop and one on webkit-desktop, on lane 3 before and after (medians, seconds). The editor's 43 tests: 357 to 336 on Chromium, 379 to 358 on WebKit; CI's list page costs more than a lane's, so the saving there is larger. The limit's tests: 11.4 to 2.0 and 11.7 to 1.9 (`builder-store-answers.spec.ts`), 10.7 to 0.8 (two) and 10.9 to 1.2 (three) (`builder-theme-full-width.spec.ts`), 10.9 to 1.0 in fr-ca (`french.spec.ts`); WebKit the same within 2 s. The proof's three: 7.2, 20.6 and 9.7 to 6.8, 20.3 and 8.7, as the server's work on the 1300 by 5000 upload stays. The camera's: 6.9 to 5.0, and 6.0 to 4.3 on WebKit.
 
 **Status:** Accepted.
+
+### D-3780 · The decisions are one file each, in MADR's shape with their release, and the two indexes are written from them · 2026-12-19
+
+docs/DECISIONS.md had grown to about 28,000 lines and 4.3 MB, one entry after another, so two lanes' decisions always met at its end and needed the merge driver to land, a reader opened the whole file for one decision, and nothing recorded which release a decision shipped in. From milestone 22 each decision is a file of its own, `docs/decisions/D-NNNN.md` (four digits at least, so the files sort by number), in the shape of MADR 4.0's, the Markdown Any Decision Records that adr-tools and log4brains also read:
+
+- YAML front matter with MADR's `status` (accepted, proposed, rejected, deprecated, or superseded or amended by D-n, read from the entry's `**Status:**` line and left out where it has none), `date` (the title's), `release` and `area`;
+- the title as the one H1, `# D-n · Title · YYYY-MM-DD`, the heading's words as they were;
+- the entry's text word for word, its own headings two levels up as the title is (`####` was under `###`, `##` is under `#`), so markdownlint's heading rules hold in each file without a rule turned off.
+
+MADR's section headings (Context and Problem Statement, Decision Outcome, Consequences) are not added: the entries' text keeps its words and its order, and most entries already carry their reason and outcome as `**Why:**` and `**Status:**` lines.
+
+A decision's `release` is the first release tag merged into HEAD whose docs/DECISIONS.md holds its heading, and for the rest the release being built, the newest tag's next minor (1.12.0). After the split a lane writes the release it builds for.
+
+docs/DECISIONS.md stays, as the index by area: its head and areas are a person's, and its index lines, each linked to its file, are written from the files' `area`. Keeping the name means every document that points a reader at docs/DECISIONS.md still leads to the decisions. docs/decisions/README.md is the index by release, newest first, written from the files' `release`. Both are committed, so they read on GitHub and in a checkout with no tool run, and both are generated: `php tools/gate-decisions.php --fix docs/decisions` writes them, and gate 44 fails when either differs by a byte from what the files write.
+
+Gate 44 keeps its guarantees on the new layout. A file's name is its title's number, so a number is never given twice, and a second file claiming a number fails; the generated indexes give each decision exactly one line in each, in number order; and every number up to the highest given is either a decision or listed under the index's `## Numbers not given`, which the split writes from the numbers no decision had (the blocks lanes held and left), and a listed number a decision now has fails until --fix takes it off. A number left out is for a person to list, so --fix never lists one.
+
+Merges: two lanes now add different files, which never conflict; two lanes giving one number both add the same file name, which git refuses as an add/add conflict. The two indexes are the only files lanes share. The driver of D-462 stays registered for both, and settles two lanes' index lines in number order as it did, and two lanes' changes to `## Numbers not given` as sets of numbers. Anything it leaves is settled by taking either side and running --fix, which writes both indexes from the merged files.
+
+`tools/split-decisions.php` makes the split. It is deterministic, so the landing of milestone 22 drops the split's commit, merges the lanes that still wrote to the single file, and runs it again. It refuses to write unless the round trip holds: every entry in exactly one file; each file read back gives its heading and text byte for byte; the files read back in number order give the section's every non-blank line in order; the entries, the index lines and the files are as many; and gate 44 passes on the tree it wrote. tools/decisions-kept.sh reads the headings from either layout, so a wave base before the split and a HEAD after it are held to every decision's title; tools/duplication.mjs reads an admitting decision from either; and the pre-commit hook searches for a decision file's readers once for the folder, not once for each of its files.
+
+**Why:** one file a decision is the ADR practice the owner named (adr-tools, MADR, log4brains): a decision is read, linked and reviewed alone, lanes stop meeting in one file, and each decision says the release it shipped in. Generated, committed indexes keep the one place to start reading without a build step, and the gate keeps them from drifting.
+**Status:** Accepted (Zach, 14 December 2026: the first item of milestone 22, PLAN-NOTES item 1).
