@@ -1388,6 +1388,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3762 · The browser tests reach WP-CLI through docker exec into the lane's cli container, and fold a test's repeated calls into one · 2026-12-19](#d-3762--the-browser-tests-reach-wp-cli-through-docker-exec-into-the-lanes-cli-container-and-fold-a-tests-repeated-calls-into-one--2026-12-19)
 - [D-3763 · SCRIPT_DEBUG is off in every browser shard but the newest pair's chromium-desktop · 2026-12-19](#d-3763--script_debug-is-off-in-every-browser-shard-but-the-newest-pairs-chromium-desktop--2026-12-19)
 - [D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19](#d-3764--each-browser-shard-keeps-its-tests-times-30-days-apart-from-its-folders-3--2026-12-19)
+- [D-3766 · A CI browser shard can run two sites, one a Playwright worker, piloted on chromium-desktop · 2026-12-19](#d-3766--a-ci-browser-shard-can-run-two-sites-one-a-playwright-worker-piloted-on-chromium-desktop--2026-12-19)
+- [D-3767 · The integration shards' test database can flush its log once a second, off until timed · 2026-12-19](#d-3767--the-integration-shards-test-database-can-flush-its-log-once-a-second-off-until-timed--2026-12-19)
+- [D-3768 · The browser shards keep their own build: building once and sharing it would cost more than it saves · 2026-12-19](#d-3768--the-browser-shards-keep-their-own-build-building-once-and-sharing-it-would-cost-more-than-it-saves--2026-12-19)
 
 ### Releases and the repository
 
@@ -30932,5 +30935,42 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 **Decision.** Each shard job writes `tmp/e2e-timings/timings.json` with `node tools/e2e-shards.mjs timings <report> <out>`: each test's key (project, file, place and titles), its status, its milliseconds (its results summed) and its retries, a few kilobytes. It uploads it as `timings-<slug>--<project>-<shard>` with `retention-days: 30` and `overwrite: true`, so a rerun's times replace the failed attempt's. The shard's own artifact stays at 3 days. The analysis scripts (fetch, tally, report, in Python) stay in `work/m22/slow-tests/`: the repository's tools are Bash, PHP and JavaScript, and a Python tool is a tool its docs don't name.
 
 **Tests.** `tools/e2e-shards-selftest.sh`: a report's key, status, summed time and retries written for a flaky test and a passing one.
+
+**Status:** Accepted.
+
+### D-3766 · A CI browser shard can run two sites, one a Playwright worker, piloted on chromium-desktop · 2026-12-19
+
+**Context.** The pipeline benchmark (`work/m22/pipeline-benchmark.md`, G2 and assessment (a)) found the browser shards' test time the largest saving left: each shard runs one Playwright worker on one wp-env site, as the tests share the site's state (D-258). Gutenberg starts several wp-env sites in one job (`test/e2e/wp-env-instances.sh`) and runs one worker a site. Zach put it in M22, piloted on one project, then every project that holds (PLAN-NOTES 32, 34).
+
+**Decision.**
+
+- **One worker a site, each worker's tests on its own site.** `tests/e2e/support/site.ts` reads the run's sites from `CBUILD_E2E_SITES`, `port:/checkout` words; unset, the run has one site, this checkout's on `CBUILD_PORT`, so a lane is unchanged. `playwright.config.ts` sets `workers` to the count. A worker's site is the one at its parallel index (`TEST_PARALLEL_INDEX`, which a worker started again after a failure keeps), and `SITE`, the fixture's files (`fixture.ts`), `php()`, the session (`sessionOf()`), the wp-env lock (`lockOf()`) and `cli()` take it: `cli()` finds the cli container that publishes the site's port and mounts its checkout, and its fallback runs `npx wp-env run cli` in that checkout. Global setup makes each site ready and logs in on each; teardown reads each site's log (D-3607).
+- **A copy of the checkout a site.** wp-env names a site by its config file's path, and each site's fixture writes `tmp/e2e-builder.json` and the rest into the checkout it mounts, with its own post and product IDs. So `tools/e2e-sites.sh start <count>` starts this checkout's site on `CBUILD_PORT` and each other in a copy beside it (made after the build and the pins, without `.git`, `node_modules`, which is linked, `tmp` or `test-results`) on `CBUILD_PORT + 2`, all at once through `tools/wp-env.sh`, which checks each, and writes the list to `$GITHUB_ENV`. `each <command>` runs a command in every site's checkout, for `SCRIPT_DEBUG` (D-3763) and the debug log. More than one site is refused outside CI: a lane's next ports are another lane's.
+- **Files stay whole on a worker.** Playwright gives a spec file to one worker unless it runs fully parallel, which is not turned on, so a file's serial groups and its `beforeAll` and `afterAll` keep their order on one site.
+- **The pilot.** ci.yml's shard job sets `CBUILD_E2E_SITE_COUNT` to 2 for chromium-desktop (both pairs) and 1 for the rest. The shard plan (`tools/e2e-shards.json`) is unchanged, so a shard's time falls and its count does not; the count is cut once the pilot holds.
+
+**Why.** Each site has its own database and files, so a test's writes (options, products, kits, uploads) never meet another worker's, which is Playwright's rule for parallel tests (<https://playwright.dev/docs/test-parallel>). A test that passes with one worker and fails with two leans on what another file left, and is fixed, never retried.
+
+**Tests.** Vitest: `tests/js/e2e-site.test.ts` (the list read, refused when malformed, a worker's site by index, a site's address and tmp/), `tests/js/e2e-cli.test.ts` (a worker's command goes to its own site's container under a lock in its checkout; with the container looked up by `CBUILD_PORT` and the cwd, as before, it fails: `npx wp-env run cli -- wp option get blogname failed with exit code 1`). `tools/e2e-shards-selftest.sh`: more than one site refused outside CI, a count that is not a number refused, `each` in each site's checkout with its ports, and in this one alone where none are listed. CI: the chromium-desktop shards on `m22-ci-par`, against run 50533278604's one-worker shards.
+
+**Status:** Accepted. Pilot.
+
+### D-3767 · The integration shards' test database can flush its log once a second, off until timed · 2026-12-19
+
+**Context.** The pipeline benchmark's G5 and (f): a test database's durability settings may save time, or none, as WordPress's suite rolls back each test's transaction; try it on one shard and keep it only if it saves 5 % or more.
+
+**Decision.** `tools/db-relaxed.sh` sets `innodb_flush_log_at_trx_commit = 2` in the integration site's database server, a global it takes at once, so no restart or override of wp-env's compose file is needed; wp-env's MariaDB already runs with the binary log off and `sync_binlog = 0`. A tmpfs data folder is not used: wp-env 12 gives no way to mount one, and its compose file is made again at each start. ci.yml's `suite` job runs it after the site starts when `CBUILD_DB_RELAXED` is `'1'`; it is `'0'`. The variants' servers are never changed, as they exist to catch a server's differences.
+
+**Why.** Off until a CI run of the shards with it on is timed against one without: the Mac's disk under OrbStack is not CI's, so a local figure does not decide it.
+
+**Status:** Accepted. Measurement below.
+
+### D-3768 · The browser shards keep their own build: building once and sharing it would cost more than it saves · 2026-12-19
+
+**Context.** The pipeline benchmark's G4: Gutenberg and WooCommerce build once and share the build with their shards as an artifact. Measure first.
+
+**Decision.** Nothing changes. Run 50533278604 (b5820108), chromium-desktop's six shards: `npm ci` 19 to 35 s, `npm run build` 11 to 17 s, the browser site 68 to 81 s, Playwright's install 12 to 26 s. A build job would put a checkout, Node's setup, `npm ci` and the build, about a minute, ahead of every shard, and each shard would still need `npm ci` for Playwright and wp-env and would spend a few seconds downloading the build. It saves at most some 14 s of a shard's billed time and adds some 45 s to the run's wall clock. The site's start, the largest fixed cost, cannot be shared, as each runner needs its own containers.
+
+**Why.** The wall clock is what gates a merge (D-1660), and the build is a small part of a shard's setup.
 
 **Status:** Accepted.

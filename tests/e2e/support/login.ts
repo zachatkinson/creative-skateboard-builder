@@ -1,11 +1,15 @@
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { siteOf, siteTmp, type Site } from './site';
 import type { Page } from '@playwright/test';
 
 /**
- * Where the administrator's session is kept for the run: the cookies of one login, made by the global setup.
+ * Where the administrator's session is kept for the run: the cookies of one login to the site, made by the global
+ * setup in the site's checkout, one for each of the run's sites (D-3766).
+ *
+ * @param site The site, this worker's by default.
  */
-export const SESSION = path.join( process.cwd(), 'tmp', 'e2e-session.json' );
+export const sessionOf = ( site: Site = siteOf() ): string =>
+	siteTmp( 'e2e-session.json', site );
 
 /**
  * Makes the page's browser the administrator's, with the cookies of the run's one login; shared by every spec that
@@ -14,7 +18,7 @@ export const SESSION = path.join( process.cwd(), 'tmp', 'e2e-session.json' );
  * @param page The page.
  */
 export async function login( page: Page ) {
-	const { cookies } = JSON.parse( readFileSync( SESSION, 'utf8' ) );
+	const { cookies } = JSON.parse( readFileSync( sessionOf(), 'utf8' ) );
 	await page.context().addCookies( cookies );
 }
 

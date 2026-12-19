@@ -9,14 +9,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { php } from './php';
+import { siteTmp, type Site } from './site';
 
-/** Where the run's start is kept, by the lane's port: two lanes' runs in one checkout never share it. */
-function marker(): string {
-	return path.join(
-		process.cwd(),
-		'tmp',
-		`e2e-log-since-${ process.env.CBUILD_PORT || '8898' }.txt`
-	);
+/**
+ * Where the run's start is kept, by the site's port, in its checkout: two lanes' runs in one checkout never share it.
+ *
+ * @param site The site.
+ */
+function marker( site: Site ): string {
+	return siteTmp( `e2e-log-since-${ site.port }.txt`, site );
 }
 
 /** Whether the run has a site to ask: inside tools/visual.sh's container there is no wp-env. */
@@ -26,13 +27,15 @@ function siteless(): boolean {
 
 /**
  * Global setup's half: the site's own clock, in UTC, as WooCommerce's file handler writes it (`c`), kept for teardown.
+ *
+ * @param site The site; global setup marks each of the run's.
  */
-export function markLogStart(): void {
+export function markLogStart( site: Site ): void {
 	if ( siteless() ) {
 		return;
 	}
-	mkdirSync( path.dirname( marker() ), { recursive: true } );
-	writeFileSync( marker(), php( 'echo gmdate( "c" );' ) );
+	mkdirSync( path.dirname( marker( site ) ), { recursive: true } );
+	writeFileSync( marker( site ), php( 'echo gmdate( "c" );', site ) );
 }
 
 /**
@@ -80,19 +83,21 @@ echo wp_json_encode(
 /**
  * Global teardown's half: the lines the site logged since the run began, each that names a person thrown with the
  * rest. A run with no mark, as one that stopped before setup ended, has nothing to read.
+ *
+ * @param site The site; global teardown reads each of the run's.
  */
-export function checkLogSinceStart(): void {
-	if ( siteless() || ! existsSync( marker() ) ) {
+export function checkLogSinceStart( site: Site ): void {
+	if ( siteless() || ! existsSync( marker( site ) ) ) {
 		return;
 	}
-	const since = readFileSync( marker(), 'utf8' ).trim();
-	const said = JSON.parse( php( readerOf( since ) ) ) as {
+	const since = readFileSync( marker( site ), 'utf8' ).trim();
+	const said = JSON.parse( php( readerOf( since ), site ) ) as {
 		read: number;
 		leaks: string[];
 	};
 	if ( said.leaks.length > 0 ) {
 		throw new Error(
-			`The plugin's log names a person in ${ said.leaks.length } of the ${ said.read } lines the site logged since ${ since }:\n${ said.leaks.join( '\n' ) }`
+			`The plugin's log names a person in ${ said.leaks.length } of the ${ said.read } lines the site on :${ site.port } logged since ${ since }:\n${ said.leaks.join( '\n' ) }`
 		);
 	}
 }
