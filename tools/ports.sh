@@ -52,3 +52,32 @@ refuse_other_lane_sites() {
 		fi
 	done
 }
+
+# tests_cli_container: the id of this run's integration site's cli container, found by the port the site publishes
+# (CBUILD_TESTS_PORT) and that container's compose project; nothing when the site is not up. CBUILD_DOCKER stands in for
+# Docker in the self-tests.
+tests_cli_container() {
+	local docker site project
+	read -r -a docker <<< "${CBUILD_DOCKER:-docker}"
+	site="$("${docker[@]}" ps -q --filter "publish=${CBUILD_TESTS_PORT}" --filter label=com.docker.compose.service=wordpress 2> /dev/null | sed -n 1p || true)"
+	[ -n "$site" ] || return 0
+	project="$("${docker[@]}" inspect "$site" --format '{{index .Config.Labels "com.docker.compose.project"}}' 2> /dev/null || true)"
+	[ -n "$project" ] || return 0
+	"${docker[@]}" ps -q --filter "label=com.docker.compose.project=${project}" --filter label=com.docker.compose.service=cli 2> /dev/null | sed -n 1p || true
+}
+
+# stop_phpunit [<why>]: stops the suite's PHPUnit inside the lane's integration container, the process a stopped client
+# leaves running (D-3689): its set_up() goes on truncating tables under the next run. The container has no pkill, so
+# pgrep finds the processes and kill stops them. With <why>, the line says why; it prints nothing when none runs.
+# D-567's trap in tools/verify.sh and tools/integration.sh's own call this one function.
+stop_phpunit() {
+	local docker cli pids
+	read -r -a docker <<< "${CBUILD_DOCKER:-docker}"
+	cli="$(tests_cli_container)"
+	[ -n "$cli" ] || return 0
+	pids="$("${docker[@]}" exec "$cli" pgrep -f '[t]ools/integration/vendor/bin/phpunit' 2> /dev/null | tr '\n' ' ' || true)"
+	[ -n "${pids// /}" ] || return 0
+	# shellcheck disable=SC2086 # the pids are words.
+	"${docker[@]}" exec "$cli" kill $pids > /dev/null 2>&1 || true
+	echo "Stopped PHPUnit (${pids% }) ${1:-left running in the integration container}." >&2
+}

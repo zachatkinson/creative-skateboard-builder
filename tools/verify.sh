@@ -143,9 +143,7 @@ finish() {
 		# The static groups' own commands first (S5): they are the groups' children, not this shell's.
 		for group in ${php_pid:-} ${js_pid:-}; do pkill -TERM -P "$group" 2> /dev/null || true; done
 		pkill -TERM -P "$$" 2> /dev/null || true
-		if curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null; then
-			npx wp-env run cli --config=.wp-env.tests.json -- pkill -f "[t]ools/integration/vendor/bin/phpunit" > /dev/null 2>&1 || true
-		fi
+		stop_phpunit "that the stopped run left in the lane's integration container"
 	fi
 	if [ -n "${other:-}" ] && kill -0 "$other" 2> /dev/null; then
 		# The other half has its own lock and trap: told to stop, it cleans up its own sites.

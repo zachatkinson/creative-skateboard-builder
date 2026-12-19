@@ -358,4 +358,36 @@ echo changed > "$cov/changed.txt"
 cov_run
 check "coverage-all.sh reuses the unit report of the same tree, and runs the suite once the tree changes (S1)" '[ "${cov_same:-0}" = 0 ] && [ "$(grep -c phpunit "$work/cov.log")" = 1 ]'
 
+# A PHPUnit a stopped client left in the lane's integration container (D-3689): ports.sh's stop_phpunit finds it with
+# pgrep (the container has no pkill), stops it and says so; a container with none, or no site, prints nothing.
+mkdir -p "$work/pu"
+cat > "$work/pu/docker" << 'FAKE'
+#!/usr/bin/env bash
+dir="$(dirname "$0")"
+case "$1" in
+	ps)
+		case "$*" in
+			*publish=*) echo site1 ;;
+			*service=cli*) echo cli1 ;;
+		esac
+		;;
+	inspect) echo wp-env-fake ;;
+	exec)
+		shift 2
+		if [ "$1" = pgrep ]; then cat "$dir/pids" 2> /dev/null || true; else echo "$*" >> "$dir/killed"; : > "$dir/pids"; fi
+		;;
+esac
+FAKE
+chmod +x "$work/pu/docker"
+pu() { CBUILD_DOCKER="$work/pu/docker" CBUILD_TESTS_PORT=8901 bash -c 'source tools/ports.sh; stop_phpunit "left over"' 2>&1; }
+printf '4242\n4243\n' > "$work/pu/pids"
+# shellcheck disable=SC2034 # read by check's eval.
+pu_out="$(pu)"
+check "a PHPUnit running in the lane's container is stopped, naming its pids (D-3689)" 'grep -qF "Stopped PHPUnit (4242 4243) left over" <<< "$pu_out" && grep -qF "kill 4242 4243" "$work/pu/killed"'
+rm -f "$work/pu/killed"
+# shellcheck disable=SC2034 # read by check's eval.
+pu_out="$(pu)"
+check "a container with no PHPUnit prints nothing and stops nothing (D-3689)" '[ -z "$pu_out" ] && [ ! -e "$work/pu/killed" ]'
+check "integration.sh stops a leftover before it starts PHPUnit and on a signal (D-3689)" '[ "$(grep -c "stop_phpunit" tools/integration.sh)" = 2 ]'
+
 exit "$fail"
