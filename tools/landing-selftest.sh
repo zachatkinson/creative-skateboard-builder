@@ -278,7 +278,7 @@ hb_log="$work/handback.log"
 hb_stub() { # <name> <what it logs and does>
 	printf '#!/usr/bin/env bash\nset -euo pipefail\n%s\n' "$2" > "$work/$1-stub.sh"
 }
-# Each logs its command, with the diff base the run hands Infection; a step is named "composer <script>",
+# Each logs its command, with the diff base the run hands Infection and /verify; a step is named "composer <script>",
 # "npm run <script>", "focused" or "verify". The named one fails.
 hb_stub composer 'echo "composer $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE}" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
 case "$1" in i18n:*) ;; *) s="$(perl -MTime::HiRes=time -e '"'"'printf "%.3f", time'"'"')"; sleep "${CBUILD_STUB_SLEEP:-0}"; [ "${CBUILD_STUB_SLEEP:-0}" = 0 ] || echo "$s $(perl -MTime::HiRes=time -e '"'"'printf "%.3f", time'"'"')" >> "$CBUILD_STUB_LOG.spans" ;; esac
@@ -293,7 +293,7 @@ s="$(perl -MTime::HiRes=time -e '"'"'printf "%.3f", time'"'"')"; sleep "${CBUILD
 hb_stub focused 'echo "focused $*" >> "$CBUILD_STUB_LOG"
 [ -z "${CBUILD_STUB_UNMAPPED:-}" ] || echo "Not run: a change above can'"'"'t be mapped to some of the tests. Run the full /verify."
 [ focused != "${CBUILD_STUB_FAIL:-}" ]'
-hb_stub verify 'echo "verify $*" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
+hb_stub verify 'echo "verify $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE}" | sed "s/  */ /g; s/ *$//" >> "$CBUILD_STUB_LOG"
 [ verify != "${CBUILD_STUB_FAIL:-}" ]'
 hb_stub workflow-lint 'echo "workflow-lint" >> "$CBUILD_STUB_LOG"'
 export CBUILD_STUB_LOG="$hb_log"
@@ -377,7 +377,7 @@ hb_at_once="$(hb_most_at_once "$hb_log.spans")"
 check "a failing step beside the others is named, its tail shown, the others still run, and the handback is red (D-3734)" "[ '$hb_code' = 1 ] && [ '$hb_at_once' -ge 4 ] && grep -qE '^  FAILED +composer test:coverage ' '$work/hb-fast-red.out' && grep -q 'the stand-in fails composer test:coverage' '$work/hb-fast-red.out' && grep -qx 'npm run budget' '$hb_log' && grep -q '^focused ' '$hb_log' && grep -q '^Handback: red, 1 step failed' '$work/hb-fast-red.out'"
 : > "$hb_log"
 CBUILD_STUB_UNMAPPED=1 handback main > "$work/hb-unmapped.out" 2>&1 && hb_code=0 || hb_code=$?
-check "a change focused.sh can't map runs the full /verify, as focused.sh asks" "[ '$hb_code' = 0 ] && grep -qx 'verify' '$hb_log'"
+check "a change focused.sh can't map runs the full /verify, as focused.sh asks, its browser step against the base (D-3753)" "[ '$hb_code' = 0 ] && grep -qx 'verify base=$hb_base' '$hb_log'"
 : > "$hb_log"
 CBUILD_STUB_UNMAPPED=1 CBUILD_STUB_FAIL=verify handback main > /dev/null 2>&1 && hb_code=0 || hb_code=$?
 check "and a red /verify fails the handback" "[ '$hb_code' = 1 ]"

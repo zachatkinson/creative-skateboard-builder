@@ -5,6 +5,8 @@
 #   anything else (W5-cov);
 # - a second run on one lane's sites refuses while the first still runs, and leaves the first's lock alone;
 # - focused.sh --browser-only exits 3 for a change it can't map, so verify.sh runs the whole browser step;
+# - run as the handback's fallback (CBUILD_DIFF_BASE), the browser step picks against that base, by hand against HEAD,
+#   and a picker that sees nothing where git sees a change runs the whole step (D-3753);
 # - --split refuses a tree with changes, and a partner checkout with changes of its own, before any gate (D-570).
 set -euo pipefail
 # A hook's git variables would point its worktree commands at the index of the commit being made (D-1048, D-1553).
@@ -241,6 +243,45 @@ focused="$(stub_run "$work/e" "$work/focused-fail.log")"
 kept_focused="$(find "$work/e/tmp" -path '*kept-results*' -name trace.zip | wc -l | tr -d ' ')"
 git worktree remove --force "$work/e"
 check "a failing focused browser step keeps its traces (F4)" '[ "$focused" = 1 ] && [ "$kept_focused" = 1 ] && grep -q "Traces kept" "$work/focused-fail.log"'
+
+# D-3753: run as the handback's fallback, a landing's or a lane's, the change is committed: the browser step picks
+# against the handback's base (CBUILD_DIFF_BASE), not HEAD, where it saw nothing and ran no test (19 Dec, the import's
+# label). This checkout's focused.sh, dry, picks for a committed change to a template; npx is a stand-in that logs.
+# The tree sits in a folder beside this checkout's node_modules, which its tools find there and git never sees.
+mkdir -p "$work/nm"
+ln -s "$root/node_modules" "$work/nm/node_modules"
+stub_tree "$work/nm/k"
+cp tools/focused.sh "$work/nm/k/tools/focused-real.sh"
+printf '%s\n' '#!/usr/bin/env bash' 'exec bash tools/focused-real.sh --dry-run "$@"' > "$work/nm/k/tools/focused.sh"
+mkdir -p "$work/bin"
+printf '%s\n' '#!/usr/bin/env bash' 'echo "npx $*" >> "$CBUILD_NPX_LOG"' > "$work/bin/npx"
+chmod +x "$work/bin/npx"
+export CBUILD_NPX_LOG="$work/npx.log"
+git -C "$work/nm/k" add -A
+git -C "$work/nm/k" -c user.name=selftest -c user.email=selftest@example.com commit -q -m "selftest: stand-in gates" --no-verify
+landing_base="$(git -C "$work/nm/k" rev-parse HEAD)"
+echo '<!-- a change -->' >> "$work/nm/k/templates/admin/import.php"
+git -C "$work/nm/k" -c user.name=selftest -c user.email=selftest@example.com commit -q -a -m "selftest: a template" --no-verify
+: > "$CBUILD_NPX_LOG"
+# shellcheck disable=SC2034 # read by check's eval.
+landing_code="$(CBUILD_DIFF_BASE="$landing_base" PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/landing.log")"
+check "as the handback's fallback, a committed template's browser tests are picked against its base (D-3753)" '[ "$landing_code" = 0 ] && grep -q "^Focused tests for the changes since $landing_base " "$work/landing.log" && grep -q "^+ npx playwright test .*tests/e2e/import.spec.ts" "$work/landing.log" && ! grep -q "^Nothing changed" "$work/landing.log"'
+# shellcheck disable=SC2034 # read by check's eval.
+hand_code="$(PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/by-hand.log")"
+check "by hand on a clean tree, the browser step still reads the change since HEAD, and finds none (D-3753)" '[ "$hand_code" = 0 ] && grep -q "^Focused tests for the changes since HEAD " "$work/by-hand.log" && grep -q "^Nothing changed since HEAD" "$work/by-hand.log"'
+echo '<!-- another -->' >> "$work/nm/k/templates/admin/import.php"
+# shellcheck disable=SC2034 # read by check's eval.
+hand_code="$(PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/by-hand-edit.log")"
+check "and by hand with the template edited, picks its tests against HEAD (D-3753)" '[ "$hand_code" = 0 ] && grep -q "^Focused tests for the changes since HEAD " "$work/by-hand-edit.log" && grep -q "^+ npx playwright test .*tests/e2e/import.spec.ts" "$work/by-hand-edit.log"'
+git -C "$work/nm/k" checkout -q -- templates/admin/import.php
+# A picker that says nothing changed where git sees a change against the same base: the whole step runs, never none.
+printf '%s\n' '#!/usr/bin/env bash' 'echo "Nothing changed since ${2:-HEAD}."' > "$work/nm/k/tools/focused.sh"
+: > "$CBUILD_NPX_LOG"
+# shellcheck disable=SC2034 # read by check's eval.
+blind_code="$(CBUILD_DIFF_BASE="$landing_base" PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/blind.log")"
+git worktree remove --force "$work/nm/k"
+check "a picker that sees nothing where git sees a change runs the whole browser step (D-3753)" '[ "$blind_code" = 0 ] && grep -qx "npx playwright test --project=chromium-desktop --project=chromium-phone --workers=1 --reporter=line" "$CBUILD_NPX_LOG" && ! grep -q "^VERIFIED (focused" "$work/blind.log"'
+unset CBUILD_NPX_LOG
 
 # ALL-N-9 (D-2865): --split moves the partner checkout to this commit inside the partner's lane, never before its lock
 # is taken. Lane 2 is held here by another command; the run, whose own sites are down, fails and stops its other half,

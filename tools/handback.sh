@@ -25,7 +25,8 @@
 #   composer i18n:check                             always: the POT current and the translators gate, in the
 #                                                   browser site's container, as CI's check runs it
 #   bash tools/focused.sh <merge base>              always, on the lane's sites; where it can't map a change, the
-#                                                   full /verify it asks for (bash tools/verify.sh)
+#                                                   full /verify it asks for (bash tools/verify.sh), its browser
+#                                                   step against the merge base (CBUILD_DIFF_BASE, D-3753)
 #
 # The independent steps run side by side in groups, as /verify's static steps do (D-1536, D-3734): the PHP checks, the
 # unit coverage, the server's budgets, Infection, the types with the build and the budget after them, npm's checks and
@@ -157,7 +158,9 @@ focused_step() {
 	if grep -q '^Not run: ' "$out"; then
 		rm -f "$out"
 		echo "== focused.sh can't map a change: the full /verify, as it asks"
-		"${verify[@]}"
+		# Its browser step against the merge base: the lane's change is committed, and against HEAD it saw none and
+		# ran no browser test (D-3753).
+		CBUILD_DIFF_BASE="$from" "${verify[@]}"
 		return
 	fi
 	rm -f "$out"

@@ -8,9 +8,10 @@
 #                                                    --full, with chromium-phone run by another lane's checkout
 #
 # The browser step: before a commit, the browser tests that cover what changed since HEAD (tools/focused.sh
-# --browser-only); with --full, chromium-desktop and chromium-phone whole. The whole run is chosen before a commit too
-# when a change is where picking tests is least sure: a builder module the browser map doesn't map to its specs
-# (W5-cov), a template, a stylesheet, the browser tests' support files or Playwright's config, or anything focused.sh
+# --browser-only), or since CBUILD_DIFF_BASE where it is set: the handback sets it to its merge base when it runs this
+# as its fallback, as a landing's or a lane's change is committed and HEAD holds it (D-3753); with --full,
+# chromium-desktop and chromium-phone whole. The whole run is chosen before a commit too when a change is where
+# picking tests is least sure: a builder module the browser map doesn't map to its specs (W5-cov), a template, a stylesheet, the browser tests' support files or Playwright's config, or anything focused.sh
 # can't map, or a plan that would cost more than the whole step (D-1530). CI runs every project on every push, and a
 # merge waits for it green, so nothing reaches main unchecked by the whole browser suite (D-1660).
 #
@@ -101,6 +102,13 @@ case "${1:-}" in
 		;;
 	*) usage ;;
 esac
+# The base the browser step reads the change from (D-3753): HEAD, the working tree's change, unless the handback gives
+# its merge base. Checked now, before any gate, not first at the browser step.
+diff_base="${CBUILD_DIFF_BASE:-HEAD}"
+if ! git rev-parse --verify --quiet "${diff_base}^{commit}" > /dev/null; then
+	echo "FAILED: CBUILD_DIFF_BASE ${diff_base} is not a commit." >&2
+	exit 2
+fi
 if [ -n "$split_dir" ]; then
 	if [ -n "$(git status --porcelain)" ]; then
 		echo "FAILED: --split needs a clean tree: the other checkout can only stand on a commit. Commit, or run --full alone." >&2
@@ -341,7 +349,7 @@ if [ -n "$other" ]; then
 	echo "VERIFIED (full, split with lane ${split_lane})"
 	exit 0
 fi
-changed="$( { git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)"
+changed="$( { git diff --name-only "$diff_base"; git ls-files --others --exclude-standard; } | sort -u)"
 if [ "$full" -eq 1 ]; then
 	browser "${whole[@]}"
 	shown npm run upgrade
@@ -355,15 +363,25 @@ if [ "$(browser_for $changed)" = full ]; then
 	echo "VERIFIED (full)"
 	exit 0
 fi
-log="$(log_of bash tools/focused.sh --browser-only)"
+log="$(log_of bash tools/focused.sh --browser-only "$diff_base")"
 steps=$((steps + 1))
-echo "== bash tools/focused.sh --browser-only"
-bash tools/focused.sh --browser-only 2>&1 | tee "$log"
+echo "== bash tools/focused.sh --browser-only ${diff_base}"
+bash tools/focused.sh --browser-only "$diff_base" 2>&1 | tee "$log"
 code="${PIPESTATUS[0]}"
+# A picker that saw nothing where git sees a change against the same base ran no test for it: the whole step runs, so
+# a changed tree never passes with no browser test (D-3753).
+if [ "$code" -eq 0 ] && [ -n "$changed" ] && grep -q '^Nothing changed since ' "$log"; then
+	code=blind
+fi
 case "$code" in
 	0) echo "VERIFIED (focused browser step; CI runs the whole set on the push, D-1660)" ;;
 	3)
 		echo "The browser step runs whole: focused.sh can't map a change."
+		browser "${whole[@]}"
+		echo "VERIFIED (full)"
+		;;
+	blind)
+		echo "The browser step runs whole: focused.sh saw no change since ${diff_base}, where git sees one."
 		browser "${whole[@]}"
 		echo "VERIFIED (full)"
 		;;
