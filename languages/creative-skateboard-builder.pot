@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T02:01:12+00:00\n"
+"POT-Creation-Date: 2026-12-19T07:23:06+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.12.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -155,7 +155,7 @@ msgstr ""
 #: src/Admin/BuildTab.php:224
 #: src/Cart/KitLineEntries.php:94
 #: src/Order/BuildBox.php:86
-#: src/Order/OrderLineWords.php:200
+#: src/Order/OrderLineWords.php:201
 #: src/Order/WorkshopWords.php:250
 #: templates/account/my-builds.php:68
 #: templates/account/my-builds.php:79
@@ -368,7 +368,7 @@ msgstr ""
 #: src/Admin/BuildTab/CardTitles.php:41
 #: src/Cart/KitLineEntries.php:128
 #: src/Front/CompareView.php:294
-#: src/Order/OrderLineWords.php:199
+#: src/Order/OrderLineWords.php:200
 #: src/Order/OrdersList.php:47
 #: src/Privacy/BuildExport.php:64
 #: templates/admin/tickets.php:89
@@ -2062,7 +2062,7 @@ msgstr ""
 #: src/Admin/Labels.php:164
 #: src/Admin/PartSpecs/Groups.php:159
 #: src/Health/SiteInfo.php:217
-#: src/Order/OrderLineWords.php:81
+#: src/Order/OrderLineWords.php:82
 #: src/Privacy/BuildExport.php:65
 msgid "Yes"
 msgstr ""
@@ -2070,7 +2070,7 @@ msgstr ""
 #: src/Admin/Labels.php:164
 #: src/Admin/PartSpecs/Groups.php:160
 #: src/Health/SiteInfo.php:217
-#: src/Order/OrderLineWords.php:81
+#: src/Order/OrderLineWords.php:82
 #: src/Privacy/BuildExport.php:65
 msgid "No"
 msgstr ""
@@ -4890,17 +4890,14 @@ msgstr ""
 msgid "A kit product: its builder at the page's width, then its description, specs and reviews."
 msgstr ""
 
-#: src/Front/MyBuildsField.php:60
-#: src/Front/SavedBuildHooks.php:251
-#: src/Front/SavedBuildHooks.php:255
-#: src/Front/SavedBuildHooks.php:268
-msgid "My builds"
-msgstr ""
-
 #. translators: %s: the address used when the field is left blank.
 #: src/Front/MyBuildsField.php:62
 #, php-format
 msgid "Endpoint for the \"My account &rarr; My builds\" page. Left blank, it is %s."
+msgstr ""
+
+#: src/Front/MyBuildsName.php:30
+msgid "My builds"
 msgstr ""
 
 #: src/Front/MyBuildsView.php:297
