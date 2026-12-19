@@ -6606,6 +6606,10 @@ msgstr[1] "%s pièces masquées : elles ne sont pas compatibles avec le reste d
 msgid "The shop approved your graphic, and your deck goes to print."
 msgstr "La boutique a approuvé votre image, et votre planche part à l’impression."
 
+#: src/Words/RefusedEmailLine.php:35
+msgid "The shop can't print your graphic."
+msgstr "La boutique ne peut pas imprimer votre image."
+
 #: src/Words/GraphicEmailLines.php:48
 msgid "The shop can't print your graphic. Nothing was taken for the deck, so there is nothing to refund."
 msgstr "La boutique ne peut pas imprimer votre image. Rien n’a été prélevé pour la planche, il n’y a donc rien à rembourser."
