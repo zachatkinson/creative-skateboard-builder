@@ -45,7 +45,10 @@
 		"tests/e2e/builder-entry.spec.ts": 9,
 		"tests/e2e/builder-hostile-theme.spec.ts": 18,
 		"tests/e2e/builder-hydration.spec.ts": 13,
-		"tests/e2e/builder-kit.spec.ts": 22,
+		"tests/e2e/builder-kit-cards.spec.ts": 6,
+		"tests/e2e/builder-kit-page.spec.ts": 7,
+		"tests/e2e/builder-kit-plugins.spec.ts": 2,
+		"tests/e2e/builder-kit-switches.spec.ts": 7,
 		"tests/e2e/builder-late.spec.ts": 7,
 		"tests/e2e/builder-layout.spec.ts": 21,
 		"tests/e2e/builder-motion-board.spec.ts": 3,
@@ -171,7 +174,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -235,7 +241,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -299,7 +308,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -363,7 +375,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -427,7 +442,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -527,7 +545,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -613,9 +634,11 @@
 				"A tap while a step crosses over (#178) > takes Back",
 				"A tap while a step crosses over (#178) > takes a card's pick"
 			],
-			"tests/e2e/builder-kit.spec.ts": [
+			"tests/e2e/builder-kit-cards.spec.ts": [
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
-				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
@@ -786,12 +809,16 @@
 				"A hostile theme > keeps the start's bar and cards, and its contrast, under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": [
-				"A kit's own page > draws the widths second to Next, under Kadence",
+			"tests/e2e/builder-kit-page.spec.ts": [
+				"A kit's own page > draws the widths second to Next, under Kadence"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+			],
+			"tests/e2e/builder-kit-switches.spec.ts": [
 				"A slot's question (C1) > the step's heading asks the kit's question, and a slot with none asks in the builder's words",
 				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
 				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
 			],
 			"tests/e2e/builder-late.spec.ts": [
@@ -894,12 +921,16 @@
 				"A hostile theme > keeps the start's bar and cards, and its contrast, under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": [
-				"A kit's own page > draws the widths second to Next, under Kadence",
+			"tests/e2e/builder-kit-page.spec.ts": [
+				"A kit's own page > draws the widths second to Next, under Kadence"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+			],
+			"tests/e2e/builder-kit-switches.spec.ts": [
 				"A slot's question (C1) > the step's heading asks the kit's question, and a slot with none asks in the builder's words",
 				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
 				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
 			],
 			"tests/e2e/builder-late.spec.ts": [
@@ -976,7 +1007,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -1048,7 +1082,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -1137,12 +1174,16 @@
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": [
+			"tests/e2e/builder-kit-cards.spec.ts": [
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
-				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+			],
+			"tests/e2e/builder-kit-switches.spec.ts": [
 				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
 				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
@@ -1279,12 +1320,16 @@
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": [
+			"tests/e2e/builder-kit-cards.spec.ts": [
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
-				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+			],
+			"tests/e2e/builder-kit-switches.spec.ts": [
 				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
 				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
@@ -1409,7 +1454,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -1494,7 +1542,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -1558,7 +1609,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -1654,7 +1708,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -1742,7 +1799,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -1806,7 +1866,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -1951,12 +2014,16 @@
 				"Every control a name of its own (P11) > at 1280 pixels, on a step and at the review",
 				"Every control a name of its own (P11) > at 390 pixels, on a step and at the review"
 			],
-			"tests/e2e/builder-kit.spec.ts": [
+			"tests/e2e/builder-kit-cards.spec.ts": [
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
-				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+			],
+			"tests/e2e/builder-kit-switches.spec.ts": [
 				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
 				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
@@ -2075,12 +2142,16 @@
 				"Every control a name of its own (P11) > at 1280 pixels, on a step and at the review",
 				"Every control a name of its own (P11) > at 390 pixels, on a step and at the review"
 			],
-			"tests/e2e/builder-kit.spec.ts": [
+			"tests/e2e/builder-kit-cards.spec.ts": [
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
-				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+			],
+			"tests/e2e/builder-kit-switches.spec.ts": [
 				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
 				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
@@ -2157,7 +2228,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -2221,7 +2295,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -2285,7 +2362,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -2384,9 +2464,11 @@
 				"A tap while a step crosses over (#178) > takes Back",
 				"A tap while a step crosses over (#178) > takes a card's pick"
 			],
-			"tests/e2e/builder-kit.spec.ts": [
+			"tests/e2e/builder-kit-cards.spec.ts": [
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
-				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
@@ -2467,7 +2549,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -2531,7 +2616,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -2621,10 +2709,12 @@
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": [
+			"tests/e2e/builder-kit-plugins.spec.ts": [
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+			],
+			"tests/e2e/builder-kit-switches.spec.ts": [
 				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
 				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
@@ -2707,7 +2797,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -2783,7 +2876,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -2873,12 +2969,16 @@
 				"A hostile theme > keeps the start's bar and cards, and its contrast, under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": [
-				"A kit's own page > draws the widths second to Next, under Kadence",
+			"tests/e2e/builder-kit-page.spec.ts": [
+				"A kit's own page > draws the widths second to Next, under Kadence"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+			],
+			"tests/e2e/builder-kit-switches.spec.ts": [
 				"A slot's question (C1) > the step's heading asks the kit's question, and a slot with none asks in the builder's words",
 				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
 				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
 			],
 			"tests/e2e/builder-late.spec.ts": [
@@ -2982,7 +3082,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -3067,7 +3170,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -3156,12 +3262,16 @@
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": [
+			"tests/e2e/builder-kit-cards.spec.ts": [
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
-				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+			],
+			"tests/e2e/builder-kit-switches.spec.ts": [
 				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
 				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
@@ -3281,12 +3391,16 @@
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": [
+			"tests/e2e/builder-kit-cards.spec.ts": [
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
-				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept",
+				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
+			],
+			"tests/e2e/builder-kit-plugins.spec.ts": [
+				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
+			],
+			"tests/e2e/builder-kit-switches.spec.ts": [
 				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
 				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step",
 				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
@@ -3398,7 +3512,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -3500,7 +3617,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -4120,7 +4240,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -4184,7 +4307,10 @@
 			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit.spec.ts": "whole",
+			"tests/e2e/builder-kit-cards.spec.ts": "whole",
+			"tests/e2e/builder-kit-page.spec.ts": "whole",
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -4259,7 +4385,10 @@
 		"tests/e2e/builder-entry.spec.ts": 10,
 		"tests/e2e/builder-hostile-theme.spec.ts": 7,
 		"tests/e2e/builder-hydration.spec.ts": 14,
-		"tests/e2e/builder-kit.spec.ts": 19,
+		"tests/e2e/builder-kit-cards.spec.ts": 5,
+		"tests/e2e/builder-kit-page.spec.ts": 6,
+		"tests/e2e/builder-kit-plugins.spec.ts": 2,
+		"tests/e2e/builder-kit-switches.spec.ts": 6,
 		"tests/e2e/builder-late.spec.ts": 10,
 		"tests/e2e/builder-layout.spec.ts": 21,
 		"tests/e2e/builder-motion-board.spec.ts": 2,
@@ -4617,34 +4746,40 @@
 			"`goes through on ${ name }`",
 			"`is ready on ${ theme } when the runtime hydrates before DOMContentLoaded and the builder's script comes late`"
 		],
-		"tests/e2e/builder-kit.spec.ts": [
+		"tests/e2e/builder-kit-cards.spec.ts": [
+			"\"Ready builds' picks and ratings on the cards (#137)\"",
+			"\"says them in French, its decimal separator the language's\"",
+			"\"with the kit's switches off (D-409)\"",
+			"'Ratings on cards off: no star or score, the pick stays, and no room is kept'",
+			"'Ready-build picks on cards off: no card says one, the rating stays, and no line is kept'",
+			"'says which ready build picks a part, and its rating, in words beside the stars'"
+		],
+		"tests/e2e/builder-kit-page.spec.ts": [
 			"\"A kit's Builder page\"",
 			"\"A kit's Show on its parts' pages\"",
 			"\"A kit's own page\"",
-			"\"A slot's question (C1)\"",
-			"\"Ready builds' picks and ratings on the cards (#137)\"",
-			"\"The review's Save build and link, each switched off (S1, S2)\"",
 			"\"off, a deck's page has no button; on, it is back\"",
-			"\"says them in French, its decimal separator the language's\"",
 			"\"the kit's page and a deck's page send a shopper to it, and not to a page without the kit's block\"",
-			"\"the step's heading asks the kit's question, and a slot with none asks in the builder's words\"",
-			"\"with the kit's switches off (D-409)\"",
-			"'Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens'",
 			"'No Product markup for a kit (#141)'",
-			"'Ratings on cards off: no star or score, the pick stays, and no room is kept'",
-			"'Ready-build picks on cards off: no card says one, the rating stays, and no line is kept'",
-			"'Save build off: neither Save build nor the way to sign in, and the link stays'",
-			"'What another plugin may rely on (#143)'",
-			"'Who decides assembly (B6)'",
-			"'always: assembly and its fee stay, whatever the link asks, and there is no toggle'",
 			"'draws the widths second to Next, under Kadence'",
-			"'never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks'",
-			"'says which ready build picks a part, and its rating, in words beside the stars'",
-			"'sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step'",
-			"'the shopper: the returns notice only while the build is assembled'",
 			"`gives the builder the content's width on ${ theme }, with no gallery and no price under the title, and one h1`",
 			"`gives the builder the row under Shop Kit's product template, with no gallery, on a ${ size.name }`",
 			"`on ${ theme } a kit's page and the Builder page print no Product, and a part's page keeps it`"
+		],
+		"tests/e2e/builder-kit-plugins.spec.ts": [
+			"'What another plugin may rely on (#143)'",
+			"'sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step'"
+		],
+		"tests/e2e/builder-kit-switches.spec.ts": [
+			"\"A slot's question (C1)\"",
+			"\"The review's Save build and link, each switched off (S1, S2)\"",
+			"\"the step's heading asks the kit's question, and a slot with none asks in the builder's words\"",
+			"'Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens'",
+			"'Save build off: neither Save build nor the way to sign in, and the link stays'",
+			"'Who decides assembly (B6)'",
+			"'always: assembly and its fee stay, whatever the link asks, and there is no toggle'",
+			"'never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks'",
+			"'the shopper: the returns notice only while the build is assembled'"
 		],
 		"tests/e2e/builder-late.spec.ts": [
 			"'An answer a second late'",
