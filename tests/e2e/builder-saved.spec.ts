@@ -8,7 +8,7 @@ import {
 } from './support/builds';
 import { login } from './support/login';
 import { withLook } from './support/look';
-import { clearBuilds, saveBuilds } from './support/saved-builds';
+import { clearBuilds, clearCode, saveCode } from './support/saved-builds';
 import {
 	test,
 	expect,
@@ -250,16 +250,20 @@ test.describe( 'Saved builds', () => {
 			} ) => {
 				await withLook( context, { theme } );
 				await page.setViewportSize( { width, height: 1024 } );
-				await customer( page );
-				clearColumn();
 				const picks = {
 					...fullBuild(),
 				};
-				// Two builds, so each row has its Compare box too: the row at its widest.
-				saveBuilds(
-					saver(),
-					fixture().kit,
-					columnNames.map( ( name ) => ( { name, picks } ) )
+				// Two builds, so each row has its Compare box too: the row at its widest. Cleared and saved in the call that
+				// makes the customer (D-3762).
+				await customer(
+					page,
+					clearCode( saver(), columnNames ) +
+						' ' +
+						saveCode(
+							saver(),
+							fixture().kit,
+							columnNames.map( ( name ) => ( { name, picks } ) )
+						)
 				);
 				try {
 					await page.goto( '/my-account/my-builds/' );
@@ -358,8 +362,6 @@ test.describe( 'Compare saved builds (#136)', () => {
 		page: Page,
 		info: TestInfo
 	): Promise< ( english: string, inFrench: string ) => string > => {
-		await customer( page );
-		clear();
 		const street = fullBuild();
 		// Park: wheels $2 cheaper. Bowl: a wider deck and its trucks, dearer.
 		const builds = [
@@ -371,13 +373,19 @@ test.describe( 'Compare saved builds (#136)', () => {
 				trucks: id( 'builder-test-trucks-149' ),
 			},
 		];
-		saveBuilds(
-			saver(),
-			fixture().kit,
-			builds.map( ( picks, at ) => ( {
-				name: names[ at ]!,
-				picks,
-			} ) )
+		// The customer made, their builds of these names cleared and the three saved, in one call (D-3762).
+		await customer(
+			page,
+			clearCode( saver(), names ) +
+				' ' +
+				saveCode(
+					saver(),
+					fixture().kit,
+					builds.map( ( picks, at ) => ( {
+						name: names[ at ]!,
+						picks,
+					} ) )
+				)
 		);
 		const french = 'fr-ca' === info.project.name;
 		if ( french ) {
@@ -690,10 +698,7 @@ test.describe( 'Compare saved builds (#136)', () => {
 test.describe( 'A saved build that has changed, and the deck page', () => {
 	test.afterAll( () => {
 		runPhp(
-			`$p = wc_get_product( ${ id( 'builder-test-wheels-54' ) } ); $p->set_stock_status( 'instock' ); $cbuild_index( $p );`
-		);
-		runPhp(
-			`$p = wc_get_product( ${ id( 'builder-test-bearings' ) } ); $p->set_regular_price( '15' ); $cbuild_index( $p );`
+			`$p = wc_get_product( ${ id( 'builder-test-wheels-54' ) } ); $p->set_stock_status( 'instock' ); $cbuild_index( $p ); $p = wc_get_product( ${ id( 'builder-test-bearings' ) } ); $p->set_regular_price( '15' ); $cbuild_index( $p );`
 		);
 	} );
 
@@ -719,10 +724,7 @@ test.describe( 'A saved build that has changed, and the deck page', () => {
 			await expect( page ).toHaveURL( /my-builds/ );
 
 			runPhp(
-				`$p = wc_get_product( ${ id( 'builder-test-wheels-54' ) } ); $p->set_stock_status( 'outofstock' ); $cbuild_index( $p );`
-			);
-			runPhp(
-				`$p = wc_get_product( ${ id( 'builder-test-bearings' ) } ); $p->set_regular_price( '16' ); $cbuild_index( $p );`
+				`$p = wc_get_product( ${ id( 'builder-test-wheels-54' ) } ); $p->set_stock_status( 'outofstock' ); $cbuild_index( $p ); $p = wc_get_product( ${ id( 'builder-test-bearings' ) } ); $p->set_regular_price( '16' ); $cbuild_index( $p );`
 			);
 			const open = async () => {
 				await page.goto( '/my-account/my-builds/' );

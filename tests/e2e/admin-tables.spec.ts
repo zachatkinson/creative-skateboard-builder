@@ -134,11 +134,6 @@ async function fitsAtEachWidth( page: Page, url: string, tables: number ) {
 	}
 }
 
-// Every box of the product editor open, whatever a test before left (#282, D-2454).
-test.beforeEach( () => {
-	openProductBoxes();
-} );
-
 test.describe( "The admin kit's tables fit their box", () => {
 	test.beforeEach( ( { javaScriptEnabled } ) => {
 		test.skip(
@@ -689,6 +684,9 @@ test.describe( "The admin kit's tables look as core's do", () => {
 	test( "on a phone, Part specs' image button stays inside its panel", async ( {
 		page,
 	} ) => {
+		// Every box of the product editor open, whatever a test before left (#282, D-2454): only this test opens it,
+		// so only it pays the call (D-3762).
+		openProductBoxes();
 		await page.setViewportSize( WIDTHS[ 1 ]! );
 		await login( page );
 		await editProduct(

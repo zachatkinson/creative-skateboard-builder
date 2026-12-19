@@ -66,6 +66,10 @@ timed() {
 }
 timed "$work/run/unit-newest--no-js-1" 2500 1000
 timed "$work/run/unit-oldest--no-js-1" 4000 200
+# The times CI keeps 30 days (D-3764): each test's key, status, milliseconds summed over its results, and retries.
+jq -nc '{suites: [{title: "a.spec.ts", specs: [{title: "one", file: "a.spec.ts", line: 3, column: 2, tests: [{projectName: "rtl", status: "flaky", results: [{duration: 700}, {duration: 300}]}]}], suites: [{title: "b", specs: [{title: "two", file: "a.spec.ts", line: 9, column: 4, tests: [{projectName: "rtl", status: "expected", results: [{duration: 250}]}]}]}]}]}' > "$work/timed.json"
+check "timings writes each test's key, status, time and retries from a shard's report (D-3764)" \
+	"node tools/e2e-shards.mjs timings '$work/timed.json' '$work/timings/t.json' > /dev/null && [ \"\$(jq -c '[.tests[] | [.key, .status, .ms, .retries]]' '$work/timings/t.json')\" = '[[\"rtl › a.spec.ts:3:2 › one\",\"flaky\",1000,1],[\"rtl › a.spec.ts:9:4 › b › two\",\"expected\",250,0]]' ]"
 check "weigh writes each file's seconds from the shard reports, the longest leg kept (ALL-I2-1)" \
 	"e2e weigh '$work/run' && [ \"\$(jq -c '.seconds' '$tree/tools/e2e-shards.json')\" = '{\"no-js\":{\"tests/e2e/a.spec.ts\":4,\"tests/e2e/b.spec.ts\":1}}' ] && [ \"\$(jq -c '.shards' '$tree/tools/e2e-shards.json')\" = '{\"no-js\":1}' ]"
 printf '{"shards":{"no-js":1,"rtl":1},"elsewhere":[],"seconds":{"no-js":{"tests/e2e/a.spec.ts":1},"rtl":{"tests/e2e/a.spec.ts":1}}}\n' > "$tree/tools/e2e-shards.json"

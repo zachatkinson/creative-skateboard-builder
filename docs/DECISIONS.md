@@ -1385,6 +1385,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3746 · A change to one piece's partial of the builder's styles runs the specs that name its blocks, and a gate holds each partial to its own blocks · 2026-12-19](#d-3746--a-change-to-one-pieces-partial-of-the-builders-styles-runs-the-specs-that-name-its-blocks-and-a-gate-holds-each-partial-to-its-own-blocks--2026-12-19)
 - [D-3751 · Next wraps at 320 px and keeps two lines of room, amending D-3732's ellipsis · 2026-12-19](#d-3751--next-wraps-at-320-px-and-keeps-two-lines-of-room-amending-d-3732s-ellipsis--2026-12-19)
 - [D-3753 · When /verify runs as the handback's fallback, its browser step picks against the handback's base, and a picker that sees no change where git sees one runs the whole step · 2026-12-19](#d-3753--when-verify-runs-as-the-handbacks-fallback-its-browser-step-picks-against-the-handbacks-base-and-a-picker-that-sees-no-change-where-git-sees-one-runs-the-whole-step--2026-12-19)
+- [D-3762 · The browser tests reach WP-CLI through docker exec into the lane's cli container, and fold a test's repeated calls into one · 2026-12-19](#d-3762--the-browser-tests-reach-wp-cli-through-docker-exec-into-the-lanes-cli-container-and-fold-a-tests-repeated-calls-into-one--2026-12-19)
+- [D-3763 · SCRIPT_DEBUG is off in every browser shard but the newest pair's chromium-desktop · 2026-12-19](#d-3763--script_debug-is-off-in-every-browser-shard-but-the-newest-pairs-chromium-desktop--2026-12-19)
+- [D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19](#d-3764--each-browser-shard-keeps-its-tests-times-30-days-apart-from-its-folders-3--2026-12-19)
 - [D-3765 · Browser tests open the product editor by its address, reach the state route's limit by Playwright's clock, set the proof's cart up by the shop's forms and watch a still 3D view for 1 s · 2026-12-19](#d-3765--browser-tests-open-the-product-editor-by-its-address-reach-the-state-routes-limit-by-playwrights-clock-set-the-proofs-cart-up-by-the-shops-forms-and-watch-a-still-3d-view-for-1-s--2026-12-19)
 
 ### Releases and the repository
@@ -30894,6 +30897,42 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 **Decision.** The same for the three refund sentences. The email's line is `Words\RefusedEmailLine::of( $reason )` (new, `@since 1.12.0`): "The shop can't print your graphic." and the reason. `GraphicRefusedEmail::trigger()` asks it and no longer reads the review for the refund. The deck's line keeps each sentence, as My account and the order pages show it. Dropping `GraphicEmailLines::refused()`'s two flags was the first way; `PreviousReachesTest` refused it, as 1.11.0's `GraphicRefusedEmail` calls it with three arguments across an update (D-208, D-1614), so it stays as it was, `@api`, for 2.0.0's removals. The French file gains the new msgid.
 
 **Tests.** Unit, `RefusedEmailLineTest::test_the_refused_email_leaves_what_became_of_the_decks_price_to_the_order_details`. Integration, each case counted once in the email: `GraphicReviewReasonsTest` (refunded, nothing taken) and `GraphicReviewRefundTest` (paid back by hand).
+
+**Status:** Accepted.
+
+### D-3762 · The browser tests reach WP-CLI through docker exec into the lane's cli container, and fold a test's repeated calls into one · 2026-12-19
+
+**Context.** The analysis of 13 CI runs on m22-ux-tweaks (17 to 19 Dec, `work/m22/slow-tests/REPORT.md`) found a `npx wp-env run cli` call takes about 1.4 s on CI, and a project's pass makes at least 230 to 260 of them: 1,949 s of a full run's 21,148 s of browser machine time. Each `wp-env run` loads wp-env's config, which asks api.wordpress.org for WordPress's latest version (D-575), and then runs `docker compose exec` (@wordpress/env 12, `lib/runtime/docker/index.js`, `_spawnCommandDirectly()`: `-w /var/www/html --user <uid>:<gid>`, `-T` with no TTY). Several tests also made the same kind of call two to thirteen times in a row.
+
+**Decision.**
+
+- **`docker exec` into the cli container.** `tests/e2e/support/cli.ts`'s `cli()` finds the browser site's cli container once a worker, as `tools/wp-env-site.sh` finds the integration site's: the Compose project of the wordpress container that publishes `CBUILD_PORT` and mounts this checkout, and that project's `cli` service (`cliContainer()`). It runs the command there with `docker exec -w /var/www/html -u <uid>:<gid>`, the argv `wp-env run` would give `docker compose exec`, so a command's words and output are the same. Where no container is found, or docker says the one found has gone (a site restarted), the call goes through `npx wp-env run cli` as before, and the container is looked for again next time. The lock (D-422) and the retry on a lost connection (D-575) are kept around both channels: the lock still serialises the workers' changes to the one site, and `global-setup.ts`'s `e2e-site.sh` still runs through wp-env. `CBUILD_DOCKER` stands in for docker in the unit tests, as in `tools/docker-retry.sh`.
+- **Measured** on lane 2 on the Mac, 20 calls of `wp option get blogname` each: `npx wp-env run cli` median 1,040 ms (1,027 to 1,098), `docker exec` median 528 ms (519 to 551). What is left is WP-CLI loading WordPress and WooCommerce. CI's figure comes from the next full run's timings (D-3764).
+- **A test's calls folded into one** where the report named them, each test starting from the same state as before: builder-board-top's grip sheet test (13 calls to 5: the layer read, both sheets made and the deck widened in one; the layer, the width and the sheets put back in one), cart's Save changes test (the two parts made in one call, deleted in one), builder-steps' risers test (the trucks, the 56 mm wheels and the riser in one; the describe's `afterAll` 5 calls to 1), settings (the `afterEach` reset is the next `beforeEach`'s, so it is an `afterAll`: the file still leaves no settings behind), check (the product boxes opened and the last check run cleared in one `beforeEach`), admin-tables (`openProductBoxes()` only in the one test that opens the product editor, not before each of the file's tests), and builder-saved (the saved builds customer made, their builds cleared and saved in one call; the changed build's two product changes in one, and their reset in one). `specsCode()`, `clearCode()`, `saveCode()` and the steps spec's `tempPartCode()` give the PHP of `setSpecs()`, `clearBuilds()`, `saveBuilds()` and `tempPart`, so a test joins them; `customer()` and `openProductBoxes()` take PHP to run in the same call.
+
+**Why.** No assertion moves: each call still runs the same PHP in the same site, and only the channel and the count change. A fallback keeps a run that docker can't serve where it was.
+
+**Tests.** Vitest, `tests/js/e2e-cli.test.ts`: the container found by port and mount, none for another checkout, port or no docker, and `cli()` running `docker exec` in /var/www/html as the host's user with one lookup for two calls. The folded specs' tests passed on lane 2 (chromium-desktop, one worker), and were timed there in three runs: the old specs through wp-env, the old specs through docker exec, and the folded specs through docker exec. The seven files' tests took 264.5 s, 192.5 s and 158.9 s: builder-saved 101.4, 69.7 and 53.7; settings 43.6, 33.4 and 28.6; admin-tables 57.1, 46.5 and 43.1; check 24.7, 18.6 and 16.5; the grip sheet test 17.4, 9.9 and 5.3; cart's Save changes test 13.1, 9.5 and 8.0; the risers test 7.2, 4.9 and 3.7.
+
+**Status:** Accepted.
+
+### D-3763 · SCRIPT_DEBUG is off in every browser shard but the newest pair's chromium-desktop · 2026-12-19
+
+**Context.** `.wp-env.json` sets `SCRIPT_DEBUG` true, so WordPress and WooCommerce serve their unminified scripts: an admin page in a browser test loads about 110 of them, some 4 MB, and a 2.2 s `goto` is about 150 ms of the server's (`work/m22/slow-tests/REPORT.md`). No shop runs with it. It is kept on somewhere so React's development warnings are heard.
+
+**Decision.** In ci.yml's browser shard job, after the browser site starts, a step runs `wp config set SCRIPT_DEBUG false --raw` in its cli container, unless the shard is the newest pair's chromium-desktop. wp-env writes wp-config.php from `.wp-env.json` at each start, so the setting lasts the job and nothing in the repository's files changes; a local run keeps `SCRIPT_DEBUG` on. The Plugin Check, zip and update job is unchanged. An override file was not used, as `tools/upgrade.sh` reads `.wp-env.override.json`'s presence as the oldest pair.
+
+**Why.** The saving is the largest the report could not measure from the Mac; the first full run after the landing measures it (D-3764). The plugin's own scripts are built minified either way, so the tests' subject does not change.
+
+**Status:** Accepted. To measure on the first full run.
+
+### D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19
+
+**Context.** CI keeps a browser shard's folder (report, list, last-run) 3 days (`retention-days: 3`), so the analysis behind D-3762 found m21 and main's runs expired and could not compare across milestones.
+
+**Decision.** Each shard job writes `tmp/e2e-timings/timings.json` with `node tools/e2e-shards.mjs timings <report> <out>`: each test's key (project, file, place and titles), its status, its milliseconds (its results summed) and its retries, a few kilobytes. It uploads it as `timings-<slug>--<project>-<shard>` with `retention-days: 30` and `overwrite: true`, so a rerun's times replace the failed attempt's. The shard's own artifact stays at 3 days. The analysis scripts (fetch, tally, report, in Python) stay in `work/m22/slow-tests/`: the repository's tools are Bash, PHP and JavaScript, and a Python tool is a tool its docs don't name.
+
+**Tests.** `tools/e2e-shards-selftest.sh`: a report's key, status, summed time and retries written for a flaky test and a passing one.
 
 **Status:** Accepted.
 
