@@ -38,7 +38,7 @@ final class ArtWords {
 	 *                          D-3297). True unless given.
 	 */
 	public static function resolution( PlacedArt $placed, bool $fit = true ): string {
-		$dpi = number_format_i18n( $placed->dpi );
+		$dpi = PlainNumber::of( $placed->dpi );
 		if ( ! $fit && PrintBand::Soft === $placed->band ) {
 			/* translators: %s: dots an inch, such as 150. "Smaller" is the editor's button. */
 			return sprintf( __( 'It may print a little soft: %s DPI at print size. Smaller makes it sharper, or you can order it as it is.', 'creative-skateboard-builder' ), $dpi );

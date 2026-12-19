@@ -44,7 +44,7 @@ final class ApprovedWords {
 				// Under the line's label, "Your own graphic", so it doesn't name it again (Cowork's 1.11.0 review, #366, D-3711).
 				/* translators: %s: the days printing a deck with the shopper's own graphic adds, such as 21. Said after the label "Your own graphic". */
 				_n( 'The graphic adds %s day, for the shop to print the deck.', 'The graphic adds %s days, for the shop to print the deck.', $days, 'creative-skateboard-builder' ),
-				number_format_i18n( $days )
+				PlainNumber::of( $days )
 			);
 		}
 		return ListWords::sentencesOf( $said );

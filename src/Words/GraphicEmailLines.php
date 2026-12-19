@@ -43,8 +43,9 @@ final class GraphicEmailLines {
 	 */
 	public static function refused( string $reason, bool $refunded, bool $byHand ): string {
 		if ( ! $refunded ) {
-			// The deck comes off what the shopper pays (the 1.12.0 walkthrough, defect 6, D-3732).
-			return ListWords::sentencesOf( array( __( 'The shop can\'t print your graphic. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ), RefusedLines::takenOff(), $reason ) );
+			// That the deck comes off what the shopper pays is the deck's line's, in the order's details below the email
+			// (RefusedLines, the 1.12.0 release audit, D-3742), as the deck is named once (#351, D-3253).
+			return ListWords::sentencesOf( array( __( 'The shop can\'t print your graphic. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ), $reason ) );
 		}
 		if ( $byHand ) {
 			/* translators: %s: why the shop refused the graphic, a sentence. */
@@ -60,18 +61,14 @@ final class GraphicEmailLines {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @param bool $rest      Whether the order holds more than the refused deck: from 1.12.0, where the deck's build is
-	 *                        assembled, more than that build.
-	 * @param bool $assembled From 1.12.0, whether the deck's build is assembled: then the board waits for its deck, as
-	 *                        the Build box and the ticket say (D-3294), and the shop can't assemble it without one
-	 *                        (Cowork's 1.11.0 review, #365, D-3713). False unless given.
+	 * @param bool $rest Whether the order holds more than the refused deck: from 1.12.0, where the deck's build is
+	 *                   assembled, more than that build. That an assembled board waits for its deck is the deck's line's,
+	 *                   in the order's details below the email (Cowork's 1.11.0 review, #365, D-3713; the 1.12.0
+	 *                   release audit, D-3742).
 	 * @return list<string>
 	 */
-	public static function next( bool $rest, bool $assembled = false ): array {
+	public static function next( bool $rest ): array {
 		$said = array();
-		if ( $assembled ) {
-			$said[] = RefusedLines::waits();
-		}
 		if ( $rest ) {
 			$said[] = __( 'The rest of your order goes ahead as ordered.', 'creative-skateboard-builder' );
 		}

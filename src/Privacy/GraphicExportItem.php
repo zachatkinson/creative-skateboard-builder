@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -50,7 +51,7 @@ final class GraphicExportItem {
 			array(
 				'name'  => __( 'Size in pixels', 'creative-skateboard-builder' ),
 				/* translators: 1: an image's width in pixels, such as 2700. 2: its height, such as 9900. */
-				'value' => sprintf( __( '%1$s by %2$s', 'creative-skateboard-builder' ), number_format_i18n( $graphic->width ), number_format_i18n( $graphic->height ) ),
+				'value' => sprintf( __( '%1$s by %2$s', 'creative-skateboard-builder' ), PlainNumber::of( $graphic->width ), PlainNumber::of( $graphic->height ) ),
 			),
 			array(
 				'name'  => __( 'File size', 'creative-skateboard-builder' ),

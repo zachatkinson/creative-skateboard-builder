@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -62,7 +63,7 @@ final class EmptySearch {
 			);
 		} elseif ( $why ) {
 			/* translators: %s: how many parts match the search. */
-			$text = sprintf( _n( '%s part matches, but it doesn\'t fit your build.', '%s parts match, but they don\'t fit your build.', $hidden, 'creative-skateboard-builder' ), number_format_i18n( $hidden ) );
+			$text = sprintf( _n( '%s part matches, but it doesn\'t fit your build.', '%s parts match, but they don\'t fit your build.', $hidden, 'creative-skateboard-builder' ), PlainNumber::of( $hidden ) );
 		} elseif ( SlotKey::DECK === $slot && '' !== $asked ) {
 			$text = self::noWidth( $asked, $query );
 		} else {

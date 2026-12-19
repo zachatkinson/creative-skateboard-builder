@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -213,11 +214,11 @@ final class Refusals {
 	private static function widthRow( int $at, string $field ): string {
 		$label = in_array( $field, array( 'shoe', 'from', 'to' ), true ) ? WidthGuideCard::label( $field ) : '';
 		if ( '' === $label ) {
-			/* translators: %d: a row's number in the width guide, 1 to 12. */
-			return sprintf( __( 'Width guide, row %d', 'creative-skateboard-builder' ), $at + 1 );
+			/* translators: %s: a row's number in the width guide, 1 to 12. */
+			return sprintf( __( 'Width guide, row %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 		}
 		/* translators: 1: a row's number in the width guide, 1 to 12. 2: a field's label, such as Shoe size. */
-		return sprintf( __( 'Width guide, row %1$d, %2$s', 'creative-skateboard-builder' ), $at + 1, $label );
+		return sprintf( __( 'Width guide, row %1$s, %2$s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ), $label );
 	}
 
 	/**
@@ -228,11 +229,11 @@ final class Refusals {
 	 */
 	private static function preset( int $at, string $label ): string {
 		if ( '' === $label ) {
-			/* translators: %d: a preset's number, 1 to 6. */
-			return sprintf( __( 'Preset %d', 'creative-skateboard-builder' ), $at + 1 );
+			/* translators: %s: a preset's number, 1 to 6. */
+			return sprintf( __( 'Preset %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 		}
 		/* translators: 1: a preset's number. 2: a field's label, such as Name, or a slot's, such as Trucks. */
-		return sprintf( __( 'Preset %1$d, %2$s', 'creative-skateboard-builder' ), $at + 1, $label );
+		return sprintf( __( 'Preset %1$s, %2$s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ), $label );
 	}
 
 	/**
@@ -245,11 +246,11 @@ final class Refusals {
 	private static function slot( int $at, string $slot, string $label ): string {
 		if ( '' === $slot ) {
 			if ( '' === $label ) {
-				/* translators: %d: a slot's place in the list. */
-				return sprintf( __( 'Slot %d', 'creative-skateboard-builder' ), $at + 1 );
+				/* translators: %s: a slot's place in the list. */
+				return sprintf( __( 'Slot %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 			}
 			/* translators: 1: a slot's place in the list. 2: a field's label, such as Units per build. */
-			return sprintf( __( 'Slot %1$d, %2$s', 'creative-skateboard-builder' ), $at + 1, $label );
+			return sprintf( __( 'Slot %1$s, %2$s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ), $label );
 		}
 		if ( '' === $label ) {
 			/* translators: %s: a slot's label, such as Trucks. */
