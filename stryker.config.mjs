@@ -39,6 +39,8 @@ export default {
 		'!tests/e2e/support/lock.ts',
 		// And their command line, which tests/js/e2e-cli.test.ts imports (D-575), with the lock it takes.
 		'!tests/e2e/support/cli.ts',
+		// And the run's sites, which the command line reads and tests/js/e2e-site.test.ts imports (D-3766).
+		'!tests/e2e/support/site.ts',
 		// And the coverage fixture with its two helpers, which tests/js/e2e-coverage.test.ts imports (W5-cov, D-1241).
 		'!tests/e2e/support/coverage.ts',
 		'!tests/e2e/support/reached.ts',
