@@ -25,7 +25,10 @@
 		"tests/e2e/admin-kit.spec.ts": 8,
 		"tests/e2e/admin-layout.spec.ts": 6,
 		"tests/e2e/admin-tables.spec.ts": 6,
-		"tests/e2e/ar.spec.ts": 29,
+		"tests/e2e/ar-button.spec.ts": 12,
+		"tests/e2e/ar-desktop.spec.ts": 5,
+		"tests/e2e/ar-quick-look.spec.ts": 4,
+		"tests/e2e/ar-webxr.spec.ts": 8,
 		"tests/e2e/board-view.spec.ts": 8,
 		"tests/e2e/build-tab.spec.ts": 25,
 		"tests/e2e/builder-bar.spec.ts": 27,
@@ -75,7 +78,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > both: the 2D picture with View in 3D, which opens nothing by itself",
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -113,7 +119,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
@@ -129,7 +138,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -176,7 +188,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -223,7 +238,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -270,7 +288,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -317,7 +338,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -363,7 +387,7 @@
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-quick-look.spec.ts": [
 				"See it at real size (milestone 16) > leaves Quick Look’s banner off once its tap has put the build in the cart"
 			],
 			"tests/e2e/builder-deck.spec.ts": [
@@ -398,7 +422,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -446,7 +473,7 @@
 			"tests/e2e/3d-look.spec.ts": [
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-quick-look.spec.ts": [
 				"See it at real size (milestone 16) > opens nothing old between a pick and its answer, and opens the board after it once made",
 				"See it at real size (milestone 16) > opens nothing old from a pick until the board after it is made, in one export"
 			],
@@ -541,7 +568,7 @@
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-quick-look.spec.ts": [
 				"See it at real size (milestone 16) > leaves Quick Look’s banner off once its tap has put the build in the cart"
 			],
 			"tests/e2e/builder-late.spec.ts": [
@@ -569,7 +596,7 @@
 				"3D view (milestone 14) > an error thrown in the view goes back to the board",
 				"3D view (milestone 14) > without WebGL the board stays, with the message, and the build goes on"
 			],
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-quick-look.spec.ts": [
 				"See it at real size (milestone 16) > leaves Quick Look’s banner off once its tap has put the build in the cart"
 			],
 			"tests/e2e/builder-late.spec.ts": [
@@ -598,7 +625,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": [
 				"The phone bar > holds the total on a phone and on a desktop, with no summary beside it",
@@ -686,7 +716,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": [
 				"The phone bar > holds the total on a phone and on a desktop, with no summary beside it",
@@ -774,7 +807,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -815,7 +851,7 @@
 			]
 		},
 		"assets/src/builder/copy-actions.ts": {
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-desktop.spec.ts": [
 				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code"
 			],
 			"tests/e2e/builder-store.spec.ts": [
@@ -829,7 +865,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -876,7 +915,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)"
@@ -999,7 +1041,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)"
@@ -1137,7 +1182,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -1179,11 +1227,15 @@
 		},
 		"assets/src/builder/failure.ts": {
 			"tests/e2e/3d-fallback.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-button.spec.ts": [
 				"See it at real size (milestone 16) > hides with the view where the view falls back to the board",
+				"See it at real size (milestone 16) > says so, and shows no button, where its code does not load"
+			],
+			"tests/e2e/ar-quick-look.spec.ts": [
 				"See it at real size (milestone 16) > opens nothing old between a pick and its answer, and opens the board after it once made",
-				"See it at real size (milestone 16) > opens nothing old from a pick until the board after it is made, in one export",
-				"See it at real size (milestone 16) > says so, and shows no button, where its code does not load",
+				"See it at real size (milestone 16) > opens nothing old from a pick until the board after it is made, in one export"
+			],
+			"tests/e2e/ar-webxr.spec.ts": [
 				"See it at real size (milestone 16) > with WebXR > ends the session on a lost context, falls back to the board and gives the focus to View in 3D",
 				"See it at real size (milestone 16) > with WebXR > says so, hides the button and tells the page where the session is granted without its overlay",
 				"See it at real size (milestone 16) > with WebXR > says so, hides the button and tells the page where the session is refused",
@@ -1201,7 +1253,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -1248,7 +1303,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -1327,7 +1385,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -1398,7 +1459,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -1445,7 +1509,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -1522,7 +1589,7 @@
 			"tests/e2e/3d-look.spec.ts": [
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-quick-look.spec.ts": [
 				"See it at real size (milestone 16) > opens nothing old between a pick and its answer, and opens the board after it once made",
 				"See it at real size (milestone 16) > opens nothing old from a pick until the board after it is made, in one export"
 			],
@@ -1638,7 +1705,7 @@
 			"tests/e2e/3d-look.spec.ts": [
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-quick-look.spec.ts": [
 				"See it at real size (milestone 16) > opens nothing old between a pick and its answer, and opens the board after it once made",
 				"See it at real size (milestone 16) > opens nothing old from a pick until the board after it is made, in one export"
 			],
@@ -1747,7 +1814,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -1794,7 +1864,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -1841,7 +1914,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -1882,7 +1958,7 @@
 			]
 		},
 		"assets/src/builder/phone-actions.ts": {
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-webxr.spec.ts": [
 				"See it at real size (milestone 16) > with WebXR > gives the overlay’s controls targets of 44 px or more on a phone, and reflows it at 320 px"
 			],
 			"tests/e2e/builder-bar.spec.ts": [
@@ -1906,7 +1982,7 @@
 			"tests/e2e/3d-look.spec.ts": [
 				"3D view (milestone 14) > a plugin’s class stays on the canvas and its veil in the frame through every change"
 			],
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-quick-look.spec.ts": [
 				"See it at real size (milestone 16) > opens nothing old between a pick and its answer, and opens the board after it once made",
 				"See it at real size (milestone 16) > opens nothing old from a pick until the board after it is made, in one export"
 			],
@@ -1996,7 +2072,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -2043,7 +2122,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -2192,7 +2274,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -2233,13 +2318,13 @@
 			]
 		},
 		"assets/src/builder/qr-dialog.ts": {
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-desktop.spec.ts": [
 				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
 				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
 			]
 		},
 		"assets/src/builder/qr.ts": {
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-desktop.spec.ts": [
 				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
 				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
 			]
@@ -2251,7 +2336,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -2298,7 +2386,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": [
 				"The phone bar > holds the total on a phone and on a desktop, with no summary beside it",
@@ -2380,10 +2471,14 @@
 			]
 		},
 		"assets/src/builder/say-again.ts": {
-			"tests/e2e/ar.spec.ts": [
-				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code"
+			],
+			"tests/e2e/ar-quick-look.spec.ts": [
 				"See it at real size (milestone 16) > opens nothing old between a pick and its answer, and opens the board after it once made",
-				"See it at real size (milestone 16) > opens nothing old from a pick until the board after it is made, in one export",
+				"See it at real size (milestone 16) > opens nothing old from a pick until the board after it is made, in one export"
+			],
+			"tests/e2e/ar-webxr.spec.ts": [
 				"See it at real size (milestone 16) > with WebXR > says to allow the camera where the shopper declined it, keeps the button and its focus, and tells the page nothing"
 			],
 			"tests/e2e/builder-bar.spec.ts": [
@@ -2409,7 +2504,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -2450,20 +2548,24 @@
 			]
 		},
 		"assets/src/builder/share-link.ts": {
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-button.spec.ts": [
 				"See it at real size (milestone 16) > has a target of 44 px or more on a phone",
 				"See it at real size (milestone 16) > hides with the view when it closes",
 				"See it at real size (milestone 16) > hides with the view where the view falls back to the board",
 				"See it at real size (milestone 16) > is in sight above the phone bar with the board on a phone, just under the canvas, before the rows",
-				"See it at real size (milestone 16) > leaves Quick Look’s banner off once its tap has put the build in the cart",
-				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
 				"See it at real size (milestone 16) > makes the same requests with Quick Look as without, but its own chunk",
 				"See it at real size (milestone 16) > moves nothing on the page as it shows",
-				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself",
+				"See it at real size (milestone 16) > stays unseen while a plugin veils the canvas"
+			],
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
+			"tests/e2e/ar-quick-look.spec.ts": [
+				"See it at real size (milestone 16) > leaves Quick Look’s banner off once its tap has put the build in the cart",
 				"See it at real size (milestone 16) > opens nothing old between a pick and its answer, and opens the board after it once made",
 				"See it at real size (milestone 16) > opens nothing old from a pick until the board after it is made, in one export",
-				"See it at real size (milestone 16) > shows once the device says yes and the model is made, and a press opens it at once",
-				"See it at real size (milestone 16) > stays unseen while a plugin veils the canvas"
+				"See it at real size (milestone 16) > shows once the device says yes and the model is made, and a press opens it at once"
 			]
 		},
 		"assets/src/builder/show.ts": {
@@ -2473,7 +2575,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -2520,7 +2625,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)"
@@ -2640,7 +2748,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)"
@@ -2751,7 +2862,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -2798,7 +2912,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > both: the 2D picture with View in 3D, which opens nothing by itself",
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
@@ -2833,7 +2950,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -2883,7 +3003,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
@@ -2893,25 +3016,37 @@
 			]
 		},
 		"assets/src/builder/three/ar/declined.ts": {
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-webxr.spec.ts": [
 				"See it at real size (milestone 16) > with WebXR > says so, hides the button and tells the page where the session is refused",
 				"See it at real size (milestone 16) > with WebXR > says to allow the camera where the shopper declined it, keeps the button and its focus, and tells the page nothing"
 			]
 		},
 		"assets/src/builder/three/ar/export.ts": {
-			"tests/e2e/ar.spec.ts": "whole"
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole"
 		},
 		"assets/src/builder/three/ar/fragment.ts": {
-			"tests/e2e/ar.spec.ts": "whole"
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole"
 		},
 		"assets/src/builder/three/ar/held.ts": {
-			"tests/e2e/ar.spec.ts": "whole"
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole"
 		},
 		"assets/src/builder/three/ar/quicklook.ts": {
-			"tests/e2e/ar.spec.ts": "whole"
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole"
 		},
 		"assets/src/builder/three/ar/room.ts": {
-			"tests/e2e/ar.spec.ts": [
+			"tests/e2e/ar-webxr.spec.ts": [
 				"See it at real size (milestone 16) > with WebXR > asks for the session inside the press with the overlay, places the board on a tap, turns it, and gives the focus back on Exit (D-906, D-907)",
 				"See it at real size (milestone 16) > with WebXR > ends the session on a lost context, falls back to the board and gives the focus to View in 3D",
 				"See it at real size (milestone 16) > with WebXR > gives the focus back when the system ends the session",
@@ -2920,7 +3055,10 @@
 			]
 		},
 		"assets/src/builder/three/ar/webxr.ts": {
-			"tests/e2e/ar.spec.ts": "whole"
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole"
 		},
 		"assets/src/builder/three/assembly.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -2929,7 +3067,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -2946,7 +3087,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -2966,7 +3110,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)"
 			],
@@ -2984,7 +3131,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
@@ -3000,7 +3150,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3017,7 +3170,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3034,7 +3190,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3054,7 +3213,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
@@ -3070,7 +3232,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3087,7 +3252,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3107,7 +3275,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
@@ -3123,7 +3294,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3140,7 +3314,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3157,7 +3334,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3174,7 +3354,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3191,7 +3374,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3208,7 +3394,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3228,7 +3417,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
@@ -3244,7 +3436,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3261,7 +3456,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3278,7 +3476,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on",
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
@@ -3298,7 +3499,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
@@ -3314,7 +3518,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
@@ -3330,7 +3537,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
 				"Board view (1.5.0) > the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)",
 				"Board view (1.5.0) > the 3D view: the board opens in 3D once the page is idle, in the picture’s place, and nothing moves"
@@ -3346,7 +3556,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -3393,7 +3606,10 @@
 			"tests/e2e/3d-look.spec.ts": "whole",
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
-			"tests/e2e/ar.spec.ts": "whole",
+			"tests/e2e/ar-button.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-quick-look.spec.ts": "whole",
+			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board.spec.ts": "whole",
@@ -3446,7 +3662,10 @@
 		"tests/e2e/admin-kit.spec.ts": 16,
 		"tests/e2e/admin-layout.spec.ts": 2,
 		"tests/e2e/admin-tables.spec.ts": 8,
-		"tests/e2e/ar.spec.ts": 43,
+		"tests/e2e/ar-button.spec.ts": 17,
+		"tests/e2e/ar-desktop.spec.ts": 7,
+		"tests/e2e/ar-quick-look.spec.ts": 5,
+		"tests/e2e/ar-webxr.spec.ts": 12,
 		"tests/e2e/board-view.spec.ts": 12,
 		"tests/e2e/build-tab.spec.ts": 30,
 		"tests/e2e/builder-bar.spec.ts": 20,
@@ -3589,38 +3808,46 @@
 			"\"the Catalogue check's findings, an import's check and the spec tables, at 1,440 and 390 pixels\"",
 			"'at 1,440 pixels no heading wraps, the title column is the widest, and figures end at the end, in English and in French'"
 		],
-		"tests/e2e/ar.spec.ts": [
+		"tests/e2e/ar-button.spec.ts": [
 			"'See it at real size (milestone 16)'",
 			"'See it at real size is not shown without a script'",
+			"'has a target of 44 px or more on a phone'",
+			"'hides with the view when it closes'",
+			"'hides with the view where the view falls back to the board'",
+			"'is in sight above the phone bar with the board on a phone, just under the canvas, before the rows'",
+			"'is not on the page where the kit turns it off'",
+			"'makes the same requests with Quick Look as without, but its own chunk'",
+			"'moves nothing on the page as it shows'",
+			"'on a desktop 720 px high, in French or at a larger text size, the canvas runs over nothing under it, and the button takes its press'",
+			"'says so, and shows no button, where its code does not load'",
+			"'stays unseen while a plugin veils the canvas'"
+		],
+		"tests/e2e/ar-desktop.spec.ts": [
+			"'See it at real size (milestone 16)'",
+			"'in a right-to-left page the review’s link and the QR dialog’s read left to right'",
+			"'loads no AR code where the device says no, and on a desktop offers the link as a QR code'",
+			"'on plain permalinks, with no build link, the QR code opens the builder page itself'",
+			"'with a deck alone, the QR code opens the build on its trucks, with no error'"
+		],
+		"tests/e2e/ar-quick-look.spec.ts": [
+			"'See it at real size (milestone 16)'",
+			"'leaves Quick Look’s banner off once its tap has put the build in the cart'",
+			"'opens nothing old between a pick and its answer, and opens the board after it once made'",
+			"'opens nothing old from a pick until the board after it is made, in one export'",
+			"'shows once the device says yes and the model is made, and a press opens it at once'"
+		],
+		"tests/e2e/ar-webxr.spec.ts": [
+			"'See it at real size (milestone 16)'",
 			"'asks for the session inside the press with the overlay, places the board on a tap, turns it, and gives the focus back on Exit (D-906, D-907)'",
 			"'ends the session on a lost context, falls back to the board and gives the focus to View in 3D'",
 			"'gives the focus back when the system ends the session'",
 			"'gives the overlay’s controls targets of 44 px or more on a phone, and reflows it at 320 px'",
-			"'has a target of 44 px or more on a phone'",
-			"'hides with the view when it closes'",
-			"'hides with the view where the view falls back to the board'",
-			"'in a right-to-left page the review’s link and the QR dialog’s read left to right'",
-			"'is in sight above the phone bar with the board on a phone, just under the canvas, before the rows'",
-			"'is not on the page where the kit turns it off'",
 			"'keeps Turn left turning left in a right-to-left page'",
-			"'leaves Quick Look’s banner off once its tap has put the build in the cart'",
-			"'loads no AR code where the device says no, and on a desktop offers the link as a QR code'",
-			"'makes the same requests with Quick Look as without, but its own chunk'",
 			"'makes the same requests with a session as without, but its own chunk'",
-			"'moves nothing on the page as it shows'",
-			"'on a desktop 720 px high, in French or at a larger text size, the canvas runs over nothing under it, and the button takes its press'",
-			"'on plain permalinks, with no build link, the QR code opens the builder page itself'",
-			"'opens nothing old between a pick and its answer, and opens the board after it once made'",
-			"'opens nothing old from a pick until the board after it is made, in one export'",
 			"'reads a rejected answer as no'",
-			"'says so, and shows no button, where its code does not load'",
 			"'says to allow the camera where the shopper declined it, keeps the button and its focus, and tells the page nothing'",
-			"'shows once the device says yes and the model is made, and a press opens it at once'",
-			"'stays unseen while a plugin veils the canvas'",
 			"'with WebXR'",
-			"'with a deck alone, the QR code opens the build on its trucks, with no error'",
 			"( { browserName } ) => 'chromium' !== browserName",
-			"( { javaScriptEnabled } ) => false === javaScriptEnabled",
 			"`says so, hides the button and tells the page where the session is ${\n\t\t\t\t'refuse' === refused ? 'refused' : 'granted without its overlay'\n\t\t\t}`"
 		],
 		"tests/e2e/board-view.spec.ts": [
