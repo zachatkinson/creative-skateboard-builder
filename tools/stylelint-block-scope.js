@@ -7,6 +7,7 @@
 'use strict';
 const fs = require( 'node:fs' );
 const path = require( 'node:path' );
+// eslint-disable-next-line import/no-extraneous-dependencies -- Stylelint comes with @wordpress/scripts, which runs it on this tree.
 const stylelint = require( 'stylelint' );
 const parser = require( 'postcss-selector-parser' );
 const resolveNested = require( 'postcss-resolve-nested-selector' );
