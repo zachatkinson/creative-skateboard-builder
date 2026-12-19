@@ -2303,7 +2303,7 @@ Since 1.10.0: `cbuild_graphic_not_on_deck` (named in the text below).
 
 - **@since 1.10.0.** `( string $told, string $kept )`: a reason a graphic was refused for, as its reader is told it.
 - `$told` is the reason in the reader's language, the plugin's own translated and the shop's own as the shop wrote it at WooCommerce > Settings > Builder; `$kept` is the reason as kept on the order's line, the shop's own words or the plugin's own in English, as `cbuild_graphic_refused` passes it.
-- It is asked wherever a reason is read: the reasons staff choose from on the order screen, in their language, and the Graphic refused email and the order's note, in the order's.
+- It is asked wherever a reason is read: the reasons staff choose from on the order screen, in their language, and the Graphic refused email, which the shopper reads, and the order's note, which only staff read, in the order's.
 - A shop that writes its reasons in one language and sells in more answers each in the reader's.
 - The answer is shown as plain text: tags are stripped, and one that is not a string, or has no words, keeps `$told`.
 - What is kept on the line, and what the form sends, a key of the reason as kept, never change (the 1.10.0 audit's UX-5, D-2926).

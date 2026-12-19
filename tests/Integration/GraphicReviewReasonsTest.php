@@ -31,7 +31,9 @@ final class GraphicReviewReasonsTest extends IntegrationTestCase {
 	public function test_the_refusal_email_says_the_rest_of_the_order_goes_ahead_and_how_to_get_a_deck(): void {
 		$this->ordered( 'cbuild_refunding', true );
 		$body = $this->refusedMail();
-		self::assertStringContainsString( 'The shop can\'t print your graphic, and has refunded the deck.', $body );
+		self::assertStringContainsString( 'The shop can\'t print your graphic. ', $body );
+		// The 1.12.0 diff audit, UX-1 (D-3761): the refund said once, by the deck's line in the order's details.
+		self::assertSame( 1, substr_count( $body, 'has refunded the deck' ) );
 		self::assertStringContainsString( 'The rest of your order goes ahead as ordered.', $body );
 		self::assertStringContainsString( self::NEXT, $body );
 		self::assertLessThan( strpos( $body, 'Wheels' ), strpos( $body, self::NEXT ), 'above the order\'s details' );
@@ -66,7 +68,8 @@ final class GraphicReviewReasonsTest extends IntegrationTestCase {
 		$order->update_status( 'on-hold' );
 		$body = $this->refusedMail();
 		self::assertSame( 1, substr_count( $body, 'The deck comes off what you pay.' ) );
-		self::assertStringContainsString( 'Nothing was taken for the deck, so there is nothing to refund.', $body );
+		// And that nothing was taken, once too (the 1.12.0 diff audit, UX-1, D-3761).
+		self::assertSame( 1, substr_count( $body, 'Nothing was taken for the deck, so there is nothing to refund.' ) );
 	}
 
 	// The 1.12.0 walkthrough, defects 5 and 6: the deck's line, which My account and the order received page read, says

@@ -30,6 +30,7 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 
 	public function tear_down(): void {
 		delete_option( 'woocommerce_cbuild_graphic_waiting_settings' );
+		delete_option( 'woocommerce_cbuild_graphic_refused_settings' );
 		parent::tear_down();
 	}
 
@@ -87,6 +88,24 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'Order #' . $order->get_order_number() . ' has 1 graphic to approve or refuse before it prints.', $body );
 		self::assertStringContainsString( "Open the order\n" . $order->get_edit_order_url(), html_entity_decode( $body ), 'the link\'s words, then its address' );
 		self::assertStringNotContainsString( '<p>', $body );
+	}
+
+	// The 1.12.0 diff audit (D-3760): the plain template ran its words through esc_html(), so "can't" became "can&#039;t",
+	// and WooCommerce's plain-text pass drops an entity it doesn't know, so the plain and multipart refusal read "cant".
+	public function test_as_plain_text_an_apostrophe_is_kept(): void {
+		update_option( 'woocommerce_cbuild_graphic_refused_settings', array( 'email_type' => 'plain' ) );
+		self::freshMailer();
+		$order = $this->ordered( true );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as above.
+		do_action( 'cbuild_graphic_refused_notification', $order->get_id(), array_key_first( $order->get_items() ), 'We can\'t print a photo we don\'t own.' );
+		$body = $this->mails()[0]['body'] ?? '';
+		// WooCommerce wraps plain text at 70 characters.
+		$flat = (string) preg_replace( '/\s+/', ' ', $body );
+		self::assertStringStartsWith( 'Your graphic can\'t be printed', $body, 'the heading' );
+		self::assertStringContainsString( 'The shop can\'t print your graphic', $flat, 'the email\'s own words' );
+		self::assertStringContainsString( 'We can\'t print a photo we don\'t own.', $flat, 'the shop\'s reason' );
+		self::assertStringNotContainsString( 'cant', $body );
+		self::assertStringNotContainsString( '&#', $body );
 	}
 
 	public function test_an_email_turned_off_is_not_sent(): void {

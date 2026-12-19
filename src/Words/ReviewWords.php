@@ -66,7 +66,8 @@ final class ReviewWords {
 		};
 		/**
 		 * Filter a reason a graphic was refused for, as its reader is told it: staff choosing one on the order screen,
-		 * in their language, and the shopper in the Graphic refused email and the order's note, in the order's.
+		 * in their language; the shopper in the Graphic refused email, and staff in the order's note, which the shopper
+		 * never sees, in the order's.
 		 *
 		 * @since 1.10.0
 		 *

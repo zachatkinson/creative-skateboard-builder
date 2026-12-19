@@ -21,7 +21,6 @@ use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
-use CreativeBranding\SkateboardBuilder\Service\Tidied;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryCart;
@@ -52,6 +51,9 @@ final class HeldRefusalsTest extends TestCase {
 
 	private BuildLines $lines;
 
+	/** How many times the cart's service was asked for a look over the cart. */
+	private int $looks = 0;
+
 	protected function setUp(): void {
 		$this->kits   = new InMemoryKits();
 		$this->cart   = new InMemoryCart();
@@ -64,7 +66,11 @@ final class HeldRefusalsTest extends TestCase {
 		$kits              = $this->kits;
 		$cart              = $this->cart;
 		$names             = $this->names;
-		$this->said        = new HeldSentences( new Refusals( fn(): Kits => $kits, fn(): PartNames => $names ), fn(): BuildLines => $lines, fn(): Cart => $cart, fn(): PartNames => $names );
+		$looked            = function () use ( $lines ): BuildLines {
+			++$this->looks;
+			return $lines;
+		};
+		$this->said        = new HeldSentences( new Refusals( fn(): Kits => $kits, fn(): PartNames => $names ), $looked, fn(): Cart => $cart, fn(): PartNames => $names );
 	}
 
 	/**
@@ -117,15 +123,26 @@ final class HeldRefusalsTest extends TestCase {
 	}
 
 	/**
-	 * Whether a kit's line is the edited build's, which the cart refuses, as StoreHeldHooks asks.
+	 * Whether a kit's line is the edited build's, which the cart refuses, as StoreHeldHooks asks: wired as
+	 * `CartWiring` wires it, with the service that judges a build alone (the 1.12.0 diff audit, RES-1, D-3750).
 	 *
 	 * @param string $key    The kit's line's key.
 	 * @param string $edited The edited build's UUID.
 	 */
 	private function edited( string $key, string $edited ): bool {
-		$cart  = $this->cart;
-		$lines = $this->lines;
-		return ( new EditedBuild( fn(): Tidied => $lines->tidy(), fn(): Cart => $cart ) )->refused( $key, $edited );
+		return EditedBuild::CODE === $this->page( $edited )->raised( $key );
+	}
+
+	/**
+	 * The service that tells the edited build apart, wired as `CartWiring` wires it, on a page that edits a build.
+	 *
+	 * @param string $edited The UUID the page's address carries, or ''.
+	 * @param bool   $rest   Whether the request is a REST request, not a page drawn.
+	 */
+	private function page( string $edited, bool $rest = false ): EditedBuild {
+		$cart   = $this->cart;
+		$builds = $this->builds;
+		return new EditedBuild( fn(): BuildCart => $builds, fn(): Cart => $cart, fn(): string => $edited, fn(): bool => $rest );
 	}
 
 	/**
@@ -149,6 +166,69 @@ final class HeldRefusalsTest extends TestCase {
 		self::assertCount( 1, $held->problems ?? array() );
 		$second = Build::read( $this->cart->lines[ $keys[1] ]->build )->id ?? '';
 		self::assertSame( 1, substr_count( $this->said->refusal( $keys[0], $second )->message ?? '', 'Complete cannot be bought as it is now.' ), 'nor only the first line\'s build is left out' );
+	}
+
+	/**
+	 * The 1.12.0 diff audit, RES-1 and PERF-1: on the page Edit build opens, the edited build's line looked the cart
+	 * over apart from the kept look, and that look took out a build that came apart, so the kept look found none and the
+	 * shopper was never told; and each build was checked twice. The Store API checks the edited build's line first here.
+	 */
+	public function test_on_the_edit_page_a_build_that_came_apart_is_said_and_the_cart_looked_over_once(): void {
+		$edited = $this->build();
+		$gone   = $this->build();
+		$uuid   = Build::read( $this->cart->lines[ $edited ]->build )->id ?? '';
+		unset( $this->cart->lines[ $this->cart->lines[ $gone ]->children[0] ] );
+		$this->looks = 0;
+		self::assertFalse( $this->edited( $edited, $uuid ), 'the edited build is whole and sold' );
+		self::assertSame( CartRefusal::BuildIncomplete, $this->said->refusal( $edited, $uuid )?->code, 'the build that came apart is said' );
+		self::assertArrayNotHasKey( $gone, $this->cart->lines, 'and taken out' );
+		self::assertSame( 1, $this->looks, 'the cart looked over once' );
+	}
+
+	// The edges EditedBuildTest held while the look was a closure it could fake (D-3750): only the edited build's own
+	// line, refused, is told apart, and it alone is judged, never the cart looked over.
+	public function test_only_the_edited_builds_own_refused_line_is_told_apart(): void {
+		$keys                 = array( $this->build(), $this->build() );
+		$bare                 = $this->cart->put( 999 );
+		$edited               = Build::read( $this->cart->lines[ $keys[0] ]->build )->id ?? '';
+		$this->kits->now[302] = Shop::priced( Shop::parts()['wheels'][1], 3200, false );
+		$this->looks          = 0;
+		$before               = $this->kits->read;
+		self::assertFalse( $this->edited( $keys[1], $edited ), 'another build' );
+		self::assertFalse( $this->edited( $bare, '' ), 'a line with no build, on a page that edits none' );
+		self::assertFalse( $this->edited( $bare, $edited ), 'a line with no build' );
+		self::assertFalse( $this->edited( 'gone', $edited ), 'a line the cart no longer holds' );
+		self::assertSame( $before, $this->kits->read, 'nothing judged for another line' );
+		self::assertTrue( $this->edited( $keys[0], $edited ) );
+		self::assertGreaterThan( $before, $this->kits->read, 'the edited build judged' );
+		self::assertSame( 0, $this->looks, 'and the cart never looked over' );
+	}
+
+	// The 1.12.0 diff audit, AP-1 (D-3750): the hook read the page's address itself, and decided the edited build's line
+	// raised its own code. The service reads the page through what it is given, and gives the code to raise.
+	public function test_the_service_reads_the_edited_build_and_gives_the_code_its_line_raises(): void {
+		$keys                 = array( $this->build(), $this->build() );
+		$edited               = Build::read( $this->cart->lines[ $keys[0] ]->build )->id ?? '';
+		$this->kits->now[302] = Shop::priced( Shop::parts()['wheels'][1], 3200, false );
+		$page                 = $this->page( $edited );
+		self::assertSame( $edited, $page->edits(), 'the build the page edits' );
+		self::assertSame( 'cbuild_build_edited', $page->raised( $keys[0] ), 'its line raises the code the page drawn leaves out' );
+		self::assertNull( $page->raised( $keys[1] ), 'another build\'s line raises none of its own' );
+		self::assertSame( '', $this->page( '' )->edits() );
+		self::assertNull( $this->page( '' )->raised( $keys[0] ), 'nor any line on a page that edits none' );
+	}
+
+	// The 1.12.0 diff audit, RES-2 (D-3750): a Store API request that carried cbuild[_replace] in its own query had the
+	// build's line raise the quiet code, with no words, though only a page drawn leaves it out. A REST request edits none.
+	public function test_a_rest_request_that_carries_the_edited_build_in_its_query_edits_none(): void {
+		$key                  = $this->build();
+		$edited               = Build::read( $this->cart->lines[ $key ]->build )->id ?? '';
+		$this->kits->now[302] = Shop::priced( Shop::parts()['wheels'][1], 3200, false );
+		$rest                 = $this->page( $edited, true );
+		self::assertSame( '', $rest->edits() );
+		self::assertNull( $rest->raised( $key ), 'its line raises no code of its own' );
+		self::assertSame( CartRefusal::BuildRefused, $this->said->refusal( $key, $rest->edits() )?->code, 'and is said with its words' );
+		self::assertSame( EditedBuild::CODE, $this->page( $edited )->raised( $key ), 'as a page drawn still leaves it out' );
 	}
 
 	public function test_a_build_a_page_edits_that_nothing_stops_is_not_told_apart(): void {

@@ -8739,3 +8739,7 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Words/RefusedEmailLine.php:35
+msgid "The shop can't print your graphic."
+msgstr "La boutique ne peut pas imprimer votre image."

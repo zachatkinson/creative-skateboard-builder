@@ -36,6 +36,10 @@ final class GraphicEmailLines {
 	 * The refused email's line.
 	 *
 	 * @since 1.11.0
+	 * @api Nothing of this release calls it: from 1.12.0 the refused email's line is `RefusedEmailLine::of()`, which
+	 *      leaves what became of the deck's price to the deck's line (the 1.12.0 diff audit, UX-1, D-3761). 1.11.0's
+	 *      `GraphicRefusedEmail` calls it with three arguments, and a request that began on 1.11.0 still runs it
+	 *      (D-208, D-1614). It goes in 2.0.0, with the other removals.
 	 *
 	 * @param string $reason   Why, as told in the email's language.
 	 * @param bool   $refunded Whether the deck was refunded: not on an order not paid (D-2692).

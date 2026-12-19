@@ -11,6 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
+use CreativeBranding\SkateboardBuilder\Service\Build;
+use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildLine;
 use CreativeBranding\SkateboardBuilder\Service\Tidied;
 
@@ -42,25 +44,55 @@ final class EditedBuild {
 	 *
 	 * @since 1.12.0
 	 *
-	 * @param Closure(): Tidied $look Looks the cart over, asked only for the edited build's line.
-	 * @param Closure(): Cart   $cart Builds the cart.
+	 * @param Closure(): BuildCart $builds Builds the service that judges a build again, asked only for the edited
+	 *                                     build's line: the edited build alone, with nothing changed, as a look over
+	 *                                     the cart of its own took out a build that came apart before `HeldSentences`'
+	 *                                     look could say so (the 1.12.0 diff audit, RES-1, D-3750).
+	 * @param Closure(): Cart      $cart   Builds the cart.
+	 * @param Closure(): string    $page   Reads the UUID of the build the request's page edits, or '' for none: the
+	 *                                     request is read at the edge, in the wiring, not by the hook (the 1.12.0 diff
+	 *                                     audit, AP-1, D-3750).
+	 * @param Closure(): bool      $rest   Whether the request is a REST request (`wp_is_serving_rest_request()`).
 	 */
-	public function __construct( private Closure $look, private Closure $cart ) {}
+	public function __construct( private Closure $builds, private Closure $cart, private Closure $page, private Closure $rest ) {}
 
 	/**
-	 * Whether a kit's line is that of the build the request's page edits, and the cart refuses that build: the Store
-	 * API's check raises `CODE` there, so WooCommerce's stock errors for its parts are not said in its place.
+	 * The UUID of the build the request's page edits, or '' for none. Only a page drawn edits a build: a REST request
+	 * that carries `cbuild[_replace]` in its own query edits none, so its lines are said with their words, as no page
+	 * leaves its refusal out (the 1.12.0 diff audit, RES-2, D-3750).
 	 *
 	 * @since 1.12.0
+	 */
+	public function edits(): string {
+		return ( $this->rest )() ? '' : ( $this->page )();
+	}
+
+	/**
+	 * The code a kit's line raises of its own: `CODE` where it is the line of the build the request's page edits, and
+	 * the shop would no longer sell that build, so WooCommerce's stock errors for its parts are not said in its place and
+	 * the page drawn leaves it out; null on every other line.
+	 *
+	 * @since 1.12.0
+	 *
+	 * @param string $key The kit's line's cart key.
+	 */
+	public function raised( string $key ): ?string {
+		return $this->refused( $key, $this->edits() ) ? self::CODE : null;
+	}
+
+	/**
+	 * Whether a kit's line is the edited build's, and the shop would no longer sell that build.
 	 *
 	 * @param string $key    The kit's line's cart key.
 	 * @param string $edited The edited build's UUID, or '' for none.
 	 */
-	public function refused( string $key, string $edited ): bool {
-		if ( BuildLine::key( ( $this->cart )()->lines(), $edited ) !== $key ) {
+	private function refused( string $key, string $edited ): bool {
+		$lines = ( $this->cart )()->lines();
+		$build = Build::read( $lines[ $key ]->build ?? null );
+		if ( null === $build || BuildLine::key( $lines, $edited ) !== $key ) {
 			return false;
 		}
-		return isset( ( $this->look )()->refused[ $key ] );
+		return null !== ( $this->builds )()->recheck( $build );
 	}
 
 	/**

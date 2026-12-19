@@ -722,6 +722,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3662 · The server's readers and writers of the add name its fields through BuildRequestKeys, held by a test · 2026-12-15](#d-3662--the-servers-readers-and-writers-of-the-add-name-its-fields-through-buildrequestkeys-held-by-a-test--2026-12-15)
 - [D-3697 · The cart is kept before a build's add answers, so a cart page opened at once holds the change, and a test waits for what the shopper sees, not for hidden text (#368) · 2026-12-16](#d-3697--the-cart-is-kept-before-a-builds-add-answers-so-a-cart-page-opened-at-once-holds-the-change-and-a-test-waits-for-what-the-shopper-sees-not-for-hidden-text-368--2026-12-16)
 - [D-3701 · The page that edits a build leaves that build's refusal out of the cart it draws, so the Mini-Cart keeps none past Save changes (#362) · 2026-12-16](#d-3701--the-page-that-edits-a-build-leaves-that-builds-refusal-out-of-the-cart-it-draws-so-the-mini-cart-keeps-none-past-save-changes-362--2026-12-16)
+- [D-3750 · The page that edits a build judges that build alone, so the cart is looked over once and a build that came apart is still said · 2026-12-19](#d-3750--the-page-that-edits-a-build-judges-that-build-alone-so-the-cart-is-looked-over-once-and-a-build-that-came-apart-is-still-said--2026-12-19)
+- [D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19](#d-3760--the-plain-graphic-emails-write-their-words-as-text-escaped-then-decoded-so-an-apostrophe-is-kept--2026-12-19)
+- [D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19](#d-3761--the-refused-email-leaves-what-became-of-the-decks-price-to-the-decks-line-said-once--2026-12-19)
 
 ### Saved builds and privacy
 
@@ -30797,6 +30800,23 @@ The summary logs of both configurations are the same before and after, byte for 
 
 **Status:** Accepted.
 
+### D-3750 · The page that edits a build judges that build alone, so the cart is looked over once and a build that came apart is still said · 2026-12-19
+
+**Context.** The 1.12.0 diff audit (`work/m22/audit/diff-sec-priv-res-ap.md`, RES-1; and PERF-1 in `diff-a11y-seo-ux-perf.md`). On the page Edit build opens (`cbuild[_replace]`), `EditedBuild::refused()` asked a closure the wiring made, which called `BuildLines::tidy()` itself, apart from `HeldSentences`' kept look. Checked first, the edited build's line took out a second build that had come apart; `HeldSentences`' own look then found nothing to take out, so no line raised `cbuild_build_incomplete` and the build left the cart with no word. Every build was also judged twice on that page, against D-2012's one look a request. The unit test built the same uncached closure, so it hid both.
+
+**Decision.**
+
+- **The edited build is judged alone.** `EditedBuild` takes the `BuildCart` service in place of the look, and `refused()` finds the kit line the edited build's UUID names and asks `BuildCart::recheck()` of that build, which changes nothing. The cart is looked over once a request, by `HeldSentences`, which alone takes out a build that came apart and says so. A shared look was the first choice, but a new method on `HeldSentences` is refused by `cbuild.previousMethod` (D-1351), and the audit names this one.
+- **The hook raises what the services give (AP-1).** `StoreHeldHooks::check()` read the page's address through `Front\RequestedBuild` and decided that the edited build's refused line raises `EditedBuild::CODE`. The wiring now hands `EditedBuild` a reader of the edited build's UUID, so the request is read at the edge; `EditedBuild::edits()` gives the UUID and `raised( $key )` the code a line raises of its own, or null; the hook throws what it is given. The Cart layer no longer reads `Front`.
+- **A REST request edits no build (RES-2).** A Store API request that carried `cbuild[_replace]` in its own query had that build's line raise `cbuild_build_edited` with no words, which only the hydration filter removes. `EditedBuild::edits()` gives '' while `wp_is_serving_rest_request()` is true (`wp-includes/functions.php:4950`, WordPress 7.2: `REST_REQUEST` defined and true), so that request says the build with its words, as every REST request already did. The param means "the page being drawn edits this build" (D-3701), and a page drawn is the only place its refusal is left out: WooCommerce's hydration calls the route's handler directly (`src/Blocks/Domain/Services/Hydration.php:197`, WooCommerce 11.4.0) inside the page's own request, where `REST_REQUEST` is not defined. Giving the quiet code the refusal's words was the other way; it would have kept a REST answer telling a build apart for a page that isn't there.
+- **The test wires as `CartWiring` does.** `HeldRefusalsTest` builds `EditedBuild` with the `BuildCart` the cart uses; there is no closure left that could look the cart over on its own.
+
+What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right before it judges it again. A build whose parts' quantities had drifted could be judged differently alone than in the look. Its line then raises the quiet `cbuild_build_edited`, or nothing and the look leaves it out of the words; either way the page's review of the build says what stops it.
+
+**Tests.** Unit, `HeldRefusalsTest::test_on_the_edit_page_a_build_that_came_apart_is_said_and_the_cart_looked_over_once` (the edited build's line first, a second build that lost a part: `BuildIncomplete` said, the build gone, one look), `test_only_the_edited_builds_own_refused_line_is_told_apart` (moved from `EditedBuildTest`, which faked the look) `test_the_service_reads_the_edited_build_and_gives_the_code_its_line_raises` (AP-1) and `test_a_rest_request_that_carries_the_edited_build_in_its_query_edits_none` (RES-2).
+
+**Status:** Accepted.
+
 ### D-3751 · Next wraps at 320 px and keeps two lines of room, amending D-3732's ellipsis · 2026-12-19
 
 **Context.** The M22 diff audit's A11Y-1: D-3732 kept Next's words on one line with an ellipsis where the bar has its own row. Next is `display: inline-flex`, where `text-overflow` does nothing, and its row has `min-inline-size: min-content`, so the one line set the row's width: "Suivant : Récapitulatif" at 320 px ran past the bar's edge, or, where the row could shrink, was cut on both sides. Seen in Chromium, WebKit and Firefox.
@@ -30836,5 +30856,25 @@ The summary logs of both configurations are the same before and after, byte for 
 - **Never nothing for a change.** When `focused.sh` exits 0 having printed "Nothing changed since" while git sees a change against the same base, /verify runs the whole Chromium step, as for a change it can't map (D-1530), not "VERIFIED (focused ...)".
 
 **Tests.** `tools/verify-selftest.sh`, with the gates as stand-ins, the sites as file servers and `npx` a stand-in that logs: in a tree whose last commit changes `templates/admin/import.php`, this checkout's `focused.sh`, run dry, with `CBUILD_DIFF_BASE` the commit before, prints "Focused tests for the changes since" and the base and a Playwright line holding `import.spec.ts`, and no "Nothing changed"; by hand on that clean tree it reads HEAD and finds nothing; by hand with the template edited it picks `import.spec.ts` against HEAD; a picker stand-in that prints "Nothing changed" while the base shows a change makes /verify run `npx playwright test --project=chromium-desktop --project=chromium-phone`. `tools/landing-selftest.sh`: a change the handback's focused stand-in can't map runs /verify with `base=` and the merge base. Red on the old scripts: the landing case's log said "Nothing changed since HEAD.", the picker case printed "VERIFIED (focused browser step ...)", and the handback's /verify ran with no base (`verify` alone). They do not run Playwright, a site or the whole handback; CI's full set on the push stays the gate (D-1660).
+
+**Status:** Accepted.
+
+### D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19
+
+**Context.** The 1.12.0 diff audit noted, outside its dimensions, that `templates/emails/plain/graphic.php` ran each line through `esc_html()`, which writes an apostrophe as `&#039;`. WooCommerce makes an email's plain text by stripping tags and then replacing entities by its own list (`includes/emails/class-wc-email.php:206-224`, WooCommerce 11.4.0): `&#039;` is on none of its rows (its single quotes are `&apos;` and `&#8216;`/`&#8217;`), so the last row, "Unknown/unhandled entities" (`:224`, replaced by nothing at `:252`), drops it. The plain email (`:931`) and a multipart email's text part (`:394`) read "The shop cant print your graphic", and the refused email's heading "Your graphic cant be printed". It predates 1.12.0 (D-2510). `templates/emails/plain/` holds this one template; the HTML template is not affected.
+
+**Decision.** Each text the plain template writes (the heading, the lines, the link's words, the shop's closing words) is escaped and then decoded, `wp_specialchars_decode( esc_html( … ), ENT_QUOTES )`, as WooCommerce writes a sender's name for a header (`class-wc-email.php:1105`). The text is plain, so it goes out as text; tags are stripped by WooCommerce before it is sent. Each echo carries an inline `phpcs:ignore` of `OutputNotEscaped` with its reason, since Plugin Check does not read the ruleset. WooCommerce's own plain templates still escape (`templates/emails/plain/customer-note.php:21-26`) and would drop an apostrophe the same way; that is theirs.
+
+**Tests.** Integration, `GraphicEmailsTest::test_as_plain_text_an_apostrophe_is_kept`: the refused email as plain text, with the shop's reason "We can't print a photo we don't own.", keeps "can't" in the heading, the email's line and the reason, and holds no "cant" or entity.
+
+**Status:** Accepted.
+
+### D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19
+
+**Context.** The 1.12.0 diff audit (`work/m22/audit/diff-a11y-seo-ux-perf.md`, UX-1, should-fix). The refused email said what became of the deck's price twice: once in its own line (`GraphicEmailLines::refused()`: "has refunded the deck", "will pay you back for the deck", or "Nothing was taken for the deck, so there is nothing to refund.") and once in the deck's line in the order's details below it (`ProofWords::ordered()`), which says the same. D-3742 had made "Your board waits for its deck" and "The deck comes off what you pay" say once, in the deck's line.
+
+**Decision.** The same for the three refund sentences. The email's line is `Words\RefusedEmailLine::of( $reason )` (new, `@since 1.12.0`): "The shop can't print your graphic." and the reason. `GraphicRefusedEmail::trigger()` asks it and no longer reads the review for the refund. The deck's line keeps each sentence, as My account and the order pages show it. Dropping `GraphicEmailLines::refused()`'s two flags was the first way; `PreviousReachesTest` refused it, as 1.11.0's `GraphicRefusedEmail` calls it with three arguments across an update (D-208, D-1614), so it stays as it was, `@api`, for 2.0.0's removals. The French file gains the new msgid.
+
+**Tests.** Unit, `RefusedEmailLineTest::test_the_refused_email_leaves_what_became_of_the_decks_price_to_the_order_details`. Integration, each case counted once in the email: `GraphicReviewReasonsTest` (refunded, nothing taken) and `GraphicReviewRefundTest` (paid back by hand).
 
 **Status:** Accepted.

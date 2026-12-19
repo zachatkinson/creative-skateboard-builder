@@ -44,27 +44,6 @@ final class EditedBuildTest extends TestCase {
 		self::assertSame( array( 'mine', 'other', 12 ), array_keys( EditedBuild::left( $tidied, new InMemoryCart(), self::EDITED )->refused ), 'a line with no build is kept' );
 	}
 
-	public function test_only_the_edited_builds_own_refused_line_is_told_apart(): void {
-		$refused = Verdict::refused( CartRefusal::BuildRefused );
-		$cart    = new InMemoryCart();
-		$cart->lines['mine']  = new CartLine( 'mine', 7, 1, self::stored( self::EDITED ) );
-		$cart->lines['bare']  = new CartLine( 'bare', 7, 1 );
-		$cart->lines['other'] = new CartLine( 'other', 7, 1, self::stored( '0b6f3a52-6a3c-4f4e-9d2a-2a8c1c0c5f7e' ) );
-		$asked   = 0;
-		$edited  = new EditedBuild(
-			static function () use ( &$asked, $refused ): Tidied {
-				++$asked;
-				return new Tidied( 0, array( 'mine' => $refused, 'bare' => $refused, 'other' => $refused, 'gone' => $refused ) );
-			},
-			static fn(): InMemoryCart => $cart
-		);
-		self::assertTrue( $edited->refused( 'mine', self::EDITED ) );
-		self::assertFalse( $edited->refused( 'other', self::EDITED ), 'another build' );
-		self::assertFalse( $edited->refused( 'bare', '' ), 'a line with no build, on a page that edits none' );
-		self::assertFalse( $edited->refused( 'gone', self::EDITED ), 'a line the cart no longer holds' );
-		self::assertSame( 1, $asked, 'the cart looked over only for the edited build\'s line' );
-	}
-
 	public function test_the_answer_drawn_leaves_out_the_edited_builds_refusal_alone(): void {
 		self::assertSame(
 			array(
