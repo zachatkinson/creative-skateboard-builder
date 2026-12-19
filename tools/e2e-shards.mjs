@@ -120,8 +120,8 @@ const split = ( project ) => {
  * Calls visit for each test of a JSON report: its key, by its project, file, place and titles, the test, and the spec's
  * list of tests it is in, with its place there.
  *
- * @param {Object}   report The parsed report.
- * @param {(key: string, test: Object, specTests: Object[], index: number) => void} visit Called for each test.
+ * @param {Object}                                                                  report The parsed report.
+ * @param {(key: string, test: Object, specTests: Object[], index: number) => void} visit  Called for each test.
  */
 const eachTest = ( report, visit ) => {
 	const walk = ( suite, titles ) => {
