@@ -28,12 +28,15 @@ if ! has xdebug; then
 	echo "Xdebug is not loaded; src/Domain's branch coverage cannot be measured." >&2
 	exit 1
 fi
-# The path run is most of the time (some 270 s on one core), and its tests are independent, so it runs as shards, one a
-# core up to eight, each with its own files, and their coverage is merged (tools/coverage-domain-merge.php). Files go
+# The path run is most of the time (some 270 s on one core), and its tests are independent, so it runs as shards, each
+# with its own files, and their coverage is merged (tools/coverage-domain-merge.php). Files go
 # to the shard with the least so far, largest first, by size. CBUILD_COVERAGE_DOMAIN_SHARDS=1 runs it as one.
 rm -f tmp/coverage-domain.xml tmp/coverage-domain-*.cov tmp/coverage-domain-*.txt tmp/coverage-domain-*.log
-cores="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"
-shards="${CBUILD_COVERAGE_DOMAIN_SHARDS:-$(( cores < 8 ? cores : 8 ))}"
+# Sixteen shards by default, whatever the cores: the path run's time grows faster than its tests. On ARM's runner of four
+# cores, four shards of about 125 tests took 12 minutes at one commit and over 21 at the next, from the same tests and
+# source, only dealt differently by file size; sixteen of about 30 took 4 at the longest, the whole run 8 (D-3736).
+# The processes share the cores, each holding some 500 MB.
+shards="${CBUILD_COVERAGE_DOMAIN_SHARDS:-16}"
 # Every shard loads the domain in one order first, so each compiles it alike (tests/bootstrap-domain.php).
 # shellcheck source=tools/domain-phpunit.sh
 source tools/domain-phpunit.sh
@@ -53,20 +56,46 @@ while read -r size file; do
 	load[least]=$(( load[least] + size ))
 	echo "$file" >> "tmp/coverage-domain-${least}.txt"
 done < <(for f in "${files[@]}"; do printf '%s %s\n' "$(wc -c < "$f" | tr -d ' ')" "$f"; done | sort -rn)
+# Each shard has a time limit of its own, below the CI job's (25 minutes, the unit suite and the checks before it taking
+# half): a shard that hangs is stopped and named, with its files and the tail of its log, not left for the job's
+# timeout to cancel, which says nothing (D-3736). CBUILD_COVERAGE_SHARD_SECONDS sets it.
+limit="${CBUILD_COVERAGE_SHARD_SECONDS:-720}"
+case "$limit" in '' | 0* | *[!0-9]*) echo "CBUILD_COVERAGE_SHARD_SECONDS is a number of seconds from 1 up, not ${limit}." >&2; exit 2 ;; esac
 pids=()
+timers=()
 for (( i = 1; i <= shards; i++ )); do
 	[ -s "tmp/coverage-domain-${i}.txt" ] || continue
+	rm -f "tmp/coverage-domain-${i}.timeout"
 	"${domain[@]}" --path-coverage --test-files-file "tmp/coverage-domain-${i}.txt" --coverage-php "tmp/coverage-domain-${i}.cov" > "tmp/coverage-domain-${i}.log" 2>&1 &
-	pids+=("$i:$!")
+	pid=$!
+	pids+=("$i:$pid:$SECONDS")
+	( sleep "$limit" & wait $!; : > "tmp/coverage-domain-${i}.timeout"; kill -TERM "$pid" 2> /dev/null; sleep 5; kill -KILL "$pid" 2> /dev/null ) > /dev/null 2>&1 &
+	timers+=("$!")
 done
 failed=0
 for entry in "${pids[@]}"; do
 	i="${entry%%:*}"
-	if ! wait "${entry#*:}"; then
-		echo "The domain's path-coverage shard ${i} failed:" >&2
-		cat "tmp/coverage-domain-${i}.log" >&2
+	rest="${entry#*:}"
+	pid="${rest%%:*}"
+	if wait "$pid"; then
+		echo "Domain path-coverage shard ${i}: $(wc -l < "tmp/coverage-domain-${i}.txt" | tr -d ' ') files, done."
+	else
+		if [ -e "tmp/coverage-domain-${i}.timeout" ]; then
+			echo "The domain's path-coverage shard ${i} ran past its ${limit} seconds and was stopped (CBUILD_COVERAGE_SHARD_SECONDS)." >&2
+		else
+			echo "The domain's path-coverage shard ${i} failed:" >&2
+		fi
+		echo "Its test files:" >&2
+		sed 's/^/  /' "tmp/coverage-domain-${i}.txt" >&2
+		echo "The end of its log:" >&2
+		tail -n 40 "tmp/coverage-domain-${i}.log" >&2
 		failed=1
 	fi
+done
+for timer in "${timers[@]}"; do
+	pkill -P "$timer" 2> /dev/null || true
+	kill "$timer" 2> /dev/null || true
+	{ wait "$timer"; } 2> /dev/null || true
 done
 [ "$failed" -eq 0 ] || exit 1
 php -d memory_limit=1G tools/coverage-domain-merge.php tmp/coverage-domain.xml tmp/coverage-domain-*.cov
