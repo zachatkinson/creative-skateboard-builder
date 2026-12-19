@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Cli;
 
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use WP_CLI;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -68,6 +69,6 @@ final class ReindexCommand {
 			WP_CLI::error( __( 'A batch of the reindex failed. It is tried again in the background. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ) );
 		}
 		/* translators: %s: a number of parts. */
-		WP_CLI::success( sprintf( _n( '%s part read into the index.', '%s parts read into the index.', $state->parts, 'creative-skateboard-builder' ), number_format_i18n( $state->parts ) ) );
+		WP_CLI::success( sprintf( _n( '%s part read into the index.', '%s parts read into the index.', $state->parts, 'creative-skateboard-builder' ), PlainNumber::of( $state->parts ) ) );
 	}
 }
