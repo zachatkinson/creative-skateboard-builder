@@ -5,6 +5,7 @@ import { build, fixture, open, scene, viewTests } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
 import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
 import { expect, test } from './support/test';
+import type { Route } from '@playwright/test';
 
 /**
  * The 3D view (milestone 14) in the builder's page: View in 3D's focus, the caption, the side line and the board's
@@ -351,8 +352,34 @@ test.describe( '3D view (milestone 14)', () => {
 				'x-cbuild-e2e-locale': 'fr_CA',
 				'x-cbuild-e2e-translated': '1',
 			} );
+			// The theme's fonts preloaded, so its words are in their own font from the first paint: font-display fallback
+			// shows them in the system's font when the file comes later, and Manrope's wider words then wrap the steps
+			// at 320 px and move the strip. The file is asked for only once the styles are laid out, and on a busy runner
+			// with the scripts minified it came after the first paint (run 50549650328, D-3769). The shifts counted are
+			// the builder's alone, as the test says.
+			const preloaded = async ( route: Route ) => {
+				const response = await route.fetch();
+				const html = await response.text();
+				const links = [
+					...html.matchAll( /src:url\('([^']+\.woff2)'\)/g ),
+				]
+					.map(
+						( [ , url ] ) =>
+							`<link rel="preload" href="${ url }" as="font" type="font/woff2" crossorigin>`
+					)
+					.join( '' );
+				await route.fulfill( {
+					response,
+					body: html.replace(
+						/<head[^>]*>/,
+						( head ) => head + links
+					),
+				} );
+			};
 			const measured = async ( address: string ) => {
-				await page.goto( build( address ) );
+				const target = build( address );
+				await page.route( ( url ) => url.href === target, preloaded );
+				await page.goto( target );
 				await expect(
 					page.locator( '.cbuild[data-ready]' )
 				).toBeVisible();
