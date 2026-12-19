@@ -118,7 +118,7 @@ final readonly class PrintSettings {
 	 *
 	 * @since 1.10.0
 	 */
-	public const string INVALID = '_invalid';
+	public const string INVALID = SettingRanges::INVALID;
 
 	/**
 	 * Constructor.
@@ -137,10 +137,7 @@ final readonly class PrintSettings {
 	 */
 	public static function read( mixed $stored ): self {
 		$stored = is_array( $stored ) ? $stored : array();
-		$values = array();
-		foreach ( self::WHOLE as $key => [ $least, $most, $default ] ) {
-			$values[ $key ] = UploadLimits::whole( $stored[ $key ] ?? null, $least, $most ) ?? $default;
-		}
+		$values = SettingRanges::read( self::WHOLE, $stored );
 		foreach ( self::CHOICES as $key => $choices ) {
 			$value          = $stored[ $key ] ?? null;
 			$values[ $key ] = is_string( $value ) && \in_array( $value, $choices, true ) ? $value : $choices[0];
