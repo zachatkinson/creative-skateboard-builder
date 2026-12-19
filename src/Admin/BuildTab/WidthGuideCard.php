@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -204,7 +205,7 @@ final class WidthGuideCard {
 		$id   = Cards::IDS . '-' . Cards::GUIDE . '-rows-' . $at;
 		$name = Cards::FIELD . '[settings][width_guide][rows][' . $at . ']';
 		/* translators: %d: the row's number in the chart. */
-		$legend = sprintf( __( 'Row %d', 'creative-skateboard-builder' ), $at + 1 );
+		$legend = sprintf( __( 'Row %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 		return Cards::group(
 			$id,
 			array(
@@ -253,7 +254,7 @@ final class WidthGuideCard {
 						/* translators: %s: the most rows the width guide takes, 12. */
 						sprintf( _n( 'The guide holds %s row at most.', 'The guide holds %s rows at most.', SizeGuide::MAX_ROWS, 'creative-skateboard-builder' ), number_format_i18n( SizeGuide::MAX_ROWS ) )
 					)
-					->ordered( /* translators: 1: a US shoe size, such as 9. 2: the row's new place in the guide. 3: how many rows the guide has. */ __( 'Shoe size %1$s is now row %2$d of %3$d.', 'creative-skateboard-builder' ) )
+					->ordered( /* translators: 1: a US shoe size, such as 9. 2: the row's new place in the guide. 3: how many rows the guide has. */ __( 'Shoe size %1$s is now row %2$s of %3$s.', 'creative-skateboard-builder' ) )
 			)
 			->listed(
 				array_map(

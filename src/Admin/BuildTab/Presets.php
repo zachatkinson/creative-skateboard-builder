@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Preset;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -69,7 +70,7 @@ final class Presets {
 		for ( $at = 0; $at < $shown; ++$at ) {
 			$row = $rows[ $at ] ?? array();
 			/* translators: %d: a preset's number, 1 to 6. */
-			$legend   = sprintf( __( 'Preset %d', 'creative-skateboard-builder' ), $at + 1 );
+			$legend   = sprintf( __( 'Preset %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 			$fields   = array( ...$this->own( $at, $row, $legend ), ...$this->picks( $at, $row, $slots ) );
 			$groups[] = array(
 				'id'     => Cards::IDS . '-presets-' . $at,
@@ -122,7 +123,7 @@ final class Presets {
 		foreach ( Cards::rows( $document, 'presets' ) as $at => $preset ) {
 			$picks = is_array( $preset['picks'] ?? null ) ? $preset['picks'] : array();
 			/* translators: %d: a preset's number, 1 to 6. */
-			$name = '' === Cards::text( $preset, 'name' ) ? sprintf( __( 'Preset %d', 'creative-skateboard-builder' ), $at + 1 ) : Cards::text( $preset, 'name' );
+			$name = '' === Cards::text( $preset, 'name' ) ? sprintf( __( 'Preset %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) ) : Cards::text( $preset, 'name' );
 			foreach ( $picks as $slot => $part ) {
 				if ( is_string( $slot ) && self::picked( $part ) ) {
 					$named[ $slot ][] = $name;

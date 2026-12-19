@@ -62,8 +62,8 @@ final class Layer {
 		$shown  = DrawnLayer::inUse( $own, 0 === $own && $variation ? self::parentImage( $product ) : null );
 		$parent = $shown === $own ? 0 : $shown;
 		if ( $parent > 0 ) {
-			/* translators: %d: an attachment's ID. */
-			$note = ListWords::sentences( $note, sprintf( __( 'In use: image #%d, from the parent product.', 'creative-skateboard-builder' ), $parent ) );
+			/* translators: %s: an attachment's ID, as an identifier: no digit groups. */
+			$note = ListWords::sentences( $note, sprintf( __( 'In use: image #%s, from the parent product.', 'creative-skateboard-builder' ), (string) $parent ) );
 		}
 		$size    = $this->needs->size( $product );
 		$caption = self::caption( $size );

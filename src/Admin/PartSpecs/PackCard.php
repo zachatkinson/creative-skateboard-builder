@@ -61,7 +61,7 @@ final class PackCard {
 				'up'    => __( 'Move up', 'creative-skateboard-builder' ),
 				'down'  => __( 'Move down', 'creative-skateboard-builder' ),
 				/* translators: 1: a wheel's name. 2: its place in the pack, such as 2. 3: how many wheels the pack lists. */
-				'moved' => __( '%1$s is now wheel %2$d of %3$d.', 'creative-skateboard-builder' ),
+				'moved' => __( '%1$s is now wheel %2$s of %3$s.', 'creative-skateboard-builder' ),
 			),
 			'mixed'       => array(
 				'id'      => $inputs->id( PackForm::MIXED ),

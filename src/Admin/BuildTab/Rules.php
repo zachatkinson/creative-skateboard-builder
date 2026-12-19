@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -215,9 +216,9 @@ final class Rules {
 		for ( $at = 0; $at < $spare; ++$at ) {
 			$row = $risers[ $at ] ?? array();
 			/* translators: %d: a row's number. */
-			$third[] = $this->text( 'r3', 'risers.' . $at . '.over', UnitLabel::of( sprintf( __( 'Suggestion %d: for a wheel over the limit by up to', 'creative-skateboard-builder' ), $at + 1 ), Labels::sign( Unit::Millimetre ) ), $row['over'] ?? '' );
+			$third[] = $this->text( 'r3', 'risers.' . $at . '.over', UnitLabel::of( sprintf( __( 'Suggestion %s: for a wheel over the limit by up to', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) ), Labels::sign( Unit::Millimetre ) ), $row['over'] ?? '' );
 			/* translators: %d: a row's number. */
-			$third[] = $this->text( 'r3', 'risers.' . $at . '.riser', UnitLabel::of( sprintf( __( 'Suggestion %d: the riser to suggest', 'creative-skateboard-builder' ), $at + 1 ), Labels::sign( Unit::Inch ) ), $row['riser'] ?? '' );
+			$third[] = $this->text( 'r3', 'risers.' . $at . '.riser', UnitLabel::of( sprintf( __( 'Suggestion %s: the riser to suggest', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) ), Labels::sign( Unit::Inch ) ), $row['riser'] ?? '' );
 		}
 		return $third;
 	}
@@ -310,7 +311,7 @@ final class Rules {
 					'%1$s',
 					Labels::measured( Unit::Millimetre, '%1$s' ),
 					/* translators: 1: how far over the limit a wheel is, with its unit, such as 2 mm. 2: the suggestion's new place in the list. 3: how many suggestions there are. */
-					__( 'The suggestion for %1$s is now %2$d of %3$d.', 'creative-skateboard-builder' )
+					__( 'The suggestion for %1$s is now %2$s of %3$s.', 'creative-skateboard-builder' )
 				)
 			);
 	}

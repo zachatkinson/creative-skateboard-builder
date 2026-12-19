@@ -109,7 +109,7 @@ final class Page {
 	 */
 	private static function title( int $page ): string {
 		$title = get_post( $page ) instanceof WP_Post ? trim( wp_strip_all_tags( get_the_title( $page ) ) ) : '';
-		/* translators: %d: a page's ID. */
-		return '' === $title ? sprintf( __( 'Page %d', 'creative-skateboard-builder' ), $page ) : $title;
+		/* translators: %s: a page's ID, as an identifier: no digit groups. */
+		return '' === $title ? sprintf( __( 'Page %s', 'creative-skateboard-builder' ), (string) $page ) : $title;
 	}
 }

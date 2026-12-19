@@ -183,7 +183,7 @@ final class Sentences {
 			/* translators: %s: a field's name. */
 			DocumentError::OutOfRange->value => sprintf( __( '%s: the field does not take this. Shorten it, or choose one the field offers.', 'creative-skateboard-builder' ), $field ),
 			/* translators: 1: a field's name. 2: the most units a slot takes. */
-			Codes::UNITS_RANGE => sprintf( __( '%1$s: type a whole number from 1 to %2$d.', 'creative-skateboard-builder' ), $field, Slot::MAX_UNITS ),
+			Codes::UNITS_RANGE => sprintf( __( '%1$s: type a whole number from 1 to %2$s.', 'creative-skateboard-builder' ), $field, PlainNumber::of( Slot::MAX_UNITS ) ),
 			/* translators: 1: a field's name. 2: the most slots a kit takes, 20. */
 			Codes::SLOTS_COUNT => sprintf( _n( '%1$s: a kit takes 1 to %2$s slot.', '%1$s: a kit takes 1 to %2$s slots.', Slots::MAX, 'creative-skateboard-builder' ), $field, number_format_i18n( Slots::MAX ) ),
 			/* translators: 1: a field's name. 2: the most presets a kit takes, 6. */
@@ -212,7 +212,7 @@ final class Sentences {
 			/* translators: %s: a field's name, Assembly time in business days. */
 			Codes::LEAD_DAYS_FORM => sprintf( __( '%s: type a number of business days, such as 2, or a range with the fewer first, such as 2-4.', 'creative-skateboard-builder' ), $field ),
 			/* translators: 1: a field's name, Assembly time in business days. 2: the most business days it may be, 60. */
-			Codes::LEAD_DAYS_RANGE => sprintf( __( '%1$s: type business days from 0 to %2$d, such as 2 or 2-4.', 'creative-skateboard-builder' ), $field, LeadDays::MAX ),
+			Codes::LEAD_DAYS_RANGE => sprintf( __( '%1$s: type business days from 0 to %2$s, such as 2 or 2-4.', 'creative-skateboard-builder' ), $field, PlainNumber::of( LeadDays::MAX ) ),
 			/* translators: %s: a field's name. */
 			Codes::GUIDE_SHOE_TWICE => sprintf( __( '%s: the guide already has a row for this shoe size. Give each row its own.', 'creative-skateboard-builder' ), $field ),
 			Codes::NO_SLOTS => __( 'Presets need the kit\'s slots. Put the slots right and save, then add the presets.', 'creative-skateboard-builder' ),

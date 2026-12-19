@@ -87,7 +87,7 @@ final class PictureTest extends TestCase {
 		self::assertSame( 'cbuild_kit[picture][layers]', $layers['name'] );
 		self::assertSame( 'Layers, from the bottom', $layers['label'] );
 		self::assertSame( 'cbuild-kit-picture-layers-wheels', $layers['at'] );
-		self::assertSame( '%1$s is now layer %2$d of %3$d, from the bottom.', $layers['moved'] );
+		self::assertSame( '%1$s is now layer %2$s of %3$s, from the bottom.', $layers['moved'] );
 		self::assertTrue( $layers['fixed'] ?? false );
 		self::assertStringStartsWith( 'The bottom layer is drawn first.', (string) $layers['description'] );
 		self::assertStringStartsWith( 'No slot the picture draws yet.', (string) $layers['words']['empty'] );

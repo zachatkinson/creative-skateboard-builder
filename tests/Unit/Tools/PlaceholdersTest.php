@@ -33,4 +33,11 @@ final class PlaceholdersTest extends TestCase {
 	public function test_a_translation_that_drops_the_precision_differs(): void {
 		self::assertNotSame( cbuild_placeholders( 'At %.1f mm' ), cbuild_placeholders( 'À %f mm' ) );
 	}
+
+	// I18N-9 (the 1.12.0 release audit, D-3742): a whole-number conversion in the plugin's own words is refused.
+	public function test_the_integer_conversions_are_found_and_the_others_are_not(): void {
+		self::assertSame( array( '%2$d', '%d' ), cbuild_integer_placeholders( '%2$d of %1$s, %d, 100%%' ) );
+		self::assertSame( array( '%05d', '%u' ), cbuild_integer_placeholders( '%05d, %u, %s and %.1f' ) );
+		self::assertSame( array(), cbuild_integer_placeholders( 'Slot %s, %1$s of %2$s' ) );
+	}
 }

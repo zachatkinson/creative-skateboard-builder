@@ -43,7 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			$cbuild_arrows = \CreativeBranding\SkateboardBuilder\Admin\Form\KitWords::list();
 			// The screen's script says where a row went, in these words, once it has moved it.
 			/* translators: 1: a slot's label. 2: its new place in the list. 3: how many slots there are. */
-			$cbuild_moved = __( '%1$s is now slot %2$d of %3$d.', 'creative-skateboard-builder' );
+			$cbuild_moved = __( '%1$s is now slot %2$s of %3$s.', 'creative-skateboard-builder' );
 			// And the count in a slot's heading, as its units are typed (D-1065).
 			/* translators: %s: how many of a slot's part a build takes, such as 4. */
 			$cbuild_per = __( '%s per build', 'creative-skateboard-builder' );
