@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
+use CreativeBranding\SkateboardBuilder\Tests\Support\WooCommerceReads;
 use DateTimeImmutable;
 use Imagick;
 use WC_Order_Item_Product;
@@ -66,12 +67,13 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 	/**
 	 * The most queries the job makes, as measured on 9 December 2026, from a cold cache as its own request has: the
 	 * order and its lines, the graphic's record and the shop's settings read, and the file's name written on the line
-	 * (D-2683).
+	 * (D-2683). From WooCommerce 11.4 one more, its own (WooCommerceReads, D-3699).
 	 */
 	private const QUERIES = 17;
 
 	/**
-	 * The most a refusal for the memory makes, which reads the same and writes nothing.
+	 * The most a refusal for the memory makes, which reads the same and writes nothing, and WooCommerce's own read from
+	 * 11.4 as the job does (WooCommerceReads, D-3699).
 	 */
 	private const REFUSED = 15;
 
@@ -179,7 +181,7 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 			$queries = get_num_queries() - $before;
 			self::say( sprintf( 'A print file at %d DPI, %s pixels, GD in a 256 MB shop: refused for the memory, %d MB needed, in %.1f ms and %d queries', $dpi, $size, $needs['megabytes'], $took, $queries ) );
 			self::assertLessThanOrEqual( self::limit( self::REFUSAL ), $took, 'the refusal draws nothing' );
-			self::assertLessThanOrEqual( self::REFUSED, $queries, 'the refusal\'s queries' );
+			self::assertLessThanOrEqual( self::REFUSED + WooCommerceReads::on_first_data_store( WC()->version ), $queries, 'the refusal\'s queries' );
 			// The memory the job asks for, with the request's own on top, as a host that gives image work that much.
 			$this->memory( memory_get_usage( true ) + ( $needs['megabytes'] + 64 ) * 1048576 );
 		}
@@ -201,7 +203,7 @@ final class GraphicPrintBenchmarkTest extends IntegrationTestCase {
 		self::assertIsArray( $info );
 		self::assertSame( $size, $info[0] . ' by ' . $info[1], 'the file at the shop\'s resolution' );
 		self::say( sprintf( 'A print file at %d DPI, %s pixels, %s: %.0f ms, %d queries, PHP\'s memory up %.1f MB at its peak, %.1f MB on disk', $dpi, $size, $gd ? 'GD with ' . $needs['megabytes'] . ' MB' : 'ImageMagick under its own limits', $took, $queries, $rose, filesize( $path ) / 1048576 ) );
-		self::assertLessThanOrEqual( self::QUERIES, $queries, 'the job\'s queries' );
+		self::assertLessThanOrEqual( self::QUERIES + WooCommerceReads::on_first_data_store( WC()->version ), $queries, 'the job\'s queries' );
 		// PHP's memory moves with neither the machine nor its load. Under GD the images are PHP's own, and the job
 		// asked for the memory first: the rise must be inside what it asked for (D-2504), and no more than the images
 		// GD holds to draw the file and write it (D-3061).
