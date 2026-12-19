@@ -136,9 +136,9 @@ final class ReviewWordsTest extends TestCase {
 		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is approved and goes to print.', ReviewWords::approved( 'Deck 8.5' ) );
 		self::assertSame( ReviewWords::approved( 'Deck 8.5' ), ReviewWords::approved( 'Deck 8.5', true ), 'paid unless told' );
 		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is approved. It goes to print once the order is paid.', ReviewWords::approved( 'Deck 8.5', false ) );
-		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is refused, and the deck is refunded. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.' ) );
-		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is refused. Nothing was taken for the deck, so there is nothing to refund. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false ) );
-		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is refused, and the deck is to be paid back by hand. It is too soft.', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', true, true ), 'paid back by hand (D-2826)' );
+		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is refused, and the deck is refunded. Reason given to the shopper: “It is too soft.”', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.' ) );
+		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is refused. Nothing was taken for the deck, so there is nothing to refund. Reason given to the shopper: “It is too soft.”', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false ) );
+		self::assertSame( 'The shopper\'s graphic for Deck 8.5 is refused, and the deck is to be paid back by hand. Reason given to the shopper: “It is too soft.”', ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', true, true ), 'paid back by hand (D-2826)' );
 		self::assertSame( ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false ), ReviewWords::refusedNote( 'Deck 8.5', 'It is too soft.', false, true ), 'nothing taken, nothing to pay back' );
 		foreach ( array( ReviewWords::approved( 'Deck 8.5' ), ReviewWords::approved( 'Deck 8.5', false ), ReviewWords::refusedNote( 'Deck 8.5', 'Why.' ), ReviewWords::refusedNote( 'Deck 8.5', 'Why.', false ), ReviewWords::refusedNote( 'Deck 8.5', 'Why.', true, true ) ) as $note ) {
 			self::assertDoesNotMatchRegularExpression( '/\b(?:your|you)\b/i', $note, 'said of the shopper, to staff' );

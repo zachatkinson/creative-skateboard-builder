@@ -43,8 +43,8 @@ final class GraphicEmailLines {
 	 */
 	public static function refused( string $reason, bool $refunded, bool $byHand ): string {
 		if ( ! $refunded ) {
-			/* translators: %s: why the shop refused the graphic, a sentence. */
-			return sprintf( __( 'The shop can\'t print your graphic. Nothing was taken for the deck, so there is nothing to refund. %s', 'creative-skateboard-builder' ), $reason );
+			// The deck comes off what the shopper pays (the 1.12.0 walkthrough, defect 6, D-3732).
+			return ListWords::sentencesOf( array( __( 'The shop can\'t print your graphic. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ), RefusedLines::takenOff(), $reason ) );
 		}
 		if ( $byHand ) {
 			/* translators: %s: why the shop refused the graphic, a sentence. */
@@ -70,7 +70,7 @@ final class GraphicEmailLines {
 	public static function next( bool $rest, bool $assembled = false ): array {
 		$said = array();
 		if ( $assembled ) {
-			$said[] = __( 'Your board waits for its deck, as the shop can\'t assemble it without one.', 'creative-skateboard-builder' );
+			$said[] = RefusedLines::waits();
 		}
 		if ( $rest ) {
 			$said[] = __( 'The rest of your order goes ahead as ordered.', 'creative-skateboard-builder' );
