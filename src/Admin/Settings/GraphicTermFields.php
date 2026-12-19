@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -48,7 +49,7 @@ final class GraphicTermFields {
 			$described[ $key ] = array(
 				'label' => $words[ $key ]['label'],
 				'type'  => 'text',
-				'note'  => sprintf( $words[ $key ]['note'], number_format_i18n( $least ), number_format_i18n( $most ) ),
+				'note'  => sprintf( $words[ $key ]['note'], PlainNumber::of( $least ), PlainNumber::of( $most ) ),
 				'help'  => $words[ $key ]['help'],
 				'max'   => strlen( (string) $most ),
 				'min'   => $least,
@@ -77,8 +78,8 @@ final class GraphicTermFields {
 		return sprintf(
 			/* translators: 1: the largest file a shopper may upload, in megabytes, such as 10. 2: how many days a graphic no order holds is kept, such as 7. */
 			_n( '%1$s MB a file, kept %2$s day', '%1$s MB a file, kept %2$s days', (int) $days, 'creative-skateboard-builder' ),
-			number_format_i18n( (int) $megabytes ),
-			number_format_i18n( (int) $days )
+			PlainNumber::of( (int) $megabytes ),
+			PlainNumber::of( (int) $days )
 		);
 	}
 

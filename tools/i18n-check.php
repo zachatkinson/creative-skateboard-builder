@@ -59,6 +59,14 @@ foreach ( $cbuild_code as $cbuild_key ) {
 		$cbuild_problems[] = "{$cbuild_fresh}: " . cbuild_po_name( $cbuild_key ) . ' holds an escape PHP turns into another character; write the character itself in a single-quoted string';
 	}
 }
+// A number in a sentence is `%s` with number_format_i18n(), never `%d`, whose digits no language can change (I18N-9, D-3742).
+foreach ( cbuild_po_entries( $cbuild_fresh ) as $cbuild_entry ) {
+	foreach ( array_filter( array( $cbuild_entry['id'], $cbuild_entry['plural'] ) ) as $cbuild_source ) {
+		if ( array() !== cbuild_integer_placeholders( $cbuild_source ) ) {
+			$cbuild_problems[] = "{$cbuild_fresh}: \"{$cbuild_source}\" holds a whole-number conversion (%d); write %s and fill it with number_format_i18n()";
+		}
+	}
+}
 // The English copy rules on the strings the code has (D-1791): one apostrophe, and the Media Library as WordPress names it.
 foreach ( cbuild_po_entries( $cbuild_fresh ) as $cbuild_entry ) {
 	foreach ( array_filter( array( $cbuild_entry['id'], $cbuild_entry['plural'] ) ) as $cbuild_source ) {

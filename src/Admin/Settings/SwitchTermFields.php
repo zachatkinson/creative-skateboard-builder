@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -99,8 +100,8 @@ final class SwitchTermFields {
 		return sprintf(
 			/* translators: 1: how many of the shop's default features are on, such as 10. 2: how many there are, such as 11. */
 			_n( '%1$s of %2$s features is on', '%1$s of %2$s features are on', $on, 'creative-skateboard-builder' ),
-			number_format_i18n( $on ),
-			number_format_i18n( count( $names ) )
+			PlainNumber::of( $on ),
+			PlainNumber::of( count( $names ) )
 		);
 	}
 

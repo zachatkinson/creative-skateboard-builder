@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use WP_CLI;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -83,7 +84,7 @@ final class SpecsCommand {
 		}
 		$parts = substr_count( $text, "\n" ) - 1;
 		/* translators: 1: a number of rows. 2: a file's path. */
-		WP_CLI::success( sprintf( _n( '%1$s row written to %2$s.', '%1$s rows written to %2$s.', $parts, 'creative-skateboard-builder' ), number_format_i18n( $parts ), $path ) );
+		WP_CLI::success( sprintf( _n( '%1$s row written to %2$s.', '%1$s rows written to %2$s.', $parts, 'creative-skateboard-builder' ), PlainNumber::of( $parts ), $path ) );
 	}
 
 	/**
@@ -164,9 +165,9 @@ final class SpecsCommand {
 					__( 'Dry run: nothing was written.', 'creative-skateboard-builder' ),
 					DryRunWords::changed( $changed ),
 					/* translators: %s: how many parts the file would leave as they are. */
-					sprintf( _n( '%s part would stay as it is.', '%s parts would stay as they are.', $same, 'creative-skateboard-builder' ), number_format_i18n( $same ) ),
+					sprintf( _n( '%s part would stay as it is.', '%s parts would stay as they are.', $same, 'creative-skateboard-builder' ), PlainNumber::of( $same ) ),
 					/* translators: %s: how many of the file's rows cannot be read. */
-					sprintf( _n( '%s row cannot be read.', '%s rows cannot be read.', $summary['rows'], 'creative-skateboard-builder' ), number_format_i18n( $summary['rows'] ) ),
+					sprintf( _n( '%s row cannot be read.', '%s rows cannot be read.', $summary['rows'], 'creative-skateboard-builder' ), PlainNumber::of( $summary['rows'] ) ),
 				)
 			);
 			self::finish( $said, array() === $refused );
@@ -183,11 +184,11 @@ final class SpecsCommand {
 			array(
 				__( 'Imported.', 'creative-skateboard-builder' ),
 				/* translators: %s: how many parts the import changed. */
-				sprintf( _n( '%s part changed.', '%s parts changed.', $state->changed, 'creative-skateboard-builder' ), number_format_i18n( $state->changed ) ),
+				sprintf( _n( '%s part changed.', '%s parts changed.', $state->changed, 'creative-skateboard-builder' ), PlainNumber::of( $state->changed ) ),
 				/* translators: %s: how many parts were already as the file has them. */
-				sprintf( _n( '%s part was already as the file has it.', '%s parts were already as the file has them.', $state->same, 'creative-skateboard-builder' ), number_format_i18n( $state->same ) ),
+				sprintf( _n( '%s part was already as the file has it.', '%s parts were already as the file has them.', $state->same, 'creative-skateboard-builder' ), PlainNumber::of( $state->same ) ),
 				/* translators: %s: how many of the file's rows were not written. */
-				sprintf( _n( '%s row was not written.', '%s rows were not written.', $unwritten, 'creative-skateboard-builder' ), number_format_i18n( $unwritten ) ),
+				sprintf( _n( '%s row was not written.', '%s rows were not written.', $unwritten, 'creative-skateboard-builder' ), PlainNumber::of( $unwritten ) ),
 			)
 		);
 		self::finish( $said, array() === $state->refused );

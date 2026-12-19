@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRecord;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -121,7 +122,7 @@ final class CatalogueCheckAbility implements Hookable {
 					'type'        => 'array',
 					'maxItems'    => self::MOST,
 					/* translators: %s: the most findings the ability answers with, such as 500. */
-					'description' => sprintf( __( 'The findings, the first %s where there are more.', 'creative-skateboard-builder' ), number_format_i18n( self::MOST ) ),
+					'description' => sprintf( __( 'The findings, the first %s where there are more.', 'creative-skateboard-builder' ), PlainNumber::of( self::MOST ) ),
 					'items'       => array(
 						'type'                 => 'object',
 						'properties'           => array(

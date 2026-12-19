@@ -113,7 +113,7 @@ final class ProofWords {
 			sprintf(
 				/* translators: %s: the days a deck with the shopper's own graphic adds, such as 21. Said after the label "Your own graphic". */
 				_n( 'The graphic adds %s day, for the shop to check it and print the deck.', 'The graphic adds %s days, for the shop to check it and print the deck.', $days, 'creative-skateboard-builder' ),
-				number_format_i18n( $days )
+				PlainNumber::of( $days )
 			)
 		);
 	}
@@ -132,7 +132,7 @@ final class ProofWords {
 		return sprintf(
 			/* translators: %s: the days a deck with the shopper's own graphic adds, such as 21. */
 			_n( 'Your own graphic adds %s day, for the shop to check it and print the deck.', 'Your own graphic adds %s days, for the shop to check it and print the deck.', $days, 'creative-skateboard-builder' ),
-			number_format_i18n( $days )
+			PlainNumber::of( $days )
 		);
 	}
 

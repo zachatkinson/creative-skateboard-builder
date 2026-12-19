@@ -99,7 +99,7 @@ final class Picture {
 					->words( '', '', __( 'No slot the picture draws yet. Add a deck, trucks, wheels or grip tape to the slots, and save.', 'creative-skateboard-builder' ), '' )
 					->fixed(
 						/* translators: 1: a slot's label, such as Deck. 2: its new place among the picture's layers, from the bottom. 3: how many layers there are. */
-						__( '%1$s is now layer %2$d of %3$d, from the bottom.', 'creative-skateboard-builder' )
+						__( '%1$s is now layer %2$s of %3$s, from the bottom.', 'creative-skateboard-builder' )
 					)
 			)
 			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) );

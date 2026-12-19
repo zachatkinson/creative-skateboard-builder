@@ -122,7 +122,7 @@ final class GuidesTest extends TestCase {
 		self::assertSame( 'Leave it empty for that width and wider.', $rows['columns'][2]['description'] );
 		self::assertSame( 12, $rows['max'] );
 		self::assertSame( 'The guide holds 12 rows at most.', $rows['words']['full'] );
-		self::assertSame( 'Shoe size %1$s is now row %2$d of %3$d.', $rows['moved'] );
+		self::assertSame( 'Shoe size %1$s is now row %2$s of %3$s.', $rows['moved'] );
 		self::assertSame( array( 'guide_plugins' => array( 'false' ) ), $rows['visibleWhen'] );
 		self::assertSame( 'cbuild-kit-settings-width_guide-rows-0-shoe', $rows['at'] );
 	}

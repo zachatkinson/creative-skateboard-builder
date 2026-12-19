@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -32,8 +35,10 @@ final class ReasonsShown {
 	 */
 	public static function note(): string {
 		return sprintf(
-			/* translators: %s: the plugin's own three reasons to refuse a graphic, each quoted, joined as a list. */
-			__( 'One reason a line, up to 10 lines of 200 characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin\'s own three: %s. A reason typed here takes the place of all three, so type in any of them you want to keep.', 'creative-skateboard-builder' ),
+			/* translators: 1: the most reasons, such as 10. 2: the most characters in a reason, such as 200. 3: the plugin's own three reasons to refuse a graphic, each quoted, joined as a list. */
+			__( 'One reason a line, up to %1$s lines of %2$s characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin\'s own three: %3$s. A reason typed here takes the place of all three, so type in any of them you want to keep.', 'creative-skateboard-builder' ),
+			PlainNumber::of( PrintSettings::REASONS_MOST ),
+			PlainNumber::of( PrintSettings::REASON_LONGEST ),
 			PluginReasons::quoted()
 		);
 	}

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -159,7 +160,7 @@ final class SavedBuildActs {
 		}
 		/* translators: %s: how many builds a customer may keep, such as 100. */
 		$full = _n( 'You have %s saved build, the most you can keep. Delete it to save another.', 'You have %s saved builds, the most you can keep. Delete one to save another.', SavedBuilds::MOST, 'creative-skateboard-builder' );
-		$this->said( sprintf( $full, number_format_i18n( SavedBuilds::MOST ) ), 'error' );
+		$this->said( sprintf( $full, PlainNumber::of( SavedBuilds::MOST ) ), 'error' );
 	}
 
 	/**

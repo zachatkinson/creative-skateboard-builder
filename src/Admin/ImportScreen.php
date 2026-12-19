@@ -22,7 +22,9 @@ use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -245,7 +247,7 @@ final class ImportScreen {
 			'cbuild-import',
 			array(
 				// The summary's link, with no script, goes to the file's own input, not the part around it.
-				Field::drawn( 'file', __( 'CSV file, 2 MB and 5,000 rows at most', 'creative-skateboard-builder' ), self::FILE_PART )->at( 'cbuild-file' ),
+				Field::drawn( 'file', self::fileLabel(), self::FILE_PART )->at( 'cbuild-file' ),
 				Field::of( 'key', 'cbuild_key', __( 'Match parts by', 'creative-skateboard-builder' ), 'text' )
 					->control( 'radio' )
 					->choices(
@@ -265,13 +267,26 @@ final class ImportScreen {
 	}
 
 	/**
+	 * The file field's label, with the size and the rows the import takes.
+	 */
+	private static function fileLabel(): string {
+		return sprintf(
+			/* translators: 1: the largest file the import takes, such as 2 MB. 2: the most rows it takes, such as 5,000. */
+			__( 'CSV file, %1$s and %2$s rows at most', 'creative-skateboard-builder' ),
+			Cast::str( size_format( SpecImport::MAX_BYTES ) ),
+			PlainNumber::of( SpecImport::MAX_ROWS )
+		);
+	}
+
+	/**
 	 * What a notice says.
 	 *
 	 * @param string $code The notice asked for.
 	 */
 	private static function notice( string $code ): string {
 		$notices = array(
-			ScreenNotice::IMPORT_STARTED   => __( 'The import has started. It runs in the background, 100 rows at a time.', 'creative-skateboard-builder' ),
+			/* translators: %s: how many rows a batch of the import reads, such as 100. */
+			ScreenNotice::IMPORT_STARTED   => sprintf( __( 'The import has started. It runs in the background, %s rows at a time.', 'creative-skateboard-builder' ), PlainNumber::of( SpecImport::BATCH ) ),
 			ScreenNotice::IMPORT_DISCARDED => __( 'The file was discarded. Nothing was changed.', 'creative-skateboard-builder' ),
 			ScreenNotice::IMPORT_STALE     => __( 'That import is no longer waiting. Choose the file again.', 'creative-skateboard-builder' ),
 		);

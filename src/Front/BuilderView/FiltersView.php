@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\BrandWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -90,7 +91,7 @@ final class FiltersView {
 			$options[] = array(
 				'value'   => Cast::str( $value['value'] ?? null ),
 				/* translators: 1: a brand or a size, such as Independent or 8.25 in. 2: how many parts have it. */
-				'text'    => sprintf( __( '%1$s (%2$s)', 'creative-skateboard-builder' ), Cast::str( $value['label'] ?? null ), number_format_i18n( Cast::int( $value['count'] ?? null ) ) ),
+				'text'    => sprintf( __( '%1$s (%2$s)', 'creative-skateboard-builder' ), Cast::str( $value['label'] ?? null ), PlainNumber::of( Cast::int( $value['count'] ?? null ) ) ),
 				'pressed' => $pressed ? 'true' : 'false',
 			);
 		}

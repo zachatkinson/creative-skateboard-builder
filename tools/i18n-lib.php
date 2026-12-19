@@ -214,3 +214,15 @@ function cbuild_placeholders( string $text ): array {
 	sort( $found );
 	return $found;
 }
+
+/**
+ * The whole-number conversions in a string of the plugin's own words (the 1.12.0 release audit's I18N-9, D-3742): `%d`,
+ * `%1$d`, `%u` and the other integer forms. A number in a sentence is `%s` with `number_format_i18n()`, so the language's
+ * digits and separators are its own; a translator cannot give a `%d` those.
+ *
+ * @param string $text The text.
+ * @return string[]
+ */
+function cbuild_integer_placeholders( string $text ): array {
+	return array_values( array_filter( cbuild_placeholders( $text ), static fn( string $found ): bool => 1 === preg_match( '/[bdouxX]$/', $found ) ) );
+}
