@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\OrderSnapshot;
 use CreativeBranding\SkateboardBuilder\Order\ItemRole;
 use CreativeBranding\SkateboardBuilder\Order\RefusedDeckBuild;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -72,7 +73,7 @@ final class GraphicRefusedEmail extends GraphicEmail {
 				'id'        => $each->get_id(),
 				'build'     => Cast::str( $each->get_meta( Options::ORDER_BUILD ) ),
 				'kit'       => ItemRole::kit( $each ),
-				'assembled' => true === ( Cast::map( $each->get_meta( Options::ORDER_SNAPSHOT ) )['assembly'] ?? null ),
+				'assembled' => OrderSnapshot::assembled( $each->get_meta( Options::ORDER_SNAPSHOT ) ),
 			);
 		}
 		$waits = RefusedDeckBuild::of( $line->get_id(), $lines );

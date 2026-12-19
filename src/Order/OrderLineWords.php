@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\OrderSnapshot;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -212,6 +213,6 @@ final class OrderLineWords {
 	private static function assembled( WC_Order_Item_Product $item ): string {
 		$snapshot = Cast::map( $item->get_meta( Options::ORDER_SNAPSHOT ) );
 		$choice   = AssemblyChoice::tryFrom( Cast::str( $snapshot['assembly_choice'] ?? null ) ) ?? AssemblyChoice::Shopper;
-		return $choice->said( true === ( $snapshot['assembly'] ?? null ), (float) $item->get_subtotal() <= 0 );
+		return $choice->said( OrderSnapshot::assembled( $snapshot ), (float) $item->get_subtotal() <= 0 );
 	}
 }

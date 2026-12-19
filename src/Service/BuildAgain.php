@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\OrderSnapshot;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -46,7 +48,7 @@ final class BuildAgain {
 		}
 		return array(
 			'picks'    => $picks,
-			'assembly' => true === ( $snapshot['assembly'] ?? null ),
+			'assembly' => OrderSnapshot::assembled( $snapshot ),
 		);
 	}
 
