@@ -204,15 +204,14 @@
 }
 
 @include cbuild-at(bar-narrow) {
-	// On its row of its own, Next takes what Back leaves and keeps its words on one line, cut short with an ellipsis
-	// where the language's are longer ("Suivant : Récapitulatif" at 320 px): broken onto two lines they made the bar
-	// 15 px taller on some steps than others (the 1.12.0 walkthrough, D-3732). The words stay whole to a screen reader.
+	// On its row of its own, Next takes what Back leaves and wraps its words between them, with two lines of room kept
+	// whether it needs them or not, so the bar is one height on every step and no word is lost: "Suivant :
+	// Récapitulatif" at 320 px. A flex button takes no ellipsis, and its one line set the row's width, past the bar's
+	// edge (the M22 diff audit's A11Y-1, amending D-3732, D-3751).
 	.cbuild.cbuild :where(.cbuild-bar__next) {
 		flex: 1 1 0;
 		min-inline-size: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		min-block-size: max(var(--cbuild-target), calc(2lh + 1rem));
 	}
 }
 

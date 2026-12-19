@@ -272,3 +272,72 @@ test.describe( "The bar's height at 320 px in French (walkthrough 3)", () => {
 		).toBe( 1 );
 	} );
 } );
+
+// The M22 diff audit's A11Y-1: Next is a flex button, where text-overflow does nothing, and its row is as wide as its
+// words' one line, so "Suivant : Récapitulatif" at 320 px ran past the bar's edge or was cut on both sides. Next wraps
+// and keeps two lines of room instead (D-3751).
+test.describe( 'Next at 320 px in French (A11Y-1)', () => {
+	test( 'loses no words, leaves the page no wider and keeps one bar height', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			! javaScriptEnabled,
+			'The bar is the same without the script.'
+		);
+		await page.setExtraHTTPHeaders( {
+			'x-cbuild-e2e-locale': 'fr_CA',
+			'x-cbuild-e2e-translated': '1',
+		} );
+		await page.setViewportSize( { width: 320, height: 640 } );
+		const seen: Record< string, unknown > = {};
+		const heights = new Set< number >();
+		for ( const step of [
+			'deck',
+			'trucks',
+			'wheels',
+			'bearings',
+			'hardware',
+			'grip',
+		] ) {
+			await page.goto( linkTo( { ...fullBuild(), step } ) );
+			await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount(
+				1
+			);
+			await page.evaluate( () => document.fonts.ready );
+			const found = await page.evaluate( () => {
+				const bar = document.querySelector( '.cbuild-bar' )!;
+				const next = document.querySelector( '.cbuild-bar__next' )!;
+				const box = bar.getBoundingClientRect();
+				const own = next.getBoundingClientRect();
+				const root = document.documentElement;
+				return {
+					sideways: root.scrollWidth - root.clientWidth,
+					clipped:
+						next.scrollWidth > next.clientWidth ||
+						next.scrollHeight > next.clientHeight,
+					outside:
+						own.right > box.right + 0.5 ||
+						own.left < box.left - 0.5,
+					height: Math.round( box.height ),
+				};
+			} );
+			seen[ step ] = found;
+			expect(
+				found.sideways,
+				`${ step }: the page scrolls sideways`
+			).toBe( 0 );
+			expect( found.clipped, `${ step }: Next's words are clipped` ).toBe(
+				false
+			);
+			expect( found.outside, `${ step }: Next is outside the bar` ).toBe(
+				false
+			);
+			heights.add( found.height );
+		}
+		expect(
+			heights.size,
+			`the bar's height on each step: ${ JSON.stringify( seen ) }`
+		).toBe( 1 );
+	} );
+} );

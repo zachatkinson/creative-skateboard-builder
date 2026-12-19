@@ -1376,6 +1376,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3741 · A browser shard on a runner over 3.5 times slower than the reference fails early, and the domain's path coverage runs only when what it measures changed · 2026-12-19](#d-3741--a-browser-shard-on-a-runner-over-35-times-slower-than-the-reference-fails-early-and-the-domains-path-coverage-runs-only-when-what-it-measures-changed--2026-12-19)
 - [D-3744 · The canary's browser tests are shards with one report, and a rerun of a failed shard runs only the tests that failed · 2026-12-19](#d-3744--the-canarys-browser-tests-are-shards-with-one-report-and-a-rerun-of-a-failed-shard-runs-only-the-tests-that-failed--2026-12-19)
 - [D-3746 · A change to one piece's partial of the builder's styles runs the specs that name its blocks, and a gate holds each partial to its own blocks · 2026-12-19](#d-3746--a-change-to-one-pieces-partial-of-the-builders-styles-runs-the-specs-that-name-its-blocks-and-a-gate-holds-each-partial-to-its-own-blocks--2026-12-19)
+- [D-3751 · Next wraps at 320 px and keeps two lines of room, amending D-3732's ellipsis · 2026-12-19](#d-3751--next-wraps-at-320-px-and-keeps-two-lines-of-room-amending-d-3732s-ellipsis--2026-12-19)
 
 ### Releases and the repository
 
@@ -30754,5 +30755,15 @@ The summary logs of both configurations are the same before and after, byte for 
 - **The evidence is the names, not a measured run.** The browser map's JS coverage cannot see a rule; Chromium's CSS coverage per test could, and would replace the names if a miss shows. Until then the visual project and CI's full set on each push hold what a block's specs don't name.
 
 **Tests.** `tools/style-scope-selftest.sh` (in `composer gates`): a rule that starts with the partial's block passes; another piece's class first, or styled, a bare element and a nested rule that resolves to one fail; `:has()` does not count; a shared partial is exempt; the map check's three refusals; a partial's specs are the ones that name its block and not a longer class. `tools/focused-selftest.sh` and `tools/verify-selftest.sh`: `_bar.scss` runs its specs and smoke's on every engine, `_tokens.scss`, `_page.scss` and an unmapped partial run whole.
+
+**Status:** Accepted.
+
+### D-3751 · Next wraps at 320 px and keeps two lines of room, amending D-3732's ellipsis · 2026-12-19
+
+**Context.** The M22 diff audit's A11Y-1: D-3732 kept Next's words on one line with an ellipsis where the bar has its own row. Next is `display: inline-flex`, where `text-overflow` does nothing, and its row has `min-inline-size: min-content`, so the one line set the row's width: "Suivant : Récapitulatif" at 320 px ran past the bar's edge, or, where the row could shrink, was cut on both sides. Seen in Chromium, WebKit and Firefox.
+
+**Decision.** On the bar's own row (`bar-narrow`) Next wraps again (`white-space: normal`, `text-wrap: balance`, as above that width) and its `min-block-size` is two lines and the padding, `max(var(--cbuild-target), 2lh + 1rem)`, so the bar keeps one height on every step whether the words take one line or two, and no word is lost. This replaces D-3732's one line and ellipsis; its other parts stand.
+
+**Tests.** `builder-layout-reflow.spec.ts` "Next at 320 px in French": on each step the page does not scroll sideways, Next's words are not clipped, Next is inside the bar's box and the bar is one height. Not run against the old CSS or the new in this lane: no browser site was free (every lane's sites were held by other checkouts), so the red, green and break runs are CI's and the next lane's to confirm.
 
 **Status:** Accepted.
