@@ -5,7 +5,6 @@
  * The shared partials (the map's "shared" list) are exempt; a partial in neither list fails.
  */
 'use strict';
-/* eslint-disable import/no-extraneous-dependencies -- stylelint's own dependencies, which it resolves for the plugin it loads: the rule adds no package of its own (D-3746). */
 const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const stylelint = require( 'stylelint' );

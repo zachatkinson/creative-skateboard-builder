@@ -56,6 +56,8 @@
 		"jsdom": "^31.0.1",
 		"json-schema-to-typescript": "^16.0.0",
 		"markdownlint-cli2": "0.24.2",
+		"postcss-resolve-nested-selector": "0.1.7",
+		"postcss-selector-parser": "7.2.0",
 		"typescript": "^6.0.3",
 		"vitest": "5.1.2"
 	},
