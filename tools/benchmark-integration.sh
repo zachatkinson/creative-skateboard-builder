@@ -22,6 +22,12 @@ stop_phpunit "that an earlier run left in the lane's integration container"
 benchmarks() {
 	npx wp-env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/creative-skateboard-builder -- env WORDPRESS_TABLE_PREFIX=wptests_ XDEBUG_MODE=off "CBUILD_BENCHMARK_SHARED=${CBUILD_BENCHMARK_SHARED:-0}" php -d xdebug.mode=off -d memory_limit=512M tools/integration/vendor/bin/phpunit -c phpunit-integration.xml.dist tests/Benchmark "$@"
 }
+# On a shared runner, the runner first (item 39, D-3778): RunnerSpeed's work timed in the site's CLI, as the benchmarks
+# time it, and a runner past RunnerSpeed::MOST, the most a budget is scaled by, fails now, naming itself and its ratio,
+# not after eleven minutes on a budget it can't meet. The cap and the budgets are as they were.
+if [ "${CBUILD_BENCHMARK_SHARED:-0}" = 1 ]; then
+	npx wp-env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/creative-skateboard-builder -- env XDEBUG_MODE=off CBUILD_RUNNER_CHECK=benchmarks "RUNNER_NAME=${RUNNER_NAME:-}" wp eval-file --use-include tools/runner-check.php
+fi
 status=0
 benchmarks --exclude-group own-process "$@" || status=$?
 benchmarks --group own-process "$@" || status=$?

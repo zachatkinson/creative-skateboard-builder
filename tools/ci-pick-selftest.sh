@@ -89,6 +89,36 @@ check "every browser shard runs the check after its set-up and before its site s
 # The sharded legs (the e2e job) are where run 50452827010's slow runner was: they run it too, before their site.
 check "every sharded browser leg runs it after its set-up and before its site starts" "step_of e2e | awk '/uses: ramsey\\/composer-install/ { c = NR } /runner-check\\.php/ { r = NR } /tools\\/wp-env\\.sh start/ { e = NR } END { exit ! ( c && r > c && e > r ) }'"
 check "and only the browser jobs run it" "[ \"\$(grep -c 'runner-check.php' '$workflow')\" = 2 ]"
+# Item 39 (D-3778): the integration benchmarks hold their budgets scaled by RunnerSpeed, at most RunnerSpeed::MOST
+# times; a runner past that ran some eleven minutes to fail a budget (run 50538672884's Redis job: the fixed work
+# 25.74 ms against 7.05, 3.65 times). The check, in its benchmarks mode, fails at once over MOST, naming the runner.
+bench_reference="$(sed -n 's/.*const REFERENCE = \([0-9.]*\);.*/\1/p' tests/Support/RunnerSpeed.php)"
+bench() { CBUILD_RUNNER_CHECK=benchmarks CBUILD_RUNNER_TOOK_MS="$(awk -v r="$bench_reference" -v f="$1" 'BEGIN { printf "%.3f", r * f }')" RUNNER_NAME=GitHub-Actions-9 php -d xdebug.mode=off tools/runner-check.php > "$work/bench.out" 2>&1; }
+code=0
+bench 3.651 || code=$?
+check "a benchmark runner 3.65 times the calibration fails at once, naming the runner, its ratio and the cap (D-3778)" "[ \"$code\" = 1 ] && grep -F 'Runner GitHub-Actions-9 is 3.7x slower than the calibration (the fixed work 25.74 ms against 7.05 ms), over the 2.5x cap: rerun the job.' '$work/bench.out' > /dev/null"
+check "one 2.4 times it passes and says its ratio" "bench 2.4 && grep -F 'GitHub-Actions-9: 2.4x the calibration, under the 2.5x cap' '$work/bench.out' > /dev/null"
+check "the cap is RunnerSpeed::MOST: just under passes, just over fails" "bench 2.49 && ! bench 2.51"
+# The benchmarks' script runs it in the integration site's CLI, where RunnerSpeed reads the database, before either run,
+# on a shared runner alone; its failure stops the script before a benchmark runs.
+bs="$work/bench-script"
+mkdir -p "$bs/tools/integration/vendor/bin" "$bs/bin"
+cp tools/benchmark-integration.sh tools/ports.sh "$bs/tools/"
+touch "$bs/tools/integration/vendor/bin/phpunit"
+printf '#!/usr/bin/env bash\necho "$*" >> "$BS_LOG"\ncase "$*" in *runner-check.php*) [ -z "${BS_SLOW:-}" ] ;; esac\n' > "$bs/bin/npx"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$bs/bin/docker"
+chmod +x "$bs/bin/npx" "$bs/bin/docker"
+bs_run() { ( cd "$bs" && PATH="$bs/bin:$PATH" BS_LOG="$work/bs.log" CBUILD_DOCKER=true "$@" bash tools/benchmark-integration.sh ) > /dev/null 2>&1; }
+: > "$work/bs.log"
+bs_run env CBUILD_BENCHMARK_SHARED=1 RUNNER_NAME=GitHub-Actions-9 || true
+check "on a shared runner the benchmarks' script checks the runner in the site's CLI first, with its name (D-3778)" "sed -n 1p '$work/bs.log' | grep -F 'CBUILD_RUNNER_CHECK=benchmarks' | grep -F 'RUNNER_NAME=GitHub-Actions-9' | grep -F 'wp eval-file --use-include tools/runner-check.php' > /dev/null && [ \"\$(grep -c 'phpunit' '$work/bs.log')\" = 2 ]"
+: > "$work/bs.log"
+code=0
+bs_run env CBUILD_BENCHMARK_SHARED=1 BS_SLOW=1 || code=$?
+check "and a slow runner stops it before any benchmark runs" "[ \"$code\" != 0 ] && ! grep -q phpunit '$work/bs.log'"
+: > "$work/bs.log"
+bs_run env CBUILD_BENCHMARK_SHARED=0 || true
+check "off a shared runner nothing is checked: the budgets hold as set" "! grep -q runner-check '$work/bs.log' && grep -q phpunit '$work/bs.log'"
 check "the static job forces the domain's path coverage on main, on tags and on a full manual run, and no pull request's push (D-3741)" "step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F \"inputs.job == 'all' && inputs.form != 'draft'\" | grep -F \"github.ref == 'refs/heads/main'\" | grep -F \"startsWith(github.ref, 'refs/tags/')\" > /dev/null && ! step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F pull_request > /dev/null"
 
 # A rerun of a failed shard runs only what failed (D-3744; tools/e2e-shards-selftest.sh holds the script's cases): the
