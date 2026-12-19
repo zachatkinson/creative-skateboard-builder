@@ -12,6 +12,16 @@
 	padding-inline: 0.5rem;
 }
 
+/* Smart swaps (#135, D-397): links under a review row, over the row, as the picked card has under it. */
+:where(.cbuild-review__swaps) {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: $gap-tight var(--cbuild-gap-small);
+	grid-column: 2 / -1;
+}
+
 /* The change panel and the review. */
 :where(.cbuild-changes, .cbuild-review) {
 	display: grid;
