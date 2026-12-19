@@ -137,11 +137,12 @@ final class HeldRefusalsTest extends TestCase {
 	 * The service that tells the edited build apart, wired as `CartWiring` wires it, on a page that edits a build.
 	 *
 	 * @param string $edited The UUID the page's address carries, or ''.
+	 * @param bool   $rest   Whether the request is a REST request, not a page drawn.
 	 */
-	private function page( string $edited ): EditedBuild {
+	private function page( string $edited, bool $rest = false ): EditedBuild {
 		$cart   = $this->cart;
 		$builds = $this->builds;
-		return new EditedBuild( fn(): BuildCart => $builds, fn(): Cart => $cart, fn(): string => $edited );
+		return new EditedBuild( fn(): BuildCart => $builds, fn(): Cart => $cart, fn(): string => $edited, fn(): bool => $rest );
 	}
 
 	/**
@@ -215,6 +216,19 @@ final class HeldRefusalsTest extends TestCase {
 		self::assertNull( $page->raised( $keys[1] ), 'another build\'s line raises none of its own' );
 		self::assertSame( '', $this->page( '' )->edits() );
 		self::assertNull( $this->page( '' )->raised( $keys[0] ), 'nor any line on a page that edits none' );
+	}
+
+	// The 1.12.0 diff audit, RES-2 (D-3750): a Store API request that carried cbuild[_replace] in its own query had the
+	// build's line raise the quiet code, with no words, though only a page drawn leaves it out. A REST request edits none.
+	public function test_a_rest_request_that_carries_the_edited_build_in_its_query_edits_none(): void {
+		$key                  = $this->build();
+		$edited               = Build::read( $this->cart->lines[ $key ]->build )->id ?? '';
+		$this->kits->now[302] = Shop::priced( Shop::parts()['wheels'][1], 3200, false );
+		$rest                 = $this->page( $edited, true );
+		self::assertSame( '', $rest->edits() );
+		self::assertNull( $rest->raised( $key ), 'its line raises no code of its own' );
+		self::assertSame( CartRefusal::BuildRefused, $this->said->refusal( $key, $rest->edits() )?->code, 'and is said with its words' );
+		self::assertSame( EditedBuild::CODE, $this->page( $edited )->raised( $key ), 'as a page drawn still leaves it out' );
 	}
 
 	public function test_a_build_a_page_edits_that_nothing_stops_is_not_told_apart(): void {

@@ -52,16 +52,19 @@ final class EditedBuild {
 	 * @param Closure(): string    $page   Reads the UUID of the build the request's page edits, or '' for none: the
 	 *                                     request is read at the edge, in the wiring, not by the hook (the 1.12.0 diff
 	 *                                     audit, AP-1, D-3750).
+	 * @param Closure(): bool      $rest   Whether the request is a REST request (`wp_is_serving_rest_request()`).
 	 */
-	public function __construct( private Closure $builds, private Closure $cart, private Closure $page ) {}
+	public function __construct( private Closure $builds, private Closure $cart, private Closure $page, private Closure $rest ) {}
 
 	/**
-	 * The UUID of the build the request's page edits, or '' for none.
+	 * The UUID of the build the request's page edits, or '' for none. Only a page drawn edits a build: a REST request
+	 * that carries `cbuild[_replace]` in its own query edits none, so its lines are said with their words, as no page
+	 * leaves its refusal out (the 1.12.0 diff audit, RES-2, D-3750).
 	 *
 	 * @since 1.12.0
 	 */
 	public function edits(): string {
-		return ( $this->page )();
+		return ( $this->rest )() ? '' : ( $this->page )();
 	}
 
 	/**

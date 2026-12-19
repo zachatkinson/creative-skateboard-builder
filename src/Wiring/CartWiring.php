@@ -72,6 +72,6 @@ final class CartWiring {
 		$said = new HeldSentences( $c->get( Refusals::class ), $c->lazy( BuildLines::class ), $c->lazy( Cart::class ), $c->lazy( PartNames::class ) );
 		// The edited build judged alone, so the cart is looked over once, by HeldSentences (the 1.12.0 diff audit, RES-1),
 		// and read from the request here, at the edge, not by the hook (AP-1, D-3750).
-		return new StoreHeldHooks( $said, new EditedBuild( $c->lazy( BuildCart::class ), $c->lazy( Cart::class ), static fn(): string => RequestedBuild::link()->replace ) );
+		return new StoreHeldHooks( $said, new EditedBuild( $c->lazy( BuildCart::class ), $c->lazy( Cart::class ), static fn(): string => RequestedBuild::link()->replace, static fn(): bool => wp_is_serving_rest_request() ) );
 	}
 }
