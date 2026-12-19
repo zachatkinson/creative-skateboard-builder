@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
+use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,7 +35,8 @@ final class CardIntros {
 	public static function of( string $card ): string {
 		return match ( $card ) {
 			Codes::SLOTS    => __( 'The parts a build is made of, in the order the builder asks for them. The deck comes first, since every other part is checked against it. What may fill a slot: a product in every category and brand named here that also has each attribute value named, and any product named itself. A slot\'s key is made when it is first saved and does not change, since builds and orders store it.', 'creative-skateboard-builder' ),
-			Codes::RULES    => __( 'What the builder checks before it offers a part. A rule that is off checks nothing. A measurement takes a decimal or a fraction: 0.25 or 1/4.', 'creative-skateboard-builder' ),
+			/* translators: %s: a decimal measurement written as the shop's field takes it, such as 0.25 (a comma in a shop that writes one). It is a value the field reads, so keep it as given. */
+			Codes::RULES    => sprintf( __( 'What the builder checks before it offers a part. A rule that is off checks nothing. A measurement takes a decimal or a fraction: %s or 1/4.', 'creative-skateboard-builder' ), Labels::typed( '0.25' ) ),
 			Codes::PRESETS  => __( 'Up to six builds a shopper can start from. Each is saved only when its parts are ones its slots take and the rules let them go together. Leave a preset\'s name and parts empty to have none.', 'creative-skateboard-builder' ),
 			Codes::ASSEMBLY => __( 'What the shop charges to put a build together, and what the shopper is told of it.', 'creative-skateboard-builder' ),
 			Codes::PICTURE  => __( 'How the picture of a build stacks its parts, seen from underneath with the nose up. Layer 1 is drawn first, at the bottom. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ),
