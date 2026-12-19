@@ -63,6 +63,15 @@ for job in browser-checks e2e e2e-merge suite-merge; do
 done
 check "suite-merge runs with the suite" "awk '\$0 == \"  suite-merge:\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -F \"inputs.job == 'suite'\" > /dev/null"
 
+# The static and js jobs keep PHPStan's result cache and ESLint's between runs (D-3734): the folders, keyed on the lock
+# file, the tool's config and the runner, falling back to the last cache of the same inputs, then to any.
+step_of() { awk -v job="$1" '$0 == "  " job ":" { on = 1; next } on && /^  [a-z-]+:$/ { on = 0 } on' "$workflow"; }
+check "the static job restores and saves PHPStan's result cache" "step_of static | grep -F 'uses: actions/cache@' | grep -E '@[0-9a-f]{40} # v[0-9]' > /dev/null && step_of static | grep -F 'path: tmp/cache/phpstan' > /dev/null"
+check "keyed on composer.lock and phpstan's config, with restore keys" "step_of static | grep -F \"hashFiles('composer.lock', 'phpstan*.neon'\" > /dev/null && step_of static | grep -A3 -F 'restore-keys:' | grep -F 'phpstan-' > /dev/null"
+check "the js job restores and saves ESLint's cache" "step_of js | grep -F 'uses: actions/cache@' > /dev/null && step_of js | grep -F 'path: tmp/cache/eslint' > /dev/null && step_of js | grep -F \"hashFiles('package-lock.json', 'eslint.config.js'\" > /dev/null"
+check "and lint:js writes the cache there, by content, as a fresh checkout's file times differ" "grep -F '\"lint:js\": \"bash tools/js-scope.sh wp-scripts lint-js --cache --cache-strategy content --cache-location tmp/cache/eslint/ ' package.json > /dev/null"
+check "no other job restores a cache of these" "[ \"\$(grep -c 'path: tmp/cache/' '$workflow')\" = 2 ]"
+
 if [ "$fail" -ne 0 ]; then
 	echo "ci-pick selftest: FAILED"
 	exit 1

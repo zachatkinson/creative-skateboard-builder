@@ -347,6 +347,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: composer lint
+      # PHPStan's result caches (phpstan.neon's tmpDir and the domain's): a file analysed before whose dependencies
+      # did not change is not analysed again. Keyed on what changes the results (the tool's version is in
+      # composer.lock), saved by the commit, and read from the last cache of the same inputs, then from the last of
+      # any (D-3734).
+      - name: PHPStan's result cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tmp/cache/phpstan*
+          key: phpstan-${{ runner.arch }}-${{ hashFiles('composer.lock', 'phpstan*.neon', 'tools/phpstan-bootstrap.php') }}-${{ github.sha }}
+          restore-keys: |
+            phpstan-${{ runner.arch }}-${{ hashFiles('composer.lock', 'phpstan*.neon', 'tools/phpstan-bootstrap.php') }}-
+            phpstan-${{ runner.arch }}-
       - run: composer analyse
       - run: composer arch
       # Gate 32 asks GitHub, through gh, whether each quarantine's issue is still open, and fails here if it can't
@@ -415,6 +427,16 @@ jobs:
           if [ -n "$changed" ]; then
             echo "The generated types differ from the committed ones:"; echo "$changed"; exit 1
           fi
+      # ESLint's cache (npm run lint:js writes it there, by content): a file it has linted, with the same rules,
+      # is not linted again (D-3734).
+      - name: ESLint's cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tmp/cache/eslint
+          key: eslint-${{ runner.arch }}-${{ hashFiles('package-lock.json', 'eslint.config.js', '.nvmrc') }}-${{ github.sha }}
+          restore-keys: |
+            eslint-${{ runner.arch }}-${{ hashFiles('package-lock.json', 'eslint.config.js', '.nvmrc') }}-
+            eslint-${{ runner.arch }}-
       - run: npm run check
       - run: npm run build
       - run: npm run budget

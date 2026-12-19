@@ -17,7 +17,7 @@
 		"env:canary": "bash tools/wp-env-canary.sh",
 		"build": "bash tools/build-assets.sh",
 		"start": "wp-scripts start --experimental-modules --webpack-src-dir=assets/src --output-path=build",
-		"lint:js": "bash tools/js-scope.sh wp-scripts lint-js --no-error-on-unmatched-pattern",
+		"lint:js": "bash tools/js-scope.sh wp-scripts lint-js --cache --cache-strategy content --cache-location tmp/cache/eslint/ --no-error-on-unmatched-pattern",
 		"lint:md": "markdownlint-cli2",
 		"lint:css": "wp-scripts lint-style --allow-empty-input 'assets/**/*.{css,scss}'",
 		"format:check": "bash tools/js-scope.sh prettier --check --no-error-on-unmatched-pattern .prettierrc.js",
