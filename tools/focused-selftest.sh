@@ -29,7 +29,7 @@ ${uses}final class $1 extends IntegrationTestCase {}"
 
 mkdir -p "$work/tools"
 cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$here/browser-map.mjs" "$here/browser-inherit.mjs" \
-	"$here/browser-php.mjs" "$work/tools/"
+	"$here/browser-php.mjs" "$here/php-tests.mjs" "$work/tools/"
 # tools/browser-inherit.mjs reads imports with TypeScript, this checkout's.
 ln -s "$here/../node_modules" "$work/node_modules"
 php_class src/Front/BuilderPage.php Front "final class BuilderPage { public function render(): void { new Helper(); require CBUILD_PATH . 'templates/builder/builder.php'; } }"
@@ -55,6 +55,26 @@ final class Container {
 		Port\\Things::class => Adapter\\WpThings::class,
 	);
 }"
+# D-3740: a service only a wiring file passes to its consumer's constructor, and a chain of constructor types: no test names
+# Metered or a class using it by its type, nor Dial or Gauge, but MeterReaderTest and PanelTest name their consumers.
+php_class src/Service/Metered.php Service 'final class Metered {}'
+php_class src/Service/MeterReader.php Service 'final class MeterReader { public function __construct( private object \$meter ) {} }'
+file src/Wiring/MeterWiring.php "<?php
+namespace ${ns}\\Wiring;
+use ${ns}\\Container;
+use ${ns}\\Service\\Metered;
+use ${ns}\\Service\\MeterReader;
+final class MeterWiring {
+	public static function of(): array {
+		return array(
+			Metered::class => static fn(): object => new Metered(),
+			MeterReader::class => static fn( Container \$c ): object => new MeterReader( \$c->get( Metered::class ) ),
+		);
+	}
+}"
+php_class src/Service/Dial.php Service 'final class Dial {}'
+php_class src/Service/Gauge.php Service 'final class Gauge { public function __construct( private Dial \$dial ) {} }'
+php_class src/Service/Panel.php Service 'final class Panel { public function __construct( private Gauge \$gauge ) {} }'
 php_class tests/Support/IntegrationTestCase.php 'Tests\Support' 'abstract class IntegrationTestCase {}'
 file templates/builder/builder.php "<?php require __DIR__ . '/step.php'; ?>"
 file templates/builder/step.php '<form class="cbuild__step"></form>'
@@ -68,6 +88,8 @@ test_class BuilderPageTest 'Front\BuilderPage'
 test_class CheckScreenTest 'Admin\CheckScreen'
 test_class ThingsTest 'Service\UsesThings'
 test_class StateRouteTest 'Rest\StateRoute'
+test_class MeterReaderTest 'Service\MeterReader'
+test_class PanelTest 'Service\Panel'
 file tests/Integration/RollbackTest.php "<?php
 namespace ${ns}\\Tests\\Integration;
 final class RollbackTest { private const FROM = '/Fixtures/previous-schemas/'; }"
@@ -323,6 +345,10 @@ check 'edit src/Admin/SettingsPage.php "// changed"' \
 check 'edit src/Adapter/WpThings.php "// changed"' '!npx playwright'
 check 'edit tests/Support/IntegrationTestCase.php "// changed"' \
 	'+ bash tools/integration.sh' '!--filter'
+check 'edit src/Service/Metered.php "// changed"' \
+	'+ bash tools/integration.sh --filter MeterReaderTest' '!integration, whole suite'
+check 'edit src/Service/Dial.php "// changed"' \
+	'+ bash tools/integration.sh --filter PanelTest' '!integration, whole suite'
 check 'edit src/Domain/Lonely.php "// changed"' \
 	'+ bash tools/integration.sh' '!--filter' '!npx playwright'
 check 'edit src/Adapter/WpThings.php "// changed"' \
@@ -383,7 +409,7 @@ check 'edit tools/gates.sh "# changed"' \
 check 'test_class NewTest' \
 	'+ bash tools/integration.sh --filter NewTest'
 # shellcheck disable=SC2016 # expanded by check's eval
-check 'for t in OneTest TwoTest ThreeTest FourTest BuilderPageTest CheckScreenTest StateRouteTest; do edit "tests/Integration/$t.php" "// changed"; done' \
+check 'for t in OneTest TwoTest ThreeTest FourTest BuilderPageTest CheckScreenTest StateRouteTest MeterReaderTest PanelTest; do edit "tests/Integration/$t.php" "// changed"; done' \
 	'+ bash tools/integration.sh' '!--filter'
 check 'true' 'Nothing changed since HEAD.'
 # A base ref: what was committed since, with a clean working tree.
@@ -469,6 +495,23 @@ if [ "$refreshed" != 1 ] || ! grep -qxF 'Coverage run 102 on coverage.' "$refres
 	echo "focused self-test: the coverage map's refresh did not take run 102, the one its dispatch made on the head:"
 	cat "$refresh/out"; status=1
 fi
+
+# D-3740: the check names a class no test reaches, and passes on the plugin's own tree.
+count=$((count + 1))
+planted="$(node tools/php-tests.mjs --check 2>&1 || true)"
+case "$planted" in
+	*'src/Domain/Lonely.php: no integration test reaches it'*) named=1 ;;
+	*) named=0 ;;
+esac
+case "$planted" in *src/Service/Metered.php*) named=0 ;; esac
+if [ "$named" -eq 0 ]; then
+	echo "focused self-test: tools/php-tests.mjs --check did not name Lonely alone among the wired and constructor-typed classes:"; echo "$planted"; status=1
+fi
+count=$((count + 1))
+if ! ( cd "$here/.." && node tools/php-tests.mjs --check > "$work.check" 2>&1 ); then
+	echo "focused self-test: tools/php-tests.mjs --check fails on the plugin's own tree:"; cat "$work.check"; status=1
+fi
+rm -f "$work.check"
 
 if [ "$status" -eq 0 ]; then echo "Focused tests self-test: ${count} cases."; fi
 exit "$status"

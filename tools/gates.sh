@@ -1064,5 +1064,15 @@ if gate 53 && [ -d tools ]; then
 	fi
 fi
 
+# 54. A class under src/ no integration test reaches (D-3740): tools/focused.sh would run the whole suite for a change
+# to it. A test names it or a class that uses it, through what src/Wiring/ passes in and the classes of a template, or
+# tools/php-tests-whole.txt lists it with the decision that says why (tools/php-tests.mjs --check).
+if gate 54 && [ -d src ] && [ -d tests/Integration ] && [ -f tools/php-tests.mjs ] && command -v node > /dev/null; then
+	hits="$(node tools/php-tests.mjs --check 2>&1 > /dev/null || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 54: a class the focused picker cannot map to an integration test:"; echo "$hits"; status=1
+	fi
+fi
+
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi
 exit "$status"

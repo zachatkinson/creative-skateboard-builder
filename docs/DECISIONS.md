@@ -1369,6 +1369,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3737 · Local unit runs stop at the first defect, and the scope job stays on ubuntu-26.04 because ubuntu-slim's ShellCheck is older than the pin · 2026-12-19](#d-3737--local-unit-runs-stop-at-the-first-defect-and-the-scope-job-stays-on-ubuntu-2604-because-ubuntu-slims-shellcheck-is-older-than-the-pin--2026-12-19)
 - [D-3738 · Infection runs the unit suite once for both configurations, and its coverage is reused only on the tree it was made from · 2026-12-19](#d-3738--infection-runs-the-unit-suite-once-for-both-configurations-and-its-coverage-is-reused-only-on-the-tree-it-was-made-from--2026-12-19)
 - [D-3739 · Paratest runs the unit suite in parallel for `composer check`, and the coverage runs stay on PHPUnit · 2026-12-19](#d-3739--paratest-runs-the-unit-suite-in-parallel-for-composer-check-and-the-coverage-runs-stay-on-phpunit--2026-12-19)
+- [D-3740 · The focused picker follows what src/Wiring/ passes in and the classes of a template, and a gate holds every class to a test it can reach · 2026-12-19](#d-3740--the-focused-picker-follows-what-srcwiring-passes-in-and-the-classes-of-a-template-and-a-gate-holds-every-class-to-a-test-it-can-reach--2026-12-19)
 
 ### Releases and the repository
 
@@ -30597,5 +30598,20 @@ The summary logs of both configurations are the same before and after, byte for 
 - **No shared state.** The unit tests' files go under `sys_get_temp_dir()` with `getmypid()`, `uniqid()`, `random_bytes()` or `tempnam()` in the name, so two workers do not meet; none writes under the repository's `tmp/`. Nothing collided in six parallel runs.
 
 **Tests.** The same counts both ways: 5,541 tests, 42,492 assertions, 5 skipped, green. Median of three runs, 10 processes: PHPUnit 124.5 s (118.5, 124.5, 129.0), paratest 38.7 s (33.4, 38.7, 42.3), about 3.2 times faster. `tools/verify-selftest.sh` has two cases: `composer check`'s unit step runs paratest while the hook keeps PHPUnit, and the coverage scripts, Infection's config and `ci.yml` do not name paratest. The first failed before the change; putting paratest into the hook, or taking it off `composer check`, fails it.
+
+**Status:** Accepted.
+
+### D-3740 · The focused picker follows what src/Wiring/ passes in and the classes of a template, and a gate holds every class to a test it can reach · 2026-12-19
+
+**Context.** `tools/focused.sh` mapped a changed class to the integration tests that name it or a class using it, one step out. A class built only in `src/Wiring/` and passed into another's constructor is named by no test: a change to `WooBushingColours` printed "integration, whole suite" and ran all 190 test classes, and so did the 35 classes of the `m22-dry` change. `tools/upgrade/graph.php` is no source for the graph: it boots WordPress and the previous release's container, for the update check, and needs the plugin loaded. The browser picker (`tools/browser-php.mjs`, D-3688) already followed users transitively, but read no wiring file.
+
+**Decision.**
+
+- **One graph, read statically.** `usersOf()` in `tools/browser-php.mjs` adds two kinds of edge to the namespace-and-use-line reading: a wiring entry (`X::class => ... new X( $c->get( Y::class ) )`, or `self::adds( X::class, ... ->withY( $c->get( Y::class ) ) )`) makes Y a class X uses, and a class a template names in full is used by the classes that load the template (a path, WooCommerce's name for it, or a template that requires it). Constructor types were already read, so a class an unwired user takes by type maps to that user's tests.
+- **The picker goes out step by step.** `tools/php-tests.mjs` (new) walks users ring by ring from a class, an interface reaching its implementers, until a ring holds a class that a test names, and gives those tests. `focused.sh` keeps its own one-step rule, and asks the tool, once for all of them, only for the classes that rule leaves with no test. A class that is still unreached runs the whole suite as before. A class the change deletes picks nothing, since each class that named it changed with it.
+- **Gate 54.** `node tools/php-tests.mjs --check` runs every class under `src/` (a file that declares none is skipped; `src/Install/`, `Plugin.php`, `Container.php` and `src/Wiring/` are run whole by design) through the same reach and fails naming each that no test reaches, or that reaches three quarters of the suite. `tools/php-tests-whole.txt` lists a class with its decision and the reason, and fails once a test reaches it.
+- **On today's tree** the check first named 10 classes; reading the wiring, the templates and an interface's implementers mapped seven, and three (`Admin/BuildTab/Guides`, `Admin/PartSpecsLayout`, `Domain/Graphic/GraphicRoom`) that nothing in `src/` or the templates uses; only their unit tests name them. They are listed, and reported to the owner as dead code or as classes missing a caller. `Domain/Rule/Rule` maps through its implementers.
+
+**Tests.** `tools/focused-selftest.sh`: a class built only in a wiring file maps to its consumer's test, a chain of constructor types maps two steps to the user's test, the check names a planted class no test reaches and not the wired ones, and it passes on the plugin's own tree. The wiring case failed before the change with "did not print '+ bash tools/integration.sh --filter MeterReaderTest'" and printed "integration, whole suite"; with the edge's line in `usersOf()` commented out it failed the same way. On `m22-dry`'s change the dry run picks 116 test classes of 190, not the whole suite.
 
 **Status:** Accepted.
