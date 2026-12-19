@@ -135,6 +135,7 @@ jobs:
           # The newest integration suite is not a leg: it runs in shards, in the `suite` job (D-323).
           legs=(
             "$(leg 'The benchmarks at 2,000 parts (newest)' newest benchmarks tests)"
+            "$(leg 'The benchmarks at 2,000 parts (newest, with Redis)' newest benchmarks-redis tests)"
             "$(leg 'Lighthouse CI (newest)' newest lighthouse browser)"
           )
           if [ "$full" = true ]; then
@@ -573,6 +574,20 @@ jobs:
         env:
           CBUILD_BENCHMARK_SHARED: '1'
         run: composer test:benchmark:integration
+      # The same under a persistent object cache, as a shop with Redis runs it, so the 'persistent' caps in
+      # tests/Benchmark are held (the 1.12.0 release audit's T-1, D-3731): the cache's server and drop-in up, the
+      # benchmarks, and both removed whatever the result. A job of its own, as the run is some eleven minutes.
+      - name: The object cache's server and drop-in
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'benchmarks-redis') }}
+        run: bash tools/object-cache.sh up
+      - name: The benchmarks at 2,000 parts with Redis (Xdebug off)
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'benchmarks-redis') }}
+        env:
+          CBUILD_BENCHMARK_SHARED: '1'
+        run: composer test:benchmark:integration
+      - name: The object cache removed
+        if: ${{ always() && env.CBUILD_PASSED != 'true' && (matrix.part == 'benchmarks-redis') }}
+        run: bash tools/object-cache.sh down
       # Two halves, about ten minutes each (D-300): the two database servers and HPOS off; HPOS syncing, the object
       # cache, the Yoast tests and multisite.
       - name: The integration suite's variants

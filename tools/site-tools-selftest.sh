@@ -25,17 +25,12 @@ set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 unset CBUILD_PORT CBUILD_TESTS_PORT CBUILD_LANES_HELD CBUILD_BUILT
-cd "$(dirname "$0")/.."
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 # Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
 # sites, which this test has nothing to do with.
 export CBUILD_DOCKER=true
-root="$PWD"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
 
 # B4: a stand-in docker that answers as the lane's integration site would, and notes the rest.
 oc="$work/oc"
@@ -389,6 +384,12 @@ check "matrix-db.sh starts its own server where the one running by that name is 
 : > "$work/iv.log"
 ( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS=cbuild-x-8901 bash tools/matrix-db.sh mysql:8.4 cbuild-x-8901 ) > /dev/null 2>&1 || true
 check "and reuses one on its own network (ALL-H2-3)" "! grep -q '^docker run' '$work/iv.log'"
+
+# The 1.12.0 audit's T-1 (D-3731): the benchmarks run under a persistent object cache in CI, so the 'persistent' caps in
+# tests/Benchmark are held. The Redis leg is one of the workflow's legs, and its job brings the cache up, runs the
+# benchmarks and takes the cache down, in that order, the removal whatever the result.
+check "CI has a leg that runs the benchmarks with Redis (T-1)" "grep -qF \"newest benchmarks-redis tests)\" .github/workflows/ci.yml"
+check "its job runs the benchmarks between the object cache's up and down, and removes it always (T-1)" "awk '/matrix.part == .benchmarks-redis./ { on = 1 } on && /object-cache.sh up/ { up = NR } on && /test:benchmark:integration/ && up { run = NR } on && /always\\(\\)/ { alw = 1 } on && /object-cache.sh down/ && run { down = NR } END { exit ! ( up && run > up && down > run && alw ) }' .github/workflows/ci.yml"
 
 # The 1.9.0 audit's ALL-H-1 (D-2322): the update runs and checks every queue group the plugin files jobs in
 # (Install\QueueGroups::all()), the upkeep group's with the plugin's own, and the seed queues each upkeep job.
