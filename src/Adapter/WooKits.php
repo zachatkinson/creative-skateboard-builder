@@ -108,7 +108,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 *
 	 * @var HeldKits
 	 */
-	private HeldKits $held;
+	private HeldKits $readKits;
 
 	/**
 	 * Constructor.
@@ -122,11 +122,11 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param Clock           $clock    The time.
 	 */
 	public function __construct( private Products $products, private DocumentSchemas $schemas, private SpecIndex $index, PartFacts $facts, private Clock $clock ) {
-		$this->kept   = new KeptPartFacts( $facts, $clock, $facts instanceof PartRows ? $facts : null );
-		$this->prices = new WooPriceContext();
-		$this->offers = $this->offering();
-		$this->slots  = new WooPartSlots( $products );
-		$this->held   = new HeldKits(
+		$this->kept     = new KeptPartFacts( $facts, $clock, $facts instanceof PartRows ? $facts : null );
+		$this->prices   = new WooPriceContext();
+		$this->offers   = $this->offering();
+		$this->slots    = new WooPartSlots( $products );
+		$this->readKits = new HeldKits(
 			function ( int $id ): ?Kit {
 				$product = $this->products->load( $id )[ $id ] ?? null;
 				return null === $product ? null : WooKitReading::of( $product, $this->schemas );
@@ -216,7 +216,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param int $id The kit product's ID.
 	 */
 	public function kit( int $id ): ?Kit {
-		return $this->held->kit( $id );
+		return $this->readKits->kit( $id );
 	}
 
 	/**
@@ -278,12 +278,12 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @return T
 	 */
 	public function together( \Closure $work ): mixed {
-		$started = $this->held->hold();
+		$started = $this->readKits->hold();
 		try {
 			return $this->offers->together( $work );
 		} finally {
 			if ( $started ) {
-				$this->held->release();
+				$this->readKits->release();
 			}
 		}
 	}
@@ -361,7 +361,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 */
 	public function isPublic( int $kit ): bool {
 		// One rule for one kit and for many (the 1.8.0 release audit's COH-10, D-2053).
-		return $this->held->isPublic( $kit );
+		return $this->readKits->isPublic( $kit );
 	}
 
 	/**
