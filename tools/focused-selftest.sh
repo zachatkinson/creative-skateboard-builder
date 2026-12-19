@@ -97,8 +97,9 @@ for name in OneTest TwoTest ThreeTest FourTest; do test_class "$name"; done
 file assets/src/builder/style.scss '.cbuild { color: red; }'
 # D-3746: a piece partial of the builder's styles maps to the specs that name its blocks; the bar's is cart.spec.ts's
 # (it names .cbuild__bar), a shared partial's and an unmapped one's are the builder's whole set.
-file tools/style-map.json '{ "shared": [ "tokens" ], "partials": { "bar": [ "cbuild__bar" ], "ghost": [ "cbuild__ghost" ] } }'
+file tools/style-map.json '{ "shared": [ "tokens" ], "partials": { "bar": [ "cbuild__bar" ], "ghost": [ "cbuild__ghost" ], "wide": [ "cbuild-many" ] } }'
 file assets/src/builder/style/_bar.scss '.cbuild__bar { color: red; }'
+file assets/src/builder/style/_wide.scss '.cbuild-many { color: red; }'
 file assets/src/builder/style/_ghost.scss '.cbuild__ghost { color: red; }'
 file assets/src/builder/style/_tokens.scss '.cbuild { color: red; }'
 file assets/src/builder/style/_unmapped.scss '.cbuild__unmapped { color: red; }'
@@ -140,6 +141,7 @@ file tests/e2e/smoke.spec.ts "import { test } from './support/test';
 test( 'loads', async () => { await go( '#builder' ); } );"
 # S2: twenty tests no module reaches, so the whole step (twice every declared test) outweighs the small plans.
 file tests/e2e/many.spec.ts "import { test } from './support/test';
+// It shows .cbuild-many.
 $(for n in $(seq 1 20); do printf "test( 'case %s', async () => {} );\n" "$n"; done)"
 file assets/src/builder/three/stage.ts 'export const stage = 1;'
 file assets/src/builder/ar-view.ts 'export const ar = 1;'
@@ -390,6 +392,10 @@ check 'edit assets/src/builder/style/_bar.scss ".cbuild__bar { color: blue; }"' 
 check 'edit assets/src/builder/style/_tokens.scss ".cbuild { color: blue; }"' "$pw $engines tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts" \
 	'  browser tests/e2e/builder.spec.ts  (assets/src/builder/style/_tokens.scss is the builder'"'"'s, which the browser map runs whole or doesn'"'"'t know)'
 check 'edit assets/src/builder/style/_unmapped.scss ".cbuild__unmapped { color: blue; }"' "$pw $engines tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts"
+# Its specs on every engine can cost more than the whole Chromium step: the engines go, the specs stay on Chromium.
+check 'edit assets/src/builder/style/_wide.scss ".cbuild-many { color: blue; }"' \
+	"$pw tests/e2e/many.spec.ts tests/e2e/smoke.spec.ts" '!--project=firefox' '!tests/e2e/builder.spec.ts' \
+	'The plan runs 21 tests on 6 projects, 126 in all, past the whole Chromium step'"'"'s 58: the engines are left to verify.sh --full'"'"'s set and CI.'
 # A partial no spec names has nothing to run, so it runs whole too.
 check 'edit assets/src/builder/style/_ghost.scss ".cbuild__ghost { color: blue; }"' "$pw $engines tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts"
 check 'edit assets/src/builder/view.ts "const said = __( '"'"'Picked'"'"', '"'"'creative-skateboard-builder'"'"' );"' \
