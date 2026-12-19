@@ -211,7 +211,7 @@
 	.cbuild.cbuild :where(.cbuild-bar__next) {
 		flex: 1 1 0;
 		min-inline-size: 0;
-		min-block-size: max(var(--cbuild-target), calc(2lh + 1rem));
+		min-block-size: max(var(--cbuild-target), calc(2lh + 1rem + 2px));
 	}
 }
 
