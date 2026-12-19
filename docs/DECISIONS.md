@@ -719,6 +719,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3624 · The review box's fallback for the previous release's view asks with the line's soft band · 2026-12-15](#d-3624--the-review-boxs-fallback-for-the-previous-releases-view-asks-with-the-lines-soft-band--2026-12-15)
 - [D-3642 · The cart script's picks, assembly, replace and step names are held to the server's too · 2026-12-15](#d-3642--the-cart-scripts-picks-assembly-replace-and-step-names-are-held-to-the-servers-too--2026-12-15)
 - [D-3662 · The server's readers and writers of the add name its fields through BuildRequestKeys, held by a test · 2026-12-15](#d-3662--the-servers-readers-and-writers-of-the-add-name-its-fields-through-buildrequestkeys-held-by-a-test--2026-12-15)
+- [D-3697 · The cart is kept before a build's add answers, so a cart page opened at once holds the change, and a test waits for what the shopper sees, not for hidden text (#368) · 2026-12-16](#d-3697--the-cart-is-kept-before-a-builds-add-answers-so-a-cart-page-opened-at-once-holds-the-change-and-a-test-waits-for-what-the-shopper-sees-not-for-hidden-text-368--2026-12-16)
 - [D-3701 · The page that edits a build leaves that build's refusal out of the cart it draws, so the Mini-Cart keeps none past Save changes (#362) · 2026-12-16](#d-3701--the-page-that-edits-a-build-leaves-that-builds-refusal-out-of-the-cart-it-draws-so-the-mini-cart-keeps-none-past-save-changes-362--2026-12-16)
 
 ### Saved builds and privacy
@@ -30340,6 +30341,23 @@ A change that stops an interface's own file from reaching its implementers is ac
 **Decision.** A table row of docs/HOOKS.md keeps its name, its version and a short summary, and ends in a link to `#### Detail of <name>` under the table; the detail holds the cell's whole text, one sentence to a bullet. A paragraph or list item over 400 characters is wrapped at sentence ends. Nothing was dropped: the long cell is the detail, word for word. `composer api:check` finds an item by the first line that names it, so where a moved text names an item the row's version dated, the detail starts with a line "Since X: `item`" giving the version the row gave (22 items). No sentence test is added: D-3622's covers the rule and a third copy would be the duplication this item removes.
 
 **Tests.** `HooksLineLengthTest::test_no_line_of_hooks_md_is_past_the_limit` (the docs' habit, as `ReadmeChangelogLengthTest`) red on the file before, 154 lines listed, the longest 5,839 characters (line 542), green after with none over 400; `composer api:check` (492 items match), gate 31, markdownlint-cli2 on the file. Four tests that read a row for what it names (`KitSettingsDocsTest`, `OptionsTest`'s `view.three` key test, `PlacementAnswerDocTest`) failed on the shortened rows, and now read the row and its detail through `tests/Support/HooksRow.php`.
+
+**Status:** Accepted.
+
+### D-3697 · The cart is kept before a build's add answers, so a cart page opened at once holds the change, and a test waits for what the shopper sees, not for hidden text (#368) · 2026-12-16
+
+**Context.** #368, found while fixing #362: after Edit build's Save changes, a /cart/ page opened at once could show the cart from before the build was replaced. The suspected cause was WooCommerce saving the session only after the Store API's answer is sent. That is how WooCommerce works: the session handler saves at `shutdown`, priority 20 (`includes/class-wc-session-handler.php:106`, 11.4.0), and the Store API's own handler, for a request with a cart token, at `src/StoreApi/SessionHandler.php:59`, both after a route's answer is written. The plugin has answered this since 1.2.0 (#51, #108): `CartHooks::answering()` (on `rest_request_after_callbacks`, `wp-includes/rest-api/class-wp-rest-server.php:1318`, before the answer is sent) calls `WooCart::keep()`, which writes the session through `save_data()` for any add-item request that carries a build, Edit build's replace included. The builder navigates nowhere after Save changes: it awaits the add-item answer (`assets/src/builder/cart.ts`, `add()`) and the shopper opens the next page.
+
+**Finding.** The race was in the #362 test. `.cbuild-review__added` is on the page, hidden, before the click (`templates/builder/review.php:109`), and `toContainText()` matches hidden text, so the test passed that assertion and went on to open /cart/ before the add-item request had answered. A probe of the Store API and the server's log showed the first read arriving before the add's `keep()`. Without the wait #362 added (a poll of the Store API), the test failed 10 times in 10. The plugin needed no change: the session is kept before the answer, and a /cart/ opened the moment the answer arrives held the changed build 10 times in 10. Taking `keep()` out of `answering()` did not fail either test on wp-env, where Apache sends the answer as the request ends and the shutdown save follows within milliseconds; the guard matters on a host that sends the answer as it is written, which wp-env does not, and #51 and #108 are its record.
+
+**Decision.** No change to the plugin, and nothing for WooCommerce to fix: the late save is WooCommerce's design, and the plugin's own replace request already saves ahead of its answer. The #362 test waits for the note to be visible (`toBeVisible()`) before it reads it or opens the next page, and its poll of the Store API is removed. A second test, run in the same describe, saves a changed build, waits for the add-item answer alone and opens /cart/ at once.
+
+**Tests.**
+
+- Playwright, `cart.spec.ts`, "a cart page opened the moment Save changes answers shows the changed build (#368)": green 10 times in 10. It does not fail with `answering()` emptied on wp-env, as above, so it guards the order of the two requests, not the host's timing.
+- "Save changes of a build the cart refused says the changed build is in, and no refusal of the old (#362)": red with its poll removed and its assertion on the hidden text, "the old build's refusal, on the next page", `cart.spec.ts:332`, 10 times in 10; green 10 times in 10 with `toBeVisible()`. Break: the `toBeVisible()` line removed, red 5 times in 5 at `cart.spec.ts:335`.
+
+What the tests do not cover: a host that sends the answer before the request ends.
 
 **Status:** Accepted.
 

@@ -311,9 +311,12 @@ test.describe( 'A build in the Cart block', () => {
 				.locator( '.cbuild' )
 				.getByRole( 'button', { name: 'Save changes' } )
 				.click();
-			await expect(
-				page.locator( '.cbuild-review__added' )
-			).toContainText( 'Your cart has the changed build.' );
+			// The note is on the page, hidden, before the click: text alone matches it before the add has answered.
+			const added = page.locator( '.cbuild-review__added' );
+			await expect( added ).toBeVisible();
+			await expect( added ).toContainText(
+				'Your cart has the changed build.'
+			);
 			await expect(
 				page.getByText( `Wheels: ${ name } is sold out.` ),
 				"the old build's refusal"
@@ -322,19 +325,7 @@ test.describe( 'A build in the Cart block', () => {
 				page.getByText( `Wheels: ${ otherName } is sold out.` ),
 				"the other build's refusal, still said"
 			).not.toHaveCount( 0 );
-			// Nor on the next page the shopper opens: no refusal of it waits in the session. The Store API saves the
-			// session once its answer is sent, so the cart is read until it holds the change before that page opens.
-			await expect
-				.poll( async () =>
-					(
-						( await (
-							await page.request.get(
-								'/wp-json/wc/store/v1/cart'
-							)
-						).json() ) as { items: { id: number }[] }
-					 ).items.map( ( item ) => item.id )
-				)
-				.not.toContain( part );
+			// Nor on the next page, opened at once: no refusal of the old build waits in the session (#368).
 			await page.goto( '/cart/' );
 			await expect(
 				page.locator( '.wc-block-components-notice-banner.is-error' )
@@ -346,6 +337,52 @@ test.describe( 'A build in the Cart block', () => {
 		} finally {
 			php( `wc_get_product( ${ part } )->delete( true );` );
 			php( `wc_get_product( ${ other } )->delete( true );` );
+		}
+	} );
+
+	// #368: a cart page opened the moment Save changes' request answers holds the changed build. WooCommerce saves
+	// the session as the request shuts down, after a route's answer is written; the plugin keeps the cart before the
+	// answer (D-3697), so nothing is waited for.
+	test( 'a cart page opened the moment Save changes answers shows the changed build (#368)', async ( {
+		page,
+	} ) => {
+		const name = `Race test wheels ${ process.pid } ${ Date.now() }`;
+		const part = ownPart( 'wheels', name );
+		try {
+			await page.goto( '/cart/' );
+			await addWith( page, { wheels: part } );
+			await page.goto( '/cart/' );
+			const edit = new URL(
+				( await page
+					.locator( '.wc-block-cart-items__row.cbuild-kit' )
+					.getByRole( 'link', { name: 'Edit build' } )
+					.getAttribute( 'href' ) ) ?? ''
+			);
+			edit.searchParams.set(
+				'cbuild[wheels]',
+				String( fixture().picks.wheels )
+			);
+			await page.goto( edit.toString() );
+			await builderReady( page );
+			const saved = page.waitForResponse(
+				( response ) =>
+					response.url().includes( '/cart/add-item' ) &&
+					response.request().method() === 'POST'
+			);
+			await page
+				.locator( '.cbuild' )
+				.getByRole( 'button', { name: 'Save changes' } )
+				.click();
+			await saved;
+			await page.goto( '/cart/' );
+			await expect(
+				page.locator( '.wc-block-cart-items__row.cbuild-kit' )
+			).toHaveCount( 1 );
+			await expect( page.locator( '.wc-block-cart' ) ).not.toContainText(
+				name
+			);
+		} finally {
+			php( `wc_get_product( ${ part } )->delete( true );` );
 		}
 	} );
 
