@@ -144,7 +144,7 @@ final class CountsInWordsTest extends TestCase {
 			yield $name . ', a line\'s length' => array( $in, $words, 200, PrintSettings::REASON_LONGEST );
 		}
 		// The bleed's words write its most through the language's number format; half an inch is 500 thousandths.
-		yield 'the bleed\'s most, in its words' => array( $file, 'number_format_i18n( 0.5, 1 )', 500, PrintSettings::BLEED_MOST );
+		yield 'the bleed\'s most, in its words' => array( $file, 'PlainNumber::of( 0.5, 1 )', 500, PrintSettings::BLEED_MOST );
 	}
 
 	/**

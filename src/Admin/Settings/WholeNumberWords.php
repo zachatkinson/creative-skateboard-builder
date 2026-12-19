@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -32,6 +34,6 @@ final class WholeNumberWords {
 	 */
 	public static function problem( int $least, int $most ): string {
 		/* translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000. */
-		return sprintf( __( 'Type a whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( $least ), number_format_i18n( $most ) );
+		return sprintf( __( 'Type a whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), PlainNumber::of( $least ), PlainNumber::of( $most ) );
 	}
 }
