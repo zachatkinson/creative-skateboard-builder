@@ -12,7 +12,7 @@ check "every project's plan holds each of its files once" "node tools/e2e-shards
 # over 20 minutes of spec time, setup (about 2.5 minutes) and the runner's load coming on top (D-3734).
 check "no project's longest planned shard is over 20 minutes of spec time (D-3734)" \
 	"node tools/e2e-shards.mjs plan | grep -oE 'about [0-9.]+ min' | awk '\$2 > 20 { bad = 1 } END { exit bad }'"
-check "a shard's filters are anchored file paths" "node tools/e2e-shards.mjs filters webkit-tablet 2 | grep -xF '/tests/e2e/builder\\.spec\\.ts\$' > /dev/null"
+check "a shard's filters are anchored file paths" "node tools/e2e-shards.mjs filters webkit-tablet 2 | grep -xF '/tests/e2e/builder-without-script\\.spec\\.ts\$' > /dev/null"
 check "a shard past the count fails" "! node tools/e2e-shards.mjs filters no-js 2 2> /dev/null"
 
 # report <status> <last> <title>...: a JSON report of no-js, one spec per title in tests/e2e/a.spec.ts.

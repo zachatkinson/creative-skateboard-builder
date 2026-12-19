@@ -19,7 +19,7 @@ export interface BuilderFixture extends KitPage {
 	drawer: string;
 	/** Each part's ID by its SKU. */
 	parts: Record< string, number >;
-	/** The shelf kit (shelf.spec.ts): 46 decks at 8.25″ in stock over four brands. */
+	/** The shelf kit (shelf-*.spec.ts): 46 decks at 8.25″ in stock over four brands. */
 	shelf: KitPage & { decks: number[] };
 	/** The kit of many widths. */
 	widths: KitPage & { decks: number[] };
@@ -30,7 +30,7 @@ export interface BuilderFixture extends KitPage {
 		first: string;
 		solid: number;
 	};
-	/** The kit that offers the shopper's own graphic (graphic-editor.spec.ts): its 8.0 in deck takes one. */
+	/** The kit that offers the shopper's own graphic (graphic-editor-*.spec.ts): its 8.0 in deck takes one. */
 	graphic: KitPage;
 }
 

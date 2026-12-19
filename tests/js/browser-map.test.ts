@@ -261,7 +261,7 @@ describe( 'a stale map', () => {
 					modules: {
 						[ `${ B }/nav.ts` ]: {
 							'tests/e2e/smoke.spec.ts': 'whole',
-							'tests/e2e/builder.spec.ts': [ 'a test' ],
+							'tests/e2e/builder-entry.spec.ts': [ 'a test' ],
 						},
 					},
 				},

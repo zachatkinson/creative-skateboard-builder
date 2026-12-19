@@ -242,7 +242,7 @@ function square( drawn: Thumb[], where: string ) {
 }
 
 // The hour's upload counts start empty in each project's run of the file, and no graphic an earlier run left counts
-// against the site's limit (ALL-M-6, D-3005), as graphic-editor.spec.ts starts.
+// against the site's limit (ALL-M-6, D-3005), as graphic-editor-upload.spec.ts starts.
 test.beforeAll( () => uploadsCleared() );
 
 test.describe( 'the proof at the review', () => {
