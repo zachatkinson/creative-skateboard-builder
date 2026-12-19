@@ -5,6 +5,10 @@ name: Canary
 # A red run comments on the canary's issue, #95, which stays open as the canary's home (D-2881), and opens one where
 # none is open. The comment says whether the run reached its tests: one that stopped before them, at the override, the
 # start or the trunk check, tested nothing of WordPress trunk that week.
+# The Chromium projects' browser tests are shards, as ci.yml's are (D-3744): the one step that held them outran the
+# job's hour and was cancelled every night, with the issue's comment skipped behind it. A plan job reads the shards
+# from tools/e2e-shards.json, a job each starts its own trunk site, and the report job checks they all finished and
+# comments once.
 on:
   schedule:
     - cron: '17 6 * * 1'
@@ -26,13 +30,41 @@ defaults:
     shell: bash
 
 jobs:
+  # The Chromium projects' shards, from tools/e2e-shards.json: the same plan ci.yml runs, so a spec added there lands
+  # in a shard here too.
+  plan:
+    name: The browser shards
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - id: plan
+        run: |
+          shards="$(node tools/e2e-shards.mjs matrix chromium-desktop chromium-phone)"
+          echo "shards=${shards}" >> "$GITHUB_OUTPUT"
+          jq -r '.[] | "\(.name): about \(.minutes) min"' <<< "$shards"
+
   canary:
     name: WordPress trunk and WooCommerce's pre-release
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
       contents: read
-      issues: write # a red run comments on the canary's issue, or opens one where none is open
+    # What the report job tells the issue's comment: the pins, and how far the three steps before the tests got.
+    outputs:
+      pins: ${{ steps.pins.outputs.pins }}
+      pins_step: ${{ steps.pins.outcome }}
+      start_step: ${{ steps.start.outcome }}
+      trunk_step: ${{ steps.trunk.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -70,11 +102,6 @@ jobs:
           esac
       - run: composer test:integration
       - run: npm run plugin-check
-      # As CI installs them, in three tries (.github/actions/playwright).
-      - uses: ./.github/actions/playwright
-        with:
-          engines: chromium
-      - run: npm run test:e2e -- --project=chromium-desktop --project=chromium-phone
       # The whole npm tree, dev tools included: none of it reaches the zip, so a pull request is not held up by it
       # (D-044), and a high or critical advisory in the toolchain still reaches the issue within a week (D-051).
       - name: The dev toolchain has no high or critical advisory
@@ -86,16 +113,142 @@ jobs:
       - name: readme.txt is tested up to WordPress's newest release
         if: ${{ !cancelled() }}
         run: bash tools/tested-up-to.sh
-      # tools/canary-issue.sh, with gh: the three steps before the tests by their outcomes, so the comment names the
-      # one a run stopped at. The token is on this step alone.
-      - name: Comment on the canary's issue when red
+
+  # A shard of a Chromium project, a job each on its own trunk site, with one Playwright worker as ci.yml's: the tests
+  # share the site's state. The set-up is the canary job's, and a shard that cannot start its site fails and is named
+  # by the report job.
+  shards:
+    name: ${{ matrix.name }}
+    needs: plan
+    runs-on: ubuntu-26.04
+    # Planned at 16 to 18 minutes of tests and four of set-up; 45 fits a runner twice as slow (ci.yml's shards).
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      # A runner several times slower than its peers fails here, in minutes, not at the job's timeout (D-3741).
+      - name: Check the runner's speed
+        run: php -d xdebug.mode=off tools/runner-check.php
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: The override files for WordPress trunk
+        run: |
+          # The workflow's pipefail matters here: without it a failed script hides behind tee and the shard tests
+          # the usual pins.
+          bash tools/wp-env-canary.sh | tee tmp-canary.txt
+          test -f .wp-env.override.json && test -f .wp-env.tests.override.json
+      - run: npm run env:start
+      - name: The site is running WordPress trunk
+        run: |
+          version="$({ npx wp-env run cli --config=.wp-env.tests.json wp core version 2>/dev/null || true; } | tr -d '\r' | tail -n 1)"
+          echo "WordPress ${version}"
+          case "$version" in
+            *-alpha*|*-beta*|*-RC*) ;;
+            *) echo "::error::The canary is not on WordPress trunk (${version})."; exit 1 ;;
+          esac
+      # As CI installs them, in three tries (.github/actions/playwright).
+      - uses: ./.github/actions/playwright
+        with:
+          engines: chromium
+      - name: The shard's spec files
+        env:
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}
+          CBUILD_BENCHMARK_SHARED: '1'
+        run: |
+          mkdir -p tmp/e2e-unit
+          mapfile -t filters < <(node tools/e2e-shards.mjs filters "$PROJECT" "$SHARD")
+          [ "${#filters[@]}" -gt 0 ]
+          PLAYWRIGHT_JSON_OUTPUT_FILE=tmp/e2e-unit/report.json npm run test:e2e -- "--project=${PROJECT}" --reporter=list,json "${filters[@]}"
+      # The project's whole list, as ci.yml's shards make it, after a failed run as well, so the report job names what
+      # failed and counts the rest.
+      - name: The project's list of tests
+        if: ${{ !cancelled() && hashFiles('tmp/e2e-unit/report.json') != '' }}
+        env:
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          PLAYWRIGHT_JSON_OUTPUT_FILE=tmp/e2e-unit/list.json npx playwright test --list "--project=${PROJECT}" --reporter=json > /dev/null
+          jq -nc --arg project "$PROJECT" --argjson shard "$SHARD" --argjson motion 0 '$ARGS.named' > tmp/e2e-unit/meta.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() && hashFiles('tmp/e2e-unit/meta.json') != '' }}
+        with:
+          # Read by the report job only, which fails a shard whose report holds a failure as one that never uploaded.
+          retention-days: 3
+          name: unit-canary--${{ matrix.project }}-${{ matrix.shard }}
+          # A rerun's result replaces the failed attempt's.
+          overwrite: true
+          path: tmp/e2e-unit
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure() || cancelled()
+        with:
+          retention-days: 14
+          name: browser-canary-${{ matrix.project }}-${{ matrix.shard }}
+          path: test-results
+      - name: WordPress's debug log
         if: failure()
+        run: npx wp-env run cli -- bash -c 'cat wp-content/debug.log 2>/dev/null || true'
+
+  # The canary's one result: it checks that every shard of both projects finished and passed, and the shards ran each
+  # project's whole list once (tools/e2e-shards.mjs verify), and comments on the canary's issue, #95, once for the run
+  # with tools/canary-issue.sh: the three steps before the tests by the canary job's outcomes, so the comment names the
+  # one a run stopped at. A shard or a job that timed out comments too, where a cancelled step used to skip it. The
+  # token is on that step alone.
+  report:
+    name: The canary's result
+    needs: [canary, shards]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write # a red run comments on the canary's issue, or opens one where none is open
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: needs.shards.result != 'skipped'
+        with:
+          pattern: unit-canary--*
+          path: tmp/units
+      - name: Every shard passed, and the shards ran each project's whole list once
+        id: verify
+        if: needs.shards.result == 'success'
+        run: node tools/e2e-shards.mjs verify tmp/units chromium-desktop chromium-phone | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Comment on the canary's issue when red
+        if: ${{ !cancelled() && (needs.canary.result != 'success' || needs.shards.result != 'success' || steps.verify.outcome == 'failure') }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          CANARY_PINS: ${{ steps.pins.outputs.pins }}
-          CANARY_PINS_STEP: ${{ steps.pins.outcome }}
-          CANARY_START_STEP: ${{ steps.start.outcome }}
-          CANARY_TRUNK_STEP: ${{ steps.trunk.outcome }}
+          CANARY_PINS: ${{ needs.canary.outputs.pins }}
+          CANARY_PINS_STEP: ${{ needs.canary.outputs.pins_step }}
+          CANARY_START_STEP: ${{ needs.canary.outputs.start_step }}
+          CANARY_TRUNK_STEP: ${{ needs.canary.outputs.trunk_step }}
           CANARY_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: bash tools/canary-issue.sh
+      # Red whatever the comment did, so the run is red where a job was.
+      - name: The canary is green
+        if: ${{ !cancelled() && (needs.canary.result != 'success' || needs.shards.result != 'success' || steps.verify.outcome == 'failure') }}
+        run: exit 1

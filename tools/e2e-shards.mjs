@@ -11,6 +11,8 @@
 //
 //   node tools/e2e-shards.mjs count <project>       the project's number of shards
 //   node tools/e2e-shards.mjs filters <project> <k>  shard k's files, as Playwright's anchored file filters
+//   node tools/e2e-shards.mjs matrix <project>...    the projects' shards as a JSON list a workflow's matrix reads, each
+//                                                    with its estimated minutes (the canary's, D-3744)
 //   node tools/e2e-shards.mjs plan                   every project's shards and estimated minutes; fails unless each
 //                                                    file of a project is in exactly one of its shards, none empty
 //   node tools/e2e-shards.mjs verify <dir> [--motion=<project>]... <project>...
@@ -355,6 +357,17 @@ if ( command === 'count' && args.length === 1 ) {
 	for ( const file of shard.files ) {
 		console.log( `/${ file.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }$` );
 	}
+} else if ( command === 'matrix' && args.length >= 1 ) {
+	const list = args.flatMap( ( project ) =>
+		split( project ).map( ( shard, k, all ) => ( {
+			name: `Browser shard (${ project }, ${ k + 1 } of ${ all.length })`,
+			project,
+			shard: k + 1,
+			of: all.length,
+			minutes: Math.round( ( shard.seconds / 60 ) * 10 ) / 10,
+		} ) )
+	);
+	console.log( JSON.stringify( list ) );
 } else if ( command === 'weigh' && args.length === 1 ) {
 	weigh( args[ 0 ] );
 } else if ( command === 'plan' && args.length === 0 ) {
@@ -404,6 +417,6 @@ if ( command === 'count' && args.length === 1 ) {
 	verify( dir, projects, traced );
 } else {
 	fail(
-		'Usage: node tools/e2e-shards.mjs count <project> | filters <project> <k> | plan | verify <dir> [--motion=<project>]... <project>... | weigh <dir>'
+		'Usage: node tools/e2e-shards.mjs count <project> | filters <project> <k> | matrix <project>... | plan | verify <dir> [--motion=<project>]... <project>... | weigh <dir>'
 	);
 }
