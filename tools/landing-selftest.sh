@@ -290,21 +290,33 @@ if [ "$1" = i18n:compile ]; then echo made > languages/plugin.l10n.php; fi
 hb_stub npm 'echo "npm $*" >> "$CBUILD_STUB_LOG"
 s="$(perl -MTime::HiRes=time -e '"'"'printf "%.3f", time'"'"')"; sleep "${CBUILD_STUB_SLEEP:-0}"; [ "${CBUILD_STUB_SLEEP:-0}" = 0 ] || echo "$s $(perl -MTime::HiRes=time -e '"'"'printf "%.3f", time'"'"')" >> "$CBUILD_STUB_LOG.spans"
 [ "npm $1 ${2:-}" != "${CBUILD_STUB_FAIL:-}" ] || { echo "the stand-in fails npm $1 ${2:-}"; exit 1; }'
+# Its dry run, the handback's look at the browser plan (D-3777), exits 3 for a change it can't map, as --browser-only
+# does, and prints the whole Chromium step's command under CBUILD_STUB_WHOLE.
 hb_stub focused 'echo "focused $*" >> "$CBUILD_STUB_LOG"
+case " $* " in
+	*" --dry-run "*)
+		[ -z "${CBUILD_STUB_UNMAPPED:-}" ] || { echo "Not run: a change above can'"'"'t be mapped to some of the tests. Run the full /verify."; exit 3; }
+		[ -z "${CBUILD_STUB_WHOLE:-}" ] || echo "+ npx playwright test --project=chromium-desktop --project=chromium-phone"
+		exit 0 ;;
+esac
 [ -z "${CBUILD_STUB_UNMAPPED:-}" ] || echo "Not run: a change above can'"'"'t be mapped to some of the tests. Run the full /verify."
 [ focused != "${CBUILD_STUB_FAIL:-}" ]'
-hb_stub verify 'echo "verify $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE}" | sed "s/  */ /g; s/ *$//" >> "$CBUILD_STUB_LOG"
+hb_stub verify 'echo "verify $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE} ${CBUILD_VERIFY_BROWSER:+browser=$CBUILD_VERIFY_BROWSER}" | sed "s/  */ /g; s/ *$//" >> "$CBUILD_STUB_LOG"
 [ verify != "${CBUILD_STUB_FAIL:-}" ]'
 hb_stub workflow-lint 'echo "workflow-lint" >> "$CBUILD_STUB_LOG"'
 # The lane's sites, as curl finds them: up, unless CBUILD_STUB_SITES_DOWN is set (D-3776).
 mkdir -p "$work/hb-bin"
 printf '#!/usr/bin/env bash\n[ -z "${CBUILD_STUB_SITES_DOWN:-}" ]\n' > "$work/hb-bin/curl"
 chmod +x "$work/hb-bin/curl"
+# gh, for the CI run a handback is given (D-3777): the run's JSON from CBUILD_STUB_RUN, its artifacts' names from
+# CBUILD_STUB_ARTIFACTS.
+hb_stub gh 'case "$1" in run) cat "$CBUILD_STUB_RUN" ;; api) printf "%s\n" "${CBUILD_STUB_ARTIFACTS:-}" ;; esac'
 export CBUILD_STUB_LOG="$hb_log"
 handback() {
 	( cd "$hb" && PATH="$work/hb-bin:$PATH" CBUILD_PORT=9990 CBUILD_TESTS_PORT=9991 CBUILD_COMPOSER="bash $work/composer-stub.sh" \
 		CBUILD_NPM="bash $work/npm-stub.sh" CBUILD_FOCUSED="bash $work/focused-stub.sh" \
-		CBUILD_VERIFY="${hb_verify:-bash $work/verify-stub.sh}" CBUILD_WORKFLOW_LINT="bash $work/workflow-lint-stub.sh" bash tools/handback.sh "$@" )
+		CBUILD_VERIFY="${hb_verify:-bash $work/verify-stub.sh}" CBUILD_WORKFLOW_LINT="bash $work/workflow-lint-stub.sh" \
+		CBUILD_GH="bash $work/gh-stub.sh" bash tools/handback.sh "$@" )
 }
 git init -q -b main "$hb"
 (
@@ -314,7 +326,7 @@ git init -q -b main "$hb"
 	git config commit.gpgsign false
 	mkdir -p tools src/Domain assets/src docs tests/Unit languages
 	printf 'msgid ""\n' > languages/plugin.pot
-	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" tools/
+	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" "$root/tools/ci-code-hash.sh" tools/
 	printf '/tmp/\n' > .gitignore
 	printf '<?php\n' > src/Domain/Fit.php
 	printf '<?php\n' > src/Cart.php
@@ -334,7 +346,7 @@ check "it runs composer check, npm run check, the types, the build, the i18n che
 # made in the tree, as tools/land-i18n.sh makes them, and the tree is put back after (D-1837).
 check "the i18n check runs on the POT and compiled files made as the landing makes them, after i18n:pot, i18n:po and i18n:compile" "[ \"\$(grep -E '^composer i18n:' '$hb_log' | tr '\n' ' ')\" = 'composer i18n:pot composer i18n:po composer i18n:compile composer i18n:check ' ]"
 check "and leaves languages/ as the commit holds it" "[ -z \"\$(git -C '$hb' status --porcelain)\" ]"
-check "a docs change skips the domain's coverage, Infection, StrykerJS, the budget, the benchmarks, the audits and the workflows' lint, each with its reason" "! grep -qE 'test:coverage|infection|mutate:js|budget|test:benchmark|audit:deps|workflow-lint' '$hb_log' && [ \"\$(grep -c '^  skipped ' '$work/hb-docs.out')\" = 7 ]"
+check "a docs change skips the domain's coverage, Infection, StrykerJS, the budget, the benchmarks, the audits, the workflows' lint and CI's full set, each with its reason" "! grep -qE 'test:coverage|infection|mutate:js|budget|test:benchmark|audit:deps|workflow-lint' '$hb_log' && [ \"\$(grep -c '^  skipped ' '$work/hb-docs.out')\" = 8 ] && grep -qE \"^  skipped +CI's full set +the browser step runs on the lane's sites\" '$work/hb-docs.out'"
 (
 	cd "$hb"
 	printf '<?php // changed\n' > src/Domain/Fit.php
@@ -381,10 +393,78 @@ hb_at_once="$(hb_most_at_once "$hb_log.spans")"
 check "a failing step beside the others is named, its tail shown, the others still run, and the handback is red (D-3734)" "[ '$hb_code' = 1 ] && [ '$hb_at_once' -ge 4 ] && grep -qE '^  FAILED +composer test:coverage ' '$work/hb-fast-red.out' && grep -q 'the stand-in fails composer test:coverage' '$work/hb-fast-red.out' && grep -qx 'npm run budget' '$hb_log' && grep -q '^focused ' '$hb_log' && grep -q '^Handback: red, 1 step failed' '$work/hb-fast-red.out'"
 : > "$hb_log"
 CBUILD_STUB_UNMAPPED=1 handback main > "$work/hb-unmapped.out" 2>&1 && hb_code=0 || hb_code=$?
-check "a change focused.sh can't map runs the full /verify, as focused.sh asks, its browser step against the base (D-3753)" "[ '$hb_code' = 0 ] && grep -qx 'verify base=$hb_base' '$hb_log'"
+check "a change focused.sh can't map runs the full /verify, as focused.sh asks, against the base, its browser step left to CI's full set (D-3753, D-3777)" "grep -qx 'verify base=$hb_base browser=ci' '$hb_log' && grep -qE \"^  FAILED +CI's full set \" '$work/hb-unmapped.out' && [ '$hb_code' = 1 ]"
+
+# D-3777: where the browser step is longer than a lane can run, the handback hands it to CI's full set on the lane's
+# branch by design, never silently: a change to the browser tests' shared support (every spec reads it, some 10 hours
+# on one lane), and a plan focused.sh would run whole (its dry run, --browser-only, exits 3 or names no spec). It prints
+# the run's command, and passes once given a green full run (its passed-code marker) at the lane's HEAD.
+hb_run() { # <head sha> <status> <conclusion> [<failed job>:<failed step>]: CBUILD_STUB_RUN's JSON
+	jq -n --arg sha "$1" --arg status "$2" --arg conclusion "$3" --arg failed "${4:-}" '
+		def job($name; $step): {name: $name, conclusion: (if $failed == "\($name):\($step)" then "failure" else "success" end),
+			steps: [{name: $step, conclusion: (if $failed == "\($name):\($step)" then "failure" else "success" end)}]};
+		{workflowName: "CI", headSha: $sha, status: $status, conclusion: $conclusion,
+		 jobs: [job("Browser shard (newest, chromium-desktop, 1 of 3)"; "The shard'"'"'s spec files"),
+		        job("Plugin Check, the zip and the update (newest)"; "The i18n check (the POT current, the translations complete)")]}' > "$work/run.json"
+}
+(
+	cd "$hb"
+	mkdir -p tests/e2e/support
+	printf 'export const x = 1;\n' > tests/e2e/support/state.ts
+	git add -A
+	git commit -qm "The tests' support"
+)
+hb_head="$(git -C "$hb" rev-parse HEAD)"
+hb_branch="$(git -C "$hb" rev-parse --abbrev-ref HEAD)"
+# shellcheck disable=SC2034 # read by check's eval.
+hb_marker="passed-code-$(cd "$hb" && bash tools/ci-code-hash.sh)"
 : > "$hb_log"
-CBUILD_STUB_UNMAPPED=1 CBUILD_STUB_FAIL=verify handback main > /dev/null 2>&1 && hb_code=0 || hb_code=$?
-check "and a red /verify fails the handback" "[ '$hb_code' = 1 ]"
+handback main > "$work/hb-support.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a change to the browser tests' support hands the browser step to CI's full set: red until its run is read (D-3777)" "[ '$hb_code' = 1 ] && grep -qE \"^  FAILED +CI's full set \" '$work/hb-support.out' && grep -q 'tests/e2e/support/state.ts' '$work/hb-support.out'"
+check "printing the run's exact command and how to hand back with it" "grep -qxF 'Push the branch, then run: gh workflow run ci.yml --ref $hb_branch -f job=all' '$work/hb-support.out' && grep -qF 'bash tools/handback.sh main --ci-run <id>' '$work/hb-support.out'"
+check "and focused.sh runs the integration tests alone on the lane's sites" "grep -qx 'focused --integration-only $hb_base' '$hb_log' && ! grep -qx 'focused $hb_base' '$hb_log'"
+hb_run "$hb_head" completed success
+: > "$hb_log"
+CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-green.out" 2>&1 && hb_code=0 || hb_code=$?
+check "given a green full run at HEAD, the handback is green, its CI step naming the run" "[ '$hb_code' = 0 ] && grep -qE \"^  ok +CI's full set \" '$work/hb-ci-green.out' && grep -q 'CI run 7 passed' '$work/hb-ci-green.out' && [ \"\$(tail -n 1 '$work/hb-ci-green.out')\" = 'Handback: green.' ]"
+hb_run 0123456789abcdef0123456789abcdef01234567 completed success
+CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-sha.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a run on another commit than HEAD fails it, saying so" "[ '$hb_code' = 1 ] && grep -q 'run 7 ran on 012345678, not HEAD' '$work/hb-ci-sha.out'"
+hb_run "$hb_head" in_progress ''
+CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-running.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a run still going fails it, saying how to wait" "[ '$hb_code' = 1 ] && grep -qF 'run 7 is still in_progress: wait for it (gh run watch 7)' '$work/hb-ci-running.out'"
+hb_run "$hb_head" completed success
+CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS='passed-code-0000' handback main --ci-run 7 > "$work/hb-ci-part.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a green run that is not the full set (no marker of HEAD's code) fails it" "[ '$hb_code' = 1 ] && grep -q 'run 7 is not CI.s full set' '$work/hb-ci-part.out'"
+hb_run "$hb_head" completed failure 'Browser shard (newest, chromium-desktop, 1 of 3):The shard'"'"'s spec files'
+CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-red.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a red run fails it, naming the failed job" "[ '$hb_code' = 1 ] && grep -qF 'run 7 ended failure: Browser shard (newest, chromium-desktop, 1 of 3)' '$work/hb-ci-red.out'"
+# A lane commits its .po alone (D-922), so CI's strict i18n check is red on a lane's branch that changed a string, and
+# the steps after it in its job do not run. The browser shards are the step handed over: green, they pass it, and the
+# handback's own i18n check, on the POT made as the landing makes it, still runs.
+hb_run "$hb_head" completed failure 'Plugin Check, the zip and the update (newest):The i18n check (the POT current, the translations complete)'
+: > "$hb_log"
+CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-i18n.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a run red only at CI's strict i18n check passes the browser step, and the handback's own i18n check still runs (D-922)" "[ '$hb_code' = 0 ] && grep -qE \"^  ok +CI's full set \" '$work/hb-ci-i18n.out' && grep -qx 'composer i18n:check' '$hb_log'"
+# D-3777: a green full run at HEAD has run every test focused.sh would pick, and the i18n check: with it, the site
+# steps take CI as their site, so a lane whose sites are down, or busy elsewhere, can hand back.
+hb_run "$hb_head" completed success
+: > "$hb_log"
+CBUILD_STUB_SITES_DOWN=1 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-site.out" 2>&1 && hb_code=0 || hb_code=$?
+check "with the sites down and a green full run at HEAD, the site steps read CI's run, and run nothing here (D-3777)" "[ '$hb_code' = 0 ] && grep -qE '^  ok +composer i18n:check +CI run 7 ran it at HEAD' '$work/hb-ci-site.out' && grep -qE '^  ok +bash tools/focused.sh +CI run 7 ran it at HEAD' '$work/hb-ci-site.out' && ! grep -qE '^composer i18n:|^focused --integration' '$hb_log'"
+hb_run "$hb_head" completed failure 'Plugin Check, the zip and the update (newest):The i18n check (the POT current, the translations complete)'
+CBUILD_STUB_SITES_DOWN=1 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-site-i18n.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a run red at its i18n check leaves the site steps owed: down, they fail (D-3777)" "[ '$hb_code' = 1 ] && grep -qE \"^  FAILED +composer i18n:check +the lane's sites are down\" '$work/hb-ci-site-i18n.out'"
+check "with --ci-run and no ID, it stops with its usage" "! handback main --ci-run > /dev/null 2>&1"
+git -C "$hb" reset -q --hard HEAD~1
+: > "$hb_log"
+CBUILD_STUB_WHOLE=1 handback main > "$work/hb-whole.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a plan focused.sh would run whole hands the browser step to CI's full set too (D-3777)" "[ '$hb_code' = 1 ] && grep -qE \"^  FAILED +CI's full set \" '$work/hb-whole.out' && grep -q 'the whole browser step' '$work/hb-whole.out' && grep -qx 'focused --integration-only $hb_base' '$hb_log'"
+# A run red only at its i18n check covers no site step, so the fallback /verify runs here, and its failure counts.
+hb_run "$(git -C "$hb" rev-parse HEAD)" completed failure 'Plugin Check, the zip and the update (newest):The i18n check (the POT current, the translations complete)'
+: > "$hb_log"
+CBUILD_STUB_UNMAPPED=1 CBUILD_STUB_FAIL=verify CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="passed-code-$(cd "$hb" && bash tools/ci-code-hash.sh)" CBUILD_STUB_SITES_DOWN='' handback main --ci-run 7 > "$work/hb-verify-red.out" 2>&1 && hb_code=0 || hb_code=$?
+check "and a red /verify fails the handback" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +bash tools/focused.sh ' '$work/hb-verify-red.out'"
 printf 'x\n' >> "$hb/docs/x.md"
 : > "$hb_log"
 handback main > /dev/null 2>&1 && hb_code=0 || hb_code=$?

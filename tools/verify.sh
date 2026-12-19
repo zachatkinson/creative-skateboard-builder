@@ -15,6 +15,9 @@
 # can't map, or a plan that would cost more than the whole step (D-1530). CI runs every project on every push, and a
 # merge waits for it green, so nothing reaches main unchecked by the whole browser suite (D-1660).
 #
+# CBUILD_VERIFY_BROWSER=ci, which the handback sets where it hands the browser step to CI's full set on the lane's
+# branch (D-3777), ends the run before its browser step, saying so; --full ignores it.
+#
 # --full ends with the update from the previous release (`npm run upgrade`) on this lane's browser site, after the
 # browser step (D-880): a class that release's container builds from these files is checked by the unit suite with no
 # site (tests/Unit/PreviousContainerTest.php), and the update itself by CI's newest leg on every push (D-1660).
@@ -321,6 +324,11 @@ shown env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
 # (tools/land-i18n.sh) and CI's strict composer i18n:check: a lane commits only its .po (D-922), so they lag here.
 step composer i18n:check-sources
 shown npm run plugin-check
+# The handback that hands its browser step to CI's full set on the lane's branch (D-3777) runs every step but this one.
+if [ "${CBUILD_VERIFY_BROWSER:-}" = ci ] && [ "$full" -eq 0 ]; then
+	echo "VERIFIED, the browser step left to CI's full set on the branch, which the handback reads (CBUILD_VERIFY_BROWSER=ci)"
+	exit 0
+fi
 if [ "$full" -eq 1 ]; then
 	browser bash tools/fresh-lane.sh
 fi

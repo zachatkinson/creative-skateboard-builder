@@ -279,8 +279,14 @@ printf '%s\n' '#!/usr/bin/env bash' 'echo "Nothing changed since ${2:-HEAD}."' >
 : > "$CBUILD_NPX_LOG"
 # shellcheck disable=SC2034 # read by check's eval.
 blind_code="$(CBUILD_DIFF_BASE="$landing_base" PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/blind.log")"
+# D-3777: the handback that hands its browser step to CI's full set runs /verify with CBUILD_VERIFY_BROWSER=ci: every
+# step but the browsers, and a line naming where they went.
+: > "$work/ci-npx.log"
+# shellcheck disable=SC2034 # read by check's eval.
+ci_code="$(CBUILD_NPX_LOG="$work/ci-npx.log" CBUILD_VERIFY_BROWSER=ci CBUILD_DIFF_BASE="$landing_base" PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/ci-browser.log")"
 git worktree remove --force "$work/nm/k"
 check "a picker that sees nothing where git sees a change runs the whole browser step (D-3753)" '[ "$blind_code" = 0 ] && grep -qx "npx playwright test --project=chromium-desktop --project=chromium-phone --workers=1 --reporter=line" "$CBUILD_NPX_LOG" && ! grep -q "^VERIFIED (focused" "$work/blind.log"'
+check "with CBUILD_VERIFY_BROWSER=ci the browser step runs nothing, and says it is CI's full set's (D-3777)" '[ "$ci_code" = 0 ] && [ ! -s "$work/ci-npx.log" ] && grep -q "^VERIFIED, the browser step left to CI.s full set" "$work/ci-browser.log" && grep -q "plugin-check" "$work/ci-browser.log"'
 unset CBUILD_NPX_LOG
 
 # ALL-N-9 (D-2865): --split moves the partner checkout to this commit inside the partner's lane, never before its lock
