@@ -86,8 +86,12 @@ export const threeCallbacks = {
 		}
 		// The watch follows what it reads, and the board's renderer reads none of the scene. The 3D view opens outside
 		// the watch, so on the step it opened on, the graphic the editor placed in this scene was drawn only once the
-		// next view came: the scene is read whole here, whichever renderer draws it (#361, D-3700).
-		JSON.stringify( shown );
+		// next view came: once the view is open the scene is read whole here (#361, D-3700). The watch reads whether it
+		// is open, so it runs again as the view opens and follows the scene from then; while it is closed nothing is
+		// read or serialised for a renderer that draws nothing (the 1.12.0 audit's PERF-2, D-3752).
+		if ( state.three.open ) {
+			JSON.stringify( shown );
+		}
 		renderer.show( shown, true === state.view.picture?.turned );
 		arDrawn( state.view );
 		// A new view may bring a new total, a build now ready for the cart, or another link (D-1044).

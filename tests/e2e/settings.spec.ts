@@ -381,7 +381,7 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 			.click();
 		await expect(
 			kit.getByText(
-				'The address is never stored: a scrambled form of it is kept for the minute it is counted in.'
+				"Counts each visitor's requests by IP address. The address is never stored: a scrambled form of it is kept for the minute it is counted in."
 			)
 		).toBeVisible();
 		await kit

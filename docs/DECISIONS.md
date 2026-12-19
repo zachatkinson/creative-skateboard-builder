@@ -836,6 +836,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3646 · The word-joins test sees a template literal's space, and a space that joins no words says so · 2026-12-15](#d-3646--the-word-joins-test-sees-a-template-literals-space-and-a-space-that-joins-no-words-says-so--2026-12-15)
 - [D-3666 · A word-joins exemption reaches its own comment's next line exactly, and the test proves it · 2026-12-15](#d-3666--a-word-joins-exemption-reaches-its-own-comments-next-line-exactly-and-the-test-proves-it--2026-12-15)
 - [D-3742 · Numbers in plain-text sinks come from one helper, and the 1.12.0 release audit's other i18n and upgrade findings · 2026-12-19](#d-3742--numbers-in-plain-text-sinks-come-from-one-helper-and-the-1120-release-audits-other-i18n-and-upgrade-findings--2026-12-19)
+- [D-3752 · The 1.12.0 audit's copy minors: the visitor-requests help names the IP address, the French says « clients » and holds a number to its unit, and the scene watch reads nothing while the 3D view is closed · 2026-12-19](#d-3752--the-1120-audits-copy-minors-the-visitor-requests-help-names-the-ip-address-the-french-says--clients--and-holds-a-number-to-its-unit-and-the-scene-watch-reads-nothing-while-the-3d-view-is-closed--2026-12-19)
 
 ### Performance
 
@@ -30787,6 +30788,24 @@ The summary logs of both configurations are the same before and after, byte for 
 **Decision.** On the bar's own row (`bar-narrow`) Next wraps again (`white-space: normal`, `text-wrap: balance`, as above that width) and its `min-block-size` is two lines and the padding, `max(var(--cbuild-target), 2lh + 1rem + 2px)`, the padding and the border added (the first try left the bar 2 px taller on the steps where Back shows: 170 and 172), so the bar keeps one height on every step whether the words take one line or two, and no word is lost. This replaces D-3732's one line and ellipsis; its other parts stand.
 
 **Tests.** `builder-layout-reflow.spec.ts` "Next at 320 px in French": on each step the page does not scroll sideways, Next's words are not clipped, Next is inside the bar's box and the bar is one height. Measured in Chromium (desktop and phone projects) on lane 1. Red on the old CSS (7dcc9555's parent): "bearings: Next's words are clipped". Green on the new: the new test and "The bar's height at 320 px in French" pass. Break with `min-block-size` removed: both fail, "the bar's height on each step" `{deck:157, ..., bearings:172, ..., grip:172}`.
+
+**Status:** Accepted.
+
+### D-3752 · The 1.12.0 audit's copy minors: the visitor-requests help names the IP address, the French says « clients » and holds a number to its unit, and the scene watch reads nothing while the 3D view is closed · 2026-12-19
+
+**Context.** The 1.12.0 diff audit (`work/m22/audit/diff-a11y-seo-ux-perf.md`) left five minors. UX-2: the admin kit shows a card's help in place of its description, and the visitor-requests card's help began "The address is never stored" with no address named. UX-3: the reindex notice's French, "montre où elle en est", had no noun for « elle ». UX-4: one field's note said « Les clients » and its help « La clientèle ». UX-5: French strings put a plain space between a number and its unit, so a line could break between them. PERF-2: the store's scene watch serialised the whole scene on every view (#361's fix, D-3700), even while the 3D view was closed and the board's renderer draws nothing.
+
+**Decision.**
+
+- **The help names the address.** "Counts each visitor's requests by IP address. The address is never stored: a scrambled form of it is kept for the minute it is counted in." `RateLimit` and `MinuteCount` keep a hash of the address, the minute and the site's secret, never the address, so "scrambled form" stays the plain word for it.
+- **The French names what Site Health follows:** « Outils > Santé du site montre où en est la relecture. » The English "how far it is" is left: "it" reads as the reading the sentence starts.
+- **« Les clients » throughout.** The French file says « client » or « clients » in 108 strings and « clientèle » in 3; the 3 now say « clients » or « le client ». `cbuild_typography()` refuses « clientèle » as a glossary word, as it refuses « magasin » (D-1790).
+- **A no-break space between a number and its unit.** `cbuild_typography()` refuses a digit or a placeholder (`%s`, `%1$s`, `%d`) followed by a plain space and Mo, Ko, Go, PPP, px, mm, cm, po or %, not followed by a letter, a digit or `$` (so "%1$s %2$s" and "2 pour" pass). The 26 such translations, in 24 entries, take U+00A0. Days and other words after a number are not units and are left.
+- **The scene is read only once the 3D view is open.** The watch reads `state.three.open` first and serialises the scene only when it is true. The watch so runs again as the view opens and follows the scene from then, which is what #361 needed; while the view is closed it reads none of the scene.
+
+**Consequences.** The watch runs once more as the 3D view opens and once as it closes; each run hands the renderer the scene it already has (the board's renderer draws nothing, the 3D view's swaps only what changed). A unit written into a French string later takes the no-break space or `FrenchTypographyTest` and `composer i18n:check` fail.
+
+**Tests.** `KitWordsTest` holds the help's start; `FrenchWordingTest::test_the_reindex_notice_names_what_site_health_shows` the notice's French; `FrenchTypographyTest` the unit rule's cases, the glossary's « clientèle » entry and the shipped file; `tests/js/three-actions.test.ts` that a closed view reads none of the scene and an open one reads it whole.
 
 **Status:** Accepted.
 

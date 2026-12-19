@@ -56,4 +56,16 @@ final class FrenchWordingTest extends TestCase {
 		self::assertGreaterThan( 2, $found, 'the strings are read' );
 		self::assertSame( array(), $bad );
 	}
+
+	// The 1.12.0 audit's UX-3 (D-3752): "montre où elle en est" had no feminine noun for "elle" to stand for, the
+	// sentence's subject being « Toutes les pièces ». The French names what Site Health follows.
+	public function test_the_reindex_notice_names_what_site_health_shows(): void {
+		$said = array();
+		foreach ( cbuild_po_entries( dirname( __DIR__, 3 ) . '/languages/creative-skateboard-builder-fr_CA.po' ) as $entry ) {
+			if ( 'Every part is being read again in the background, %s at a time. Tools > Site Health shows how far it is.' === $entry['id'] ) {
+				$said = array_merge( $said, $entry['strs'] );
+			}
+		}
+		self::assertSame( array( 'Toutes les pièces sont relues en arrière-plan, %s à la fois. Outils > Santé du site montre où en est la relecture.' ), $said );
+	}
 }

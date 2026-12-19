@@ -32,6 +32,20 @@ final class FrenchTypographyTest extends TestCase {
 		self::assertSame( array(), cbuild_typography( 'fr_CA', "Lien\u{00A0}: https://example.com/?a=1;b=2" ), 'an address keeps its own ? and ;' );
 	}
 
+	// The 1.12.0 audit's UX-5 (D-3752): a number and its unit are held together by a no-break space, as a line could
+	// break between them; a placeholder that follows another, or a word that starts with a unit's letters, is not one.
+	public function test_a_number_and_its_unit_have_a_no_break_space_between_them(): void {
+		$plain = array( 'has a plain space between a number and its unit (fr_CA wants a no-break space, U+00A0)' );
+		foreach ( array( 'au plus %s Mo', 'Aux %1$s PPP de la boutique', 'de 5 à 12 po.', 'de 40 à 90 mm', '1/8 po', 'Grande, 60 % de la largeur', '%d px', '%2$s Ko', '3 Go', '2 cm' ) as $text ) {
+			self::assertSame( $plain, cbuild_typography( 'fr_CA', $text ), $text );
+			self::assertSame( array(), cbuild_typography( 'fr_CA', str_replace( ' ', "\u{00A0}", $text ) ), $text . ', with U+00A0' );
+		}
+		foreach ( array( '%1$s %2$s', '%s %s', 'en 2 pour 1', 'les 3 mois', '%s Montréal', 'de 2 jours' ) as $text ) {
+			self::assertSame( array(), cbuild_typography( 'fr_CA', $text ), $text . ', no unit' );
+		}
+		self::assertSame( array(), cbuild_typography( 'en_US', 'Up to %s MB, at 300 DPI' ), 'only fr_CA is checked' );
+	}
+
 	// The 1.8.0 release audit's UX-4 and UX-5 (D-2025): D-233's glossary, held. Each entry of the fixture uses a word
 	// the glossary refuses, and each is refused by its rule.
 	public function test_a_word_the_glossary_refuses_is_refused(): void {
@@ -48,10 +62,11 @@ final class FrenchTypographyTest extends TestCase {
 				'Build a complete with this deck'         => array( 'says « skate complet » (the glossary says « planche complète », D-2025)' ),
 				'Tap the floor to place the board. Drag or use the Turn buttons to turn it.' => array( 'says « Glissez » (the glossary says « Faites glisser », D-2025)' ),
 				'Remove graphic'                          => array( 'says « graphique » for the shopper\'s graphic (the glossary says « image », D-2263)' ),
+				'Shoppers do not see it.'                 => array( 'says « clientèle » (the glossary says « clients », D-3752)' ),
 			),
 			$said
 		);
-		self::assertSame( array(), cbuild_typography( 'fr_CA', 'La boutique, au planchodrome, une planche complète. Faites glisser votre image. Marque ou graphisme.' ) );
+		self::assertSame( array(), cbuild_typography( 'fr_CA', 'La boutique, au planchodrome, une planche complète. Faites glisser votre image. Marque ou graphisme. Les clients.' ) );
 		self::assertSame( array(), cbuild_typography( 'en_US', 'The shop at the skatepark.' ), 'only fr_CA is checked' );
 	}
 
