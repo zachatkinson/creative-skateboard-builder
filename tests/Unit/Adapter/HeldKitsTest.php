@@ -21,84 +21,87 @@ use PHPUnit\Framework\TestCase;
 final class HeldKitsTest extends TestCase {
 
 	/**
-	 * Kits that count how often each is read, and a public check that counts too.
+	 * The IDs a kit was read for.
 	 *
-	 * @param list<int> $read   Filled with each ID a kit was read for.
-	 * @param list<int> $public Filled with each ID asked whether it is public.
-	 * @param Kit|null  $kit    What the shop reads for ID 1; other IDs read none.
+	 * @var list<int>
 	 */
-	private static function held( array &$read, array &$public, ?Kit $kit ): HeldKits {
+	private array $read = array();
+
+	/**
+	 * The IDs asked whether they are public.
+	 *
+	 * @var list<int>
+	 */
+	private array $asked = array();
+
+	private Kit $kit;
+
+	protected function setUp(): void {
+		$this->kit = ( new \ReflectionClass( Kit::class ) )->newInstanceWithoutConstructor();
+	}
+
+	/**
+	 * Kits that count how often each is read, and a public check that counts too: ID 1 reads and is public, others read
+	 * none and are not.
+	 */
+	private function held(): HeldKits {
 		return new HeldKits(
-			static function ( int $id ) use ( &$read, $kit ): ?Kit {
-				$read[] = $id;
-				return 1 === $id ? $kit : null;
+			function ( int $id ): ?Kit {
+				$this->read[] = $id;
+				return 1 === $id ? $this->kit : null;
 			},
-			static function ( int $id ) use ( &$public ): bool {
-				$public[] = $id;
+			function ( int $id ): bool {
+				$this->asked[] = $id;
 				return 1 === $id;
 			}
 		);
 	}
 
-	private static function kit(): Kit {
-		return ( new \ReflectionClass( Kit::class ) )->newInstanceWithoutConstructor();
+	/**
+	 * Ask twice for kit 1 and whether it is public, and check each answer.
+	 *
+	 * @param HeldKits $held The kits.
+	 */
+	private function askedTwice( HeldKits $held ): void {
+		self::assertSame( array( $this->kit, $this->kit, true, true ), array( $held->kit( 1 ), $held->kit( 1 ), $held->isPublic( 1 ), $held->isPublic( 1 ) ) );
 	}
 
 	public function test_outside_held_work_every_call_reads(): void {
-		$read   = array();
-		$public = array();
-		$kit    = self::kit();
-		$held   = self::held( $read, $public, $kit );
-		self::assertSame( $kit, $held->kit( 1 ) );
-		self::assertSame( $kit, $held->kit( 1 ) );
-		self::assertTrue( $held->isPublic( 1 ) );
-		self::assertTrue( $held->isPublic( 1 ) );
-		self::assertSame( array( 1, 1 ), $read );
-		self::assertSame( array( 1, 1 ), $public );
+		$this->askedTwice( $this->held() );
+		self::assertSame( array( 1, 1 ), $this->read );
+		self::assertSame( array( 1, 1 ), $this->asked );
 	}
 
 	public function test_held_work_reads_a_kit_and_its_publicity_once(): void {
-		$read   = array();
-		$public = array();
-		$kit    = self::kit();
-		$held   = self::held( $read, $public, $kit );
+		$held = $this->held();
 		self::assertTrue( $held->hold() );
-		self::assertSame( $kit, $held->kit( 1 ) );
-		self::assertSame( $kit, $held->kit( 1 ) );
-		self::assertTrue( $held->isPublic( 1 ) );
-		self::assertTrue( $held->isPublic( 1 ) );
-		self::assertSame( array( 1 ), $read );
-		self::assertSame( array( 1 ), $public );
+		$this->askedTwice( $held );
+		self::assertSame( array( 1 ), $this->read );
+		self::assertSame( array( 1 ), $this->asked );
 	}
 
 	public function test_a_kit_that_does_not_read_and_a_kit_that_is_not_public_are_held_too(): void {
-		$read   = array();
-		$public = array();
-		$held   = self::held( $read, $public, self::kit() );
+		$held = $this->held();
 		$held->hold();
 		self::assertNull( $held->kit( 2 ) );
 		self::assertNull( $held->kit( 2 ) );
 		self::assertFalse( $held->isPublic( 2 ) );
 		self::assertFalse( $held->isPublic( 2 ) );
-		self::assertSame( array( 2 ), $read, 'a kit that is none is held as none' );
-		self::assertSame( array( 2 ), $public, 'an answer of false is held' );
+		self::assertSame( array( 2 ), $this->read, 'a kit that is none is held as none' );
+		self::assertSame( array( 2 ), $this->asked, 'an answer of false is held' );
 	}
 
 	public function test_held_work_started_inside_held_work_does_not_start_again(): void {
-		$read   = array();
-		$public = array();
-		$held   = self::held( $read, $public, self::kit() );
+		$held = $this->held();
 		self::assertTrue( $held->hold() );
 		$held->kit( 1 );
 		self::assertFalse( $held->hold(), 'the work that began holding releases it' );
 		$held->kit( 1 );
-		self::assertSame( array( 1 ), $read, 'what was read is not let go by the second start' );
+		self::assertSame( array( 1 ), $this->read, 'what was read is not let go by the second start' );
 	}
 
 	public function test_release_lets_go_and_stops_holding(): void {
-		$read   = array();
-		$public = array();
-		$held   = self::held( $read, $public, self::kit() );
+		$held = $this->held();
 		$held->hold();
 		$held->kit( 1 );
 		$held->isPublic( 1 );
@@ -107,11 +110,11 @@ final class HeldKitsTest extends TestCase {
 		$held->kit( 1 );
 		$held->isPublic( 1 );
 		$held->isPublic( 1 );
-		self::assertSame( array( 1, 1, 1 ), $read );
-		self::assertSame( array( 1, 1, 1 ), $public );
+		self::assertSame( array( 1, 1, 1 ), $this->read );
+		self::assertSame( array( 1, 1, 1 ), $this->asked );
 		self::assertTrue( $held->hold(), 'and it can hold again' );
 		$held->kit( 1 );
 		$held->kit( 1 );
-		self::assertSame( array( 1, 1, 1, 1 ), $read );
+		self::assertSame( array( 1, 1, 1, 1 ), $this->read );
 	}
 }
