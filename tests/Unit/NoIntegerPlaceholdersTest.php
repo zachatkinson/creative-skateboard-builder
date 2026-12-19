@@ -22,12 +22,10 @@ require_once __DIR__ . '/../../tools/i18n-lib.php';
 final class NoIntegerPlaceholdersTest extends TestCase {
 
 	public function test_no_translatable_string_holds_a_whole_number_conversion(): void {
-		$sentence = "/\\b(?:__|_e|_n|_x|esc_html__|esc_html_e|esc_attr__|esc_attr_e)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/";
 		$held     = array();
 		foreach ( array( 'src', 'templates' ) as $folder ) {
 			foreach ( SourceCode::files( $folder ) as $file ) {
-				preg_match_all( $sentence, (string) file_get_contents( SourceCode::path( $file ) ), $said );
-				foreach ( $said[1] as $words ) {
+				foreach ( SourceCode::sentences( $file ) as $words ) {
 					if ( array() !== cbuild_integer_placeholders( $words ) ) {
 						$held[] = $file . ': ' . $words;
 					}

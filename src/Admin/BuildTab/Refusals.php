@@ -229,7 +229,7 @@ final class Refusals {
 	 */
 	private static function preset( int $at, string $label ): string {
 		if ( '' === $label ) {
-			/* translators: %d: a preset's number, 1 to 6. */
+			/* translators: %s: a preset's number, 1 to 6. */
 			return sprintf( __( 'Preset %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 		}
 		/* translators: 1: a preset's number. 2: a field's label, such as Name, or a slot's, such as Trucks. */
@@ -246,7 +246,7 @@ final class Refusals {
 	private static function slot( int $at, string $slot, string $label ): string {
 		if ( '' === $slot ) {
 			if ( '' === $label ) {
-				/* translators: %d: a slot's place in the list. */
+				/* translators: %s: a slot's place in the list. */
 				return sprintf( __( 'Slot %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 			}
 			/* translators: 1: a slot's place in the list. 2: a field's label, such as Units per build. */

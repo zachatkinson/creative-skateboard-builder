@@ -215,9 +215,9 @@ final class Rules {
 		$spare  = min( RuleSettings::MAX_RISER_STEPS, count( $risers ) + self::SPARE );
 		for ( $at = 0; $at < $spare; ++$at ) {
 			$row = $risers[ $at ] ?? array();
-			/* translators: %d: a row's number. */
+			/* translators: %s: a row's number. */
 			$third[] = $this->text( 'r3', 'risers.' . $at . '.over', UnitLabel::of( sprintf( __( 'Suggestion %s: for a wheel over the limit by up to', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) ), Labels::sign( Unit::Millimetre ) ), $row['over'] ?? '' );
-			/* translators: %d: a row's number. */
+			/* translators: %s: a row's number. */
 			$third[] = $this->text( 'r3', 'risers.' . $at . '.riser', UnitLabel::of( sprintf( __( 'Suggestion %s: the riser to suggest', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) ), Labels::sign( Unit::Inch ) ), $row['riser'] ?? '' );
 		}
 		return $third;

@@ -102,4 +102,15 @@ final class SourceCode {
 	private static function fromSrc( array $files ): array {
 		return array_values( array_map( static fn( string $file ): string => substr( $file, strlen( 'src/' ) ), $files ) );
 	}
+
+	/**
+	 * The sentences a file of the plugin gives through `__()`, `_e()`, `esc_html__()` and the like, as written.
+	 *
+	 * @param string $file The path from the root.
+	 * @return list<string>
+	 */
+	public static function sentences( string $file ): array {
+		preg_match_all( "/\\b(?:__|_e|_n|_x|esc_html__|esc_html_e|esc_attr__|esc_attr_e)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/", (string) file_get_contents( self::path( $file ) ), $said );
+		return $said[1];
+	}
 }

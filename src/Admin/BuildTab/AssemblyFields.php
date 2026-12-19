@@ -82,10 +82,8 @@ final class AssemblyFields {
 				'path'  => 'settings.lead_days',
 				'label' => __( 'Assembly time in business days', 'creative-skateboard-builder' ),
 				'type'  => 'text',
-				/* translators: %s: the most business days, such as 60. */
-				'note'  => sprintf( __( 'A number of business days, such as 2, or a range, such as 2-4, from 0 to %s. Shoppers do not see it. A plugin that gives a delivery date can count it. Leave it empty for none.', 'creative-skateboard-builder' ), PlainNumber::of( LeadDays::MAX ) ),
-				/* translators: 1: the most business days, such as 60. A field's help, 140 characters at most. */
-				'help'  => sprintf( __( 'Business days, such as 2 or 2-4, from 0 to %s, for a plugin that gives a delivery date. Shoppers do not see it.', 'creative-skateboard-builder' ), PlainNumber::of( LeadDays::MAX ) ),
+				'note'  => /* translators: %s: the most business days, such as 60. */ sprintf( __( 'A number of business days, such as 2, or a range, such as 2-4, from 0 to %s. Shoppers do not see it. A plugin that gives a delivery date can count it. Leave it empty for none.', 'creative-skateboard-builder' ), PlainNumber::of( LeadDays::MAX ) ),
+				'help'  => /* translators: %s: the most business days, such as 60. A field's help, 140 characters at most. */ sprintf( __( 'Business days, such as 2 or 2-4, from 0 to %s, for a plugin that gives a delivery date. Shoppers do not see it.', 'creative-skateboard-builder' ), PlainNumber::of( LeadDays::MAX ) ),
 				'class' => 'short',
 			),
 			'returns_notice' => array(

@@ -40,12 +40,10 @@ final class PixelWordsTest extends TestCase {
 	}
 
 	public function test_no_sentence_writes_pixels_after_a_placeholder_of_its_own(): void {
-		$sentence = "/\\b(?:__|_e|esc_html__|esc_html_e)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/";
 		$held     = array();
 		foreach ( array( 'src', 'templates' ) as $folder ) {
 			foreach ( SourceCode::files( $folder ) as $file ) {
-				preg_match_all( $sentence, (string) file_get_contents( SourceCode::path( $file ) ), $said );
-				foreach ( $said[1] as $words ) {
+				foreach ( SourceCode::sentences( $file ) as $words ) {
 					if ( 1 === preg_match( '/%(?:\d\$)?s pixels\b/', $words ) ) {
 						$held[] = $file . ': ' . $words;
 					}

@@ -204,7 +204,7 @@ final class WidthGuideCard {
 	private function row( int $at, array $row, bool $hidden ): array {
 		$id   = Cards::IDS . '-' . Cards::GUIDE . '-rows-' . $at;
 		$name = Cards::FIELD . '[settings][width_guide][rows][' . $at . ']';
-		/* translators: %d: the row's number in the chart. */
+		/* translators: %s: the row's number in the chart. */
 		$legend = sprintf( __( 'Row %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 		return Cards::group(
 			$id,
