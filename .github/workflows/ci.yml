@@ -846,6 +846,9 @@ jobs:
     env:
       # The pilot of two sites and two workers a shard (G2, D-3766): chromium-desktop's legs alone, the rest one.
       CBUILD_E2E_SITE_COUNT: ${{ matrix.project == 'chromium-desktop' && '2' || '1' }}
+      # The scripts the sites serve: `admin`, React's development build for the administrator alone, in the newest
+      # pair's chromium-desktop, and `off`, every script minified, elsewhere (D-3763, D-3769). support.spec.ts reads it.
+      CBUILD_E2E_SCRIPT_DEBUG: ${{ (matrix.pair == 'newest' && matrix.project == 'chromium-desktop') && 'admin' || 'off' }}
     strategy:
       fail-fast: false
       matrix:
@@ -876,13 +879,18 @@ jobs:
       # One site, or one a worker, started at once, each from its own checkout; the list goes to CBUILD_E2E_SITES.
       - name: The browser site
         run: bash tools/e2e-sites.sh start "$CBUILD_E2E_SITE_COUNT"
-      # The scripts minified, as a shop serves them, in every shard but the newest pair's chromium-desktop, which keeps
-      # .wp-env.json's SCRIPT_DEBUG to hear React's development warnings: unminified, an admin page loads about 110
-      # scripts, some 4 MB, for 2.2 s a page where the server answers in 150 ms (D-3763). Set in the site's
-      # wp-config.php after the start, which writes it from .wp-env.json, and kept until the next.
-      - name: SCRIPT_DEBUG off
-        if: ${{ !(matrix.pair == 'newest' && matrix.project == 'chromium-desktop') }}
-        run: bash tools/e2e-sites.sh each npx wp-env run cli -- wp config set SCRIPT_DEBUG false --raw
+      # The scripts minified, as a shop serves them: unminified, an admin page loads about 110 scripts, some 4 MB, for
+      # 2.2 s a page where the server answers in 150 ms (D-3763). In the newest pair's chromium-desktop the
+      # administrator's requests, which carry login()'s cookie, still get the development scripts, so the admin's React
+      # warns as in development (D-3430); the shopper's pages run no React (D-3769). Set in the site's wp-config.php
+      # after the start, which writes it from .wp-env.json, and kept until the next.
+      - name: SCRIPT_DEBUG off, or on for the administrator alone
+        run: |
+          value=false
+          if [ "$CBUILD_E2E_SCRIPT_DEBUG" = admin ]; then
+            value="isset( \$_COOKIE['e2e_script_debug_for_cbuild'] )"
+          fi
+          bash tools/e2e-sites.sh each npx wp-env run cli -- wp config set SCRIPT_DEBUG "$value" --raw
       # The browsers are cached by Playwright's version and the engines; the system packages they need are installed
       # each time.
       - uses: ./.github/actions/playwright

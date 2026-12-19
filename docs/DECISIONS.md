@@ -1391,6 +1391,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3766 · A CI browser shard can run two sites, one a Playwright worker, piloted on chromium-desktop · 2026-12-19](#d-3766--a-ci-browser-shard-can-run-two-sites-one-a-playwright-worker-piloted-on-chromium-desktop--2026-12-19)
 - [D-3767 · The integration shards' test database can flush its log once a second, off as two timed runs showed no steady saving · 2026-12-19](#d-3767--the-integration-shards-test-database-can-flush-its-log-once-a-second-off-as-two-timed-runs-showed-no-steady-saving--2026-12-19)
 - [D-3768 · The browser shards keep their own build: building once and sharing it would cost more than it saves · 2026-12-19](#d-3768--the-browser-shards-keep-their-own-build-building-once-and-sharing-it-would-cost-more-than-it-saves--2026-12-19)
+- [D-3769 · SCRIPT_DEBUG is on in the newest chromium-desktop leg for the administrator alone, by a cookie login() sets · 2026-12-19](#d-3769--script_debug-is-on-in-the-newest-chromium-desktop-leg-for-the-administrator-alone-by-a-cookie-login-sets--2026-12-19)
 
 ### Releases and the repository
 
@@ -30926,7 +30927,7 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 
 **Why.** The saving is the largest the report could not measure from the Mac; the first full run after the landing measures it (D-3764). The plugin's own scripts are built minified either way, so the tests' subject does not change.
 
-**Status:** Accepted. To measure on the first full run.
+**Status:** Accepted. To measure on the first full run. Amended by D-3769: the newest pair's chromium-desktop serves the development scripts to the administrator alone.
 
 ### D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19
 
@@ -30982,3 +30983,13 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 **Why.** The wall clock is what gates a merge (D-1660), and the build is a small part of a shard's setup.
 
 **Status:** Accepted.
+
+### D-3769 · SCRIPT_DEBUG is on in the newest chromium-desktop leg for the administrator alone, by a cookie login() sets · 2026-12-19
+
+**Context.** D-3763 left `SCRIPT_DEBUG` on for the whole of the newest pair's chromium-desktop, to hear React's development warnings (D-3430's net). Only the admin's screens run React (DataViews and DataForm); the shopper's pages run the Interactivity API and script modules, whose development build warns of nothing the tests read. So every shopper spec in that leg paid for the unminified scripts for nothing.
+
+**Decision.** In ci.yml's browser shard job, `CBUILD_E2E_SCRIPT_DEBUG` is `admin` in the newest pair's chromium-desktop and `off` elsewhere. The step after the sites start sets `SCRIPT_DEBUG` in each site's wp-config.php to `false`, or for `admin` to `isset( $_COOKIE['e2e_script_debug_for_cbuild'] )`, a constant still, read per request. `login()` (`tests/e2e/support/login.ts`), which every admin spec calls, adds that cookie beside the administrator's. A shopper's pages, visitor or signed in by `signIn()`, carry no cookie and get the minified scripts. Per request rather than per spec or per shard, as a shard holds both kinds of spec and with two workers (D-3766) both run at once on each site. `support.spec.ts` checks it each run: an admin screen loads `vendor/react.js` unless the leg is `off` (minified, the admin's scripts come joined through `load-scripts.php`), and a builder page maps the Interactivity API to `index.min.js` unless the leg is `on`, a local run's default. A deliberate break, the leg asked for `admin` and the site set to `false`, fails the first with "Expected: 1".
+
+**Why.** It keeps D-3430's net where React runs and takes the unminified scripts off every shopper spec.
+
+**Status:** Accepted. The leg's times before and after go here from the pilot's runs.
