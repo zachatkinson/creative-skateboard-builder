@@ -1,8 +1,7 @@
 /**
  * The store's side of See it at real size (M16): when the device is asked, when AR's chunk loads, and what Quick Look is given (D-903, D-905, D-908, D-1038).
  */
-import { describe, expect, it, vi } from 'vitest';
-import { scene } from './support/scene';
+import { describe, expect, it } from 'vitest';
 import {
 	board,
 	drawn,
@@ -11,6 +10,7 @@ import {
 	quick,
 	route,
 } from './support/three-ar-mocks';
+import { scene } from './support/scene';
 import {
 	actions,
 	needs,
@@ -19,19 +19,6 @@ import {
 	settle,
 	state,
 } from './support/three-ar-store';
-
-vi.mock(
-	'../../assets/src/builder/three/index',
-	async () => ( await import( './support/three-ar-mocks' ) ).opened
-);
-vi.mock(
-	'../../assets/src/builder/ar-offered',
-	async () => ( await import( './support/three-ar-mocks' ) ).route
-);
-vi.mock(
-	'../../assets/src/builder/qr',
-	async () => ( await import( './support/three-ar-mocks' ) ).coder
-);
 
 resetStore();
 

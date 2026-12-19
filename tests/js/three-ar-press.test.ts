@@ -12,19 +12,6 @@ import {
 	state,
 } from './support/three-ar-store';
 
-vi.mock(
-	'../../assets/src/builder/three/index',
-	async () => ( await import( './support/three-ar-mocks' ) ).opened
-);
-vi.mock(
-	'../../assets/src/builder/ar-offered',
-	async () => ( await import( './support/three-ar-mocks' ) ).route
-);
-vi.mock(
-	'../../assets/src/builder/qr',
-	async () => ( await import( './support/three-ar-mocks' ) ).coder
-);
-
 resetStore();
 
 describe( 'See it at real size', () => {

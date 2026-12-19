@@ -1,8 +1,8 @@
 /**
  * The editor's chunk (spec: The editor (A2)): the picture and the 3D view take each placement the server answers (D-2162).
  */
-import { navigator } from './support/nav-mock';
 import { describe, expect, it, vi } from 'vitest';
+import { navigator } from './support/nav-mock';
 import {
 	PAUSE,
 	frame,
@@ -20,11 +20,6 @@ import {
 	sent,
 	state,
 } from './support/graphic-editor';
-
-vi.mock( '../../assets/src/builder/nav', async () => {
-	const { navigator } = await import( './support/nav-mock' );
-	return { nav: () => navigator };
-} );
 
 resetEditor();
 

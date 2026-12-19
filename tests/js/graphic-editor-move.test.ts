@@ -2,6 +2,7 @@
  * The editor's chunk (spec: The editor (A2)): a move is drawn at once and sent as numbers once the shopper pauses; the server's answer replaces it; drag and pinch make the moves.
  */
 import { describe, expect, it, vi } from 'vitest';
+import './support/nav-mock';
 import {
 	PAUSE,
 	drag,
@@ -25,11 +26,6 @@ import {
 	sent,
 	state,
 } from './support/graphic-editor';
-
-vi.mock( '../../assets/src/builder/nav', async () => {
-	const { navigator } = await import( './support/nav-mock' );
-	return { nav: () => navigator };
-} );
 
 resetEditor();
 

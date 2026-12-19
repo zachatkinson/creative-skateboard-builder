@@ -2,6 +2,7 @@
  * The editor's chunk (spec: The editor (A2)): the upload is sent, placed with Fit to deck, and refused in the server's words.
  */
 import { describe, expect, it, vi } from 'vitest';
+import './support/nav-mock';
 import { BUSY, upload } from '../../assets/src/builder/graphic/index';
 import {
 	BUSY_WORDS,
@@ -17,11 +18,6 @@ import {
 	sent,
 	state,
 } from './support/graphic-editor';
-
-vi.mock( '../../assets/src/builder/nav', async () => {
-	const { navigator } = await import( './support/nav-mock' );
-	return { nav: () => navigator };
-} );
 
 resetEditor();
 

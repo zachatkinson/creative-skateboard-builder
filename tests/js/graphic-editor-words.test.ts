@@ -2,6 +2,7 @@
  * The editor's chunk (spec: The editor (A2)): what it says about the resolution and the safe area, politely and at most once a second.
  */
 import { describe, expect, it, vi } from 'vitest';
+import './support/nav-mock';
 import { SAYING, frame, say } from '../../assets/src/builder/graphic/index';
 import {
 	answer,
@@ -10,11 +11,6 @@ import {
 	sent,
 	state,
 } from './support/graphic-editor';
-
-vi.mock( '../../assets/src/builder/nav', async () => {
-	const { navigator } = await import( './support/nav-mock' );
-	return { nav: () => navigator };
-} );
 
 resetEditor();
 

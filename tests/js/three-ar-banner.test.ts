@@ -2,10 +2,10 @@
  * The store's side of See it at real size (M16): Quick Look's banner for the cart (D-1044), the page's cbuild:ar events, and when the button shows.
  */
 import { describe, expect, it, vi } from 'vitest';
+import { drawn, opened, quick, route } from './support/three-ar-mocks';
 import { setConfig, setElement } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
 import { reset } from '../../assets/src/builder/reset';
-import { drawn, opened, quick, route } from './support/three-ar-mocks';
 import {
 	actions,
 	bannered,
@@ -17,19 +17,6 @@ import {
 	settle,
 	state,
 } from './support/three-ar-store';
-
-vi.mock(
-	'../../assets/src/builder/three/index',
-	async () => ( await import( './support/three-ar-mocks' ) ).opened
-);
-vi.mock(
-	'../../assets/src/builder/ar-offered',
-	async () => ( await import( './support/three-ar-mocks' ) ).route
-);
-vi.mock(
-	'../../assets/src/builder/qr',
-	async () => ( await import( './support/three-ar-mocks' ) ).coder
-);
 
 resetStore();
 

@@ -2,7 +2,8 @@
  * The editor's chunk (spec: The editor (A2)): properties of the graphics routes' answers, which the editor reads without a throw (M20 item 4, D-2120).
  */
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import './support/nav-mock';
 import { frame, remove, upload } from '../../assets/src/builder/graphic/index';
 import type { State } from '../../assets/src/builder/shape';
 import {
@@ -14,11 +15,6 @@ import {
 	sent,
 	state,
 } from './support/graphic-editor';
-
-vi.mock( '../../assets/src/builder/nav', async () => {
-	const { navigator } = await import( './support/nav-mock' );
-	return { nav: () => navigator };
-} );
 
 resetEditor();
 

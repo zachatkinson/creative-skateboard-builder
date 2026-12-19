@@ -2,9 +2,9 @@
  * The store's side of See it at real size (M16): on a device with a fine pointer, the QR code and its copy in place of AR.
  */
 import { describe, expect, it, vi } from 'vitest';
+import { coder, device, opened, quick, route } from './support/three-ar-mocks';
 import { reset } from '../../assets/src/builder/reset';
 import { putBack } from './support/put-back';
-import { coder, device, opened, quick, route } from './support/three-ar-mocks';
 import {
 	actions,
 	hear,
@@ -13,19 +13,6 @@ import {
 	settle,
 	state,
 } from './support/three-ar-store';
-
-vi.mock(
-	'../../assets/src/builder/three/index',
-	async () => ( await import( './support/three-ar-mocks' ) ).opened
-);
-vi.mock(
-	'../../assets/src/builder/ar-offered',
-	async () => ( await import( './support/three-ar-mocks' ) ).route
-);
-vi.mock(
-	'../../assets/src/builder/qr',
-	async () => ( await import( './support/three-ar-mocks' ) ).coder
-);
 
 resetStore();
 

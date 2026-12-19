@@ -2,8 +2,6 @@
  * The store's side of See it at real size (M16): WebXR's session, as the store hands it the page's overlay and the board.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reset } from '../../assets/src/builder/reset';
-import { putBack } from './support/put-back';
 import {
 	back,
 	board,
@@ -13,6 +11,8 @@ import {
 	route,
 	session,
 } from './support/three-ar-mocks';
+import { reset } from '../../assets/src/builder/reset';
+import { putBack } from './support/put-back';
 import {
 	actions,
 	hear,
@@ -22,19 +22,6 @@ import {
 	state,
 	xrNeeds,
 } from './support/three-ar-store';
-
-vi.mock(
-	'../../assets/src/builder/three/index',
-	async () => ( await import( './support/three-ar-mocks' ) ).opened
-);
-vi.mock(
-	'../../assets/src/builder/ar-offered',
-	async () => ( await import( './support/three-ar-mocks' ) ).route
-);
-vi.mock(
-	'../../assets/src/builder/qr',
-	async () => ( await import( './support/three-ar-mocks' ) ).coder
-);
 
 resetStore();
 

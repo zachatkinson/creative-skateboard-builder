@@ -47,3 +47,7 @@ const hoisted = vi.hoisted( () => ( {
 } ) );
 
 export const { loaded, opened, route, coder } = hoisted;
+
+vi.mock( '../../../assets/src/builder/three/index', () => hoisted.opened );
+vi.mock( '../../../assets/src/builder/ar-offered', () => hoisted.route );
+vi.mock( '../../../assets/src/builder/qr', () => hoisted.coder );

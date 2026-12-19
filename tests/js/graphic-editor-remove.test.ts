@@ -2,6 +2,7 @@
  * The editor's chunk (spec: The editor (A2)): Remove graphic takes the graphic off the deck, and a refusal changes nothing.
  */
 import { describe, expect, it, vi } from 'vitest';
+import './support/nav-mock';
 import { SAYING, remove } from '../../assets/src/builder/graphic/index';
 import {
 	REMOVED,
@@ -13,11 +14,6 @@ import {
 	sent,
 	state,
 } from './support/graphic-editor';
-
-vi.mock( '../../assets/src/builder/nav', async () => {
-	const { navigator } = await import( './support/nav-mock' );
-	return { nav: () => navigator };
-} );
 
 resetEditor();
 
