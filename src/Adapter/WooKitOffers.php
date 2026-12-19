@@ -50,6 +50,14 @@ final class WooKitOffers implements KitOffers {
 	private ?array $batch = null;
 
 	/**
+	 * What the shop said of each part a build asked for while work is done together, so a page of builds that share
+	 * their parts reads each part once (D-3745).
+	 *
+	 * @var HeldFacts
+	 */
+	private HeldFacts $said;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.8.0
@@ -62,7 +70,9 @@ final class WooKitOffers implements KitOffers {
 	 * @param PriceContext     $prices   What a price depends on beside the part.
 	 * @param ProductMeta|null $meta     Reads several products' meta in one query, where the container gives it.
 	 */
-	public function __construct( private Products $products, private DocumentSchemas $schemas, private SpecIndex $index, private KeptPartFacts $kept, private Clock $clock, private PriceContext $prices, private ?ProductMeta $meta ) {}
+	public function __construct( private Products $products, private DocumentSchemas $schemas, private SpecIndex $index, private KeptPartFacts $kept, private Clock $clock, private PriceContext $prices, private ?ProductMeta $meta ) {
+		$this->said = new HeldFacts();
+	}
 
 	/**
 	 * What the shop says now of these products and their variations, by ID.
@@ -86,6 +96,7 @@ final class WooKitOffers implements KitOffers {
 		if ( null !== $this->held ) {
 			$this->held  = array();
 			$this->batch = array();
+			$this->said->drop();
 		}
 	}
 
@@ -158,11 +169,13 @@ final class WooKitOffers implements KitOffers {
 		}
 		$this->held  = array();
 		$this->batch = array();
+		$this->said->hold();
 		try {
 			return $work();
 		} finally {
 			$this->held  = null;
 			$this->batch = null;
+			$this->said->release();
 		}
 	}
 
@@ -209,6 +222,6 @@ final class WooKitOffers implements KitOffers {
 	 * @return array<int|string, Part> By the same keys; a key is left out when the ID is not one of its slot's parts.
 	 */
 	public function picked( array $asked ): array {
-		return AskedParts::of( $asked, fn( array $ids ): array => $this->says( $this->clock->now()->getTimestamp(), ...$ids ) );
+		return AskedParts::of( $asked, fn( array $ids ): array => $this->said->of( $ids, fn( array $missing ): array => $this->says( $this->clock->now()->getTimestamp(), ...$missing ) ) );
 	}
 }
