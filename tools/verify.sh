@@ -153,7 +153,13 @@ until mkdir "$lock" 2> /dev/null; do
 done
 echo "$$" > "$lock/pid"
 stopped=0
+# The run's line in tmp/verify/history.jsonl (D-3779): every exit leaves one, a failure's too.
+record_history() { # <exit code>
+	node tools/run-history.mjs verify "$logs/steps.tsv" "$run_started" "$(date +%s)" "$1" 2> /dev/null || true
+}
 finish() {
+	local code=$?
+	[ -z "${run_started:-}" ] || record_history "$code"
 	if [ "$stopped" -eq 1 ]; then
 		# Its own processes, then the suite inside the container, which outlives the docker exec that started it.
 		# The static groups' own commands first (S5): they are the groups' children, not this shell's.
@@ -195,20 +201,32 @@ failed() { # <log> <the step's words> [browser]
 	[ "${3:-}" != browser ] || keep_traces
 	exit 1
 }
+# Each step's status and seconds, for the run's history line (D-3779).
+noted() { # <words> <ok|FAILED> <start> <log>
+	printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$(($(date +%s) - $3))" "$4" >> "$logs/steps.tsv"
+}
 step() {
-	local log
+	local log start
 	log="$(log_of "$@")"
 	steps=$((steps + 1))
 	echo "== $*"
-	"$@" > "$log" 2>&1 || failed "$log" "$*"
+	start="$(date +%s)"
+	if "$@" > "$log" 2>&1; then
+		noted "$*" ok "$start" "$log"
+	else
+		noted "$*" FAILED "$start" "$log"
+		failed "$log" "$*"
+	fi
 }
 shown() {
-	local log code
+	local log code start
 	log="$(log_of "$@")"
 	steps=$((steps + 1))
 	echo "== $*"
+	start="$(date +%s)"
 	"$@" 2>&1 | tee "$log"
 	code="${PIPESTATUS[0]}"
+	if [ "$code" -eq 0 ]; then noted "$*" ok "$start" "$log"; else noted "$*" FAILED "$start" "$log"; fi
 	[ "$code" -eq 0 ] || failed "$log" "$*" "${kind:-}"
 }
 # A browser step: shown, and its traces kept when it fails.
@@ -217,8 +235,10 @@ browser() {
 }
 
 mkdir -p tmp
-rm -rf "$logs"
+# The logs of the last run go; the history of every run stays (D-3779).
 mkdir -p "$logs"
+find "$logs" -mindepth 1 -maxdepth 1 ! -name history.jsonl -exec rm -rf {} +
+run_started="$(date +%s)"
 steps=0
 other=''
 if [ -n "$split_dir" ]; then

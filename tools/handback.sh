@@ -320,6 +320,8 @@ run_step() { # <number> <command> <when>
 	command_of "$2" > "$log" 2>&1 || code=$?
 	took="$(($(date +%s) - start))"
 	took="$((took / 60))m$(printf '%02d' $((took % 60)))s"
+	printf '%s\t%s\t%s\t%s\n' "$2" "$([ "$code" -eq 0 ] && echo ok || echo FAILED)" "$(($(date +%s) - start))" "$log" \
+		> "$(printf '%s/%02d.tsv' "$logs" "$1")"
 	if [ "$code" -eq 0 ] && [ "$3" = ci ]; then
 		# CI's step names the run it read, not its own few seconds.
 		printf 'ok\t%s\t%s\n' "$2" "$(tail -n 1 "$log")" > "$result"
@@ -391,9 +393,23 @@ for result in "$logs"/*.result; do
 	IFS="$(printf '\t')" read -r status command note < "$result"
 	printf '  %-8s %-26s %s\n' "$status" "$command" "$note"
 done
+# The run's line in tmp/verify/history.jsonl (D-3779): each step's status and seconds, and the tests its logs count.
+for result in "$logs"/*.result; do
+	tsv="${result%.result}.tsv"
+	if [ -f "$tsv" ]; then
+		cat "$tsv"
+	else
+		IFS="$(printf '\t')" read -r status command _ < "$result"
+		printf '%s\t%s\t0\t\n' "$command" "$status"
+	fi
+done > "$logs/steps.tsv"
+node tools/run-history.mjs handback "$logs/steps.tsv" "$started" "$(date +%s)" "$([ "$red" -gt 0 ] && echo 1 || echo 0)" 2> /dev/null || true
 if [ "$red" -gt 0 ]; then
 	if [ "$red" -eq 1 ]; then failed='1 step failed'; else failed="${red} steps failed"; fi
 	echo "Handback: red, ${failed}. Fix each before you report."
-	exit 1
+else
+	echo "Handback: green."
 fi
-echo "Handback: green."
+# The lane agent fills this in before it pastes the block: the landing's notes carry each lane's cost (D-3779).
+echo "Tokens: <fill in: the tokens this lane has used>"
+[ "$red" -eq 0 ] || exit 1

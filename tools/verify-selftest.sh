@@ -182,7 +182,7 @@ stub_tree() { # <dir> <failing script…>
 	shift
 	fails="$(printf '%s\n' "$@" | jq -R . | jq -sc 'map(select(. != ""))')"
 	git worktree add -q --detach "$dir" HEAD
-	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh tools/deps-digest.sh "$dir/tools/"
+	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh tools/deps-digest.sh tools/run-history.mjs "$dir/tools/"
 	for json in composer.json package.json; do
 		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"; printf \u0027%s\\n\u0027 \"${COMPOSER_PROCESS_TIMEOUT-unset}\" >> \"${CBUILD_STUB_TIMEOUT_LOG:-/dev/null}\"" end))' \
 			"$dir/$json" > "$dir/$json.new"
@@ -204,8 +204,11 @@ stub_run() { # <dir> <log> <verify.sh's arguments…>; echoes the exit code
 stub_tree "$work/c" lint
 # shellcheck disable=SC2034 # read by check's eval.
 reason="$(stub_run "$work/c" "$work/reason.log")"
+# shellcheck disable=SC2034 # read by check's eval.
+history_line="$(tail -n 1 "$work/c/tmp/verify/history.jsonl" 2> /dev/null || true)"
 git worktree remove --force "$work/c"
 check "a failing gate prints its own reason (F1)" '[ "$reason" = 1 ] && grep -q "the reason: lint found a fault" "$work/reason.log" && grep -q "^FAILED: composer" "$work/reason.log"'
+check "the failed run leaves its line in tmp/verify/history.jsonl, the failed step in it (D-3779)" '[ "$(jq -r "[.tool, .exit, any(.steps[]; .name == \"composer lint\" and .status == \"FAILED\")] | map(tostring) | join(\" \")" <<< "$history_line")" = "verify 1 true" ]'
 
 # D-3695: Composer's 30 minutes are a default for a bare `composer`, not a limit on a loaded machine's coverage run, so
 # the run lifts it for every step it starts, as CI's runs do (COMPOSER_PROCESS_TIMEOUT=0).

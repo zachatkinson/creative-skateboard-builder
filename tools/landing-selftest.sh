@@ -326,7 +326,7 @@ git init -q -b main "$hb"
 	git config commit.gpgsign false
 	mkdir -p tools src/Domain assets/src docs tests/Unit languages
 	printf 'msgid ""\n' > languages/plugin.pot
-	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" "$root/tools/ci-code-hash.sh" tools/
+	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" "$root/tools/ci-code-hash.sh" "$root/tools/run-history.mjs" tools/
 	printf '/tmp/\n' > .gitignore
 	printf '<?php\n' > src/Domain/Fit.php
 	printf '<?php\n' > src/Cart.php
@@ -340,7 +340,10 @@ git init -q -b main "$hb"
 hb_base="$(git -C "$hb" rev-parse main)"
 : > "$hb_log"
 handback main > "$work/hb-docs.out" 2>&1 && hb_code=0 || hb_code=$?
-check "a lane whose every step passes hands back green" "[ '$hb_code' = 0 ] && [ \"\$(tail -n 1 '$work/hb-docs.out')\" = 'Handback: green.' ]"
+# D-3779: the block ends with the Tokens line the lane agent fills in, and the run leaves its line in the history.
+check "the block ends with the Tokens line, after the verdict" "[ \"\$(tail -n 1 '$work/hb-docs.out')\" = 'Tokens: <fill in: the tokens this lane has used>' ]"
+check "and the run appends its line to tmp/verify/history.jsonl" "[ \"\$(tail -n 1 '$hb/tmp/verify/history.jsonl' | jq -r '[.tool, .exit, (.steps | length)] | map(tostring) | join(\" \")')\" = 'handback 0 16' ]"
+check "a lane whose every step passes hands back green" "[ '$hb_code' = 0 ] && [ \"\$(tail -n 2 '$work/hb-docs.out' | sed -n 1p)\" = 'Handback: green.' ]"
 check "it runs composer check, npm run check, the types, the build, the i18n check and focused.sh against the base" "grep -qx 'composer check' '$hb_log' && grep -qx 'npm run check' '$hb_log' && grep -qx 'npm run types' '$hb_log' && grep -qx 'npm run build' '$hb_log' && grep -qx 'composer i18n:check' '$hb_log' && grep -qx 'focused $hb_base' '$hb_log'"
 # A lane commits only its .po; the landing makes the POT and the compiled files (D-922). So the i18n check reads them
 # made in the tree, as tools/land-i18n.sh makes them, and the tree is put back after (D-1837).
@@ -369,7 +372,7 @@ check "a change to a workflow runs the workflows' lint, as CI's scope job does (
 check "a change under assets/ runs the budget, after the build" "[ \"\$(grep -xE 'npm run (build|budget)' '$hb_log' | tr '\n' ' ')\" = 'npm run build npm run budget ' ]"
 : > "$hb_log"
 CBUILD_STUB_FAIL='composer infection:diff' handback main > "$work/hb-red.out" 2>&1 && hb_code=0 || hb_code=$?
-check "a red step fails the handback, named in its block" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +composer infection:diff ' '$work/hb-red.out' && [ \"\$(tail -n 1 '$work/hb-red.out')\" != 'Handback: green.' ]"
+check "a red step fails the handback, named in its block" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +composer infection:diff ' '$work/hb-red.out' && [ \"\$(tail -n 2 '$work/hb-red.out' | sed -n 1p)\" != 'Handback: green.' ]"
 check "the red step's output is shown, and every other step still runs" "grep -q 'the stand-in fails composer infection:diff' '$work/hb-red.out' && grep -q '^focused ' '$hb_log' && grep -qx 'npm run budget' '$hb_log'"
 # D-3734: the independent steps run side by side, not one group after another. Each stand-in takes two seconds; the code
 # change above runs nine of them (composer check, test:coverage, test:benchmark and infection:diff; npm types, check,
@@ -385,7 +388,7 @@ hb_most_at_once() { # <spans file>: the most stand-ins running at one moment
 CBUILD_STUB_SLEEP=2 handback main > "$work/hb-fast.out" 2>&1 && hb_code=0 || hb_code=$?
 hb_at_once="$(hb_most_at_once "$hb_log.spans")"
 check "the independent steps overlap: of the nine two-second steps, at least four run at once (D-3734)" "[ '$hb_code' = 0 ] && [ '$hb_at_once' -ge 4 ] && [ \"\$(wc -l < '$hb_log.spans')\" -ge 9 ] && grep -qx 'npm run budget' '$hb_log'"
-check "the block keeps its steps in their order, each with its time, and says green" "[ \"\$(grep -E '^  (ok|skipped) ' '$work/hb-fast.out' | sed -E 's/^  (ok|skipped) +//; s/ +([0-9]+m[0-9]+s|no .*)\$//' | awk 'NR <= 14' | tr '\n' ',')\" = 'composer check,composer test:coverage,composer test:benchmark,composer audit:deps,composer infection:diff,bash tools/decisions-kept.sh,bash tools/workflow-lint.sh,npm run types,npm run check,npm run mutate:js,npm run build,npm run budget,composer i18n:check,bash tools/focused.sh,' ] && grep -qE '^  ok +composer check +0m0[0-9]s' '$work/hb-fast.out' && [ \"\$(tail -n 1 '$work/hb-fast.out')\" = 'Handback: green.' ]"
+check "the block keeps its steps in their order, each with its time, and says green" "[ \"\$(grep -E '^  (ok|skipped) ' '$work/hb-fast.out' | sed -E 's/^  (ok|skipped) +//; s/ +([0-9]+m[0-9]+s|no .*)\$//' | awk 'NR <= 14' | tr '\n' ',')\" = 'composer check,composer test:coverage,composer test:benchmark,composer audit:deps,composer infection:diff,bash tools/decisions-kept.sh,bash tools/workflow-lint.sh,npm run types,npm run check,npm run mutate:js,npm run build,npm run budget,composer i18n:check,bash tools/focused.sh,' ] && grep -qE '^  ok +composer check +0m0[0-9]s' '$work/hb-fast.out' && [ \"\$(tail -n 2 '$work/hb-fast.out' | sed -n 1p)\" = 'Handback: green.' ]"
 : > "$hb_log"
 : > "$hb_log.spans"
 CBUILD_STUB_SLEEP=2 CBUILD_STUB_FAIL='composer test:coverage' handback main > "$work/hb-fast-red.out" 2>&1 && hb_code=0 || hb_code=$?
@@ -426,7 +429,7 @@ check "and focused.sh runs the integration tests alone on the lane's sites" "gre
 hb_run "$hb_head" completed success
 : > "$hb_log"
 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-green.out" 2>&1 && hb_code=0 || hb_code=$?
-check "given a green full run at HEAD, the handback is green, its CI step naming the run" "[ '$hb_code' = 0 ] && grep -qE \"^  ok +CI's full set \" '$work/hb-ci-green.out' && grep -q 'CI run 7 passed' '$work/hb-ci-green.out' && [ \"\$(tail -n 1 '$work/hb-ci-green.out')\" = 'Handback: green.' ]"
+check "given a green full run at HEAD, the handback is green, its CI step naming the run" "[ '$hb_code' = 0 ] && grep -qE \"^  ok +CI's full set \" '$work/hb-ci-green.out' && grep -q 'CI run 7 passed' '$work/hb-ci-green.out' && [ \"\$(tail -n 2 '$work/hb-ci-green.out' | sed -n 1p)\" = 'Handback: green.' ]"
 hb_run 0123456789abcdef0123456789abcdef01234567 completed success
 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-sha.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a run on another commit than HEAD fails it, saying so" "[ '$hb_code' = 1 ] && grep -q 'run 7 ran on 012345678, not HEAD' '$work/hb-ci-sha.out'"

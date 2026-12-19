@@ -1392,6 +1392,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3776 · A handback whose lane's sites are down fails its site steps, saying so, and never passes a /verify that skipped them · 2026-12-19](#d-3776--a-handback-whose-lanes-sites-are-down-fails-its-site-steps-saying-so-and-never-passes-a-verify-that-skipped-them--2026-12-19)
 - [D-3777 · The handback hands a browser step a lane can't run to CI's full set on the lane's branch, reads that run, and takes a green full run as its site · 2026-12-19](#d-3777--the-handback-hands-a-browser-step-a-lane-cant-run-to-cis-full-set-on-the-lanes-branch-reads-that-run-and-takes-a-green-full-run-as-its-site--2026-12-19)
 - [D-3778 · The integration benchmarks fail at once on a runner over 2.5 times slower than their calibration, naming it · 2026-12-19](#d-3778--the-integration-benchmarks-fail-at-once-on-a-runner-over-25-times-slower-than-their-calibration-naming-it--2026-12-19)
+- [D-3779 · Each /verify and handback run appends a line to tmp/verify/history.jsonl, and the handback's block ends with the lane's tokens · 2026-12-19](#d-3779--each-verify-and-handback-run-appends-a-line-to-tmpverifyhistoryjsonl-and-the-handbacks-block-ends-with-the-lanes-tokens--2026-12-19)
 
 ### Releases and the repository
 
@@ -30986,5 +30987,18 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 **Decision.** `tools/benchmark-integration.sh`, on a shared runner (`CBUILD_BENCHMARK_SHARED=1`), first runs `tools/runner-check.php` in the integration site's CLI (`wp eval-file --use-include`), with `CBUILD_RUNNER_CHECK=benchmarks` and the runner's name. In that mode the check times RunnerSpeed's own work, arrays and database reads as the benchmarks time it, and over `RunnerSpeed::MOST` exits 1 with "Runner GitHub Actions 9 is 3.7x slower than the calibration (the fixed work 25.74 ms against 7.05 ms), over the 2.5x cap: rerun the job.", the runner named, before any benchmark runs. Under it, it prints its ratio and the run goes on. The cap, the reference and every budget are as they were; off a shared runner nothing is checked. The browser shards' own check (D-3741, `MachineSpeed::SLOW_RUNNER`, 3.5) is unchanged: its 3.5 was chosen for the browsers' x64 runners, and the 2.5 here is the benchmarks' own scaling limit. No workflow changes: the benchmark jobs already call the script with `CBUILD_BENCHMARK_SHARED=1`, and `RUNNER_NAME` is in every step's environment.
 
 **Tests.** `tools/ci-pick-selftest.sh`: a stand-in timing 3.651 times the reference fails with that message; 2.4 times passes and says its ratio; 2.49 passes and 2.51 fails. With stand-ins for npx and Docker, the script's first call on a shared runner is the check in the site's CLI with the runner's name, then both benchmark runs; a slow runner stops it before either; off a shared runner nothing is checked. Red on the old files: "FAILED: a benchmark runner 3.65 times the calibration fails at once, naming the runner, its ratio and the cap (D-3778)" and four more.
+
+**Status:** Accepted.
+
+### D-3779 · Each /verify and handback run appends a line to tmp/verify/history.jsonl, and the handback's block ends with the lane's tokens · 2026-12-19
+
+**Context.** M22's plan, item 7, and its gaps as `work/m22/measure-m21-m22.md` found them: tests per commit, CI time per push, landings needing a rerun and tokens per lane could not be counted against M21, because no run kept what it ran or what it cost. /verify clears `tmp/verify/` each run and the handback `tmp/handback/`, and a lane's tokens were in no record.
+
+**Decision.**
+
+- **A history line a run.** `tools/run-history.mjs` appends one JSON line to `tmp/verify/history.jsonl` for each /verify and handback run: the tool, the commit, whether the tree had changes (`tmp/` left out), the lane (from `CBUILD_PORT`), the start and end in UTC, the exit code, each step's name, status and seconds, and the tests its logs count: PHPUnit's summaries under PHPUnit 13 (unit) and 9.6 (integration), Vitest's, the browser tests focused.sh's plan picked (its "  browser " lines) and Playwright's summaries (run). verify.sh records each step as it ends and writes the line from its exit trap, so every exit, a failure's too, leaves one; it now clears its logs, not the history. The handback writes its line after its block. It is a local file under `tmp/`, ignored by git, one lane's own; nothing is sent anywhere.
+- **Tokens.** The handback's block ends with a `Tokens:` line for the tokens this lane has used, which the lane agent fills in before pasting, so the landing's notes carry each lane's cost.
+
+**Tests.** `tools/run-history-selftest.sh` (in `composer gates`): one line appended, with the tool, commit, changes and lane, its times in UTC and exit, every step with its status and seconds, and the tests counted from logs as each tool prints them; a second run appends, a clean tree and a port no lane's said so; verify.sh writes it from its exit trap and keeps the file when it clears its logs; handback.sh writes it. `tools/landing-selftest.sh`: the block's last line is the Tokens line, after the verdict, and the run left a handback line in the history. Red before the change: "FAILED: verify.sh appends its line on exit, every exit", "FAILED: handback.sh appends its line after its block".
 
 **Status:** Accepted.
