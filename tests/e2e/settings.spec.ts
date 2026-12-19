@@ -1,6 +1,6 @@
 import { test, expect, Page, answered } from './support/test';
 import { axe } from './support/axe';
-import { moveRow } from './support/admin-kit/rows';
+import { firstCells, moveRow } from './support/admin-kit/rows';
 import { login } from './support/login';
 import { wp } from './support/cli';
 
@@ -28,11 +28,7 @@ function reset() {
 
 // Each row's first cell, in order, for a list by its label.
 function cells( page: Page, list: string ) {
-	return page
-		.getByRole( 'group', { name: list } )
-		.getByRole( 'row' )
-		.filter( { has: page.getByRole( 'cell' ) } )
-		.locator( 'td:first-of-type' );
+	return firstCells( page, page, list );
 }
 
 // A fixed set's row moved by its own arrow button (support/admin-kit/rows.ts).

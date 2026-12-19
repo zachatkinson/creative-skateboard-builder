@@ -12,7 +12,7 @@ trap 'rm -rf "$work"' EXIT
 fixtures=tests/Fixtures/release-fixes
 export CBUILD_RELEASE_FIXES_ISSUES="$fixtures/m21-issues.json"
 title='Milestone 21'
-total="$(jq length "$CBUILD_RELEASE_FIXES_ISSUES")"
+total="$(jq length "$CBUILD_RELEASE_FIXES_ISSUES")" || total="jq failed"
 
 check() { # what, a test of $code and the files in $work
 	count=$((count + 1))
@@ -25,7 +25,7 @@ run() { # body file, writing $code and $work/out
 	bash tools/release-fixes-check.sh "$1" "$title" > "$work/out" 2>&1 || code=$?
 }
 
-lines="$(bash tools/release-fixes.sh "$title")"
+lines="$(bash tools/release-fixes.sh "$title")" || lines="release-fixes.sh failed"
 check 'the tool prints one Fixes line for each issue' '[ "$(wc -l <<< "$lines")" -eq "$total" ]'
 check 'sorted by number, as Fixes #N: title' '[ "$(sort -t"#" -k2,2n <<< "$lines")" = "$lines" ] && grep -Eq "^Fixes #[0-9]+: ." <<< "$lines"'
 
@@ -62,7 +62,9 @@ code=0
 bash tools/release-fixes-check.sh "$fixtures/pr-356-body.txt" '' > "$work/out" 2>&1 || code=$?
 check 'a pull request with no milestone has nothing to check' '[ "$code" = 0 ] && grep -q "no milestone" "$work/out"'
 
-check 'the workflow runs the check on a pull request into main only' 'grep -q "github.base_ref == .main." .github/workflows/ci.yml && grep -q "bash tools/release-fixes-check.sh" .github/workflows/ci.yml'
+# shellcheck disable=SC2034 # read by check's eval.
+step="$(awk '/^      - name: The pull request names the milestone/ { on = 1; print; next } on && /^      - / { exit } on' .github/workflows/ci.yml)"
+check 'the workflow runs the check on a pull request into main only, in the one step' '[ -n "$step" ] && grep -qE "^        if: .*pull_request.*github.base_ref == .main." <<< "$step" && grep -qF "bash tools/release-fixes-check.sh" <<< "$step"'
 
 if [ "$status" = 0 ]; then
 	echo "release-fixes-selftest.sh: ${count} cases hold."

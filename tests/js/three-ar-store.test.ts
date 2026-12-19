@@ -1293,9 +1293,17 @@ describe( 'See it at real size', () => {
 			await settle();
 			const { ended } = xrNeeds();
 			document.querySelector( '.cbuild-3d__ar-button' )!.remove();
-			expect( () => ended() ).not.toThrow();
+			ended();
+			expect(
+				document.activeElement,
+				'the button has gone, so nothing takes the focus'
+			).toBe( document.body );
 			reset();
-			expect( () => ended() ).not.toThrow();
+			ended();
+			expect(
+				document.activeElement,
+				'the builder has gone, so nothing takes the focus'
+			).toBe( document.body );
 		} );
 
 		it( 'closes WebXR when the view closes, and answers nothing from it after', async () => {

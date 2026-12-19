@@ -101,11 +101,13 @@ final class GraphicBuildShownTest extends CartTestCase {
 
 	public function test_the_carts_kit_line_and_deck_line_show_the_graphic_not_the_stock_deck(): void {
 		$this->carted();
+		$seen = array();
 		foreach ( WC()->cart->get_cart() as $key => $line ) {
 			$slot = $line[ Options::CART_SLOT ] ?? ( isset( $line[ Options::CART_BUILD ] ) ? 'kit' : '' );
 			if ( ! in_array( $slot, array( 'kit', 'deck' ), true ) ) {
 				continue;
 			}
+			$seen[] = $slot;
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as the classic cart and the mini cart fire it.
 			$html = self::read( (string) apply_filters( 'woocommerce_cart_item_thumbnail', '<img src="https://shop.test/stock-deck.png" alt="">', $line, $key ) );
 			self::assertStringContainsString( '/graphics/' . self::TOKEN, $html, 'the ' . $slot . ' line\'s classic thumbnail' );
@@ -116,6 +118,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 			self::assertCount( 1, $images );
 			self::assertStringContainsString( '/graphics/' . self::TOKEN, self::read( (string) $images[0]->src ), 'the ' . $slot . ' line\'s Store API image' );
 		}
+		self::assertSame( array( 'kit', 'deck' ), $seen, 'the cart held the kit line and the deck line, and both were read' );
 	}
 
 	public function test_the_order_page_shows_the_graphic_not_the_stock_picture(): void {

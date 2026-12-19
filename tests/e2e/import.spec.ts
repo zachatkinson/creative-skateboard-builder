@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { test, expect, Page, inLocale, answered } from './support/test';
+import { test, expect, Page, inLocale } from './support/test';
+import { submit } from './support/admin-kit/rows';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
 import { login } from './support/login';
@@ -15,12 +16,6 @@ import { login } from './support/login';
 const TAB = '/wp-admin/admin.php?page=cbuild&tab=import';
 const REGION = '#wpbody-content .wrap';
 const SKU = 'smoke-test-deck';
-
-async function submit( page: Page, button: string ) {
-	await answered( page, () =>
-		page.getByRole( 'button', { name: button, exact: true } ).click()
-	);
-}
 
 // A file chosen and sent to be checked, matched by SKU: a choice of two in the kit's card where scripts run, the server's
 // select with none.
