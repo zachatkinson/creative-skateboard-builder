@@ -11,6 +11,13 @@
 //
 //   node tools/e2e-shards.mjs count <project>       the project's number of shards
 //   node tools/e2e-shards.mjs filters <project> <k>  shard k's files, as Playwright's anchored file filters
+//   node tools/e2e-shards.mjs matrix <project>...    the projects' shards as a JSON list a workflow's matrix reads, each
+//                                                    with its estimated minutes (the canary's, D-3744)
+//   node tools/e2e-shards.mjs rerun <attempt> <dir>  --last-failed where a rerun (attempt 2 or more) has the earlier
+//                                                    attempt's report and a last-run.json listing failures in <dir>;
+//                                                    nothing otherwise, which runs the shard whole (D-3744)
+//   node tools/e2e-shards.mjs merge <previous> <new> the rerun's tests in place of the same tests of the earlier
+//                                                    attempt's report, written to <previous>
 //   node tools/e2e-shards.mjs plan                   every project's shards and estimated minutes; fails unless each
 //                                                    file of a project is in exactly one of its shards, none empty
 //   node tools/e2e-shards.mjs verify <dir> [--motion=<project>]... <project>...
@@ -110,41 +117,100 @@ const split = ( project ) => {
 };
 
 /**
- * Each test of a JSON report, by its project, file, place and titles, with its status.
+ * Calls visit for each test of a JSON report: its key, by its project, file, place and titles, the test, and the spec's
+ * list of tests it is in, with its place there.
  *
- * @param {string} path The report.
+ * @param {Object}                                                                  report The parsed report.
+ * @param {(key: string, test: Object, specTests: Object[], index: number) => void} visit  Called for each test.
  */
-const tests = ( path ) => {
-	const found = new Map();
+const eachTest = ( report, visit ) => {
 	const walk = ( suite, titles ) => {
 		for ( const spec of suite.specs ?? [] ) {
-			for ( const test of spec.tests ) {
+			spec.tests.forEach( ( test, index ) => {
 				const key = [
 					test.projectName,
 					`${ spec.file }:${ spec.line }:${ spec.column }`,
 					...titles,
 					spec.title,
 				].join( ' › ' );
-				const last = test.results.at( -1 )?.status;
-				// What the test expects of its last run: passed, or failed for a test.fail(), as the net's own cases are.
-				const wants = test.expectedStatus ?? 'passed';
-				found.set( key, { status: test.status, last, wants } );
-			}
+				visit( key, test, spec.tests, index );
+			} );
 		}
 		for ( const child of suite.suites ?? [] ) {
 			walk( child, [ ...titles, child.title ] );
 		}
 	};
+	for ( const suite of report.suites ?? [] ) {
+		walk( suite, [] );
+	}
+};
+
+/**
+ * Each test of a JSON report, by its project, file, place and titles, with its status.
+ *
+ * @param {string} path The report.
+ */
+const tests = ( path ) => {
+	const found = new Map();
 	const report = JSON.parse( readFileSync( path, 'utf8' ) );
 	if ( report.errors?.length ) {
 		fail(
 			`${ path } holds errors: ${ report.errors.map( ( e ) => e.message ).join( '; ' ) }`
 		);
 	}
-	for ( const suite of report.suites ?? [] ) {
-		walk( suite, [] );
-	}
+	eachTest( report, ( key, test ) => {
+		const last = test.results.at( -1 )?.status;
+		// What the test expects of its last run: passed, or failed for a test.fail(), as the net's own cases are.
+		const wants = test.expectedStatus ?? 'passed';
+		found.set( key, { status: test.status, last, wants } );
+	} );
 	return found;
+};
+
+/**
+ * What a rerun of a failed shard runs: Playwright's --last-failed where the earlier attempt left a report and a
+ * last-run.json that lists failures, and nothing, a whole run, where either is missing, unreadable or empty (D-3744).
+ *
+ * @param {string} attempt The run attempt, 1 for the first.
+ * @param {string} dir     The shard's folder, where the earlier attempt's files were downloaded.
+ */
+const rerunFlag = ( attempt, dir ) => {
+	if ( ! ( Number( attempt ) > 1 ) ) {
+		return '';
+	}
+	try {
+		const failed = JSON.parse(
+			readFileSync( join( dir, 'last-run.json' ), 'utf8' )
+		).failedTests;
+		JSON.parse( readFileSync( join( dir, 'report.json' ), 'utf8' ) );
+		return Array.isArray( failed ) && failed.length > 0
+			? '--last-failed'
+			: '';
+	} catch {
+		return '';
+	}
+};
+
+/**
+ * Puts a rerun's tests into the earlier attempt's report, in place of the same tests there, and writes the earlier
+ * report's path with the result: the tests the rerun left alone keep their result, so the shard's report holds the
+ * shard's whole list. The rerun's errors replace the earlier attempt's.
+ *
+ * @param {string} previousPath The earlier attempt's report, rewritten.
+ * @param {string} newPath      The rerun's report.
+ */
+const merge = ( previousPath, newPath ) => {
+	const previous = JSON.parse( readFileSync( previousPath, 'utf8' ) );
+	const rerun = JSON.parse( readFileSync( newPath, 'utf8' ) );
+	const fresh = new Map();
+	eachTest( rerun, ( key, test ) => fresh.set( key, test ) );
+	eachTest( previous, ( key, test, siblings, index ) => {
+		if ( fresh.has( key ) ) {
+			siblings[ index ] = fresh.get( key );
+		}
+	} );
+	previous.errors = rerun.errors ?? [];
+	writeFileSync( previousPath, JSON.stringify( previous ) );
 };
 
 /**
@@ -355,6 +421,21 @@ if ( command === 'count' && args.length === 1 ) {
 	for ( const file of shard.files ) {
 		console.log( `/${ file.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }$` );
 	}
+} else if ( command === 'matrix' && args.length >= 1 ) {
+	const list = args.flatMap( ( project ) =>
+		split( project ).map( ( shard, k, all ) => ( {
+			name: `Browser shard (${ project }, ${ k + 1 } of ${ all.length })`,
+			project,
+			shard: k + 1,
+			of: all.length,
+			minutes: Math.round( ( shard.seconds / 60 ) * 10 ) / 10,
+		} ) )
+	);
+	console.log( JSON.stringify( list ) );
+} else if ( command === 'rerun' && args.length === 2 ) {
+	process.stdout.write( rerunFlag( args[ 0 ], args[ 1 ] ) );
+} else if ( command === 'merge' && args.length === 2 ) {
+	merge( args[ 0 ], args[ 1 ] );
 } else if ( command === 'weigh' && args.length === 1 ) {
 	weigh( args[ 0 ] );
 } else if ( command === 'plan' && args.length === 0 ) {
@@ -404,6 +485,6 @@ if ( command === 'count' && args.length === 1 ) {
 	verify( dir, projects, traced );
 } else {
 	fail(
-		'Usage: node tools/e2e-shards.mjs count <project> | filters <project> <k> | plan | verify <dir> [--motion=<project>]... <project>... | weigh <dir>'
+		'Usage: node tools/e2e-shards.mjs count <project> | filters <project> <k> | matrix <project>... | rerun <attempt> <dir> | merge <previous> <new> | plan | verify <dir> [--motion=<project>]... <project>... | weigh <dir>'
 	);
 }

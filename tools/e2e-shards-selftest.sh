@@ -75,6 +75,52 @@ check "a run with a project missing writes nothing, naming it (ALL-I2-1)" \
 printf '{"shards":{"no-js":1},"elsewhere":["tests/e2e/d.spec.ts"],"seconds":{"no-js":{"tests/e2e/a.spec.ts":1,"tests/e2e/b.spec.ts":2}}}\n' > "$tree/tools/e2e-shards.json"
 check "and passes with a quarter or fewer unlisted (ALL-I2-1)" "e2e plan"
 
+# A rerun of a failed shard runs only what failed (D-3744): tools/e2e-shard-run.sh gives Playwright --last-failed on a
+# rerun (run attempt 2 or more) whose previous attempt left a last-run.json that lists failures, and runs the shard whole
+# otherwise, never on nothing; the rerun's report is merged into the previous attempt's, so the shard's verify still
+# sees every test of the shard once. A stub npm notes its arguments and writes the report a run of "one" alone would.
+mkdir -p "$work/bin"
+cat > "$work/bin/npm" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" > "$FAKE_ARGS"
+cp "$FAKE_REPORT" "$PLAYWRIGHT_JSON_OUTPUT_FILE"
+exit "${FAKE_EXIT:-0}"
+STUB
+chmod +x "$work/bin/npm"
+shard_run() { # attempt, then the stub's report and exit; the shard's folder is $work/unit
+	: > "$work/args"
+	FAKE_ARGS="$work/args" FAKE_REPORT="$2" FAKE_EXIT="${3:-0}" PATH="$work/bin:$PATH" GITHUB_RUN_ATTEMPT="$1" \
+		CBUILD_E2E_UNIT="$work/unit" bash tools/e2e-shard-run.sh no-js 1 > "$work/run.out" 2>&1
+}
+# previous <failed-ids-json>: what the failed attempt uploaded: its report (one failed, two passed) and last-run.json.
+previous() {
+	rm -rf "$work/unit"; mkdir -p "$work/unit"
+	{ report unexpected failed one | jq -c --argjson two "$(report expected passed two | jq -c '.suites[0].specs[0]')" '.suites[0].specs += [$two | .line = 2]'; } > "$work/unit/report.json"
+	printf '{"status":"failed","failedTests":%s}\n' "$1" > "$work/unit/last-run.json"
+}
+report expected passed one > "$work/one-passes.json"
+report unexpected failed one > "$work/one-fails.json"
+rm -rf "$work/unit"
+check "the first attempt runs the shard whole" "shard_run 1 '$work/one-passes.json' && ! grep -qF -- '--last-failed' '$work/args' && grep -qF -- '--project=no-js' '$work/args'"
+previous '["abc"]'
+check "a first attempt does not read an earlier attempt's list" "shard_run 1 '$work/one-passes.json' && ! grep -qF -- '--last-failed' '$work/args'"
+previous '["abc"]'
+check "a rerun with failures listed passes --last-failed" "shard_run 2 '$work/one-passes.json' && grep -qF -- '--last-failed' '$work/args'"
+check "and the shard's report holds every test, the rerun's result in place of the failure" "mkdir -p '$work/merged' && cp '$work/unit/report.json' '$work/merged/report.json' && echo '{\"project\":\"no-js\",\"shard\":1,\"motion\":0}' > '$work/merged/meta.json' && report skipped '' one two > '$work/merged/list.json' && verify '$work/merged' no-js && grep -qF '2 passed, 0 skipped, 0 failed' '$work/out'"
+check "and the previous report is not left in the shard's folder" "[ ! -e '$work/unit/previous.json' ]"
+rm -rf "$work/unit"
+check "a rerun with no list from the earlier attempt runs whole" "shard_run 2 '$work/one-passes.json' && ! grep -qF -- '--last-failed' '$work/args'"
+previous '[]'
+check "a rerun whose list is empty runs whole, never on nothing" "shard_run 2 '$work/one-passes.json' && ! grep -qF -- '--last-failed' '$work/args'"
+previous '["abc"]'
+echo 'not json' > "$work/unit/last-run.json"
+check "a rerun whose list can't be read runs whole" "shard_run 2 '$work/one-passes.json' && ! grep -qF -- '--last-failed' '$work/args'"
+previous '["abc"]'
+rm "$work/unit/report.json"
+check "a rerun with a list but no earlier report runs whole" "shard_run 2 '$work/one-passes.json' && ! grep -qF -- '--last-failed' '$work/args'"
+previous '["abc"]'
+check "a rerun that fails again fails the job, and its report still fails the shard's verify" "! shard_run 2 '$work/one-fails.json' 1 && mkdir -p '$work/again' && cp '$work/unit/report.json' '$work/again/report.json' && echo '{\"project\":\"no-js\",\"shard\":1,\"motion\":0}' > '$work/again/meta.json' && report skipped '' one two > '$work/again/list.json' && ! verify '$work/again' no-js && grep -qF 'unexpected (failed)' '$work/out'"
+
 if [ "$fail" -ne 0 ]; then
 	echo "e2e-shards selftest: FAILED"
 	exit 1

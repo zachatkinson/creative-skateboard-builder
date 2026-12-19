@@ -823,7 +823,8 @@ jobs:
   # A shard of a browser group's project, a job each on its own browser site, with one Playwright worker, since the
   # tests share the site's state (D-258). tools/e2e-shards.mjs splits the project's spec files by their times in
   # tools/e2e-shards.json, the same way in every job (D-1479). Each shard uploads its JSON report, and the project's
-  # whole list of tests, which e2e-merge holds against each other.
+  # whole list of tests, which e2e-merge holds against each other, and Playwright's list of the tests that failed, which
+  # a rerun of the shard reads (D-3744).
   e2e:
     name: ${{ matrix.name }}
     needs: scope
@@ -863,6 +864,15 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           engines: ${{ matrix.engines }}
+      # A rerun of the failed jobs (attempt 2 or more) runs only the tests that failed on the attempt before (D-3744):
+      # that attempt's upload, its report and Playwright's last-run.json, comes back to where the script reads it.
+      # A shard that left none, or whose artifact has expired, runs whole.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: github.run_attempt > 1
+        continue-on-error: true
+        with:
+          name: unit-${{ matrix.slug }}--${{ matrix.project }}-${{ matrix.shard }}
+          path: tmp/e2e-unit
       # A shared runner's speed moves from run to run, so the Quality bar's 100 ms pick is scaled by how much slower than
       # the Mac the runner's browser does a fixed piece of work, at most 1.5 times; locally it holds as it is (D-2489).
       - name: The shard's spec files
@@ -870,11 +880,7 @@ jobs:
           PROJECT: ${{ matrix.project }}
           SHARD: ${{ matrix.shard }}
           CBUILD_BENCHMARK_SHARED: '1'
-        run: |
-          mkdir -p tmp/e2e-unit
-          mapfile -t filters < <(node tools/e2e-shards.mjs filters "$PROJECT" "$SHARD")
-          [ "${#filters[@]}" -gt 0 ]
-          PLAYWRIGHT_JSON_OUTPUT_FILE=tmp/e2e-unit/report.json npm run test:e2e -- "--project=${PROJECT}" --reporter=list,json "${filters[@]}"
+        run: bash tools/e2e-shard-run.sh "$PROJECT" "$SHARD"
       # The project's whole list, made once the run has made the fixtures its specs read as they load; after a failed
       # run as well, so e2e-merge names what failed and counts the rest.
       - name: The project's list of tests
