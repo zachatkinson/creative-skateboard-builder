@@ -104,6 +104,14 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	private PriceContext $prices;
 
 	/**
+	 * The kits read while work is done together, by ID, and whether each is public, so a page of builds of one kit reads
+	 * its documents once (D-3745); null outside it.
+	 *
+	 * @var array<int, array{Kit|null, bool}>|null
+	 */
+	private ?array $read = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.4.0
@@ -202,6 +210,25 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param int $id The kit product's ID.
 	 */
 	public function kit( int $id ): ?Kit {
+		return null === $this->read ? $this->kitNow( $id ) : $this->heldKit( $id )[0];
+	}
+
+	/**
+	 * A kit and whether it is public, read once while work is done together.
+	 *
+	 * @param int $id The kit product's ID.
+	 * @return array{Kit|null, bool}
+	 */
+	private function heldKit( int $id ): array {
+		return $this->read[ $id ] ??= array( $this->kitNow( $id ), array() !== $this->publicOf( $id ) );
+	}
+
+	/**
+	 * One kit, read now.
+	 *
+	 * @param int $id The kit product's ID.
+	 */
+	private function kitNow( int $id ): ?Kit {
 		$product = $this->products->load( $id )[ $id ] ?? null;
 		return null === $product ? null : WooKitReading::of( $product, $this->schemas );
 	}
@@ -265,7 +292,15 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @return T
 	 */
 	public function together( \Closure $work ): mixed {
-		return $this->offers->together( $work );
+		if ( null !== $this->read ) {
+			return $this->offers->together( $work );
+		}
+		$this->read = array();
+		try {
+			return $this->offers->together( $work );
+		} finally {
+			$this->read = null;
+		}
 	}
 
 	/**
@@ -341,7 +376,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 */
 	public function isPublic( int $kit ): bool {
 		// One rule for one kit and for many (the 1.8.0 release audit's COH-10, D-2053).
-		return array() !== $this->publicOf( $kit );
+		return null === $this->read ? array() !== $this->publicOf( $kit ) : $this->heldKit( $kit )[1];
 	}
 
 	/**
