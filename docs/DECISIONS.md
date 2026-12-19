@@ -30679,4 +30679,4 @@ The summary logs of both configurations are the same before and after, byte for 
 
 **Tests.** `tools/focused-selftest.sh`: a class built only in a wiring file maps to its consumer's test, a chain of constructor types maps two steps to the user's test, the check names a planted class no test reaches and not the wired ones, and it passes on the plugin's own tree. The wiring case failed before the change with "did not print '+ bash tools/integration.sh --filter MeterReaderTest'" and printed "integration, whole suite"; with the edge's line in `usersOf()` commented out it failed the same way. On `m22-dry`'s change the dry run picks 116 test classes of 190, not the whole suite.
 
-**Status:** Accepted.
+**Status:** Accepted. The three listed classes are kept for 1.13.0, not dead: 1.11.0's `services.json` lists each (and its `members.json` too), so the update checks and 1.11.0's container may still name them (D-3686, D-208). `Guides` and `GraphicRoom` carry `@api`, which the dead-code detector reads as an entry point, and `PartSpecsLayout` has no member for it to report. They stay in `tools/php-tests-whole.txt` until 1.13.0 removes them.
