@@ -46,7 +46,10 @@
 		"tests/e2e/builder-steps.spec.ts": 3,
 		"tests/e2e/builder-store.spec.ts": 32,
 		"tests/e2e/builder-swaps.spec.ts": 3,
-		"tests/e2e/builder-theme.spec.ts": 52,
+		"tests/e2e/builder-theme-accent.spec.ts": 11,
+		"tests/e2e/builder-theme-full-width.spec.ts": 15,
+		"tests/e2e/builder-theme-rules.spec.ts": 10,
+		"tests/e2e/builder-theme-start-button.spec.ts": 16,
 		"tests/e2e/builder-thumbnails.spec.ts": 4,
 		"tests/e2e/builder-without-script.spec.ts": 12,
 		"tests/e2e/cart.spec.ts": 7,
@@ -167,7 +170,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -221,7 +227,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -275,7 +284,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -329,7 +341,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -383,7 +398,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -471,7 +489,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -569,17 +590,21 @@
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
+			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
-				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-full-width.spec.ts": [
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop (D-383)",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a phone (D-383)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
+				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -726,13 +751,17 @@
 				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
-				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence",
+			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Fills in the accent on a classic theme > passes axe on the blank start on kadence, dark, its muted words included",
 				"Fills in the accent on a classic theme > passes axe on the blank start on storefront, light, its muted words included",
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-full-width.spec.ts": [
 				"The full-width builder on a theme > keeps a theme’s left and right padding on their own sides, in either direction",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
+				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -821,13 +850,17 @@
 				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
-				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence",
+			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Fills in the accent on a classic theme > passes axe on the blank start on kadence, dark, its muted words included",
 				"Fills in the accent on a classic theme > passes axe on the blank start on storefront, light, its muted words included",
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-full-width.spec.ts": [
 				"The full-width builder on a theme > keeps a theme’s left and right padding on their own sides, in either direction",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
+				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -870,7 +903,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -932,7 +968,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -1028,20 +1067,24 @@
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
+			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
-				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive",
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-full-width.spec.ts": [
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop (D-383)",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a phone (D-383)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
+				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -1159,20 +1202,24 @@
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
+			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
-				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive",
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-full-width.spec.ts": [
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop (D-383)",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a phone (D-383)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
+				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -1261,7 +1308,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -1336,7 +1386,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -1390,7 +1443,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -1476,7 +1532,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -1554,7 +1613,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -1608,7 +1670,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -1755,8 +1820,10 @@
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
+			"tests/e2e/builder-theme-accent.spec.ts": [
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
 				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick"
@@ -1874,8 +1941,10 @@
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
+			"tests/e2e/builder-theme-accent.spec.ts": [
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
 				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick"
@@ -1925,7 +1994,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -1979,7 +2051,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -2033,7 +2108,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -2141,17 +2219,21 @@
 				"The builder with JavaScript > shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)",
 				"The builder with JavaScript > swaps the deck's layer in place on a pick, says the build once, and shows a labelled photo for a part with no layer image (D-195)"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
+			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
-				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-full-width.spec.ts": [
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop (D-383)",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a phone (D-383)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
+				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -2195,7 +2277,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -2249,7 +2334,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -2345,7 +2433,7 @@
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
 			"tests/e2e/builder-store.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": [
+			"tests/e2e/builder-theme-accent.spec.ts": [
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
 			],
 			"tests/e2e/focus.spec.ts": [
@@ -2405,7 +2493,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -2471,7 +2562,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -2571,13 +2665,17 @@
 				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
-				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence",
+			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Fills in the accent on a classic theme > passes axe on the blank start on kadence, dark, its muted words included",
 				"Fills in the accent on a classic theme > passes axe on the blank start on storefront, light, its muted words included",
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-full-width.spec.ts": [
 				"The full-width builder on a theme > keeps a theme’s left and right padding on their own sides, in either direction",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
+				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -2606,7 +2704,7 @@
 				"The builder with JavaScript > copies the build's link and says so",
 				"The builder with JavaScript > dims Next until the step has a pick, and a press says what is missing beside it, with no error summary"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
+			"tests/e2e/builder-theme-rules.spec.ts": [
 				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
@@ -2647,7 +2745,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -2722,7 +2823,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -2818,17 +2922,21 @@
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
+			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-full-width.spec.ts": [
+				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
+				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
 				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
 				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive",
-				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
-				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -2933,20 +3041,24 @@
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
 			],
-			"tests/e2e/builder-theme.spec.ts": [
+			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
-				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
-				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive",
+				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
+			],
+			"tests/e2e/builder-theme-full-width.spec.ts": [
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop (D-383)",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a phone (D-383)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
+			],
+			"tests/e2e/builder-theme-rules.spec.ts": [
+				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
+				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive"
 			],
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": [
@@ -3021,7 +3133,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -3113,7 +3228,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -3723,7 +3841,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -3777,7 +3898,10 @@
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
-			"tests/e2e/builder-theme.spec.ts": "whole",
+			"tests/e2e/builder-theme-accent.spec.ts": "whole",
+			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
+			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
 			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
@@ -3833,7 +3957,10 @@
 		"tests/e2e/builder-steps.spec.ts": 4,
 		"tests/e2e/builder-store.spec.ts": 36,
 		"tests/e2e/builder-swaps.spec.ts": 3,
-		"tests/e2e/builder-theme.spec.ts": 35,
+		"tests/e2e/builder-theme-accent.spec.ts": 7,
+		"tests/e2e/builder-theme-full-width.spec.ts": 10,
+		"tests/e2e/builder-theme-rules.spec.ts": 7,
+		"tests/e2e/builder-theme-start-button.spec.ts": 11,
 		"tests/e2e/builder-thumbnails.spec.ts": 5,
 		"tests/e2e/builder-without-script.spec.ts": 14,
 		"tests/e2e/cart.spec.ts": 8,
@@ -4291,37 +4418,43 @@
 			"'the picked card offers its swap, plain cards none and no taller, and Undo comes back to it'",
 			"'the same board for less swaps the build, the total falls by what it said, and Undo puts it back'"
 		],
-		"tests/e2e/builder-theme.spec.ts": [
-			"\"A theme's own fieldset, button and heading rules (#96)\"",
-			"\"The start button under a row's link colour (#149)\"",
-			"\"shows a theme's focus mark drawn as a shadow when tabbed to\"",
+		"tests/e2e/builder-theme-accent.spec.ts": [
 			"'Fills in the accent on a classic theme'",
 			"'Radios on a dark theme whose contrast colour is dark'",
 			"'The accent on a dark theme whose contrast colour is dark'",
-			"'The dimmed Next on a theme (#100)'",
-			"'The full-width builder on a theme'",
 			"'The primary button on its own fill (D-2429)'",
-			"'The start button on a light accent'",
-			"'The start button on a theme (#133)'",
 			"'an unpicked radio is a ring and a picked one has its dot, each standing out from its ground'",
-			"'keeps a theme’s left and right padding on their own sides, in either direction'",
-			"'leave Filters a plain button on a phone, on kadence'",
 			"'passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out'",
-			"'reads against the page on Kadence, and is still second to Add to cart'",
 			"`Next and Add to cart read on their own fill on ${ theme }, ${ scheme }${\n\t\t\tstyle ? ', its contrast preset dark' : ''\n\t\t}`",
-			"`is ${ theme }'s button, second to Add to cart, with its weight and height`",
-			"`is dimmed on ${ theme } at rest, focused and under the pointer, and lit by a pick`",
-			"`keeps Add to cart's weight and height on ${ theme } from 1280 to 390 px`",
+			"`passes axe on the blank start on ${ theme }, ${ scheme }, its muted words included`",
+			"`the current step and a pressed width read on ${ theme }, ${ scheme }, and the rail has no list numbers`"
+		],
+		"tests/e2e/builder-theme-full-width.spec.ts": [
+			"'The full-width builder on a theme'",
+			"'keeps a theme’s left and right padding on their own sides, in either direction'",
 			"`keeps the card in focus clear of the limit's line on a ${ size } (D-383)`",
 			"`keeps the page's gutter on ${ theme } on a ${ size }`",
-			"`leave the builder's fieldsets, plain buttons and step heading as the builder draws them on ${ theme }`",
-			"`passes axe on the blank start on ${ theme }, ${ scheme }, its muted words included`",
-			"`reads at 4.5:1 on ${ theme }, and is still second to Add to cart`",
 			"`says the limit in view at the card pressed, in the panel's column, on a ${ size } (D-364)`",
-			"`says what is missing clear of the bar's words on a phone on ${ theme }`",
-			"`shows ${ theme }'s focus mark when tabbed to`",
-			"`shows the whole bar in the first view on ${ theme }, a part picked`",
-			"`the current step and a pressed width read on ${ theme }, ${ scheme }, and the rail has no list numbers`"
+			"`shows the whole bar in the first view on ${ theme }, a part picked`"
+		],
+		"tests/e2e/builder-theme-rules.spec.ts": [
+			"\"A theme's own fieldset, button and heading rules (#96)\"",
+			"'The dimmed Next on a theme (#100)'",
+			"'leave Filters a plain button on a phone, on kadence'",
+			"`is dimmed on ${ theme } at rest, focused and under the pointer, and lit by a pick`",
+			"`leave the builder's fieldsets, plain buttons and step heading as the builder draws them on ${ theme }`",
+			"`says what is missing clear of the bar's words on a phone on ${ theme }`"
+		],
+		"tests/e2e/builder-theme-start-button.spec.ts": [
+			"\"The start button under a row's link colour (#149)\"",
+			"\"shows a theme's focus mark drawn as a shadow when tabbed to\"",
+			"'The start button on a light accent'",
+			"'The start button on a theme (#133)'",
+			"'reads against the page on Kadence, and is still second to Add to cart'",
+			"`is ${ theme }'s button, second to Add to cart, with its weight and height`",
+			"`keeps Add to cart's weight and height on ${ theme } from 1280 to 390 px`",
+			"`reads at 4.5:1 on ${ theme }, and is still second to Add to cart`",
+			"`shows ${ theme }'s focus mark when tabbed to`"
 		],
 		"tests/e2e/builder-thumbnails.spec.ts": [
 			"\"shows each part's card picture on its row, and keeps the place on a row with none\"",
