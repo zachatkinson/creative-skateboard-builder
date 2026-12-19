@@ -517,14 +517,27 @@ final class GraphicReviewTest extends IntegrationTestCase {
 			$this->built( $assembled );
 			$body = $this->refusedMail();
 			self::assertStringContainsString( self::NEXT, $body );
+			// The 1.12.0 release audit (D-3742): once, in the order's details; the email's own words don't repeat it.
+			self::assertSame( $assembled ? 1 : 0, substr_count( $body, 'Your board waits for its deck' ) );
 			if ( $assembled ) {
-				self::assertStringContainsString( 'Your board waits for its deck, as the shop can\'t assemble it without one.', $body );
 				self::assertStringNotContainsString( 'The rest of your order goes ahead as ordered.', $body, 'nothing outside the build' );
 			} else {
 				self::assertStringNotContainsString( 'Your board waits', $body );
 				self::assertStringContainsString( 'The rest of your order goes ahead as ordered.', $body, 'the kit\'s line goes ahead' );
 			}
 		}
+	}
+
+	// The 1.12.0 release audit (D-3742): an unpaid deck's refusal email says the deck comes off what is paid once, in the
+	// order's details, not in its own words too.
+	public function test_the_refusal_email_says_the_deck_comes_off_what_you_pay_once(): void {
+		$this->ordered( 'cheque', false, false );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$order->update_status( 'on-hold' );
+		$body = $this->refusedMail();
+		self::assertSame( 1, substr_count( $body, 'The deck comes off what you pay.' ) );
+		self::assertStringContainsString( 'Nothing was taken for the deck, so there is nothing to refund.', $body );
 	}
 
 	// The 1.12.0 walkthrough, defects 5 and 6: the deck's line, which My account and the order received page read, says
