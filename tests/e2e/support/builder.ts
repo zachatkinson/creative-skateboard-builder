@@ -280,20 +280,38 @@ export function saver( index = test.info().parallelIndex ): string {
  * a password set for this run alone: no other test signs in as them, so their cart is theirs (#145).
  *
  * @param page The page.
+ * @param then PHP of the test's own to run in the same call once the customer is there, as each call costs a WP-CLI
+ *             start (D-3762).
  */
-export async function customer( page: Page ): Promise< void > {
+export async function customer( page: Page, then = '' ): Promise< void > {
 	const index = test.info().parallelIndex;
 	const user = saver( index );
 	const pass = randomUUID();
 	runPhp(
 		`$u = get_user_by( 'login', '${ user }' ); if ( ! $u ) { wp_insert_user( array( 'user_login' => '${ user }', 'user_email' => 'shopper+${
 			400 + index
-		}@example.com', 'user_pass' => '${ pass }', 'role' => 'customer' ) ); } else { wp_set_password( '${ pass }', $u->ID ); }`
+		}@example.com', 'user_pass' => '${ pass }', 'role' => 'customer' ) ); } else { wp_set_password( '${ pass }', $u->ID ); } ${ then }`
 	);
 	expect(
 		await signedIn( page, user, pass ),
 		'the customer is signed in'
 	).toContain( '/my-account/' );
+}
+
+/**
+ * The PHP that sets a part's own specs to these, or takes them off with null, as the Part specs panel would save them,
+ * for runPhp() to run with other code in one call (D-3762).
+ *
+ * @param sku    The part's SKU.
+ * @param values The specs to set.
+ */
+export function specsCode(
+	sku: string,
+	values: Record< string, string | null >
+): string {
+	return `$p = wc_get_product( ${ id( sku ) } ); $s = (array) $p->get_meta( '_cbuild_specs', true ); foreach ( json_decode( '${ JSON.stringify(
+		values
+	) }', true ) as $k => $v ) { if ( null === $v ) { unset( $s[ $k ] ); } else { $s[ $k ] = $v; } } $p->update_meta_data( '_cbuild_specs', $s ); $cbuild_index( $p );`;
 }
 
 /**
@@ -306,9 +324,5 @@ export function setSpecs(
 	sku: string,
 	values: Record< string, string | null >
 ): void {
-	runPhp(
-		`$p = wc_get_product( ${ id( sku ) } ); $s = (array) $p->get_meta( '_cbuild_specs', true ); foreach ( json_decode( '${ JSON.stringify(
-			values
-		) }', true ) as $k => $v ) { if ( null === $v ) { unset( $s[ $k ] ); } else { $s[ $k ] = $v; } } $p->update_meta_data( '_cbuild_specs', $s ); $cbuild_index( $p );`
-	);
+	runPhp( specsCode( sku, values ) );
 }

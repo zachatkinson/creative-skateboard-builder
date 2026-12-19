@@ -3,8 +3,8 @@
  */
 import { axe } from './support/axe';
 import { fullBuild } from './support/builds';
-import { wp } from './support/cli';
 import { tab } from './support/keys';
+import { phpIndexed, phpValue } from './support/php';
 import { test, expect, Page, type Locator } from './support/test';
 import {
 	id,
@@ -12,7 +12,7 @@ import {
 	heading,
 	choose,
 	runPhp,
-	setSpecs,
+	specsCode,
 } from './support/builder';
 import {
 	description,
@@ -166,23 +166,22 @@ test.describe( 'The board turned over', () => {
 		page,
 	} ) => {
 		const grip = id( 'builder-test-grip' );
-		const had = wp( `post meta get ${ grip } _cbuild_layer` );
-		const sheets: Record< string, string > = {};
-		for ( const name of [ 'grip-sheet-printed', 'grip-sheet-plain' ] ) {
-			runPhp(
-				`require_once ABSPATH . 'wp-admin/includes/image.php'; $u = wp_upload_bits( '${ name }-e2e.png', null, (string) file_get_contents( WP_PLUGIN_DIR . '/creative-skateboard-builder/tests/e2e/fixtures/layers/${ name }.png' ) ); $a = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => '${ name }', 'post_status' => 'inherit' ), $u['file'] ); wp_update_attachment_metadata( $a, wp_generate_attachment_metadata( $a, $u['file'] ) ); update_option( 'e2e_${ name.replace(
-					/-/g,
-					'_'
-				) }_for_cbuild', $a );`
-			);
-			sheets[ name ] = wp(
-				`option get e2e_${ name.replace( /-/g, '_' ) }_for_cbuild`
-			);
-		}
+		// One call sets the test up and one puts it back, as each costs a WP-CLI start (D-3762): the grip's layer as it
+		// was, both sheets made into attachments, and the 8.5 in deck made 8.75 in wide.
+		const made = JSON.parse(
+			phpIndexed(
+				`require_once ABSPATH . 'wp-admin/includes/image.php'; $made = array( 'had' => (string) get_post_meta( ${ grip }, '_cbuild_layer', true ), 'sheets' => array() ); foreach ( array( 'grip-sheet-printed', 'grip-sheet-plain' ) as $name ) { $u = wp_upload_bits( $name . '-e2e.png', null, (string) file_get_contents( WP_PLUGIN_DIR . '/creative-skateboard-builder/tests/e2e/fixtures/layers/' . $name . '.png' ) ); $a = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => $name, 'post_status' => 'inherit' ), $u['file'] ); wp_update_attachment_metadata( $a, wp_generate_attachment_metadata( $a, $u['file'] ) ); $made['sheets'][ $name ] = (string) $a; } ${ specsCode(
+					'builder-test-deck-8-5',
+					{ deck_width: '8.7500' }
+				) } echo wp_json_encode( $made );`
+			)
+		) as { had: string; sheets: Record< string, string > };
+		const had = made.had;
+		const sheets = made.sheets;
+		const layerCode = ( attachment: string ) =>
+			`$p = wc_get_product( ${ grip } ); $p->update_meta_data( '_cbuild_layer', '${ attachment }' ); $cbuild_index( $p );`;
 		const layer = ( attachment: string ) =>
-			runPhp(
-				`$p = wc_get_product( ${ grip } ); $p->update_meta_data( '_cbuild_layer', '${ attachment }' ); $cbuild_index( $p );`
-			);
+			runPhp( layerCode( attachment ) );
 		const drawn = async ( deck: string ) => {
 			await page.goto(
 				linkTo( {
@@ -231,7 +230,6 @@ test.describe( 'The board turned over', () => {
 			} );
 		};
 		try {
-			setSpecs( 'builder-test-deck-8-5', { deck_width: '8.7500' } );
 			for ( const name of [ 'grip-sheet-printed', 'grip-sheet-plain' ] ) {
 				layer( sheets[ name ] ?? '' );
 				// The usual 9 by 33 in sheet: on the 8 by 31.5 in deck, and on the 8.75 by 32 in one, where it is narrower
@@ -268,11 +266,11 @@ test.describe( 'The board turned over', () => {
 			);
 			expect( swatch.size ).toBe( 'auto 100%' );
 		} finally {
-			layer( had );
-			setSpecs( 'builder-test-deck-8-5', { deck_width: '8.5000' } );
-			for ( const attachment of Object.values( sheets ) ) {
-				wp( `post delete ${ attachment } --force` );
-			}
+			runPhp(
+				`${ layerCode( had ) } ${ specsCode( 'builder-test-deck-8-5', {
+					deck_width: '8.5000',
+				} ) } foreach ( ${ phpValue( Object.values( sheets ) ) } as $a ) { wp_delete_attachment( (int) $a, true ); }`
+			);
 		}
 	} );
 

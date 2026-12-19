@@ -31,8 +31,12 @@
 //       tests' results summed, the longest of the legs that ran the project kept. It fails, writing nothing, unless
 //       every project has a report. Run it on a green run's artifacts once a milestone, and commit the file (ALL-I2-1,
 //       D-3350). The plan fails where more than a quarter of the spec files are listed by no project.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+//   node tools/e2e-shards.mjs timings <report> <out>
+//       Writes each test of a shard's report to <out> as its key (project, file, place and titles), its status, its
+//       milliseconds, its results summed, and its retries: the times alone, which CI keeps 30 days where the shard's
+//       whole folder is kept 3 (D-3764).
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const fail = ( message ) => {
 	process.stderr.write( `${ message }\n` );
@@ -407,6 +411,30 @@ const weigh = ( dir ) => {
 	);
 };
 
+/**
+ * Each test's time in a shard's report, written to a file of its own (D-3764).
+ *
+ * @param {string} path The report.
+ * @param {string} out  The file to write.
+ */
+const timings = ( path, out ) => {
+	const times = [];
+	eachTest( JSON.parse( readFileSync( path, 'utf8' ) ), ( key, test ) => {
+		times.push( {
+			key,
+			status: test.status,
+			ms: test.results.reduce(
+				( sum, result ) => sum + ( result.duration ?? 0 ),
+				0
+			),
+			retries: Math.max( 0, test.results.length - 1 ),
+		} );
+	} );
+	mkdirSync( dirname( out ), { recursive: true } );
+	writeFileSync( out, JSON.stringify( { tests: times } ) + '\n' );
+	console.log( `Wrote ${ times.length } tests' times to ${ out }.` );
+};
+
 const [ command, ...args ] = process.argv.slice( 2 );
 if ( command === 'count' && args.length === 1 ) {
 	console.log( count( args[ 0 ] ) );
@@ -438,6 +466,8 @@ if ( command === 'count' && args.length === 1 ) {
 	merge( args[ 0 ], args[ 1 ] );
 } else if ( command === 'weigh' && args.length === 1 ) {
 	weigh( args[ 0 ] );
+} else if ( command === 'timings' && args.length === 2 ) {
+	timings( args[ 0 ], args[ 1 ] );
 } else if ( command === 'plan' && args.length === 0 ) {
 	// Past a quarter at the median the split is a guess: four of the specs went unlisted for eleven days with nothing
 	// saying so (the 1.11.0 audit's ALL-I2-1, D-3350).
@@ -485,6 +515,6 @@ if ( command === 'count' && args.length === 1 ) {
 	verify( dir, projects, traced );
 } else {
 	fail(
-		'Usage: node tools/e2e-shards.mjs count <project> | filters <project> <k> | matrix <project>... | rerun <attempt> <dir> | merge <previous> <new> | plan | verify <dir> [--motion=<project>]... <project>... | weigh <dir>'
+		'Usage: node tools/e2e-shards.mjs count <project> | filters <project> <k> | matrix <project>... | rerun <attempt> <dir> | merge <previous> <new> | plan | verify <dir> [--motion=<project>]... <project>... | weigh <dir> | timings <report> <out>'
 	);
 }

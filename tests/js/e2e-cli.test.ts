@@ -1,9 +1,15 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import {
+	chmodSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs';
+import { tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { retried } from '../e2e/support/cli';
+import { cli, cliContainer, retried } from '../e2e/support/cli';
 
 /**
  * The browser tests' commands (D-575): every `wp-env run` loads wp-env's config, which asks api.wordpress.org for the
@@ -97,5 +103,83 @@ describe( 'retried', () => {
 		expect( () => retried( 'exit 3', [ 0 ] ) ).toThrow(
 			/^exit 3 failed with exit code 3\.$/
 		);
+	} );
+} );
+
+/**
+ * A docker that answers as two sites' containers would, the second of them this checkout's on :8900, and writes each
+ * call it is given to `calls`: CBUILD_DOCKER stands in for docker (D-3762).
+ *
+ * @param here The checkout the second site mounts.
+ */
+function fakeDocker( here: string ): string {
+	const bin = path.join( dir, 'docker' );
+	writeFileSync(
+		bin,
+		`#!/bin/sh
+echo "$*" >> '${ path.join( dir, 'calls' ) }'
+case "$*" in
+	*"service=wordpress --filter publish=8900") printf 'aaa\\nbbb\\n' ;;
+	*"service=wordpress"*) ;;
+	"inspect aaa "*) printf 'other-lane\\n/elsewhere\\n' ;;
+	"inspect bbb "*) printf 'this-lane\\n/x\\n${ here }\\n' ;;
+	*"project=this-lane"*) printf 'cli9\\n' ;;
+	"exec "*) echo "ran in the container" ;;
+	*) exit 1 ;;
+esac
+`
+	);
+	chmodSync( bin, 0o755 );
+	return bin;
+}
+
+describe( 'cliContainer', () => {
+	afterEach( () => {
+		delete process.env.CBUILD_DOCKER;
+	} );
+
+	it( 'finds the cli container of the site that serves the port and mounts this checkout', () => {
+		process.env.CBUILD_DOCKER = fakeDocker( '/the/checkout' );
+		expect( cliContainer( '8900', '/the/checkout' ) ).toBe( 'cli9' );
+	} );
+
+	it( 'finds none where no site on the port mounts this checkout, or none serves it', () => {
+		process.env.CBUILD_DOCKER = fakeDocker( '/the/checkout' );
+		expect( cliContainer( '8900', '/another/checkout' ) ).toBe( '' );
+		expect( cliContainer( '8902', '/the/checkout' ) ).toBe( '' );
+	} );
+
+	it( 'finds none where docker can\u2019t be asked', () => {
+		process.env.CBUILD_DOCKER = path.join( dir, 'no-docker' );
+		expect( cliContainer( '8900', '/the/checkout' ) ).toBe( '' );
+	} );
+} );
+
+describe( 'cli', () => {
+	afterEach( () => {
+		delete process.env.CBUILD_DOCKER;
+		delete process.env.CBUILD_PORT;
+	} );
+
+	it( 'runs the command in the container with docker exec, in /var/www/html as the host\u2019s user, and looks the container up once', () => {
+		process.env.CBUILD_DOCKER = fakeDocker( process.cwd() );
+		process.env.CBUILD_PORT = '8900';
+		expect( cli( 'wp option get blogname' ) ).toBe(
+			'ran in the container'
+		);
+		expect( cli( 'wp option get siteurl' ) ).toBe( 'ran in the container' );
+		const { uid, gid } = userInfo();
+		const calls = readFileSync( path.join( dir, 'calls' ), 'utf8' )
+			.trim()
+			.split( '\n' );
+		expect(
+			calls.filter( ( call ) => call.startsWith( 'exec ' ) )
+		).toEqual( [
+			`exec -w /var/www/html -u ${ uid }:${ gid } cli9 wp option get blogname`,
+			`exec -w /var/www/html -u ${ uid }:${ gid } cli9 wp option get siteurl`,
+		] );
+		expect(
+			calls.filter( ( call ) => call.startsWith( 'ps ' ) )
+		).toHaveLength( 2 );
 	} );
 } );
