@@ -270,6 +270,20 @@ map_template() {
 	fi
 }
 
+# A piece partial of the builder's styles: the specs that name its blocks (tools/style-map.json, D-3746), and smoke's.
+# Fails, picking nothing, for a shared partial, style.scss, a partial the map doesn't know or one no spec names, which
+# run the builder's whole set.
+map_style() {
+	local file="$1" spec found=0
+	for spec in $(node tools/style-map.mjs specs "$file" 2> /dev/null || true); do
+		pick e2e "$spec" "$file styles blocks the spec names (tools/style-map.json)"
+		found=1
+	done
+	[ "$found" -eq 1 ] || return 1
+	[ -f tests/e2e/smoke.spec.ts ] && pick e2e tests/e2e/smoke.spec.ts "smoke loads the builder's styles, $file's"
+	return 0
+}
+
 # A script: the builder's specs, or the specs named after it, a file that imports it, or its folder.
 map_script() {
 	local file="$1" dir name entries entry found=0
@@ -504,6 +518,9 @@ while IFS= read -r file; do
 		src/Container.php | src/Wiring/*.php) map_wiring "$file" ;;
 		src/*.php | tests/Support/*.php) map_class "$file" ;;
 		templates/*.php) map_template "$file" "" ;;
+		assets/src/builder/style/_*.scss)
+			build=1
+			map_style "$file" || map_script "$file" ;;
 		assets/src/*)
 			build=1
 			map_script "$file" ;;

@@ -29,7 +29,7 @@ ${uses}final class $1 extends IntegrationTestCase {}"
 
 mkdir -p "$work/tools"
 cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$here/browser-map.mjs" "$here/browser-inherit.mjs" \
-	"$here/browser-php.mjs" "$here/php-tests.mjs" "$work/tools/"
+	"$here/browser-php.mjs" "$here/php-tests.mjs" "$here/style-map.mjs" "$work/tools/"
 # tools/browser-inherit.mjs reads imports with TypeScript, this checkout's.
 ln -s "$here/../node_modules" "$work/node_modules"
 php_class src/Front/BuilderPage.php Front "final class BuilderPage { public function render(): void { new Helper(); require CBUILD_PATH . 'templates/builder/builder.php'; } }"
@@ -95,6 +95,13 @@ namespace ${ns}\\Tests\\Integration;
 final class RollbackTest { private const FROM = '/Fixtures/previous-schemas/'; }"
 for name in OneTest TwoTest ThreeTest FourTest; do test_class "$name"; done
 file assets/src/builder/style.scss '.cbuild { color: red; }'
+# D-3746: a piece partial of the builder's styles maps to the specs that name its blocks; the bar's is cart.spec.ts's
+# (it names .cbuild__bar), a shared partial's and an unmapped one's are the builder's whole set.
+file tools/style-map.json '{ "shared": [ "tokens" ], "partials": { "bar": [ "cbuild__bar" ], "ghost": [ "cbuild__ghost" ] } }'
+file assets/src/builder/style/_bar.scss '.cbuild__bar { color: red; }'
+file assets/src/builder/style/_ghost.scss '.cbuild__ghost { color: red; }'
+file assets/src/builder/style/_tokens.scss '.cbuild { color: red; }'
+file assets/src/builder/style/_unmapped.scss '.cbuild__unmapped { color: red; }'
 file assets/src/admin/form/style.css '.cbuild-admin { color: red; }'
 file languages/creative-skateboard-builder-fr_CA.po 'msgid "Deck"'
 file tests/e2e/support/test.ts "export { test } from '@playwright/test';"
@@ -376,6 +383,15 @@ fi
 check 'edit assets/src/builder/style.scss ".x { color: blue; }"' \
 	'+ npm run build' "$pw $engines tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts" \
 	'  browser project firefox-desktop  (assets/src/builder/style.scss is a stylesheet)' '!fr-ca'
+# D-3746: a piece partial runs its blocks' specs and smoke's on every engine, not the builder's whole set.
+check 'edit assets/src/builder/style/_bar.scss ".cbuild__bar { color: blue; }"' \
+	'+ npm run build' "$pw $engines tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
+	'  browser project webkit-phone  (assets/src/builder/style/_bar.scss is a stylesheet)' '!builder.spec.ts' '!fr-ca'
+check 'edit assets/src/builder/style/_tokens.scss ".cbuild { color: blue; }"' "$pw $engines tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts" \
+	'  browser tests/e2e/builder.spec.ts  (assets/src/builder/style/_tokens.scss is the builder'"'"'s, which the browser map runs whole or doesn'"'"'t know)'
+check 'edit assets/src/builder/style/_unmapped.scss ".cbuild__unmapped { color: blue; }"' "$pw $engines tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts"
+# A partial no spec names has nothing to run, so it runs whole too.
+check 'edit assets/src/builder/style/_ghost.scss ".cbuild__ghost { color: blue; }"' "$pw $engines tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts"
 check 'edit assets/src/builder/view.ts "const said = __( '"'"'Picked'"'"', '"'"'creative-skateboard-builder'"'"' );"' \
 	"$pw $words tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts" '  browser project rtl  (assets/src/builder/view.ts changes a translated string)' '!firefox'
 check 'edit src/Front/Helper.php "// esc_html__( '"'"'Picked'"'"', '"'"'creative-skateboard-builder'"'"' );"' \

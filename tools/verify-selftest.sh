@@ -34,6 +34,15 @@ printf '%s\n' '{
 for file in assets/src/builder/view.ts assets/src/builder/bar.ts assets/src/builder/fresh.ts assets/src/builder/style.scss tests/e2e/support/lock.ts playwright.config.ts assets/src/admin/form.css; do
 	check "a change to $file runs the browser step whole" '[ "$(bash tools/verify.sh --browser src/Plugin.php "$file")" = full ]'
 done
+# D-3746: a piece partial of the builder's styles whose blocks specs name leaves its pick to focused.sh, which runs those
+# specs on every engine; a shared partial and a partial the map doesn't know run the whole step.
+for file in assets/src/builder/style/_bar.scss assets/src/builder/style/_cards.scss assets/src/builder/style/_three.scss; do
+	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
+done
+for file in assets/src/builder/style/_tokens.scss assets/src/builder/style/_page.scss assets/src/builder/style/_unmapped.scss; do
+	check "a change to $file runs the browser step whole" '[ "$(bash tools/verify.sh --browser "$file")" = full ]'
+done
+check "a stylesheet beside a mapped partial runs the browser step whole" '[ "$(bash tools/verify.sh --browser assets/src/builder/style/_bar.scss assets/src/builder/style/_tokens.scss)" = full ]'
 # A template leaves its pick to focused.sh, which maps it to the specs of the classes that render it, or runs the whole
 # step where nothing places it (D-3733).
 for file in templates/builder/card.php templates/admin/check.php templates/emails/graphic.php; do
