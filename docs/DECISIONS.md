@@ -1386,6 +1386,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3751 · Next wraps at 320 px and keeps two lines of room, amending D-3732's ellipsis · 2026-12-19](#d-3751--next-wraps-at-320-px-and-keeps-two-lines-of-room-amending-d-3732s-ellipsis--2026-12-19)
 - [D-3753 · When /verify runs as the handback's fallback, its browser step picks against the handback's base, and a picker that sees no change where git sees one runs the whole step · 2026-12-19](#d-3753--when-verify-runs-as-the-handbacks-fallback-its-browser-step-picks-against-the-handbacks-base-and-a-picker-that-sees-no-change-where-git-sees-one-runs-the-whole-step--2026-12-19)
 - [D-3762 · The browser tests reach WP-CLI through docker exec into the lane's cli container, and fold a test's repeated calls into one · 2026-12-19](#d-3762--the-browser-tests-reach-wp-cli-through-docker-exec-into-the-lanes-cli-container-and-fold-a-tests-repeated-calls-into-one--2026-12-19)
+- [D-3763 · SCRIPT_DEBUG is off in every browser shard but the newest pair's chromium-desktop · 2026-12-19](#d-3763--script_debug-is-off-in-every-browser-shard-but-the-newest-pairs-chromium-desktop--2026-12-19)
+- [D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19](#d-3764--each-browser-shard-keeps-its-tests-times-30-days-apart-from-its-folders-3--2026-12-19)
 
 ### Releases and the repository
 
@@ -30910,5 +30912,25 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 **Why.** No assertion moves: each call still runs the same PHP in the same site, and only the channel and the count change. A fallback keeps a run that docker can't serve where it was.
 
 **Tests.** Vitest, `tests/js/e2e-cli.test.ts`: the container found by port and mount, none for another checkout, port or no docker, and `cli()` running `docker exec` in /var/www/html as the host's user with one lookup for two calls. The folded specs' tests passed on lane 2 (chromium-desktop, one worker), and were timed there in three runs: the old specs through wp-env, the old specs through docker exec, and the folded specs through docker exec. The seven files' tests took 264.5 s, 192.5 s and 158.9 s: builder-saved 101.4, 69.7 and 53.7; settings 43.6, 33.4 and 28.6; admin-tables 57.1, 46.5 and 43.1; check 24.7, 18.6 and 16.5; the grip sheet test 17.4, 9.9 and 5.3; cart's Save changes test 13.1, 9.5 and 8.0; the risers test 7.2, 4.9 and 3.7.
+
+**Status:** Accepted.
+
+### D-3763 · SCRIPT_DEBUG is off in every browser shard but the newest pair's chromium-desktop · 2026-12-19
+
+**Context.** `.wp-env.json` sets `SCRIPT_DEBUG` true, so WordPress and WooCommerce serve their unminified scripts: an admin page in a browser test loads about 110 of them, some 4 MB, and a 2.2 s `goto` is about 150 ms of the server's (`work/m22/slow-tests/REPORT.md`). No shop runs with it. It is kept on somewhere so React's development warnings are heard.
+
+**Decision.** In ci.yml's browser shard job, after the browser site starts, a step runs `wp config set SCRIPT_DEBUG false --raw` in its cli container, unless the shard is the newest pair's chromium-desktop. wp-env writes wp-config.php from `.wp-env.json` at each start, so the setting lasts the job and nothing in the repository's files changes; a local run keeps `SCRIPT_DEBUG` on. The Plugin Check, zip and update job is unchanged. An override file was not used, as `tools/upgrade.sh` reads `.wp-env.override.json`'s presence as the oldest pair.
+
+**Why.** The saving is the largest the report could not measure from the Mac; the first full run after the landing measures it (D-3764). The plugin's own scripts are built minified either way, so the tests' subject does not change.
+
+**Status:** Accepted. To measure on the first full run.
+
+### D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19
+
+**Context.** CI keeps a browser shard's folder (report, list, last-run) 3 days (`retention-days: 3`), so the analysis behind D-3762 found m21 and main's runs expired and could not compare across milestones.
+
+**Decision.** Each shard job writes `tmp/e2e-timings/timings.json` with `node tools/e2e-shards.mjs timings <report> <out>`: each test's key (project, file, place and titles), its status, its milliseconds (its results summed) and its retries, a few kilobytes. It uploads it as `timings-<slug>--<project>-<shard>` with `retention-days: 30` and `overwrite: true`, so a rerun's times replace the failed attempt's. The shard's own artifact stays at 3 days. The analysis scripts (fetch, tally, report, in Python) stay in `work/m22/slow-tests/`: the repository's tools are Bash, PHP and JavaScript, and a Python tool is a tool its docs don't name.
+
+**Tests.** `tools/e2e-shards-selftest.sh`: a report's key, status, summed time and retries written for a flaky test and a passing one.
 
 **Status:** Accepted.
