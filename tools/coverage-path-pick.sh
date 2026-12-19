@@ -26,7 +26,7 @@ if ! git rev-parse --verify --quiet "${base}^{commit}" > /dev/null; then
 fi
 since="$(git merge-base "$base" HEAD 2> /dev/null || git rev-parse "$base")"
 changed="$( { git diff --name-only "$since"; git ls-files --others --exclude-standard; } | sort -u)"
-ns='CreativeBranding\SkateboardBuilder\Domain\'
+ns="CreativeBranding\\SkateboardBuilder\\Domain\\"
 while IFS= read -r file; do
 	[ -n "$file" ] || continue
 	case "$file" in
