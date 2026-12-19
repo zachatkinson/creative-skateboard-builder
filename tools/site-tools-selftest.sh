@@ -342,7 +342,7 @@ printf '%s\n' '#!/usr/bin/env bash' \
 	'	*--list-test-files*) if [ -n "${CBUILD_STUB_FILES:-}" ]; then for n in $(seq 1 "$CBUILD_STUB_FILES"); do echo " - f$n.php"; done; else printf " - a.php\n - b.php\n"; fi ;;' \
 	'	*--path-coverage*)' \
 	'		args="$*"; list="${args#*--test-files-file }"; list="${list%% *}"' \
-	'		if grep -q a.php "$list"; then echo "stub shard hangs"; exec sleep 60; fi ;;' \
+	'		if grep -q a.php "$list"; then echo "stub shard hangs"; exec -a "$0-hangs" sleep 60; fi ;;' \
 	'esac' > "$cov/bin/php"
 chmod +x "$cov/bin/php"
 git -C "$cov" init -q -b main
@@ -356,7 +356,8 @@ set -e
 cov_took=$((SECONDS - cov_started))
 check "a domain shard that hangs is stopped at its limit, the run fails, and the report names it (D-3736)" "[ \"\$code\" = 1 ] && [ '$cov_took' -lt 40 ] && grep -q 'shard 1 ran past its 2 seconds' '$work/cov-hang.out'"
 check "with its files and the end of its log, and the shard that ended is not blamed (D-3736)" "grep -qx '  a.php' '$work/cov-hang.out' && grep -qx 'stub shard hangs' '$work/cov-hang.out' && grep -q 'shard 2: 1 files, done' '$work/cov-hang.out' && ! grep -q 'shard 2 ran past' '$work/cov-hang.out'"
-check "and leaves no shard process behind (D-3736)" "! pgrep -f 'sleep 60' > /dev/null"
+# The stub's sleep is named for this run's stub, so another checkout's selftest, or any other sleep, is not counted.
+check "and leaves no shard process behind (D-3736)" "! pgrep -f '$cov/bin/php-hangs' > /dev/null"
 # The path run's shard count is not the cores': its cost grows faster than its tests, so a runner of four cores that took
 # four shards gave one of them 21 minutes where sixteen gave the longest four (D-3736).
 printf '#!/usr/bin/env bash\necho 2\n' > "$cov/bin/nproc"
