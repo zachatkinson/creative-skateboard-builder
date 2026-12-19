@@ -22,7 +22,7 @@ echo 'licence' > LICENSE
 echo 'kept' > src/docs/kept.php
 echo 'stable tag' > readme.txt
 git add -A && git commit -qm base
-base="$(bash tools/ci-code-hash.sh)"
+base="$(bash tools/ci-code-hash.sh)" || { echo "ci-code-hash: ci-code-hash.sh failed on the base commit."; exit 1; }
 
 status=0
 count=0
@@ -30,7 +30,7 @@ count=0
 check() {
 	local what="$1" same="$2" now
 	git add -A && git commit -qm "$what" --allow-empty
-	now="$(bash tools/ci-code-hash.sh)"
+	now="$(bash tools/ci-code-hash.sh)" || { echo "ci-code-hash: ${what}: ci-code-hash.sh failed."; status=1; now="$base"; }
 	count=$((count + 1))
 	if [ "$same" = same ] && [ "$now" != "$base" ]; then
 		echo "ci-code-hash: ${what} moved the hash, which CI's paths-ignore leaves out."; status=1
