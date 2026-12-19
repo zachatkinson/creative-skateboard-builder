@@ -24,6 +24,17 @@ source tools/coverage-driver.sh
 rm -f tmp/coverage.key
 unit_run --coverage-clover tmp/coverage.xml --coverage-text=tmp/coverage.txt
 unit_key > tmp/coverage.key
+# The path run is the unit step's longest, and it can only change with what it measures (D-3741): when nothing that does
+# changed since the base, the line floors are read from the unit run and the path run is left. CBUILD_COVERAGE_PATH=always
+# runs it whatever changed, as CI's full run and every run on main and tags do.
+if verdict="$(bash tools/coverage-path-pick.sh)"; then
+	echo "Domain path coverage runs (${verdict#run: })."
+else
+	echo "$verdict"
+	rm -f tmp/coverage-domain.xml tmp/coverage-domain-*.cov tmp/coverage-domain-*.txt tmp/coverage-domain-*.log
+	php tools/coverage-floor.php tmp/coverage.xml
+	exit 0
+fi
 if ! has xdebug; then
 	echo "Xdebug is not loaded; src/Domain's branch coverage cannot be measured." >&2
 	exit 1

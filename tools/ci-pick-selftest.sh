@@ -72,6 +72,23 @@ check "the js job restores and saves ESLint's cache" "step_of js | grep -F 'uses
 check "and lint:js writes the cache there, by content, as a fresh checkout's file times differ" "grep -F '\"lint:js\": \"bash tools/js-scope.sh wp-scripts lint-js --cache --cache-strategy content --cache-location tmp/cache/eslint/ ' package.json > /dev/null"
 check "no other job restores a cache of these" "[ \"\$(grep -c 'path: tmp/cache/' '$workflow')\" = 2 ]"
 
+# A browser shard on a slow runner fails in its first minutes, not at its timeout (D-3741): tools/runner-check.php times
+# the unit benchmarks' fixed work against the Mac's (MachineSpeed::REFERENCE) and fails over MachineSpeed::MOST times it.
+# A stub stands in for the timing.
+reference="$(sed -n 's/.*const REFERENCE = \([0-9.]*\);.*/\1/p' tests/Support/MachineSpeed.php)"
+times() { awk -v r="$reference" -v f="$1" 'BEGIN { printf "%.3f", r * f }'; }
+runner() { CBUILD_RUNNER_TOOK_MS="$1" RUNNER_NAME=GitHub-Actions-7 php -d xdebug.mode=off tools/runner-check.php > "$work/runner.out" 2>&1; }
+check "a runner 1.2 times the reference passes the shard's speed check" "runner \"\$(times 1.2)\""
+code=0
+runner "$(times 3.6)" || code=$?
+check "a runner 3.6 times the reference fails it, with the factor, the runner's name and what to do" "[ \"$code\" = 1 ] && grep -F 'GitHub-Actions-7 is 3.6 times slower' '$work/runner.out' > /dev/null && grep -F 'a slow runner, not the change: rerun this job' '$work/runner.out' > /dev/null"
+check "a runner 3 times the reference, a fair x64 runner near the benchmarks' limit, passes, and says its factor" "runner \"\$(times 3)\" && grep -F '3.0 times the reference, under 3.5' '$work/runner.out' > /dev/null"
+check "a runner just under the limit passes, just over fails" "runner \"\$(times 3.49)\" && ! runner \"\$(times 3.51)\""
+check "the limit and the reference are MachineSpeed's, written nowhere else" "! grep -vE '^\\s*(\\*|/\\*|//)' tools/runner-check.php | grep -E '[^0-9.]3\\.5[^0-9]|5\\.2[^0-9]' > /dev/null"
+check "every browser shard runs the check after its set-up and before its site starts" "step_of browsers | awk '/uses: shivammathur\\/setup-php/ { s = NR } /uses: ramsey\\/composer-install/ { c = NR } /runner-check\\.php/ { r = NR } /npm run env:start/ { e = NR } END { exit ! ( s && c && r > c && e > r ) }'"
+check "and no other job runs it" "[ \"\$(grep -c 'runner-check.php' '$workflow')\" = 1 ]"
+check "the static job forces the domain's path coverage on main, on tags and on a full manual run, and no pull request's push (D-3741)" "step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F \"inputs.job == 'all' && inputs.form != 'draft'\" | grep -F \"github.ref == 'refs/heads/main'\" | grep -F \"startsWith(github.ref, 'refs/tags/')\" > /dev/null && ! step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F pull_request > /dev/null"
+
 if [ "$fail" -ne 0 ]; then
 	echo "ci-pick selftest: FAILED"
 	exit 1
