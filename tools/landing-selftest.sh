@@ -17,6 +17,9 @@ unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_
 source "$(dirname "$0")/lib/selftest.sh"
 # A hook's literal paths would read the throwaway's `:!languages` as a file name.
 unset GIT_LITERAL_PATHSPECS
+# A handback's base, which it sets for the full /verify it falls back to (D-3753), would hold the throwaway's handback to
+# the caller's commit, not its own: run inside that /verify, every case below that reads its base failed (D-3766).
+unset CBUILD_DIFF_BASE
 selftest_repo
 git config merge.decisions.driver "php $root/tools/merge-decisions.php %O %A %B"
 git config merge.po.driver "php $root/tools/merge-po.php %O %A %B"
