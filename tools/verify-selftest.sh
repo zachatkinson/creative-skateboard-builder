@@ -396,7 +396,13 @@ check "integration.sh stops a leftover before it starts PHPUnit and on a signal 
 # the coverage run, CI and the plain `composer test:unit` keep running everything.
 # shellcheck disable=SC2034 # read by check's eval below
 fast='--order-by=defects,random --stop-on-defect'
-check "composer check's unit step and the pre-commit hook's pass the defects flags (D-3737)" '[ "$(grep -cF -e "@test:unit $fast" composer.json)" = 1 ] && [ "$(grep -cF -e "composer test:unit -- $fast" .githooks/pre-commit)" = 1 ]'
+check "the pre-commit hook's unit call passes the defects flags (D-3737)" '[ "$(grep -cF -e "composer test:unit -- $fast" .githooks/pre-commit)" = 1 ]'
 check "the coverage run, the plain test:unit script and CI's workflow pass neither (D-3737)" '! grep -qE -e "--stop-on-defect|--order-by" tools/coverage.sh tools/coverage-all.sh tools/coverage-driver.sh .github/workflows/ci.yml && grep -qF "\"test:unit\": \"phpunit -c phpunit.xml.dist --testsuite unit --exclude-group benchmark\"," composer.json'
+
+# D-3739: composer check's unit step runs paratest, one process a core and stopping at the first defect (paratest runs
+# each file in a worker, so --order-by=defects has no whole-run order to change and is left to the hook's small subset);
+# the coverage run, Infection and CI's workflow stay on PHPUnit, since no source covers Xdebug path coverage under it.
+check "composer check's unit step runs paratest, and the hook keeps PHPUnit (D-3739)" '[ "$(grep -cF -e "@test:unit:parallel --stop-on-defect" composer.json)" = 1 ] && grep -qE "\"test:unit:parallel\": \"paratest .*--processes=auto" composer.json && ! grep -q paratest .githooks/pre-commit'
+check "the coverage scripts, Infection's config and CI's workflow do not use paratest (D-3739)" '! grep -rqi paratest tools/coverage.sh tools/coverage-all.sh tools/coverage-driver.sh .github/workflows/ci.yml infection.json5 infection-domain.json5'
 
 exit "$fail"

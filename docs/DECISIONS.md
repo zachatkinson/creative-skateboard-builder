@@ -1368,6 +1368,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3734 · Browser shards weighed again and two projects split in three, CI keeps PHPStan's and ESLint's caches, and the handback runs its independent steps side by side · 2026-12-18](#d-3734--browser-shards-weighed-again-and-two-projects-split-in-three-ci-keeps-phpstans-and-eslints-caches-and-the-handback-runs-its-independent-steps-side-by-side--2026-12-18)
 - [D-3737 · Local unit runs stop at the first defect, and the scope job stays on ubuntu-26.04 because ubuntu-slim's ShellCheck is older than the pin · 2026-12-19](#d-3737--local-unit-runs-stop-at-the-first-defect-and-the-scope-job-stays-on-ubuntu-2604-because-ubuntu-slims-shellcheck-is-older-than-the-pin--2026-12-19)
 - [D-3738 · Infection runs the unit suite once for both configurations, and its coverage is reused only on the tree it was made from · 2026-12-19](#d-3738--infection-runs-the-unit-suite-once-for-both-configurations-and-its-coverage-is-reused-only-on-the-tree-it-was-made-from--2026-12-19)
+- [D-3739 · Paratest runs the unit suite in parallel for `composer check`, and the coverage runs stay on PHPUnit · 2026-12-19](#d-3739--paratest-runs-the-unit-suite-in-parallel-for-composer-check-and-the-coverage-runs-stay-on-phpunit--2026-12-19)
 
 ### Releases and the repository
 
@@ -30580,5 +30581,21 @@ What the tests do not cover: the graphic case was reproduced by a probe, not kep
 The summary logs of both configurations are the same before and after, byte for byte. A second base (the commit 42 before) ran 6m45s before, with 87 mutants outside the domain, all killed, and none in it. A run on a tree whose coverage is already made saves the 2m02s as well.
 
 **Tests.** `tools/gates-selftest.sh`: both Infection runs carry `--skip-initial-tests` and the same `--coverage=` folder; one coverage run serves both; a second run on the same tree makes none; a folder with another tree's key is made again. Red before: "tools/infection.sh did not give both Infection runs the shared coverage with --skip-initial-tests", "did not make the coverage once for both configurations" and "made the coverage again for a tree it was made from". Green after. Break: with the key comparison never true the self-test fails on the reuse and the stale-tree cases, and with `--skip-initial-tests` taken out it fails on the shared-coverage case.
+
+**Status:** Accepted.
+
+### D-3739 · Paratest runs the unit suite in parallel for `composer check`, and the coverage runs stay on PHPUnit · 2026-12-19
+
+**Context.** The pipeline benchmark (`work/m22/pipeline-benchmark.md`, G3 and (c)) found the plain unit run, which a person or agent waits on in `composer check`, takes about 2 minutes on one core of a 10-core Mac. Zach approved `brianium/paratest` as a dev tool on 19 Dec 2026.
+
+**Decision.**
+
+- **Paratest 7.31.0** (`brianium/paratest`, `require-dev`, `^7.31`; the release that supports PHPUnit 13, its `phpunit/phpunit` requirement being `^13.5.1`). It needed PHPUnit's lock to move from 13.4.8 to 13.5.4, with `phpunit/php-code-coverage` 14.5.2 to 14.6.4 and `fidry/cpu-core-counter` 1.4.1 to 1.5.0; `myclabs/deep-copy` left the lock, as PHPUnit 13.5 no longer needs it. The new packages are paratest, `jean85/pretty-package-versions` and `sebastian/version-requirement`. `composer audit` is clean.
+- **`composer test:unit:parallel`** runs `paratest` with the plain script's options and `--processes=auto` (one process a core). `composer check`'s unit step is now `@test:unit:parallel --stop-on-defect`.
+- **`--order-by=defects` is left out of it.** Paratest runs each test file in a worker, so there is no whole-run order for the result cache to change (it accepts the flag and prints a PHPUnit deprecation with it). `--stop-on-defect` works: a deliberately failing test stopped the run at 1,829 of 5,541 tests with a non-zero exit. The pre-commit hook keeps PHPUnit and D-3737's `--order-by=defects,random --stop-on-defect`, because it runs a handful of files, where start-up, not the tests, is the time.
+- **Unchanged:** the plain `composer test:unit`, the coverage scripts, Infection and CI's workflow. No source found covers Xdebug path coverage under paratest, so the 100 % branch floor stays on PHPUnit until it is shown.
+- **No shared state.** The unit tests' files go under `sys_get_temp_dir()` with `getmypid()`, `uniqid()`, `random_bytes()` or `tempnam()` in the name, so two workers do not meet; none writes under the repository's `tmp/`. Nothing collided in six parallel runs.
+
+**Tests.** The same counts both ways: 5,541 tests, 42,492 assertions, 5 skipped, green. Median of three runs, 10 processes: PHPUnit 124.5 s (118.5, 124.5, 129.0), paratest 38.7 s (33.4, 38.7, 42.3), about 3.2 times faster. `tools/verify-selftest.sh` has two cases: `composer check`'s unit step runs paratest while the hook keeps PHPUnit, and the coverage scripts, Infection's config and `ci.yml` do not name paratest. The first failed before the change; putting paratest into the hook, or taking it off `composer check`, fails it.
 
 **Status:** Accepted.

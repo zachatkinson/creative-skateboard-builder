@@ -15,6 +15,7 @@
 	},
 	"require-dev": {
 		"automattic/vipwpcs": "^3.1",
+		"brianium/paratest": "^7.31",
 		"dealerdirect/phpcodesniffer-composer-installer": "^1.2",
 		"deptrac/deptrac": "^4.7",
 		"infection/infection": "^0.35",
@@ -100,6 +101,7 @@
 		],
 		"focused": "bash tools/focused.sh",
 		"test:unit": "phpunit -c phpunit.xml.dist --testsuite unit --exclude-group benchmark",
+		"test:unit:parallel": "paratest -c phpunit.xml.dist --testsuite unit --exclude-group benchmark --processes=auto",
 		"test:coverage": "bash tools/coverage.sh",
 		"test:coverage:all": "bash tools/coverage-all.sh",
 		"test:benchmark": "bash tools/benchmark.sh",
@@ -123,7 +125,7 @@
 			"@analyse",
 			"@arch",
 			"@gates",
-			"@test:unit --order-by=defects,random --stop-on-defect",
+			"@test:unit:parallel --stop-on-defect",
 			"@api:check"
 		],
 		"build": "bash tools/build-zip.sh",
