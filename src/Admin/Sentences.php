@@ -28,6 +28,9 @@ use CreativeBranding\SkateboardBuilder\Service\PackOnSize;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\PixelWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -66,10 +69,12 @@ final class Sentences {
 			UploadRefused::MISSING   => __( 'Choose a CSV file first.', 'creative-skateboard-builder' ),
 			UploadRefused::FAILED    => __( 'The file did not arrive whole. Choose it again.', 'creative-skateboard-builder' ),
 			UploadRefused::NOT_CSV   => __( 'That is not a .csv file. Save the sheet as CSV and choose it again.', 'creative-skateboard-builder' ),
-			SpecImport::FILE_BIG     => __( 'The file is over 2 MB. Split it into smaller files.', 'creative-skateboard-builder' ),
+			/* translators: %s: the largest file the import takes, such as 2 MB. */
+			SpecImport::FILE_BIG     => sprintf( __( 'The file is over %s. Split it into smaller files.', 'creative-skateboard-builder' ), Cast::str( size_format( SpecImport::MAX_BYTES ) ) ),
 			SpecImport::FILE_NOT_UTF => __( 'The file is not saved as UTF-8. Save it as CSV UTF-8 and choose it again.', 'creative-skateboard-builder' ),
 			SpecImport::FILE_EMPTY   => __( 'The file has no rows under its headings. Add a row for each part, and choose the file again.', 'creative-skateboard-builder' ),
-			SpecImport::ROWS_MANY    => __( 'The file has more than 5,000 rows. Split it into smaller files.', 'creative-skateboard-builder' ),
+			/* translators: %s: the most rows the import takes, such as 5,000. */
+			SpecImport::ROWS_MANY    => sprintf( __( 'The file has more than %s rows. Split it into smaller files.', 'creative-skateboard-builder' ), PlainNumber::of( SpecImport::MAX_ROWS ) ),
 			SpecImport::KEY_COLUMN   => __( 'The file has no column for what parts are matched by. Add an id or a sku column, or change the choice below.', 'creative-skateboard-builder' ),
 			SpecImport::COLUMN_TWICE => __( 'A column is in the file twice. Keep one of each.', 'creative-skateboard-builder' ),
 			SpecImport::NO_SPECS     => __( 'The file has no spec columns, so there is nothing to import. Add a column for each spec, and choose the file again.', 'creative-skateboard-builder' ),
@@ -150,8 +155,8 @@ final class Sentences {
 			/* translators: %s: a file's media type, such as image/avif. */
 			LayerError::Unreadable->value => sprintf( __( 'Layer image was not saved: it is %s, and this server\'s image library cannot read that type. Upload the cut-out as a PNG or WebP, or ask your host to turn on AVIF in GD or Imagick.', 'creative-skateboard-builder' ), $parts[0] ),
 			LayerError::Opaque->value => __( 'Layer image was not saved: its corners are not transparent. Export the cut-out with a transparent background.', 'creative-skateboard-builder' ),
-			/* translators: 1: a number of pixels. 2: another. */
-			LayerError::TooSmall->value => sprintf( __( 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least %1$s pixels across or %2$s along. Upload a larger cut-out.', 'creative-skateboard-builder' ), number_format_i18n( (int) ( $parts[1] ?? 0 ) ), number_format_i18n( (int) ( $parts[2] ?? 0 ) ) ),
+			/* translators: 1: a number of pixels, such as 1,200 pixels. 2: a number, such as 400, the same unit. */
+			LayerError::TooSmall->value => sprintf( __( 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least %1$s across or %2$s along. Upload a larger cut-out.', 'creative-skateboard-builder' ), PixelWords::of( (int) ( $parts[1] ?? 0 ) ), PlainNumber::of( (int) ( $parts[2] ?? 0 ) ) ),
 			default => null,
 		};
 	}
@@ -179,7 +184,7 @@ final class Sentences {
 			/* translators: %s: a field's name. */
 			DocumentError::OutOfRange->value => sprintf( __( '%s: the field does not take this. Shorten it, or choose one the field offers.', 'creative-skateboard-builder' ), $field ),
 			/* translators: 1: a field's name. 2: the most units a slot takes. */
-			Codes::UNITS_RANGE => sprintf( __( '%1$s: type a whole number from 1 to %2$d.', 'creative-skateboard-builder' ), $field, Slot::MAX_UNITS ),
+			Codes::UNITS_RANGE => sprintf( __( '%1$s: type a whole number from 1 to %2$s.', 'creative-skateboard-builder' ), $field, PlainNumber::of( Slot::MAX_UNITS ) ),
 			/* translators: 1: a field's name. 2: the most slots a kit takes, 20. */
 			Codes::SLOTS_COUNT => sprintf( _n( '%1$s: a kit takes 1 to %2$s slot.', '%1$s: a kit takes 1 to %2$s slots.', Slots::MAX, 'creative-skateboard-builder' ), $field, number_format_i18n( Slots::MAX ) ),
 			/* translators: 1: a field's name. 2: the most presets a kit takes, 6. */
@@ -208,7 +213,7 @@ final class Sentences {
 			/* translators: %s: a field's name, Assembly time in business days. */
 			Codes::LEAD_DAYS_FORM => sprintf( __( '%s: type a number of business days, such as 2, or a range with the fewer first, such as 2-4.', 'creative-skateboard-builder' ), $field ),
 			/* translators: 1: a field's name, Assembly time in business days. 2: the most business days it may be, 60. */
-			Codes::LEAD_DAYS_RANGE => sprintf( __( '%1$s: type business days from 0 to %2$d, such as 2 or 2-4.', 'creative-skateboard-builder' ), $field, LeadDays::MAX ),
+			Codes::LEAD_DAYS_RANGE => sprintf( __( '%1$s: type business days from 0 to %2$s, such as 2 or 2-4.', 'creative-skateboard-builder' ), $field, PlainNumber::of( LeadDays::MAX ) ),
 			/* translators: %s: a field's name. */
 			Codes::GUIDE_SHOE_TWICE => sprintf( __( '%s: the guide already has a row for this shoe size. Give each row its own.', 'creative-skateboard-builder' ), $field ),
 			Codes::NO_SLOTS => __( 'Presets need the kit\'s slots. Put the slots right and save, then add the presets.', 'creative-skateboard-builder' ),

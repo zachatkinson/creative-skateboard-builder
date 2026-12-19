@@ -97,7 +97,7 @@ final class GraphicEmailWords {
 			return '';
 		}
 		/* translators: %s: the days printing the shopper's graphic adds to the order's lead time, such as 21. */
-		return sprintf( _n( 'It adds %s day to your order\'s lead time.', 'It adds %s days to your order\'s lead time.', $days, 'creative-skateboard-builder' ), number_format_i18n( $days ) );
+		return sprintf( _n( 'It adds %s day to your order\'s lead time.', 'It adds %s days to your order\'s lead time.', $days, 'creative-skateboard-builder' ), PlainNumber::of( $days ) );
 	}
 
 	/**
@@ -113,7 +113,7 @@ final class GraphicEmailWords {
 			/* translators: 1: the order's number. 2: how many graphics it has. */
 			_n( 'Order #%1$s has %2$s graphic to approve or refuse before it prints.', 'Order #%1$s has %2$s graphics to approve or refuse before they print.', $count, 'creative-skateboard-builder' ),
 			$order,
-			number_format_i18n( $count )
+			PlainNumber::of( $count )
 		);
 	}
 

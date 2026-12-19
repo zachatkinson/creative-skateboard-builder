@@ -57,7 +57,7 @@ final class CountWords {
 				sprintf(
 					/* translators: %s: how many days after its upload a graphic no order holds is deleted, such as 7. */
 					_n( 'At the limit, a new upload that replaces none of the shopper\'s own is refused until the oldest are deleted, %s day after each was uploaded.', 'At the limit, a new upload that replaces none of the shopper\'s own is refused until the oldest are deleted, %s days after each was uploaded.', $days, 'creative-skateboard-builder' ),
-					number_format_i18n( $days )
+					PlainNumber::of( $days )
 				)
 			),
 			SiteCountState::Full => ListWords::sentences(
@@ -65,7 +65,7 @@ final class CountWords {
 				sprintf(
 					/* translators: %s: how many days after its upload a graphic no order holds is deleted, such as 7. */
 					_n( 'A new upload that replaces none of the shopper\'s own is refused until the oldest are deleted, %s day after each was uploaded.', 'A new upload that replaces none of the shopper\'s own is refused until the oldest are deleted, %s days after each was uploaded.', $days, 'creative-skateboard-builder' ),
-					number_format_i18n( $days )
+					PlainNumber::of( $days )
 				)
 			),
 		};
@@ -83,8 +83,8 @@ final class CountWords {
 		return sprintf(
 			/* translators: 1: how many graphics no order holds the site keeps, such as 12. 2: how many it allows, such as 200. */
 			_n( 'The site keeps %1$s graphic no order holds, of the %2$s it allows.', 'The site keeps %1$s graphics no order holds, of the %2$s it allows.', $count->held, 'creative-skateboard-builder' ),
-			number_format_i18n( $count->held ),
-			number_format_i18n( $count->limit )
+			PlainNumber::of( $count->held ),
+			PlainNumber::of( $count->limit )
 		);
 	}
 

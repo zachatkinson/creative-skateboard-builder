@@ -270,6 +270,21 @@ map_template() {
 	fi
 }
 
+# A piece partial of the builder's styles: the specs that name its blocks (tools/style-map.json, D-3746), and smoke's.
+# Fails, picking nothing, for a shared partial, style.scss, a partial the map doesn't know or one no spec names, which
+# run the builder's whole set.
+map_style() {
+	local file="$1" spec found=0
+	for spec in $(node tools/style-map.mjs specs "$file" 2> /dev/null || true); do
+		pick e2e "$spec" "$file styles blocks the spec names (tools/style-map.json)"
+		found=1
+	done
+	[ "$found" -eq 1 ] || return 1
+	style_picked=1
+	[ -f tests/e2e/smoke.spec.ts ] && pick e2e tests/e2e/smoke.spec.ts "smoke loads the builder's styles, $file's"
+	return 0
+}
+
 # A script: the builder's specs, or the specs named after it, a file that imports it, or its folder.
 map_script() {
 	local file="$1" dir name entries entry found=0
@@ -460,6 +475,7 @@ map_fixture() {
 } | sort -u > "$work/changed"
 
 build=0
+style_picked=0   # a piece partial's specs are picked: past the cost cap, the engines go before the specs widen (D-3746)
 while IFS= read -r file; do
 	[ -n "$file" ] || continue
 	case "$file" in
@@ -504,6 +520,9 @@ while IFS= read -r file; do
 		src/Container.php | src/Wiring/*.php) map_wiring "$file" ;;
 		src/*.php | tests/Support/*.php) map_class "$file" ;;
 		templates/*.php) map_template "$file" "" ;;
+		assets/src/builder/style/_*.scss)
+			build=1
+			map_style "$file" || map_script "$file" ;;
 		assets/src/*)
 			build=1
 			map_script "$file" ;;
@@ -752,6 +771,14 @@ if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ] || [ -
 	fi
 	cost=$((planned * ${#projects[@]}))
 	whole_cost=$((every * 2))
+	# A piece partial's picked specs on every engine can cost more than the whole Chromium step, as the bar's do: the
+	# engines are left to verify.sh --full's set and CI, and the picked specs still run on Chromium and the locales
+	# (D-3746). The plan is still past the cap only where it picks more than the whole step does.
+	if [ "$cost" -gt "$whole_cost" ] && [ "$style_picked" -eq 1 ] && [ "${#engines[@]}" -gt 0 ]; then
+		echo "The plan runs ${planned} tests on ${#projects[@]} projects, ${cost} in all, past the whole Chromium step's ${whole_cost}: the engines are left to verify.sh --full's set and CI."
+		projects=(--project=chromium-desktop --project=chromium-phone ${locales[@]+"${locales[@]}"})
+		cost=$((planned * ${#projects[@]}))
+	fi
 	if [ "$cost" -gt "$whole_cost" ]; then
 		echo "The plan runs ${planned} tests on ${#projects[@]} projects, ${cost} in all, past the whole Chromium step's ${whole_cost}: that step runs instead, and the other projects are left to verify.sh --full's set and CI."
 		[ "$browser_only" -eq 0 ] || exit 3

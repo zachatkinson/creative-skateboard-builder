@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Where a shopper skates, the wheels that suit it, and the suggested builds' tiers (S11-4, D-1792).
  *
- * @since 1.8.0 Replaces `Front\Words\GuideWords`, its 1.7.0 name, an alias of this class from 1.10.0 (D-2001, D-2581).
+ * @since 1.8.0 Replaces `Front\Words\GuideWords`, its 1.7.0 name, an alias of this class from 1.10.0 until 1.12.0, when the alias was removed (D-2001, D-2581, D-3686).
  */
 final class GuideWords {
 

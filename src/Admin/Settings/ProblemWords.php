@@ -10,8 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,7 +42,8 @@ final class ProblemWords {
 			SettingsEditor::UNIT_UNKNOWN      => __( 'Choose a unit from the list.', 'creative-skateboard-builder' ),
 			SettingsEditor::UNIT_NOT_MEASURE  => __( 'This spec is not a length, so it has no unit. Set the unit to the spec\'s own.', 'creative-skateboard-builder' ),
 			SettingsEditor::DUPLICATE         => __( 'This attribute already feeds this spec on a line above. Clear one of the two.', 'creative-skateboard-builder' ),
-			SettingsEditor::TOO_MANY          => __( 'The mapping holds 50 lines at most. Clear some lines.', 'creative-skateboard-builder' ),
+			/* translators: %s: the most lines the mapping holds, such as 50. */
+			SettingsEditor::TOO_MANY          => sprintf( __( 'The mapping holds %s lines at most. Clear some lines.', 'creative-skateboard-builder' ), PlainNumber::of( SettingsEditor::MAX_LINES ) ),
 			SettingsEditor::ORDER_INVALID     => __( 'Put each source in one place: first, second and third.', 'creative-skateboard-builder' ),
 			SettingsEditor::DISCOUNT_INVALID  => __( 'Type a percentage below 100 with up to two decimals, or 0 for none.', 'creative-skateboard-builder' ),
 			SettingsEditor::COUPONS_INVALID   => __( 'Choose where the coupon applies from the list.', 'creative-skateboard-builder' ),
@@ -48,8 +51,10 @@ final class ProblemWords {
 			SettingsEditor::RATE_INVALID      => WholeNumberWords::problem( RouteTerms::RATE_MIN, RouteTerms::RATE_MAX ),
 			SettingsEditor::HEADER_INVALID    => __( 'Type the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.', 'creative-skateboard-builder' ),
 			SettingsEditor::FEE_INVALID       => __( 'Type an amount with up to four decimals, or 0 for none.', 'creative-skateboard-builder' ),
-			SettingsEditor::LEAD_TIME_LONG    => __( 'The assembly time is too long. Use 200 characters or fewer.', 'creative-skateboard-builder' ),
-			SettingsEditor::RETURNS_LONG      => __( 'The returns notice is too long. Use 1,000 characters or fewer.', 'creative-skateboard-builder' ),
+			/* translators: %s: the most characters the assembly time may have, such as 200. */
+			SettingsEditor::LEAD_TIME_LONG    => sprintf( __( 'The assembly time is too long. Use %s characters or fewer.', 'creative-skateboard-builder' ), PlainNumber::of( Assembly::MAX_LEAD_TIME ) ),
+			/* translators: %s: the most characters the returns notice may have, such as 1,000. */
+			SettingsEditor::RETURNS_LONG      => sprintf( __( 'The returns notice is too long. Use %s characters or fewer.', 'creative-skateboard-builder' ), PlainNumber::of( Assembly::MAX_RETURNS_NOTICE ) ),
 		);
 		if ( isset( $words[ $code ] ) ) {
 			return $words[ $code ];

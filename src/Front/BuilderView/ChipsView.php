@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -43,12 +44,12 @@ final class ChipsView {
 				$inputs[] = array(
 					// Said with what the number counts, the parts it leaves: decks, wheels and so on (#84, UX-9, D-2058).
 					/* translators: 1: a chip, such as a brand. 2: how many parts it leaves, such as 12. */
-					'said'    => sprintf( _n( '%1$s, %2$s part', '%1$s, %2$s parts', $count, 'creative-skateboard-builder' ), Cast::str( $chip['label'] ?? null ), number_format_i18n( $count ) ),
+					'said'    => sprintf( _n( '%1$s, %2$s part', '%1$s, %2$s parts', $count, 'creative-skateboard-builder' ), Cast::str( $chip['label'] ?? null ), PlainNumber::of( $count ) ),
 					'id'      => 'cbuild-chip-' . $slot . '-' . $name . '-' . $at,
 					'name'    => LinkKeys::field( LinkKeys::CHIPS ) . '[' . $name . '][]',
 					'value'   => Cast::str( $chip['value'] ?? null ),
 					'text'    => Cast::str( $chip['label'] ?? null ),
-					'count'   => number_format_i18n( $count ),
+					'count'   => PlainNumber::of( $count ),
 					'checked' => Cast::bool( $chip['selected'] ?? null ),
 				);
 			}
@@ -77,7 +78,7 @@ final class ChipsView {
 		$texts = array();
 		for ( $left = 1; $shown && $left <= $count; $left++ ) {
 			/* translators: %s: how many more brands there are to filter by, such as 7. The button shows their chips. */
-			$texts[] = sprintf( _n( '%s more brand', '%s more brands', $left, 'creative-skateboard-builder' ), number_format_i18n( $left ) );
+			$texts[] = sprintf( _n( '%s more brand', '%s more brands', $left, 'creative-skateboard-builder' ), PlainNumber::of( $left ) );
 		}
 		return array(
 			'shown' => $shown,
@@ -103,6 +104,6 @@ final class ChipsView {
 			return __( 'Filters', 'creative-skateboard-builder' );
 		}
 		/* translators: %s: how many filter choices are chosen, such as 2. */
-		return sprintf( _n( 'Filters, %s chosen', 'Filters, %s chosen', $chosen, 'creative-skateboard-builder' ), number_format_i18n( $chosen ) );
+		return sprintf( _n( 'Filters, %s chosen', 'Filters, %s chosen', $chosen, 'creative-skateboard-builder' ), PlainNumber::of( $chosen ) );
 	}
 }

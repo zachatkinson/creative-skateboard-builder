@@ -16,3 +16,4 @@
 - For developers: a stopped integration run leaves no PHPUnit process behind in the site, and the next run stops one that was left (D-3689).
 - For developers: the benchmarks run under Redis in CI as well, the self-tests share one `check()`, and a Chromium desktop run that draws no WebGL 2 fails rather than letting the 3D, AR and tricks tests skip (D-3731).
 - For developers: #340's flake, not reproduced, stays open with a failure message that names the page it saw (D-3698).
+- For developers: a change to one piece's partial of the builder's styles runs the specs that name its blocks on every engine, not the whole browser set; a Stylelint rule holds each partial to its own blocks, and seven rules that sat in another piece's partial moved (D-3746).

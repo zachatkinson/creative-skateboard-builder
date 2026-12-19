@@ -162,3 +162,12 @@
 	".cbuild-graphic__hint-touch",
 	".cbuild-graphic__hint-fine"
 );
+
+/* The file field's button is drawn as a chip, as Upload is (the 1.9.0 walkthrough's D-13, D-2266). */
+.cbuild .cbuild-graphic__file::file-selector-button {
+	@include cbuild-chip-look;
+}
+
+.cbuild .cbuild-graphic__file:hover::file-selector-button {
+	border-color: var(--cbuild-text);
+}

@@ -49,13 +49,17 @@ whole_browser='^(assets/src/builder/|tests/e2e/support/|playwright\.config\.ts$)
 # A builder module the browser map maps to its specs (tools/browser-map.json, W5-cov), or one that inherits its mapped
 # importers' (D-1473), leaves the whole run to focused.sh's pick, D-1199's 3D view and AR among them. A shared root, a module the map runs whole or doesn't know,
 # the styles and the tests' support still run the whole step. A template leaves its pick to focused.sh, which maps it
-# to the classes that render it and runs whole only where nothing places it (D-3733).
+# to the classes that render it and runs whole only where nothing places it (D-3733). A piece partial of the builder's
+# styles that specs name by its blocks does the same, on every engine; a shared partial, style.scss or an unmapped one
+# runs the whole step (tools/style-map.json, D-3746).
 browser_for() {
 	local file
 	for file in "$@"; do
 		case "$file" in
 			assets/src/builder/*.ts)
 				{ [ -n "$(browser_map_specs "$file")" ] || [ -n "$(browser_map_inherited "$file")" ]; } && continue ;;
+			assets/src/builder/style/_*.scss)
+				[ -n "$(node tools/style-map.mjs specs "$file" 2> /dev/null || true)" ] && continue ;;
 		esac
 		if printf '%s\n' "$file" | grep -E "$whole_browser" > /dev/null; then
 			echo full

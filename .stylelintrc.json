@@ -30,6 +30,11 @@
 	},
 	"overrides": [
 		{
+			"files": [ "assets/src/builder/style/_*.scss" ],
+			"plugins": [ "./tools/stylelint-block-scope.js" ],
+			"rules": { "cbuild/block-scope": true }
+		},
+		{
 			"files": [ "assets/src/**/*.scss", "assets/src/**/*.css" ],
 			"rules": {
 				"property-disallowed-list": [

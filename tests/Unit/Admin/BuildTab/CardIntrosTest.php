@@ -11,6 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\CardIntros;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use PHPUnit\Framework\TestCase;
 
@@ -31,5 +33,28 @@ final class CardIntrosTest extends TestCase {
 		self::assertStringStartsWith( 'How the builder is laid out on a desktop', $intros[5] );
 		self::assertStringStartsWith( 'Under the deck step\'s question', $intros[6] );
 		self::assertStringStartsWith( 'Before the first step, "Help me choose"', $intros[7] );
+	}
+
+	/**
+	 * I18N-1 (the 1.12.0 release audit, D-3742): the rules' example is a value the field takes. The parser reads only the
+	 * shop's separator, so a shop that writes a comma is shown "0,25", whatever the translator wrote.
+	 */
+	public function test_the_rules_example_is_written_with_the_shops_decimal_separator(): void {
+		foreach ( array( '.', ',' ) as $separator ) {
+			$GLOBALS['cbuild_test_price_decimal'] = $separator;
+			try {
+				$intro = CardIntros::of( Codes::RULES );
+				self::assertStringContainsString( 'A measurement takes a decimal or a fraction: 0' . $separator . '25 or 1/4.', $intro );
+				self::assertSame( 2500, MeasureParser::parse( '0' . $separator . '25', Unit::Inch, $separator )->tenThousandths, 'the example is read' );
+			} finally {
+				unset( $GLOBALS['cbuild_test_price_decimal'] );
+			}
+		}
+	}
+
+	public function test_the_part_specs_example_is_the_shops_too(): void {
+		$template = (string) file_get_contents( __DIR__ . '/../../../../templates/admin/part-specs.php' );
+		self::assertStringNotContainsString( '8.25 or 8 1/4', $template, 'a point written into the words' );
+		self::assertStringContainsString( "Labels::typed( '8.25' )", $template, 'the example the shop\'s field takes' );
 	}
 }

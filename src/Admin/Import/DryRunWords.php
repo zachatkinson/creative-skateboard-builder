@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Import;
 
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -31,6 +33,6 @@ final class DryRunWords {
 	 */
 	public static function changed( int $count ): string {
 		/* translators: %s: a number of parts. */
-		return sprintf( _n( '%s part would change.', '%s parts would change.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) );
+		return sprintf( _n( '%s part would change.', '%s parts would change.', $count, 'creative-skateboard-builder' ), PlainNumber::of( $count ) );
 	}
 }

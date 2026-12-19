@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Service\TableDraft;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -62,7 +63,7 @@ final readonly class Refusal {
 		foreach ( $this->problems() as $row => $sentences ) {
 			foreach ( 0 === $row ? array() : $sentences as $sentence ) {
 				/* translators: 1: a row's number in a maker's chart. 2: what is wrong with it. */
-				$sizes[] = sprintf( __( 'Row %1$d: %2$s', 'creative-skateboard-builder' ), $sent[ $row ] ?? $row, $sentence );
+				$sizes[] = sprintf( __( 'Row %1$s: %2$s', 'creative-skateboard-builder' ), PlainNumber::of( $sent[ $row ] ?? $row ), $sentence );
 			}
 		}
 		foreach ( $this->draft->problems as $problem ) {

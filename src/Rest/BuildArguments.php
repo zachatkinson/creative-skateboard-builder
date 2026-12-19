@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Words\UnavailableWords;
 use WP_Error;
@@ -70,7 +71,7 @@ final class BuildArguments {
 	 */
 	public static function tooMany( int $wait ): string {
 		/* translators: %s: how many seconds until the shopper can try again. */
-		return sprintf( _n( 'Too many requests. Try again in %s second.', 'Too many requests. Try again in %s seconds.', $wait, 'creative-skateboard-builder' ), number_format_i18n( $wait ) );
+		return sprintf( _n( 'Too many requests. Try again in %s second.', 'Too many requests. Try again in %s seconds.', $wait, 'creative-skateboard-builder' ), PlainNumber::of( $wait ) );
 	}
 
 	/**

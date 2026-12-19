@@ -36,4 +36,18 @@ final class HealthResultTest extends TestCase {
 		self::assertSame( 'orange', HealthResult::of( 't', 'recommended', 'l', 's', '' )['badge']['color'] );
 		self::assertSame( '', HealthResult::of( 't', 'good', 'l', 's', '' )['actions'], 'no empty paragraph' );
 	}
+
+	/**
+	 * I18N-4 (the 1.12.0 release audit, D-3742): WordPress draws a result's heading with `{{ data.label }}`, which shows
+	 * the `&nbsp;` of a French thousands separator as written. Every test's heading comes through here.
+	 */
+	public function test_a_heading_made_with_a_french_number_has_its_no_break_space(): void {
+		$GLOBALS['cbuild_test_thousands'] = '&nbsp;';
+		try {
+			$label = sprintf( 'Found %s parts', number_format_i18n( 1240 ) );
+			self::assertSame( "Found 1\u{A0}240 parts", HealthResult::of( 't', 'good', $label, 's', '' )['label'] );
+		} finally {
+			unset( $GLOBALS['cbuild_test_thousands'] );
+		}
+	}
 }

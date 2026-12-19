@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use CreativeBranding\SkateboardBuilder\Words\RangeWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -133,23 +134,23 @@ final class WidthGuide {
 		return array(
 			array(
 				/* translators: %s: a US shoe size, such as 7. */
-				'shoe' => sprintf( __( '%s or smaller', 'creative-skateboard-builder' ), number_format_i18n( 6.5, 1 ) ),
+				'shoe' => sprintf( __( '%s or smaller', 'creative-skateboard-builder' ), PlainNumber::of( 6.5, 1 ) ),
 				'from' => Measure::inches( 70000 ),
 				'to'   => Measure::inches( 77500 ),
 			),
 			array(
-				'shoe' => RangeWords::of( number_format_i18n( 7 ), number_format_i18n( 8 ) ),
+				'shoe' => RangeWords::of( PlainNumber::of( 7 ), PlainNumber::of( 8 ) ),
 				'from' => Measure::inches( 77500 ),
 				'to'   => Measure::inches( 80000 ),
 			),
 			array(
-				'shoe' => RangeWords::of( number_format_i18n( 8.5, 1 ), number_format_i18n( 9 ) ),
+				'shoe' => RangeWords::of( PlainNumber::of( 8.5, 1 ), PlainNumber::of( 9 ) ),
 				'from' => Measure::inches( 80000 ),
 				'to'   => Measure::inches( 82500 ),
 			),
 			array(
 				/* translators: %s: a size, such as 59 mm, or a US shoe size, such as 9. */
-				'shoe' => sprintf( __( '%s and larger', 'creative-skateboard-builder' ), number_format_i18n( 9.5, 1 ) ),
+				'shoe' => sprintf( __( '%s and larger', 'creative-skateboard-builder' ), PlainNumber::of( 9.5, 1 ) ),
 				'from' => Measure::inches( 82500 ),
 				'to'   => null,
 			),

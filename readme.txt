@@ -149,6 +149,7 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 
 = 1.12.0 =
 * No new feature: fixes from the 1.11.0 review, listed in CHANGELOG.md, and the plugin's tests made ready for WooCommerce 11.4.
+* For developers: fifteen 1.7.0 class names that only aliased a moved class, and a graphic-retention method nothing calls, are removed, each listed in CHANGELOG.md.
 * For developers: what 1.11.0's code still reaches, or its container still lists, stays until 1.13.0.
 
 = 1.11.0 =

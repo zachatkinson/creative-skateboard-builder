@@ -10,19 +10,6 @@
 // no-script submits.
 $-settle: 4s;
 
-// A filter's pill: a round-ended outline in the theme's own type, in the given colour.
-@mixin -pill($colour) {
-	padding-block: 0;
-	padding-inline: 1em;
-	border: 1px solid var(--cbuild-line);
-	border-radius: calc(var(--cbuild-target) / 2);
-	background: transparent;
-	box-shadow: none;
-	color: $colour;
-	font-size: inherit;
-	font-weight: 600;
-}
-
 /* The filters. */
 :where(.cbuild-filters__heading) {
 	min-block-size: var(--cbuild-control);
@@ -192,15 +179,8 @@ $-settle: 4s;
 .cbuild .cbuild-chip,
 .cbuild .cbuild-chip:hover,
 .cbuild .cbuild-chip:focus,
-.cbuild .cbuild-chip:visited,
-.cbuild .cbuild-graphic__file::file-selector-button {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.375em;
-	min-block-size: var(--cbuild-target);
-	@include -pill(var(--cbuild-text));
-	line-height: 1.2;
-	cursor: pointer;
+.cbuild .cbuild-chip:visited {
+	@include cbuild-chip-look;
 }
 
 /* A chip the script hides stays hidden: Upload, once a chosen file is sent at once (D-2749). The chip's own `display`
@@ -210,8 +190,7 @@ $-settle: 4s;
 }
 
 .cbuild .cbuild-chip:hover,
-.cbuild .cbuild-chips__control:hover + .cbuild-chip,
-.cbuild .cbuild-graphic__file:hover::file-selector-button {
+.cbuild .cbuild-chips__control:hover + .cbuild-chip {
 	border-color: var(--cbuild-text);
 }
 
@@ -267,7 +246,7 @@ $-settle: 4s;
 	align-items: center;
 	min-block-size: var(--cbuild-target);
 	margin: 0;
-	@include -pill($accent);
+	@include cbuild-pill($accent);
 	line-height: 1.2;
 	white-space: nowrap;
 	cursor: pointer;
