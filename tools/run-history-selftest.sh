@@ -35,7 +35,7 @@ check "a second run appends, a clean tree and a port no lane's said so" "[ \"\$(
 
 # Both tools write it, and /verify's clearing of tmp/verify/ before a run leaves it.
 cd "$root"
-check "verify.sh appends its line on exit, every exit" "grep -qE '^\s*node tools/run-history.mjs verify ' tools/verify.sh && grep -q 'record_history' tools/verify.sh && awk '/^finish\(\) \{/,/^\}/' tools/verify.sh | grep -q record_history"
+check "verify.sh appends its line on exit, every exit" "grep -qE '^\s*node tools/run-history.mjs verify ' tools/verify.sh && grep -q 'record_history' tools/verify.sh && awk '/^finish\(\) \{/,/^\}/' tools/verify.sh > '$work/finish.txt' && grep -q record_history '$work/finish.txt'"
 check "and clears its logs, not the history" "! grep -qx 'rm -rf \"\$logs\"' tools/verify.sh && grep -q 'history.jsonl' tools/verify.sh"
 check "handback.sh appends its line after its block" "grep -qE '^\s*node tools/run-history.mjs handback ' tools/handback.sh"
 

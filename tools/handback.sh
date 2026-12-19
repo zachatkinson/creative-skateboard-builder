@@ -214,14 +214,15 @@ i18n_step() {
 # tests' shared support, which every spec reads, or a plan focused.sh would run whole, which its dry run says by exiting
 # 3 (a change it can't map, or a plan past the whole step) or by a Playwright command that names no spec.
 browser_reason() {
-	local support plan code=0
+	local support plan whole code=0
 	support="$(grep -E '^(tests/e2e/(support|mu-plugins|fixtures)/|playwright\.config\.ts$)' <<< "$changed" | sed -n 1p || true)"
 	if [ -n "$support" ]; then
 		echo "the change touches the browser tests' shared support (${support}), which every spec reads"
 		return 0
 	fi
 	plan="$("${focused[@]}" --dry-run --browser-only "$from" 2>&1)" || code=$?
-	if [ "$code" -eq 3 ] || grep -E '^\+ npx playwright test' <<< "$plan" | grep -vq 'tests/e2e/'; then
+	whole="$(grep -E '^\+ npx playwright test' <<< "$plan" | grep -v 'tests/e2e/' || true)"
+	if [ "$code" -eq 3 ] || [ -n "$whole" ]; then
 		echo "focused.sh's browser plan is the whole browser step, longer than a lane can run"
 	fi
 }
