@@ -660,7 +660,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     env:
-      CBUILD_DB_RELAXED: '0'
+      CBUILD_DB_RELAXED: '1'
     strategy:
       fail-fast: false
       matrix:
@@ -683,8 +683,8 @@ jobs:
       - run: npm run build
       - name: The integration site, with Xdebug in coverage mode
         run: bash tools/wp-env.sh start --config=.wp-env.tests.json --xdebug=coverage
-      # Off until a timed run shows it saves time (G5, D-3767): the test database's log flushed once a second, not at
-      # every commit. Set CBUILD_DB_RELAXED to '1' in this job's env to try it.
+      # The test database's log flushed once a second, not at every commit (G5, D-3767): the three shards' tests took
+      # 1,327 s with it against 1,832 and 1,835 s without on CI. '0' in this job's env turns it off.
       - name: The test database's log flushed once a second
         if: env.CBUILD_DB_RELAXED == '1'
         run: bash tools/db-relaxed.sh

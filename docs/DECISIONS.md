@@ -1389,7 +1389,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3763 · SCRIPT_DEBUG is off in every browser shard but the newest pair's chromium-desktop · 2026-12-19](#d-3763--script_debug-is-off-in-every-browser-shard-but-the-newest-pairs-chromium-desktop--2026-12-19)
 - [D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19](#d-3764--each-browser-shard-keeps-its-tests-times-30-days-apart-from-its-folders-3--2026-12-19)
 - [D-3766 · A CI browser shard can run two sites, one a Playwright worker, piloted on chromium-desktop · 2026-12-19](#d-3766--a-ci-browser-shard-can-run-two-sites-one-a-playwright-worker-piloted-on-chromium-desktop--2026-12-19)
-- [D-3767 · The integration shards' test database can flush its log once a second, off until timed · 2026-12-19](#d-3767--the-integration-shards-test-database-can-flush-its-log-once-a-second-off-until-timed--2026-12-19)
+- [D-3767 · The integration shards' test database flushes its log once a second, which took a quarter off their tests on CI · 2026-12-19](#d-3767--the-integration-shards-test-database-flushes-its-log-once-a-second-which-took-a-quarter-off-their-tests-on-ci--2026-12-19)
 - [D-3768 · The browser shards keep their own build: building once and sharing it would cost more than it saves · 2026-12-19](#d-3768--the-browser-shards-keep-their-own-build-building-once-and-sharing-it-would-cost-more-than-it-saves--2026-12-19)
 
 ### Releases and the repository
@@ -30955,15 +30955,17 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 
 **Status:** Accepted. Pilot.
 
-### D-3767 · The integration shards' test database can flush its log once a second, off until timed · 2026-12-19
+### D-3767 · The integration shards' test database flushes its log once a second, which took a quarter off their tests on CI · 2026-12-19
 
 **Context.** The pipeline benchmark's G5 and (f): a test database's durability settings may save time, or none, as WordPress's suite rolls back each test's transaction; try it on one shard and keep it only if it saves 5 % or more.
 
-**Decision.** `tools/db-relaxed.sh` sets `innodb_flush_log_at_trx_commit = 2` in the integration site's database server, a global it takes at once, so no restart or override of wp-env's compose file is needed; wp-env's MariaDB already runs with the binary log off and `sync_binlog = 0`. A tmpfs data folder is not used: wp-env 12 gives no way to mount one, and its compose file is made again at each start. ci.yml's `suite` job runs it after the site starts when `CBUILD_DB_RELAXED` is `'1'`; it is `'0'`. The variants' servers are never changed, as they exist to catch a server's differences.
+**Decision.** `tools/db-relaxed.sh` sets `innodb_flush_log_at_trx_commit = 2` in the integration site's database server, a global it takes at once, so no restart or override of wp-env's compose file is needed; wp-env's MariaDB already runs with the binary log off and `sync_binlog = 0`. A tmpfs data folder is not used: wp-env 12 gives no way to mount one, and its compose file is made again at each start. ci.yml's `suite` job runs it after the site starts when `CBUILD_DB_RELAXED` is `'1'`, which it is. The variants' servers are never changed, as they exist to catch a server's differences.
 
-**Why.** Off until a CI run of the shards with it on is timed against one without: the Mac's disk under OrbStack is not CI's, so a local figure does not decide it.
+**Measured.** On CI, the three shards' test step with it on (run 50542883985, the server reporting 2): 403, 403 and 521 s, 1,327 s in all; without it, 722, 401 and 709 s (run 50533278604) and 608, 544 and 683 s (run 50540816848), 1,832 and 1,835 s; the suite green each time. On lane 1 on the Mac, shard 2 alone took 277 and 276 s without and 259 and 272 s with, 4 %: the Mac's disk under OrbStack is not CI's.
 
-**Status:** Accepted. Measurement below.
+**Why.** A quarter off the newest integration suite's critical path, past the benchmark's 5 % bar, with nothing the tests assert depending on a commit's reaching the disk: a test database that a crash would lose is made again by the next job.
+
+**Status:** Accepted.
 
 ### D-3768 · The browser shards keep their own build: building once and sharing it would cost more than it saves · 2026-12-19
 
