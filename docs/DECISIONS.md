@@ -2214,6 +2214,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3711 · The deck's note doesn't name its own label again when it says the days · 2026-12-15](#d-3711--the-decks-note-doesnt-name-its-own-label-again-when-it-says-the-days--2026-12-15)
 - [D-3712 · The graphic's order notes are written for staff, and an unpaid approval's goes to print once the order is paid · 2026-12-15](#d-3712--the-graphics-order-notes-are-written-for-staff-and-an-unpaid-approvals-goes-to-print-once-the-order-is-paid--2026-12-15)
 - [D-3713 · The refusal email says an assembled board waits for its deck, read from the order, with nothing new stored · 2026-12-16](#d-3713--the-refusal-email-says-an-assembled-board-waits-for-its-deck-read-from-the-order-with-nothing-new-stored--2026-12-16)
+- [D-3732 · The 1.12.0 walkthrough's eight defects: the review at 320 px, French numbers, the bar, the refusal's words and the cart note · 2026-12-18](#d-3732--the-1120-walkthroughs-eight-defects-the-review-at-320-px-french-numbers-the-bar-the-refusals-words-and-the-cart-note--2026-12-18)
 
 ## The decisions
 
@@ -30480,5 +30481,24 @@ What the tests do not cover: the graphic case was reproduced by a probe, not kep
 - **The page with no script is unchanged**: every card's description, every field's note tied to its control.
 
 **Tests.** `KitWordsTest` (unit): every card of the kit's form has a description within 140 characters, the three short ones the page's own words, Kit features with #347's sentence, the requests card with the address sentence; the reasons' help says a typed reason takes the place of all three, and `graphic_refusals_own` is read-only, quoted as the note quotes them, and last in the printing card. Red before: "specs has a description" (`KitWordsTest.php:43`) and the reasons' help without the sentence (`:59`). `SettingsPageTest::test_the_page_with_no_script_keeps_each_cards_description_and_the_reasons_note_beside_the_kits_helps` (integration): each card's description on the page, the reasons' note tied to its textarea with the three quoted, and the kit's card descriptions as `CardHelp::of()` gives them. `settings.spec.ts` (browser): the Builds card's description shown, Kit features' and the requests' once opened, the reasons' help as the textarea's accessible description, the quoted three shown, and axe on the open cards. `HelpLengthTest` holds every new help to 140 characters in English and in French, and names `TabForm.php` among the files that pass a help from elsewhere; it caught the French of Where specs come from at 146, now 136. It does not cover how the card's sentence reads in a screen reader's card navigation beyond the text being in the card's body.
+
+**Status:** Accepted.
+
+### D-3732 · The 1.12.0 walkthrough's eight defects: the review at 320 px, French numbers, the bar, the refusal's words and the cart note · 2026-12-18
+
+**Context.** The walkthrough before M22's audit (`work/m22/WALKTHROUGH.md`) found eight defects, none from M22's own changes except the words of #365 and #367. D-2692 records that a refusal on an order not paid refunds nothing and tells staff to take the deck off the order; it never said the shopper should be told, so the shopper read "nothing to refund" while the order still asked for the deck's price.
+
+**Decision.**
+
+- **The review at 320 px (1).** Below 22.5rem (a new `tight` breakpoint) a row's price and Change take a row under the part, so the part's name keeps the row's width in place of 15 px of it. 360 px and wider are as they were.
+- **French numbers in the admin kit (2).** `TermField::number()` decodes the entity WordPress keeps for French's thousands separator, so the kit, which draws a description as text, shows a no-break space. The fix is at the source of the description, not in the script.
+- **The bar in French at 320 px (3).** On the bar's own row Next takes what Back leaves and keeps its words on one line, cut short with an ellipsis where a language's are longer, so the bar is one height on every step that has a pick. The review's bar is shorter by design, as it has no "Show the parts" line.
+- **The refusal's staff note (4).** The reason is framed as what the shopper was told, "Reason given to the shopper: “…”", as it is written to them and staff read the note.
+- **My account and the order's emails say the board waits (5).** A refused deck of an assembled build says "Your board waits for its deck, as the shop can't assemble it without one." in the deck's line, in the email's own words from `Words\RefusedLines`, the one home. The email's order details repeat the line, so the email says it twice; the line is the same wherever it is read.
+- **An unpaid refusal says the deck comes off what the shopper pays (6), amending D-2692.** The deck's line and the refusal email add "The deck comes off what you pay." (`RefusedLines::takenOff()`) to "nothing to refund". D-2692's staff note, which tells staff to take the deck off before the order is paid, is what makes it true.
+- **The bleed's words (7).** The examples 0.125 and 0.5 go through `number_format_i18n()`, so French reads 0,125 and 0,5, which the field takes. The most is read from `PrintSettings::BLEED_MOST`.
+- **The cart note's padding (8).** `.cbuild-review__added` has 0.5rem of inline padding, so its words start inside its focus ring. Inline only: its place is kept before it shows (#228), so no height moves.
+
+**Tests.** `TermFieldTest::test_a_ranges_numbers_reach_the_admin_kit_with_a_real_no_break_space` (red: "From 0 to 10&nbsp;000 MB."), `PrintTermFieldsTest::test_the_bleeds_words_write_their_numbers_as_the_language_does`, `ReviewWordsTest::test_the_staffs_notes_of_the_decision`, `ProofWordsTest::test_a_refused_deck_of_an_assembled_board_says_the_board_waits`, `GraphicEmailLinesTest`, `GraphicReviewTest::test_the_decks_line_says_the_board_waits_and_the_deck_comes_off` (red at GraphicReviewTest.php:552), and in the browser `builder-layout.spec.ts` "The review's rows at 320 px" (red: names 15 and 26 px wide), "The bar's height at 320 px in French" (red: 157 and 172 px) and `builder-store.spec.ts` "adds the build without loading the page" (red: padding 0). Breaks: the `tight` breakpoint narrowed to 1px, red at "keep each part's name readable"; Next's `white-space` back to normal, red at the bar's height.
 
 **Status:** Accepted.
