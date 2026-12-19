@@ -97,7 +97,7 @@ test.describe( 'The Build tab', () => {
 		await tab( page );
 		expect( await slots( page ) ).toEqual( moved );
 
-		// And back down, with Space this time, so the kit is left as it was found.
+		// And back down, with Space this time.
 		const again = down;
 		await again.focus();
 		await page.keyboard.press( 'Space' );
@@ -106,9 +106,6 @@ test.describe( 'The Build tab', () => {
 		// to its other button.
 		await expect( again ).toBeDisabled();
 		await expect( up ).toBeFocused();
-		await update( page );
-		await tab( page );
-		expect( await slots( page ) ).toEqual( before );
 	} );
 
 	// The admin styling research's Should 5 (D-1065): each slot a card closed to one line, headed by its label and how
@@ -430,17 +427,6 @@ test.describe( 'The Build tab', () => {
 			'Grip tape',
 			'Wheels',
 			'Trucks',
-		] );
-
-		await move( page, LAYERS, 'Trucks', 'Move up' );
-		await update( page );
-		await tab( page );
-		await card( page, 'Picture' );
-		await expect( cells( page, LAYERS ) ).toHaveText( [
-			'Deck',
-			'Grip tape',
-			'Trucks',
-			'Wheels',
 		] );
 	} );
 

@@ -149,15 +149,6 @@ test.describe( 'The Build tab', () => {
 		).toBeVisible();
 		await card( page, 'Rules' );
 		await expect( wheels ).not.toBeChecked();
-
-		// On again: the kit as it was found.
-		await wheels.click();
-		await expect( low ).toBeVisible();
-		await update( page );
-		await tab( page );
-		await expect(
-			kit( page ).getByText( '6 of 6 rules checked' )
-		).toBeVisible();
 	} );
 
 	// The options audit's S1 and S2 (D-650): Save build and Link to this build, in Layout with the builder's other
@@ -189,11 +180,6 @@ test.describe( 'The Build tab', () => {
 		await card( page, 'Layout' );
 		await expect( save ).toHaveValue( '0' );
 		await expect( share ).toHaveValue( '1' );
-		await save.selectOption( '1' );
-		await update( page );
-		await tab( page );
-		await card( page, 'Layout' );
-		await expect( save ).toHaveValue( '1' );
 	} );
 
 	// Cowork's 1.10.0 review, #347 (D-3270): a kit that sets its own features is put on the shop's defaults by one box,
@@ -266,16 +252,11 @@ test.describe( 'The Build tab', () => {
 		await expect(
 			choices.getByRole( 'radio', { name: 'Always assembled' } )
 		).toBeChecked();
+		// Back to the shopper: the start's choice shows again.
 		await choices
 			.getByRole( 'radio', { name: 'The shopper chooses' } )
 			.click();
 		await expect( start ).toBeVisible();
-		await update( page );
-		await tab( page );
-		await card( page, 'Assembly' );
-		await expect(
-			choices.getByRole( 'radio', { name: 'The shopper chooses' } )
-		).toBeChecked();
 	} );
 
 	// The options audit's C1 (D-652): a Question in a slot's settings, after its Label and before its Help text, kept
@@ -358,9 +339,5 @@ test.describe( 'The Build tab', () => {
 			'the Build tab with an assembly time not saved, in French',
 			PANEL
 		);
-
-		await days.fill( '' );
-		await update( page );
-		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 	} );
 } );

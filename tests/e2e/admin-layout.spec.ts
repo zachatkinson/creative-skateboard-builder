@@ -189,9 +189,10 @@ async function misplaced( page: Page, region: string ) {
 	} );
 }
 
-// Every box of the product editor open, whatever a test before left (#282, D-2454).
+// Every box of the product editor open, whatever a test before left (#282, D-2454), and the Build tab test kit as the
+// fixture makes it: a Build tab test leaves what it saved, the fixture being written again before each (D-3000).
 test.beforeEach( () => {
-	openProductBoxes();
+	openProductBoxes( 'build-tab-kit' );
 } );
 
 test.describe( "The admin kit's labels on a desktop", () => {
