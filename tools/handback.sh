@@ -27,9 +27,10 @@
 #   bash tools/focused.sh <merge base>              always, on the lane's sites; where it can't map a change, the
 #                                                   full /verify it asks for (bash tools/verify.sh)
 #
-# The PHP steps and the JavaScript ones run side by side, as /verify's static steps do (D-1536); the build and the
-# steps that need the sites run after both, in order. A red step does not stop the others, so one run shows every red
-# line (D-1834). Each step's output is in tmp/handback/, and a red step's last lines are printed above the block. Last,
+# The independent steps run side by side in groups, as /verify's static steps do (D-1536, D-3734): the PHP checks, the
+# unit coverage, the server's budgets, Infection, the types with the build and the budget after them, npm's checks and
+# StrykerJS; the steps that need the build and the sites run after all of them, in order. A red step does not stop the
+# others, so one run shows every red line (D-1834). Each step's output is in tmp/handback/, and a red step's last lines are printed above the block. Last,
 # an untracked file under tests/ fails it, named: a test removes what it writes (W0-4, D-1835).
 # Run in a lane's ports, it takes the lane's lock as /verify does, and refuses while another command holds it.
 # CBUILD_COMPOSER, CBUILD_NPM, CBUILD_FOCUSED, CBUILD_VERIFY and CBUILD_WORKFLOW_LINT stand in for Composer, npm,
@@ -41,21 +42,23 @@ cd "$(dirname "$0")/.."
 # failing (16 Dec). The run lifts it, as CI's jobs (their timeout-minutes hold a hang) and a lane's own steps do (D-3695).
 export COMPOSER_PROCESS_TIMEOUT=0
 
-# The steps, in order: <group> <command> <when>. php and js run side by side; after runs after both.
+# The steps, in order: <group> <command> <when>. The steps of a group run one after another, in this order; every group
+# but `after` runs beside the others, and `after` runs last. The groups hold what shares a file under tmp/ or the
+# tree: the build follows the types it reads, the budget the build, and PHPUnit's unit runs keep to a group each.
 steps() {
 	cat <<- 'EOF'
-		php	composer check	always
-		php	composer test:coverage	domain
-		php	composer test:benchmark	src
-		php	composer audit:deps	locks
-		php	composer infection:diff	src
-		php	bash tools/decisions-kept.sh	always
-		php	bash tools/workflow-lint.sh	workflows
-		js	npm run types	always
+		static	composer check	always
+		coverage	composer test:coverage	domain
+		server	composer test:benchmark	src
+		server	composer audit:deps	locks
+		mutants	composer infection:diff	src
+		server	bash tools/decisions-kept.sh	always
+		server	bash tools/workflow-lint.sh	workflows
+		build	npm run types	always
 		js	npm run check	always
-		js	npm run mutate:js	ts
-		after	npm run build	always
-		after	npm run budget	assets
+		jsmutants	npm run mutate:js	ts
+		build	npm run build	always
+		build	npm run budget	assets
 		after	composer i18n:check	always
 		after	bash tools/focused.sh	always
 	EOF
@@ -213,12 +216,16 @@ group() { # <group>: its steps, in order
 }
 
 started="$(date +%s)"
-group php &
-php_pid=$!
-group js &
-js_pid=$!
-wait "$php_pid" || true
-wait "$js_pid" || true
+# Each group but the last in its own background job, as /verify's static steps run (D-1536), and the last group when
+# they are done. A group's steps record their own results, so a red one does not stop the others (D-1834).
+pids=()
+for name in $(steps | cut -f1 | awk '!seen[$0]++ && $0 != "after"'); do
+	group "$name" &
+	pids+=($!)
+done
+for pid in "${pids[@]}"; do
+	wait "$pid" || true
+done
 group after
 
 # Nothing a step made is left under tests/ (W0-4, D-1835): a test that writes a file removes it, so a run's leftover
