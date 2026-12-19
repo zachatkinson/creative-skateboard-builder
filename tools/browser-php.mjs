@@ -261,18 +261,19 @@ export function wiredWith( file, text ) {
 /**
  * The classes a template names in full, by the template: `\Ns\Admin\Described::by()` (D-3740).
  *
- * @param {string[]}                 files Every PHP file under src/.
- * @param {(file: string) => string} read  Reads a file.
+ * @param {string[]} files Every PHP file under src/.
  * @return {Map<string, Set<string>>} Each template's path from the plugin's root, with the files of the classes it names.
  */
-function templateUses( files, read ) {
+function templateUses( files ) {
 	const byClass = new Map(
 		files.map( ( file ) => [ classOf( file ), file ] )
 	);
 	const uses = new Map();
 	for ( const template of phpFiles( 'templates' ) ) {
 		const named = new Set();
-		for ( const [ full ] of read( template ).matchAll( FULL_NAME ) ) {
+		for ( const [ full ] of readFileSync( template, 'utf8' ).matchAll(
+			FULL_NAME
+		) ) {
 			const file = byClass.get( full.replace( /\\\\/g, '\\' ) );
 			if ( file ) {
 				named.add( file );
@@ -302,7 +303,7 @@ function loadersOf( template, files, read ) {
 		const current = queue.shift();
 		const wanted = current.replace( /^templates\//, '' );
 		for ( const file of files ) {
-			const text = read( file );
+			const text = read( file ) ?? '';
 			if (
 				text.includes( current ) ||
 				text.includes( `'${ wanted }'` )
@@ -317,7 +318,7 @@ function loadersOf( template, files, read ) {
 				! seen.has( other ) &&
 				new RegExp(
 					`__DIR__ \\. '/(?:\\.\\./)*(?:${ escaped( folder ) }/)?${ escaped( name ) }'`
-				).test( read( other ) )
+				).test( readFileSync( other, 'utf8' ) )
 			) {
 				seen.add( other );
 				queue.push( other );
@@ -387,7 +388,7 @@ export function usersOf( files, read ) {
 		}
 	}
 	// A class a template names is used by the classes that load the template (D-3740).
-	for ( const [ template, named ] of templateUses( files, read ) ) {
+	for ( const [ template, named ] of templateUses( files ) ) {
 		const loaders = loadersOf( template, files, read );
 		for ( const used of named ) {
 			for ( const loader of loaders ) {
