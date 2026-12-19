@@ -45,7 +45,9 @@ final class GraphicReviewRefundTest extends IntegrationTestCase {
 		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
 		self::assertCount( 1, $ours );
 		self::assertSame( 'The shop can\'t print your graphic on order #' . $this->order->get_order_number(), $ours[0]['subject'] );
-		self::assertStringContainsString( 'The shop can\'t print your graphic, and will pay you back for the deck. The graphic is too low in resolution to print well on the deck.', html_entity_decode( $ours[0]['body'], ENT_QUOTES ) );
+		self::assertStringContainsString( 'The shop can\'t print your graphic. The graphic is too low in resolution to print well on the deck.', html_entity_decode( $ours[0]['body'], ENT_QUOTES ) );
+		// The 1.12.0 diff audit, UX-1 (D-3761): paying back by hand said once, by the deck's line in the order's details.
+		self::assertSame( 1, substr_count( html_entity_decode( $ours[0]['body'], ENT_QUOTES ), 'will pay you back for the deck' ) );
 		self::assertSame( 1, substr_count( $ours[0]['body'], 'Deck to print' ), 'the deck named once, in the order\'s details (#351, D-3253)' );
 		// #346 (D-3254): how to get a deck; an order of the deck alone has no rest to go ahead.
 		self::assertStringContainsString( self::NEXT, html_entity_decode( $ours[0]['body'], ENT_QUOTES ) );
