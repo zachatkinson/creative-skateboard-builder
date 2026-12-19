@@ -41,7 +41,11 @@
 		"tests/e2e/builder-kit.spec.ts": 22,
 		"tests/e2e/builder-late.spec.ts": 7,
 		"tests/e2e/builder-layout.spec.ts": 21,
-		"tests/e2e/builder-motion.spec.ts": 18,
+		"tests/e2e/builder-motion-board.spec.ts": 3,
+		"tests/e2e/builder-motion-calm.spec.ts": 3,
+		"tests/e2e/builder-motion-parts.spec.ts": 5,
+		"tests/e2e/builder-motion-slowed.spec.ts": 2,
+		"tests/e2e/builder-motion-steps.spec.ts": 5,
 		"tests/e2e/builder-saved.spec.ts": 20,
 		"tests/e2e/builder-steps.spec.ts": 3,
 		"tests/e2e/builder-store.spec.ts": 32,
@@ -160,7 +164,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -217,7 +225,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -274,7 +286,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -331,7 +347,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -388,7 +408,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -439,10 +463,12 @@
 				"An answer a second late > a pick’s answer a second late moves nothing on the page: the wheels, a swap and No risers",
 				"An answer a second late > the cart’s answer a second late shifts nothing on the page"
 			],
-			"tests/e2e/builder-motion.spec.ts": [
-				"Motion > each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace",
+			"tests/e2e/builder-motion-calm.spec.ts": [
 				"Motion > under reduced motion each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off",
 				"Motion > under subtle each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off"
+			],
+			"tests/e2e/builder-motion-slowed.spec.ts": [
+				"Motion > each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace"
 			],
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -479,7 +505,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -565,7 +595,11 @@
 			"tests/e2e/builder-layout.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
 			],
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-steps.spec.ts": [
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
@@ -629,10 +663,12 @@
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > the cart’s answer a second late shifts nothing on the page"
 			],
-			"tests/e2e/builder-motion.spec.ts": [
-				"Motion > each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace",
+			"tests/e2e/builder-motion-calm.spec.ts": [
 				"Motion > under reduced motion each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off",
 				"Motion > under subtle each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off"
+			],
+			"tests/e2e/builder-motion-slowed.spec.ts": [
+				"Motion > each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace"
 			],
 			"tests/e2e/builder-steps.spec.ts": [
 				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
@@ -657,10 +693,12 @@
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > the cart’s answer a second late shifts nothing on the page"
 			],
-			"tests/e2e/builder-motion.spec.ts": [
-				"Motion > each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace",
+			"tests/e2e/builder-motion-calm.spec.ts": [
 				"Motion > under reduced motion each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off",
 				"Motion > under subtle each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off"
+			],
+			"tests/e2e/builder-motion-slowed.spec.ts": [
+				"Motion > each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace"
 			],
 			"tests/e2e/builder-steps.spec.ts": [
 				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
@@ -730,14 +768,20 @@
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": [
-				"Motion > a step changes at once where the browser has no view transitions",
-				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
-				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms",
-				"Motion > the old panel and the new one slide the same way, in the page's direction",
-				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time",
+			"tests/e2e/builder-motion-board.spec.ts": [
+				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
+			],
+			"tests/e2e/builder-motion-calm.spec.ts": [
 				"Motion > under reduced motion every moment is a fade of 150 ms or less, opacity alone",
 				"Motion > under subtle every moment is a fade of 150 ms or less, opacity alone"
+			],
+			"tests/e2e/builder-motion-parts.spec.ts": [
+				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time"
+			],
+			"tests/e2e/builder-motion-steps.spec.ts": [
+				"Motion > a step changes at once where the browser has no view transitions",
+				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
+				"Motion > the old panel and the new one slide the same way, in the page's direction"
 			],
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -829,14 +873,20 @@
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": [
-				"Motion > a step changes at once where the browser has no view transitions",
-				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
-				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms",
-				"Motion > the old panel and the new one slide the same way, in the page's direction",
-				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time",
+			"tests/e2e/builder-motion-board.spec.ts": [
+				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
+			],
+			"tests/e2e/builder-motion-calm.spec.ts": [
 				"Motion > under reduced motion every moment is a fade of 150 ms or less, opacity alone",
 				"Motion > under subtle every moment is a fade of 150 ms or less, opacity alone"
+			],
+			"tests/e2e/builder-motion-parts.spec.ts": [
+				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time"
+			],
+			"tests/e2e/builder-motion-steps.spec.ts": [
+				"Motion > a step changes at once where the browser has no view transitions",
+				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
+				"Motion > the old panel and the new one slide the same way, in the page's direction"
 			],
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -893,7 +943,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -958,7 +1012,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -1052,7 +1110,11 @@
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -1187,7 +1249,11 @@
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -1298,7 +1364,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -1376,7 +1446,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -1433,7 +1507,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -1522,7 +1600,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -1603,7 +1685,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -1660,7 +1746,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -1806,7 +1896,11 @@
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -1920,14 +2014,18 @@
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
-			"tests/e2e/builder-motion.spec.ts": [
-				"Motion > a card settles at a pick, never as a link with a pick loads",
+			"tests/e2e/builder-motion-board.spec.ts": [
+				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
+			],
+			"tests/e2e/builder-motion-parts.spec.ts": [
 				"Motion > a part picked is outlined on the board for 600 ms, on each of its layers, by transform and opacity alone",
-				"Motion > a step changes at once where the browser has no view transitions",
-				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
-				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms",
 				"Motion > the outline moves nothing on the page: no layer of the board changes its place or size, and no layout shift",
 				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time"
+			],
+			"tests/e2e/builder-motion-steps.spec.ts": [
+				"Motion > a card settles at a pick, never as a link with a pick loads",
+				"Motion > a step changes at once where the browser has no view transitions",
+				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over"
 			],
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -1984,7 +2082,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -2041,7 +2143,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -2098,7 +2204,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -2197,7 +2307,11 @@
 			"tests/e2e/builder-layout.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
 			],
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-steps.spec.ts": [
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
@@ -2267,7 +2381,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -2324,7 +2442,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -2417,13 +2539,17 @@
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
-			"tests/e2e/builder-motion.spec.ts": [
-				"Motion > a card settles at a pick, never as a link with a pick loads",
-				"Motion > a step changes at once where the browser has no view transitions",
-				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
-				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms",
+			"tests/e2e/builder-motion-board.spec.ts": [
+				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
+			],
+			"tests/e2e/builder-motion-calm.spec.ts": [
 				"Motion > under reduced motion every moment is a fade of 150 ms or less, opacity alone",
 				"Motion > under subtle every moment is a fade of 150 ms or less, opacity alone"
+			],
+			"tests/e2e/builder-motion-steps.spec.ts": [
+				"Motion > a card settles at a pick, never as a link with a pick loads",
+				"Motion > a step changes at once where the browser has no view transitions",
+				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over"
 			],
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -2483,7 +2609,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -2552,7 +2682,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -2644,14 +2778,20 @@
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": [
-				"Motion > a step changes at once where the browser has no view transitions",
-				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
-				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms",
-				"Motion > the old panel and the new one slide the same way, in the page's direction",
-				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time",
+			"tests/e2e/builder-motion-board.spec.ts": [
+				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
+			],
+			"tests/e2e/builder-motion-calm.spec.ts": [
 				"Motion > under reduced motion every moment is a fade of 150 ms or less, opacity alone",
 				"Motion > under subtle every moment is a fade of 150 ms or less, opacity alone"
+			],
+			"tests/e2e/builder-motion-parts.spec.ts": [
+				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time"
+			],
+			"tests/e2e/builder-motion-steps.spec.ts": [
+				"Motion > a step changes at once where the browser has no view transitions",
+				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
+				"Motion > the old panel and the new one slide the same way, in the page's direction"
 			],
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -2735,7 +2875,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -2813,7 +2957,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -2907,7 +3055,11 @@
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -3026,7 +3178,11 @@
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
@@ -3123,7 +3279,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -3218,7 +3378,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -3831,7 +3995,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -3888,7 +4056,11 @@
 			"tests/e2e/builder-kit.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout.spec.ts": "whole",
-			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": "whole",
+			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-parts.spec.ts": "whole",
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > a variable deck's button opens the variation chosen in its form",
@@ -3952,7 +4124,11 @@
 		"tests/e2e/builder-kit.spec.ts": 19,
 		"tests/e2e/builder-late.spec.ts": 10,
 		"tests/e2e/builder-layout.spec.ts": 21,
-		"tests/e2e/builder-motion.spec.ts": 15,
+		"tests/e2e/builder-motion-board.spec.ts": 2,
+		"tests/e2e/builder-motion-calm.spec.ts": 2,
+		"tests/e2e/builder-motion-parts.spec.ts": 4,
+		"tests/e2e/builder-motion-slowed.spec.ts": 2,
+		"tests/e2e/builder-motion-steps.spec.ts": 4,
 		"tests/e2e/builder-saved.spec.ts": 9,
 		"tests/e2e/builder-steps.spec.ts": 4,
 		"tests/e2e/builder-store.spec.ts": 36,
@@ -4342,21 +4518,33 @@
 			"`keeps the board at 60 % on large and 50 % on balanced at ${ width } px`",
 			"`keeps the phone rail inside the gutter, and the step's name above its border, on ${ theme }`"
 		],
-		"tests/e2e/builder-motion.spec.ts": [
+		"tests/e2e/builder-motion-board.spec.ts": [
+			"'Motion'",
+			"'the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms'",
+			"`turns the board over ${\n\t\t\t'reduce' === motion\n\t\t\t\t? 'with a fade under reduced motion'\n\t\t\t\t: 'in 400 ms by its transform alone'\n\t\t}`"
+		],
+		"tests/e2e/builder-motion-calm.spec.ts": [
+			"'Motion'",
+			"`under ${ calm } each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off`",
+			"`under ${ calm } every moment is a fade of 150 ms or less, opacity alone`"
+		],
+		"tests/e2e/builder-motion-parts.spec.ts": [
+			"'Motion'",
+			"'a part picked is outlined on the board for 600 ms, on each of its layers, by transform and opacity alone'",
+			"'the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time'",
+			"`the outline moves nothing on the page${\n\t\t\t'reduce' === motion ? ' under reduced motion' : ''\n\t\t}: no layer of the board changes its place or size, and no layout shift`",
+			"`under ${ calm } the outline shows at once and fades in 150 ms or less, opacity alone`"
+		],
+		"tests/e2e/builder-motion-slowed.spec.ts": [
+			"'Motion'",
+			"'each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace'"
+		],
+		"tests/e2e/builder-motion-steps.spec.ts": [
 			"\"the old panel and the new one slide the same way, in the page's direction\"",
 			"'Motion'",
 			"'a card settles at a pick, never as a link with a pick loads'",
-			"'a part picked is outlined on the board for 600 ms, on each of its layers, by transform and opacity alone'",
 			"'a step changes at once where the browser has no view transitions'",
-			"'each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace'",
-			"'the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over'",
-			"'the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms'",
-			"'the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time'",
-			"`the outline moves nothing on the page${\n\t\t\t'reduce' === motion ? ' under reduced motion' : ''\n\t\t}: no layer of the board changes its place or size, and no layout shift`",
-			"`turns the board over ${\n\t\t\t'reduce' === motion\n\t\t\t\t? 'with a fade under reduced motion'\n\t\t\t\t: 'in 400 ms by its transform alone'\n\t\t}`",
-			"`under ${ calm } each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off`",
-			"`under ${ calm } every moment is a fade of 150 ms or less, opacity alone`",
-			"`under ${ calm } the outline shows at once and fades in 150 ms or less, opacity alone`"
+			"'the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over'"
 		],
 		"tests/e2e/builder-saved.spec.ts": [
 			"\"a deck's page starts a build with that deck, past the width question\"",
