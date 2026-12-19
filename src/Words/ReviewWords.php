@@ -354,9 +354,9 @@ final class ReviewWords {
 			/* translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes. */
 			__( 'No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ),
 			$deck,
-			number_format_i18n( $width ),
-			number_format_i18n( $height ),
-			number_format_i18n( $megabytes )
+			PlainNumber::of( $width ),
+			PlainNumber::of( $height ),
+			PlainNumber::of( $megabytes )
 		);
 	}
 }

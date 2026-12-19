@@ -38,7 +38,7 @@ final class CardWords {
 		$count = count( $sizes );
 		if ( $count > 2 ) {
 			/* translators: %s: how many other widths a deck is made in, such as 6. */
-			return sprintf( _n( 'Also in %s other width', 'Also in %s other widths', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) );
+			return sprintf( _n( 'Also in %s other width', 'Also in %s other widths', $count, 'creative-skateboard-builder' ), PlainNumber::of( $count ) );
 		}
 		/* translators: %s: one size, or two joined as the site's language joins a list, such as 8″ and 8.5″. */
 		return sprintf( __( 'Also in %s', 'creative-skateboard-builder' ), ListWords::joined( $sizes ) );
@@ -89,7 +89,7 @@ final class CardWords {
 			/* translators: 1: an average star rating, such as 4.5. 2: how many reviews it is the average of. */
 			_n( '%1$s out of 5, %2$s review', '%1$s out of 5, %2$s reviews', $count, 'creative-skateboard-builder' ),
 			self::average( $average ),
-			number_format_i18n( $count )
+			PlainNumber::of( $count )
 		);
 	}
 
@@ -107,7 +107,7 @@ final class CardWords {
 			/* translators: 1: an average star rating, such as 4.5. 2: how many reviews it is the average of. Shown beside the stars. */
 			_x( '%1$s (%2$s)', 'a rating and its count of reviews', 'creative-skateboard-builder' ),
 			self::average( $average ),
-			number_format_i18n( $count )
+			PlainNumber::of( $count )
 		);
 	}
 
@@ -119,6 +119,6 @@ final class CardWords {
 	 */
 	private static function average( float $average ): string {
 		$tenths = round( $average * 10 );
-		return number_format_i18n( $tenths / 10, 0 === $tenths % 10 ? 0 : 1 );
+		return PlainNumber::of( $tenths / 10, 0 === $tenths % 10 ? 0 : 1 );
 	}
 }

@@ -258,7 +258,7 @@ final class FindingWords {
 	 * @param int         $count How many.
 	 */
 	public static function hidden( MessageCode $code, int $count ): string {
-		$number = number_format_i18n( $count );
+		$number = PlainNumber::of( $count );
 		switch ( $code ) {
 			case MessageCode::SpecMissing:
 				/* translators: %s: a number of parts. */

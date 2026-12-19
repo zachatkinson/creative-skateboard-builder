@@ -37,10 +37,10 @@ final class PrintsAtWords {
 	public static function of( bool $approved, bool $decided, int $dpi, bool $soft = false ): string {
 		if ( $approved ) {
 			/* translators: %s: the graphic's resolution at its printed size, such as 300. */
-			$prints = sprintf( __( 'Prints at %s DPI at its placed size.', 'creative-skateboard-builder' ), number_format_i18n( $dpi ) );
+			$prints = sprintf( __( 'Prints at %s DPI at its placed size.', 'creative-skateboard-builder' ), PlainNumber::of( $dpi ) );
 		} else {
 			/* translators: %s: the graphic's resolution at its printed size, such as 300. */
-			$prints = $decided ? '' : sprintf( __( 'Would print at %s DPI at its placed size, once approved.', 'creative-skateboard-builder' ), number_format_i18n( $dpi ) );
+			$prints = $decided ? '' : sprintf( __( 'Would print at %s DPI at its placed size, once approved.', 'creative-skateboard-builder' ), PlainNumber::of( $dpi ) );
 		}
 		if ( '' === $prints || ! $soft ) {
 			return $prints;
