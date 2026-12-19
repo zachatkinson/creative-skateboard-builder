@@ -1,6 +1,7 @@
 /**
  * The builder's layout: the stage and the bar at small sizes, reflow, zoom and the text spacing a page takes, and the review's rows and the bar's height at 320 px.
  */
+import type { Page } from '@playwright/test';
 import { fullBuild } from './support/builds';
 import { test, expect } from './support/test';
 import { fixture, id, linkTo, heading } from './support/builder';
@@ -232,6 +233,57 @@ test.describe( "The review's rows at 320 px (walkthrough 1)", () => {
 	} );
 } );
 
+/**
+ * The bar at 320 px in French on each step that has a pick: what the page and the bar's Next measure there.
+ *
+ * @param page The page.
+ */
+async function barAtEachStep( page: Page ) {
+	await page.setExtraHTTPHeaders( {
+		'x-cbuild-e2e-locale': 'fr_CA',
+		'x-cbuild-e2e-translated': '1',
+	} );
+	await page.setViewportSize( { width: 320, height: 640 } );
+	const seen: Record<
+		string,
+		{
+			sideways: number;
+			clipped: boolean;
+			outside: boolean;
+			height: number;
+		}
+	> = {};
+	for ( const step of [
+		'deck',
+		'trucks',
+		'wheels',
+		'bearings',
+		'hardware',
+		'grip',
+	] ) {
+		await page.goto( linkTo( { ...fullBuild(), step } ) );
+		await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount( 1 );
+		await page.evaluate( () => document.fonts.ready );
+		seen[ step ] = await page.evaluate( () => {
+			const bar = document.querySelector( '.cbuild-bar' )!;
+			const next = document.querySelector( '.cbuild-bar__next' )!;
+			const box = bar.getBoundingClientRect();
+			const own = next.getBoundingClientRect();
+			const root = document.documentElement;
+			return {
+				sideways: root.scrollWidth - root.clientWidth,
+				clipped:
+					next.scrollWidth > next.clientWidth ||
+					next.scrollHeight > next.clientHeight,
+				outside:
+					own.right > box.right + 0.5 || own.left < box.left - 0.5,
+				height: Math.round( box.height ),
+			};
+		} );
+	}
+	return seen;
+}
+
 // The 1.12.0 walkthrough, defect 3: in French at 320 px the Next button's words broke onto two lines on the hardware and
 // review steps, so the bar was 172 px on some steps and 157 on the others. One height on every step that has a pick (the
 // review has no "Show the parts" line, as it lists them, and is shorter by design).
@@ -241,34 +293,10 @@ test.describe( "The bar's height at 320 px in French (walkthrough 3)", () => {
 			! javaScriptEnabled,
 			'The bar is the same without the script.'
 		);
-		await page.setExtraHTTPHeaders( {
-			'x-cbuild-e2e-locale': 'fr_CA',
-			'x-cbuild-e2e-translated': '1',
-		} );
-		await page.setViewportSize( { width: 320, height: 640 } );
-		const heights: Record< string, number > = {};
-		for ( const step of [
-			'deck',
-			'trucks',
-			'wheels',
-			'bearings',
-			'hardware',
-			'grip',
-		] ) {
-			await page.goto( linkTo( { ...fullBuild(), step } ) );
-			await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount(
-				1
-			);
-			await page.evaluate( () => document.fonts.ready );
-			heights[ step ] = await page
-				.locator( '.cbuild-bar' )
-				.evaluate( ( bar ) =>
-					Math.round( bar.getBoundingClientRect().height )
-				);
-		}
+		const seen = await barAtEachStep( page );
 		expect(
-			new Set( Object.values( heights ) ).size,
-			`the bar's height on each step: ${ JSON.stringify( heights ) }`
+			new Set( Object.values( seen ).map( ( s ) => s.height ) ).size,
+			`the bar's height on each step: ${ JSON.stringify( seen ) }`
 		).toBe( 1 );
 	} );
 } );
@@ -277,7 +305,7 @@ test.describe( "The bar's height at 320 px in French (walkthrough 3)", () => {
 // words' one line, so "Suivant : Récapitulatif" at 320 px ran past the bar's edge or was cut on both sides. Next wraps
 // and keeps two lines of room instead (D-3751).
 test.describe( 'Next at 320 px in French (A11Y-1)', () => {
-	test( 'loses no words, leaves the page no wider and keeps one bar height', async ( {
+	test( 'loses no words and leaves the page no wider', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
@@ -285,44 +313,8 @@ test.describe( 'Next at 320 px in French (A11Y-1)', () => {
 			! javaScriptEnabled,
 			'The bar is the same without the script.'
 		);
-		await page.setExtraHTTPHeaders( {
-			'x-cbuild-e2e-locale': 'fr_CA',
-			'x-cbuild-e2e-translated': '1',
-		} );
-		await page.setViewportSize( { width: 320, height: 640 } );
-		const seen: Record< string, unknown > = {};
-		const heights = new Set< number >();
-		for ( const step of [
-			'deck',
-			'trucks',
-			'wheels',
-			'bearings',
-			'hardware',
-			'grip',
-		] ) {
-			await page.goto( linkTo( { ...fullBuild(), step } ) );
-			await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount(
-				1
-			);
-			await page.evaluate( () => document.fonts.ready );
-			const found = await page.evaluate( () => {
-				const bar = document.querySelector( '.cbuild-bar' )!;
-				const next = document.querySelector( '.cbuild-bar__next' )!;
-				const box = bar.getBoundingClientRect();
-				const own = next.getBoundingClientRect();
-				const root = document.documentElement;
-				return {
-					sideways: root.scrollWidth - root.clientWidth,
-					clipped:
-						next.scrollWidth > next.clientWidth ||
-						next.scrollHeight > next.clientHeight,
-					outside:
-						own.right > box.right + 0.5 ||
-						own.left < box.left - 0.5,
-					height: Math.round( box.height ),
-				};
-			} );
-			seen[ step ] = found;
+		const seen = await barAtEachStep( page );
+		for ( const [ step, found ] of Object.entries( seen ) ) {
 			expect(
 				found.sideways,
 				`${ step }: the page scrolls sideways`
@@ -333,11 +325,6 @@ test.describe( 'Next at 320 px in French (A11Y-1)', () => {
 			expect( found.outside, `${ step }: Next is outside the bar` ).toBe(
 				false
 			);
-			heights.add( found.height );
 		}
-		expect(
-			heights.size,
-			`the bar's height on each step: ${ JSON.stringify( seen ) }`
-		).toBe( 1 );
 	} );
 } );
