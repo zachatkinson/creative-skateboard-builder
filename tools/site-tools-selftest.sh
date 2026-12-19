@@ -411,6 +411,7 @@ for script in tools/upgrade/*; do
 done
 check "nothing in tools/upgrade/ is left for a hand to run:${unrun:- none} (ALL-N-6)" '[ -z "$unrun" ]'
 check "upgrade.sh draws the straddling page on a kit with a deck step, before the graph checks (ALL-N-6)" "awk '/upgrade\\/seed.php\" deck/ { d = NR } /upgrade\\/straddle.php/ && d { s = NR } /upgrade\\/graph.php\" check/ && s { ok = 1 } END { exit !ok }' tools/upgrade.sh && grep -qF \"'deck' === ( \\\$cbuild_args[0]\" tools/upgrade/seed.php"
+check "graph.php lists each service's methods by name, not in the order a parent class declares them (D-3699)" "grep -qF 'ksort( \$methods );' tools/upgrade/graph.php"
 
 # ALL-N-8 (D-2866): the zip lifecycle keeps the plugin's data before its first step uninstalls it, and puts it back as
 # it ends, as the update does (D-1022): the browser tests' shop set again, what was kept put back, and the two compared.

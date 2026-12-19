@@ -64,6 +64,9 @@ function cbuild_upgrade_methods( string $class ): array {
 			'takes' => array_map( static fn( ReflectionParameter $p ): string => $p->hasType() ? (string) $p->getType() : 'mixed', $method->getParameters() ),
 		);
 	}
+	// By name: reflection lists an inherited method where the parent class declares it, so WooCommerce's own reordering
+	// of a parent class moved a method in the list and failed the byte comparison of the fixture (D-3699).
+	ksort( $methods );
 	return $methods;
 }
 
