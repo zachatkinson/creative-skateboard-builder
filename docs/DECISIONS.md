@@ -1367,6 +1367,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3733 · A template runs the browser specs of the classes that render it, and the whole step only where nothing places it · 2026-12-18](#d-3733--a-template-runs-the-browser-specs-of-the-classes-that-render-it-and-the-whole-step-only-where-nothing-places-it--2026-12-18)
 - [D-3734 · Browser shards weighed again and two projects split in three, CI keeps PHPStan's and ESLint's caches, and the handback runs its independent steps side by side · 2026-12-18](#d-3734--browser-shards-weighed-again-and-two-projects-split-in-three-ci-keeps-phpstans-and-eslints-caches-and-the-handback-runs-its-independent-steps-side-by-side--2026-12-18)
 - [D-3737 · Local unit runs stop at the first defect, and the scope job stays on ubuntu-26.04 because ubuntu-slim's ShellCheck is older than the pin · 2026-12-19](#d-3737--local-unit-runs-stop-at-the-first-defect-and-the-scope-job-stays-on-ubuntu-2604-because-ubuntu-slims-shellcheck-is-older-than-the-pin--2026-12-19)
+- [D-3739 · Paratest runs the unit suite in parallel for `composer check`, and the coverage runs stay on PHPUnit · 2026-12-19](#d-3739--paratest-runs-the-unit-suite-in-parallel-for-composer-check-and-the-coverage-runs-stay-on-phpunit--2026-12-19)
 
 ### Releases and the repository
 
@@ -30554,5 +30555,21 @@ What the tests do not cover: the graphic case was reproduced by a probe, not kep
 - **`scope` stays on `ubuntu-26.04`.** GitHub's docs list `ubuntu-slim` as available in public and private repositories, 1 CPU, 5 GB, a 15 minute job limit, in a container with no Docker-in-Docker (<https://docs.github.com/en/actions/reference/runners/github-hosted-runners>). The job needs git, jq, gh, bash, curl, Node for two actions, and the actionlint and zizmor binaries (x86-64), all of which the slim image has, with no PHP or Docker. But the slim image's ShellCheck is 0.9.0 and the 26.04 image's is 0.11.0 (<https://github.com/actions/runner-images>, `ubuntu-slim-Readme.md` and `Ubuntu2604-Readme.md`), and `tools/workflow-lint.sh` runs actionlint with the ShellCheck on the PATH, so the workflows' scripts would be linted by an older ShellCheck than the 0.11.0 the repository pins (D-467). The saving is a few seconds of start. Nothing is changed. Whether the label is open to a personal account was not found in the docs; it is not the reason.
 
 **Tests.** `tools/verify-selftest.sh`: two cases, that `composer check` and the hook pass both flags, and that the coverage scripts, CI's workflow and the plain `test:unit` script pass neither. The first failed before the change; with the flag taken off `composer check` again it fails.
+
+**Status:** Accepted.
+
+### D-3739 · Paratest runs the unit suite in parallel for `composer check`, and the coverage runs stay on PHPUnit · 2026-12-19
+
+**Context.** The pipeline benchmark (`work/m22/pipeline-benchmark.md`, G3 and (c)) found the plain unit run, which a person or agent waits on in `composer check`, takes about 2 minutes on one core of a 10-core Mac. Zach approved `brianium/paratest` as a dev tool on 19 Dec 2026.
+
+**Decision.**
+
+- **Paratest 7.31.0** (`brianium/paratest`, `require-dev`, `^7.31`; the release that supports PHPUnit 13, its `phpunit/phpunit` requirement being `^13.5.1`). It needed PHPUnit's lock to move from 13.4.8 to 13.5.4, with `phpunit/php-code-coverage` 14.5.2 to 14.6.4 and `fidry/cpu-core-counter` 1.4.1 to 1.5.0; `myclabs/deep-copy` left the lock, as PHPUnit 13.5 no longer needs it. The new packages are paratest, `jean85/pretty-package-versions` and `sebastian/version-requirement`. `composer audit` is clean.
+- **`composer test:unit:parallel`** runs `paratest` with the plain script's options and `--processes=auto` (one process a core). `composer check`'s unit step is now `@test:unit:parallel --stop-on-defect`.
+- **`--order-by=defects` is left out of it.** Paratest runs each test file in a worker, so there is no whole-run order for the result cache to change (it accepts the flag and prints a PHPUnit deprecation with it). `--stop-on-defect` works: a deliberately failing test stopped the run at 1,829 of 5,541 tests with a non-zero exit. The pre-commit hook keeps PHPUnit and D-3737's `--order-by=defects,random --stop-on-defect`, because it runs a handful of files, where start-up, not the tests, is the time.
+- **Unchanged:** the plain `composer test:unit`, the coverage scripts, Infection and CI's workflow. No source found covers Xdebug path coverage under paratest, so the 100 % branch floor stays on PHPUnit until it is shown.
+- **No shared state.** The unit tests' files go under `sys_get_temp_dir()` with `getmypid()`, `uniqid()`, `random_bytes()` or `tempnam()` in the name, so two workers do not meet; none writes under the repository's `tmp/`. Nothing collided in six parallel runs.
+
+**Tests.** The same counts both ways: 5,541 tests, 42,492 assertions, 5 skipped, green. Median of three runs, 10 processes: PHPUnit 124.5 s (118.5, 124.5, 129.0), paratest 38.7 s (33.4, 38.7, 42.3), about 3.2 times faster. `tools/verify-selftest.sh` has two cases: `composer check`'s unit step runs paratest while the hook keeps PHPUnit, and the coverage scripts, Infection's config and `ci.yml` do not name paratest. The first failed before the change; putting paratest into the hook, or taking it off `composer check`, fails it.
 
 **Status:** Accepted.
