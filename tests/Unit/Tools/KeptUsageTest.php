@@ -19,7 +19,9 @@ use PHPUnit\Framework\TestCase;
 final class KeptUsageTest extends TestCase {
 
 	/**
-	 * What PHPStan said of the fixture plugin, as `line message` for each error.
+	 * What PHPStan said of the fixture plugin, as `File:line:message [identifier=…]` for each error. Its JSON is read, not
+	 * its raw lines: the raw format names an error's identifier only on some systems (Linux's run left it out, and CI
+	 * found no dead method where the Mac found two; M22, 19 Dec).
 	 *
 	 * @param string $config The neon to read.
 	 * @return list<string>
@@ -27,11 +29,14 @@ final class KeptUsageTest extends TestCase {
 	private static function said( string $config ): array {
 		$root = dirname( __DIR__, 3 );
 		$out  = array();
-		exec( escapeshellarg( $root . '/vendor/bin/phpstan' ) . ' analyse -c ' . escapeshellarg( $config ) . ' --no-progress --error-format=raw --memory-limit=1G 2>&1', $out );
+		exec( escapeshellarg( $root . '/vendor/bin/phpstan' ) . ' analyse -c ' . escapeshellarg( $config ) . ' --no-progress --error-format=json --memory-limit=1G 2>/dev/null', $out );
+		$found = json_decode( implode( "\n", $out ), true );
+		self::assertIsArray( $found, 'PHPStan answered with JSON: ' . implode( ' | ', $out ) );
 		$said = array();
-		foreach ( $out as $line ) {
-			if ( 1 === preg_match( '#/src/(\w+)\.php:(\d+):(.*)$#', $line, $m ) ) {
-				$said[] = $m[1] . ':' . $m[2] . ':' . trim( $m[3] );
+		foreach ( (array) ( $found['files'] ?? array() ) as $path => $file ) {
+			foreach ( (array) ( (array) $file )['messages'] as $message ) {
+				$message = (array) $message;
+				$said[]  = basename( (string) $path, '.php' ) . ':' . (string) $message['line'] . ':' . (string) $message['message'] . ' [identifier=' . (string) ( $message['identifier'] ?? '' ) . ']';
 			}
 		}
 		return $said;
