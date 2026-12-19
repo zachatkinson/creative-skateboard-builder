@@ -54,7 +54,8 @@
 #  43. A release in CHANGELOG.md from 1.0.0 on, or the plugin's version, without its A11Y.md section and results row or
 #      its BENCHMARK.md section (the 1.9.0 audit's UX-1 and DOCS-5, D-2446).
 #  44. docs/DECISIONS.md out of step: a number given two headings, a heading without exactly one index line or an index
-#      line without its heading, or headings or an area's index lines out of number order (#314, D-2786).
+#      line without its heading, or headings or an area's index lines out of number order (#314, D-2786); and once the
+#      decisions are one file each, docs/decisions/ out of step with both indexes, or a number left out unlisted (D-3780).
 #  45. In tests/e2e, a test's own option named under the plugin's prefix, but a name tools/e2e-options-allowed.txt
 #      lists with its decision (ALL-M-8, D-2864).
 #  46. A test file under tests/ over 1,000 lines, the fixtures and snapshots left out (D-3467, D-3735).
@@ -893,15 +894,20 @@ fi
 # and the lead's, which it had run into past its block of numbers, and every gate passed. Each heading's number is used
 # once; each heading has exactly one index line and each index line its heading; the headings are in number order, and
 # so are the index lines within each area (tools/gate-decisions.php). A tree without the file has nothing to hold.
+# Once the decisions are one file each, in docs/decisions/ (D-3780), the same guarantees hold on the files: each file's
+# name is its title's number, so a number is never given twice; docs/DECISIONS.md's index lines and the index by
+# release are exactly what the files write, one line each in number order; and every number up to the highest given
+# is a decision or listed under `## Numbers not given`.
 # The check exits 1 with its faults; any other failure, or a failure that names no fault, is a check that did not run,
 # and is never read as a file in step (CI-6, D-2864).
-if gate 44 && [ -f docs/DECISIONS.md ]; then
+if gate 44 && { [ -d docs/decisions ] || [ -f docs/DECISIONS.md ]; }; then
 	code=0
-	hits="$(php "$tools/gate-decisions.php" docs/DECISIONS.md)" || code=$?
+	if [ -d docs/decisions ]; then held=docs/decisions; else held=docs/DECISIONS.md; fi
+	hits="$(php "$tools/gate-decisions.php" "$held")" || code=$?
 	if [ "$code" -gt 1 ] || { [ "$code" -eq 1 ] && [ -z "$hits" ]; }; then
-		echo "Gate 44: docs/DECISIONS.md could not be checked: php tools/gate-decisions.php exited ${code}."; status=1
+		echo "Gate 44: ${held} could not be checked: php tools/gate-decisions.php exited ${code}."; status=1
 	elif [ -n "$hits" ]; then
-		echo "Gate 44: docs/DECISIONS.md is out of step; a number is never given twice, each decision is listed once in the index, and both are in number order:"; echo "$hits"; status=1
+		echo "Gate 44: ${held} is out of step; a number is never given twice, each decision is listed once in the index, and both are in number order:"; echo "$hits"; status=1
 	fi
 fi
 

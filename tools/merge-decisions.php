@@ -13,6 +13,11 @@
  * no conflict, as two entries added in different places, the driver fails all the same, and for each says why on
  * standard error (#314, D-2788).
  *
+ * Once the decisions are one file each (D-3780), git calls it on the two indexes the files write, docs/DECISIONS.md and
+ * docs/decisions/README.md: two lanes' index lines meet as before and are settled the same way, and two lanes' changes
+ * to the `## Numbers not given` list are settled as sets of numbers. Anything else is left for a person, who takes
+ * either side and runs `php tools/gate-decisions.php --fix docs/decisions`, which writes both indexes from the files.
+ *
  * Usage: php tools/merge-decisions.php <base> <ours> <theirs>. The result is written to <ours>.
  *
  * @package CreativeBranding\SkateboardBuilder
@@ -21,6 +26,8 @@
 declare( strict_types=1 );
 
 // phpcs:disable WordPress.WP.AlternativeFunctions -- A git driver run by git, outside WordPress.
+
+require_once __DIR__ . '/decisions-lib.php';
 
 /**
  * The number a block starts with: an entry's `### D-462` or an index line's `[D-462`, else null.
@@ -65,6 +72,10 @@ function cbuild_decision_blocks( string $text ): ?array {
  * @param list<string> $reasons Why a conflict is left, added to.
  */
 function cbuild_decision_settle( string $ours, string $base, string $theirs, array &$reasons = array() ): ?string {
+	$numbers = cbuild_decision_not_given( $ours, $base, $theirs );
+	if ( null !== $numbers ) {
+		return $numbers;
+	}
 	if ( '' !== trim( $base ) ) {
 		return null;
 	}
@@ -100,6 +111,39 @@ function cbuild_decision_settle( string $ours, string $base, string $theirs, arr
 	$lead  = str_starts_with( $ours, "\n" ) || str_starts_with( $theirs, "\n" ) ? "\n" : '';
 	$trail = str_ends_with( $ours, "\n\n" ) || str_ends_with( $theirs, "\n\n" ) ? "\n" : '';
 	return $lead . implode( "\n", $numbers ) . $trail;
+}
+
+/**
+ * A conflict in the index's `## Numbers not given` list (D-3780), whose sides are each lines of `- D-n` or
+ * `- D-n to D-m` alone, settled as sets of numbers: those both sides keep, and those either adds; a number one side
+ * takes off, as a lane that gave it, stays off. Null where a side holds any other line.
+ *
+ * @param string $ours   Our side.
+ * @param string $base   The base's side (diff3).
+ * @param string $theirs Their side.
+ */
+function cbuild_decision_not_given( string $ours, string $base, string $theirs ): ?string {
+	$sets = array();
+	foreach ( array( $ours, $base, $theirs ) as $side ) {
+		$set = array();
+		foreach ( explode( "\n", $side ) as $line ) {
+			if ( '' === trim( $line ) ) {
+				continue;
+			}
+			if ( 1 !== preg_match( '/^- D-(\d+)(?: to D-(\d+))?$/', $line, $found ) ) {
+				return null;
+			}
+			$set += array_fill_keys( range( (int) $found[1], isset( $found[2] ) ? (int) $found[2] : (int) $found[1] ), true );
+		}
+		$sets[] = $set;
+	}
+	[ $mine, $was, $others ] = $sets;
+	if ( array() === $mine && array() === $others ) {
+		return null;
+	}
+	$kept    = array_intersect_key( $mine, $others ) + array_diff_key( $mine, $was ) + array_diff_key( $others, $was );
+	$lines = cbuild_decisions_ranges( array_keys( $kept ) );
+	return array() === $lines ? '' : implode( "\n", $lines ) . "\n";
 }
 
 /**

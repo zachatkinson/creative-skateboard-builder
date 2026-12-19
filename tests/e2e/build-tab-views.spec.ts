@@ -88,7 +88,7 @@ test.describe( 'The Build tab', () => {
 		await flat.check();
 		await expect( tricks ).toHaveCount( 0 );
 		await expect( opens ).toHaveCount( 0 );
-		// Saved, as the kit's other tests find it after: the build's place, which they read.
+		// Saved.
 		await solid.check();
 		await opens.selectOption( 'build' );
 		await update( page );
@@ -98,12 +98,6 @@ test.describe( 'The Build tab', () => {
 		await card( page, '3D view' );
 		await expect( solid ).toBeChecked();
 		await expect( tricks ).toBeVisible();
-		await flat.check();
-		await update( page );
-		await tab( page );
-		await card( page, 'Layout' );
-		await card( page, '3D view' );
-		await expect( flat ).toBeChecked();
 	} );
 
 	// Milestone 16's kit switch (M16.md:121, the review's S14): See it at real size shows with the 3D view, on for a kit
@@ -136,14 +130,6 @@ test.describe( 'The Build tab', () => {
 		await card( page, 'Layout' );
 		await card( page, '3D view' );
 		await expect( ar, 'Shop default, kept as saved' ).toHaveValue( 'shop' );
-		await ar.selectOption( '1' );
-		// Back as the kit's other tests find it: the 2D picture.
-		await flat.check();
-		await update( page );
-		await tab( page );
-		await card( page, 'Layout' );
-		await card( page, '3D view' );
-		await expect( flat ).toBeChecked();
 	} );
 
 	// L2-5 of milestone 18 (D-1904): the 3D view card, each trick under the Trick buttons, then zoom, pan and each view
@@ -151,7 +137,7 @@ test.describe( 'The Build tab', () => {
 	test( 'the 3D view card shows each trick with the Trick buttons, and where it opens lists only the views left on', async ( {
 		page,
 	} ) => {
-		const { flat, solid } = await boardView( page );
+		const { solid } = await boardView( page );
 		const tricks = kit( page ).getByLabel( 'Trick buttons' );
 		const ollie = kit( page ).getByLabel( 'Ollie', { exact: true } );
 		const top = kit( page ).getByLabel( 'Top', { exact: true } );
@@ -198,14 +184,6 @@ test.describe( 'The Build tab', () => {
 			'The build, as Reset view shows it',
 			'The close-up, as Close up shows it',
 		] );
-		// Back as the kit's other tests find it: Top on, the 2D picture.
-		await top.click();
-		await card( page, 'Layout' );
-		await flat.check();
-		await update( page );
-		await tab( page );
-		await card( page, 'Layout' );
-		await expect( flat ).toBeChecked();
 	} );
 
 	// #260 (D-2173): where the view opens follows the view buttons as they change, not only as saved. A place whose

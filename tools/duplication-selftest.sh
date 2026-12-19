@@ -90,6 +90,12 @@ node -e '
 ' "$repo/tools/duplication-baseline.json" "$clone_cd"
 code=0; out="$(gate)" || code=$?
 check "and so is one admitted by a decision docs/DECISIONS.md does not hold" '[ "$code" -ne 0 ] && grep -qF "admitted by D-9999, which docs/DECISIONS.md does not hold" <<<"$out"'
+# Once the decisions are one file each (D-3780), a decision in docs/decisions/ admits a clone as the single file's did.
+mkdir -p "$repo/docs/decisions"
+printf -- '---\ndate: 2026-12-19\nrelease: 1.12.0\narea: "Area"\n---\n\n# D-9999 · A clone admitted, in its own file · 2026-12-19\n' > "$repo/docs/decisions/D-9999.md"
+code=0; out="$(gate)" || code=$?
+check "a clone admitted by a decision in its own file, in docs/decisions/, is not refused for its admission" '! grep -qF "admitted by D-9999" <<<"$out" && ! grep -qF "Grown since the base: $clone_cd" <<<"$out"'
+rm -rf "$repo/docs/decisions"
 
 node -e '
 	const fs = require( "fs" ); const path = process.argv[ 1 ]; const kept = JSON.parse( fs.readFileSync( path ) );

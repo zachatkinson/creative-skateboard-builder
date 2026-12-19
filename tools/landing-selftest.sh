@@ -129,6 +129,51 @@ check "a side that changes the entry above its own conflicts" "! git merge -q --
 check "and keeps both sides' entries for the person" "grep -q '^### D-470 · Extends' docs/DECISIONS.md && grep -q '^### D-490 · Adds' docs/DECISIONS.md && grep -q '^More on the first.' docs/DECISIONS.md"
 git merge --abort 2>/dev/null || git reset -q --hard
 
+# The decisions one file each (D-3780): two lanes that each add a decision's file, and write both indexes and the
+# numbers they leave with tools/gate-decisions.php, merge with no conflict, as the driver settles the index lines of
+# docs/DECISIONS.md and docs/decisions/README.md, and the two lists of numbers not given as sets; --fix then takes
+# off the number the other lane gave, and gate 44 passes.
+git switch -q main
+git switch -qc split-base
+printf 'docs/DECISIONS.md merge=decisions\ndocs/decisions/README.md merge=decisions\nlanguages/*.po merge=po\n' > .gitattributes
+mkdir -p docs/decisions
+printf '# Decisions\n\n## Index by area\n\n### One area\n\n### Another area\n\n## Numbers not given\n\nNone yet.\n' > docs/DECISIONS.md
+decision() { # <number> <title> <area>: a decision's file
+	printf -- '---\nstatus: accepted\ndate: 2026-12-19\nrelease: 1.12.0\narea: "%s"\n---\n\n# D-%s · %s · 2026-12-19\n\nWhy.\n' "$3" "$1" "$2" > "docs/decisions/$(printf 'D-%04d.md' "$1")"
+}
+decision 1 One 'One area'
+php "$root/tools/gate-decisions.php" --fix docs/decisions > /dev/null
+git add -A && git commit -qm split-base
+git switch -qc split-one
+decision 470 'Lane one' 'One area'
+printf -- '- D-2 to D-469\n' >> docs/DECISIONS.md
+php "$root/tools/gate-decisions.php" --fix docs/decisions > /dev/null
+git add -A && git commit -qm split-one
+git switch -q split-base
+git switch -qc split-two
+decision 490 'Lane two' 'One area'
+printf -- '- D-2 to D-489\n' >> docs/DECISIONS.md
+php "$root/tools/gate-decisions.php" --fix docs/decisions > /dev/null
+git add -A && git commit -qm split-two
+check "each split lane is in step on its own" "[ -z \"\$(php '$root/tools/gate-decisions.php' docs/decisions)\" ]"
+check "two split lanes' decisions and indexes merge with no conflict" "git merge -q --no-edit split-one >/dev/null 2>&1"
+check "their index lines are in number order in both indexes" "[ \"\$(grep -o '^- \[D-[0-9]*' docs/DECISIONS.md | tr '\n' ' ')\" = '- [D-1 - [D-470 - [D-490 ' ] && [ \"\$(grep -o '^- \[D-[0-9]*' docs/decisions/README.md | tr '\n' ' ')\" = '- [D-1 - [D-470 - [D-490 ' ]"
+# shellcheck disable=SC2034 # read through check's eval
+gate44="$(php "$root/tools/gate-decisions.php" docs/decisions || true)"
+check "the numbers not given are joined, and gate 44 names the one lane one gave" "grep -qx -- '- D-2 to D-489' docs/DECISIONS.md && grep -q 'lists D-470, which a decision has' <<<\"\$gate44\""
+php "$root/tools/gate-decisions.php" --fix docs/decisions > /dev/null
+check "--fix takes it off, and gate 44 passes" "grep -qx -- '- D-2 to D-469' docs/DECISIONS.md && grep -qx -- '- D-471 to D-489' docs/DECISIONS.md && [ -z \"\$(php '$root/tools/gate-decisions.php' docs/decisions)\" ]"
+git reset -q --hard
+git switch -q split-base
+git switch -qc split-same
+decision 470 'The same number' 'Another area'
+printf -- '- D-2 to D-469\n' >> docs/DECISIONS.md
+php "$root/tools/gate-decisions.php" --fix docs/decisions > /dev/null
+git add -A && git commit -qm split-same
+check "two split lanes that give one number twice conflict" "! git merge -q --no-edit split-one >/dev/null 2>&1"
+git merge --abort 2>/dev/null || git reset -q --hard
+git switch -q main
+
 # A .po with an obsolete entry (`#~`) keeps its header and that entry through a merge of two lanes' additions (the 1.9.0
 # audit's ALL-H2-2, D-2319): both keyed to the header's '' before, so the header, Plural-Forms with it, was lost.
 git switch -q main
@@ -326,7 +371,7 @@ git init -q -b main "$hb"
 	git config commit.gpgsign false
 	mkdir -p tools src/Domain assets/src docs tests/Unit languages
 	printf 'msgid ""\n' > languages/plugin.pot
-	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" "$root/tools/ci-code-hash.sh" "$root/tools/run-history.mjs" tools/
+	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" "$root/tools/decisions-lib.php" "$root/tools/ci-code-hash.sh" "$root/tools/run-history.mjs" tools/
 	printf '/tmp/\n' > .gitignore
 	printf '<?php\n' > src/Domain/Fit.php
 	printf '<?php\n' > src/Cart.php

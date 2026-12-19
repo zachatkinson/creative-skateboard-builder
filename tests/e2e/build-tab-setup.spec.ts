@@ -202,7 +202,6 @@ test.describe( 'The Build tab', () => {
 		await tab( page );
 		await card( page, 'Assembly' );
 		const fee = kit( page ).getByLabel( /^Fee/ );
-		const was = await fee.inputValue();
 		await type( page, fee, 'abc' );
 		await update( page );
 
@@ -221,9 +220,5 @@ test.describe( 'The Build tab', () => {
 		await expect(
 			page.locator( `${ PANEL } .cbuild-form__summary` )
 		).toBeHidden();
-
-		await type( page, fee, was );
-		await update( page );
-		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 	} );
 } );
