@@ -3,13 +3,13 @@
  * D-3730): the pencil and the two arrows are each their own paths in it.
  */
 import { readdirSync, readFileSync } from 'node:fs';
-import { createElement } from '@wordpress/element';
 import { describe, expect, it } from 'vitest';
 import { icon } from '../../assets/src/admin/form/icon';
 
 describe( 'the admin kit icon frame', () => {
 	it( 'draws its paths in a 24 pixel outline hidden from a screen reader', () => {
-		const path = createElement( 'path', { d: 'M0 0' } );
+		// Any drawn element will do as a path: an icon is one.
+		const path = icon( [], { 'data-icon': 'inner' } );
 		expect( icon( [ path ] ) ).toEqual( {
 			type: 'svg',
 			props: {
