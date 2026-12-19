@@ -26,7 +26,7 @@ use WC_Product_Simple;
 /**
  * The release audit's COH-P P-12 (D-3021): `Port\GraphicReviews` held the lines' reviews, a line's refund, the order's
  * notes and whether it is paid or ended, and `WooGraphicReviews` answered all four. Each is a port and an adapter of
- * its own. `GraphicReviewTest` holds what the review does with them; this asks each adapter alone.
+ * its own. the `GraphicReview*Test` classes hold what the review does with them; this asks each adapter alone.
  */
 final class ReviewAdaptersTest extends IntegrationTestCase {
 

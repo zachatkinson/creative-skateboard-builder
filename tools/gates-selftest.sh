@@ -161,21 +161,21 @@ if [ "$code" -ne 0 ]; then
 fi
 count=$((count + 2))
 rm -rf "$root" "$gh_stub"
-# Gate 46 counts lines, so its snippets are made here, not kept as fixtures 2,000 lines long (D-3467): a spec and a
-# PHP test of 2,001 lines are refused, each named; one of 2,000 lines and a fixture of 2,001 are not.
+# Gate 46 counts lines, so its snippets are made here, not kept as fixtures 1,000 lines long (D-3467, D-3735): a spec and a
+# PHP test of 1,001 lines are refused, each named; one of 1,000 lines and a fixture of 1,001 are not.
 size_root="$(mktemp -d)"
 mkdir -p "$size_root/tests/e2e" "$size_root/tests/Unit" "$size_root/tests/Fixtures"
-seq 2001 > "$size_root/tests/e2e/long.spec.ts"
-seq 2001 > "$size_root/tests/Unit/LongTest.php"
-seq 2000 > "$size_root/tests/Unit/AtTheCeilingTest.php"
-seq 2001 > "$size_root/tests/Fixtures/long.php"
+seq 1001 > "$size_root/tests/e2e/long.spec.ts"
+seq 1001 > "$size_root/tests/Unit/LongTest.php"
+seq 1000 > "$size_root/tests/Unit/AtTheCeilingTest.php"
+seq 1001 > "$size_root/tests/Fixtures/long.php"
 code=0
 out="$(CBUILD_GATES_ROOT="$size_root" CBUILD_GATES_ONLY=46 bash "$tools/gates.sh" 2>&1)" || code=$?
-if [ "$code" -eq 0 ] || ! grep -q '^tests/e2e/long.spec.ts: 2001 lines, over 2000$' <<<"$out" || ! grep -q '^tests/Unit/LongTest.php: 2001 lines' <<<"$out"; then
-	echo "Gates self-test: gate 46 did not refuse a test file over 2,000 lines:"; echo "$out"; status=1
+if [ "$code" -eq 0 ] || ! grep -q '^tests/e2e/long.spec.ts: 1001 lines, over 1000$' <<<"$out" || ! grep -q '^tests/Unit/LongTest.php: 1001 lines' <<<"$out"; then
+	echo "Gates self-test: gate 46 did not refuse a test file over 1,000 lines:"; echo "$out"; status=1
 fi
 if grep -qE 'AtTheCeilingTest|Fixtures' <<<"$out"; then
-	echo "Gates self-test: gate 46 refused a test of 2,000 lines or a fixture:"; echo "$out"; status=1
+	echo "Gates self-test: gate 46 refused a test of 1,000 lines or a fixture:"; echo "$out"; status=1
 fi
 count=$((count + 2))
 rm -rf "$size_root"
@@ -196,6 +196,9 @@ rmdir "$empty"
 # must pass, whatever an earlier run left behind; a report with a static-analysis kill off the list must fail.
 stub="$(mktemp -d)"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$stub/nothing.sh"
+# The coverage run's stand-in counts its runs; the coverage folder is the stub's, so no case touches tmp/ (D-3738).
+printf '#!/usr/bin/env bash\necho run >> "$CBUILD_STUB_COVER"\n' > "$stub/cover.sh"
+export CBUILD_INFECTION_COVER="bash $stub/cover.sh" CBUILD_STUB_COVER="$stub/cover.txt" CBUILD_INFECTION_COVERAGE="$stub/coverage"
 printf '#!/usr/bin/env bash\ncase "$*" in *infection-domain*) cp "$CBUILD_STUB_REPORT" "$CBUILD_INFECTION_REPORT" ;; esac\n' > "$stub/writes.sh"
 unlisted='{"stats":{},"killedByStaticAnalysis":[{"mutator":{"mutatorName":"CastInt","originalFilePath":"src/Domain/Probe.php","originalStartLine":1}}]}'
 printf '%s' "$unlisted" > "$stub/stale.json"
@@ -221,6 +224,26 @@ if [ "$(grep -c -- '--with-uncovered' "$stub/args.txt" 2> /dev/null)" != 2 ]; th
 	echo "Gates self-test: tools/infection.sh ran Infection without --with-uncovered."; status=1
 fi
 count=$((count + 1))
+# One coverage run serves both configurations: each Infection run takes the shared folder and skips its own initial
+# tests, and a second run on the same tree makes no coverage again, while a folder made from another tree is made anew.
+if [ "$(grep -c -- "--skip-initial-tests.*--coverage=$stub/coverage\|--coverage=$stub/coverage.*--skip-initial-tests" "$stub/args.txt" 2> /dev/null)" != 2 ]; then
+	echo "Gates self-test: tools/infection.sh did not give both Infection runs the shared coverage with --skip-initial-tests."; status=1
+fi
+cover_runs() { if [ -f "$stub/cover.txt" ]; then wc -l < "$stub/cover.txt" | tr -d ' '; else echo 0; fi; }
+if [ "$(cover_runs)" != 1 ]; then
+	echo "Gates self-test: tools/infection.sh did not make the coverage once for both configurations."; status=1
+fi
+CBUILD_INFECTION="bash $stub/args.sh" CBUILD_STUB_ARGS="$stub/args.txt" CBUILD_INFECTION_REPORT="$stub/none.json" bash "$tools/infection.sh" > /dev/null 2>&1 || true
+if [ "$(cover_runs)" != 1 ]; then
+	echo "Gates self-test: tools/infection.sh made the coverage again for a tree it was made from."; status=1
+fi
+printf 'another tree\n' > "$stub/coverage/tree.key"
+CBUILD_INFECTION="bash $stub/args.sh" CBUILD_STUB_ARGS="$stub/args.txt" CBUILD_INFECTION_REPORT="$stub/none.json" bash "$tools/infection.sh" > /dev/null 2>&1 || true
+if [ "$(cover_runs)" != 2 ]; then
+	echo "Gates self-test: tools/infection.sh used a coverage report made from another tree."; status=1
+fi
+count=$((count + 3))
+unset CBUILD_INFECTION_COVER CBUILD_STUB_COVER CBUILD_INFECTION_COVERAGE
 rm -rf "$stub"
 # Gate 30 reads commits, not files (D-922), so its snippets are commits in a throwaway repository: a lane's commit
 # carrying a .mo is refused, by its subject; the i18n: commit carrying the same, a commit of the .po alone, a merge, and

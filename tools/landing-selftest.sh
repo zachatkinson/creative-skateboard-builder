@@ -278,19 +278,22 @@ hb_log="$work/handback.log"
 hb_stub() { # <name> <what it logs and does>
 	printf '#!/usr/bin/env bash\nset -euo pipefail\n%s\n' "$2" > "$work/$1-stub.sh"
 }
-# Each logs its command, with the diff base the run hands Infection; a step is named "composer <script>",
+# Each logs its command, with the diff base the run hands Infection and /verify; a step is named "composer <script>",
 # "npm run <script>", "focused" or "verify". The named one fails.
 hb_stub composer 'echo "composer $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE}" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
+case "$1" in i18n:*) ;; *) s="$(perl -MTime::HiRes=time -e '"'"'printf "%.3f", time'"'"')"; sleep "${CBUILD_STUB_SLEEP:-0}"; [ "${CBUILD_STUB_SLEEP:-0}" = 0 ] || echo "$s $(perl -MTime::HiRes=time -e '"'"'printf "%.3f", time'"'"')" >> "$CBUILD_STUB_LOG.spans" ;; esac
+echo "${COMPOSER_PROCESS_TIMEOUT-unset}" >> "$CBUILD_STUB_LOG.timeouts"
 if [ "$1" = check ] && [ -n "${CBUILD_STUB_LEAVE:-}" ]; then mkdir -p tests/Support/left && echo x > tests/Support/left/inline.php; fi
 if [ "$1" = i18n:pot ]; then echo made >> languages/plugin.pot; fi
 if [ "$1" = i18n:compile ]; then echo made > languages/plugin.l10n.php; fi
 [ "composer $1" != "${CBUILD_STUB_FAIL:-}" ] || { echo "the stand-in fails composer $1"; exit 1; }'
 hb_stub npm 'echo "npm $*" >> "$CBUILD_STUB_LOG"
+s="$(perl -MTime::HiRes=time -e '"'"'printf "%.3f", time'"'"')"; sleep "${CBUILD_STUB_SLEEP:-0}"; [ "${CBUILD_STUB_SLEEP:-0}" = 0 ] || echo "$s $(perl -MTime::HiRes=time -e '"'"'printf "%.3f", time'"'"')" >> "$CBUILD_STUB_LOG.spans"
 [ "npm $1 ${2:-}" != "${CBUILD_STUB_FAIL:-}" ] || { echo "the stand-in fails npm $1 ${2:-}"; exit 1; }'
 hb_stub focused 'echo "focused $*" >> "$CBUILD_STUB_LOG"
 [ -z "${CBUILD_STUB_UNMAPPED:-}" ] || echo "Not run: a change above can'"'"'t be mapped to some of the tests. Run the full /verify."
 [ focused != "${CBUILD_STUB_FAIL:-}" ]'
-hb_stub verify 'echo "verify $*" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
+hb_stub verify 'echo "verify $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE}" | sed "s/  */ /g; s/ *$//" >> "$CBUILD_STUB_LOG"
 [ verify != "${CBUILD_STUB_FAIL:-}" ]'
 hb_stub workflow-lint 'echo "workflow-lint" >> "$CBUILD_STUB_LOG"'
 export CBUILD_STUB_LOG="$hb_log"
@@ -352,9 +355,29 @@ check "a change under assets/ runs the budget, after the build" "[ \"\$(grep -xE
 CBUILD_STUB_FAIL='composer infection:diff' handback main > "$work/hb-red.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a red step fails the handback, named in its block" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +composer infection:diff ' '$work/hb-red.out' && [ \"\$(tail -n 1 '$work/hb-red.out')\" != 'Handback: green.' ]"
 check "the red step's output is shown, and every other step still runs" "grep -q 'the stand-in fails composer infection:diff' '$work/hb-red.out' && grep -q '^focused ' '$hb_log' && grep -qx 'npm run budget' '$hb_log'"
+# D-3734: the independent steps run side by side, not one group after another. Each stand-in takes two seconds; the code
+# change above runs nine of them (composer check, test:coverage, test:benchmark and infection:diff; npm types, check,
+# mutate:js, build and budget), 18 seconds one after another and 12 in the old two groups with the build after them.
+# Side by side the longest chain is the types, the build and the budget, 6. What is held is how many ran at once, read
+# from each stand-in's start and end, not the wall clock, which a loaded machine stretches (the M22 landing, 19 Dec: a
+# run beside paratest's processes took 10 s): one group after another runs one at a time, the old two groups two.
+hb_most_at_once() { # <spans file>: the most stand-ins running at one moment
+	awk '{ print $1, 1; print $2, -1 }' "$1" | sort -k1,1n -k2,2n | awk '{ n += $2; if (n > m) m = n } END { print m + 0 }'
+}
+: > "$hb_log"
+: > "$hb_log.spans"
+CBUILD_STUB_SLEEP=2 handback main > "$work/hb-fast.out" 2>&1 && hb_code=0 || hb_code=$?
+hb_at_once="$(hb_most_at_once "$hb_log.spans")"
+check "the independent steps overlap: of the nine two-second steps, at least four run at once (D-3734)" "[ '$hb_code' = 0 ] && [ '$hb_at_once' -ge 4 ] && [ \"\$(wc -l < '$hb_log.spans')\" -ge 9 ] && grep -qx 'npm run budget' '$hb_log'"
+check "the block keeps its steps in their order, each with its time, and says green" "[ \"\$(grep -E '^  (ok|skipped) ' '$work/hb-fast.out' | sed -E 's/^  (ok|skipped) +//; s/ +([0-9]+m[0-9]+s|no .*)\$//' | awk 'NR <= 14' | tr '\n' ',')\" = 'composer check,composer test:coverage,composer test:benchmark,composer audit:deps,composer infection:diff,bash tools/decisions-kept.sh,bash tools/workflow-lint.sh,npm run types,npm run check,npm run mutate:js,npm run build,npm run budget,composer i18n:check,bash tools/focused.sh,' ] && grep -qE '^  ok +composer check +0m0[0-9]s' '$work/hb-fast.out' && [ \"\$(tail -n 1 '$work/hb-fast.out')\" = 'Handback: green.' ]"
+: > "$hb_log"
+: > "$hb_log.spans"
+CBUILD_STUB_SLEEP=2 CBUILD_STUB_FAIL='composer test:coverage' handback main > "$work/hb-fast-red.out" 2>&1 && hb_code=0 || hb_code=$?
+hb_at_once="$(hb_most_at_once "$hb_log.spans")"
+check "a failing step beside the others is named, its tail shown, the others still run, and the handback is red (D-3734)" "[ '$hb_code' = 1 ] && [ '$hb_at_once' -ge 4 ] && grep -qE '^  FAILED +composer test:coverage ' '$work/hb-fast-red.out' && grep -q 'the stand-in fails composer test:coverage' '$work/hb-fast-red.out' && grep -qx 'npm run budget' '$hb_log' && grep -q '^focused ' '$hb_log' && grep -q '^Handback: red, 1 step failed' '$work/hb-fast-red.out'"
 : > "$hb_log"
 CBUILD_STUB_UNMAPPED=1 handback main > "$work/hb-unmapped.out" 2>&1 && hb_code=0 || hb_code=$?
-check "a change focused.sh can't map runs the full /verify, as focused.sh asks" "[ '$hb_code' = 0 ] && grep -qx 'verify' '$hb_log'"
+check "a change focused.sh can't map runs the full /verify, as focused.sh asks, its browser step against the base (D-3753)" "[ '$hb_code' = 0 ] && grep -qx 'verify base=$hb_base' '$hb_log'"
 : > "$hb_log"
 CBUILD_STUB_UNMAPPED=1 CBUILD_STUB_FAIL=verify handback main > /dev/null 2>&1 && hb_code=0 || hb_code=$?
 check "and a red /verify fails the handback" "[ '$hb_code' = 1 ]"
@@ -383,6 +406,25 @@ check "it checks every decision on the wave base is still here" "grep -qE '^  ok
 : > "$hb_log"
 handback main > "$work/hb-lost.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a lane that lost a decision on the wave base fails the handback, which names it" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +bash tools/decisions-kept.sh ' '$work/hb-lost.out' && grep -q 'D-1, \"D-1 · The lead' '$work/hb-lost.out'"
+: > "$hb_log"
+# D-3695: the checkout's sites running in another lane stop the handback before its first step, naming the lane's command.
+cat > "$work/docker-stub.sh" << 'FAKE'
+#!/usr/bin/env bash
+case "$1" in
+	ps) echo held ;;
+	inspect) echo "$CBUILD_STUB_HERE" ;;
+	port) echo "0.0.0.0:${CBUILD_STUB_HELD_PORT}" ;;
+esac
+FAKE
+: > "$hb_log"
+CBUILD_DOCKER="bash $work/docker-stub.sh" CBUILD_STUB_HERE="$hb" CBUILD_STUB_HELD_PORT=8900 handback main > "$work/hb-lane.out" 2>&1 && hb_code=0 || hb_code=$?
+check "sites held in another lane stop the handback before its first step, naming the right command" "[ '$hb_code' = 1 ] && [ ! -s '$hb_log' ] && grep -q 'already run on :8900' '$work/hb-lane.out' && grep -q 'Run: bash tools/lane.sh 2 bash tools/handback.sh main' '$work/hb-lane.out'"
+CBUILD_DOCKER="bash $work/docker-stub.sh" CBUILD_STUB_HERE="$hb" CBUILD_STUB_HELD_PORT=9990 handback main > "$work/hb-own.out" 2>&1 && hb_code=0 || hb_code=$?
+check "sites in this run's own lane let it go on: the steps run" "! grep -q 'already run on' '$work/hb-own.out' && [ -s '$hb_log' ]"
+: > "$hb_log"
+# D-3695: Composer's 30-minute script limit is lifted for each of its steps, as CI's jobs lift it.
+handback main > /dev/null 2>&1 || true
+check "every Composer step of the handback runs with Composer's process limit lifted (D-3695)" "[ -s '$hb_log.timeouts' ] && ! grep -qvx 0 '$hb_log.timeouts'"
 : > "$hb_log"
 check "with no base, it stops with its usage" "! handback > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
 

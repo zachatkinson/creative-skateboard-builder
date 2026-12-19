@@ -14,7 +14,8 @@
  * With a fixture given, it notes, and does not fail on, a class the previous release shipped (its `members.json`'s)
  * that was loaded and the fixture's `loaded.json` does not list: which classes a run loads depends on its timing and
  * the jobs that run, so CI's runs load some a lane's do not (CI's run 47162605155). The note says to top the fixture
- * up from the run's own list, which `upgrade.sh` prints. A class this release adds is no measure of the previous
+ * up from the run's own list, which `upgrade.sh` prints, and `loaded.release` names the release it was measured on, which
+ * `PreviousReleaseNamesTest` holds to the fixture's (the 1.12.0 release audit's UPG-1, D-3742). A class this release adds is no measure of the previous
  * one's, and is never noted.
  *
  *   php tools/upgrade/loaded-check.php <folder> <never-loaded.json> [<the fixture's loaded.json> <members.json>]

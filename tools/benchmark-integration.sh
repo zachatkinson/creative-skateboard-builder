@@ -15,6 +15,10 @@ fi
 # bootstrap does, and a child's warning on stderr fails its test. Both runs go; either failing fails the script.
 # Orders are in WooCommerce's own tables, HPOS on, as the integration suite's site has them and a new shop does: the
 # purge's budget is 17 queries a graphic for it, where it was 13 with orders as posts (Zach, 12 Dec 2026, D-3056).
+# A PHPUnit a stopped client left in the container is stopped first (D-3689).
+# shellcheck source=tools/ports.sh
+source tools/ports.sh
+stop_phpunit "that an earlier run left in the lane's integration container"
 benchmarks() {
 	npx wp-env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/creative-skateboard-builder -- env WORDPRESS_TABLE_PREFIX=wptests_ XDEBUG_MODE=off "CBUILD_BENCHMARK_SHARED=${CBUILD_BENCHMARK_SHARED:-0}" php -d xdebug.mode=off -d memory_limit=512M tools/integration/vendor/bin/phpunit -c phpunit-integration.xml.dist tests/Benchmark "$@"
 }

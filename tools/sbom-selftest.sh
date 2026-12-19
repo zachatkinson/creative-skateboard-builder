@@ -8,22 +8,18 @@
 # - the Composer SBOM names the release by the plugin header's version, not Composer's dev-<sha> (#207).
 # shellcheck disable=SC2034 # code is read by check's eval.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 # shellcheck source=tools/plugin-version.sh
 . tools/plugin-version.sh
 version="$(plugin_header_version)"
 fixtures="$PWD/tests/Fixtures/sbom"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
 tree="$work/tree"
 mkdir -p "$tree/tools" "$work/bin"
 for tool in tools/sbom.sh tools/sbom-*.mjs; do
 	[ -f "$tool" ] && cp "$tool" "$tree/tools/"
 done
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
 
 # Composer's stand-in answers CycloneDX:make-sbom as the plugin does: the root package's version is --mc-version's, or,
 # for a tag checked out in CI, dev-<sha>. Every other command (the plugin's install) succeeds and does nothing.

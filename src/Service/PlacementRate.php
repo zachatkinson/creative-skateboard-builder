@@ -42,6 +42,13 @@ final class PlacementRate {
 	public const int LEAST = 600;
 
 	/**
+	 * The count, kept under the placements' prefix.
+	 *
+	 * @var CeilingCount
+	 */
+	private CeilingCount $count;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.9.0
@@ -50,7 +57,9 @@ final class PlacementRate {
 	 * @param Clock        $clock    The time.
 	 * @param ShopSettings $settings The shop's settings, for the rate limit.
 	 */
-	public function __construct( private Tally $tally, private Clock $clock, private ShopSettings $settings ) {}
+	public function __construct( Tally $tally, Clock $clock, ShopSettings $settings ) {
+		$this->count = new CeilingCount( $tally, $clock, $settings, 'placement|' );
+	}
 
 	/**
 	 * Counts one more placement of a sender's in this minute, and the seconds left of it when they are past the most.
@@ -60,6 +69,6 @@ final class PlacementRate {
 	 * @param string $who What the sender is counted as (`Rest\Sender::who()`).
 	 */
 	public function wait( string $who ): int {
-		return WindowCount::wait( $this->tally, $this->clock->now()->getTimestamp(), 'placement|', $who, RateLimit::WINDOW, PlacementCeiling::of( $this->settings ), 2 * RateLimit::WINDOW );
+		return $this->count->wait( $who );
 	}
 }

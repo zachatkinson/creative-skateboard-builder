@@ -249,16 +249,6 @@ final class UpdaterTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'WordPress/', $agent );
 	}
 
-	public function test_check_again_on_the_updates_screen_forgets_the_cached_manifest(): void {
-		set_site_transient( Options::UPDATE_MANIFEST, array( 'data' => null ), HOUR_IN_SECONDS );
-		Updater::forceCheck();
-		self::assertIsArray( get_site_transient( Options::UPDATE_MANIFEST ), 'an ordinary load of the screen keeps it' );
-		$_GET['force-check'] = '1';
-		Updater::forceCheck();
-		unset( $_GET['force-check'] );
-		self::assertFalse( get_site_transient( Options::UPDATE_MANIFEST ) );
-	}
-
 	public function test_check_again_forgets_the_manifest_through_the_source(): void {
 		$source = new FakeManifestSource( self::manifest() );
 		( new Updater( $source, self::BASENAME ) )->register();

@@ -66,7 +66,10 @@ final class KitWords {
 	 * @param int $count How many more.
 	 */
 	public static function more( int $count ): string {
+		// The footnote is text in the table's JSON, so French's `&nbsp;` is the character. The kit may not use the plugin's
+		// `Words\PlainNumber` (deptrac's AdminKit layer), so it decodes as that does.
+		$number = html_entity_decode( number_format_i18n( $count ), ENT_QUOTES, 'UTF-8' );
 		/* translators: %s: how many more rows a list has than it shows. */
-		return sprintf( _n( 'And %s more.', 'And %s more.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) );
+		return sprintf( _n( 'And %s more.', 'And %s more.', $count, 'creative-skateboard-builder' ), $number );
 	}
 }

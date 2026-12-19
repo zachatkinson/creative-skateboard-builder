@@ -6,14 +6,11 @@
 # of every job (`job=all`) among them, and by no run of one job, a part, a draft's form or a run that skipped the legs.
 # shellcheck disable=SC2034 # $out is read by check's eval.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-fail=0
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 # Its own file for ci-pick.sh's errors: three lanes run composer gates at once, and $TMPDIR is the user's (D-1550).
-err="$(mktemp)"
-trap 'rm -f "$err"' EXIT
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
+err="$work/err"
 legs='[{"name":"Lighthouse CI (newest)","part":"lighthouse"},{"name":"Integration (oldest)","part":"integration"},{"name":"Integration (variants: HPOS syncing)","part":"the-rest"}]'
 groups='[{"name":"Plugin Check, the zip, browser (oldest)","slug":"oldest"},{"name":"Browser (webkit, phone)","slug":"webkit-phone"},{"name":"Browser (rtl)","slug":"rtl"}]'
 parts='[{"part":"updates","run":"a"},{"part":"visual","run":"b"}]'
@@ -65,6 +62,43 @@ for job in browser-checks e2e e2e-merge suite-merge; do
 	check "ci.yml's ${job} job runs on a manual run of every job (#342)" "awk -v job='${job}' '\$0 == \"  \" job \":\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -F \"inputs.job == 'all'\" > /dev/null"
 done
 check "suite-merge runs with the suite" "awk '\$0 == \"  suite-merge:\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -F \"inputs.job == 'suite'\" > /dev/null"
+
+# The static and js jobs keep PHPStan's result cache and ESLint's between runs (D-3734): the folders, keyed on the lock
+# file, the tool's config and the runner, falling back to the last cache of the same inputs, then to any.
+step_of() { awk -v job="$1" '$0 == "  " job ":" { on = 1; next } on && /^  [a-z-]+:$/ { on = 0 } on' "$workflow"; }
+check "the static job restores and saves PHPStan's result cache" "step_of static | grep -F 'uses: actions/cache@' | grep -E '@[0-9a-f]{40} # v[0-9]' > /dev/null && step_of static | grep -F 'path: tmp/cache/phpstan' > /dev/null"
+check "keyed on composer.lock and phpstan's config, with restore keys" "step_of static | grep -F \"hashFiles('composer.lock', 'phpstan*.neon'\" > /dev/null && step_of static | grep -A3 -F 'restore-keys:' | grep -F 'phpstan-' > /dev/null"
+check "the js job restores and saves ESLint's cache" "step_of js | grep -F 'uses: actions/cache@' > /dev/null && step_of js | grep -F 'path: tmp/cache/eslint' > /dev/null && step_of js | grep -F \"hashFiles('package-lock.json', 'eslint.config.js'\" > /dev/null"
+check "and lint:js writes the cache there, by content, as a fresh checkout's file times differ" "grep -F '\"lint:js\": \"bash tools/js-scope.sh wp-scripts lint-js --cache --cache-strategy content --cache-location tmp/cache/eslint/ ' package.json > /dev/null"
+check "no other job restores a cache of these" "[ \"\$(grep -c 'path: tmp/cache/' '$workflow')\" = 2 ]"
+
+# A browser shard on a slow runner fails in its first minutes, not at its timeout (D-3741): tools/runner-check.php times
+# the unit benchmarks' fixed work against the Mac's (MachineSpeed::REFERENCE) and fails over MachineSpeed::MOST times it.
+# A stub stands in for the timing.
+reference="$(sed -n 's/.*const REFERENCE = \([0-9.]*\);.*/\1/p' tests/Support/MachineSpeed.php)"
+times() { awk -v r="$reference" -v f="$1" 'BEGIN { printf "%.3f", r * f }'; }
+runner() { CBUILD_RUNNER_TOOK_MS="$1" RUNNER_NAME=GitHub-Actions-7 php -d xdebug.mode=off tools/runner-check.php > "$work/runner.out" 2>&1; }
+check "a runner 1.2 times the reference passes the shard's speed check" "runner \"\$(times 1.2)\""
+code=0
+runner "$(times 3.6)" || code=$?
+check "a runner 3.6 times the reference fails it, with the factor, the runner's name and what to do" "[ \"$code\" = 1 ] && grep -F 'GitHub-Actions-7 is 3.6 times slower' '$work/runner.out' > /dev/null && grep -F 'a slow runner, not the change: rerun this job' '$work/runner.out' > /dev/null"
+check "a runner 3 times the reference, a fair x64 runner near the benchmarks' limit, passes, and says its factor" "runner \"\$(times 3)\" && grep -F '3.0 times the reference, under 3.5' '$work/runner.out' > /dev/null"
+check "a runner just under the limit passes, just over fails" "runner \"\$(times 3.49)\" && ! runner \"\$(times 3.51)\""
+check "the limit and the reference are MachineSpeed's, written nowhere else" "! grep -vE '^\\s*(\\*|/\\*|//)' tools/runner-check.php | grep -E '[^0-9.]3\\.5[^0-9]|5\\.2[^0-9]' > /dev/null"
+check "every browser shard runs the check after its set-up and before its site starts" "step_of browsers | awk '/uses: shivammathur\\/setup-php/ { s = NR } /uses: ramsey\\/composer-install/ { c = NR } /runner-check\\.php/ { r = NR } /npm run env:start/ { e = NR } END { exit ! ( s && c && r > c && e > r ) }'"
+# The sharded legs (the e2e job) are where run 50452827010's slow runner was: they run it too, before their site.
+check "every sharded browser leg runs it after its set-up and before its site starts" "step_of e2e | awk '/uses: ramsey\\/composer-install/ { c = NR } /runner-check\\.php/ { r = NR } /tools\\/wp-env\\.sh start/ { e = NR } END { exit ! ( c && r > c && e > r ) }'"
+check "and only the browser jobs run it" "[ \"\$(grep -c 'runner-check.php' '$workflow')\" = 2 ]"
+check "the static job forces the domain's path coverage on main, on tags and on a full manual run, and no pull request's push (D-3741)" "step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F \"inputs.job == 'all' && inputs.form != 'draft'\" | grep -F \"github.ref == 'refs/heads/main'\" | grep -F \"startsWith(github.ref, 'refs/tags/')\" > /dev/null && ! step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F pull_request > /dev/null"
+
+# A rerun of a failed shard runs only what failed (D-3744; tools/e2e-shards-selftest.sh holds the script's cases): the
+# shard job runs tools/e2e-shard-run.sh, and on a run attempt after the first downloads its own earlier upload, the
+# report and last-run.json, into the folder the script reads, which it may lack (a shard that left none runs whole).
+check "ci.yml's shard job runs its tests by tools/e2e-shard-run.sh" "step_of e2e | grep -F 'bash tools/e2e-shard-run.sh \"\$PROJECT\" \"\$SHARD\"' > /dev/null"
+check "and downloads its earlier attempt's upload only on a rerun, into the folder the script reads" "step_of e2e | grep -B2 -A8 'actions/download-artifact@' | grep -F 'if: github.run_attempt > 1' > /dev/null && step_of e2e | grep -A8 'actions/download-artifact@' | grep -F 'name: unit-\${{ matrix.slug }}--\${{ matrix.project }}-\${{ matrix.shard }}' > /dev/null && step_of e2e | grep -A8 'actions/download-artifact@' | grep -F 'path: tmp/e2e-unit' > /dev/null"
+check "which a missing upload does not fail" "step_of e2e | grep -A8 'actions/download-artifact@' | grep -F 'continue-on-error: true' > /dev/null"
+check "the download comes before the shard's tests" "step_of e2e | awk '/actions\\/download-artifact@/ && ! d { d = NR } /e2e-shard-run\\.sh/ && ! r { r = NR } END { exit ! ( d && r > d ) }'"
+check "the upload carries last-run.json with the report, replacing the earlier attempt's (gate 42)" "step_of e2e | grep -A8 'name: unit-' | grep -F 'overwrite: true' > /dev/null && step_of e2e | grep -F 'path: tmp/e2e-unit' > /dev/null"
 
 if [ "$fail" -ne 0 ]; then
 	echo "ci-pick selftest: FAILED"

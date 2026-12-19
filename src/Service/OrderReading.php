@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\OrderSnapshot;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -250,7 +252,7 @@ final readonly class OrderReading {
 		}
 		return array(
 			'kit'      => is_int( $stored['kit'] ?? null ) ? $stored['kit'] : 0,
-			'assembly' => true === ( $stored['assembly'] ?? null ),
+			'assembly' => OrderSnapshot::assembled( $stored ),
 			'notes'    => self::notes( $stored ),
 			'picks'    => $read,
 		);

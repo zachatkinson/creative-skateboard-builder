@@ -2,7 +2,7 @@
  * The WooCommerce version the weekly canary tests (tools/wp-env-canary.sh; docs/AUDIT.md: Compatibility): the newest
  * pre-release when it is newer than the newest release, else the newest release.
  *
- *   curl … plugin_information … | node tools/wc-pick.mjs   prints the version
+ *   node tools/wc-pick.mjs <file>   prints the version from plugin_information's answer in the file (stdin without one)
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -59,6 +59,6 @@ export function pick( versions ) {
 }
 
 if ( import.meta.url === pathToFileURL( process.argv[ 1 ] ?? '' ).href ) {
-	const info = JSON.parse( readFileSync( 0, 'utf8' ) );
+	const info = JSON.parse( readFileSync( process.argv[ 2 ] ?? 0, 'utf8' ) );
 	console.log( pick( Object.keys( info.versions ) ) );
 }

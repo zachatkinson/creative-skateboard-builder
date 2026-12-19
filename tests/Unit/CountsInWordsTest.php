@@ -22,18 +22,14 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PackFaces;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
-use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
-use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
-use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
@@ -53,17 +49,7 @@ final class CountsInWordsTest extends TestCase {
 	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
 	 */
 	public static function written(): iterable {
-		yield 'the import field, 2 MB' => array( 'src/Admin/ImportScreen.php', 'CSV file, 2 MB and 5,000 rows at most', 2 * 1024 * 1024, SpecImport::MAX_BYTES );
-		yield 'the import field, 5,000 rows' => array( 'src/Admin/ImportScreen.php', 'CSV file, 2 MB and 5,000 rows at most', 5000, SpecImport::MAX_ROWS );
-		yield 'the import without the script, 2 MB' => array( 'templates/admin/import.php', 'CSV file, 2 MB and 5,000 rows at most', 2 * 1024 * 1024, SpecImport::MAX_BYTES );
-		yield 'the import without the script, 5,000 rows' => array( 'templates/admin/import.php', 'CSV file, 2 MB and 5,000 rows at most', 5000, SpecImport::MAX_ROWS );
-		yield 'a file too big' => array( 'src/Admin/Sentences.php', 'The file is over 2 MB.', 2 * 1024 * 1024, SpecImport::MAX_BYTES );
-		yield 'a file too long' => array( 'src/Admin/Sentences.php', 'The file has more than 5,000 rows.', 5000, SpecImport::MAX_ROWS );
 		yield 'an attribute\'s name' => array( 'src/Admin/Settings/ProblemWords.php', 'Use 190 characters or fewer.', 190, AttributeMap::MAX_NAME );
-		yield 'the mapping\'s lines' => array( 'src/Admin/Settings/ProblemWords.php', 'The mapping holds 50 lines at most.', 50, SettingsEditor::MAX_LINES );
-		yield 'the mapping\'s help' => array( 'src/Admin/Settings/TabForm.php', 'The mapping holds 50 lines at most.', 50, SettingsEditor::MAX_LINES );
-		yield 'the assembly time' => array( 'src/Admin/Settings/ProblemWords.php', 'Use 200 characters or fewer.', 200, Assembly::MAX_LEAD_TIME );
-		yield 'the returns notice' => array( 'src/Admin/Settings/ProblemWords.php', 'Use 1,000 characters or fewer.', 1000, Assembly::MAX_RETURNS_NOTICE );
 		yield 'the proxy header' => array( 'src/Admin/Settings/ProblemWords.php', '64 characters at most.', 64, self::headerLength() );
 		yield 'a reindex stopped, on the check' => array( 'src/Admin/Check/FindingSentence.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
 		yield 'a reindex stopped, in Site Health' => array( 'src/Health/IndexVerdict.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
@@ -105,11 +91,8 @@ final class CountsInWordsTest extends TestCase {
 	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
 	 */
 	private static function counts(): iterable {
-		yield 'the assembly days\' note' => array( 'src/Admin/BuildTab/AssemblyFields.php', 'such as 2-4, from 0 to 60.', 60, LeadDays::MAX );
-		yield 'the assembly days\' help' => array( 'src/Admin/BuildTab/AssemblyFields.php', 'such as 2 or 2-4, from 0 to 60,', 60, LeadDays::MAX );
 		yield 'an import stopped, on its screen' => array( 'src/Admin/ImportScreen.php', 'a batch failed four times.', 4, ImportState::MAX_FAILURES );
 		yield 'an import stopped, in Site Health' => array( 'src/Health/JobsVerdict.php', 'A batch of the import failed four times,', 4, ImportState::MAX_FAILURES );
-		yield 'an import started' => array( 'src/Admin/ImportScreen.php', 'in the background, 100 rows at a time.', 100, SpecImport::BATCH );
 		foreach ( array( 'src/Admin/Settings/ProblemWords.php' => 'Type a percentage below 100 with up to two decimals', 'src/Admin/Settings/Terms.php' => 'Below 100, with up to two decimals.' ) as $file => $words ) {
 			yield 'the discount in ' . $file . ', below' => array( $file, $words, 100, self::percentBelow() );
 			yield 'the discount in ' . $file . ', its places' => array( $file, $words, 2, self::percentPlaces() );
@@ -120,10 +103,7 @@ final class CountsInWordsTest extends TestCase {
 		yield 'the graphics\' settings keys listed' => array( 'src/Support/Options.php', '@since 1.10.0 The graphics\' eight', 8, count( GraphicKeys::SETTINGS ) );
 		yield 'the printing\'s settings keys listed' => array( 'src/Support/Options.php', '@since 1.11.0 Their printing\'s seven', 7, count( GraphicLineKeys::PRINTING ) );
 		yield 'the sources\' order refused' => array( 'src/Admin/Settings/ProblemWords.php', 'Put each source in one place: first, second and third.', 3, count( Origin::cases() ) );
-		// COH-B-3, with ALL-B-6 and ALL-D-3 (D-2449): the reindex's batch and the check ability's cut.
-		yield 'a reindex running, in Site Health' => array( 'src/Health/IndexVerdict.php', 'in the background, 100 at a time: %s so far.', 100, IndexJobs::BATCH );
-		yield 'a reindex asked for, on the check' => array( 'templates/admin/check.php', 'in the background, 100 at a time. Tools > Site Health', 100, IndexJobs::BATCH );
-		yield 'a reindex queued, in WP-CLI' => array( 'src/Cli/ReindexCommand.php', 'in the background, 100 parts at a time.', 100, IndexJobs::BATCH );
+		// The reindex's batch and the assembly days are said through placeholders (I18N-7, I18N-8, D-3742), held by LimitsInWordsTest.
 	}
 
 	/**
@@ -134,17 +114,9 @@ final class CountsInWordsTest extends TestCase {
 	 */
 	private static function printing(): iterable {
 		$file    = 'src/Admin/Settings/PrintTermFields.php';
-		// From 1.11.0 the reasons' note is ReasonsShown's (#353, D-3274).
-		$reasons = array(
-			'the reasons\' note'   => array( 'src/Admin/Settings/ReasonsShown.php', 'up to 10 lines of 200 characters.' ),
-			'the reasons refused' => array( $file, 'Type up to 10 reasons, one a line, each 200 characters or fewer.' ),
-		);
-		foreach ( $reasons as $name => [ $in, $words ] ) {
-			yield $name . ', its lines' => array( $in, $words, 10, PrintSettings::REASONS_MOST );
-			yield $name . ', a line\'s length' => array( $in, $words, 200, PrintSettings::REASON_LONGEST );
-		}
-		yield 'the bleed\'s note' => array( $file, 'From 0 to 0.5, with up to three decimals.', 500, PrintSettings::BLEED_MOST );
-		yield 'the bleed refused' => array( $file, 'Type the bleed in inches, from 0 to 0.5, with up to three decimals', 500, PrintSettings::BLEED_MOST );
+		// The reasons' limits are said through placeholders (I18N-7, D-3742), held by LimitsInWordsTest.
+		// The bleed's words write its most through the language's number format; half an inch is 500 thousandths.
+		yield 'the bleed\'s most, in its words' => array( $file, 'PlainNumber::of( 0.5, 1 )', 500, PrintSettings::BLEED_MOST );
 	}
 
 	/**

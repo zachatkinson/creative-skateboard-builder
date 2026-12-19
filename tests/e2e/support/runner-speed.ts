@@ -2,10 +2,10 @@ import type { Page } from '@playwright/test';
 
 /**
  * How fast the machine a browser test runs on is, against the Mac its time budget was measured on (#268, D-2489), as
- * `Tests\Support\RunnerSpeed` does for the server's benchmarks (D-171). On a shared runner the budget is scaled by how
- * much slower than the Mac the runner's browser does a fixed piece of work of the pick's kind: a fragment of cards
- * built, styled, laid out, picked and laid out again. On the Mac, and wherever `CBUILD_BENCHMARK_SHARED` is not 1, the budget
- * is held as it is.
+ * `Tests\Support\RunnerSpeed` does for the server's benchmarks (D-171). The budget is scaled by how much slower than
+ * the Mac the machine's browser does a fixed piece of work of the pick's kind: a fragment of cards built, styled, laid
+ * out, picked and laid out again. A shared runner is slower than the Mac, and so is the Mac itself while other lanes
+ * run on it, so both are timed (D-3692).
  *
  * The scale never goes below 1, so a fast runner holds the budget itself, and never above MOST, so a runner slow past
  * that, or code slow past it, still fails.
@@ -25,19 +25,27 @@ export const REFERENCE = 14.9;
 export const MOST = 1.5;
 
 /**
+ * Event Timing rounds an interaction's duration to the nearest 8 ms (the spec's `duration`; web-vitals' onINP.ts
+ * notes it too), so a reading of 104 is a pick that took 100 to 108 ms.
+ */
+export const STEP = 8;
+
+/**
+ * Whether a reading is over the limit for certain: its rounding, half a step down, still leaves it over. A reading
+ * of 104 may be a pick of exactly 100 ms, so it is not over a limit of 100 (D-3692).
+ *
+ * @param reading An interaction's duration as Event Timing reports it, in milliseconds.
+ * @param limit   The limit, in milliseconds.
+ */
+export function over( reading: number, limit: number ): boolean {
+	return reading - STEP / 2 > limit;
+}
+
+/**
  * How many times the work is timed, after WARM runs that warm it.
  */
 export const ROUNDS = 21;
 export const WARM = 2;
-
-/**
- * Whether the run says it is on a shared runner, as CI's browser jobs do.
- *
- * @param env The environment, the process's by default.
- */
-export function shared( env: NodeJS.ProcessEnv = process.env ): boolean {
-	return '1' === env.CBUILD_BENCHMARK_SHARED;
-}
 
 /**
  * The middle of the timings, the warm-up runs left out.
@@ -68,14 +76,13 @@ export function scale( took: number ): number {
 export type Held = { took: number; scale: number; limit: number; line: string };
 
 /**
- * The time a test is held to: the budget, scaled on a shared runner alone.
+ * The time a test is held to: the budget, scaled by the machine's speed.
  *
- * @param budget   The budget, in milliseconds, as the Quality bar sets it.
- * @param took     The work's median here, in milliseconds.
- * @param isShared Whether this is a shared runner.
+ * @param budget The budget, in milliseconds, as the Quality bar sets it.
+ * @param took   The work's median here, in milliseconds.
  */
-export function held( budget: number, took: number, isShared: boolean ): Held {
-	const by = isShared ? scale( took ) : 1;
+export function held( budget: number, took: number ): Held {
+	const by = scale( took );
 	const limit = budget * by;
 	return {
 		took,
@@ -85,7 +92,7 @@ export function held( budget: number, took: number, isShared: boolean ): Held {
 			2
 		) } ms on the Mac, scale ${ by.toFixed( 2 ) }; the ${ budget } ms budget held to ${ limit.toFixed(
 			1
-		) } ms${ isShared ? '' : ' (not a shared runner, so not scaled)' }`,
+		) } ms`,
 	};
 }
 

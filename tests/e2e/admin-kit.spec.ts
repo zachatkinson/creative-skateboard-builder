@@ -1,4 +1,5 @@
-import { test, expect, answered, Page } from './support/test';
+import { test, expect, Page } from './support/test';
+import { submit } from './support/admin-kit/rows';
 import { axe } from './support/axe';
 import { login } from './support/login';
 import { wp } from './support/cli';
@@ -15,9 +16,7 @@ const PAGE = '/wp-admin/tools.php?page=cbuild-e2e-admin-kit';
 // The page that answers the save is waited for (TEST-4, D-3001): the address is the fixture's before the press and
 // after it, so a wait for the address was over at once, and what followed read the page the form was on.
 async function save( page: Page ) {
-	await answered( page, () =>
-		page.getByRole( 'button', { name: 'Save', exact: true } ).click()
-	);
+	await submit( page, 'Save' );
 }
 
 test.describe( 'The admin kit', () => {

@@ -4,13 +4,10 @@
 # - one msgid with different comments fails;
 # - a string with no translatable content, and output with no warning, pass.
 set -euo pipefail
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 here="$(cd "$(dirname "$0")" && pwd)"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
 # shellcheck disable=SC2329 # check() calls it through eval.
 gate() {
 	bash "$here/i18n-translators.sh" "$@" > "$work/out" 2>&1

@@ -1,0 +1,40 @@
+## Milestone
+
+Milestone 21: UX edits and the graphic's polish (1.11.0). The full review will be docs/reviews/M21.md.
+
+Draft, opened so CI runs on every landing push. Lanes land into this branch through the day; the gates, the twelve dimensions and the findings are filled in before it is marked ready.
+
+## What it builds
+
+- The graphic's polish: resolution bands with a shop floor setting (#323), placement that covers the deck with a real pointer drag (#343), the faded copy on dark themes (#324), the size properties registered with `inherits: false` (#338).
+- Cowork's 1.10.0 review: #344 to #354.
+- The 1.10.0 audit's open minors (#325 to #333), CI's passed-code marker for hand-started runs (#342), and the owner's answers (#341).
+- The walkthrough's twelve fixes.
+- The 1.11.0 release audit: the whole codebase read, every finding verified, then fixed, minors included.
+
+## Gates
+
+To be filled in from the full CI run on the final tip.
+
+## The twelve dimensions
+
+To be filled in from docs/AUDIT-1.11.0.md.
+
+## Findings from spec-reviewer and auditor
+
+To be filled in.
+
+## Public API changes
+
+In docs/HOOKS.md and CHANGELOG.md under 1.11.0; summarised here before ready.
+
+## Decisions
+
+D-3175 onward; listed here before ready.
+
+## For Zach
+
+Merge and tag wait for Zach's OK.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+

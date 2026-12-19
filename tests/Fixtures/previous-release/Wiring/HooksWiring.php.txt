@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Cli\CheckCommand;
 use CreativeBranding\SkateboardBuilder\Cli\ReindexCommand;
@@ -32,6 +31,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;

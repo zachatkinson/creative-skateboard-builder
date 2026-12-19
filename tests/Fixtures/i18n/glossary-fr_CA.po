@@ -19,3 +19,6 @@ msgstr "Touchez le sol pour placer la planche. Glissez ou utilisez les boutons T
 
 msgid "Remove graphic"
 msgstr "Retirer le graphique"
+
+msgid "Shoppers do not see it."
+msgstr "La clientèle ne le voit pas."

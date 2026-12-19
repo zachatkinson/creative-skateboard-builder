@@ -172,12 +172,12 @@ final class OneOwnerTest extends TestCase {
 		$found = array();
 		foreach ( SourceCode::files() as $file ) {
 			$code = SourceCode::code( $file );
-			if ( str_contains( $code, 'OwnerWords::' ) && ! str_contains( $code, "\nuse CreativeBranding\\SkateboardBuilder\\Words\\OwnerWords;\n" ) && ! str_ends_with( $file, 'Front/StateAnswer/OwnerWords.php' ) ) {
+			if ( str_contains( $code, 'OwnerWords::' ) && ! str_contains( $code, "\nuse CreativeBranding\\SkateboardBuilder\\Words\\OwnerWords;\n" ) ) {
 				$found[] = substr( $file, strlen( 'src/' ) );
 			}
 		}
 		sort( $found );
-		self::assertSame( array(), $found, 'COH-13: Words\\OwnerWords; Front\\StateAnswer\\OwnerWords asks it for 1.7.0 until 1.10.0' );
+		self::assertSame( array(), $found, 'COH-13: Words\\OwnerWords' );
 	}
 
 	// The 1.8.0 release audit's COH-4: the cart's thumbnail hooks decided which picture a kit's line shows, and wrote

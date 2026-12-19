@@ -1,4 +1,5 @@
 import { test, expect, Page, answered } from './support/test';
+import { submit } from './support/admin-kit/rows';
 import { core } from './support/admin-kit/core-words';
 import { axe } from './support/axe';
 import { login } from './support/login';
@@ -41,12 +42,6 @@ async function act(
 		.getByRole( 'button', { name: `Actions for ${ first }`, exact: true } )
 		.click();
 	await page.getByRole( 'menuitem', { name: action } ).click();
-}
-
-async function submit( page: Page, button: string ) {
-	await answered( page, () =>
-		page.getByRole( 'button', { name: button, exact: true } ).click()
-	);
 }
 
 // Deletes the chart an earlier run left behind, if one did, by the page that asks, which works either way.

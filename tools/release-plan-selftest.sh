@@ -8,7 +8,7 @@ count=0
 while read -r version published current release point; do
 	[ -z "$version" ] && continue
 	[ "$current" = - ] && current=""
-	got="$(bash release-plan.sh "$version" "$published" "$current" | tr '\n' ' ')"
+	got="$(bash release-plan.sh "$version" "$published" "$current" | tr '\n' ' ')" || got="release-plan.sh failed "
 	want="release=${release} point=${point} "
 	count=$((count + 1))
 	if [ "$got" != "$want" ]; then

@@ -1,0 +1,25 @@
+# What the dead-code detector cannot see used, and an `@api` tag that counts for nothing (D-3743). phpstan.neon
+# includes it; tests/Fixtures/dead-code/phpstan.neon includes it over a small plugin of its own, with its own `keptRoot`.
+parametersSchema:
+    keptRoot: string()
+
+parameters:
+    keptRoot: %currentWorkingDirectory%
+    shipmonkDeadCode:
+        usageProviders:
+            apiPhpDoc:
+                enabled: false
+
+services:
+    -
+        class: CreativeBranding\SkateboardBuilder\Tools\PHPStan\KeptNames
+        arguments:
+            root: %keptRoot%
+    -
+        class: CreativeBranding\SkateboardBuilder\Tools\PHPStan\KeptUsageProvider
+        tags:
+            - shipmonk.deadCode.memberUsageProvider
+    -
+        class: CreativeBranding\SkateboardBuilder\Tools\PHPStan\KeptApiRule
+        tags:
+            - phpstan.rules.rule

@@ -86,8 +86,8 @@ refuse 'a version that is no version' v1.3.0 '' "$published"
 # The script's own list against each release's own code, where its tag is here: the schema version
 # (`MigrationRegistry::VERSION`) at the tag, and every tag from the oldest supported to below this build listed.
 unset CBUILD_SUPPORT_FLOOR CBUILD_SUPPORTED_FROM CBUILD_SCHEMAS
-listed="$(bash upgrade-releases.sh --schemas)"
-oldest="$(bash upgrade-releases.sh --supported-from)"
+listed="$(bash upgrade-releases.sh --schemas)" || { echo "upgrade-releases.sh --schemas failed."; status=1; listed=""; }
+oldest="$(bash upgrade-releases.sh --supported-from)" || { echo "upgrade-releases.sh --supported-from failed."; status=1; oldest=0.0.0; }
 # shellcheck source=tools/plugin-version.sh
 build="$(. ./plugin-version.sh && plugin_header_version ../creative-skateboard-builder.php)"
 schema_at() { git show "v$1:src/Install/Migrations/MigrationRegistry.php" 2>/dev/null | grep -E 'const (int )?VERSION' | sed -n 1p | sed -E "s/.*= *'?([0-9]+)'?;.*/\1/" || true; }

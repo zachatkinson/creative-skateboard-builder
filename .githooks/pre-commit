@@ -257,7 +257,7 @@ if [ ${#docs[@]} -gt 0 ]; then
 		if [ ${#unit[@]} -gt 0 ]; then
 			# shellcheck disable=SC2046 # one word a test file, none with spaces
 			readers_run "the unit tests that read the staged docs: $(printf '%s\n' "${unit[@]}" | sort -u | paste -sd ' ' -)" \
-				composer test:unit -- $(printf '%s\n' "${unit[@]}" | sort -u)
+				composer test:unit -- --order-by=defects,random --stop-on-defect $(printf '%s\n' "${unit[@]}" | sort -u)
 		fi
 		for script in $(printf '%s\n' "${scripts[@]+"${scripts[@]}"}" | sort -u); do
 			readers_run "composer ${script}, which reads a staged doc" composer "$script"

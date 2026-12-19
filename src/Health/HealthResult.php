@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Health;
 
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -37,7 +38,7 @@ final class HealthResult {
 	 */
 	public static function of( string $test, string $status, string $label, string $says, string $actions ): array {
 		return array(
-			'label'       => $label,
+			'label'       => PlainNumber::plain( $label ),
 			'status'      => $status,
 			'badge'       => array(
 				'label' => __( 'Skateboard builder', 'creative-skateboard-builder' ),

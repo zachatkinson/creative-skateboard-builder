@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * part", so it reads the same whichever of them is the option on show. Every sentence is whole: a value takes a
  * numbered place in it, and none is built from pieces.
  *
- * @since 1.8.0 Replaces `Front\Words\FindingWords`, its 1.7.0 name, an alias of this class from 1.10.0 (D-2001, D-2581).
+ * @since 1.8.0 Replaces `Front\Words\FindingWords`, its 1.7.0 name, an alias of this class from 1.10.0 until 1.12.0, when the alias was removed (D-2001, D-2581, D-3686).
  */
 final class FindingWords {
 
@@ -258,7 +258,7 @@ final class FindingWords {
 	 * @param int         $count How many.
 	 */
 	public static function hidden( MessageCode $code, int $count ): string {
-		$number = number_format_i18n( $count );
+		$number = PlainNumber::of( $count );
 		switch ( $code ) {
 			case MessageCode::SpecMissing:
 				/* translators: %s: a number of parts. */

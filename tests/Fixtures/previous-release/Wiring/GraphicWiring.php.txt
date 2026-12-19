@@ -58,6 +58,8 @@ final class GraphicWiring {
 			Port\GraphicMetaSwap::class => Repository\GraphicMetaRepository::class,
 			Port\GraphicReviews::class  => Adapter\WooGraphicReviews::class,
 			Port\LineRefunds::class     => Adapter\WooLineRefunds::class,
+			Port\LineStock::class       => Adapter\WooLineStock::class,
+			Port\PaidBackLines::class   => Adapter\WooPaidBackLines::class,
 			Port\OrderNotes::class      => Adapter\WooOrderNotes::class,
 			Port\OrderStanding::class   => Adapter\WooOrderStanding::class,
 			Port\PrintImages::class     => Adapter\WpPrintImages::class,
@@ -69,6 +71,7 @@ final class GraphicWiring {
 			Port\GraphicStaff::class    => Adapter\WooGraphicStaff::class,
 			Port\BilledOrders::class    => Adapter\WooBilledOrders::class,
 			Port\PrintJobs::class       => Adapter\QueuedPrintJobs::class,
+			Port\MailImages::class      => Adapter\WpMailImages::class,
 		);
 	}
 

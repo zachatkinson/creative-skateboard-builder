@@ -68,6 +68,7 @@ final class LayerImageTest extends TestCase {
 		$wheels = Parts::of( array( 'wheel_diameter' => '53' ), 300 );
 		$grip   = Parts::of( array(), 700 );
 		$board  = Layout::of( Parts::picks( array( SlotKey::DECK => $deck, SlotKey::TRUCKS => $trucks, SlotKey::WHEELS => $wheels, SlotKey::GRIP => $grip ) ) );
+		self::assertCount( 7, $board->layers, 'the board draws seven layers for these four parts' );
 		foreach ( $board->layers as $layer ) {
 			$part = array( 100 => $deck, 200 => $trucks, 300 => $wheels, 700 => $grip )[ $layer->part ];
 			self::assertSame( array( $layer->width, $layer->height ), Layout::drawn( $layer->slot, $part->specs ), $layer->slot );

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HooksRow;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,8 +20,8 @@ use PHPUnit\Framework\TestCase;
 final class PlacementAnswerDocTest extends TestCase {
 
 	public function test_the_placement_routes_row_names_each_field_of_the_editors_view_in_order(): void {
-		$hooks = (string) file_get_contents( __DIR__ . '/../../../docs/HOOKS.md' );
-		self::assertSame( 1, preg_match( '/^\| `cbuild\/v1\/graphics\/\(\?P<token>\[0-9a-f\]\{32\}\)\/placement` \(`PUT`\).*?answers the editor\'s view: `\{([a-z, ]+)\}`/m', $hooks, $found ), 'the placement route\'s row and its answer' );
+		$hooks = HooksRow::of( (string) file_get_contents( __DIR__ . '/../../../docs/HOOKS.md' ), '| `cbuild/v1/graphics/(?P<token>[0-9a-f]{32})/placement` (`PUT`)' );
+		self::assertSame( 1, preg_match( '/^.*?answers the editor\'s view: `\{([a-z, ]+)\}`/', $hooks, $found ), 'the placement route\'s row and its answer' );
 		self::assertSame( array_keys( ArtView::none() ), explode( ', ', $found[1] ) );
 	}
 }

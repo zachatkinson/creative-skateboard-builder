@@ -33,6 +33,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\WooCommerceReads;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -42,8 +43,8 @@ use WP_REST_Request;
 /**
  * Spec, Quality bar: p95 server time for the state route under 80 ms with 500 candidate parts. Spec, Testing: on a
  * generated catalogue of 2,000 parts with 500 candidates in one slot, cold and warm (docs/BENCHMARK.md). Run by
- * `composer test:benchmark:integration`, with Xdebug off. It is not yet run with a persistent object cache: that leg
- * runs `tests/Integration` alone, and the benchmark's own is owed (the review's For Zach).
+ * `composer test:benchmark:integration`, with Xdebug off. CI also runs it with Redis, in its own leg (D-3731), so the
+ * caps for a persistent object cache are held.
  *
  * Cold is a request that starts with an empty object cache, as every request does on a site with no persistent
  * one; warm is a request that finds the cache as the last left it. Both find a row kept of each part (D-116).
@@ -102,6 +103,28 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	private const REVIEW_QUERIES = 1;
 
 	/**
+	 * The most object-cache misses a request makes when a persistent object cache has been emptied, by shape (D-3745):
+	 * from 278 for the review to about 900 for a step of 500 candidates, and 1,990 with the shopper's graphic, each a round
+	 * trip to the server and a write. Measured on lane 2 under Redis 8.10 with Redis Object Cache 3.0.1: the same in three
+	 * runs, so held with no margin.
+	 */
+	private const EMPTIED_MISSES = array(
+		'plain' => 875,
+		'move' => 875,
+		'narrowed' => 895,
+		'review' => 278,
+		'truck' => 902,
+		'three' => 875,
+		'face' => 910,
+		'colours' => 307,
+		'packs' => 1017,
+		'split' => 911,
+		'graphic' => 1987,
+		'placed' => 1992,
+		'placed_later' => 908,
+	);
+
+	/**
 	 * The cold cap of each of 1.8.0's 3D shapes, each its measured count (Zach's call, D-2045): the review's colours
 	 * read three kept readings together, one query, and their attachments; a pack of four listed wheels reads their
 	 * posts, meta and terms and their kept faces, a query each, and the wheels' photos; a split pack photo reads its
@@ -152,7 +175,8 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	 * (PERF-4, D-3055). Under a persistent object cache the first asks two more, WordPress's and WooCommerce's: the
 	 * graphic's post fetched by its ID apart from the query that found it, and WooCommerce's term counts read from the
 	 * terms' meta once the cache that held their transient is emptied. 27 under Redis on lane 1, 15 Dec (D-3630).
-	 * PlacementColdQueriesTest holds the plugin's own queries to one count under both.
+	 * PlacementColdQueriesTest holds the plugin's own queries to one count under both. From WooCommerce 11.4 the first
+	 * asks one more, WooCommerce's own (WooCommerceReads, D-3691), 26 on lane 3, 16 Dec.
 	 */
 	private const PLACING = array(
 		'cold'       => 25,
@@ -518,15 +542,25 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			foreach ( array_slice( $ids['deck'], 0, 7 ) as $deck ) {
 				$ask( $deck, $move, $narrow, $swap, $on );
 			}
-			foreach ( array( 'cold' => true, 'warm' => false ) as $run => $flush ) {
+			// A site with a persistent object cache has a third request: the first after its cache was emptied (a flush, a
+			// deploy), held by the count of its misses and not by its time (D-3745).
+			$runs = array( 'cold' => true, 'warm' => false ) + ( wp_using_ext_object_cache() ? array( 'emptied' => true ) : array() );
+			foreach ( $runs as $run => $flush ) {
 				$times   = array();
 				$queries = array();
+				$missed  = array();
 				for ( $request = 0; $request < self::REQUESTS; $request++ ) {
 					if ( $flush ) {
-						// A request on a site with no persistent object cache starts with nothing kept.
-						wp_cache_flush();
+						// A request on a site with no persistent object cache starts with nothing kept. On a site with one, the
+						// first request of a PHP process starts with the runtime's cache empty and the persistent cache as the
+						// requests before it left it; only an emptied persistent cache is empty too (D-3745). Core's own cache
+						// answers wp_cache_flush_runtime() with wp_cache_flush() (wp-includes/cache.php:280), and Redis Object
+						// Cache's with `flush_runtime()`, which empties its in-process array alone (object-cache.php:1656).
+						'emptied' === $run || ! wp_using_ext_object_cache() ? wp_cache_flush() : wp_cache_flush_runtime();
 					}
+					$misses           = (int) ( $GLOBALS['wp_object_cache']->cache_misses ?? 0 );
 					[ $took, $asked ] = $ask( $ids['deck'][ $request % 7 ], $move, $narrow, $swap, $on );
+					$missed[]         = (int) ( $GLOBALS['wp_object_cache']->cache_misses ?? 0 ) - $misses;
 					$times[]          = $took;
 					$queries[]        = $asked;
 					// The runner timed beside each request, so the limit reads it as it was while the series ran (D-3527).
@@ -549,12 +583,18 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					'placed'       => 'the deck step with the shopper\'s graphic placed, ',
 					'placed_later' => 'the trucks step after the deck with the shopper\'s graphic placed, ',
 				)[ $shape ] . $run;
-				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $name, $p95, self::median( $times ), max( $times ), max( $queries ) ) );
+				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most, %d cache misses at most', $name, $p95, self::median( $times ), max( $times ), max( $queries ), max( $missed ) ) );
 				if ( 'base_deck' === $shape ) {
 					// Logged alone, to read the graphic's deck step against: the base kit's shapes above hold the limits.
 					continue;
 				}
-				self::assertLessThanOrEqual( self::PLACED_QUERIES[ $shape ][ $run ] ?? ( 'cold' === $run && isset( self::SCENE_QUERIES[ $shape ] ) ? self::SCENE_QUERIES[ $shape ] : self::QUERIES[ $run ] + ( in_array( $shape, array( 'review', 'colours' ), true ) ? self::REVIEW_QUERIES : 0 ) ), max( $queries ), "The state route's queries, {$name}." );
+				$kind = 'emptied' === $run ? 'cold' : $run;
+				self::assertLessThanOrEqual( self::PLACED_QUERIES[ $shape ][ $kind ] ?? ( 'cold' === $kind && isset( self::SCENE_QUERIES[ $shape ] ) ? self::SCENE_QUERIES[ $shape ] : self::QUERIES[ $kind ] + ( in_array( $shape, array( 'review', 'colours' ), true ) ? self::REVIEW_QUERIES : 0 ) ), max( $queries ), "The state route's queries, {$name}." );
+				if ( 'emptied' === $run ) {
+					// Its time is printed: the misses are what make it slow, each a round trip to the server, and are counted.
+					self::assertLessThanOrEqual( self::EMPTIED_MISSES[ $shape ], max( $missed ), "The state route's cache misses, {$name}." );
+					continue;
+				}
 				self::assertLessThan( self::limit( self::BUDGET ), $p95, "The state route, {$name}." );
 			}
 		}
@@ -675,6 +715,11 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			self::assertSame( $ids['deck'][0], $placed?->deck, 'placed on the deck' );
 			return array( $took, get_num_queries() - $before );
 		};
+		// The visitor's session stored, as a visitor with a graphic's is, so its save is one query whatever an earlier
+		// test left in the process's session handler (PlacementColdQueriesTest, D-3691).
+		WC()->session->set_customer_session_cookie( true );
+		WC()->session->set( 'cbuild_stored_before_the_placement', uniqid( '', true ) );
+		WC()->session->save_data();
 		wp_cache_flush();
 		[ $first, $cold ] = $place( 1 );
 		$times            = array();
@@ -684,7 +729,8 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		}
 		self::say( sprintf( 'a placement on the kit of 2,000 parts, the first with nothing kept: %.1f ms, %d queries; the 30 after it: median %.1f ms, slowest %.1f ms, %d queries at most', $first, $cold, self::median( $times ), max( $times ), max( $warm ) ) );
 		self::assertNull( $placing->place( $own, $ids['trucks'][0], 'abcdefabcdefabcdefabcdefabcdef34', new Placement( 0, 0, 215900, 0 ) ), 'a truck is no deck of the kit\'s' );
-		self::assertLessThanOrEqual( self::PLACING['cold'] + ( wp_using_ext_object_cache() ? self::PLACING['persistent'] : 0 ), $cold, 'A placement\'s queries, with nothing kept.' );
+		$cap = self::PLACING['cold'] + ( wp_using_ext_object_cache() ? self::PLACING['persistent'] : 0 ) + WooCommerceReads::on_first_data_store( WC()->version );
+		self::assertLessThanOrEqual( $cap, $cold, 'A placement\'s queries, with nothing kept.' );
 		self::assertLessThanOrEqual( self::PLACING['warm'], max( $warm ), 'A placement\'s queries, in a drag.' );
 	}
 }

@@ -28,10 +28,11 @@ use WC_Product_Simple;
  * The 1.7.0 release audit's COH-9: `PartRank`, `NotOffered`, `LayerMeta` and `StoredKit` stay, unchanged, for a
  * request that began on 1.6.0 (D-208, D-1631), and each keeps a copy of a rule that moved. Here each copy reads the
  * same stored values, edges included, as its new home, so a change to one rule cannot leave the copy behind
- * before it is removed: each is still here in 1.10.0, and goes in 1.12.0 as each name 1.10.0's container no longer lists does (D-2584).
+ * before it is removed: each is still here in 1.12.0, and goes in 1.13.0 as each name 1.11.0's container no longer lists does (D-3686).
  *
- * SPEC-12 (D-2001): the words moved from `Front\Words\` to `Words\` in 1.8.0. From 1.10.0 each 1.7.0 name is its moved
- * class (D-2581, `DeprecatedWordsTest`), and the delegates `Front\Words` keeps say here what their moved classes say.
+ * SPEC-12 (D-2001): the words moved from `Front\Words\` to `Words\` in 1.8.0. From 1.10.0 each 1.7.0 name was its moved
+ * class (D-2581), and 1.12.0 removed those names (D-3686, `DeprecatedWordsTest`). The delegates that remain, such as
+ * `Front\Words` for `MeasureWords`, say here what their moved classes say.
  */
 final class DeprecatedCopiesTest extends IntegrationTestCase {
 
@@ -92,15 +93,14 @@ final class DeprecatedCopiesTest extends IntegrationTestCase {
 	 * Each of a words class's methods, called with each list of arguments, says the same at its 1.7.0 name as at its
 	 * new one (D-2001).
 	 *
-	 * @param string                           $name  The class's short name, under `Words\`, and under `Front\Words\`
-	 *                                                 unless `$old` names its copy.
+	 * @param string                           $name  The class's short name, under `Words\`.
 	 * @param array<string, list<list<mixed>>> $calls Each method, with the lists of arguments it is called with.
-	 * @param string                           $old   The copy's full name, where it is not `Front\Words\<name>`.
+	 * @param string                           $old   The delegate's full name: always given, as a class removed on purpose
+	 *                                                 (the 1.7.0 aliases, D-3686) has no name to default to.
 	 */
-	private static function saidAlike( string $name, array $calls, string $old = '' ): void {
-		$old = '' === $old ? 'CreativeBranding\\SkateboardBuilder\\Front\\Words\\' . $name : $old;
+	private static function saidAlike( string $name, array $calls, string $old ): void {
 		$new = 'CreativeBranding\\SkateboardBuilder\\Words\\' . $name;
-		self::assertTrue( class_exists( $old ), $old . ' is kept for 1.7.0' );
+		self::assertTrue( class_exists( $old ), $old . ' is kept for the previous release\'s code' );
 		$methods = array();
 		foreach ( ( new \ReflectionClass( $new ) )->getMethods( \ReflectionMethod::IS_PUBLIC ) as $method ) {
 			// A method the moved class gained in 1.8.0 has no 1.7.0 name to keep: no 1.7.0 code reaches it (COH-3, D-2050).

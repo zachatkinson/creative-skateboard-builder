@@ -160,6 +160,7 @@ export const test = base.extend< {
 						},
 					} );
 				if ( delay > 0 && STATE.test( request.url() ) ) {
+					// Fixed wait: the delay a test asks for on the state route; the span is the case.
 					await new Promise( ( done ) => setTimeout( done, delay ) );
 					// A request the page aborted while it was held is gone.
 					await go().catch( () => undefined );
@@ -398,6 +399,7 @@ async function startSeen( page: Page ): Promise< unknown > {
 				Promise.race( [
 					answer.then( () => 'answered' ),
 					new Promise( ( done ) =>
+						// Fixed wait: the one second a scheduler answer is given to come in; a bound the probe reports, not a wait for the page.
 						setTimeout( () => done( 'not within 1 s' ), 1000 )
 					),
 				] );
@@ -435,6 +437,7 @@ async function startSeen( page: Page ): Promise< unknown > {
 					? await within( scheduler.yield() )
 					: 'no scheduler.yield',
 				timerNow: await within(
+					// Fixed wait: a timer of 0 ms is what the probe asks whether the main thread runs; the span is the case.
 					new Promise( ( done ) => setTimeout( done, 0 ) )
 				),
 				frameNow: await within(
@@ -563,6 +566,7 @@ export async function noticeFocusDone( page: Page ) {
 					'navigation'
 				) as PerformanceNavigationTiming[];
 				const due = ( entry?.domContentLoadedEventEnd ?? 0 ) + 500;
+				// Fixed wait: 500 ms after DOMContentLoaded is the span the measure is read after; the span is the case.
 				setTimeout(
 					resolve,
 					Math.max( 0, Math.ceil( due - performance.now() ) )

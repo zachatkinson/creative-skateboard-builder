@@ -50,6 +50,7 @@ use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\StateBearings;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
@@ -342,7 +343,7 @@ final class StateAnswer {
 			'shelf'             => null === $made['view'] || null === $made['current'] ? null : ShelfAnswer::of( $made['view'], $state->step, $made['listed'], $made['current'] ),
 			// From 1.0.0: whether the wheels picked come with their bearings, so the kit's bearings slot is filled (D-246),
 			// and how the shop writes a price, for a page that formats a total itself.
-			'bearings_included' => Builder::bearingsIncluded( $state ),
+			'bearings_included' => StateBearings::included( $state ),
 			'currency'          => $this->money->settings(),
 		);
 	}

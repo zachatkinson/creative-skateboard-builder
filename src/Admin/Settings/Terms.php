@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 use CreativeBranding\SkateboardBuilder\Words\CountWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -132,8 +133,8 @@ final class Terms {
 			'note'  => sprintf(
 				/* translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000. */
 				__( 'A whole number from %1$s to %2$s. An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ),
-				number_format_i18n( RouteTerms::RATE_MIN ),
-				number_format_i18n( RouteTerms::RATE_MAX )
+				PlainNumber::of( RouteTerms::RATE_MIN ),
+				PlainNumber::of( RouteTerms::RATE_MAX )
 			),
 			'help'  => /* translators: A field's help, 140 characters at most. */ __( 'An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ),
 			'max'   => strlen( (string) RouteTerms::RATE_MAX ),

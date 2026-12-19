@@ -25,17 +25,12 @@ set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 unset CBUILD_PORT CBUILD_TESTS_PORT CBUILD_LANES_HELD CBUILD_BUILT
-cd "$(dirname "$0")/.."
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 # Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
 # sites, which this test has nothing to do with.
 export CBUILD_DOCKER=true
-root="$PWD"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
 
 # B4: a stand-in docker that answers as the lane's integration site would, and notes the rest.
 oc="$work/oc"
@@ -331,6 +326,85 @@ set -e
 check "coverage.sh refuses a shard count that is no number, before it runs anything (ALL-J-2)" "[ \"\$code\" = 2 ] && grep -q 'CBUILD_COVERAGE_DOMAIN_SHARDS is a number of shards from 1 up, not tmp/shards' '$work/cov.out'"
 check "and reads no CBUILD_COVERAGE_SHARDS, the merged run's folder (ALL-J-2)" "! grep -qF '{CBUILD_COVERAGE_SHARDS' tools/coverage.sh && grep -qF '{CBUILD_COVERAGE_SHARDS' tools/coverage-all.sh"
 
+# D-3736: a domain shard that hangs is stopped at its own limit and named, with its files and its log's tail, not left for
+# the CI job's timeout, which cancelled the step after 16 silent minutes. A stand-in php: shard 1's list holds a.php, whose
+# run sleeps; the other shard ends at once.
+cov="$work/cov"
+# The stub's sleep carries a number of this run's own, so the check below finds its sleep, not another checkout's
+# (another worktree running this selftest, or any "sleep 60" on the machine, failed it: M22, 19 Dec).
+hang="60.$$"
+mkdir -p "$cov/bin" "$cov/tools" "$cov/src/Domain" "$cov/tmp"
+cp tools/coverage.sh tools/coverage-path-pick.sh tools/coverage-driver.sh tools/domain-present.sh tools/domain-phpunit.sh "$cov/tools/"
+echo '<?php' > "$cov/src/Domain/X.php"
+printf '<?php // a longer file, so it goes first, to shard 1\n// padding padding padding padding\n' > "$cov/a.php"
+echo '<?php' > "$cov/b.php"
+printf '%s\n' '#!/usr/bin/env bash' \
+	'case "$*" in' \
+	'	"-m") echo xdebug ;;' \
+	'	-r*) echo 8.5.0 ;;' \
+	'	*--list-test-files*) if [ -n "${CBUILD_STUB_FILES:-}" ]; then for n in $(seq 1 "$CBUILD_STUB_FILES"); do echo " - f$n.php"; done; else printf " - a.php\n - b.php\n"; fi ;;' \
+	'	*--path-coverage*)' \
+	'		args="$*"; list="${args#*--test-files-file }"; list="${list%% *}"' \
+	'		if grep -q a.php "$list"; then echo "stub shard hangs"; exec sleep '"$hang"'; fi ;;' \
+	'esac' > "$cov/bin/php"
+chmod +x "$cov/bin/php"
+git -C "$cov" init -q -b main
+git -C "$cov" -c user.email=selftest@example.com -c user.name=selftest -c commit.gpgsign=false commit -q --allow-empty -m base
+cov_started="$SECONDS"
+set +e
+( cd "$cov" && PATH="$cov/bin:$PATH" CBUILD_COVERAGE_DOMAIN_SHARDS=2 CBUILD_COVERAGE_SHARD_SECONDS=2 bash tools/coverage.sh > "$work/cov-hang.out" 2>&1 )
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+cov_took=$((SECONDS - cov_started))
+check "a domain shard that hangs is stopped at its limit, the run fails, and the report names it (D-3736)" "[ \"\$code\" = 1 ] && [ '$cov_took' -lt 40 ] && grep -q 'shard 1 ran past its 2 seconds' '$work/cov-hang.out'"
+check "with its files and the end of its log, and the shard that ended is not blamed (D-3736)" "grep -qx '  a.php' '$work/cov-hang.out' && grep -qx 'stub shard hangs' '$work/cov-hang.out' && grep -q 'shard 2: 1 files, done' '$work/cov-hang.out' && ! grep -q 'shard 2 ran past' '$work/cov-hang.out'"
+check "and leaves no shard process behind (D-3736)" "! pgrep -f 'sleep $hang' > /dev/null"
+# The path run's shard count is not the cores': its cost grows faster than its tests, so a runner of four cores that took
+# four shards gave one of them 21 minutes where sixteen gave the longest four (D-3736).
+printf '#!/usr/bin/env bash\necho 2\n' > "$cov/bin/nproc"
+chmod +x "$cov/bin/nproc"
+for n in $(seq 1 30); do echo '<?php' > "$cov/f$n.php"; done
+( cd "$cov" && PATH="$cov/bin:$PATH" CBUILD_STUB_FILES=30 bash tools/coverage.sh > "$work/cov-count.out" 2>&1 )
+check "the domain's path run takes sixteen shards whatever the cores, and CBUILD_COVERAGE_DOMAIN_SHARDS still sets it (D-3736)" "[ -s '$cov/tmp/coverage-domain-16.txt' ] && [ ! -e '$cov/tmp/coverage-domain-17.txt' ] && ( cd '$cov' && PATH=$cov/bin:\$PATH CBUILD_STUB_FILES=30 CBUILD_COVERAGE_DOMAIN_SHARDS=3 bash tools/coverage.sh > /dev/null 2>&1; [ -s tmp/coverage-domain-3.txt ] && [ ! -e tmp/coverage-domain-4.txt ] )"
+set +e
+( cd "$cov" && PATH="$cov/bin:$PATH" CBUILD_COVERAGE_SHARD_SECONDS=0 bash tools/coverage.sh > "$work/cov-zero.out" 2>&1 )
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "a shard limit that is no number from 1 up is refused (D-3736)" "[ \"\$code\" = 2 ] && grep -q 'CBUILD_COVERAGE_SHARD_SECONDS is a number of seconds' '$work/cov-zero.out'"
+
+# D-3741: the domain's path coverage runs only when the change can alter it. A repository on main holding the stand-in
+# tree, a base commit, and a change per case; the stand-in php's shard list is three files that end at once.
+cp tools/coverage-path-pick.sh "$cov/tools/"
+mkdir -p "$cov/tests/Unit" "$cov/docs"
+touch "$cov/tests/Unit/.gitkeep" "$cov/docs/.gitkeep"
+printf 'bin/\ntmp/\n' > "$cov/.gitignore"
+printf '{\n"name": "a",\n"require": {\n"php": ">=8.5"\n}\n}\n' > "$cov/composer.json"
+git -C "$cov" add -A
+git -C "$cov" -c user.email=selftest@example.com -c user.name=selftest -c commit.gpgsign=false commit -q -m tree
+cov_base="$(git -C "$cov" rev-parse HEAD)"
+# cov_case <change command> [VAR=value...]: the change made, coverage.sh run, the tree put back; "ran" or "skipped".
+cov_case() {
+	local change="$1"
+	shift
+	rm -f "$cov"/tmp/coverage-domain-*.txt
+	( cd "$cov" && eval "$change" )
+	( cd "$cov" && env PATH="$cov/bin:$PATH" CBUILD_DIFF_BASE="$cov_base" CBUILD_STUB_FILES=3 "$@" bash tools/coverage.sh > "$work/cov-pick.out" 2>&1 ) || echo "coverage.sh failed" >&2
+	git -C "$cov" reset -q --hard "$cov_base"
+	git -C "$cov" clean -fdq
+	if [ -e "$cov/tmp/coverage-domain-1.txt" ]; then echo ran; else echo skipped; fi
+}
+check "a change to docs alone skips the path run, says why and passes (D-3741)" "[ \"\$(cov_case 'echo x > docs/a.md')\" = skipped ] && grep -qF 'Domain path coverage: skipped, nothing it measures changed since $cov_base' '$work/cov-pick.out'"
+check "a change in src/Domain runs it (D-3741)" "[ \"\$(cov_case 'echo // >> src/Domain/X.php')\" = ran ]"
+check "a unit test that names a domain class runs it (D-3741)" "[ \"\$(cov_case \"printf '<?php\nuse CreativeBranding\\\\SkateboardBuilder\\\\Domain\\\\Fit\\\\Fit;\n' > tests/Unit/AFitTest.php\")\" = ran ]"
+check "a unit test that names none does not (D-3741)" "[ \"\$(cov_case \"printf '<?php\nuse CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\Screen;\n' > tests/Unit/AScreenTest.php\")\" = skipped ]"
+check "composer.lock runs it (D-3741)" "[ \"\$(cov_case 'echo {} > composer.lock')\" = ran ]"
+check "the PHP version in composer.json runs it, another line of it does not (D-3741)" "[ \"\$(cov_case \"sed -i.bak 's/>=8.5/>=8.6/' composer.json\")\" = ran ] && [ \"\$(cov_case \"sed -i.bak 's/\\\"name\\\": \\\"a\\\"/\\\"name\\\": \\\"b\\\"/' composer.json\")\" = skipped ]"
+check "phpunit's config and the bootstrap run it (D-3741)" "[ \"\$(cov_case 'echo x > phpunit-domain.xml.dist')\" = ran ] && [ \"\$(cov_case 'echo x > tests/bootstrap-domain.php')\" = ran ]"
+check "CBUILD_COVERAGE_PATH=always runs it on a docs-only change (D-3741)" "[ \"\$(cov_case 'echo x > docs/a.md' CBUILD_COVERAGE_PATH=always)\" = ran ]"
+check "a base that is no commit runs it, as nothing is known (D-3741)" "[ \"\$(cov_case 'echo x > docs/a.md' CBUILD_DIFF_BASE=nowhere)\" = ran ]"
+
 # ALL-N-5 (D-2867): the manifest's changelog is the shop owner's, and a decision number of any length is refused in
 # it, not one of three digits alone, as every decision since D-1000 is longer.
 rm_="$work/rm"
@@ -390,6 +464,12 @@ check "matrix-db.sh starts its own server where the one running by that name is 
 ( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS=cbuild-x-8901 bash tools/matrix-db.sh mysql:8.4 cbuild-x-8901 ) > /dev/null 2>&1 || true
 check "and reuses one on its own network (ALL-H2-3)" "! grep -q '^docker run' '$work/iv.log'"
 
+# The 1.12.0 audit's T-1 (D-3731): the benchmarks run under a persistent object cache in CI, so the 'persistent' caps in
+# tests/Benchmark are held. The Redis leg is one of the workflow's legs, and its job brings the cache up, runs the
+# benchmarks and takes the cache down, in that order, the removal whatever the result.
+check "CI has a leg that runs the benchmarks with Redis (T-1)" "grep -qF \"newest benchmarks-redis tests)\" .github/workflows/ci.yml"
+check "its job runs the benchmarks between the object cache's up and down, and removes it always (T-1)" "awk '/matrix.part == .benchmarks-redis./ { on = 1 } on && /object-cache.sh up/ { up = NR } on && /test:benchmark:integration/ && up { run = NR } on && /always\\(\\)/ { alw = 1 } on && /object-cache.sh down/ && run { down = NR } END { exit ! ( up && run > up && down > run && alw ) }' .github/workflows/ci.yml"
+
 # The 1.9.0 audit's ALL-H-1 (D-2322): the update runs and checks every queue group the plugin files jobs in
 # (Install\QueueGroups::all()), the upkeep group's with the plugin's own, and the seed queues each upkeep job.
 groups="$(php -r 'define( "ABSPATH", "/" ); require "vendor/autoload.php"; echo implode( " ", \CreativeBranding\SkateboardBuilder\Install\QueueGroups::all() );')"
@@ -411,6 +491,7 @@ for script in tools/upgrade/*; do
 done
 check "nothing in tools/upgrade/ is left for a hand to run:${unrun:- none} (ALL-N-6)" '[ -z "$unrun" ]'
 check "upgrade.sh draws the straddling page on a kit with a deck step, before the graph checks (ALL-N-6)" "awk '/upgrade\\/seed.php\" deck/ { d = NR } /upgrade\\/straddle.php/ && d { s = NR } /upgrade\\/graph.php\" check/ && s { ok = 1 } END { exit !ok }' tools/upgrade.sh && grep -qF \"'deck' === ( \\\$cbuild_args[0]\" tools/upgrade/seed.php"
+check "graph.php lists each service's methods by name, not in the order a parent class declares them (D-3699)" "grep -qF 'ksort( \$methods );' tools/upgrade/graph.php"
 
 # ALL-N-8 (D-2866): the zip lifecycle keeps the plugin's data before its first step uninstalls it, and puts it back as
 # it ends, as the update does (D-1022): the browser tests' shop set again, what was kept put back, and the two compared.

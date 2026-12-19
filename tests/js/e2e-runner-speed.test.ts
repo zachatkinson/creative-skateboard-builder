@@ -4,9 +4,10 @@ import {
 	held,
 	median,
 	MOST,
+	over,
 	REFERENCE,
 	scale,
-	shared,
+	STEP,
 } from '../e2e/support/runner-speed';
 
 /**
@@ -14,13 +15,6 @@ import {
  * runner does the fixed work, between 1 and MOST, and held as it is anywhere else.
  */
 describe( 'the runner speed', () => {
-	it( 'reads the shared runner from CBUILD_BENCHMARK_SHARED=1 alone', () => {
-		expect( shared( { CBUILD_BENCHMARK_SHARED: '1' } ) ).toBe( true );
-		expect( shared( { CBUILD_BENCHMARK_SHARED: '0' } ) ).toBe( false );
-		expect( shared( { CBUILD_BENCHMARK_SHARED: 'true' } ) ).toBe( false );
-		expect( shared( {} ) ).toBe( false );
-	} );
-
 	it( 'takes the median of the runs after the two that warm it', () => {
 		// The warm-ups, slow as a cold page is, are left out; then the middle of 5.
 		expect( median( [ 90, 80, 5, 1, 4, 2, 3 ] ) ).toBe( 3 );
@@ -41,22 +35,33 @@ describe( 'the runner speed', () => {
 		expect( scale( REFERENCE * 3 ) ).toBe( 1.5 );
 	} );
 
-	it( 'holds a shared runner to the budget times its scale, and says so', () => {
-		const runner = held( 100, REFERENCE * 1.25, true );
+	it( 'holds the machine to the budget times its scale, and says so', () => {
+		const runner = held( 100, REFERENCE * 1.25 );
 		expect( runner.scale ).toBeCloseTo( 1.25, 10 );
 		expect( runner.limit ).toBeCloseTo( 125, 10 );
 		expect( runner.line ).toBe(
 			'the fixed work 18.63 ms here, 14.90 ms on the Mac, scale 1.25; the 100 ms budget held to 125.0 ms'
 		);
-		expect( held( 100, REFERENCE * 9, true ).limit ).toBe( 150 );
+		expect( held( 100, REFERENCE * 9 ).limit ).toBe( 150 );
 	} );
 
-	it( 'holds anywhere else to the budget itself, however slow', () => {
-		const runner = held( 100, REFERENCE * 2, false );
+	it( 'holds a machine as fast as the Mac, or faster, to the budget itself', () => {
+		const runner = held( 100, REFERENCE / 2 );
 		expect( runner.scale ).toBe( 1 );
 		expect( runner.limit ).toBe( 100 );
 		expect( runner.line ).toBe(
-			'the fixed work 29.80 ms here, 14.90 ms on the Mac, scale 1.00; the 100 ms budget held to 100.0 ms (not a shared runner, so not scaled)'
+			'the fixed work 7.45 ms here, 14.90 ms on the Mac, scale 1.00; the 100 ms budget held to 100.0 ms'
 		);
+	} );
+
+	it( 'reads a duration rounded to 8 ms as over only when the rounding leaves it over', () => {
+		expect( STEP ).toBe( 8 );
+		// 104 is a pick of 100 to 108 ms: it may be exactly the limit.
+		expect( over( 96, 100 ) ).toBe( false );
+		expect( over( 104, 100 ) ).toBe( false );
+		expect( over( 112, 100 ) ).toBe( true );
+		// A scaled limit between steps: 125 holds 128 (124 to 132) and not 136.
+		expect( over( 128, 125 ) ).toBe( false );
+		expect( over( 136, 125 ) ).toBe( true );
 	} );
 } );

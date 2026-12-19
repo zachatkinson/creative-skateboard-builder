@@ -73,10 +73,15 @@ trait PartSpecsPanels {
 	 * A simple product with these fields of its own.
 	 *
 	 * @param array<string, string> $fields The fields.
+	 * @param string                $sku    Its SKU, or none.
+	 * @param string                $name   Its name.
 	 */
-	private static function simple( array $fields = array() ): WC_Product_Simple {
+	private static function simple( array $fields = array(), string $sku = '', string $name = 'Part' ): WC_Product_Simple {
 		$product = new WC_Product_Simple();
-		$product->set_name( 'Part' );
+		$product->set_name( $name );
+		if ( '' !== $sku ) {
+			$product->set_sku( $sku );
+		}
 		$product->set_regular_price( '10' );
 		if ( array() !== $fields ) {
 			$product->update_meta_data( Options::META_SPECS, $fields );

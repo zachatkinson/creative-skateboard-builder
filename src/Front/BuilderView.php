@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ErrorsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
@@ -49,37 +48,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 0.6.0
  */
 final class BuilderView {
-
-	/**
-	 * The guide's questions and the builds it recommends, as `GuideView::guide()` gives them.
-	 *
-	 * @since 1.3.0
-	 * @api The previous release's container builds this class during an update and keeps its public methods
-	 *      (PreviousContainerTest, D-208); the builder itself calls GuideView (D-1142).
-	 *
-	 * @param State                     $state       The build's state.
-	 * @param array<string, mixed>      $answer      The state's answer, for the shop's currency.
-	 * @param BuildLink                 $link        The address.
-	 * @param string                    $base        The address of the page the builder is on, with no build in it.
-	 * @param array<string, mixed>|null $recommended What `GuidedStart` recommends from the answers, or null.
-	 * @return array<string, mixed>
-	 */
-	public static function guide( State $state, array $answer, BuildLink $link, string $base, ?array $recommended ): array {
-		return GuideView::guide( $state, $answer, $link, $base, $recommended );
-	}
-
-	/**
-	 * Whether the builder is at its start, as `BuildStart::is()` says.
-	 *
-	 * @since 1.3.0
-	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
-	 *
-	 * @param State     $state The build's state.
-	 * @param BuildLink $link  The address.
-	 */
-	public static function atStart( State $state, BuildLink $link ): bool {
-		return BuildStart::is( $state, $link );
-	}
 
 	/**
 	 * The document.
@@ -208,19 +176,6 @@ final class BuilderView {
 			'amount'   => Cast::int( Cast::map( Cast::map( $answer['total'] ?? null )['total'] ?? null )['amount'] ?? null ),
 			'currency' => Cast::map( $answer['currency'] ?? null ),
 		);
-	}
-
-	/**
-	 * What changed in a saved build, in words, as `ChangedWords::of()` says it.
-	 *
-	 * @since 1.3.0
-	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
-	 *
-	 * @param array{changes: list<array{slot: string, label: string, was: int, name: string, reason: string, closest: array{id: int, name: string}|null}>, prices: list<array{slot: string, label: string, part: int, name: string, then: string, now: string}>, then: string|null, now: string} $reopened What changed, as the answer says it.
-	 * @return array{changes: list<array{slot: string, text: string, closest: string}>, prices: list<array{slot: string, text: string}>, totals: string}
-	 */
-	public static function changedWords( array $reopened ): array {
-		return ChangedWords::of( $reopened );
 	}
 
 	/**

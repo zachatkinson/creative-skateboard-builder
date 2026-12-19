@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Covering;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\FitAdvice;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Outline;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
@@ -119,8 +119,9 @@ final class ArtView {
 		$at    = $placed->placed->placement;
 		$bare  = Covering::bare( $placed->size, $art, $at );
 		$words = array(
-			// Fit to deck named only where it makes the graphic smaller, and so sharper (D-3297).
-			'resolution' => ArtWords::resolution( $placed->placed, Framing::fit( $placed->size, $art, $at->turn )->width < $at->width ),
+			// Fit to deck named only where it makes the graphic smaller, and so sharper (D-3297), by the rule the review's
+			// summary asks too (#364, D-3710).
+			'resolution' => ArtWords::resolution( $placed->placed, FitAdvice::sharpens( $placed->size, $art, $at ) ),
 			// The safe area's edges it covers: at one it leaves bare, the blank is said alone (D-3298).
 			'safe'       => ArtWords::safe( new PlacedArt( $at, $placed->placed->dpi, $placed->placed->band, Covering::cutOff( $placed->placed->edges, $bare ) ) ),
 			// From 1.11.0, the edges the graphic leaves bare, which the covering rule may now leave (#343, D-3181).

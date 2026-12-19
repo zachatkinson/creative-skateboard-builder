@@ -34,14 +34,7 @@ final class BuildLinesTest extends TestCase {
 	/**
 	 * A build that fits, from the fixture shop: slot key to part ID.
 	 */
-	private const PICKS = array(
-		'deck'     => 103,
-		'trucks'   => 149,
-		'wheels'   => 302,
-		'bearings' => 501,
-		'hardware' => 601,
-		'grip'     => 701,
-	);
+	private const PICKS = Shop::COMPLETE;
 
 	private InMemoryKits $kits;
 

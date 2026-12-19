@@ -33,19 +33,6 @@ final class Guides {
 	public function __construct( private Fields $fields ) {}
 
 	/**
-	 * The Width guide section's fields, as `WidthGuideCard::groups()` draws them.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class (D-208, D-1271).
-	 *
-	 * @param array<mixed> $document The settings document to show.
-	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>
-	 */
-	public function width( array $document ): array {
-		return ( new WidthGuideCard( $this->fields ) )->groups( $document );
-	}
-
-	/**
 	 * The Wheel guide section's fields, as `WheelGuideCard::groups()` draws them.
 	 *
 	 * @since 1.6.0
@@ -56,43 +43,5 @@ final class Guides {
 	 */
 	public function wheels( array $document ): array {
 		return ( new WheelGuideCard( $this->fields ) )->groups( $document );
-	}
-
-	/**
-	 * The Width guide card, as `WidthGuideCard::form()` gives it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class (D-208, D-1271).
-	 *
-	 * @param array<mixed> $settings The settings document to show.
-	 * @return array{fields: list<\CreativeBranding\SkateboardBuilder\Admin\Form\Field>, card: \CreativeBranding\SkateboardBuilder\Admin\Form\Card}
-	 */
-	public static function widthForm( array $settings ): array {
-		return WidthGuideCard::form( $settings );
-	}
-
-	/**
-	 * The Wheel guide card, as `WheelGuideCard::form()` gives it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class (D-208, D-1271).
-	 *
-	 * @param array<mixed> $settings The settings document to show.
-	 * @return array{fields: list<\CreativeBranding\SkateboardBuilder\Admin\Form\Field>, card: \CreativeBranding\SkateboardBuilder\Admin\Form\Card}
-	 */
-	public static function wheelsForm( array $settings ): array {
-		return WheelGuideCard::form( $settings );
-	}
-
-	/**
-	 * Whether the width guide's rows were typed over the builder's, as `WidthGuideCard::typedOver()` says.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class (D-208, D-1271).
-	 *
-	 * @param array<mixed> $sent The tab's fields.
-	 */
-	public static function typedOver( array $sent ): bool {
-		return WidthGuideCard::typedOver( $sent );
 	}
 }

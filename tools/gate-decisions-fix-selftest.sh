@@ -3,14 +3,9 @@
 # entries and index lines and writing the missing index lines, nothing else changed. Every file it works on is a copy in
 # a temporary folder: gate 44's snippets, and the decisions as HEAD holds them (or $CBUILD_DECISIONS_REF's).
 set -euo pipefail
-cd "$(dirname "$0")/.."
-root="$PWD"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 fix() { php "$root/tools/gate-decisions.php" --fix "$1" > "$work/out" 2>&1; }
 in_step() { [ -z "$(php "$root/tools/gate-decisions.php" "$1" || true)" ]; }
 # shellcheck disable=SC2329,SC2317 # run through check's eval

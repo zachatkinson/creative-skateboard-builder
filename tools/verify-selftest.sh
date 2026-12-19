@@ -5,37 +5,50 @@
 #   anything else (W5-cov);
 # - a second run on one lane's sites refuses while the first still runs, and leaves the first's lock alone;
 # - focused.sh --browser-only exits 3 for a change it can't map, so verify.sh runs the whole browser step;
+# - run as the handback's fallback (CBUILD_DIFF_BASE), the browser step picks against that base, by hand against HEAD,
+#   and a picker that sees nothing where git sees a change runs the whole step (D-3753);
 # - --split refuses a tree with changes, and a partner checkout with changes of its own, before any gate (D-570).
 set -euo pipefail
 # A hook's git variables would point its worktree commands at the index of the commit being made (D-1048, D-1553).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
-cd "$(dirname "$0")/.."
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 # Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
 # sites, which this test has nothing to do with.
 export CBUILD_DOCKER=true
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
 
-work="$(mktemp -d)"
 # A browser map of its own, so the cases hold whatever the measured map says (W5-cov): the 3D view and AR map to their
 # specs, as nav.ts does to one test by its title; view.ts is a shared root, run whole; bar.ts is in neither list.
 export CBUILD_BROWSER_MAP="$work/browser-map.json"
 printf '%s\n' '{
 	"whole": [ "assets/src/builder/view.ts" ],
 	"modules": {
-		"assets/src/builder/ar-view.ts": { "tests/e2e/ar.spec.ts": "whole" },
-		"assets/src/builder/nav.ts": { "tests/e2e/builder.spec.ts": [ "Steps > picks a deck" ] },
-		"assets/src/builder/qr-dialog.ts": { "tests/e2e/ar.spec.ts": "whole" },
+		"assets/src/builder/ar-view.ts": { "tests/e2e/ar-button.spec.ts": "whole" },
+		"assets/src/builder/nav.ts": { "tests/e2e/builder-entry.spec.ts": [ "Steps > picks a deck" ] },
+		"assets/src/builder/qr-dialog.ts": { "tests/e2e/ar-button.spec.ts": "whole" },
 		"assets/src/builder/three-view.ts": { "tests/e2e/3d-drawing.spec.ts": "whole" },
-		"assets/src/builder/three/ar/webxr.ts": { "tests/e2e/ar.spec.ts": "whole" },
+		"assets/src/builder/three/ar/webxr.ts": { "tests/e2e/ar-button.spec.ts": "whole" },
 		"assets/src/builder/three/stage.ts": { "tests/e2e/3d-drawing.spec.ts": "whole" }
 	}
 }' > "$CBUILD_BROWSER_MAP"
 
-for file in assets/src/builder/view.ts assets/src/builder/bar.ts assets/src/builder/fresh.ts templates/builder/card.php assets/src/builder/style.scss tests/e2e/support/lock.ts playwright.config.ts assets/src/admin/form.css; do
+for file in assets/src/builder/view.ts assets/src/builder/bar.ts assets/src/builder/fresh.ts assets/src/builder/style.scss tests/e2e/support/lock.ts playwright.config.ts assets/src/admin/form.css; do
 	check "a change to $file runs the browser step whole" '[ "$(bash tools/verify.sh --browser src/Plugin.php "$file")" = full ]'
+done
+# D-3746: a piece partial of the builder's styles whose blocks specs name leaves its pick to focused.sh, which runs those
+# specs on every engine; a shared partial and a partial the map doesn't know run the whole step.
+for file in assets/src/builder/style/_bar.scss assets/src/builder/style/_cards.scss assets/src/builder/style/_three.scss; do
+	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
+done
+for file in assets/src/builder/style/_tokens.scss assets/src/builder/style/_page.scss assets/src/builder/style/_unmapped.scss; do
+	check "a change to $file runs the browser step whole" '[ "$(bash tools/verify.sh --browser "$file")" = full ]'
+done
+check "a stylesheet beside a mapped partial runs the browser step whole" '[ "$(bash tools/verify.sh --browser assets/src/builder/style/_bar.scss assets/src/builder/style/_tokens.scss)" = full ]'
+# A template leaves its pick to focused.sh, which maps it to the specs of the classes that render it, or runs the whole
+# step where nothing places it (D-3733).
+for file in templates/builder/card.php templates/admin/check.php templates/emails/graphic.php; do
+	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
 done
 # The builder's modules the map maps run the focused tests, D-1199's 3D view and AR among them; beside a module it
 # doesn't map, the whole step.
@@ -69,7 +82,7 @@ check "and passes it compiled as the translation says (ALL-H2-6)" 'php tools/i18
 check "two mapped modules run the focused tests" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/nav.ts)" = focused ]'
 check "a mapped module with one the map doesn't map runs the browser step whole" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/bar.ts)" = full ]'
 check "with no map, every builder module runs the browser step whole" '[ "$(CBUILD_BROWSER_MAP="$work/none.json" bash tools/verify.sh --browser assets/src/builder/nav.ts)" = full ]'
-for file in src/Admin/Form/Field.php tests/e2e/builder.spec.ts assets/src/admin/build-tab.ts docs/SPEC.md; do
+for file in src/Admin/Form/Field.php tests/e2e/builder-entry.spec.ts assets/src/admin/build-tab.ts docs/SPEC.md; do
 	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
 done
 
@@ -171,7 +184,7 @@ stub_tree() { # <dir> <failing script…>
 	git worktree add -q --detach "$dir" HEAD
 	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh tools/deps-digest.sh "$dir/tools/"
 	for json in composer.json package.json; do
-		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"" end))' \
+		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"; printf \u0027%s\\n\u0027 \"${COMPOSER_PROCESS_TIMEOUT-unset}\" >> \"${CBUILD_STUB_TIMEOUT_LOG:-/dev/null}\"" end))' \
 			"$dir/$json" > "$dir/$json.new"
 		mv "$dir/$json.new" "$dir/$json"
 	done
@@ -193,6 +206,14 @@ stub_tree "$work/c" lint
 reason="$(stub_run "$work/c" "$work/reason.log")"
 git worktree remove --force "$work/c"
 check "a failing gate prints its own reason (F1)" '[ "$reason" = 1 ] && grep -q "the reason: lint found a fault" "$work/reason.log" && grep -q "^FAILED: composer" "$work/reason.log"'
+
+# D-3695: Composer's 30 minutes are a default for a bare `composer`, not a limit on a loaded machine's coverage run, so
+# the run lifts it for every step it starts, as CI's runs do (COMPOSER_PROCESS_TIMEOUT=0).
+stub_tree "$work/t"
+# shellcheck disable=SC2034 # read by check's eval.
+timeout_code="$(CBUILD_STUB_TIMEOUT_LOG="$work/timeouts.log" stub_run "$work/t" "$work/timeouts-run.log")"
+git worktree remove --force "$work/t"
+check "every Composer step runs with Composer's process limit lifted (D-3695)" '[ -s "$work/timeouts.log" ] && ! grep -qvx 0 "$work/timeouts.log"'
 
 # A site that answers on the stand-in tree's ports: Python's file server, the gates' and Composer's scripts being
 # stand-ins, so the run reaches its browser step.
@@ -222,6 +243,45 @@ focused="$(stub_run "$work/e" "$work/focused-fail.log")"
 kept_focused="$(find "$work/e/tmp" -path '*kept-results*' -name trace.zip | wc -l | tr -d ' ')"
 git worktree remove --force "$work/e"
 check "a failing focused browser step keeps its traces (F4)" '[ "$focused" = 1 ] && [ "$kept_focused" = 1 ] && grep -q "Traces kept" "$work/focused-fail.log"'
+
+# D-3753: run as the handback's fallback, a landing's or a lane's, the change is committed: the browser step picks
+# against the handback's base (CBUILD_DIFF_BASE), not HEAD, where it saw nothing and ran no test (19 Dec, the import's
+# label). This checkout's focused.sh, dry, picks for a committed change to a template; npx is a stand-in that logs.
+# The tree sits in a folder beside this checkout's node_modules, which its tools find there and git never sees.
+mkdir -p "$work/nm"
+ln -s "$root/node_modules" "$work/nm/node_modules"
+stub_tree "$work/nm/k"
+cp tools/focused.sh "$work/nm/k/tools/focused-real.sh"
+printf '%s\n' '#!/usr/bin/env bash' 'exec bash tools/focused-real.sh --dry-run "$@"' > "$work/nm/k/tools/focused.sh"
+mkdir -p "$work/bin"
+printf '%s\n' '#!/usr/bin/env bash' 'echo "npx $*" >> "$CBUILD_NPX_LOG"' > "$work/bin/npx"
+chmod +x "$work/bin/npx"
+export CBUILD_NPX_LOG="$work/npx.log"
+git -C "$work/nm/k" add -A
+git -C "$work/nm/k" -c user.name=selftest -c user.email=selftest@example.com commit -q -m "selftest: stand-in gates" --no-verify
+landing_base="$(git -C "$work/nm/k" rev-parse HEAD)"
+echo '<!-- a change -->' >> "$work/nm/k/templates/admin/import.php"
+git -C "$work/nm/k" -c user.name=selftest -c user.email=selftest@example.com commit -q -a -m "selftest: a template" --no-verify
+: > "$CBUILD_NPX_LOG"
+# shellcheck disable=SC2034 # read by check's eval.
+landing_code="$(CBUILD_DIFF_BASE="$landing_base" PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/landing.log")"
+check "as the handback's fallback, a committed template's browser tests are picked against its base (D-3753)" '[ "$landing_code" = 0 ] && grep -q "^Focused tests for the changes since $landing_base " "$work/landing.log" && grep -q "^+ npx playwright test .*tests/e2e/import.spec.ts" "$work/landing.log" && ! grep -q "^Nothing changed" "$work/landing.log"'
+# shellcheck disable=SC2034 # read by check's eval.
+hand_code="$(PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/by-hand.log")"
+check "by hand on a clean tree, the browser step still reads the change since HEAD, and finds none (D-3753)" '[ "$hand_code" = 0 ] && grep -q "^Focused tests for the changes since HEAD " "$work/by-hand.log" && grep -q "^Nothing changed since HEAD" "$work/by-hand.log"'
+echo '<!-- another -->' >> "$work/nm/k/templates/admin/import.php"
+# shellcheck disable=SC2034 # read by check's eval.
+hand_code="$(PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/by-hand-edit.log")"
+check "and by hand with the template edited, picks its tests against HEAD (D-3753)" '[ "$hand_code" = 0 ] && grep -q "^Focused tests for the changes since HEAD " "$work/by-hand-edit.log" && grep -q "^+ npx playwright test .*tests/e2e/import.spec.ts" "$work/by-hand-edit.log"'
+git -C "$work/nm/k" checkout -q -- templates/admin/import.php
+# A picker that says nothing changed where git sees a change against the same base: the whole step runs, never none.
+printf '%s\n' '#!/usr/bin/env bash' 'echo "Nothing changed since ${2:-HEAD}."' > "$work/nm/k/tools/focused.sh"
+: > "$CBUILD_NPX_LOG"
+# shellcheck disable=SC2034 # read by check's eval.
+blind_code="$(CBUILD_DIFF_BASE="$landing_base" PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/blind.log")"
+git worktree remove --force "$work/nm/k"
+check "a picker that sees nothing where git sees a change runs the whole browser step (D-3753)" '[ "$blind_code" = 0 ] && grep -qx "npx playwright test --project=chromium-desktop --project=chromium-phone --workers=1 --reporter=line" "$CBUILD_NPX_LOG" && ! grep -q "^VERIFIED (focused" "$work/blind.log"'
+unset CBUILD_NPX_LOG
 
 # ALL-N-9 (D-2865): --split moves the partner checkout to this commit inside the partner's lane, never before its lock
 # is taken. Lane 2 is held here by another command; the run, whose own sites are down, fails and stops its other half,
@@ -349,5 +409,50 @@ cov_same="$(grep -c phpunit "$work/cov.log" 2> /dev/null || true)"
 echo changed > "$cov/changed.txt"
 cov_run
 check "coverage-all.sh reuses the unit report of the same tree, and runs the suite once the tree changes (S1)" '[ "${cov_same:-0}" = 0 ] && [ "$(grep -c phpunit "$work/cov.log")" = 1 ]'
+
+# A PHPUnit a stopped client left in the lane's integration container (D-3689): ports.sh's stop_phpunit finds it with
+# pgrep (the container has no pkill), stops it and says so; a container with none, or no site, prints nothing.
+mkdir -p "$work/pu"
+cat > "$work/pu/docker" << 'FAKE'
+#!/usr/bin/env bash
+dir="$(dirname "$0")"
+case "$1" in
+	ps)
+		case "$*" in
+			*publish=*) echo site1 ;;
+			*service=cli*) echo cli1 ;;
+		esac
+		;;
+	inspect) echo wp-env-fake ;;
+	exec)
+		shift 2
+		if [ "$1" = pgrep ]; then cat "$dir/pids" 2> /dev/null || true; else echo "$*" >> "$dir/killed"; : > "$dir/pids"; fi
+		;;
+esac
+FAKE
+chmod +x "$work/pu/docker"
+pu() { CBUILD_DOCKER="$work/pu/docker" CBUILD_TESTS_PORT=8901 bash -c 'source tools/ports.sh; stop_phpunit "left over"' 2>&1; }
+printf '4242\n4243\n' > "$work/pu/pids"
+# shellcheck disable=SC2034 # read by check's eval.
+pu_out="$(pu)"
+check "a PHPUnit running in the lane's container is stopped, naming its pids (D-3689)" 'grep -qF "Stopped PHPUnit (4242 4243) left over" <<< "$pu_out" && grep -qF "kill 4242 4243" "$work/pu/killed"'
+rm -f "$work/pu/killed"
+# shellcheck disable=SC2034 # read by check's eval.
+pu_out="$(pu)"
+check "a container with no PHPUnit prints nothing and stops nothing (D-3689)" '[ -z "$pu_out" ] && [ ! -e "$work/pu/killed" ]'
+check "integration.sh stops a leftover before it starts PHPUnit and on a signal (D-3689)" '[ "$(grep -c "stop_phpunit" tools/integration.sh)" = 2 ]'
+
+# D-3737: the local unit runs a person or agent waits on stop at the first defect, the ones that failed last time first;
+# the coverage run, CI and the plain `composer test:unit` keep running everything.
+# shellcheck disable=SC2034 # read by check's eval below
+fast='--order-by=defects,random --stop-on-defect'
+check "the pre-commit hook's unit call passes the defects flags (D-3737)" '[ "$(grep -cF -e "composer test:unit -- $fast" .githooks/pre-commit)" = 1 ]'
+check "the coverage run, the plain test:unit script and CI's workflow pass neither (D-3737)" '! grep -qE -e "--stop-on-defect|--order-by" tools/coverage.sh tools/coverage-all.sh tools/coverage-driver.sh .github/workflows/ci.yml && grep -qF "\"test:unit\": \"phpunit -c phpunit.xml.dist --testsuite unit --exclude-group benchmark\"," composer.json'
+
+# D-3739: composer check's unit step runs paratest, one process a core and stopping at the first defect (paratest runs
+# each file in a worker, so --order-by=defects has no whole-run order to change and is left to the hook's small subset);
+# the coverage run, Infection and CI's workflow stay on PHPUnit, since no source covers Xdebug path coverage under it.
+check "composer check's unit step runs paratest, and the hook keeps PHPUnit (D-3739)" '[ "$(grep -cF -e "@test:unit:parallel --stop-on-defect" composer.json)" = 1 ] && grep -qE "\"test:unit:parallel\": \"paratest .*--processes=auto" composer.json && ! grep -q paratest .githooks/pre-commit'
+check "the coverage scripts, Infection's config and CI's workflow do not use paratest (D-3739)" '! grep -rqi paratest tools/coverage.sh tools/coverage-all.sh tools/coverage-driver.sh .github/workflows/ci.yml infection.json5 infection-domain.json5'
 
 exit "$fail"

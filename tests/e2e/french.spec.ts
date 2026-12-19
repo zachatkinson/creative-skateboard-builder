@@ -49,7 +49,7 @@ test.describe( 'The builder in French', () => {
 		await expect( editor.getByRole( 'heading' ) ).toHaveText(
 			'Votre propre image'
 		);
-		// With a script the chosen file is sent at once and Upload is hidden, as graphic-editor.spec.ts's upload()
+		// With a script the chosen file is sent at once and Upload is hidden, as support/graphic-editor.ts's upload()
 		// has it (D-3010): the press on Téléverser landed only where it beat the upload, and on a loaded lane it
 		// waited the whole minute for a button that had gone. The answer is listened for before the file is chosen.
 		const fitted = page.waitForResponse( ( answer ) =>
@@ -109,6 +109,7 @@ test.describe( 'The builder in French', () => {
 		} );
 		// Held past the store's 10 s, then let go.
 		await page.route( STATE, async ( route ) => {
+			// Fixed wait: the state answer is held past the store's 10 s, then let go; the span is the case.
 			await new Promise( ( done ) => setTimeout( done, 12000 ) );
 			await route.continue().catch( () => undefined );
 		} );

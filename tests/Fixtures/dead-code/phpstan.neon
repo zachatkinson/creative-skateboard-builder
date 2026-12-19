@@ -1,0 +1,10 @@
+# A small plugin the dead-code detector reads with the plugin's own provider and rule (tests/Unit/Tools/KeptUsageTest.php, D-3743).
+includes:
+    - ../../../tools/phpstan/kept.neon
+
+parameters:
+    level: 9
+    tmpDir: ../../../tmp/cache/phpstan-dead-code
+    keptRoot: %currentWorkingDirectory%/tests/Fixtures/dead-code
+    paths:
+        - src

@@ -3,6 +3,7 @@
  * D-1063).
  */
 import { filled } from './filled';
+import { icon } from './icon';
 import { createElement } from '@wordpress/element';
 import type {
 	FieldDescription,
@@ -39,26 +40,16 @@ export interface Acts {
  * @param which Which arrow.
  */
 function arrow( which: 'arrow-up' | 'arrow-down' ) {
-	return createElement(
-		'svg',
-		{
-			xmlns: 'http://www.w3.org/2000/svg',
-			viewBox: '0 0 24 24',
-			width: 24,
-			height: 24,
-			fill: 'none',
-			stroke: 'currentColor',
-			strokeWidth: '1.5',
-			'aria-hidden': true,
-			focusable: false,
-			'data-icon': which,
-		},
-		createElement( 'path', {
-			d:
-				'arrow-up' === which
-					? 'M12 20L12 5M17 10L12 5L7 10'
-					: 'M12 4V19M7 14L12 19L17 14',
-		} )
+	return icon(
+		[
+			createElement( 'path', {
+				d:
+					'arrow-up' === which
+						? 'M12 20L12 5M17 10L12 5L7 10'
+						: 'M12 4V19M7 14L12 19L17 14',
+			} ),
+		],
+		{ 'data-icon': which }
 	);
 }
 

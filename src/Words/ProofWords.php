@@ -78,14 +78,17 @@ final class ProofWords {
 	 * @param bool        $paidBack Whether staff marked it paid back, when its refund is recorded (#331, D-3252).
 	 * @param bool        $paid     From 1.11.0, whether the order is paid: an approved deck on one not paid goes to print
 	 *                              once it is (D-3291).
+	 * @param bool        $assembled From 1.12.0, whether the deck's build is assembled: a refused deck then says the board
+	 *                              waits for it, as the refused email does (the 1.12.0 walkthrough, defect 5, D-3732).
 	 */
-	public static function ordered( ReviewState $state, bool $refunded, int $days, bool $byHand = false, bool $paidBack = false, bool $paid = true ): string {
+	public static function ordered( ReviewState $state, bool $refunded, int $days, bool $byHand = false, bool $paidBack = false, bool $paid = true, bool $assembled = false ): string {
 		if ( ReviewState::Refused === $state ) {
-			return match ( true ) {
+			$refusal = match ( true ) {
 				$refunded && $byHand && ! $paidBack => __( 'The shop can\'t print it, and will pay you back for the deck.', 'creative-skateboard-builder' ),
 				$refunded                           => __( 'The shop can\'t print it, and has refunded the deck.', 'creative-skateboard-builder' ),
-				default                             => __( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ),
+				default                             => ListWords::sentences( __( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ), RefusedLines::takenOff() ),
 			};
+			return $assembled ? ListWords::sentences( $refusal, RefusedLines::waits() ) : $refusal;
 		}
 		if ( ReviewState::Approved === $state ) {
 			return ApprovedWords::line( $paid, self::returns(), $days );
@@ -94,14 +97,25 @@ final class ProofWords {
 	}
 
 	/**
-	 * A sentence of the deck's line, with the days a one-off deck adds after it where it adds any.
+	 * A sentence of the deck's line, with the days a one-off deck adds after it where it adds any, under the line's label.
 	 *
 	 * @param string $said The sentence.
 	 * @param int    $days The days.
 	 */
 	private static function adding( string $said, int $days ): string {
-		$lead = self::lead( $days );
-		return '' === $lead ? $said : ListWords::sentences( $said, $lead );
+		if ( $days < 1 ) {
+			return $said;
+		}
+		// Under the line's label, "Your own graphic", so it doesn't name it again; the proof, with no label, says `lead()`
+		// (Cowork's 1.11.0 review, #366, D-3711).
+		return ListWords::sentences(
+			$said,
+			sprintf(
+				/* translators: %s: the days a deck with the shopper's own graphic adds, such as 21. Said after the label "Your own graphic". */
+				_n( 'The graphic adds %s day, for the shop to check it and print the deck.', 'The graphic adds %s days, for the shop to check it and print the deck.', $days, 'creative-skateboard-builder' ),
+				PlainNumber::of( $days )
+			)
+		);
 	}
 
 	/**
@@ -118,7 +132,7 @@ final class ProofWords {
 		return sprintf(
 			/* translators: %s: the days a deck with the shopper's own graphic adds, such as 21. */
 			_n( 'Your own graphic adds %s day, for the shop to check it and print the deck.', 'Your own graphic adds %s days, for the shop to check it and print the deck.', $days, 'creative-skateboard-builder' ),
-			number_format_i18n( $days )
+			PlainNumber::of( $days )
 		);
 	}
 
@@ -141,8 +155,16 @@ final class ProofWords {
 	 * @since 1.10.0
 	 *
 	 * @param OrderRefusal $refusal Why.
+	 * @param bool         $fit     From 1.12.0, whether Fit to deck would make the graphic sharper, by
+	 *                              `Domain\Graphic\FitAdvice::sharpens()`: where it would not, a graphic too soft is told Smaller
+	 *                              alone, as the proof under the review's summary says (#364, D-3710). True unless given,
+	 *                              as where the placement isn't known, the cart's refusal.
 	 */
-	public static function refused( OrderRefusal $refusal ): string {
+	public static function refused( OrderRefusal $refusal, bool $fit = true ): string {
+		if ( ! $fit && OrderRefusal::TooSoft === $refusal ) {
+			// "Smaller" is the editor's button, as in the proof's sentence.
+			return __( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller makes it sharper.', 'creative-skateboard-builder' );
+		}
 		return match ( $refusal ) {
 			OrderRefusal::NotOnDeck   => __( 'Your graphic isn\'t on this deck any more. Place it again on the deck step, or remove it.', 'creative-skateboard-builder' ),
 			OrderRefusal::TooSoft     => __( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper.', 'creative-skateboard-builder' ),

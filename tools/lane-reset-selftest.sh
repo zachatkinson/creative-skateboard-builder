@@ -6,13 +6,9 @@
 # - a site that fails fails the reset, named, and the other site is still reset;
 # - a command that only starts with the word is not the reset.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 export CBUILD_LOCK_DIR="$work"
 export CBUILD_DOCKER=true
 unset CBUILD_LANES_HELD

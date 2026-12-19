@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# A self-test that writes the case counter again beside tools/lib/selftest.sh.
+set -euo pipefail
+fail=0
+check() {
+	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
+}
+check 'it runs' 'true'
+exit "$fail"

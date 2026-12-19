@@ -1,5 +1,5 @@
 import { axe } from './support/axe';
-import { now as pageNow } from './support/held';
+import { now as pageNow, fetchHeld } from './support/held';
 import { withLook } from './support/look';
 import type { BrowserContext, TestInfo } from '@playwright/test';
 import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
@@ -27,12 +27,15 @@ async function wideChips( page: Page, shelf: string, rem: number ) {
 	await page.route(
 		( url ) => url.href.startsWith( shelf.split( '?' )[ 0 ]! ),
 		async ( route ) => {
-			const response = await route.fetch();
+			const response = await fetchHeld( route );
+			if ( ! response ) {
+				return;
+			}
 			const body = ( await response.text() ).replace(
 				'</head>',
 				`<style>.cbuild .cbuild-chips__group:first-of-type .cbuild-chip { min-inline-size: ${ rem }rem; }</style></head>`
 			);
-			await route.fulfill( { response, body } );
+			await route.fulfill( { response, body } ).catch( () => null );
 		}
 	);
 }
@@ -51,6 +54,7 @@ async function firstLayout(
 	measure: 'top' | 'height'
 ) {
 	await page.route( /\/build\/builder\/view\.js/, async ( route ) => {
+		// Fixed wait: the view script is held a second so the first layout is read before it hydrates; the span is the case.
 		await new Promise( ( done ) => setTimeout( done, 1000 ) );
 		await route.continue();
 	} );
@@ -359,7 +363,7 @@ test.describe( 'The brand chips in one row', () => {
 // layer image, cut out on the card's own ground, or its photo where it has none; then the brand, the name, the price
 // and "Also in…" or "Only in…". The card keeps its reading order, its 44 px target and its focus ring; other steps keep
 // theirs. Rendered by the server, so the no-js project holds it too. Six in view at 1440 by 900 is the shelf kit's
-// test, which lists enough decks (shelf.spec.ts).
+// test, which lists enough decks (shelf-long.spec.ts).
 test.describe( 'Compact deck cards (F14)', () => {
 	const card = ( page: Page, width: '8.0' | '8.25' | '8.5' ) =>
 		page.locator( '.cbuild-cards > li' ).filter( {

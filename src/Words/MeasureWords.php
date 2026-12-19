@@ -53,9 +53,9 @@ final class MeasureWords {
 		$eighth = self::EIGHTHS[ $rest ] ?? null;
 		if ( $fraction && Unit::Inch === $measure->unit && null !== $eighth ) {
 			// A numeral, not a sentence: the whole number and the fraction's sign stand together in every language, as 1¼.
-			$number = 0 === $whole ? $eighth : number_format_i18n( $whole ) . $eighth;
+			$number = 0 === $whole ? $eighth : PlainNumber::of( $whole ) . $eighth;
 		} else {
-			$number = number_format_i18n( $measure->tenThousandths / 10000, strlen( rtrim( sprintf( '%04d', $rest ), '0' ) ) );
+			$number = PlainNumber::of( $measure->tenThousandths / 10000, strlen( rtrim( sprintf( '%04d', $rest ), '0' ) ) );
 		}
 		// Cowork's review, minor 13: the spec's and the shop's notation, the inch sign against the number, and a
 		// no-break space before a unit's word, so that the number and its unit never wrap apart.

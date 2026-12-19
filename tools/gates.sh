@@ -57,7 +57,7 @@
 #      line without its heading, or headings or an area's index lines out of number order (#314, D-2786).
 #  45. In tests/e2e, a test's own option named under the plugin's prefix, but a name tools/e2e-options-allowed.txt
 #      lists with its decision (ALL-M-8, D-2864).
-#  46. A test file under tests/ over 2,000 lines, the fixtures and snapshots left out (D-3467).
+#  46. A test file under tests/ over 1,000 lines, the fixtures and snapshots left out (D-3467, D-3735).
 #  47. In tests/e2e, a fixed wait (waitForTimeout) without its reason in the comment just above it, which starts
 #      "Fixed wait:" (the 1.11.0 release audit's SR-3, D-3589).
 #  48. A test reaching a member of the plugin's that is not public by reflection or Closure::bind(), but a reach
@@ -407,7 +407,8 @@ if gate 20; then
 fi
 
 # 21. readme.txt's Features name what the release's minor version brought: a bullet "from X.Y.0" for the minor its
-# Stable tag is in. 1.4.0's list stopped at 1.3.0 while the 3D view shipped (M14's audit, F11). A tree with no
+# Stable tag is in, or, for a release of fixes alone, the line "X.Y.0 adds no feature: its changes are fixes, listed in
+# the changelog." for that minor (D-3686). 1.4.0's list stopped at 1.3.0 while the 3D view shipped (M14's audit, F11). A tree with no
 # readme.txt, as the self-test's, has nothing to hold.
 if gate 21; then
 	if [ -f readme.txt ]; then
@@ -415,7 +416,8 @@ if gate 21; then
 		features="$(awk '/^= Features =/{on=1; next} /^=/{on=0} on' readme.txt)"
 		if [ -z "$stable" ]; then
 			echo "Gate 21: readme.txt has no Stable tag of the form X.Y.Z."; status=1
-		elif ! grep -qE "^\* .*from ${stable//./\\.}\.0" <<<"$features"; then
+		elif ! grep -qE "^\* .*from ${stable//./\\.}\.0" <<<"$features" \
+			&& ! grep -qxF "${stable}.0 adds no feature: its changes are fixes, listed in the changelog." <<<"$features"; then
 			echo "Gate 21: readme.txt's Features name nothing from ${stable}.0, the Stable tag's minor release."; status=1
 		fi
 	fi
@@ -939,7 +941,7 @@ if gate 45; then
 	fi
 fi
 
-# 46. A test file over 2,000 lines (the 1.11.0 audit, D-3467): it holds more than one job, so it is split by what it
+# 46. A test file over 1,000 lines (the 1.11.0 audit, D-3467; 2,000 until D-3735 split the last of them): it holds more than one job, so it is split by what it
 # tests, one job a file, its helpers shared through tests/Support or tests/e2e/support (tools/gate-size-tests.php,
 # beside gate 27's scanner). The fixtures, the snapshots and installed packages are left out, and there is no list of
 # exceptions.
@@ -947,7 +949,7 @@ if gate 46; then
 	if [ -d tests ]; then
 		scanned 46 php "$tools/gate-size-tests.php" tests || true
 		if [ -n "$hits" ]; then
-			echo "Gate 46: a test file over 2,000 lines; split it by what it tests, one job a file:"; echo "$hits"; status=1
+			echo "Gate 46: a test file over 1,000 lines; split it by what it tests, one job a file:"; echo "$hits"; status=1
 		fi
 	fi
 fi
@@ -956,13 +958,15 @@ fi
 # 47. A fixed wait in a browser test without its reason (SR-3, D-3589): a wait for a span of time passes or fails by
 # the machine's speed, so a test waits on the signal it means, and a wait kept, to see that nothing happens over a
 # span, says so in the comment just above it, which starts "Fixed wait:". The comment and the wait are each one line
-# or more; a blank line between them breaks the pair.
+# or more; a blank line between them breaks the pair. A wait written as a bare `setTimeout(` is read too (D-3731).
 if gate 47; then
 	hits=""
 	if [ -d tests/e2e ]; then
 		hits="$(find tests/e2e \( -name node_modules -o -name __snapshots__ \) -prune -o \( -name '*.ts' -o -name '*.mjs' \) -type f -print | LC_ALL=C sort | xargs awk '
 			FNR == 1 { said = 0 }
-			/waitForTimeout\(/ && $0 !~ /^[[:space:]]*(\/\/|\*)/ { if ( ! said ) { print FILENAME ":" FNR ": " $0 } }
+			# A wait written as a promise around a bare setTimeout( is read too (T-4, D-3731); test.setTimeout() and
+			# window.setTimeout() are the test limit and the page own timer, not a wait.
+			( /waitForTimeout\(/ || /(^|[^.A-Za-z_])setTimeout\(/ ) && $0 !~ /^[[:space:]]*(\/\/|\*)/ { if ( ! said ) { print FILENAME ":" FNR ": " $0 } }
 			/^[[:space:]]*\/\// { if ( $0 ~ /\/\/[[:space:]]*Fixed wait:/ ) { said = 1 } ; next }
 			{ said = 0 }
 		' || true)"
@@ -1047,6 +1051,26 @@ if gate 52 && [ -f docs/BENCHMARK.md ]; then
 	done < <(sort -u <<<"$releases")
 	if [ -n "$hits" ]; then
 		echo "Gate 52: a release's measures without its builder's files, its Lighthouse medians or its run with Redis; measure and write them:"; printf '%s' "$hits"; status=1
+	fi
+fi
+
+# 53. A self-test's own copy of the case counter (T-2, D-3731): check(), as tools/lib/selftest.sh writes it, lives there
+# alone, so a change to what a case prints is one change. Three lines a copy are below jscpd's floor, so it is read here.
+# tools/hook-env-selftest.sh tests the library, and keeps a copy on purpose.
+if gate 53 && [ -d tools ]; then
+	hits="$(grep -rlF 'if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi' tools --include='*.sh' | grep -vE '^tools/(lib/selftest\.sh|hook-env-selftest\.sh|gates\.sh)$' | LC_ALL=C sort || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 53: a script writes check() again; source tools/lib/selftest.sh and drop the copy:"; echo "$hits"; status=1
+	fi
+fi
+
+# 54. A class under src/ no integration test reaches (D-3740): tools/focused.sh would run the whole suite for a change
+# to it. A test names it or a class that uses it, through what src/Wiring/ passes in and the classes of a template, or
+# tools/php-tests-whole.txt lists it with the decision that says why (tools/php-tests.mjs --check).
+if gate 54 && [ -d src ] && [ -d tests/Integration ] && [ -f tools/php-tests.mjs ] && command -v node > /dev/null; then
+	hits="$(node tools/php-tests.mjs --check 2>&1 > /dev/null || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 54: a class the focused picker cannot map to an integration test:"; echo "$hits"; status=1
 	fi
 fi
 

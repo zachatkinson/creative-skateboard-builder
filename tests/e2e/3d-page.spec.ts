@@ -411,29 +411,38 @@ test.describe( '3D view (milestone 14)', () => {
 								.map( ( element ) =>
 									String( element.className )
 								);
-							setTimeout(
+							// Read once the fonts are in and two frames have drawn, not after a span of time.
+							const settled = document.fonts.ready.then(
 								() =>
-									done( {
-										boxes: {
-											board: box(
-												document.querySelector(
-													'.cbuild__stage .cbuild-board'
-												)
-											),
-											open: box(
-												document.querySelector(
-													'.cbuild-3d__open'
-												)
-											),
-										},
-										turns: [
-											...document.querySelectorAll(
-												'.cbuild-picture__sides .cbuild-button'
-											),
-										].map( box ),
-										inside,
-									} ),
-								500
+									new Promise< void >( ( frame ) =>
+										requestAnimationFrame( () =>
+											requestAnimationFrame( () =>
+												frame()
+											)
+										)
+									)
+							);
+							void settled.then( () =>
+								done( {
+									boxes: {
+										board: box(
+											document.querySelector(
+												'.cbuild__stage .cbuild-board'
+											)
+										),
+										open: box(
+											document.querySelector(
+												'.cbuild-3d__open'
+											)
+										),
+									},
+									turns: [
+										...document.querySelectorAll(
+											'.cbuild-picture__sides .cbuild-button'
+										),
+									].map( box ),
+									inside,
+								} )
 							);
 						} )
 				);
@@ -594,7 +603,12 @@ test.describe( '3D view (milestone 14)', () => {
 							type: 'largest-contentful-paint',
 							buffered: true,
 						} );
-						setTimeout( () => done( { lcp } ), 500 );
+						// The buffered entries are delivered to the observer; the fonts are in and two frames have drawn.
+						void window.document.fonts.ready.then( () =>
+							requestAnimationFrame( () =>
+								requestAnimationFrame( () => done( { lcp } ) )
+							)
+						);
 					} )
 			);
 			page.off( 'response', heard );

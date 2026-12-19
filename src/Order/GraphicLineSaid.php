@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\DeckLineKeys;
@@ -66,8 +67,10 @@ final class GraphicLineSaid {
 			return $listed;
 		}
 		// Whether the order is paid: an approved deck on one not paid goes to print once it is (D-3291).
-		$order                           = $item instanceof WC_Order_Item ? $item->get_order() : false;
-		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days( $item ), $review->byHand, PaidBackLine::of( $item ) instanceof PaidBack, ! $order instanceof WC_Order || $order->is_paid() );
+		$order = $item instanceof WC_Order_Item ? $item->get_order() : false;
+		// A refused deck of an assembled board: the board waits for it, as the refusal email says (the 1.12.0 walkthrough, D-3732).
+		$waits                           = ReviewState::Refused === $review->state && $order instanceof WC_Order && $item instanceof WC_Order_Item && RefusedDeckOrder::of( $order, $item->get_id() )['assembled'];
+		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days( $item ), $review->byHand, PaidBackLine::of( $item ) instanceof PaidBack, ! $order instanceof WC_Order || $order->is_paid(), $waits );
 		$listed[ GraphicLineKeys::LINE ] = (object) array(
 			'key'           => ProofWords::own(),
 			'value'         => $said,
@@ -78,23 +81,6 @@ final class GraphicLineSaid {
 			'display_value' => wpautop( wp_kses( $said, array() ) ),
 		);
 		return $listed;
-	}
-
-	/**
-	 * The sentence that says the days a build's own graphic adds, by the build's ID, for each build of the order whose
-	 * deck is to be printed with one; none where the shop's one-off decks add no days.
-	 *
-	 * @since 1.10.0
-	 * @api Nothing of this release calls it: from 1.11.0 an email says the days once, on the deck's line (#351, D-3253).
-	 *      1.10.0's `CustomerOrderHooks::notes()` does, and a request that began on 1.10.0 still runs it (D-208). It
-	 *      goes in 2.0.0, with the other removals.
-	 *
-	 * @param mixed $order The order.
-	 * @return array<string, string>
-	 */
-	public function leads( mixed $order ): array {
-		$builds = $order instanceof WC_Order ? BuildGraphic::printing( $order ) : array();
-		return array() === $builds ? array() : array_fill_keys( $builds, ProofWords::lead( $this->days() ) );
 	}
 
 	/**

@@ -36,6 +36,37 @@ const { hold } = await import( '../../assets/src/builder/store-state' );
 const { threeCallbacks } =
 	await import( '../../assets/src/builder/three-actions' );
 
+/**
+ * A deck scene that lists each of its properties read, by its path.
+ *
+ * @return The list of what was read, and the scene.
+ */
+function following(): { read: string[]; placed: object } {
+	const read: string[] = [];
+	const followed = < T extends object >( value: T, path: string ): T =>
+		new Proxy( value, {
+			get( target, key, receiver ) {
+				const name = `${ path }${ String( key ) }`;
+				read.push( name );
+				const got: unknown = Reflect.get( target, key, receiver );
+				return 'object' === typeof got && null !== got
+					? followed( got, `${ name }.` )
+					: got;
+			},
+		} );
+	const placed = followed(
+		{
+			deck: {
+				width: 8,
+				texture: { top: 'grip.png', bottom: 'graphic.png' },
+				art: { x: 0, y: 0, scale: 1, turn: 90 },
+			},
+		},
+		''
+	);
+	return { read, placed };
+}
+
 beforeEach( () => {
 	order.length = 0;
 	vi.clearAllMocks();
@@ -44,12 +75,45 @@ beforeEach( () => {
 describe( 'threeCallbacks.scene', () => {
 	it( 'tells See it at real size which view the 3D view has drawn, once drawn (#267)', () => {
 		const view = { scene, picture: { turned: true } };
-		const state = { view } as unknown as State;
+		const state = { view, three: { open: true } } as unknown as State;
 		hold( state );
 		threeCallbacks.scene();
 		expect( show ).toHaveBeenCalledWith( scene, true );
 		expect( arDrawn ).toHaveBeenCalledExactlyOnceWith( state.view );
 		expect( order ).toEqual( [ 'show', 'drawn', 'offer' ] );
+	} );
+
+	// Cowork's 1.11.0 review, #361 (D-3700): the store's watch follows what it reads. The board's renderer reads none
+	// of the scene, and the 3D view opens outside the watch, so on the step where it opened the watch had read only
+	// the scene's address, and the graphic the editor placed in the scene was not drawn until the next view.
+	it( 'reads the whole scene once the 3D view is open, so a change made in place draws it again (#361)', () => {
+		const { read, placed } = following();
+		hold( {
+			view: { scene: placed },
+			three: { open: true },
+		} as unknown as State );
+		threeCallbacks.scene();
+		expect( read ).toEqual(
+			expect.arrayContaining( [
+				'deck.width',
+				'deck.texture.top',
+				'deck.texture.bottom',
+				'deck.art.turn',
+			] )
+		);
+	} );
+
+	// The 1.12.0 audit's PERF-2 (D-3752): while the 3D view is closed the board's renderer draws nothing, so the watch
+	// reads none of the scene and serialises nothing; it reads whether the view is open, and runs again as it opens.
+	it( 'reads none of the scene while the 3D view is closed, and hands it on unread', () => {
+		const { read, placed } = following();
+		hold( {
+			view: { scene: placed },
+			three: { open: false },
+		} as unknown as State );
+		threeCallbacks.scene();
+		expect( read ).toEqual( [] );
+		expect( show ).toHaveBeenCalledWith( placed, false );
 	} );
 
 	it( 'draws nothing, and says nothing drawn, for a view with no scene', () => {

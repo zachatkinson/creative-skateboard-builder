@@ -138,7 +138,6 @@ final class FormTest extends TestCase {
 	public function test_a_field_shown_with_two_others_keeps_both_conditions_in_order(): void {
 		$field = Field::of( 'trick', 'trick', 'Trick', 'boolean' )->visibleWhen( 'board_view', array( '3d', 'both' ) )->visibleWhen( 'tricks', array( 'true' ) );
 		self::assertSame( array( 'board_view' => array( '3d', 'both' ), 'tricks' => array( 'true' ) ), $field->toArray()['visibleWhen'] ?? null, 'each condition kept, the first first (D-1904)' );
-		self::assertSame( 'board_view', $field->condition() );
 		self::assertSame( array( 'tricks' => array( 'false' ) ), Field::of( 'a', 'a', 'A', 'text' )->visibleWhen( 'tricks', array( 'true' ) )->visibleWhen( 'tricks', array( 'false' ) )->toArray()['visibleWhen'] ?? null, 'a condition on the same field again replaces it' );
 		Form::of( 'f', array( Field::of( 'board_view', 'b', 'B', 'text' ), Field::of( 'tricks', 't', 'T', 'boolean' ), $field ), array() );
 	}
@@ -357,7 +356,7 @@ final class FormTest extends TestCase {
 			$field->toArray()['elements'],
 			"PHP keeps a key of digits as a number; DataForm compares a choice's value with the input's string"
 		);
-		self::assertSame( '7', $field->visibleWhen( '7', array( 'on' ) )->condition() );
+		self::assertSame( array( '7' => array( 'on' ) ), $field->visibleWhen( '7', array( 'on' ) )->toArray()['visibleWhen'] ?? null );
 	}
 
 	public function test_a_choice_offered_on_a_condition_carries_it_and_one_the_field_has_not_is_refused(): void {

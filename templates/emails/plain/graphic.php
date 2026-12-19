@@ -22,18 +22,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-echo esc_html( wp_strip_all_tags( $email_heading ) ) . "\n\n";
+// Plain text, as WooCommerce's own plain templates write a name (includes/emails/class-wc-email.php:1105): escaped,
+// then decoded, since WooCommerce drops each entity it doesn't know from the plain text (:224, :931), and "can't"
+// escaped as "can&#039;t" read "cant" (D-3760).
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, as above.
+echo wp_specialchars_decode( esc_html( wp_strip_all_tags( $email_heading ) ), ENT_QUOTES ) . "\n\n";
 foreach ( $lines as $cbuild_line ) {
-	echo esc_html( $cbuild_line ) . "\n\n";
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, as above.
+	echo wp_specialchars_decode( esc_html( $cbuild_line ), ENT_QUOTES ) . "\n\n";
 }
 if ( null !== $link ) {
-	echo esc_html( $link['text'] ) . "\n" . esc_url_raw( $link['url'] ) . "\n\n";
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, as above.
+	echo wp_specialchars_decode( esc_html( $link['text'] ), ENT_QUOTES ) . "\n" . esc_url_raw( $link['url'] ) . "\n\n";
 }
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its emails fire it.
 do_action( 'woocommerce_email_order_details', $order, $sent_to_admin, $plain_text, $email );
 echo "\n";
 if ( '' !== $additional_content ) {
-	echo esc_html( wp_strip_all_tags( wptexturize( $additional_content ) ) ) . "\n\n";
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, as above.
+	echo wp_specialchars_decode( esc_html( wp_strip_all_tags( wptexturize( $additional_content ) ) ), ENT_QUOTES ) . "\n\n";
 }
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its emails do.
 echo wp_kses_post( (string) apply_filters( 'woocommerce_email_footer_text', get_option( 'woocommerce_email_footer_text' ) ) );

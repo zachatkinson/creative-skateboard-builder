@@ -36,4 +36,16 @@ trait StoredGraphics {
 		$key = GraphicNameKey::current();
 		return self::folder() . '/' . ( null === $key ? $file : GraphicStem::name( $file, $key ) );
 	}
+
+	/**
+	 * Delete the graphics' folder, which the database's rollback does not reach.
+	 */
+	protected static function empty(): void {
+		foreach ( glob( self::folder() . '/{,.}[!.]*', GLOB_BRACE ) ?: array() as $file ) {
+			wp_delete_file( $file );
+		}
+		if ( is_dir( self::folder() ) ) {
+			rmdir( self::folder() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- The test's own folder, emptied.
+		}
+	}
 }

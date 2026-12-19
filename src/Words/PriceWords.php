@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * What a part does to the total, as words.
  *
- * @since 1.8.0 Replaces `Front\Words\PriceWords`, its 1.7.0 name, an alias of this class from 1.10.0 (D-2001, D-2581).
+ * @since 1.8.0 Replaces `Front\Words\PriceWords`, its 1.7.0 name, an alias of this class from 1.10.0 until 1.12.0, when the alias was removed (D-2001, D-2581, D-3686).
  */
 final class PriceWords {
 

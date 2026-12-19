@@ -248,11 +248,11 @@ final class SavedBuildHooks implements Hookable {
 		$out = array();
 		foreach ( $items as $key => $label ) {
 			if ( 'customer-logout' === $key ) {
-				$out[ self::ENDPOINT ] = __( 'My builds', 'creative-skateboard-builder' );
+				$out[ self::ENDPOINT ] = MyBuildsName::text();
 			}
 			$out[ $key ] = $label;
 		}
-		$out[ self::ENDPOINT ] ??= __( 'My builds', 'creative-skateboard-builder' );
+		$out[ self::ENDPOINT ] ??= MyBuildsName::text();
 		return $out;
 	}
 
@@ -265,7 +265,7 @@ final class SavedBuildHooks implements Hookable {
 	 */
 	public function title( mixed $title ): string {
 		unset( $title );
-		return __( 'My builds', 'creative-skateboard-builder' );
+		return MyBuildsName::text();
 	}
 
 	/**

@@ -123,7 +123,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$said = wc_get_formatted_cart_item_data( $deck, true );
 		self::assertStringContainsString( 'Your own graphic', $said );
 		// The days the graphic adds, as the proof said them and the order's line will (ALL-S-1, D-2904).
-		self::assertStringContainsString( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. Your own graphic adds 21 days, for the shop to check it and print the deck.', html_entity_decode( $said, ENT_QUOTES ) );
+		self::assertStringContainsString( 'Printed once the shop approves it. A one-off deck can\'t be returned unless it arrives faulty. The graphic adds 21 days, for the shop to check it and print the deck.', html_entity_decode( $said, ENT_QUOTES ) );
 		// Cowork's 1.10.0 review (#352, D-3257): the note is marked up with a class of the builder's own, which a theme or
 		// Creative Checkout styles, in the classic cart and through the Store API, whatever the label's language.
 		$note = '<span class="cbuild-graphic-note">Printed once the shop approves it.';
@@ -140,7 +140,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$this->settings( array( 'graphic_lead_days' => 0 ) );
 		$said = html_entity_decode( wc_get_formatted_cart_item_data( $deck, true ), ENT_QUOTES );
 		self::assertStringContainsString( 'A one-off deck can\'t be returned unless it arrives faulty.', $said );
-		self::assertStringNotContainsString( 'Your own graphic adds', $said, 'no days added, none said' );
+		self::assertStringNotContainsString( 'graphic adds', $said, 'no days added, none said' );
 		foreach ( WC()->cart->get_cart() as $line ) {
 			if ( 'deck' !== ( $line[ Options::CART_SLOT ] ?? null ) ) {
 				self::assertArrayNotHasKey( GraphicLineKeys::CART, $line, 'only the deck\'s line carries it' );
@@ -220,6 +220,15 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertTrue( $view['review']['ready'], 'Save build is not held' );
 		self::assertTrue( $view['bar']['next']['disabled'] );
 		self::assertNull( $view['review']['banner'] );
+		// Cowork's 1.11.0 review, #364 (D-3710): at Fit to deck, as every upload starts, Fit to deck makes it no sharper, so
+		// the summary gives the proof's advice, Smaller alone (D-3297).
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::SOFT, Frame::Fit );
+		$fitted = $this->review();
+		$alone  = 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller makes it sharper.';
+		self::assertSame( 'low', $fitted['proof']['band'] );
+		self::assertSame( $alone, $fitted['proof']['refused'] );
+		self::assertSame( $alone, end( $fitted['errors']['items'] )['text'] );
+		self::assertStringEndsWith( 'Smaller makes it sharper.', $fitted['proof']['resolution'], 'the proof under it says the same' );
 		// Another graphic, which prints: nothing is said and Add to cart is not held.
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$fit = $this->review();

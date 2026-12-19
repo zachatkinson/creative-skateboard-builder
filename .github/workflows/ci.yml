@@ -81,6 +81,7 @@ jobs:
       contents: read
       pull-requests: read # gitleaks lists the pull request's commits; the scope step reads its state
       actions: read # the code-passed markers are other runs' artifacts
+      issues: read # the release fixes check lists the pull request's milestone's issues
     outputs:
       full: ${{ steps.scope.outputs.full }}
       browsers: ${{ steps.scope.outputs.browsers }}
@@ -134,6 +135,7 @@ jobs:
           # The newest integration suite is not a leg: it runs in shards, in the `suite` job (D-323).
           legs=(
             "$(leg 'The benchmarks at 2,000 parts (newest)' newest benchmarks tests)"
+            "$(leg 'The benchmarks at 2,000 parts (newest, with Redis)' newest benchmarks-redis tests)"
             "$(leg 'Lighthouse CI (newest)' newest lighthouse browser)"
           )
           if [ "$full" = true ]; then
@@ -291,6 +293,20 @@ jobs:
         if: github.event_name != 'workflow_dispatch'
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # A pull request into main closes the milestone's issues on merge, by "Fixes #N" lines in its body: lanes' pull
+      # requests go to the milestone branch, where GitHub's closing keywords do nothing (D-3693). The body and the
+      # milestone are read live, with the read-only token, so a body edited after the push is what is checked; an
+      # edit alone starts no run, so push or rerun after pasting the lines (`bash tools/release-fixes.sh "<milestone>"`).
+      - name: The pull request names the milestone's open issues
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p tmp
+          gh pr view "$PR" --json body --jq .body > tmp/pr-body.md
+          milestone="$(gh pr view "$PR" --json milestone --jq '.milestone.title // ""')"
+          bash tools/release-fixes-check.sh tmp/pr-body.md "$milestone"
       # The workflows' own lint (#74, D-299), here beside the secrets scan, for the same reason: seconds, and nothing
       # waits on it but what needs this job. actionlint checks the syntax, the expressions and, with ShellCheck, every
       # run script; zizmor checks them for security at its pedantic persona, with its online audits. Each is its
@@ -331,6 +347,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: composer lint
+      # PHPStan's result caches (phpstan.neon's tmpDir and the domain's): a file analysed before whose dependencies
+      # did not change is not analysed again. Keyed on what changes the results (the tool's version is in
+      # composer.lock), saved by the commit, and read from the last cache of the same inputs, then from the last of
+      # any (D-3734).
+      - name: PHPStan's result cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tmp/cache/phpstan*
+          key: phpstan-${{ runner.arch }}-${{ hashFiles('composer.lock', 'phpstan*.neon', 'tools/phpstan-bootstrap.php') }}-${{ github.sha }}
+          restore-keys: |
+            phpstan-${{ runner.arch }}-${{ hashFiles('composer.lock', 'phpstan*.neon', 'tools/phpstan-bootstrap.php') }}-
+            phpstan-${{ runner.arch }}-
       - run: composer analyse
       - run: composer arch
       # Gate 32 asks GitHub, through gh, whether each quarantine's issue is still open, and fails here if it can't
@@ -339,8 +367,12 @@ jobs:
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
+      # The domain's path coverage runs on every run of main and of a tag, and on a full manual run (every job, not a
+      # draft's form); a pull request's push runs it only when what it measures changed (D-3741).
       - name: Unit tests with the domain's coverage floors (100 % of src/Domain's lines and branches)
         run: composer test:coverage
+        env:
+          CBUILD_COVERAGE_PATH: ${{ ((github.event_name == 'workflow_dispatch' && inputs.job == 'all' && inputs.form != 'draft') || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) && 'always' || '' }}
       - run: composer api:check
       # The audits read the three lock files, so nothing more has to be installed for them.
       - run: composer audit:deps
@@ -399,6 +431,16 @@ jobs:
           if [ -n "$changed" ]; then
             echo "The generated types differ from the committed ones:"; echo "$changed"; exit 1
           fi
+      # ESLint's cache (npm run lint:js writes it there, by content): a file it has linted, with the same rules,
+      # is not linted again (D-3734).
+      - name: ESLint's cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tmp/cache/eslint
+          key: eslint-${{ runner.arch }}-${{ hashFiles('package-lock.json', 'eslint.config.js', '.nvmrc') }}-${{ github.sha }}
+          restore-keys: |
+            eslint-${{ runner.arch }}-${{ hashFiles('package-lock.json', 'eslint.config.js', '.nvmrc') }}-
+            eslint-${{ runner.arch }}-
       - run: npm run check
       - run: npm run build
       - run: npm run budget
@@ -558,6 +600,20 @@ jobs:
         env:
           CBUILD_BENCHMARK_SHARED: '1'
         run: composer test:benchmark:integration
+      # The same under a persistent object cache, as a shop with Redis runs it, so the 'persistent' caps in
+      # tests/Benchmark are held (the 1.12.0 release audit's T-1, D-3731): the cache's server and drop-in up, the
+      # benchmarks, and both removed whatever the result. A job of its own, as the run is some eleven minutes.
+      - name: The object cache's server and drop-in
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'benchmarks-redis') }}
+        run: bash tools/object-cache.sh up
+      - name: The benchmarks at 2,000 parts with Redis (Xdebug off)
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'benchmarks-redis') }}
+        env:
+          CBUILD_BENCHMARK_SHARED: '1'
+        run: composer test:benchmark:integration
+      - name: The object cache removed
+        if: ${{ always() && env.CBUILD_PASSED != 'true' && (matrix.part == 'benchmarks-redis') }}
+        run: bash tools/object-cache.sh down
       # Two halves, about ten minutes each (D-300): the two database servers and HPOS off; HPOS syncing, the object
       # cache, the Yoast tests and multisite.
       - name: The integration suite's variants
@@ -767,13 +823,14 @@ jobs:
   # A shard of a browser group's project, a job each on its own browser site, with one Playwright worker, since the
   # tests share the site's state (D-258). tools/e2e-shards.mjs splits the project's spec files by their times in
   # tools/e2e-shards.json, the same way in every job (D-1479). Each shard uploads its JSON report, and the project's
-  # whole list of tests, which e2e-merge holds against each other.
+  # whole list of tests, which e2e-merge holds against each other, and Playwright's list of the tests that failed, which
+  # a rerun of the shard reads (D-3744).
   e2e:
     name: ${{ matrix.name }}
     needs: scope
     if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.e2e != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers' || inputs.job == 'all')
     runs-on: ubuntu-26.04
-    # Planned at 15 to 21 minutes of tests and three of setup; builder.spec.ts, then a shard's smallest piece, took 20.5
+    # Planned at 16 to 19 minutes of tests and three of setup; builder.spec.ts, then a shard's smallest piece, took 20.5
     # on WebKit's slowest runner, before it was split by job (D-3439). 45 fits a runner twice as slow, and a hang stops
     # well short of the old legs' 100.
     timeout-minutes: 45
@@ -791,6 +848,10 @@ jobs:
           coverage: none
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      # A shard on a runner several times slower than its peers fails here, in minutes, not at the shard's timeout
+      # (D-3741, run 50452827010, which was a shard).
+      - name: Check the runner's speed
+        run: php -d xdebug.mode=off tools/runner-check.php
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -807,6 +868,15 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           engines: ${{ matrix.engines }}
+      # A rerun of the failed jobs (attempt 2 or more) runs only the tests that failed on the attempt before (D-3744):
+      # that attempt's upload, its report and Playwright's last-run.json, comes back to where the script reads it.
+      # A shard that left none, or whose artifact has expired, runs whole.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: github.run_attempt > 1
+        continue-on-error: true
+        with:
+          name: unit-${{ matrix.slug }}--${{ matrix.project }}-${{ matrix.shard }}
+          path: tmp/e2e-unit
       # A shared runner's speed moves from run to run, so the Quality bar's 100 ms pick is scaled by how much slower than
       # the Mac the runner's browser does a fixed piece of work, at most 1.5 times; locally it holds as it is (D-2489).
       - name: The shard's spec files
@@ -814,11 +884,7 @@ jobs:
           PROJECT: ${{ matrix.project }}
           SHARD: ${{ matrix.shard }}
           CBUILD_BENCHMARK_SHARED: '1'
-        run: |
-          mkdir -p tmp/e2e-unit
-          mapfile -t filters < <(node tools/e2e-shards.mjs filters "$PROJECT" "$SHARD")
-          [ "${#filters[@]}" -gt 0 ]
-          PLAYWRIGHT_JSON_OUTPUT_FILE=tmp/e2e-unit/report.json npm run test:e2e -- "--project=${PROJECT}" --reporter=list,json "${filters[@]}"
+        run: bash tools/e2e-shard-run.sh "$PROJECT" "$SHARD"
       # The project's whole list, made once the run has made the fixtures its specs read as they load; after a failed
       # run as well, so e2e-merge names what failed and counts the rest.
       - name: The project's list of tests
@@ -952,6 +1018,11 @@ jobs:
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
         if: env.CBUILD_PASSED != 'true'
+      # A runner several times slower than its peers fails here, in minutes, not at the job's timeout (D-3741, run
+      # 50452827010). The threshold and the reference are MachineSpeed's (tests/Support/MachineSpeed.php).
+      - name: Check the runner's speed
+        if: env.CBUILD_PASSED != 'true'
+        run: php -d xdebug.mode=off tools/runner-check.php
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: env.CBUILD_PASSED != 'true'
         with:

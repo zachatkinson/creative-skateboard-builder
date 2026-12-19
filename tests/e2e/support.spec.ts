@@ -6,9 +6,11 @@ import {
 	SITE,
 	type Page,
 } from './support/test';
+import { createServer, type Server, type Socket, AddressInfo } from 'node:net';
 import { PLUGIN } from './support/net';
 import { answerDrawn, STATE } from './support/state';
 import { fixture, pickDeck, ride } from './support/builder';
+import { fetchHeld } from './support/held';
 
 /**
  * The suites' own support, tested where a test leans on it to be right.
@@ -17,6 +19,7 @@ import { fixture, pickDeck, ride } from './support/builder';
  *   the net fails is marked `test.fail()`, so it passes only where the net threw.
  * - `answerDrawn` (support/state.ts, D-3431): the press's own answer drawn, not a drawing still due before it.
  * - The shared picks (support/builder.ts, D-3432): a pick returns with its answer drawn.
+ * - `fetchHeld` (support/held.ts, #357): a held answer fetched after its test has ended fails nothing.
  */
 
 /** A file under the plugin's folder that the server doesn't have. */
@@ -199,6 +202,7 @@ test.describe( 'Waiting for the answer a press asked for (D-3431)', () => {
 		// The helper settles on the earlier answer first: while it is held, nothing is pressed. A helper that pressed
 		// now would count the earlier drawing as the press's own.
 		await page.evaluate(
+			// Fixed wait: a second with nothing pressed is what the helper must not count as the press's own; the span is the case.
 			() => new Promise( ( done ) => setTimeout( done, 1000 ) )
 		);
 		expect(
@@ -228,6 +232,7 @@ test.describe( 'Waiting for the answer a press asked for (D-3431)', () => {
 		).toBe( true );
 		// Pressed, with the earlier answer drawn: the helper still waits, for the press's own.
 		await page.evaluate(
+			// Fixed wait: 300 ms with the press made is the span the helper must still wait through; the span is the case.
 			() => new Promise( ( done ) => setTimeout( done, 300 ) )
 		);
 		expect( returned, 'the helper waits past the earlier drawing' ).toBe(
@@ -258,6 +263,7 @@ test.describe( 'A shared pick (D-3432)', () => {
 		await ride( page, '8″' );
 		// A slow site: the pick's answer a second and a half after the press.
 		await page.route( STATE, async ( route ) => {
+			// Fixed wait: a slow site, the answer 1.5 s after the press; the span is the case.
 			await new Promise( ( done ) => setTimeout( done, 1500 ) );
 			await route.continue().catch( () => undefined );
 		} );
@@ -267,5 +273,85 @@ test.describe( 'A shared pick (D-3432)', () => {
 			new URL( page.url() ).searchParams.has( 'cbuild[deck]' ),
 			'the pick’s answer is in the page'
 		).toBe( true );
+	} );
+} );
+
+test.describe( 'A held answer (#357)', () => {
+	// The servers that never answer, closed with the browser's sockets to them once this group has run: the test that
+	// leaves a fetch in flight must not leave its socket open for every test the worker runs after it (the 1.12.0
+	// release audit's T-13, D-3731). Not at the test's end, which would reset the very fetch it leaves in flight.
+	const silents: Server[] = [];
+	const sockets: Socket[] = [];
+	test.afterAll( () => {
+		for ( const socket of sockets.splice( 0 ) ) {
+			socket.destroy();
+		}
+		for ( const silent of silents.splice( 0 ) ) {
+			silent.close();
+		}
+	} );
+
+	test.beforeEach( ( { javaScriptEnabled } ) => {
+		test.skip( ! javaScriptEnabled, 'The answer is asked by the script.' );
+	} );
+
+	test( 'a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)', async ( {
+		page,
+	} ) => {
+		await page.goto( fixture().page );
+		let said = '';
+		await page.route( '**/held-probe', async ( route ) => {
+			// Nothing listens on port 1.
+			said = await fetchHeld( route, {
+				url: 'http://127.0.0.1:1/',
+			} ).then(
+				() => 'answered',
+				( error: unknown ) => String( error )
+			);
+			await route.abort( 'failed' ).catch( () => null );
+		} );
+		await page.evaluate( () =>
+			fetch( '/held-probe' ).catch( () => 'refused' )
+		);
+		expect(
+			said,
+			'the cause is raised, not swallowed as an ended test'
+		).toMatch( /ECONNREFUSED|connect/i );
+	} );
+
+	test( 'still in flight as its test ends fails nothing', async ( {
+		page,
+	} ) => {
+		// A site that takes the request and never answers, so the fetch is in flight when the test ends, as on CI's
+		// slow runner (run 49609600104).
+		const silent = createServer( () => undefined );
+		await new Promise< void >( ( done ) =>
+			silent.listen( 0, '127.0.0.1', done )
+		);
+		const { port } = silent.address() as AddressInfo;
+		silents.push( silent );
+		silent.on( 'connection', ( socket ) => sockets.push( socket ) );
+		test.info().attach( 'port', { body: String( port ) } );
+		await page.goto( fixture().page );
+		let inFlight: () => void = () => undefined;
+		const fetching = new Promise< void >( ( done ) => ( inFlight = done ) );
+		await page.route( STATE, async ( route ) => {
+			const answered = fetchHeld( route, {
+				url: `http://127.0.0.1:${ port }/`,
+			} );
+			inFlight();
+			const answer = await answered;
+			if ( answer ) {
+				await route.fulfill( { response: answer } ).catch( () => null );
+			}
+		} );
+		// The press alone, not ride(), which waits for the answer.
+		await page
+			.locator( '.cbuild-width__option', {
+				has: page.locator( '.cbuild-chip__text', { hasText: /^8″$/ } ),
+			} )
+			.click();
+		await fetching;
+		silent.unref();
 	} );
 } );

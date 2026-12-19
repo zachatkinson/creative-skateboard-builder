@@ -242,7 +242,7 @@ function square( drawn: Thumb[], where: string ) {
 }
 
 // The hour's upload counts start empty in each project's run of the file, and no graphic an earlier run left counts
-// against the site's limit (ALL-M-6, D-3005), as graphic-editor.spec.ts starts.
+// against the site's limit (ALL-M-6, D-3005), as graphic-editor-upload.spec.ts starts.
 test.beforeAll( () => uploadsCleared() );
 
 test.describe( 'the proof at the review', () => {
@@ -338,9 +338,7 @@ test.describe( 'the proof at the review', () => {
 		// D-2904).
 		await expect(
 			page.locator( '.wc-block-cart-items__row.cbuild-part' ).first()
-		).toContainText(
-			/Your own graphic adds \d+ days|Votre propre image ajoute \d+ jours/
-		);
+		).toContainText( /The graphic adds \d+ days|L’image ajoute \d+ jours/ );
 		await kit.locator( '.wc-block-cart-item__remove-link' ).click();
 		await expect( kit ).toHaveCount( 0 );
 	} );
