@@ -35,6 +35,7 @@
 		"tests/e2e/builder-board.spec.ts": 38,
 		"tests/e2e/builder-cards.spec.ts": 24,
 		"tests/e2e/builder-deck.spec.ts": 9,
+		"tests/e2e/builder-entry.spec.ts": 9,
 		"tests/e2e/builder-hostile-theme.spec.ts": 18,
 		"tests/e2e/builder-hydration.spec.ts": 13,
 		"tests/e2e/builder-kit.spec.ts": 22,
@@ -42,9 +43,12 @@
 		"tests/e2e/builder-layout.spec.ts": 21,
 		"tests/e2e/builder-motion.spec.ts": 18,
 		"tests/e2e/builder-saved.spec.ts": 20,
+		"tests/e2e/builder-steps.spec.ts": 3,
 		"tests/e2e/builder-store.spec.ts": 32,
+		"tests/e2e/builder-swaps.spec.ts": 3,
 		"tests/e2e/builder-theme.spec.ts": 52,
-		"tests/e2e/builder.spec.ts": 31,
+		"tests/e2e/builder-thumbnails.spec.ts": 4,
+		"tests/e2e/builder-without-script.spec.ts": 12,
 		"tests/e2e/cart.spec.ts": 7,
 		"tests/e2e/check.spec.ts": 2,
 		"tests/e2e/fixture.spec.ts": 1,
@@ -147,6 +151,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -159,9 +164,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -197,6 +205,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -209,9 +218,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -247,6 +259,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -259,9 +272,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -297,6 +313,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -309,9 +326,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -347,6 +367,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -359,9 +380,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -405,14 +429,14 @@
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
+			],
 			"tests/e2e/builder-store.spec.ts": [
 				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)",
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens a beat after, and leaves focus in it",
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens first, and leaves focus in it",
 				"The builder with JavaScript > sends the form when the state route fails, the server shows the next step, and the build still reaches the cart"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
 			]
 		},
 		"assets/src/builder/builder-callbacks.ts": {
@@ -431,6 +455,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -443,9 +468,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -517,6 +545,10 @@
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
 			],
 			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-steps.spec.ts": [
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": [
 				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
 				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
@@ -534,6 +566,9 @@
 				"The builder with JavaScript > shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)",
 				"The builder with JavaScript > swaps the deck's layer in place on a pick, says the build once, and shows a labelled photo for a part with no layer image (D-195)"
 			],
+			"tests/e2e/builder-swaps.spec.ts": [
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
+			],
 			"tests/e2e/builder-theme.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
@@ -545,11 +580,6 @@
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a phone (D-383)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -579,15 +609,15 @@
 				"Motion > under reduced motion each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off",
 				"Motion > under subtle each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
+			],
 			"tests/e2e/builder-store.spec.ts": [
 				"The builder with JavaScript > asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)",
 				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)",
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens a beat after, and leaves focus in it",
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens first, and leaves focus in it",
 				"The builder with JavaScript > sends the form when the state route fails, the server shows the next step, and the build still reaches the cart"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
 			]
 		},
 		"assets/src/builder/cart.ts": {
@@ -607,15 +637,15 @@
 				"Motion > under reduced motion each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off",
 				"Motion > under subtle each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
+			],
 			"tests/e2e/builder-store.spec.ts": [
 				"The builder with JavaScript > asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)",
 				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)",
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens a beat after, and leaves focus in it",
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens first, and leaves focus in it",
 				"The builder with JavaScript > sends the form when the state route fails, the server shows the next step, and the build still reaches the cart"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
 			]
 		},
 		"assets/src/builder/chip-actions.ts": {
@@ -652,6 +682,11 @@
 				"The brand chips in one row > keeps the row one line from the first paint, so folding it moves nothing under it",
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
 			],
+			"tests/e2e/builder-entry.spec.ts": [
+				"A kit's own width guide > the guide shows the shop's rows, and a hidden one is not on the page",
+				"Every way in by a link > a card shows its brand, its name and its full price, and once the step has a pick what it changes",
+				"the width question opens a guide by shoe size"
+			],
 			"tests/e2e/builder-hostile-theme.spec.ts": [
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme",
 				"A hostile theme > keeps every text block of the start with the guide's answers sent where the builder puts it under the hostile theme",
@@ -682,7 +717,15 @@
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": [
+				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
+			],
 			"tests/e2e/builder-theme.spec.ts": [
 				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence",
 				"Fills in the accent on a classic theme > passes axe on the blank start on kadence, dark, its muted words included",
@@ -690,15 +733,6 @@
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
 				"The full-width builder on a theme > keeps a theme’s left and right padding on their own sides, in either direction",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"A kit's own width guide > the guide shows the shop's rows, and a hidden one is not on the page",
-				"Every way in by a link > a card shows its brand, its name and its full price, and once the step has a pick what it changes",
-				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
-				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -743,6 +777,11 @@
 				"The brand chips in one row > keeps the row one line from the first paint, so folding it moves nothing under it",
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
 			],
+			"tests/e2e/builder-entry.spec.ts": [
+				"A kit's own width guide > the guide shows the shop's rows, and a hidden one is not on the page",
+				"Every way in by a link > a card shows its brand, its name and its full price, and once the step has a pick what it changes",
+				"the width question opens a guide by shoe size"
+			],
 			"tests/e2e/builder-hostile-theme.spec.ts": [
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme",
 				"A hostile theme > keeps every text block of the start with the guide's answers sent where the builder puts it under the hostile theme",
@@ -773,7 +812,15 @@
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": [
+				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
+			],
 			"tests/e2e/builder-theme.spec.ts": [
 				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence",
 				"Fills in the accent on a classic theme > passes axe on the blank start on kadence, dark, its muted words included",
@@ -781,15 +828,6 @@
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
 				"The full-width builder on a theme > keeps a theme’s left and right padding on their own sides, in either direction",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"A kit's own width guide > the guide shows the shop's rows, and a hidden one is not on the page",
-				"Every way in by a link > a card shows its brand, its name and its full price, and once the step has a pick what it changes",
-				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
-				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -816,6 +854,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -828,9 +867,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -874,6 +916,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -886,9 +929,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -943,6 +989,10 @@
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
 			],
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": [
+				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
+				"the width question opens a guide by shoe size"
+			],
 			"tests/e2e/builder-hostile-theme.spec.ts": [
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme",
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme"
@@ -968,7 +1018,16 @@
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": [
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
+				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
+			],
 			"tests/e2e/builder-theme.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
@@ -983,15 +1042,6 @@
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a phone (D-383)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back",
-				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
-				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -1070,6 +1120,10 @@
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
 			],
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": [
+				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
+				"the width question opens a guide by shoe size"
+			],
 			"tests/e2e/builder-hostile-theme.spec.ts": [
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme",
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme"
@@ -1095,7 +1149,16 @@
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": [
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
+				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
+			],
 			"tests/e2e/builder-theme.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
@@ -1110,15 +1173,6 @@
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a phone (D-383)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back",
-				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
-				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -1191,6 +1245,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -1203,9 +1258,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1262,6 +1320,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -1274,9 +1333,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1312,6 +1374,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -1324,9 +1387,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1394,6 +1460,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -1406,9 +1473,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1468,6 +1538,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -1480,9 +1551,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1518,6 +1592,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -1530,9 +1605,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1553,6 +1631,9 @@
 			]
 		},
 		"assets/src/builder/link-actions.ts": {
+			"tests/e2e/builder-entry.spec.ts": [
+				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none"
+			],
 			"tests/e2e/builder-hydration.spec.ts": [
 				"A tap while a step crosses over (#178) > takes Back",
 				"The keyboard alone > a skip link goes to the step, and the first deck is at most eight presses after it"
@@ -1568,10 +1649,9 @@
 				"The builder with JavaScript > puts focus on each new step's heading, says the step in the title, and says each pick once",
 				"The builder with JavaScript > puts focus on the error summary when Back returns to a step asked for past an empty one, and says Error first"
 			],
-			"tests/e2e/builder.spec.ts": [
+			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back",
-				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none"
+				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
 			],
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
@@ -1633,6 +1713,9 @@
 				"The deck swap > fetches a deck's board image while the pointer rests on its card, and asks for a pressed pick at once",
 				"The deck swap > on Slow 4G keeps the old board whole, says it is drawing from 300 ms, and draws the new one whole"
 			],
+			"tests/e2e/builder-entry.spec.ts": [
+				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none"
+			],
 			"tests/e2e/builder-hostile-theme.spec.ts": [
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme"
 			],
@@ -1663,19 +1746,20 @@
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": [
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
+				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
+			],
 			"tests/e2e/builder-theme.spec.ts": [
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
 				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back",
-				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -1781,18 +1865,20 @@
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": [
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
+				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
+			],
 			"tests/e2e/builder-theme.spec.ts": [
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
 				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -1823,6 +1909,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -1835,9 +1922,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1873,6 +1963,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -1885,9 +1976,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1923,6 +2017,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -1935,9 +2030,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2022,6 +2120,10 @@
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
 			],
 			"tests/e2e/builder-motion.spec.ts": "whole",
+			"tests/e2e/builder-steps.spec.ts": [
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": [
 				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
 				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
@@ -2051,10 +2153,6 @@
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
 			],
-			"tests/e2e/builder.spec.ts": [
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
@@ -2081,6 +2179,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -2093,9 +2192,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2131,6 +2233,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -2143,9 +2246,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2234,13 +2340,13 @@
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": [
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -2283,6 +2389,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -2295,9 +2402,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2345,6 +2455,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -2357,9 +2468,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2413,6 +2527,11 @@
 				"The brand chips in one row > keeps the row one line from the first paint, so folding it moves nothing under it",
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
 			],
+			"tests/e2e/builder-entry.spec.ts": [
+				"A kit's own width guide > the guide shows the shop's rows, and a hidden one is not on the page",
+				"Every way in by a link > a card shows its brand, its name and its full price, and once the step has a pick what it changes",
+				"the width question opens a guide by shoe size"
+			],
 			"tests/e2e/builder-hostile-theme.spec.ts": [
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme",
 				"A hostile theme > keeps every text block of the start with the guide's answers sent where the builder puts it under the hostile theme",
@@ -2443,7 +2562,15 @@
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": [
+				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
+			],
 			"tests/e2e/builder-theme.spec.ts": [
 				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence",
 				"Fills in the accent on a classic theme > passes axe on the blank start on kadence, dark, its muted words included",
@@ -2451,15 +2578,6 @@
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
 				"The full-width builder on a theme > keeps a theme’s left and right padding on their own sides, in either direction",
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a desktop, the panel scrolled (D-383)"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"A kit's own width guide > the guide shows the shop's rows, and a hidden one is not on the page",
-				"Every way in by a link > a card shows its brand, its name and its full price, and once the step has a pick what it changes",
-				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
-				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -2513,6 +2631,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -2525,9 +2644,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2584,6 +2706,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -2596,9 +2719,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2653,6 +2779,10 @@
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
 			],
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": [
+				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
+				"the width question opens a guide by shoe size"
+			],
 			"tests/e2e/builder-hostile-theme.spec.ts": [
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme",
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme"
@@ -2678,7 +2808,16 @@
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": [
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
+				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
+			],
 			"tests/e2e/builder-theme.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
@@ -2690,15 +2829,6 @@
 				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back",
-				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
-				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
@@ -2763,6 +2893,10 @@
 				"The brand chips in one row > shows what fits beside N more, which opens the rest by the keyboard with focus on the first new chip"
 			],
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": [
+				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
+				"the width question opens a guide by shoe size"
+			],
 			"tests/e2e/builder-hostile-theme.spec.ts": [
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme",
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme"
@@ -2789,7 +2923,16 @@
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
+			"tests/e2e/builder-steps.spec.ts": [
+				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
+				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
+				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
+			],
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": [
+				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
+				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
+			],
 			"tests/e2e/builder-theme.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out",
@@ -2804,15 +2947,6 @@
 				"The full-width builder on a theme > keeps the card in focus clear of the limit's line on a phone (D-383)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
-			],
-			"tests/e2e/builder.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back",
-				"The review with JavaScript > Add risers at the review opens the risers step for a build that has none",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so",
-				"the width question opens a guide by shoe size"
 			],
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": [
@@ -2871,6 +3005,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -2883,9 +3018,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2959,6 +3097,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -2971,9 +3110,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -3565,6 +3707,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -3577,9 +3720,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -3615,6 +3761,7 @@
 			"tests/e2e/builder-board.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": "whole",
 			"tests/e2e/builder-deck.spec.ts": "whole",
+			"tests/e2e/builder-entry.spec.ts": "whole",
 			"tests/e2e/builder-hostile-theme.spec.ts": "whole",
 			"tests/e2e/builder-hydration.spec.ts": "whole",
 			"tests/e2e/builder-kit.spec.ts": "whole",
@@ -3627,9 +3774,12 @@
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself",
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme.spec.ts": "whole",
-			"tests/e2e/builder.spec.ts": "whole",
+			"tests/e2e/builder-thumbnails.spec.ts": "whole",
+			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -3672,6 +3822,7 @@
 		"tests/e2e/builder-board.spec.ts": 21,
 		"tests/e2e/builder-cards.spec.ts": 24,
 		"tests/e2e/builder-deck.spec.ts": 12,
+		"tests/e2e/builder-entry.spec.ts": 10,
 		"tests/e2e/builder-hostile-theme.spec.ts": 7,
 		"tests/e2e/builder-hydration.spec.ts": 14,
 		"tests/e2e/builder-kit.spec.ts": 19,
@@ -3679,9 +3830,12 @@
 		"tests/e2e/builder-layout.spec.ts": 21,
 		"tests/e2e/builder-motion.spec.ts": 15,
 		"tests/e2e/builder-saved.spec.ts": 9,
+		"tests/e2e/builder-steps.spec.ts": 4,
 		"tests/e2e/builder-store.spec.ts": 36,
+		"tests/e2e/builder-swaps.spec.ts": 3,
 		"tests/e2e/builder-theme.spec.ts": 35,
-		"tests/e2e/builder.spec.ts": 36,
+		"tests/e2e/builder-thumbnails.spec.ts": 5,
+		"tests/e2e/builder-without-script.spec.ts": 14,
 		"tests/e2e/cart.spec.ts": 8,
 		"tests/e2e/check.spec.ts": 2,
 		"tests/e2e/fixture.spec.ts": 2,
@@ -3963,6 +4117,19 @@
 			"'stops the line that says the board is drawing within five seconds, and keeps the board dimmed'",
 			"`under ${ calm } dims the board for a slow answer by a fade of 150 ms or less, with no running line`"
 		],
+		"tests/e2e/builder-entry.spec.ts": [
+			"\"A kit's own width guide\"",
+			"\"a deck's link opens on the trucks with the deck picked\"",
+			"\"the guide shows the shop's rows, and a hidden one is not on the page\"",
+			"'Add risers at the review opens the risers step for a build that has none'",
+			"'Every way in by a link'",
+			"'The review with JavaScript'",
+			"'a build link in any order opens its step, and a part the kit cannot take is named'",
+			"'a card shows its brand, its name and its full price, and once the step has a pick what it changes'",
+			"'names each step of the rail with its pick, and links the next once the step has one'",
+			"'the cart holds the build as soon as the add says it is in'",
+			"'the width question opens a guide by shoe size'"
+		],
 		"tests/e2e/builder-hostile-theme.spec.ts": [
 			"\"keeps Back and Next at the bar's own size under a theme's button padding\"",
 			"\"keeps every text block of My builds' compare where the builder puts it under the hostile theme\"",
@@ -4077,6 +4244,13 @@
 			"`every build's column is reached in the compare's region on a phone, on ${ theme }`",
 			"`three builds compared by keyboard in a table that says what differs in words, on ${ theme }${\n\t\t\t'dark' === scheme ? ', dark' : ''\n\t\t}`"
 		],
+		"tests/e2e/builder-steps.spec.ts": [
+			"'A picked deck in a new width (#81)'",
+			"'The steps that appear only when needed'",
+			"'moves the deck to its look in the width asked, says so, and the cart gets that width'",
+			"'wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is'",
+			"'wheels sold with their bearings skip the bearings step, and the review says so'"
+		],
 		"tests/e2e/builder-store.spec.ts": [
 			"\"copies the build's link and says so\"",
 			"\"describes each card's radio by the rest of its card, on a step the store drew (Accessibility)\"",
@@ -4111,6 +4285,12 @@
 			"'starts from a preset without loading the page'",
 			"`says the add once when the Mini-Cart's drawer opens ${ order }, and leaves focus in it`"
 		],
+		"tests/e2e/builder-swaps.spec.ts": [
+			"'Smart swaps (#135)'",
+			"'a kit with Offer smart swaps off shows no swap control and leaves no room for one'",
+			"'the picked card offers its swap, plain cards none and no taller, and Undo comes back to it'",
+			"'the same board for less swaps the build, the total falls by what it said, and Undo puts it back'"
+		],
 		"tests/e2e/builder-theme.spec.ts": [
 			"\"A theme's own fieldset, button and heading rules (#96)\"",
 			"\"The start button under a row's link colour (#149)\"",
@@ -4143,45 +4323,27 @@
 			"`shows the whole bar in the first view on ${ theme }, a part picked`",
 			"`the current step and a pressed width read on ${ theme }, ${ scheme }, and the rail has no list numbers`"
 		],
-		"tests/e2e/builder.spec.ts": [
-			"\"A kit's own width guide\"",
-			"\"a deck's link opens on the trucks with the deck picked\"",
-			"\"a deck's width stays on the deck step and Next leaves no filter behind\"",
+		"tests/e2e/builder-thumbnails.spec.ts": [
 			"\"shows each part's card picture on its row, and keeps the place on a row with none\"",
-			"\"the guide shows the shop's rows, and a hidden one is not on the page\"",
+			"'Thumbnails in the review (#132)'",
+			"'moves nothing as the thumbnails load'",
+			"`blurs a flagged part's thumbnail, as Mature Content blurs a deck flagged ${ flag }`"
+		],
+		"tests/e2e/builder-without-script.spec.ts": [
+			"\"a deck's width stays on the deck step and Next leaves no filter behind\"",
 			"\"the kit's own page shows the same builder\"",
 			"\"the review holds the build's link to copy, and no button that would do nothing\"",
-			"'A picked deck in a new width (#81)'",
 			"'Add risers at the review opens the risers step for a build that has none'",
-			"'Add risers at the review opens the risers step for a build that has none'",
-			"'Every way in by a link'",
 			"'Next with no pick is not dimmed, sends the form, and the server answers with its error summary'",
-			"'Smart swaps (#135)'",
 			"'The builder without JavaScript'",
-			"'The review with JavaScript'",
-			"'The steps that appear only when needed'",
-			"'Thumbnails in the review (#132)'",
-			"'a build link in any order opens its step, and a part the kit cannot take is named'",
-			"'a card shows its brand, its name and its full price, and once the step has a pick what it changes'",
-			"'a kit with Offer smart swaps off shows no swap control and leaves no room for one'",
 			"'a preset tile starts its build at the review, and one with a sold-out part has no tile, opens by its link, names it and keeps it from the cart'",
 			"'a wider deck opens the change panel as a step, with Use these and Undo as buttons'",
 			"'a width pressed lists only its decks and stays on the step, and another width lists its own (D-241)'",
 			"'goes from a blank page to the cart, one GET form a step'",
-			"'moves nothing as the thumbnails load'",
-			"'moves the deck to its look in the width asked, says so, and the cart gets that width'",
-			"'names each step of the rail with its pick, and links the next once the step has one'",
 			"'opens the deck step on the width question alone, with no count until a width is picked'",
 			"'parts that do not fit are named under a disclosure, each a link'",
 			"'switches assembly with a button in a form, on the review'",
-			"'the cart holds the build as soon as the add says it is in'",
-			"'the clean page is indexable with its own canonical, and a build link is noindex, follow with the clean one'",
-			"'the picked card offers its swap, plain cards none and no taller, and Undo comes back to it'",
-			"'the same board for less swaps the build, the total falls by what it said, and Undo puts it back'",
-			"'the width question opens a guide by shoe size'",
-			"'wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is'",
-			"'wheels sold with their bearings skip the bearings step, and the review says so'",
-			"`blurs a flagged part's thumbnail, as Mature Content blurs a deck flagged ${ flag }`"
+			"'the clean page is indexable with its own canonical, and a build link is noindex, follow with the clean one'"
 		],
 		"tests/e2e/cart.spec.ts": [
 			"\"Edit build reopens the builder at the review, and its add takes the build's place\"",
