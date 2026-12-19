@@ -104,12 +104,11 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	private PriceContext $prices;
 
 	/**
-	 * The kits read while work is done together, by ID, and whether each is public, so a page of builds of one kit reads
-	 * its documents once (D-3745); null outside it.
+	 * The kits a page of builds reads, held while work is done together (D-3745).
 	 *
-	 * @var array<int, array{Kit|null, bool}>|null
+	 * @var HeldKits
 	 */
-	private ?array $read = null;
+	private HeldKits $held;
 
 	/**
 	 * Constructor.
@@ -127,6 +126,13 @@ final class WooKits implements Kits, KitCache, PartSlots {
 		$this->prices = new WooPriceContext();
 		$this->offers = $this->offering();
 		$this->slots  = new WooPartSlots( $products );
+		$this->held   = new HeldKits(
+			function ( int $id ): ?Kit {
+				$product = $this->products->load( $id )[ $id ] ?? null;
+				return null === $product ? null : WooKitReading::of( $product, $this->schemas );
+			},
+			fn( int $id ): bool => array() !== $this->publicOf( $id )
+		);
 	}
 
 	/**
@@ -210,27 +216,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param int $id The kit product's ID.
 	 */
 	public function kit( int $id ): ?Kit {
-		return null === $this->read ? $this->kitNow( $id ) : $this->heldKit( $id )[0];
-	}
-
-	/**
-	 * A kit and whether it is public, read once while work is done together.
-	 *
-	 * @param int $id The kit product's ID.
-	 * @return array{Kit|null, bool}
-	 */
-	private function heldKit( int $id ): array {
-		return $this->read[ $id ] ??= array( $this->kitNow( $id ), array() !== $this->publicOf( $id ) );
-	}
-
-	/**
-	 * One kit, read now.
-	 *
-	 * @param int $id The kit product's ID.
-	 */
-	private function kitNow( int $id ): ?Kit {
-		$product = $this->products->load( $id )[ $id ] ?? null;
-		return null === $product ? null : WooKitReading::of( $product, $this->schemas );
+		return $this->held->kit( $id );
 	}
 
 	/**
@@ -292,14 +278,13 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @return T
 	 */
 	public function together( \Closure $work ): mixed {
-		if ( null !== $this->read ) {
-			return $this->offers->together( $work );
-		}
-		$this->read = array();
+		$started = $this->held->hold();
 		try {
 			return $this->offers->together( $work );
 		} finally {
-			$this->read = null;
+			if ( $started ) {
+				$this->held->release();
+			}
 		}
 	}
 
@@ -376,7 +361,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 */
 	public function isPublic( int $kit ): bool {
 		// One rule for one kit and for many (the 1.8.0 release audit's COH-10, D-2053).
-		return null === $this->read ? array() !== $this->publicOf( $kit ) : $this->heldKit( $kit )[1];
+		return $this->held->isPublic( $kit );
 	}
 
 	/**
