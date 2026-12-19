@@ -50,7 +50,10 @@
 		"tests/e2e/builder-kit-plugins.spec.ts": 2,
 		"tests/e2e/builder-kit-switches.spec.ts": 7,
 		"tests/e2e/builder-late.spec.ts": 7,
-		"tests/e2e/builder-layout.spec.ts": 21,
+		"tests/e2e/builder-layout-board.spec.ts": 4,
+		"tests/e2e/builder-layout-focus.spec.ts": 4,
+		"tests/e2e/builder-layout-reflow.spec.ts": 7,
+		"tests/e2e/builder-layout-targets.spec.ts": 6,
 		"tests/e2e/builder-motion-board.spec.ts": 3,
 		"tests/e2e/builder-motion-calm.spec.ts": 3,
 		"tests/e2e/builder-motion-parts.spec.ts": 5,
@@ -58,7 +61,11 @@
 		"tests/e2e/builder-motion-steps.spec.ts": 5,
 		"tests/e2e/builder-saved.spec.ts": 20,
 		"tests/e2e/builder-steps.spec.ts": 3,
-		"tests/e2e/builder-store.spec.ts": 32,
+		"tests/e2e/builder-store-answers.spec.ts": 10,
+		"tests/e2e/builder-store-cart.spec.ts": 2,
+		"tests/e2e/builder-store-quality.spec.ts": 4,
+		"tests/e2e/builder-store-steps.spec.ts": 8,
+		"tests/e2e/builder-store-widths.spec.ts": 8,
 		"tests/e2e/builder-swaps.spec.ts": 3,
 		"tests/e2e/builder-theme-accent.spec.ts": 11,
 		"tests/e2e/builder-theme-full-width.spec.ts": 15,
@@ -181,7 +188,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -194,7 +204,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -250,7 +264,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -263,7 +280,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -319,7 +340,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -332,7 +356,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -388,7 +416,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -401,7 +432,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -457,7 +492,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -470,7 +508,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -528,11 +570,13 @@
 			"tests/e2e/builder-steps.spec.ts": [
 				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
 			],
-			"tests/e2e/builder-store.spec.ts": [
-				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)",
+			"tests/e2e/builder-store-answers.spec.ts": [
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens a beat after, and leaves focus in it",
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens first, and leaves focus in it",
 				"The builder with JavaScript > sends the form when the state route fails, the server shows the next step, and the build still reaches the cart"
+			],
+			"tests/e2e/builder-store-quality.spec.ts": [
+				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)"
 			]
 		},
 		"assets/src/builder/builder-callbacks.ts": {
@@ -562,7 +606,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -575,7 +622,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -656,7 +707,7 @@
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-focus.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
 			],
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -668,21 +719,27 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": [
-				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
-				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
+			"tests/e2e/builder-store-answers.spec.ts": [
 				"The builder with JavaScript > asks the route once for picks made in quick succession, and paints each pick before it answers",
+				"The builder with JavaScript > gives the route 10 s to answer, then stops waiting, keeps the step and says the answer did not come (D-364)",
+				"The builder with JavaScript > keeps Next under a press the first deck's answer arrives during, and the press goes through",
+				"The builder with JavaScript > moves on with a Next pressed before the pick's answer moved it and let go after",
+				"The builder with JavaScript > passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)",
+				"The builder with JavaScript > shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)"
+			],
+			"tests/e2e/builder-store-quality.spec.ts": [
+				"The builder with JavaScript > paints a pick within 100 ms on a CPU slowed four times (Quality bar)"
+			],
+			"tests/e2e/builder-store-steps.spec.ts": [
 				"The builder with JavaScript > describes each card's radio by the rest of its card, on a step the store drew (Accessibility)",
 				"The builder with JavaScript > dims Next until the step has a pick, and a press says what is missing beside it, with no error summary",
 				"The builder with JavaScript > draws no ring on the heading it moves focus to after a press, on a block theme",
-				"The builder with JavaScript > gives the route 10 s to answer, then stops waiting, keeps the step and says the answer did not come (D-364)",
-				"The builder with JavaScript > keeps Next under a press the first deck's answer arrives during, and the press goes through",
 				"The builder with JavaScript > moves from step to step without loading the page, and Back and Forward show the steps again",
-				"The builder with JavaScript > moves on with a Next pressed before the pick's answer moved it and let go after",
-				"The builder with JavaScript > paints a pick within 100 ms on a CPU slowed four times (Quality bar)",
-				"The builder with JavaScript > passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)",
-				"The builder with JavaScript > puts focus on each new step's heading, says the step in the title, and says each pick once",
-				"The builder with JavaScript > shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)",
+				"The builder with JavaScript > puts focus on each new step's heading, says the step in the title, and says each pick once"
+			],
+			"tests/e2e/builder-store-widths.spec.ts": [
+				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
+				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
 				"The builder with JavaScript > swaps the deck's layer in place on a pick, says the build once, and shows a labelled photo for a part with no layer image (D-195)"
 			],
 			"tests/e2e/builder-swaps.spec.ts": [
@@ -739,12 +796,14 @@
 			"tests/e2e/builder-steps.spec.ts": [
 				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
 			],
-			"tests/e2e/builder-store.spec.ts": [
-				"The builder with JavaScript > asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)",
-				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)",
+			"tests/e2e/builder-store-answers.spec.ts": [
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens a beat after, and leaves focus in it",
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens first, and leaves focus in it",
 				"The builder with JavaScript > sends the form when the state route fails, the server shows the next step, and the build still reaches the cart"
+			],
+			"tests/e2e/builder-store-quality.spec.ts": [
+				"The builder with JavaScript > asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)",
+				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)"
 			]
 		},
 		"assets/src/builder/cart.ts": {
@@ -769,12 +828,14 @@
 			"tests/e2e/builder-steps.spec.ts": [
 				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
 			],
-			"tests/e2e/builder-store.spec.ts": [
-				"The builder with JavaScript > asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)",
-				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)",
+			"tests/e2e/builder-store-answers.spec.ts": [
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens a beat after, and leaves focus in it",
 				"The builder with JavaScript > says the add once when the Mini-Cart's drawer opens first, and leaves focus in it",
 				"The builder with JavaScript > sends the form when the state route fails, the server shows the next step, and the build still reaches the cart"
+			],
+			"tests/e2e/builder-store-quality.spec.ts": [
+				"The builder with JavaScript > asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)",
+				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)"
 			]
 		},
 		"assets/src/builder/chip-actions.ts": {
@@ -840,7 +901,10 @@
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": [
 				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
 			],
@@ -863,7 +927,11 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
@@ -954,7 +1022,10 @@
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": [
 				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
 			],
@@ -977,7 +1048,11 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
@@ -1032,7 +1107,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1045,7 +1123,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -1078,7 +1160,7 @@
 			"tests/e2e/ar-desktop.spec.ts": [
 				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code"
 			],
-			"tests/e2e/builder-store.spec.ts": [
+			"tests/e2e/builder-store-cart.spec.ts": [
 				"The builder with JavaScript > copies the build's link and says so"
 			]
 		},
@@ -1109,7 +1191,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1122,7 +1207,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -1212,8 +1301,10 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
-				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -1231,7 +1322,11 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
@@ -1360,8 +1455,10 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
-				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -1379,7 +1476,11 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
@@ -1489,7 +1590,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1502,7 +1606,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -1579,7 +1687,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1592,7 +1703,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -1648,7 +1763,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1661,7 +1779,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -1749,7 +1871,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1762,7 +1887,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -1842,7 +1971,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1855,7 +1987,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -1911,7 +2047,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -1924,7 +2063,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -1964,13 +2107,15 @@
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question"
 			],
-			"tests/e2e/builder-store.spec.ts": [
+			"tests/e2e/builder-store-steps.spec.ts": [
 				"The builder with JavaScript > a reload at a step the store reached opens the same step with the same picks",
-				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
-				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
 				"The builder with JavaScript > moves from step to step without loading the page, and Back and Forward show the steps again",
 				"The builder with JavaScript > puts focus on each new step's heading, says the step in the title, and says each pick once",
 				"The builder with JavaScript > puts focus on the error summary when Back returns to a step asked for past an empty one, and says Error first"
+			],
+			"tests/e2e/builder-store-widths.spec.ts": [
+				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
+				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves"
 			],
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
@@ -2070,7 +2215,7 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -2087,7 +2232,11 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
@@ -2200,7 +2349,7 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -2224,7 +2373,11 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
@@ -2277,7 +2430,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2290,7 +2446,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -2346,7 +2506,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2359,7 +2522,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -2415,7 +2582,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2428,7 +2598,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -2467,10 +2641,10 @@
 			"tests/e2e/builder-cards.spec.ts": [
 				"The brand chips in one row > keeps the chips behind Filters on a phone, every brand there and no N more"
 			],
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > the stage is sticky at 320 px and not below it"
 			],
-			"tests/e2e/builder-store.spec.ts": [
+			"tests/e2e/builder-store-answers.spec.ts": [
 				"The builder with JavaScript > moves on with a Next pressed before the pick's answer moved it and let go after"
 			]
 		},
@@ -2522,7 +2696,7 @@
 				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-focus.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
 			],
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
@@ -2534,21 +2708,27 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": [
-				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
-				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
+			"tests/e2e/builder-store-answers.spec.ts": [
 				"The builder with JavaScript > asks the route once for picks made in quick succession, and paints each pick before it answers",
+				"The builder with JavaScript > gives the route 10 s to answer, then stops waiting, keeps the step and says the answer did not come (D-364)",
+				"The builder with JavaScript > keeps Next under a press the first deck's answer arrives during, and the press goes through",
+				"The builder with JavaScript > moves on with a Next pressed before the pick's answer moved it and let go after",
+				"The builder with JavaScript > passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)",
+				"The builder with JavaScript > shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)"
+			],
+			"tests/e2e/builder-store-quality.spec.ts": [
+				"The builder with JavaScript > paints a pick within 100 ms on a CPU slowed four times (Quality bar)"
+			],
+			"tests/e2e/builder-store-steps.spec.ts": [
 				"The builder with JavaScript > describes each card's radio by the rest of its card, on a step the store drew (Accessibility)",
 				"The builder with JavaScript > dims Next until the step has a pick, and a press says what is missing beside it, with no error summary",
 				"The builder with JavaScript > draws no ring on the heading it moves focus to after a press, on a block theme",
-				"The builder with JavaScript > gives the route 10 s to answer, then stops waiting, keeps the step and says the answer did not come (D-364)",
-				"The builder with JavaScript > keeps Next under a press the first deck's answer arrives during, and the press goes through",
 				"The builder with JavaScript > moves from step to step without loading the page, and Back and Forward show the steps again",
-				"The builder with JavaScript > moves on with a Next pressed before the pick's answer moved it and let go after",
-				"The builder with JavaScript > paints a pick within 100 ms on a CPU slowed four times (Quality bar)",
-				"The builder with JavaScript > passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)",
-				"The builder with JavaScript > puts focus on each new step's heading, says the step in the title, and says each pick once",
-				"The builder with JavaScript > shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)",
+				"The builder with JavaScript > puts focus on each new step's heading, says the step in the title, and says each pick once"
+			],
+			"tests/e2e/builder-store-widths.spec.ts": [
+				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
+				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
 				"The builder with JavaScript > swaps the deck's layer in place on a pick, says the build once, and shows a labelled photo for a part with no layer image (D-195)"
 			],
 			"tests/e2e/builder-theme-accent.spec.ts": [
@@ -2604,7 +2784,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2617,7 +2800,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -2673,7 +2860,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2686,7 +2876,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -2777,7 +2971,7 @@
 				"An answer a second late > a pick’s answer a second late moves nothing on the page: the wheels, a swap and No risers",
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -2800,7 +2994,11 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
 			],
@@ -2860,7 +3058,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2873,7 +3074,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -2941,7 +3146,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -2954,7 +3162,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -3046,7 +3258,10 @@
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": [
 				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
 			],
@@ -3069,7 +3284,11 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
@@ -3111,8 +3330,10 @@
 			"tests/e2e/builder-bar.spec.ts": [
 				"The phone bar > never covers the control in focus, with what the dimmed Next says shown over the bar"
 			],
-			"tests/e2e/builder-store.spec.ts": [
-				"The builder with JavaScript > copies the build's link and says so",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
+			"tests/e2e/builder-store-steps.spec.ts": [
 				"The builder with JavaScript > dims Next until the step has a pick, and a press says what is missing beside it, with no error summary"
 			],
 			"tests/e2e/builder-theme-rules.spec.ts": [
@@ -3151,7 +3372,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -3164,7 +3388,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -3241,7 +3469,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -3254,7 +3485,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -3344,8 +3579,10 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
-				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -3363,7 +3600,11 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
@@ -3475,9 +3716,11 @@
 				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
 			],
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": [
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view",
-				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width",
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
@@ -3495,7 +3738,11 @@
 				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
 				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
 			],
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": [
 				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
 				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
@@ -3589,7 +3836,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -3602,7 +3852,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -3696,7 +3950,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -3709,7 +3966,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -4321,7 +4582,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -4334,7 +4598,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -4390,7 +4658,10 @@
 			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
-			"tests/e2e/builder-layout.spec.ts": "whole",
+			"tests/e2e/builder-layout-board.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": "whole",
+			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
+			"tests/e2e/builder-layout-targets.spec.ts": "whole",
 			"tests/e2e/builder-motion-board.spec.ts": "whole",
 			"tests/e2e/builder-motion-calm.spec.ts": "whole",
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
@@ -4403,7 +4674,11 @@
 				"Saved builds > a visitor is asked to sign in, and comes back to the same build"
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
-			"tests/e2e/builder-store.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
@@ -4470,7 +4745,10 @@
 		"tests/e2e/builder-kit-plugins.spec.ts": 2,
 		"tests/e2e/builder-kit-switches.spec.ts": 6,
 		"tests/e2e/builder-late.spec.ts": 10,
-		"tests/e2e/builder-layout.spec.ts": 21,
+		"tests/e2e/builder-layout-board.spec.ts": 3,
+		"tests/e2e/builder-layout-focus.spec.ts": 6,
+		"tests/e2e/builder-layout-reflow.spec.ts": 10,
+		"tests/e2e/builder-layout-targets.spec.ts": 6,
 		"tests/e2e/builder-motion-board.spec.ts": 2,
 		"tests/e2e/builder-motion-calm.spec.ts": 2,
 		"tests/e2e/builder-motion-parts.spec.ts": 4,
@@ -4478,7 +4756,11 @@
 		"tests/e2e/builder-motion-steps.spec.ts": 4,
 		"tests/e2e/builder-saved.spec.ts": 9,
 		"tests/e2e/builder-steps.spec.ts": 4,
-		"tests/e2e/builder-store.spec.ts": 36,
+		"tests/e2e/builder-store-answers.spec.ts": 11,
+		"tests/e2e/builder-store-cart.spec.ts": 2,
+		"tests/e2e/builder-store-quality.spec.ts": 6,
+		"tests/e2e/builder-store-steps.spec.ts": 8,
+		"tests/e2e/builder-store-widths.spec.ts": 8,
 		"tests/e2e/builder-swaps.spec.ts": 3,
 		"tests/e2e/builder-theme-accent.spec.ts": 7,
 		"tests/e2e/builder-theme-full-width.spec.ts": 10,
@@ -4871,25 +5153,39 @@
 			"'what an answer a second late moves is no layout shift: a width, a deck, Next and a truck'",
 			"`a first deck’s answer a second late moves nothing on ${ theme }, the stage in view`"
 		],
-		"tests/e2e/builder-layout.spec.ts": [
+		"tests/e2e/builder-layout-board.spec.ts": [
+			"\"The builder's styles\"",
+			"'Board size on a desktop (#97)'",
+			"'dims a width with no deck in stock and a sold-out size of the wheels picked'",
+			"'draws no marker beside the total or the chosen width'",
+			"`keeps the board at 60 % on large and 50 % on balanced at ${ width } px`"
+		],
+		"tests/e2e/builder-layout-focus.spec.ts": [
 			"\"The builder's styles\"",
 			"\"draws a pressed filter's thick border in forced colours\"",
 			"\"keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width\"",
 			"\"keeps a pressed filter's inset line under the focus ring\"",
-			"'Board size on a desktop (#97)'",
-			"'asks the width open on a phone, each width a full-size target, and the same wider (D-241)'",
+			"'says the chosen card and the focus by a border and an outline in forced colours'"
+		],
+		"tests/e2e/builder-layout-reflow.spec.ts": [
+			"\"The bar's height at 320 px in French (walkthrough 3)\"",
+			"\"The builder's styles\"",
+			"\"The review's rows at 320 px (walkthrough 1)\"",
 			"'at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view'",
-			"'dims a width with no deck in stock and a sold-out size of the wheels picked'",
-			"'draws no marker beside the total or the chosen width'",
-			"'gives every control a target of at least 24 by 24 CSS pixels'",
-			"'gives every control a target of at least 44 CSS pixels on a phone'",
+			"'is one across the steps'",
+			"'keep each part’s name readable'",
+			"'keep the price and Change in the row, whole, at 320 px'",
 			"'keeps every word in view with the text spacing WCAG 1.4.12 asks a page to take'",
 			"'reflows at 320 CSS pixels with nothing scrolling sideways'",
-			"'says the chosen card and the focus by a border and an outline in forced colours'",
-			"'shows every step in one row on a phone, the one shown named, and every step named on a desktop'",
 			"'takes 200 % zoom with nothing scrolling sideways'",
-			"'the stage is sticky at 320 px and not below it'",
-			"`keeps the board at 60 % on large and 50 % on balanced at ${ width } px`",
+			"'the stage is sticky at 320 px and not below it'"
+		],
+		"tests/e2e/builder-layout-targets.spec.ts": [
+			"\"The builder's styles\"",
+			"'asks the width open on a phone, each width a full-size target, and the same wider (D-241)'",
+			"'gives every control a target of at least 24 by 24 CSS pixels'",
+			"'gives every control a target of at least 44 CSS pixels on a phone'",
+			"'shows every step in one row on a phone, the one shown named, and every step named on a desktop'",
 			"`keeps the phone rail inside the gutter, and the step's name above its border, on ${ theme }`"
 		],
 		"tests/e2e/builder-motion-board.spec.ts": [
@@ -4940,39 +5236,51 @@
 			"'wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is'",
 			"'wheels sold with their bearings skip the bearings step, and the review says so'"
 		],
-		"tests/e2e/builder-store.spec.ts": [
-			"\"copies the build's link and says so\"",
-			"\"describes each card's radio by the rest of its card, on a step the store drew (Accessibility)\"",
+		"tests/e2e/builder-store-answers.spec.ts": [
 			"\"keeps Next under a press the first deck's answer arrives during, and the press goes through\"",
-			"\"keeps the widths open where Change was pressed before the width's answer came\"",
 			"\"moves on with a Next pressed before the pick's answer moved it and let go after\"",
+			"'The builder with JavaScript'",
+			"'asks the route once for picks made in quick succession, and paints each pick before it answers'",
+			"'asks the width question again, its options in view, when a width press hits the rate limit'",
+			"'gives the route 10 s to answer, then stops waiting, keeps the step and says the answer did not come (D-364)'",
+			"'passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)'",
+			"'sends the form when the state route fails, the server shows the next step, and the build still reaches the cart'",
+			"'shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)'",
+			"`says the add once when the Mini-Cart's drawer opens ${ order }, and leaves focus in it`"
+		],
+		"tests/e2e/builder-store-cart.spec.ts": [
+			"\"copies the build's link and says so\"",
+			"'The builder with JavaScript'",
+			"'adds the build without loading the page, tells the carts and the shop, and says so'"
+		],
+		"tests/e2e/builder-store-quality.spec.ts": [
+			"'The builder with JavaScript'",
+			"'asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)'",
+			"'keeps its store private'",
+			"'paints a pick within 100 ms on a CPU slowed four times (Quality bar)'",
+			"'passes axe on every state it shows (Accessibility: axe on every state)'"
+		],
+		"tests/e2e/builder-store-steps.spec.ts": [
+			"\"describes each card's radio by the rest of its card, on a step the store drew (Accessibility)\"",
 			"\"puts focus on each new step's heading, says the step in the title, and says each pick once\"",
+			"'The builder with JavaScript'",
+			"'a reload at a step the store reached opens the same step with the same picks'",
+			"'dims Next until the step has a pick, and a press says what is missing beside it, with no error summary'",
+			"'draws no ring on the heading it moves focus to after a press, on a block theme'",
+			"'moves from step to step without loading the page, and Back and Forward show the steps again'",
+			"'opens the deck step on the width question alone, with no count until a width is picked, with JavaScript'",
+			"'puts focus on the error summary when Back returns to a step asked for past an empty one, and says Error first'"
+		],
+		"tests/e2e/builder-store-widths.spec.ts": [
+			"\"keeps the widths open where Change was pressed before the width's answer came\"",
 			"\"swaps the deck's layer in place on a pick, says the build once, and shows a labelled photo for a part with no layer image (D-195)\"",
 			"'The builder with JavaScript'",
 			"'a preset with a sold-out part has no tile, and the store draws the rest'",
-			"'a reload at a step the store reached opens the same step with the same picks'",
 			"'a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page'",
 			"'a wider deck picked and left opens the change panel as a step of its own, which Back leaves'",
-			"'adds the build without loading the page, tells the carts and the shop, and says so'",
-			"'asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)'",
-			"'asks the route once for picks made in quick succession, and paints each pick before it answers'",
-			"'asks the width question again, its options in view, when a width press hits the rate limit'",
-			"'dims Next until the step has a pick, and a press says what is missing beside it, with no error summary'",
-			"'draws no ring on the heading it moves focus to after a press, on a block theme'",
-			"'gives the route 10 s to answer, then stops waiting, keeps the step and says the answer did not come (D-364)'",
 			"'keeps focus on a width and on the assembly switch, and says the new total (Accessibility)'",
-			"'keeps its store private'",
 			"'lists the decks of the width pressed without loading the page (D-241)'",
-			"'moves from step to step without loading the page, and Back and Forward show the steps again'",
-			"'opens the deck step on the width question alone, with no count until a width is picked, with JavaScript'",
-			"'paints a pick within 100 ms on a CPU slowed four times (Quality bar)'",
-			"'passes axe on every state it shows (Accessibility: axe on every state)'",
-			"'passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)'",
-			"'puts focus on the error summary when Back returns to a step asked for past an empty one, and says Error first'",
-			"'sends the form when the state route fails, the server shows the next step, and the build still reaches the cart'",
-			"'shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)'",
-			"'starts from a preset without loading the page'",
-			"`says the add once when the Mini-Cart's drawer opens ${ order }, and leaves focus in it`"
+			"'starts from a preset without loading the page'"
 		],
 		"tests/e2e/builder-swaps.spec.ts": [
 			"'Smart swaps (#135)'",

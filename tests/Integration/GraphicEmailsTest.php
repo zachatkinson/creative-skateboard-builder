@@ -22,7 +22,7 @@ use WC_Order_Item_Product;
  * Spec: the emails (M20's plan, D-2510). Three `WC_Email`s through `woocommerce_email_classes`, each on and off and
  * worded at WooCommerce > Settings > Emails: "Graphic approved" and "Graphic refused" to the shopper, and "Graphic
  * waiting for approval" to the shop once, when an order with a graphic is placed. The approval's and the refusal's are
- * held in `GraphicReviewTest`, which takes the decisions.
+ * held in the `GraphicReview*Test` classes, which take the decisions.
  */
 final class GraphicEmailsTest extends IntegrationTestCase {
 

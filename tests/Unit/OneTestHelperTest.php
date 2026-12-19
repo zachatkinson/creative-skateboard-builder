@@ -49,7 +49,7 @@ final class OneTestHelperTest extends TestCase {
 	}
 
 	public function test_a_simple_part_with_a_sku_is_made_by_the_helper_that_takes_one(): void {
-		self::assertNotContains( 'Integration/ImportScreenTest.php', self::declaring( '/set_sku\( \$sku \);\s*\$product->set_regular_price/' ), 'a SKU is given to the helper, not set on a copy of it' );
+		self::assertNotContains( 'Support/ImportScreenFixture.php', self::declaring( '/set_sku\( \$sku \);\s*\$product->set_regular_price/' ), 'a SKU is given to the helper, not set on a copy of it' );
 		self::assertStringContainsString( 'function simple( array $fields = array(), string $sku', SourceCode::code( 'tests/Support/PartSpecsPanels.php' ) );
 	}
 

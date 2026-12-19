@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * TEST-1 (D-2018, D-2140): the import screen's counts, its changes cell by cell in the reader's words, and the two
- * tables the screen draws of them. The screen's request is ImportScreenTest's, in wp-env.
+ * tables the screen draws of them. The screen's request is held by the `ImportScreen*Test` classes, in wp-env.
  */
 #[CoversClass( ImportReport::class )]
 #[CoversClass( ReportTables::class )]

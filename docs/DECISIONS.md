@@ -30625,7 +30625,7 @@ Four files are left, since other lanes were editing them: `tests/Integration/Imp
 
 **Tests.** The counts held before and after, by suite: Vitest 1,824 tests with the same names; PHPUnit's unit suite 5,541 tests; Playwright 5,778 tests over every project with the same project and title for each (a count of the lists, compared as sets). Each new PHP class, Vitest file and spec ran green, the specs in chromium-desktop; `node tools/browser-map.mjs --check` and `node tools/e2e-shards.mjs plan` pass with the new names; `composer check`, `npm run check` and the handback are green.
 
-**Status:** Accepted.
+**Status:** Accepted. Done: the last four are split, `ImportScreenTest` (996 lines, which gate 46 at 1,000 already passed) into `ImportScreenPageTest`, `-RunTest`, `-StoreTest`, `-AccessTest` and `-ExportTest` with `ImportScreenFixture`; `GraphicReviewTest` into `GraphicReviewRefundTest`, `-ProofTest`, `-ApprovalTest`, `-ReasonsTest` and `-AccessTest` with `GraphicReviewFixture`; `builder-layout.spec.ts` into `builder-layout-targets`, `-focus`, `-reflow` and `-board` with `support/builder-layout.ts`; `builder-store.spec.ts` into `builder-store-answers`, `-quality`, `-widths`, `-steps` and `-cart` with `support/builder-store.ts`. The counts held: PHPUnit's integration run of the split classes 41 and 24 tests, Playwright's list 5,805 tests with the same project and title for each. Gate 46 now refuses a test file over 1,000 lines (`CBUILD_SIZE_TEST_FILE`; its self-test was red against the old 2,000 with a file of 1,001 lines, and is green with 1,000); no file under `tests/` is over it.
 
 ### D-3736 · The domain's path coverage runs in sixteen shards, each with a time limit, after CI's static job timed out silently · 2026-12-19
 

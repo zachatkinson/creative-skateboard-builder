@@ -155,7 +155,7 @@ describe( 'reach, on the real tree', () => {
 			( file: string ) => readFileSync( file, 'utf8' )
 		);
 		expect( found.has( 'tests/e2e/settings.spec.ts' ) ).toBe( true );
-		for ( const spec of [ 'cart', '3d-page', 'builder-store' ] ) {
+		for ( const spec of [ 'cart', '3d-page', 'builder-store-steps' ] ) {
 			expect( found.has( `tests/e2e/${ spec }.spec.ts` ) ).toBe( false );
 		}
 	} );
