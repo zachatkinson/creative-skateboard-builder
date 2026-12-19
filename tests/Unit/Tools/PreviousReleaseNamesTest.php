@@ -38,4 +38,16 @@ final class PreviousReleaseNamesTest extends TestCase {
 		}
 		self::assertSame( array(), $stale, 'the fixture is ' . $fixture['release'] . '\'s' );
 	}
+
+	/**
+	 * The 1.12.0 release audit's UPG-1 (D-3742): `loaded.json` was still 1.9.0's two releases on, so the unit test held
+	 * `never-loaded.json` against a release two back. The file beside it names the release it was measured on, and it is
+	 * the fixture's.
+	 */
+	public function test_the_loaded_classes_are_measured_on_the_release_the_fixture_holds(): void {
+		$folder  = SourceCode::path( 'tests/Fixtures/previous-release/' );
+		$fixture = (array) json_decode( (string) file_get_contents( $folder . 'reaches.json' ), true );
+		self::assertFileExists( $folder . 'loaded.release', 'loaded.json is a measure of one release: name it (tools/upgrade/loaded-check.php prints the run\'s list)' );
+		self::assertSame( $fixture['release'], trim( (string) file_get_contents( $folder . 'loaded.release' ) ), 'loaded.json is the fixture\'s release\'s' );
+	}
 }
