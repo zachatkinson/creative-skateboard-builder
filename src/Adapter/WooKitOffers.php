@@ -50,12 +50,12 @@ final class WooKitOffers implements KitOffers {
 	private ?array $batch = null;
 
 	/**
-	 * What the shop said of each part a build asked for while work is done together, by ID, so a page of builds that
-	 * share their parts reads each part once (D-3745); null outside it.
+	 * What the shop said of each part a build asked for while work is done together, so a page of builds that share
+	 * their parts reads each part once (D-3745).
 	 *
-	 * @var array<int, PartFact>|null
+	 * @var HeldFacts
 	 */
-	private ?array $said = null;
+	private HeldFacts $said;
 
 	/**
 	 * Constructor.
@@ -70,7 +70,9 @@ final class WooKitOffers implements KitOffers {
 	 * @param PriceContext     $prices   What a price depends on beside the part.
 	 * @param ProductMeta|null $meta     Reads several products' meta in one query, where the container gives it.
 	 */
-	public function __construct( private Products $products, private DocumentSchemas $schemas, private SpecIndex $index, private KeptPartFacts $kept, private Clock $clock, private PriceContext $prices, private ?ProductMeta $meta ) {}
+	public function __construct( private Products $products, private DocumentSchemas $schemas, private SpecIndex $index, private KeptPartFacts $kept, private Clock $clock, private PriceContext $prices, private ?ProductMeta $meta ) {
+		$this->said = new HeldFacts();
+	}
 
 	/**
 	 * What the shop says now of these products and their variations, by ID.
@@ -94,7 +96,7 @@ final class WooKitOffers implements KitOffers {
 		if ( null !== $this->held ) {
 			$this->held  = array();
 			$this->batch = array();
-			$this->said  = array();
+			$this->said->drop();
 		}
 	}
 
@@ -167,13 +169,13 @@ final class WooKitOffers implements KitOffers {
 		}
 		$this->held  = array();
 		$this->batch = array();
-		$this->said  = array();
+		$this->said->hold();
 		try {
 			return $work();
 		} finally {
 			$this->held  = null;
 			$this->batch = null;
-			$this->said  = null;
+			$this->said->release();
 		}
 	}
 
@@ -220,24 +222,6 @@ final class WooKitOffers implements KitOffers {
 	 * @return array<int|string, Part> By the same keys; a key is left out when the ID is not one of its slot's parts.
 	 */
 	public function picked( array $asked ): array {
-		return AskedParts::of( $asked, fn( array $ids ): array => $this->saidOf( $ids ) );
-	}
-
-	/**
-	 * What the shop says of these IDs now: read once each while work is done together, every time outside it.
-	 *
-	 * @param list<int> $ids Products' and variations' IDs.
-	 * @return array<int, PartFact> By ID.
-	 */
-	private function saidOf( array $ids ): array {
-		$now = $this->clock->now()->getTimestamp();
-		if ( null === $this->said ) {
-			return $this->says( $now, ...$ids );
-		}
-		$missing = array_values( array_diff( $ids, array_keys( $this->said ) ) );
-		if ( array() !== $missing ) {
-			$this->said += $this->says( $now, ...$missing );
-		}
-		return array_intersect_key( $this->said, array_flip( $ids ) );
+		return AskedParts::of( $asked, fn( array $ids ): array => $this->said->of( $ids, fn( array $missing ): array => $this->says( $this->clock->now()->getTimestamp(), ...$missing ) ) );
 	}
 }

@@ -610,6 +610,10 @@
 			// A kit's stored slots read through WooCommerce's CRUD and its documents, for the slots read together: PartsTableTest
 			// (PERF-6, D-3228). KitSlotOffers, which reads them, is mutated.
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::kitNow",
+			// The held parts' start, release and drop round work done together: PickedTogetherTest (D-3745). HeldFacts, which
+			// holds them, is mutated.
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::drop",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::together",
 			// A product's pack written through WooCommerce's CRUD: PackSaveTest.
 			"CreativeBranding\\SkateboardBuilder\\Support\\PackMeta::put",
 			// WC_Order's emails: OrderEmailTest.
