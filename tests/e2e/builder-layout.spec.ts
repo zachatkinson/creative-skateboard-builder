@@ -1072,3 +1072,110 @@ test.describe( "The builder's styles", () => {
 		}
 	} );
 } );
+
+// The 1.12.0 walkthrough, defect 1: at 320 px the review's middle column was 15 px wide, as the price and Change took the
+// rest of the row, so "Deck" read one letter a line. Below a width the row gives the price and Change a line of their
+// own under the part, and the name keeps the row.
+test.describe( "The review's rows at 320 px (walkthrough 1)", () => {
+	test( 'keep each part’s name readable', async ( { page } ) => {
+		await page.setViewportSize( { width: 320, height: 640 } );
+		await page.goto( linkTo( { ...fullBuild(), step: 'review' } ) );
+		const rows = page.locator( '.cbuild-review__item' );
+		await expect( rows.first() ).toBeVisible();
+		const narrow = await rows.evaluateAll( ( items ) =>
+			items.map( ( row ) => {
+				const name = row.querySelector( '.cbuild-review__name' )!;
+				const box = name.getBoundingClientRect();
+				const text = document.createRange();
+				text.selectNodeContents( name );
+				return {
+					name: name.textContent,
+					width: Math.round( box.width ),
+					lines: new Set(
+						[ ...text.getClientRects() ].map( ( rect ) =>
+							Math.round( rect.top )
+						)
+					).size,
+				};
+			} )
+		);
+		expect( narrow.length ).toBeGreaterThan( 5 );
+		// At least 6rem, and a name of a few words on at most two lines, never a letter a line.
+		expect(
+			narrow.filter( ( one ) => one.width < 96 || one.lines > 2 ),
+			'rows whose name is squeezed'
+		).toEqual( [] );
+	} );
+
+	test( 'keep the price and Change in the row, whole, at 320 px', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 320, height: 640 } );
+		await page.goto( linkTo( { ...fullBuild(), step: 'review' } ) );
+		await expect(
+			page.locator( '.cbuild-review__item' ).first()
+		).toBeVisible();
+		const outside = await page
+			.locator( '.cbuild-review__item' )
+			.evaluateAll( ( items ) =>
+				items.flatMap( ( row ) => {
+					const own = row.getBoundingClientRect();
+					return [
+						'.cbuild-review__amount',
+						'.cbuild-review__change',
+					]
+						.map( ( part ) => row.querySelector( part ) )
+						.filter( ( part ) => {
+							const box = part!.getBoundingClientRect();
+							return (
+								box.left < own.left - 0.5 ||
+								box.right > own.right + 0.5
+							);
+						} )
+						.map( ( part ) => part!.className );
+				} )
+			);
+		expect( outside ).toEqual( [] );
+	} );
+} );
+
+// The 1.12.0 walkthrough, defect 3: in French at 320 px the Next button's words broke onto two lines on the hardware and
+// review steps, so the bar was 172 px on some steps and 157 on the others. One height on every step that has a pick (the
+// review has no "Show the parts" line, as it lists them, and is shorter by design).
+test.describe( "The bar's height at 320 px in French (walkthrough 3)", () => {
+	test( 'is one across the steps', async ( { page, javaScriptEnabled } ) => {
+		test.skip(
+			! javaScriptEnabled,
+			'The bar is the same without the script.'
+		);
+		await page.setExtraHTTPHeaders( {
+			'x-cbuild-e2e-locale': 'fr_CA',
+			'x-cbuild-e2e-translated': '1',
+		} );
+		await page.setViewportSize( { width: 320, height: 640 } );
+		const heights: Record< string, number > = {};
+		for ( const step of [
+			'deck',
+			'trucks',
+			'wheels',
+			'bearings',
+			'hardware',
+			'grip',
+		] ) {
+			await page.goto( linkTo( { ...fullBuild(), step } ) );
+			await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount(
+				1
+			);
+			await page.evaluate( () => document.fonts.ready );
+			heights[ step ] = await page
+				.locator( '.cbuild-bar' )
+				.evaluate( ( bar ) =>
+					Math.round( bar.getBoundingClientRect().height )
+				);
+		}
+		expect(
+			new Set( Object.values( heights ) ).size,
+			`the bar's height on each step: ${ JSON.stringify( heights ) }`
+		).toBe( 1 );
+	} );
+} );
