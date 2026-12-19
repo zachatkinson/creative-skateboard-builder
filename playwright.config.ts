@@ -35,7 +35,7 @@ const firefoxLaunchOptions =
 
 // The shopper's pages, which a tablet's projects run.
 const tablet =
-	/\/(builder-(without-script|entry|steps|thumbnails|swaps)|shelf|cart|focus|smoke)\.spec\.ts$/;
+	/\/(builder-(without-script|entry|steps|thumbnails|swaps)|shelf-(long|deck-cards|answers)|cart|focus|smoke)\.spec\.ts$/;
 const visual = /visual\.spec\.ts$/;
 
 export default defineConfig( {

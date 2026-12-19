@@ -84,7 +84,9 @@
 		"tests/e2e/part-specs.spec.ts": 8,
 		"tests/e2e/proof.spec.ts": 10,
 		"tests/e2e/settings.spec.ts": 5,
-		"tests/e2e/shelf.spec.ts": 22,
+		"tests/e2e/shelf-answers.spec.ts": 6,
+		"tests/e2e/shelf-deck-cards.spec.ts": 6,
+		"tests/e2e/shelf-long.spec.ts": 10,
 		"tests/e2e/smoke.spec.ts": 5,
 		"tests/e2e/spec-tables.spec.ts": 2,
 		"tests/e2e/support.spec.ts": 9,
@@ -214,7 +216,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -281,7 +285,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -348,7 +354,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -415,7 +423,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -482,7 +492,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -585,7 +597,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -696,7 +710,9 @@
 			"tests/e2e/graphic-editor-upload.spec.ts": [
 				"the graphic editor > links the picked deck to its upload, under the list, and takes focus there"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -868,7 +884,9 @@
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
 			"tests/e2e/guide.spec.ts": "whole",
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -980,7 +998,9 @@
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
 			"tests/e2e/guide.spec.ts": "whole",
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -1047,7 +1067,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -1122,7 +1144,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -1267,7 +1291,9 @@
 			"tests/e2e/proof.spec.ts": [
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -1415,18 +1441,22 @@
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": [
+			"tests/e2e/shelf-answers.spec.ts": [
+				"A width pressed, its answer a second late (F30) > moves nothing when the answer comes, on kadence",
+				"A width pressed, its answer a second late (F30) > moves nothing when the answer comes, on twentytwentyfive",
+				"An element added above the cards on cbuild:rendered (F39) > moves nothing when a width answered a second late brings the cards"
+			],
+			"tests/e2e/shelf-deck-cards.spec.ts": [
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on kadence",
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on storefront",
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 190 px at most, on twentytwentyfive"
+			],
+			"tests/e2e/shelf-long.spec.ts": [
 				"A long step > finds a deck by its name with Enter, and keeps the width",
 				"A long step > folds its sold-out decks under Show 3 sold out",
 				"A long step > lists 30 decks at a time, and Show 30 more adds the rest with focus on the first new one",
 				"A long step > narrows by a brand, and a reload, and Back from the next step, keep it",
-				"A long step > says which width a search finds its deck in, and offers Clear search when it finds none",
-				"A width pressed, its answer a second late (F30) > moves nothing when the answer comes, on kadence",
-				"A width pressed, its answer a second late (F30) > moves nothing when the answer comes, on twentytwentyfive",
-				"An element added above the cards on cbuild:rendered (F39) > moves nothing when a width answered a second late brings the cards",
-				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on kadence",
-				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on storefront",
-				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 190 px at most, on twentytwentyfive"
+				"A long step > says which width a search finds its deck in, and offers Clear search when it finds none"
 			],
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
@@ -1494,7 +1524,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -1582,7 +1614,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -1649,7 +1683,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -1748,7 +1784,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -1839,7 +1877,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -1906,7 +1946,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -1938,7 +1980,7 @@
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
 				"Help me choose > skips to the builder from the questions, from the builds, and by keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": [
+			"tests/e2e/shelf-long.spec.ts": [
 				"A long step > narrows by a brand, and a reload, and Back from the next step, keep it"
 			]
 		},
@@ -2073,7 +2115,9 @@
 				"Help me choose > keeps another plugin's element in the place above the builds",
 				"Help me choose > recommends builds from the answers with why, each starting at the review, and the answers live in the link"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -2199,7 +2243,7 @@
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > recommends builds from the answers with why, each starting at the review, and the answers live in the link"
 			],
-			"tests/e2e/shelf.spec.ts": [
+			"tests/e2e/shelf-long.spec.ts": [
 				"A long step > narrows by a brand, and a reload, and Back from the next step, keep it"
 			],
 			"tests/e2e/support.spec.ts": [
@@ -2268,7 +2312,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -2335,7 +2381,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -2402,7 +2450,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -2520,7 +2570,7 @@
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
-			"tests/e2e/shelf.spec.ts": [
+			"tests/e2e/shelf-long.spec.ts": [
 				"A long step > narrows by a brand, and a reload, and Back from the next step, keep it"
 			],
 			"tests/e2e/support.spec.ts": [
@@ -2589,7 +2639,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -2656,7 +2708,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -2759,17 +2813,21 @@
 				"Help me choose > keeps another plugin's element in the place above the builds",
 				"Help me choose > recommends builds from the answers with why, each starting at the review, and the answers live in the link"
 			],
-			"tests/e2e/shelf.spec.ts": [
-				"A long step > finds a deck by its name with Enter, and keeps the width",
-				"A long step > lists 30 decks at a time, and Show 30 more adds the rest with focus on the first new one",
-				"A long step > narrows by a brand, and a reload, and Back from the next step, keep it",
-				"A long step > says which width a search finds its deck in, and offers Clear search when it finds none",
+			"tests/e2e/shelf-answers.spec.ts": [
 				"A width pressed, its answer a second late (F30) > moves nothing when the answer comes, on kadence",
 				"A width pressed, its answer a second late (F30) > moves nothing when the answer comes, on twentytwentyfive",
-				"An element added above the cards on cbuild:rendered (F39) > moves nothing when a width answered a second late brings the cards",
+				"An element added above the cards on cbuild:rendered (F39) > moves nothing when a width answered a second late brings the cards"
+			],
+			"tests/e2e/shelf-deck-cards.spec.ts": [
 				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on kadence",
 				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on storefront",
 				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 190 px at most, on twentytwentyfive"
+			],
+			"tests/e2e/shelf-long.spec.ts": [
+				"A long step > finds a deck by its name with Enter, and keeps the width",
+				"A long step > lists 30 decks at a time, and Show 30 more adds the rest with focus on the first new one",
+				"A long step > narrows by a brand, and a reload, and Back from the next step, keep it",
+				"A long step > says which width a search finds its deck in, and offers Clear search when it finds none"
 			],
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
@@ -2837,7 +2895,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -2916,7 +2976,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -3028,7 +3090,9 @@
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
 			"tests/e2e/guide.spec.ts": "whole",
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -3122,7 +3186,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -3210,7 +3276,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -3352,7 +3420,9 @@
 			"tests/e2e/proof.spec.ts": [
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -3485,7 +3555,9 @@
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -3552,7 +3624,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -3657,7 +3731,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -4280,7 +4356,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -4347,7 +4425,9 @@
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf.spec.ts": "whole",
+			"tests/e2e/shelf-answers.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
@@ -4424,7 +4504,9 @@
 		"tests/e2e/part-specs.spec.ts": 10,
 		"tests/e2e/proof.spec.ts": 15,
 		"tests/e2e/settings.spec.ts": 6,
-		"tests/e2e/shelf.spec.ts": 22,
+		"tests/e2e/shelf-answers.spec.ts": 6,
+		"tests/e2e/shelf-deck-cards.spec.ts": 6,
+		"tests/e2e/shelf-long.spec.ts": 10,
 		"tests/e2e/smoke.spec.ts": 2,
 		"tests/e2e/spec-tables.spec.ts": 4,
 		"tests/e2e/support.spec.ts": 17,
@@ -5114,30 +5196,34 @@
 			"'the mapping is added in a modal that shows Unit for a length and refuses a line twice, and the sources move'",
 			"( { javaScriptEnabled } ) => ! javaScriptEnabled"
 		],
-		"tests/e2e/shelf.spec.ts": [
-			"'A long step'",
-			"'A long step, with JavaScript'",
+		"tests/e2e/shelf-answers.spec.ts": [
 			"'A width pressed, its answer a second late (F30)'",
 			"'An element added above the cards on cbuild:rendered (F39)'",
+			"'The rendered event on a search (#143)'",
+			"'moves nothing when a width answered a second late brings the cards'",
+			"'sends cbuild:rendered once for a search, after its answer, not per key'",
+			"`moves nothing when the answer comes, on ${ theme }`"
+		],
+		"tests/e2e/shelf-deck-cards.spec.ts": [
 			"'Compact deck cards (F14)'",
 			"'Deck cards after a width, under a theme header (F31)'",
-			"'The rendered event on a search (#143)'",
+			"'shows six decks at once at 1440 by 900, two to a row, and one column on a phone'",
+			"`keeps two decks to a row at 1440 and one on a phone on ${ theme }`",
+			"`shows ${ held } whole decks in the first view after a width at 1440 by 900, under a 70 px notice, on ${ theme }`",
+			"`shows a whole deck under a 129 px header after a width is pressed, each card ${ tallest } px at most, on ${ theme }`"
+		],
+		"tests/e2e/shelf-long.spec.ts": [
+			"'A long step'",
+			"'A long step, with JavaScript'",
 			"'finds a deck by its name with Enter, and keeps the width'",
 			"'folds its sold-out decks under Show 3 sold out'",
 			"'keeps a search, and a list grown by Show 30 more, through a reload, Back and Forward'",
 			"'keeps every letter typed when an answer comes back mid-word'",
 			"'keeps the step and says when to try again past the rate limit'",
 			"'lists 30 decks at a time, and Show 30 more adds the rest with focus on the first new one'",
-			"'moves nothing when a width answered a second late brings the cards'",
 			"'narrows by a brand, and a reload, and Back from the next step, keep it'",
 			"'says which width a search finds its deck in, and offers Clear search when it finds none'",
-			"'sends cbuild:rendered once for a search, after its answer, not per key'",
-			"'shows six decks at once at 1440 by 900, two to a row, and one column on a phone'",
-			"'sorts by price, highest first'",
-			"`keeps two decks to a row at 1440 and one on a phone on ${ theme }`",
-			"`moves nothing when the answer comes, on ${ theme }`",
-			"`shows ${ held } whole decks in the first view after a width at 1440 by 900, under a 70 px notice, on ${ theme }`",
-			"`shows a whole deck under a 129 px header after a width is pressed, each card ${ tallest } px at most, on ${ theme }`"
+			"'sorts by price, highest first'"
 		],
 		"tests/e2e/smoke.spec.ts": [
 			"'Creative Skateboard Builder, milestone 1'",
