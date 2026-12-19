@@ -52,4 +52,9 @@ final class OneTestHelperTest extends TestCase {
 		self::assertNotContains( 'Integration/ImportScreenTest.php', self::declaring( '/set_sku\( \$sku \);\s*\$product->set_regular_price/' ), 'a SKU is given to the helper, not set on a copy of it' );
 		self::assertStringContainsString( 'function simple( array $fields = array(), string $sku', SourceCode::code( 'tests/Support/PartSpecsPanels.php' ) );
 	}
+
+	public function test_the_fixture_shops_complete_build_is_written_in_the_shop_alone(): void {
+		// The 1.12.0 release audit's DRY finding 18: two unit tests wrote the same six picks beside `Shop::COMPLETE`.
+		self::assertSame( array(), self::declaring( '/\x27trucks\x27\s*=>\s*149,\s*\x27wheels\x27\s*=>\s*302,\s*\x27bearings\x27\s*=>\s*501/' ) );
+	}
 }
