@@ -103,7 +103,7 @@ final class Cards {
 			self::REQUESTS          => array(
 				'title' => __( 'Advanced: visitor requests', 'creative-skateboard-builder' ),
 				'desc'  => __( 'The builder asks the shop for prices and stock as a visitor picks parts. The limit keeps one address from asking too often. The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
-				'help'  => /* translators: A card's help, 140 characters at most. */ __( 'The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A card's help, 140 characters at most. */ __( 'Counts each visitor\'s requests by IP address. The address is never stored: a scrambled form of it is kept for the minute it is counted in.', 'creative-skateboard-builder' ),
 				'terms' => array( SettingsFields::RATE, SettingsFields::HEADER ),
 			),
 		);
