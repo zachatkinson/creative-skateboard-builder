@@ -229,16 +229,17 @@ count=$((count + 1))
 if [ "$(grep -c -- "--skip-initial-tests.*--coverage=$stub/coverage\|--coverage=$stub/coverage.*--skip-initial-tests" "$stub/args.txt" 2> /dev/null)" != 2 ]; then
 	echo "Gates self-test: tools/infection.sh did not give both Infection runs the shared coverage with --skip-initial-tests."; status=1
 fi
-if [ "$(wc -l < "$stub/cover.txt" 2> /dev/null | tr -d ' ')" != 1 ]; then
+cover_runs() { if [ -f "$stub/cover.txt" ]; then wc -l < "$stub/cover.txt" | tr -d ' '; else echo 0; fi; }
+if [ "$(cover_runs)" != 1 ]; then
 	echo "Gates self-test: tools/infection.sh did not make the coverage once for both configurations."; status=1
 fi
 CBUILD_INFECTION="bash $stub/args.sh" CBUILD_STUB_ARGS="$stub/args.txt" CBUILD_INFECTION_REPORT="$stub/none.json" bash "$tools/infection.sh" > /dev/null 2>&1 || true
-if [ "$(wc -l < "$stub/cover.txt" | tr -d ' ')" != 1 ]; then
+if [ "$(cover_runs)" != 1 ]; then
 	echo "Gates self-test: tools/infection.sh made the coverage again for a tree it was made from."; status=1
 fi
 printf 'another tree\n' > "$stub/coverage/tree.key"
 CBUILD_INFECTION="bash $stub/args.sh" CBUILD_STUB_ARGS="$stub/args.txt" CBUILD_INFECTION_REPORT="$stub/none.json" bash "$tools/infection.sh" > /dev/null 2>&1 || true
-if [ "$(wc -l < "$stub/cover.txt" | tr -d ' ')" != 2 ]; then
+if [ "$(cover_runs)" != 2 ]; then
 	echo "Gates self-test: tools/infection.sh used a coverage report made from another tree."; status=1
 fi
 count=$((count + 3))
