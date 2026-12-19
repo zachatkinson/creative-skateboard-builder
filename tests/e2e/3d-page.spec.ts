@@ -65,6 +65,10 @@ test.describe( '3D view (milestone 14)', () => {
 
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		// Read once the view is still, as open() waits: its first draw holds the page's thread, and on a runner shared by
+		// two workers' browsers the caption's reads waited out the poll behind it (CI runs 50540816848, 50540827881,
+		// 50542663003; D-3766).
+		await still( page );
 		await expect
 			.poll( shown, { message: 'open: no side' } )
 			.not.toContain( said );
