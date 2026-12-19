@@ -53,14 +53,8 @@ foreach ( array( '139', '149' ) as $cbuild_option ) {
 	$cbuild_variation->save();
 }
 // The two as they were made, with none of the specs a Part specs test typed into them.
-foreach ( array( 'smoke-test-deck', 'panel-test-trucks', 'panel-test-trucks-139', 'panel-test-trucks-149' ) as $cbuild_sku ) {
-	$cbuild_item = wc_get_product( wc_get_product_id_by_sku( $cbuild_sku ) );
-	if ( $cbuild_item instanceof WC_Product ) {
-		cbuild_e2e_part_meta( $cbuild_item, array() );
-		$cbuild_item->save();
-		$cbuild_made[] = $cbuild_item->get_id();
-	}
-}
+require __DIR__ . '/part-specs-parts.php';
+$cbuild_made = array_merge( $cbuild_made, $cbuild_panel_parts );
 
 // A kit, for the Build tab (milestone 4), written whole by a file of its own, which build-tab-*.spec.ts runs again before
 // each of its tests (ALL-K-3, D-3000). What a Build tab test saved was kept here until 1.10.0, so a run that was

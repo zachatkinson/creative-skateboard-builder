@@ -61,20 +61,11 @@ test.describe( 'The Mixed pack card', () => {
 		page,
 	} ) => {
 		const PANEL = '#cbuild_part_specs';
-		const id = ( sku: string ) =>
-			wp( `wc product list --sku=${ sku } --field=id --user=1` ).trim();
-		const pack = id( 'cart-test-wheels' );
-		// A wheel whose chip, "name (SKU)", is wider than the search on a phone.
-		const long = wp(
-			`wc product create --name="Pack test wheels in party yellow 54" --sku=pack-test-wheels-party-yellow-54 --regular_price=40 --status=publish --porcelain --user=1`
-		).trim();
-		const listed = [ '52', '56', '58' ]
-			.map( ( size ) => id( `builder-test-wheels-${ size }` ) )
-			.concat( long )
-			.join( ', ' );
-		wp(
-			`eval "update_post_meta( ${ pack }, '_cbuild_pack', array( 'wheels' => array( ${ listed } ), 'mixed' => false ) );"`
-		);
+		// A wheel whose chip, "name (SKU)", is wider than the search on a phone, listed in the pack after three, in
+		// one call (D-3762).
+		const [ pack, long ] = wp(
+			`eval '$long = new WC_Product_Simple(); $long->set_name( "Pack test wheels in party yellow 54" ); $long->set_sku( "pack-test-wheels-party-yellow-54" ); $long->set_regular_price( "40" ); $long->set_status( "publish" ); $long->save(); $pack = wc_get_product_id_by_sku( "cart-test-wheels" ); $wheels = array_map( fn( $size ) => wc_get_product_id_by_sku( "builder-test-wheels-$size" ), array( 52, 56, 58 ) ); $wheels[] = $long->get_id(); update_post_meta( $pack, "_cbuild_pack", array( "wheels" => $wheels, "mixed" => false ) ); echo $pack, " ", $long->get_id();'`
+		).split( ' ' );
 		try {
 			await login( page );
 			await editProduct( page, 'cart-test-wheels', 'Cart test wheels' );
@@ -160,8 +151,9 @@ test.describe( 'The Mixed pack card', () => {
 			}
 			await axe( page, "the Mixed pack's search across its card", PANEL );
 		} finally {
-			wp( `eval "delete_post_meta( ${ pack }, '_cbuild_pack' );"` );
-			wp( `wc product delete ${ long } --force=true --user=1` );
+			wp(
+				`eval "delete_post_meta( ${ pack }, '_cbuild_pack' ); wc_get_product( ${ long } )->delete( true );"`
+			);
 		}
 	} );
 
@@ -171,21 +163,16 @@ test.describe( 'The Mixed pack card', () => {
 		page,
 	} ) => {
 		const PANEL = '#cbuild_part_specs';
-		const id = ( sku: string ) =>
-			wp( `wc product list --sku=${ sku } --field=id --user=1` ).trim();
-		const pack = id( 'cart-test-wheels' );
-		const [ w52, w56, w58 ] = [ '52', '56', '58' ].map( ( size ) =>
-			id( `builder-test-wheels-${ size }` )
-		);
+		// The pack and its three wheels, listed in it in that order, in one call (D-3762).
+		const [ pack, w52, w56, w58 ] = wp(
+			`eval '$pack = wc_get_product_id_by_sku( "cart-test-wheels" ); $wheels = array_map( fn( $size ) => wc_get_product_id_by_sku( "builder-test-wheels-$size" ), array( 52, 56, 58 ) ); update_post_meta( $pack, "_cbuild_pack", array( "wheels" => $wheels, "mixed" => false ) ); echo $pack, " ", implode( " ", $wheels );'`
+		).split( ' ' );
 		const saved = () =>
 			JSON.parse(
 				wp(
 					`eval "echo wp_json_encode( get_post_meta( ${ pack }, '_cbuild_pack', true ) );"`
 				)
 			) as { wheels: number[] };
-		wp(
-			`eval "update_post_meta( ${ pack }, '_cbuild_pack', array( 'wheels' => array( ${ w52 }, ${ w56 }, ${ w58 } ), 'mixed' => false ) );"`
-		);
 		try {
 			await login( page );
 			await editProduct( page, 'cart-test-wheels', 'Cart test wheels' );
