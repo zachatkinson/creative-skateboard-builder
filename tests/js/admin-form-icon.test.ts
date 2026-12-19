@@ -3,6 +3,8 @@
  * D-3730): the pencil and the two arrows are each their own paths in it.
  */
 import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { icon } from '../../assets/src/admin/form/icon';
 
@@ -36,7 +38,10 @@ describe( 'the admin kit icon frame', () => {
 	} );
 
 	it( 'is the one place in the admin kit that writes the frame', () => {
-		const folder = 'assets/src/admin/form';
+		const folder = join(
+			dirname( fileURLToPath( import.meta.url ) ),
+			'../../assets/src/admin/form'
+		);
 		const holders = readdirSync( folder ).filter( ( file ) =>
 			readFileSync( `${ folder }/${ file }`, 'utf8' ).includes(
 				"viewBox: '0 0 24 24'"

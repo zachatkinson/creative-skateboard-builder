@@ -37,6 +37,9 @@ final class EditedBuildTest extends TestCase {
 		$left    = EditedBuild::left( $tidied, $cart, self::EDITED );
 		self::assertSame( array( 'other', 12 ), array_keys( $left->refused ), 'the others, a numeric key among them' );
 		self::assertSame( 1, $left->dropped, 'a build that came apart is still said' );
+		$numbered = new InMemoryCart();
+		$numbered->lines['12'] = new CartLine( '12', 7, 1, self::stored( self::EDITED ) );
+		self::assertSame( array( 'mine', 'other' ), array_keys( EditedBuild::left( $tidied, $numbered, self::EDITED )->refused ), 'a numeric key is the edited build\'s line too' );
 		self::assertSame( $tidied, EditedBuild::left( $tidied, $cart, '' ), 'a page that edits none leaves all' );
 		self::assertSame( array( 'mine', 'other', 12 ), array_keys( EditedBuild::left( $tidied, new InMemoryCart(), self::EDITED )->refused ), 'a line with no build is kept' );
 	}

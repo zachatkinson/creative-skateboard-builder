@@ -35,6 +35,8 @@ final class BuildLineTest extends TestCase {
 		self::assertNull( BuildLine::key( $lines, '0b6f3a52-6a3c-4f4e-9d2a-2a8c1c0c5f7f' ), 'no line has it' );
 		self::assertNull( BuildLine::key( $lines, '' ), 'an empty ID names no build, as a line with none has' );
 		self::assertNull( BuildLine::key( array(), self::ID ) );
+		// PHP makes a key of digits a number; a cart key is text all the same.
+		self::assertSame( '12', BuildLine::key( array( '12' => new CartLine( '12', 7, 1, self::stored( self::ID ) ) ), self::ID ) );
 	}
 
 	public function test_a_line_is_matched_to_a_builds_id_in_the_one_class_alone(): void {

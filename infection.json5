@@ -531,6 +531,9 @@
 			"Support/OptionCache.php",
 			"Support/PartRank.php",
 			"Support/PartSettings.php",
+			// A product's own specs through WooCommerce's CRUD, as PartSettings reads its other meta (the 1.12.0 release
+			// audit's DRY finding 6, D-3730). PartSpecsPanelTest and SpecSourcesTest prove it in wp-env.
+			"Support/PartSpecsMeta.php",
 			"Support/PublicPost.php",
 			"Support/SchemaFile.php",
 			"Support/ShopCart.php",

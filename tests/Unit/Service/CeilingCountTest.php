@@ -38,6 +38,7 @@ final class CeilingCountTest extends TestCase {
 		}
 		self::assertSame( 60, $first->wait( 'an address' ), 'past the least, the minute is waited out' );
 		self::assertSame( 0, $second->wait( 'an address' ), 'the other prefix counts apart' );
+		self::assertSame( array( 120, 120 ), array_values( $tally->kept ), 'each count is kept two minutes' );
 	}
 
 	public function test_the_ceiling_and_the_window_are_written_in_the_one_class_alone(): void {
