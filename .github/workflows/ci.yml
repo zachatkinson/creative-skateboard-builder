@@ -1004,6 +1004,11 @@ jobs:
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
         if: env.CBUILD_PASSED != 'true'
+      # A runner several times slower than its peers fails here, in minutes, not at the job's timeout (D-3741, run
+      # 50452827010). The threshold and the reference are MachineSpeed's (tests/Support/MachineSpeed.php).
+      - name: Check the runner's speed
+        if: env.CBUILD_PASSED != 'true'
+        run: php -d xdebug.mode=off tools/runner-check.php
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: env.CBUILD_PASSED != 'true'
         with:
