@@ -291,7 +291,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 | `readme.txt` | WordPress.org format: description, FAQ, changelog, privacy | Every release |
 | `docs/HOOKS.md` | The public API, each item with since, signature, where it runs and an example, as Creative Search's `HOOKS.md` | As each item lands |
 | `docs/SETTINGS.md` | Every setting: key, default, who can change it, what it does | As each lands |
-| `docs/DECISIONS.md` | Every decision Claude Code makes, numbered, dated, with its reason | As made |
+| `docs/decisions/D-NNNN.md`, indexed by `docs/DECISIONS.md` | Every decision Claude Code makes, one file each, numbered, dated, with its reason and release (D-3780) | As made |
 | `docs/SECURITY.md` | The walk-through before each tag | Each tag |
 | `docs/PRIVACY.md` | The data inventory | Whenever storage changes |
 | `docs/A11Y.md` | The manual screen reader script and its results | Each release |
@@ -316,7 +316,7 @@ The reference docs take the shape `README.md` sets (issue #126). The auditor and
 
 **Reshaping keeps every fact.** Turning a doc into this shape changes its layout, not what it says. Every claim, number, D-number, issue number, file and line, hook name, version and `@since` stays, and none is softened or added.
 
-**Two docs keep their words.** `docs/SPEC.md` and `docs/ROADMAP.md` take a contents list and paragraph breaks only, since the spec-reviewer judges the code against their exact words. `docs/DECISIONS.md` takes an index at the top, and its entries are never rewritten.
+**Two docs keep their words.** `docs/SPEC.md` and `docs/ROADMAP.md` take a contents list and paragraph breaks only, since the spec-reviewer judges the code against their exact words. The decisions in `docs/decisions/` take front matter and their indexes, written from the files, and their text is never rewritten.
 
 **`docs/HOOKS.md` keeps the layout `composer api:check` reads.** `tools/api-surface.php` takes an item's version from the first line that names it in backticks, or from the lines under a heading that names it. A reshape keeps each item's name and version on that line.
 

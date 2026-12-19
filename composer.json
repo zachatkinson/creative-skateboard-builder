@@ -132,7 +132,7 @@
 		"build": "bash tools/build-zip.sh",
 		"hooks": [
 			"git config core.hooksPath .githooks",
-			"git config merge.decisions.name 'DECISIONS.md by entry (D-462)'",
+			"git config merge.decisions.name 'the decisions and their indexes by entry (D-462, D-3780)'",
 			"git config merge.decisions.driver 'php tools/merge-decisions.php %O %A %B'",
 			"git config merge.po.name 'po files by entry (D-463)'",
 			"git config merge.po.driver 'php tools/merge-po.php %O %A %B'"
