@@ -161,6 +161,26 @@ if [ "$code" -ne 0 ]; then
 fi
 count=$((count + 2))
 rm -rf "$root" "$gh_stub"
+# Gate 44 on the decisions one file each (D-3780): a folder in step passes, and one whose file has no index line, or
+# whose index leaves a number out unlisted, fails, naming it.
+decisions_root="$(mktemp -d)"
+mkdir -p "$decisions_root/docs/decisions"
+printf '# Decisions\n\n## Index by area\n\n### Area\n\n- [D-1 · One · 2026-12-19](decisions/D-0001.md)\n\n## Numbers not given\n\nNone.\n' > "$decisions_root/docs/DECISIONS.md"
+printf -- '---\ndate: 2026-12-19\nrelease: 1.12.0\narea: "Area"\n---\n\n# D-1 · One · 2026-12-19\n\nWhy.\n' > "$decisions_root/docs/decisions/D-0001.md"
+printf '# Decisions by release\n\nEach decision under the release it first shipped in, newest first, and in number order within it. `php tools/gate-decisions.php --fix docs/decisions` writes this page from each decision'"'"'s `release`, and gate 44 holds it to them; [DECISIONS.md](../DECISIONS.md) is the index by area, and says how to add a decision.\n\n## 1.12.0\n\n- [D-1 · One · 2026-12-19](D-0001.md)\n' > "$decisions_root/docs/decisions/README.md"
+code=0
+out="$(CBUILD_GATES_ROOT="$decisions_root" CBUILD_GATES_ONLY=44 bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -ne 0 ]; then
+	echo "Gates self-test: gate 44 refused a decisions folder in step:"; echo "$out"; status=1
+fi
+printf -- '---\ndate: 2026-12-19\nrelease: 1.12.0\narea: "Area"\n---\n\n# D-3 · Three · 2026-12-19\n\nWhy.\n' > "$decisions_root/docs/decisions/D-0003.md"
+code=0
+out="$(CBUILD_GATES_ROOT="$decisions_root" CBUILD_GATES_ONLY=44 bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -eq 0 ] || ! grep -q '^Gate 44: docs/decisions is out of step' <<<"$out" || ! grep -q 'D-3 has no index line' <<<"$out" || ! grep -q 'not listed under `## Numbers not given`.*: D-2$' <<<"$out"; then
+	echo "Gates self-test: gate 44 passed a decisions folder out of step:"; echo "$out"; status=1
+fi
+count=$((count + 2))
+rm -rf "$decisions_root"
 # Gate 46 counts lines, so its snippets are made here, not kept as fixtures 1,000 lines long (D-3467, D-3735): a spec and a
 # PHP test of 1,001 lines are refused, each named; one of 1,000 lines and a fixture of 1,001 are not.
 size_root="$(mktemp -d)"
