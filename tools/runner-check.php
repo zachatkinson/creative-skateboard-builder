@@ -3,7 +3,7 @@
  * Fails a browser shard's job early on a runner too slow to run it fairly (D-3741).
  *
  * It times the unit benchmarks' fixed work (MachineSpeed::arrays(), D-2610) as they do, and compares it with the Mac's
- * time for it (MachineSpeed::REFERENCE). Over MachineSpeed::MOST times the reference, the factor the benchmarks stop
+ * time for it (MachineSpeed::REFERENCE). Over MachineSpeed::SLOW_RUNNER times the reference, the factor the benchmarks stop
  * scaling at (D-171), it exits 1 and says so: a runner that slow ran npm ci 4 times slower and a shard's tests 4.4
  * times, and the job was cancelled at its 45 minutes (run 50452827010). Both figures are read from MachineSpeed, so the
  * threshold and the reference live in one place.
@@ -33,7 +33,7 @@ $took = false !== $stub && '' !== $stub
 
 $factor = $took / MachineSpeed::REFERENCE;
 $name   = (string) ( getenv( 'RUNNER_NAME' ) ?: 'this machine' );
-if ( $factor > MachineSpeed::MOST ) {
+if ( $factor > MachineSpeed::SLOW_RUNNER ) {
 	fwrite(
 		STDERR,
 		sprintf(
@@ -42,9 +42,9 @@ if ( $factor > MachineSpeed::MOST ) {
 			$factor,
 			$took,
 			MachineSpeed::REFERENCE,
-			MachineSpeed::MOST
+			MachineSpeed::SLOW_RUNNER
 		)
 	);
 	exit( 1 );
 }
-printf( "Runner %s: %.1f times the reference (%.2f ms against %.2f ms; the limit is %.1f).\n", $name, $factor, $took, MachineSpeed::REFERENCE, MachineSpeed::MOST );
+printf( "Runner %s: %.1f times the reference, under %.1f (%.2f ms against %.2f ms).\n", $name, $factor, MachineSpeed::SLOW_RUNNER, $took, MachineSpeed::REFERENCE );

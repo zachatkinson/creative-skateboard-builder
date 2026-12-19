@@ -80,10 +80,11 @@ times() { awk -v r="$reference" -v f="$1" 'BEGIN { printf "%.3f", r * f }'; }
 runner() { CBUILD_RUNNER_TOOK_MS="$1" RUNNER_NAME=GitHub-Actions-7 php -d xdebug.mode=off tools/runner-check.php > "$work/runner.out" 2>&1; }
 check "a runner 1.2 times the reference passes the shard's speed check" "runner \"\$(times 1.2)\""
 code=0
-runner "$(times 3)" || code=$?
-check "a runner 3 times the reference fails it, with the factor, the runner's name and what to do" "[ \"$code\" = 1 ] && grep -F 'GitHub-Actions-7 is 3.0 times slower' '$work/runner.out' > /dev/null && grep -F 'a slow runner, not the change: rerun this job' '$work/runner.out' > /dev/null"
-check "a runner just under the limit passes, just over fails" "runner \"\$(times 2.49)\" && ! runner \"\$(times 2.51)\""
-check "the threshold and the reference are MachineSpeed's, written nowhere else" "! grep -vE '^\\s*(\\*|/\\*|//)' tools/runner-check.php | grep -E '[^0-9.]2\\.5[^0-9]|5\\.2[^0-9]' > /dev/null"
+runner "$(times 3.6)" || code=$?
+check "a runner 3.6 times the reference fails it, with the factor, the runner's name and what to do" "[ \"$code\" = 1 ] && grep -F 'GitHub-Actions-7 is 3.6 times slower' '$work/runner.out' > /dev/null && grep -F 'a slow runner, not the change: rerun this job' '$work/runner.out' > /dev/null"
+check "a runner 3 times the reference, a fair x64 runner near the benchmarks' limit, passes, and says its factor" "runner \"\$(times 3)\" && grep -F '3.0 times the reference, under 3.5' '$work/runner.out' > /dev/null"
+check "a runner just under the limit passes, just over fails" "runner \"\$(times 3.49)\" && ! runner \"\$(times 3.51)\""
+check "the limit and the reference are MachineSpeed's, written nowhere else" "! grep -vE '^\\s*(\\*|/\\*|//)' tools/runner-check.php | grep -E '[^0-9.]3\\.5[^0-9]|5\\.2[^0-9]' > /dev/null"
 check "every browser shard runs the check after its set-up and before its site starts" "step_of browsers | awk '/uses: shivammathur\\/setup-php/ { s = NR } /uses: ramsey\\/composer-install/ { c = NR } /runner-check\\.php/ { r = NR } /npm run env:start/ { e = NR } END { exit ! ( s && c && r > c && e > r ) }'"
 check "and no other job runs it" "[ \"\$(grep -c 'runner-check.php' '$workflow')\" = 1 ]"
 check "the static job forces the domain's path coverage on main, on tags and on a full manual run, and no pull request's push (D-3741)" "step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F \"inputs.job == 'all' && inputs.form != 'draft'\" | grep -F \"github.ref == 'refs/heads/main'\" | grep -F \"startsWith(github.ref, 'refs/tags/')\" > /dev/null && ! step_of static | grep -F 'CBUILD_COVERAGE_PATH:' | grep -F pull_request > /dev/null"
