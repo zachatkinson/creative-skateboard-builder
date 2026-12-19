@@ -5,6 +5,7 @@
  * The shared partials (the map's "shared" list) are exempt; a partial in neither list fails.
  */
 'use strict';
+/* eslint-disable import/no-extraneous-dependencies -- stylelint's own dependencies, which it resolves for the plugin it loads: the rule adds no package of its own (D-3746). */
 const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const stylelint = require( 'stylelint' );
@@ -30,28 +31,36 @@ const owns = ( blocks, cls ) =>
 			cls.startsWith( b + '--' )
 	);
 
-/** The classes of a selector in document order, each with whether it sits in the last compound. */
+/**
+ * The classes of a selector in document order, each with whether it sits in the last compound.
+ * @param {string} selector A resolved selector.
+ */
 function classesOf( selector ) {
 	const out = [];
 	parser( ( root ) => {
 		root.each( ( sel ) => {
 			let last = sel.nodes.length;
-			while ( last > 0 && sel.nodes[ last - 1 ].type !== 'combinator' )
+			while ( last > 0 && sel.nodes[ last - 1 ].type !== 'combinator' ) {
 				last--;
+			}
 			// A class in :has() only conditions the element; it does not style it.
 			const walk = ( node, subject ) => {
-				if ( node.type === 'class' )
+				if ( node.type === 'class' ) {
 					out.push( { name: node.value, subject } );
+				}
 				const inner =
 					subject && node.type === 'pseudo' && node.value === ':has'
 						? false
 						: subject;
-				if ( node.nodes )
+				if ( node.nodes ) {
 					node.nodes.forEach( ( n ) => walk( n, inner ) );
+				}
 			};
 			sel.nodes.forEach( ( n, i ) => {
 				// Inside :not() a class excludes; only a class that is there, in any other pseudo's argument, counts.
-				if ( n.type === 'pseudo' && n.value === ':not' ) return;
+				if ( n.type === 'pseudo' && n.value === ':not' ) {
+					return;
+				}
 				walk( n, i >= last );
 			} );
 		} );
@@ -65,12 +74,14 @@ function judge( selector, blocks ) {
 	);
 	// A selector a Sass variable writes (`#{$chosen}`) is judged by the classes it shows, and passes with none: the
 	// variable is set in the same partial or the tokens.
-	if ( classes.length === 0 )
+	if ( classes.length === 0 ) {
 		return selector.includes( '#{' ) || /^(&|>)/.test( selector.trim() )
 			? ''
 			: 'names no block class';
-	if ( ! owns( blocks, classes[ 0 ].name ) )
+	}
+	if ( ! owns( blocks, classes[ 0 ].name ) ) {
 		return `begins with .${ classes[ 0 ].name }, not a block of this partial`;
+	}
 	const stray = classes.find(
 		( c ) => c.subject && ! owns( blocks, c.name )
 	);
@@ -82,10 +93,13 @@ const rule = ( primary, secondary ) => ( root, result ) => {
 		! stylelint.utils.validateOptions( result, ruleName, {
 			actual: primary,
 		} )
-	)
+	) {
 		return;
+	}
 	const file = root.source && root.source.input.file;
-	if ( ! file ) return;
+	if ( ! file ) {
+		return;
+	}
 	const map = JSON.parse(
 		fs.readFileSync(
 			( secondary && secondary.map ) ||
@@ -97,7 +111,9 @@ const rule = ( primary, secondary ) => ( root, result ) => {
 		.basename( file )
 		.replace( /^_/, '' )
 		.replace( /\.scss$/, '' );
-	if ( map.shared.includes( name ) ) return;
+	if ( map.shared.includes( name ) ) {
+		return;
+	}
 	const blocks = map.partials[ name ];
 	if ( ! blocks ) {
 		stylelint.utils.report( {
@@ -110,15 +126,23 @@ const rule = ( primary, secondary ) => ( root, result ) => {
 		return;
 	}
 	root.walkRules( ( r ) => {
-		if ( r.parent.type === 'atrule' && /keyframes$/.test( r.parent.name ) )
+		if (
+			r.parent.type === 'atrule' &&
+			/keyframes$/.test( r.parent.name )
+		) {
 			return;
-		if ( r.selector.startsWith( '%' ) ) return;
+		}
+		if ( r.selector.startsWith( '%' ) ) {
+			return;
+		}
 		const seen = new Set();
 		for ( const selector of resolveNested( r.selector, r ) ) {
-			if ( seen.has( selector ) ) continue;
+			if ( seen.has( selector ) ) {
+				continue;
+			}
 			seen.add( selector );
 			const why = judge( selector, blocks );
-			if ( why )
+			if ( why ) {
 				stylelint.utils.report( {
 					ruleName,
 					result,
@@ -128,6 +152,7 @@ const rule = ( primary, secondary ) => ( root, result ) => {
 						why
 					),
 				} );
+			}
 		}
 	} );
 };
