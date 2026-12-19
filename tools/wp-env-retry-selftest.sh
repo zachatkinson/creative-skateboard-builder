@@ -94,6 +94,8 @@ check "a timeout is tried again, up to the third try" '[ "$code" = 0 ] && [ "$ru
 
 run pull true '1 Error response from daemon: failed to resolve reference "docker.io/library/mariadb:lts": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout' '0 Done!'
 check "an image pull that times out at Docker Hub is tried again (D-1479)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
+run blob true '1 ✖ Could not pull `mariadb:lts` (mysql), and it is not available locally. Check that "mariadbVersion" is a published MariaDB version, such as "10.11" or "lts".\nunknown: failed to copy: httpReadSeeker: failed open: unexpected status from GET request to https://registry-1.docker.io/v2/library/mariadb/blobs/sha256:aebea292' '0 Done!'
+check "an image layer Docker Hub fails to serve is tried again (run 50451700235)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
 
 run socket true '1 Error [ERR_SOCKET_CLOSED_BEFORE_CONNECTION]: Socket closed before the connection was established' '0 Done!'
 check "a socket closed before its download connected is tried again (run 48376585627's integration shard 2)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'

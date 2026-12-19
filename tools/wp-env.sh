@@ -153,7 +153,7 @@ if [ "start" = "${1:-}" ] && [ -n "${CI:-}" ]; then
 			started
 			exit $?
 		fi
-		if [ "$try" -ge 3 ] || ! grep -Eq 'RequestError|HTTPError: Response code (429|5[0-9][0-9])|ETIMEDOUT|ECONNRESET|ERR_SOCKET_CLOSED_BEFORE_CONNECTION|EAI_AGAIN|TLS handshake timeout|toomanyrequests|i/o timeout' "$log"; then
+		if [ "$try" -ge 3 ] || ! grep -Eq 'RequestError|HTTPError: Response code (429|5[0-9][0-9])|ETIMEDOUT|ECONNRESET|ERR_SOCKET_CLOSED_BEFORE_CONNECTION|EAI_AGAIN|TLS handshake timeout|toomanyrequests|i/o timeout|unexpected status from GET request to https://registry' "$log"; then
 			exit "$code"
 		fi
 		wait="${waits[$((try - 1))]:-60}"
