@@ -28,12 +28,15 @@ if ! has xdebug; then
 	echo "Xdebug is not loaded; src/Domain's branch coverage cannot be measured." >&2
 	exit 1
 fi
-# The path run is most of the time (some 270 s on one core), and its tests are independent, so it runs as shards, one a
-# core up to eight, each with its own files, and their coverage is merged (tools/coverage-domain-merge.php). Files go
+# The path run is most of the time (some 270 s on one core), and its tests are independent, so it runs as shards, each
+# with its own files, and their coverage is merged (tools/coverage-domain-merge.php). Files go
 # to the shard with the least so far, largest first, by size. CBUILD_COVERAGE_DOMAIN_SHARDS=1 runs it as one.
 rm -f tmp/coverage-domain.xml tmp/coverage-domain-*.cov tmp/coverage-domain-*.txt tmp/coverage-domain-*.log
-cores="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"
-shards="${CBUILD_COVERAGE_DOMAIN_SHARDS:-$(( cores < 8 ? cores : 8 ))}"
+# Sixteen shards by default, whatever the cores: the path run's time grows faster than its tests. On ARM's runner of four
+# cores, four shards of about 125 tests took 12 minutes at one commit and over 21 at the next, from the same tests and
+# source, only dealt differently by file size; sixteen of about 30 took 4 at the longest, the whole run 8 (D-3736).
+# The processes share the cores, each holding some 500 MB.
+shards="${CBUILD_COVERAGE_DOMAIN_SHARDS:-16}"
 # Every shard loads the domain in one order first, so each compiles it alike (tests/bootstrap-domain.php).
 # shellcheck source=tools/domain-phpunit.sh
 source tools/domain-phpunit.sh

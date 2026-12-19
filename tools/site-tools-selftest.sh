@@ -363,7 +363,7 @@ printf '#!/usr/bin/env bash\necho 2\n' > "$cov/bin/nproc"
 chmod +x "$cov/bin/nproc"
 for n in $(seq 1 30); do echo '<?php' > "$cov/f$n.php"; done
 ( cd "$cov" && PATH="$cov/bin:$PATH" CBUILD_STUB_FILES=30 bash tools/coverage.sh > "$work/cov-count.out" 2>&1 )
-check "the domain's path run takes sixteen shards whatever the cores, and CBUILD_COVERAGE_DOMAIN_SHARDS still sets it (D-3736)" "[ -s '$cov/tmp/coverage-domain-16.txt' ] && [ ! -e '$cov/tmp/coverage-domain-17.txt' ] && ( cd '$cov' && PATH='$cov/bin:\$PATH' CBUILD_STUB_FILES=30 CBUILD_COVERAGE_DOMAIN_SHARDS=3 bash tools/coverage.sh > /dev/null 2>&1; [ -s tmp/coverage-domain-3.txt ] && [ ! -e tmp/coverage-domain-4.txt ] )"
+check "the domain's path run takes sixteen shards whatever the cores, and CBUILD_COVERAGE_DOMAIN_SHARDS still sets it (D-3736)" "[ -s '$cov/tmp/coverage-domain-16.txt' ] && [ ! -e '$cov/tmp/coverage-domain-17.txt' ] && ( cd '$cov' && PATH=$cov/bin:\$PATH CBUILD_STUB_FILES=30 CBUILD_COVERAGE_DOMAIN_SHARDS=3 bash tools/coverage.sh > /dev/null 2>&1; [ -s tmp/coverage-domain-3.txt ] && [ ! -e tmp/coverage-domain-4.txt ] )"
 set +e
 ( cd "$cov" && PATH="$cov/bin:$PATH" CBUILD_COVERAGE_SHARD_SECONDS=0 bash tools/coverage.sh > "$work/cov-zero.out" 2>&1 )
 # shellcheck disable=SC2034 # read by check's eval.
