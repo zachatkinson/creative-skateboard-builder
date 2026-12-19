@@ -392,4 +392,10 @@ pu_out="$(pu)"
 check "a container with no PHPUnit prints nothing and stops nothing (D-3689)" '[ -z "$pu_out" ] && [ ! -e "$work/pu/killed" ]'
 check "integration.sh stops a leftover before it starts PHPUnit and on a signal (D-3689)" '[ "$(grep -c "stop_phpunit" tools/integration.sh)" = 2 ]'
 
+# D-3737: the local unit runs a person or agent waits on stop at the first defect, the ones that failed last time first;
+# the coverage run, CI and the plain `composer test:unit` keep running everything.
+fast='--order-by=defects,random --stop-on-defect'
+check "composer check's unit step and the pre-commit hook's pass the defects flags (D-3737)" '[ "$(grep -cF -e "@test:unit $fast" composer.json)" = 1 ] && [ "$(grep -cF -e "composer test:unit -- $fast" .githooks/pre-commit)" = 1 ]'
+check "the coverage run, the plain test:unit script and CI's workflow pass neither (D-3737)" '! grep -qE -e "--stop-on-defect|--order-by" tools/coverage.sh tools/coverage-all.sh tools/coverage-driver.sh .github/workflows/ci.yml && grep -qF "\"test:unit\": \"phpunit -c phpunit.xml.dist --testsuite unit --exclude-group benchmark\"," composer.json'
+
 exit "$fail"

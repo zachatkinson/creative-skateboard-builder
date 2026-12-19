@@ -123,7 +123,7 @@
 			"@analyse",
 			"@arch",
 			"@gates",
-			"@test:unit",
+			"@test:unit --order-by=defects,random --stop-on-defect",
 			"@api:check"
 		],
 		"build": "bash tools/build-zip.sh",
