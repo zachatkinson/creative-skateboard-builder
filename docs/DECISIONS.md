@@ -30509,6 +30509,6 @@ What the tests do not cover: the graphic case was reproduced by a probe, not kep
 - **Finding 17.** `assets/src/admin/form/icon.ts` draws the 24 pixel outline frame; the pencil and the arrows are paths in it.
 - **Finding 18.** `HeldRefusalsTest` and `BuildLinesTest` use `Shop::COMPLETE`.
 
-**Tests.** `CeilingCountTest`, `BuildLineTest`, `OneTestHelperTest` (findings 1, 2, 4, 18), `OneHomeTest` (5, 6, 10, 11, 15), `SettingRangesTest` (8), `OrderSnapshotTest` (9), `BuildLinkReaderTest` (14) and `admin-form-icon.test.ts` (17), each with a source check that the second copy would fail. The existing tests of each moved behaviour, unit and integration, pass unchanged.
+**Tests.** `CeilingCountTest`, `BuildLineTest`, `OneTestHelperTest` (findings 1, 2, 4, 18), `OneHomeTest` (5, 6, 10, 11, 15), `SettingRangesTest` (8), `OrderSnapshotTest` (9), `BuildLinkReaderTest` (14) and `admin-form-icon.test.ts` (17), each with a source check that the second copy would fail (the icon frame's, in `OneTestHelperTest`, since StrykerJS breaks up the script's source it instruments). `Support/PartSpecsMeta.php` is in `infection.json5`'s list of classes proven in wp-env, beside `PartSettings` (TEST-1, D-2140): it is one call to WooCommerce's CRUD, and PartSpecsPanelTest and SpecSourcesTest run it. No floor moved. The existing tests of each moved behaviour, unit and integration, pass unchanged.
 
 **Status:** Accepted.
