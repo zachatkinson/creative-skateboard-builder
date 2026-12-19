@@ -3,7 +3,7 @@ import { beforeEach, vi } from 'vitest';
 /**
  * The Build tab's script (spec: Admin, The kit's Build tab): a slot's row moves by its buttons as well as by
  * dragging (WCAG 2.5.7), and a notice's link opens the tab and moves to its field. The browser tests run it on the
- * real screen (tests/e2e/build-tab.spec.ts).
+ * real screen (tests/e2e/build-tab-*.spec.ts).
  */
 
 // A slot's row as the tab prints it.
