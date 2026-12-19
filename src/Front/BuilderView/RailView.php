@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use CreativeBranding\SkateboardBuilder\Words\TitleWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -68,10 +69,10 @@ final class RailView {
 		$at   = array_flip( $all )[ $state->step ];
 		$name = StepName::of( $state->step, $label );
 		/* translators: 1: the step's number. 2: how many steps there are. 3: the step's name, such as Trucks. */
-		$title = sprintf( __( 'Step %1$s of %2$s: %3$s', 'creative-skateboard-builder' ), number_format_i18n( $at + 1 ), number_format_i18n( count( $all ) ), $name );
+		$title = sprintf( __( 'Step %1$s of %2$s: %3$s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ), PlainNumber::of( count( $all ) ), $name );
 		// The heading shows the step's question and is read with its count; the title keeps the count and the name (D-269).
 		/* translators: 1: the step's number. 2: how many steps there are. Read before the step's question. */
-		$count = sprintf( __( 'Step %1$s of %2$s:', 'creative-skateboard-builder' ), number_format_i18n( $at + 1 ), number_format_i18n( count( $all ) ) );
+		$count = sprintf( __( 'Step %1$s of %2$s:', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ), PlainNumber::of( count( $all ) ) );
 
 		$progress = array();
 		// The step after the current one is a link too once the current one has a pick: one tap away (spec: The step

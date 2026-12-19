@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\LineWords;
 use CreativeBranding\SkateboardBuilder\Words\NameWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use CreativeBranding\SkateboardBuilder\Words\PriceWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -106,7 +107,7 @@ final class SummaryView {
 				'label'  => $label( $slot ),
 				'name'   => Cast::str( $line['name'] ?? null ),
 				/* translators: %s: how many of a part a build takes. */
-				'count'  => $quantity > 1 ? sprintf( __( '× %s', 'creative-skateboard-builder' ), number_format_i18n( $quantity ) ) : '',
+				'count'  => $quantity > 1 ? sprintf( __( '× %s', 'creative-skateboard-builder' ), PlainNumber::of( $quantity ) ) : '',
 				'amount' => Cast::str( $line['amount'] ?? null ),
 			);
 		}

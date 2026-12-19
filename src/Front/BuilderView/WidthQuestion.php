@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,10 +47,10 @@ final class WidthQuestion {
 			$widths[] = array(
 				'value'   => Cast::str( $width['value'] ?? null ),
 				'text'    => $text,
-				'count'   => number_format_i18n( $stock ),
+				'count'   => PlainNumber::of( $stock ),
 				// The button's name, as words: "8.25″, 12 in stock" (the auditor's M10 review, 13).
 				/* translators: 1: a deck width, such as 8.25″. 2: how many decks of that width are in stock. */
-				'said'    => sprintf( _n( '%1$s, %2$s in stock', '%1$s, %2$s in stock', $stock, 'creative-skateboard-builder' ), $text, number_format_i18n( $stock ) ),
+				'said'    => sprintf( _n( '%1$s, %2$s in stock', '%1$s, %2$s in stock', $stock, 'creative-skateboard-builder' ), $text, PlainNumber::of( $stock ) ),
 				'pressed' => Cast::bool( $width['selected'] ?? null ) ? 'true' : 'false',
 				'dimmed'  => 0 === $stock,
 			);
