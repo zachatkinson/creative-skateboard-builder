@@ -9,13 +9,9 @@
 # - an answer that can't be read fails, saying so, never passes for want of one;
 # - the canary runs it, and no other workflow does.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 # answers <stable versions> -- <beta channel versions>: the two answers as the version check gives its offers.
 answers() {
 	local stable=() beta=() into=stable v

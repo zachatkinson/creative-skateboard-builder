@@ -3,13 +3,9 @@
 # and its verify passes the shards that ran a project's list once, and fails a shard missing or reported twice, a test in
 # no shard, a test failed, a test the list doesn't hold, and a leg with no motion trace.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
-work="$(mktemp -d "${TMPDIR:-/tmp}/e2e-shards.XXXXXX")"
-trap 'rm -rf "$work"' EXIT
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 
 check "every project's plan holds each of its files once" "node tools/e2e-shards.mjs plan > /dev/null"
 check "a shard's filters are anchored file paths" "node tools/e2e-shards.mjs filters webkit-tablet 1 | grep -xF '/tests/e2e/builder\\.spec\\.ts\$' > /dev/null"

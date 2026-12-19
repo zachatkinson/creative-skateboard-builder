@@ -13,15 +13,10 @@
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
-cd "$(dirname "$0")/.."
-root="$PWD"
-work="$(mktemp -d)"
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 work="$(cd "$work" && pwd -P)"
-trap 'rm -rf "$work"' EXIT
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
 ident() {
 	git -C "$1" config user.email selftest@example.com
 	git -C "$1" config user.name selftest

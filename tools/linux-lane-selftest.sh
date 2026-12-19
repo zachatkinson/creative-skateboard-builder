@@ -13,17 +13,12 @@ unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_
 # Run from inside a lane (as /verify runs the gates, D-567), the lane's own ports and held locks would be read as the
 # cases' (D-1095).
 unset CBUILD_PORT CBUILD_TESTS_PORT CBUILD_MYSQL_PORT CBUILD_TESTS_MYSQL_PORT CBUILD_LANES_HELD CBUILD_LINUX_LANE
-cd "$(dirname "$0")/.."
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 # Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
 # sites, which this test has nothing to do with.
 export CBUILD_DOCKER=true
-root="$PWD"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
 
 # The lane's lock goes in this TMPDIR, never beside the real lanes' (tools/lane.sh).
 export TMPDIR="$work"

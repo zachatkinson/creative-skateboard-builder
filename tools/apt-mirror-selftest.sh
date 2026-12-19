@@ -10,13 +10,9 @@
 # and arch, in each layout: the file missing, empty, all stanzas off, a mirror+file: list missing or empty, only the
 # security archive; and it leaves a working one-line list or mirror+file: layout as it is.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 apt="$work/apt"
 mkdir -p "$apt/sources.list.d"
 cat > "$apt/sources.list" << 'LIST'

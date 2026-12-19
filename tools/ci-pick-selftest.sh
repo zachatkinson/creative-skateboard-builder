@@ -6,14 +6,11 @@
 # of every job (`job=all`) among them, and by no run of one job, a part, a draft's form or a run that skipped the legs.
 # shellcheck disable=SC2034 # $out is read by check's eval.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-fail=0
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 # Its own file for ci-pick.sh's errors: three lanes run composer gates at once, and $TMPDIR is the user's (D-1550).
-err="$(mktemp)"
-trap 'rm -f "$err"' EXIT
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
+err="$work/err"
 legs='[{"name":"Lighthouse CI (newest)","part":"lighthouse"},{"name":"Integration (oldest)","part":"integration"},{"name":"Integration (variants: HPOS syncing)","part":"the-rest"}]'
 groups='[{"name":"Plugin Check, the zip, browser (oldest)","slug":"oldest"},{"name":"Browser (webkit, phone)","slug":"webkit-phone"},{"name":"Browser (rtl)","slug":"rtl"}]'
 parts='[{"part":"updates","run":"a"},{"part":"visual","run":"b"}]'

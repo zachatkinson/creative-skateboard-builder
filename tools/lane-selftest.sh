@@ -10,12 +10,9 @@
 # - it holds when run inside a held lane, as /verify runs it;
 # - two waiters that both find one dead holder's lock never both take the lane (B7).
 set -euo pipefail
-cd "$(dirname "$0")/.."
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
-work="$(mktemp -d)"
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 export TMPDIR="$work"
 # The locks' own folder, fixed whatever TMPDIR is, so a sandboxed shell's and a terminal's see each other's (the 1.9.0
 # audit's ALL-H2-7, D-2329); here it is the throwaway one, never beside the real lanes'.

@@ -1052,5 +1052,15 @@ if gate 52 && [ -f docs/BENCHMARK.md ]; then
 	fi
 fi
 
+# 53. A self-test's own copy of the case counter (T-2, D-3731): check(), as tools/lib/selftest.sh writes it, lives there
+# alone, so a change to what a case prints is one change. Three lines a copy are below jscpd's floor, so it is read here.
+# tools/hook-env-selftest.sh tests the library, and keeps a copy on purpose.
+if gate 53 && [ -d tools ]; then
+	hits="$(grep -rlF 'if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi' tools --include='*.sh' | grep -vE '^tools/(lib/selftest\.sh|hook-env-selftest\.sh|gates\.sh)$' | LC_ALL=C sort || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 53: a script writes check() again; source tools/lib/selftest.sh and drop the copy:"; echo "$hits"; status=1
+	fi
+fi
+
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi
 exit "$status"

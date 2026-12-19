@@ -16,9 +16,9 @@
 # An empty answer from WP-CLI comes with its reason (F2, F3, F6, D-1526): wp-env.sh's versions, e2e-site.sh's site
 # address and upgrade.sh's calls each print what WP-CLI said on stderr, never only "no version", a wrong lane or ''.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 tree="$work/tree"
 mkdir -p "$tree/tools"
 mkdir -p "$tree/tools/upgrade"
@@ -28,10 +28,6 @@ cp tools/upgrade/wp.sh "$tree/tools/upgrade/"
 cp .wp-env.json .wp-env.tests.json "$tree/"
 core="$(sed -n 's#.*wordpress-\([0-9.]*\)\.zip.*#\1#p' .wp-env.json)"
 woo="$(sed -n 's#.*woocommerce\.\([0-9.]*\)\.zip.*#\1#p' .wp-env.json)"
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
 
 # The stand-in answers `run cli … wp core version` and `… wp plugin get woocommerce` with FAKE_CORE and FAKE_WOO, and
 # a start with the next line of its script, exiting with its code and counting its starts.
