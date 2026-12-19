@@ -44,11 +44,12 @@ source tools/ports.sh
 source tools/browser-map.sh
 
 # The changed files that make a commit's browser step the whole run.
-whole_browser='^(assets/src/builder/|templates/|tests/e2e/support/|playwright\.config\.ts$)|\.(s?css)$'
+whole_browser='^(assets/src/builder/|tests/e2e/support/|playwright\.config\.ts$)|\.(s?css)$'
 
 # A builder module the browser map maps to its specs (tools/browser-map.json, W5-cov), or one that inherits its mapped
 # importers' (D-1473), leaves the whole run to focused.sh's pick, D-1199's 3D view and AR among them. A shared root, a module the map runs whole or doesn't know,
-# the templates, the styles and the tests' support still run the whole step.
+# the styles and the tests' support still run the whole step. A template leaves its pick to focused.sh, which maps it
+# to the classes that render it and runs whole only where nothing places it (D-3733).
 browser_for() {
 	local file
 	for file in "$@"; do
@@ -345,7 +346,7 @@ if [ "$full" -eq 1 ]; then
 fi
 # shellcheck disable=SC2086 # one word a path, none with spaces
 if [ "$(browser_for $changed)" = full ]; then
-	echo "The browser step runs whole: a change is in a builder module the browser map doesn't map, a template, a stylesheet or the tests' support."
+	echo "The browser step runs whole: a change is in a builder module the browser map doesn't map, a stylesheet or the tests' support."
 	browser "${whole[@]}"
 	echo "VERIFIED (full)"
 	exit 0

@@ -31,8 +31,13 @@ printf '%s\n' '{
 	}
 }' > "$CBUILD_BROWSER_MAP"
 
-for file in assets/src/builder/view.ts assets/src/builder/bar.ts assets/src/builder/fresh.ts templates/builder/card.php assets/src/builder/style.scss tests/e2e/support/lock.ts playwright.config.ts assets/src/admin/form.css; do
+for file in assets/src/builder/view.ts assets/src/builder/bar.ts assets/src/builder/fresh.ts assets/src/builder/style.scss tests/e2e/support/lock.ts playwright.config.ts assets/src/admin/form.css; do
 	check "a change to $file runs the browser step whole" '[ "$(bash tools/verify.sh --browser src/Plugin.php "$file")" = full ]'
+done
+# A template leaves its pick to focused.sh, which maps it to the specs of the classes that render it, or runs the whole
+# step where nothing places it (D-3733).
+for file in templates/builder/card.php templates/admin/check.php templates/emails/graphic.php; do
+	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
 done
 # The builder's modules the map maps run the focused tests, D-1199's 3D view and AR among them; beside a module it
 # doesn't map, the whole step.

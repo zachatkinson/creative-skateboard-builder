@@ -24,8 +24,9 @@
 #                          names, after it or its folder, and the cart's for WooCommerce's cart hooks.
 #   tests/Support/<X>.php  the same, for the tests' own helpers.
 #   src/Container.php      the tests that name a class named on its changed lines; src/Wiring/'s lists the same.
-#   templates/<d>/<t>.php  the classes that require it (or the template that requires it, followed up), mapped as
-#                          above; the builder's specs for templates/builder/; an e2e spec named <t>.spec.ts.
+#   templates/<d>/<t>.php  the classes that name it (its path, or the name below templates/ it is loaded by), or the
+#                          templates that require it, followed up, mapped as above; the builder's specs for
+#                          templates/builder/; an e2e spec named <t>.spec.ts. One nothing names runs whole (D-3733).
 #   schema/<s>.json        the classes and tests that name the file, and the scripts that import its types.
 #   assets/src/builder/*   a module tools/browser-map.json maps: the tests a coverage run saw reach it, a spec whole
 #                          or by those tests' titles, and smoke's (W5-cov, D-1247). A module the map doesn't map,
@@ -215,25 +216,33 @@ map_class() {
 	fi
 }
 
-# A template: the classes that require it, or the templates that require it, followed up to a class.
+# A template: the classes that name it, or the templates that require it, followed up to a class (D-3733). A class
+# names it by its path from the plugin's root, or by the path WooCommerce is given below templates/ (an email's
+# template_html). A template that requires another, in its folder or by ../<folder>/, is the other's parent.
 map_template() {
-	local file="$1" name parent classes class seen="$2"
+	local file="$1" name rel parent parents classes class seen="$2"
 	name="$(basename "$file" .php)"
+	rel="${file#templates/}"
 	case "$file" in templates/builder/*) pick_builder_specs "$file is the builder's" ;; esac
 	if [ -f "tests/e2e/${name}.spec.ts" ]; then
 		pick e2e "tests/e2e/${name}.spec.ts" "named after $file"
 	fi
-	classes="$(grep -rlF "$file" src --include='*.php' 2> /dev/null || true)"
+	classes="$({ grep -rlF -e "$file" -e "'${rel}'" src --include='*.php' 2> /dev/null || true; } | sort -u)"
 	for class in $classes; do
 		map_class "$class"
 	done
-	for parent in $(grep -lE "__DIR__ \. '/${name}\.php'" "$(dirname "$file")"/*.php 2> /dev/null || true); do
+	parents="$({
+		grep -lE "__DIR__ \. '/${name}\.php'" "$(dirname "$file")"/*.php 2> /dev/null || true
+		grep -rlE "__DIR__ \. '/(\.\./)+$(basename "$(dirname "$file")")/${name}\.php'" templates 2> /dev/null || true
+	} | sort -u)"
+	for parent in $parents; do
 		case " $seen " in *" $parent "*) continue ;; esac
 		classes="${classes}${parent}"
 		map_template "$parent" "$seen $file"
 	done
 	if [ -z "$classes" ]; then
 		pick int-all '' "nothing in src/ requires $file"
+		pick e2e-all '' "nothing in src/ names $file, by its path or the name WooCommerce is given, so it runs whole"
 	fi
 }
 

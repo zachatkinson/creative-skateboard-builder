@@ -1364,6 +1364,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3698 · A flake not reproduced is not closed: #318 was D-3680's fixed ID, and #340's failure now names the page it saw · 2026-12-16](#d-3698--a-flake-not-reproduced-is-not-closed-318-was-d-3680s-fixed-id-and-340s-failure-now-names-the-page-it-saw--2026-12-16)
 - [D-3699 · The update's services list is in name order, and the print benchmark's caps take WooCommerce 11.4's one read through one helper · 2026-12-18](#d-3699--the-updates-services-list-is-in-name-order-and-the-print-benchmarks-caps-take-woocommerce-114s-one-read-through-one-helper--2026-12-18)
 - [D-3731 · The 1.12.0 audit's testing findings: the benchmarks run under Redis in CI, one home for the self-tests' check(), and the net's other gaps closed · 2026-12-18](#d-3731--the-1120-audits-testing-findings-the-benchmarks-run-under-redis-in-ci-one-home-for-the-self-tests-check-and-the-nets-other-gaps-closed--2026-12-18)
+- [D-3733 · A template runs the browser specs of the classes that render it, and the whole step only where nothing places it · 2026-12-18](#d-3733--a-template-runs-the-browser-specs-of-the-classes-that-render-it-and-the-whole-step-only-where-nothing-places-it--2026-12-18)
 
 ### Releases and the repository
 
@@ -30504,5 +30505,23 @@ What the tests do not cover: the graphic case was reproduced by a probe, not kep
 - **T-13.** The silent server of the #357 test, and the browser's sockets to it, are closed once its group has run, not at the test's end, which would reset the fetch the test leaves in flight.
 
 **Tests.** As each item says. The gate fixtures are in `tools/gates-selftest.sh`'s run; the rest are named above.
+
+**Status:** Accepted.
+
+### D-3733 · A template runs the browser specs of the classes that render it, and the whole step only where nothing places it · 2026-12-18
+
+**Context.** `tools/focused.sh` already mapped a template to the classes that name it, and so, through D-1531's reach, to their specs. `tools/verify.sh` never asked it: its `whole_browser` pattern sent any change under `templates/` to the whole Chromium step (47 specs on two projects) before a commit, as D-567 wrote when no map of the templates existed. Two gaps hid behind that. A partial required from another folder's template (`__DIR__ . '/../graphic/proof-deck.php'`) had no parent, since only the same folder was read. An email's template, which WooCommerce loads by the name a class gives it (`'emails/graphic.php'`, below `template_base`), had no class naming its path.
+
+**Decision.**
+
+- `verify.sh` no longer sends `templates/` to the whole step. `focused.sh --browser-only` picks the specs, and still exits 3, running the whole step, where it can't map a change.
+- `map_template()` finds a template's classes by the path from the plugin's root, or by the path below `templates/` as a class quotes it, and its parents by `__DIR__ . '/<name>.php'` in the folder or `'/../<folder>/<name>.php'` anywhere in `templates/`. A parent maps in turn.
+- A template nothing in `src/` names, nor a template that requires it, picks every spec (`e2e-all`) with the reason: "nothing in src/ names the template, by its path or the name WooCommerce is given, so it runs whole". Of the 48 templates, none stays whole today: 23 are named by a class, by path or by the name WooCommerce is given, and 25 are placed through a parent. A template whose renderer builds its name at run time would stay whole.
+- The shell, the bar and the step frame map to the builder's specs (30 of 47), which is what a class that renders `templates/builder/` already picked.
+- The fr-ca and rtl projects still run for every template (D-919).
+
+**Proof** (the working tree, one line added to a template, `focused.sh --dry-run --browser-only`; before, `verify.sh --browser` said `full`: 47 specs). `templates/admin/part-specs.php`: 1 spec. `templates/emails/graphic.php`: 5. `templates/builder/step.php` and `templates/graphic/proof-deck.php`: 30 each.
+
+**Tests.** `tools/focused-selftest.sh`: a template with one renderer picks that class's spec and not the builder's; a partial required from another folder picks through its parent; an email's template picks through the class that gives its name; one nothing names runs every spec with the reason. `tools/verify-selftest.sh`: a template alone runs the focused tests. **Red runs:** the first case, "did not print + bash tools/integration.sh --filter CheckScreenTest" (the partial ran `integration, whole suite (nothing in src/ requires templates/graphic/proof-deck.php)`), the email's, "did not print ... tests/e2e/settings.spec.ts", the orphan's, "did not print '  browser, every spec  (nothing in src/ names ...'". **Deliberate break:** the quoted-path search removed, the email case failed with "printed 'browser, every spec'".
 
 **Status:** Accepted.

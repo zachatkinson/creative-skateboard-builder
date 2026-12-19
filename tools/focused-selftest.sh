@@ -47,7 +47,7 @@ php_class src/Service/StateMaker.php Service 'final class StateMaker { public fu
 php_class src/Domain/Price.php Domain 'final class Price {}'
 php_class src/Service/CartLines.php Service "use ${ns}\\Domain\\Price;
 final class CartLines { public function register(): void { add_filter( 'woocommerce_cart_item_price', array( \$this, 'price' ) ); } }"
-php_class src/Admin/SettingsPage.php Admin 'final class SettingsPage { public function render(): void {} }'
+php_class src/Admin/SettingsPage.php Admin "final class SettingsPage { public string \$template_html = 'emails/graphic.php'; }"
 file src/Container.php "<?php
 namespace ${ns};
 final class Container {
@@ -58,7 +58,12 @@ final class Container {
 php_class tests/Support/IntegrationTestCase.php 'Tests\Support' 'abstract class IntegrationTestCase {}'
 file templates/builder/builder.php "<?php require __DIR__ . '/step.php'; ?>"
 file templates/builder/step.php '<form class="cbuild__step"></form>'
-file templates/admin/check.php '<div class="wrap"></div>'
+file templates/admin/check.php "<?php require __DIR__ . '/../graphic/proof-deck.php'; ?>"
+# D-3733: a partial required from another folder's template, a template WooCommerce loads by the name a class gives it,
+# and one nothing names.
+file templates/graphic/proof-deck.php '<div class="deck"></div>'
+file templates/emails/graphic.php '<p>mail</p>'
+file templates/admin/orphan.php '<p>nobody</p>'
 test_class BuilderPageTest 'Front\BuilderPage'
 test_class CheckScreenTest 'Admin\CheckScreen'
 test_class ThingsTest 'Service\UsesThings'
@@ -208,6 +213,15 @@ check 'edit templates/builder/step.php "<p></p>"' \
 	'  browser project fr-ca  (templates/builder/step.php is a template)' '!npm run build' '!firefox'
 check 'edit templates/admin/check.php "<p></p>"' \
 	'+ bash tools/integration.sh --filter CheckScreenTest' "$pw $words tests/e2e/check.spec.ts"
+# D-3733: a template runs the specs of the classes that render it, not the whole set.
+check 'edit templates/admin/check.php "<p></p>"' \
+	"$pw $words tests/e2e/check.spec.ts" '!tests/e2e/builder.spec.ts' '!browser, every spec'
+check 'edit templates/graphic/proof-deck.php "<p></p>"' \
+	'+ bash tools/integration.sh --filter CheckScreenTest' "$pw $words tests/e2e/check.spec.ts" '!browser, every spec'
+check 'edit templates/emails/graphic.php "<p></p>"' \
+	"$pw $words tests/e2e/settings.spec.ts" '!tests/e2e/check.spec.ts' '!browser, every spec'
+check 'edit templates/admin/orphan.php "<p></p>"' \
+	'  browser, every spec  (nothing in src/ names templates/admin/orphan.php, by its path or the name WooCommerce is given, so it runs whole)'
 check 'edit assets/src/builder/view.ts "// changed"' \
 	'+ npm run build' "$builder" '!tools/integration.sh'
 # W5-cov: a module the browser map maps runs the specs it names and smoke's, not the builder's whole set; D-1199's 3D
