@@ -91,6 +91,7 @@ test.describe( "The builder's store, before its regions are hydrated (#93)", () 
 						'x-creative-test': '1',
 					},
 				} );
+				// Fixed wait: the state answer is held 300 ms, as a slow site gives it; the span is the case.
 				await new Promise( ( done ) => setTimeout( done, 300 ) );
 				await route.fulfill( { response } );
 			} );
@@ -368,6 +369,7 @@ test.describe( 'A mouse press held while the builder hydrates', () => {
 				Object.defineProperty( window, 'scheduler', {
 					value: {
 						yield: () =>
+							// Fixed wait: a scheduler.yield that gives its turn back after 150 ms, as a busy main thread does; the span is the case.
 							new Promise( ( done ) => setTimeout( done, 150 ) ),
 					},
 				} );
@@ -417,6 +419,7 @@ test.describe( "A mouse press that starts before the builder's script runs", () 
 		await page.route( /\/build\/builder\/view\.js/, async ( route ) => {
 			await Promise.all( [
 				pressing,
+				// Fixed wait: the view script is held 500 ms unless the press comes first; the span is the case.
 				new Promise( ( done ) => setTimeout( done, 500 ) ),
 			] );
 			served = true;
@@ -457,6 +460,7 @@ test.describe( "The panel's own scroll while the builder hydrates (#94)", () => 
 			Object.defineProperty( window, 'scheduler', {
 				value: {
 					yield: () =>
+						// Fixed wait: a scheduler.yield that gives its turn back after 150 ms, as a busy main thread does; the span is the case.
 						new Promise( ( done ) => setTimeout( done, 150 ) ),
 				},
 			} );

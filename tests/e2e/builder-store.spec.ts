@@ -307,6 +307,7 @@ test.describe( 'The builder with JavaScript', () => {
 					: '';
 			const at = ( ms: number ) =>
 				new Promise< string >( ( done ) =>
+					// Fixed wait: the styles are read 50 ms and 600 ms after the click; the two points in time are the case.
 					setTimeout( () => done( look() ), ms )
 				);
 			( input as HTMLInputElement ).click();
@@ -588,7 +589,7 @@ test.describe( 'The builder with JavaScript', () => {
 		} );
 		await page.route( isRoute, async ( route ) => {
 			await held;
-			const answer = await route.fetch().catch( () => null );
+			const answer = await fetchHeld( route );
 			// A request the page has given up on by now, Next's form having moved it on, has no answer to change: its
 			// fetch fails, or in Firefox its body is already disposed of when read.
 			const json = ( await answer?.json().catch( () => null ) ) as {
@@ -1169,6 +1170,7 @@ test.describe( 'The builder with JavaScript', () => {
 				const answer = await fetchHeld( route );
 				await Promise.race( [
 					pressed,
+					// Fixed wait: the answer is held until the press, and at most 3 s so a missed press fails on what the page drew; a bound, not a wait for the page.
 					new Promise( ( done ) => setTimeout( done, 3000 ) ),
 				] );
 				if ( answer ) {

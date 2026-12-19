@@ -157,6 +157,7 @@ test.describe( 'An answer a second late', () => {
 			/wc(%2F|\/)store(%2F|\/)v1(%2F|\/)cart(%2F|\/)add-item/,
 			async ( route ) => {
 				const answer = await fetchHeld( route );
+				// Fixed wait: the add-to-cart answer is held a second, as a slow shop gives it; the span is the case.
 				await new Promise( ( done ) => setTimeout( done, 1000 ) );
 				if ( answer ) {
 					await route

@@ -109,6 +109,7 @@ test.describe( 'The builder in French', () => {
 		} );
 		// Held past the store's 10 s, then let go.
 		await page.route( STATE, async ( route ) => {
+			// Fixed wait: the state answer is held past the store's 10 s, then let go; the span is the case.
 			await new Promise( ( done ) => setTimeout( done, 12000 ) );
 			await route.continue().catch( () => undefined );
 		} );

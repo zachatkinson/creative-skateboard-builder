@@ -321,10 +321,14 @@ test.describe( 'A build in the Cart block', () => {
 				page.getByText( `Wheels: ${ name } is sold out.` ),
 				"the old build's refusal"
 			).toHaveCount( 0 );
+			// Shown: the text alone also matches the Mini-Cart's, drawn hidden on the page.
 			await expect(
-				page.getByText( `Wheels: ${ otherName } is sold out.` ),
+				page
+					.getByText( `Wheels: ${ otherName } is sold out.` )
+					.filter( { visible: true } )
+					.first(),
 				"the other build's refusal, still said"
-			).not.toHaveCount( 0 );
+			).toBeVisible();
 			// Nor on the next page, opened at once: no refusal of the old build waits in the session (#368).
 			await page.goto( '/cart/' );
 			await expect(
@@ -397,6 +401,7 @@ test.describe( 'A build in the Cart block', () => {
 		await page.goto( '/cart/' );
 		await add( page );
 		await page.route( /\/build\/cart\/lines\.js/, async ( route ) => {
+			// Fixed wait: the lines script is held 1.5 s so the page is drawn without it; the span is the case.
 			await new Promise( ( done ) => setTimeout( done, 1500 ) );
 			await route.continue();
 		} );
@@ -449,6 +454,7 @@ test.describe( 'A build in the Mini-Cart', () => {
 			if ( hold && route.request().method() === 'GET' ) {
 				hold = false;
 				held++;
+				// Fixed wait: the cart read is held 6 s, past the block's own wait; the span is the case.
 				await new Promise( ( done ) => setTimeout( done, 6000 ) );
 			}
 			await route.continue();

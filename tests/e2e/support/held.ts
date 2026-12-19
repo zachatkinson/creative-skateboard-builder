@@ -44,20 +44,31 @@ export interface Held {
 	drained: () => Promise< void >;
 }
 
+/** What Playwright says of a fetch cut short because its test, page or context has ended. */
+const TEST_ENDED =
+	/Test ended|has been closed|Request context disposed|Target closed/i;
+
 /**
  * A held route's answer from the site, or null once its test has ended (#357): a test that lets a held answer go as
  * its last line can end with the fetch still in flight, and an unguarded fetch then fails it with "Test ended". The
  * route is left aborted, so the page waits on nothing.
  *
- * @param route   The route held.
- * @param options What `route.fetch()` takes.
+ * @param  route   The route held.
+ * @param  options What `route.fetch()` takes.
  * @return The answer, or null where the test has ended.
+ * @throws {Error} Any other failure to fetch, its cause as Playwright words it, so a site that cannot be reached fails
+ *                 the test at the fetch and not later on what the page drew (the 1.12.0 release audit's T-12, D-3731).
  */
 export async function fetchHeld(
 	route: Route,
 	options?: Parameters< Route[ 'fetch' ] >[ 0 ]
 ): Promise< Awaited< ReturnType< Route[ 'fetch' ] > > | null > {
-	const answer = await route.fetch( options ).catch( () => null );
+	const answer = await route.fetch( options ).catch( ( error: unknown ) => {
+		if ( ! TEST_ENDED.test( String( error ) ) ) {
+			throw error;
+		}
+		return null;
+	} );
 	if ( ! answer ) {
 		await route.abort( 'failed' ).catch( () => null );
 	}
@@ -121,6 +132,7 @@ export async function holdAnswers(
 		},
 		drained: async () => {
 			while ( holding > 0 ) {
+				// Fixed wait: the poll's interval while an answer is still held; drained() ends when none is.
 				await new Promise( ( done ) => setTimeout( done, 50 ) );
 			}
 		},
@@ -303,6 +315,7 @@ export async function painted(
 			);
 			const left = since + atLeast - performance.now();
 			if ( left > 0 ) {
+				// Fixed wait: the rest of the least span the pick must have been held for; the span is the case.
 				await new Promise( ( done ) => setTimeout( done, left ) );
 			}
 			await new Promise( ( done ) =>

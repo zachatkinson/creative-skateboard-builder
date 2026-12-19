@@ -958,13 +958,15 @@ fi
 # 47. A fixed wait in a browser test without its reason (SR-3, D-3589): a wait for a span of time passes or fails by
 # the machine's speed, so a test waits on the signal it means, and a wait kept, to see that nothing happens over a
 # span, says so in the comment just above it, which starts "Fixed wait:". The comment and the wait are each one line
-# or more; a blank line between them breaks the pair.
+# or more; a blank line between them breaks the pair. A wait written as a bare `setTimeout(` is read too (D-3731).
 if gate 47; then
 	hits=""
 	if [ -d tests/e2e ]; then
 		hits="$(find tests/e2e \( -name node_modules -o -name __snapshots__ \) -prune -o \( -name '*.ts' -o -name '*.mjs' \) -type f -print | LC_ALL=C sort | xargs awk '
 			FNR == 1 { said = 0 }
-			/waitForTimeout\(/ && $0 !~ /^[[:space:]]*(\/\/|\*)/ { if ( ! said ) { print FILENAME ":" FNR ": " $0 } }
+			# A wait written as a promise around a bare setTimeout( is read too (T-4, D-3731); test.setTimeout() and
+			# window.setTimeout() are the test limit and the page own timer, not a wait.
+			( /waitForTimeout\(/ || /(^|[^.A-Za-z_])setTimeout\(/ ) && $0 !~ /^[[:space:]]*(\/\/|\*)/ { if ( ! said ) { print FILENAME ":" FNR ": " $0 } }
 			/^[[:space:]]*\/\// { if ( $0 ~ /\/\/[[:space:]]*Fixed wait:/ ) { said = 1 } ; next }
 			{ said = 0 }
 		' || true)"

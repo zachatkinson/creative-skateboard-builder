@@ -1,0 +1,5 @@
+import { test } from '@playwright/test';
+
+test( 'waits on a promise around a timer', async ( { page } ) => {
+	await page.evaluate( () => new Promise( ( done ) => setTimeout( done, 500 ) ) );
+} );

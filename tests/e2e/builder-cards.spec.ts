@@ -54,6 +54,7 @@ async function firstLayout(
 	measure: 'top' | 'height'
 ) {
 	await page.route( /\/build\/builder\/view\.js/, async ( route ) => {
+		// Fixed wait: the view script is held a second so the first layout is read before it hydrates; the span is the case.
 		await new Promise( ( done ) => setTimeout( done, 1000 ) );
 		await route.continue();
 	} );
