@@ -95,6 +95,7 @@ done
 for timer in "${timers[@]}"; do
 	pkill -P "$timer" 2> /dev/null || true
 	kill "$timer" 2> /dev/null || true
+	{ wait "$timer"; } 2> /dev/null || true
 done
 [ "$failed" -eq 0 ] || exit 1
 php -d memory_limit=1G tools/coverage-domain-merge.php tmp/coverage-domain.xml tmp/coverage-domain-*.cov
