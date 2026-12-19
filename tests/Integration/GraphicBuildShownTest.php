@@ -209,8 +209,10 @@ final class GraphicBuildShownTest extends CartTestCase {
 		$this->drawn();
 		foreach ( array( 'box' => $this->box( $order ), 'ticket' => $this->ticket( $order ) ) as $where => $html ) {
 			$html = self::read( $html );
-			self::assertMatchesRegularExpression( '#<img[^>]+src="[^"]*/graphics/' . self::TOKEN . '#', $html, 'the ' . $where );
-			self::assertStringNotContainsString( '<div class="cbuild-order__board"', $html, 'no stock picture in the ' . $where );
+			// What the page said goes into the failure (#340, D-3698): a miss on CI once left no more than the place's name.
+			$said = 'the ' . $where . ' said: ' . mb_substr( self::words( $html ), 0, 400 );
+			self::assertMatchesRegularExpression( '#<img[^>]+src="[^"]*/graphics/' . self::TOKEN . '#', $html, $said );
+			self::assertStringNotContainsString( '<div class="cbuild-order__board"', $html, 'no stock picture in ' . $said );
 		}
 	}
 
