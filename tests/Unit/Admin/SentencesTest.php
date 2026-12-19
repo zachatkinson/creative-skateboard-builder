@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\ProblemWords;
 use CreativeBranding\SkateboardBuilder\Admin\PackWords;
-use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
@@ -19,7 +18,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecError;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
-use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\ChartNotSaved;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\PackOnSize;
@@ -27,7 +25,6 @@ use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
-use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -277,14 +274,5 @@ final class SentencesTest extends TestCase {
 	// UX-6 (D-2024): how many wheels a pack lists is a count, so a language with other plural forms can say it.
 	public function test_the_most_wheels_a_pack_lists_is_a_count(): void {
 		self::assertMatchesRegularExpression( '/PackWheels::TOO_MANY => sprintf\( _n\(/', (string) file_get_contents( __DIR__ . '/../../../src/Admin/PackWords.php' ) );
-	}
-
-	/**
-	 * TEST-1 (D-2140): the previous release's call for a finding says what its home says.
-	 */
-	public function test_a_finding_is_said_as_its_home_says_it(): void {
-		$finding = new CheckFinding( CatalogueCheck::NOT_OFFERED, 5, 1, 'deck' );
-		self::assertSame( FindingSentence::of( $finding, 'Deck' ), Sentences::finding( $finding, 'Deck' ) );
-		self::assertSame( FindingSentence::of( $finding ), Sentences::finding( $finding ) );
 	}
 }

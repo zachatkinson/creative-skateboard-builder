@@ -32,7 +32,6 @@ final class PartRank {
 	 * The most a rank can be: nine digits.
 	 *
 	 * @since 1.3.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 */
 	public const string PATTERN = '/\A(?:0|[1-9][0-9]{0,8})\z/';
 
