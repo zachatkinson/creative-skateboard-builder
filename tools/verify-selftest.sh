@@ -22,11 +22,11 @@ export CBUILD_BROWSER_MAP="$work/browser-map.json"
 printf '%s\n' '{
 	"whole": [ "assets/src/builder/view.ts" ],
 	"modules": {
-		"assets/src/builder/ar-view.ts": { "tests/e2e/ar.spec.ts": "whole" },
-		"assets/src/builder/nav.ts": { "tests/e2e/builder.spec.ts": [ "Steps > picks a deck" ] },
-		"assets/src/builder/qr-dialog.ts": { "tests/e2e/ar.spec.ts": "whole" },
+		"assets/src/builder/ar-view.ts": { "tests/e2e/ar-button.spec.ts": "whole" },
+		"assets/src/builder/nav.ts": { "tests/e2e/builder-entry.spec.ts": [ "Steps > picks a deck" ] },
+		"assets/src/builder/qr-dialog.ts": { "tests/e2e/ar-button.spec.ts": "whole" },
 		"assets/src/builder/three-view.ts": { "tests/e2e/3d-drawing.spec.ts": "whole" },
-		"assets/src/builder/three/ar/webxr.ts": { "tests/e2e/ar.spec.ts": "whole" },
+		"assets/src/builder/three/ar/webxr.ts": { "tests/e2e/ar-button.spec.ts": "whole" },
 		"assets/src/builder/three/stage.ts": { "tests/e2e/3d-drawing.spec.ts": "whole" }
 	}
 }' > "$CBUILD_BROWSER_MAP"
@@ -71,7 +71,7 @@ check "and passes it compiled as the translation says (ALL-H2-6)" 'php tools/i18
 check "two mapped modules run the focused tests" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/nav.ts)" = focused ]'
 check "a mapped module with one the map doesn't map runs the browser step whole" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/bar.ts)" = full ]'
 check "with no map, every builder module runs the browser step whole" '[ "$(CBUILD_BROWSER_MAP="$work/none.json" bash tools/verify.sh --browser assets/src/builder/nav.ts)" = full ]'
-for file in src/Admin/Form/Field.php tests/e2e/builder.spec.ts assets/src/admin/build-tab.ts docs/SPEC.md; do
+for file in src/Admin/Form/Field.php tests/e2e/builder-entry.spec.ts assets/src/admin/build-tab.ts docs/SPEC.md; do
 	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
 done
 

@@ -363,7 +363,7 @@ test.describe( 'The brand chips in one row', () => {
 // layer image, cut out on the card's own ground, or its photo where it has none; then the brand, the name, the price
 // and "Also in…" or "Only in…". The card keeps its reading order, its 44 px target and its focus ring; other steps keep
 // theirs. Rendered by the server, so the no-js project holds it too. Six in view at 1440 by 900 is the shelf kit's
-// test, which lists enough decks (shelf.spec.ts).
+// test, which lists enough decks (shelf-long.spec.ts).
 test.describe( 'Compact deck cards (F14)', () => {
 	const card = ( page: Page, width: '8.0' | '8.25' | '8.5' ) =>
 		page.locator( '.cbuild-cards > li' ).filter( {

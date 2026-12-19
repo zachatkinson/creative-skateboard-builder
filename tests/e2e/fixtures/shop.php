@@ -62,7 +62,7 @@ foreach ( array( 'smoke-test-deck', 'panel-test-trucks', 'panel-test-trucks-139'
 	}
 }
 
-// A kit, for the Build tab (milestone 4), written whole by a file of its own, which build-tab.spec.ts runs again before
+// A kit, for the Build tab (milestone 4), written whole by a file of its own, which build-tab-*.spec.ts runs again before
 // each of its tests (ALL-K-3, D-3000). What a Build tab test saved was kept here until 1.10.0, so a run that was
 // stopped left its change for the next.
 require __DIR__ . '/build-tab-kit.php';

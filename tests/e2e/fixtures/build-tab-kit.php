@@ -1,6 +1,6 @@
 <?php
 /**
- * The Build tab's kit (milestone 4), written whole: fixtures/shop.php makes it with the shop, and build-tab.spec.ts
+ * The Build tab's kit (milestone 4), written whole: fixtures/shop.php makes it with the shop, and build-tab-*.spec.ts
  * runs this file alone before each of its tests (the 1.10.0 audit's ALL-K-3, D-3000), so a test that failed between
  * its save and its putting back leaves the next test the kit the fixture made. Safe to run again.
  *
