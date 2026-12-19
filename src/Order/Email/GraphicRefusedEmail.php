@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
-use CreativeBranding\SkateboardBuilder\Order\RefusedDeckBuild;
+use CreativeBranding\SkateboardBuilder\Order\RefusedDeckOrder;
 use CreativeBranding\SkateboardBuilder\Support\ReviewMeta;
 use CreativeBranding\SkateboardBuilder\Words\GraphicEmailLines;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
@@ -63,7 +63,7 @@ final class GraphicRefusedEmail extends GraphicEmail {
 		// The deck named once, in the order's details below (#351, D-3253), then what comes next: the rest of the order,
 		// where there is more than the deck, and how to get a deck (#346, D-3254); from 1.12.0, where the deck's build is
 		// assembled, that the board waits for its deck, and the rest outside the build (#365, D-3713).
-		$waits = RefusedDeckBuild::ofOrder( $found, $line->get_id() );
+		$waits = RefusedDeckOrder::of( $found, $line->get_id() );
 		$this->deliver( $found, static fn(): array => array( GraphicEmailLines::refused( ReviewWords::told( $reason ), $refunded, $byHand ), ...GraphicEmailLines::next( $waits['rest'], $waits['assembled'] ) ) );
 	}
 }

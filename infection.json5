@@ -281,6 +281,10 @@
 			// 1.11.0: the paid-back mark read from the order item the order's pages hold (#331, D-3252): GraphicBuildShownTest's
 			// "a refusal the shop pays back by hand is said so wherever the deck is named" proves it in wp-env.
 			"Order/PaidBackLine.php",
+			// 1.12.0: the refused deck's build read from an order's lines (the 1.12.0 walkthrough, D-3732); the rule it is read by,
+			// RefusedDeckBuild::of(), is mutated. GraphicReviewTest's "the deck's line says the board waits" and "the refusal
+			// email says an assembled board waits" prove it in wp-env.
+			"Order/RefusedDeckOrder.php",
 			// The line's meta, written and read on WooCommerce's order item (P-8, D-3025): GraphicReleaseTest, GraphicNamesTest
 			// and GraphicReviewTest prove it in wp-env.
 			"Order/GraphicOrderLine.php",

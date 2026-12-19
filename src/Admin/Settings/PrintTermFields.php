@@ -256,6 +256,6 @@ final class PrintTermFields {
 	 * The most a bleed may be, half an inch, as the language writes it.
 	 */
 	private static function most(): string {
-		return number_format_i18n( PrintSettings::BLEED_MOST / 1000, 1 );
+		return number_format_i18n( 0.5, 1 );
 	}
 }

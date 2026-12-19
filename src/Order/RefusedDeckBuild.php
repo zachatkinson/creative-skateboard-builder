@@ -9,10 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
-use WC_Order;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -59,27 +55,5 @@ final class RefusedDeckBuild {
 			// An assembled build's own lines wait with it; otherwise every line but the deck goes ahead, as before (D-3254).
 			'rest'      => $assembled ? $rest : count( $lines ) > 1,
 		);
-	}
-
-	/**
-	 * The same, read from an order's lines as WooCommerce keeps them.
-	 *
-	 * @since 1.12.0
-	 *
-	 * @param WC_Order $order The order.
-	 * @param int      $deck  The refused deck's line ID.
-	 * @return array{assembled: bool, rest: bool}
-	 */
-	public static function ofOrder( WC_Order $order, int $deck ): array {
-		$lines = array();
-		foreach ( $order->get_items() as $each ) {
-			$lines[] = array(
-				'id'        => $each->get_id(),
-				'build'     => Cast::str( $each->get_meta( Options::ORDER_BUILD ) ),
-				'kit'       => ItemRole::kit( $each ),
-				'assembled' => true === ( Cast::map( $each->get_meta( Options::ORDER_SNAPSHOT ) )['assembly'] ?? null ),
-			);
-		}
-		return self::of( $deck, $lines );
 	}
 }
