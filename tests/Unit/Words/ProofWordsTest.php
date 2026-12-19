@@ -57,13 +57,13 @@ final class ProofWordsTest extends TestCase {
 		self::assertSame( 'The shop approved it, and it goes to print. ' . $returns . ' The graphic adds 21 days, for the shop to print the deck.', ProofWords::ordered( ReviewState::Approved, true, 21 ) );
 		self::assertSame( 'Printed once the shop approves it. ' . $returns, ProofWords::ordered( ReviewState::Pending, true, 0 ), 'no days, and no space after' );
 		self::assertSame( 'The shop can\'t print it, and has refunded the deck.', ProofWords::ordered( ReviewState::Refused, true, 21 ), 'a refused deck isn\'t printed: no days and nothing to return' );
-		self::assertSame( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', ProofWords::ordered( ReviewState::Refused, false, 21 ) );
+		self::assertSame( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund. The deck comes off what you pay.', ProofWords::ordered( ReviewState::Refused, false, 21 ) );
 	}
 
 	// The walkthrough's D-7 (D-3133): a refusal on a payment method that can't send refunds, which the shop pays back.
 	public function test_a_refused_deck_the_shop_pays_back_by_hand_says_so(): void {
 		self::assertSame( 'The shop can\'t print it, and will pay you back for the deck.', ProofWords::ordered( ReviewState::Refused, true, 21, true ) );
-		self::assertSame( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', ProofWords::ordered( ReviewState::Refused, false, 21, true ), 'nothing taken, nothing to pay back' );
+		self::assertSame( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund. The deck comes off what you pay.', ProofWords::ordered( ReviewState::Refused, false, 21, true ), 'nothing taken, nothing to pay back' );
 		self::assertSame( ProofWords::line( 21 ), ProofWords::ordered( ReviewState::Pending, true, 21, true ) );
 	}
 
@@ -93,5 +93,15 @@ final class ProofWordsTest extends TestCase {
 		self::assertSame( ProofWords::refused( OrderRefusal::TooSoft ), ProofWords::refused( OrderRefusal::TooSoft, true ), 'both named unless told' );
 		self::assertSame( ProofWords::refused( OrderRefusal::NotOnDeck ), ProofWords::refused( OrderRefusal::NotOnDeck, false ), 'the rule speaks to the resolution alone' );
 		self::assertSame( 'Check the proof, then tick each box under it to add this build to your cart.', ProofWords::refused( OrderRefusal::Unconfirmed ) );
+	}
+
+	// The 1.12.0 walkthrough, defect 5: an assembled board waits for its refused deck, as the email says, in the email's words.
+	public function test_a_refused_deck_of_an_assembled_board_says_the_board_waits(): void {
+		$waits = 'Your board waits for its deck, as the shop can\'t assemble it without one.';
+		self::assertSame( 'The shop can\'t print it, and has refunded the deck. ' . $waits, ProofWords::ordered( ReviewState::Refused, true, 21, false, false, true, true ) );
+		self::assertSame( 'The shop can\'t print it, and will pay you back for the deck. ' . $waits, ProofWords::ordered( ReviewState::Refused, true, 21, true, false, true, true ) );
+		self::assertSame( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund. The deck comes off what you pay. ' . $waits, ProofWords::ordered( ReviewState::Refused, false, 21, false, false, true, true ) );
+		self::assertSame( ProofWords::ordered( ReviewState::Refused, true, 21 ), ProofWords::ordered( ReviewState::Refused, true, 21, false, false, true, false ), 'not assembled unless told' );
+		self::assertSame( ProofWords::line( 21 ), ProofWords::ordered( ReviewState::Pending, true, 21, false, false, true, true ), 'only a refusal says it' );
 	}
 }

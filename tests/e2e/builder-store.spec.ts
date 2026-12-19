@@ -1128,6 +1128,14 @@ test.describe( 'The builder with JavaScript', () => {
 		const said = page.locator( '.cbuild-review__added' );
 		await expect( said ).toBeFocused();
 		await expect( said ).toContainText( 'The build is in your cart.' );
+		// The 1.12.0 walkthrough, defect 8: the note's text sat against its own focus ring. The words start a few pixels
+		// inside the note's edge, on the side the language starts.
+		expect(
+			await said.evaluate( ( note ) =>
+				parseFloat( getComputedStyle( note ).paddingInlineStart )
+			),
+			'the note’s padding before its words'
+		).toBeGreaterThanOrEqual( 4 );
 		await expect(
 			said.getByRole( 'link', { name: 'View cart' } )
 		).toBeVisible();

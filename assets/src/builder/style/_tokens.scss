@@ -163,6 +163,7 @@ $-breakpoints: (
 	tablet: container "(width >= 48rem)",
 	phone: container "(width < 48rem)",
 	compact: container "(width <= 30rem)",
+	tight: container "(width < 22.5rem)",
 	small: container "(width < 26rem)",
 	bar-narrow: bar "(width <= 19rem)",
 	short-screen: media "(orientation: landscape) and (max-height: 30rem)",

@@ -247,14 +247,25 @@ final class ReviewWords {
 	public static function refusedNote( string $deck, string $reason, bool $refunded = true, bool $byHand = false ): string {
 		if ( ! $refunded ) {
 			/* translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence. */
-			return sprintf( __( 'The shopper\'s graphic for %1$s is refused. Nothing was taken for the deck, so there is nothing to refund. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+			return sprintf( __( 'The shopper\'s graphic for %1$s is refused. Nothing was taken for the deck, so there is nothing to refund. %2$s', 'creative-skateboard-builder' ), $deck, self::given( $reason ) );
 		}
 		if ( $byHand ) {
 			/* translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence. */
-			return sprintf( __( 'The shopper\'s graphic for %1$s is refused, and the deck is to be paid back by hand. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+			return sprintf( __( 'The shopper\'s graphic for %1$s is refused, and the deck is to be paid back by hand. %2$s', 'creative-skateboard-builder' ), $deck, self::given( $reason ) );
 		}
 		/* translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence. */
-		return sprintf( __( 'The shopper\'s graphic for %1$s is refused, and the deck is refunded. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+		return sprintf( __( 'The shopper\'s graphic for %1$s is refused, and the deck is refunded. %2$s', 'creative-skateboard-builder' ), $deck, self::given( $reason ) );
+	}
+
+	/**
+	 * The reason a refusal gave, framed as what the shopper was told, since the reason is written to them and the note
+	 * is read by staff (the 1.12.0 walkthrough, defect 4, D-3732).
+	 *
+	 * @param string $reason Why, as told in the note's language; may be empty.
+	 */
+	private static function given( string $reason ): string {
+		/* translators: %s: the reason the shop gave the shopper for refusing their graphic, a sentence, quoted. */
+		return '' === $reason ? '' : sprintf( __( 'Reason given to the shopper: “%s”', 'creative-skateboard-builder' ), $reason );
 	}
 
 	/**

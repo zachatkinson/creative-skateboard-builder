@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\DeckLineKeys;
@@ -66,8 +67,10 @@ final class GraphicLineSaid {
 			return $listed;
 		}
 		// Whether the order is paid: an approved deck on one not paid goes to print once it is (D-3291).
-		$order                           = $item instanceof WC_Order_Item ? $item->get_order() : false;
-		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days( $item ), $review->byHand, PaidBackLine::of( $item ) instanceof PaidBack, ! $order instanceof WC_Order || $order->is_paid() );
+		$order = $item instanceof WC_Order_Item ? $item->get_order() : false;
+		// A refused deck of an assembled board: the board waits for it, as the refusal email says (the 1.12.0 walkthrough, D-3732).
+		$waits                           = ReviewState::Refused === $review->state && $order instanceof WC_Order && $item instanceof WC_Order_Item && RefusedDeckOrder::of( $order, $item->get_id() )['assembled'];
+		$said                            = ProofWords::ordered( $review->state, $review->refunded, $this->days( $item ), $review->byHand, PaidBackLine::of( $item ) instanceof PaidBack, ! $order instanceof WC_Order || $order->is_paid(), $waits );
 		$listed[ GraphicLineKeys::LINE ] = (object) array(
 			'key'           => ProofWords::own(),
 			'value'         => $said,

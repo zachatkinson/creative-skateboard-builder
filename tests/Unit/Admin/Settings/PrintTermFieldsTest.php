@@ -134,4 +134,18 @@ final class PrintTermFieldsTest extends TestCase {
 		}
 		self::assertDoesNotMatchRegularExpression( '/%\d\$d/', (string) file_get_contents( __DIR__ . '/../../../../src/Admin/Settings/PrintTermFields.php' ), 'a number for a sentence through number_format_i18n()' );
 	}
+
+	// The 1.12.0 walkthrough, defect 7: French writes 0,125, which the field takes, so the examples in the bleed's
+	// words go through the language's number format.
+	public function test_the_bleeds_words_write_their_numbers_as_the_language_does(): void {
+		$GLOBALS['cbuild_test_decimal'] = ',';
+		try {
+			$bleed = Terms::described()['graphic_print_bleed'];
+			self::assertSame( 'How far the print file runs past the cut line on every side, in inches, such as 0,125 for 1/8 in. From 0 to 0,5, with up to three decimals.', $bleed['note'] );
+			self::assertSame( 'How far the print file runs past the cut line on every side, such as 0,125 for 1/8 in.', $bleed['help'] );
+			self::assertSame( 'Type the bleed in inches, from 0 to 0,5, with up to three decimals, such as 0,125.', ProblemWords::of( 'graphic_print_bleed_invalid' ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_decimal'] );
+		}
+	}
 }

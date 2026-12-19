@@ -225,7 +225,7 @@ final class GraphicReviewTest extends IntegrationTestCase {
 		self::assertSame( array(), $order->get_refunds(), 'no refund recorded while nothing has moved' );
 		self::assertSame( 0.0, (float) $order->get_total_refunded() );
 		self::assertSame( array( 'refused', true, true ), array( $this->review()['state'], $this->review()['refunded'], $this->review()['by_hand'] ) );
-		self::assertContains( 'The shopper\'s graphic for Deck to print is refused, and the deck is to be paid back by hand. The graphic is too low in resolution to print well on the deck.', $this->notes( false ) );
+		self::assertContains( 'The shopper\'s graphic for Deck to print is refused, and the deck is to be paid back by hand. Reason given to the shopper: “The graphic is too low in resolution to print well on the deck.”', $this->notes( false ) );
 		self::assertSame( array(), $this->notes( true ), 'the note is staff\'s: the email tells the shopper (D-2510)' );
 		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
 		self::assertCount( 1, $ours );
@@ -525,6 +525,39 @@ final class GraphicReviewTest extends IntegrationTestCase {
 				self::assertStringContainsString( 'The rest of your order goes ahead as ordered.', $body, 'the kit\'s line goes ahead' );
 			}
 		}
+	}
+
+	// The 1.12.0 walkthrough, defects 5 and 6: the deck's line, which My account and the order received page read, says
+	// what the refusal email says: an assembled board waits for its deck, and an unpaid deck comes off what is paid.
+	public function test_the_decks_line_says_the_board_waits_and_the_deck_comes_off(): void {
+		$line = function (): string {
+			$order = wc_get_order( $this->order->get_id() );
+			self::assertInstanceOf( WC_Order::class, $order );
+			$item = $order->get_item( $this->item );
+			self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+			foreach ( $item->get_formatted_meta_data() as $meta ) {
+				if ( 'Your own graphic' === $meta->display_key ) {
+					return html_entity_decode( wp_strip_all_tags( (string) $meta->display_value ), ENT_QUOTES );
+				}
+			}
+			return '';
+		};
+		$waits = 'Your board waits for its deck, as the shop can\'t assemble it without one.';
+		foreach ( array( true, false ) as $assembled ) {
+			$this->ordered( 'cbuild_refunding' );
+			$this->built( $assembled );
+			$this->sent( 'refuse', 0 );
+			$said = $line();
+			self::assertStringContainsString( 'The shop can\'t print it', $said );
+			$assembled ? self::assertStringContainsString( $waits, $said ) : self::assertStringNotContainsString( 'waits', $said );
+			self::assertStringNotContainsString( 'comes off', $said, 'a paid deck was refunded' );
+		}
+		$this->ordered( 'cheque', false, false );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$order->update_status( 'on-hold' );
+		$this->sent( 'refuse', 1 );
+		self::assertStringContainsString( 'Nothing was taken for the deck, so there is nothing to refund. The deck comes off what you pay.', $line() );
 	}
 
 	// From 1.11.0 the same refund is made at the refusal where the gateway sends it, and when staff mark a refusal paid

@@ -6,6 +6,12 @@
 
 @use "tokens" as *;
 
+/* The note that the build is in the cart takes focus, so its words start inside the ring and not against it. Inline only:
+   its place is kept before it shows (#228), and a taller one would move what is under it (the 1.12.0 walkthrough, D-3732). */
+.cbuild .cbuild-review__added {
+	padding-inline: 0.5rem;
+}
+
 /* The change panel and the review. */
 :where(.cbuild-changes, .cbuild-review) {
 	display: grid;
@@ -171,5 +177,29 @@
 
 	:where(form) {
 		margin: 0;
+	}
+}
+
+/* Narrower than 360 px: the price and Change leave the part's side for a row under it, so the part's name keeps the
+   row's width instead of 15 px of it (the 1.12.0 walkthrough, D-3732). */
+@include cbuild-at(tight) {
+	:where(.cbuild-review__item) {
+		grid-template-columns: 3rem minmax(0, 1fr) auto;
+	}
+
+	:where(.cbuild-review__thumb) {
+		grid-row: 1 / span 4;
+	}
+
+	:where(.cbuild-review__slot, .cbuild-review__name, .cbuild-review__fit) {
+		grid-column: 2 / -1;
+	}
+
+	:where(.cbuild-review__amount) {
+		grid-area: 4 / 2;
+	}
+
+	:where(.cbuild-review__change) {
+		grid-area: 4 / 3;
 	}
 }

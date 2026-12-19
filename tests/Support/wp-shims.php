@@ -134,7 +134,7 @@ if ( ! function_exists( 'get_current_user_id' ) ) {
 }
 if ( ! function_exists( 'number_format_i18n' ) ) {
 	function number_format_i18n( $number, int $decimals = 0 ): string {
-		return number_format( (float) $number, $decimals, $GLOBALS['cbuild_test_decimal'] ?? '.', ',' );
+		return number_format( (float) $number, $decimals, $GLOBALS['cbuild_test_decimal'] ?? '.', $GLOBALS['cbuild_test_thousands'] ?? ',' );
 	}
 }
 if ( ! function_exists( 'size_format' ) ) {

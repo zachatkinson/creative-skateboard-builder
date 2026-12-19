@@ -78,14 +78,17 @@ final class ProofWords {
 	 * @param bool        $paidBack Whether staff marked it paid back, when its refund is recorded (#331, D-3252).
 	 * @param bool        $paid     From 1.11.0, whether the order is paid: an approved deck on one not paid goes to print
 	 *                              once it is (D-3291).
+	 * @param bool        $assembled From 1.12.0, whether the deck's build is assembled: a refused deck then says the board
+	 *                              waits for it, as the refused email does (the 1.12.0 walkthrough, defect 5, D-3732).
 	 */
-	public static function ordered( ReviewState $state, bool $refunded, int $days, bool $byHand = false, bool $paidBack = false, bool $paid = true ): string {
+	public static function ordered( ReviewState $state, bool $refunded, int $days, bool $byHand = false, bool $paidBack = false, bool $paid = true, bool $assembled = false ): string {
 		if ( ReviewState::Refused === $state ) {
-			return match ( true ) {
+			$refusal = match ( true ) {
 				$refunded && $byHand && ! $paidBack => __( 'The shop can\'t print it, and will pay you back for the deck.', 'creative-skateboard-builder' ),
 				$refunded                           => __( 'The shop can\'t print it, and has refunded the deck.', 'creative-skateboard-builder' ),
-				default                             => __( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ),
+				default                             => ListWords::sentences( __( 'The shop can\'t print it. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ), RefusedLines::takenOff() ),
 			};
+			return $assembled ? ListWords::sentences( $refusal, RefusedLines::waits() ) : $refusal;
 		}
 		if ( ReviewState::Approved === $state ) {
 			return ApprovedWords::line( $paid, self::returns(), $days );

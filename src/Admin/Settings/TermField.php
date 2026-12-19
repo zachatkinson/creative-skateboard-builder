@@ -81,9 +81,19 @@ final class TermField {
 	private static function ranged( string $help, int $least, int $most, string $unit ): string {
 		if ( '' === $unit ) {
 			/* translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. */
-			return sprintf( __( '%1$s From %2$s to %3$s.', 'creative-skateboard-builder' ), $help, number_format_i18n( $least ), number_format_i18n( $most ) );
+			return sprintf( __( '%1$s From %2$s to %3$s.', 'creative-skateboard-builder' ), $help, self::number( $least ), self::number( $most ) );
 		}
 		/* translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days. */
-		return sprintf( __( '%1$s From %2$s to %3$s %4$s.', 'creative-skateboard-builder' ), $help, number_format_i18n( $least ), number_format_i18n( $most ), $unit );
+		return sprintf( __( '%1$s From %2$s to %3$s %4$s.', 'creative-skateboard-builder' ), $help, self::number( $least ), self::number( $most ), $unit );
+	}
+
+	/**
+	 * A number as the language writes it, its separators as characters. WordPress keeps French's thousands separator as
+	 * the entity `&nbsp;`, which the admin kit draws as text, so it read "10&nbsp;000" (the 1.12.0 walkthrough, D-3732).
+	 *
+	 * @param int $number The number.
+	 */
+	private static function number( int $number ): string {
+		return html_entity_decode( number_format_i18n( $number ), ENT_QUOTES, 'UTF-8' );
 	}
 }
