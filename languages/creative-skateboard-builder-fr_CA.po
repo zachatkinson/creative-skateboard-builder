@@ -3142,7 +3142,7 @@ msgstr "L’avis sur les retours est trop long. Utilisez %s caractères ou moins
 #: src/Admin/Settings/ReasonsShown.php:39
 #, php-format
 msgid "One reason a line, up to %1$s lines of %2$s characters. Staff choose one when they refuse a graphic, and the shopper is told it. Left empty, staff choose from the plugin's own three: %3$s. A reason typed here takes the place of all three, so type in any of them you want to keep."
-msgstr "Une raison par ligne, jusqu’à %1$s lignes de %2$s caractères. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, l’équipe choisit parmi les trois de l’extension : %3$s. Une raison saisie ici remplace les trois, alors saisissez aussi celles que vous voulez garder."
+msgstr "Une raison par ligne, jusqu’à %1$s lignes de %2$s caractères. L’équipe en choisit une pour refuser une image, et le client en est informé. Vide, l’équipe choisit parmi les trois de l’extension : %3$s. Une raison saisie ici remplace les trois, alors saisissez aussi celles que vous voulez garder."
 
 #. translators: 1: the line's number in the attribute mapping, 2: what is wrong with it.
 #: src/Admin/Settings/Refused.php:128
@@ -5181,7 +5181,7 @@ msgstr "L’index des caractéristiques du configurateur de planches à roulette
 #: src/Health/IndexVerdict.php:62
 #, php-format
 msgid "Every part is being read again in the background, %1$s at a time: %2$s so far. Parts keep what they held until they are reached."
-msgstr "Toutes les pièces sont relues en arrière-plan, %1$s à la fois : %2$s jusqu’ici. Les pièces gardent ce qu’elles contenaient jusqu’à ce que leur tour vienne."
+msgstr "Toutes les pièces sont relues en arrière-plan, %1$s à la fois : %2$s jusqu’ici. Les pièces gardent ce qu’elles contenaient jusqu’à ce que leur tour vienne."
 
 #: src/Health/IndexVerdict.php:66
 msgid "The skateboard builder's specs index is up to date"
