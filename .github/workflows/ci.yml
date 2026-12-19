@@ -660,7 +660,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     env:
-      CBUILD_DB_RELAXED: '0'
+      CBUILD_DB_RELAXED: '1'
     strategy:
       fail-fast: false
       matrix:
