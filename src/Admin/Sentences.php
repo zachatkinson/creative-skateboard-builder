@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\PixelWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -154,8 +155,8 @@ final class Sentences {
 			/* translators: %s: a file's media type, such as image/avif. */
 			LayerError::Unreadable->value => sprintf( __( 'Layer image was not saved: it is %s, and this server\'s image library cannot read that type. Upload the cut-out as a PNG or WebP, or ask your host to turn on AVIF in GD or Imagick.', 'creative-skateboard-builder' ), $parts[0] ),
 			LayerError::Opaque->value => __( 'Layer image was not saved: its corners are not transparent. Export the cut-out with a transparent background.', 'creative-skateboard-builder' ),
-			/* translators: 1: a number of pixels. 2: another. */
-			LayerError::TooSmall->value => sprintf( __( 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least %1$s pixels across or %2$s along. Upload a larger cut-out.', 'creative-skateboard-builder' ), number_format_i18n( (int) ( $parts[1] ?? 0 ) ), number_format_i18n( (int) ( $parts[2] ?? 0 ) ) ),
+			/* translators: 1: a number of pixels, such as 1,200 pixels. 2: a number, such as 400, the same unit. */
+			LayerError::TooSmall->value => sprintf( __( 'Layer image was not saved: it is too small for the size the picture draws this part. It needs at least %1$s across or %2$s along. Upload a larger cut-out.', 'creative-skateboard-builder' ), PixelWords::of( (int) ( $parts[1] ?? 0 ) ), PlainNumber::of( (int) ( $parts[2] ?? 0 ) ) ),
 			default => null,
 		};
 	}

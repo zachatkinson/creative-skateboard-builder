@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\DrawnLayer;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\PixelWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -129,7 +131,7 @@ final class Layer {
 			return '';
 		}
 		$needs = LayerImage::needs( $size );
-		/* translators: 1: a part's width in millimetres. 2: its length. 3: a number of pixels. 4: another. */
-		return sprintf( __( 'Drawn %1$s by %2$s mm, nose up. The image needs at least %3$s pixels across or %4$s along.', 'creative-skateboard-builder' ), wc_format_localized_decimal( (string) round( $size[0] / 10000, 1 ) ), wc_format_localized_decimal( (string) round( $size[1] / 10000, 1 ) ), number_format_i18n( $needs[0] ), number_format_i18n( $needs[1] ) );
+		/* translators: 1: a part's width in millimetres. 2: its length. 3: a number of pixels, such as 1,200 pixels. 4: a number, such as 400, the same unit. */
+		return sprintf( __( 'Drawn %1$s by %2$s mm, nose up. The image needs at least %3$s across or %4$s along.', 'creative-skateboard-builder' ), wc_format_localized_decimal( (string) round( $size[0] / 10000, 1 ) ), wc_format_localized_decimal( (string) round( $size[1] / 10000, 1 ) ), PixelWords::of( $needs[0] ), PlainNumber::of( $needs[1] ) );
 	}
 }

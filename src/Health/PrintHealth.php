@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
 use CreativeBranding\SkateboardBuilder\Port\PrintImages;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Words\PixelWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -77,8 +78,7 @@ final class PrintHealth {
 		$limits   = $this->limits();
 		$sheet    = PrintLayout::sheet( PrintLimits::DECK[0], PrintLimits::DECK[1], $settings->dpi(), $settings->bleed() );
 		$dpi      = number_format_i18n( $settings->dpi() );
-		$width    = number_format_i18n( $sheet[0] );
-		$height   = number_format_i18n( $sheet[1] );
+		$size     = PixelWords::by( $sheet[0], $sheet[1] );
 		// The graphic fitted over the whole sheet, as a graphic made for the deck is.
 		$past = $limits?->refuses( $sheet, $sheet );
 		if ( null === $limits || null === $past ) {
@@ -87,11 +87,10 @@ final class PrintHealth {
 				Health::GOOD,
 				__( 'Print files are inside ImageMagick\'s limits', 'creative-skateboard-builder' ),
 				sprintf(
-					/* translators: 1: the print resolution, such as 300. 2: the print file's width in pixels. 3: its height. */
-					__( 'This site makes print files with ImageMagick. At the shop\'s %1$s DPI, a full-size deck\'s print file is %2$s by %3$s pixels, inside the limits the server sets for ImageMagick.', 'creative-skateboard-builder' ),
+					/* translators: 1: the print resolution, such as 300. 2: the print file's size, such as 2,625 by 9,825 pixels. */
+					__( 'This site makes print files with ImageMagick. At the shop\'s %1$s DPI, a full-size deck\'s print file is %2$s, inside the limits the server sets for ImageMagick.', 'creative-skateboard-builder' ),
 					$dpi,
-					$width,
-					$height
+					$size
 				),
 				''
 			);
@@ -102,20 +101,17 @@ final class PrintHealth {
 			__( 'Print files at this resolution are past ImageMagick\'s limits', 'creative-skateboard-builder' ),
 			PrintLimit::Side === $past
 				? sprintf(
-					/* translators: 1: the most pixels wide an image may be, such as 16,000. 2: the most pixels tall. 3: the print resolution, such as 600. 4: the print file's width in pixels. 5: its height. */
-					__( 'This site makes print files with ImageMagick, which the server holds to images of %1$s by %2$s pixels. At the shop\'s %3$s DPI, a full-size deck\'s print file is %4$s by %5$s pixels, so it is not made, and the order\'s note says so.', 'creative-skateboard-builder' ),
-					number_format_i18n( $limits->width ),
-					number_format_i18n( $limits->height ),
+					/* translators: 1: the largest image the server allows, such as 16,000 by 16,000 pixels. 2: the print resolution, such as 600. 3: the print file's size, such as 2,625 by 9,825 pixels. */
+					__( 'This site makes print files with ImageMagick, which the server holds to images of %1$s. At the shop\'s %2$s DPI, a full-size deck\'s print file is %3$s, so it is not made, and the order\'s note says so.', 'creative-skateboard-builder' ),
+					PixelWords::by( $limits->width, $limits->height ),
 					$dpi,
-					$width,
-					$height
+					$size
 				)
 				: sprintf(
-					/* translators: 1: the print resolution, such as 600. 2: the print file's width in pixels. 3: its height. */
-					__( 'This site makes print files with ImageMagick, which the server holds to less memory and disk space than the file takes to draw. At the shop\'s %1$s DPI, a full-size deck\'s print file is %2$s by %3$s pixels, so it is not made, and the order\'s note says so.', 'creative-skateboard-builder' ),
+					/* translators: 1: the print resolution, such as 600. 2: the print file's size, such as 2,625 by 9,825 pixels. */
+					__( 'This site makes print files with ImageMagick, which the server holds to less memory and disk space than the file takes to draw. At the shop\'s %1$s DPI, a full-size deck\'s print file is %2$s, so it is not made, and the order\'s note says so.', 'creative-skateboard-builder' ),
 					$dpi,
-					$width,
-					$height
+					$size
 				),
 			PrintLimit::Side === $past
 				? esc_html__( 'Lower the print resolution in the builder\'s settings, or ask your host to raise ImageMagick\'s width and height limits in its policy.xml.', 'creative-skateboard-builder' )
