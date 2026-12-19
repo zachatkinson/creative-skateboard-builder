@@ -124,8 +124,6 @@ test.describe( 'The admin kit', () => {
 		await expect( kit.getByText( refusal ) ).toHaveCount( 0 );
 		await save( page );
 		await expect( page.getByText( 'Saved.' ) ).toBeVisible();
-		await kit.getByLabel( 'Offer assembly' ).uncheck();
-		await save( page );
 	} );
 
 	test( 'a field shows only while its condition holds', async ( {
@@ -144,8 +142,6 @@ test.describe( 'The admin kit', () => {
 		await expect( kit.getByLabel( 'Note for inches' ) ).toHaveValue(
 			'Imperial trucks'
 		);
-		await kit.getByLabel( 'Unit' ).selectOption( 'mm' );
-		await save( page );
 	} );
 
 	test( 'a list adds in a modal, edits, moves, removes with an Undo, and saves in its order', async ( {
