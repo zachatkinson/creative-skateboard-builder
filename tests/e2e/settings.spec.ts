@@ -1,4 +1,4 @@
-import { test, expect, Page, answered } from './support/test';
+import { test, expect, Page, answered, inLocale } from './support/test';
 import { axe } from './support/axe';
 import { firstCells, moveRow } from './support/admin-kit/rows';
 import { login } from './support/login';
@@ -225,7 +225,7 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 	// a field of theirs through the kit, and no refusal was seen to open its card and land on its field.
 	test( "the kits' features, the graphics and the printing open, pass axe, save by keyboard and name a refusal on its field", async ( {
 		page,
-	} ) => {
+	}, info ) => {
 		await login( page );
 		await page.goto( TAB );
 		const kit = page.locator( '.cbuild-form__app' );
@@ -264,8 +264,11 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await page.keyboard.type( '1/8' );
 		await save( page );
 
-		const refusal =
-			'Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.';
+		// The page writes its numbers as the project's locale does (WordPress's number_format_i18n()).
+		const refusal = inLocale(
+			info.project.name,
+			'Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.'
+		);
 		const summary = page.locator( '.cbuild-form__summary' );
 		await expect( summary ).toBeFocused();
 		await expect( summary ).toContainText(
