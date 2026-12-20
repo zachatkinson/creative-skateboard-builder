@@ -3,7 +3,13 @@ import { wp } from './support/cli';
 import { still } from './support/probe';
 import { build, fixture, open, scene, viewTests } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
-import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
+import {
+	recordShifts,
+	recordWidths,
+	shiftsOf,
+	shiftTotal,
+	widthsSaid,
+} from './support/shifts';
 import { expect, test } from './support/test';
 
 /**
@@ -21,11 +27,13 @@ test.describe( '3D view (milestone 14)', () => {
 	test( 'keeps focus on View in 3D after a press that gave it none, opened and closed', async ( {
 		page,
 	} ) => {
-		await page.goto( build( fixture().three.page ) );
+		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+		// skips without loading it (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the fallback tests cover it.'
 		);
+		await page.goto( build( fixture().three.page ) );
 		const button = page.getByRole( 'button', { name: 'View in 3D' } );
 		await expect( button ).toBeVisible();
 		await button.dispatchEvent( 'click' );
@@ -43,11 +51,13 @@ test.describe( '3D view (milestone 14)', () => {
 	test( 'the caption leaves out the side it is seen from while the view is open', async ( {
 		page,
 	} ) => {
-		await page.goto( build( fixture().three.page ) );
+		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+		// skips without loading it (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the fallback tests cover it.'
 		);
+		await page.goto( build( fixture().three.page ) );
 		const caption = page.locator( '.cbuild-picture__description' );
 		// The side sentence the caption shows, whichever side the step shows.
 		const side = async () =>
@@ -153,11 +163,13 @@ test.describe( '3D view (milestone 14)', () => {
 				'A tap needs a touch screen: chromium-phone and webkit-phone.'
 			);
 			await page.setViewportSize( { width: 390, height: 844 } );
-			await page.goto( build( fixture().three.page ) );
+			// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+			// skips without loading it (D-3775).
 			test.skip(
 				! ( await drawsWebGL( page ) ),
 				'This browser has no WebGL 2 here; the fallback tests cover it.'
 			);
+			await page.goto( build( fixture().three.page ) );
 			await page.evaluate( ( down ) => window.scrollTo( 0, down ), from );
 			await expect
 				.poll( () => page.evaluate( () => window.scrollY ) )
@@ -195,11 +207,13 @@ test.describe( '3D view (milestone 14)', () => {
 			} ) as typeof window.requestIdleCallback;
 			win.cbuildIdle = () => held.splice( 0 ).forEach( ( go ) => go() );
 		} );
-		await page.goto( build( fixture().three.first ) );
+		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+		// skips without loading it (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the fallback tests cover it.'
 		);
+		await page.goto( build( fixture().three.first ) );
 		const boxes = ( shown: string ) =>
 			page.evaluate( ( selector ) => {
 				const box = ( element: Element | null ) => {
@@ -268,11 +282,13 @@ test.describe( '3D view (milestone 14)', () => {
 					'x-cbuild-e2e-translated': '1',
 				} );
 			}
-			await page.goto( build( fixture().three.page ) );
+			// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+			// skips without loading it (D-3775).
 			test.skip(
 				! ( await drawsWebGL( page ) ),
 				'This browser has no WebGL 2 here; the fallback tests cover it.'
 			);
+			await page.goto( build( fixture().three.page ) );
 			const toggle = page.locator( '.cbuild-3d__open' );
 			await toggle.click();
 			await expect( toggle ).toHaveAttribute( 'aria-pressed', 'true' );
@@ -343,6 +359,8 @@ test.describe( '3D view (milestone 14)', () => {
 				'Layout shift entries are Chromium’s; the other engines lay the strip out as their own projects show.'
 			);
 			await page.setViewportSize( size );
+			// The widths that hold the builder, frame by frame to ready, for the failure's message (#370).
+			await page.addInitScript( recordWidths );
 			await page.setExtraHTTPHeaders( {
 				'x-cbuild-e2e-locale': 'fr_CA',
 				'x-cbuild-e2e-translated': '1',
@@ -454,6 +472,7 @@ test.describe( '3D view (milestone 14)', () => {
 					...read,
 					shifts: shiftTotal( ours ),
 					moved: ours.flatMap( ( shift ) => shift.moved ),
+					widths: await widthsSaid( page ),
 				};
 			};
 			const off = await measured( fixture().page );
@@ -495,7 +514,11 @@ test.describe( '3D view (milestone 14)', () => {
 				on.shifts,
 				`what moved with the 3D view: ${
 					on.moved.join( '; ' ) || 'nothing'
-				}; with none: ${ off.moved.join( '; ' ) || 'nothing' }`
+				}; with none: ${
+					off.moved.join( '; ' ) || 'nothing'
+				}; the widths with the 3D view: ${ on.widths }; with none: ${
+					off.widths
+				}`
 			).toBeLessThanOrEqual( off.shifts + 0.001 );
 		} );
 	}

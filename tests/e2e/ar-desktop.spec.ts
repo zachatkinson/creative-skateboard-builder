@@ -1,14 +1,26 @@
 /**
  * See it at real size (milestone 16): the button in the open 3D view, on a device whose own test says it can. Here: the QR code a desktop offers in place of AR, and its review link.
  */
-import { readKitSettings, writeKitSettings } from './support/kit-settings';
+import { editKitSettingsCode } from './support/kit-settings';
 import { axe } from './support/axe';
-import { wp } from './support/cli';
+import { php, phpValue } from './support/php';
 import { expect, test, Locator } from './support/test';
 import { fixture } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
 import { arAnswered, askedAboutAr } from './support/xr';
 import { button, open, scriptOnly } from './support/ar';
+
+/**
+ * The PHP that sets the site's permalinks, as `wp rewrite structure` does, and drops the rules so the next request
+ * makes them again. Not flushed here: this request's post types were registered under the old structure, so its
+ * flush would leave WooCommerce's product rules out, and every product page would answer 404.
+ *
+ * @param structure The structure: empty for plain permalinks.
+ */
+const permalinks = ( structure: string ): string =>
+	`global $wp_rewrite; $wp_rewrite->set_permalink_structure( ${ phpValue(
+		structure
+	) } ); delete_option( 'rewrite_rules' );`;
 
 test.describe( 'See it at real size (milestone 16)', () => {
 	scriptOnly();
@@ -90,7 +102,8 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			String( fixture().parts[ 'builder-test-deck-8-0' ] )
 		);
 		at.searchParams.set( 'cbuild[step]', 'trucks' );
-		await page.goto( at.toString() );
+		// Asked before the page opens: the engine's WebGL 2 and the device's pointer are the same on a blank page
+		// (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ) ||
 				! ( await page.evaluate(
@@ -98,6 +111,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 				) ),
 			'The QR code is a desktop’s, in the 3D view.'
 		);
+		await page.goto( at.toString() );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 		await button( page ).click();
 		const link = await page
@@ -159,26 +173,32 @@ test.describe( 'See it at real size (milestone 16)', () => {
 	test( 'on plain permalinks, with no build link, the QR code opens the builder page itself', async ( {
 		page,
 	} ) => {
+		// Asked of the page before the site is changed: a phone, with no mouse, offers no QR code.
+		test.skip(
+			! ( await page.evaluate(
+				() => window.matchMedia( '(pointer: fine)' ).matches
+			) ),
+			'The QR code is a desktop’s.'
+		);
 		const { kit } = fixture().three;
-		const id = wp(
-			'post list --post_type=page --name=three-test-page --field=ID'
-		).trim();
-		const structure = wp( 'option get permalink_structure' ).trim();
-		// The document is kept as JSON in the meta, which WP-CLI writes as JSON again.
-		const settings = readKitSettings( kit );
-		const keep = ( document: Record< string, unknown > ) =>
-			writeKitSettings( kit, document );
+		// One call sets the test up and one puts it back, as each costs a WP-CLI start (D-3762, D-3775): the page's ID,
+		// the permalinks and the kit's settings as they were, then Link to this build off and plain permalinks.
+		const was = JSON.parse(
+			php(
+				`$s = wc_get_product( ${ kit } )->documents()['_cbuild_settings'] ?? array(); $was = array( 'id' => (string) get_page_by_path( 'three-test-page' )?->ID, 'structure' => (string) get_option( 'permalink_structure' ), 'settings' => $s ); ${ editKitSettingsCode(
+					kit,
+					"$d['build_link'] = false;"
+				) } ${ permalinks( '' ) } echo wp_json_encode( $was );`
+			)
+		) as {
+			id: string;
+			structure: string;
+			settings: Record< string, unknown >;
+		};
 		try {
-			keep( { ...settings, build_link: false } );
-			wp( `rewrite structure ''` );
 			const origin = new URL( fixture().three.page ).origin;
+			const id = was.id;
 			await open( page, `${ origin }/?page_id=${ id }` );
-			test.skip(
-				! ( await page.evaluate(
-					() => window.matchMedia( '(pointer: fine)' ).matches
-				) ),
-				'The QR code is a desktop’s.'
-			);
 			await button( page ).click();
 			const dialog = page.getByRole( 'dialog', {
 				name: 'See it at real size on your phone',
@@ -196,8 +216,12 @@ test.describe( 'See it at real size (milestone 16)', () => {
 				} )
 			).toBeVisible();
 		} finally {
-			wp( `rewrite structure '${ structure }'` );
-			keep( settings );
+			php(
+				`${ permalinks( was.structure ) } ${ editKitSettingsCode(
+					kit,
+					`$d = ${ phpValue( was.settings ) };`
+				) }`
+			);
 		}
 	} );
 } );

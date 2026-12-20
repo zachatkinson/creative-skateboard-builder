@@ -112,11 +112,13 @@ export const seen = ( page: Page ) =>
  * @param at   The kit's page.
  */
 export async function open( page: Page, at: string ) {
-	await page.goto( build( at ) );
+	// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+	// skips without loading it (D-3775).
 	test.skip(
 		! ( await drawsWebGL( page ) ),
 		'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
 	);
+	await page.goto( build( at ) );
 	await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 	await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
 }

@@ -94,7 +94,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 	test( 'moves nothing on the page as it shows', async ( { page } ) => {
 		await page.addInitScript( recordShifts, [ '.cbuild' ] );
 		await quickLooks( page );
-		await page.goto( build( fixture().three.page ) );
+		// Asked before the page opens: what the engine reports is the same on a blank page (D-3775).
 		test.skip(
 			! ( await page.evaluate( () =>
 				PerformanceObserver.supportedEntryTypes?.includes(
@@ -103,6 +103,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			) ),
 			'Only Chromium reports layout shifts.'
 		);
+		await page.goto( build( fixture().three.page ) );
 		await page.evaluate( () => document.fonts.ready );
 		const at = await page.evaluate( () => performance.now() );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
@@ -206,11 +207,13 @@ test.describe( 'See it at real size (milestone 16)', () => {
 						'x-cbuild-e2e-translated': '1',
 					}
 		);
-		await page.goto( build( fixture().three.page ) );
+		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+		// skips without loading it (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
 		);
+		await page.goto( build( fixture().three.page ) );
 		await page.locator( '.cbuild-3d__open' ).click();
 		const ar = page.locator( '.cbuild-3d__ar-button' );
 		await expect( ar ).toBeVisible();

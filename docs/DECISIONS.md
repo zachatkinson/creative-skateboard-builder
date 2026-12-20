@@ -1391,6 +1391,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19](#d-3764--each-browser-shard-keeps-its-tests-times-30-days-apart-from-its-folders-3--2026-12-19)
 - [D-3765 · Browser tests open the product editor by its address, reach the state route's limit by Playwright's clock, set the proof's cart up by the shop's forms and watch a still 3D view for 1 s · 2026-12-19](#d-3765--browser-tests-open-the-product-editor-by-its-address-reach-the-state-routes-limit-by-playwrights-clock-set-the-proofs-cart-up-by-the-shops-forms-and-watch-a-still-3d-view-for-1-s--2026-12-19)
 - [D-3774 · The browser tests' route takes only the shop's own requests that are not a static file of WordPress's, and their polls and waits ask every 20 ms · 2026-12-19](#d-3774--the-browser-tests-route-takes-only-the-shops-own-requests-that-are-not-a-static-file-of-wordpresss-and-their-polls-and-waits-ask-every-20-ms--2026-12-19)
+- [D-3775 · The browser tests ask WebGL before a page opens, start the cart's session from the add, and set the plain-permalinks case in one PHP run · 2026-12-19](#d-3775--the-browser-tests-ask-webgl-before-a-page-opens-start-the-carts-session-from-the-add-and-set-the-plain-permalinks-case-in-one-php-run--2026-12-19)
 
 ### Releases and the repository
 
@@ -30981,3 +30982,34 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 **Tests.** The suites' own tests (`support.spec.ts`) pass in Chromium and WebKit. A deliberate break, the plugin's folder taken out of the route's exception, made `support.spec.ts:58` ("fails a test whose page got a 404 for one of the plugin's files") fail: "Expected to fail, but passed". A poll that never passes still fails at its timeout ("Timeout 500ms exceeded while waiting on the predicate"), and one met at the third ask passed in 76 ms, where the old intervals take 350. Every shopper spec passed on chromium-desktop with the change (68 files).
 
 **Status:** Accepted. To measure on the first full run.
+
+### D-3775 · The browser tests ask WebGL before a page opens, start the cart's session from the add, and set the plain-permalinks case in one PHP run · 2026-12-19
+
+**Context.** The shopper's browser specs for the cart, the 3D view and AR spent time on steps that prove nothing:
+
+- A test that needs WebGL 2 or a fine pointer opened the builder's page, waited for the page to be ready, and only then asked whether the browser could run it, so a skip cost a page load. This happened in 3d-fallback, 3d-look, 3d-page, 3d-tricks, 3d-drawing, ar-button and ar-quick-look, and in `open()` in `support/ar.ts` and `support/three-d.ts`.
+- Seven cart tests opened the cart page before the add only to start WooCommerce's session, which the Store API's first call starts anyway.
+- ar-desktop's plain-permalinks test made seven WP-CLI calls, each a `docker exec`, to read and set the kit's settings and the site's permalinks, and as many again to put them back.
+
+**Decision.**
+
+- **WebGL and the pointer are asked first.** They are asked on the blank page before the goto, as the browser's own answers: the canvas `drawsWebGL()` makes and `matchMedia('(pointer: fine)')` read the same there as on the page.
+- **The cart's session starts with the add.** `add()` and `addWith()` take the cart from the Store API's first read, as before, with no cart page opened first.
+- **ar-desktop sets the case in one PHP run.** That run reads the kit's id, the site's permalink structure and the kit's settings, then turns Link to this build off and permalinks plain. Another single run puts them back. `editKitSettingsCode()` in `support/kit-settings.ts` gives the PHP that `editKitSettings()` runs, so both edit a kit's settings one way.
+- **The permalinks' rules are dropped, not flushed.** The structure is set and the rules option deleted, so the next request makes the rules again. A flush in the same run leaves WooCommerce's product rules out, because that run's post types were registered under the old structure: the lane's product pages answered 404 until `wp rewrite flush`, and four WebKit cart tests failed on it.
+
+**Why.** Each step removed was either repeated or asked too late, and every test still opens the same pages and asserts the same things.
+
+Measured on lane 3, chromium-desktop, three runs each of the nine specs: 230.2 s before and 212.6 s after.
+
+- ar-button: 28.1 to 21.5 s.
+- ar-desktop: 14.0 to 9.3 s.
+- 3d-page: 28.2 to 25.2 s.
+- 3d-tricks: 24.5 to 22.3 s.
+- 3d-look: 30.1 to 28.4 s.
+- The others are within noise.
+- The cart spec on webkit-desktop, its slowest engine: 61.9 to 53.1 s.
+
+**Tests.** All nine specs pass on chromium-desktop three times and the cart spec on webkit-desktop. A deliberate break, the flush kept in place of the dropped rules, left `/product/cart-test-kit/` answering 404 after ar-desktop's run and failed "Edit build reopens the builder at the review" on its heading.
+
+**Status:** Accepted.
