@@ -188,6 +188,23 @@ test.describe( '3D view (milestone 14)', () => {
 			shown.scrollIntoView( { block: 'center' } )
 		);
 		await ollie.focus();
+		// The page's time held for its frames from before the press, so the trick is read as it plays: an ollie lands
+		// at the first frame 930 ms after its start, and on a loaded runner the press's round trip alone took that long,
+		// so it landed before the first read (CI's oldest chromium-desktop, two workers a shard, D-3766). Each frame is
+		// still drawn, so a trick asked out of sight starts once the canvas shows (D-602), but at the time held, so it
+		// stays at its start until the time goes on. The page's timers, which the accessibility check runs on, go on.
+		await page.evaluate( () => {
+			const view = window as Window & { timeGoesOn?: () => void };
+			const ask = view.requestAnimationFrame;
+			const held = view.performance.now();
+			view.performance.now = () => held;
+			view.requestAnimationFrame = ( callback ) =>
+				ask.call( view, () => callback( held ) );
+			view.timeGoesOn = () => {
+				Reflect.deleteProperty( view.performance, 'now' );
+				view.requestAnimationFrame = ask;
+			};
+		} );
 		await page.keyboard.press( 'Enter' );
 		await expect( ollie ).toHaveAttribute( 'aria-disabled', 'true' );
 		await expect( ollie ).toBeFocused();
@@ -199,6 +216,13 @@ test.describe( '3D view (milestone 14)', () => {
 		await expect( ollie, 'the button pressed too' ).toBeInViewport();
 		// While it plays, the meets-WCAG check reads the buttons disabled.
 		await axe( page, 'the 3D view, a trick playing', '.cbuild-3d' );
+		await expect(
+			ollie,
+			'still playing as the checks end'
+		).toHaveAttribute( 'aria-disabled', 'true' );
+		await page.evaluate( () =>
+			( window as Window & { timeGoesOn?: () => void } ).timeGoesOn?.()
+		);
 		await expect( ollie ).toHaveAttribute( 'aria-disabled', 'false', {
 			timeout: 5000,
 		} );

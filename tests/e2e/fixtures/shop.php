@@ -11,6 +11,12 @@ declare( strict_types=1 );
 // A new WooCommerce shop shows visitors a "coming soon" page in place of every shop page.
 update_option( 'woocommerce_coming_soon', 'no' );
 
+// No marketplace suggestions in the product editor: their images come from woocommerce.com, and the page's load
+// waits for them, so a slow answer from outside the site held the editor's load past a test's minute (CI run
+// 50567489714, build-tab-views.spec.ts on webkit-desktop). WooCommerce 11.4.0 reads this in
+// includes/admin/marketplace-suggestions/class-wc-marketplace-suggestions.php:189, allow_suggestions().
+update_option( 'woocommerce_show_marketplace_suggestions', 'no' );
+
 // What an earlier run left is taken off first, and every kit and part below is written whole, so each run starts from
 // the shop a fresh site has, whatever the run before it changed and did not live to put back (ALL-M-2, D-3003).
 require __DIR__ . '/reset.php';

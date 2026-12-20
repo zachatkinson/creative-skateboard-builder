@@ -16,7 +16,7 @@
  * What it can't hold, a real floor and the size in the room, is the device passes' (D-916).
  */
 import type { Page } from '@playwright/test';
-import { expect } from './test';
+import { WAIT_POLLING } from './test';
 
 /** How the stub answers: whether the device says yes, and what a request for a session gets. */
 export interface Answers {
@@ -328,20 +328,18 @@ export async function askedAboutAr( page: Page ): Promise< void > {
 
 /**
  * Waits until the builder has read the device's answers on AR, both WebXR's and Quick Look's (`askedAboutAr()`), and
- * what it does with a no has run.
+ * what it does with a no has run, however long the 3D view's loading takes: two workers on a runner took it past an
+ * expect's 5 s (D-3788), as `madeModels()` waits on a make (D-2612, D-3002). An answer never read still fails, at
+ * the test's own limit.
  *
  * @param page The page.
  */
 export async function arAnswered( page: Page ): Promise< void > {
-	await expect
-		.poll(
-			() =>
-				page.evaluate(
-					() =>
-						( window as Window & { cbuildArAnswered?: number } )
-							.cbuildArAnswered ?? 0
-				),
-			{ message: "the builder has read the device's answer on AR" }
-		)
-		.toBeGreaterThan( 0 );
+	await page.waitForFunction(
+		() =>
+			( ( window as Window & { cbuildArAnswered?: number } )
+				.cbuildArAnswered ?? 0 ) > 0,
+		undefined,
+		{ polling: WAIT_POLLING }
+	);
 }

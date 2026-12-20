@@ -77,7 +77,8 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			/is-flagged/
 		);
 		// The model is made however long the device takes (#276, D-2612), and made once: an expect's 5 s ran past
-		// on CI's oldest leg (run 50571423547), as the button's own waits did before madeModels() (D-3002).
+		// on CI's oldest leg (run 50571423547) and at two workers (D-3788), as the button's own waits did before
+		// madeModels() (D-3002).
 		await madeModels( page, 1 );
 		expect( ( await seen( page ) ).made ).toBe( 1 );
 		await expect( button( page ) ).toBeHidden();

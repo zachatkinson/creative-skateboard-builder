@@ -3,8 +3,7 @@
 	"specs": {
 		"tests/e2e/3d-visual.spec.ts": "Runs in the visual project alone, in Playwright's Linux container (bash tools/visual.sh), which the Chromium coverage run the map is made from never runs; CI's Browser (visual) job runs it on every push.",
 		"tests/e2e/builder-first-paint.spec.ts": "Loads no builder module: it gives the browser the page's markup with its scripts taken out, to see what a half read page paints (D-3786), so no coverage run places it. What it guards is in the builder's styles, whose change runs every engine's whole set, and CI runs it on every push.",
-		"tests/e2e/visual.spec.ts": "Runs in the visual project alone, in Playwright's Linux container (bash tools/visual.sh), which the Chromium coverage run the map is made from never runs; CI's Browser (visual) job runs it on every push.",
-		"tests/e2e/webgl-drawn.spec.ts": "Asks the engine, not the plugin: it loads no builder module, so no coverage run places it. It guards the 3D tests' skip on a browser without WebGL 2 (D-3731), so it runs wherever a browser project does."
+		"tests/e2e/visual.spec.ts": "Runs in the visual project alone, in Playwright's Linux container (bash tools/visual.sh), which the Chromium coverage run the map is made from never runs; CI's Browser (visual) job runs it on every push."
 	},
 	"integration": {
 		"tests/Integration/KitYoastTest.php": "Runs only with Yoast SEO loaded, in composer test:integration:yoast, which focused.sh never runs; it skips anywhere else.",

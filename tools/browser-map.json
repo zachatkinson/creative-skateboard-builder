@@ -1,6 +1,6 @@
 {
 	"about": "Made by tools/browser-map.mjs from a Chromium coverage run (W5-cov). Read by tools/focused.sh.",
-	"tests": 1220,
+	"tests": 1256,
 	"whole": [
 		"assets/src/builder/graphic/index.ts",
 		"assets/src/builder/index.ts",
@@ -25,40 +25,40 @@
 		"tests/e2e/admin-kit.spec.ts": 8,
 		"tests/e2e/admin-layout.spec.ts": 6,
 		"tests/e2e/admin-tables.spec.ts": 6,
-		"tests/e2e/ar-button.spec.ts": 12,
-		"tests/e2e/ar-desktop.spec.ts": 5,
+		"tests/e2e/ar-button.spec.ts": 11,
+		"tests/e2e/ar-desktop.spec.ts": 4,
 		"tests/e2e/ar-quick-look.spec.ts": 4,
-		"tests/e2e/ar-webxr.spec.ts": 8,
+		"tests/e2e/ar-webxr.spec.ts": 10,
 		"tests/e2e/board-view.spec.ts": 8,
-		"tests/e2e/build-tab-plain.spec.ts": 3,
-		"tests/e2e/build-tab-rows.spec.ts": 8,
+		"tests/e2e/build-tab-plain.spec.ts": 2,
+		"tests/e2e/build-tab-rows.spec.ts": 7,
 		"tests/e2e/build-tab-settings.spec.ts": 8,
-		"tests/e2e/build-tab-setup.spec.ts": 3,
-		"tests/e2e/build-tab-views.spec.ts": 3,
-		"tests/e2e/builder-bar.spec.ts": 27,
-		"tests/e2e/builder-board-direction.spec.ts": 3,
-		"tests/e2e/builder-board-no-layer.spec.ts": 9,
-		"tests/e2e/builder-board-top.spec.ts": 13,
-		"tests/e2e/builder-board-turned.spec.ts": 13,
+		"tests/e2e/build-tab-setup.spec.ts": 4,
+		"tests/e2e/build-tab-views.spec.ts": 4,
+		"tests/e2e/builder-bar.spec.ts": 29,
+		"tests/e2e/builder-board-direction.spec.ts": 6,
+		"tests/e2e/builder-board-no-layer.spec.ts": 8,
+		"tests/e2e/builder-board-top.spec.ts": 5,
+		"tests/e2e/builder-board-turned.spec.ts": 19,
 		"tests/e2e/builder-cards.spec.ts": 24,
 		"tests/e2e/builder-deck.spec.ts": 9,
-		"tests/e2e/builder-entry.spec.ts": 9,
+		"tests/e2e/builder-entry.spec.ts": 8,
 		"tests/e2e/builder-hostile-theme.spec.ts": 18,
 		"tests/e2e/builder-hydration.spec.ts": 13,
-		"tests/e2e/builder-kit-cards.spec.ts": 6,
-		"tests/e2e/builder-kit-page.spec.ts": 7,
-		"tests/e2e/builder-kit-plugins.spec.ts": 2,
-		"tests/e2e/builder-kit-switches.spec.ts": 7,
+		"tests/e2e/builder-kit-cards.spec.ts": 4,
+		"tests/e2e/builder-kit-page.spec.ts": 11,
+		"tests/e2e/builder-kit-plugins.spec.ts": 1,
+		"tests/e2e/builder-kit-switches.spec.ts": 6,
 		"tests/e2e/builder-late.spec.ts": 7,
-		"tests/e2e/builder-layout-board.spec.ts": 4,
+		"tests/e2e/builder-layout-board.spec.ts": 5,
 		"tests/e2e/builder-layout-focus.spec.ts": 4,
-		"tests/e2e/builder-layout-reflow.spec.ts": 7,
-		"tests/e2e/builder-layout-targets.spec.ts": 6,
+		"tests/e2e/builder-layout-reflow.spec.ts": 12,
+		"tests/e2e/builder-layout-targets.spec.ts": 7,
 		"tests/e2e/builder-motion-board.spec.ts": 3,
-		"tests/e2e/builder-motion-calm.spec.ts": 3,
-		"tests/e2e/builder-motion-parts.spec.ts": 5,
-		"tests/e2e/builder-motion-slowed.spec.ts": 2,
-		"tests/e2e/builder-motion-steps.spec.ts": 5,
+		"tests/e2e/builder-motion-calm.spec.ts": 4,
+		"tests/e2e/builder-motion-parts.spec.ts": 6,
+		"tests/e2e/builder-motion-slowed.spec.ts": 1,
+		"tests/e2e/builder-motion-steps.spec.ts": 4,
 		"tests/e2e/builder-saved.spec.ts": 20,
 		"tests/e2e/builder-steps.spec.ts": 3,
 		"tests/e2e/builder-store-answers.spec.ts": 10,
@@ -67,37 +67,38 @@
 		"tests/e2e/builder-store-steps.spec.ts": 8,
 		"tests/e2e/builder-store-widths.spec.ts": 8,
 		"tests/e2e/builder-swaps.spec.ts": 3,
-		"tests/e2e/builder-theme-accent.spec.ts": 11,
+		"tests/e2e/builder-theme-accent.spec.ts": 13,
 		"tests/e2e/builder-theme-full-width.spec.ts": 15,
 		"tests/e2e/builder-theme-rules.spec.ts": 10,
-		"tests/e2e/builder-theme-start-button.spec.ts": 16,
+		"tests/e2e/builder-theme-start-button.spec.ts": 14,
 		"tests/e2e/builder-thumbnails.spec.ts": 4,
-		"tests/e2e/builder-without-script.spec.ts": 12,
-		"tests/e2e/cart.spec.ts": 7,
+		"tests/e2e/builder-without-script.spec.ts": 13,
+		"tests/e2e/cart.spec.ts": 9,
 		"tests/e2e/check.spec.ts": 2,
 		"tests/e2e/fixture.spec.ts": 1,
 		"tests/e2e/focus.spec.ts": 2,
 		"tests/e2e/french.spec.ts": 8,
-		"tests/e2e/graphic-editor-guides.spec.ts": 4,
-		"tests/e2e/graphic-editor-moves.spec.ts": 8,
-		"tests/e2e/graphic-editor-picture.spec.ts": 3,
+		"tests/e2e/graphic-editor-guides.spec.ts": 3,
+		"tests/e2e/graphic-editor-moves.spec.ts": 7,
+		"tests/e2e/graphic-editor-picture.spec.ts": 2,
 		"tests/e2e/graphic-editor-signed-in.spec.ts": 3,
-		"tests/e2e/graphic-editor-theme.spec.ts": 7,
-		"tests/e2e/graphic-editor-upload.spec.ts": 7,
+		"tests/e2e/graphic-editor-theme.spec.ts": 10,
+		"tests/e2e/graphic-editor-upload.spec.ts": 8,
 		"tests/e2e/guide.spec.ts": 12,
 		"tests/e2e/import.spec.ts": 1,
 		"tests/e2e/name-key-health.spec.ts": 1,
 		"tests/e2e/part-specs-mixed-pack.spec.ts": 3,
 		"tests/e2e/part-specs.spec.ts": 8,
 		"tests/e2e/proof.spec.ts": 10,
-		"tests/e2e/settings.spec.ts": 5,
-		"tests/e2e/shelf-answers.spec.ts": 6,
-		"tests/e2e/shelf-deck-cards.spec.ts": 6,
-		"tests/e2e/shelf-long.spec.ts": 10,
+		"tests/e2e/settings.spec.ts": 6,
+		"tests/e2e/shelf-answers.spec.ts": 4,
+		"tests/e2e/shelf-deck-cards.spec.ts": 9,
+		"tests/e2e/shelf-long.spec.ts": 9,
 		"tests/e2e/smoke.spec.ts": 5,
 		"tests/e2e/spec-tables.spec.ts": 2,
-		"tests/e2e/support.spec.ts": 9,
+		"tests/e2e/support.spec.ts": 13,
 		"tests/e2e/theme-header.spec.ts": 2,
+		"tests/e2e/webgl-drawn.spec.ts": 1,
 		"tests/e2e/workshop.spec.ts": 1
 	},
 	"modules": {
@@ -137,7 +138,8 @@
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused",
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
-			]
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/ar-offered.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -150,7 +152,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -159,6 +164,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/ar-view.ts": {
@@ -205,7 +213,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -213,9 +223,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -234,8 +242,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/bar.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -281,7 +293,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -289,9 +303,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -310,8 +322,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/board-image.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -357,7 +373,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -365,9 +383,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -386,8 +402,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/board-moments.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -433,7 +453,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -441,9 +463,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -462,8 +482,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/board-swap.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -509,7 +533,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -517,9 +543,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -538,8 +562,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/boxes.ts": {
 			"tests/e2e/3d-fallback.spec.ts": [
@@ -561,9 +589,7 @@
 				"Motion > under reduced motion each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off",
 				"Motion > under subtle each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off"
 			],
-			"tests/e2e/builder-motion-slowed.spec.ts": [
-				"Motion > each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace"
-			],
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
@@ -623,7 +649,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -631,9 +659,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -652,8 +678,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/card-actions.ts": {
 			"tests/e2e/3d-drawing.spec.ts": [
@@ -703,40 +733,26 @@
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout-focus.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
 			],
-			"tests/e2e/builder-motion-board.spec.ts": "whole",
-			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": [
+				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
+			],
+			"tests/e2e/builder-motion-calm.spec.ts": [
+				"Motion > under reduced motion every moment is a fade of 150 ms or less, opacity alone",
+				"Motion > under subtle every moment is a fade of 150 ms or less, opacity alone"
+			],
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
-			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
 			"tests/e2e/builder-motion-steps.spec.ts": "whole",
-			"tests/e2e/builder-steps.spec.ts": [
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
-			"tests/e2e/builder-store-answers.spec.ts": [
-				"The builder with JavaScript > asks the route once for picks made in quick succession, and paints each pick before it answers",
-				"The builder with JavaScript > gives the route 10 s to answer, then stops waiting, keeps the step and says the answer did not come (D-364)",
-				"The builder with JavaScript > keeps Next under a press the first deck's answer arrives during, and the press goes through",
-				"The builder with JavaScript > moves on with a Next pressed before the pick's answer moved it and let go after",
-				"The builder with JavaScript > passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)",
-				"The builder with JavaScript > shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
 			"tests/e2e/builder-store-quality.spec.ts": [
 				"The builder with JavaScript > paints a pick within 100 ms on a CPU slowed four times (Quality bar)"
 			],
-			"tests/e2e/builder-store-steps.spec.ts": [
-				"The builder with JavaScript > describes each card's radio by the rest of its card, on a step the store drew (Accessibility)",
-				"The builder with JavaScript > dims Next until the step has a pick, and a press says what is missing beside it, with no error summary",
-				"The builder with JavaScript > draws no ring on the heading it moves focus to after a press, on a block theme",
-				"The builder with JavaScript > moves from step to step without loading the page, and Back and Forward show the steps again",
-				"The builder with JavaScript > puts focus on each new step's heading, says the step in the title, and says each pick once"
-			],
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": [
 				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
 				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
@@ -757,6 +773,7 @@
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
 			],
 			"tests/e2e/builder-theme-rules.spec.ts": [
+				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence",
 				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
 				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick"
@@ -790,9 +807,7 @@
 				"Motion > under reduced motion each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off",
 				"Motion > under subtle each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off"
 			],
-			"tests/e2e/builder-motion-slowed.spec.ts": [
-				"Motion > each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace"
-			],
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
 			"tests/e2e/builder-steps.spec.ts": [
 				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
 			],
@@ -822,9 +837,7 @@
 				"Motion > under reduced motion each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off",
 				"Motion > under subtle each moment in the table is a fade of 150 ms or less, and Add to cart sends nothing off"
 			],
-			"tests/e2e/builder-motion-slowed.spec.ts": [
-				"Motion > each moment answers within 200 ms on a CPU slowed four times, shifts nothing, runs on the compositor, and leaves a trace"
-			],
+			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
 			"tests/e2e/builder-steps.spec.ts": [
 				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width"
 			],
@@ -846,7 +859,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
@@ -866,7 +882,9 @@
 			],
 			"tests/e2e/builder-board-direction.spec.ts": "whole",
 			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
-			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": [
+				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
+			],
 			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
 				"Cards side by side on every step (#131) > moves nothing as the pictures load",
@@ -889,22 +907,26 @@
 			"tests/e2e/builder-kit-page.spec.ts": [
 				"A kit's own page > draws the widths second to Next, under Kadence"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
-			"tests/e2e/builder-kit-switches.spec.ts": [
-				"A slot's question (C1) > the step's heading asks the kit's question, and a slot with none asks in the builder's words",
-				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
-				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
 			"tests/e2e/builder-layout-board.spec.ts": "whole",
-			"tests/e2e/builder-layout-focus.spec.ts": "whole",
-			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
-			"tests/e2e/builder-layout-targets.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > draws a pressed filter's thick border in forced colours",
+				"The builder's styles > keeps a pressed filter's inset line under the focus ring"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
+				"The builder's styles > keeps every word in view with the text spacing WCAG 1.4.12 asks a page to take",
+				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
+				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
+			],
+			"tests/e2e/builder-layout-targets.spec.ts": [
+				"The builder's styles > asks the width open on a phone, each width a full-size target, and the same wider (D-241)",
+				"The builder's styles > gives every control a target of at least 24 by 24 CSS pixels",
+				"The builder's styles > shows every step in one row on a phone, the one shown named, and every step named on a desktop"
+			],
 			"tests/e2e/builder-motion-board.spec.ts": [
 				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
 			],
@@ -915,27 +937,19 @@
 			"tests/e2e/builder-motion-parts.spec.ts": [
 				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time"
 			],
-			"tests/e2e/builder-motion-steps.spec.ts": [
-				"Motion > a step changes at once where the browser has no view transitions",
-				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
-				"Motion > the old panel and the new one slide the same way, in the page's direction"
-			],
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
-			"tests/e2e/builder-steps.spec.ts": [
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
-			"tests/e2e/builder-swaps.spec.ts": [
-				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
-			],
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Fills in the accent on a classic theme > passes axe on the blank start on kadence, dark, its muted words included",
 				"Fills in the accent on a classic theme > passes axe on the blank start on storefront, light, its muted words included",
@@ -956,8 +970,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/chips.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -967,7 +985,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
@@ -987,7 +1008,9 @@
 			],
 			"tests/e2e/builder-board-direction.spec.ts": "whole",
 			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
-			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": [
+				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
+			],
 			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
 				"Cards side by side on every step (#131) > moves nothing as the pictures load",
@@ -1010,22 +1033,26 @@
 			"tests/e2e/builder-kit-page.spec.ts": [
 				"A kit's own page > draws the widths second to Next, under Kadence"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
-			"tests/e2e/builder-kit-switches.spec.ts": [
-				"A slot's question (C1) > the step's heading asks the kit's question, and a slot with none asks in the builder's words",
-				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
-				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
 			"tests/e2e/builder-layout-board.spec.ts": "whole",
-			"tests/e2e/builder-layout-focus.spec.ts": "whole",
-			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
-			"tests/e2e/builder-layout-targets.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > draws a pressed filter's thick border in forced colours",
+				"The builder's styles > keeps a pressed filter's inset line under the focus ring"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
+				"The builder's styles > keeps every word in view with the text spacing WCAG 1.4.12 asks a page to take",
+				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
+				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
+			],
+			"tests/e2e/builder-layout-targets.spec.ts": [
+				"The builder's styles > asks the width open on a phone, each width a full-size target, and the same wider (D-241)",
+				"The builder's styles > gives every control a target of at least 24 by 24 CSS pixels",
+				"The builder's styles > shows every step in one row on a phone, the one shown named, and every step named on a desktop"
+			],
 			"tests/e2e/builder-motion-board.spec.ts": [
 				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
 			],
@@ -1036,27 +1063,19 @@
 			"tests/e2e/builder-motion-parts.spec.ts": [
 				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time"
 			],
-			"tests/e2e/builder-motion-steps.spec.ts": [
-				"Motion > a step changes at once where the browser has no view transitions",
-				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
-				"Motion > the old panel and the new one slide the same way, in the page's direction"
-			],
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
-			"tests/e2e/builder-steps.spec.ts": [
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
-			"tests/e2e/builder-swaps.spec.ts": [
-				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
-			],
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Fills in the accent on a classic theme > passes axe on the blank start on kadence, dark, its muted words included",
 				"Fills in the accent on a classic theme > passes axe on the blank start on storefront, light, its muted words included",
@@ -1077,8 +1096,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/clearance.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -1124,7 +1147,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -1132,9 +1157,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1153,8 +1176,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/copy-actions.ts": {
 			"tests/e2e/ar-desktop.spec.ts": [
@@ -1208,7 +1235,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -1216,9 +1245,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1237,8 +1264,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/cut.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -1248,7 +1279,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -1270,7 +1304,9 @@
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
 			"tests/e2e/builder-board-direction.spec.ts": "whole",
-			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": [
+				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
+			],
 			"tests/e2e/builder-board-top.spec.ts": "whole",
 			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
@@ -1291,15 +1327,8 @@
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
-			"tests/e2e/builder-kit-switches.spec.ts": [
-				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
-				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
-				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout-focus.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
@@ -1317,20 +1346,15 @@
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
-			"tests/e2e/builder-steps.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
-			"tests/e2e/builder-swaps.spec.ts": [
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
-			],
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
@@ -1342,30 +1366,15 @@
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
 			],
-			"tests/e2e/builder-theme-rules.spec.ts": [
-				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive"
-			],
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
 			"tests/e2e/graphic-editor-guides.spec.ts": [
 				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art"
 			],
-			"tests/e2e/graphic-editor-moves.spec.ts": [
-				"the graphic editor > drags the graphic with a pointer, after the keys",
-				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
-				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
-				"the graphic editor > names its move buttons apart from the 3D view's",
-				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
-			],
-			"tests/e2e/graphic-editor-picture.spec.ts": [
-				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)"
-			],
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
 			"tests/e2e/graphic-editor-theme.spec.ts": [
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on kadence, filled to the edges",
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on storefront, filled to the edges",
@@ -1387,9 +1396,14 @@
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused"
 			],
 			"tests/e2e/shelf-answers.spec.ts": "whole",
-			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": [
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on kadence",
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on storefront",
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 190 px at most, on twentytwentyfive"
+			],
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
+				"A held answer (#357) > still in flight as its test ends fails nothing",
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
 		},
@@ -1401,7 +1415,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -1424,7 +1441,9 @@
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
 			"tests/e2e/builder-board-direction.spec.ts": "whole",
-			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": [
+				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
+			],
 			"tests/e2e/builder-board-top.spec.ts": "whole",
 			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
@@ -1445,15 +1464,8 @@
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
-			"tests/e2e/builder-kit-switches.spec.ts": [
-				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
-				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
-				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout-focus.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
@@ -1471,20 +1483,15 @@
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
-			"tests/e2e/builder-steps.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
-			"tests/e2e/builder-swaps.spec.ts": [
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
-			],
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
@@ -1496,30 +1503,15 @@
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
 			],
-			"tests/e2e/builder-theme-rules.spec.ts": [
-				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive"
-			],
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
 			"tests/e2e/graphic-editor-guides.spec.ts": [
 				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art"
 			],
-			"tests/e2e/graphic-editor-moves.spec.ts": [
-				"the graphic editor > drags the graphic with a pointer, after the keys",
-				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
-				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
-				"the graphic editor > names its move buttons apart from the 3D view's",
-				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
-			],
-			"tests/e2e/graphic-editor-picture.spec.ts": [
-				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)"
-			],
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
 			"tests/e2e/graphic-editor-theme.spec.ts": [
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on kadence, filled to the edges",
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on storefront, filled to the edges",
@@ -1542,24 +1534,15 @@
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
-			"tests/e2e/shelf-answers.spec.ts": [
-				"A width pressed, its answer a second late (F30) > moves nothing when the answer comes, on kadence",
-				"A width pressed, its answer a second late (F30) > moves nothing when the answer comes, on twentytwentyfive",
-				"An element added above the cards on cbuild:rendered (F39) > moves nothing when a width answered a second late brings the cards"
-			],
+			"tests/e2e/shelf-answers.spec.ts": "whole",
 			"tests/e2e/shelf-deck-cards.spec.ts": [
 				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on kadence",
 				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on storefront",
 				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 190 px at most, on twentytwentyfive"
 			],
-			"tests/e2e/shelf-long.spec.ts": [
-				"A long step > finds a deck by its name with Enter, and keeps the width",
-				"A long step > folds its sold-out decks under Show 3 sold out",
-				"A long step > lists 30 decks at a time, and Show 30 more adds the rest with focus on the first new one",
-				"A long step > narrows by a brand, and a reload, and Back from the next step, keep it",
-				"A long step > says which width a search finds its deck in, and offers Clear search when it finds none"
-			],
+			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
+				"A held answer (#357) > still in flight as its test ends fails nothing",
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
 		},
@@ -1607,7 +1590,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -1615,9 +1600,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1636,8 +1619,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/failure.ts": {
 			"tests/e2e/3d-fallback.spec.ts": "whole",
@@ -1704,7 +1691,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -1712,9 +1701,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1733,8 +1720,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/forms.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -1780,7 +1771,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -1788,9 +1781,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1809,14 +1800,20 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/graphic-actions.ts": {
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
 			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
-			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
 			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
 			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
 		},
@@ -1824,25 +1821,46 @@
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
 			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
-			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
 			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
-			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
 		},
 		"assets/src/builder/graphic/files.ts": {
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
 			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
-			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
 			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
-			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
 		},
 		"assets/src/builder/graphic/gestures.ts": {
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
 			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
-			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
 			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
-			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
 		},
 		"assets/src/builder/graphic/keys.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -1888,7 +1906,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -1896,9 +1916,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -1917,32 +1935,57 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/graphic/moves.ts": {
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
 			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
-			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
 			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
-			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
 		},
 		"assets/src/builder/graphic/place.ts": {
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
 			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
-			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
 			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
-			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
 		},
 		"assets/src/builder/graphic/said.ts": {
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
 			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
-			"tests/e2e/graphic-editor-signed-in.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
 			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
-			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
 		},
 		"assets/src/builder/held-control.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -1988,7 +2031,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -1996,9 +2041,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2017,8 +2060,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/held-room.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -2064,7 +2111,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -2072,9 +2121,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2093,8 +2140,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/link-actions.ts": {
 			"tests/e2e/builder-entry.spec.ts": [
@@ -2117,10 +2168,7 @@
 				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
 				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves"
 			],
-			"tests/e2e/builder-swaps.spec.ts": [
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
-			],
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/guide.spec.ts": [
 				"Help me choose > Show builds takes focus to the builds, and Skip from them shuts the questions and takes it to the step",
 				"Help me choose > skips to the builder from the questions, from the builds, and by keyboard"
@@ -2155,13 +2203,7 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board-direction.spec.ts": [
-				"The board on the stage > is drawn whole inside the stage on kadence at 1000 by 800",
-				"The board on the stage > is drawn whole inside the stage on kadence at 1280 by 900",
-				"The board on the stage > is drawn whole inside the stage on kadence at 390 by 844",
-				"The board on the stage > is drawn whole inside the stage on kadence at 820 by 1180",
-				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900"
-			],
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
 			"tests/e2e/builder-board-no-layer.spec.ts": [
 				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
 			],
@@ -2194,8 +2236,6 @@
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": [
-				"A mouse press held while the builder hydrates > goes through on a deck card",
-				"A mouse press held while the builder hydrates > goes through on a ready build",
 				"A tap while a step crosses over (#178) > takes Back",
 				"A tap while a step crosses over (#178) > takes a card's pick",
 				"Every control a name of its own (P11) > at 1280 pixels, on a step and at the review",
@@ -2205,42 +2245,38 @@
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
-			"tests/e2e/builder-kit-switches.spec.ts": [
-				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
-				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
-				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
+			],
 			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
 			],
-			"tests/e2e/builder-motion-board.spec.ts": "whole",
-			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": [
+				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
+			],
+			"tests/e2e/builder-motion-calm.spec.ts": [
+				"Motion > under reduced motion every moment is a fade of 150 ms or less, opacity alone",
+				"Motion > under subtle every moment is a fade of 150 ms or less, opacity alone"
+			],
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
-			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
 			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
-			"tests/e2e/builder-steps.spec.ts": [
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
-			"tests/e2e/builder-swaps.spec.ts": [
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
-			],
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
 			],
@@ -2265,7 +2301,11 @@
 				"Help me choose > recommends builds from the answers with why, each starting at the review, and the answers live in the link"
 			],
 			"tests/e2e/shelf-answers.spec.ts": "whole",
-			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": [
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on kadence",
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on storefront",
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 190 px at most, on twentytwentyfive"
+			],
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
@@ -2296,13 +2336,7 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board-direction.spec.ts": [
-				"The board on the stage > is drawn whole inside the stage on kadence at 1000 by 800",
-				"The board on the stage > is drawn whole inside the stage on kadence at 1280 by 900",
-				"The board on the stage > is drawn whole inside the stage on kadence at 390 by 844",
-				"The board on the stage > is drawn whole inside the stage on kadence at 820 by 1180",
-				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900"
-			],
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
 			"tests/e2e/builder-board-no-layer.spec.ts": [
 				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
 			],
@@ -2328,8 +2362,6 @@
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": [
-				"A mouse press held while the builder hydrates > goes through on a deck card",
-				"A mouse press held while the builder hydrates > goes through on a ready build",
 				"A tap while a step crosses over (#178) > takes Back",
 				"A tap while a step crosses over (#178) > takes a card's pick",
 				"Every control a name of its own (P11) > at 1280 pixels, on a step and at the review",
@@ -2339,16 +2371,12 @@
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
-			"tests/e2e/builder-kit-switches.spec.ts": [
-				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
-				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
-				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
+			],
 			"tests/e2e/builder-layout-reflow.spec.ts": [
 				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
 				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
@@ -2361,27 +2389,19 @@
 				"Motion > the outline moves nothing on the page: no layer of the board changes its place or size, and no layout shift",
 				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time"
 			],
-			"tests/e2e/builder-motion-steps.spec.ts": [
-				"Motion > a card settles at a pick, never as a link with a pick loads",
-				"Motion > a step changes at once where the browser has no view transitions",
-				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over"
-			],
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
-			"tests/e2e/builder-steps.spec.ts": [
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
-			"tests/e2e/builder-swaps.spec.ts": [
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
-			],
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
 			],
@@ -2447,7 +2467,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -2455,9 +2477,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2476,8 +2496,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/nav.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -2523,7 +2547,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -2531,9 +2557,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2552,8 +2576,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/navigate.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -2599,7 +2627,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -2607,9 +2637,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2628,8 +2656,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/phone-actions.ts": {
 			"tests/e2e/ar-webxr.spec.ts": [
@@ -2692,40 +2724,26 @@
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout-focus.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
 			],
-			"tests/e2e/builder-motion-board.spec.ts": "whole",
-			"tests/e2e/builder-motion-calm.spec.ts": "whole",
+			"tests/e2e/builder-motion-board.spec.ts": [
+				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
+			],
+			"tests/e2e/builder-motion-calm.spec.ts": [
+				"Motion > under reduced motion every moment is a fade of 150 ms or less, opacity alone",
+				"Motion > under subtle every moment is a fade of 150 ms or less, opacity alone"
+			],
 			"tests/e2e/builder-motion-parts.spec.ts": "whole",
-			"tests/e2e/builder-motion-slowed.spec.ts": "whole",
 			"tests/e2e/builder-motion-steps.spec.ts": "whole",
-			"tests/e2e/builder-steps.spec.ts": [
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
-			"tests/e2e/builder-store-answers.spec.ts": [
-				"The builder with JavaScript > asks the route once for picks made in quick succession, and paints each pick before it answers",
-				"The builder with JavaScript > gives the route 10 s to answer, then stops waiting, keeps the step and says the answer did not come (D-364)",
-				"The builder with JavaScript > keeps Next under a press the first deck's answer arrives during, and the press goes through",
-				"The builder with JavaScript > moves on with a Next pressed before the pick's answer moved it and let go after",
-				"The builder with JavaScript > passes axe on the 10 s limit after a width press and the rate limit after a pick (D-364)",
-				"The builder with JavaScript > shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
+			"tests/e2e/builder-store-answers.spec.ts": "whole",
 			"tests/e2e/builder-store-quality.spec.ts": [
 				"The builder with JavaScript > paints a pick within 100 ms on a CPU slowed four times (Quality bar)"
 			],
-			"tests/e2e/builder-store-steps.spec.ts": [
-				"The builder with JavaScript > describes each card's radio by the rest of its card, on a step the store drew (Accessibility)",
-				"The builder with JavaScript > dims Next until the step has a pick, and a press says what is missing beside it, with no error summary",
-				"The builder with JavaScript > draws no ring on the heading it moves focus to after a press, on a block theme",
-				"The builder with JavaScript > moves from step to step without loading the page, and Back and Forward show the steps again",
-				"The builder with JavaScript > puts focus on each new step's heading, says the step in the title, and says each pick once"
-			],
+			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": [
 				"The builder with JavaScript > a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page",
 				"The builder with JavaScript > a wider deck picked and left opens the change panel as a step of its own, which Back leaves",
@@ -2801,7 +2819,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -2809,9 +2829,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2830,8 +2848,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/press-fold.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -2877,7 +2899,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -2885,9 +2909,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -2906,8 +2928,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/press-leave.ts": {
 			"tests/e2e/builder-late.spec.ts": [
@@ -2930,13 +2956,7 @@
 				"The phone bar > says \"Show the parts\" whole under the total on storefront, with no marker, and keeps its height",
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
-			"tests/e2e/builder-board-direction.spec.ts": [
-				"The board on the stage > is drawn whole inside the stage on kadence at 1000 by 800",
-				"The board on the stage > is drawn whole inside the stage on kadence at 1280 by 900",
-				"The board on the stage > is drawn whole inside the stage on kadence at 390 by 844",
-				"The board on the stage > is drawn whole inside the stage on kadence at 820 by 1180",
-				"The board on the stage > is drawn whole inside the stage on storefront at 1280 by 900"
-			],
+			"tests/e2e/builder-board-direction.spec.ts": "whole",
 			"tests/e2e/builder-board-no-layer.spec.ts": [
 				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
 			],
@@ -2957,15 +2977,8 @@
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme"
 			],
 			"tests/e2e/builder-hydration.spec.ts": "whole",
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
-			"tests/e2e/builder-kit-switches.spec.ts": [
-				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
-				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
-				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > Next pressed with its answer a second late moves nothing of the step or the bar when the answer comes, asked at the press or ahead",
 				"An answer a second late > a pick’s answer a second late moves nothing on the page: the wheels, a swap and No risers",
@@ -2982,21 +2995,19 @@
 				"Motion > under reduced motion every moment is a fade of 150 ms or less, opacity alone",
 				"Motion > under subtle every moment is a fade of 150 ms or less, opacity alone"
 			],
-			"tests/e2e/builder-motion-steps.spec.ts": [
-				"Motion > a card settles at a pick, never as a link with a pick loads",
-				"Motion > a step changes at once where the browser has no view transitions",
-				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over"
-			],
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
-			"tests/e2e/builder-steps.spec.ts": [
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
-			"tests/e2e/builder-store-quality.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
+			"tests/e2e/builder-store-quality.spec.ts": [
+				"The builder with JavaScript > asks no other host and sets no cookie of its own, from a blank page to the cart (Privacy)",
+				"The builder with JavaScript > passes axe on every state it shows (Accessibility: axe on every state)"
+			],
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
@@ -3011,11 +3022,7 @@
 				"Help me choose > keeps another plugin's element in the place above the builds",
 				"Help me choose > recommends builds from the answers with why, each starting at the review, and the answers live in the link"
 			],
-			"tests/e2e/shelf-answers.spec.ts": [
-				"A width pressed, its answer a second late (F30) > moves nothing when the answer comes, on kadence",
-				"A width pressed, its answer a second late (F30) > moves nothing when the answer comes, on twentytwentyfive",
-				"An element added above the cards on cbuild:rendered (F39) > moves nothing when a width answered a second late brings the cards"
-			],
+			"tests/e2e/shelf-answers.spec.ts": "whole",
 			"tests/e2e/shelf-deck-cards.spec.ts": [
 				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on kadence",
 				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on storefront",
@@ -3028,6 +3035,7 @@
 				"A long step > says which width a search finds its deck in, and offers Clear search when it finds none"
 			],
 			"tests/e2e/support.spec.ts": [
+				"A held answer (#357) > still in flight as its test ends fails nothing",
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
 		},
@@ -3075,7 +3083,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -3083,9 +3093,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -3104,8 +3112,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/qr-dialog.ts": {
 			"tests/e2e/ar-desktop.spec.ts": [
@@ -3163,7 +3175,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -3171,9 +3185,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -3192,8 +3204,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/row.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -3203,7 +3219,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": "whole",
@@ -3223,7 +3242,9 @@
 			],
 			"tests/e2e/builder-board-direction.spec.ts": "whole",
 			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
-			"tests/e2e/builder-board-top.spec.ts": "whole",
+			"tests/e2e/builder-board-top.spec.ts": [
+				"The board turned over > turns with Underside and Top from the keyboard, says the side, shows it in the bar, and keeps it until the step changes"
+			],
 			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
 				"Cards side by side on every step (#131) > moves nothing as the pictures load",
@@ -3246,22 +3267,26 @@
 			"tests/e2e/builder-kit-page.spec.ts": [
 				"A kit's own page > draws the widths second to Next, under Kadence"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
-			"tests/e2e/builder-kit-switches.spec.ts": [
-				"A slot's question (C1) > the step's heading asks the kit's question, and a slot with none asks in the builder's words",
-				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
-				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": [
 				"An answer a second late > what an answer a second late moves is no layout shift: a width, a deck, Next and a truck"
 			],
 			"tests/e2e/builder-layout-board.spec.ts": "whole",
-			"tests/e2e/builder-layout-focus.spec.ts": "whole",
-			"tests/e2e/builder-layout-reflow.spec.ts": "whole",
-			"tests/e2e/builder-layout-targets.spec.ts": "whole",
+			"tests/e2e/builder-layout-focus.spec.ts": [
+				"The builder's styles > draws a pressed filter's thick border in forced colours",
+				"The builder's styles > keeps a pressed filter's inset line under the focus ring"
+			],
+			"tests/e2e/builder-layout-reflow.spec.ts": [
+				"The builder's styles > keeps every word in view with the text spacing WCAG 1.4.12 asks a page to take",
+				"The builder's styles > reflows at 320 CSS pixels with nothing scrolling sideways",
+				"The builder's styles > takes 200 % zoom with nothing scrolling sideways"
+			],
+			"tests/e2e/builder-layout-targets.spec.ts": [
+				"The builder's styles > asks the width open on a phone, each width a full-size target, and the same wider (D-241)",
+				"The builder's styles > gives every control a target of at least 24 by 24 CSS pixels",
+				"The builder's styles > shows every step in one row on a phone, the one shown named, and every step named on a desktop"
+			],
 			"tests/e2e/builder-motion-board.spec.ts": [
 				"Motion > the grip lays down on the top in 300 ms, a part swapped settles in 200 ms, and Add to cart sends the board off in 400 ms"
 			],
@@ -3272,27 +3297,19 @@
 			"tests/e2e/builder-motion-parts.spec.ts": [
 				"Motion > the trucks slide in 60 ms apart, the wheels 40 ms apart and turning, each for its time"
 			],
-			"tests/e2e/builder-motion-steps.spec.ts": [
-				"Motion > a step changes at once where the browser has no view transitions",
-				"Motion > the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over",
-				"Motion > the old panel and the new one slide the same way, in the page's direction"
-			],
+			"tests/e2e/builder-motion-steps.spec.ts": "whole",
 			"tests/e2e/builder-saved.spec.ts": [
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
-			"tests/e2e/builder-steps.spec.ts": [
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
-			"tests/e2e/builder-swaps.spec.ts": [
-				"Smart swaps (#135) > a kit with Offer smart swaps off shows no swap control and leaves no room for one",
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it"
-			],
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Fills in the accent on a classic theme > passes axe on the blank start on kadence, dark, its muted words included",
 				"Fills in the accent on a classic theme > passes axe on the blank start on storefront, light, its muted words included",
@@ -3305,16 +3322,17 @@
 			"tests/e2e/builder-theme-rules.spec.ts": [
 				"A theme's own fieldset, button and heading rules (#96) > leave Filters a plain button on a phone, on kadence"
 			],
-			"tests/e2e/focus.spec.ts": [
-				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
-			],
 			"tests/e2e/guide.spec.ts": "whole",
 			"tests/e2e/shelf-answers.spec.ts": "whole",
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/say-again.ts": {
 			"tests/e2e/ar-desktop.spec.ts": [
@@ -3336,14 +3354,7 @@
 			"tests/e2e/builder-store-steps.spec.ts": [
 				"The builder with JavaScript > dims Next until the step has a pick, and a press says what is missing beside it, with no error summary"
 			],
-			"tests/e2e/builder-theme-rules.spec.ts": [
-				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive"
-			]
+			"tests/e2e/builder-theme-rules.spec.ts": "whole"
 		},
 		"assets/src/builder/say.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -3389,7 +3400,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -3397,9 +3410,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -3418,29 +3429,20 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/share-link.ts": {
-			"tests/e2e/ar-button.spec.ts": [
-				"See it at real size (milestone 16) > has a target of 44 px or more on a phone",
-				"See it at real size (milestone 16) > hides with the view when it closes",
-				"See it at real size (milestone 16) > hides with the view where the view falls back to the board",
-				"See it at real size (milestone 16) > is in sight above the phone bar with the board on a phone, just under the canvas, before the rows",
-				"See it at real size (milestone 16) > makes the same requests with Quick Look as without, but its own chunk",
-				"See it at real size (milestone 16) > moves nothing on the page as it shows",
-				"See it at real size (milestone 16) > stays unseen while a plugin veils the canvas"
-			],
+			"tests/e2e/ar-button.spec.ts": "whole",
 			"tests/e2e/ar-desktop.spec.ts": [
 				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
 				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
 			],
-			"tests/e2e/ar-quick-look.spec.ts": [
-				"See it at real size (milestone 16) > leaves Quick Look’s banner off once its tap has put the build in the cart",
-				"See it at real size (milestone 16) > opens nothing old between a pick and its answer, and opens the board after it once made",
-				"See it at real size (milestone 16) > opens nothing old from a pick until the board after it is made, in one export",
-				"See it at real size (milestone 16) > shows once the device says yes and the model is made, and a press opens it at once"
-			]
+			"tests/e2e/ar-quick-look.spec.ts": "whole"
 		},
 		"assets/src/builder/show.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -3486,7 +3488,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -3494,9 +3498,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -3515,8 +3517,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/steady.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -3526,7 +3532,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -3548,7 +3557,9 @@
 				"The phone bar > says \"Show the parts\" whole under the total on twentytwentyfive, with no marker, and keeps its height"
 			],
 			"tests/e2e/builder-board-direction.spec.ts": "whole",
-			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": [
+				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
+			],
 			"tests/e2e/builder-board-top.spec.ts": "whole",
 			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
@@ -3564,20 +3575,20 @@
 				"A hostile theme > keeps every text block of the change panel where the builder puts it under the hostile theme",
 				"A hostile theme > keeps every text block of the start with Help me choose open where the builder puts it under the hostile theme"
 			],
-			"tests/e2e/builder-hydration.spec.ts": "whole",
+			"tests/e2e/builder-hydration.spec.ts": [
+				"A mouse press held while the builder hydrates > goes through on a width",
+				"A mouse press that starts before the builder's script runs > goes through on a width",
+				"A tap while a step crosses over (#178) > takes Back",
+				"A tap while a step crosses over (#178) > takes a card's pick",
+				"Every control a name of its own (P11) > at 1280 pixels, on a step and at the review",
+				"Every control a name of its own (P11) > at 390 pixels, on a step and at the review"
+			],
 			"tests/e2e/builder-kit-cards.spec.ts": [
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
-			"tests/e2e/builder-kit-switches.spec.ts": [
-				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
-				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
-				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout-focus.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
@@ -3595,20 +3606,15 @@
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
-			"tests/e2e/builder-steps.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
-			"tests/e2e/builder-swaps.spec.ts": [
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
-			],
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
@@ -3617,30 +3623,15 @@
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
 			],
-			"tests/e2e/builder-theme-rules.spec.ts": [
-				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive"
-			],
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": [
 				"The step's heading, given focus by Next > is ringed after Enter on Next, and not after a click on it"
 			],
 			"tests/e2e/graphic-editor-guides.spec.ts": [
 				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art"
 			],
-			"tests/e2e/graphic-editor-moves.spec.ts": [
-				"the graphic editor > drags the graphic with a pointer, after the keys",
-				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
-				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
-				"the graphic editor > names its move buttons apart from the 3D view's",
-				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
-			],
-			"tests/e2e/graphic-editor-picture.spec.ts": [
-				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)"
-			],
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
 			"tests/e2e/graphic-editor-theme.spec.ts": [
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on kadence, filled to the edges",
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on storefront, filled to the edges",
@@ -3662,9 +3653,14 @@
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused"
 			],
 			"tests/e2e/shelf-answers.spec.ts": "whole",
-			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": [
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on kadence",
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on storefront",
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 190 px at most, on twentytwentyfive"
+			],
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
+				"A held answer (#357) > still in flight as its test ends fails nothing",
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
 		},
@@ -3676,7 +3672,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -3685,7 +3684,9 @@
 			],
 			"tests/e2e/builder-bar.spec.ts": "whole",
 			"tests/e2e/builder-board-direction.spec.ts": "whole",
-			"tests/e2e/builder-board-no-layer.spec.ts": "whole",
+			"tests/e2e/builder-board-no-layer.spec.ts": [
+				"A deck with no layer image on the stage (#82) > shows the deck's photo at the board's size, and the stage sticks only once there is a part to show"
+			],
 			"tests/e2e/builder-board-top.spec.ts": "whole",
 			"tests/e2e/builder-board-turned.spec.ts": "whole",
 			"tests/e2e/builder-cards.spec.ts": [
@@ -3706,15 +3707,8 @@
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ratings on cards off: no star or score, the pick stays, and no room is kept",
 				"Ready builds' picks and ratings on the cards (#137) > with the kit's switches off (D-409) > Ready-build picks on cards off: no card says one, the rating stays, and no line is kept"
 			],
-			"tests/e2e/builder-kit-plugins.spec.ts": [
-				"What another plugin may rely on (#143) > sends cbuild:rendered once hydrated and once per answer, and keeps what another plugin adds to the stage and the step"
-			],
-			"tests/e2e/builder-kit-switches.spec.ts": [
-				"The review's Save build and link, each switched off (S1, S2) > Link to this build off: no link and no Copy link, the way to sign in stays, and a link still opens",
-				"The review's Save build and link, each switched off (S1, S2) > Save build off: neither Save build nor the way to sign in, and the link stays",
-				"Who decides assembly (B6) > never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks",
-				"Who decides assembly (B6) > the shopper: the returns notice only while the build is assembled"
-			],
+			"tests/e2e/builder-kit-plugins.spec.ts": "whole",
+			"tests/e2e/builder-kit-switches.spec.ts": "whole",
 			"tests/e2e/builder-late.spec.ts": "whole",
 			"tests/e2e/builder-layout-focus.spec.ts": [
 				"The builder's styles > keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width"
@@ -3733,20 +3727,15 @@
 				"A saved build that has changed, and the deck page > a deck's page starts a build with that deck, past the width question",
 				"A saved build that has changed, and the deck page > opens with what changed, its heading in focus, and Use these or Choose myself"
 			],
-			"tests/e2e/builder-steps.spec.ts": [
-				"A picked deck in a new width (#81) > moves the deck to its look in the width asked, says so, and the cart gets that width",
-				"The steps that appear only when needed > wheels over the trucks are hidden when no bolt is long enough for the riser they need, and offered when one is",
-				"The steps that appear only when needed > wheels sold with their bearings skip the bearings step, and the review says so"
-			],
+			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
-			"tests/e2e/builder-swaps.spec.ts": [
-				"Smart swaps (#135) > the picked card offers its swap, plain cards none and no taller, and Undo comes back to it",
-				"Smart swaps (#135) > the same board for less swaps the build, the total falls by what it said, and Undo puts it back"
-			],
+			"tests/e2e/builder-swaps.spec.ts": "whole",
 			"tests/e2e/builder-theme-accent.spec.ts": [
 				"Radios on a dark theme whose contrast colour is dark > an unpicked radio is a ring and a picked one has its dot, each standing out from its ground",
 				"The accent on a dark theme whose contrast colour is dark > passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out"
@@ -3758,28 +3747,13 @@
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a desktop (D-364)",
 				"The full-width builder on a theme > says the limit in view at the card pressed, in the panel's column, on a phone (D-364)"
 			],
-			"tests/e2e/builder-theme-rules.spec.ts": [
-				"The dimmed Next on a theme (#100) > is dimmed on kadence at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on storefront at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > is dimmed on twentytwentyfive at rest, focused and under the pointer, and lit by a pick",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on kadence",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on storefront",
-				"The dimmed Next on a theme (#100) > says what is missing clear of the bar's words on a phone on twentytwentyfive"
-			],
+			"tests/e2e/builder-theme-rules.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": [
 				"the graphic editor > draws each guide in two tones, in its own line style, so it shows on black art"
 			],
-			"tests/e2e/graphic-editor-moves.spec.ts": [
-				"the graphic editor > drags the graphic with a pointer, after the keys",
-				"the graphic editor > keeps a large turned graphic where a drag leaves it covering the deck, with no jump back",
-				"the graphic editor > keeps a turned graphic inside the deck, the deck beside its controls on one screen, and moves it as the board does on every page (D-4, D-5)",
-				"the graphic editor > names its move buttons apart from the 3D view's",
-				"the graphic editor > places, scales and turns the graphic by its buttons and keys, the server keeping each"
-			],
-			"tests/e2e/graphic-editor-picture.spec.ts": [
-				"the graphic editor > draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)"
-			],
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
 			"tests/e2e/graphic-editor-theme.spec.ts": [
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on kadence, filled to the edges",
 				"the graphic editor > draws the board picture's graphic at the size and place it is given on storefront, filled to the edges",
@@ -3803,9 +3777,14 @@
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
 			],
 			"tests/e2e/shelf-answers.spec.ts": "whole",
-			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
+			"tests/e2e/shelf-deck-cards.spec.ts": [
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on kadence",
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 170 px at most, on storefront",
+				"Deck cards after a width, under a theme header (F31) > shows a whole deck under a 129 px header after a width is pressed, each card 190 px at most, on twentytwentyfive"
+			],
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
+				"A held answer (#357) > still in flight as its test ends fails nothing",
 				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
 			]
 		},
@@ -3853,7 +3832,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -3861,9 +3842,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -3882,8 +3861,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/three-actions.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -3921,7 +3904,8 @@
 				"the proof at the review > keeps an unticked confirmation and its words clear of the bar as Add to cart is refused",
 				"the proof at the review > says at the review why a graphic under the floor cannot go to the cart, and holds Add to cart",
 				"the proof at the review > shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard"
-			]
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/three-view.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -3967,7 +3951,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -3975,9 +3961,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -3996,8 +3980,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/three/aim.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -4010,7 +3998,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4019,6 +4010,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/ar/declined.ts": {
@@ -4029,25 +4023,21 @@
 		},
 		"assets/src/builder/three/ar/export.ts": {
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole"
 		},
 		"assets/src/builder/three/ar/fragment.ts": {
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole"
 		},
 		"assets/src/builder/three/ar/held.ts": {
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole"
 		},
 		"assets/src/builder/three/ar/quicklook.ts": {
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole"
 		},
@@ -4062,7 +4052,6 @@
 		},
 		"assets/src/builder/three/ar/webxr.ts": {
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole"
 		},
@@ -4074,7 +4063,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4084,6 +4076,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/director.ts": {
@@ -4094,7 +4089,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4104,6 +4102,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/environment.ts": {
@@ -4117,7 +4118,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4125,6 +4129,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/floor.ts": {
@@ -4138,7 +4145,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4147,6 +4157,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/frames.ts": {
@@ -4167,6 +4180,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/hanger.ts": {
@@ -4177,7 +4193,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4187,6 +4206,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/hardware.ts": {
@@ -4197,7 +4219,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4207,6 +4232,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/images.ts": {
@@ -4220,7 +4248,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4229,6 +4260,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/index.ts": {
@@ -4239,7 +4273,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4249,6 +4286,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/input.ts": {
@@ -4259,7 +4299,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4269,6 +4312,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/lighting.ts": {
@@ -4282,7 +4328,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4291,6 +4340,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/maple.ts": {
@@ -4301,7 +4353,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4311,6 +4366,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/materials.ts": {
@@ -4321,7 +4379,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4331,6 +4392,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/needs.ts": {
@@ -4341,7 +4405,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4351,6 +4418,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/parts.ts": {
@@ -4361,7 +4431,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4371,6 +4444,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/player.ts": {
@@ -4391,6 +4467,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/scene.ts": {
@@ -4401,7 +4480,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4411,6 +4493,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/shapes.ts": {
@@ -4424,7 +4509,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4433,6 +4521,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/stage.ts": {
@@ -4453,6 +4544,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/steps.ts": {
@@ -4463,7 +4557,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4473,6 +4570,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/tricks.ts": {
@@ -4483,7 +4583,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4493,6 +4596,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/three/truck.ts": {
@@ -4506,7 +4612,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4525,7 +4634,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4544,7 +4656,10 @@
 			"tests/e2e/3d-page.spec.ts": "whole",
 			"tests/e2e/3d-tricks.spec.ts": "whole",
 			"tests/e2e/ar-button.spec.ts": "whole",
-			"tests/e2e/ar-desktop.spec.ts": "whole",
+			"tests/e2e/ar-desktop.spec.ts": [
+				"See it at real size (milestone 16) > loads no AR code where the device says no, and on a desktop offers the link as a QR code",
+				"See it at real size (milestone 16) > on plain permalinks, with no build link, the QR code opens the builder page itself"
+			],
 			"tests/e2e/ar-quick-look.spec.ts": "whole",
 			"tests/e2e/ar-webxr.spec.ts": "whole",
 			"tests/e2e/board-view.spec.ts": [
@@ -4553,6 +4668,9 @@
 			],
 			"tests/e2e/graphic-editor-moves.spec.ts": [
 				"the graphic editor > names its move buttons apart from the 3D view's"
+			],
+			"tests/e2e/graphic-editor-picture.spec.ts": [
+				"the graphic editor > draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)"
 			]
 		},
 		"assets/src/builder/turn-actions.ts": {
@@ -4599,7 +4717,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -4607,9 +4727,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -4628,8 +4746,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		},
 		"assets/src/builder/turn.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
@@ -4675,7 +4797,9 @@
 			],
 			"tests/e2e/builder-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-answers.spec.ts": "whole",
-			"tests/e2e/builder-store-cart.spec.ts": "whole",
+			"tests/e2e/builder-store-cart.spec.ts": [
+				"The builder with JavaScript > copies the build's link and says so"
+			],
 			"tests/e2e/builder-store-quality.spec.ts": "whole",
 			"tests/e2e/builder-store-steps.spec.ts": "whole",
 			"tests/e2e/builder-store-widths.spec.ts": "whole",
@@ -4683,9 +4807,7 @@
 			"tests/e2e/builder-theme-accent.spec.ts": "whole",
 			"tests/e2e/builder-theme-full-width.spec.ts": "whole",
 			"tests/e2e/builder-theme-rules.spec.ts": "whole",
-			"tests/e2e/builder-theme-start-button.spec.ts": "whole",
 			"tests/e2e/builder-thumbnails.spec.ts": "whole",
-			"tests/e2e/builder-without-script.spec.ts": "whole",
 			"tests/e2e/focus.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
@@ -4704,8 +4826,12 @@
 			"tests/e2e/shelf-deck-cards.spec.ts": "whole",
 			"tests/e2e/shelf-long.spec.ts": "whole",
 			"tests/e2e/support.spec.ts": [
-				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes"
-			]
+				"A held answer (#357) > a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)",
+				"A held answer (#357) > still in flight as its test ends fails nothing",
+				"A shared pick (D-3432) > returns once the pick’s own answer is drawn, however late it comes",
+				"The scripts the site serves (D-3769) > a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified"
+			],
+			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		}
 	},
 	"new": [],
@@ -4730,7 +4856,7 @@
 		"tests/e2e/build-tab-settings.spec.ts": 9,
 		"tests/e2e/build-tab-setup.spec.ts": 4,
 		"tests/e2e/build-tab-views.spec.ts": 4,
-		"tests/e2e/builder-bar.spec.ts": 20,
+		"tests/e2e/builder-bar.spec.ts": 22,
 		"tests/e2e/builder-board-direction.spec.ts": 2,
 		"tests/e2e/builder-board-no-layer.spec.ts": 5,
 		"tests/e2e/builder-board-top.spec.ts": 7,
@@ -4747,7 +4873,7 @@
 		"tests/e2e/builder-late.spec.ts": 10,
 		"tests/e2e/builder-layout-board.spec.ts": 3,
 		"tests/e2e/builder-layout-focus.spec.ts": 6,
-		"tests/e2e/builder-layout-reflow.spec.ts": 10,
+		"tests/e2e/builder-layout-reflow.spec.ts": 14,
 		"tests/e2e/builder-layout-targets.spec.ts": 6,
 		"tests/e2e/builder-motion-board.spec.ts": 2,
 		"tests/e2e/builder-motion-calm.spec.ts": 2,
@@ -4756,23 +4882,23 @@
 		"tests/e2e/builder-motion-steps.spec.ts": 4,
 		"tests/e2e/builder-saved.spec.ts": 9,
 		"tests/e2e/builder-steps.spec.ts": 4,
-		"tests/e2e/builder-store-answers.spec.ts": 11,
+		"tests/e2e/builder-store-answers.spec.ts": 9,
 		"tests/e2e/builder-store-cart.spec.ts": 2,
 		"tests/e2e/builder-store-quality.spec.ts": 6,
 		"tests/e2e/builder-store-steps.spec.ts": 8,
 		"tests/e2e/builder-store-widths.spec.ts": 8,
 		"tests/e2e/builder-swaps.spec.ts": 3,
 		"tests/e2e/builder-theme-accent.spec.ts": 7,
-		"tests/e2e/builder-theme-full-width.spec.ts": 10,
+		"tests/e2e/builder-theme-full-width.spec.ts": 8,
 		"tests/e2e/builder-theme-rules.spec.ts": 7,
 		"tests/e2e/builder-theme-start-button.spec.ts": 11,
 		"tests/e2e/builder-thumbnails.spec.ts": 5,
 		"tests/e2e/builder-without-script.spec.ts": 14,
-		"tests/e2e/cart.spec.ts": 8,
+		"tests/e2e/cart.spec.ts": 10,
 		"tests/e2e/check.spec.ts": 2,
 		"tests/e2e/fixture.spec.ts": 2,
 		"tests/e2e/focus.spec.ts": 4,
-		"tests/e2e/french.spec.ts": 15,
+		"tests/e2e/french.spec.ts": 14,
 		"tests/e2e/graphic-editor-guides.spec.ts": 7,
 		"tests/e2e/graphic-editor-moves.spec.ts": 14,
 		"tests/e2e/graphic-editor-picture.spec.ts": 5,
@@ -4785,14 +4911,15 @@
 		"tests/e2e/part-specs-mixed-pack.spec.ts": 4,
 		"tests/e2e/part-specs.spec.ts": 10,
 		"tests/e2e/proof.spec.ts": 15,
-		"tests/e2e/settings.spec.ts": 6,
+		"tests/e2e/settings.spec.ts": 7,
 		"tests/e2e/shelf-answers.spec.ts": 6,
 		"tests/e2e/shelf-deck-cards.spec.ts": 6,
 		"tests/e2e/shelf-long.spec.ts": 10,
 		"tests/e2e/smoke.spec.ts": 2,
 		"tests/e2e/spec-tables.spec.ts": 4,
-		"tests/e2e/support.spec.ts": 17,
+		"tests/e2e/support.spec.ts": 23,
 		"tests/e2e/theme-header.spec.ts": 4,
+		"tests/e2e/webgl-drawn.spec.ts": 2,
 		"tests/e2e/workshop.spec.ts": 2
 	},
 	"titles": {
@@ -4995,6 +5122,7 @@
 		],
 		"tests/e2e/builder-bar.spec.ts": [
 			"\"The bar's and the stage's sizes (#338)\"",
+			"\"The bar's first frame (#253)\"",
 			"\"are kept on the page's root and the graphic editor, and inherited by nothing under them\"",
 			"\"keeps the control in focus clear of a theme's taller stage without the script\"",
 			"\"stops where the builder ends, and never covers the theme's footer\"",
@@ -5007,6 +5135,7 @@
 			"`keeps Back and Next beside the total at 390 px on ${ theme } in ${ language }`",
 			"`keeps its words readable on ${ theme }'s dark colours, and its open parts list too`",
 			"`keeps the control in focus clear of the stage on top at ${ width } by ${ height }, going back up the step and after Next`",
+			"`lays Back and Next out before their words are drawn as after, on every theme in ${ language }`",
 			"`never covers the control in focus, ${ name }`",
 			"`says \"Show the parts\" whole under the total on ${ theme }, with no marker, and keeps its height`",
 			"`stays at the foot of the screen on ${ theme }, with nothing of the theme's over it`"
@@ -5171,6 +5300,8 @@
 			"\"The bar's height at 320 px in French (walkthrough 3)\"",
 			"\"The builder's styles\"",
 			"\"The review's rows at 320 px (walkthrough 1)\"",
+			"'Next at 320 px (A11Y-1, N-1)'",
+			"'The builder at 320 px with the text at 200 % (D-3783)'",
 			"'at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view'",
 			"'is one across the steps'",
 			"'keep each part’s name readable'",
@@ -5178,7 +5309,9 @@
 			"'keeps every word in view with the text spacing WCAG 1.4.12 asks a page to take'",
 			"'reflows at 320 CSS pixels with nothing scrolling sideways'",
 			"'takes 200 % zoom with nothing scrolling sideways'",
-			"'the stage is sticky at 320 px and not below it'"
+			"'the stage is sticky at 320 px and not below it'",
+			"`keeps every step's cards, the rail and the parts list inside the screen, in ${\n\t\t\tfrench ? 'French' : 'English'\n\t\t}`",
+			"`loses no words and leaves the page no wider, in ${\n\t\t\tfrench ? 'French' : 'English'\n\t\t}, at 200 % text and with 1.4.12's spacing`"
 		],
 		"tests/e2e/builder-layout-targets.spec.ts": [
 			"\"The builder's styles\"",
@@ -5354,6 +5487,8 @@
 			"'A build in a classic cart and checkout'",
 			"'A build in the Cart block'",
 			"'A build in the Mini-Cart'",
+			"'Save changes of a build the cart refused says the changed build is in, and no refusal of the old (#362)'",
+			"'a cart page opened the moment Save changes answers shows the changed build (#368)'",
 			"'is grouped and locked, and is placed as an order with an offline method'",
 			"'is grouped under its kit, and its parts are locked'",
 			"'shows after an add, with its first read of the cart held back'",
@@ -5496,6 +5631,7 @@
 			"( { javaScriptEnabled } ) => ! javaScriptEnabled"
 		],
 		"tests/e2e/settings.spec.ts": [
+			"\"each card says what it is for under its heading, and the reasons field says what a typed one replaces and lists the plugin's own\"",
 			"\"the kits' features, the graphics and the printing open, pass axe, save by keyboard and name a refusal on its field\"",
 			"\"the rare settings wait in shut cards, and the server's refusal opens its card and is named on its field\"",
 			"'WooCommerce > Settings > Builder'",
@@ -5545,8 +5681,12 @@
 		],
 		"tests/e2e/support.spec.ts": [
 			"\"The suites' net for the plugin's own failures (D-3430)\"",
+			"'A held answer (#357)'",
 			"'A shared pick (D-3432)'",
+			"'The scripts the site serves (D-3769)'",
 			"'Waiting for the answer a press asked for (D-3431)'",
+			"'a site that cannot be reached fails the fetch with its cause, not later on what the page drew (T-12)'",
+			"'a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified'",
 			"'fails a test whose page got a 404 for one of the plugin’s files'",
 			"'fails a test whose page heard a warning from the plugin’s script'",
 			"'lets a 404 through that the test’s own route answered'",
@@ -5555,11 +5695,17 @@
 			"'lets the same 404 through once the test declares it'",
 			"'lets the same warning through once the test declares it'",
 			"'lets through a warning another plugin’s script logs, when the plugin’s script called it'",
-			"'returns once the pick’s own answer is drawn, however late it comes'"
+			"'returns once the pick’s own answer is drawn, however late it comes'",
+			"'still in flight as its test ends fails nothing'",
+			"'the admin gets React’s development build where the run asks for it, and the minified one where not'"
 		],
 		"tests/e2e/theme-header.spec.ts": [
 			"'publishing a page leaves each test theme’s header as it was'",
 			"'switching the site to Kadence and back leaves Storefront’s sidebar as it was, once the fixture has run'"
+		],
+		"tests/e2e/webgl-drawn.spec.ts": [
+			"'WebGL 2 (the 3D tests skip without it)'",
+			"'the engines that must draw it draw it'"
 		],
 		"tests/e2e/workshop.spec.ts": [
 			"'The workshop'",
