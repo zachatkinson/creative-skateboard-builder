@@ -391,3 +391,54 @@ test.describe( "The builder's styles", () => {
 		expect( await small(), 'a search with See why' ).toEqual( [] );
 	} );
 } );
+
+// A late state answer drew a done step's tick where its number had been, and the tick is wider than a figure: the
+// pills after it moved by 3 px (CI run 50580899464, builder-motion-slowed). Each step's mark keeps one width whichever it
+// shows, so a step's pill is the same box open and done (D-3787).
+test.describe( "The rail's pills, a step open and then done (D-3787)", () => {
+	for ( const [ size, screen ] of [
+		[ 'at 320 px', { width: 320, height: 640 } ],
+		[ 'on a desktop', { width: 1440, height: 900 } ],
+	] as const ) {
+		for ( const french of [ false, true ] ) {
+			test( `keep each pill's place and width ${ size }, in ${
+				french ? 'French' : 'English'
+			}`, async ( { page } ) => {
+				if ( french ) {
+					await page.setExtraHTTPHeaders( {
+						'x-cbuild-e2e-locale': 'fr_CA',
+						'x-cbuild-e2e-translated': '1',
+					} );
+				}
+				await page.setViewportSize( screen );
+				const deck = id( 'builder-test-deck-8-0' );
+				const pills = async ( link: string ) => {
+					await page.goto( link );
+					await expect(
+						page.locator( '.cbuild[data-ready]' )
+					).toHaveCount( 1 );
+					await page.evaluate( () => document.fonts.ready );
+					return page
+						.locator( '.cbuild-progress__step' )
+						.evaluateAll( ( steps ) =>
+							steps.map( ( step ) => {
+								const box = step.getBoundingClientRect();
+								return `${ step.className.includes( 'done' ) ? '✓' : '·' } ${
+									Math.round( box.left * 10 ) / 10
+								} ${ Math.round( box.width * 10 ) / 10 }`;
+							} )
+						);
+				};
+				// The trucks step shown both times: the deck open, as a link without one has it, then done.
+				const open = await pills( linkTo( { step: 'trucks' } ) );
+				const done = await pills( linkTo( { deck, step: 'trucks' } ) );
+				expect( done[ 0 ], 'the deck is done' ).toMatch( /^✓/ );
+				expect( open[ 0 ], 'the deck is open' ).toMatch( /^·/ );
+				expect(
+					done.map( ( one ) => one.slice( 2 ) ),
+					'each pill where it was, as wide'
+				).toEqual( open.map( ( one ) => one.slice( 2 ) ) );
+			} );
+		}
+	}
+} );
