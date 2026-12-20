@@ -77,6 +77,8 @@ final class Additions {
 			// 1.7.0: what a price depends on, as a port (S4-7, D-1119).
 			// 1.11.0: the missed cards' meta in one query (ALL-L4-4, D-3500).
 			self::adds( Adapter\WooPartCards::class, static fn( Adapter\WooPartCards $cards, Container $c ): object => $cards->withPrices( $c->get( Port\PriceContext::class ) )->withMeta( $c->get( Port\ProductMeta::class ) ) ),
+			// 1.12.0: the deck step's boards read their decks' layer images from the cards just kept (D-3785).
+			self::adds( Adapter\WpLayerImages::class, static fn( Adapter\WpLayerImages $images, Container $c ): object => $images->withKept( $c->get( Adapter\KeptLayers::class ) ) ),
 			self::adds( Adapter\WooPartLooks::class, static fn( Adapter\WooPartLooks $looks, Container $c ): object => $looks->withPrices( $c->get( Port\PriceContext::class ) ) ),
 			self::adds( Service\ComposedPictures::class, static fn( Service\ComposedPictures $pictures, Container $c ): object => $pictures->withLayers( $c->get( Port\ComposedLayers::class ), $c->get( Port\PictureFailure::class ) ) ),
 			// 1.7.0: the parts table's look and card columns left alone while their migration waits (S13-12, D-1126).

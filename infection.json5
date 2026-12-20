@@ -159,6 +159,9 @@
 			"Adapter/WooPartSlots.php",
 			"Adapter/WooKitCache.php",
 			"Adapter/WooPartCards.php",
+			// The kept cards' layer images, through WordPress's object cache and posts: KeptLayersTest and
+			// StateRouteQueriesTest prove it; what it reads of an entry, KeptCardLayer, is mutated (D-3785).
+			"Adapter/KeptLayers.php",
 			"Adapter/WooPartNames.php",
 			// A part's own layer image through the product's CRUD, and WP_Query for an image by name (D-287). Proven by
 			// LayerColumnTest; what the column does with them is Service\SpecImport's and LayerCheck's, which are mutated.

@@ -37,6 +37,14 @@ final class WpLayerImages implements LayerImages {
 	public const array LIBRARIES = PictureRaster::LIBRARIES;
 
 	/**
+	 * The layer images the parts' kept cards hold, read before a product is built for one, or null in a copy an earlier
+	 * release's container built, which builds each (D-3785).
+	 *
+	 * @var KeptLayers|null
+	 */
+	private ?KeptLayers $kept = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.7.0
@@ -45,6 +53,20 @@ final class WpLayerImages implements LayerImages {
 	 * @param ProductMeta|null $meta      Reads several parts' meta in one query; without it each is read alone.
 	 */
 	public function __construct( private array $libraries = self::LIBRARIES, private ?ProductMeta $meta = null ) {}
+
+	/**
+	 * A copy that reads a part's layer image from its kept card where the object cache holds it. Called only from the
+	 * container's additions (D-208).
+	 *
+	 * @since 1.12.0
+	 *
+	 * @param KeptLayers $kept The layer images the parts' kept cards hold.
+	 */
+	public function withKept( KeptLayers $kept ): self {
+		$images       = clone $this;
+		$images->kept = $kept;
+		return $images;
+	}
 
 	/**
 	 * What is known of an attachment's file.
@@ -100,7 +122,8 @@ final class WpLayerImages implements LayerImages {
 	/**
 	 * The layer images of these parts, read together: the parts' meta in one query, their posts, terms and WordPress
 	 * meta in three more, their parents' the same way where a variation has none of its own, and the images' posts and
-	 * meta in two more, however many parts there are (D-202, D-308; COH-B5-10, D-2338).
+	 * meta in two more, however many parts there are (D-202, D-308; COH-B5-10, D-2338). A part whose card the object
+	 * cache holds gives its layer image from the card, with no product built for it (D-3785).
 	 *
 	 * @since 0.7.0
 	 *
@@ -112,7 +135,9 @@ final class WpLayerImages implements LayerImages {
 		// yet, as a step's decks are for their boards, three queries for them all, not two for each (D-308); and the
 		// same for the products of sizes with no layer image of their own (COH-B5-10, D-2338).
 		ColdParts::prime( $this->meta, $parts );
-		$images = array_map(
+		$kept   = null === $this->kept ? array() : $this->kept->of( ...$parts );
+		$parts  = array_values( array_filter( $parts, static fn( int $part ): bool => ! isset( $kept[ $part ] ) ) );
+		$images = array_filter( $kept, static fn( int $image ): bool => $image > 0 ) + array_map(
 			static fn( array $found ): int => $found[0],
 			OwnOrParent::of(
 				$parts,

@@ -27,6 +27,7 @@ final class AdditionsTest extends TestCase {
 			\CreativeBranding\SkateboardBuilder\Service\SpecExport::class,
 			\CreativeBranding\SkateboardBuilder\Adapter\WooKits::class,
 			\CreativeBranding\SkateboardBuilder\Adapter\WooPartCards::class,
+			\CreativeBranding\SkateboardBuilder\Adapter\WpLayerImages::class,
 			\CreativeBranding\SkateboardBuilder\Adapter\WooPartLooks::class,
 			\CreativeBranding\SkateboardBuilder\Service\ComposedPictures::class,
 			\CreativeBranding\SkateboardBuilder\Repository\PartFactsRepository::class,
