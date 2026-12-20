@@ -31229,6 +31229,8 @@ Merges: two lanes now add different files, which never conflict; two lanes givin
 
 **Tests.** `builder-first-paint.spec.ts`: the builder's and the 3D view's pages in French at 320 by 640 and 844 by 390, given to the browser cut every 1,500 characters through the builder with scripts left out, fonts loaded, and each element's place compared with the whole page's. Red before on all four in Chromium, among them "/2 nav.cbuild-progress at 0,303, then 0,521"; green on all twelve in Chromium, WebKit and Firefox. The break, the marker taken out, fails "the whole page shows the builder" (expected over 10, received 0).
 
+**Tests, the walk's cost.** A page load a cut ran past a minute on CI's oldest WebKit phone (run 50595612585), and a parse of each cut put in place of the page's body cost WebKit a whole layout a cut, 385 ms. The walk writes the page into a frame the page's size a cut at a time with `document.write`, the browser's own parser reading it as it reads a page arriving, and reads the places after each write: 491 cuts of 250 characters take 0.3 s in Chromium and Firefox and 6 s in WebKit on the Mac. The stylesheets are waited for and every font face loaded before the builder's first cut (Firefox holds `fonts.ready` until the page is whole), so neither arriving is read as the markup moving. Without the rule, all three engines find the same 736 moves on the review's page.
+
 **Why:** A layout shift is what the shopper sees move; hiding the builder until it is whole stops it at the cause, costs no script and no request, and leaves the rest of the page painting as early as it did.
 
 **Status:** Accepted.

@@ -9,33 +9,85 @@ import { build, fixture } from './support/three-d';
 import { expect, test } from './support/test';
 
 /**
- * In the page: the place of every element of the builder that is seen, by its place in the tree, as "x,y".
+ * In the page: the markup written into a frame the size of the page a cut at a time, through the browser's own parser,
+ * which reads it as it reads a page arriving, and after each cut the place of every element of the builder that is
+ * seen, by its place in the tree, as "x,y"; the whole page's last. Each write adds to the page laid out before it, so
+ * a cut costs what the browser does as the page arrives: a page load a cut ran past a minute on a phone's WebKit in
+ * CI (run 50595612585). The styles are read and the fonts loaded before the builder's first cut, so neither arriving
+ * is read as the markup moving.
+ *
+ * @param input      The page and its cuts.
+ * @param input.html The page's markup, its scripts taken out.
+ * @param input.cuts Where each read stops, the first before the builder.
  */
-function seenPlaces(): Record< string, string > {
-	const places: Record< string, string > = {};
-	const root = document.querySelector( '.cbuild' );
-	if ( ! root ) {
-		return places;
-	}
-	const walk = ( element: Element, path: string ) => {
-		const box = element.getBoundingClientRect();
-		if (
-			box.width > 0 &&
-			box.height > 0 &&
-			'visible' === getComputedStyle( element ).visibility
-		) {
-			places[
-				`${ path } ${ element.tagName.toLowerCase() }.${ [
-					...element.classList,
-				].join( '.' ) }`
-			] = [ box.x, box.y ].map( Math.round ).join( ',' );
+async function placesAtCuts( {
+	html,
+	cuts,
+}: {
+	html: string;
+	cuts: number[];
+} ): Promise< Record< string, string >[] > {
+	const frame = document.createElement( 'iframe' );
+	frame.style.cssText =
+		'position: fixed; inset: 0; inline-size: 100%; block-size: 100%; border: 0';
+	document.body.append( frame );
+	const read = frame.contentDocument!;
+	const view = frame.contentWindow!;
+	const seenPlaces = () => {
+		const places: Record< string, string > = {};
+		const root = read.querySelector( '.cbuild' );
+		if ( ! root ) {
+			return places;
 		}
-		[ ...element.children ].forEach( ( child, at ) =>
-			walk( child, `${ path }/${ at }` )
-		);
+		const walk = ( element: Element, path: string ) => {
+			const box = element.getBoundingClientRect();
+			if (
+				box.width > 0 &&
+				box.height > 0 &&
+				'visible' === view.getComputedStyle( element ).visibility
+			) {
+				places[
+					`${ path } ${ element.tagName.toLowerCase() }.${ [
+						...element.classList,
+					].join( '.' ) }`
+				] = [ box.x, box.y ].map( Math.round ).join( ',' );
+			}
+			[ ...element.children ].forEach( ( child, at ) =>
+				walk( child, `${ path }/${ at }` )
+			);
+		};
+		walk( root, '' );
+		return places;
 	};
-	walk( root, '' );
-	return places;
+	read.open();
+	read.write( html.slice( 0, cuts[ 0 ] ) );
+	await Promise.all(
+		[
+			...read.querySelectorAll< HTMLLinkElement >(
+				'link[rel=stylesheet]'
+			),
+		]
+			.filter( ( link ) => ! link.sheet )
+			.map(
+				( link ) =>
+					new Promise( ( done ) => {
+						link.addEventListener( 'load', done );
+						link.addEventListener( 'error', done );
+					} )
+			)
+	);
+	// Every face the styles name, loaded now: Firefox holds fonts.ready until the page is whole.
+	await Promise.all(
+		[ ...read.fonts ].map( ( face ) => face.load().catch( () => face ) )
+	);
+	const seen: Record< string, string >[] = [];
+	cuts.slice( 1 ).forEach( ( cut, at ) => {
+		read.write( html.slice( cuts[ at ], cut ) );
+		seen.push( seenPlaces() );
+	} );
+	read.write( html.slice( cuts[ cuts.length - 1 ] ) );
+	read.close();
+	return [ ...seen, seenPlaces() ];
 }
 
 test.describe( 'The builder on a page read in part (#370)', () => {
@@ -63,39 +115,40 @@ test.describe( 'The builder on a page read in part (#370)', () => {
 					} )
 				).text();
 				// The first paint comes before any script runs: the page is laid out as parsed, with no script.
-				const unscripted = ( html: string ) =>
-					html.replace( /<script\b[\s\S]*?<\/script>/g, '' );
-				const placed = async ( html: string ) => {
-					await page.setContent( unscripted( html ), {
-						waitUntil: 'load',
-					} );
-					// Each read in the theme's own fonts, so a font's arrival is not read as the markup moving.
-					await page.evaluate( () => document.fonts.ready );
-					return page.evaluate( seenPlaces );
-				};
-				const end = await placed( whole );
+				const unscripted = whole.replace(
+					/<script\b[\s\S]*?<\/script>/g,
+					''
+				);
+				// A cut every 250 characters from the builder's start to its last element, each at a tag's end.
+				const start = unscripted.indexOf( 'class="cbuild ' );
+				const last = unscripted.indexOf( 'cbuild__end', start );
+				const cuts: number[] = [];
+				for ( let at = start; at < last; at += 250 ) {
+					cuts.push( unscripted.indexOf( '>', at ) + 1 );
+				}
+				await page.setContent(
+					'<!doctype html><title>Read in part</title>'
+				);
+				const places = await page.evaluate( placesAtCuts, {
+					html: unscripted,
+					cuts: [ start, ...cuts ],
+				} );
+				const end = places.pop() ?? {};
+				const moved = places.flatMap( ( seen, at ) =>
+					Object.entries( seen )
+						.filter(
+							( [ which, place ] ) =>
+								which in end && end[ which ] !== place
+						)
+						.map(
+							( [ which, place ] ) =>
+								`${ which } at ${ place }, then ${ end[ which ] } (cut at ${ cuts[ at ] })`
+						)
+				);
 				expect(
 					Object.keys( end ).length,
 					'the whole page shows the builder'
 				).toBeGreaterThan( 10 );
-				// A cut every 1,500 characters from the builder's start to its last element, each at the end of a tag.
-				const start = whole.indexOf( 'class="cbuild ' );
-				const last = whole.indexOf( 'cbuild__end', start );
-				const moved: string[] = [];
-				for ( let at = start; at < last; at += 1500 ) {
-					const cut = whole.indexOf( '>', at ) + 1;
-					const seen = await placed( whole.slice( 0, cut ) );
-					for ( const [ which, place ] of Object.entries( seen ) ) {
-						if ( which in end && end[ which ] !== place ) {
-							moved.push(
-								`${ which } at ${ place }, then ${ end[ which ] } (cut at ${ cut })`
-							);
-						}
-					}
-					if ( moved.length > 5 ) {
-						break;
-					}
-				}
 				expect( moved, 'seen, then moved' ).toEqual( [] );
 			} );
 		}
