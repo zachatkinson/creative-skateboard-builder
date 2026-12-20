@@ -99,7 +99,7 @@ function pointed( event: PointerEvent ): Pointer {
 		x: event.clientX,
 		y: event.clientY,
 		across: on()?.getBoundingClientRect().width ?? 0,
-		handle: ( event.target as HTMLElement | null )?.dataset?.handle,
+		handle: ( event.target as HTMLElement | null )?.dataset.handle,
 		alt: event.altKey,
 		shift: event.shiftKey,
 	};
@@ -112,6 +112,7 @@ function pointed( event: PointerEvent ): Pointer {
  * @param given The store's state.
  */
 export async function done( given: State ): Promise< void > {
+	// Stryker disable next-line ArrowFunction: equivalent, as undefined is as nullish as null.
 	await ( await loading?.catch( () => null ) )?.done( given );
 }
 

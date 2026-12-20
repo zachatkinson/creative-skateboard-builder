@@ -113,6 +113,8 @@ final class CoveringTest extends TestCase {
 		self::assertEquals( new Placement( 0, 0, 20956, 0 ), Covering::kept( $deck, new ArtSize( 500, 500 ), new Placement( 0, 0, 20956, 0 ) ), 'past it, kept' );
 		self::assertEquals( new Placement( 0, 0, 41910, 0 ), Covering::kept( $deck, new ArtSize( 2000, 1000 ), new Placement( 0, 0, 6350, 0 ) ), 'twice as wide as high: its height at the floor' );
 		self::assertEquals( new Placement( 0, 0, 41931, 0 ), Covering::kept( $deck, new ArtSize( 2001, 1000 ), new Placement( 0, 0, 6350, 0 ) ), 'rounded up, so its height is never under it' );
+		self::assertEquals( new Placement( 0, 0, 26943, 0 ), Covering::kept( $deck, new ArtSize( 9, 7 ), new Placement( 0, 0, 6350, 0 ) ), 'up by a seventh\'s remainder of one: 188,595 over 7' );
+		self::assertEquals( new Placement( 0, 0, 20955, 0 ), Covering::kept( $deck, new ArtSize( 7, 9 ), new Placement( 0, 0, 6350, 0 ) ), 'upright: its width, the shorter side, at the floor' );
 		self::assertEquals( new Placement( 0, 0, 20956, 0 ), Covering::kept( new DeckSize( 209551, 812800, array() ), new ArtSize( 500, 500 ), new Placement( 0, 0, 1, 0 ) ), 'a tenth of the width rounded up' );
 		// Never past four lengths of the deck, a sliver at the widest.
 		self::assertEquals( new Placement( 0, 0, 3251200, 0 ), Covering::kept( $deck, new ArtSize( 100000, 1 ), new Placement( 0, 0, 6350, 0 ) ) );

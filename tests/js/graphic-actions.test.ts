@@ -75,6 +75,8 @@ describe( 'before the chunk is in', () => {
 		} as PointerEvent;
 		fresh.graphicActions.graphicDrag( pointer );
 		fresh.graphicActions.graphicDrop( pointer );
+		// The artwork's end with no chunk asked for: nothing was edited (#376).
+		await expect( fresh.done( shop ) ).resolves.toBeUndefined();
 		const loaded = await fresh.chunk();
 		await Promise.resolve();
 		expect( loaded.drag ).not.toHaveBeenCalled();
@@ -380,6 +382,10 @@ describe( 'a chunk that fails to load', () => {
 		} );
 		const fresh =
 			await import( '../../assets/src/builder/graphic-actions' );
+		// The artwork's end while a chunk that fails is on its way: nothing to draw, and no throw (#376).
+		const asked = fresh.chunk().catch( () => undefined );
+		await expect( fresh.done( shop ) ).resolves.toBeUndefined();
+		await asked;
 		const unhandled: unknown[] = [];
 		const heard = ( reason: unknown ): void => {
 			unhandled.push( reason );

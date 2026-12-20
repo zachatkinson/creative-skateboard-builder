@@ -189,8 +189,8 @@ final class Covering {
 	 * @param ArtSize  $art  The graphic.
 	 */
 	private static function least( DeckSize $deck, ArtSize $art ): int {
-		$floor = self::floor( $deck );
-		return $art->width > $art->height ? intdiv( $floor * $art->width + $art->height - 1, $art->height ) : $floor;
+		// Upright or square, the width is the shorter side and the floor itself; wider, the floor over the height's share.
+		return intdiv( self::floor( $deck ) * max( $art->width, $art->height ) + $art->height - 1, $art->height );
 	}
 
 	/**
