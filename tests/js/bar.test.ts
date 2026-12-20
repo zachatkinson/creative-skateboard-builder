@@ -296,6 +296,7 @@ describe( 'size', () => {
 		root.prepend( panel );
 		const said = () =>
 			panel.style.getPropertyValue( 'scroll-padding-block-end' );
+		const room = () => panel.style.getPropertyValue( '--cbuild-bar-size' );
 		const bar = root.querySelector( '.cbuild-bar' ) as HTMLElement;
 		bar.innerHTML = '<p class="cbuild__limited"></p>';
 		const limited = bar.querySelector( '.cbuild__limited' ) as HTMLElement;
@@ -311,13 +312,24 @@ describe( 'size', () => {
 		size( root );
 		expect( said(), 'under the panel' ).toBe( '71px' );
 		expect( read(), 'the page has no bar over it' ).toBe( '' );
+		// #382 (D-3793): what the bar says over itself lies over the panel's end too.
+		expect( room(), 'the room at the panel’s end' ).toBe( '71px' );
 		bar.style.position = 'sticky';
 		size( root );
 		expect( said(), 'sticky' ).toBe( '71px' );
 		expect( read() ).toBe( '171px' );
+		expect( room(), 'the bar follows the panel in the page' ).toBe(
+			'71px'
+		);
+		// Where the panel scrolls on its own, the sticky bar lies over its foot, all of it.
+		panel.style.overflowY = 'auto';
+		size( root );
+		expect( room(), 'the panel scrolls on its own' ).toBe( '171px' );
+		panel.style.removeProperty( 'overflow-y' );
 		box( limited, 0, 0 );
 		size( root );
 		expect( said(), 'said and gone' ).toBe( '' );
+		expect( room(), 'nothing over the panel’s end' ).toBe( '' );
 		box( limited, 529.5, 62 );
 		size( root );
 		shown.mockReturnValue( [] as unknown as DOMRectList );

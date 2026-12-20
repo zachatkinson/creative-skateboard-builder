@@ -1760,6 +1760,12 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 - A theme can read it for its own sticky elements.
 - **@since 1.11.0** registered with `@property` as a `<length>` that does not inherit, so a theme reads it on the page's root (`:root`), not on an element under it, where it is `0px` (#338, D-3173, D-3221)
 
+#### Detail of --cbuild-bar-size
+
+- On the page's root, with JavaScript: the bar's height while it sticks over the page, which the page's scroll padding reads so focus stays clear of it (D-272).
+- **@since 1.11.0** registered with `@property` as a `<length>` that does not inherit, `0px` where unset: a theme reads it on the root, not on an element under it (#338, D-3173, D-3221).
+- **@since 1.13.0** kept on the builder's panel (`.cbuild__body`) too, as the room the bar takes from the panel's end: all of the bar where the panel scrolls on its own beside the stage, and what the bar says over itself elsewhere, where the bar follows the panel in the page (#382, D-3793).
+
 #### Detail of --cbuild-maple
 
 - **@since 1.5.0** (the options audit's L3, D-601).
@@ -1784,7 +1790,7 @@ From 0.7.0 the builder sets these on the board and its layers, for a theme's rul
 | `--cbuild-layer-y` | 0.7.0 | Its top edge, as a share of the board's height, the nose at the top |
 | `--cbuild-layer-width` | 0.7.0 | Its width, as a share of the board's |
 | `--cbuild-layer-height` | 0.7.0 | Its height, as a share of the board's |
-| `--cbuild-bar-size` | 1.0.0 | On the page's root, with JavaScript: the bar's height while it sticks over the page, which the page's scroll padding reads so focus stays clear of it (D-272). **@since 1.11.0** registered with `@property` as a `<length>` that does not inherit, `0px` where unset: a theme reads it on the root, not on an element under it (#338, D-3173, D-3221) |
+| `--cbuild-bar-size` | 1.0.0 | On the page's root, with JavaScript: the bar's height while it sticks over the page, which the page's scroll padding reads so focus stays clear of it (D-272). [Detail](#detail-of---cbuild-bar-size) |
 | `--cbuild-start-words` | 1.7.0 | On "Build a complete with this deck" (`.cbuild-start__link`), with JavaScript: the words it takes where the theme's own do not read on its fill (#149, D-416). Set from 1.3.0, listed from 1.7.0, when its script came under the API's scan (L1-15) |
 | `--cbuild-start-ink` | 1.7.0 | On the same button: the colour of the outline it takes where the theme draws it as Add to cart's twin (#149, D-416). Set from 1.3.0, listed from 1.7.0 |
 | `--cbuild-room-more` | 1.10.0 | **@since 1.10.0** (D-2781). On a step's lists (`.cbuild-cards`): the longest change a card can say, as a CSS string, which a card keeps unseen from a pick's press to the next so a late answer moves nothing (#228, D-2616) |

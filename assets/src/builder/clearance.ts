@@ -50,10 +50,14 @@ function keepSize(
 	}
 }
 
-/** The bar's room, as read: what the bar says over itself, and its height on the page, none where it covers nothing. */
+/**
+ * The bar's room, as read: what the bar says over itself, its height on the page, none where it covers nothing, and
+ * what it takes from the panel's end (#382, D-3793).
+ */
 interface BarRoom {
 	rise: number;
 	height: string | null;
+	panel: string | null;
 }
 
 /**
@@ -70,22 +74,28 @@ function barRoom( builder: Element ): BarRoom {
 	// What a press of the dimmed Next says, and the limit's line (D-383), sit over the bar while they say something,
 	// and cover what is under them as the bar does (WCAG 2.4.11). Empty or hidden, each has no height.
 	const rise = shown ? above( shown ) : 0;
+	const said = rise > 0 ? `${ Math.ceil( rise ) }px` : null;
 	// A bar shown is on a page with a window.
 	if (
 		! shown ||
 		'sticky' !== ( view as Window ).getComputedStyle( shown ).position
 	) {
-		return { rise, height: null };
+		return { rise, height: null, panel: said };
 	}
-	return {
-		rise,
-		height: `${ Math.ceil( shown.getBoundingClientRect().height + rise ) }px`,
-	};
+	const height = `${ Math.ceil( shown.getBoundingClientRect().height + rise ) }px`;
+	const panel = builder.querySelector( '.cbuild__body' );
+	// Where the panel scrolls on its own beside the stage, the bar sticks over its foot wherever the builder's foot is
+	// below the window's, and its end keeps room for all of it. Elsewhere the bar follows the panel in the page, and
+	// only what it says over itself lies over the panel's end (#382, D-3793).
+	const own =
+		!! panel &&
+		'auto' === ( view as Window ).getComputedStyle( panel ).overflowY;
+	return { rise, height, panel: own ? height : said };
 }
 
 /**
- * Keep the bar's room read: its height on the page, for the page's scroll padding to keep focus clear of it. Writes
- * only.
+ * Keep the bar's room read: its height on the page, for the page's scroll padding to keep focus clear of it, and what
+ * it takes from the panel's end, for the room there (#382, D-3793). Writes only.
  *
  * @param builder The builder's element.
  * @param room    The bar's room, as read.
@@ -99,6 +109,8 @@ function keepBar( builder: Element, room: BarRoom ): void {
 	} else if ( panel ) {
 		panel.style.removeProperty( 'scroll-padding-block-end' );
 	}
+	// The room at the panel's end, on the panel alone: registered not to inherit, the write restyles it alone (#382).
+	panel?.style.setProperty( '--cbuild-bar-size', room.panel );
 	keepSize( builder, '--cbuild-bar-size', room.height );
 }
 
