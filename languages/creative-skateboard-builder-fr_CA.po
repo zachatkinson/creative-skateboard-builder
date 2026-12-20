@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-20T21:10:52+00:00\n"
+"PO-Revision-Date: 2026-12-20T22:01:26+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.12.0\n"
@@ -738,7 +738,7 @@ msgstr "Choisir une photo pour %s"
 #: src/Admin/BuildTab/Slots.php:285
 #: src/Admin/PartSpecs/Chart.php:88
 #: src/Front/BuilderView/ReviewRows.php:59
-#: src/Front/BuilderView/StepView.php:210
+#: src/Front/BuilderView/StepView.php:215
 #: src/Health/SiteInfo.php:212
 #: templates/account/compare.php:53
 msgid "None"
@@ -1348,7 +1348,7 @@ msgid "Use the builder's rows"
 msgstr "Utiliser les lignes du configurateur"
 
 #: src/Admin/BuildTab/WidthGuideCard.php:168
-#: src/Front/BuilderView/WidthQuestion.php:149
+#: src/Front/BuilderView/WidthQuestion.php:150
 msgid "Shoe size"
 msgstr "Pointure"
 
@@ -3956,7 +3956,7 @@ msgid "Recommended for your %s deck"
 msgstr "Recommandé pour votre planche de %s"
 
 #: src/Front/BuilderView/CardFit.php:142
-#: src/Front/BuilderView/ShelfView.php:136
+#: src/Front/BuilderView/ShelfView.php:137
 msgid "Recommended"
 msgstr "Recommandé"
 
@@ -4216,6 +4216,44 @@ msgstr "Filtrer les pièces"
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
+#: src/Front/BuilderView/ForQuestion.php:55
+msgid "Who's this board for?"
+msgstr "Pour qui est cette planche ?"
+
+#: src/Front/BuilderView/ForQuestion.php:58
+msgid "Me, I already skate"
+msgstr "Moi, je fais déjà du skate"
+
+#: src/Front/BuilderView/ForQuestion.php:59
+msgid "Me, it's my first board"
+msgstr "Moi, c’est ma première planche"
+
+#: src/Front/BuilderView/ForQuestion.php:60
+msgid "Someone else, as a gift"
+msgstr "Quelqu’un d’autre, en cadeau"
+
+#: src/Front/BuilderView/ForQuestion.php:61
+msgid "Skip"
+msgstr "Passer"
+
+#: src/Front/BuilderView/ForQuestion.php:98
+msgid "For: me"
+msgstr "Pour : moi"
+
+#: src/Front/BuilderView/ForQuestion.php:99
+msgid "For: first board"
+msgstr "Pour : première planche"
+
+#: src/Front/BuilderView/ForQuestion.php:100
+msgid "For: a gift"
+msgstr "Pour : un cadeau"
+
+#: src/Front/BuilderView/ForQuestion.php:106
+#: src/Front/BuilderView/ReviewRows.php:137
+#: src/Front/BuilderView/WidthQuestion.php:74
+msgid "Change"
+msgstr "Changer"
+
 #: src/Front/BuilderView/GuideView.php:67
 msgid "Change your answers"
 msgstr "Modifier vos réponses"
@@ -4464,11 +4502,6 @@ msgstr "Compatible"
 msgid "Included with your wheels"
 msgstr "Fournis avec vos roues"
 
-#: src/Front/BuilderView/ReviewRows.php:137
-#: src/Front/BuilderView/WidthQuestion.php:73
-msgid "Change"
-msgstr "Changer"
-
 #. translators: %s: a slot's label, such as Trucks.
 #: src/Front/BuilderView/ReviewRows.php:139
 #, php-format
@@ -4520,68 +4553,68 @@ msgstr "Connectez-vous pour enregistrer ce montage"
 msgid "Check your build"
 msgstr "Vérifiez votre montage"
 
-#: src/Front/BuilderView/ShelfView.php:75
+#: src/Front/BuilderView/ShelfView.php:76
 msgid "Search"
 msgstr "Rechercher"
 
-#: src/Front/BuilderView/ShelfView.php:81
+#: src/Front/BuilderView/ShelfView.php:82
 msgid "Apply filters"
 msgstr "Appliquer les filtres"
 
 #. translators: %s: how many sold-out looks the fold holds.
-#: src/Front/BuilderView/ShelfView.php:91
+#: src/Front/BuilderView/ShelfView.php:92
 #, php-format
 msgid "Show %s sold out"
 msgid_plural "Show %s sold out"
 msgstr[0] "Afficher %s en rupture de stock"
 msgstr[1] "Afficher %s en rupture de stock"
 
-#: src/Front/BuilderView/ShelfView.php:112
+#: src/Front/BuilderView/ShelfView.php:113
 msgid "Brand or graphic"
 msgstr "Marque ou graphisme"
 
-#: src/Front/BuilderView/ShelfView.php:112
+#: src/Front/BuilderView/ShelfView.php:113
 msgid "Brand or name"
 msgstr "Marque ou nom"
 
 #. translators: %s: a brand the step sells, such as Rascals.
-#: src/Front/BuilderView/ShelfView.php:115
+#: src/Front/BuilderView/ShelfView.php:116
 #, php-format
 msgid "Brand or graphic, like %s"
 msgstr "Marque ou graphisme, comme %s"
 
 #. translators: %s: a brand the step sells, such as Rascals.
-#: src/Front/BuilderView/ShelfView.php:116
+#: src/Front/BuilderView/ShelfView.php:117
 #, php-format
 msgid "Brand or name, like %s"
 msgstr "Marque ou nom, comme %s"
 
-#: src/Front/BuilderView/ShelfView.php:129
+#: src/Front/BuilderView/ShelfView.php:130
 msgid "Sort"
 msgstr "Trier"
 
-#: src/Front/BuilderView/ShelfView.php:130
+#: src/Front/BuilderView/ShelfView.php:131
 msgid "Apply sort"
 msgstr "Appliquer le tri"
 
-#: src/Front/BuilderView/ShelfView.php:137
+#: src/Front/BuilderView/ShelfView.php:138
 msgid "Price low to high"
 msgstr "Prix croissant"
 
-#: src/Front/BuilderView/ShelfView.php:138
+#: src/Front/BuilderView/ShelfView.php:139
 msgid "Price high to low"
 msgstr "Prix décroissant"
 
-#: src/Front/BuilderView/ShelfView.php:139
+#: src/Front/BuilderView/ShelfView.php:140
 msgid "Newest"
 msgstr "Nouveautés"
 
-#: src/Front/BuilderView/ShelfView.php:156
+#: src/Front/BuilderView/ShelfView.php:157
 msgid "Search parts"
 msgstr "Rechercher des pièces"
 
 #. translators: %s: a step's label inside a sentence, such as deck or grip tape.
-#: src/Front/BuilderView/ShelfView.php:159
+#: src/Front/BuilderView/ShelfView.php:160
 #, php-format
 msgid "Search %s"
 msgstr "Rechercher : %s"
@@ -4642,16 +4675,16 @@ msgstr[1] "%s pièces ne sont plus compatibles."
 msgid "Review"
 msgstr "Récapitulatif"
 
-#: src/Front/BuilderView/StepView.php:187
+#: src/Front/BuilderView/StepView.php:192
 msgid "Start with a width. Every later step offers only what fits the deck you choose."
 msgstr "Commencez par une largeur. Chaque étape suivante ne propose que ce qui est compatible avec la planche choisie."
 
-#: src/Front/BuilderView/StepView.php:210
+#: src/Front/BuilderView/StepView.php:215
 msgid "No risers"
 msgstr "Sans risers"
 
 #. translators: %s: the next step's name, such as Wheels.
-#: src/Front/BuilderView/StepView.php:260
+#: src/Front/BuilderView/StepView.php:265
 #, php-format
 msgid "Next: %s"
 msgstr "Suivant : %s"
@@ -4832,34 +4865,34 @@ msgstr "Tourner et déplacer"
 msgid "Turn the board"
 msgstr "Tourner la planche"
 
-#: src/Front/BuilderView/WidthQuestion.php:71
+#: src/Front/BuilderView/WidthQuestion.php:72
 msgid "What width do you ride?"
 msgstr "Quelle largeur roulez-vous ?"
 
-#: src/Front/BuilderView/WidthQuestion.php:71
+#: src/Front/BuilderView/WidthQuestion.php:72
 #: src/Front/StateAnswer/SizeWords.php:42
 msgid "Width"
 msgstr "Largeur"
 
-#: src/Front/BuilderView/WidthQuestion.php:72
-#: src/Front/BuilderView/WidthQuestion.php:125
+#: src/Front/BuilderView/WidthQuestion.php:73
+#: src/Front/BuilderView/WidthQuestion.php:126
 msgid "All widths"
 msgstr "Toutes les largeurs"
 
-#: src/Front/BuilderView/WidthQuestion.php:78
+#: src/Front/BuilderView/WidthQuestion.php:79
 msgid "Know the deck you want?"
 msgstr "Vous savez quelle planche vous voulez ?"
 
-#: src/Front/BuilderView/WidthQuestion.php:79
+#: src/Front/BuilderView/WidthQuestion.php:80
 msgid "Search decks"
 msgstr "Chercher les planches"
 
-#: src/Front/BuilderView/WidthQuestion.php:95
+#: src/Front/BuilderView/WidthQuestion.php:96
 msgid "None in stock"
 msgstr "Aucune en stock"
 
 #. translators: %s: how many decks of a width are in stock.
-#: src/Front/BuilderView/WidthQuestion.php:98
+#: src/Front/BuilderView/WidthQuestion.php:99
 #, php-format
 msgid "%s deck"
 msgid_plural "%s decks"
@@ -4867,31 +4900,31 @@ msgstr[0] "%s planche"
 msgstr[1] "%s planches"
 
 #. translators: %s: a deck width, such as 8.25″.
-#: src/Front/BuilderView/WidthQuestion.php:110
+#: src/Front/BuilderView/WidthQuestion.php:111
 #, php-format
 msgid "%s, none in stock"
 msgstr "%s, aucune en stock"
 
 #. translators: 1: a deck width, such as 8.25″. 2: how many decks of that width are in stock, such as 12 decks.
-#: src/Front/BuilderView/WidthQuestion.php:114
+#: src/Front/BuilderView/WidthQuestion.php:115
 #, php-format
 msgctxt "a deck width and how many are in stock"
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: src/Front/BuilderView/WidthQuestion.php:149
+#: src/Front/BuilderView/WidthQuestion.php:150
 msgid "Shoe size (US)"
 msgstr "Pointure (É.-U.)"
 
-#: src/Front/BuilderView/WidthQuestion.php:152
+#: src/Front/BuilderView/WidthQuestion.php:153
 msgid "Not sure of your width?"
 msgstr "Vous ne connaissez pas votre largeur ?"
 
-#: src/Front/BuilderView/WidthQuestion.php:153
+#: src/Front/BuilderView/WidthQuestion.php:154
 msgid "Deck width by shoe size"
 msgstr "Largeur de planche selon la pointure"
 
-#: src/Front/BuilderView/WidthQuestion.php:155
+#: src/Front/BuilderView/WidthQuestion.php:156
 #: src/Words/SpecWords.php:39
 msgid "Deck width"
 msgstr "Largeur de la planche"
