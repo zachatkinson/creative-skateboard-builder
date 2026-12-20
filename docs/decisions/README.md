@@ -5,6 +5,8 @@ Each decision under the release it first shipped in, newest first, and in number
 ## 1.13.0
 
 - [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](D-3789.md)
+- [D-3790 · Three members only 1.11.0's code or nothing called are removed, which shipmonk's dead-code detector 1.6.0 finds · 2026-12-20](D-3790.md)
+- [D-3791 · The jobs' minutes reads GitHub's API three times and never fails the run · 2026-12-20](D-3791.md)
 - [D-3820 · A graphic need not cover the deck: the server keeps the part on the deck at the size floor, never the middle · 2026-12-20](D-3820.md)
 - [D-3821 · The editor is handled directly: corner handles, Option or Alt to turn, pinch and twist, two turn buttons, Shift on the keys · 2026-12-20](D-3821.md)
 - [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](D-3822.md)

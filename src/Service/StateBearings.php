@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * A rule of the build's state, which the state answer and the review both ask: the wheels counted come with their
  * bearings (spec: Bearings, D-246). It was a member of `Front\Builder`, the request handler (the 1.12.0 release
  * audit's DRY finding 15, D-3730); `State` shipped in 0.4.0 and gains no static member (D-1351), so it has a class of
- * its own, and `Builder::bearingsIncluded()` passes on to it.
+ * its own. `Builder::bearingsIncluded()`, which 1.11.0's code called while an update ran, is removed (D-3790).
  *
  * @since 1.12.0
  */
