@@ -973,7 +973,7 @@ CI's Lighthouse job (newest) in the same run, mobile profile, five runs each, me
 | A build link's review, Kadence | 2,463 ms | 7 ms | 0.000 | 0.61 | The same; SEO not asserted, as the page says noindex (D-147) |
 | The builder page, Twenty Twenty-Five | 2,424 ms | 0 ms | 0.012 | 0.92 | LCP, TBT and SEO the same; CLS a warning (D-165) |
 
-Holding the builder hidden until its end is read (D-3786) moved no median past its gate.
+Holding the builder hidden until its end is read (D-3786) moved no median past its gate, but it costs Twenty Twenty-Five's page about 40 ms: its median LCP read 2,340 to 2,385 ms in the milestone's full runs before it and 2,363 to 2,431 ms in five after, about 70 ms from the gate. One run read 2,561 ms with a TBT of 97 ms where every other read 0 to 7, a loaded runner; its rerun read 2,431 ms (run 50623525862). A change that adds to that page's first paint must pay for it.
 
 ### The benchmarks at 2,000 parts
 
