@@ -85,14 +85,30 @@ test.describe( 'Fills in the accent on a classic theme', () => {
 				} );
 			// The theme's list rules leave the card alone: its unseen radio lies over the whole card, so a press anywhere
 			// on it picks it (#68), and its words keep inside the card's own padding.
-			const card = page.locator( '.cbuild-cards .cbuild-card' ).first();
-			const box = await card.boundingBox();
-			const control = await card
-				.locator( '.cbuild-card__control' )
-				.boundingBox();
-			const words = await card
-				.locator( '.cbuild-card__about' )
-				.boundingBox();
+			// The three boxes are read in one layout: the theme's web fonts can land after the page's load, and a swap
+			// between two reads moved the card under its radio by 2 px on Linux (CI run 50557364817, no-js).
+			const { box, control, words } = await page
+				.locator( '.cbuild-cards .cbuild-card' )
+				.first()
+				.evaluate( ( card ) => {
+					const rect = ( element: Element | null ) => {
+						if ( ! element ) {
+							return null;
+						}
+						const { x, y, width, height } =
+							element.getBoundingClientRect();
+						return { x, y, width, height };
+					};
+					return {
+						box: rect( card ),
+						control: rect(
+							card.querySelector( '.cbuild-card__control' )
+						),
+						words: rect(
+							card.querySelector( '.cbuild-card__about' )
+						),
+					};
+				} );
 			expect( box ).not.toBeNull();
 			expect( control ).not.toBeNull();
 			expect( words ).not.toBeNull();
