@@ -272,7 +272,7 @@ final class UpdaterTest extends IntegrationTestCase {
 	}
 
 	public function test_the_manifest_request_follows_no_redirect_and_reads_a_bounded_body(): void {
-		HttpManifestSource::flush();
+		delete_site_transient( Options::UPDATE_MANIFEST );
 		$args = array();
 		add_filter(
 			'pre_http_request',
@@ -286,11 +286,11 @@ final class UpdaterTest extends IntegrationTestCase {
 		( new HttpManifestSource( Updater::MANIFEST_URL ) )->latest();
 		self::assertSame( 0, $args['redirection'], 'a redirect could leave https' );
 		self::assertSame( 65536, $args['limit_response_size'] );
-		HttpManifestSource::flush();
+		delete_site_transient( Options::UPDATE_MANIFEST );
 	}
 
 	public function test_a_manifest_address_that_is_not_https_is_never_requested(): void {
-		HttpManifestSource::flush();
+		delete_site_transient( Options::UPDATE_MANIFEST );
 		$calls = 0;
 		add_filter(
 			'pre_http_request',
@@ -307,11 +307,11 @@ final class UpdaterTest extends IntegrationTestCase {
 		$source = new HttpManifestSource( str_replace( 'https://', 'http://', Updater::MANIFEST_URL ) );
 		self::assertNull( $source->latest(), 'no manifest from an address anyone on the path could rewrite' );
 		self::assertSame( 0, $calls, 'and no request made' );
-		HttpManifestSource::flush();
+		delete_site_transient( Options::UPDATE_MANIFEST );
 	}
 
 	public function test_http_source_caches_and_retries_after_failure_and_names_only_the_plugin(): void {
-		HttpManifestSource::flush();
+		delete_site_transient( Options::UPDATE_MANIFEST );
 		$calls = 0;
 		$body  = '';
 		$agent = '';
@@ -340,13 +340,13 @@ final class UpdaterTest extends IntegrationTestCase {
 		self::assertSame( Updater::MANIFEST_URL, $seen );
 		self::assertIsArray( get_site_transient( Options::UPDATE_MANIFEST ) );
 
-		HttpManifestSource::flush();
+		delete_site_transient( Options::UPDATE_MANIFEST );
 		$body = (string) wp_json_encode( array( 'version' => '9.0.0', 'package' => self::PACKAGE, 'sha256' => str_repeat( 'b', 64 ) ) );
 		self::assertSame( '9.0.0', $source->latest()?->version );
 		self::assertSame( '9.0.0', $source->latest()?->version );
 		self::assertSame( 2, $calls );
 		self::assertSame( '9.0.0', $source->fresh()?->version );
 		self::assertSame( 3, $calls, 'fresh() reads again' );
-		HttpManifestSource::flush();
+		delete_site_transient( Options::UPDATE_MANIFEST );
 	}
 }

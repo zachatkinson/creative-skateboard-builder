@@ -481,20 +481,6 @@ final class Builder {
 	}
 
 	/**
-	 * Whether the wheels the build counts come with their bearings, so the bearings slot is no step and counts as
-	 * filled (spec: Bearings, D-246). A bearing picked before such wheels stays a step until the change list takes it.
-	 *
-	 * @since 1.0.0
-	 * @api 1.11.0's state answer and review call it while an update runs (PreviousContainerTest, D-208); this release's
-	 * ask `Service\StateBearings` (the 1.12.0 release audit's DRY finding 15, D-3730).
-	 *
-	 * @param State $state The build's state.
-	 */
-	public static function bearingsIncluded( State $state ): bool {
-		return StateBearings::included( $state );
-	}
-
-	/**
 	 * Whether a slot is no step for this build.
 	 *
 	 * @param StateStep $step The slot, as the state holds it.

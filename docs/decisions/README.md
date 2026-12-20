@@ -5,6 +5,7 @@ Each decision under the release it first shipped in, newest first, and in number
 ## 1.13.0
 
 - [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](D-3789.md)
+- [D-3790 · Three members only 1.11.0's code or nothing called are removed, which shipmonk's dead-code detector 1.6.0 finds · 2026-12-20](D-3790.md)
 
 ## 1.12.0
 
