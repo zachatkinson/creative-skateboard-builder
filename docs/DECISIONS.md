@@ -916,6 +916,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3556 · The editor's plain form logs a failure and sends the shopper back told to try again · 2026-12-14](#d-3556--the-editors-plain-form-logs-a-failure-and-sends-the-shopper-back-told-to-try-again--2026-12-14)
 - [D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14](#d-3567--the-shops-defaults-read-every-kit-together-on-the-settings-page-and-when-they-are-saved--2026-12-14)
 - [D-3667 · The WooCommerce version whose variations ask their terms one at a time is told in one place, read by Products and its query test · 2026-12-15](#d-3667--the-woocommerce-version-whose-variations-ask-their-terms-one-at-a-time-is-told-in-one-place-read-by-products-and-its-query-test--2026-12-15)
+- [D-3785 · The deck step's boards read each deck's layer image from its kept card · 2026-12-19](#d-3785--the-deck-steps-boards-read-each-decks-layer-image-from-its-kept-card--2026-12-19)
 
 ### Compatibility, upgrades and uninstall
 
@@ -31134,3 +31135,15 @@ Merges: two lanes now add different files, which never conflict; two lanes givin
 
 **Why:** one file a decision is the ADR practice the owner named (adr-tools, MADR, log4brains): a decision is read, linked and reviewed alone, lanes stop meeting in one file, and each decision says the release it shipped in. Generated, committed indexes keep the one place to start reading without a build step, and the gate keeps them from drifting.
 **Status:** Accepted (Zach, 14 December 2026: the first item of milestone 22, PLAN-NOTES item 1).
+
+### D-3785 · The deck step's boards read each deck's layer image from its kept card · 2026-12-19
+
+**Context.** M22's spec review, finding S-5, and PLAN-NOTES item 21: the state route's deck step at 500 candidates read p95 80 to 92 ms against its 80 ms budget. Measured on lane 1 on 19 December, with the route's phases logged beside each request, the deck step's own cost over the other steps is its `boards` phase: 14 to 17 ms at a runner scale of 1.6 to 1.8, the shelf and the cards as on every step. WooCommerce's `woocommerce_product_class` filter (includes/class-wc-product-factory.php:91), counted through one deck-step request, showed why: the cards came from what was kept, and `WpLayerImages::attachments()` built one `WC_Product` a deck listed, 24 of the 28 products the request built, warm and cold, only to read the deck's layer image. WooCommerce 11.4 keeps product instances only behind its `product_instance_caching` feature, which a shop has to turn on (class-wc-product-factory.php:36).
+
+**Decision.** A card, as kept, carries `layer`: the layer image its part is drawn with, its own or its variable product's, which the card already read for its fallback image (D-282). The card a step lists is unchanged; `read()` leaves `layer` out. A new class, `KeptLayers`, gives each part's layer from its card where the object cache holds it while its stamp holds, in any price context, as the layer is the same in each: one `wp_cache_get_multiple()`, nothing read from the parts table or the shop, nothing kept. It is a class of its own, not a method of the cards or of `KeptByStamp`, as a release adds no method to a class the previous one shipped (D-1351). `WpLayerImages::attachments()`, given `KeptLayers` by the container's additions, primes the parts as before and builds a product only for a part whose card is not held. A card kept by an earlier release has no `layer` and is read again once, as `large` and `rating` were. Nothing is added to the parts table, and every caller of `attachments()` asks the queries it did: the catalogue check and the renditions read the cache once more, the boards build nothing.
+
+**Tests.** `StateRouteQueriesTest::test_the_deck_steps_boards_build_no_product_a_deck`: the products a deck-step request builds, warm and cold, are the same with 10 decks listed as with 30. Red before: 12 against 28 at line 364. The deliberate break, `KeptLayers::of()` returning nothing, fails it the same way.
+
+**Why:** the boards drew from what the same request had just read and kept, and built each deck again to read one meta value. The kept card is the cheapest place that already holds it, under the same stamp and the same forgetting as the card it fixes.
+
+**Status:** Accepted.
