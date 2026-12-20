@@ -403,7 +403,7 @@ test.describe( "The rail's pills, a step open and then done (D-3787)", () => {
 		for ( const french of [ false, true ] ) {
 			test( `keep each pill's place and width ${ size }, in ${
 				french ? 'French' : 'English'
-			}`, async ( { page } ) => {
+			}`, async ( { page, javaScriptEnabled } ) => {
 				if ( french ) {
 					await page.setExtraHTTPHeaders( {
 						'x-cbuild-e2e-locale': 'fr_CA',
@@ -414,8 +414,14 @@ test.describe( "The rail's pills, a step open and then done (D-3787)", () => {
 				const deck = id( 'builder-test-deck-8-0' );
 				const pills = async ( link: string ) => {
 					await page.goto( link );
+					// The server draws the rail, so the pills are the same case with no script: there the builder
+					// is whole once its end marker is read (D-3786), and nothing marks it ready.
 					await expect(
-						page.locator( '.cbuild[data-ready]' )
+						page.locator(
+							false === javaScriptEnabled
+								? '.cbuild:has(.cbuild__end)'
+								: '.cbuild[data-ready]'
+						)
 					).toHaveCount( 1 );
 					await page.evaluate( () => document.fonts.ready );
 					return page
