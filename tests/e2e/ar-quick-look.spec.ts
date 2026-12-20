@@ -11,6 +11,7 @@ import { drawsWebGL } from './support/webgl';
 import {
 	button,
 	hold,
+	heldMaking,
 	madeModels,
 	offered,
 	open,
@@ -135,11 +136,12 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			'true'
 		);
 		await expect( anchor ).not.toHaveAttribute( 'href', /.+/ );
-		await expect
-			.poll( () => hold( page, null ), {
-				message: 'the next model under way, its making held',
-			} )
-			.toBeGreaterThan( 0 );
+		// The next model under way, its making held, waited for however long the device takes (D-3788).
+		await heldMaking( page );
+		expect(
+			await hold( page, null ),
+			'the next model under way, its making held'
+		).toBeGreaterThan( 0 );
 		// Playwright waits for a button that says it is disabled; a shopper's press doesn't.
 		await button( page ).click( { force: true } );
 		expect( ( await seen( page ) ).clicked ).toBe( 0 );
