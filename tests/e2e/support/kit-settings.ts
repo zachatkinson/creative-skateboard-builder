@@ -13,13 +13,24 @@ import { php, phpValue } from './php';
  * @param body The PHP that changes `$d`.
  */
 export function editKitSettings( kit: number | 'every', body: string ): void {
+	php( editKitSettingsCode( kit, body ) );
+}
+
+/**
+ * The PHP editKitSettings() runs, for a test that runs it in one call with its own (D-3762).
+ *
+ * @param kit  The kit's ID, or `every` for each kit on the site, in one run.
+ * @param body The PHP that changes `$d`.
+ */
+export function editKitSettingsCode(
+	kit: number | 'every',
+	body: string
+): string {
 	const kits =
 		'every' === kit
 			? "wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => -1, 'status' => 'any' ) )"
 			: `array( wc_get_product( ${ kit } ) )`;
-	php(
-		`foreach ( ${ kits } as $k ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${ body } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save(); }`
-	);
+	return `foreach ( ${ kits } as $k ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); ${ body } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save(); }`;
 }
 
 /**

@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
 use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Words\NameWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -53,7 +54,7 @@ final class WorkshopWords {
 				return sprintf( __( 'The %s line is no longer on the order.', 'creative-skateboard-builder' ), $label );
 			case Mismatch::QUANTITY_CHANGED:
 				/* translators: 1: a slot's label, such as Wheels; 2: how many the line holds; 3: how many the build needs. */
-				return sprintf( __( 'The %1$s line has %2$s, and the build needs %3$s.', 'creative-skateboard-builder' ), $label, number_format_i18n( $mismatch->found ), number_format_i18n( $mismatch->expected ) );
+				return sprintf( __( 'The %1$s line has %2$s, and the build needs %3$s.', 'creative-skateboard-builder' ), $label, PlainNumber::of( $mismatch->found ), PlainNumber::of( $mismatch->expected ) );
 			case Mismatch::COPIED_WITHOUT_KEYS:
 				/* translators: %s: a slot's label, such as Trucks. */
 				return sprintf( __( 'The %s line was added again without the build\'s details, so it is no longer tied to the build.', 'creative-skateboard-builder' ), $label );
@@ -187,7 +188,7 @@ final class WorkshopWords {
 	public static function column( int $builds, int $boards ): string {
 		if ( $boards > 0 ) {
 			/* translators: %s: a number of boards. */
-			return sprintf( _n( '%s board to assemble', '%s boards to assemble', $boards, 'creative-skateboard-builder' ), number_format_i18n( $boards ) );
+			return sprintf( _n( '%s board to assemble', '%s boards to assemble', $boards, 'creative-skateboard-builder' ), PlainNumber::of( $boards ) );
 		}
 		return $builds > 0 ? __( 'Not assembled', 'creative-skateboard-builder' ) : '';
 	}
@@ -229,7 +230,7 @@ final class WorkshopWords {
 	 *                       said to be a deck, as the shopper read it (D-2825, the walkthrough's D-4, D-3135).
 	 */
 	public static function assembled( bool $assembly, int $boards, bool $deck = false ): string {
-		$count = number_format_i18n( $boards );
+		$count = PlainNumber::of( $boards );
 		return match ( true ) {
 			$assembly => sprintf( /* translators: %s: a number of boards. */ _n( '%s board, assembled by the shop.', '%s boards, assembled by the shop.', $boards, 'creative-skateboard-builder' ), $count ),
 			$deck     => sprintf( /* translators: %s: a number of decks, each sold alone, with no other part. */ _n( '%s deck, sold on its own, with nothing to assemble.', '%s decks, sold on their own, with nothing to assemble.', $boards, 'creative-skateboard-builder' ), $count ),
@@ -252,7 +253,7 @@ final class WorkshopWords {
 			return $name;
 		}
 		/* translators: 1: which build, from 1; 2: how many builds the order holds; 3: the kit's name. */
-		return sprintf( __( 'Build %1$s of %2$s: %3$s', 'creative-skateboard-builder' ), number_format_i18n( $at ), number_format_i18n( $of ), $name );
+		return sprintf( __( 'Build %1$s of %2$s: %3$s', 'creative-skateboard-builder' ), PlainNumber::of( $at ), PlainNumber::of( $of ), $name );
 	}
 
 	/**
@@ -265,6 +266,6 @@ final class WorkshopWords {
 	 */
 	public static function board( int $at, int $of ): string {
 		/* translators: 1: which board, from 1; 2: how many boards of the build. */
-		return $of < 2 ? '' : sprintf( __( 'Board %1$s of %2$s', 'creative-skateboard-builder' ), number_format_i18n( $at ), number_format_i18n( $of ) );
+		return $of < 2 ? '' : sprintf( __( 'Board %1$s of %2$s', 'creative-skateboard-builder' ), PlainNumber::of( $at ), PlainNumber::of( $of ) );
 	}
 }

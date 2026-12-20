@@ -1,6 +1,7 @@
 import { test, expect, Page } from './support/test';
 import { openProductBoxes } from './support/cli';
 import { login } from './support/login';
+import { editProduct } from './support/product-editor';
 
 /**
  * Every screen of the admin kit, on a desktop 1440 pixels wide, with each card opened: every label and legend that
@@ -11,8 +12,6 @@ import { login } from './support/login';
  * the phone projects never saw it, and no visual baseline covers the admin.
  */
 
-const PRODUCTS = '/wp-admin/edit.php?post_type=product&s=';
-
 // A product's editor, found by its name, with one of its tabs open. WooCommerce binds its tabs once its script has run.
 async function product(
 	page: Page,
@@ -20,15 +19,7 @@ async function product(
 	name: string,
 	panel: string
 ) {
-	await page.goto( PRODUCTS + encodeURIComponent( search ) );
-	await page
-		.locator( '#the-list' )
-		.getByRole( 'link', { name, exact: true } )
-		.first()
-		.click();
-	await expect( page.locator( '#woocommerce-product-data' ) ).toBeVisible( {
-		timeout: 15_000,
-	} );
+	await editProduct( page, search, name );
 	// A panel that loads the admin kit when it is first opened (part-specs.ts) names the kit's scripts: the test waits
 	// for each to arrive, the kit's own sign that it can draw, not a fixed 5 s from the press. On a heavy run the
 	// panel showed before them (#194).
@@ -198,9 +189,10 @@ async function misplaced( page: Page, region: string ) {
 	} );
 }
 
-// Every box of the product editor open, whatever a test before left (#282, D-2454).
+// Every box of the product editor open, whatever a test before left (#282, D-2454), and the Build tab test kit as the
+// fixture makes it: a Build tab test leaves what it saved, the fixture being written again before each (D-3000).
 test.beforeEach( () => {
-	openProductBoxes();
+	openProductBoxes( 'build-tab-kit' );
 } );
 
 test.describe( "The admin kit's labels on a desktop", () => {

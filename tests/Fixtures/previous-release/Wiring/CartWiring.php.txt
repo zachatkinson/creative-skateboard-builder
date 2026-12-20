@@ -9,10 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
-use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
-use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\AgainHooks;
 use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
+use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\HeldSentences;
 use CreativeBranding\SkateboardBuilder\Cart\LineHooks;
 use CreativeBranding\SkateboardBuilder\Cart\PriceHooks;
@@ -27,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartNames;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

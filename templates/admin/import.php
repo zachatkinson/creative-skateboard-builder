@@ -186,7 +186,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::open( $choose ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attributes escaped and its JSON written with JSON_HEX_TAG. ?>
 			<div id="<?php echo esc_attr( $part ); ?>">
 				<p>
-					<label for="cbuild-file"><?php esc_html_e( 'CSV file, 2 MB and 5,000 rows at most', 'creative-skateboard-builder' ); ?></label><br />
+					<?php
+					$cbuild_limits = sprintf(
+						/* translators: 1: the largest file the import takes, such as 2 MB. 2: the most rows it takes, such as 5,000. */
+						__( 'CSV file, %1$s and %2$s rows at most', 'creative-skateboard-builder' ),
+						size_format( \CreativeBranding\SkateboardBuilder\Service\SpecImport::MAX_BYTES ),
+						number_format_i18n( \CreativeBranding\SkateboardBuilder\Service\SpecImport::MAX_ROWS )
+					);
+					?>
+					<label for="cbuild-file"><?php echo esc_html( $cbuild_limits ); ?></label><br />
 					<input
 						type="file"
 						class="cbuild-import__file"

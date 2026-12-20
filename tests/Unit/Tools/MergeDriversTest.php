@@ -39,6 +39,54 @@ final class MergeDriversTest extends TestCase {
 		self::assertSame( array( 'msgid:"A"' ), $clashes );
 	}
 
+	/**
+	 * A .po file with a header of the given fields and one entry.
+	 *
+	 * @param array<string, string> $fields The header's fields by name.
+	 */
+	private static function po_with_header( array $fields ): string {
+		$lines = '';
+		foreach ( $fields as $name => $value ) {
+			$lines .= "\"{$name}: {$value}\\n\"\n";
+		}
+		return "msgid \"\"\nmsgstr \"\"\n{$lines}\nmsgid \"A\"\nmsgstr \"a\"\n";
+	}
+
+	public function test_a_header_field_only_theirs_changed_takes_theirs(): void {
+		$base   = self::po_with_header( array( 'Project-Id-Version' => 'Builder 1.11.0', 'POT-Creation-Date' => 'one' ) );
+		$theirs = str_replace( '1.11.0', '1.12.0', $base );
+		[ $merged ] = cbuild_po_merge( $base, $base, $theirs );
+		self::assertStringContainsString( 'Builder 1.12.0', $merged );
+		self::assertStringNotContainsString( 'Builder 1.11.0', $merged );
+	}
+
+	public function test_a_header_field_only_ours_changed_stays_ours(): void {
+		$base = self::po_with_header( array( 'Project-Id-Version' => 'Builder 1.11.0', 'POT-Creation-Date' => 'one' ) );
+		$ours = str_replace( 'one', 'two', $base );
+		[ $merged ] = cbuild_po_merge( $base, $ours, $base );
+		self::assertStringContainsString( 'POT-Creation-Date: two', $merged );
+		self::assertStringContainsString( 'Builder 1.11.0', $merged );
+	}
+
+	public function test_a_header_field_both_changed_stays_ours_while_the_others_follow_their_side(): void {
+		$base   = self::po_with_header( array( 'Project-Id-Version' => 'Builder 1.11.0', 'POT-Creation-Date' => 'one' ) );
+		$ours   = str_replace( 'one', 'two', $base );
+		$theirs = str_replace( array( 'one', '1.11.0' ), array( 'three', '1.12.0' ), $base );
+		[ $merged, $clashes ] = cbuild_po_merge( $base, $ours, $theirs );
+		self::assertStringContainsString( 'POT-Creation-Date: two', $merged );
+		self::assertStringNotContainsString( 'three', $merged );
+		self::assertStringContainsString( 'Builder 1.12.0', $merged );
+		self::assertSame( array(), $clashes );
+	}
+
+	public function test_a_header_field_only_theirs_has_is_added(): void {
+		$base   = self::po_with_header( array( 'Project-Id-Version' => 'Builder 1.11.0', 'Language' => 'fr_CA' ) );
+		$theirs = self::po_with_header( array( 'Project-Id-Version' => 'Builder 1.11.0', 'X-Generator' => 'Loco', 'Language' => 'fr_CA' ) );
+		[ $merged ] = cbuild_po_merge( $base, $base, $theirs );
+		self::assertStringContainsString( 'X-Generator: Loco', $merged );
+		self::assertLessThan( strpos( $merged, 'Language: fr_CA' ), strpos( $merged, 'X-Generator: Loco' ) );
+	}
+
 	public function test_an_obsolete_entry_is_kept_apart_from_the_live_one(): void {
 		$entries = cbuild_merge_po_entries( "msgid \"A\"\nmsgstr \"a\"\n\n#~ msgid \"A\"\n#~ msgstr \"old\"\n" );
 		self::assertSame( array( 'msgid:"A"', '#~msgid:"A"' ), array_keys( $entries ) );

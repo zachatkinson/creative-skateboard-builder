@@ -61,9 +61,13 @@ $-deck-block: 7rem;
  * card's width, the theme's smallest step from the picture, and the chosen card's tick sits on the picture's corner
  * rather than over them, so they wrap no more than beside the 5.5rem photo phones had before.
  */
+
+/* The picture gives up its width before the words do: where the card can't hold the 5rem picture beside its longest
+   word, as at 320 px with the text at 200 %, the picture shrinks and the words stay inside the card (WCAG 1.4.10,
+   D-3783). With room for both the picture is its 5rem and the words take the rest, as before. */
 :where(.cbuild-card__body) {
 	display: grid;
-	grid-template-columns: 5rem minmax(0, 1fr);
+	grid-template-columns: minmax(0, 5rem) minmax(min-content, 1fr);
 	align-content: center;
 	gap: $gap-hair var(--cbuild-gap-small);
 	cursor: pointer;
@@ -77,6 +81,7 @@ $-deck-block: 7rem;
 	grid-row: 1 / span 4;
 	align-self: center;
 	inline-size: 5rem;
+	max-inline-size: 100%;
 	@include cbuild-thumb;
 }
 
@@ -197,16 +202,12 @@ $-deck-block: 7rem;
 /* Smart swaps (#135, D-397): links under the picked card and under a review row, over the card's radio, which lies
    over the whole card. Only the picked card has any, so a plain card is as tall as before. The picked deck's link to
    its upload has a line of its own, laid out as theirs (#295, D-2812). */
-:where(.cbuild-card__swaps, .cbuild-review__swaps, .cbuild-card__upload-line) {
+:where(.cbuild-card__swaps, .cbuild-card__upload-line) {
 	position: relative;
 	z-index: 1;
 	display: flex;
 	flex-wrap: wrap;
 	gap: $gap-tight var(--cbuild-gap-small);
-}
-
-:where(.cbuild-review__swaps) {
-	grid-column: 2 / -1;
 }
 
 :where(.cbuild-swap:not(.cbuild-button), .cbuild-card__upload) {
@@ -257,8 +258,7 @@ $-deck-block: 7rem;
 		.cbuild-swap:not(.cbuild-button),
 		.cbuild-card__upload,
 		.cbuild-swapped__undo,
-		.cbuild-hidden__name,
-		.cbuild-found__why
+		.cbuild-hidden__name
 	) {
 		display: inline-flex;
 		align-items: center;

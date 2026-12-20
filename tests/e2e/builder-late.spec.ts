@@ -8,6 +8,7 @@ import {
 	shiftsSince,
 	themeHeader,
 	watchShifts,
+	fetchHeld,
 } from './support/held';
 import { withLook } from './support/look';
 import { answerDrawn, stateAnswered } from './support/state';
@@ -155,9 +156,14 @@ test.describe( 'An answer a second late', () => {
 		await page.route(
 			/wc(%2F|\/)store(%2F|\/)v1(%2F|\/)cart(%2F|\/)add-item/,
 			async ( route ) => {
-				const answer = await route.fetch();
+				const answer = await fetchHeld( route );
+				// Fixed wait: the add-to-cart answer is held a second, as a slow shop gives it; the span is the case.
 				await new Promise( ( done ) => setTimeout( done, 1000 ) );
-				await route.fulfill( { response: answer } );
+				if ( answer ) {
+					await route
+						.fulfill( { response: answer } )
+						.catch( () => null );
+				}
 			}
 		);
 		await watchShifts( page );

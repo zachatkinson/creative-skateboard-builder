@@ -10,9 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\StateBearings;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Words\NameWords;
@@ -48,7 +48,7 @@ final class ReviewRows {
 			$problem                                      = Cast::map( $problem );
 			$wrong[ Cast::str( $problem['slot'] ?? '' ) ] = Cast::str( $problem['message'] ?? null );
 		}
-		$included   = Builder::bearingsIncluded( $state );
+		$included   = StateBearings::included( $state );
 		$thumbnails = self::thumbnails( Cast::map( $answer['picture'] ?? null ) );
 		$items      = array();
 		foreach ( $state->kit->slots->keys() as $slot ) {

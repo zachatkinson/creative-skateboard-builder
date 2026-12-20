@@ -2,7 +2,7 @@
 # Runs, before the full /verify, only the integration tests and browser tests that cover what changed, so a long
 # /verify isn't spent finding an early failure. It never replaces /verify (D-324).
 #
-#   bash tools/focused.sh [--dry-run] [--browser-only] [<base-ref>]
+#   bash tools/focused.sh [--dry-run] [--browser-only | --integration-only] [<base-ref>]
 #   bash tools/lane.sh 2 bash tools/focused.sh            (a second checkout's sites, tools/lane.sh)
 #   composer focused -- --dry-run 757b8e4~1
 #   bash tools/lane.sh 1 bash tools/focused.sh --landing [<base-ref>]
@@ -18,14 +18,17 @@
 #   src/<A>/<B>.php        the integration tests that name the class in full (a use statement or \A\B::class), and
 #                          the tests that name a class using it (one step out: a class in src/ or tests/Support/ that
 #                          names it, or names it beside it in its namespace). An adapter counts its port's users too.
-#                          With none, the whole suite. And the browser specs that drive it through what it serves,
+#                          With none, the users' users, followed out through what src/Wiring/ passes in and the
+#                          classes of a template, until a test is reached (tools/php-tests.mjs, D-3740); with
+#                          still none, the whole suite. And the browser specs that drive it through what it serves,
 #                          followed up through the classes that use it (tools/browser-php.mjs, U1): the builder's for
 #                          a class that renders its templates or a REST route, the spec named after a template it
 #                          names, after it or its folder, and the cart's for WooCommerce's cart hooks.
 #   tests/Support/<X>.php  the same, for the tests' own helpers.
 #   src/Container.php      the tests that name a class named on its changed lines; src/Wiring/'s lists the same.
-#   templates/<d>/<t>.php  the classes that require it (or the template that requires it, followed up), mapped as
-#                          above; the builder's specs for templates/builder/; an e2e spec named <t>.spec.ts.
+#   templates/<d>/<t>.php  the classes that name it (its path, or the name below templates/ it is loaded by), or the
+#                          templates that require it, followed up, mapped as above; the builder's specs for
+#                          templates/builder/; an e2e spec named <t>.spec.ts. One nothing names runs whole (D-3733).
 #   schema/<s>.json        the classes and tests that name the file, and the scripts that import its types.
 #   assets/src/builder/*   a module tools/browser-map.json maps: the tests a coverage run saw reach it, a spec whole
 #                          or by those tests' titles, and smoke's (W5-cov, D-1247). A module the map doesn't map,
@@ -51,6 +54,10 @@
 # --browser-only is tools/verify.sh's browser step before a commit (D-567): only the browser tests, with no build (the
 # run has built) and no integration tests (the run has had the whole suite). Where a change can't be mapped, it runs
 # nothing and exits 3, so the caller runs the whole browser step.
+#
+# --integration-only is the handback's run where it hands the browser step to CI's full set on the lane's branch
+# (D-3777): the plan is printed whole, the integration tests and the build run, and no browser test runs or browser
+# site is asked for; a line says the browser tests are CI's.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=tools/ports.sh
@@ -60,14 +67,16 @@ source tools/browser-map.sh
 
 dry=0
 browser_only=0
+integration_only=0
 landing=0
 base=HEAD
 given=0
-usage="Usage: bash tools/focused.sh [--dry-run] [--browser-only] [<base-ref>], or bash tools/focused.sh --landing [<base-ref>]"
+usage="Usage: bash tools/focused.sh [--dry-run] [--browser-only | --integration-only] [<base-ref>], or bash tools/focused.sh --landing [<base-ref>]"
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--dry-run) dry=1 ;;
 		--browser-only) browser_only=1 ;;
+		--integration-only) integration_only=1 ;;
 		--landing) landing=1 ;;
 		-h | --help)
 			sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'
@@ -78,8 +87,12 @@ while [ $# -gt 0 ]; do
 	esac
 	shift
 done
+if [ "$browser_only" -eq 1 ] && [ "$integration_only" -eq 1 ]; then
+	echo "focused: --browser-only and --integration-only leave nothing between them. ${usage}" >&2
+	exit 2
+fi
 if [ "$landing" -eq 1 ]; then
-	if [ "$dry" -eq 1 ] || [ "$browser_only" -eq 1 ]; then
+	if [ "$dry" -eq 1 ] || [ "$browser_only" -eq 1 ] || [ "$integration_only" -eq 1 ]; then
 		echo "focused: --landing runs the handback, and takes no other option. ${usage}" >&2
 		exit 2
 	fi
@@ -210,31 +223,76 @@ map_class() {
 			pick_builder_specs "$ref, which uses ${short}, renders the builder's templates"
 		fi
 	done
+	# None names it or a class using it: the users' users, followed out one class's worth at a time, with what a
+	# wiring file passes in and a template's classes counted (tools/php-tests.mjs, D-3740). Asked once for all of them.
 	if [ "$found" -eq 0 ]; then
-		pick int-all '' "no integration test names ${short} or a class using it (${file})"
+		echo "$file" >> "$work/unreached"
 	fi
 }
 
-# A template: the classes that require it, or the templates that require it, followed up to a class.
+# The classes no test named or a class using it: the nearest test the code reaches, or the whole suite.
+map_unreached() {
+	local file test reason
+	[ -s "$work/unreached" ] || return 0
+	sort -u "$work/unreached" > "$work/unreached.list"
+	# shellcheck disable=SC2046 # one word a path, none with spaces
+	node tools/php-tests.mjs $(cat "$work/unreached.list") > "$work/reached"
+	while IFS="$(printf '\t')" read -r file test reason; do
+		pick int "$test" "${reason} (${file})"
+	done < "$work/reached"
+	cut -f1 "$work/reached" > "$work/reached.files"
+	while IFS= read -r file; do
+		# A class the change deletes has no users left to test: each one that named it changed with it.
+		[ -f "$file" ] || continue
+		if ! grep -qxF "$file" "$work/reached.files"; then
+			pick int-all '' "no integration test names $(basename "$file" .php) or a class using it, however far out (${file})"
+		fi
+	done < "$work/unreached.list"
+}
+
+# A template: the classes that name it, or the templates that require it, followed up to a class (D-3733). A class
+# names it by its path from the plugin's root, or by the path WooCommerce is given below templates/ (an email's
+# template_html). A template that requires another, in its folder or by ../<folder>/, is the other's parent.
 map_template() {
-	local file="$1" name parent classes class seen="$2"
+	local file="$1" name rel parent parents classes class seen="$2"
 	name="$(basename "$file" .php)"
+	rel="${file#templates/}"
 	case "$file" in templates/builder/*) pick_builder_specs "$file is the builder's" ;; esac
 	if [ -f "tests/e2e/${name}.spec.ts" ]; then
 		pick e2e "tests/e2e/${name}.spec.ts" "named after $file"
 	fi
-	classes="$(grep -rlF "$file" src --include='*.php' 2> /dev/null || true)"
+	classes="$({ grep -rlF -e "$file" -e "'${rel}'" src --include='*.php' 2> /dev/null || true; } | sort -u)"
 	for class in $classes; do
 		map_class "$class"
 	done
-	for parent in $(grep -lE "__DIR__ \. '/${name}\.php'" "$(dirname "$file")"/*.php 2> /dev/null || true); do
+	parents="$({
+		grep -lE "__DIR__ \. '/${name}\.php'" "$(dirname "$file")"/*.php 2> /dev/null || true
+		grep -rlE "__DIR__ \. '/(\.\./)+$(basename "$(dirname "$file")")/${name}\.php'" templates 2> /dev/null || true
+	} | sort -u)"
+	for parent in $parents; do
 		case " $seen " in *" $parent "*) continue ;; esac
 		classes="${classes}${parent}"
 		map_template "$parent" "$seen $file"
 	done
 	if [ -z "$classes" ]; then
 		pick int-all '' "nothing in src/ requires $file"
+		pick e2e-all '' "nothing in src/ names $file, by its path or the name WooCommerce is given, so it runs whole"
 	fi
+}
+
+# A piece partial of the builder's styles: the specs that name its blocks (tools/style-map.json, D-3746), and smoke's.
+# Fails, picking nothing, for a shared partial, style.scss, a partial the map doesn't know or one no spec names, which
+# run the builder's whole set.
+map_style() {
+	local file="$1" spec found=0
+	for spec in $(node tools/style-map.mjs specs "$file" 2> /dev/null || true); do
+		pick e2e "$spec" "$file styles blocks the spec names (tools/style-map.json)"
+		found=1
+	done
+	[ "$found" -eq 1 ] || return 1
+	style_picked=1
+	[ -f tests/e2e/smoke.spec.ts ] && pick e2e tests/e2e/smoke.spec.ts "smoke loads the builder's styles, $file's"
+	return 0
 }
 
 # A script: the builder's specs, or the specs named after it, a file that imports it, or its folder.
@@ -427,6 +485,7 @@ map_fixture() {
 } | sort -u > "$work/changed"
 
 build=0
+style_picked=0   # a piece partial's specs are picked: past the cost cap, the engines go before the specs widen (D-3746)
 while IFS= read -r file; do
 	[ -n "$file" ] || continue
 	case "$file" in
@@ -471,12 +530,17 @@ while IFS= read -r file; do
 		src/Container.php | src/Wiring/*.php) map_wiring "$file" ;;
 		src/*.php | tests/Support/*.php) map_class "$file" ;;
 		templates/*.php) map_template "$file" "" ;;
+		assets/src/builder/style/_*.scss)
+			build=1
+			map_style "$file" || map_script "$file" ;;
 		assets/src/*)
 			build=1
 			map_script "$file" ;;
 		*) pick full "$file" "can't be mapped with confidence" ;;
 	esac
 done < "$work/changed"
+
+map_unreached
 
 # The browser specs that drive a changed class through what it serves, read from the code (U1, D-1531): the classes
 # that use it, followed up through src/, and each that renders the builder, is a REST route, names a template, hooks
@@ -681,6 +745,14 @@ if [ -z "$int_tests" ] && [ "$int_all" -eq 0 ] && [ -z "$whole_specs" ] && [ -z 
 	exit 0
 fi
 
+# The browser tests handed to CI's full set (D-3777): listed above, run there.
+if [ "$integration_only" -eq 1 ]; then
+	if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ] || [ -n "$map_specs" ]; then
+		echo "The browser tests are left to CI's full set on the branch, which the handback reads (--integration-only)."
+	fi
+	e2e_all=0 whole_specs='' title_specs='' map_specs=''
+fi
+
 if [ "$dry" -eq 0 ]; then
 	if [ "$browser_only" -eq 0 ] && { [ "$int_all" -eq 1 ] || [ -n "$int_tests" ]; }; then
 		curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null || { echo "The integration site isn't up on :${CBUILD_TESTS_PORT}. Start it (npm run env:start, in this lane)." >&2; exit 1; }
@@ -717,6 +789,14 @@ if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ] || [ -
 	fi
 	cost=$((planned * ${#projects[@]}))
 	whole_cost=$((every * 2))
+	# A piece partial's picked specs on every engine can cost more than the whole Chromium step, as the bar's do: the
+	# engines are left to verify.sh --full's set and CI, and the picked specs still run on Chromium and the locales
+	# (D-3746). The plan is still past the cap only where it picks more than the whole step does.
+	if [ "$cost" -gt "$whole_cost" ] && [ "$style_picked" -eq 1 ] && [ "${#engines[@]}" -gt 0 ]; then
+		echo "The plan runs ${planned} tests on ${#projects[@]} projects, ${cost} in all, past the whole Chromium step's ${whole_cost}: the engines are left to verify.sh --full's set and CI."
+		projects=(--project=chromium-desktop --project=chromium-phone ${locales[@]+"${locales[@]}"})
+		cost=$((planned * ${#projects[@]}))
+	fi
 	if [ "$cost" -gt "$whole_cost" ]; then
 		echo "The plan runs ${planned} tests on ${#projects[@]} projects, ${cost} in all, past the whole Chromium step's ${whole_cost}: that step runs instead, and the other projects are left to verify.sh --full's set and CI."
 		[ "$browser_only" -eq 0 ] || exit 3

@@ -7,6 +7,12 @@
 /** How often a running import's progress is read again, in milliseconds. */
 export const EVERY = 5000;
 
+/** The ID of the bar, in `templates/admin/import.php`. */
+const BAR = 'cbuild-progress';
+
+/** The ID of the sentence beside the bar, in the same template. */
+const SAID = 'cbuild-progress-said';
+
 /**
  * Asks the server for the page. An answer that is not the page has no bar either: it is refused, a failure asked again,
  * not the import's end. That is a host's 502, 503 or 504 (ALL-F-1, D-2422), and an answer sent on elsewhere: the page
@@ -38,7 +44,7 @@ export function follow(
 	ask: ( url: string ) => Promise< string > = askPage,
 	reload: () => void = () => window.location.reload()
 ): () => void {
-	if ( null === doc.getElementById( 'cbuild-progress' ) ) {
+	if ( null === doc.getElementById( BAR ) ) {
 		return () => {};
 	}
 	let stopped = false;
@@ -58,20 +64,20 @@ export function follow(
 					html,
 					'text/html'
 				);
-				const bar = page.getElementById( 'cbuild-progress' );
-				const said = page.getElementById( 'cbuild-progress-said' );
+				const bar = page.getElementById( BAR );
+				const said = page.getElementById( SAID );
 				if ( null === bar || null === said ) {
 					stop();
 					reload();
 					return;
 				}
-				const here = doc.getElementById( 'cbuild-progress' );
+				const here = doc.getElementById( BAR );
 				here?.setAttribute( 'max', bar.getAttribute( 'max' ) ?? '1' );
 				here?.setAttribute(
 					'value',
 					bar.getAttribute( 'value' ) ?? '0'
 				);
-				const words = doc.getElementById( 'cbuild-progress-said' );
+				const words = doc.getElementById( SAID );
 				if (
 					null !== words &&
 					words.textContent !== said.textContent

@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { SITE } from './tests/e2e/support/site';
+import { SITE, sites } from './tests/e2e/support/site';
 import { answerLocalhost } from './tests/e2e/support/loopback';
 import { firefoxHome } from './tests/e2e/support/firefox-home';
 
@@ -34,7 +34,8 @@ const firefoxLaunchOptions =
 		: {};
 
 // The shopper's pages, which a tablet's projects run.
-const tablet = /\/(builder|shelf|cart|focus|smoke)\.spec\.ts$/;
+const tablet =
+	/\/(builder-(without-script|entry|steps|thumbnails|swaps)|shelf-(long|deck-cards|answers)|cart|focus|smoke)\.spec\.ts$/;
 const visual = /visual\.spec\.ts$/;
 
 export default defineConfig( {
@@ -46,7 +47,10 @@ export default defineConfig( {
 	// Never retried: a test that fails once and passes on a second go is flaky, and is fixed or quarantined with an
 	// issue the same day (docs/AUDIT.md: Testing).
 	retries: 0,
-	workers: 1,
+	// One worker a site: each worker's tests reach its own site (tests/e2e/support/site.ts), as they share its state
+	// (D-258). One site, and so one worker, but where a CI shard starts more and lists them in CBUILD_E2E_SITES
+	// (tools/e2e-sites.sh, D-3766). A spec file stays in one worker, so its serial groups keep their order.
+	workers: sites().length,
 	reporter: [ [ 'list' ] ],
 	outputDir: 'test-results',
 	snapshotPathTemplate:

@@ -6,6 +6,10 @@
 
 <!-- A short list, against the roadmap's Builds. Name any gap. -->
 
+## Fixes
+
+<!-- Release pull request into main: paste the output of `bash tools/release-fixes.sh "<milestone title>"`, a "Fixes #N: title" line for each open issue of the milestone. Lanes' pull requests go to the milestone branch, where closing keywords do nothing, so this body is where the issues close (D-3693). CI fails the pull request without them. -->
+
 ## Before ready
 
 - [ ] The milestone's `changelog.d/` fragments are assembled into `CHANGELOG.md` under the release's version and date (`php tools/changelog.php --assemble`, D-464).

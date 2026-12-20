@@ -8,11 +8,15 @@
 #                                                    --full, with chromium-phone run by another lane's checkout
 #
 # The browser step: before a commit, the browser tests that cover what changed since HEAD (tools/focused.sh
-# --browser-only); with --full, chromium-desktop and chromium-phone whole. The whole run is chosen before a commit too
-# when a change is where picking tests is least sure: a builder module the browser map doesn't map to its specs
-# (W5-cov), a template, a stylesheet, the browser tests' support files or Playwright's config, or anything focused.sh
+# --browser-only), or since CBUILD_DIFF_BASE where it is set: the handback sets it to its merge base when it runs this
+# as its fallback, as a landing's or a lane's change is committed and HEAD holds it (D-3753); with --full,
+# chromium-desktop and chromium-phone whole. The whole run is chosen before a commit too when a change is where
+# picking tests is least sure: a builder module the browser map doesn't map to its specs (W5-cov), a template, a stylesheet, the browser tests' support files or Playwright's config, or anything focused.sh
 # can't map, or a plan that would cost more than the whole step (D-1530). CI runs every project on every push, and a
 # merge waits for it green, so nothing reaches main unchecked by the whole browser suite (D-1660).
+#
+# CBUILD_VERIFY_BROWSER=ci, which the handback sets where it hands the browser step to CI's full set on the lane's
+# branch (D-3777), ends the run before its browser step, saying so; --full ignores it.
 #
 # --full ends with the update from the previous release (`npm run upgrade`) on this lane's browser site, after the
 # browser step (D-880): a class that release's container builds from these files is checked by the unit suite with no
@@ -34,6 +38,9 @@
 # It runs in bash: under zsh, set -e in a subshell let a run print VERIFIED past a failed gate (`verify-runs-in-bash`).
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+# Composer's script limit (composer.json: 1800 s) stopped a coverage run on a loaded Mac with no test failing (16 Dec).
+# The run lifts it, as CI's jobs do (their timeout-minutes hold a hang) and a lane's own steps do (D-3695).
+export COMPOSER_PROCESS_TIMEOUT=0
 # shellcheck source=tools/ports.sh
 source tools/ports.sh
 
@@ -41,17 +48,22 @@ source tools/ports.sh
 source tools/browser-map.sh
 
 # The changed files that make a commit's browser step the whole run.
-whole_browser='^(assets/src/builder/|templates/|tests/e2e/support/|playwright\.config\.ts$)|\.(s?css)$'
+whole_browser='^(assets/src/builder/|tests/e2e/support/|playwright\.config\.ts$)|\.(s?css)$'
 
 # A builder module the browser map maps to its specs (tools/browser-map.json, W5-cov), or one that inherits its mapped
 # importers' (D-1473), leaves the whole run to focused.sh's pick, D-1199's 3D view and AR among them. A shared root, a module the map runs whole or doesn't know,
-# the templates, the styles and the tests' support still run the whole step.
+# the styles and the tests' support still run the whole step. A template leaves its pick to focused.sh, which maps it
+# to the classes that render it and runs whole only where nothing places it (D-3733). A piece partial of the builder's
+# styles that specs name by its blocks does the same, on every engine; a shared partial, style.scss or an unmapped one
+# runs the whole step (tools/style-map.json, D-3746).
 browser_for() {
 	local file
 	for file in "$@"; do
 		case "$file" in
 			assets/src/builder/*.ts)
 				{ [ -n "$(browser_map_specs "$file")" ] || [ -n "$(browser_map_inherited "$file")" ]; } && continue ;;
+			assets/src/builder/style/_*.scss)
+				[ -n "$(node tools/style-map.mjs specs "$file" 2> /dev/null || true)" ] && continue ;;
 		esac
 		if printf '%s\n' "$file" | grep -E "$whole_browser" > /dev/null; then
 			echo full
@@ -93,6 +105,13 @@ case "${1:-}" in
 		;;
 	*) usage ;;
 esac
+# The base the browser step reads the change from (D-3753): HEAD, the working tree's change, unless the handback gives
+# its merge base. Checked now, before any gate, not first at the browser step.
+diff_base="${CBUILD_DIFF_BASE:-HEAD}"
+if ! git rev-parse --verify --quiet "${diff_base}^{commit}" > /dev/null; then
+	echo "FAILED: CBUILD_DIFF_BASE ${diff_base} is not a commit." >&2
+	exit 2
+fi
 if [ -n "$split_dir" ]; then
 	if [ -n "$(git status --porcelain)" ]; then
 		echo "FAILED: --split needs a clean tree: the other checkout can only stand on a commit. Commit, or run --full alone." >&2
@@ -134,15 +153,19 @@ until mkdir "$lock" 2> /dev/null; do
 done
 echo "$$" > "$lock/pid"
 stopped=0
+# The run's line in tmp/verify/history.jsonl (D-3779): every exit leaves one, a failure's too.
+record_history() { # <exit code>
+	node tools/run-history.mjs verify "$logs/steps.tsv" "$run_started" "$(date +%s)" "$1" 2> /dev/null || true
+}
 finish() {
+	local code=$?
+	[ -z "${run_started:-}" ] || record_history "$code"
 	if [ "$stopped" -eq 1 ]; then
 		# Its own processes, then the suite inside the container, which outlives the docker exec that started it.
 		# The static groups' own commands first (S5): they are the groups' children, not this shell's.
 		for group in ${php_pid:-} ${js_pid:-}; do pkill -TERM -P "$group" 2> /dev/null || true; done
 		pkill -TERM -P "$$" 2> /dev/null || true
-		if curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null; then
-			npx wp-env run cli --config=.wp-env.tests.json -- pkill -f "[t]ools/integration/vendor/bin/phpunit" > /dev/null 2>&1 || true
-		fi
+		stop_phpunit "that the stopped run left in the lane's integration container"
 	fi
 	if [ -n "${other:-}" ] && kill -0 "$other" 2> /dev/null; then
 		# The other half has its own lock and trap: told to stop, it cleans up its own sites.
@@ -178,20 +201,32 @@ failed() { # <log> <the step's words> [browser]
 	[ "${3:-}" != browser ] || keep_traces
 	exit 1
 }
+# Each step's status and seconds, for the run's history line (D-3779).
+noted() { # <words> <ok|FAILED> <start> <log>
+	printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$(($(date +%s) - $3))" "$4" >> "$logs/steps.tsv"
+}
 step() {
-	local log
+	local log start
 	log="$(log_of "$@")"
 	steps=$((steps + 1))
 	echo "== $*"
-	"$@" > "$log" 2>&1 || failed "$log" "$*"
+	start="$(date +%s)"
+	if "$@" > "$log" 2>&1; then
+		noted "$*" ok "$start" "$log"
+	else
+		noted "$*" FAILED "$start" "$log"
+		failed "$log" "$*"
+	fi
 }
 shown() {
-	local log code
+	local log code start
 	log="$(log_of "$@")"
 	steps=$((steps + 1))
 	echo "== $*"
+	start="$(date +%s)"
 	"$@" 2>&1 | tee "$log"
 	code="${PIPESTATUS[0]}"
+	if [ "$code" -eq 0 ]; then noted "$*" ok "$start" "$log"; else noted "$*" FAILED "$start" "$log"; fi
 	[ "$code" -eq 0 ] || failed "$log" "$*" "${kind:-}"
 }
 # A browser step: shown, and its traces kept when it fails.
@@ -200,8 +235,10 @@ browser() {
 }
 
 mkdir -p tmp
-rm -rf "$logs"
+# The logs of the last run go; the history of every run stays (D-3779).
 mkdir -p "$logs"
+find "$logs" -mindepth 1 -maxdepth 1 ! -name history.jsonl -exec rm -rf {} +
+run_started="$(date +%s)"
 steps=0
 other=''
 if [ -n "$split_dir" ]; then
@@ -225,16 +262,6 @@ if [ "$(cat "$mark" 2> /dev/null)" != "$locks" ]; then
 	step npm ci
 	echo "$locks" > "$mark"
 fi
-
-# Which of the lane's two sites is down, in words, or nothing when both answer (B1, D-1522).
-sites_down() {
-	local said=''
-	curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || said="the browser site on :${CBUILD_PORT}"
-	if ! curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null; then
-		said="${said:+${said} and }the integration site on :${CBUILD_TESTS_PORT}"
-	fi
-	printf '%s' "$said"
-}
 
 if [ -n "$half" ]; then
 	step npm run build
@@ -317,6 +344,11 @@ shown env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
 # (tools/land-i18n.sh) and CI's strict composer i18n:check: a lane commits only its .po (D-922), so they lag here.
 step composer i18n:check-sources
 shown npm run plugin-check
+# The handback that hands its browser step to CI's full set on the lane's branch (D-3777) runs every step but this one.
+if [ "${CBUILD_VERIFY_BROWSER:-}" = ci ] && [ "$full" -eq 0 ]; then
+	echo "VERIFIED, the browser step left to CI's full set on the branch, which the handback reads (CBUILD_VERIFY_BROWSER=ci)"
+	exit 0
+fi
 if [ "$full" -eq 1 ]; then
 	browser bash tools/fresh-lane.sh
 fi
@@ -335,7 +367,7 @@ if [ -n "$other" ]; then
 	echo "VERIFIED (full, split with lane ${split_lane})"
 	exit 0
 fi
-changed="$( { git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)"
+changed="$( { git diff --name-only "$diff_base"; git ls-files --others --exclude-standard; } | sort -u)"
 if [ "$full" -eq 1 ]; then
 	browser "${whole[@]}"
 	shown npm run upgrade
@@ -344,20 +376,30 @@ if [ "$full" -eq 1 ]; then
 fi
 # shellcheck disable=SC2086 # one word a path, none with spaces
 if [ "$(browser_for $changed)" = full ]; then
-	echo "The browser step runs whole: a change is in a builder module the browser map doesn't map, a template, a stylesheet or the tests' support."
+	echo "The browser step runs whole: a change is in a builder module the browser map doesn't map, a stylesheet or the tests' support."
 	browser "${whole[@]}"
 	echo "VERIFIED (full)"
 	exit 0
 fi
-log="$(log_of bash tools/focused.sh --browser-only)"
+log="$(log_of bash tools/focused.sh --browser-only "$diff_base")"
 steps=$((steps + 1))
-echo "== bash tools/focused.sh --browser-only"
-bash tools/focused.sh --browser-only 2>&1 | tee "$log"
+echo "== bash tools/focused.sh --browser-only ${diff_base}"
+bash tools/focused.sh --browser-only "$diff_base" 2>&1 | tee "$log"
 code="${PIPESTATUS[0]}"
+# A picker that saw nothing where git sees a change against the same base ran no test for it: the whole step runs, so
+# a changed tree never passes with no browser test (D-3753).
+if [ "$code" -eq 0 ] && [ -n "$changed" ] && grep -q '^Nothing changed since ' "$log"; then
+	code=blind
+fi
 case "$code" in
 	0) echo "VERIFIED (focused browser step; CI runs the whole set on the push, D-1660)" ;;
 	3)
 		echo "The browser step runs whole: focused.sh can't map a change."
+		browser "${whole[@]}"
+		echo "VERIFIED (full)"
+		;;
+	blind)
+		echo "The browser step runs whole: focused.sh saw no change since ${diff_base}, where git sees one."
 		browser "${whole[@]}"
 		echo "VERIFIED (full)"
 		;;

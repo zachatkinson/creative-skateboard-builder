@@ -8,16 +8,13 @@
 # Skipped, saying so, where mkcert is not installed: CI never runs the phones' tools.
 # shellcheck disable=SC2034 # out, code, names and listening are read by check's eval.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 if ! command -v mkcert > /dev/null; then
 	echo "phone-selftest: mkcert is not installed; skipped (D-915)."
 	exit 0
 fi
-work="$(mktemp -d)"
 pids=()
 cleanup() {
 	for pid in ${pids[@]+"${pids[@]}"}; do kill "$pid" 2> /dev/null || true; done

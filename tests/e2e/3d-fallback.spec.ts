@@ -149,11 +149,13 @@ test.describe( '3D view (milestone 14)', () => {
 		page,
 	} ) => {
 		// The suite's net fails the test on any warning the view gives, "The 3D view stopped" among them (D-3430).
-		await page.goto( build( fixture().three.first ) );
+		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+		// skips without loading it (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the fallback tests cover it.'
 		);
+		await page.goto( build( fixture().three.first ) );
 		await next( page, /bearings/i );
 		await onward( page, 'Builder test bearings', /hardware/i );
 		await onward( page, 'Builder test bolts 1', /grip/i );

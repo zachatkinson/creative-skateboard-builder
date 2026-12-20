@@ -30,10 +30,10 @@ tests/Unit/Service/ShopFitTest.php:$held::engine D-3588 no public path: each che
 tests/Unit/Service/ShopFitTest.php:Service\KitEditor::$check D-3588 no public path: the editor's checks, each holding the shared engine, as above
 tests/Unit/Service/ShopFitTest.php:Service\KitEditor::fit D-3588 no public path: the editor's shop fit, as above
 tests/Unit/Port/KitCacheTest.php:Hooks\CardHooks::kits D-3588 no public path: the hooks' kit cache is the container's only by identity, and the hooks only forget through it
-tests/Unit/Service/SpecImportTest.php:Service\SpecImport::planner D-3588 no public path: the planner withLayers() wires, shared only by identity
-tests/Unit/Service/SpecImportTest.php:Service\ImportPlan::column D-3588 no public path: the column withLayers() wires, as above
-tests/Unit/Service/SpecImportTest.php:Service\LayerColumn::check D-3588 no public path: the column's check, as above
-tests/Unit/Service/SpecImportTest.php:Service\SpecImport::layers D-3588 no public path: that the import withLayers() was called on reads no layers, which a dry run without layer files cannot show
+tests/Unit/Service/SpecImportLayersTest.php:Service\SpecImport::planner D-3588 no public path: the planner withLayers() wires, shared only by identity
+tests/Unit/Service/SpecImportLayersTest.php:Service\ImportPlan::column D-3588 no public path: the column withLayers() wires, as above
+tests/Unit/Service/SpecImportLayersTest.php:Service\LayerColumn::check D-3588 no public path: the column's check, as above
+tests/Unit/Service/SpecImportLayersTest.php:Service\SpecImport::layers D-3588 no public path: that the import withLayers() was called on reads no layers, which a dry run without layer files cannot show
 tests/Integration/CheckScreenTest.php:Admin\CheckScreen::runs D-3588 no public path: the container's screen is drawn only on its admin page's request; the test draws its own screens for the words
 tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\WpWheelFaces::libraries D-3588 no public path: the libraries the reader is built with, which only a photo each library reads differently would show
 tests/Unit/Adapter/WpWheelFacesTest.php:Adapter\WpWheelFaces::logger D-3588 no public path: that the reader built with no logger holds none, which nothing it answers shows

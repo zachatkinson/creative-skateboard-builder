@@ -14,8 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\SpecSource;
-use CreativeBranding\SkateboardBuilder\Support\Options;
-use WC_Product;
+use CreativeBranding\SkateboardBuilder\Support\PartSpecsMeta;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -57,8 +56,8 @@ final class FieldSpecSource implements SpecSource {
 	public function read( int ...$partIds ): array {
 		$found = array_fill_keys( $partIds, array() );
 		foreach ( OwnedParts::of( $this->products, $this->products->load( ...$partIds ) ) as $id => [ $product, $parent ] ) {
-			$own       = self::fields( $product );
-			$inherited = null === $parent ? array() : self::fields( $parent );
+			$own       = StoredSpecs::fields( PartSpecsMeta::stored( $product ) );
+			$inherited = null === $parent ? array() : StoredSpecs::fields( PartSpecsMeta::stored( $parent ) );
 			foreach ( SpecKey::cases() as $key ) {
 				if ( isset( $own[ $key->value ] ) ) {
 					$found[ $id ][] = Reading::from( $key, $own[ $key->value ], Origin::Field );
@@ -68,15 +67,5 @@ final class FieldSpecSource implements SpecSource {
 			}
 		}
 		return $found;
-	}
-
-	/**
-	 * A product's own fields.
-	 *
-	 * @param WC_Product $product The product.
-	 * @return array<string, string>
-	 */
-	private static function fields( WC_Product $product ): array {
-		return StoredSpecs::fields( $product->get_meta( Options::META_SPECS, true ) );
 	}
 }

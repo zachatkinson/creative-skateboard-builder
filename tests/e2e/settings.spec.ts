@@ -1,6 +1,6 @@
-import { test, expect, Page, answered } from './support/test';
+import { test, expect, Page, answered, inLocale } from './support/test';
 import { axe } from './support/axe';
-import { moveRow } from './support/admin-kit/rows';
+import { firstCells, moveRow } from './support/admin-kit/rows';
 import { login } from './support/login';
 import { wp } from './support/cli';
 
@@ -28,11 +28,7 @@ function reset() {
 
 // Each row's first cell, in order, for a list by its label.
 function cells( page: Page, list: string ) {
-	return page
-		.getByRole( 'group', { name: list } )
-		.getByRole( 'row' )
-		.filter( { has: page.getByRole( 'cell' ) } )
-		.locator( 'td:first-of-type' );
+	return firstCells( page, page, list );
 }
 
 // A fixed set's row moved by its own arrow button (support/admin-kit/rows.ts).
@@ -45,8 +41,10 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		( { javaScriptEnabled } ) => ! javaScriptEnabled,
 		"WooCommerce's settings screen keeps its save button disabled until a script sees a change."
 	);
+	// Each test starts from no settings, and the file leaves none behind: the reset after each test was the next
+	// one's before it, a WP-CLI call each (D-3762).
 	test.beforeEach( () => reset() );
-	test.afterEach( () => reset() );
+	test.afterAll( () => reset() );
 
 	test( 'the mapping is added in a modal that shows Unit for a length and refuses a line twice, and the sources move', async ( {
 		page,
@@ -229,7 +227,7 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 	// a field of theirs through the kit, and no refusal was seen to open its card and land on its field.
 	test( "the kits' features, the graphics and the printing open, pass axe, save by keyboard and name a refusal on its field", async ( {
 		page,
-	} ) => {
+	}, info ) => {
 		await login( page );
 		await page.goto( TAB );
 		const kit = page.locator( '.cbuild-form__app' );
@@ -268,8 +266,11 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await page.keyboard.type( '1/8' );
 		await save( page );
 
-		const refusal =
-			'Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.';
+		// The page writes its numbers as the project's locale does (WordPress's number_format_i18n()).
+		const refusal = inLocale(
+			info.project.name,
+			'Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.'
+		);
 		const summary = page.locator( '.cbuild-form__summary' );
 		await expect( summary ).toBeFocused();
 		await expect( summary ).toContainText(
@@ -355,5 +356,53 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await expect(
 			kit.getByLabel( 'Assembly time', { exact: true } )
 		).toHaveValue( '2 business days' );
+	} );
+
+	// Cowork's 1.11.0 review, #363: the kit drew no card's description and only each field's short help, so the kits
+	// that keep their own features (#347) and the plugin's reasons to copy (#353) were only on the page it hides.
+	test( "each card says what it is for under its heading, and the reasons field says what a typed one replaces and lists the plugin's own", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await page.goto( TAB );
+		const kit = page.locator( '.cbuild-form__app' );
+		await expect(
+			kit.getByText(
+				'What every build is sold on, and the order each step lists its parts in.'
+			)
+		).toBeVisible();
+		await kit.getByRole( 'button', { name: 'Kit features' } ).click();
+		await expect(
+			kit.getByText(
+				'A kit set up before these defaults existed keeps its own features, and is listed under the cards.',
+				{ exact: false }
+			)
+		).toBeVisible();
+		await kit
+			.getByRole( 'button', { name: 'Advanced: visitor requests' } )
+			.click();
+		await expect(
+			kit.getByText(
+				"Counts each visitor's requests by IP address. The address is never stored: a scrambled form of it is kept for the minute it is counted in."
+			)
+		).toBeVisible();
+		await kit
+			.getByRole( 'button', { name: 'Proofs, approval and printing' } )
+			.click();
+		const reasons = kit.getByLabel( 'Reasons to refuse a graphic' );
+		// The help tied to the field, so a screen reader hears it with the field.
+		await expect( reasons ).toHaveAccessibleDescription(
+			/A reason typed here takes the place of all three/
+		);
+		await expect(
+			kit.getByText(
+				`"The graphic uses art you don't own or have permission to print.", "The graphic is too low in resolution to print well on the deck." and "The graphic shows something the shop doesn't print."`
+			)
+		).toBeVisible();
+		await axe(
+			page,
+			'the cards with their descriptions, open',
+			'#mainform'
+		);
 	} );
 } );

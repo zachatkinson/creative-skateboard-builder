@@ -81,7 +81,15 @@ final class InMemoryCart implements Cart {
 		return $key;
 	}
 
+	/**
+	 * How many times the cart's lines were read: on the shop's cart each read is the session's cart (#44 of M22's plan).
+	 *
+	 * @var int
+	 */
+	public int $linesRead = 0;
+
 	public function lines(): array {
+		++$this->linesRead;
 		return $this->lines;
 	}
 

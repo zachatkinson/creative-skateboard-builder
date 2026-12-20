@@ -9,13 +9,10 @@
 # - each row names the open issue labelled flaky that holds its test, by its title, method or file and line, or says
 #   there is none, or that GitHub was not asked (TEST-5, D-3203).
 set -euo pipefail
+# The scaffold: $root, $work, check() (tools/lib/selftest.sh).
+# shellcheck source=tools/lib/selftest.sh
+source "$(dirname "$0")/lib/selftest.sh"
 here="$(cd "$(dirname "$0")" && pwd)"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
-fail=0
-check() {
-	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
-}
 
 # The stand-in rerun: its outcome comes from the test's id, a Playwright test's line or a PHPUnit test's name. "always"
 # (line 10) fails every time, "alone" (line 20) passes every time, as one that failed only beside other work, and

@@ -1,6 +1,8 @@
 import { test as base } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { SITE } from './site';
+import path from 'node:path';
+import { SITE, sites } from './site';
+import { holdAlone, holdShared } from './quiet';
 import { recordCoverage, recording } from './coverage';
 import { STATE, trackState } from './state';
 import { servedNote, watchServed } from './served';
@@ -14,7 +16,8 @@ import {
 	wasSentOn,
 } from './net';
 
-export { expect } from '@playwright/test';
+import { WAIT_POLLING } from './expect';
+export { expect, WAIT_POLLING } from './expect';
 export type { Locator, Page } from '@playwright/test';
 export { SITE } from './site';
 export { expectedFailures, expectedWarnings } from './net';
@@ -22,12 +25,41 @@ export { expectedFailures, expectedWarnings } from './net';
 /**
  * Playwright's test, with every request to the shop under test marked `X-Creative-Test: 1`, as the agency's other
  * plugins mark theirs, so a run against a real shop (WP_BASE_URL) is told apart from shoppers. Only the shop's own
- * origin gets the header: on a cross-origin request (a theme's web fonts) it would force a CORS preflight.
+ * origin gets the header: on a cross-origin request (a theme's web fonts) it would force a CORS preflight. Of that
+ * origin, its static files outside the plugin's folder are left to the browser (routed(), D-3774).
  */
 export const test = base.extend< {
 	coverage: void;
 	pluginErrors: void;
+	quiet: void;
 } >( {
+	// With two workers on one runner (D-3766), a test tagged @quiet runs with the runner to itself: it holds the run's
+	// quiet lock alone, and every other test holds it shared (support/quiet.ts, D-3788). First, so the wait is over
+	// before the test's browser context is made. Its own time limit: a wait for the other worker's test in hand is not
+	// the test's time. With one site there is one worker, and nothing to wait for.
+	quiet: [
+		async ( {}, provide, info ) => {
+			const [ first, ...rest ] = sites();
+			if ( ! first || 0 === rest.length ) {
+				await provide( undefined );
+				return;
+			}
+			const dir = path.join(
+				first.root,
+				'tmp',
+				`e2e-quiet-${ first.port }`
+			);
+			const release = info.tags.includes( '@quiet' )
+				? await holdAlone( dir )
+				: await holdShared( dir );
+			try {
+				await provide( undefined );
+			} finally {
+				release();
+			}
+		},
+		{ auto: true, timeout: 600_000 },
+	],
 	// The suites fail on the plugin's own errors (AUDIT.md, Resilience): an exception thrown from one of its scripts, a
 	// console error or warning one of them logs, a response of 400 or more or a failed request on its files or routes,
 	// on any page of the test's (the 1.9.0 audit's TEST-2, D-2260; the 1.11.0 audit's ALL-J-1, D-3430). A test that
@@ -142,13 +174,12 @@ export const test = base.extend< {
 		{ auto: true },
 	],
 	context: async ( { context, baseURL }, provide ) => {
-		const origin = new URL( baseURL || SITE ).origin;
 		// CBUILD_STATE_DELAY=<ms> holds each state route answer that long, as a lane's site answered under three lanes'
 		// load (#226, #279): a flake that waits on time and not on the answer fails the same way on a quiet machine
 		// (D-2611). Unset, nothing is held.
 		const delay = Number( process.env.CBUILD_STATE_DELAY ?? 0 );
 		await context.route(
-			( url ) => url.origin === origin,
+			routed( new URL( baseURL || SITE ).origin ),
 			async ( route ) => {
 				const request = route.request();
 				sentOn( request );
@@ -160,6 +191,7 @@ export const test = base.extend< {
 						},
 					} );
 				if ( delay > 0 && STATE.test( request.url() ) ) {
+					// Fixed wait: the delay a test asks for on the state route; the span is the case.
 					await new Promise( ( done ) => setTimeout( done, delay ) );
 					// A request the page aborted while it was held is gone.
 					await go().catch( () => undefined );
@@ -223,6 +255,31 @@ export const test = base.extend< {
 	},
 } );
 
+/**
+ * A static file's ending, of the kinds a page of the shop loads: scripts, styles and their maps, pictures, fonts, 3D
+ * models and media.
+ */
+const STATIC =
+	'm?js|css|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|glb|gltf|bin|hdr|ktx2|wasm|mp4|webm|json';
+
+/**
+ * The shop's addresses the context's route takes: every one of its origin's but a static file of WordPress's,
+ * WooCommerce's, a theme's or an upload's, under wp-admin, wp-includes or wp-content and outside the plugin's own
+ * folder. The web server sends those without PHP, so the header that tells a test from a shopper means nothing to
+ * them, and none is ours for the net (support/net.ts). Each request the route takes costs a trip to the test's
+ * process: 9 to 64 ms in WebKit, 2 to 21 in Chromium, on a page that loads a hundred files or more (D-3774). A
+ * pattern, not a function, so Playwright matches it in the browser's driver and a file it doesn't take never makes
+ * the trip.
+ *
+ * @param origin The shop's origin.
+ */
+export function routed( origin: string ): RegExp {
+	const at = origin.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+	return new RegExp(
+		`^${ at }/(?!(?:wp-admin|wp-includes|wp-content)/(?!plugins/creative-skateboard-builder/)[^?#]*\\.(?:${ STATIC })(?:[?#]|$))`
+	);
+}
+
 /** Each page's own goto, before the fixture made it wait for the ready mark. */
 const asServed = new WeakMap< Page, Page[ 'goto' ] >();
 
@@ -261,7 +318,7 @@ export async function builderReady( page: Page ): Promise< void > {
 				! ( 'cbuildStart' in window ) ||
 				null !== document.querySelector( '.cbuild[data-ready]' ),
 			undefined,
-			{ timeout: 15000 }
+			{ timeout: 15000, polling: WAIT_POLLING }
 		);
 	} catch ( error ) {
 		throw new Error(
@@ -398,6 +455,7 @@ async function startSeen( page: Page ): Promise< unknown > {
 				Promise.race( [
 					answer.then( () => 'answered' ),
 					new Promise( ( done ) =>
+						// Fixed wait: the one second a scheduler answer is given to come in; a bound the probe reports, not a wait for the page.
 						setTimeout( () => done( 'not within 1 s' ), 1000 )
 					),
 				] );
@@ -435,6 +493,7 @@ async function startSeen( page: Page ): Promise< unknown > {
 					? await within( scheduler.yield() )
 					: 'no scheduler.yield',
 				timerNow: await within(
+					// Fixed wait: a timer of 0 ms is what the probe asks whether the main thread runs; the span is the case.
 					new Promise( ( done ) => setTimeout( done, 0 ) )
 				),
 				frameNow: await within(
@@ -501,7 +560,7 @@ export async function emojiDone( page: Page ) {
 			);
 		},
 		undefined,
-		{ timeout: 15000 }
+		{ timeout: 15000, polling: WAIT_POLLING }
 	);
 	await settled( page );
 }
@@ -563,6 +622,7 @@ export async function noticeFocusDone( page: Page ) {
 					'navigation'
 				) as PerformanceNavigationTiming[];
 				const due = ( entry?.domContentLoadedEventEnd ?? 0 ) + 500;
+				// Fixed wait: 500 ms after DOMContentLoaded is the span the measure is read after; the span is the case.
 				setTimeout(
 					resolve,
 					Math.max( 0, Math.ceil( due - performance.now() ) )

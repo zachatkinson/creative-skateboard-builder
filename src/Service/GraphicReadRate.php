@@ -35,6 +35,13 @@ final class GraphicReadRate {
 	private const string PREFIX = 'graphic-read|';
 
 	/**
+	 * The count, kept under the reads' prefix.
+	 *
+	 * @var CeilingCount
+	 */
+	private CeilingCount $count;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.10.0
@@ -43,7 +50,9 @@ final class GraphicReadRate {
 	 * @param Clock        $clock    The time.
 	 * @param ShopSettings $settings The shop's settings, for the rate limit.
 	 */
-	public function __construct( private Tally $tally, private Clock $clock, private ShopSettings $settings ) {}
+	public function __construct( Tally $tally, Clock $clock, ShopSettings $settings ) {
+		$this->count = new CeilingCount( $tally, $clock, $settings, self::PREFIX );
+	}
 
 	/**
 	 * Counts one more read of a sender's in this minute: the seconds left of it when they are past the most, else 0.
@@ -53,6 +62,6 @@ final class GraphicReadRate {
 	 * @param string $who What the sender is counted as (`Rest\Sender::who()`).
 	 */
 	public function wait( string $who ): int {
-		return WindowCount::wait( $this->tally, $this->clock->now()->getTimestamp(), self::PREFIX, $who, RateLimit::WINDOW, PlacementCeiling::of( $this->settings ), 2 * RateLimit::WINDOW );
+		return $this->count->wait( $who );
 	}
 }

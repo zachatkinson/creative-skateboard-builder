@@ -40,7 +40,7 @@ final class RefusalNotice {
 		$field = Inputs::product()->id( $key );
 		if ( $product->is_type( 'variation' ) ) {
 			/* translators: 1: a variation's ID. 2: a sentence saying what was not saved. */
-			$words = sprintf( __( 'Variation #%1$d: %2$s', 'creative-skateboard-builder' ), $product->get_id(), $words );
+			$words = sprintf( __( 'Variation #%1$s: %2$s', 'creative-skateboard-builder' ), (string) $product->get_id(), $words );
 			$field = PanelPlaces::variation( $product->get_id() );
 		}
 		PartlySaved::mark();

@@ -9,8 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use Automattic\WooCommerce\Blocks\Domain\Services\Hydration;
+use Automattic\WooCommerce\Blocks\Package;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use WC_Product_Simple;
 use WP_Error;
@@ -396,6 +399,40 @@ final class CartLinesTest extends CartTestCase {
 			$this->storeErrors()
 		);
 		self::assertCount( 7, WC()->cart->get_cart(), 'the build stays, for the shopper to change' );
+	}
+
+	/**
+	 * Cowork's 1.11.0 review, #362 (D-3701): the page Edit build opens draws WooCommerce's Mini-Cart from the cart as it
+	 * is then, its errors as notices nothing draws again, so once Save changes had replaced a refused build the drawer
+	 * went on saying the old build could not be bought. The cart that page draws leaves out the edited build's refusal
+	 * alone: another refused build is still said, in its own words, and no stock error of WooCommerce's takes the edited
+	 * build's place.
+	 */
+	public function test_the_page_that_edits_a_build_draws_the_cart_without_that_builds_refusal_alone(): void {
+		$edited = $this->added();
+		$this->added( 2 );
+		$this->stock( 'wheels', 0 );
+		self::fresh();
+		// Each drawn as a page request of its own: the look over the cart a REST request kept is forgotten first, as a
+		// new request has none (D-2012).
+		$drawn = static function (): array {
+			apply_filters( 'rest_pre_dispatch', null, rest_get_server(), new WP_REST_Request() );
+			$errors = Package::container()->get( Hydration::class )->get_rest_api_response_data( '/wc/store/v1/cart' )['body']['errors'] ?? array();
+			return array_map( static fn( array $error ): array => array( (string) $error['code'], substr_count( (string) $error['message'], 'cannot be bought as it is now' ) ), $errors );
+		};
+		self::assertSame( array( array( 'cbuild_build_refused', 2 ) ), $drawn(), 'a page that edits no build says both' );
+		try {
+			$_GET['cbuild'] = array( '_replace' => '0b6f3a52-6a3c-4f4e-9d2a-2a8c1c0c5f7e' );
+			self::assertSame( array( array( 'cbuild_build_refused', 2 ) ), $drawn(), 'nor one that edits a build the cart does not hold' );
+			$_GET['cbuild'] = array( '_replace' => Build::read( WC()->cart->get_cart()[ $edited ][ Options::CART_BUILD ] )->id ?? '' );
+			self::assertSame( array( array( 'cbuild_build_refused', 1 ) ), $drawn(), 'the page that edits one says the other alone' );
+			WC()->cart->remove_cart_item( array_keys( WC()->cart->get_cart() )[7] ?? '' );
+			self::assertCount( 7, WC()->cart->get_cart(), 'the edited build alone' );
+			self::assertSame( array(), $drawn(), 'nothing said of it, nor WooCommerce\'s stock error in its place' );
+		} finally {
+			unset( $_GET['cbuild'] );
+		}
+		self::assertSame( array( array( 'cbuild_build_refused', 1 ) ), $drawn(), 'and every other page says it' );
 	}
 
 	/**

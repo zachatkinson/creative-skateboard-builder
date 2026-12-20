@@ -4,6 +4,7 @@
 import type { Action } from '@wordpress/dataviews';
 import { createElement } from '@wordpress/element';
 import { buttons } from './buttons';
+import { icon } from './icon';
 import { counted, send, takes } from './picked';
 import type { Asks, Picked, Record_, TableDescription } from './table';
 
@@ -11,25 +12,13 @@ import type { Asks, Picked, Record_, TableDescription } from './table';
  * The pencil WordPress's icons draw for Edit (`@wordpress/icons`' `pencil`), drawn here so the kit imports no package of
  * icons for one: DataViews asks a primary action for an icon (D-1000).
  */
-const PENCIL = createElement(
-	'svg',
-	{
-		xmlns: 'http://www.w3.org/2000/svg',
-		viewBox: '0 0 24 24',
-		width: 24,
-		height: 24,
-		fill: 'none',
-		stroke: 'currentColor',
-		strokeWidth: '1.5',
-		'aria-hidden': true,
-		focusable: false,
-	},
+const PENCIL = icon( [
 	createElement( 'path', { d: 'M5 19.25H12' } ),
 	createElement( 'path', {
 		d: 'M10 15L7.5 15.5L8 13L16 5L18 7L10 15Z',
 		fill: 'currentColor',
-	} )
-);
+	} ),
+] );
 
 /**
  * The action that opens a row's address, where the table opens one.

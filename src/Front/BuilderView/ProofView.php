@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\FitAdvice;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
@@ -70,8 +72,9 @@ final class ProofView {
 			'band'       => $art['band'],
 			'soft'       => PrintBand::Soft === $placed->placed->band,
 			// From 1.11.0, why the cart will refuse it, under the shop's floor, which the review says before the add does
-			// (the pre-audit walkthrough's defect 7, D-3300): empty where it may be ordered.
-			'refused'    => $placed->placed->band->orderable() ? '' : ProofWords::refused( OrderRefusal::TooSoft ),
+			// (the pre-audit walkthrough's defect 7, D-3300): empty where it may be ordered. From 1.12.0 its advice names Fit
+			// to deck only where the editor's would, by the one rule (#364, D-3710).
+			'refused'    => $placed->placed->band->orderable() ? '' : ProofWords::refused( OrderRefusal::TooSoft, FitAdvice::sharpens( $placed->size, new ArtSize( $placed->graphic->width, $placed->graphic->height ), $placed->placed->placement ) ),
 			'prints'     => ProofWords::white( $settings->whitePrints() ),
 			'hasLead'    => '' !== $lead,
 			'lead'       => $lead,

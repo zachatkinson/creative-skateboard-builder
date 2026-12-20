@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\PluginReasons;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
 use CreativeBranding\SkateboardBuilder\Container;
@@ -896,6 +898,34 @@ final class SettingsPageTest extends IntegrationTestCase {
 		$html = (string) ob_get_clean();
 		self::assertStringContainsString( 'The default for each kit feature that its Build tab sets to Shop default. A new kit starts on these. A kit set up before these defaults existed keeps its own features, and is listed under the cards.', $html, 'the card says which kits it reaches' );
 		self::assertStringContainsString( 'To put every feature of a kit on them, tick Use the shop&#039;s defaults in the Layout card of its Build tab, then update the kit. To put one feature on them, choose Shop default for it.', $html, 'and the list says how to put a kit on them' );
+	}
+
+	// Cowork's 1.11.0 review, #363 (D-3720): the page with no script keeps each card's description and each field's
+	// note, the reasons' quoted three tied to their field, while the admin kit's form now says each card's help too.
+	public function test_the_page_with_no_script_keeps_each_cards_description_and_the_reasons_note_beside_the_kits_helps(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$page = $this->page();
+		ob_start();
+		$page->output();
+		$html = (string) ob_get_clean();
+		foreach ( Cards::all() as $key => $card ) {
+			// WooCommerce draws a section's description through wptexturize(), as its curly apostrophes show.
+			self::assertStringContainsString( wptexturize( $card['desc'] ), $html, $key . ' on the page' );
+		}
+		ob_start();
+		$page->termsField( array( 'group' => 'printing' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertMatchesRegularExpression( '/<textarea[^>]*id="cbuild-terms-graphic_refusals"[^>]*aria-describedby="cbuild-terms-graphic_refusals-note[" ]/', $drawn, 'the note read with the field' );
+		self::assertStringContainsString( esc_html( PluginReasons::quoted() ), $drawn, 'the three, quoted, to copy' );
+		$cards = array_column( $page->form()->toArray()['cards'], 'description', 'id' );
+		$helped = 0;
+		foreach ( Cards::all() as $key => $card ) {
+			// A card with a help says it, one without says its description.
+			self::assertSame( isset( $card['help'] ) ? $card['help'] : $card['desc'], $cards[ $key ], $key . ': the kit says the card\'s help' );
+			$helped += isset( $card['help'] ) ? 1 : 0;
+		}
+		self::assertGreaterThan( 0, $helped, 'a card with a help is among them' );
+		self::assertCount( count( Cards::all() ), $cards, 'and no card besides' );
 	}
 }
 

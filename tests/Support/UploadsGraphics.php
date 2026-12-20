@@ -83,18 +83,6 @@ trait UploadsGraphics {
 	}
 
 	/**
-	 * Delete the graphics' folder, which the database's rollback does not reach.
-	 */
-	private static function empty(): void {
-		foreach ( glob( self::folder() . '/{,.}[!.]*', GLOB_BRACE ) ?: array() as $file ) {
-			wp_delete_file( $file );
-		}
-		if ( is_dir( self::folder() ) ) {
-			rmdir( self::folder() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- The test's own folder, emptied.
-		}
-	}
-
-	/**
 	 * Be a visitor: the one whose graphics' token this is, or a new one.
 	 *
 	 * @param string|null $token The visitor's token, or null for a new visitor.

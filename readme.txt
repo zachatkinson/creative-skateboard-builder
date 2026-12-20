@@ -4,7 +4,7 @@ Tags: woocommerce, skateboard, product builder, configurator, bundle
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.5
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,9 @@ Creative Skateboard Builder lets a shopper put a complete skateboard together fr
 
 = Features =
 
-This is version 1.11.0.
+This is version 1.12.0.
+
+1.12.0 adds no feature: its changes are fixes, listed in the changelog.
 
 * **The builder page.** A kit's page is the builder: the board on one side, the steps on the other, and the total at the foot. The Builder block puts it on any other page.
 * **One step a slot.** The shopper goes one step a slot, picks a deck by the width they ride, and sees one card a look with only the parts that fit what they picked.
@@ -144,6 +146,13 @@ Kadence can't pick products by type, so add each new kit the same way, or give y
 Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first. Until a shop other than the demo runs the plugin, a minor release may still remove or change one; the list and the changelog name each.
 
 == Changelog ==
+
+= 1.12.0 =
+* No new feature: fixes from the 1.11.0 review and from the release's own audit, among them French numbers shown with their no-break space and plain-text emails that keep an apostrophe, each listed in CHANGELOG.md.
+* My builds opens faster for a customer with many saved builds.
+* Tested up to WooCommerce 11.4.
+* For developers: fifteen 1.7.0 class names that only aliased a moved class, and a graphic-retention method nothing calls, are removed, each listed in CHANGELOG.md.
+* For developers: what 1.11.0's code still reaches, or its container still lists, stays until 1.13.0.
 
 = 1.11.0 =
 * A graphic that may print a little soft is ordered once the shopper confirms it, a graphic can be slid anywhere it still covers the deck, and a refusal paid back by hand is recorded when staff mark it paid back.
@@ -281,6 +290,9 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 Releases before 1.0.0 are listed in CHANGELOG.md.
 
 == Upgrade Notice ==
+
+= 1.12.0 =
+From 1.11.0 no step is needed. From a release before 1.11.0, deactivate the plugin before updating, then activate it again.
 
 = 1.11.0 =
 From 1.10.0 no step is needed. From a release before 1.10.0, deactivate the plugin before updating, then activate it again.

@@ -48,9 +48,8 @@
 			"Admin/BuildTabHooks.php",
 			"Admin/PartSpecsHooks.php",
 			"Admin/SettingsHooks.php",
-			// The admin's script and styles, registered and enqueued with their translations, and 1.6.0's name for them.
+			// The admin's script and styles, registered and enqueued with their translations.
 			// AdminFormMountTest and PartSpecsPanelTest prove them (TEST-1, D-2140).
-			"Admin/Form/Assets.php",
 			"Admin/Form/KitAssets.php",
 			// The Settings tab's terms and its form (D-1175): the currency symbol and wc_price() in the words they describe.
 			// Its lists and its IDs, Choices and Ids, are mutated.
@@ -160,6 +159,9 @@
 			"Adapter/WooPartSlots.php",
 			"Adapter/WooKitCache.php",
 			"Adapter/WooPartCards.php",
+			// The kept cards' layer images, through WordPress's object cache and posts: KeptLayersTest and
+			// StateRouteQueriesTest prove it; what it reads of an entry, KeptCardLayer, is mutated (D-3785).
+			"Adapter/KeptLayers.php",
 			"Adapter/WooPartNames.php",
 			// A part's own layer image through the product's CRUD, and WP_Query for an image by name (D-287). Proven by
 			// LayerColumnTest; what the column does with them is Service\SpecImport's and LayerCheck's, which are mutated.
@@ -282,6 +284,10 @@
 			// 1.11.0: the paid-back mark read from the order item the order's pages hold (#331, D-3252): GraphicBuildShownTest's
 			// "a refusal the shop pays back by hand is said so wherever the deck is named" proves it in wp-env.
 			"Order/PaidBackLine.php",
+			// 1.12.0: the refused deck's build read from an order's lines (the 1.12.0 walkthrough, D-3732); the rule it is read by,
+			// RefusedDeckBuild::of(), is mutated. GraphicReviewTest's "the deck's line says the board waits" and "the refusal
+			// email says an assembled board waits" prove it in wp-env.
+			"Order/RefusedDeckOrder.php",
 			// The line's meta, written and read on WooCommerce's order item (P-8, D-3025): GraphicReleaseTest, GraphicNamesTest
 			// and GraphicReviewTest prove it in wp-env.
 			"Order/GraphicOrderLine.php",
@@ -532,6 +538,9 @@
 			"Support/OptionCache.php",
 			"Support/PartRank.php",
 			"Support/PartSettings.php",
+			// A product's own specs through WooCommerce's CRUD, as PartSettings reads its other meta (the 1.12.0 release
+			// audit's DRY finding 6, D-3730). PartSpecsPanelTest and SpecSourcesTest prove it in wp-env.
+			"Support/PartSpecsMeta.php",
 			"Support/PublicPost.php",
 			"Support/SchemaFile.php",
 			"Support/ShopCart.php",
@@ -604,6 +613,10 @@
 			// A kit's stored slots read through WooCommerce's CRUD and its documents, for the slots read together: PartsTableTest
 			// (PERF-6, D-3228). KitSlotOffers, which reads them, is mutated.
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::kitNow",
+			// The held parts' start, release and drop round work done together: PickedTogetherTest (D-3745). HeldFacts, which
+			// holds them, is mutated.
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::drop",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::together",
 			// A product's pack written through WooCommerce's CRUD: PackSaveTest.
 			"CreativeBranding\\SkateboardBuilder\\Support\\PackMeta::put",
 			// WC_Order's emails: OrderEmailTest.
@@ -787,9 +800,9 @@
 				// Equivalent (D-2003): the list is read for its values alone, and ViewControls' tricks and views share no
 				// key, so spread with their keys they give the same values in the same order.
 				"CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\SettingsDocument::from",
-				// Equivalent (#353, D-3274): the three are read for their values alone, imploded one a line and quoted
+				// Equivalent (#353, D-3274; in PluginReasons from #363, D-3720): the three are read for their values alone, imploded one a line and quoted
 				// through array_map(), and ListWords joins them by their values, so their keys change nothing said.
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\ReasonsShown::three"
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\PluginReasons::three"
 			]
 		},
 		"UnwrapFinally": {

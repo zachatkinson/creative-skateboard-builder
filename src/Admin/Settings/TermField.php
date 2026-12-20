@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -81,9 +82,9 @@ final class TermField {
 	private static function ranged( string $help, int $least, int $most, string $unit ): string {
 		if ( '' === $unit ) {
 			/* translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. */
-			return sprintf( __( '%1$s From %2$s to %3$s.', 'creative-skateboard-builder' ), $help, number_format_i18n( $least ), number_format_i18n( $most ) );
+			return sprintf( __( '%1$s From %2$s to %3$s.', 'creative-skateboard-builder' ), $help, PlainNumber::of( $least ), PlainNumber::of( $most ) );
 		}
 		/* translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days. */
-		return sprintf( __( '%1$s From %2$s to %3$s %4$s.', 'creative-skateboard-builder' ), $help, number_format_i18n( $least ), number_format_i18n( $most ), $unit );
+		return sprintf( __( '%1$s From %2$s to %3$s %4$s.', 'creative-skateboard-builder' ), $help, PlainNumber::of( $least ), PlainNumber::of( $most ), $unit );
 	}
 }

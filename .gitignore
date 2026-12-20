@@ -41,5 +41,9 @@ Thumbs.db
 # Claude Code's agent worktrees, each a checkout of its own: never committed, and never linted as this one's files.
 /.claude/worktrees/
 
+# The agency's working folder beside the checkout: lanes' worktrees, papers and logs (never loose in web-projects).
+# Never committed, and never linted as this one's files: markdownlint reads .gitignore, not .git/info/exclude (M22).
+/work/
+
 # The browser tool's screenshots and snapshots, local only.
 /.playwright-mcp/

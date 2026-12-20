@@ -1,0 +1,107 @@
+/**
+ * The page around the builder: the scroll room that keeps focus clear of the bar and the stage, and the targets of two
+ * links in running text. Shared, as no one piece's block owns them (D-3746); it is drawn right after the bar, where
+ * the rules were, so the cascade is as it was.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+// Focus kept clear of the bar: the bar's height as given, any bar of the theme's below it (D-163) and a little air.
+@mixin -clear-of-bar($bar) {
+	scroll-padding-block-end: calc(
+		#{$bar} + var(--cbuild-bar-offset, 0px) + 0.5rem
+	);
+}
+
+/*
+ * Focus never goes under the bar (spec: The total, "It never covers the control in focus"; WCAG 2.4.11). A browser
+ * scrolls a focused control into view only when it is outside the scrolling box's padding, so the padding is the
+ * page's: the one rule outside the builder's root, and only while a bar is shown (D-160).
+ */
+
+/* The two sizes the script keeps on the page's root, and on the graphic editor, whose room reads both: registered not to
+   inherit, so a write after a press restyles those alone, not the page under them. A theme reads them on the root
+   (#338, D-3173, D-3221). */
+@property --cbuild-bar-size {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --cbuild-stage-size {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+/* With the script, the bar's own height as it is drawn, wherever it sticks over the page, a narrow column on a desktop
+   too (D-272). */
+:root:has(.cbuild .cbuild-bar:not([hidden])) {
+	@include -clear-of-bar(var(--cbuild-bar-size, 0px));
+}
+
+/* The stage that sticks on top, narrower than 64rem, keeps focus clear of it too (WCAG 2.4.11; the auditor's M10
+   review, 1): with the script its foot as it is drawn, which is 0 where it stands beside the panel. */
+:root:has(.cbuild .cbuild__stage) {
+	scroll-padding-block-start: calc(var(--cbuild-stage-size, 0px) + 0.5rem);
+}
+
+/* Without it, on a screen narrower than 64rem and wider than 320 px, the stage's own height under a theme's header.
+   A theme sets those on the builder or above (HOOKS.md), and the page's root can't read what is set on the builder,
+   so each control of the builder keeps its own margin from the stage, read where it is: the scroll padding above
+   stays the 0.5rem it is without the script (COH-D-8, D-2355). */
+@include cbuild-at(stacked-screen) {
+	.cbuild:not([data-ready]):has(.cbuild__stage) #{$focusable} {
+		scroll-margin-block-start: calc(
+			var(--cbuild-top, 0px) + var(--cbuild-stage-height, 34svh)
+		);
+	}
+}
+
+/* A phone's 44 px target for the two links in running text, by their box, not their type (#86). */
+@include cbuild-at(phone-screen) {
+	.cbuild :where(.cbuild__back, .cbuild-save__sign-in a) {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--cbuild-target);
+	}
+}
+
+/* Without it, at every width, since the bar sticks at the window's foot wherever the step runs on under it, a desktop's
+   narrow column too (#298): room for the bar's tallest, the total over two lines and Back and Next on a row below. The
+   bar, and any bar of the theme's own below it (D-163), kept clear of by each control's margin, read where a theme
+   sets the bar's height, as the stage's is above (COH-D-8, D-2355). The bar's own controls are in it. */
+.cbuild:not([data-ready]):has(.cbuild-bar:not([hidden]))
+	#{$focusable}:not(.cbuild-bar *) {
+	scroll-margin-block-end: calc(var(--cbuild-bar-height, 4.25rem) + 3.25rem);
+}
+
+/* While the bar gives the estimate (D-230) it is taller: room for the estimate over three lines, as French on the
+   narrowest phone can need, so focus stays clear of it with or without the script. */
+.cbuild:not([data-ready]):has(
+		.cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
+	)
+	#{$focusable}:not(.cbuild-bar *) {
+	scroll-margin-block-end: 10rem;
+}
+
+/* A confirmation's box keeps its words' four lines past the bar's room too (the walkthrough's D-11, D-2823): as
+   specific as the two rules above, and after them. */
+.cbuild:not([data-ready]):has(.cbuild-bar:not([hidden]))
+	.cbuild-proof__check
+	:where(input) {
+	scroll-margin-block-end: calc(
+		var(--cbuild-bar-height, 4.25rem) + 3.25rem + 4lh
+	);
+}
+
+/* stylelint-disable-next-line selector-max-specificity -- as specific as the estimate's rule above for every control, whose `$focusable` Stylelint can't read, so this one follows it. */
+.cbuild:not([data-ready]):has(
+		.cbuild-bar:not([hidden]) .cbuild-bar__estimate:not([hidden])
+	)
+	.cbuild-proof__check
+	:where(input) {
+	scroll-margin-block-end: calc(10rem + 4lh);
+}

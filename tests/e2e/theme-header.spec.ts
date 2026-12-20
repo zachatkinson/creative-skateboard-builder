@@ -84,6 +84,9 @@ test( 'switching the site to Kadence and back leaves Storefront’s sidebar as i
 	};
 	const before = await sidebar();
 	expect( before.join( '' ) ).not.toBe( '' );
+	// Whether the fixture has run since the switch: then the site is as the suite left it, and the fixture's 5 s are
+	// not spent a second time. Where the test stops before, it is put back after.
+	let restored = false;
 	try {
 		// A real switch, as a walkthrough or a person makes it: core remaps the widgets to Kadence's areas.
 		wp( 'theme activate kadence' );
@@ -92,11 +95,14 @@ test( 'switching the site to Kadence and back leaves Storefront’s sidebar as i
 		cli(
 			'wp eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/shop.php'
 		);
+		restored = true;
 		expect( await sidebar() ).toEqual( before );
 	} finally {
-		wp( 'theme activate twentytwentyfive' );
-		cli(
-			'wp eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/shop.php'
-		);
+		if ( ! restored ) {
+			wp( 'theme activate twentytwentyfive' );
+			cli(
+				'wp eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/shop.php'
+			);
+		}
 	}
 } );

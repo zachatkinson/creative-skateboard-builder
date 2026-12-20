@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Cli;
 
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use WP_CLI;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -40,7 +41,7 @@ final class ReindexCommand {
 	 * ## OPTIONS
 	 *
 	 * [--background]
-	 * : Queue it and return at once. The queue then runs it 100 parts at a time.
+	 * : Queue it and return at once. The queue then runs it in batches.
 	 *
 	 * ## EXAMPLES
 	 *
@@ -60,7 +61,8 @@ final class ReindexCommand {
 		unset( $args );
 		if ( isset( $assoc['background'] ) && false !== $assoc['background'] ) {
 			$this->jobs->requestReindex();
-			WP_CLI::success( __( 'The reindex is queued. It runs in the background, 100 parts at a time.', 'creative-skateboard-builder' ) );
+			/* translators: %s: how many parts a batch reads, such as 100. */
+			WP_CLI::success( sprintf( __( 'The reindex is queued. It runs in the background, %s parts at a time.', 'creative-skateboard-builder' ), PlainNumber::of( IndexJobs::BATCH ) ) );
 			return;
 		}
 		$state = $this->jobs->reindexNow();
@@ -68,6 +70,6 @@ final class ReindexCommand {
 			WP_CLI::error( __( 'A batch of the reindex failed. It is tried again in the background. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ) );
 		}
 		/* translators: %s: a number of parts. */
-		WP_CLI::success( sprintf( _n( '%s part read into the index.', '%s parts read into the index.', $state->parts, 'creative-skateboard-builder' ), number_format_i18n( $state->parts ) ) );
+		WP_CLI::success( sprintf( _n( '%s part read into the index.', '%s parts read into the index.', $state->parts, 'creative-skateboard-builder' ), PlainNumber::of( $state->parts ) ) );
 	}
 }

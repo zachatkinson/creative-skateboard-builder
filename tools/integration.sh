@@ -48,4 +48,14 @@ case "${CBUILD_COVERAGE_DRIVER:-}" in
 	pcov) php=(-d extension=pcov.so -d pcov.enabled=1 -d pcov.directory=/var/www/html/wp-content/plugins/creative-skateboard-builder/src -d xdebug.mode=off) ;;
 	*) echo "CBUILD_COVERAGE_DRIVER is pcov or xdebug, not ${CBUILD_COVERAGE_DRIVER}." >&2; exit 1 ;;
 esac
-exec npx wp-env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/creative-skateboard-builder -- env ${pass[@]+"${pass[@]}"} php ${php[@]+"${php[@]}"} tools/integration/vendor/bin/phpunit -c "$config" "$@"
+# A PHPUnit a stopped client left in the container is stopped first: the lane's lock (tools/lane.sh, D-918) means no live
+# run of this lane owns it, so what runs there is a leftover (D-3689). A signal that stops this script stops the suite
+# in the container too, through D-567's function; only SIGKILL cannot be caught, and the next run stops what it left.
+stop_phpunit "that an earlier run left in the lane's integration container"
+trap 'stop_phpunit "that this run started"; exit 130' INT TERM HUP
+# In the background and waited for, so a signal runs the trap at once, not when the suite ends.
+npx wp-env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/creative-skateboard-builder -- env ${pass[@]+"${pass[@]}"} php ${php[@]+"${php[@]}"} tools/integration/vendor/bin/phpunit -c "$config" "$@" &
+code=0
+wait "$!" || code=$?
+trap - INT TERM HUP
+exit "$code"

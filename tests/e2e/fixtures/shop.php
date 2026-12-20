@@ -11,6 +11,12 @@ declare( strict_types=1 );
 // A new WooCommerce shop shows visitors a "coming soon" page in place of every shop page.
 update_option( 'woocommerce_coming_soon', 'no' );
 
+// No marketplace suggestions in the product editor: their images come from woocommerce.com, and the page's load
+// waits for them, so a slow answer from outside the site held the editor's load past a test's minute (CI run
+// 50567489714, build-tab-views.spec.ts on webkit-desktop). WooCommerce 11.4.0 reads this in
+// includes/admin/marketplace-suggestions/class-wc-marketplace-suggestions.php:189, allow_suggestions().
+update_option( 'woocommerce_show_marketplace_suggestions', 'no' );
+
 // What an earlier run left is taken off first, and every kit and part below is written whole, so each run starts from
 // the shop a fresh site has, whatever the run before it changed and did not live to put back (ALL-M-2, D-3003).
 require __DIR__ . '/reset.php';
@@ -53,16 +59,10 @@ foreach ( array( '139', '149' ) as $cbuild_option ) {
 	$cbuild_variation->save();
 }
 // The two as they were made, with none of the specs a Part specs test typed into them.
-foreach ( array( 'smoke-test-deck', 'panel-test-trucks', 'panel-test-trucks-139', 'panel-test-trucks-149' ) as $cbuild_sku ) {
-	$cbuild_item = wc_get_product( wc_get_product_id_by_sku( $cbuild_sku ) );
-	if ( $cbuild_item instanceof WC_Product ) {
-		cbuild_e2e_part_meta( $cbuild_item, array() );
-		$cbuild_item->save();
-		$cbuild_made[] = $cbuild_item->get_id();
-	}
-}
+require __DIR__ . '/part-specs-parts.php';
+$cbuild_made = array_merge( $cbuild_made, $cbuild_panel_parts );
 
-// A kit, for the Build tab (milestone 4), written whole by a file of its own, which build-tab.spec.ts runs again before
+// A kit, for the Build tab (milestone 4), written whole by a file of its own, which build-tab-*.spec.ts runs again before
 // each of its tests (ALL-K-3, D-3000). What a Build tab test saved was kept here until 1.10.0, so a run that was
 // stopped left its change for the next.
 require __DIR__ . '/build-tab-kit.php';
@@ -350,8 +350,10 @@ foreach (
 			)
 		);
 	}
-	// The rating's meta is added after the comment is counted (wp-includes/comment.php:2206, :2220).
-	WC_Comments::clear_transients( $cbuild_id );
+	// The rating's meta is added after the comment is counted (wp-includes/comment.php:2206, :2220), so the count is
+	// taken again: core fires wp_update_comment_count on every call (:2896), and each WooCommerce runs its own updater
+	// there. WC_Comments::clear_transients() itself is deprecated in 11.4.0 (M22).
+	wp_update_comment_count_now( $cbuild_id );
 }
 // Layer images for the picture (milestone 7): clean test art drawn by tools/layer-art.php to the shooting template,
 // at two pixels to the millimetre, in the Media Library. The 8.25 in deck and the trucks 144 have none, so the

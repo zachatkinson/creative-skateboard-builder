@@ -7,7 +7,8 @@
  * apart, before, and a texture or the room's light that came later than that, as a loaded machine's did, was read
  * as still and the picture taken without it.
  */
-import { expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect } from './expect';
 
 /** What a test reads of the view. */
 export interface Probe {

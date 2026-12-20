@@ -1,4 +1,4 @@
-import { php } from './support/php';
+import { php, phpValue } from './support/php';
 import { deleteOrdersPlaced, placeClassic } from './support/checkout';
 import { cartFixture } from './support/fixture';
 import { withLook } from './support/look';
@@ -21,7 +21,9 @@ import { axe } from './support/axe';
 const fixture = cartFixture;
 
 /**
- * Adds the fixture's build to the browser's cart through the Store API.
+ * Adds the fixture's build to the browser's cart through the Store API. Its first read of the cart starts the
+ * browser's session, which the page opened after shows: no page needs opening before it, as the Mini-Cart's test
+ * has always added (D-3775).
  *
  * @param page     The page, for its session.
  * @param quantity How many of the build.
@@ -63,19 +65,31 @@ async function addWith( page: Page, picks: Record< string, number > ) {
 }
 
 /**
- * A part of this test's own, a copy of the fixture's part in a slot under another name, so changing it changes no
- * other test's build. Gives its ID.
+ * Parts of this test's own, copies of the fixture's part in a slot under other names, so changing one changes no other
+ * test's build, made in one call (D-3762). Gives their IDs, in the names' order.
+ *
+ * @param slot  The slot.
+ * @param names Their names.
+ */
+function ownParts( slot: string, names: string[] ): number[] {
+	const from = fixture().picks[ slot ];
+	return php(
+		`$f = wc_get_product( ${ from } ); foreach ( ${ phpValue(
+			names
+		) } as $name ) { $p = new WC_Product_Simple(); $p->set_name( $name ); $p->set_regular_price( $f->get_regular_price() ); $p->set_status( 'publish' ); $p->set_category_ids( $f->get_category_ids() ); $p->update_meta_data( '_cbuild_specs', $f->get_meta( '_cbuild_specs' ) ); $p->save(); CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer::class )->index( $p->get_id() ); echo $p->get_id(), "\\n"; }`
+	)
+		.split( '\n' )
+		.map( Number );
+}
+
+/**
+ * A part of this test's own, as ownParts() makes them. Gives its ID.
  *
  * @param slot The slot.
  * @param name Its name.
  */
 function ownPart( slot: string, name: string ): number {
-	const from = fixture().picks[ slot ];
-	return Number(
-		php(
-			`$f = wc_get_product( ${ from } ); $p = new WC_Product_Simple(); $p->set_name( '${ name }' ); $p->set_regular_price( $f->get_regular_price() ); $p->set_status( 'publish' ); $p->set_category_ids( $f->get_category_ids() ); $p->update_meta_data( '_cbuild_specs', $f->get_meta( '_cbuild_specs' ) ); $p->save(); CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer::class )->index( $p->get_id() ); echo $p->get_id();`
-		)
-	);
+	return ownParts( slot, [ name ] )[ 0 ] ?? 0;
 }
 
 /**
@@ -145,7 +159,6 @@ test.describe( 'A build in the Cart block', () => {
 	test( 'is grouped under its kit, and its parts are locked', async ( {
 		page,
 	} ) => {
-		await page.goto( '/cart/' );
 		await add( page );
 		await page.goto( '/cart/' );
 
@@ -229,7 +242,6 @@ test.describe( 'A build in the Cart block', () => {
 			const name = `Cart test ${ slot } ${ process.pid } ${ Date.now() }`;
 			const part = ownPart( slot, name );
 			try {
-				await page.goto( '/cart/' );
 				await addWith( page, { [ slot ]: part } );
 				change( part, shopChange );
 				await page.goto( '/cart/' );
@@ -267,6 +279,130 @@ test.describe( 'A build in the Cart block', () => {
 		} );
 	}
 
+	// Cowork's 1.11.0 review, #362 (D-3701): Edit build fixed a build the cart refused, a part sold out, and Save
+	// changes put the fixed build in the cart, yet the builder then showed the old build's refusal. Another refused
+	// build in the cart is still said there.
+	test( 'Save changes of a build the cart refused says the changed build is in, and no refusal of the old (#362)', async ( {
+		page,
+	} ) => {
+		const name = `Cart test wheels ${ process.pid } ${ Date.now() }`;
+		const otherName = `Other test wheels ${ process.pid } ${ Date.now() }`;
+		const [ part = 0, other = 0 ] = ownParts( 'wheels', [
+			name,
+			otherName,
+		] );
+		const soldOut =
+			'$p->set_manage_stock( true ); $p->set_stock_quantity( 0 );';
+		try {
+			await addWith( page, { wheels: part } );
+			change( part, soldOut );
+			await page.goto( '/cart/' );
+			const kit = page.locator( '.wc-block-cart-items__row.cbuild-kit' );
+			await expect(
+				page.locator( '.wc-block-components-notice-banner.is-error' )
+			).toContainText( `Wheels: ${ name } is sold out.` );
+			const edit = new URL(
+				( await kit
+					.getByRole( 'link', { name: 'Edit build' } )
+					.getAttribute( 'href' ) ) ?? ''
+			);
+			// A second build the cart refuses, which the page that edits the first goes on saying.
+			await addWith( page, { wheels: other } );
+			change( other, soldOut );
+			// The shopper picks other wheels: the fixture's own, in stock.
+			edit.searchParams.set(
+				'cbuild[wheels]',
+				String( fixture().picks.wheels )
+			);
+			await page.goto( edit.toString() );
+			await builderReady( page );
+			const review = page.locator( '.cbuild-review' );
+			await expect( review ).toContainText(
+				'Saving replaces the build in your cart.'
+			);
+			await page
+				.locator( '.cbuild' )
+				.getByRole( 'button', { name: 'Save changes' } )
+				.click();
+			// The note is on the page, hidden, before the click: text alone matches it before the add has answered.
+			const added = page.locator( '.cbuild-review__added' );
+			await expect( added ).toBeVisible();
+			await expect( added ).toContainText(
+				'Your cart has the changed build.'
+			);
+			await expect(
+				page.getByText( `Wheels: ${ name } is sold out.` ),
+				"the old build's refusal"
+			).toHaveCount( 0 );
+			// Shown: the text alone also matches the Mini-Cart's, drawn hidden on the page.
+			await expect(
+				page
+					.getByText( `Wheels: ${ otherName } is sold out.` )
+					.filter( { visible: true } )
+					.first(),
+				"the other build's refusal, still said"
+			).toBeVisible();
+			// Nor on the next page, opened at once: no refusal of the old build waits in the session (#368).
+			await page.goto( '/cart/' );
+			await expect(
+				page.locator( '.wc-block-components-notice-banner.is-error' )
+			).toContainText( `Wheels: ${ otherName } is sold out.` );
+			await expect(
+				page.getByText( `Wheels: ${ name } is sold out.` ),
+				"the old build's refusal, on the next page"
+			).toHaveCount( 0 );
+		} finally {
+			php(
+				`wc_get_product( ${ part } )->delete( true ); wc_get_product( ${ other } )->delete( true );`
+			);
+		}
+	} );
+
+	// #368: a cart page opened the moment Save changes' request answers holds the changed build. WooCommerce saves
+	// the session as the request shuts down, after a route's answer is written; the plugin keeps the cart before the
+	// answer (D-3697), so nothing is waited for.
+	test( 'a cart page opened the moment Save changes answers shows the changed build (#368)', async ( {
+		page,
+	} ) => {
+		const name = `Race test wheels ${ process.pid } ${ Date.now() }`;
+		const part = ownPart( 'wheels', name );
+		try {
+			await addWith( page, { wheels: part } );
+			await page.goto( '/cart/' );
+			const edit = new URL(
+				( await page
+					.locator( '.wc-block-cart-items__row.cbuild-kit' )
+					.getByRole( 'link', { name: 'Edit build' } )
+					.getAttribute( 'href' ) ) ?? ''
+			);
+			edit.searchParams.set(
+				'cbuild[wheels]',
+				String( fixture().picks.wheels )
+			);
+			await page.goto( edit.toString() );
+			await builderReady( page );
+			const saved = page.waitForResponse(
+				( response ) =>
+					response.url().includes( '/cart/add-item' ) &&
+					response.request().method() === 'POST'
+			);
+			await page
+				.locator( '.cbuild' )
+				.getByRole( 'button', { name: 'Save changes' } )
+				.click();
+			await saved;
+			await page.goto( '/cart/' );
+			await expect(
+				page.locator( '.wc-block-cart-items__row.cbuild-kit' )
+			).toHaveCount( 1 );
+			await expect( page.locator( '.wc-block-cart' ) ).not.toContainText(
+				name
+			);
+		} finally {
+			php( `wc_get_product( ${ part } )->delete( true );` );
+		}
+	} );
+
 	// Cowork's review, blocker 1: on the demo the Cart block drew before the plugin's script had registered its
 	// filters, and nothing drew it again, so no build was grouped. Here the script is held back, as a slow or
 	// uncached one would be, and the block's first drawing is read once, with no waiting for a later one.
@@ -275,9 +411,9 @@ test.describe( 'A build in the Cart block', () => {
 		context,
 	} ) => {
 		await withLook( context, { theme: 'kadence' } );
-		await page.goto( '/cart/' );
 		await add( page );
 		await page.route( /\/build\/cart\/lines\.js/, async ( route ) => {
+			// Fixed wait: the lines script is held 1.5 s so the page is drawn without it; the span is the case.
 			await new Promise( ( done ) => setTimeout( done, 1500 ) );
 			await route.continue();
 		} );
@@ -330,6 +466,7 @@ test.describe( 'A build in the Mini-Cart', () => {
 			if ( hold && route.request().method() === 'GET' ) {
 				hold = false;
 				held++;
+				// Fixed wait: the cart read is held 6 s, past the block's own wait; the span is the case.
 				await new Promise( ( done ) => setTimeout( done, 6000 ) );
 			}
 			await route.continue();
@@ -426,7 +563,6 @@ test.describe( 'A build in a classic cart and checkout', () => {
 		page,
 		javaScriptEnabled,
 	} ) => {
-		await page.goto( '/cart-test-classic-cart/' );
 		await add( page );
 		await page.goto( '/cart-test-classic-cart/' );
 
@@ -529,7 +665,6 @@ test.describe( 'A build in a classic cart and checkout', () => {
 		page,
 		javaScriptEnabled,
 	} ) => {
-		await page.goto( '/cart-test-classic-cart/' );
 		await add( page );
 		await page.goto( '/cart-test-classic-cart/' );
 		// The build in the cart, by the identifier Edit build's link asks to replace (ALL-M-1, D-3004).

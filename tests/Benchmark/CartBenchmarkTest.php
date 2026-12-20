@@ -54,16 +54,20 @@ final class CartBenchmarkTest extends CartTestCase {
 	private const REQUESTS = 40;
 
 	/**
-	 * The queries a request may ask. These do not move with the machine. An add with the shopper's own graphic is held
-	 * after the process's first add, with the parts' rows kept as the builder's page keeps them: 42, where it asked 56
-	 * while it worked the build out three more times (PERF-5, D-3054). With no rows kept the first asks 104, the state's
-	 * read of every slot, as the state route's first does.
+	 * The queries a request may ask. These do not move with the machine. An add is held after the process's first add
+	 * (D-3745): the same 33 in any order of the tests, where the first add asked 55 to 60 by what ran before it, and 34
+	 * under a persistent object cache, where each request's empty cache also empties WooCommerce's transients, so the
+	 * shipping methods are counted again (two queries). An add
+	 * with the shopper's own graphic is held after the process's first add, with the parts' rows kept as the builder's
+	 * page keeps them: 42, where it asked 56 while it worked the build out three more times (PERF-5, D-3054). With no
+	 * rows kept the first asks 104, the state's read of every slot, as the state route's first does.
 	 */
 	private const QUERIES = array(
-		'add'     => 58,
-		'graphic' => 42,
-		'read'    => 30,
-		'session' => 1,
+		'add'            => 33,
+		'add_persistent' => 34,
+		'graphic'        => 42,
+		'read'           => 30,
+		'session'        => 1,
 	);
 
 	/**
@@ -108,8 +112,23 @@ final class CartBenchmarkTest extends CartTestCase {
 
 	public function test_adding_a_seven_part_build_is_inside_the_budget(): void {
 		self::assertCount( 7, $this->parts );
-		$times   = array();
-		$queries = array();
+		// The session is the process's, shared by every test, and the add writes it when it is stored: one query more than
+		// when it is not, which an earlier test decided. This add is a shopper's with a session stored and no graphic, as
+		// any shopper's second add is (D-3745).
+		WC()->session->set( GraphicKeys::SESSION, null );
+		WC()->session->set( GraphicKeys::PLACED, null );
+		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+		WC()->session->set_customer_session_cookie( true );
+		WC()->session->set( 'cbuild_stored_before_the_add', uniqid( '', true ) );
+		WC()->session->save_data();
+		// A process's first add pays WooCommerce's first-time work (its shipping and term-count transients, 15 to 21
+		// queries by what ran before it) and the plugin's own once-only work (the composed pictures' job, queued once,
+		// and the specs' first read): 55 to 60 queries by the order of the tests (D-3745). It is asked and printed
+		// apart, so that what is held is the add itself, the same in any order.
+		WC()->cart->empty_cart();
+		[ , $first ] = self::timed( $this->adding(), 201 );
+		$times       = array();
+		$queries     = array();
 		for ( $n = 0; $n < self::REQUESTS; $n++ ) {
 			WC()->cart->empty_cart();
 			[ $took, $asked ] = self::timed( $this->adding(), 201 );
@@ -118,8 +137,8 @@ final class CartBenchmarkTest extends CartTestCase {
 			$queries[] = $asked;
 		}
 		$p95 = self::p95( $times );
-		self::say( sprintf( 'cart, adding a 7-part build by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $p95, self::median( $times ), max( $times ), max( $queries ) ) );
-		self::assertLessThanOrEqual( self::QUERIES['add'], max( $queries ), 'The add\'s queries.' );
+		self::say( sprintf( 'cart, adding a 7-part build by the Store API: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most after the process\'s first add, which asked %d', $p95, self::median( $times ), max( $times ), max( $queries ), $first ) );
+		self::assertLessThanOrEqual( self::QUERIES[ wp_using_ext_object_cache() ? 'add_persistent' : 'add' ], max( $queries ), 'The add\'s queries.' );
 		self::assertLessThan( self::limit( self::BUDGET ), $p95, 'Adding a 7-part build.' );
 	}
 

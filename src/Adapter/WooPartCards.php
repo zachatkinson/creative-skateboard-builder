@@ -273,7 +273,7 @@ final class WooPartCards implements PartCards {
 	 * @since 0.5.0
 	 * @api Nothing of this release calls it: `WooCart` asks `WooPriceContext` itself (the 1.10.0 audit's ALL-E12,
 	 *      D-2979). 1.9.0's `WooCart` does (`tests/Fixtures/previous-release/reaches.json`), and a request that began
-	 *      on 1.9.0 still runs it (D-208). It goes in 1.12.0, with 1.9.0's other removals (D-2584).
+	 *      on 1.9.0 still runs it (D-208). It goes in 1.13.0 if 1.11.0's list no longer names it (D-2584, D-3686).
 	 */
 	public static function byAddress(): bool {
 		return ( new WooPriceContext() )->byAddress();
@@ -319,7 +319,7 @@ final class WooPartCards implements PartCards {
 	 * @param WC_Product $product  The part.
 	 * @param int        $layer    Its layer image, its own or its parent's, or 0.
 	 * @param WC_Product $reviewed The product its reviews are of: itself, or a variation's parent.
-	 * @return Card
+	 * @return array<string, mixed> The card as kept: a Card, with the layer image its board is drawn with.
 	 */
 	private static function card( WC_Product $product, int $layer, WC_Product $reviewed ): array {
 		$availability = $product->get_availability();
@@ -327,6 +327,8 @@ final class WooPartCards implements PartCards {
 		$photo        = self::image( $id );
 		$image        = $photo ?? self::image( $layer, self::LAYER_SIZE );
 		return array(
+			// The layer image the part is drawn with, kept for its board (KeptLayers) and never listed (D-3785).
+			'layer'       => $layer,
 			// WordPress stores a title with its entities written out. A card's name is plain text, which the edge escapes.
 			'name'        => PlainText::of( $product->get_name() ),
 			'url'         => $product->get_permalink(),
@@ -365,7 +367,7 @@ final class WooPartCards implements PartCards {
 	 * before them lacks and is read again with.
 	 *
 	 * @param array<mixed> $kept The card as kept.
-	 * @phpstan-assert-if-true array{name: string, url: string, price: string, stock: string, stock_class: string, photo: bool, large: mixed, rating: mixed} $kept
+	 * @phpstan-assert-if-true array{layer: int, name: string, url: string, price: string, stock: string, stock_class: string, photo: bool, large: mixed, rating: mixed} $kept
 	 */
 	private static function current( array $kept ): bool {
 		foreach ( array( 'name', 'url', 'price', 'stock', 'stock_class' ) as $text ) {
@@ -373,8 +375,9 @@ final class WooPartCards implements PartCards {
 				return false;
 			}
 		}
-		// `photo` from 1.0.0, read again with its layer image; `large` from 1.1.0; `rating` from 1.3.0 (#137).
-		return is_bool( $kept['photo'] ?? null ) && array_key_exists( 'large', $kept ) && array_key_exists( 'rating', $kept );
+		// `photo` from 1.0.0, read again with its layer image; `large` from 1.1.0; `rating` from 1.3.0 (#137); `layer`
+		// from 1.12.0 (D-3785).
+		return is_int( $kept['layer'] ?? null ) && is_bool( $kept['photo'] ?? null ) && array_key_exists( 'large', $kept ) && array_key_exists( 'rating', $kept );
 	}
 
 	/**

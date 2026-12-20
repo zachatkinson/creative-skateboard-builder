@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @deprecated 1.7.0 Read through `Adapter\PartMeta` and `Domain\Kit\RankText` (the 1.6.0 audit's S2-18, D-1631). It stays,
  *             unchanged, while the previous release's container can build it: 1.9.0's `services.json` lists it,
  *             though no 1.9.0 code calls it (`PreviousContainerTest`, D-1631, D-1838), and it has no moved class whose
- *             members match to alias (D-2581). It goes in 1.12.0 if 1.10.0's list no longer names it (D-2584).
+ *             members match to alias (D-2581). It goes in 1.13.0 if 1.11.0's list no longer names it (D-3686).
  */
 final class PartRank {
 
@@ -32,7 +32,6 @@ final class PartRank {
 	 * The most a rank can be: nine digits.
 	 *
 	 * @since 1.3.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 */
 	public const string PATTERN = '/\A(?:0|[1-9][0-9]{0,8})\z/';
 

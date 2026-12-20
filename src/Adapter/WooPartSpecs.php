@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PartSpecsMeta;
 use CreativeBranding\SkateboardBuilder\Support\SpecsMeta;
 use WP_Query;
 
@@ -73,7 +74,7 @@ final class WooPartSpecs implements PartSpecs {
 			$held[ $id ] = array(
 				'sku'    => $product->get_sku( 'edit' ),
 				'name'   => $product->get_name(),
-				'fields' => StoredSpecs::fields( $product->get_meta( Options::META_SPECS, true ) ),
+				'fields' => StoredSpecs::fields( PartSpecsMeta::stored( $product ) ),
 				'table'  => $named['table'],
 				'size'   => $named['size'],
 			);

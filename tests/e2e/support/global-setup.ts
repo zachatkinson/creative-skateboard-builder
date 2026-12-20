@@ -1,32 +1,41 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { request } from '@playwright/test';
-import type { FullConfig } from '@playwright/test';
 import { locked } from './cli';
 import { markLogStart } from './log-leaks';
-import { SESSION } from './login';
-import { SITE } from './site';
+import { sessionOf } from './login';
+import { sites, urlOf, type Site } from './site';
 
 /**
- * Once before every spec: the plugin active on the browser site with the default theme (tools/e2e-site.sh). The shop
- * fixture opens the shop to visitors and makes one product; milestone 6 adds a kit and its parts to it.
+ * Once before every spec, on each of the run's sites (one, or one a worker where CBUILD_E2E_SITES lists them, D-3766):
+ * the plugin active on the browser site with the default theme (tools/e2e-site.sh). The shop fixture opens the shop to
+ * visitors and makes one product; milestone 6 adds a kit and its parts to it.
  *
  * Then the administrator is logged in once, over HTTP, and the session's cookies are kept for `login()` to give to
  * each test. No spec tests wp-login.php, and typing into it before every admin test was about four seconds of each
  * on CI's runner: some five of the newest leg's billed minutes (D-085).
- *
- * @param config Playwright's configuration, for the site's address.
  */
-export default async function globalSetup( config: FullConfig ) {
+export default async function globalSetup() {
+	for ( const site of sites() ) {
+		await ready( site );
+	}
+}
+
+/**
+ * One site made ready, and its administrator's session kept in its checkout.
+ *
+ * @param site The site.
+ */
+async function ready( site: Site ) {
 	// Inside tools/visual.sh's container there is no wp-env: the script has made the site ready on the host.
 	if ( '1' !== process.env.CBUILD_E2E_SITE_READY ) {
 		// Under the tests' lock on wp-env (D-422), as another run of the tests in this checkout may be calling it.
-		locked( 'bash tools/e2e-site.sh' );
+		locked( 'bash tools/e2e-site.sh', site );
 	}
 	// When the run began, so teardown reads the plugin's log lines of this run alone (S-3, D-3607).
-	markLogStart();
+	markLogStart( site );
 
-	const baseURL = config.projects[ 0 ]?.use.baseURL || SITE;
+	const baseURL = process.env.WP_BASE_URL || urlOf( site );
 	const api = await request.newContext( {
 		baseURL,
 		extraHTTPHeaders: { 'x-creative-test': '1' },
@@ -47,7 +56,7 @@ export default async function globalSetup( config: FullConfig ) {
 			`The administrator could not log in: ${ answer.status() } at ${ answer.url() }`
 		);
 	}
-	mkdirSync( path.dirname( SESSION ), { recursive: true } );
-	await api.storageState( { path: SESSION } );
+	mkdirSync( path.dirname( sessionOf( site ) ), { recursive: true } );
+	await api.storageState( { path: sessionOf( site ) } );
 	await api.dispose();
 }

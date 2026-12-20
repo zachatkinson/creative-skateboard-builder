@@ -181,6 +181,32 @@
 	}
 }
 
+/* Narrower than 15rem, as at 320 px with the text at 200 % (never at the reader's own size, where a builder is 20rem at
+   320 px): a name centred under its pill ran past the screen's edge ("Wheels" to 326 px, "Bearings" from -14). It is
+   centred under the whole row instead, inside it (WCAG 1.4.10, D-3783). */
+@include cbuild-at(narrowest) {
+	.cbuild.cbuild .cbuild-progress__list {
+		position: relative;
+	}
+
+	:where(.cbuild-progress__step--current) {
+		position: static;
+	}
+
+	:where(.cbuild-progress__step--current .cbuild-progress__label)
+		> [aria-hidden="true"],
+	:where(
+			.cbuild-progress__step--current:is(:first-child, :last-child)
+				.cbuild-progress__label
+		)
+		> [aria-hidden="true"] {
+		inset-block: auto 0;
+		inset-inline: 0;
+		transform: none;
+		text-align: center;
+	}
+}
+
 @include cbuild-at(wide) {
 	:where(.cbuild-progress__list) {
 		justify-content: center;
@@ -207,8 +233,13 @@
 	white-space: nowrap;
 }
 
+/* The mark is a figure's width whichever it shows, the tick centred on it, so a step's pill is one box open and done:
+   a late answer's tick moved the pills after it by 3 px (D-3787). */
 :where(.cbuild-progress__link, .cbuild-progress__label)::before {
 	content: counter(cbuild-step) / "";
+	display: flex;
+	justify-content: center;
+	inline-size: 1ch;
 }
 
 :where(.cbuild-progress__step--done .cbuild-progress__link) {

@@ -638,8 +638,20 @@ describe( 'open, to the letter', () => {
 		const page = document.implementation.createHTMLDocument( '' );
 		const canvas = page.createElement( 'canvas' );
 		page.body.append( canvas );
-		expect( () =>
-			open( { canvas, reduced: () => false, failed: vi.fn() } )
-		).not.toThrow();
+		// The probe is set on the window the view draws in, so where it lands says which window that was.
+		page.documentElement.setAttribute( 'data-cbuild-probe', '' );
+		const probed = window as Window & { cbuildProbe?: unknown };
+		delete probed.cbuildProbe;
+		try {
+			expect( () =>
+				open( { canvas, reduced: () => false, failed: vi.fn() } )
+			).not.toThrow();
+			expect(
+				probed.cbuildProbe,
+				'the probe is on the script’s window, the page having none'
+			).toBeDefined();
+		} finally {
+			delete probed.cbuildProbe;
+		}
 	} );
 } );

@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRecord;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -121,7 +122,7 @@ final class CatalogueCheckAbility implements Hookable {
 					'type'        => 'array',
 					'maxItems'    => self::MOST,
 					/* translators: %s: the most findings the ability answers with, such as 500. */
-					'description' => sprintf( __( 'The findings, the first %s where there are more.', 'creative-skateboard-builder' ), number_format_i18n( self::MOST ) ),
+					'description' => sprintf( __( 'The findings, the first %s where there are more.', 'creative-skateboard-builder' ), PlainNumber::of( self::MOST ) ),
 					'items'       => array(
 						'type'                 => 'object',
 						'properties'           => array(
@@ -168,7 +169,12 @@ final class CatalogueCheckAbility implements Hookable {
 		foreach ( array_slice( $found, 0, self::MOST ) as $finding ) {
 			$record = FindingRecord::of( $finding );
 			// The command line's fields, and the values, after the spec as before (the 1.11.0 audit's ALL-F-12, D-3421).
-			$findings[] = array_slice( $record, 0, 5 ) + array(
+			$findings[] = array(
+				'code'    => $record['code'],
+				'part'    => $record['part'],
+				'kit'     => $record['kit'],
+				'slot'    => $record['slot'],
+				'spec'    => $record['spec'],
 				// An object though empty, so it is `{}` as JSON and never `[]`.
 				'values'  => (object) $finding->values,
 				'message' => $record['message'],

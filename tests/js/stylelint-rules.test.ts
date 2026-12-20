@@ -15,7 +15,7 @@ import stylelint from 'stylelint';
  */
 async function broken(
 	code: string,
-	codeFilename = 'assets/src/builder/style/_probe.scss'
+	codeFilename = 'assets/src/builder/style/_tokens.scss'
 ): Promise< string[] > {
 	const { results } = await stylelint.lint( {
 		code,

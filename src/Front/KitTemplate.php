@@ -29,6 +29,7 @@ final class KitTemplate {
 	 * @since 1.11.0
 	 *
 	 * @param string $slug The template's slug.
+	 * @phpstan-param lowercase-string&non-empty-string $slug
 	 */
 	public static function register( string $slug ): void {
 		// WordPress 7.1.5, wp-includes/block-template.php:506.

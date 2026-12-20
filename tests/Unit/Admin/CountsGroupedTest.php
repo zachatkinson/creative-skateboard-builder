@@ -15,7 +15,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * The 1.11.0 release audit's U-2 (D-3569): AUDIT.md asks a number through `number_format_i18n()`, but seven plurals of
  * the admin took their count as `%d`, which prints 1000 where the shop's language groups it (1,000, 1 000). A count a
- * plural says is `%s`, given `number_format_i18n()`; an ordinal or an ID outside a plural (Row %d, Page %d) stays.
+ * plural says is `%s`, given `number_format_i18n()`. The 1.12.0 release audit's I18N-9 (D-3742) took the ordinals and IDs outside a plural
+ * (Row %d, Page %d) the same way: NoIntegerPlaceholdersTest holds every string.
  */
 final class CountsGroupedTest extends TestCase {
 

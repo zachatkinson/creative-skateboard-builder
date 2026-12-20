@@ -82,25 +82,6 @@ final class GraphicEmailWords {
 	}
 
 	/**
-	 * The days printing adds to the order's lead time.
-	 *
-	 * @since 1.10.0
-	 * @api Nothing of this release calls it: from 1.11.0 the approved email says the days once, on the deck's line
-	 *      (#351, D-3253). 1.10.0's `GraphicApprovedEmail` does, and a request that began on 1.10.0 still runs it
-	 *      (D-208). It goes in 2.0.0, with the other removals.
-	 *
-	 * @param int $days The shop's days.
-	 */
-	public static function lead( int $days ): string {
-		// None where the shop's one-off decks add no days, as the proof says none (A4's audit, F7, D-2687).
-		if ( $days < 1 ) {
-			return '';
-		}
-		/* translators: %s: the days printing the shopper's graphic adds to the order's lead time, such as 21. */
-		return sprintf( _n( 'It adds %s day to your order\'s lead time.', 'It adds %s days to your order\'s lead time.', $days, 'creative-skateboard-builder' ), number_format_i18n( $days ) );
-	}
-
-	/**
 	 * The shop's line: an order's graphics to decide on.
 	 *
 	 * @since 1.10.0
@@ -113,7 +94,7 @@ final class GraphicEmailWords {
 			/* translators: 1: the order's number. 2: how many graphics it has. */
 			_n( 'Order #%1$s has %2$s graphic to approve or refuse before it prints.', 'Order #%1$s has %2$s graphics to approve or refuse before they print.', $count, 'creative-skateboard-builder' ),
 			$order,
-			number_format_i18n( $count )
+			PlainNumber::of( $count )
 		);
 	}
 

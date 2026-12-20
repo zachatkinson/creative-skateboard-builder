@@ -5,7 +5,7 @@
  * the keys it used (the 1.11.0 audit's ALL-J-4, D-3437): a key renamed in shop.php now fails here, once, by type.
  */
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { siteTmp } from './site';
 
 /** A kit and its page. */
 export interface KitPage {
@@ -19,7 +19,7 @@ export interface BuilderFixture extends KitPage {
 	drawer: string;
 	/** Each part's ID by its SKU. */
 	parts: Record< string, number >;
-	/** The shelf kit (shelf.spec.ts): 46 decks at 8.25″ in stock over four brands. */
+	/** The shelf kit (shelf-*.spec.ts): 46 decks at 8.25″ in stock over four brands. */
 	shelf: KitPage & { decks: number[] };
 	/** The kit of many widths. */
 	widths: KitPage & { decks: number[] };
@@ -30,7 +30,7 @@ export interface BuilderFixture extends KitPage {
 		first: string;
 		solid: number;
 	};
-	/** The kit that offers the shopper's own graphic (graphic-editor.spec.ts): its 8.0 in deck takes one. */
+	/** The kit that offers the shopper's own graphic (graphic-editor-*.spec.ts): its 8.0 in deck takes one. */
 	graphic: KitPage;
 }
 
@@ -47,9 +47,7 @@ export interface CartFixture {
  * @param name The file's name under tmp/.
  */
 function read< T >( name: string ): T {
-	return JSON.parse(
-		readFileSync( path.join( process.cwd(), 'tmp', name ), 'utf8' )
-	) as T;
+	return JSON.parse( readFileSync( siteTmp( name ), 'utf8' ) ) as T;
 }
 
 /** The builder's fixture. */

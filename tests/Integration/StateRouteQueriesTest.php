@@ -313,6 +313,58 @@ final class StateRouteQueriesTest extends StateRouteCase {
 	}
 
 	/**
+	 * The deck step's boards read each deck's layer image from its kept card, not from a product built again for it:
+	 * the 1.12.0 performance read found the boards built one WooCommerce product a deck listed, warm and cold, beside
+	 * the cards kept for the same decks, the step's largest cost past the others' (D-3785). WooCommerce filters the
+	 * class of each product it builds (`woocommerce_product_class`, includes/class-wc-product-factory.php:91).
+	 */
+	public function test_the_deck_steps_boards_build_no_product_a_deck(): void {
+		$decks = $this->categories['deck'];
+		$built = 0;
+		$count = static function ( string $class ) use ( &$built ): string {
+			++$built;
+			return $class;
+		};
+		$query = array(
+			'cbuild' => array( 'step' => 'deck' ),
+			'page'   => $this->kit,
+		);
+		$more  = function ( int $upTo ) use ( $decks ): void {
+			for ( $at = count( $this->parts ); $at < $upTo; $at++ ) {
+				$this->parts[ 'deck ' . $at ] = $this->part( 'Deck ' . $at, '65', array( 'deck_width' => '8.2500' ), $decks );
+				$product                      = wc_get_product( $this->parts[ 'deck ' . $at ] );
+				$product->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 54, 204 ) );
+				$product->save();
+			}
+			$cards = $this->service( PartCards::class );
+			self::assertInstanceOf( WooPartCards::class, $cards );
+			$cards->settle();
+		};
+		$builds = function () use ( $query, $count, &$built ): array {
+			// Once for whatever is read the first time a part is met, then each request counted.
+			$this->ask( $query );
+			$counted = array();
+			foreach ( array( 'warm' => false, 'cold' => true ) as $cold ) {
+				if ( $cold ) {
+					wp_cache_flush();
+				}
+				$built = 0;
+				add_filter( 'woocommerce_product_class', $count );
+				$boards = count( array_filter( array_column( $this->answer( $query )['options'], 'board' ) ) );
+				remove_filter( 'woocommerce_product_class', $count );
+				$counted[] = $built;
+			}
+			return array( $counted, $boards );
+		};
+		$more( 10 );
+		[ $few, $drawn ] = $builds();
+		$more( 30 );
+		[ $many, $more ] = $builds();
+		self::assertGreaterThan( $drawn, $more, 'more decks, more boards drawn' );
+		self::assertSame( $few, $many, 'the products built for the deck step, warm and cold, with fewer decks and more' );
+	}
+
+	/**
 	 * A guest on a shop that geolocates its customers, with prices shown by address: what the route costs beside
 	 * WooCommerce's own lookup (D-139, D-164). WooCommerce geolocates a shopper from MaxMind's database, through
 	 * `woocommerce_geolocate_ip`, or a CDN's country header, never from a country service

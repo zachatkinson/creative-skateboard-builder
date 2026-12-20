@@ -33,13 +33,11 @@ final class HeldBuild {
 	 * @return array{list<string>, int}|null
 	 */
 	public static function in( Cart $cart, string $id ): ?array {
-		if ( '' !== $id ) {
-			foreach ( $cart->lines() as $key => $line ) {
-				if ( Build::read( $line->build )?->id === $id ) {
-					return array( array( ...$line->children, $key ), $line->quantity );
-				}
-			}
+		if ( '' === $id ) {
+			return null; // A plain add names no build: the cart's lines aren't read, each read the session's cart.
 		}
-		return null;
+		$lines = $cart->lines();
+		$key   = BuildLine::key( $lines, $id );
+		return null === $key ? null : array( array( ...$lines[ $key ]->children, $key ), $lines[ $key ]->quantity );
 	}
 }

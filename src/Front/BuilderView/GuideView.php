@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -212,7 +213,7 @@ final class GuideView {
 			// What was typed is no amount even forgiven (D-433): said, with the fix, so the builds are not taken for
 			// builds within it.
 			/* translators: %s: an example amount, such as 150. */
-			$reasons[] = sprintf( __( 'Your budget was left out: type an amount, such as %s.', 'creative-skateboard-builder' ), number_format_i18n( 150 ) );
+			$reasons[] = sprintf( __( 'Your budget was left out: type an amount, such as %s.', 'creative-skateboard-builder' ), PlainNumber::of( 150 ) );
 		}
 		return array() === $builds ? $reasons : array( ...$reasons, ...self::fits( $recommended, $builds ) );
 	}
@@ -235,7 +236,7 @@ final class GuideView {
 		// Over the budget the closest is shown alone; the count is still of every build that fits (F40, #163).
 		$fit = $over ? max( count( $builds ), Cast::int( $recommended['fit'] ?? null ) ) : count( $builds );
 		/* translators: %s: how many builds, such as 3. */
-		$reasons[] = sprintf( _n( '%s build fits and is in stock.', '%s builds fit and are in stock.', $fit, 'creative-skateboard-builder' ), number_format_i18n( $fit ) );
+		$reasons[] = sprintf( _n( '%s build fits and is in stock.', '%s builds fit and are in stock.', $fit, 'creative-skateboard-builder' ), PlainNumber::of( $fit ) );
 		return $reasons;
 	}
 

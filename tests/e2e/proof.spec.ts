@@ -14,9 +14,10 @@ import { addedToCart } from './support/cart';
 import { expectGuidesShow, guideTones } from './support/guides';
 import { wp } from './support/cli';
 import { login } from './support/login';
-import { expect, test, Page } from './support/test';
+import { expect, test, Page, WAIT_POLLING } from './support/test';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
 import { tab } from './support/keys';
+import { sentForm } from './support/forms';
 
 const fixture = builderFixture;
 
@@ -145,35 +146,41 @@ async function placedLeft( page: Page, javaScriptEnabled: boolean ) {
 /**
  * A whole build on the 8.0 in deck with a tall graphic, 1300 by 5000, which may be ordered fitted to the deck: about 160
  * DPI, so from 1.11.0 in the soft band, and confirmed with all three boxes at the review (#323, D-3171), then added to
- * the cart from there.
+ * the cart. The cart's, the checkout's and the order's tests start here, so it is set up as the shop's forms take it
+ * without a script, the upload's and the review's, sent from the page's cookies and never drawn (D-3765): the upload in
+ * the editor and Add to cart at the review are the journey the tests above and below drive (the proof's and the third
+ * confirmation's).
  *
  * @param page The page.
  */
 async function graphicInCart( page: Page ) {
-	await page.goto( at( 'deck' ) );
-	const editor = page.locator( '#cbuild-graphic' );
-	await editor.locator( 'input[type=file]' ).setInputFiles( {
-		name: 'deck.png',
-		mimeType: 'image/png',
-		buffer: png( 1300, 5000 ),
-	} );
-	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
-	await page.goto( at( 'review' ) );
-	const boxes = page
-		.locator( '.cbuild-proof__confirm' )
-		.getByRole( 'checkbox' );
-	await expect( boxes ).toHaveCount( 3 );
-	await boxes.nth( 0 ).check();
-	await boxes.nth( 1 ).check();
-	await boxes.nth( 2 ).check();
-	await addedToCart( page, () =>
-		page
-			.locator( '.cbuild' )
-			.getByRole( 'button', {
-				name: /^(Add to cart|Ajouter au panier)$/,
-			} )
-			.click()
+	const uploaded = await sentForm(
+		page,
+		at( 'deck' ),
+		'cbuild-graphic__upload',
+		{
+			cbuild_graphic_file: {
+				name: 'deck.png',
+				mimeType: 'image/png',
+				buffer: png( 1300, 5000 ),
+			},
+		}
 	);
+	// A refusal comes back as the step's address with what the editor says.
+	expect(
+		new URL( uploaded ).searchParams.get( 'cbuild_graphic_said' ),
+		'the graphic taken'
+	).toBeNull();
+	await sentForm( page, at( 'review' ), 'cbuild-review__form', {
+		'cbuild[proof]': '1',
+		'cbuild[rights]': '1',
+		'cbuild[soft]': '1',
+	} );
+	// The query form answers under plain permalinks too, which another test in the file may have set meanwhile.
+	const cart = ( await (
+		await page.request.get( '/?rest_route=/wc/store/v1/cart' )
+	).json() ) as { items: unknown[] };
+	expect( cart.items, 'the build in the cart' ).not.toHaveLength( 0 );
 }
 
 interface Thumb {
@@ -196,7 +203,8 @@ async function thumbs( page: Page, selector: string ): Promise< Thumb[] > {
 			[
 				...document.querySelectorAll< HTMLImageElement >( images ),
 			].every( ( image ) => image.complete && image.naturalWidth > 0 ),
-		selector
+		selector,
+		{ polling: WAIT_POLLING }
 	);
 	return page.locator( selector ).evaluateAll( ( images ) =>
 		images.map( ( image ) => {
@@ -242,7 +250,7 @@ function square( drawn: Thumb[], where: string ) {
 }
 
 // The hour's upload counts start empty in each project's run of the file, and no graphic an earlier run left counts
-// against the site's limit (ALL-M-6, D-3005), as graphic-editor.spec.ts starts.
+// against the site's limit (ALL-M-6, D-3005), as graphic-editor-upload.spec.ts starts.
 test.beforeAll( () => uploadsCleared() );
 
 test.describe( 'the proof at the review', () => {
@@ -338,9 +346,7 @@ test.describe( 'the proof at the review', () => {
 		// D-2904).
 		await expect(
 			page.locator( '.wc-block-cart-items__row.cbuild-part' ).first()
-		).toContainText(
-			/Your own graphic adds \d+ days|Votre propre image ajoute \d+ jours/
-		);
+		).toContainText( /The graphic adds \d+ days|L’image ajoute \d+ jours/ );
 		await kit.locator( '.wc-block-cart-item__remove-link' ).click();
 		await expect( kit ).toHaveCount( 0 );
 	} );

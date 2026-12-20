@@ -16,9 +16,12 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use DateTimeImmutable;
 use DateTimeZone;
 use WC_Product_Simple;
+use WP_REST_Request;
+use WP_REST_Response;
 
 /**
  * For a CartTestCase: its kit and parts.
@@ -122,4 +125,22 @@ trait PlacesGraphics {
 		$this->service( GraphicStore::class )->add( new Graphic( $token, $owner, GraphicType::Png, $width, $height, 1000, new DateTimeImmutable( '2026-12-06 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );
 	}
 
+	/**
+	 * Send a placement of a graphic through the route, as the editor does.
+	 *
+	 * @param array<string, mixed> $sent  The parameters.
+	 * @param string               $token The graphic's token.
+	 * @param int|null             $deck  The deck, the kit's by default.
+	 * @param string|null          $nonce The nonce, a fresh one by default.
+	 */
+	protected function putPlacement( array $sent, string $token, ?int $deck = null, ?string $nonce = null ): WP_REST_Response {
+		$request = new WP_REST_Request( 'PUT', '/cbuild/v1/graphics/' . $token . '/placement' );
+		$request->set_param( 'kit', $this->kit );
+		$request->set_param( 'deck', $deck ?? $this->parts['deck'] );
+		foreach ( $sent as $name => $value ) {
+			$request->set_param( $name, $value );
+		}
+		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
+		return self::dispatched( $request );
+	}
 }

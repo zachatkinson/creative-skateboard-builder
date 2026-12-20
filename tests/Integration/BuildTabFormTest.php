@@ -172,7 +172,7 @@ final class BuildTabFormTest extends BuildTabCase {
 		self::assertSame( 'po', self::field( $described, 'wheelbase' )['suffix'] ?? null, 'the wheelbase, in inches' );
 		self::assertSame( 'po', self::field( $described, 'r1_range' )['suffix'] ?? null, 'the deck range tolerance, in inches' );
 		self::assertSame( 'mm', self::field( $described, 'r3_low' )['suffix'] ?? null, 'a wheel limit, in millimetres' );
-		self::assertSame( 'La suggestion pour %1$s' . "\u{00A0}" . 'mm est maintenant en position %2$d sur %3$d.', self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved, named with its unit in French, a no-break space before it (A12)' );
+		self::assertSame( 'La suggestion pour %1$s' . "\u{00A0}" . 'mm est maintenant en position %2$s sur %3$s.', self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved, named with its unit in French, a no-break space before it (A12)' );
 		$columns = array_column( self::field( $described, 'guide_rows' )['columns'] ?? array(), 'suffix', 'id' );
 		self::assertSame( array( 'from' => 'po', 'to' => 'po' ), $columns, "the width guide's columns" );
 		foreach ( array_merge( $described['fields'], $described['cards'] ) as $part ) {
@@ -218,7 +218,7 @@ final class BuildTabFormTest extends BuildTabCase {
 		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_low' )['visibleWhen'] );
 		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_risers' )['visibleWhen'] );
 		// M16's review, A12: a move names the suggestion by its figure with its unit, through the unit's own pattern.
-		self::assertSame( "The suggestion for %1\$s\u{a0}mm is now %2\$d of %3\$d.", self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved is named with its unit' );
+		self::assertSame( "The suggestion for %1\$s\u{a0}mm is now %2\$s of %3\$s.", self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved is named with its unit' );
 		self::assertDoesNotMatchRegularExpression( '/>R[1-8][.,] /', $panel, 'no rule is a number, on the page with no script either' );
 		self::assertStringContainsString( "Truck fits the deck's width", $panel );
 	}
@@ -462,7 +462,7 @@ final class BuildTabFormTest extends BuildTabCase {
 
 		self::assertSame( 'rows', $layers['type'] );
 		self::assertTrue( $layers['fixed'] ?? false, 'only moved: no slot is added or taken out' );
-		self::assertSame( '%1$s is now layer %2$d of %3$d, from the bottom.', $layers['moved'] ?? null, 'a move is said, as the Slots say theirs (#203)' );
+		self::assertSame( '%1$s is now layer %2$s of %3$s, from the bottom.', $layers['moved'] ?? null, 'a move is said, as the Slots say theirs (#203)' );
 		self::assertSame( 'cbuild_kit[picture][layers]', $layers['name'] );
 		self::assertSame( array( 'deck', 'grip', 'trucks', 'wheels' ), array_column( $layers['rows'], 'slot' ) );
 		// The walkthrough of M15, finding 2: the closed card's summary names the layers in the order they are drawn.

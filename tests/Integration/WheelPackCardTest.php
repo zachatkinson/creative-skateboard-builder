@@ -29,22 +29,11 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 final class WheelPackCardTest extends IntegrationTestCase {
 
 	use \CreativeBranding\SkateboardBuilder\Tests\Support\MakesWheelPacks;
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 
 	private function hooks(): PartSpecsHooks {
 		$panel = ( new PartSpecsPanel( $this->service( SpecWriter::class ), $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) ) )->withImages( $this->service( LayerImages::class ) )->withPacks( $this->service( WheelPacks::class ) );
 		return new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
-	}
-
-	/**
-	 * The product's panel as drawn.
-	 *
-	 * @param \WC_Product $product The product.
-	 */
-	private function panel( \WC_Product $product ): string {
-		$GLOBALS['product_object'] = wc_get_product( $product->get_id() );
-		ob_start();
-		$this->hooks()->product();
-		return (string) ob_get_clean();
 	}
 
 	/**

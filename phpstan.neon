@@ -1,6 +1,9 @@
 # Level 9 on everything the plugin ships (docs/STANDARDS.md). src/Domain runs again at level 10 from phpstan-domain.neon.
 # The strict, deprecation and disallowed-calls rules and szepeviktor/phpstan-wordpress load through phpstan/extension-installer.
 includes:
+    # What a template, the docs, WP-CLI or the previous release names counts as used, and `@api` counts for nothing
+    # (D-3743).
+    - tools/phpstan/kept.neon
     # Today's unused code, written down when the detector came in (D-1196): cleared in M17's wave 5, then kept empty.
     - phpstan-dead-code-baseline.neon
 

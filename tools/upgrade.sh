@@ -14,6 +14,9 @@
 # the newest release below this one is downloaded from the releases repository with gh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# The plugin loads nothing without Composer's autoloader: the first call that keeps the site's data would fail on "Class ...\Plugin not found"
+# after the build and the downloads (D-3695). Worded as the plugin's own notice (creative-skateboard-builder.php).
+[ -r vendor/autoload.php ] || { echo 'upgrade: vendor/ is missing: run "composer install" first.' >&2; exit 1; }
 # shellcheck source=tools/ports.sh
 source tools/ports.sh
 slug=creative-skateboard-builder
@@ -312,7 +315,13 @@ if [ "$clean" = 1 ]; then
 	# A runner a request started before it is waited for.
 	settle
 	queued="$(wp eval-file "$here/tools/upgrade/seed.php" jobs | tail -n 1)"
-	case "$queued" in jobs:*cbuild_*'|'[0-9]*) ;; *) fail "the old release's jobs were not queued for the measure: $queued" ;; esac
+	# An empty answer names the WP-CLI call, its exit code and its stderr: CI's run 50571423547 failed here with an empty
+	# answer and nothing said why, and the same update passed on a lane at the same commit.
+	case "$queued" in
+		jobs:*cbuild_*'|'[0-9]*) ;;
+		'') said_nothing "the old release's jobs were not queued for the measure: ''" ;;
+		*) fail "the old release's jobs were not queued for the measure: $queued" ;;
+	esac
 	probe="$(wp eval 'echo (int) as_enqueue_async_action( "cbuild_upgrade_probe", array(), "cbuild-upgrade-probe" );' | tail -n 1)"
 	case "$probe" in '' | 0 | *[!0-9]*) said_nothing "the queue's probe job was not queued on $from: '$probe'" ;; esac
 	# Run by ID, the probe's last.
@@ -384,6 +393,7 @@ if [ "$clean" = 1 ]; then
 	said="$(php tools/upgrade/loaded-check.php tmp/upgrade tests/Fixtures/previous-release/never-loaded.json ${fixture[@]+"${fixture[@]}"})" || { echo "$said" | sed 's/^/   /' >&2; fail "$from's loaded classes do not hold the exemptions or the fixture (D-1352)"; }
 	# shellcheck disable=SC2001 # as above.
 	echo "$said" | sed 's/^/   /'
+	echo "   Remaking the fixture: the list below is tests/Fixtures/previous-release/loaded.json, and loaded.release names $from."
 	echo "   This run's loaded classes: $(php -r 'echo json_encode( json_decode( (string) file_get_contents( $argv[1] ) ) );' tmp/upgrade/loaded.json)"
 fi
 # The release's own jobs after the update, then the data read by this release: the order with its lines, the old

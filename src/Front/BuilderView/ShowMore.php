@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ShelfAnswer;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -43,7 +44,7 @@ final class ShowMore {
 		return self::button(
 			null === $more ? null : array( $more, $more - $listed ),
 			/* translators: 1: how many parts are listed. 2: how many match. */
-			0 === $matching ? '' : sprintf( _n( '%1$s of %2$s part shown', '%1$s of %2$s parts shown', $matching, 'creative-skateboard-builder' ), number_format_i18n( $listed ), number_format_i18n( $matching ) ),
+			0 === $matching ? '' : sprintf( _n( '%1$s of %2$s part shown', '%1$s of %2$s parts shown', $matching, 'creative-skateboard-builder' ), PlainNumber::of( $listed ), PlainNumber::of( $matching ) ),
 			''
 		);
 	}
@@ -76,9 +77,9 @@ final class ShowMore {
 		return self::button(
 			null === $more ? null : array( $shown + Shelf::SHOWN, min( Shelf::SHOWN, $matching - $listed ) ),
 			/* translators: 1: how many looks are listed. 2: how many match. */
-			0 === $matching ? '' : sprintf( _n( 'Showing %1$s of %2$s', 'Showing %1$s of %2$s', $matching, 'creative-skateboard-builder' ), number_format_i18n( $listed ), number_format_i18n( $matching ) ),
+			0 === $matching ? '' : sprintf( _n( 'Showing %1$s of %2$s', 'Showing %1$s of %2$s', $matching, 'creative-skateboard-builder' ), PlainNumber::of( $listed ), PlainNumber::of( $matching ) ),
 			/* translators: 1: how many Show more added. 2: how many are listed. 3: how many match. No noun: decks, wheels and so on (#84). */
-			$shown > Shelf::SHOWN && $added > 0 ? sprintf( _n( '%1$s more shown, %2$s of %3$s.', '%1$s more shown, %2$s of %3$s.', $added, 'creative-skateboard-builder' ), number_format_i18n( $added ), number_format_i18n( $listed ), number_format_i18n( $matching ) ) : ''
+			$shown > Shelf::SHOWN && $added > 0 ? sprintf( _n( '%1$s more shown, %2$s of %3$s.', '%1$s more shown, %2$s of %3$s.', $added, 'creative-skateboard-builder' ), PlainNumber::of( $added ), PlainNumber::of( $listed ), PlainNumber::of( $matching ) ) : ''
 		);
 	}
 
@@ -111,7 +112,7 @@ final class ShowMore {
 				'shown' => true,
 				'value' => (string) $value,
 				/* translators: %s: how many more the button lists: parts, or looks on the shelf. No noun (#84). */
-				'text'  => sprintf( _n( 'Show %s more', 'Show %s more', $more, 'creative-skateboard-builder' ), number_format_i18n( $more ) ),
+				'text'  => sprintf( _n( 'Show %s more', 'Show %s more', $more, 'creative-skateboard-builder' ), PlainNumber::of( $more ) ),
 			)
 		);
 	}

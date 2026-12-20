@@ -16,7 +16,7 @@ git config user.email selftest@example.com
 git config user.name selftest
 git config commit.gpgsign false
 mkdir -p tools docs
-cp "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" tools/
+cp "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" "$root/tools/decisions-lib.php" tools/
 echo base > README
 git add -A && git commit -qm "No decisions yet"
 git switch -qc no-file
@@ -43,6 +43,14 @@ kept() { # <branch>: the run against main, its output in $work/out
 	git switch -q "$1"
 	local code=0
 	bash tools/decisions-kept.sh main > "$work/out" 2>&1 || code=$?
+	git switch -q main
+	return "$code"
+}
+# shellcheck disable=SC2329,SC2317 # run through check's eval
+kept_against() { # <wave base> <branch>
+	git switch -q "$2"
+	local code=0
+	bash tools/decisions-kept.sh "$1" > "$work/out" 2>&1 || code=$?
 	git switch -q main
 	return "$code"
 }
@@ -76,6 +84,36 @@ check "a lane that renames a decision fails, naming both titles" "! kept renames
 check "a decision the wave base gained after the lane forked is not lost before the lane merges it" "kept behind"
 check "a lane that gives the lead's number to its own decision fails before it merges" "! kept collides && grep -q '^D-4 is ' '$work/out'"
 check "a lane that merged the wave base and lost the lead's decision fails" "! kept merged && grep -q '^D-4 is ' '$work/out'"
+# The decisions one file each (D-3780): a lane that has split the file is held to the single file's headings on its wave
+# base, by each file's title, and a lane after the split to the files on its own.
+split() { # <branch> <from> <decisions…>: a lane's commit of the decisions as files, with no single file
+	local branch="$1" from="$2" entry
+	shift 2
+	git switch -qc "$branch" "$from"
+	git rm -q docs/DECISIONS.md
+	mkdir -p docs/decisions
+	printf '# Decisions\n\n## Index by area\n\n### Area\n' > docs/DECISIONS.md
+	for entry in "$@"; do
+		printf -- '---\ndate: 2026-12-19\nrelease: 1.12.0\narea: "Area"\n---\n\n# D-%s · %s\n\nWhy.\n' "${entry%%:*}" "${entry#*:}" > "docs/decisions/D-000${entry%%:*}.md"
+	done
+	git add -A && git commit -qm "$branch"
+	git switch -q main
+}
+split split-keeps main '1:One' '2:Two' '4:The lead'"'"'s four' '5:Five'
+split split-drops main '1:One' '4:The lead'"'"'s four'
+split split-renames main '1:One' '2:Two, put otherwise' '4:The lead'"'"'s four'
+check "a lane that splits the file and keeps every decision, by each file's title, passes" "kept split-keeps && grep -q 'every decision on main is here' '$work/out'"
+check "a split lane that drops a decision's file fails, naming it" "! kept split-drops && grep -q 'D-2, \"D-2 · Two\", is on the wave base and not here' '$work/out'"
+check "a split lane that renames a decision's title fails, naming both" "! kept split-renames && grep -q 'D-2 is \"D-2 · Two\" on the wave base and \"D-2 · Two, put otherwise\" here' '$work/out'"
+git switch -qc after-split split-keeps
+printf -- '---\ndate: 2026-12-19\nrelease: 1.12.0\narea: "Area"\n---\n\n# D-6 · Six\n\nWhy.\n' > docs/decisions/D-0006.md
+git add -A && git commit -qm "A lane after the split adds D-6"
+git switch -q main
+git switch -qc after-split-drops split-keeps
+git rm -q docs/decisions/D-0005.md && git commit -qm "A lane after the split drops D-5"
+git switch -q main
+check "a lane after the split that adds a file keeps the split's decisions" "kept_against split-keeps after-split"
+check "a lane after the split that removes a file fails, naming it" "! kept_against split-keeps after-split-drops && grep -q 'D-5, \"D-5 · Five\", is on the wave base and not here' '$work/out'"
 # A php that cannot compare the files and says nothing, as tools/gate-decisions.php's exit 2 or a missing php (ALL-J-6,
 # D-2864): the lane's drop is then not found, and that must not read as every decision kept.
 mkdir -p "$work/bin"

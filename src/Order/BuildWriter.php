@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product;
@@ -147,7 +148,7 @@ final class BuildWriter {
 		$told     = array();
 		foreach ( $snapshot['picks'] as $pick ) {
 			/* translators: 1: a slot's label, such as Trucks; 2: the part's name; 3: how many of it a build takes. */
-			$told[] = sprintf( __( '%1$s: %2$s × %3$s', 'creative-skateboard-builder' ), $pick['label'], $pick['name'], number_format_i18n( $pick['quantity'] ) );
+			$told[] = sprintf( __( '%1$s: %2$s × %3$s', 'creative-skateboard-builder' ), $pick['label'], $pick['name'], PlainNumber::of( $pick['quantity'] ) );
 		}
 		$item->update_meta_data( Options::ORDER_BUILD, $build->id );
 		$item->update_meta_data( Options::ORDER_ROLE, Options::ROLE_KIT );

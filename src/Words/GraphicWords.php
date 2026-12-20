@@ -65,7 +65,7 @@ final class GraphicWords {
 			UploadRefusal::Full       => sprintf(
 				/* translators: %s: how many graphics a shopper can keep, such as 5. */
 				_n( 'You can keep %s graphic at a time, and it is part of an order, so no other can be added.', 'You can keep %s graphics at a time, and each of yours is part of an order, so no other can be added.', $limits->count, 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->count )
+				PlainNumber::of( $limits->count )
 			),
 			UploadRefusal::NoSession  => __( 'Your visit to the shop couldn\'t be kept. Allow cookies for this site and try again.', 'creative-skateboard-builder' ),
 			UploadRefusal::Unavailable => __( 'This shop can\'t take graphics right now. Try again later.', 'creative-skateboard-builder' ),
@@ -73,7 +73,7 @@ final class GraphicWords {
 			UploadRefusal::Hourly     => sprintf(
 				/* translators: %s: how many graphics one visitor can upload in an hour, such as 30. */
 				_n( 'You can upload %s graphic an hour. Try again later.', 'You can upload %s graphics an hour. Try again later.', $limits->hourly, 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->hourly )
+				PlainNumber::of( $limits->hourly )
 			),
 			UploadRefusal::SiteFull   => __( 'This shop can\'t take more graphics right now. Try again in a few days.', 'creative-skateboard-builder' ),
 			UploadRefusal::Saved      => sprintf(
@@ -134,7 +134,7 @@ final class GraphicWords {
 	 * @since 1.9.0
 	 * @api Nothing of this release calls it: A3 lifts the cart hold and the line goes with it (D-2505). 1.9.0's
 	 *      `Front\BuilderView\GraphicView` and its editor's template do, and a request that began on 1.9.0 still runs
-	 *      them (D-208). It goes in 1.12.0, with 1.9.0's other removals (D-2201).
+	 *      them (D-208). It goes in 1.13.0 if 1.11.0's list no longer names it (D-3686).
 	 */
 	public static function held(): string {
 		return __( 'This shop can\'t take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.', 'creative-skateboard-builder' );
@@ -305,7 +305,7 @@ final class GraphicWords {
 	 * @param int $unit  The unit.
 	 */
 	private static function units( int $count, int $unit ): string {
-		return 0 === $count % $unit ? number_format_i18n( intdiv( $count, $unit ) ) : number_format_i18n( intdiv( $count * 10, $unit ) / 10, 1 );
+		return 0 === $count % $unit ? PlainNumber::of( intdiv( $count, $unit ) ) : PlainNumber::of( intdiv( $count * 10, $unit ) / 10, 1 );
 	}
 
 	/**

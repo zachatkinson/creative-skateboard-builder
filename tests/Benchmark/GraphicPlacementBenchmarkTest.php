@@ -88,7 +88,13 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 	// and is held to a cap of its own, so a read added on the cold path is seen too. Its time is printed, not held: it is
 	// paid once, not every 150 ms.
 	public function test_the_first_placement_with_every_cache_empty_is_held_to_its_own_cap(): void {
-		$nonce   = wp_create_nonce( GraphicAnswers::NONCE );
+		$nonce = wp_create_nonce( GraphicAnswers::NONCE );
+		// A process's first placement pays what its first of anything pays once: the specs' first read, the session's
+		// first row, WooCommerce's first-time reads, by what ran before it (28 to 30 under Redis, D-3745). It is asked
+		// and not counted, so that what is held is a visit's first placement after the caches are emptied, the same in
+		// any order of the tests.
+		wp_cache_flush();
+		$this->timed( '254,2540,215900,0', $nonce );
 		$times   = array();
 		$queries = array();
 		for ( $run = 1; $run <= self::COLD_RUNS; ++$run ) {

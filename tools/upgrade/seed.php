@@ -492,7 +492,8 @@ if ( 'least-dpi' === ( $cbuild_args[0] ?? '' ) || 'least-dpi-read' === ( $cbuild
 	update_option( 'cbuild_settings', array_merge( $settings, array( 'graphic_least_dpi' => 150 ) ) );
 	wp_cache_flush();
 	$after = $read();
-	unset( $after['graphic_least_dpi'] );
+	// 1.11.0 reads the floor itself, so it is in both readings (the default before, 150 after): the other settings are what must not move.
+	unset( $before['graphic_least_dpi'], $after['graphic_least_dpi'] );
 	echo $before === $after ? "least-dpi:kept\n" : 'least-dpi:' . wp_json_encode( array( $before, $after ) ) . "\n";
 	return;
 }

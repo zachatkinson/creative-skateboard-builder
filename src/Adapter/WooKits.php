@@ -104,6 +104,13 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	private PriceContext $prices;
 
 	/**
+	 * The kits a page of builds reads, held while work is done together (D-3745).
+	 *
+	 * @var HeldKits
+	 */
+	private HeldKits $readKits;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.4.0
@@ -115,10 +122,17 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param Clock           $clock    The time.
 	 */
 	public function __construct( private Products $products, private DocumentSchemas $schemas, private SpecIndex $index, PartFacts $facts, private Clock $clock ) {
-		$this->kept   = new KeptPartFacts( $facts, $clock, $facts instanceof PartRows ? $facts : null );
-		$this->prices = new WooPriceContext();
-		$this->offers = $this->offering();
-		$this->slots  = new WooPartSlots( $products );
+		$this->kept     = new KeptPartFacts( $facts, $clock, $facts instanceof PartRows ? $facts : null );
+		$this->prices   = new WooPriceContext();
+		$this->offers   = $this->offering();
+		$this->slots    = new WooPartSlots( $products );
+		$this->readKits = new HeldKits(
+			function ( int $id ): ?Kit {
+				$product = $this->products->load( $id )[ $id ] ?? null;
+				return null === $product ? null : WooKitReading::of( $product, $this->schemas );
+			},
+			fn( int $id ): bool => array() !== $this->publicOf( $id )
+		);
 	}
 
 	/**
@@ -202,8 +216,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param int $id The kit product's ID.
 	 */
 	public function kit( int $id ): ?Kit {
-		$product = $this->products->load( $id )[ $id ] ?? null;
-		return null === $product ? null : WooKitReading::of( $product, $this->schemas );
+		return $this->readKits->kit( $id );
 	}
 
 	/**
@@ -265,7 +278,14 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @return T
 	 */
 	public function together( \Closure $work ): mixed {
-		return $this->offers->together( $work );
+		$started = $this->readKits->hold();
+		try {
+			return $this->offers->together( $work );
+		} finally {
+			if ( $started ) {
+				$this->readKits->release();
+			}
+		}
 	}
 
 	/**
@@ -341,7 +361,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 */
 	public function isPublic( int $kit ): bool {
 		// One rule for one kit and for many (the 1.8.0 release audit's COH-10, D-2053).
-		return array() !== $this->publicOf( $kit );
+		return $this->readKits->isPublic( $kit );
 	}
 
 	/**

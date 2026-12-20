@@ -66,7 +66,8 @@ final class ReviewWords {
 		};
 		/**
 		 * Filter a reason a graphic was refused for, as its reader is told it: staff choosing one on the order screen,
-		 * in their language, and the shopper in the Graphic refused email and the order's note, in the order's.
+		 * in their language; the shopper in the Graphic refused email, and staff in the order's note, which the shopper
+		 * never sees, in the order's.
 		 *
 		 * @since 1.10.0
 		 *
@@ -214,38 +215,58 @@ final class ReviewWords {
 	}
 
 	/**
-	 * The order's note, which the shopper is told, once the graphic is approved.
+	 * The order's private note for staff once the graphic is approved: of the shopper, not to them, with the deck's
+	 * name, as a note stands alone on the order screen (D-3253), without the label "your own graphic" before it; and on an
+	 * order not paid, that it goes to print once paid, as the shopper's email says (#349, D-3291; from 1.12.0, Cowork's
+	 * 1.11.0 review, #367, D-3712).
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param string $deck The deck's name.
+	 * @param bool   $paid From 1.12.0, whether the order is paid. True unless given.
 	 */
-	public static function approved( string $deck ): string {
-		/* translators: %s: the deck's name. */
-		return sprintf( __( 'Your own graphic on %s is approved and goes to print.', 'creative-skateboard-builder' ), $deck );
+	public static function approved( string $deck, bool $paid = true ): string {
+		if ( ! $paid ) {
+			/* translators: %s: the deck's name, as its order line has it. */
+			return sprintf( __( 'The shopper\'s graphic for %s is approved. It goes to print once the order is paid.', 'creative-skateboard-builder' ), $deck );
+		}
+		/* translators: %s: the deck's name, as its order line has it. */
+		return sprintf( __( 'The shopper\'s graphic for %s is approved and goes to print.', 'creative-skateboard-builder' ), $deck );
 	}
 
 	/**
-	 * The order's note, which the shopper is told, once the graphic is refused.
+	 * The order's private note for staff once the graphic is refused, of the shopper, not to them (from 1.12.0, #367,
+	 * D-3712): what became of the deck's price, and why.
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param string $deck   The deck's name.
-	 * @param string $reason   Why, as told in the note's or the email's language.
+	 * @param string $deck     The deck's name.
+	 * @param string $reason   Why, as told in the note's language.
 	 * @param bool   $refunded Whether the deck was refunded: not on an order not paid (D-2692).
 	 * @param bool   $byHand   Whether the refund is recorded but not sent, so the shop pays it back (D-2826).
 	 */
 	public static function refusedNote( string $deck, string $reason, bool $refunded = true, bool $byHand = false ): string {
 		if ( ! $refunded ) {
-			/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
-			return sprintf( __( 'The shop can\'t print your own graphic on %1$s. Nothing was taken for the deck, so there is nothing to refund. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+			/* translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence. */
+			return sprintf( __( 'The shopper\'s graphic for %1$s is refused. Nothing was taken for the deck, so there is nothing to refund. %2$s', 'creative-skateboard-builder' ), $deck, self::given( $reason ) );
 		}
 		if ( $byHand ) {
-			/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
-			return sprintf( __( 'The shop can\'t print your own graphic on %1$s, and will pay you back for the deck. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+			/* translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence. */
+			return sprintf( __( 'The shopper\'s graphic for %1$s is refused, and the deck is to be paid back by hand. %2$s', 'creative-skateboard-builder' ), $deck, self::given( $reason ) );
 		}
-		/* translators: 1: the deck's name. 2: why the shop refused the graphic, a sentence. */
-		return sprintf( __( 'The shop can\'t print your own graphic on %1$s, and has refunded the deck. %2$s', 'creative-skateboard-builder' ), $deck, $reason );
+		/* translators: 1: the deck's name, as its order line has it. 2: why the shop refused the graphic, a sentence. */
+		return sprintf( __( 'The shopper\'s graphic for %1$s is refused, and the deck is refunded. %2$s', 'creative-skateboard-builder' ), $deck, self::given( $reason ) );
+	}
+
+	/**
+	 * The reason a refusal gave, framed as what the shopper was told, since the reason is written to them and the note
+	 * is read by staff (the 1.12.0 walkthrough, defect 4, D-3732).
+	 *
+	 * @param string $reason Why, as told in the note's language; may be empty.
+	 */
+	private static function given( string $reason ): string {
+		/* translators: %s: the reason the shop gave the shopper for refusing their graphic, a sentence, quoted. */
+		return '' === $reason ? '' : sprintf( __( 'Reason given to the shopper: “%s”', 'creative-skateboard-builder' ), $reason );
 	}
 
 	/**
@@ -331,12 +352,11 @@ final class ReviewWords {
 	 */
 	public static function noMemory( string $deck, int $width, int $height, int $megabytes ): string {
 		return sprintf(
-			/* translators: 1: the deck's name. 2: the print file's width in pixels. 3: its height. 4: the memory it needs, in megabytes. */
-			__( 'No print file was made for %1$s: at %2$s by %3$s pixels it needs about %4$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ),
+			/* translators: 1: the deck's name. 2: the print file's size, such as 2,700 by 9,900 pixels. 3: the memory it needs, in megabytes. */
+			__( 'No print file was made for %1$s: at %2$s it needs about %3$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ),
 			$deck,
-			number_format_i18n( $width ),
-			number_format_i18n( $height ),
-			number_format_i18n( $megabytes )
+			PixelWords::by( $width, $height ),
+			PlainNumber::of( $megabytes )
 		);
 	}
 }

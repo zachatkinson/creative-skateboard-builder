@@ -1,0 +1,64 @@
+{
+	"about": "Which block classes each piece partial of the builder's styles owns, read by tools/stylelint-block-scope.js (the gate) and tools/style-map.mjs (the browser specs a partial's change picks, D-3746). A partial in neither list fails tools/style-map.mjs --check.",
+	"shared": [
+		"tokens",
+		"base",
+		"frame",
+		"rail",
+		"focus",
+		"motion",
+		"forced-colours",
+		"skip",
+		"page",
+		"radios"
+	],
+	"partials": {
+		"bar": [ "cbuild-bar", "cbuild__limited" ],
+		"board": [ "cbuild-board", "cbuild-picture" ],
+		"cards": [
+			"cbuild-card",
+			"cbuild-cards",
+			"cbuild-swap",
+			"cbuild-swapped",
+			"cbuild-hidden",
+			"cbuild-sizes"
+		],
+		"errors": [ "cbuild-errors" ],
+		"filters": [
+			"cbuild-filters",
+			"cbuild-width",
+			"cbuild-chips",
+			"cbuild-chip",
+			"cbuild-sizes",
+			"cbuild-search",
+			"cbuild-sort",
+			"cbuild-sold-out",
+			"cbuild-step__tools",
+			"cbuild-step__bar",
+			"cbuild-step__above-cards",
+			"cbuild-guide__above-builds"
+		],
+		"graphic": [ "cbuild-graphic" ],
+		"head": [ "cbuild__head", "cbuild__back", "cbuild__title" ],
+		"picture": [ "cbuild-picture", "cbuild__stage", "cbuild-board" ],
+		"presets": [ "cbuild-presets", "cbuild-preset", "cbuild-guide" ],
+		"proof": [ "cbuild-proof" ],
+		"review": [
+			"cbuild-review",
+			"cbuild-changes",
+			"cbuild-share",
+			"cbuild-save",
+			"cbuild-summary",
+			"cbuild-3d__qr-link"
+		],
+		"step": [ "cbuild-step", "cbuild-changes__actions", "cbuild-found" ],
+		"three": [
+			"cbuild-3d",
+			"cbuild-picture",
+			"cbuild-board",
+			"cbuild__stage"
+		],
+		"waiting": [ "cbuild-board", "cbuild-picture" ],
+		"width-guide": [ "cbuild-width__guide", "cbuild-width__table" ]
+	}
+}

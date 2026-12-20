@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
-use CreativeBranding\SkateboardBuilder\Support\ReviewMeta;
+use CreativeBranding\SkateboardBuilder\Order\RefusedDeckOrder;
 use CreativeBranding\SkateboardBuilder\Words\GraphicEmailLines;
+use CreativeBranding\SkateboardBuilder\Words\RefusedEmailLine;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
 use WC_Order_Item;
@@ -54,14 +54,14 @@ final class GraphicRefusedEmail extends GraphicEmail {
 		if ( ! $found instanceof WC_Order || ! $line instanceof WC_Order_Item || ! is_string( $reason ) ) {
 			return;
 		}
-		$review   = Review::read( ReviewMeta::of( $line ) );
-		$refunded = $review->refunded ?? true;
-		$byHand   = $review->byHand ?? false;
-		// The reason put in the email's language once WooCommerce has switched to it (A4's audit, F4, D-2694), and the
-		// refund said only where the order was paid (F3, D-2692).
+		// The reason put in the email's language once WooCommerce has switched to it (A4's audit, F4, D-2694). What became
+		// of the deck's price, refunded only where the order was paid (F3, D-2692), is the deck's line's in the order's
+		// details below, said once (the 1.12.0 diff audit, UX-1, D-3761).
 		// The deck named once, in the order's details below (#351, D-3253), then what comes next: the rest of the order,
-		// where there is more than the deck, and how to get a deck (#346, D-3254).
-		$rest = count( $found->get_items() ) > 1;
-		$this->deliver( $found, static fn(): array => array( GraphicEmailLines::refused( ReviewWords::told( $reason ), $refunded, $byHand ), ...GraphicEmailLines::next( $rest ) ) );
+		// where there is more than the deck, and how to get a deck (#346, D-3254); from 1.12.0, where the deck's build is
+		// assembled, the rest outside the build (#365, D-3713). That the board waits for its deck, and that an unpaid deck
+		// comes off what is paid, are the deck's line's in those details, said once (the 1.12.0 release audit, D-3742).
+		$waits = RefusedDeckOrder::of( $found, $line->get_id() );
+		$this->deliver( $found, static fn(): array => array( RefusedEmailLine::of( ReviewWords::told( $reason ) ), ...GraphicEmailLines::next( $waits['rest'] ) ) );
 	}
 }

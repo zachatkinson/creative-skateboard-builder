@@ -32,6 +32,13 @@ final class MachineSpeed {
 	public const MOST = RunnerSpeed::MOST;
 
 	/**
+	 * The factor over which tools/runner-check.php fails a browser shard's job at its start (D-3741). The bad runner of
+	 * CI run 50452827010 was 4 to 5 times slow; fair runners are held under MOST (2.5). 3.5 leaves room on both sides, so
+	 * a fair x64 runner near MOST is not failed and a runner like that one is.
+	 */
+	public const SLOW_RUNNER = 3.5;
+
+	/**
 	 * How many times the work is timed, after two runs that warm it.
 	 */
 	private const ROUNDS = 21;

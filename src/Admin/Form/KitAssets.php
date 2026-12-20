@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * `wp-components`' and with its right-to-left copy (docs/research/admin-handbooks-2026.md). A screen calls this from
  * its own `admin_enqueue_scripts`, so nothing loads on a page that is not one of its own.
  *
- * @since 1.7.0 From 1.5.0 to 1.6.0, `Form\Assets` (the cohesion review's C-61).
+ * @since 1.7.0 From 1.5.0 to 1.6.0, `Form\Assets`, an alias of this class from 1.7.0 until 1.12.0, when the alias was removed (the cohesion review's C-61, D-3686).
  */
 final class KitAssets {
 

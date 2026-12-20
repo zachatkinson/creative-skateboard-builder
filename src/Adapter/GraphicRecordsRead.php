@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use WP_Post;
@@ -54,7 +55,7 @@ final class GraphicRecordsRead {
 	 * @param mixed  $stem  The stem, as its meta holds it, or null.
 	 */
 	public function remember( string $token, mixed $stem ): void {
-		$this->stems[ $token ] = is_string( $stem ) && 1 === preg_match( '/\A' . GraphicKeys::TOKEN . '\z/', $stem ) ? $stem : null;
+		$this->stems[ $token ] = is_string( $stem ) && GraphicToken::is( $stem ) ? $stem : null;
 	}
 
 	/**

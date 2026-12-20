@@ -279,17 +279,4 @@ final class Updater {
 	private function forget( ManifestCache $cache ): void {
 		$cache->forget();
 	}
-
-	/**
-	 * Dashboard > Updates > Check again, as 1.6.0 hooked it: read the manifest afresh. Kept for a request that began on
-	 * 1.6.0 (D-1610); `checkAgain()` asks the source the updater holds.
-	 *
-	 * @since 0.1.0
-	 * @api
-	 */
-	public static function forceCheck(): void {
-		if ( isset( $_GET['force-check'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only clears a cache, as core's own check does.
-			HttpManifestSource::flush();
-		}
-	}
 }

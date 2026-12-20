@@ -32,4 +32,14 @@ final class KitWordsTest extends TestCase {
 		self::assertSame( KitWords::list(), Mount::words(), 'the previous release\'s call says the same' );
 		self::assertSame( KitWords::menu(), Mount::menu() );
 	}
+
+	// I18N-2 (the 1.12.0 release audit, D-3742): the footnote is text in the table's JSON.
+	public function test_the_footnote_has_no_entity_in_french(): void {
+		$GLOBALS['cbuild_test_thousands'] = '&nbsp;';
+		try {
+			self::assertSame( "And 1\u{A0}200 more.", KitWords::more( 1200 ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_thousands'] );
+		}
+	}
 }

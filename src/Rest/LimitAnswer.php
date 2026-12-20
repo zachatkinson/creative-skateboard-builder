@@ -60,8 +60,9 @@ final class LimitAnswer {
 	 *
 	 * @param string $code    The code.
 	 * @param string $message The words.
-	 * @param int    $status  The status.
+	 * @param int    $status  The status, HTTP's.
 	 * @param int    $wait    The seconds to wait, or 0.
+	 * @phpstan-param int<100, 599> $status
 	 */
 	public static function refusal( string $code, string $message, int $status, int $wait ): WP_REST_Response {
 		$answer = new WP_REST_Response(

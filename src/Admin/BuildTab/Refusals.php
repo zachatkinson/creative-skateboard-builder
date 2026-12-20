@@ -9,13 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,19 +28,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.6.0
  */
 final class Refusals {
-
-	/**
-	 * As `RefusalPlaces::onForm()` says it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @param Form                                                   $form The form, as yet with none.
-	 * @param list<array{field: string, text: string, said: string}> $kept What was not saved, as the tab read it.
-	 */
-	public static function onForm( Form $form, array $kept ): Errors {
-		return RefusalPlaces::onForm( $form, $kept );
-	}
 
 	/**
 	 * A problem as a sentence that names its field.
@@ -101,19 +87,6 @@ final class Refusals {
 	}
 
 	/**
-	 * As `RefusalPlaces::refusedFields()` says it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
-	 * @return array<string, string>
-	 */
-	public static function refusedFields( array $problems ): array {
-		return RefusalPlaces::refusedFields( $problems );
-	}
-
-	/**
 	 * That one of the settings' fields was not saved, while the rest was (D-385).
 	 *
 	 * @since 1.6.0
@@ -133,19 +106,6 @@ final class Refusals {
 	}
 
 	/**
-	 * As `RefusalPlaces::section()` says it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @param string                                                                                   $document The document's name.
-	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
-	 */
-	public static function section( string $document, array $problems = array() ): string {
-		return RefusalPlaces::section( $document, $problems );
-	}
-
-	/**
 	 * As `RefusalPlaces::first()` says it.
 	 *
 	 * @since 1.6.0
@@ -156,19 +116,6 @@ final class Refusals {
 	 */
 	public static function first( string $document, array $problems ): string {
 		return RefusalPlaces::first( $document, $problems );
-	}
-
-	/**
-	 * As `RefusalPlaces::notice()` says it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @param string $field The field's ID.
-	 * @param string $text  The sentence.
-	 */
-	public static function notice( string $field, string $text ): void {
-		RefusalPlaces::notice( $field, $text );
 	}
 
 	/**
@@ -213,11 +160,11 @@ final class Refusals {
 	private static function widthRow( int $at, string $field ): string {
 		$label = in_array( $field, array( 'shoe', 'from', 'to' ), true ) ? WidthGuideCard::label( $field ) : '';
 		if ( '' === $label ) {
-			/* translators: %d: a row's number in the width guide, 1 to 12. */
-			return sprintf( __( 'Width guide, row %d', 'creative-skateboard-builder' ), $at + 1 );
+			/* translators: %s: a row's number in the width guide, 1 to 12. */
+			return sprintf( __( 'Width guide, row %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 		}
 		/* translators: 1: a row's number in the width guide, 1 to 12. 2: a field's label, such as Shoe size. */
-		return sprintf( __( 'Width guide, row %1$d, %2$s', 'creative-skateboard-builder' ), $at + 1, $label );
+		return sprintf( __( 'Width guide, row %1$s, %2$s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ), $label );
 	}
 
 	/**
@@ -228,11 +175,11 @@ final class Refusals {
 	 */
 	private static function preset( int $at, string $label ): string {
 		if ( '' === $label ) {
-			/* translators: %d: a preset's number, 1 to 6. */
-			return sprintf( __( 'Preset %d', 'creative-skateboard-builder' ), $at + 1 );
+			/* translators: %s: a preset's number, 1 to 6. */
+			return sprintf( __( 'Preset %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 		}
 		/* translators: 1: a preset's number. 2: a field's label, such as Name, or a slot's, such as Trucks. */
-		return sprintf( __( 'Preset %1$d, %2$s', 'creative-skateboard-builder' ), $at + 1, $label );
+		return sprintf( __( 'Preset %1$s, %2$s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ), $label );
 	}
 
 	/**
@@ -245,11 +192,11 @@ final class Refusals {
 	private static function slot( int $at, string $slot, string $label ): string {
 		if ( '' === $slot ) {
 			if ( '' === $label ) {
-				/* translators: %d: a slot's place in the list. */
-				return sprintf( __( 'Slot %d', 'creative-skateboard-builder' ), $at + 1 );
+				/* translators: %s: a slot's place in the list. */
+				return sprintf( __( 'Slot %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
 			}
 			/* translators: 1: a slot's place in the list. 2: a field's label, such as Units per build. */
-			return sprintf( __( 'Slot %1$d, %2$s', 'creative-skateboard-builder' ), $at + 1, $label );
+			return sprintf( __( 'Slot %1$s, %2$s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ), $label );
 		}
 		if ( '' === $label ) {
 			/* translators: %s: a slot's label, such as Trucks. */

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { test, expect, Page, inLocale, answered } from './support/test';
+import { test, expect, Page, inLocale } from './support/test';
+import { submit } from './support/admin-kit/rows';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
 import { login } from './support/login';
@@ -15,12 +16,6 @@ import { login } from './support/login';
 const TAB = '/wp-admin/admin.php?page=cbuild&tab=import';
 const REGION = '#wpbody-content .wrap';
 const SKU = 'smoke-test-deck';
-
-async function submit( page: Page, button: string ) {
-	await answered( page, () =>
-		page.getByRole( 'button', { name: button, exact: true } ).click()
-	);
-}
 
 // A file chosen and sent to be checked, matched by SKU: a choice of two in the kit's card where scripts run, the server's
 // select with none.
@@ -56,41 +51,12 @@ async function finish( page: Page ) {
 	} ).toPass( { timeout: 60_000 } );
 }
 
-// Sets the deck's wheelbase, confirming the import, and puts away whatever an earlier run left waiting.
-async function reset( page: Page, wheelbase: string ) {
-	await page.goto( TAB );
-	const waiting = page.getByRole( 'button', { name: 'Discard the file' } );
-	if ( ( await waiting.count() ) > 0 ) {
-		await submit( page, 'Discard the file' );
-		await expect(
-			page.getByText( 'The file was discarded.' )
-		).toBeVisible();
-	}
-	await check(
-		page,
-		'reset.csv',
-		`sku,wheelbase\n${ SKU },${ wheelbase }\n`
+// The import in hand put away, and the deck's wheelbase emptied, by the plugin's own import run through WP-CLI
+// (fixtures/import.php): the test's start and end, set up as the test itself proves the tab's form does it.
+const reset = () =>
+	wp(
+		'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/import.php reset'
 	);
-	// The page that answers is waited for by its heading: a count of buttons does not wait.
-	await expect(
-		page.getByRole( 'heading', { name: 'Check the import' } )
-	).toBeVisible();
-	const confirm = page.getByRole( 'button', {
-		name: 'Import these changes',
-	} );
-	if ( ( await confirm.count() ) > 0 ) {
-		await submit( page, 'Import these changes' );
-		await expect(
-			page.getByText( 'The import has started.' )
-		).toBeVisible();
-		await finish( page );
-	} else {
-		await submit( page, 'Discard the file' );
-		await expect(
-			page.getByText( 'The file was discarded.' )
-		).toBeVisible();
-	}
-}
 
 test.describe( 'WooCommerce > Builder, Import and export', () => {
 	test( 'the sheet is downloaded, and a file is refused, shown, confirmed and written', async ( {
@@ -107,8 +73,8 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		// CI's runner in Firefox, where the usual limit cut it off (10 November 2026).
 		test.slow();
 		scripted = javaScriptEnabled;
+		reset();
 		await login( page );
-		await reset( page, '' );
 
 		// The tab is reached from the charts, and says which tab it is.
 		await page.goto( '/wp-admin/admin.php?page=cbuild' );
@@ -202,8 +168,12 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 			'Choose a CSV file first.'
 		);
 		const summary = page.locator( '.cbuild-form__summary' );
+		// The limits as the site's language writes them, its words in English: fr-ca's French site writes WordPress's
+		// "Mo" and a space between thousands (D-435).
 		await expect( summary ).toContainText(
-			'CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first.'
+			'fr-ca' === testInfo.project.name
+				? /CSV file, 2 Mo and 5\s000 rows at most: Choose a CSV file first\./
+				: 'CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first.'
 		);
 		if ( scripted ) {
 			await expect( summary ).toBeFocused();
@@ -363,6 +333,6 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 			page.getByText( 'The file was discarded.' )
 		).toBeVisible();
 
-		await reset( page, '' );
+		reset();
 	} );
 } );

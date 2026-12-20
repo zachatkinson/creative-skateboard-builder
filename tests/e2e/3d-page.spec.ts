@@ -3,8 +3,15 @@ import { wp } from './support/cli';
 import { still } from './support/probe';
 import { build, fixture, open, scene, viewTests } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
-import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
+import {
+	recordShifts,
+	recordWidths,
+	shiftsOf,
+	shiftTotal,
+	widthsSaid,
+} from './support/shifts';
 import { expect, test } from './support/test';
+import type { Route } from '@playwright/test';
 
 /**
  * The 3D view (milestone 14) in the builder's page: View in 3D's focus, the caption, the side line and the board's
@@ -21,11 +28,13 @@ test.describe( '3D view (milestone 14)', () => {
 	test( 'keeps focus on View in 3D after a press that gave it none, opened and closed', async ( {
 		page,
 	} ) => {
-		await page.goto( build( fixture().three.page ) );
+		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+		// skips without loading it (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the fallback tests cover it.'
 		);
+		await page.goto( build( fixture().three.page ) );
 		const button = page.getByRole( 'button', { name: 'View in 3D' } );
 		await expect( button ).toBeVisible();
 		await button.dispatchEvent( 'click' );
@@ -43,11 +52,13 @@ test.describe( '3D view (milestone 14)', () => {
 	test( 'the caption leaves out the side it is seen from while the view is open', async ( {
 		page,
 	} ) => {
-		await page.goto( build( fixture().three.page ) );
+		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+		// skips without loading it (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the fallback tests cover it.'
 		);
+		await page.goto( build( fixture().three.page ) );
 		const caption = page.locator( '.cbuild-picture__description' );
 		// The side sentence the caption shows, whichever side the step shows.
 		const side = async () =>
@@ -65,6 +76,10 @@ test.describe( '3D view (milestone 14)', () => {
 
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		// Read once the view is still, as open() waits: its first draw holds the page's thread, and on a runner shared by
+		// two workers' browsers the caption's reads waited out the poll behind it (CI runs 50540816848, 50540827881,
+		// 50542663003; D-3766).
+		await still( page );
 		await expect
 			.poll( shown, { message: 'open: no side' } )
 			.not.toContain( said );
@@ -153,11 +168,13 @@ test.describe( '3D view (milestone 14)', () => {
 				'A tap needs a touch screen: chromium-phone and webkit-phone.'
 			);
 			await page.setViewportSize( { width: 390, height: 844 } );
-			await page.goto( build( fixture().three.page ) );
+			// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+			// skips without loading it (D-3775).
 			test.skip(
 				! ( await drawsWebGL( page ) ),
 				'This browser has no WebGL 2 here; the fallback tests cover it.'
 			);
+			await page.goto( build( fixture().three.page ) );
 			await page.evaluate( ( down ) => window.scrollTo( 0, down ), from );
 			await expect
 				.poll( () => page.evaluate( () => window.scrollY ) )
@@ -195,11 +212,13 @@ test.describe( '3D view (milestone 14)', () => {
 			} ) as typeof window.requestIdleCallback;
 			win.cbuildIdle = () => held.splice( 0 ).forEach( ( go ) => go() );
 		} );
-		await page.goto( build( fixture().three.first ) );
+		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+		// skips without loading it (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the fallback tests cover it.'
 		);
+		await page.goto( build( fixture().three.first ) );
 		const boxes = ( shown: string ) =>
 			page.evaluate( ( selector ) => {
 				const box = ( element: Element | null ) => {
@@ -268,11 +287,13 @@ test.describe( '3D view (milestone 14)', () => {
 					'x-cbuild-e2e-translated': '1',
 				} );
 			}
-			await page.goto( build( fixture().three.page ) );
+			// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+			// skips without loading it (D-3775).
 			test.skip(
 				! ( await drawsWebGL( page ) ),
 				'This browser has no WebGL 2 here; the fallback tests cover it.'
 			);
+			await page.goto( build( fixture().three.page ) );
 			const toggle = page.locator( '.cbuild-3d__open' );
 			await toggle.click();
 			await expect( toggle ).toHaveAttribute( 'aria-pressed', 'true' );
@@ -343,12 +364,40 @@ test.describe( '3D view (milestone 14)', () => {
 				'Layout shift entries are Chromium’s; the other engines lay the strip out as their own projects show.'
 			);
 			await page.setViewportSize( size );
+			// The widths that hold the builder, frame by frame to ready, for the failure's message (#370).
+			await page.addInitScript( recordWidths );
 			await page.setExtraHTTPHeaders( {
 				'x-cbuild-e2e-locale': 'fr_CA',
 				'x-cbuild-e2e-translated': '1',
 			} );
+			// The theme's fonts preloaded, so its words are in their own font from the first paint: font-display fallback
+			// shows them in the system's font when the file comes later, and Manrope's wider words then wrap the steps
+			// at 320 px and move the strip. The file is asked for only once the styles are laid out, and on a busy runner
+			// with the scripts minified it came after the first paint (run 50549650328, D-3769). The shifts counted are
+			// the builder's alone, as the test says.
+			const preloaded = async ( route: Route ) => {
+				const response = await route.fetch();
+				const html = await response.text();
+				const links = [
+					...html.matchAll( /src:url\('([^']+\.woff2)'\)/g ),
+				]
+					.map(
+						( [ , url ] ) =>
+							`<link rel="preload" href="${ url }" as="font" type="font/woff2" crossorigin>`
+					)
+					.join( '' );
+				await route.fulfill( {
+					response,
+					body: html.replace(
+						/<head[^>]*>/,
+						( head ) => head + links
+					),
+				} );
+			};
 			const measured = async ( address: string ) => {
-				await page.goto( build( address ) );
+				const target = build( address );
+				await page.route( ( url ) => url.href === target, preloaded );
+				await page.goto( target );
 				await expect(
 					page.locator( '.cbuild[data-ready]' )
 				).toBeVisible();
@@ -411,29 +460,38 @@ test.describe( '3D view (milestone 14)', () => {
 								.map( ( element ) =>
 									String( element.className )
 								);
-							setTimeout(
+							// Read once the fonts are in and two frames have drawn, not after a span of time.
+							const settled = document.fonts.ready.then(
 								() =>
-									done( {
-										boxes: {
-											board: box(
-												document.querySelector(
-													'.cbuild__stage .cbuild-board'
-												)
-											),
-											open: box(
-												document.querySelector(
-													'.cbuild-3d__open'
-												)
-											),
-										},
-										turns: [
-											...document.querySelectorAll(
-												'.cbuild-picture__sides .cbuild-button'
-											),
-										].map( box ),
-										inside,
-									} ),
-								500
+									new Promise< void >( ( frame ) =>
+										requestAnimationFrame( () =>
+											requestAnimationFrame( () =>
+												frame()
+											)
+										)
+									)
+							);
+							void settled.then( () =>
+								done( {
+									boxes: {
+										board: box(
+											document.querySelector(
+												'.cbuild__stage .cbuild-board'
+											)
+										),
+										open: box(
+											document.querySelector(
+												'.cbuild-3d__open'
+											)
+										),
+									},
+									turns: [
+										...document.querySelectorAll(
+											'.cbuild-picture__sides .cbuild-button'
+										),
+									].map( box ),
+									inside,
+								} )
 							);
 						} )
 				);
@@ -445,6 +503,7 @@ test.describe( '3D view (milestone 14)', () => {
 					...read,
 					shifts: shiftTotal( ours ),
 					moved: ours.flatMap( ( shift ) => shift.moved ),
+					widths: await widthsSaid( page ),
 				};
 			};
 			const off = await measured( fixture().page );
@@ -486,7 +545,11 @@ test.describe( '3D view (milestone 14)', () => {
 				on.shifts,
 				`what moved with the 3D view: ${
 					on.moved.join( '; ' ) || 'nothing'
-				}; with none: ${ off.moved.join( '; ' ) || 'nothing' }`
+				}; with none: ${
+					off.moved.join( '; ' ) || 'nothing'
+				}; the widths with the 3D view: ${ on.widths }; with none: ${
+					off.widths
+				}`
 			).toBeLessThanOrEqual( off.shifts + 0.001 );
 		} );
 	}
@@ -594,7 +657,12 @@ test.describe( '3D view (milestone 14)', () => {
 							type: 'largest-contentful-paint',
 							buffered: true,
 						} );
-						setTimeout( () => done( { lcp } ), 500 );
+						// The buffered entries are delivered to the observer; the fonts are in and two frames have drawn.
+						void window.document.fonts.ready.then( () =>
+							requestAnimationFrame( () =>
+								requestAnimationFrame( () => done( { lcp } ) )
+							)
+						);
 					} )
 			);
 			page.off( 'response', heard );

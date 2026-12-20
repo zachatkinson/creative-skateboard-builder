@@ -1,6 +1,6 @@
 <?php
 /**
- * GraphicRoom, Graphic, GraphicOwner and GraphicToken.
+ * Graphic, GraphicOwner and GraphicToken.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -11,61 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRoom;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 
 /**
- * A session keeps at most five graphics, a setting; a sixth replaces the oldest unordered one (spec: Your own graphic,
- * Rate). Who owns a graphic, and the token that names it.
+ * Who owns a graphic, and the token that names it.
  */
 final class GraphicRoomTest extends TestCase {
-
-	public function test_a_session_with_room_replaces_nothing(): void {
-		self::assertNull( GraphicRoom::replaced( array(), 5 ) );
-		self::assertNull( GraphicRoom::replaced( self::kept( 4 ), 5 ) );
-	}
-
-	public function test_a_sixth_replaces_the_oldest(): void {
-		$kept = self::kept( 5 );
-		self::assertSame( $kept[0]->token, GraphicRoom::replaced( array_reverse( $kept ), 5 ) );
-	}
-
-	public function test_one_an_order_holds_is_never_replaced(): void {
-		$kept    = self::kept( 3 );
-		$kept[0] = self::graphic( 'a', '2026-12-01 00:00:00', 12 );
-		self::assertSame( $kept[1]->token, GraphicRoom::replaced( $kept, 3 ) );
-	}
-
-	public function test_a_session_past_a_lowered_limit_replaces_the_oldest_still(): void {
-		$kept = self::kept( 7 );
-		self::assertSame( $kept[0]->token, GraphicRoom::replaced( $kept, 5 ) );
-	}
-
-	// Uploads are kept to the second, so a visitor who uploads twice in one loses the one the store kept first.
-	public function test_two_of_the_same_second_go_by_the_order_they_were_kept(): void {
-		$kept = array( self::graphic( 'b', '2026-12-01 00:00:00' ), self::graphic( 'a', '2026-12-01 00:00:00' ), self::graphic( 'c', '2026-12-01 00:00:00' ) );
-		self::assertSame( 'b', GraphicRoom::replaced( $kept, 3 ) );
-		self::assertSame( 'c', GraphicRoom::replaced( array_reverse( $kept ), 3 ) );
-		$later = array( self::graphic( 'z', '2026-12-02 00:00:00' ), self::graphic( 'y', '2026-12-01 00:00:00' ) );
-		self::assertSame( 'y', GraphicRoom::replaced( $later, 2 ), 'an older one first wherever it is kept' );
-	}
-
-	public function test_a_session_whose_every_graphic_an_order_holds_is_full(): void {
-		$kept = array( self::graphic( 'a', '2026-12-01 00:00:00', 3 ), self::graphic( 'b', '2026-12-02 00:00:00', 4 ) );
-		try {
-			GraphicRoom::replaced( $kept, 2 );
-			self::fail( 'A full session took another graphic.' );
-		} catch ( GraphicRefused $refused ) {
-			self::assertSame( UploadRefusal::Full, $refused->reason );
-			self::assertSame( 'cbuild_graphic_full', $refused->getMessage() );
-		}
-	}
 
 	public function test_a_graphic_says_whether_an_order_holds_it_and_its_file(): void {
 		$graphic = self::graphic( 'a', '2026-12-01 00:00:00' );
@@ -120,17 +75,6 @@ final class GraphicRoomTest extends TestCase {
 		self::assertNull( GraphicToken::ofFile( strtoupper( $token ) . '.png' ) );
 		self::assertNull( GraphicToken::ofFile( 'index.php' ) );
 		self::assertNull( GraphicToken::ofFile( '.htaccess' ) );
-	}
-
-	/**
-	 * @return list<Graphic>
-	 */
-	private static function kept( int $count ): array {
-		$kept = array();
-		for ( $day = 1; $day <= $count; ++$day ) {
-			$kept[] = self::graphic( 'g' . $day, sprintf( '2026-12-%02d 00:00:00', $day ) );
-		}
-		return $kept;
 	}
 
 	private static function graphic( string $token, string $uploaded, int $order = 0 ): Graphic {

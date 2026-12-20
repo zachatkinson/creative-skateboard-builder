@@ -214,7 +214,9 @@ final class ReadyBuildsTest extends TestCase {
 		);
 		$parts[ SlotKey::DECK ]   = array( Shop::priced( Builds::deck( '8.25', 110 ), 1000, false ), Shop::priced( Builds::deck( '8.25', 111 ), 6000 ) );
 		$builds                   = self::builds( $parts, Measure::inches( 82500 ), self::street() );
-		foreach ( self::ids( $builds ) as $tier => $ids ) {
+		$all = self::ids( $builds );
+		self::assertSame( array( 'budget', 'mid', 'premium' ), array_keys( $all ), 'the grip still three ways' );
+		foreach ( $all as $tier => $ids ) {
 			self::assertSame( 312, $ids['wheels'], $tier . ': the sold-out set and the three wheels where a build takes four are left out' );
 			self::assertSame( 111, $ids['deck'], $tier );
 		}
@@ -248,7 +250,9 @@ final class ReadyBuildsTest extends TestCase {
 	}
 
 	public function test_a_slot_the_kit_does_not_require_is_left_empty_unless_the_build_asks_for_it(): void {
-		foreach ( self::ids( self::builds( self::stocked(), Measure::inches( 82500 ), self::street() ) ) as $tier => $ids ) {
+		$all = self::ids( self::builds( self::stocked(), Measure::inches( 82500 ), self::street() ) );
+		self::assertSame( array( 'budget', 'mid', 'premium' ), array_keys( $all ), 'the grip still three ways' );
+		foreach ( $all as $tier => $ids ) {
 			self::assertArrayNotHasKey( 'risers', $ids, $tier );
 		}
 	}
@@ -257,7 +261,9 @@ final class ReadyBuildsTest extends TestCase {
 		$parts                    = self::stocked();
 		$with                     = Builds::wheel( '52', 340 );
 		$parts[ SlotKey::WHEELS ] = array( new Part( 340, $with->brand, $with->specs->with( SpecKey::BearingsIncluded, true ), 4000, true, null ) );
-		foreach ( self::ids( self::builds( $parts, Measure::inches( 82500 ), self::street() ) ) as $tier => $ids ) {
+		$all = self::ids( self::builds( $parts, Measure::inches( 82500 ), self::street() ) );
+		self::assertSame( array( 'budget', 'mid', 'premium' ), array_keys( $all ), 'the grip still three ways' );
+		foreach ( $all as $tier => $ids ) {
 			self::assertArrayNotHasKey( 'bearings', $ids, $tier );
 			self::assertSame( 340, $ids['wheels'], $tier );
 		}
