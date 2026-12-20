@@ -302,11 +302,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          # A milestone's branch releases it; Dependabot's and any other release none (#359).
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           mkdir -p tmp
           gh pr view "$PR" --json body --jq .body > tmp/pr-body.md
           milestone="$(gh pr view "$PR" --json milestone --jq '.milestone.title // ""')"
-          bash tools/release-fixes-check.sh tmp/pr-body.md "$milestone"
+          bash tools/release-fixes-check.sh tmp/pr-body.md "$milestone" "$HEAD_REF"
       # The workflows' own lint (#74, D-299), here beside the secrets scan, for the same reason: seconds, and nothing
       # waits on it but what needs this job. actionlint checks the syntax, the expressions and, with ShellCheck, every
       # run script; zizmor checks them for security at its pedantic persona, with its online audits. Each is its
