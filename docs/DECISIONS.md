@@ -1412,6 +1412,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3788 · CI's browser shards run two sites and two workers but WebKit's, their shards planned again, and a timed test holds the runner to itself · 2026-12-19](decisions/D-3788.md)
 - [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](decisions/D-3789.md)
 - [D-3790 · Three members only 1.11.0's code or nothing called are removed, which shipmonk's dead-code detector 1.6.0 finds · 2026-12-20](decisions/D-3790.md)
+- [D-3791 · The jobs' minutes reads GitHub's API three times and never fails the run · 2026-12-20](decisions/D-3791.md)
 
 ### Releases and the repository
 
