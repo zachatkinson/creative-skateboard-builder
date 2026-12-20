@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Wiring;
 
 use CreativeBranding\SkateboardBuilder\Cart\AgainHooks;
 use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
+use CreativeBranding\SkateboardBuilder\Cart\EditedBuild;
 use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\HeldSentences;
 use CreativeBranding\SkateboardBuilder\Cart\LineHooks;
@@ -20,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
 use CreativeBranding\SkateboardBuilder\Cart\StoreHeldHooks;
 use CreativeBranding\SkateboardBuilder\Cart\ThumbnailHooks;
 use CreativeBranding\SkateboardBuilder\Container;
+use CreativeBranding\SkateboardBuilder\Front\RequestedBuild;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartNames;
@@ -50,7 +52,7 @@ final class CartWiring {
 		return array(
 			CartHooks::class        => static fn( Container $c ): object => new CartHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
 			LineHooks::class        => static fn( Container $c ): object => new LineHooks( $c->lazy( BuildLines::class ), $c->get( Refusals::class ) ),
-			StoreHeldHooks::class   => static fn( Container $c ): object => new StoreHeldHooks( new HeldSentences( $c->get( Refusals::class ), $c->lazy( BuildLines::class ), $c->lazy( Cart::class ), $c->lazy( PartNames::class ) ) ),
+			StoreHeldHooks::class   => static fn( Container $c ): object => self::held( $c ),
 			ThumbnailHooks::class   => static fn( Container $c ): object => new ThumbnailHooks( $c->lazy( ComposedPictures::class ) ),
 			AgainHooks::class       => static fn( Container $c ): object => new AgainHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
 			PriceHooks::class       => static fn( Container $c ): object => new PriceHooks( $c->lazy( BuildCart::class ) ),
@@ -59,5 +61,17 @@ final class CartWiring {
 			// 1.9.0: a build whose deck holds the shopper's own graphic waits out of the cart (Module A).
 			GraphicCartHooks::class => static fn( Container $c ): object => new GraphicCartHooks( $c->lazy( GraphicCheckout::class ) ),
 		);
+	}
+
+	/**
+	 * The Store API's cart's hooks.
+	 *
+	 * @param Container $c The container.
+	 */
+	private static function held( Container $c ): StoreHeldHooks {
+		$said = new HeldSentences( $c->get( Refusals::class ), $c->lazy( BuildLines::class ), $c->lazy( Cart::class ), $c->lazy( PartNames::class ) );
+		// The edited build judged alone, so the cart is looked over once, by HeldSentences (the 1.12.0 diff audit, RES-1),
+		// and read from the request here, at the edge, not by the hook (AP-1, D-3750).
+		return new StoreHeldHooks( $said, new EditedBuild( $c->lazy( BuildCart::class ), $c->lazy( Cart::class ), static fn(): string => RequestedBuild::link()->replace, static fn(): bool => wp_is_serving_rest_request() ) );
 	}
 }

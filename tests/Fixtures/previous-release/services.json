@@ -534,6 +534,27 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\HeldFacts": {
+        "drop": {
+            "needs": 0,
+            "takes": []
+        },
+        "hold": {
+            "needs": 0,
+            "takes": []
+        },
+        "of": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "Closure"
+            ]
+        },
+        "release": {
+            "needs": 0,
+            "takes": []
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\ImagickLimits": {
         "read": {
             "needs": 0,
@@ -574,6 +595,23 @@
                 "array",
                 "Closure",
                 "Closure"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\KeptCardLayer": {
+        "of": {
+            "needs": 2,
+            "takes": [
+                "mixed",
+                "string"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\KeptLayers": {
+        "of": {
+            "needs": 0,
+            "takes": [
+                "int"
             ]
         }
     },
@@ -2787,6 +2825,12 @@
             "needs": 0,
             "takes": [
                 "int"
+            ]
+        },
+        "withKept": {
+            "needs": 1,
+            "takes": [
+                "CreativeBranding\\SkateboardBuilder\\Adapter\\KeptLayers"
             ]
         }
     },
@@ -5289,6 +5333,16 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\PluginReasons": {
+        "quoted": {
+            "needs": 0,
+            "takes": []
+        },
+        "three": {
+            "needs": 0,
+            "takes": []
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\PrintTermFields": {
         "described": {
             "needs": 0,
@@ -6186,6 +6240,12 @@
                 "mixed"
             ]
         },
+        "drawn": {
+            "needs": 1,
+            "takes": [
+                "mixed"
+            ]
+        },
         "fresh": {
             "needs": 1,
             "takes": [
@@ -6326,6 +6386,16 @@
             ]
         },
         "kept": {
+            "needs": 3,
+            "takes": [
+                "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\DeckSize",
+                "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\ArtSize",
+                "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\Placement"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\FitAdvice": {
+        "sharpens": {
             "needs": 3,
             "takes": [
                 "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\DeckSize",
@@ -6556,6 +6626,15 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\SettingRanges": {
+        "read": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "array"
+            ]
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\TypeName": {
         "of": {
             "needs": 1,
@@ -6714,6 +6793,14 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\LayoutKeys": [],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\OrderSnapshot": {
+        "assembled": {
+            "needs": 1,
+            "takes": [
+                "mixed"
+            ]
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\PostId": {
         "of": {
             "needs": 1,
@@ -7415,6 +7502,14 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuildLinkReader": {
+        "read": {
+            "needs": 1,
+            "takes": [
+                "mixed"
+            ]
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Front\\BuildPartsMeta": {
         "prime": {
             "needs": 2,
@@ -7434,12 +7529,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\Builder": {
-        "bearingsIncluded": {
-            "needs": 1,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Service\\State"
-            ]
-        },
         "show": {
             "needs": 3,
             "takes": [
@@ -8502,6 +8591,12 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsName": {
+        "text": {
+            "needs": 0,
+            "takes": []
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView": {
         "name": {
             "needs": 1,
@@ -8605,6 +8700,10 @@
             "takes": [
                 "mixed"
             ]
+        },
+        "rtlStyles": {
+            "needs": 0,
+            "takes": []
         },
         "storeFirst": {
             "needs": 0,
@@ -10393,12 +10492,6 @@
                 "CreativeBranding\\SkateboardBuilder\\Service\\OrderedBuild"
             ]
         },
-        "printing": {
-            "needs": 1,
-            "takes": [
-                "WC_Order"
-            ]
-        },
         "review": {
             "needs": 1,
             "takes": [
@@ -11083,6 +11176,24 @@
             "needs": 2,
             "takes": [
                 "mixed",
+                "int"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\RefusedDeckBuild": {
+        "of": {
+            "needs": 2,
+            "takes": [
+                "int",
+                "array"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\RefusedDeckOrder": {
+        "of": {
+            "needs": 2,
+            "takes": [
+                "WC_Order",
                 "int"
             ]
         }
@@ -14084,6 +14195,15 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildLine": {
+        "key": {
+            "needs": 2,
+            "takes": [
+                "array",
+                "string"
+            ]
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Service\\BuildLines": {
         "editable": {
             "needs": 1,
@@ -16170,6 +16290,14 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Service\\StateBearings": {
+        "included": {
+            "needs": 1,
+            "takes": [
+                "CreativeBranding\\SkateboardBuilder\\Service\\State"
+            ]
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Service\\StepShelf": {
         "of": {
             "needs": 2,
@@ -16609,6 +16737,14 @@
             ]
         },
         "rank": {
+            "needs": 1,
+            "takes": [
+                "WC_Product"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\PartSpecsMeta": {
+        "stored": {
             "needs": 1,
             "takes": [
                 "WC_Product"
@@ -17618,6 +17754,36 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Words\\PixelWords": {
+        "by": {
+            "needs": 2,
+            "takes": [
+                "int",
+                "int"
+            ]
+        },
+        "of": {
+            "needs": 1,
+            "takes": [
+                "int"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\PlainNumber": {
+        "of": {
+            "needs": 1,
+            "takes": [
+                "int|float",
+                "int"
+            ]
+        },
+        "plain": {
+            "needs": 1,
+            "takes": [
+                "string"
+            ]
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Words\\PriceWords": {
         "change": {
             "needs": 2,
@@ -17666,6 +17832,7 @@
                 "int",
                 "bool",
                 "bool",
+                "bool",
                 "bool"
             ]
         },
@@ -17676,7 +17843,8 @@
         "refused": {
             "needs": 1,
             "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\OrderRefusal"
+                "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\OrderRefusal",
+                "bool"
             ]
         },
         "returns": {
@@ -17722,11 +17890,30 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Words\\RefusedEmailLine": {
+        "of": {
+            "needs": 1,
+            "takes": [
+                "string"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\RefusedLines": {
+        "takenOff": {
+            "needs": 0,
+            "takes": []
+        },
+        "waits": {
+            "needs": 0,
+            "takes": []
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Words\\ReviewWords": {
         "approved": {
             "needs": 1,
             "takes": [
-                "string"
+                "string",
+                "bool"
             ]
         },
         "byHand": {

@@ -280,6 +280,25 @@
             "stemof"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\HeldFacts": {
+        "constants": [],
+        "methods": [
+            "drop",
+            "hold",
+            "of",
+            "release"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\HeldKits": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "hold",
+            "ispublic",
+            "kit",
+            "release"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\ImagickLimits": {
         "constants": [],
         "methods": [
@@ -300,6 +319,18 @@
             "__construct",
             "forget",
             "key",
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\KeptCardLayer": {
+        "constants": [],
+        "methods": [
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\KeptLayers": {
+        "constants": [],
+        "methods": [
             "of"
         ]
     },
@@ -1202,7 +1233,8 @@
             "attachments",
             "facts",
             "image",
-            "layered"
+            "layered",
+            "withkept"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerRenditions": {
@@ -1473,11 +1505,7 @@
         "constants": [],
         "methods": [
             "__construct",
-            "typedover",
-            "wheels",
-            "wheelsform",
-            "width",
-            "widthform"
+            "wheels"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\HeldDocuments": {
@@ -1582,14 +1610,10 @@
         "constants": [],
         "methods": [
             "first",
-            "notice",
-            "onform",
             "problem",
             "refused",
             "refusedfield",
-            "refusedfields",
-            "said",
-            "section"
+            "said"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Rules": {
@@ -1949,7 +1973,6 @@
             "carries",
             "choices",
             "compact",
-            "condition",
             "control",
             "controlid",
             "distinct",
@@ -2233,7 +2256,6 @@
     "CreativeBranding\\SkateboardBuilder\\Admin\\InlineStyles": {
         "constants": [
             "BUILD_TAB",
-            "CHECK",
             "HEADER",
             "IMPORT",
             "PART_SPECS",
@@ -2590,7 +2612,6 @@
         "methods": [
             "ends",
             "filerefused",
-            "finding",
             "kit",
             "layer",
             "rowproblem"
@@ -2680,6 +2701,13 @@
         "methods": [
             "described",
             "summary"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\PluginReasons": {
+        "constants": [],
+        "methods": [
+            "quoted",
+            "three"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\PrintTermFields": {
@@ -2986,6 +3014,18 @@
             "row"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Cart\\EditedBuild": {
+        "constants": [
+            "CODE"
+        ],
+        "methods": [
+            "__construct",
+            "edits",
+            "left",
+            "raised",
+            "unsaid"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Cart\\ExpressHooks": {
         "constants": [],
         "methods": [
@@ -3188,6 +3228,7 @@
         "methods": [
             "__construct",
             "check",
+            "drawn",
             "fresh",
             "register"
         ]
@@ -3447,6 +3488,12 @@
             "now"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\FitAdvice": {
+        "constants": [],
+        "methods": [
+            "sharpens"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\Frame": {
         "constants": [
             "Fill",
@@ -3552,16 +3599,13 @@
             "UNORDERED_MAX"
         ],
         "methods": [
-            "due",
             "endsat",
             "read"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\GraphicRoom": {
         "constants": [],
-        "methods": [
-            "replaced"
-        ]
+        "methods": []
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\GraphicSettings": {
         "constants": [
@@ -3868,6 +3912,14 @@
         ],
         "methods": [
             "from"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\SettingRanges": {
+        "constants": [
+            "INVALID"
+        ],
+        "methods": [
+            "read"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\SiteCount": {
@@ -4342,6 +4394,12 @@
             "from",
             "tryfrom",
             "values"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\OrderSnapshot": {
+        "constants": [],
+        "methods": [
+            "assembled"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Part": {
@@ -5654,6 +5712,12 @@
             "undoing"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuildLinkReader": {
+        "constants": [],
+        "methods": [
+            "read"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Front\\BuildPartsMeta": {
         "constants": [],
         "methods": [
@@ -5724,9 +5788,6 @@
     "CreativeBranding\\SkateboardBuilder\\Front\\BuilderView": {
         "constants": [],
         "methods": [
-            "atstart",
-            "changedwords",
-            "guide",
             "of",
             "reopened"
         ]
@@ -6219,6 +6280,12 @@
             "sanitize"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsName": {
+        "constants": [],
+        "methods": [
+            "text"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsPage": {
         "constants": [],
         "methods": [
@@ -6275,6 +6342,7 @@
             "kitwide",
             "register",
             "renderblock",
+            "rtlstyles",
             "storefirst",
             "template",
             "title",
@@ -6978,7 +7046,6 @@
         "constants": [],
         "methods": [
             "__construct",
-            "express",
             "markup",
             "productclass",
             "register",
@@ -7491,7 +7558,6 @@
         "constants": [],
         "methods": [
             "__construct",
-            "leads",
             "meta"
         ]
     },
@@ -7718,6 +7784,18 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\PromisedDays": {
+        "constants": [],
+        "methods": [
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\RefusedDeckBuild": {
+        "constants": [],
+        "methods": [
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Order\\RefusedDeckOrder": {
         "constants": [],
         "methods": [
             "of"
@@ -9162,6 +9240,12 @@
             "on"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildLine": {
+        "constants": [],
+        "methods": [
+            "key"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Service\\BuildLines": {
         "constants": [],
         "methods": [
@@ -9262,6 +9346,13 @@
             "withwheelfaces"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Service\\CeilingCount": {
+        "constants": [],
+        "methods": [
+            "__construct",
+            "wait"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Service\\ChartNames": {
         "constants": [],
         "methods": [
@@ -9314,7 +9405,6 @@
             "offered",
             "prune",
             "shown",
-            "tile",
             "url",
             "wanted",
             "withlayers"
@@ -9651,8 +9741,7 @@
         "constants": [],
         "methods": [
             "__construct",
-            "draft",
-            "fieldof"
+            "draft"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\Codes": {
@@ -10522,6 +10611,12 @@
             "shownpresets"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Service\\StateBearings": {
+        "constants": [],
+        "methods": [
+            "included"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Service\\StateStep": {
         "constants": [],
         "methods": [
@@ -10922,6 +11017,12 @@
             "rank"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Support\\PartSpecsMeta": {
+        "constants": [],
+        "methods": [
+            "stored"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Support\\PartTerms": {
         "constants": [],
         "methods": [
@@ -11261,7 +11362,6 @@
             "checkagain",
             "details",
             "enabled",
-            "forcecheck",
             "register",
             "tested",
             "verify"
@@ -11435,7 +11535,6 @@
         "methods": [
             "description",
             "heading",
-            "lead",
             "open",
             "recipients",
             "recipientshelp",
@@ -11553,6 +11652,20 @@
             "state"
         ]
     },
+    "CreativeBranding\\SkateboardBuilder\\Words\\PixelWords": {
+        "constants": [],
+        "methods": [
+            "by",
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\PlainNumber": {
+        "constants": [],
+        "methods": [
+            "of",
+            "plain"
+        ]
+    },
     "CreativeBranding\\SkateboardBuilder\\Words\\PriceWords": {
         "constants": [],
         "methods": [
@@ -11590,6 +11703,19 @@
             "named",
             "problem",
             "refusal"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\RefusedEmailLine": {
+        "constants": [],
+        "methods": [
+            "of"
+        ]
+    },
+    "CreativeBranding\\SkateboardBuilder\\Words\\RefusedLines": {
+        "constants": [],
+        "methods": [
+            "takenoff",
+            "waits"
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Words\\ReviewWords": {
