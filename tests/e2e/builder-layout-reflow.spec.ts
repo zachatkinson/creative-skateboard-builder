@@ -29,11 +29,23 @@ test.describe( "The builder's styles", () => {
 	// focus was ever wholly seen (WCAG 1.4.10, 2.4.11). Both scroll with the page there.
 	test( 'at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view', async ( {
 		page,
+		javaScriptEnabled,
 	} ) => {
 		await page.setViewportSize( { width: 320, height: 180 } );
 		await page.goto(
 			linkTo( { deck: id( 'builder-test-deck-8-0' ), step: 'trucks' } )
 		);
+		// The cards are laid out for good before Tab: the builder drawn whole (marked ready where the script runs, its end
+		// read where it does not, D-3786) and its fonts loaded. A card moved by a late font or the first render after the
+		// browser scrolled it into view read 26 px seen on CI's WebKit (run 50640220134).
+		await expect(
+			page.locator(
+				false === javaScriptEnabled
+					? '.cbuild:has(.cbuild__end)'
+					: '.cbuild[data-ready]'
+			)
+		).toHaveCount( 1 );
+		await page.evaluate( () => document.fonts.ready );
 		await expect( page.locator( '.cbuild__stage' ) ).toHaveCSS(
 			'position',
 			'static'

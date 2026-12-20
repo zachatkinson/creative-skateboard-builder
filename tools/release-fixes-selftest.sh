@@ -2,7 +2,8 @@
 # The cases of tools/release-fixes.sh and tools/release-fixes-check.sh (D-3693), with no network: v1.11.0's own pull
 # request body (#356) against milestone 21's issues, as they were open before its merge, fails and names them all;
 # a body with a Fixes line for each passes; one missing names it; an issue moved out of the milestone needs no line;
-# a pull request with no milestone fails, as #356 had none and passed. Last, the workflow runs the check on a pull request into main only. Part of composer gates.
+# a pull request with no milestone fails, as #356 had none and passed, unless its branch is not a milestone's, as
+# Dependabot's are not (#359). Last, the workflow runs the check on a pull request into main only. Part of composer gates.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 status=0
@@ -61,10 +62,19 @@ code=0
 # shellcheck disable=SC2034 # read by check's eval below
 bash tools/release-fixes-check.sh "$fixtures/pr-356-body.txt" '' > "$work/out" 2>&1 || code=$?
 check 'a pull request into main with no milestone fails, saying so' '[ "$code" = 1 ] && grep -q "^release-fixes-check.sh: the pull request into main has no milestone" "$work/out"'
+code=0
+# shellcheck disable=SC2034 # read by check's eval below
+bash tools/release-fixes-check.sh "$fixtures/pr-356-body.txt" '' m21-ux > "$work/out" 2>&1 || code=$?
+check "a milestone's branch with no milestone still fails" '[ "$code" = 1 ] && grep -q "has no milestone" "$work/out"'
+code=0
+# shellcheck disable=SC2034 # read by check's eval below
+bash tools/release-fixes-check.sh "$fixtures/pr-356-body.txt" '' dependabot/composer/composer-df2f23a023 > "$work/out" 2>&1 || code=$?
+check "Dependabot's pull request into main releases no milestone, and passes saying so (#359)" '[ "$code" = 0 ] && grep -q "releases no milestone" "$work/out"'
 
 # shellcheck disable=SC2034 # read by check's eval.
 step="$(awk '/^      - name: The pull request names the milestone/ { on = 1; print; next } on && /^      - / { exit } on' .github/workflows/ci.yml)"
 check 'the workflow runs the check on a pull request into main only, in the one step' '[ -n "$step" ] && grep -qE "^        if: .*pull_request.*github.base_ref == .main." <<< "$step" && grep -qF "bash tools/release-fixes-check.sh" <<< "$step"'
+check "and gives it the pull request's branch" 'grep -qF "HEAD_REF: \${{ github.head_ref }}" <<< "$step" && grep -qF "\"\$milestone\" \"\$HEAD_REF\"" <<< "$step"'
 
 if [ "$status" = 0 ]; then
 	echo "release-fixes-selftest.sh: ${count} cases hold."
