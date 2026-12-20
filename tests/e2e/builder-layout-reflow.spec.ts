@@ -404,3 +404,88 @@ test.describe( 'Next at 320 px (A11Y-1, N-1)', () => {
 		} );
 	}
 } );
+
+// The 1.12.0 lane's finding (D-3783): at 320 px with the text at 200 %, the cards' words ran 12 px past the screen
+// beside a 5rem picture, the rail's name under its pill past either edge, and the review's link field held the review
+// 421 px wide (WCAG 1.4.10). On every step, the parts list open, nothing of the builder's own reaches past the screen.
+test.describe( 'The builder at 320 px with the text at 200 % (D-3783)', () => {
+	for ( const french of [ false, true ] ) {
+		test( `keeps every step's cards, the rail and the parts list inside the screen, in ${
+			french ? 'French' : 'English'
+		}`, async ( { page, javaScriptEnabled } ) => {
+			test.skip(
+				! javaScriptEnabled,
+				'The text is doubled by a script; the styles are the same without one.'
+			);
+			if ( french ) {
+				await page.setExtraHTTPHeaders( {
+					'x-cbuild-e2e-locale': 'fr_CA',
+					'x-cbuild-e2e-translated': '1',
+				} );
+			}
+			await page.setViewportSize( { width: 320, height: 640 } );
+			const outside: string[] = [];
+			for ( const step of [
+				'deck',
+				'trucks',
+				'wheels',
+				'bearings',
+				'hardware',
+				'grip',
+				'review',
+			] ) {
+				await page.goto( linkTo( { ...fullBuild(), step } ) );
+				await expect(
+					page.locator( '.cbuild[data-ready]' )
+				).toHaveCount( 1 );
+				await page.evaluate( () => document.fonts.ready );
+				outside.push(
+					...( await page.evaluate( ( at ) => {
+						const root = document.documentElement;
+						const style = document.createElement( 'style' );
+						// Twice the root's own size, as a reader's text setting sets it.
+						style.textContent = `html { font-size: ${
+							2 * parseFloat( getComputedStyle( root ).fontSize )
+						}px !important; }`;
+						document.head.append( style );
+						const parts =
+							document.querySelector< HTMLDetailsElement >(
+								'.cbuild-bar__parts'
+							);
+						if ( parts ) {
+							parts.open = true;
+						}
+						const width = root.clientWidth;
+						return [
+							...document.querySelectorAll< HTMLElement >(
+								'.cbuild *'
+							),
+						]
+							.filter( ( one ) => {
+								const box = one.getBoundingClientRect();
+								// What is read and not shown is clipped to nothing (%cbuild-hidden).
+								return (
+									box.width > 1 &&
+									( box.right > width + 0.5 ||
+										box.left < -0.5 )
+								);
+							} )
+							.map(
+								( one ) =>
+									`${ at }: ${ one.className || one.tagName } "${ (
+										one.textContent ?? ''
+									)
+										.trim()
+										.slice( 0, 30 ) }" ${ Math.round(
+										one.getBoundingClientRect().left
+									) } to ${ Math.round(
+										one.getBoundingClientRect().right
+									) }`
+							);
+					}, step ) )
+				);
+			}
+			expect( outside, 'past the screen at 320 px' ).toEqual( [] );
+		} );
+	}
+} );
