@@ -20,91 +20,103 @@ import { beforeEachStoreTest, pickDeckHeld } from './support/builder-store';
 test.describe( 'The builder with JavaScript', () => {
 	beforeEachStoreTest();
 
-	test( 'paints a pick within 100 ms on a CPU slowed four times (Quality bar)', async ( {
-		page,
-	}, info ) => {
-		test.skip(
-			! info.project.name.startsWith( 'chromium' ),
-			'Only Chromium can slow its CPU (DevTools protocol).'
-		);
-		// With the motion on, as a shopper who has not asked for less has it (milestone 11).
-		await page.emulateMedia( { reducedMotion: 'no-preference' } );
-		// Parts that share a list: the wheels on an 8″ deck and its trucks (D-241 lists one width of deck at a time).
-		await page.goto(
-			linkTo( {
-				deck: id( 'builder-test-deck-8-0' ),
-				trucks: id( 'builder-test-trucks-139' ),
-				step: 'wheels',
-			} )
-		);
-		// The pick is timed, not core's emoji polyfill reading the page after its load (#49).
-		await emojiDone( page );
-		// The 100 ms is scaled by how much slower than the Mac this machine's browser does a fixed piece of work of the
-		// pick's kind, timed here before the CPU is slowed, at most 1.5 times: a shared runner, and this Mac while other
-		// lanes load it (D-2489, D-3692; as D-171 for the server's benchmarks).
-		const runner = runnerSpeed.held(
-			100,
-			await runnerSpeed.timeRunner( page )
-		);
-		const devtools = await page.context().newCDPSession( page );
-		await devtools.send( 'Emulation.setCPUThrottlingRate', { rate: 4 } );
-		// From the input to the next paint, as the browser measures an interaction (Event Timing): the handlers, the
-		// store's pick and the chosen card painted. An interaction under 16 ms is not reported at all.
-		await page.evaluate( () => {
-			const seen = window as unknown as { interactions: number[] };
-			seen.interactions = [];
-			new PerformanceObserver( ( list ) => {
-				for ( const entry of list.getEntries() as PerformanceEventTiming[] ) {
-					if ( entry.interactionId ) {
-						seen.interactions.push( entry.duration );
-					}
-				}
-			} ).observe( {
-				type: 'event',
-				durationThreshold: 16,
-				buffered: true,
-			} as PerformanceObserverInit );
-		} );
-		for ( const name of [
-			'Choose Builder test wheels 52',
-			'Choose Builder test wheels 54',
-			'Choose Builder test wheels 52',
-		] ) {
-			// Each pick's answer drawn before the next pick: read at once, aria-busy said "false" before the answer had
-			// begun, and under load an answer drew inside the next pick's interaction and was timed as its paint (136 ms
-			// where the pick took 80, #334, D-3204).
-			await answerDrawn( page, () =>
-				page.getByRole( 'radio', { name } ).click()
+	// @quiet: timed with the runner to itself, no other worker's test running beside it (support/quiet.ts, D-3788).
+	test(
+		'paints a pick within 100 ms on a CPU slowed four times (Quality bar)',
+		{ tag: '@quiet' },
+		async ( { page }, info ) => {
+			test.skip(
+				! info.project.name.startsWith( 'chromium' ),
+				'Only Chromium can slow its CPU (DevTools protocol).'
 			);
-			await expect( page.getByRole( 'radio', { name } ) ).toBeChecked();
-		}
-		// The observer reports on the frame after; give it two.
-		await page.evaluate(
-			() =>
-				new Promise( ( done ) =>
-					requestAnimationFrame( () => requestAnimationFrame( done ) )
-				)
-		);
-		const durations = await page.evaluate(
-			() =>
-				( window as unknown as { interactions: number[] } ).interactions
-		);
-		await devtools.send( 'Emulation.setCPUThrottlingRate', { rate: 1 } );
-		test.info().annotations.push(
-			{ type: 'runner', description: runner.line },
-			{
-				type: 'interactions (ms)',
-				description: durations.join( ', ' ) || 'all under 16',
+			// With the motion on, as a shopper who has not asked for less has it (milestone 11).
+			await page.emulateMedia( { reducedMotion: 'no-preference' } );
+			// Parts that share a list: the wheels on an 8″ deck and its trucks (D-241 lists one width of deck at a time).
+			await page.goto(
+				linkTo( {
+					deck: id( 'builder-test-deck-8-0' ),
+					trucks: id( 'builder-test-trucks-139' ),
+					step: 'wheels',
+				} )
+			);
+			// The pick is timed, not core's emoji polyfill reading the page after its load (#49).
+			await emojiDone( page );
+			// The 100 ms is scaled by how much slower than the Mac this machine's browser does a fixed piece of work of the
+			// pick's kind, timed here before the CPU is slowed, at most 1.5 times: a shared runner, and this Mac while other
+			// lanes load it (D-2489, D-3692; as D-171 for the server's benchmarks).
+			const runner = runnerSpeed.held(
+				100,
+				await runnerSpeed.timeRunner( page )
+			);
+			const devtools = await page.context().newCDPSession( page );
+			await devtools.send( 'Emulation.setCPUThrottlingRate', {
+				rate: 4,
+			} );
+			// From the input to the next paint, as the browser measures an interaction (Event Timing): the handlers, the
+			// store's pick and the chosen card painted. An interaction under 16 ms is not reported at all.
+			await page.evaluate( () => {
+				const seen = window as unknown as { interactions: number[] };
+				seen.interactions = [];
+				new PerformanceObserver( ( list ) => {
+					for ( const entry of list.getEntries() as PerformanceEventTiming[] ) {
+						if ( entry.interactionId ) {
+							seen.interactions.push( entry.duration );
+						}
+					}
+				} ).observe( {
+					type: 'event',
+					durationThreshold: 16,
+					buffered: true,
+				} as PerformanceObserverInit );
+			} );
+			for ( const name of [
+				'Choose Builder test wheels 52',
+				'Choose Builder test wheels 54',
+				'Choose Builder test wheels 52',
+			] ) {
+				// Each pick's answer drawn before the next pick: read at once, aria-busy said "false" before the answer had
+				// begun, and under load an answer drew inside the next pick's interaction and was timed as its paint (136 ms
+				// where the pick took 80, #334, D-3204).
+				await answerDrawn( page, () =>
+					page.getByRole( 'radio', { name } ).click()
+				);
+				await expect(
+					page.getByRole( 'radio', { name } )
+				).toBeChecked();
 			}
-		);
-		// Event Timing rounds each duration to 8 ms, so a reading is over the limit only when its rounding leaves it
-		// over (runnerSpeed.over(), D-3692).
-		expect(
-			durations.filter( ( took ) =>
-				runnerSpeed.over( took, runner.limit )
-			)
-		).toEqual( [] );
-	} );
+			// The observer reports on the frame after; give it two.
+			await page.evaluate(
+				() =>
+					new Promise( ( done ) =>
+						requestAnimationFrame( () =>
+							requestAnimationFrame( done )
+						)
+					)
+			);
+			const durations = await page.evaluate(
+				() =>
+					( window as unknown as { interactions: number[] } )
+						.interactions
+			);
+			await devtools.send( 'Emulation.setCPUThrottlingRate', {
+				rate: 1,
+			} );
+			test.info().annotations.push(
+				{ type: 'runner', description: runner.line },
+				{
+					type: 'interactions (ms)',
+					description: durations.join( ', ' ) || 'all under 16',
+				}
+			);
+			// Event Timing rounds each duration to 8 ms, so a reading is over the limit only when its rounding leaves it
+			// over (runnerSpeed.over(), D-3692).
+			expect(
+				durations.filter( ( took ) =>
+					runnerSpeed.over( took, runner.limit )
+				)
+			).toEqual( [] );
+		}
+	);
 
 	// Audit, spec review S5. The Quality bar's Privacy: "no cookie of the plugin's own; no request to another host",
 	// held by the browser suite as well as the integration suite.

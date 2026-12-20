@@ -67,6 +67,25 @@ export const hold = ( page: Page, on: boolean | null ): Promise< number > =>
 	}, on );
 
 /**
+ * Wait until a held model's making has begun, however long the device takes, as madeModels() waits for a model made: a
+ * pick's answer and the scene's redraw come first, and on WebKit beside another worker's admin screens that ran past an
+ * expect's 5 s (CI run 50580899464, D-3788). A making that never begins still fails, at the test's own limit.
+ *
+ * @param page The page, with its making held by hold().
+ */
+export const heldMaking = ( page: Page ) =>
+	page.waitForFunction(
+		() =>
+			( (
+				window as Window & {
+					cbuildHold?: { calls: number };
+				}
+			 ).cbuildHold?.calls ?? 0 ) > 0,
+		undefined,
+		{ polling: WAIT_POLLING }
+	);
+
+/**
  * Wait until the page has made this many models, however long the device takes (#276, D-2612): the button shows once
  * the model is made, and three's exporter on a loaded machine took longer than an expect's 5 s. A make that never
  * comes still fails, at the test's own limit.
