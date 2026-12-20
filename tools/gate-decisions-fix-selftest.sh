@@ -48,23 +48,45 @@ done
 cp "$fixtures/0-clean-decisions-in-step.decisions.md.fixture" "$work/clean.md"
 check "a file in step is left as it is" "fix '$work/clean.md' && cmp -s '$fixtures/0-clean-decisions-in-step.decisions.md.fixture' '$work/clean.md'"
 
-# The commit's own file, so the cases are the same on every machine and after the milestone's branch is gone (CI-4,
+# The commit's own decisions, so the cases are the same on every machine and after the milestone's branch is gone (CI-4,
 # D-2865): the branch's ref was read where a checkout had it and HEAD's where it had not. A ref given by hand that
-# cannot be read fails, and is never swapped for another.
+# cannot be read fails, and is never swapped for another. Since the split (D-3780) a commit holds one file a decision
+# under docs/decisions/ and the two indexes, and the fix is run on that folder; a ref from before it holds the single
+# docs/DECISIONS.md, which is fixed as before. The folder is copied through an index of the test's own, as git archive
+# leaves out what .gitattributes export-ignores, docs/ with it.
 ref="${CBUILD_DECISIONS_REF:-HEAD}"
-if ! git show "${ref}:docs/DECISIONS.md" > "$work/real.md" 2> /dev/null; then
-	echo "FAILED: ${ref} holds no docs/DECISIONS.md to fix."
+if ! git rev-parse --verify --quiet "${ref}^{commit}" > /dev/null; then
+	echo "FAILED: ${ref} is not a commit."
 	exit 1
 fi
-cp "$work/real.md" "$work/real.before"
-check "the commit's decisions: fixed" "fix '$work/real.md'"
-cat "$work/out"
-check "the commit's decisions: the result passes the gate" "in_step '$work/real.md'"
-added "$work/real.before" "$work/real.md"
-check "the commit's decisions: no line changed, only moved, and what is added is index lines" \
-	"same_lines '$work/real.before' '$work/real.md' '$work/added' && ! grep -qv '^- \[D-' '$work/added'"
-cp "$work/real.md" "$work/real.once"
-check "the commit's decisions: a second run changes nothing" "fix '$work/real.md' && cmp -s '$work/real.once' '$work/real.md'"
+if git cat-file -e "${ref}:docs/decisions" 2> /dev/null; then
+	export GIT_INDEX_FILE="$work/index"
+	git read-tree "$ref"
+	{ echo docs/DECISIONS.md; git ls-tree -r --name-only "$ref" -- docs/decisions; } \
+		| git checkout-index --prefix="$work/real/" --stdin
+	unset GIT_INDEX_FILE
+	cp -R "$work/real" "$work/real.before"
+	check "the commit's decisions: fixed" "fix '$work/real/docs/decisions'"
+	cat "$work/out"
+	check "the commit's decisions: the result passes the gate" "in_step '$work/real/docs/decisions'"
+	check "the commit's decisions: in step, so nothing changed" "diff -r '$work/real.before' '$work/real' > /dev/null"
+	check "the commit's decisions: a second run changes nothing" \
+		"fix '$work/real/docs/decisions' && diff -r '$work/real.before' '$work/real' > /dev/null"
+else
+	if ! git show "${ref}:docs/DECISIONS.md" > "$work/real.md" 2> /dev/null; then
+		echo "FAILED: ${ref} holds neither docs/decisions/ nor docs/DECISIONS.md to fix."
+		exit 1
+	fi
+	cp "$work/real.md" "$work/real.before"
+	check "the commit's decisions: fixed" "fix '$work/real.md'"
+	cat "$work/out"
+	check "the commit's decisions: the result passes the gate" "in_step '$work/real.md'"
+	added "$work/real.before" "$work/real.md"
+	check "the commit's decisions: no line changed, only moved, and what is added is index lines" \
+		"same_lines '$work/real.before' '$work/real.md' '$work/added' && ! grep -qv '^- \[D-' '$work/added'"
+	cp "$work/real.md" "$work/real.once"
+	check "the commit's decisions: a second run changes nothing" "fix '$work/real.md' && cmp -s '$work/real.once' '$work/real.md'"
+fi
 
 if [ "$fail" -ne 0 ]; then
 	echo "Decisions fix self-test: FAILED"
