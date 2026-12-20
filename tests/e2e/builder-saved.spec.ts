@@ -16,6 +16,7 @@ import {
 	Page,
 	inLocale,
 	noticeFocusDone,
+	WAIT_POLLING,
 } from './support/test';
 import { type TestInfo } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
@@ -820,7 +821,9 @@ test.describe( 'A saved build that has changed, and the deck page', () => {
 						window as unknown as {
 							jQuery: ( selector: string ) => { length: number };
 						}
-					 ).jQuery( ':animated' ).length
+					 ).jQuery( ':animated' ).length,
+				undefined,
+				{ polling: WAIT_POLLING }
 			);
 			await start.click();
 			await expect( heading( page ) ).toHaveText(

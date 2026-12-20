@@ -3,7 +3,7 @@ import { now as pageNow, fetchHeld } from './support/held';
 import { withLook } from './support/look';
 import type { BrowserContext, TestInfo } from '@playwright/test';
 import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
-import { test, expect, Page, gotoAsServed } from './support/test';
+import { test, expect, Page, gotoAsServed, WAIT_POLLING } from './support/test';
 import { fixture, id, linkTo, cardSwitches } from './support/builder';
 
 /**
@@ -226,7 +226,7 @@ test.describe( 'The brand chips in one row', () => {
 				);
 			},
 			name,
-			{ timeout: 15_000 }
+			{ timeout: 15_000, polling: WAIT_POLLING }
 		);
 
 	// The interim audit of M11: a page that will run the script clips the row to one line until the store folds it. If

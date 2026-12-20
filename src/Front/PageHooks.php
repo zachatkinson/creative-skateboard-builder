@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
+use WP_Block_Type_Registry;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -123,6 +124,7 @@ final class PageHooks implements Hookable {
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'block' ), 10, 0 );
+		add_action( 'init', array( $this, 'rtlStyles' ), 11, 0 );
 		add_action( 'init', array( $this, 'template' ), 10, 0 );
 		// WordPress 7.1.5, wp-includes/template.php:62 (`{$type}_template_hierarchy`), read by the block template's
 		// resolver, wp-includes/block-template.php:153.
@@ -224,6 +226,27 @@ final class PageHooks implements Hookable {
 		// The render is a callback, not the metadata's render file: the file would need the renderer from a service
 		// locator, which the plugin does not have (docs/STANDARDS.md: PHP).
 		register_block_type( $built, array( 'render_callback' => array( $this, 'renderBlock' ) ) );
+	}
+
+	/**
+	 * The block's right-to-left styles served where SCRIPT_DEBUG is off, as a live shop runs. WordPress finds the
+	 * plugin's `style-index-rtl.css` and marks the handle to be replaced by it, with the suffix `.min` where SCRIPT_DEBUG
+	 * is off (WordPress 7.2, wp-includes/blocks.php:402 and :431-433); the replacement then looks for `.min.css` in the
+	 * address (wp-includes/class-wp-styles.php:275-277), which a plugin's block file never has, and serves the left to
+	 * right file. The suffix is the file's own, none (CI run 50538672884, D-3773).
+	 *
+	 * @since 1.12.0
+	 */
+	public function rtlStyles(): void {
+		$block = WP_Block_Type_Registry::get_instance()->get_registered( self::BLOCK );
+		if ( null === $block ) {
+			return;
+		}
+		foreach ( array_merge( $block->style_handles, $block->view_style_handles ) as $handle ) {
+			if ( 'replace' === wp_styles()->get_data( $handle, 'rtl' ) ) {
+				wp_style_add_data( $handle, 'suffix', '' );
+			}
+		}
 	}
 
 	/**

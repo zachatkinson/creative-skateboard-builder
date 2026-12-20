@@ -3,7 +3,7 @@
  */
 import { withLook } from './support/look';
 import { stateAnswered } from './support/state';
-import { test, expect, type Locator } from './support/test';
+import { test, expect, type Locator, WAIT_POLLING } from './support/test';
 import { fixture, id, linkTo, heading } from './support/builder';
 import { picture, top, topSide, under } from './support/builder-board';
 
@@ -127,7 +127,10 @@ test.describe( 'The board turned over', () => {
 					document
 						.querySelector( '#cbuild-picture' )
 						?.getAnimations( { subtree: true } )
-						.every( ( one ) => 'running' !== one.playState ) ?? true
+						.every( ( one ) => 'running' !== one.playState ) ??
+					true,
+				undefined,
+				{ polling: WAIT_POLLING }
 			);
 			await expect
 				.poll( () => covered( top( page ) ), 'the top' )

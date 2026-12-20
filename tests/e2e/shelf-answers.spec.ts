@@ -2,7 +2,7 @@
  * The shelf of cards a step lists: a width pressed whose answer is late, an element added above the cards, and the rendered event on a search (F30, F39, #143).
  */
 import { withLook } from './support/look';
-import { test, expect, settled } from './support/test';
+import { test, expect, settled, WAIT_POLLING } from './support/test';
 import {
 	holdAnswers,
 	now,
@@ -152,7 +152,9 @@ test.describe( 'A width pressed, its answer a second late (F30)', () => {
 			// The row's frames read for their four seconds, then the answer's pictures painted: a fixed 3.5 s stood here
 			// (TEST-3, D-3201).
 			await page.waitForFunction(
-				() => ( window as unknown as { rowsDone: boolean } ).rowsDone
+				() => ( window as unknown as { rowsDone: boolean } ).rowsDone,
+				undefined,
+				{ polling: WAIT_POLLING }
 			);
 			await painted( page, from, 600 );
 			const { counted, said } = await shiftsSince( page, from );
