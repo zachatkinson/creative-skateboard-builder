@@ -785,7 +785,7 @@
 				},
 				"step": {
 					"type": "object",
-					"required": ["slot", "options", "after", "back", "before", "empty", "emptyText", "filters", "found", "hasHelp", "hasLead", "help", "hidden", "lead", "leave", "name", "next", "room", "shelf", "stepName", "tail", "for"],
+					"required": ["slot", "options", "after", "back", "before", "empty", "emptyText", "filters", "found", "hasHelp", "hasLead", "help", "hidden", "lead", "leave", "name", "next", "room", "shelf", "stepName", "tail", "for", "artwork", "away", "deck"],
 					"properties": {
 						"slot": { "description": "The step's slot, or empty at the review.", "type": "string" },
 						"options": {
@@ -1113,6 +1113,15 @@
 						},
 						"stepName": { "description": "The name the step's buttons send to change step.", "type": "string" },
 						"tail": { "description": "The fields at the form's end.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+						"artwork": { "description": "Whether the deck step is in its artwork state: a deck that takes a graphic picked, the cards away and the editor on the stage (1.13.0, #375, D-3804). The server's.", "type": "boolean" },
+						"away": { "description": "Whether the step's cards are away: the width asked, or the artwork state (1.13.0).", "type": "boolean" },
+						"deck": {
+							"description": "The picked deck's summary in the artwork state, with Choose a different deck (1.13.0, #375).",
+							"type": "object",
+							"required": ["name", "text", "choose", "url"],
+							"properties": { "name": { "type": "string" }, "text": { "type": "string" }, "choose": { "type": "string" }, "url": { "type": "string" } },
+							"additionalProperties": true
+						},
 						"for": {
 							"description": "Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).",
 							"type": "object",

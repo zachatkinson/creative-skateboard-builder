@@ -10,6 +10,7 @@ import {
 	REFUSED,
 	axeInView,
 	choose,
+	choosing,
 	clearUploads,
 	editorHooks,
 	upload,
@@ -101,6 +102,8 @@ test.describe( 'the graphic editor', () => {
 		page,
 		javaScriptEnabled,
 	} ) => {
+		// The cards, which the artwork state puts away (#375, D-3804).
+		await page.goto( choosing() );
 		const link = page.locator( '.cbuild-card__upload:visible' );
 		await expect( link ).toHaveCount( 1 );
 		await expect( link ).toHaveText(

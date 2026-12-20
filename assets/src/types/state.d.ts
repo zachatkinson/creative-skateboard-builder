@@ -912,6 +912,24 @@ export interface CbuildState {
 			 */
 			tail: Field[];
 			/**
+			 * Whether the deck step is in its artwork state: a deck that takes a graphic picked, the cards away and the editor on the stage (1.13.0, #375, D-3804). The server's.
+			 */
+			artwork: boolean;
+			/**
+			 * Whether the step's cards are away: the width asked, or the artwork state (1.13.0).
+			 */
+			away: boolean;
+			/**
+			 * The picked deck's summary in the artwork state, with Choose a different deck (1.13.0, #375).
+			 */
+			deck: {
+				name: string;
+				text: string;
+				choose: string;
+				url: string;
+				[k: string]: unknown;
+			};
+			/**
 			 * Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).
 			 */
 			for: {

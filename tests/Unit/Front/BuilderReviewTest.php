@@ -130,6 +130,14 @@ final class BuilderReviewTest extends BuilderTestCase {
 					'name'    => 'cbuild[_for]',
 					'options' => array(),
 				),
+				'artwork'   => false,
+				'away'      => false,
+				'deck'      => array(
+					'name'   => '',
+					'text'   => '',
+					'choose' => '',
+					'url'    => '',
+				),
 				'compact'   => false,
 				'options'   => array(),
 				'hidden'    => array(

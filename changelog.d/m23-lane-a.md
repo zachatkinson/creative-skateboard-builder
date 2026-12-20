@@ -4,6 +4,7 @@
 
 ### Changed
 
+- A deck that takes your own graphic, once picked, is a summary with "Choose a different deck", and the artwork panel takes the cards' place; the cards come back with the pick kept (#375).
 - The deck step asks the width alone first: each width with how many decks are in stock, a width with none not offered, and All widths to see every deck. The search and the brand filter come with the decks, and "Search decks" leads past the width for a shopper who knows the deck (#381).
 
 ### Removed
