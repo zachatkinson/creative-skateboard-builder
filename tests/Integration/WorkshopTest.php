@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use Automattic\WooCommerce\Utilities\OrderUtil;
 use CreativeBranding\SkateboardBuilder\Order\BuildBox;
 use CreativeBranding\SkateboardBuilder\Order\OrdersList;
 use CreativeBranding\SkateboardBuilder\Order\TicketPage;
@@ -17,8 +16,8 @@ use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OrderScreenSubject;
 use WC_Order;
-use WP_Post;
 
 /**
  * Spec, Admin, On orders; Pricing, stock, assembly and returns, Assembly and Returns. A user with `edit_shop_orders`
@@ -30,6 +29,7 @@ use WP_Post;
 final class WorkshopTest extends CartTestCase {
 
 	use ChequeCheckout;
+	use OrderScreenSubject;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -72,21 +72,6 @@ final class WorkshopTest extends CartTestCase {
 		$order = wc_get_order( $id );
 		self::assertInstanceOf( WC_Order::class, $order );
 		return $order;
-	}
-
-	/**
-	 * What the order's screen hands to `add_meta_boxes` with HPOS on or off: the order, or its post.
-	 *
-	 * @param WC_Order $order The order.
-	 * @return WC_Order|WP_Post
-	 */
-	private static function subject( WC_Order $order ): WC_Order|WP_Post {
-		if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
-			return $order;
-		}
-		$post = get_post( $order->get_id() );
-		self::assertInstanceOf( WP_Post::class, $post );
-		return $post;
 	}
 
 	/**
