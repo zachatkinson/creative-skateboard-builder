@@ -546,6 +546,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3781 · At the bar's narrow width Next is never narrower than its longest word, and Back takes its own row where both do not fit · 2026-12-19](#d-3781--at-the-bars-narrow-width-next-is-never-narrower-than-its-longest-word-and-back-takes-its-own-row-where-both-do-not-fit--2026-12-19)
 - [D-3783 · At 320 px with the text at 200 % the cards' picture gives way to their words, the rail's name is centred under the row, and the review's fields keep no width of their own · 2026-12-19](#d-3783--at-320-px-with-the-text-at-200--the-cards-picture-gives-way-to-their-words-the-rails-name-is-centred-under-the-row-and-the-reviews-fields-keep-no-width-of-their-own--2026-12-19)
 - [D-3786 · The builder stays unseen until its markup is whole, so a page painted half read shows nothing that the rest then moves · 2026-12-19](#d-3786--the-builder-stays-unseen-until-its-markup-is-whole-so-a-page-painted-half-read-shows-nothing-that-the-rest-then-moves--2026-12-19)
+- [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](#d-3787--a-steps-mark-on-the-rail-is-a-figures-width-whether-it-shows-the-number-or-the-tick-so-a-pill-is-one-box-open-and-done--2026-12-20)
 
 ### Motion
 
@@ -31229,5 +31230,17 @@ Merges: two lanes now add different files, which never conflict; two lanes givin
 **Tests.** `builder-first-paint.spec.ts`: the builder's and the 3D view's pages in French at 320 by 640 and 844 by 390, given to the browser cut every 1,500 characters through the builder with scripts left out, fonts loaded, and each element's place compared with the whole page's. Red before on all four in Chromium, among them "/2 nav.cbuild-progress at 0,303, then 0,521"; green on all twelve in Chromium, WebKit and Firefox. The break, the marker taken out, fails "the whole page shows the builder" (expected over 10, received 0).
 
 **Why:** A layout shift is what the shopper sees move; hiding the builder until it is whole stops it at the cause, costs no script and no request, and leaves the rest of the page painting as early as it did.
+
+**Status:** Accepted.
+
+### D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20
+
+**Context.** A done step's mark is a tick (✓) and an open step's its number, and the tick is wider than a figure. When the page's state answer came late, the store drew the tick where the number had been and every pill after it moved: CI run 50580899464, `builder-motion-slowed.spec.ts`, "li.cbuild-progress__step 675,0,106,27 to 678,0,106,27". A shopper on a slow connection saw the rail jump. At 320 px the closed pills are already held at 44 px; the desktop's pills, sized by their words, moved by 2.4 px and the done pill grew by 4.8.
+
+**Decision.** The mark (`::before` of the link and the label) is a flex box one figure wide, `inline-size: 1ch`, its content centred, so the number and the tick take the same room and the tick's extra width spills evenly into the gap beside it. Nothing else of the rail changes. The builder's styles grow 10 B compressed, within the 10 kB budget.
+
+**Tests.** `builder-layout-targets.spec.ts` "The rail's pills, a step open and then done (D-3787)", at 320 px and on a desktop, in English and French: the trucks step shown with the deck open, then done; every pill's left edge and width the same. Red before on the desktop: "360.3 74" against "357.9 78.8" and each pill after 2.4 px along. Green after on chromium-desktop and -phone, firefox-desktop and -phone, webkit-desktop and -phone and rtl. The break, the mark's width taken out, fails the two desktop cases the same way. The pills moved in 25 of the visual baselines, remade on purpose: the start and the review on a desktop and a tablet on each theme where the rail shows a done step, and the nine moments of Twenty Twenty-Five, light, desktop; with the change taken out all 38 pass on the old ones.
+
+**Why:** a layout shift the shopper did not cause is what CLS counts and what `builder-motion-slowed.spec.ts` refuses. A fixed slot for the mark is the usual cure for a glyph swapped in place, as tabular figures are for numbers, and costs neither the pill's look nor the budget.
 
 **Status:** Accepted.

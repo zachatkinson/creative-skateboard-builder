@@ -233,8 +233,13 @@
 	white-space: nowrap;
 }
 
+/* The mark is a figure's width whichever it shows, the tick centred on it, so a step's pill is one box open and done:
+   a late answer's tick moved the pills after it by 3 px (D-3787). */
 :where(.cbuild-progress__link, .cbuild-progress__label)::before {
 	content: counter(cbuild-step) / "";
+	display: flex;
+	justify-content: center;
+	inline-size: 1ch;
 }
 
 :where(.cbuild-progress__step--done .cbuild-progress__link) {
