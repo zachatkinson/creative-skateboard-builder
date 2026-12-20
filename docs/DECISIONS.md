@@ -1391,6 +1391,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3763 · SCRIPT_DEBUG is off in every browser shard but the newest pair's chromium-desktop · 2026-12-19](#d-3763--script_debug-is-off-in-every-browser-shard-but-the-newest-pairs-chromium-desktop--2026-12-19)
 - [D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19](#d-3764--each-browser-shard-keeps-its-tests-times-30-days-apart-from-its-folders-3--2026-12-19)
 - [D-3765 · Browser tests open the product editor by its address, reach the state route's limit by Playwright's clock, set the proof's cart up by the shop's forms and watch a still 3D view for 1 s · 2026-12-19](#d-3765--browser-tests-open-the-product-editor-by-its-address-reach-the-state-routes-limit-by-playwrights-clock-set-the-proofs-cart-up-by-the-shops-forms-and-watch-a-still-3d-view-for-1-s--2026-12-19)
+- [D-3766 · A CI browser shard can run two sites, one a Playwright worker, piloted on chromium-desktop · 2026-12-19](#d-3766--a-ci-browser-shard-can-run-two-sites-one-a-playwright-worker-piloted-on-chromium-desktop--2026-12-19)
+- [D-3767 · The integration shards' test database can flush its log once a second, off as two timed runs showed no steady saving · 2026-12-19](#d-3767--the-integration-shards-test-database-can-flush-its-log-once-a-second-off-as-two-timed-runs-showed-no-steady-saving--2026-12-19)
+- [D-3768 · The browser shards keep their own build: building once and sharing it would cost more than it saves · 2026-12-19](#d-3768--the-browser-shards-keep-their-own-build-building-once-and-sharing-it-would-cost-more-than-it-saves--2026-12-19)
+- [D-3769 · SCRIPT_DEBUG is on in the newest chromium-desktop leg for the administrator alone, by a cookie login() sets · 2026-12-19](#d-3769--script_debug-is-on-in-the-newest-chromium-desktop-leg-for-the-administrator-alone-by-a-cookie-login-sets--2026-12-19)
 - [D-3770 · The admin's browser tests save only what they prove, the fixture putting back the rest, and set up the import, a waiting file and a table's view by WP-CLI · 2026-12-19](#d-3770--the-admins-browser-tests-save-only-what-they-prove-the-fixture-putting-back-the-rest-and-set-up-the-import-a-waiting-file-and-a-tables-view-by-wp-cli--2026-12-19)
 - [D-3774 · The browser tests' route takes only the shop's own requests that are not a static file of WordPress's, and their polls and waits ask every 20 ms · 2026-12-19](#d-3774--the-browser-tests-route-takes-only-the-shops-own-requests-that-are-not-a-static-file-of-wordpresss-and-their-polls-and-waits-ask-every-20-ms--2026-12-19)
 - [D-3776 · A handback whose lane's sites are down fails its site steps, saying so, and never passes a /verify that skipped them · 2026-12-19](#d-3776--a-handback-whose-lanes-sites-are-down-fails-its-site-steps-saying-so-and-never-passes-a-verify-that-skipped-them--2026-12-19)
@@ -30347,7 +30351,7 @@ A change that stops an interface's own file from reaching its implementers is ac
 **Decision.**
 
 - **`tools/release-fixes.sh "<milestone title>"`** prints `Fixes #N: <title>` for each open issue of the milestone, sorted by number, from `gh issue list --state open`. The audit skill's pull request step and the template's Fixes section say to paste it into the body.
-- **`tools/release-fixes-check.sh <body file> <milestone title>`** fails, naming them, when an open issue of the milestone is not on a `Fixes`, `Closes` or `Resolves` line of the body. An issue moved to another milestone is no longer open in it, so it needs no line. A pull request with no milestone has nothing to check.
+- **`tools/release-fixes-check.sh <body file> <milestone title>`** fails, naming them, when an open issue of the milestone is not on a `Fixes`, `Closes` or `Resolves` line of the body. An issue moved to another milestone is no longer open in it, so it needs no line. A pull request with no milestone once had nothing to check; since M22's spec review (finding 2) it fails and says so, as every pull request into main releases a milestone and #356 passed with none.
 - **CI runs it in the `scope` job**, on a pull request whose base is main alone, with the job's read-only token (`issues: read` added). The body and the milestone are read with `gh pr view` when the step runs, and no secret is written anywhere. An edit to the body starts no run, so the lines are pasted before the push or the run is started again.
 
 **Tests.** `tools/release-fixes-selftest.sh`, in `composer gates`, with no network: #356's real body (`tests/Fixtures/release-fixes/pr-356-body.txt`) against milestone 21's issues (`m21-issues.json`) fails naming all of them; the body with every Fixes line passes; one line short fails naming that one; #12 does not pass for #1; a milestone with no open issue passes; the workflow runs the check on a pull request into main.
@@ -30934,7 +30938,7 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 
 **Why.** The saving is the largest the report could not measure from the Mac; the first full run after the landing measures it (D-3764). The plugin's own scripts are built minified either way, so the tests' subject does not change.
 
-**Status:** Accepted. To measure on the first full run.
+**Status:** Accepted. To measure on the first full run. Amended by D-3769: the newest pair's chromium-desktop serves the development scripts to the administrator alone.
 
 ### D-3764 · Each browser shard keeps its tests' times 30 days, apart from its folder's 3 · 2026-12-19
 
@@ -30959,6 +30963,65 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 - **Left as it was: the motion recorder's 1.5 s floor** (`support/builder-motion.ts` `watch()`). The watch starts before the test's presses, which can come later than 1.5 s on, and a Next that takes the answer asked ahead can be still for up to `HOLD` (1 s) before its crossing. No page signal says the test's last press has been made, and a shorter floor would bring back the late crossing of CI run 45356034288. So the floor stays.
 
 **Tests.** The changed tests themselves, three runs each on chromium-desktop and one on webkit-desktop, on lane 3 before and after (medians, seconds). The editor's 43 tests: 357 to 336 on Chromium, 379 to 358 on WebKit; CI's list page costs more than a lane's, so the saving there is larger. The limit's tests: 11.4 to 2.0 and 11.7 to 1.9 (`builder-store-answers.spec.ts`), 10.7 to 0.8 (two) and 10.9 to 1.2 (three) (`builder-theme-full-width.spec.ts`), 10.9 to 1.0 in fr-ca (`french.spec.ts`); WebKit the same within 2 s. The proof's three: 7.2, 20.6 and 9.7 to 6.8, 20.3 and 8.7, as the server's work on the 1300 by 5000 upload stays. The camera's: 6.9 to 5.0, and 6.0 to 4.3 on WebKit.
+
+**Status:** Accepted.
+
+### D-3766 · A CI browser shard can run two sites, one a Playwright worker, piloted on chromium-desktop · 2026-12-19
+
+**Context.** The pipeline benchmark (`work/m22/pipeline-benchmark.md`, G2 and assessment (a)) found the browser shards' test time the largest saving left: each shard runs one Playwright worker on one wp-env site, as the tests share the site's state (D-258). Gutenberg starts several wp-env sites in one job (`test/e2e/wp-env-instances.sh`) and runs one worker a site. Zach put it in M22, piloted on one project, then every project that holds (PLAN-NOTES 32, 34).
+
+**Decision.**
+
+- **One worker a site, each worker's tests on its own site.** `tests/e2e/support/site.ts` reads the run's sites from `CBUILD_E2E_SITES`, `port:/checkout` words; unset, the run has one site, this checkout's on `CBUILD_PORT`, so a lane is unchanged. `playwright.config.ts` sets `workers` to the count. A worker's site is the one at its parallel index (`TEST_PARALLEL_INDEX`, which a worker started again after a failure keeps), and `SITE`, the fixture's files (`fixture.ts`), `php()`, the session (`sessionOf()`), the wp-env lock (`lockOf()`) and `cli()` take it: `cli()` finds the cli container that publishes the site's port and mounts its checkout, and its fallback runs `npx wp-env run cli` in that checkout. Global setup makes each site ready and logs in on each; teardown reads each site's log (D-3607).
+- **A copy of the checkout a site.** wp-env names a site by its config file's path, and each site's fixture writes `tmp/e2e-builder.json` and the rest into the checkout it mounts, with its own post and product IDs. So `tools/e2e-sites.sh start <count>` starts this checkout's site on `CBUILD_PORT` and each other in a copy beside it (made after the build and the pins, without `.git`, `node_modules`, which is linked, `tmp` or `test-results`) on `CBUILD_PORT + 2`, all at once through `tools/wp-env.sh`, which checks each, and writes the list to `$GITHUB_ENV`. `each <command>` runs a command in every site's checkout, for `SCRIPT_DEBUG` (D-3763) and the debug log. More than one site is refused outside CI: a lane's next ports are another lane's.
+- **Files stay whole on a worker.** Playwright gives a spec file to one worker unless it runs fully parallel, which is not turned on, so a file's serial groups and its `beforeAll` and `afterAll` keep their order on one site.
+- **The pilot.** ci.yml's shard job sets `CBUILD_E2E_SITE_COUNT` to 2 for chromium-desktop (both pairs) and 1 for the rest. The shard plan (`tools/e2e-shards.json`) is unchanged, so a shard's time falls and its count does not; the count is cut once the pilot holds.
+
+**Why.** Each site has its own database and files, so a test's writes (options, products, kits, uploads) never meet another worker's, which is Playwright's rule for parallel tests (<https://playwright.dev/docs/test-parallel>). A test that passes with one worker and fails with two leans on what another file left, and is fixed, never retried.
+
+**Tests.** Vitest: `tests/js/e2e-site.test.ts` (the list read, refused when malformed, a worker's site by index, a site's address and tmp/), `tests/js/e2e-cli.test.ts` (a worker's command goes to its own site's container under a lock in its checkout; with the container looked up by `CBUILD_PORT` and the cwd, as before, it fails: `npx wp-env run cli -- wp option get blogname failed with exit code 1`). `tools/e2e-shards-selftest.sh`: more than one site refused outside CI, a count that is not a number refused, `each` in each site's checkout with its ports, and in this one alone where none are listed. CI: the chromium-desktop shards on `m22-ci-par`, against run 50533278604's one-worker shards.
+
+**Measured.** chromium-desktop, both pairs, three shards each, 623 tests (572 passed, 51 skipped) in every run, the one-worker run as the two-worker. The shards' test step, newest then oldest, in seconds: one worker (run 50533278604) 724, 1,019, 1,055 and 704, 766, 701; two workers (runs 50546004658 and 50546013111) 398, 496, 678 and 391, 450, 482, then 407, 526, 605 and 567, 459, 450. The newest pair's longest shard fell from 1,055 to 678 s and its sum by 44 %; the oldest's by 35 %. The two sites start at once in 64 to 99 s, against one in 68 to 81 s.
+
+**Found by the pilot.** `tests/e2e/3d-page.spec.ts`'s caption test failed three times on the second site, its reads waiting out a 5 s poll behind the open view's first draw on a runner shared by two browsers: it now waits for the view to be still, as `open()` does, and passed in both runs after. StrykerJS's sandbox needed `site.ts`, and the landing self-test needed to clear a handback's `CBUILD_DIFF_BASE` (it failed inside the handback's full /verify).
+
+**Next.** Two workers for the other projects once the tests' time is weighed again (`tools/e2e-shards.json`), with each project run twice on CI first, as here; the shard count can then be cut where the time allows.
+
+**Status:** Accepted.
+
+### D-3767 · The integration shards' test database can flush its log once a second, off as two timed runs showed no steady saving · 2026-12-19
+
+**Context.** The pipeline benchmark's G5 and (f): a test database's durability settings may save time, or none, as WordPress's suite rolls back each test's transaction; try it on one shard and keep it only if it saves 5 % or more.
+
+**Decision.** `tools/db-relaxed.sh` sets `innodb_flush_log_at_trx_commit = 2` in the integration site's database server, a global it takes at once, so no restart or override of wp-env's compose file is needed; wp-env's MariaDB already runs with the binary log off and `sync_binlog = 0`. A tmpfs data folder is not used: wp-env 12 gives no way to mount one, and its compose file is made again at each start. ci.yml's `suite` job runs it after the site starts when `CBUILD_DB_RELAXED` is `'1'`; it is `'0'`. The variants' servers are never changed, as they exist to catch a server's differences.
+
+**Measured.** The three shards' test step on CI, with it (the server reporting 2): 403, 403 and 521 s, 1,327 s in all (run 50542883985), then 553, 533 and 811 s, 1,897 s (run 50544615833); without it: 722, 401 and 709 s, 1,832 s (run 50533278604), and 608, 544 and 683 s, 1,835 s (run 50540816848). The suite was green each time. On lane 1 on the Mac, shard 2 alone took 277 and 276 s without and 259 and 272 s with, 4 %.
+
+**Why.** The benchmark's bar was a steady 5 %: the runs with it spread wider than the gap between their means and those without, and the Mac's 4 % is under the bar. WordPress's suite rolls back each test's transaction, so few commits reach the log. The switch stays, so a later run can try it again in one line.
+
+**Status:** Accepted.
+
+### D-3768 · The browser shards keep their own build: building once and sharing it would cost more than it saves · 2026-12-19
+
+**Context.** The pipeline benchmark's G4: Gutenberg and WooCommerce build once and share the build with their shards as an artifact. Measure first.
+
+**Decision.** Nothing changes. Run 50533278604 (b5820108), chromium-desktop's six shards: `npm ci` 19 to 35 s, `npm run build` 11 to 17 s, the browser site 68 to 81 s, Playwright's install 12 to 26 s. A build job would put a checkout, Node's setup, `npm ci` and the build, about a minute, ahead of every shard, and each shard would still need `npm ci` for Playwright and wp-env and would spend a few seconds downloading the build. It saves at most some 14 s of a shard's billed time and adds some 45 s to the run's wall clock. The site's start, the largest fixed cost, cannot be shared, as each runner needs its own containers.
+
+**Why.** The wall clock is what gates a merge (D-1660), and the build is a small part of a shard's setup.
+
+**Status:** Accepted.
+
+### D-3769 · SCRIPT_DEBUG is on in the newest chromium-desktop leg for the administrator alone, by a cookie login() sets · 2026-12-19
+
+**Context.** D-3763 left `SCRIPT_DEBUG` on for the whole of the newest pair's chromium-desktop, to hear React's development warnings (D-3430's net). Only the admin's screens run React (DataViews and DataForm); the shopper's pages run the Interactivity API and script modules, whose development build warns of nothing the tests read. So every shopper spec in that leg paid for the unminified scripts for nothing.
+
+**Decision.** In ci.yml's browser shard job, `CBUILD_E2E_SCRIPT_DEBUG` is `admin` in the newest pair's chromium-desktop and `off` elsewhere. The step after the sites start sets `SCRIPT_DEBUG` in each site's wp-config.php to `false`, or for `admin` to `isset( $_COOKIE['e2e_script_debug_for_cbuild'] )`, a constant still, read per request. `login()` (`tests/e2e/support/login.ts`), which every admin spec calls, adds that cookie beside the administrator's. A shopper's pages, visitor or signed in by `signIn()`, carry no cookie and get the minified scripts. Per request rather than per spec or per shard, as a shard holds both kinds of spec and with two workers (D-3766) both run at once on each site. `support.spec.ts` checks it each run: an admin screen loads `vendor/react.js` unless the leg is `off` (minified, the admin's scripts come joined through `load-scripts.php`), and a builder page maps the Interactivity API to `index.min.js` unless the leg is `on`, a local run's default. A deliberate break, the leg asked for `admin` and the site set to `false`, fails the first with "Expected: 1".
+
+**Why.** It keeps D-3430's net where React runs and takes the unminified scripts off every shopper spec.
+
+**What the first run found.** Run 50549650328 failed `3d-page.spec.ts`'s "View in 3D covers nothing" at both sizes in that leg, with a shift of 0.072 at 773 ms that moved `nav.cbuild-progress` down 218 px. The trace shows the theme's Manrope file asked for 495 to 700 ms in, once the styles were laid out, and done after the first paint. Its `font-display: fallback` drew the words in the system's font first, and Manrope's wider words then wrapped the steps. Minified, the page paints sooner, so the race the other minified legs already ran reached this one. The test now preloads the theme's fonts, by a `<link rel="preload">` added to the page it fetches, so the shifts it counts are the builder's alone.
+
+**Measured.** The newest pair's chromium-desktop spec steps, three shards summed, two workers (D-3766): before, 1,572 s and 1,538 s (runs 50546004658, 50546013111); after, 1,669 s and 1,727 s (runs 50552131478, 50552143300, both green). The oldest pair's, unchanged by this, went from 1,323 s and 1,476 s to 1,405 s and 1,480 s in the same runs. So the change saves nothing measurable: the unminified weight was the admin's 110 scripts, which the admin specs still load, and the shopper's pages load few classic scripts. It stays, as the shopper specs in that leg now run what a shop serves, and the net still hears React.
 
 **Status:** Accepted.
 

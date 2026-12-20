@@ -12,7 +12,7 @@ set -euo pipefail
 # A hook's git variables would point its worktree commands at the index of the commit being made (D-1048, D-1553).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 # A handback's fallback /verify runs this self-test with its base and its browser setting set; the runs below would
-# read them as their own (D-3777).
+# read them as their own (D-3766, D-3777).
 unset CBUILD_DIFF_BASE CBUILD_VERIFY_BROWSER
 # The scaffold: $root, $work, check() (tools/lib/selftest.sh).
 # shellcheck source=tools/lib/selftest.sh

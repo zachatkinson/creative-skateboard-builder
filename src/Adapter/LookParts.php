@@ -88,10 +88,12 @@ final class LookParts {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @template T of array{attributes: array<string, list<string>>, labels: array<string, array<string, string>>}
-	 * @param array<int, T>                        $looks  The looks read.
-	 * @param array<string, array<string, string>> $labels The terms' names, by taxonomy and slug.
-	 * @return array<int, T>
+	 * A look's other fields pass through as they were; its caller reads the result as plain arrays, so no template
+	 * keeps their shape (a template cannot, once `labels` is written to: PHPStan 2.4, #358).
+	 *
+	 * @param array<int, array{attributes: array<string, list<string>>, labels: array<string, array<string, string>>}> $looks  The looks read.
+	 * @param array<string, array<string, string>>                                                                     $labels The terms' names, by taxonomy and slug.
+	 * @return array<int, array<mixed>>
 	 */
 	public static function named( array $looks, array $labels ): array {
 		foreach ( $looks as $id => $one ) {

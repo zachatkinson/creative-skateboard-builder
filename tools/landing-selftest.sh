@@ -18,7 +18,7 @@ source "$(dirname "$0")/lib/selftest.sh"
 # A hook's literal paths would read the throwaway's `:!languages` as a file name.
 unset GIT_LITERAL_PATHSPECS
 # A handback's fallback /verify runs this self-test with its base and its browser setting set; the handbacks below
-# would read them as their own (D-3777).
+# would read them as their own (D-3766, D-3777).
 unset CBUILD_DIFF_BASE CBUILD_VERIFY_BROWSER
 selftest_repo
 git config merge.decisions.driver "php $root/tools/merge-decisions.php %O %A %B"
