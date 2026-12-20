@@ -125,6 +125,14 @@ check "a rerun with a list but no earlier report runs whole" "shard_run 2 '$work
 previous '["abc"]'
 check "a rerun that fails again fails the job, and its report still fails the shard's verify" "! shard_run 2 '$work/one-fails.json' 1 && mkdir -p '$work/again' && cp '$work/unit/report.json' '$work/again/report.json' && echo '{\"project\":\"no-js\",\"shard\":1,\"motion\":0}' > '$work/again/meta.json' && report skipped '' one two > '$work/again/list.json' && ! verify '$work/again' no-js && grep -qF 'unexpected (failed)' '$work/out'"
 
+# tools/e2e-sites.sh, a shard's sites, one a worker (D-3766): more than one only under CI, and a command run in each
+# listed site's checkout with its port. Its start is proved on CI's chromium-desktop shards.
+check "more than one site is refused outside CI" "! env -u CI bash tools/e2e-sites.sh start 2 2> '$work/sites-err' && grep -qF 'under CI alone' '$work/sites-err'"
+check "a count that is not a number is refused" "! CI=1 bash tools/e2e-sites.sh start two 2> /dev/null"
+mkdir -p "$work/site-2"
+check "each runs the command in each listed site's checkout with its ports" "CBUILD_E2E_SITES='8898:$root 8900:$work/site-2' bash tools/e2e-sites.sh each sh -c 'echo \"\$PWD \$CBUILD_PORT \$CBUILD_TESTS_PORT\"' > '$work/each' && printf '%s\\n' '$root 8898 8899' '$work/site-2 8900 8901' | diff - '$work/each'"
+check "each runs in this checkout alone where no sites are listed" "env -u CBUILD_E2E_SITES CBUILD_PORT=8902 CBUILD_TESTS_PORT=8903 bash tools/e2e-sites.sh each sh -c 'echo \"\$PWD \$CBUILD_PORT\"' > '$work/alone' && grep -qxF '$root 8902' '$work/alone'"
+
 if [ "$fail" -ne 0 ]; then
 	echo "e2e-shards selftest: FAILED"
 	exit 1

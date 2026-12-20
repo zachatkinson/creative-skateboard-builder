@@ -3,8 +3,8 @@
  * any PHP. Three specs each wrote their own (the 1.11.0 audit's ALL-J-4, D-3437), and none removed its file (ALL-J-5).
  */
 import { unlinkSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
 import { wp } from './cli';
+import { siteOf, siteTmp, type Site } from './site';
 
 /** Each call's own file: a file per worker and call, so two runs never read each other's code. */
 let calls = 0;
@@ -13,15 +13,17 @@ let calls = 0;
  * Run PHP in the browser site, and give what it echoes, trimmed. The file is removed after, however the run ends.
  *
  * @param code The PHP, without its opening tag.
+ * @param site The site, this worker's by default: the file goes in its checkout's tmp/, which it mounts (D-3766).
  */
-export function php( code: string ): string {
+export function php( code: string, site: Site = siteOf() ): string {
 	calls++;
 	const name = `e2e-eval-${ process.pid }-${ calls }.php`;
-	const file = path.join( process.cwd(), 'tmp', name );
+	const file = siteTmp( name, site );
 	writeFileSync( file, `<?php\n${ code }\n` );
 	try {
 		return wp(
-			`eval-file wp-content/plugins/creative-skateboard-builder/tmp/${ name }`
+			`eval-file wp-content/plugins/creative-skateboard-builder/tmp/${ name }`,
+			site
 		).trim();
 	} finally {
 		unlinkSync( file );

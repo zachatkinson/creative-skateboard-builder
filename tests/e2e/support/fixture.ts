@@ -5,7 +5,7 @@
  * the keys it used (the 1.11.0 audit's ALL-J-4, D-3437): a key renamed in shop.php now fails here, once, by type.
  */
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { siteTmp } from './site';
 
 /** A kit and its page. */
 export interface KitPage {
@@ -47,9 +47,7 @@ export interface CartFixture {
  * @param name The file's name under tmp/.
  */
 function read< T >( name: string ): T {
-	return JSON.parse(
-		readFileSync( path.join( process.cwd(), 'tmp', name ), 'utf8' )
-	) as T;
+	return JSON.parse( readFileSync( siteTmp( name ), 'utf8' ) ) as T;
 }
 
 /** The builder's fixture. */

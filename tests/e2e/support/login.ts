@@ -1,21 +1,37 @@
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { SITE, siteOf, siteTmp, type Site } from './site';
 import type { Page } from '@playwright/test';
 
 /**
- * Where the administrator's session is kept for the run: the cookies of one login, made by the global setup.
+ * Where the administrator's session is kept for the run: the cookies of one login to the site, made by the global
+ * setup in the site's checkout, one for each of the run's sites (D-3766).
+ *
+ * @param site The site, this worker's by default.
  */
-export const SESSION = path.join( process.cwd(), 'tmp', 'e2e-session.json' );
+export const sessionOf = ( site: Site = siteOf() ): string =>
+	siteTmp( 'e2e-session.json', site );
+
+/**
+ * The cookie that asks for WordPress's development scripts, which a shard's wp-config.php reads where it sets
+ * SCRIPT_DEBUG for the admin's pages alone (ci.yml, D-3769). Elsewhere SCRIPT_DEBUG is a constant and no one reads it.
+ */
+export const SCRIPT_DEBUG_COOKIE = 'e2e_script_debug_for_cbuild';
 
 /**
  * Makes the page's browser the administrator's, with the cookies of the run's one login; shared by every spec that
- * opens the admin. A test that never calls this is a visitor.
+ * opens the admin. A test that never calls this is a visitor. The administrator also asks for the development scripts,
+ * so the admin's React warns as it does in development (D-3430, D-3769).
  *
  * @param page The page.
  */
 export async function login( page: Page ) {
-	const { cookies } = JSON.parse( readFileSync( SESSION, 'utf8' ) );
-	await page.context().addCookies( cookies );
+	const { cookies } = JSON.parse( readFileSync( sessionOf(), 'utf8' ) );
+	await page
+		.context()
+		.addCookies( [
+			...cookies,
+			{ name: SCRIPT_DEBUG_COOKIE, value: '1', url: SITE },
+		] );
 }
 
 /**

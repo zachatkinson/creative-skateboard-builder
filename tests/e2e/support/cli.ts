@@ -1,16 +1,20 @@
 import { execSync } from 'node:child_process';
 import { userInfo } from 'node:os';
-import path from 'node:path';
 import { withLock } from './lock';
+import { siteOf, siteTmp, type Site } from './site';
 
 /**
  * The one way the browser tests reach the browser site's command line (D-422). Every `wp-env run` reads wp-env's cache
  * file, changes a key and writes the file back, not atomically (@wordpress/env 12, lib/cache.js, setCache()), and a
  * read that meets a file mid-write gives an empty cache. Two at once, from two of Playwright's workers, can write back
  * a cache with only the WordPress version left in it, and every `wp-env run` after says the site was never started.
- * So one runs at a time, in every worker: the lock is a directory in this checkout's tmp/, which is the lane's own.
+ * So one runs at a time, in every worker: the lock is a directory in the site's checkout's tmp/, which is the lane's
+ * own; a run with two sites (CBUILD_E2E_SITES, D-3766) has a wp-env cache and a lock for each.
+ *
+ * @param site The site, this worker's by default.
  */
-export const LOCK = path.join( process.cwd(), 'tmp', 'wp-env-run.lock' );
+export const lockOf = ( site: Site = siteOf() ): string =>
+	siteTmp( 'wp-env-run.lock', site );
 
 /**
  * What wp-env says when it lost its connection to api.wordpress.org while loading its config, before the command ran:
@@ -30,6 +34,22 @@ function pause( ms: number ): void {
 }
 
 /**
+ * Where a site's commands run: in its checkout, with its port, as tools/e2e-site.sh and wp-env read them there. The
+ * run's own checkout and port need nothing.
+ *
+ * @param site The site.
+ */
+function placeOf( site: Site ): { cwd?: string; env?: NodeJS.ProcessEnv } {
+	if ( site.root === process.cwd() ) {
+		return {};
+	}
+	return {
+		cwd: site.root,
+		env: { ...process.env, CBUILD_PORT: site.port },
+	};
+}
+
+/**
  * Runs a shell command on the host and gives back what it printed, trimmed. A try that failed on a lost connection,
  * having printed nothing on stdout, so before the command ran, is tried again after each pause; any other failure
  * throws at once. A failure throws with what it said on stderr and stdout, which wp-env and WP-CLI print their reasons
@@ -37,16 +57,19 @@ function pause( ms: number ): void {
  *
  * @param command The command.
  * @param pauses  The waits before each try after the first, in milliseconds: so its tries are one more.
+ * @param site    The site whose checkout and port it runs with, this worker's by default.
  */
 export function retried(
 	command: string,
-	pauses: readonly number[] = [ 2000, 5000 ]
+	pauses: readonly number[] = [ 2000, 5000 ],
+	site: Site = siteOf()
 ): string {
 	for ( let at = 0; ; at++ ) {
 		try {
 			return execSync( command, {
 				stdio: [ 'ignore', 'pipe', 'pipe' ],
 				encoding: 'utf8',
+				...placeOf( site ),
 			} ).trim();
 		} catch ( error ) {
 			const failed = error as {
@@ -82,12 +105,16 @@ export function retried(
 }
 
 /**
- * Runs a shell command on the host under the lock, tried again where wp-env lost its connection (retried()).
+ * Runs a shell command on the host under the site's lock, in its checkout, tried again where wp-env lost its
+ * connection (retried()).
  *
  * @param command The command.
+ * @param site    The site, this worker's by default.
  */
-export function locked( command: string ): string {
-	return withLock( LOCK, () => retried( command ) );
+export function locked( command: string, site: Site = siteOf() ): string {
+	return withLock( lockOf( site ), () =>
+		retried( command, undefined, site )
+	);
 }
 
 /**
@@ -145,10 +172,10 @@ export function cliContainer( port: string, here: string ): string {
 }
 
 /**
- * The cli container this worker found, looked for on its first command and again after one that had gone; nothing
- * where none was found.
+ * The cli container this worker found for each site, by its port, looked for on its first command and again after one
+ * that had gone; nothing where none was found.
  */
-let found: string | undefined;
+const found = new Map< string, string >();
 
 /**
  * Runs a command in the browser site's cli container, under the lock (D-422), tried again where the channel lost its
@@ -159,27 +186,30 @@ let found: string | undefined;
  * gone since, the command goes through `npx wp-env run cli` as before.
  *
  * @param command The command, after `wp-env run cli --`.
+ * @param site    The site, this worker's by default (D-3766).
  */
-export function cli( command: string ): string {
-	return withLock( LOCK, () => {
-		found ??= cliContainer(
-			process.env.CBUILD_PORT || '8898',
-			process.cwd()
-		);
-		const viaWpEnv = () => retried( `npx wp-env run cli -- ${ command }` );
-		if ( '' === found ) {
+export function cli( command: string, site: Site = siteOf() ): string {
+	return withLock( lockOf( site ), () => {
+		const container =
+			found.get( site.port ) ?? cliContainer( site.port, site.root );
+		found.set( site.port, container );
+		const viaWpEnv = () =>
+			retried( `npx wp-env run cli -- ${ command }`, undefined, site );
+		if ( '' === container ) {
 			return viaWpEnv();
 		}
 		const { uid, gid } = userInfo();
 		try {
 			return retried(
-				`${ docker() } exec -w /var/www/html -u ${ uid }:${ gid } ${ found } ${ command }`
+				`${ docker() } exec -w /var/www/html -u ${ uid }:${ gid } ${ container } ${ command }`,
+				undefined,
+				site
 			);
 		} catch ( error ) {
 			if ( ! GONE.test( ( error as Error ).message ) ) {
 				throw error;
 			}
-			found = undefined;
+			found.delete( site.port );
 			return viaWpEnv();
 		}
 	} );
@@ -189,9 +219,10 @@ export function cli( command: string ): string {
  * Runs WP-CLI in the browser site.
  *
  * @param command The command, after `wp`.
+ * @param site    The site, this worker's by default.
  */
-export function wp( command: string ): string {
-	return cli( `wp ${ command }` );
+export function wp( command: string, site: Site = siteOf() ): string {
+	return cli( `wp ${ command }`, site );
 }
 
 /**
