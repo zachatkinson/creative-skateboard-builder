@@ -68,6 +68,40 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		);
 	} );
 
+	test( 'asks who the board is for above the width, opens the guide for a first board, and Change asks again (#380)', async ( {
+		page,
+	}, info ) => {
+		await page.goto( shelf().page );
+		await builderReady( page );
+		const question = page.locator( '.cbuild-for' );
+		await expect( question.locator( 'button' ) ).toHaveCount( 4 );
+		await expect(
+			page.locator( '.cbuild-width' ),
+			'never a gate: the width is asked under it'
+		).toBeVisible();
+		// axe runs as a script in the page.
+		if ( info.project.name !== 'no-js' ) {
+			await axe( page, 'who the board is for', '.cbuild-for' );
+		}
+		await question.locator( 'button[value="first"]' ).click();
+		await expect( page ).toHaveURL( /cbuild%5B_for%5D=first/ );
+		await expect( question ).toBeHidden();
+		await expect( page.locator( '.cbuild-width__guide' ) ).toHaveAttribute(
+			'open',
+			''
+		);
+		const said = page.locator( '.cbuild-bar__for' );
+		await expect( said ).toBeVisible();
+		await said.getByRole( 'link' ).click();
+		await expect( page ).toHaveURL( /cbuild%5B_for%5D=ask/ );
+		await expect( question ).toBeVisible();
+		// A width pressed while it asks is an answer of Skip.
+		await page.locator( '.cbuild-width__option' ).first().click();
+		await expect( page ).toHaveURL( /cbuild%5B_for%5D=skip/ );
+		await expect( question ).toBeHidden();
+		await expect( said ).toBeHidden();
+	} );
+
 	test( 'fits 320 px with the widths asked', async ( { page } ) => {
 		await page.setViewportSize( { width: 320, height: 700 } );
 		await page.goto( shelf().page );

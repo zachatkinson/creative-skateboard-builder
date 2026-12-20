@@ -117,7 +117,7 @@ final class BuilderStepsTest extends BuilderTestCase {
 		);
 		self::assertSame( array(), $step['before'] );
 		self::assertSame( array(), $step['after'] );
-		self::assertSame( array( array( 'name' => 'cbuild[_on]', 'value' => 'deck' ) ), $step['tail'], 'the step its widths are pressed on' );
+		self::assertSame( array( array( 'name' => 'cbuild[_on]', 'value' => 'deck' ), array( 'name' => 'cbuild[_for]', 'value' => 'skip' ) ), $step['tail'], 'the step its widths are pressed on, and Skip, which an answer pressed after it overrides (D-3803)' );
 
 		$card = $step['options'][0];
 		self::assertSame( 'cbuild-77-101', $card['input'] );

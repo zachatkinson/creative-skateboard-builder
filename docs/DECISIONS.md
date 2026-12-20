@@ -497,6 +497,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15](decisions/D-3661.md)
 - [D-3800 · All widths: every width's decks, the width a filter above them, amending D-241 · 2026-12-20](decisions/D-3800.md)
 - [D-3801 · The width's stage stands alone: counts in words, a width with none not offered, and search and the brands after it · 2026-12-20](decisions/D-3801.md)
+- [D-3803 · Who's this board for: an optional question at the deck step's top, each answer a button of its form · 2026-12-20](decisions/D-3803.md)
 
 ### Accessibility
 

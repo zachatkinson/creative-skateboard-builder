@@ -21,6 +21,15 @@ defined( 'ABSPATH' ) || exit;
 	$cbuild_carry = array( 'state.view.carry', 'state.view.step.before', 'state.view.step.after', 'state.view.step.tail' );
 	require __DIR__ . '/carry.php';
 	?>
+	<?php // "Who's this board for?": optional, never a gate; one press answers, as a width does (#380, D-3803). ?>
+	<fieldset class="cbuild-for" data-wp-bind--hidden="!state.view.step.for.shown">
+		<legend class="cbuild-width__legend" data-wp-text="state.view.step.for.legend"></legend>
+		<div class="cbuild-width__options">
+			<template data-wp-each--answer="state.view.step.for.options" data-wp-each-key="context.answer.value">
+				<button class="cbuild-chip" type="submit" data-wp-bind--name="state.view.step.for.name" data-wp-bind--value="context.answer.value" data-wp-text="context.answer.text"></button>
+			</template>
+		</div>
+	</fieldset>
 	<fieldset class="cbuild-width" data-wp-bind--hidden="!state.view.step.shelf.width.shown" data-wp-class--cbuild-width--asking="state.view.step.shelf.width.asking">
 		<legend class="cbuild-width__legend" data-wp-text="state.view.step.shelf.width.legend"></legend>
 		<?php // Open while the step asks; once a width is chosen, its summary is that width with Change (spec: The deck's width first). ?>
@@ -34,7 +43,7 @@ defined( 'ABSPATH' ) || exit;
 			<?php // One way past the width for a shopper who knows the deck: every width's decks, at the search (#381, D-3801). ?>
 			<p class="cbuild-width__search" data-wp-bind--hidden="!state.view.step.shelf.width.search.shown"><span data-wp-text="state.view.step.shelf.width.search.text"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.search.url" data-wp-text="state.view.step.shelf.width.search.link"></a></p>
 			<?php // "Not sure of your width?": a disclosure that opens without JavaScript, by shoe size (spec: The deck's width first). ?>
-			<details class="cbuild-width__guide" data-wp-bind--hidden="!state.view.step.shelf.width.guide.shown">
+			<details class="cbuild-width__guide" data-wp-bind--hidden="!state.view.step.shelf.width.guide.shown" data-wp-bind--open="state.view.step.shelf.width.guide.open">
 				<summary data-wp-text="state.view.step.shelf.width.guide.summary"></summary>
 				<table class="cbuild-width__table">
 					<caption class="screen-reader-text" data-wp-text="state.view.step.shelf.width.guide.caption"></caption>

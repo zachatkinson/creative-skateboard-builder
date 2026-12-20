@@ -65,7 +65,8 @@ final class BuildLinkReader {
 			null !== $step && null === $on,
 			self::matching( $sent[ LinkKeys::SAVED ] ?? null, UuidPattern::PATTERN ),
 			GuideAnswers::read( $sent[ LinkKeys::GUIDE ] ?? null ),
-			self::ids( $sent[ LinkKeys::UNDO ] ?? null )
+			self::ids( $sent[ LinkKeys::UNDO ] ?? null ),
+			BoardFor::read( $sent[ BoardFor::KEY ] ?? null )->value ?? ''
 		);
 	}
 

@@ -168,8 +168,35 @@
                 {
                     "name": "cbuild[_on]",
                     "value": "deck"
+                },
+                {
+                    "name": "cbuild[_for]",
+                    "value": "skip"
                 }
             ],
+            "for": {
+                "shown": true,
+                "legend": "Who's this board for?",
+                "name": "cbuild[_for]",
+                "options": [
+                    {
+                        "value": "skate",
+                        "text": "Me, I already skate"
+                    },
+                    {
+                        "value": "first",
+                        "text": "Me, it's my first board"
+                    },
+                    {
+                        "value": "gift",
+                        "text": "Someone else, as a gift"
+                    },
+                    {
+                        "value": "skip",
+                        "text": "Skip"
+                    }
+                ]
+            },
             "compact": true,
             "options": [],
             "hidden": {
@@ -241,6 +268,7 @@
                         "url": ""
                     },
                     "guide": {
+                        "open": false,
                         "shown": true,
                         "summary": "Not sure of your width?",
                         "caption": "Deck width by shoe size",
@@ -401,6 +429,12 @@
                 "disabled": false,
                 "ready": false,
                 "missing": "Choose your deck first."
+            },
+            "for": {
+                "shown": false,
+                "text": "",
+                "change": "Change",
+                "url": ""
             }
         },
         "picture": {
@@ -607,8 +641,35 @@
                 {
                     "name": "cbuild[_width]",
                     "value": "8.25in"
+                },
+                {
+                    "name": "cbuild[_for]",
+                    "value": "skip"
                 }
             ],
+            "for": {
+                "shown": true,
+                "legend": "Who's this board for?",
+                "name": "cbuild[_for]",
+                "options": [
+                    {
+                        "value": "skate",
+                        "text": "Me, I already skate"
+                    },
+                    {
+                        "value": "first",
+                        "text": "Me, it's my first board"
+                    },
+                    {
+                        "value": "gift",
+                        "text": "Someone else, as a gift"
+                    },
+                    {
+                        "value": "skip",
+                        "text": "Skip"
+                    }
+                ]
+            },
             "compact": true,
             "options": [
                 {
@@ -742,6 +803,7 @@
                         "url": ""
                     },
                     "guide": {
+                        "open": false,
                         "shown": true,
                         "summary": "Not sure of your width?",
                         "caption": "Deck width by shoe size",
@@ -902,6 +964,12 @@
                 "disabled": false,
                 "ready": false,
                 "missing": "Choose your deck first."
+            },
+            "for": {
+                "shown": false,
+                "text": "",
+                "change": "Change",
+                "url": ""
             }
         },
         "picture": {

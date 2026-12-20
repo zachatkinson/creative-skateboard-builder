@@ -67,6 +67,7 @@ final class BuilderReviewTest extends BuilderTestCase {
 				),
 				// A guide not shown has no words either, from 1.2.0 (#114).
 				'guide'   => array(
+					'open'    => false,
 					'shown'   => false,
 					'summary' => '',
 					'caption' => '',
@@ -123,6 +124,12 @@ final class BuilderReviewTest extends BuilderTestCase {
 				'before'    => array(),
 				'after'     => array(),
 				'tail'      => array(),
+				'for'       => array(
+					'shown'   => false,
+					'legend'  => '',
+					'name'    => 'cbuild[_for]',
+					'options' => array(),
+				),
 				'compact'   => false,
 				'options'   => array(),
 				'hidden'    => array(

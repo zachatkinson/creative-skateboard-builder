@@ -1,3 +1,7 @@
+### Added
+
+- The deck step asks "Who's this board for?" at its top: a skater, a first board, a gift, or Skip. A first board or a gift opens the width guide; the bar says the answer with Change, which asks again and keeps every pick. A width or a deck pressed first counts as Skip (#380).
+
 ### Changed
 
 - The deck step asks the width alone first: each width with how many decks are in stock, a width with none not offered, and All widths to see every deck. The search and the brand filter come with the decks, and "Search decks" leads past the width for a shopper who knows the deck (#381).
