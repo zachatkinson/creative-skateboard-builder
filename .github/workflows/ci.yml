@@ -830,7 +830,7 @@ jobs:
 
   # A shard of a browser group's project, a job each with two browser sites and two Playwright workers, one a site,
   # each worker's tests on its own site, since a site's tests share its state (D-258, tools/e2e-sites.sh, G2, D-3766,
-  # D-3788). tools/e2e-shards.mjs splits the project's spec files by their times in
+  # D-3788); WebKit's with one site and one worker (D-3788). tools/e2e-shards.mjs splits the project's spec files by their times in
   # tools/e2e-shards.json, the same way in every job (D-1479). Each shard uploads its JSON report, and the project's
   # whole list of tests, which e2e-merge holds against each other, and Playwright's list of the tests that failed, which
   # a rerun of the shard reads (D-3744).
@@ -839,13 +839,15 @@ jobs:
     needs: scope
     if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.e2e != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers' || inputs.job == 'all')
     runs-on: ubuntu-26.04
-    # Planned at 13 to 18 minutes of tests a shard, which two workers run in 8 to 11, and three of setup (D-3788);
+    # Planned at 13 to 18 minutes of tests a shard, which two workers run in 8 to 11, WebKit's one worker at about 11,
+    # and three to four of setup (D-3788);
     # builder.spec.ts, then a shard's smallest piece, took 20.5 on WebKit's slowest runner, before it was split by job
     # (D-3439). 45 fits a runner twice as slow, and a hang stops well short of the old legs' 100.
     timeout-minutes: 45
     env:
-      # Two sites and two workers a shard, in every project (G2, piloted on chromium-desktop by D-3766, spread by D-3788).
-      CBUILD_E2E_SITE_COUNT: '2'
+      # Two sites and two workers a shard (G2, piloted on chromium-desktop by D-3766, spread by D-3788), but WebKit's: two
+      # WebKits on a runner's four vCPUs ran its 5 s expectations out, so its projects keep one site and more shards.
+      CBUILD_E2E_SITE_COUNT: ${{ startsWith(matrix.project, 'webkit') && '1' || '2' }}
       # The scripts the sites serve: `admin`, React's development build for the administrator alone, in the newest
       # pair's chromium-desktop, and `off`, every script minified, elsewhere (D-3763, D-3769). support.spec.ts reads it.
       CBUILD_E2E_SCRIPT_DEBUG: ${{ (matrix.pair == 'newest' && matrix.project == 'chromium-desktop') && 'admin' || 'off' }}

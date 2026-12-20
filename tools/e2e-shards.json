@@ -10,8 +10,8 @@
 		"fr-ca": 3,
 		"no-js": 1,
 		"rtl": 2,
-		"webkit-desktop": 3,
-		"webkit-phone": 3,
+		"webkit-desktop": 4,
+		"webkit-phone": 4,
 		"webkit-tablet": 1
 	},
 	"elsewhere": [ "tests/e2e/3d-visual.spec.ts", "tests/e2e/visual.spec.ts" ],
