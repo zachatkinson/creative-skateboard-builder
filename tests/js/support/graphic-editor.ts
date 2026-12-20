@@ -110,6 +110,8 @@ export function state( shown = true ): State {
 	return {
 		graphicSaid: '',
 		graphicSending: false,
+		graphicPreview: false,
+		three: { open: false },
 		view: {
 			url: 'https://shop.example/build/?cbuild%5Bdeck%5D=9&cbuild%5Bstep%5D=deck',
 			picture: {

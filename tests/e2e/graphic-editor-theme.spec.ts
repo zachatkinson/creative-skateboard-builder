@@ -8,6 +8,7 @@ import {
 	IMAGE,
 	Placed,
 	REFUSED,
+	adjust,
 	axeInView,
 	choose,
 	clearUploads,
@@ -39,6 +40,7 @@ async function filledOn( page: Page, theme: string ) {
 	) {
 		await upload( page );
 	}
+	await adjust( page );
 	await page
 		.getByRole( 'button', {
 			name: /^(Fill to edges|Remplir jusqu’aux bords)$/,

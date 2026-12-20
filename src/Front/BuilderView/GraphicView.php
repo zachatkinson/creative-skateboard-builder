@@ -10,14 +10,20 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
@@ -33,6 +39,7 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\PixelWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use CreativeBranding\SkateboardBuilder\Words\UnavailableWords;
 use CreativeBranding\SkateboardBuilder\Words\UploadBusyWords;
@@ -70,6 +77,11 @@ final class GraphicView {
 	 * @since 1.9.0
 	 */
 	public const string TOKEN = 'TOKEN';
+
+	/**
+	 * What the least size for a sharp print is rounded up to, in pixels (#378).
+	 */
+	private const int ROUNDED = 50;
 
 	/**
 	 * Constructor.
@@ -126,6 +138,8 @@ final class GraphicView {
 			'over'      => $words['over'],
 			'sending'   => '',
 			'lead'      => $lead,
+			// From 1.13.0, before the upload, the least size for a sharp print that fills the picked deck (#378, D-3824).
+			'sharp'     => self::sharp( null !== $placing, $shown, $state ),
 			'accept'    => $words['accept'],
 			'bleed'     => $words['bleed'],
 			'safe'      => $words['safe'],
@@ -194,6 +208,56 @@ final class GraphicView {
 		}
 		$step['options'] = $options;
 		return $step;
+	}
+
+	/**
+	 * The least size for a sharp print that fills the picked deck, before the upload (#378, D-3824): the deck's cut line
+	 * at the sharp line, `PrintBand::SHARP` (200 DPI), each side rounded up to 50 pixels, through `PixelWords`. The 100
+	 * to 199 band is not named before the upload. Where the editor is not shown yet, the largest deck of the step's, as
+	 * the issue asks with no deck picked: the editor's room, held from a deck's press, keeps this line's (#320, D-3100).
+	 * Empty where no deck has a size to measure.
+	 *
+	 * @param bool  $asked Whether the kit's editor is asked: on the deck step of a kit that may offer it.
+	 * @param bool  $shown Whether the editor is shown: a deck picked that takes a graphic.
+	 * @param State $state The build.
+	 */
+	private static function sharp( bool $asked, bool $shown, State $state ): string {
+		if ( ! $asked ) {
+			return '';
+		}
+		$decks = $shown ? array( $state->counted()[ SlotKey::DECK ] ?? null ) : self::decks( $state );
+		$sizes = array();
+		foreach ( $decks as $deck ) {
+			$scene = null === $deck ? null : Scene::of( Picks::none()->with( SlotKey::DECK, $deck ), $state->kit->picture );
+			if ( null !== $scene ) {
+				$sizes[] = array( $scene->deck['width'], $scene->deck['length'] );
+			}
+		}
+		if ( array() === $sizes ) {
+			return '';
+		}
+		usort( $sizes, static fn( array $one, array $other ): int => $other[0] * $other[1] <=> $one[0] * $one[1] );
+		$pixels = static fn( int $micrometres ): int => (int) ( ceil( $micrometres * PrintBand::SHARP / ArtSize::INCH / self::ROUNDED ) * self::ROUNDED );
+		return sprintf(
+			/* translators: %s: an image's size, such as "1,650 by 6,400 pixels". */
+			__( 'For a sharp print that fills this deck, use an image of at least %s.', 'creative-skateboard-builder' ),
+			PixelWords::by( $pixels( $sizes[0][0] ), $pixels( $sizes[0][1] ) )
+		);
+	}
+
+	/**
+	 * The deck step's decks the shopper may pick.
+	 *
+	 * @param State $state The build, on the deck step.
+	 * @return list<Part>
+	 */
+	private static function decks( State $state ): array {
+		foreach ( $state->steps as $step ) {
+			if ( SlotKey::DECK === $step->slot->key ) {
+				return array_map( static fn( Option $option ): Part => $option->part, $step->options->offered );
+			}
+		}
+		return array();
 	}
 
 	/**

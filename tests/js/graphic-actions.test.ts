@@ -7,7 +7,9 @@ import { setElement } from './support/interactivity';
 import * as editor from '../../assets/src/builder/graphic/index';
 import {
 	chunk,
+	done as ended,
 	graphicActions,
+	graphicState,
 } from '../../assets/src/builder/graphic-actions';
 import { hold } from '../../assets/src/builder/store-state';
 import type { State } from '../../assets/src/builder/shape';
@@ -21,6 +23,9 @@ const standIn = vi.hoisted( () => () => ( {
 	grab: vi.fn(),
 	drag: vi.fn(),
 	drop: vi.fn(),
+	preview: vi.fn(),
+	back: vi.fn(),
+	done: vi.fn(),
 } ) );
 
 vi.mock( '../../assets/src/builder/graphic/index', standIn );
@@ -87,7 +92,7 @@ describe( 'the controls', () => {
 		graphicActions.graphicMove();
 		await chunk();
 		await vi.waitFor( () =>
-			expect( editor.move ).toHaveBeenCalledWith( shop, 'left90' )
+			expect( editor.move ).toHaveBeenCalledWith( shop, 'left90', false )
 		);
 		element( '<button data-move="sideways"></button>' );
 		graphicActions.graphicMove();
@@ -118,7 +123,18 @@ describe( 'the controls', () => {
 		graphicActions.graphicKey( taken );
 		expect( taken.defaultPrevented ).toBe( true );
 		await vi.waitFor( () =>
-			expect( editor.move ).toHaveBeenCalledWith( shop, 'right1' )
+			expect( editor.move ).toHaveBeenCalledWith( shop, 'right1', false )
+		);
+		// With Shift, the chunk is told, and makes the move further (#377, D-3821).
+		graphicActions.graphicKey(
+			new KeyboardEvent( 'keydown', {
+				key: 'ArrowUp',
+				shiftKey: true,
+				cancelable: true,
+			} )
+		);
+		await vi.waitFor( () =>
+			expect( editor.move ).toHaveBeenLastCalledWith( shop, 'up', true )
 		);
 		const left = new KeyboardEvent( 'keydown', {
 			key: 'Tab',
@@ -127,7 +143,7 @@ describe( 'the controls', () => {
 		graphicActions.graphicKey( left );
 		expect( left.defaultPrevented ).toBe( false );
 		await chunk();
-		expect( editor.move ).toHaveBeenCalledTimes( 1 );
+		expect( editor.move ).toHaveBeenCalledTimes( 2 );
 	} );
 } );
 
@@ -523,5 +539,37 @@ describe( 'a file chosen', () => {
 		graphicActions.graphicChosen();
 		await chunk();
 		expect( editor.upload ).not.toHaveBeenCalled();
+	} );
+} );
+
+// #376 (D-3825): Preview in 3D and Back to your artwork are the chunk's; the artwork's end is a function for the deck
+// step's own actions; and the editor holds the stage in the deck step's artwork with no preview asked.
+describe( 'the 3D view while the shopper edits', () => {
+	it( "hands Preview in 3D and Back to your artwork to the chunk, and the artwork's end once it is in", async () => {
+		graphicActions.graphicPreview();
+		await vi.waitFor( () =>
+			expect( editor.preview ).toHaveBeenCalledWith( shop )
+		);
+		graphicActions.graphicDone();
+		await vi.waitFor( () =>
+			expect( editor.back ).toHaveBeenCalledWith( shop )
+		);
+		await ended( shop );
+		expect( editor.done ).toHaveBeenCalledWith( shop );
+	} );
+
+	it( 'holds the stage in the artwork with no preview asked', () => {
+		const at = ( artwork: unknown, graphicPreview: boolean ) => {
+			hold( {
+				view: { step: { artwork } },
+				graphicPreview,
+			} as unknown as State );
+			return graphicState.graphicStaged;
+		};
+		expect( at( true, false ) ).toBe( true );
+		expect( at( true, true ) ).toBe( false );
+		expect( at( false, false ) ).toBe( false );
+		expect( at( undefined, false ) ).toBe( false );
+		expect( at( 'true', false ) ).toBe( false );
 	} );
 } );

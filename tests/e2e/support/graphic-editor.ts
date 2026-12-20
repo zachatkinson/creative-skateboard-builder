@@ -19,6 +19,29 @@ export const IMAGE = path.join(
 export const BLACK = path.join( path.dirname( IMAGE ), 'black.png' );
 
 /**
+ * A poster shaped as the owner's (#377): 249 by 354 px, its proportion 5,976 by 8,496's, grey with a red title band 6 %
+ * to 25 % down and a blue band 90 % to 94 % down. Generated, never the owner's art.
+ */
+export const POSTER = path.join( path.dirname( IMAGE ), 'poster.png' );
+
+/**
+ * Open the editor's Adjust, where its steppers and fits are (#377, D-3822), if it is closed.
+ *
+ * @param page The page.
+ */
+export async function adjust( page: Page ): Promise< void > {
+	const details = page.locator( '#cbuild-graphic .cbuild-graphic__adjust' );
+	if (
+		! ( await details.evaluate(
+			( open ) => ( open as HTMLDetailsElement ).open
+		) )
+	) {
+		await details.locator( 'summary' ).click();
+	}
+	await expect( details ).toHaveAttribute( 'open', '' );
+}
+
+/**
  * The upload route's refusal of a file it does not take, which a test causes on purpose: the suites' net lets it
  * through where the test declares it (D-3430).
  */

@@ -32,6 +32,7 @@
 :where(
 	.cbuild-graphic__lead,
 	.cbuild-graphic__rights,
+	.cbuild-graphic__sharp,
 	.cbuild-graphic__resolution,
 	.cbuild-graphic__safe,
 	.cbuild-graphic__refused,
@@ -55,8 +56,8 @@
 	visibility: hidden;
 }
 
-/* The controls' rows, apart as the editor's other pieces are; hidden until the script runs. */
-:where(.cbuild-graphic__controls:not([hidden])) {
+/* The controls' rows, apart as the editor's other pieces are; hidden until the script runs. Adjust's too (#377). */
+:where(.cbuild-graphic__controls:not([hidden]), .cbuild-graphic__adjust[open]) {
 	display: grid;
 	gap: var(--cbuild-gap-small);
 }
@@ -72,6 +73,24 @@
 	color: inherit;
 }
 
+/* The graphic's frame and its corner handles, turned with it (#377, D-3821): 24 px squares, padding and border (WCAG
+   2.5.8), inside the corners, so a graphic fitted to the deck keeps them inside the deck's frame, which clips; in the
+   guides' two lines, so one stands out on any art. The frame takes no pointer; the handles do. Each corner's place is
+   the template's, in its own style; as the frame turns, no cursor names a direction. */
+:where(.cbuild-graphic__handles) {
+	outline: 1px solid var(--cbuild-guide);
+	pointer-events: none;
+}
+
+:where(.cbuild-graphic__handle) {
+	position: absolute;
+	padding: 10px;
+	background: var(--cbuild-guide-halo);
+	border: 2px solid var(--cbuild-guide);
+	pointer-events: auto;
+	cursor: crosshair;
+}
+
 /* The rights line has a row of its own in the upload's form, above the field and the button (D-2227). */
 :where(.cbuild-graphic__rights) {
 	flex-basis: 100%;
@@ -82,6 +101,12 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--cbuild-gap-small);
+}
+
+/* Adjust's summary is pressed as a button is (spec: Targets). */
+:where(.cbuild-graphic__adjust-summary) {
+	min-block-size: var(--cbuild-target);
+	align-content: center;
 }
 
 /* The file field is a control the shopper presses: its target is the builder's (spec: Targets, 44 px on a phone;

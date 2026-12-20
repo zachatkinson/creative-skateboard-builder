@@ -1862,6 +1862,36 @@
 				"the graphic editor > uploads as the file is chosen, focus kept on the field"
 			]
 		},
+		"assets/src/builder/graphic/handles.ts": {
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
+		},
+		"assets/src/builder/graphic/stage.ts": {
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
+		},
 		"assets/src/builder/graphic/keys.ts": {
 			"tests/e2e/3d-camera.spec.ts": "whole",
 			"tests/e2e/3d-drawing.spec.ts": "whole",
