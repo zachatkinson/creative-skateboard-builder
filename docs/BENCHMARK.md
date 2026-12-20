@@ -939,19 +939,74 @@ Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), on lane 3 at
 
 ## v1.12.0
 
-Milestone 22. The release's measurements are taken at its audit and written here then; none is taken yet. No budget is planned to move. What changes, and so what the audit measures: #253's fix to the bar's first frame adds to the builder's stylesheet, which had 234 B left at 1.11.0, and the benchmarks gain a CI leg under Redis (`docs/reviews/M22.md`, item 11), whose run replaces the hand-taken one below.
+Milestone 22. No budget moved. One leg was added: the benchmarks under Redis now run in CI on every push (`docs/reviews/M22.md`, item 11), in place of the hand-taken run of earlier releases. Every measure below is CI's, from the full run 50610127221 on 9380a28f5, whose tree is the release's code; a runner's times are scaled by its calibration (D-3778), and each leg's runner is named with its ratio.
+
+### The deck step
+
+At 500 candidates the deck step's own cost over the other steps was its boards, 14 to 17 ms at a runner scale of 1.6 to 1.8: WooCommerce built a product a deck to read each board's layer image. The boards now read it from each deck's kept card (D-3785). Its rows below are measured with that change.
 
 ### The builder's files
 
-`npm run budget` is run at the release audit, on the release's tree, and its sizes written here then.
+`npm run budget` in that run's standards job, after its build. Sizes are Brotli 11 unless said:
+
+| File | Result | Budget |
+| --- | --- | --- |
+| `build/builder/view.js`, the builder's script | 15,153 B | 15,360 B |
+| `build/builder/index.js` | 1,556 B | 15,360 B |
+| `build/builder/graphic.js`, the editor | 2,265 B | 5,120 B |
+| `build/builder/qr.js` | 3,750 B | 15,360 B |
+| `build/builder/style-index.css` | 10,173 B | 10,240 B |
+| `build/builder/style-index-rtl.css` | 10,168 B | 10,240 B |
+| `build/builder/three.js`, gzip | 161,501 B (133,097 B with Brotli) | 204,800 B |
+| `build/admin/kit.js`, the heaviest admin script | 131,263 B | 174,080 B |
+
+The builder's script has 207 B left and the styles 67 B. The styles grew by 167 B for the rail's fixed marks (D-3787), the first paint held until the builder is whole (D-3786) and the reflow at 200 % (D-3783). The next change to either must pay for what it adds.
 
 ### Lighthouse on the builder page
 
-CI's Lighthouse job on the release's tree, its medians written here at the release audit, with each page's SEO score:
+CI's Lighthouse job (newest) in the same run, mobile profile, five runs each, medians (`tools/lhci-summary.php`):
 
 | Page | LCP | TBT | CLS | SEO | Held to |
 | --- | --- | --- | --- | --- | --- |
+| The builder page, Kadence | 2,241 ms | 0 ms | 0.000 | 0.92 | LCP 2.5 s, TBT 200 ms, CLS 0.1, SEO 0.9 |
+| A kit that opens in 3D, Kadence | 2,230 ms | 0 ms | 0.000 | 0.92 | The same |
+| A build link's review, Kadence | 2,463 ms | 7 ms | 0.000 | 0.61 | The same; SEO not asserted, as the page says noindex (D-147) |
+| The builder page, Twenty Twenty-Five | 2,424 ms | 0 ms | 0.012 | 0.92 | LCP, TBT and SEO the same; CLS a warning (D-165) |
+
+Holding the builder hidden until its end is read (D-3786) moved no median past its gate.
+
+### The benchmarks at 2,000 parts
+
+The leg without a persistent cache, on a runner at 1.5 times the calibration; the state route's 80 ms budget scaled with it. Each cell gives the p95 and the most queries:
+
+| Request | Cold | Warm |
+| --- | --- | --- |
+| The step | 95.7 ms (35) | 78.9 ms (11) |
+| A move | 90.7 ms (35) | 71.6 ms (11) |
+| A search with a chip and a sort | 85.6 ms (35) | 73.3 ms (11) |
+| The review with six slots picked and their swaps | 82.2 ms (39) | 69.5 ms (12) |
+| The wheels step with a pack of four listed wheels | 121.6 ms (44) | 80.9 ms (11) |
+| The deck step with the shopper's graphic placed | 114.7 ms (41) | 91.3 ms (9) |
+| The first request after one part moves | 82.1 ms (35) | |
+
+- The first request after two idle hours: 867.8 ms, 47 queries. With nothing kept: 828.1 ms, 51 queries.
+- Adding a 7-part build to the cart by the Store API: p95 46.0 ms, 33 queries. The reindex of 2,000 parts: 1.12 s in 22 batches. The import of 1,800 parts: 19.26 s in 20 jobs.
+- A print file at 300 DPI with GD and the memory it asks: 3,393 ms, PHP's memory up 241.0 MB; at 600 DPI, 9,952 ms and 768.0 MB.
 
 ### With Redis
 
-Taken at the release audit, by the CI leg under Redis where it has landed, or by hand with `tools/object-cache.sh` as 1.11.0's were.
+Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), CI's leg on a runner at 1.2 times the calibration. "Cold" is a request that starts with its own memory empty and finds Redis as the last request left it; "emptied" flushes Redis first, which a site meets only after a flush (D-3745):
+
+| Request | Cold, Redis | Warm, Redis | Emptied, Redis |
+| --- | --- | --- | --- |
+| The step | 67.6 ms (1) | 60.1 ms (1) | 99.8 ms (29) |
+| A move | 73.3 ms (1) | 67.6 ms (1) | 98.7 ms (29) |
+| A search with a chip and a sort | 75.0 ms (1) | 67.0 ms (1) | 105.0 ms (29) |
+| The review with six slots picked and their swaps | 66.5 ms (3) | 63.9 ms (3) | 77.5 ms (40) |
+| The wheels step with a pack of four listed wheels | 89.4 ms (1) | 76.2 ms (1) | 131.7 ms (41) |
+| The deck step with the shopper's graphic placed | 113.2 ms (1) | 86.7 ms (1) | 154.1 ms (37) |
+| The first request after one part moves | 93.6 ms (29) | | |
+
+- Under Redis the plugin's own reads are a query or three; the rest of each request is WordPress's and WooCommerce's.
+- The first request after two idle hours: 1,651.5 ms, 48 queries; with nothing kept, 1,682.6 ms, 47. Both are slower than without the cache, each miss a round trip to Redis, as at 1.11.0 (O21).
+- The first graphic placement with every cache empty: median 18.6 ms, 27 queries at most, inside its cap of 32 (D-3630); a drag's placements 1 query each, p95 6.8 ms.

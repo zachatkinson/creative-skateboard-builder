@@ -2,6 +2,73 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One entry per milestone; `v1.0.0` closes milestone 10 (D-236).
 
+## [1.12.0] - 2026-12-20
+
+### Changed
+
+- The decisions are one file each, `docs/decisions/D-NNNN.md`, in the shape of MADR's with the release each shipped in; `docs/DECISIONS.md` is their index by area and `docs/decisions/README.md` their index by release, both written from the files and held to them by gate 44 (D-3780).
+- Rules, values and messages the plugin wrote twice are written once, with no change to what a shopper or a shop sees: the count of placements and image reads, the cart line of a build with an ID, the order snapshot's assembly flag, the graphic and print settings' ranges, the bearings rule, a part's stored specs, the name My builds, the build link's reading of a request, and the admin kit's icons (the 1.12.0 release audit's DRY and SOLID findings, D-3730).
+- A limit or a batch the admin says in words (the mapping's lines, the assembly time's and the returns notice's characters, the import's size, rows and batch, the reasons' lines, the lead days' most, the reindex's batch) is read from the constant that holds it, in the reader's number format (I18N-7, I18N-8).
+- No translatable string takes a number as `%d`: a place is `%s` with the language's own number, and `composer i18n:check` refuses one (I18N-9). Pixels follow their number through `_n()` (I18N-10).
+- The previous release's fixture of loaded classes is 1.11.0's, and names its release (UPG-1). The readme's 1.12.0 entry names the removed 1.7.0 class names (UPG-2).
+- The deck step answers faster: its boards read each deck's layer image from the card the same request has just read, where they built every deck listed again from the shop (D-3785).
+- My builds opens faster for a customer with many saved builds. A page of 100 builds read each build's kit and its parts from the shop again for every build, and now reads each once for the page: about 550 ms became about 140 ms on the machine measured (D-3745).
+- For developers: the state route's benchmark under Redis starts its cold request with the runtime cache emptied and the server warm, as a shop's first request in a process is, and holds the request after an emptied server by its count of cache misses, not its time (D-3745).
+- For developers: `composer check`'s unit step runs under paratest, one process a core, about three times faster; the coverage runs, Infection, CI and the pre-commit hook stay on PHPUnit (D-3739).
+- For developers: Infection runs the unit suite once for both its configurations and reuses that coverage only on the tree it was made from (D-3738).
+- For developers: the domain's path coverage runs in sixteen shards whatever the cores, each with a time limit that names a slow shard's files, and runs only when what it measures changed; the release's full run always runs it (D-3736, D-3741).
+- For developers: the focused picker follows what `src/Wiring/` passes in and the classes a template uses, and gate 54 holds every class under `src/` to an integration test the picker can reach (D-3740).
+- For developers: the focused picker runs a template's browser specs by the classes that render it (D-3733).
+- For developers: the handback runs its independent steps side by side, in groups, with `i18n:check` and the focused run last (D-3734).
+- For developers: PHPUnit runs the tests that failed last first and stops at the first defect before a commit (D-3737).
+- For developers: test files over 1,000 lines are split by subject, one subject a file, and gate 46 holds them to it (D-3735).
+- For developers: a CI browser shard on a runner over 3.5 times slower than the reference fails in its first minutes, naming the runner (D-3741).
+- For developers: a rerun of a failed CI browser shard runs only the tests that failed (D-3744).
+- For developers: the nightly canary runs its Chromium tests in shards and reports a timeout to its issue, where before it was cut off at an hour unreported (D-3744).
+- For developers: a site start tries again when Docker Hub fails to serve an image layer (D-3699).
+- For developers: the test that holds the handback's steps side by side counts how many ran at once, not the wall clock, which a loaded machine stretched (D-3734).
+- For developers: a stopped integration run leaves no PHPUnit process behind in the site, and the next run stops one that was left (D-3689).
+- For developers: the benchmarks run under Redis in CI as well, the self-tests share one `check()`, and a Chromium desktop run that draws no WebGL 2 fails rather than letting the 3D, AR and tricks tests skip (D-3731).
+- For developers: #340's flake, not reproduced, stays open with a failure message that names the page it saw (D-3698).
+- For developers: a change to one piece's partial of the builder's styles runs the specs that name its blocks on every engine, not the whole browser set; a Stylelint rule holds each partial to its own blocks, and seven rules that sat in another piece's partial moved (D-3746).
+- For developers: when the handback falls back to the full /verify, its browser step picks tests against the handback's base, not HEAD, where a landing's committed change looked like none and no browser test ran; and a picker that sees no change where git sees one runs the whole Chromium step (D-3753).
+- Tested up to WooCommerce 11.4. The newest test leg runs WordPress 7.2 with WooCommerce 11.4.0, and the oldest stays WordPress 7.0 with WooCommerce 11.2.0. The first graphic placement's query count leaves out the two options WooCommerce 11.4's fulfillments feature reads for itself, and still fails on a query of the plugin's own (D-3691).
+- For developers: every CI browser shard but WebKit's runs two sites and two Playwright workers, one a site, where only chromium-desktop's did; WebKit's keep one and get a fourth shard on desktop and phone, and the shard counts are planned again (D-3766, D-3788).
+
+### Removed
+
+- For developers: the files of the fifteen 1.7.0 names that only aliased a moved class, which 1.10.0's services list leaves out and no code of 1.10.0 or 1.11.0 reaches: the eleven `Front\Words\` classes (`AssemblyWords`, `CardWords`, `FindingWords`, `GuideWords`, `LineWords`, `ListWords`, `NameWords`, `PriceWords`, `RefusalWords`, `SpecWords` and `SwapWords`, now `Words\`), `Front\RangeWords` (now `Words\RangeWords`), `Front\StateAnswer\OwnerWords` (now `Words\OwnerWords`) and `Admin\Form\Assets` (now `Admin\Form\KitAssets`) (D-2581, D-3686). `Front\Words`' own delegates stay.
+- For developers: `Domain\Graphic\GraphicRetention::due()`, which no code of 1.10.0 or 1.11.0 calls. The purge asks `GraphicKept`, and `endsAt()` stays (D-2507, D-3686).
+
+### Fixed
+
+- The visitor requests settings card's help names the IP address it counts by, as the help is shown in place of the card's description (the 1.12.0 audit's UX-2, D-3752).
+- In French, a number and its unit are held together by a no-break space, the reindex notice names what Site Health shows, and shoppers are « les clients » throughout (the 1.12.0 audit's UX-3 to UX-5, D-3752).
+- While the 3D view is closed, the builder no longer reads and serialises the whole scene on every view (the 1.12.0 audit's PERF-2, D-3752).
+- A French number in the admin kit's refusals and notes, the builder's words after a pick, Site Health's headings, WP-CLI, an email's text and a personal data export is its no-break space, not the text "&nbsp;" (the 1.12.0 release audit's I18N-2 to I18N-6, D-3742). One helper, `Words\PlainNumber`, gives it.
+- The refusal email says that the board waits for its deck, and that the deck comes off what is paid, once: in the order's details, not again in its own words (D-3742).
+- The measurement examples on the Build tab and the Part specs panel are written with the shop's decimal separator, so the example is a value the field takes (I18N-1).
+- On the deck step, the 3D view draws the shopper's graphic on the deck's underside as it is uploaded and each time it is moved, rather than only once the next step is open (Cowork's 1.11.0 review, #361, D-3700).
+- After Edit build and Save changes fix a build the cart refused, the Mini-Cart no longer goes on saying the old build cannot be bought: the page that edits a build leaves that build's refusal out of the cart it draws, and its review says what stops it. Another refused build in the cart is still said (Cowork's 1.11.0 review, #362, D-3701).
+- The browser test of Edit build's Save changes waits for the note that the cart has the changed build to be visible before it opens the cart, as it matched the note's hidden text and opened the cart before the add had answered. The plugin already keeps the cart before the answer of a build's add, so no shop code changes (Cowork's 1.11.0 review, #368, D-3697).
+- Under the shop's resolution floor, the review's error summary gives the proof's advice: Smaller alone where the graphic is at Fit to deck or smaller, and Fit to deck only where it would make the graphic sharper (Cowork's 1.11.0 review, #364, D-3710).
+- The email that says the shop can't print the shopper's graphic says an assembled board waits for its deck, as the shop can't assemble it without one, rather than that the rest of the order goes ahead; the rest is said only for lines outside the board. `docs/HOOKS.md` says how a plugin that dates the order tells such a board from the keys the order already keeps; nothing new is stored (Cowork's 1.11.0 review, #365, D-3713).
+- The note on a deck that carries the shopper's own graphic, in the cart, the checkout, the order pages and the emails, says "The graphic adds 21 days", not "Your own graphic adds 21 days" under the label "Your own graphic" (Cowork's 1.11.0 review, #366, D-3711).
+- The order notes for staff when the shopper's graphic is approved or refused speak of the shopper rather than to them, no longer put "your own graphic" before the deck's name, and an approval on an order not paid says the deck goes to print once the order is paid (Cowork's 1.11.0 review, #367, D-3712).
+- WooCommerce > Settings > Builder says under each card's heading what the card is for, as the page without its script does, among them that a kit set up before the shop's defaults keeps its own features; the reasons to refuse a graphic say that a reason typed there takes the place of all three, and list the plugin's own three under the field to copy (#363, D-3720).
+- On the page Edit build opens, a second build in the cart that had lost one of its parts is taken out with its notice again, and the cart is looked over once, not twice (the 1.12.0 diff audit, D-3750).
+- A Store API request that carries an edited build in its own address says that build's refusal with its words, not an empty message (the 1.12.0 diff audit, D-3750).
+- The graphic emails sent as plain text keep an apostrophe: the refusal read "The shop cant print your graphic" (D-3760).
+- The refused graphic email says once what became of the deck's price, in the deck's line in the order's details (the 1.12.0 diff audit, D-3761).
+- In a right to left language, a shop with SCRIPT_DEBUG off, as live shops run, is served the builder's right to left styles: WordPress served the left to right file, and on a phone the step's name under the rail hung past the screen's edge (D-3773).
+- On a slow phone the builder no longer moves as its page loads: it appears once its markup is whole, where the rail, the board and the parts list could each shift as the rest was read (#370, D-3786).
+- At 320 px the review's rows keep each part's name readable: the price and Change take a row under the part below 360 px.
+- The settings screen's French field notes show a no-break space in a range, not "&nbsp;", and the bleed's examples read 0,125 and 0,5 in French.
+- In French at 320 px the bar's Next keeps its words on one line, so the bar is one height on every step.
+- The order note of a refused graphic gives the reason as what the shopper was told, "Reason given to the shopper: “…”".
+- My account and the order's emails say an assembled board waits for its refused deck, and an unpaid refusal says the deck comes off what the shopper pays (D-3732, amending D-2692).
+- The note that the build is in the cart has padding, so its words do not touch its focus ring.
+
 ## [1.11.0] - 2026-12-15
 
 ### Added
@@ -2215,6 +2282,7 @@ Milestone 1, the foundation. Nothing a shopper or shop owner sees yet: the skele
   - A weekly canary on WordPress trunk and WooCommerce's pre-release, the release workflow with CycloneDX SBOMs, and Dependabot.
 - Docs: `HOOKS.md`, `SETTINGS.md`, `SECURITY.md`, `PRIVACY.md`, `A11Y.md`, `BENCHMARK.md`, `DECISIONS.md` (D-020 to D-048), `reviews/M1.md`, `README.md` and `readme.txt`; the POT file.
 
+[1.12.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.8.0...v1.9.0
