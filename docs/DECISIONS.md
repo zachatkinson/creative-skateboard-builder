@@ -31223,6 +31223,18 @@ Merges: two lanes now add different files, which never conflict; two lanes givin
 
 The projects that ran at one worker before, summed: 18,000 s before and 12,702 s in run 50562012209, 29 % less. The longest browser job fell from 22.8 minutes to 15.7. The browser shards' wall clock, the first shard's start to the last one's end: 28.3 minutes before, 26.8 in run 50562012209, 17.1 and 15.6 in the new plan's runs. Those first two runs waited up to 9 and 15 minutes for runners, behind other lanes' runs, and the new plan's two up to 3.1 and 1.6. With every job shorter, how many other runs share the account's runners now sets a run's wall clock more than the tests do: the two runs at this decision's last change, 50570857393 and 50570859420, both green but for `3d-page.spec.ts`:343 below, had their longest shard jobs at 17.3 and 18.7 minutes and their shards' wall clocks at 31.0 and 27.4, as their shards waited up to 32.6 and 13.1 minutes for a runner.
 
+WebKit at one worker and four shards, the rest at two, at f219e21d0: full runs 50594689362 and 50598339851, both green (the first after reruns of a runner the benchmarks refused as 3.4 times slow and a GitHub 502 in the jobs' minutes). Each project's shards' test step summed, then its longest shard job:
+
+| Project | 50594689362 | 50598339851 |
+| --- | --- | --- |
+| webkit-desktop | 3,166 s, 17.7 min | 2,994 s, 16.6 |
+| webkit-phone (newest) | 2,950 s, 16.8 | 3,164 s, 18.2 |
+| webkit-phone (oldest) | 3,376 s, 18.7 | 2,775 s, 16.5 |
+| webkit-tablet | 328 s, 8.4 | 329 s, 8.6 |
+| The two-worker projects' longest job | 14.8 min | 16.4 min |
+
+WebKit's longest job is within two minutes of the two-worker projects' longest. The browser shards' wall clock, the first shard's start to the last group's end, was 36.2 and 29.1 minutes with 35 jobs queueing for runners, where a shard's own length is at most 18.7.
+
 **Found by the spread.**
 
 - `builder-motion-slowed.spec.ts`'s deck interaction took 232 ms on chromium-phone with two workers (run 50565298547), against the 200 the test holds. It passed at one worker in each of the four chromium-phone runs before it whose times are kept (50538672884, 50549643015, 50557364817, 50561334775), so it was the second worker on the runner: the quiet lock above.
