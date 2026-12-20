@@ -10,6 +10,7 @@ import { build, fixture } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
 import {
 	button,
+	madeModels,
 	offered,
 	open,
 	quickLooks,
@@ -75,7 +76,10 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toHaveClass(
 			/is-flagged/
 		);
-		await expect.poll( async () => ( await seen( page ) ).made ).toBe( 1 );
+		// The model is made however long the device takes (#276, D-2612), and made once: an expect's 5 s ran past
+		// on CI's oldest leg (run 50571423547), as the button's own waits did before madeModels() (D-3002).
+		await madeModels( page, 1 );
+		expect( ( await seen( page ) ).made ).toBe( 1 );
 		await expect( button( page ) ).toBeHidden();
 	} );
 
