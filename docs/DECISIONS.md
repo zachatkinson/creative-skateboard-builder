@@ -1403,6 +1403,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3779 · Each /verify and handback run appends a line to tmp/verify/history.jsonl, and the handback's block ends with the lane's tokens · 2026-12-19](#d-3779--each-verify-and-handback-run-appends-a-line-to-tmpverifyhistoryjsonl-and-the-handbacks-block-ends-with-the-lanes-tokens--2026-12-19)
 - [D-3780 · The decisions are one file each, in MADR's shape with their release, and the two indexes are written from them · 2026-12-19](#d-3780--the-decisions-are-one-file-each-in-madrs-shape-with-their-release-and-the-two-indexes-are-written-from-them--2026-12-19)
 - [D-3782 · The builder's shopper specs set up in as few WP-CLI calls as they can, and a fixture run once a test, the waits that are the case kept · 2026-12-19](#d-3782--the-builders-shopper-specs-set-up-in-as-few-wp-cli-calls-as-they-can-and-a-fixture-run-once-a-test-the-waits-that-are-the-case-kept--2026-12-19)
+- [D-3788 · Every CI browser shard runs two sites and two workers, its shards planned again for them, and a timed test holds the runner to itself · 2026-12-19](#d-3788--every-ci-browser-shard-runs-two-sites-and-two-workers-its-shards-planned-again-for-them-and-a-timed-test-holds-the-runner-to-itself--2026-12-19)
 
 ### Releases and the repository
 
@@ -31156,5 +31157,50 @@ Merges: two lanes now add different files, which never conflict; two lanes givin
 **Decision.** A test sets up and puts back in one call each where its calls run back to back (D-3762), and runs the shop fixture once: `builder-layout-board.spec.ts`'s dimmed sizes (6 calls to 3, 6.9 s to 4.4 s; WebKit 8.1 s to 5.8 s) and `theme-header.spec.ts`'s theme switch, whose `finally` runs the fixture again only if the test stopped before it had (13.0 s to 7.0 s). Left as they are, each because its time is the case under test: the motion watch's 1.5 s floor (D-3765) in `builder-motion-*`; the held second of `builder-late`, `builder-cards`' held view script and the 300 and 600 ms spans of `builder-kit-plugins`, each a span with a "Fixed wait:" line; `builder-deck`'s five seconds, as the drawing line is a CSS animation (`_waiting.scss`, four runs of 1.1 s), which Playwright's clock does not drive; axe on every state in `builder-store-quality`; the keyboard-only build in `builder-hydration`; the per-theme card counts of `builder-cards`, each step a layout; `shelf-answers`' `networkidle` before a layout-shift watch, as late images are what it must not count; the theme switch itself in `theme-header`, as WordPress remaps the widgets on the next process's start, so the two `theme activate` calls and the fixture can't be one process.
 
 **Why:** a fold or a skipped rerun leaves every assertion as it was, each checked against a deliberate break; a span the test measures can't be shortened without testing a different span.
+
+**Status:** Accepted.
+
+### D-3788 · Every CI browser shard runs two sites and two workers, its shards planned again for them, and a timed test holds the runner to itself · 2026-12-19
+
+**Context.** D-3766 piloted two sites a shard, one a Playwright worker, on chromium-desktop, and left the rest of the projects for once the pilot held. It held: the same 623 tests, a shard's test time down by a third or more.
+
+**Decision.**
+
+- **Every project.** ci.yml's shard job sets `CBUILD_E2E_SITE_COUNT` to 2 for every project of every group: Chromium's, WebKit's and Firefox's three widths, no-js, fr-ca and rtl, in both pairs. Left at one: the visual part (`tools/visual.sh` in Playwright's own image, whose baselines are one machine's pictures, D-162: two specs, not a shard), Plugin Check, the zip and the update, the updates part (none is a Playwright shard) and the nightly canary (a workflow of its own, D-3744).
+- **The shards planned again.** `tools/e2e-shards.json` was weighed from run 50562012209 (two workers, the old counts, green), so each file's seconds are its tests' as two workers run them. A shard's test step takes about 0.55 to 0.6 of its planned seconds with two workers. The aim is the shortest wall clock, so each shard plans at 13 to 18 minutes, which two workers run in 8 to 11: chromium-phone goes from two shards to three, fr-ca from two to three, webkit-tablet from two to one, and the rest keep their counts. That is 32 shard jobs, where there were 31. The required checks are the groups' names, which hold no shard's number, so the ruleset needs no change (D-1479).
+- **A timed test holds the runner to itself.** Two workers on one runner share its four vCPUs, so a test that times the page measured the other worker's browser and site too. `tests/e2e/support/quiet.ts` is a lock across the workers: every test holds it shared and a test tagged `@quiet` holds it alone, waiting for the other worker's test in hand to end while the other worker's next test waits for it. The auto fixture `quiet` (`support/test.ts`) takes it before the test's context, with its own time limit, and only with more than one site. Tagged `@quiet`: the motion gate (`builder-motion-slowed.spec.ts`, 200 ms on a CPU slowed four times) and the Quality bar's pick (`builder-store-quality.spec.ts`, 100 ms), the two that slow the CPU and time an interaction. A test tagged `@quiet-webkit` holds it alone on WebKit only: the Build tab's four spec files (`build-tab-rows`, `-views`, `-settings` and `-setup`), whose slowest tests took 30 to 44 s on webkit-desktop at one worker and 47 to 68 s at two, past their minute twice, where Chromium and Firefox took 23 to 42 s at two. The bars and the time limits are unchanged. The other worker's `beforeAll` hooks run outside a test and are not held.
+
+**Why.** It takes the pilot's saving to every project. Fewer shards at the old wall clock would cost less, but the owner's aim is speed: every shard job now ends within about 16 minutes, under the integration shards, the benchmarks and the static job of a draft's run, so no browser job sets a run's length. A quiet lock keeps the second worker busy through every test but the two timed ones; a shard or project of its own at one worker would add a job's setup, three minutes, to run two tests.
+
+**Tests.** Vitest: `tests/js/e2e-quiet.test.ts`: shared holders together, a holder alone waiting for a shared one, a holder alone keeping new shared ones out, one alone at a time, a dead worker's hold cleared. It failed first with "Cannot find module '../e2e/support/quiet'". `tools/e2e-shards-selftest.sh`'s filter case reads firefox-desktop's two shards, where webkit-tablet's second is gone.
+
+**Measured.** Each project's shards' test step summed, in seconds, and its longest shard job, in minutes. Before: run 50561334775 on 6a6d4dc8f, one worker but chromium-desktop's two. Two workers, the old counts: run 50562012209. Two workers, the new counts: runs 50565300762 and 50567489714.
+
+| Project | Before | Two workers | New plan (first) | New plan (second) |
+| --- | --- | --- | --- | --- |
+| chromium-desktop (newest) | 1,502 s, 12.3 min | 1,342 s, 11.0 | 1,448 s, 12.8 | 1,517 s, 11.7 |
+| chromium-desktop (oldest) | 1,176 s, 9.6 | 1,348 s, 11.6 | 1,165 s, 9.7 | 1,244 s, 10.5 |
+| chromium-phone | 1,712 s, 18.1 | 1,426 s, 17.0 | 1,469 s, 11.8 | 1,311 s, 11.6 |
+| chromium-tablet | 159 s, 5.1 | 129 s, 4.7 | 145 s, 5.8 | 135 s, 5.0 |
+| firefox-desktop | 2,062 s, 22.8 | 1,246 s, 13.8 | 1,299 s, 14.5 | 1,347 s, 15.0 |
+| firefox-phone | 1,844 s, 13.9 | 1,575 s, 13.1 | 1,548 s, 12.5 | 1,536 s, 12.7 |
+| firefox-tablet | 197 s, 5.7 | 172 s, 5.9 | 191 s, 6.0 | 187 s, 5.9 |
+| fr-ca | 1,943 s, 20.5 | 1,330 s, 16.7 | 1,186 s, 10.9 | 1,066 s, 9.4 |
+| no-js | 565 s, 12.3 | 262 s, 7.1 | 253 s, 7.0 | 263 s, 7.0 |
+| rtl | 1,601 s, 17.1 | 1,227 s, 14.2 | 1,248 s, 14.0 | 1,100 s, 12.0 |
+| webkit-desktop | 2,561 s, 21.0 | 1,706 s, 13.0 | 1,749 s, 13.1 | 1,811 s, 13.4 |
+| webkit-phone (newest) | 2,592 s, 18.6 | 1,638 s, 13.5 | 2,000 s, 15.7 | 2,124 s, 15.5 |
+| webkit-phone (oldest) | 2,502 s, 18.9 | 1,728 s, 13.8 | 1,658 s, 13.5 | 1,748 s, 14.9 |
+| webkit-tablet | 262 s, 5.5 | 263 s, 5.7 | 167 s, 5.3 | 250 s, 7.7 |
+
+The projects that ran at one worker before, summed: 18,000 s before and 12,702 s in run 50562012209, 29 % less. The longest browser job fell from 22.8 minutes to 15.7. The browser shards' wall clock, the first shard's start to the last one's end: 28.3 minutes before, 26.8 in run 50562012209, 17.1 and 15.6 in the new plan's runs. Those first two runs waited up to 9 and 15 minutes for runners, behind other lanes' runs, and the new plan's two up to 3.1 and 1.6. With every job shorter, how many other runs share the account's runners now sets a run's wall clock more than the tests do: the two runs at this decision's last change, 50570857393 and 50570859420, both green but for `3d-page.spec.ts`:343 below, had their longest shard jobs at 17.3 and 18.7 minutes and their shards' wall clocks at 31.0 and 27.4, as their shards waited up to 32.6 and 13.1 minutes for a runner.
+
+**Found by the spread.**
+
+- `builder-motion-slowed.spec.ts`'s deck interaction took 232 ms on chromium-phone with two workers (run 50565298547), against the 200 the test holds. It passed at one worker in each of the four chromium-phone runs before it whose times are kept (50538672884, 50549643015, 50557364817, 50561334775), so it was the second worker on the runner: the quiet lock above.
+- `import.spec.ts`'s running import was already done when the page drew it (run 50559252266): the held-queue mu-plugin read its option once, at a request's start, so a WP-Cron request begun before the test held the queue ran the job. It now reads the option when Action Scheduler asks, and a runner already going stops before its next batch. Not shared state: a busier runner widened the race.
+- `build-tab-views.spec.ts` on webkit-desktop waited out its minute for the product editor's `load` (run 50567489714): the page waited on WooCommerce's marketplace suggestions' images from woocommerce.com. The shop fixture turns them off (`woocommerce_show_marketplace_suggestions`, read in WooCommerce 11.4.0's `class-wc-marketplace-suggestions.php`:189).
+- `build-tab-rows.spec.ts`:226 then ran out of its minute on webkit-desktop with no request left waiting (run 50569056935, after the fixture change): every load took 6 to 8 s and every click 3 to 4, the runner's CPU, so `@quiet-webkit` above. Both causes were in `build-tab-views.spec.ts`:105's minute.
+- `3d-page.spec.ts`:343's layout shift with the 3D view failed on chromium-desktop in m22-ux-tweaks's own run 50561334775 as in 50565298547, and is another lane's.
 
 **Status:** Accepted.
