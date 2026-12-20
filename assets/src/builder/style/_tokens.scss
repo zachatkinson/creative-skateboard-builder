@@ -189,6 +189,7 @@ $-breakpoints: (
 	compact: container "(width <= 30rem)",
 	tight: container "(width < 22.5rem)",
 	small: container "(width < 26rem)",
+	narrowest: container "(width < 15rem)",
 	bar-narrow: bar "(width <= 19rem)",
 	short-screen: media "(orientation: landscape) and (max-height: 30rem)",
 	tall-screen: media "not ((orientation: landscape) and (max-height: 30rem))",
