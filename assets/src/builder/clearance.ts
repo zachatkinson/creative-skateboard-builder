@@ -62,6 +62,7 @@ interface BarRoom {
 	rise: number;
 	height: string | null;
 	panel: string | null;
+	tall: boolean;
 }
 
 /**
@@ -90,19 +91,25 @@ function barRoom( builder: Element ): BarRoom {
 		!! shown &&
 		!! panel &&
 		'auto' === ( view as Window ).getComputedStyle( panel ).overflowY;
-	// A bar shown is on a page with a window.
+	const drawn = shown ? shown.getBoundingClientRect().height : 0;
+	// Taller than a third of the window, as large text makes it on a phone, the bar scrolls with the page at the
+	// builder's foot, and the cards keep the screen (WCAG 1.4.4, 1.4.10; #387, D-3841). A bar shown is on a page with
+	// a window, and its height is the same sticky or not.
+	const tall = !! shown && drawn > ( view as Window ).innerHeight / 3;
 	if (
 		! shown ||
+		tall ||
 		'sticky' !== ( view as Window ).getComputedStyle( shown ).position
 	) {
 		return {
 			rise,
 			height: null,
 			panel: own || ! shown ? said : pressed( shown ),
+			tall,
 		};
 	}
-	const height = `${ Math.ceil( shown.getBoundingClientRect().height + rise ) }px`;
-	return { rise, height, panel: own ? height : pressed( shown ) };
+	const height = `${ Math.ceil( drawn + rise ) }px`;
+	return { rise, height, panel: own ? height : pressed( shown ), tall };
 }
 
 /**
@@ -120,9 +127,15 @@ function pressed( bar: Element ): string | null {
  * it takes from the panel's end, for the room there (#382, D-3793). Writes only.
  *
  * @param builder The builder's element.
- * @param room    The bar's room, as read.
+ * @param was     The bar's room, as read.
  */
-function keepBar( builder: Element, room: BarRoom ): void {
+function keepBar( builder: Element, was: BarRoom ): void {
+	let room = was;
+	// The mark is written only where it changes. Taken away, the bar sticks again, and its room is read as it now is.
+	if ( builder.hasAttribute( 'data-tall' ) !== room.tall ) {
+		builder.toggleAttribute( 'data-tall', room.tall );
+		room = room.tall ? room : barRoom( builder );
+	}
 	// Under the panel on a desktop, the lines lie over the foot of the panel, which scrolls inside itself: its own
 	// scroll padding keeps focus clear of them, sticky or not (D-383).
 	const panel = builder.querySelector< HTMLElement >( '.cbuild__body' );
