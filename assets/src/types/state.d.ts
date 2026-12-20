@@ -1270,6 +1270,10 @@ export interface CbuildState {
 			 */
 			kept: string;
 			/**
+			 * From 1.13.0 (#378, D-3824): before the upload, the least size in pixels for a sharp print that fills the picked deck, at 200 DPI; empty where the editor is not shown. Missing on a page a cache kept from 1.12.0.
+			 */
+			sharp?: string;
+			/**
 			 * From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.
 			 */
 			removed: string;

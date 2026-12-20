@@ -78,9 +78,10 @@ final class PlacementResolutionTest extends CartTestCase {
 				'orderable' => true,
 			)
 		);
-		// Its middle on the bleed, 1/8 in past an 8.5 by 32 in deck; 1/4 in wide at least; one turn at most.
-		self::assertSame( '111125,-409575,6350,5', $view['at'] );
-		self::assertSame( 10200, $view['dpi'], 'the server\'s own: 2,550 pixels over 1/4 in' );
+		// From 1.13.0 (#377, D-3820) the floor is a tenth of an 8.5 in deck's width, 0.85 in, and the graphic is brought
+		// back only until that much of it is on the deck's cut line, along its own sides; one turn at most.
+		self::assertSame( '159679,-411965,21590,5', $view['at'] );
+		self::assertSame( 3000, $view['dpi'], 'the server\'s own: 2,550 pixels over 0.85 in' );
 		$refused = $this->place( array( 'at' => '1,2,3' ) );
 		self::assertSame( 400, $refused->get_status(), 'what is no placement is refused by the schema' );
 		self::assertSame( 'rest_invalid_param', $refused->as_error()->get_error_code() );
@@ -104,7 +105,7 @@ final class PlacementResolutionTest extends CartTestCase {
 		// The pre-audit walkthrough's defect 9 (D-3298): at Fit to deck each edge is left bare, which is said alone, not
 		// that the same edges may be cut off.
 		self::assertSame( '', $view['safe'] );
-		self::assertSame( 'Your graphic leaves the nose, the tail, the left rail and the right rail blank. Fill to edges covers the whole deck.', $view['bare'] );
+		self::assertSame( 'The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.', $view['bare'] );
 		$filled = $this->placed( array( 'frame' => 'fill' ) );
 		self::assertSame( 'Part of your graphic is outside the safe area at the nose, the tail, the left rail and the right rail. It may be cut off there.', $filled['safe'] );
 		self::assertSame( '', $filled['bare'] );

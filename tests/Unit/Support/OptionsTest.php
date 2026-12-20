@@ -169,6 +169,7 @@ final class OptionsTest extends TestCase {
 			'cbuild-3d__keys-fine',
 			'cbuild-3d__keys-touch',
 			'cbuild-3d__moves', // The keys' moves as buttons (D-589).
+			'cbuild-3d__back', // Back to your artwork, while the shopper previews their graphic (#376, D-3825).
 			'cbuild-3d__ar--ready', // The store's mark that the button shows.
 			'cbuild-3d__ar-says', // The note's wordings, and which is unsaid.
 			'cbuild-3d__ar-unsaid',

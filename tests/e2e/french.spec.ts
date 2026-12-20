@@ -77,7 +77,9 @@ test.describe( 'The builder in French', () => {
 		await expect(
 			editor.getByText( /^Ligne pleine\s:\sla ligne de coupe/ )
 		).toBeVisible();
-		// Fill to edges crosses the safe area: the warning names it in French, and the live region says it politely.
+		// Fill to edges, in Adjust (#377, D-3822), crosses the safe area: the warning names it in French, and the live
+		// region says it politely.
+		await editor.locator( '.cbuild-graphic__adjust summary' ).click();
 		await editor
 			.getByRole( 'button', { name: 'Remplir jusqu’aux bords' } )
 			.click();

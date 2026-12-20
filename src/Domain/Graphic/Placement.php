@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
-use function intdiv;
 use function max;
 use function min;
 use function preg_match;
@@ -19,7 +18,7 @@ use function sprintf;
  * A graphic's placement as the editor sends it and the build keeps it (spec: The editor (A2), The server decides): its
  * middle's offset from the deck's middle, across to the right and along to the tail, its scale as the width it prints
  * at, all in whole micrometres, and its turn in whole degrees, clockwise. Written as four numbers, `x,y,width,turn`.
- * Nothing sent is trusted: what is read is kept on the deck by `within()` before anything is worked out from it.
+ * Nothing sent is trusted: what is read is kept on the deck by `Covering::kept()` before anything is worked out from it.
  *
  * @since 1.9.0
  */
@@ -90,20 +89,18 @@ final readonly class Placement {
 	}
 
 	/**
-	 * The placement kept on a deck: its middle on the bleed, its width from 1/4 in to four lengths of the deck, and
-	 * its turn within one circle.
+	 * The placement's width from 1/4 in to four lengths of the deck, and its turn within one circle. From 1.13.0 its
+	 * middle is not held here: `Covering::kept()` keeps the part on the deck (#377, D-3820). Until then it was held on
+	 * the bleed.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param DeckSize $deck The deck.
 	 */
 	public function within( DeckSize $deck ): self {
-		$bleed  = $deck->bleed();
-		$across = intdiv( $bleed->width, 2 );
-		$along  = intdiv( $bleed->length, 2 );
 		return new self(
-			max( -$across, min( $across, $this->x ) ),
-			max( -$along, min( $along, $this->y ) ),
+			$this->x,
+			$this->y,
 			max( self::NARROWEST, min( self::WIDEST * $deck->length, $this->width ) ),
 			( $this->turn % self::TURN + self::TURN ) % self::TURN
 		);

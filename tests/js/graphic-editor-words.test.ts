@@ -49,15 +49,15 @@ describe( 'what the editor says', () => {
 			answer( 200, {
 				...art( '0,0,203200,0' ),
 				safe: 'Part of your graphic is outside the safe area at the nose.',
-				bare: 'Your graphic leaves the tail blank. Fill to edges covers the whole deck.',
+				bare: 'The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.',
 				// As ArtView puts the three together (D-3545): the script says it, and joins nothing itself.
-				spoken: '300 DPI at print size. It will print sharp. Part of your graphic is outside the safe area at the nose. Your graphic leaves the tail blank. Fill to edges covers the whole deck.',
+				spoken: '300 DPI at print size. It will print sharp. Part of your graphic is outside the safe area at the nose. The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.',
 			} )
 		);
 		await frame( shop, 'fit' );
 		await vi.advanceTimersByTimeAsync( 0 );
 		expect( shop.graphicSaid ).toBe(
-			'300 DPI at print size. It will print sharp. Part of your graphic is outside the safe area at the nose. Your graphic leaves the tail blank. Fill to edges covers the whole deck.'
+			'300 DPI at print size. It will print sharp. Part of your graphic is outside the safe area at the nose. The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.'
 		);
 	} );
 

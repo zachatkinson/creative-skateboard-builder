@@ -495,6 +495,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15](decisions/D-3626.md)
 - [D-3645 · No class of src registers a closure on a hook; Site Health, the graphics' sign-in and the start button register named methods · 2026-12-15](decisions/D-3645.md)
 - [D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15](decisions/D-3661.md)
+- [D-3820 · A graphic need not cover the deck: the server keeps the part on the deck at the size floor, never the middle · 2026-12-20](decisions/D-3820.md)
+- [D-3821 · The editor is handled directly: corner handles, Option or Alt to turn, pinch and twist, two turn buttons, Shift on the keys · 2026-12-20](decisions/D-3821.md)
+- [D-3823 · Without the script, the editor keeps its plain form: the upload placed with Fit to deck, and Remove graphic · 2026-12-20](decisions/D-3823.md)
+- [D-3824 · Before the upload, the least size for a sharp print of the picked deck, from the resolution's own sharp line, and tips closed until asked for · 2026-12-20](decisions/D-3824.md)
 
 ### Accessibility
 
@@ -548,6 +552,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3783 · At 320 px with the text at 200 % the cards' picture gives way to their words, the rail's name is centred under the row, and the review's fields keep no width of their own · 2026-12-19](decisions/D-3783.md)
 - [D-3786 · The builder stays unseen until its markup is whole, so a page painted half read shows nothing that the rest then moves · 2026-12-19](decisions/D-3786.md)
 - [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](decisions/D-3787.md)
+- [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](decisions/D-3822.md)
 
 ### Motion
 
@@ -663,6 +668,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08](decisions/D-2380.md)
 - [D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14](decisions/D-3525.md)
 - [D-3700 · The 3D view's watch reads the whole scene, whichever renderer draws it (#361) · 2026-12-16](decisions/D-3700.md)
+- [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](decisions/D-3825.md)
 
 ### Cart, checkout and orders
 
@@ -2438,3 +2444,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3754 to D-3759
 - D-3771 to D-3772
 - D-3784
+- D-3790 to D-3819
+- D-3826 to D-3839

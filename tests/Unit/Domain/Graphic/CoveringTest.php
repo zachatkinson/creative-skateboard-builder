@@ -1,6 +1,7 @@
 <?php
 /**
- * Covering: a moved graphic kept covering the deck's bleed, not its middle on it, and the edges it leaves bare.
+ * Covering: a moved graphic kept where the part of it on the deck reaches the size floor, never its middle held, and
+ * the edges of the bleed it leaves bare.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -11,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Covering;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SafeEdge;
@@ -19,11 +21,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * #343 (D-3172; spec: The editor (A2), The server decides): a placement is kept where the placed and turned graphic still
- * covers the deck's bleed, as the editor draws it, its ends round, so any part of a large or turned picture can be slid
- * onto the deck. A placement 1.10.0 kept, its middle on the bleed, is kept as it was. One that does neither goes to the
- * nearer of the two: the covering place nearest it, or its middle held on the bleed, as before; but not to the hold where
- * it would move the middle along an axis the covering place keeps as released (D-3299).
+ * #377 (D-3820, amending D-3172 and D-3299; spec: The editor (A2), The server decides): a graphic need not cover the
+ * deck. It is kept at least at the size floor, its shorter side a tenth of the deck's width, and wherever the part of it
+ * on the deck reaches the floor along each of its own turned sides; past that it is brought back along that side alone.
+ * Its middle is never held, so any part of a large or turned picture can be brought onto the deck (#343's case).
  */
 final class CoveringTest extends TestCase {
 
@@ -33,91 +34,141 @@ final class CoveringTest extends TestCase {
 	}
 
 	/**
-	 * The poster 1,000,000 µm wide, 1,415,842 high, turned a quarter: it covers the bleed while its middle is at most
-	 * 90,425 from the deck's along (half its width less the bleed's 409,575) and 599,971 across (half its height less
-	 * the bleed's 107,950).
+	 * The least width a graphic is kept at on the usual deck: its shorter side at 20,955 µm, a tenth of the deck's width.
+	 *
+	 * @param ArtSize $art The graphic.
+	 */
+	private static function least( ArtSize $art ): int {
+		return Covering::kept( Decks::usual(), $art, new Placement( 0, 0, 1, 0 ) )->width;
+	}
+
+	/** #377's poster, the owner's Duckman print's size: 5,976 by 8,496 px, its title band 6 % to 25 % of its height. */
+	private static function duckman(): ArtSize {
+		return new ArtSize( 5976, 8496 );
+	}
+
+	/**
+	 * Whether a point of the graphic, as shares of its own width and height from its top left corner, lies on the deck's
+	 * cut line once placed and turned.
+	 *
+	 * @param ArtSize   $art       The graphic.
+	 * @param Placement $placement Its placement.
+	 * @param float     $across    Across the graphic, 0 to 1.
+	 * @param float     $down      Down it, 0 to 1.
+	 */
+	private static function onDeck( ArtSize $art, Placement $placement, float $across, float $down ): bool {
+		$u     = ( $across - 0.5 ) * $placement->width;
+		$v     = ( $down - 0.5 ) * $art->height( $placement->width );
+		$angle = deg2rad( $placement->turn );
+		$x     = $placement->x + $u * cos( $angle ) - $v * sin( $angle );
+		$y     = $placement->y + $u * sin( $angle ) + $v * cos( $angle );
+		return Decks::usual()->cut()->contains( (int) round( $x ), (int) round( $y ) );
+	}
+
+	/**
+	 * #343's case under #377 (D-3820): the poster turned a quarter and enlarged, dragged so its title band covers the
+	 * deck, its middle far off the deck across; and the same turned three quarters with its title toward the tail. Each is
+	 * kept as sent, no jump back, and the title band's middle is on the deck.
+	 *
+	 * @return iterable<string, array{Placement, float}>
+	 */
+	public static function titles(): iterable {
+		// Turned a quarter, the poster's top is to the right: its title band's middle, 15.5 % down, is 0.345 of its height
+		// right of its middle. 1,200,000 wide, it is 1,706,024 high, so a middle 588,578 left puts the band on the
+		// deck's middle line, its middle 300,000 toward the nose: the title at the nose.
+		yield 'the title at the nose, turned a quarter' => array( new Placement( -588578, -300000, 1200000, 90 ), 0.155 );
+		// Turned three quarters, its top is to the left; the band at the tail.
+		yield 'the title at the tail, turned three quarters' => array( new Placement( 588578, 300000, 1200000, 270 ), 0.155 );
+	}
+
+	/**
+	 * The title kept on the deck where it is dragged.
+	 *
+	 * @param Placement $sent  The placement sent.
+	 * @param float     $title How far down the poster its title band's middle is.
+	 */
+	#[DataProvider( 'titles' )]
+	public function test_a_turned_poster_is_kept_where_its_title_is_dragged_onto_the_deck( Placement $sent, float $title ): void {
+		$kept = PlacedArt::check( Decks::usual(), self::duckman(), $sent )->placement;
+		self::assertEquals( $sent, $kept, 'kept as sent: no jump back' );
+		self::assertTrue( self::onDeck( self::duckman(), $kept, 0.5, $title ), 'the title band\'s middle on the deck' );
+		self::assertFalse( Decks::usual()->bleed()->contains( $kept->x, $kept->y ), 'its middle off the deck, never held there' );
+	}
+
+	public function test_a_small_logo_is_kept_at_the_nose(): void {
+		// A square logo twice the size floor, 41,910 µm, its middle on the nose's tip: its half on the deck is the floor.
+		$logo = new ArtSize( 400, 400 );
+		$sent = new Placement( 0, -406400, 41910, 0 );
+		self::assertEquals( $sent, PlacedArt::check( Decks::usual(), $logo, $sent )->placement );
+		self::assertTrue( self::onDeck( $logo, $sent, 0.5, 0.75 ), 'its lower part on the deck' );
+		// At the floor itself, dragged past the tip, it is kept whole on the deck, its top at the tip.
+		self::assertEquals( new Placement( 0, -395923, 20955, 0 ), PlacedArt::check( Decks::usual(), $logo, new Placement( 0, -500000, 20955, 0 ) )->placement );
+	}
+
+	public function test_the_size_floor_is_a_tenth_of_the_decks_width_on_the_graphics_shorter_side(): void {
+		$deck = Decks::usual();
+		// A tenth of 209,550 is 20,955: smaller than that, a graphic is scaled up to it, its middle kept.
+		self::assertEquals( new Placement( 0, 0, 20955, 0 ), Covering::kept( $deck, self::duckman(), new Placement( 0, 0, 6350, 0 ) ), 'upright: its width is the shorter side' );
+		self::assertEquals( new Placement( 0, 0, 20955, 0 ), Covering::kept( $deck, new ArtSize( 500, 500 ), new Placement( 0, 0, 20954, 0 ) ), 'square' );
+		self::assertEquals( new Placement( 0, 0, 20956, 0 ), Covering::kept( $deck, new ArtSize( 500, 500 ), new Placement( 0, 0, 20956, 0 ) ), 'past it, kept' );
+		self::assertEquals( new Placement( 0, 0, 41910, 0 ), Covering::kept( $deck, new ArtSize( 2000, 1000 ), new Placement( 0, 0, 6350, 0 ) ), 'twice as wide as high: its height at the floor' );
+		self::assertEquals( new Placement( 0, 0, 41931, 0 ), Covering::kept( $deck, new ArtSize( 2001, 1000 ), new Placement( 0, 0, 6350, 0 ) ), 'rounded up, so its height is never under it' );
+		self::assertEquals( new Placement( 0, 0, 20956, 0 ), Covering::kept( new DeckSize( 209551, 812800, array() ), new ArtSize( 500, 500 ), new Placement( 0, 0, 1, 0 ) ), 'a tenth of the width rounded up' );
+		// Never past four lengths of the deck, a sliver at the widest.
+		self::assertEquals( new Placement( 0, 0, 3251200, 0 ), Covering::kept( $deck, new ArtSize( 100000, 1 ), new Placement( 0, 0, 6350, 0 ) ) );
+		self::assertEquals( new Placement( 0, 0, 3251200, 0 ), Covering::kept( $deck, self::duckman(), new Placement( 0, 0, 9999999, 0 ) ) );
+	}
+
+	/**
+	 * A square 100,000 µm wide, unturned: its middle may be as far as the cut line reaches that way and 50,000, less the
+	 * floor's 20,955: 133,820 across (the rail 104,775) and 435,445 along (the tip 406,400).
 	 *
 	 * @return iterable<string, array{Placement, Placement}>
 	 */
-	public static function quarters(): iterable {
-		yield 'its far end slid onto the deck, kept' => array( new Placement( -599971, 0, 1000000, 90 ), new Placement( -599971, 0, 1000000, 90 ) );
-		yield 'slid past the covering place, held there, not at the middle\'s hold' => array( new Placement( -700000, 0, 1000000, 90 ), new Placement( -599971, 0, 1000000, 90 ) );
-		yield 'a micrometre past it, within what a middle written whole is moved by' => array( new Placement( -599972, 0, 1000000, 90 ), new Placement( -599972, 0, 1000000, 90 ) );
-		yield 'two micrometres past it' => array( new Placement( -599973, 0, 1000000, 90 ), new Placement( -599971, 0, 1000000, 90 ) );
-		yield 'the other way, turned three quarters' => array( new Placement( 599971, 0, 1000000, 270 ), new Placement( 599971, 0, 1000000, 270 ) );
-		yield 'half a turn, as a quarter' => array( new Placement( 0, 90425, 1000000, 180 ), new Placement( 0, 90425, 1000000, 180 ) );
-		yield 'at the corner of the covering places' => array( new Placement( -599971, 90425, 1000000, 90 ), new Placement( -599971, 90425, 1000000, 90 ) );
-		yield 'a micrometre toward the tail past it' => array( new Placement( -599971, 90426, 1000000, 90 ), new Placement( -599971, 90426, 1000000, 90 ) );
-		yield 'two micrometres toward the tail past it' => array( new Placement( -599971, 90427, 1000000, 90 ), new Placement( -599971, 90425, 1000000, 90 ) );
-		yield 'two micrometres toward the nose past it' => array( new Placement( -599971, -90427, 1000000, 90 ), new Placement( -599971, -90425, 1000000, 90 ) );
-		yield 'its middle on the bleed, kept though an end is bare, as 1.10.0 kept it' => array( new Placement( 0, 200000, 1000000, 90 ), new Placement( 0, 200000, 1000000, 90 ) );
-		// Its middle across where it covers, far off the nose: the hold is nearer, but would move it across too, which
-		// was not what broke cover. Only the nose's axis is brought back (the pre-audit walkthrough's defect 8, D-3299).
-		yield 'far off the nose, kept across where it covers, not moved to the middle\'s hold' => array( new Placement( -599971, -9999999, 1000000, 90 ), new Placement( -599971, -90425, 1000000, 90 ) );
-		yield 'dragged down past covering, kept across where it was released' => array( new Placement( -164042, 225048, 1000000, 90 ), new Placement( -164042, 90425, 1000000, 90 ) );
-		yield 'far off the rail, where the covering place is nearer' => array( new Placement( -9999999, 50000, 1000000, 90 ), new Placement( -599971, 50000, 1000000, 90 ) );
+	public static function overlaps(): iterable {
+		yield 'in the middle' => array( new Placement( 0, 0, 100000, 0 ), new Placement( 0, 0, 100000, 0 ) );
+		yield 'at the rail\'s floor' => array( new Placement( 133820, 0, 100000, 0 ), new Placement( 133820, 0, 100000, 0 ) );
+		yield 'a micrometre past it, within the slack' => array( new Placement( 133821, 0, 100000, 0 ), new Placement( 133821, 0, 100000, 0 ) );
+		yield 'two micrometres past it, brought back across alone' => array( new Placement( -133822, 12345, 100000, 0 ), new Placement( -133820, 12345, 100000, 0 ) );
+		yield 'far past the tip, brought back along alone' => array( new Placement( 50000, 9999999, 100000, 0 ), new Placement( 50000, 435445, 100000, 0 ) );
+		yield 'past both, to the corner' => array( new Placement( -9999999, -9999999, 100000, 0 ), new Placement( -133820, -435445, 100000, 0 ) );
+		yield 'turned a quarter, as unturned for a square' => array( new Placement( 9999999, 0, 100000, 90 ), new Placement( 133820, 0, 100000, 90 ) );
 	}
 
-	#[DataProvider( 'quarters' )]
-	public function test_a_large_graphic_turned_a_quarter_may_be_slid_anywhere_it_still_covers_the_deck( Placement $sent, Placement $kept ): void {
-		self::assertEquals( $kept, PlacedArt::check( Decks::usual(), self::poster(), $sent )->placement );
-		self::assertEquals( $kept, Covering::kept( Decks::usual(), self::poster(), $kept ), 'kept again as it is' );
+	/**
+	 * A placement kept where the part on the deck reaches the floor, and kept again as it is.
+	 *
+	 * @param Placement $sent The placement sent.
+	 * @param Placement $kept The placement kept.
+	 */
+	#[DataProvider( 'overlaps' )]
+	public function test_a_graphic_may_be_moved_anywhere_the_part_on_the_deck_reaches_the_floor( Placement $sent, Placement $kept ): void {
+		self::assertEquals( $kept, Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), $sent ) );
+		self::assertEquals( $kept, Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), $kept ), 'kept again as it is' );
 	}
 
 	public function test_a_graphic_turned_a_degree_is_held_by_its_own_sides_not_by_its_upright_box(): void {
-		$square = new ArtSize( 1000, 1000 );
-		self::assertEquals( new Placement( 300000, 0, 1000000, 1 ), PlacedArt::check( Decks::usual(), $square, new Placement( 300000, 0, 1000000, 1 ) )->placement, 'it covers there' );
-		// Its upright box reaches 508,650 across, so it would seem to cover at 390,000; its own side, turned, doesn't.
-		self::assertEquals( new Placement( 386846, -55, 1000000, 1 ), PlacedArt::check( Decks::usual(), $square, new Placement( 390000, 0, 1000000, 1 ) )->placement );
+		// Turned 45°, the square's side runs along the diagonal, where the cut line reaches 312,151: its middle may be
+		// 341,196 that way, its upright box would let it go farther.
+		$kept = Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), new Placement( 9999999, 9999999, 100000, 45 ) );
+		self::assertEquals( $kept, Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), $kept ), 'kept again as it is' );
+		self::assertLessThan( 9999999, $kept->x );
+		self::assertSame( $kept->x, $kept->y, 'brought back along the diagonal it was sent on' );
 	}
 
-	public function test_a_graphic_that_cant_cover_the_deck_keeps_its_middle_on_the_bleed(): void {
-		// Wider than four to one: at the widest it prints, four lengths of the deck, it is short of the ends.
-		$wide = new ArtSize( 6000, 1000 );
-		self::assertEquals( new Placement( 107950, 0, 3251200, 0 ), PlacedArt::check( Decks::usual(), $wide, new Placement( 500000, 0, 3251200, 0 ) )->placement );
-		self::assertEquals( new Placement( -107950, 409575, 50800, 0 ), PlacedArt::check( Decks::usual(), new ArtSize( 600, 600 ), new Placement( -9999999, 9999999, 50800, 0 ) )->placement, 'a small graphic' );
-		// Narrower than the bleed across, though long enough to cover it along.
-		self::assertEquals( new Placement( 107950, 0, 200000, 0 ), PlacedArt::check( Decks::usual(), new ArtSize( 1000, 9000 ), new Placement( 300000, 0, 200000, 0 ) )->placement );
-	}
-
-	public function test_the_middles_hold_is_kept_where_it_is_nearer_than_the_covering_place(): void {
-		// A square just long enough to cover, unturned: its middle may be 301,675 across from the deck's but only 50 along,
-		// so a placement sent past the tail goes to the tail's hold, nearer than the covering place at 50.
-		$art = new ArtSize( 1000, 1000 );
-		self::assertEquals( new Placement( 0, 409575, 819250, 0 ), PlacedArt::check( Decks::usual(), $art, new Placement( 0, 500000, 819250, 0 ) )->placement );
-		self::assertEquals( new Placement( 250000, 0, 819250, 0 ), PlacedArt::check( Decks::usual(), $art, new Placement( 250000, 0, 819250, 0 ) )->placement, 'past the rail, it covers' );
-		self::assertEquals( new Placement( 301675, 0, 819250, 0 ), PlacedArt::check( Decks::usual(), $art, new Placement( 301677, 0, 819250, 0 ) )->placement );
-	}
-
-	public function test_where_the_two_are_as_near_the_middles_hold_is_kept(): void {
-		// The square's covering place nearest (638,909, 410,161) is (301,675, 50), and the hold (107,950, 409,575): each is
-		// exactly as far, as 387,450 x less 819,050 y is 88,397,075,000 there. The hold is kept, as 1.10.0 kept it.
-		self::assertEquals( new Placement( 107950, 409575, 819250, 0 ), Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), new Placement( 638909, 410161, 819250, 0 ) ) );
-	}
-
-	public function test_a_graphic_covering_the_bleed_exactly_one_way_may_be_slid_the_other(): void {
-		// 215,900 wide is the bleed's width: across, its middle may be on the deck's middle line alone, give or take the
-		// slack, and 561,975 along.
-		$tall = new ArtSize( 1000, 9000 );
-		self::assertEquals( new Placement( 0, 500000, 215900, 0 ), Covering::kept( Decks::usual(), $tall, new Placement( 10, 500000, 215900, 0 ) ), 'the covering place, ten away, is nearer than the hold, 90,425 away' );
-		self::assertEquals( new Placement( 1, 500000, 215900, 0 ), Covering::kept( Decks::usual(), $tall, new Placement( 1, 500000, 215900, 0 ) ), 'a micrometre off it' );
-		self::assertEquals( new Placement( 107950, 0, 215900, 0 ), Covering::kept( Decks::usual(), $tall, new Placement( 200000, 0, 215900, 0 ) ), 'the hold, nearer, moving it only across' );
-		self::assertEquals( new Placement( 0, 500000, 215900, 0 ), Covering::kept( Decks::usual(), $tall, new Placement( 200000, 500000, 215900, 0 ) ), 'along where it covers: only across brought back (D-3299)' );
-		// Far past the tail, the covering place's end, 1,438,025 away, is nearer than the hold's, 1,590,425.
-		self::assertEquals( new Placement( 0, 561975, 215900, 0 ), Covering::kept( Decks::usual(), $tall, new Placement( 10, 2000000, 215900, 0 ) ) );
-		// 819,150 long is the bleed's length: along, its middle may be on the middle line alone.
-		self::assertEquals( new Placement( 200000, 0, 819150, 0 ), Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), new Placement( 200000, 10, 819150, 0 ) ) );
-	}
-
-	public function test_a_placement_as_far_past_covering_as_the_slack_is_kept(): void {
-		// 1,001 high, its middle may be 459.5 along, so 461 is the slack's end.
-		$art = new ArtSize( 1000, 1001 );
-		self::assertEquals( new Placement( 200000, 461, 819250, 0 ), Covering::kept( Decks::usual(), $art, new Placement( 200000, 461, 819250, 0 ) ) );
-		self::assertEquals( new Placement( 200000, 460, 819250, 0 ), Covering::kept( Decks::usual(), $art, new Placement( 200000, 462, 819250, 0 ) ), '459.5, written whole' );
-		// 819,251 wide, its middle may be 301,675.5 across, so 301,677 is the slack's end.
-		$square = new ArtSize( 1000, 1000 );
-		self::assertEquals( new Placement( 301677, 0, 819251, 0 ), Covering::kept( Decks::usual(), $square, new Placement( 301677, 0, 819251, 0 ) ) );
-		self::assertEquals( new Placement( 301676, 0, 819251, 0 ), Covering::kept( Decks::usual(), $square, new Placement( 301678, 0, 819251, 0 ) ) );
+	public function test_every_placement_with_its_middle_on_the_deck_and_room_to_grab_is_kept_as_it_was(): void {
+		foreach ( array( array( 600, 600 ), array( 3030, 4290 ), array( 6000, 1000 ), array( 1, 1000 ) ) as [ $width, $height ] ) {
+			$art = new ArtSize( $width, $height );
+			$room = 2 * self::least( $art );
+			foreach ( array_filter( array( $room, 215900, 1000000, 3251200 ), static fn( int $printed ): bool => $printed >= $room ) as $printed ) {
+				foreach ( array( 0, 1, 45, 90, 181, 359 ) as $turn ) {
+					foreach ( array( array( 0, 0 ), array( -104775, 0 ), array( 0, 406400 ), array( 50000, -300000 ) ) as [ $x, $y ] ) {
+						$sent = new Placement( $x, $y, $printed, $turn );
+						self::assertEquals( $sent, PlacedArt::check( Decks::usual(), $art, $sent )->placement, "{$width} by {$height} at {$printed}, turned {$turn}, at {$x},{$y}" );
+					}
+				}
+			}
+		}
 	}
 
 	/**
@@ -192,37 +243,5 @@ final class CoveringTest extends TestCase {
 		$square = new ArtSize( 1000, 1000 );
 		self::assertSame( array( SafeEdge::Tail, SafeEdge::Left, SafeEdge::Right ), Covering::bare( Decks::usual(), $square, new Placement( -1145513, -1145513, 3000000, 45 ) ) );
 		self::assertSame( array( SafeEdge::Nose, SafeEdge::Left, SafeEdge::Right ), Covering::bare( Decks::usual(), $square, new Placement( -1145513, 1145513, 3000000, 45 ) ), 'toward the tail and left, the nose bare' );
-	}
-
-	/**
-	 * Every placement 1.10.0 kept, its middle on the bleed, at a spread of sizes and turns.
-	 *
-	 * @return iterable<string, array{ArtSize, int, int}>
-	 */
-	public static function kept(): iterable {
-		foreach ( array( array( 600, 600 ), array( 3030, 4290 ), array( 6000, 1000 ), array( 1, 1000 ) ) as [ $width, $height ] ) {
-			foreach ( array( 6350, 215900, 1000000, 3251200 ) as $printed ) {
-				foreach ( array( 0, 1, 45, 90, 181, 359 ) as $turn ) {
-					yield "{$width} by {$height} at {$printed}, turned {$turn}" => array( new ArtSize( $width, $height ), $printed, $turn );
-				}
-			}
-		}
-	}
-
-	/**
-	 * Every placement 1.10.0 kept, kept as it was.
-	 *
-	 * @param ArtSize $art     The graphic.
-	 * @param int     $printed Its width.
-	 * @param int     $turn    Its turn.
-	 */
-	#[DataProvider( 'kept' )]
-	public function test_every_placement_1_10_0_kept_is_kept_as_it_was( ArtSize $art, int $printed, int $turn ): void {
-		foreach ( array( -107950, -1, 0, 107950 ) as $x ) {
-			foreach ( array( -409575, 0, 12345, 409575 ) as $y ) {
-				$sent = new Placement( $x, $y, $printed, $turn );
-				self::assertEquals( $sent, PlacedArt::check( Decks::usual(), $art, $sent )->placement );
-			}
-		}
 	}
 }
