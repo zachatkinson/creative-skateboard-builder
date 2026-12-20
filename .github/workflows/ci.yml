@@ -1129,10 +1129,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.run_id }}
           ATTEMPT: ${{ github.run_attempt }}
+        # A report, never a gate: GitHub's API answering 502 once (run 50667424564) turned it red. Read three times, a
+        # pause between; still unread, the summary says so and the step passes (D-3791).
         run: |
-          jobs="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN}/attempts/${ATTEMPT}/jobs?per_page=100" \
-            --jq '.jobs[] | select(.started_at != null and .completed_at != null and .conclusion != "skipped")
-              | [(((.completed_at | fromdate) - (.started_at | fromdate)) / 60), .conclusion, .name] | @tsv' | sort -t $'\t' -k1,1 -g -r)"
+          jobs=""
+          for try in 1 2 3; do
+            if read_jobs="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN}/attempts/${ATTEMPT}/jobs?per_page=100" \
+              --jq '.jobs[] | select(.started_at != null and .completed_at != null and .conclusion != "skipped")
+                | [(((.completed_at | fromdate) - (.started_at | fromdate)) / 60), .conclusion, .name] | @tsv')"; then
+              jobs="$(sort -t $'\t' -k1,1 -g -r <<< "$read_jobs")"
+              break
+            fi
+            [ "$try" -lt 3 ] && sleep $((try * 10))
+          done
+          if [ -z "$jobs" ]; then
+            echo "::warning::The jobs' minutes could not be read from GitHub's API after three tries; the run is not judged by them."
+            echo "The jobs' minutes could not be read from GitHub's API after three tries." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           {
             echo "### The jobs' minutes, longest first"
             echo
