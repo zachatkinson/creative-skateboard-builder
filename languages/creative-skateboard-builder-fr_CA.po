@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-20T22:01:26+00:00\n"
+"PO-Revision-Date: 2026-12-20T23:25:57+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.12.0\n"
@@ -738,7 +738,7 @@ msgstr "Choisir une photo pour %s"
 #: src/Admin/BuildTab/Slots.php:285
 #: src/Admin/PartSpecs/Chart.php:88
 #: src/Front/BuilderView/ReviewRows.php:59
-#: src/Front/BuilderView/StepView.php:215
+#: src/Front/BuilderView/StepView.php:219
 #: src/Health/SiteInfo.php:212
 #: templates/account/compare.php:53
 msgid "None"
@@ -3900,7 +3900,7 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr "Le fichier n’a pas de colonne %s. Ajoutez-en une, ou associez les pièces par l’autre colonne avec --key."
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:454
+#: src/Front/Builder.php:459
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr "%1$s est maintenant en %2$s."
@@ -3918,6 +3918,17 @@ msgstr "Ce configurateur n’est pas disponible pour le moment."
 #, php-format
 msgid "Shown to shop managers only: %s"
 msgstr "Affiché aux gestionnaires de la boutique seulement : %s"
+
+#: src/Front/BuilderView/ArtworkState.php:103
+msgid "Choose a different deck"
+msgstr "Choisir une autre planche"
+
+#. translators: 1: a deck's width, such as 8.25″. 2: its price, such as $64.00.
+#: src/Front/BuilderView/ArtworkState.php:121
+#, php-format
+msgctxt "a deck width and its price"
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
 
 #: src/Front/BuilderView/BarView.php:52
 msgid "Back"
@@ -4675,16 +4686,16 @@ msgstr[1] "%s pièces ne sont plus compatibles."
 msgid "Review"
 msgstr "Récapitulatif"
 
-#: src/Front/BuilderView/StepView.php:192
+#: src/Front/BuilderView/StepView.php:196
 msgid "Start with a width. Every later step offers only what fits the deck you choose."
 msgstr "Commencez par une largeur. Chaque étape suivante ne propose que ce qui est compatible avec la planche choisie."
 
-#: src/Front/BuilderView/StepView.php:215
+#: src/Front/BuilderView/StepView.php:219
 msgid "No risers"
 msgstr "Sans risers"
 
 #. translators: %s: the next step's name, such as Wheels.
-#: src/Front/BuilderView/StepView.php:265
+#: src/Front/BuilderView/StepView.php:269
 #, php-format
 msgid "Next: %s"
 msgstr "Suivant : %s"
