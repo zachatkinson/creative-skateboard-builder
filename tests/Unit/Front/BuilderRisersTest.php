@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateBearings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
@@ -58,10 +57,9 @@ final class BuilderRisersTest extends BuilderTestCase {
 		self::assertSame( 'Choose your hardware', $shown['view']['heading'], 'a link to it goes on to the next step' );
 		self::assertTrue( $shown['answer']['bearings_included'], 'the route says so (M10\'s route additions)' );
 		self::assertFalse( $this->show( new BuildLink( $plain ) )['answer']['bearings_included'] );
-		// The rule's one class, and the member 1.11.0's callers reach, which passes on to it (D-3730).
+		// The rule's one class (D-3730).
 		self::assertTrue( StateBearings::included( $shown['state'] ) );
-		self::assertTrue( Builder::bearingsIncluded( $shown['state'] ) );
-		self::assertFalse( Builder::bearingsIncluded( $this->show( new BuildLink( $plain ) )['state'] ) );
+		self::assertFalse( StateBearings::included( $this->show( new BuildLink( $plain ) )['state'] ) );
 
 		$view = $this->show( new BuildLink( $picks + array( SlotKey::HARDWARE => 601, SlotKey::GRIP => 701 ), null, State::REVIEW ) )['view'];
 		self::assertTrue( $view['review']['ready'], 'the slot counts as filled' );
