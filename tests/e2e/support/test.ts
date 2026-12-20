@@ -1,6 +1,8 @@
 import { test as base } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { SITE } from './site';
+import path from 'node:path';
+import { SITE, sites } from './site';
+import { holdAlone, holdShared } from './quiet';
 import { recordCoverage, recording } from './coverage';
 import { STATE, trackState } from './state';
 import { servedNote, watchServed } from './served';
@@ -29,7 +31,35 @@ export { expectedFailures, expectedWarnings } from './net';
 export const test = base.extend< {
 	coverage: void;
 	pluginErrors: void;
+	quiet: void;
 } >( {
+	// With two workers on one runner (D-3766), a test tagged @quiet times the page with the runner to itself: it holds
+	// the run's quiet lock alone, and every other test holds it shared (support/quiet.ts, D-3788). First, so the wait is
+	// over before the test's browser context is made. Its own time limit: a wait for the other worker's test in hand is
+	// not the test's time. With one site there is one worker, and nothing to wait for.
+	quiet: [
+		async ( {}, provide, info ) => {
+			const [ first, ...rest ] = sites();
+			if ( ! first || 0 === rest.length ) {
+				await provide( undefined );
+				return;
+			}
+			const dir = path.join(
+				first.root,
+				'tmp',
+				`e2e-quiet-${ first.port }`
+			);
+			const release = info.tags.includes( '@quiet' )
+				? await holdAlone( dir )
+				: await holdShared( dir );
+			try {
+				await provide( undefined );
+			} finally {
+				release();
+			}
+		},
+		{ auto: true, timeout: 600_000 },
+	],
 	// The suites fail on the plugin's own errors (AUDIT.md, Resilience): an exception thrown from one of its scripts, a
 	// console error or warning one of them logs, a response of 400 or more or a failed request on its files or routes,
 	// on any page of the test's (the 1.9.0 audit's TEST-2, D-2260; the 1.11.0 audit's ALL-J-1, D-3430). A test that
