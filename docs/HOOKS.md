@@ -1764,7 +1764,7 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 
 - On the page's root, with JavaScript: the bar's height while it sticks over the page, which the page's scroll padding reads so focus stays clear of it (D-272).
 - **@since 1.11.0** registered with `@property` as a `<length>` that does not inherit, `0px` where unset: a theme reads it on the root, not on an element under it (#338, D-3173, D-3221).
-- **@since 1.13.0** kept on the builder's panel (`.cbuild__body`) too, as the room the bar takes from the panel's end: all of the bar where the panel scrolls on its own beside the stage, and what the bar says over itself elsewhere, where the bar follows the panel in the page (#382, D-3793).
+- **@since 1.13.0** kept on the builder's panel (`.cbuild__body`) too, as the room the bar takes from the panel's end: where the panel scrolls on its own beside the stage: all of the bar where it sticks, else what the bar says over itself. Where the panel is in the page's flow, only what a press of the dimmed Next says (#382, D-3793).
 
 #### Detail of --cbuild-maple
 

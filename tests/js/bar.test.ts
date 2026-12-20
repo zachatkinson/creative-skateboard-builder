@@ -287,6 +287,40 @@ describe( 'size', () => {
 		expect( read(), 'the taller of the two' ).toBe( '200px' );
 	} );
 
+	// #382 (D-3793): in the page's flow, what a press of the dimmed Next says takes room at the step's end, as the press
+	// asked for it; the limit's line, which comes on its own, takes none, or the bar would move as it came (D-364).
+	it( "keeps room in the page's flow for what a press says, and none for the limit's line", () => {
+		const { root } = page( '', '' );
+		const panel = document.createElement( 'div' );
+		panel.className = 'cbuild__body';
+		root.prepend( panel );
+		const room = () => panel.style.getPropertyValue( '--cbuild-bar-size' );
+		const bar = root.querySelector( '.cbuild-bar' ) as HTMLElement;
+		bar.innerHTML =
+			'<p class="cbuild__limited"></p><p class="cbuild-bar__missing"></p>';
+		const limited = bar.querySelector( '.cbuild__limited' ) as HTMLElement;
+		const missing = bar.querySelector(
+			'.cbuild-bar__missing'
+		) as HTMLElement;
+		vi.spyOn( bar, 'getClientRects' ).mockReturnValue( [
+			new DOMRect(),
+		] as unknown as DOMRectList );
+		box( bar, 600, 100 );
+		box( limited, 500, 62 );
+		box( missing, 0, 0 );
+		for ( const position of [ 'static', 'sticky' ] ) {
+			bar.style.position = position;
+			size( root );
+			expect( room(), `the limit's line, ${ position }` ).toBe( '' );
+		}
+		box( missing, 555.5, 44 );
+		size( root );
+		expect( room(), 'a press, sticky' ).toBe( '45px' );
+		bar.style.position = 'static';
+		size( root );
+		expect( room(), 'a press' ).toBe( '45px' );
+	} );
+
 	// Under the panel on a desktop the bar is in the flow, and the lines lie over the panel's foot, which scrolls
 	// inside itself: their height is the panel's scroll padding, sticky or not (D-383).
 	it( "makes the height of what the bar says over itself the panel's scroll padding, sticky or not, and none while it says nothing", () => {
@@ -312,23 +346,29 @@ describe( 'size', () => {
 		size( root );
 		expect( said(), 'under the panel' ).toBe( '71px' );
 		expect( read(), 'the page has no bar over it' ).toBe( '' );
-		// #382 (D-3793): what the bar says over itself lies over the panel's end too.
+		// #382 (D-3793): in the page's flow, room that came with the line would move the bar under it (D-364).
+		expect( room(), 'no room in the page’s flow' ).toBe( '' );
+		// In a panel that scrolls on its own, what the bar says over itself lies over its end, and room there moves
+		// nothing on the screen.
+		panel.style.overflowY = 'auto';
+		size( root );
 		expect( room(), 'the room at the panel’s end' ).toBe( '71px' );
+		panel.style.removeProperty( 'overflow-y' );
 		bar.style.position = 'sticky';
 		size( root );
 		expect( said(), 'sticky' ).toBe( '71px' );
 		expect( read() ).toBe( '171px' );
-		expect( room(), 'the bar follows the panel in the page' ).toBe(
-			'71px'
-		);
+		expect( room(), 'the bar follows the panel in the page' ).toBe( '' );
 		// Where the panel scrolls on its own, the sticky bar lies over its foot, all of it.
 		panel.style.overflowY = 'auto';
 		size( root );
 		expect( room(), 'the panel scrolls on its own' ).toBe( '171px' );
-		panel.style.removeProperty( 'overflow-y' );
 		box( limited, 0, 0 );
 		size( root );
 		expect( said(), 'said and gone' ).toBe( '' );
+		expect( room(), 'the bar alone' ).toBe( '100px' );
+		panel.style.removeProperty( 'overflow-y' );
+		size( root );
 		expect( room(), 'nothing over the panel’s end' ).toBe( '' );
 		box( limited, 529.5, 62 );
 		size( root );
