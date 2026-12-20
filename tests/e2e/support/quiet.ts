@@ -26,6 +26,7 @@ const OWNER = 'owner';
 const LOOK = 50;
 
 const pause = ( ms: number ) =>
+	// Fixed wait: the pause between two looks at a lock other processes hold, which send this one no signal.
 	new Promise< void >( ( done ) => setTimeout( done, ms ) );
 
 /**
