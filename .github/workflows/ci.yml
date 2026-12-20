@@ -828,9 +828,9 @@ jobs:
         if: failure()
         run: npx wp-env run cli -- bash -c 'cat wp-content/debug.log 2>/dev/null || true'
 
-  # A shard of a browser group's project, a job each on its own browser site, with one Playwright worker, since the
-  # tests share the site's state (D-258); chromium-desktop's shards start two sites, one a worker, each worker's tests
-  # on its own (tools/e2e-sites.sh, G2, D-3766). tools/e2e-shards.mjs splits the project's spec files by their times in
+  # A shard of a browser group's project, a job each with two browser sites and two Playwright workers, one a site,
+  # each worker's tests on its own site, since a site's tests share its state (D-258, tools/e2e-sites.sh, G2, D-3766,
+  # D-3788). tools/e2e-shards.mjs splits the project's spec files by their times in
   # tools/e2e-shards.json, the same way in every job (D-1479). Each shard uploads its JSON report, and the project's
   # whole list of tests, which e2e-merge holds against each other, and Playwright's list of the tests that failed, which
   # a rerun of the shard reads (D-3744).
@@ -844,8 +844,8 @@ jobs:
     # well short of the old legs' 100.
     timeout-minutes: 45
     env:
-      # The pilot of two sites and two workers a shard (G2, D-3766): chromium-desktop's legs alone, the rest one.
-      CBUILD_E2E_SITE_COUNT: ${{ matrix.project == 'chromium-desktop' && '2' || '1' }}
+      # Two sites and two workers a shard, in every project (G2, piloted on chromium-desktop by D-3766, spread by D-3788).
+      CBUILD_E2E_SITE_COUNT: '2'
       # The scripts the sites serve: `admin`, React's development build for the administrator alone, in the newest
       # pair's chromium-desktop, and `off`, every script minified, elsewhere (D-3763, D-3769). support.spec.ts reads it.
       CBUILD_E2E_SCRIPT_DEBUG: ${{ (matrix.pair == 'newest' && matrix.project == 'chromium-desktop') && 'admin' || 'off' }}
