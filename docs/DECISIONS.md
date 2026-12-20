@@ -1410,6 +1410,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3780 · The decisions are one file each, in MADR's shape with their release, and the two indexes are written from them · 2026-12-19](decisions/D-3780.md)
 - [D-3782 · The builder's shopper specs set up in as few WP-CLI calls as they can, and a fixture run once a test, the waits that are the case kept · 2026-12-19](decisions/D-3782.md)
 - [D-3788 · CI's browser shards run two sites and two workers but WebKit's, their shards planned again, and a timed test holds the runner to itself · 2026-12-19](decisions/D-3788.md)
+- [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](decisions/D-3789.md)
 
 ### Releases and the repository
 
