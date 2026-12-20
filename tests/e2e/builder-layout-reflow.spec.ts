@@ -462,8 +462,23 @@ test.describe( 'The builder at 320 px with the text at 200 % (D-3783)', () => {
 							),
 						]
 							.filter( ( one ) => {
+								// What is read and not shown is clipped to nothing (%cbuild-hidden), and its words with it:
+								// Firefox gives the picture's hidden caption's spans their one line's width, 2,500 px,
+								// inside the 1 px box that clips them (CI run 50571423547).
+								for (
+									let up: HTMLElement | null = one;
+									up && ! up.matches( '.cbuild' );
+									up = up.parentElement
+								) {
+									if (
+										up.getBoundingClientRect().width <= 1 &&
+										'visible' !==
+											getComputedStyle( up ).overflowX
+									) {
+										return false;
+									}
+								}
 								const box = one.getBoundingClientRect();
-								// What is read and not shown is clipped to nothing (%cbuild-hidden).
 								return (
 									box.width > 1 &&
 									( box.right > width + 0.5 ||
