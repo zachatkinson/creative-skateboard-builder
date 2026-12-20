@@ -14,7 +14,8 @@ import {
 	wasSentOn,
 } from './net';
 
-export { expect } from '@playwright/test';
+import { WAIT_POLLING } from './expect';
+export { expect, WAIT_POLLING } from './expect';
 export type { Locator, Page } from '@playwright/test';
 export { SITE } from './site';
 export { expectedFailures, expectedWarnings } from './net';
@@ -22,7 +23,8 @@ export { expectedFailures, expectedWarnings } from './net';
 /**
  * Playwright's test, with every request to the shop under test marked `X-Creative-Test: 1`, as the agency's other
  * plugins mark theirs, so a run against a real shop (WP_BASE_URL) is told apart from shoppers. Only the shop's own
- * origin gets the header: on a cross-origin request (a theme's web fonts) it would force a CORS preflight.
+ * origin gets the header: on a cross-origin request (a theme's web fonts) it would force a CORS preflight. Of that
+ * origin, its static files outside the plugin's folder are left to the browser (routed(), D-3774).
  */
 export const test = base.extend< {
 	coverage: void;
@@ -142,13 +144,12 @@ export const test = base.extend< {
 		{ auto: true },
 	],
 	context: async ( { context, baseURL }, provide ) => {
-		const origin = new URL( baseURL || SITE ).origin;
 		// CBUILD_STATE_DELAY=<ms> holds each state route answer that long, as a lane's site answered under three lanes'
 		// load (#226, #279): a flake that waits on time and not on the answer fails the same way on a quiet machine
 		// (D-2611). Unset, nothing is held.
 		const delay = Number( process.env.CBUILD_STATE_DELAY ?? 0 );
 		await context.route(
-			( url ) => url.origin === origin,
+			routed( new URL( baseURL || SITE ).origin ),
 			async ( route ) => {
 				const request = route.request();
 				sentOn( request );
@@ -224,6 +225,31 @@ export const test = base.extend< {
 	},
 } );
 
+/**
+ * A static file's ending, of the kinds a page of the shop loads: scripts, styles and their maps, pictures, fonts, 3D
+ * models and media.
+ */
+const STATIC =
+	'm?js|css|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|glb|gltf|bin|hdr|ktx2|wasm|mp4|webm|json';
+
+/**
+ * The shop's addresses the context's route takes: every one of its origin's but a static file of WordPress's,
+ * WooCommerce's, a theme's or an upload's, under wp-admin, wp-includes or wp-content and outside the plugin's own
+ * folder. The web server sends those without PHP, so the header that tells a test from a shopper means nothing to
+ * them, and none is ours for the net (support/net.ts). Each request the route takes costs a trip to the test's
+ * process: 9 to 64 ms in WebKit, 2 to 21 in Chromium, on a page that loads a hundred files or more (D-3774). A
+ * pattern, not a function, so Playwright matches it in the browser's driver and a file it doesn't take never makes
+ * the trip.
+ *
+ * @param origin The shop's origin.
+ */
+export function routed( origin: string ): RegExp {
+	const at = origin.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+	return new RegExp(
+		`^${ at }/(?!(?:wp-admin|wp-includes|wp-content)/(?!plugins/creative-skateboard-builder/)[^?#]*\\.(?:${ STATIC })(?:[?#]|$))`
+	);
+}
+
 /** Each page's own goto, before the fixture made it wait for the ready mark. */
 const asServed = new WeakMap< Page, Page[ 'goto' ] >();
 
@@ -262,7 +288,7 @@ export async function builderReady( page: Page ): Promise< void > {
 				! ( 'cbuildStart' in window ) ||
 				null !== document.querySelector( '.cbuild[data-ready]' ),
 			undefined,
-			{ timeout: 15000 }
+			{ timeout: 15000, polling: WAIT_POLLING }
 		);
 	} catch ( error ) {
 		throw new Error(
@@ -504,7 +530,7 @@ export async function emojiDone( page: Page ) {
 			);
 		},
 		undefined,
-		{ timeout: 15000 }
+		{ timeout: 15000, polling: WAIT_POLLING }
 	);
 	await settled( page );
 }

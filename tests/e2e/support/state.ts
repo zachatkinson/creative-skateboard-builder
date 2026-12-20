@@ -5,7 +5,8 @@
  * looked for the drawn step straight after the press gave up while the answer was still on its way. The route's 200
  * says the answer came, for as long as the test runs; what it draws is then looked for with nothing left to wait on.
  */
-import { expect, type Page, type Request } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
+import { expect } from './expect';
 
 /** The state route, under pretty or plain permalinks. */
 export const STATE = /cbuild(%2F|\/)v1(%2F|\/)kits(%2F|\/)\d+(%2F|\/)state/;

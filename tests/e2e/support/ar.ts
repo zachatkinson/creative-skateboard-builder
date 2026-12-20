@@ -1,5 +1,5 @@
 import type { Browser, BrowserContextOptions } from '@playwright/test';
-import { expect, test, Page, SITE } from './test';
+import { expect, test, Page, SITE, WAIT_POLLING } from './test';
 import { build } from './three-d';
 import { drawsWebGL } from './webgl';
 
@@ -79,7 +79,8 @@ export const madeModels = ( page: Page, count: number ) =>
 		( least ) =>
 			( ( window as Window & { cbuildAr?: { made: number } } ).cbuildAr
 				?.made ?? 0 ) >= least,
-		count
+		count,
+		{ polling: WAIT_POLLING }
 	);
 
 /**

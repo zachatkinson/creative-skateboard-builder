@@ -14,7 +14,7 @@ import { addedToCart } from './support/cart';
 import { expectGuidesShow, guideTones } from './support/guides';
 import { wp } from './support/cli';
 import { login } from './support/login';
-import { expect, test, Page } from './support/test';
+import { expect, test, Page, WAIT_POLLING } from './support/test';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
 import { tab } from './support/keys';
 import { sentForm } from './support/forms';
@@ -203,7 +203,8 @@ async function thumbs( page: Page, selector: string ): Promise< Thumb[] > {
 			[
 				...document.querySelectorAll< HTMLImageElement >( images ),
 			].every( ( image ) => image.complete && image.naturalWidth > 0 ),
-		selector
+		selector,
+		{ polling: WAIT_POLLING }
 	);
 	return page.locator( selector ).evaluateAll( ( images ) =>
 		images.map( ( image ) => {
