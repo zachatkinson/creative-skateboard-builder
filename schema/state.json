@@ -959,7 +959,7 @@
 								"width": {
 									"description": "The deck step's width question (D-360).",
 									"type": "object",
-									"required": ["shown", "asking", "legend", "chosen", "change", "name", "options", "hasNone", "none", "guide"],
+									"required": ["shown", "asking", "legend", "chosen", "change", "name", "options", "search", "guide"],
 									"properties": {
 										"shown": { "type": "boolean" },
 										"asking": { "description": "Whether the question is asked, its widths shown. The store folds it at a width's press (D-356).", "type": "boolean" },
@@ -971,20 +971,30 @@
 											"type": "array",
 											"items": {
 												"type": "object",
-												"required": ["value", "text", "count", "said", "pressed", "dimmed"],
+												"required": ["value", "text", "count", "said", "pressed", "disabled"],
 												"properties": {
-													"value": { "type": "string" },
+													"value": { "description": "A width as a size is named, or all for All widths (1.13.0, #381).", "type": "string" },
 													"text": { "type": "string" },
-													"count": { "type": "string" },
+													"count": { "description": "How many decks of the width are in stock, in words, or None in stock (1.13.0).", "type": "string" },
 													"said": { "type": "string" },
 													"pressed": { "description": "Whether the width is pressed, as aria-pressed takes it: true or false.", "type": "string" },
-													"dimmed": { "type": "boolean" }
+													"disabled": { "description": "Whether the width has no deck in stock, so it is not offered (1.13.0, #381).", "type": "boolean" }
 												},
 												"additionalProperties": true
 											}
 										},
-										"hasNone": { "type": "boolean" },
-										"none": { "type": "string" },
+										"search": {
+											"description": "Know the deck you want? Search decks: a link to every width's decks at the search, while the width is asked of a step that has one (1.13.0, #381).",
+											"type": "object",
+											"required": ["shown", "text", "link", "url"],
+											"properties": {
+												"shown": { "type": "boolean" },
+												"text": { "type": "string" },
+												"link": { "type": "string" },
+												"url": { "type": "string" }
+											},
+											"additionalProperties": true
+										},
 										"guide": {
 											"type": "object",
 											"required": ["shown", "summary", "caption", "shoe", "width", "rows"],

@@ -128,13 +128,8 @@ $-settle: 4s;
 	margin-block-end: var(--cbuild-gap-small);
 }
 
-.cbuild.cbuild :where(.cbuild-width__none) {
+.cbuild.cbuild :where(.cbuild-width__search) {
 	margin-block: var(--cbuild-gap-small) 0;
-}
-
-:where(.cbuild-width__none) {
-	color: var(--cbuild-muted);
-	font-size: var(--cbuild-small);
 }
 
 :where(.cbuild-chips, .cbuild-chips__body) {
@@ -199,15 +194,14 @@ $-settle: 4s;
 	font-weight: 400;
 }
 
-/* A width with no deck in stock: a live button, which can still be pressed, so its words keep their contrast in the
-   builder's muted colour, clamped to 4.5:1 on any ground (D-380), where opacity faded them to 2.19:1 on Storefront
-   (the 1.8.0 release audit's UX-3, D-2059). Its count is muted with it, not twice. A pressed chip's words are the
-   colour on the accent, so it is left as it is. */
-.cbuild .cbuild-chip--dimmed:not([aria-pressed="true"]) {
+/* A width with no deck in stock is no longer offered (#381, D-3801): disabled, its words in the builder's muted colour,
+   not faded as a disabled button is, so they keep their contrast (D-380); its count muted with it, not twice. */
+.cbuild .cbuild-width__option:disabled {
 	color: var(--cbuild-muted);
+	opacity: 1;
 }
 
-.cbuild .cbuild-chip--dimmed .cbuild-chip__count {
+.cbuild .cbuild-width__option:disabled .cbuild-chip__count {
 	color: inherit;
 }
 

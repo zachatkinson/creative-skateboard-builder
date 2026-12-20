@@ -1,0 +1,80 @@
+/**
+ * The deck step asks the width first, alone, then shows that width's decks (#381): each width with its count in stock,
+ * All widths, and one way past the width, "Search decks", to every width's decks at the search.
+ */
+import { axe } from './support/axe';
+import { overflows } from './support/builder-layout';
+import { builderReady, expect, inLocale, test } from './support/test';
+import { cards, shelf } from './support/shelf';
+
+test.describe( 'The width first, then its decks (#381)', () => {
+	test( 'asks the width alone, then lists every width at All widths, the search above the cards', async ( {
+		page,
+	}, info ) => {
+		const project = info.project.name;
+		await page.goto( shelf().page );
+		await builderReady( page );
+		const width = ( text: string ) =>
+			page.locator( '.cbuild-width__option', {
+				has: page.locator( '.cbuild-chip__text', {
+					hasText: new RegExp(
+						`^${ inLocale( project, text ).replace( '.', '\\.' ) }$`
+					),
+				} ),
+			} );
+		// Stage 1: the widths with their counts, All widths last; no search, brand chips or Sort, which narrow a list.
+		await expect( width( '8″' ) ).toContainText( '6 decks' );
+		await expect( width( '8.25″' ) ).toContainText( /\d+ decks/ );
+		await expect( width( 'All widths' ) ).toBeVisible();
+		await expect( page.locator( '.cbuild-search' ) ).toBeHidden();
+		await expect( page.locator( '.cbuild-chips' ) ).toBeHidden();
+		await expect( cards( page ) ).toHaveCount( 0 );
+		// axe runs as a script in the page.
+		if ( project !== 'no-js' ) {
+			await axe( page, 'the width stage', '.cbuild-width' );
+		}
+
+		// The one way past the width: every width's decks, at the search.
+		const search = page.getByRole( 'link', { name: 'Search decks' } );
+		await expect( page.locator( '.cbuild-width__search' ) ).toContainText(
+			'Know the deck you want?'
+		);
+		await search.click();
+		await expect( page ).toHaveURL( /cbuild%5B_width%5D=all/ );
+		await expect( page.locator( '.cbuild-width__chosen' ) ).toContainText(
+			'All widths'
+		);
+		await expect( page.locator( '.cbuild-search__input' ) ).toBeVisible();
+		await expect( page.locator( '.cbuild-chips' ) ).toBeVisible();
+		await expect(
+			cards( page ).filter( { hasText: 'Ponies' } ),
+			'an 8″ deck among the 8.25″ ones'
+		).toHaveCount( 1 );
+		expect( await overflows( page ) ).toEqual( [] );
+	} );
+
+	test( 'a deck picked from All widths says its width in the summary', async ( {
+		page,
+	}, info ) => {
+		const url = new URL( shelf().page );
+		const ponies = shelf().decks[ 51 ] ?? 0;
+		url.searchParams.set( 'cbuild[_width]', 'all' );
+		url.searchParams.set( 'cbuild[deck]', String( ponies ) );
+		url.searchParams.set( 'cbuild[step]', 'deck' );
+		await page.goto( url.toString() );
+		await builderReady( page );
+		await expect( page.locator( '.cbuild-width__chosen' ) ).toContainText(
+			inLocale( info.project.name, '8″' )
+		);
+	} );
+
+	test( 'fits 320 px with the widths asked', async ( { page } ) => {
+		await page.setViewportSize( { width: 320, height: 700 } );
+		await page.goto( shelf().page );
+		await builderReady( page );
+		await expect( page.locator( '.cbuild-width__option' ) ).toHaveCount(
+			3
+		);
+		expect( await overflows( page ) ).toEqual( [] );
+	} );
+} );

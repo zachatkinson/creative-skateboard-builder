@@ -53,17 +53,21 @@ final class ShelfView {
 	 * @param SizeGuide|null             $sizes  The kit's width guide (1.2.0); none where there is no step.
 	 * @param string                     $label  From 1.11.0, the step's label as the kit names it, for the search box's
 	 *                                           name; empty where there is no step.
+	 * @param string                     $asked  From 1.13.0, the width the link asks, `all` for All widths (#381).
+	 * @param string                     $every  From 1.13.0, the address of every width's decks at the search.
 	 * @return array<string, mixed>
 	 */
-	public static function shelf( array $shelf, string $slot, array $folded, int $kit, ?SizeGuide $sizes = null, string $label = '' ): array {
+	public static function shelf( array $shelf, string $slot, array $folded, int $kit, ?SizeGuide $sizes = null, string $label = '', string $asked = '', string $every = '' ): array {
 		$offered            = Cast::int( $shelf['offered'] ?? null );
 		$groups             = ChipsView::chips( $shelf, $slot );
-		[ $width, $asking ] = WidthQuestion::question( $shelf, $kit, $sizes );
+		$searched           = $offered > self::SEARCHED;
+		[ $width, $asking ] = WidthQuestion::question( $shelf, $kit, $sizes, $asked, $searched ? $every : '' );
 		$tools              = $offered > self::CARDS_ALONE;
 		return array(
 			'width'   => $width,
 			'search'  => array(
-				'shown'  => $offered > self::SEARCHED,
+				// A search and the chips narrow a list, and the width's stage has none: they wait for the cards (#381, D-3801).
+				'shown'  => $searched && ! $asking,
 				'label'  => self::searchLabel( $label ),
 				'hint'   => self::hint( $slot, $groups ),
 				'name'   => LinkKeys::field( LinkKeys::QUERY ),
@@ -71,7 +75,7 @@ final class ShelfView {
 				'button' => __( 'Search', 'creative-skateboard-builder' ),
 			),
 			'chips'   => array(
-				'shown'  => $tools && array() !== $groups,
+				'shown'  => $tools && array() !== $groups && ! $asking,
 				'groups' => $groups,
 				// Named apart from Sort's, which the same form holds (the 1.6.0 audit's S11-13).
 				'apply'  => __( 'Apply filters', 'creative-skateboard-builder' ),

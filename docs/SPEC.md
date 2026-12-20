@@ -420,7 +420,7 @@ A pick never leaves the shopper guessing whether it fits. The research behind th
 - The kit's page or the Builder block: blank, or from a preset.
 - A deck's product page: a "Make it a complete" link opens the builder with that deck and width picked, the way CCS and Daddies do it. On Skatehouse, Skatehouse Core 2.x places the link.
 - A build link or a saved build, rebuilt and checked again on arrival.
-- No deck in mind: the deck step opens with "Start with a width", a size filter first, as Hammer and Eastern Boarder do.
+- No deck in mind: the deck step opens with "Start with a width", a size filter first, as Hammer and Eastern Boarder do. From 1.13.0 the width is asked alone, with each width's count in stock and All widths, then that width's decks under the search and the brands (#381, D-3800, D-3801).
 
 **Presets.**
 

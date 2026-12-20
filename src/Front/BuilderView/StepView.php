@@ -12,7 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StepField;
+use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
+use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StepStop;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -52,6 +54,8 @@ final class StepView {
 		[ $options, $folded ] = self::cards( PartCard::for( $state, $answer, $counted, $about, $swaps ), $answer, $shelf );
 		$found                = EmptySearch::found( $shelf ?? array(), $slot, $options );
 		$width                = WidthQuestion::shown( $shelf ?? array() );
+		// All widths asked is a width chosen, as one size is (#381, D-3800).
+		$every = AllWidths::VALUE === $link->shelf->width;
 		// Where the step has filters or Show more, the step the form is on, so that they keep the shopper on it and Next,
 		// which names the next, leaves them behind (D-150).
 		$filters = FiltersView::filters( $answer, $slot );
@@ -61,7 +65,7 @@ final class StepView {
 			'legend'  => Cast::str( $step['label'] ?? $slot ),
 			'help'    => Cast::str( $step['help'] ?? null ),
 			'hasHelp' => '' !== Cast::str( $step['help'] ?? null ),
-		) + self::lead( $state, $counted, $width ) + array(
+		) + self::lead( $state, $counted, $every ? AllWidths::VALUE : $width ) + array(
 			'name'      => BuildLink::PARAM . '[' . $slot . ']',
 			'before'    => FormFields::fields( BuildLink::PARAM, $link->picks, $link->none, $state->kit->slots->before( $slot ) ),
 			'after'     => FormFields::fields( BuildLink::PARAM, $link->picks, $link->none, $state->kit->slots->after( $slot ) ),
@@ -72,7 +76,7 @@ final class StepView {
 			'hidden'    => HiddenParts::of( $answer, $step ),
 			'filters'   => null === $shelf ? $filters : FiltersView::filters( array(), '' ),
 			'more'      => null === $shelf ? ShowMore::more( $answer, count( $options ) ) : ShowMore::page( $shelf, count( $options ), $link ),
-			'shelf'     => ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, Cast::str( $step['label'] ?? $slot ) ),
+			'shelf'     => ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, Cast::str( $step['label'] ?? $slot ), $link->shelf->width, $url( $link->shelved( new ShelfQuery( AllWidths::VALUE ) ) ) . '#cbuild-search' ),
 			// The deck step asking its width lists nothing yet, and says nothing is missing; a search that lists nothing
 			// says so itself, so the fit rule is not given as the reason (#83).
 			'empty'     => array() === $options && ! ( null !== $shelf && SlotKey::DECK === $slot && '' === $link->shelf->width ) && true !== $found['shown'],

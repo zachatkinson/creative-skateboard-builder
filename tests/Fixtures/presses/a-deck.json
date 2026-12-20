@@ -270,30 +270,42 @@
                         {
                             "value": "8in",
                             "text": "8″",
-                            "count": "1",
-                            "said": "8″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8″, 1 deck",
                             "pressed": "false",
-                            "dimmed": false
+                            "disabled": false
                         },
                         {
                             "value": "8.25in",
                             "text": "8.25″",
-                            "count": "1",
-                            "said": "8.25″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8.25″, 1 deck",
                             "pressed": "true",
-                            "dimmed": false
+                            "disabled": false
                         },
                         {
                             "value": "8.5in",
                             "text": "8.5″",
-                            "count": "1",
-                            "said": "8.5″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8.5″, 1 deck",
                             "pressed": "false",
-                            "dimmed": false
+                            "disabled": false
+                        },
+                        {
+                            "value": "all",
+                            "text": "All widths",
+                            "count": "",
+                            "said": "All widths",
+                            "pressed": "false",
+                            "disabled": false
                         }
                     ],
-                    "hasNone": false,
-                    "none": "",
+                    "search": {
+                        "shown": false,
+                        "text": "Know the deck you want?",
+                        "link": "Search decks",
+                        "url": ""
+                    },
                     "guide": {
                         "shown": true,
                         "summary": "Not sure of your width?",
@@ -712,30 +724,42 @@
                         {
                             "value": "8in",
                             "text": "8″",
-                            "count": "1",
-                            "said": "8″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8″, 1 deck",
                             "pressed": "false",
-                            "dimmed": false
+                            "disabled": false
                         },
                         {
                             "value": "8.25in",
                             "text": "8.25″",
-                            "count": "1",
-                            "said": "8.25″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8.25″, 1 deck",
                             "pressed": "true",
-                            "dimmed": false
+                            "disabled": false
                         },
                         {
                             "value": "8.5in",
                             "text": "8.5″",
-                            "count": "1",
-                            "said": "8.5″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8.5″, 1 deck",
                             "pressed": "false",
-                            "dimmed": false
+                            "disabled": false
+                        },
+                        {
+                            "value": "all",
+                            "text": "All widths",
+                            "count": "",
+                            "said": "All widths",
+                            "pressed": "false",
+                            "disabled": false
                         }
                     ],
-                    "hasNone": false,
-                    "none": "",
+                    "search": {
+                        "shown": false,
+                        "text": "Know the deck you want?",
+                        "link": "Search decks",
+                        "url": ""
+                    },
                     "guide": {
                         "shown": true,
                         "summary": "Not sure of your width?",

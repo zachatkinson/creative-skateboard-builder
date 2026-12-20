@@ -235,7 +235,8 @@ final class StepShelf {
 			$corrected,
 			$query->sort,
 			max( 0, $query->from ),
-			max( 1, $query->shown )
+			max( 1, $query->shown ),
+			AllWidths::VALUE === $query->width
 		);
 	}
 

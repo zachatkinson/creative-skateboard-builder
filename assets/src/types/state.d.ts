@@ -795,19 +795,36 @@ export interface CbuildState {
 					change: string;
 					name: string;
 					options: {
+						/**
+						 * A width as a size is named, or all for All widths (1.13.0, #381).
+						 */
 						value: string;
 						text: string;
+						/**
+						 * How many decks of the width are in stock, in words, or None in stock (1.13.0).
+						 */
 						count: string;
 						said: string;
 						/**
 						 * Whether the width is pressed, as aria-pressed takes it: true or false.
 						 */
 						pressed: string;
-						dimmed: boolean;
+						/**
+						 * Whether the width has no deck in stock, so it is not offered (1.13.0, #381).
+						 */
+						disabled: boolean;
 						[k: string]: unknown;
 					}[];
-					hasNone: boolean;
-					none: string;
+					/**
+					 * Know the deck you want? Search decks: a link to every width's decks at the search, while the width is asked of a step that has one (1.13.0, #381).
+					 */
+					search: {
+						shown: boolean;
+						text: string;
+						link: string;
+						url: string;
+						[k: string]: unknown;
+					};
 					guide: {
 						shown: boolean;
 						summary: string;

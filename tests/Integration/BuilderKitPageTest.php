@@ -124,7 +124,7 @@ final class BuilderKitPageTest extends IntegrationTestCase {
 		( new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) ) )->block();
 		$html = do_blocks( '<!-- wp:creative-skateboard-builder/builder {"kit":' . $this->kit . '} /-->' );
 		self::assertSame( 'Step 1 of 7: Choose your deck', self::text( self::dom( $html ), '//h2[contains(@class,"cbuild__heading")]' ), 'Its directives processed by WordPress.' );
-		self::assertSame( 2, self::dom( $html )->query( '//button[contains(@class,"cbuild-width__option")]' )->length, 'Each width, once: the directives were processed once.' );
+		self::assertSame( 3, self::dom( $html )->query( '//button[contains(@class,"cbuild-width__option")]' )->length, 'Each width and All widths, once: the directives were processed once.' );
 		// Full width unless the editor chose otherwise, as the kit's template places it: in a theme's content column a
 		// desktop's builder was stacked, its stage over its cards (D-283).
 		self::assertStringContainsString( 'alignfull', (string) self::dom( $html )->query( '//*[contains(concat(" ",normalize-space(@class)," ")," cbuild ")]' )->item( 0 )?->attributes?->getNamedItem( 'class' )?->nodeValue );

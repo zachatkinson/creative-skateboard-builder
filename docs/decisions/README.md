@@ -5,6 +5,9 @@ Each decision under the release it first shipped in, newest first, and in number
 ## 1.13.0
 
 - [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](D-3789.md)
+- [D-3800 · All widths: every width's decks, the width a filter above them, amending D-241 · 2026-12-20](D-3800.md)
+- [D-3801 · The width's stage stands alone: counts in words, a width with none not offered, and search and the brands after it · 2026-12-20](D-3801.md)
+- [D-3802 · The three members only 1.11.0's update reached are removed, now the previous release is 1.12.0 · 2026-12-20](D-3802.md)
 
 ## 1.12.0
 

@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
+use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -438,7 +439,7 @@ final class Builder {
 			}
 		}
 		$width = $picked?->part->specs->measure( SpecKey::DeckWidth );
-		if ( null === $this->shelf || null === $picked || null === $width || '' === $link->shelf->width || SizeName::of( $width ) === $link->shelf->width ) {
+		if ( null === $this->shelf || null === $picked || null === $width || '' === $link->shelf->width || AllWidths::VALUE === $link->shelf->width || SizeName::of( $width ) === $link->shelf->width ) {
 			return null;
 		}
 		$view = $this->shelf->of( $state->at( SlotKey::DECK ), new ShelfQuery( $link->shelf->width, shown: Shelf::MOST ) );
@@ -478,20 +479,6 @@ final class Builder {
 			}
 		}
 		return $steps;
-	}
-
-	/**
-	 * Whether the wheels the build counts come with their bearings, so the bearings slot is no step and counts as
-	 * filled (spec: Bearings, D-246). A bearing picked before such wheels stays a step until the change list takes it.
-	 *
-	 * @since 1.0.0
-	 * @api 1.11.0's state answer and review call it while an update runs (PreviousContainerTest, D-208); this release's
-	 * ask `Service\StateBearings` (the 1.12.0 release audit's DRY finding 15, D-3730).
-	 *
-	 * @param State $state The build's state.
-	 */
-	public static function bearingsIncluded( State $state ): bool {
-		return StateBearings::included( $state );
 	}
 
 	/**

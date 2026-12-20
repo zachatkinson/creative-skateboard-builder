@@ -495,6 +495,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15](decisions/D-3626.md)
 - [D-3645 · No class of src registers a closure on a hook; Site Health, the graphics' sign-in and the start button register named methods · 2026-12-15](decisions/D-3645.md)
 - [D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15](decisions/D-3661.md)
+- [D-3800 · All widths: every width's decks, the width a filter above them, amending D-241 · 2026-12-20](decisions/D-3800.md)
+- [D-3801 · The width's stage stands alone: counts in words, a width with none not offered, and search and the brands after it · 2026-12-20](decisions/D-3801.md)
 
 ### Accessibility
 
@@ -997,6 +999,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08](decisions/D-2428.md)
 - [D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08](decisions/D-2429.md)
 - [D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14](decisions/D-3568.md)
+- [D-3802 · The three members only 1.11.0's update reached are removed, now the previous release is 1.12.0 · 2026-12-20](decisions/D-3802.md)
 
 ### Tooling, CI and tests
 
@@ -2438,3 +2441,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3754 to D-3759
 - D-3771 to D-3772
 - D-3784
+- D-3790 to D-3799

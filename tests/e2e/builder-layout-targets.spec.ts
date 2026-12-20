@@ -44,7 +44,7 @@ test.describe( "The builder's styles", () => {
 			await expect( heading( page ) ).toHaveText(
 				'Step 1 of 7: Choose your deck'
 			);
-			await expect( widths ).toHaveCount( 3 );
+			await expect( widths ).toHaveCount( 4 );
 			for ( const width of await widths.all() ) {
 				await expect( width ).toBeVisible();
 				expect(

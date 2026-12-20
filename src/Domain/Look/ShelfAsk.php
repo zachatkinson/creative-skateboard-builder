@@ -30,6 +30,8 @@ final readonly class ShelfAsk {
 	 * @param string                      $sort      One of `ShelfSort::values()`; anything else is the default.
 	 * @param int                         $from      How many looks in stock come before the page.
 	 * @param int                         $shown     How many to show from there.
+	 * @param bool                        $every     From 1.13.0, whether every width's decks are asked, All widths, where
+	 *                                               no width is (#381).
 	 */
 	public function __construct(
 		public ?Measure $width = null,
@@ -39,6 +41,7 @@ final readonly class ShelfAsk {
 		public ?string $corrected = null,
 		public string $sort = ShelfSort::Recommended->value,
 		public int $from = 0,
-		public int $shown = Shelf::SHOWN
+		public int $shown = Shelf::SHOWN,
+		public bool $every = false
 	) {}
 }
