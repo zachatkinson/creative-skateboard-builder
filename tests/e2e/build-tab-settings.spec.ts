@@ -41,7 +41,9 @@ test( 'the kit is the fixture’s again before each test, whatever the one befor
 	expect( stored() ).toBe( made );
 } );
 
-test.describe( 'The Build tab', () => {
+// @quiet-webkit: on WebKit each test holds the runner to itself, as two workers' admin screens took these past the
+// minute there (support/quiet.ts, D-3788).
+test.describe( 'The Build tab', { tag: '@quiet-webkit' }, () => {
 	scriptOnly();
 
 	// #142: the assembly time in business days, beside the lead time. Typed as "2 - 4", it is kept as "2-4"; past 60

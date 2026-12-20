@@ -46,7 +46,9 @@ async function move( page: Page, list: string, first: string, action: string ) {
 	await moveRow( page, kit( page ), list, first, action );
 }
 
-test.describe( 'The Build tab', () => {
+// @quiet-webkit: on WebKit each test holds the runner to itself, as two workers' admin screens took these past the
+// minute there (support/quiet.ts, D-3788).
+test.describe( 'The Build tab', { tag: '@quiet-webkit' }, () => {
 	scriptOnly();
 
 	test( "a slot's row moves by its buttons from the keyboard, and the kit keeps the order", async ( {

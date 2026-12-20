@@ -37,7 +37,9 @@ async function boardView( page: Page ) {
 	return { board, flat, solid };
 }
 
-test.describe( 'The Build tab', () => {
+// @quiet-webkit: on WebKit each test holds the runner to itself, as two workers' admin screens took these past the
+// minute there (support/quiet.ts, D-3788).
+test.describe( 'The Build tab', { tag: '@quiet-webkit' }, () => {
 	scriptOnly();
 
 	// F53 (#192): the trick buttons shown the moment the 3D view is chosen, not after a save. From 1.5.0 Board view, a

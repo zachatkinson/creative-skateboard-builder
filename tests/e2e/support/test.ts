@@ -33,12 +33,12 @@ export const test = base.extend< {
 	pluginErrors: void;
 	quiet: void;
 } >( {
-	// With two workers on one runner (D-3766), a test tagged @quiet times the page with the runner to itself: it holds
-	// the run's quiet lock alone, and every other test holds it shared (support/quiet.ts, D-3788). First, so the wait is
-	// over before the test's browser context is made. Its own time limit: a wait for the other worker's test in hand is
+	// With two workers on one runner (D-3766), a test tagged @quiet, or @quiet-webkit on WebKit, runs with the runner to
+	// itself: it holds the run's quiet lock alone, and every other test holds it shared (support/quiet.ts, D-3788).
+	// First, so the wait is over before the test's browser context is made. Its own time limit: a wait for the other worker's test in hand is
 	// not the test's time. With one site there is one worker, and nothing to wait for.
 	quiet: [
-		async ( {}, provide, info ) => {
+		async ( { browserName }, provide, info ) => {
 			const [ first, ...rest ] = sites();
 			if ( ! first || 0 === rest.length ) {
 				await provide( undefined );
@@ -49,7 +49,13 @@ export const test = base.extend< {
 				'tmp',
 				`e2e-quiet-${ first.port }`
 			);
-			const release = info.tags.includes( '@quiet' )
+			// @quiet-webkit: WebKit's alone, where the admin's Build tab, at two workers, took a test 47 to 68 s against
+			// 30 to 44 at one, past the minute twice; Chromium and Firefox took 23 to 42 at two (D-3788).
+			const alone =
+				info.tags.includes( '@quiet' ) ||
+				( 'webkit' === browserName &&
+					info.tags.includes( '@quiet-webkit' ) );
+			const release = alone
 				? await holdAlone( dir )
 				: await holdShared( dir );
 			try {

@@ -18,7 +18,9 @@ import {
 
 openBoxes();
 
-test.describe( 'The Build tab', () => {
+// @quiet-webkit: on WebKit each test holds the runner to itself, as two workers' admin screens took these past the
+// minute there (support/quiet.ts, D-3788).
+test.describe( 'The Build tab', { tag: '@quiet-webkit' }, () => {
 	scriptOnly();
 
 	test( 'a kit is set up by keyboard, a wrong value is named with a link to its field, and the rest saves', async ( {
