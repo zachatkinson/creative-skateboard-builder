@@ -288,8 +288,16 @@ describe( 'drag and pinch', () => {
 		const half = { x: was.width / 2000, y: was.height / 2000 };
 		drag( shop, { ...corner, x: half.y - half.x, y: half.x + half.y } );
 		expect( editor( shop ).art.place ).toEqual( { ...was, turn: 90 } );
-		drag( shop, { ...corner, x: -3, y: 4, shift: true } );
-		expect( editor( shop ).art.place.turn % 15 ).toBe( 0 );
+		// Swept 10°: kept to the degree, or with Shift held at the drag, 15°.
+		const by = ( 10 * Math.PI ) / 180;
+		const ten = {
+			x: half.x * Math.cos( by ) + half.y * Math.sin( by ) - half.x,
+			y: half.x * Math.sin( by ) - half.y * Math.cos( by ) + half.y,
+		};
+		drag( shop, { ...corner, ...ten } );
+		expect( editor( shop ).art.place.turn ).toBe( 10 );
+		drag( shop, { ...corner, ...ten, shift: true } );
+		expect( editor( shop ).art.place.turn ).toBe( 15 );
 		drop( shop, corner );
 	} );
 

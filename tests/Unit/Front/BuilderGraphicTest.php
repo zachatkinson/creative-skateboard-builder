@@ -149,6 +149,16 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['sharp'], 'off the deck step' );
 	}
 
+	// #378 (D-3824): a step whose decks list no width has no size to name.
+	public function test_no_size_is_named_where_no_deck_has_a_width_to_measure(): void {
+		$parts                  = Shop::parts();
+		$parts[ SlotKey::DECK ] = array( Shop::priced( Parts::of( array( 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), 105 ), 6000 ) );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'view_3d' => true ) ), $parts );
+		$graphic = $this->view( SlotKey::DECK, true, 105 )['graphic'];
+		self::assertFalse( $graphic['shown'] );
+		self::assertSame( '', $graphic['sharp'] );
+	}
+
 	public function test_off_the_deck_step_with_nothing_placed_there_is_no_editor_and_no_graphic(): void {
 		$view = $this->view( SlotKey::TRUCKS );
 		self::assertFalse( $view['graphic']['shown'] );

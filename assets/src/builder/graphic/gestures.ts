@@ -37,9 +37,11 @@ const held = new Map< number, Held >();
 let start: Place = { x: 0, y: 0, width: 1, height: 1, turn: 0 };
 
 /** The corner handle a one-pointer gesture began on, or empty for a drag of the graphic. */
+// Stryker disable next-line StringLiteral: equivalent, as grab() sets it before drag() reads it.
 let handle = '';
 
 /** Whether the corner turns the graphic, as Option or Alt said when the gesture last began. */
+// Stryker disable next-line BooleanLiteral: equivalent, as grab() sets it before drag() reads it.
 let turning = false;
 
 /**
@@ -65,7 +67,8 @@ export function grab( state: State, event: Pointer ): void {
 	if ( art?.shown ) {
 		const at = { x: event.x, y: event.y };
 		held.set( event.id, { from: at, at } );
-		handle = 1 === held.size ? ( event.handle ?? '' ) : '';
+		// A second pointer pinches, which reads no corner, and a lift forgets the corner (drop()).
+		handle = event.handle ?? '';
 		turning = true === event.alt;
 		rebased( art );
 	}

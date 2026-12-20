@@ -77,6 +77,7 @@ function onDeck( place: Place, local: Point ): Point {
  */
 export function least( deck: number, pixels: Size ): number {
 	const floor = Math.ceil( deck / FLOOR );
+	// Stryker disable next-line EqualityOperator: equivalent, as a square's two sides give the same floor.
 	return pixels.width > pixels.height
 		? Math.ceil( ( floor * pixels.width ) / Math.max( 1, pixels.height ) )
 		: floor;

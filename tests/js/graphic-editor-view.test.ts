@@ -273,4 +273,42 @@ describe( "Preview in 3D and the artwork's end", () => {
 		shop.view.graphic!.art.shown = true;
 		await expect( done( shop ) ).resolves.toBeUndefined();
 	} );
+
+	it( 'sends nothing again for a placement already sent, a framing, or one sent at once', async () => {
+		const shop = state();
+		scened( shop );
+		sent.mockResolvedValue( answer( 200, art( '0,-3175,215900,0' ) ) );
+		// Sent at the pause: the end waits for its answer and sends nothing more.
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		await done( shop );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+		// A move, then a framing that drops it: the framing alone.
+		move( shop, 'up' );
+		await frame( shop, 'fit' );
+		await done( shop );
+		expect( sent ).toHaveBeenCalledTimes( 2 );
+		// Sent at once by the end, not again at the pause.
+		move( shop, 'up' );
+		await done( shop );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 3 );
+	} );
+
+	it( 'leaves an editor gone, or a page without Preview in 3D, as it is', async () => {
+		const shop = state();
+		const deck = scened( shop );
+		( shop.view as { graphic?: unknown } ).graphic = undefined;
+		await done( shop );
+		expect( deck.art ).toBeNull();
+		document.body.innerHTML = '';
+		await expect( back( shop ) ).resolves.toBeUndefined();
+	} );
+
+	it( 'sends nothing at the end where nothing was moved, on a page just loaded', async () => {
+		vi.resetModules();
+		const fresh = await import( '../../assets/src/builder/graphic/index' );
+		await fresh.done( state() );
+		expect( sent ).not.toHaveBeenCalled();
+	} );
 } );

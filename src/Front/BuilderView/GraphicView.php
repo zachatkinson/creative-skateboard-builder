@@ -233,15 +233,13 @@ final class GraphicView {
 				$sizes[] = array( $scene->deck['width'], $scene->deck['length'] );
 			}
 		}
-		if ( array() === $sizes ) {
-			return '';
-		}
 		usort( $sizes, static fn( array $one, array $other ): int => $other[0] * $other[1] <=> $one[0] * $one[1] );
-		$pixels = static fn( int $micrometres ): int => (int) ( ceil( $micrometres * PrintBand::SHARP / ArtSize::INCH / self::ROUNDED ) * self::ROUNDED );
-		return sprintf(
+		$pixels  = static fn( int $micrometres ): int => (int) ( ceil( $micrometres * PrintBand::SHARP / ArtSize::INCH / self::ROUNDED ) * self::ROUNDED );
+		$largest = $sizes[0] ?? null;
+		return null === $largest ? '' : sprintf(
 			/* translators: %s: an image's size, such as "1,650 by 6,400 pixels". */
 			__( 'For a sharp print that fills this deck, use an image of at least %s.', 'creative-skateboard-builder' ),
-			PixelWords::by( $pixels( $sizes[0][0] ), $pixels( $sizes[0][1] ) )
+			PixelWords::by( $pixels( $largest[0] ), $pixels( $largest[1] ) )
 		);
 	}
 

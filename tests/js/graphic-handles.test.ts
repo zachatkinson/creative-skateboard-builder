@@ -140,6 +140,11 @@ describe( 'a corner handle', () => {
 		expect(
 			turnedBy( place, 'nw', { x: 150000, y: -50000 }, false ).turn
 		).toBe( 90 );
+		// Off the deck's middle, about the graphic's own middle: the same sweep turns it the same.
+		const away = { ...place, x: 300000, y: -200000 };
+		expect(
+			turnedBy( away, 'ne', { x: -50000, y: 150000 }, false )
+		).toMatchObject( { turn: 90, x: 300000, y: -200000 } );
 	} );
 } );
 
@@ -184,6 +189,19 @@ describe( 'a turn', () => {
 				{ x: 10, y: -10 },
 			] )
 		).toBeCloseTo( -45 );
+		// From a slant: how far it turned since, not where it points.
+		expect(
+			twist(
+				[
+					{ x: 0, y: 0 },
+					{ x: 10, y: 10 },
+				],
+				[
+					{ x: 0, y: 0 },
+					{ x: 0, y: 10 },
+				]
+			)
+		).toBeCloseTo( 45 );
 	} );
 } );
 
