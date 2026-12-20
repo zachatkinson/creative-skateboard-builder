@@ -9,6 +9,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3791 · The jobs' minutes reads GitHub's API three times and never fails the run · 2026-12-20](D-3791.md)
 - [D-3792 · The panel's scroll hands on to the page's at its end · 2026-12-20](D-3792.md)
 - [D-3793 · The step's end keeps room for the bar in every scroll box it covers · 2026-12-20](D-3793.md)
+- [D-3840 · The builder breaks words between words, whatever the theme's word-break · 2026-12-20](D-3840.md)
+- [D-3841 · A bar taller than a third of the window scrolls with the page · 2026-12-20](D-3841.md)
 
 ## 1.12.0
 
