@@ -8801,3 +8801,17 @@ msgstr "Le reste de la planche reste en érable nu. Remplir jusqu’aux bords, d
 #, php-format
 msgid "For a sharp print that fills this deck, use an image of at least %s."
 msgstr "Pour une impression nette qui couvre cette planche, utilisez une image d’au moins %s."
+
+#: templates/builder/graphic.php
+msgid "Choose a file or drop it here."
+msgstr "Choisissez un fichier ou déposez-le ici."
+
+#: templates/builder/graphic.php
+msgid "Sent"
+msgstr "Envoyé"
+
+#. translators: %s: how much of the image has been sent, as a percentage, such as "40 %".
+#: src/Front/BuilderView/GraphicView.php
+#, php-format
+msgid "Uploading your image: %s sent."
+msgstr "Téléversement de votre image : %s envoyé."
