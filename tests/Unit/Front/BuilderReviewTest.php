@@ -58,8 +58,13 @@ final class BuilderReviewTest extends BuilderTestCase {
 				'change'  => 'Change',
 				'name'    => 'cbuild[_width]',
 				'options' => array(),
-				'hasNone' => false,
-				'none'    => '',
+				// From 1.13.0 the width's stage links to a search of every width (#381).
+				'search'  => array(
+					'shown' => false,
+					'text'  => 'Know the deck you want?',
+					'link'  => 'Search decks',
+					'url'   => '',
+				),
 				// A guide not shown has no words either, from 1.2.0 (#114).
 				'guide'   => array(
 					'shown'   => false,

@@ -1,0 +1,7 @@
+### Changed
+
+- The deck step asks the width alone first: each width with how many decks are in stock, a width with none not offered, and All widths to see every deck. The search and the brand filter come with the decks, and "Search decks" leads past the width for a shopper who knows the deck (#381).
+
+### Removed
+
+- For developers: `Front\Builder::bearingsIncluded()`, `Order\BuildGraphic::printing()` and `Updates\HttpManifestSource::flush()`, which only 1.11.0's code reached while an update ran; `Service\StateBearings::included()` is the bearings rule's (D-3730, D-3802).

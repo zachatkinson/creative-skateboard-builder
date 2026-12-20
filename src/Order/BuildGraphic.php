@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -69,25 +68,5 @@ final class BuildGraphic {
 			return null;
 		}
 		return Review::read( ReviewMeta::of( $item ) );
-	}
-
-	/**
-	 * The builds of an order whose deck is to be printed with a graphic, by their IDs: each whose graphic is waiting or
-	 * approved. A refused one's deck is refunded, and nothing of it prints (D-2206).
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param WC_Order $order The order.
-	 * @return list<string>
-	 */
-	public static function printing( WC_Order $order ): array {
-		$builds = array();
-		foreach ( $order->get_items() as $item ) {
-			$review = self::review( $item );
-			if ( null !== $review && ReviewState::Refused !== $review->state ) {
-				$builds[] = Cast::str( $item->get_meta( Options::ORDER_BUILD ) );
-			}
-		}
-		return $builds;
 	}
 }

@@ -70,16 +70,6 @@ final class HttpManifestSource implements ManifestSource, ManifestCache {
 	}
 
 	/**
-	 * Forget the cached manifest, as 1.6.0's `Updater::forceCheck()` asks it; `forget()` is the source's own.
-	 *
-	 * @since 0.1.0
-	 * @api
-	 */
-	public static function flush(): void {
-		delete_site_transient( Options::UPDATE_MANIFEST );
-	}
-
-	/**
 	 * The decoded manifest, or null.
 	 */
 	private function fetch(): mixed {

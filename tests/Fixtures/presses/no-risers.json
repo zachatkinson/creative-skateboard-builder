@@ -302,8 +302,12 @@
                     "change": "Change",
                     "name": "cbuild[_width]",
                     "options": [],
-                    "hasNone": false,
-                    "none": "",
+                    "search": {
+                        "shown": false,
+                        "text": "Know the deck you want?",
+                        "link": "Search decks",
+                        "url": ""
+                    },
                     "guide": {
                         "shown": false,
                         "summary": "",
@@ -784,8 +788,12 @@
                     "change": "Change",
                     "name": "cbuild[_width]",
                     "options": [],
-                    "hasNone": false,
-                    "none": "",
+                    "search": {
+                        "shown": false,
+                        "text": "Know the deck you want?",
+                        "link": "Search decks",
+                        "url": ""
+                    },
                     "guide": {
                         "shown": false,
                         "summary": "",

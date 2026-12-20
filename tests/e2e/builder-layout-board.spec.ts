@@ -96,8 +96,8 @@ test.describe( "The builder's styles", () => {
 
 	// The measured CSS coverage's unused rules (D-1301): a width with no deck in stock is dimmed, and so is a sold-out
 	// size beside the picked wheels. The sold-out size is a switched-off control, dimmed at the builder's --cbuild-dim.
-	// The width is a live button, so its words are the builder's muted colour, which keeps 4.5:1 on every theme: at
-	// --cbuild-dim it was 2.19:1 on Storefront (the 1.8.0 release audit's UX-3, D-2059).
+	// From 1.13.0 the width is switched off too, "None in stock" (#381, D-3801), its words the builder's muted colour,
+	// not faded, so they still read on every theme (the 1.8.0 release audit's UX-3, D-2059).
 	test( 'dims a width with no deck in stock and a sold-out size of the wheels picked', async ( {
 		page,
 		context,
@@ -117,26 +117,27 @@ test.describe( "The builder's styles", () => {
 		try {
 			runPhp( stockCode( 'outofstock' ) );
 			await page.goto( linkTo( { step: 'deck' } ) );
-			await expect( width( '8.25″, 0 in stock' ) ).toHaveClass(
-				/cbuild-chip--dimmed/
+			await expect( width( '8.25″, none in stock' ) ).toBeDisabled();
+			await expect( width( '8.25″, none in stock' ) ).toContainText(
+				inLocale( info.project.name, 'None in stock' )
 			);
 			const colour = ( shown: Locator ) =>
 				shown.evaluate( ( chip ) => getComputedStyle( chip ).color );
 			expect(
-				await dim( width( '8.25″, 0 in stock' ) ),
-				'the width with none in stock is a live button, not faded'
+				await dim( width( '8.25″, none in stock' ) ),
+				'the width with none in stock is not faded'
 			).toBe( '1' );
 			expect(
-				await colour( width( '8.25″, 0 in stock' ) ),
+				await colour( width( '8.25″, none in stock' ) ),
 				'its words in the muted colour'
-			).not.toBe( await colour( width( '8″, 1 in stock' ) ) );
-			expect( await dim( width( '8″, 1 in stock' ) ) ).toBe( '1' );
+			).not.toBe( await colour( width( '8″, 1 deck' ) ) );
+			expect( await dim( width( '8″, 1 deck' ) ) ).toBe( '1' );
 			// On Storefront, whose text is the lightest of the themes the builder is tried on (D-380). axe runs as a
 			// script in the page; with no script the colours are the stylesheet's, the same.
 			if ( info.project.name !== 'no-js' ) {
 				await withLook( context, { theme: 'storefront' } );
 				await page.goto( linkTo( { step: 'deck' } ) );
-				await expect( width( '8.25″, 0 in stock' ) ).toBeVisible();
+				await expect( width( '8.25″, none in stock' ) ).toBeVisible();
 				// Stacked, the bar sticks at the window's foot, and axe counts a target it covers in part as too small
 				// wherever the page happens to stand: on webkit-tablet, Storefront's first screen ends on the widths under
 				// the bar's top. They are brought into view as a shopper scrolls to them, clear of the bar by the page's

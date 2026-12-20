@@ -108,7 +108,7 @@ final class Shelf {
 		$shown  = array_values( array_filter( $looks, static fn( Look $look ): bool => isset( $left[ $look->key ] ) ) );
 
 		$wanted                = $this->wanted( $slot, $looks, $chip, $recommended, $ask );
-		[ $inStock, $soldOut ] = $this->cards( new ShelfStep( $kit, $slot, $build, $spec, $width, $wanted ), $shown, $picked, Looks::names( $looks ) );
+		[ $inStock, $soldOut ] = $this->cards( new ShelfStep( $kit, $slot, $build, $spec, $width, $wanted, null === $width && $ask->every ), $shown, $picked, Looks::names( $looks ) );
 		$order                 = $this->order( $ask, $ranked, array_flip( array_keys( $index->facets ) ), $index->first, $recommended );
 		usort( $inStock, $order );
 		usort( $soldOut, $order );
@@ -207,7 +207,7 @@ final class Shelf {
 			// pick to; a look not made in it keeps the pick, so its card shows what the build holds (#81).
 			$option = null !== $held && ( null === $step->width || true === $held->part->specs->measure( SpecKey::DeckWidth )?->equals( $step->width ) )
 				? $held
-				: $this->sizes->pick( $step->kit, $step->slot, $look->parts(), $step->build, $step->wanted ) ?? $held;
+				: $this->option( $step, $look ) ?? $held;
 			if ( null === $option ) {
 				continue;
 			}
@@ -219,6 +219,28 @@ final class Shelf {
 			}
 		}
 		return array( $inStock, $soldOut );
+	}
+
+	/**
+	 * The option a look's card shows: the size the step wants; on All widths, its narrowest width in stock, else its
+	 * narrowest (#381, D-3800).
+	 *
+	 * @param ShelfStep $step The step the cards are for.
+	 * @param Look      $look The look.
+	 */
+	private function option( ShelfStep $step, Look $look ): ?Option {
+		if ( ! $step->every || null === $step->spec ) {
+			return $this->sizes->pick( $step->kit, $step->slot, $look->parts(), $step->build, $step->wanted );
+		}
+		$first = null;
+		foreach ( $look->sizes( $step->spec ) as $size ) {
+			$option = $this->sizes->pick( $step->kit, $step->slot, $look->parts(), $step->build, $size );
+			if ( null !== $option && $option->available() ) {
+				return $option;
+			}
+			$first ??= $option;
+		}
+		return $first;
 	}
 
 	/**

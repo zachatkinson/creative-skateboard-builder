@@ -12,8 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
+use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,51 +30,106 @@ final class WidthQuestion {
 	/**
 	 * The deck's width question, asked only where there is a question: a step with no widths lists its cards. Once
 	 * chosen, the width is the step's first line, with Change, which opens the widths again (spec: The deck's width
-	 * first; the spec reviewer's M10 minor M1).
+	 * first; the spec reviewer's M10 minor M1). From 1.13.0 the width's stage stands alone (#381): each width with its
+	 * count in words, one with none in stock not pressable, then All widths, and a link to search every width's decks.
 	 *
-	 * @param array<string, mixed> $shelf The answer's shelf.
-	 * @param int                  $kit   The kit product's ID, for the width guide's filter.
-	 * @param SizeGuide|null       $sizes The kit's width guide.
+	 * @param array<string, mixed> $shelf  The answer's shelf.
+	 * @param int                  $kit    The kit product's ID, for the width guide's filter.
+	 * @param SizeGuide|null       $sizes  The kit's width guide.
+	 * @param string               $asked  The width the link asks, `all` for All widths, or empty.
+	 * @param string               $search The address of every width's decks at the search, or empty where the step has
+	 *                                     no search.
 	 * @return array{0: array<string, mixed>, 1: bool} The question, and whether it is asking.
 	 */
-	public static function question( array $shelf, int $kit, ?SizeGuide $sizes ): array {
+	public static function question( array $shelf, int $kit, ?SizeGuide $sizes, string $asked = '', string $search = '' ): array {
 		$widths = array();
-		$none   = array();
 		foreach ( Cast::items( $shelf['widths'] ?? null ) as $width ) {
 			$width    = Cast::map( $width );
 			$stock    = Cast::int( $width['in_stock'] ?? null );
 			$text     = Cast::str( $width['text'] ?? null );
 			$widths[] = array(
-				'value'   => Cast::str( $width['value'] ?? null ),
-				'text'    => $text,
-				'count'   => PlainNumber::of( $stock ),
-				// The button's name, as words: "8.25″, 12 in stock" (the auditor's M10 review, 13).
-				/* translators: 1: a deck width, such as 8.25″. 2: how many decks of that width are in stock. */
-				'said'    => sprintf( _n( '%1$s, %2$s in stock', '%1$s, %2$s in stock', $stock, 'creative-skateboard-builder' ), $text, PlainNumber::of( $stock ) ),
-				'pressed' => Cast::bool( $width['selected'] ?? null ) ? 'true' : 'false',
-				'dimmed'  => 0 === $stock,
+				'value'    => Cast::str( $width['value'] ?? null ),
+				'text'     => $text,
+				'count'    => self::count( $stock ),
+				// The button's name, as words (the auditor's M10 review, 13).
+				'said'     => self::said( $text, $stock ),
+				'pressed'  => Cast::bool( $width['selected'] ?? null ) ? 'true' : 'false',
+				// A width with nothing in stock leads to an empty list, so it is not offered (Baymard; #381, D-3801).
+				'disabled' => 0 === $stock,
 			);
-			if ( 0 === $stock ) {
-				$none[] = $text;
-			}
 		}
-		$chosen = self::shown( $shelf, 'text' );
-		$asking = '' === self::shown( $shelf ) && array() !== $widths;
+		$held   = self::shown( $shelf, 'text' );
+		$every  = AllWidths::VALUE === $asked && '' === $held;
+		$asking = '' === $held && ! $every && array() !== $widths;
+		if ( array() !== $widths ) {
+			$widths[] = self::every( $every );
+		}
 		return array(
 			array(
 				'shown'   => array() !== $widths,
 				'asking'  => $asking,
 				'legend'  => $asking ? __( 'What width do you ride?', 'creative-skateboard-builder' ) : __( 'Width', 'creative-skateboard-builder' ),
-				'chosen'  => $chosen,
+				'chosen'  => $every ? __( 'All widths', 'creative-skateboard-builder' ) : $held,
 				'change'  => __( 'Change', 'creative-skateboard-builder' ),
 				'name'    => LinkKeys::field( LinkKeys::WIDTH ),
 				'options' => $widths,
-				'hasNone' => array() !== $none,
-				/* translators: %s: widths, such as 7.75″, 8.125″ or 9″. */
-				'none'    => array() === $none ? '' : sprintf( __( 'Nothing in %s is in stock right now.', 'creative-skateboard-builder' ), ListWords::either( $none ) ),
+				'search'  => array(
+					'shown' => $asking && '' !== $search,
+					'text'  => __( 'Know the deck you want?', 'creative-skateboard-builder' ),
+					'link'  => __( 'Search decks', 'creative-skateboard-builder' ),
+					'url'   => $asking ? $search : '',
+				),
 				'guide'   => self::guide( array() === $widths ? array() : WidthGuide::rows( $kit, $sizes ), $sizes ),
 			),
 			$asking,
+		);
+	}
+
+	/**
+	 * A width's count, as its button shows it: "12 decks", or "None in stock".
+	 *
+	 * @param int $stock How many decks of the width are in stock.
+	 */
+	private static function count( int $stock ): string {
+		if ( 0 === $stock ) {
+			return __( 'None in stock', 'creative-skateboard-builder' );
+		}
+		/* translators: %s: how many decks of a width are in stock. */
+		return sprintf( _n( '%s deck', '%s decks', $stock, 'creative-skateboard-builder' ), PlainNumber::of( $stock ) );
+	}
+
+	/**
+	 * A width's button said as words: "8.25″, 12 decks", or "8.25″, none in stock".
+	 *
+	 * @param string $text  The width, such as 8.25″.
+	 * @param int    $stock How many decks of the width are in stock.
+	 */
+	private static function said( string $text, int $stock ): string {
+		if ( 0 === $stock ) {
+			/* translators: %s: a deck width, such as 8.25″. */
+			return sprintf( __( '%s, none in stock', 'creative-skateboard-builder' ), $text );
+		}
+		// The visible words, so the name holds what is seen (WCAG 2.5.3): "8.25″, 12 decks".
+		/* translators: 1: a deck width, such as 8.25″. 2: how many decks of that width are in stock, such as 12 decks. */
+		return sprintf( _x( '%1$s, %2$s', 'a deck width and how many are in stock', 'creative-skateboard-builder' ), $text, self::count( $stock ) );
+	}
+
+	/**
+	 * All widths, the last button: every width's decks, with the widths above them as a filter, so an expert who knows
+	 * the deck is not made to choose a width first (Baymard's promoted filters; #381, D-3800).
+	 *
+	 * @param bool $pressed Whether All widths is asked.
+	 * @return array<string, mixed>
+	 */
+	private static function every( bool $pressed ): array {
+		$text = __( 'All widths', 'creative-skateboard-builder' );
+		return array(
+			'value'    => AllWidths::VALUE,
+			'text'     => $text,
+			'count'    => '',
+			'said'     => $text,
+			'pressed'  => $pressed ? 'true' : 'false',
+			'disabled' => false,
 		);
 	}
 
