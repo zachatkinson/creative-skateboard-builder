@@ -315,7 +315,13 @@ if [ "$clean" = 1 ]; then
 	# A runner a request started before it is waited for.
 	settle
 	queued="$(wp eval-file "$here/tools/upgrade/seed.php" jobs | tail -n 1)"
-	case "$queued" in jobs:*cbuild_*'|'[0-9]*) ;; *) fail "the old release's jobs were not queued for the measure: $queued" ;; esac
+	# An empty answer names the WP-CLI call, its exit code and its stderr: CI's run 50571423547 failed here with an empty
+	# answer and nothing said why, and the same update passed on a lane at the same commit.
+	case "$queued" in
+		jobs:*cbuild_*'|'[0-9]*) ;;
+		'') said_nothing "the old release's jobs were not queued for the measure: ''" ;;
+		*) fail "the old release's jobs were not queued for the measure: $queued" ;;
+	esac
 	probe="$(wp eval 'echo (int) as_enqueue_async_action( "cbuild_upgrade_probe", array(), "cbuild-upgrade-probe" );' | tail -n 1)"
 	case "$probe" in '' | 0 | *[!0-9]*) said_nothing "the queue's probe job was not queued on $from: '$probe'" ;; esac
 	# Run by ID, the probe's last.
