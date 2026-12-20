@@ -545,6 +545,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08](#d-2446--a11ymd-draws-190s-editor-step-21-walks-it-and-gate-43-holds-each-releases-section-results-row-and-benchmarks--2026-12-08)
 - [D-3781 · At the bar's narrow width Next is never narrower than its longest word, and Back takes its own row where both do not fit · 2026-12-19](#d-3781--at-the-bars-narrow-width-next-is-never-narrower-than-its-longest-word-and-back-takes-its-own-row-where-both-do-not-fit--2026-12-19)
 - [D-3783 · At 320 px with the text at 200 % the cards' picture gives way to their words, the rail's name is centred under the row, and the review's fields keep no width of their own · 2026-12-19](#d-3783--at-320-px-with-the-text-at-200--the-cards-picture-gives-way-to-their-words-the-rails-name-is-centred-under-the-row-and-the-reviews-fields-keep-no-width-of-their-own--2026-12-19)
+- [D-3786 · The builder stays unseen until its markup is whole, so a page painted half read shows nothing that the rest then moves · 2026-12-19](#d-3786--the-builder-stays-unseen-until-its-markup-is-whole-so-a-page-painted-half-read-shows-nothing-that-the-rest-then-moves--2026-12-19)
 
 ### Motion
 
@@ -31201,5 +31202,19 @@ Merges: two lanes now add different files, which never conflict; two lanes givin
 **Tests.** `builder-layout-reflow.spec.ts` "The builder at 320 px with the text at 200 % (D-3783)", in English and French: on each step and the review, the parts list open, no box of the builder's past the screen's edges, what is read and not shown left out. Red before, 91 lines of what ran past, among them "trucks: cbuild-card__delta "Included" 213 to 331", "wheels: SPAN "Wheels" 226 to 326" and "review: cbuild-review ... 32 to 453". Green after on chromium-desktop and -phone, webkit-phone, fr-ca and rtl, with the reflow, bar, cards, layout-targets, shelf-deck-cards and theme-rules specs. Each part broken alone fails it: the cards' old columns ("trucks: cbuild-card__delta"), the fields' width taken out ("review: A "Sign in to save this build" 32 to 416"), the rail's rule moved to `wide` ("wheels: SPAN "Wheels" 226 to 326").
 
 **Why:** WCAG 1.4.10 asks that content reflow at 320 CSS pixels without scrolling in two directions, and 1.4.4 that text resize to 200 % without loss; a picture and a field's spare width are what can give way, never the words.
+
+**Status:** Accepted.
+
+### D-3786 · The builder stays unseen until its markup is whole, so a page painted half read shows nothing that the rest then moves · 2026-12-19
+
+**Context.** #370: CI's French 320 px run of `3d-page.spec.ts` saw the board move 27 px at first paint (0.0043), and the same run's shards saw it again. A browser paints a page it has only begun to read, and under load Chromium does. A probe that gave the browser the page cut every 1,500 characters through the builder's markup found what moved: the rail when the stage was read below it, the board 27 px when its turn and 3D controls were read, the bar's parts list from 760 to 531 px wide when Back and Next were read. Each is a layout shift a shopper on a slow phone sees.
+
+**Decision.** The builder's root ends with `<span class="cbuild__end" hidden>`, and `.cbuild:not(:has(.cbuild__end)) { visibility: hidden }` keeps it unseen until the browser has read that far. A hidden box's moves are not layout shifts, and the builder appears once, whole. Without `:has()` (an old browser, or a theme's sanitiser dropping the selector) the rule is dropped and nothing hides, as before; no script is involved, so no-js shows it the same way. `<link rel="expect" blocking="render">` was considered and not taken: it holds the whole shop page's first render, the header and words above the builder too, where this holds only the builder.
+
+**Measured.** Lighthouse (`npm run lhci`, lane 3, medians of five) before and after, LCP: Kadence 2,266 and 2,240 ms, Kadence 3D 2,259 and 2,255 ms, Kadence build 2,305 and 2,386 ms, Twenty Twenty-Five 2,361 and 2,344 ms; CLS unchanged (0, 0, 0, 0.0123), TBT 0. The D-3606 budgets hold. The styles' budget holds without a change: 10,166 B and 10,163 B (RTL) of 10,240.
+
+**Tests.** `builder-first-paint.spec.ts`: the builder's and the 3D view's pages in French at 320 by 640 and 844 by 390, given to the browser cut every 1,500 characters through the builder with scripts left out, fonts loaded, and each element's place compared with the whole page's. Red before on all four in Chromium, among them "/2 nav.cbuild-progress at 0,303, then 0,521"; green on all twelve in Chromium, WebKit and Firefox. The break, the marker taken out, fails "the whole page shows the builder" (expected over 10, received 0).
+
+**Why:** A layout shift is what the shopper sees move; hiding the builder until it is whole stops it at the cause, costs no script and no request, and leaves the rest of the page painting as early as it did.
 
 **Status:** Accepted.
