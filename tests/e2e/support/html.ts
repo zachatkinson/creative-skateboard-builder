@@ -32,6 +32,83 @@ export function decoded( text: string ): string {
 }
 
 /**
+ * The text with every element of a name taken out, its start tag to its end tag, whatever their case, again until
+ * none is left, so what a removal joins (`<scr` and `ipt>`) is taken out too. A loop over the text rather than a
+ * pattern (CodeQL's js/incomplete-multi-character-sanitization): a test reads the shop's own page with it.
+ *
+ * @param html The page, or a part of it.
+ * @param name The element's name, such as `script`.
+ */
+export function without( html: string, name: string ): string {
+	for ( let text = html; ; ) {
+		const next = once( text, name );
+		if ( next === text ) {
+			return text;
+		}
+		text = next;
+	}
+}
+
+/**
+ * The text with each element of a name taken out once, its start tag to its end tag or to the text's end.
+ *
+ * @param html The text.
+ * @param name The element's name.
+ */
+function once( html: string, name: string ): string {
+	const lower = html.toLowerCase();
+	const close = `</${ name }>`;
+	let kept = '';
+	let at = 0;
+	for ( let open = opening( lower, name, at ); open >= 0; ) {
+		kept += html.slice( at, open );
+		const end = lower.indexOf( close, open );
+		at = end < 0 ? html.length : end + close.length;
+		open = opening( lower, name, at );
+	}
+	return kept + html.slice( at );
+}
+
+/**
+ * The words of markup, every tag left out: each run of text between one tag's end and the next tag's start.
+ *
+ * @param html A part of a page.
+ */
+export function words( html: string ): string {
+	let kept = '';
+	let at = 0;
+	for ( let open = html.indexOf( '<' ); open >= 0; ) {
+		kept += html.slice( at, open );
+		const end = html.indexOf( '>', open );
+		at = end < 0 ? html.length : end + 1;
+		open = html.indexOf( '<', at );
+	}
+	return kept + html.slice( at );
+}
+
+/**
+ * Where the next start tag of a name begins, at or after a place: `<name` followed by a space, `/` or `>`, so that
+ * `<scripts>` is not `<script>`.
+ *
+ * @param lower The text, in lower case.
+ * @param name  The element's name, in lower case.
+ * @param from  The place to look from.
+ * @return The tag's place, or -1 where there is none.
+ */
+function opening( lower: string, name: string, from: number ): number {
+	for (
+		let open = lower.indexOf( `<${ name }`, from );
+		open >= 0;
+		open = lower.indexOf( `<${ name }`, open + 1 )
+	) {
+		if ( /[\s/>]/.test( lower.charAt( open + name.length + 1 ) ) ) {
+			return open;
+		}
+	}
+	return -1;
+}
+
+/**
  * Each tag of a name in the text, in the page's order.
  *
  * @param html The page, or a part of it.
@@ -68,13 +145,11 @@ export function tags( html: string, name: string ): Tag[] {
 export function editedId( html: string, name: string ): number {
 	for ( const link of tags( html, 'a' ) ) {
 		const close = html.indexOf( '</a>', link.end );
-		const words = decoded(
-			html.slice( link.end, close ).replace( /<[^>]*>/g, '' )
-		).trim();
+		const text = decoded( words( html.slice( link.end, close ) ) ).trim();
 		const post = /[?&]post=(\d+)&action=edit/.exec(
 			link.attributes.href ?? ''
 		);
-		if ( name === words && post ) {
+		if ( name === text && post ) {
 			return Number( post[ 1 ] );
 		}
 	}

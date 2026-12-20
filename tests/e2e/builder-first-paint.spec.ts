@@ -7,6 +7,7 @@
  */
 import { createServer } from 'node:http';
 import { type AddressInfo } from 'node:net';
+import { without } from './support/html';
 import { build, fixture } from './support/three-d';
 import { expect, test } from './support/test';
 
@@ -122,10 +123,7 @@ test.describe( 'The builder on a page read in part (#370)', () => {
 					} )
 				).text();
 				// The first paint comes before any script runs: the page is laid out as parsed, with no script.
-				const unscripted = whole.replace(
-					/<script\b[\s\S]*?<\/script>/g,
-					''
-				);
+				const unscripted = without( whole, 'script' );
 				// A cut every 250 characters from the builder's start to its last element, each at a tag's end.
 				const start = unscripted.indexOf( 'class="cbuild ' );
 				const last = unscripted.indexOf( 'cbuild__end', start );
