@@ -9,6 +9,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3801 · The width's stage stands alone: counts in words, a width with none not offered, and search and the brands after it · 2026-12-20](D-3801.md)
 - [D-3802 · The three members only 1.11.0's update reached are removed, now the previous release is 1.12.0 · 2026-12-20](D-3802.md)
 - [D-3803 · Who's this board for: an optional question at the deck step's top, each answer a button of its form · 2026-12-20](D-3803.md)
+- [D-3804 · The deck step's artwork state: the picked deck a summary, the cards away, the editor where they were · 2026-12-20](D-3804.md)
 
 ## 1.12.0
 

@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicHeld;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
@@ -222,8 +223,10 @@ final class Builder {
 		if ( '' !== $link->saved && null !== $this->saved ) {
 			return $this->reopen( $kit, $link, $base, $this->saved );
 		}
-		$link  = $this->remembering( $kit, $link );
-		$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+		// Choose a different deck is the request's own: the link shown is made again, and leaves it behind (#375).
+		$choosing = $link->choose;
+		$link     = $this->remembering( $kit, $link );
+		$state    = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
 		if ( null === $state ) {
 			return null;
 		}
@@ -251,22 +254,7 @@ final class Builder {
 		if ( null !== $this->scene && $state->kit->settings->view3d ) {
 			$view['scene'] = $this->scene->of( $state );
 		}
-		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154), and the
-		// graphic placed, on the picture's deck and the 3D deck's underside on every step (D-2162).
-		if ( null !== $this->graphic ) {
-			$art             = $this->graphic->placed( $state );
-			$editor          = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
-			$view['graphic'] = $editor;
-			$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
-			$view['step']    = UploadLink::onto( $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) ), $editor );
-			// Where the picked deck's upload is, said after the build on the deck's pick (#295, D-2736, D-2743).
-			$view['status'] = UploadLink::said( Cast::str( $view['status'] ?? null ), $editor, $link );
-			// What the plain form was refused for is an error, said first in the title as the rail's are: without the
-			// script the new page's title is what is announced (UX-5, D-2257).
-			if ( '' !== $editor['said'] ) {
-				$view['title'] = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
-			}
-		}
+		$view = $this->drawnGraphic( $view, $state, $link, $base, $choosing );
 		// The proof of the shopper's own graphic (A3, D-2203); under the shop's floor it holds Add to cart, saying why (D-3300).
 		if ( null !== $this->proof ) {
 			$view['proof'] = $this->proof->of( $state );
@@ -277,6 +265,39 @@ final class Builder {
 			'answer' => $answer,
 			'view'   => $view,
 		);
+	}
+
+	/**
+	 * The editor of the shopper's own graphic and what it draws, said and puts away on the deck step.
+	 *
+	 * @param array<string, mixed> $view     The builder's view.
+	 * @param State                $state    The build's state, at the step shown.
+	 * @param BuildLink            $link     The address shown.
+	 * @param string               $base     The builder page's address.
+	 * @param bool                 $choosing Whether the request asked for the deck step's cards (#375).
+	 * @return array<string, mixed>
+	 */
+	private function drawnGraphic( array $view, State $state, BuildLink $link, string $base, bool $choosing ): array {
+		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154), and the
+		// graphic placed, on the picture's deck and the 3D deck's underside on every step (D-2162).
+		if ( null === $this->graphic ) {
+			return $view;
+		}
+		$art             = $this->graphic->placed( $state );
+		$editor          = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
+		$view['graphic'] = $editor;
+		$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
+		$view['step']    = UploadLink::onto( $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) ), $editor );
+		// The deck step's artwork state: the picked deck a summary, the cards away (#375, D-3804).
+		$view['step'] = ArtworkState::onto( $view['step'], true === $editor['shown'] && ! $choosing, $link, static fn( BuildLink $to ): string => $to->address( $base, $state->kit->slots ) );
+		// Where the picked deck's upload is, said after the build on the deck's pick (#295, D-2736, D-2743).
+		$view['status'] = UploadLink::said( Cast::str( $view['status'] ?? null ), $editor, $link );
+		// What the plain form was refused for is an error, said first in the title as the rail's are: without the
+		// script the new page's title is what is announced (UX-5, D-2257).
+		if ( '' !== $editor['said'] ) {
+			$view['title'] = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
+		}
+		return $view;
 	}
 
 	/**

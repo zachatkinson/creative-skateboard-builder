@@ -6,6 +6,7 @@ import { axe } from './support/axe';
 import { overflows } from './support/builder-layout';
 import { builderReady, expect, inLocale, test } from './support/test';
 import { cards, shelf } from './support/shelf';
+import { deckStep } from './support/graphic-editor';
 
 test.describe( 'The width first, then its decks (#381)', () => {
 	test( 'asks the width alone, then lists every width at All widths, the search above the cards', async ( {
@@ -100,6 +101,35 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		await expect( page ).toHaveURL( /cbuild%5B_for%5D=skip/ );
 		await expect( question ).toBeHidden();
 		await expect( said ).toBeHidden();
+	} );
+
+	test( 'shows a picked deck that takes a graphic as a summary, the cards away, and Choose a different deck brings them back (#375)', async ( {
+		page,
+	}, info ) => {
+		await page.goto( deckStep() );
+		await builderReady( page );
+		const summary = page.locator( '.cbuild-artwork' );
+		await expect( summary ).toBeVisible();
+		await expect( summary.locator( 'h3' ) ).not.toBeEmpty();
+		await expect( page.locator( '.cbuild-step__fieldset' ) ).toBeHidden();
+		await expect( page.locator( '.cbuild-width' ) ).toBeHidden();
+		await expect( page.locator( '#cbuild-graphic' ) ).toBeVisible();
+		// axe runs as a script in the page.
+		if ( info.project.name !== 'no-js' ) {
+			await axe( page, 'the artwork state', '.cbuild-artwork' );
+		}
+		await summary.getByRole( 'link' ).click();
+		// The store keeps the address of the build shown, which leaves the request's Choose behind (D-3804).
+		if ( info.project.name === 'no-js' ) {
+			await expect( page ).toHaveURL( /cbuild%5B_choose%5D=1/ );
+		}
+		await expect( summary ).toBeHidden();
+		await expect( page.locator( '.cbuild-step__fieldset' ) ).toBeVisible();
+		await expect(
+			page.locator( '.cbuild-card__control:checked' ),
+			'the pick kept'
+		).toHaveCount( 1 );
+		expect( await overflows( page ) ).toEqual( [] );
 	} );
 
 	test( 'fits 320 px with the widths asked', async ( { page } ) => {

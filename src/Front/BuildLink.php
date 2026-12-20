@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
@@ -98,6 +99,9 @@ final readonly class BuildLink {
 	 * @param string                  $boardFor Who the board is for, a `BoardFor` value, or empty where the link does
 	 *                                          not say (from 1.13.0, #380, D-3803). Every link made from this one
 	 *                                          carries it.
+	 * @param bool                    $choose   Whether the deck step shows its cards with a deck that takes a graphic
+	 *                                          picked: Choose a different deck (from 1.13.0, #375, D-3804). No link
+	 *                                          made from this one carries it.
 	 */
 	public function __construct(
 		public array $picks = array(),
@@ -115,7 +119,8 @@ final readonly class BuildLink {
 		public string $saved = '',
 		public GuideAnswers $guide = new GuideAnswers(),
 		public array $undo = array(),
-		public string $boardFor = ''
+		public string $boardFor = '',
+		public bool $choose = false
 	) {}
 
 	/**
@@ -246,6 +251,7 @@ final readonly class BuildLink {
 			LinkKeys::CHIPS   => $this->shelf->chips,
 			LinkKeys::GUIDE   => $this->guide->isEmpty() ? array() : $this->guide->query(),
 			BoardFor::KEY     => $this->boardFor,
+			ArtworkState::KEY => $this->choose ? '1' : '',
 		);
 		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}

@@ -197,6 +197,14 @@
                     }
                 ]
             },
+            "artwork": false,
+            "away": true,
+            "deck": {
+                "name": "",
+                "text": "",
+                "choose": "",
+                "url": ""
+            },
             "compact": true,
             "options": [],
             "hidden": {
@@ -669,6 +677,14 @@
                         "text": "Skip"
                     }
                 ]
+            },
+            "artwork": false,
+            "away": false,
+            "deck": {
+                "name": "",
+                "text": "",
+                "choose": "",
+                "url": ""
             },
             "compact": true,
             "options": [

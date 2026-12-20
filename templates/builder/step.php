@@ -131,7 +131,13 @@ defined( 'ABSPATH' ) || exit;
 	// The step's heading names its group: the count and the question, one name for the eye and the ear (D-269). While
 	// the deck step asks the width, there is nothing in it to show (spec: The deck's width first).
 	?>
-	<fieldset class="cbuild-step__fieldset" aria-labelledby="cbuild-heading" data-wp-bind--hidden="state.view.step.shelf.width.asking">
+	<?php // The artwork state: the picked deck a summary, the cards away, the editor on the stage (#375, D-3804). Choose a different deck is a link to the cards, so it works with no script. ?>
+	<div class="cbuild-artwork" data-wp-bind--hidden="!state.view.step.artwork">
+		<h3 class="cbuild-artwork__name" id="cbuild-artwork-deck" tabindex="-1" data-wp-text="state.view.step.deck.name"></h3>
+		<p data-wp-text="state.view.step.deck.text"></p>
+		<a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.deck.url" data-wp-text="state.view.step.deck.choose"></a>
+	</div>
+	<fieldset class="cbuild-step__fieldset" aria-labelledby="cbuild-heading" data-wp-bind--hidden="state.view.step.away">
 		<p class="cbuild-step__help" data-wp-bind--hidden="!state.view.step.hasHelp" data-wp-text="state.view.step.help"></p>
 		<p class="cbuild-step__empty" data-wp-bind--hidden="!state.view.step.empty" data-wp-text="state.view.step.emptyText"></p>
 		<?php // A search that lists nothing says why and offers the way on (spec: Search, when nothing is found). ?>

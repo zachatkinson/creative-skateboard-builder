@@ -498,6 +498,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3800 · All widths: every width's decks, the width a filter above them, amending D-241 · 2026-12-20](decisions/D-3800.md)
 - [D-3801 · The width's stage stands alone: counts in words, a width with none not offered, and search and the brands after it · 2026-12-20](decisions/D-3801.md)
 - [D-3803 · Who's this board for: an optional question at the deck step's top, each answer a button of its form · 2026-12-20](decisions/D-3803.md)
+- [D-3804 · The deck step's artwork state: the picked deck a summary, the cards away, the editor where they were · 2026-12-20](decisions/D-3804.md)
 
 ### Accessibility
 

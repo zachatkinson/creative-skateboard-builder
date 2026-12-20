@@ -133,6 +133,14 @@
                 "name": "cbuild[_for]",
                 "options": []
             },
+            "artwork": false,
+            "away": false,
+            "deck": {
+                "name": "",
+                "text": "",
+                "choose": "",
+                "url": ""
+            },
             "compact": true,
             "options": [
                 {
@@ -616,6 +624,14 @@
                 "legend": "",
                 "name": "cbuild[_for]",
                 "options": []
+            },
+            "artwork": false,
+            "away": false,
+            "deck": {
+                "name": "",
+                "text": "",
+                "choose": "",
+                "url": ""
             },
             "compact": false,
             "options": [
