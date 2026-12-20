@@ -44,29 +44,11 @@ final class KeptLayers {
 		$entries = wp_cache_get_multiple( array_map( static fn( int $part ): string => KeptByStamp::key( 'card', $part ), array_keys( $stamps ) ), Options::CACHE_GROUP );
 		$layers  = array();
 		foreach ( $stamps as $part => $stamp ) {
-			$layer = self::layer( $entries[ KeptByStamp::key( 'card', $part ) ] ?? null, $stamp );
+			$layer = KeptCardLayer::of( $entries[ KeptByStamp::key( 'card', $part ) ] ?? null, $stamp );
 			if ( null !== $layer ) {
 				$layers[ $part ] = $layer;
 			}
 		}
 		return $layers;
-	}
-
-	/**
-	 * The layer image a part's cache entry keeps in any price context, while the entry's stamp is the part's.
-	 *
-	 * @param mixed  $entry The part's entry, as the cache holds it: its stamp and its cards by price context.
-	 * @param string $stamp The part's stamp now.
-	 */
-	private static function layer( mixed $entry, string $stamp ): ?int {
-		if ( ! is_array( $entry ) || ( $entry['stamp'] ?? null ) !== $stamp || ! is_array( $entry['cards'] ?? null ) ) {
-			return null;
-		}
-		foreach ( $entry['cards'] as $card ) {
-			if ( is_array( $card ) && is_int( $card['layer'] ?? null ) ) {
-				return $card['layer'];
-			}
-		}
-		return null;
 	}
 }
