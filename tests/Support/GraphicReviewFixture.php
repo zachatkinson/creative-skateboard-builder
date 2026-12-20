@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
-use Automattic\WooCommerce\Utilities\OrderUtil;
 use CreativeBranding\SkateboardBuilder\Adapter\GraphicPosts;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
@@ -34,13 +33,14 @@ use WC_Order_Item_Product;
 use WC_Order_Item_Shipping;
 use WC_Product_Simple;
 use WC_Tax;
-use WP_Post;
 use WPDieException;
 
 /**
  * Staff's review of a shopper's graphic on the order: the order, its gateway, its mails and the forms staff send.
  */
 trait GraphicReviewFixture {
+
+	use OrderScreenSubject;
 
 	private const TOKEN = 'cccccccccccccccccccccccccccccccc';
 
@@ -470,19 +470,5 @@ trait GraphicReviewFixture {
 		ob_start();
 		$box['callback'][0]->forms();
 		return (string) ob_get_clean();
-	}
-
-	/**
-	 * What the order's screen passes for the order: the order with HPOS on, its post with it off.
-	 *
-	 * @param WC_Order $order The order.
-	 */
-	private static function subject( WC_Order $order ): WC_Order|WP_Post {
-		if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
-			return $order;
-		}
-		$post = get_post( $order->get_id() );
-		self::assertInstanceOf( WP_Post::class, $post );
-		return $post;
 	}
 }

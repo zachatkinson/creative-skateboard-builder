@@ -543,6 +543,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2395 · The Part specs card that holds a wheel pack is named Wheel pack · 2026-12-08](#d-2395--the-part-specs-card-that-holds-a-wheel-pack-is-named-wheel-pack--2026-12-08)
 - [D-2398 · The Part specs fields with no script say what the save refused · 2026-12-08](#d-2398--the-part-specs-fields-with-no-script-say-what-the-save-refused--2026-12-08)
 - [D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08](#d-2446--a11ymd-draws-190s-editor-step-21-walks-it-and-gate-43-holds-each-releases-section-results-row-and-benchmarks--2026-12-08)
+- [D-3781 · At the bar's narrow width Next is never narrower than its longest word, and Back takes its own row where both do not fit · 2026-12-19](#d-3781--at-the-bars-narrow-width-next-is-never-narrower-than-its-longest-word-and-back-takes-its-own-row-where-both-do-not-fit--2026-12-19)
 
 ### Motion
 
@@ -1402,6 +1403,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3778 · The integration benchmarks fail at once on a runner over 2.5 times slower than their calibration, naming it · 2026-12-19](#d-3778--the-integration-benchmarks-fail-at-once-on-a-runner-over-25-times-slower-than-their-calibration-naming-it--2026-12-19)
 - [D-3779 · Each /verify and handback run appends a line to tmp/verify/history.jsonl, and the handback's block ends with the lane's tokens · 2026-12-19](#d-3779--each-verify-and-handback-run-appends-a-line-to-tmpverifyhistoryjsonl-and-the-handbacks-block-ends-with-the-lanes-tokens--2026-12-19)
 - [D-3780 · The decisions are one file each, in MADR's shape with their release, and the two indexes are written from them · 2026-12-19](#d-3780--the-decisions-are-one-file-each-in-madrs-shape-with-their-release-and-the-two-indexes-are-written-from-them--2026-12-19)
+- [D-3782 · The builder's shopper specs set up in as few WP-CLI calls as they can, and a fixture run once a test, the waits that are the case kept · 2026-12-19](#d-3782--the-builders-shopper-specs-set-up-in-as-few-wp-cli-calls-as-they-can-and-a-fixture-run-once-a-test-the-waits-that-are-the-case-kept--2026-12-19)
 
 ### Releases and the repository
 
@@ -31135,6 +31137,28 @@ Merges: two lanes now add different files, which never conflict; two lanes givin
 
 **Why:** one file a decision is the ADR practice the owner named (adr-tools, MADR, log4brains): a decision is read, linked and reviewed alone, lanes stop meeting in one file, and each decision says the release it shipped in. Generated, committed indexes keep the one place to start reading without a build step, and the gate keeps them from drifting.
 **Status:** Accepted (Zach, 14 December 2026: the first item of milestone 22, PLAN-NOTES item 1).
+
+### D-3781 · At the bar's narrow width Next is never narrower than its longest word, and Back takes its own row where both do not fit · 2026-12-19
+
+**Context.** The 1.12.0 audit's N-1: at the bar's narrow width (`bar-narrow`, 19rem) Next had `min-inline-size: 0` and `overflow-wrap: normal` (D-3751), so a word wider than Next's share of the row overflowed it. The A11Y-1 test ran at the reader's text size only, and the 200 % and WCAG 1.4.12 tests ran above that width. With the walk at 320 px taking the text at 200 % (the root's size doubled, as a reader's text setting does) and with 1.4.12's spacing, in English and in French, it failed: "trucks, 200 % text: Next's words are clipped" in French (Next 121 px, "Suivant" 127 px) and "wheels, 200 % text: Next is outside the bar" in English.
+
+**Decision.** At `bar-narrow` Next's `min-inline-size` is `min-content`, its longest word, and the actions' row wraps, so where Back and that word do not fit side by side Back takes the row above Next. At the reader's size and with the spacing nothing changes: Back and Next share the row on every step, and the bar is one height (D-3751). At 200 % text the bar's height is not held across the steps: the deck step has no Back, so Next has the row and two lines, and on the others Next's words take a third line beside Back. Holding one height there would keep three lines of room at every size, a taller bar for every shopper; WCAG 1.4.4 asks that no words or function be lost, which the walk checks. The walk measures the bar's own box against the screen at 200 % text, not the page, as Twenty Twenty-Five's header row (`is-nowrap`) is wider than 320 px there; the theme's, not the builder's.
+
+**Tests.** `builder-layout-reflow.spec.ts` "Next at 320 px (A11Y-1, N-1)", in French and in English: on each step with a pick, in each of the three texts, the bar inside the screen, Next's words not clipped and Next inside the bar; the page not wider at the reader's size and with the spacing; the bar one height at the reader's size and with the spacing. The three texts are read on one load of each step. Red before the stylesheet change as above; green after in Chromium (desktop and phone), WebKit, Firefox, fr-ca and rtl, with "The bar's height at 320 px in French" and `builder-bar.spec.ts` green.
+
+**Why:** a word cut in Next, or Next past the bar's edge, loses the button's name at a text size a reader sets; giving Back a row of its own only where it must keeps the bar as it was everywhere else.
+
+**Status:** Accepted.
+
+### D-3782 · The builder's shopper specs set up in as few WP-CLI calls as they can, and a fixture run once a test, the waits that are the case kept · 2026-12-19
+
+**Context.** Milestone 22's sweep of the browser tests, the builder's shopper specs not in `builder-saved`, `cart`, `checkout`, `proof`, `3d-*` or `ar-*` (60 files, 759 s on chromium-desktop on lane 2 after D-3762 to D-3774). A WP-CLI call by `docker exec` is now about 0.7 s on a lane, and the shop fixture about 4.6 s.
+
+**Decision.** A test sets up and puts back in one call each where its calls run back to back (D-3762), and runs the shop fixture once: `builder-layout-board.spec.ts`'s dimmed sizes (6 calls to 3, 6.9 s to 4.4 s; WebKit 8.1 s to 5.8 s) and `theme-header.spec.ts`'s theme switch, whose `finally` runs the fixture again only if the test stopped before it had (13.0 s to 7.0 s). Left as they are, each because its time is the case under test: the motion watch's 1.5 s floor (D-3765) in `builder-motion-*`; the held second of `builder-late`, `builder-cards`' held view script and the 300 and 600 ms spans of `builder-kit-plugins`, each a span with a "Fixed wait:" line; `builder-deck`'s five seconds, as the drawing line is a CSS animation (`_waiting.scss`, four runs of 1.1 s), which Playwright's clock does not drive; axe on every state in `builder-store-quality`; the keyboard-only build in `builder-hydration`; the per-theme card counts of `builder-cards`, each step a layout; `shelf-answers`' `networkidle` before a layout-shift watch, as late images are what it must not count; the theme switch itself in `theme-header`, as WordPress remaps the widgets on the next process's start, so the two `theme activate` calls and the fixture can't be one process.
+
+**Why:** a fold or a skipped rerun leaves every assertion as it was, each checked against a deliberate break; a span the test measures can't be shortened without testing a different span.
+
+**Status:** Accepted.
 
 ### D-3785 · The deck step's boards read each deck's layer image from its kept card · 2026-12-19
 

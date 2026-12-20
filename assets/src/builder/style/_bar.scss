@@ -207,10 +207,16 @@
 	// On its row of its own, Next takes what Back leaves and wraps its words between them, with two lines of room kept
 	// whether it needs them or not, so the bar is one height on every step and no word is lost: "Suivant :
 	// Récapitulatif" at 320 px. A flex button takes no ellipsis, and its one line set the row's width, past the bar's
-	// edge (the M22 diff audit's A11Y-1, amending D-3732, D-3751).
+	// edge (the M22 diff audit's A11Y-1, amending D-3732, D-3751). Next is never narrower than its longest word, and
+	// where Back and that word do not fit on one row, as with the text at 200 %, Back takes a row of its own above it:
+	// at no width, Next's words were cut, or Next ran past the bar (the 1.12.0 audit's N-1, D-3781).
+	:where(.cbuild-bar__actions) {
+		flex-wrap: wrap;
+	}
+
 	.cbuild.cbuild :where(.cbuild-bar__next) {
 		flex: 1 1 0;
-		min-inline-size: 0;
+		min-inline-size: min-content;
 		min-block-size: max(var(--cbuild-target), calc(2lh + 1rem + 2px));
 	}
 }
