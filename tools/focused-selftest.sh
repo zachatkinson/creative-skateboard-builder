@@ -477,6 +477,16 @@ rm "$s4/npx-fails"
 stamped "a failed run stamps nothing" '[ "$(npx_runs)" = 5 ] && [ ! -e tmp/focused-pass ]'
 focused --browser-only || true
 stamped "and --browser-only then runs the tests" '[ "$(npx_runs)" = 6 ]'
+# D-3777: --integration-only, the handback's run where it hands the browser step to CI's full set: the plan as before,
+# no Playwright and no browser site asked for, and a line that says where the browser tests went.
+edit assets/src/builder/nav.ts '// integration only'
+: > "$s4/npx.log"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$stub/curl"
+focused --integration-only || true
+stamped "--integration-only runs no Playwright, needs no browser site, and says the browser tests are CI's (D-3777)" '[ "$(npx_runs)" = 0 ] && grep -q "^The browser tests are left to CI.s full set on the branch" "$s4/focused.out" && ! grep -q "browser site isn" "$s4/focused.out"'
+stamped "and still prints the browser tests it would have run" 'grep -q "^  browser tests/e2e/" "$s4/focused.out"'
+printf '#!/usr/bin/env bash\nexit 0\n' > "$stub/curl"
+stamped "--integration-only with --browser-only is refused" '! PATH="$stub:$PATH" bash tools/focused.sh --integration-only --browser-only > /dev/null 2>&1'
 git reset -q --hard
 git clean -qfd
 

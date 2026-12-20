@@ -11,6 +11,9 @@
 set -euo pipefail
 # A hook's git variables would point its worktree commands at the index of the commit being made (D-1048, D-1553).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+# A handback's fallback /verify runs this self-test with its base and its browser setting set; the runs below would
+# read them as their own (D-3777).
+unset CBUILD_DIFF_BASE CBUILD_VERIFY_BROWSER
 # The scaffold: $root, $work, check() (tools/lib/selftest.sh).
 # shellcheck source=tools/lib/selftest.sh
 source "$(dirname "$0")/lib/selftest.sh"
@@ -182,7 +185,7 @@ stub_tree() { # <dir> <failing script…>
 	shift
 	fails="$(printf '%s\n' "$@" | jq -R . | jq -sc 'map(select(. != ""))')"
 	git worktree add -q --detach "$dir" HEAD
-	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh tools/deps-digest.sh "$dir/tools/"
+	cp tools/verify.sh tools/browser-map.sh tools/ports.sh tools/lock.sh tools/lane.sh tools/deps-digest.sh tools/run-history.mjs "$dir/tools/"
 	for json in composer.json package.json; do
 		jq --argjson fails "$fails" '.scripts |= with_entries(.value = (if (.key | IN($fails[])) then "printf \u0027the %s: %s found a fault\\n\u0027 reason \(.key) >&2; exit 1" else "printf \u0027%s\\n\u0027 \(.key) >> \"${CBUILD_STUB_LOG:-/dev/null}\"; printf \u0027%s\\n\u0027 \"${COMPOSER_PROCESS_TIMEOUT-unset}\" >> \"${CBUILD_STUB_TIMEOUT_LOG:-/dev/null}\"" end))' \
 			"$dir/$json" > "$dir/$json.new"
@@ -204,8 +207,11 @@ stub_run() { # <dir> <log> <verify.sh's arguments…>; echoes the exit code
 stub_tree "$work/c" lint
 # shellcheck disable=SC2034 # read by check's eval.
 reason="$(stub_run "$work/c" "$work/reason.log")"
+# shellcheck disable=SC2034 # read by check's eval.
+history_line="$(tail -n 1 "$work/c/tmp/verify/history.jsonl" 2> /dev/null || true)"
 git worktree remove --force "$work/c"
 check "a failing gate prints its own reason (F1)" '[ "$reason" = 1 ] && grep -q "the reason: lint found a fault" "$work/reason.log" && grep -q "^FAILED: composer" "$work/reason.log"'
+check "the failed run leaves its line in tmp/verify/history.jsonl, the failed step in it (D-3779)" '[ "$(jq -r "[.tool, .exit, any(.steps[]; .name == \"composer lint\" and .status == \"FAILED\")] | map(tostring) | join(\" \")" <<< "$history_line")" = "verify 1 true" ]'
 
 # D-3695: Composer's 30 minutes are a default for a bare `composer`, not a limit on a loaded machine's coverage run, so
 # the run lifts it for every step it starts, as CI's runs do (COMPOSER_PROCESS_TIMEOUT=0).
@@ -279,8 +285,14 @@ printf '%s\n' '#!/usr/bin/env bash' 'echo "Nothing changed since ${2:-HEAD}."' >
 : > "$CBUILD_NPX_LOG"
 # shellcheck disable=SC2034 # read by check's eval.
 blind_code="$(CBUILD_DIFF_BASE="$landing_base" PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/blind.log")"
+# D-3777: the handback that hands its browser step to CI's full set runs /verify with CBUILD_VERIFY_BROWSER=ci: every
+# step but the browsers, and a line naming where they went.
+: > "$work/ci-npx.log"
+# shellcheck disable=SC2034 # read by check's eval.
+ci_code="$(CBUILD_NPX_LOG="$work/ci-npx.log" CBUILD_VERIFY_BROWSER=ci CBUILD_DIFF_BASE="$landing_base" PATH="$work/bin:$PATH" stub_run "$work/nm/k" "$work/ci-browser.log")"
 git worktree remove --force "$work/nm/k"
 check "a picker that sees nothing where git sees a change runs the whole browser step (D-3753)" '[ "$blind_code" = 0 ] && grep -qx "npx playwright test --project=chromium-desktop --project=chromium-phone --workers=1 --reporter=line" "$CBUILD_NPX_LOG" && ! grep -q "^VERIFIED (focused" "$work/blind.log"'
+check "with CBUILD_VERIFY_BROWSER=ci the browser step runs nothing, and says it is CI's full set's (D-3777)" '[ "$ci_code" = 0 ] && [ ! -s "$work/ci-npx.log" ] && grep -q "^VERIFIED, the browser step left to CI.s full set" "$work/ci-browser.log" && grep -q "plugin-check" "$work/ci-browser.log"'
 unset CBUILD_NPX_LOG
 
 # ALL-N-9 (D-2865): --split moves the partner checkout to this commit inside the partner's lane, never before its lock

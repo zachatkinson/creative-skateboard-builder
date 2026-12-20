@@ -15,6 +15,9 @@
 # can't map, or a plan that would cost more than the whole step (D-1530). CI runs every project on every push, and a
 # merge waits for it green, so nothing reaches main unchecked by the whole browser suite (D-1660).
 #
+# CBUILD_VERIFY_BROWSER=ci, which the handback sets where it hands the browser step to CI's full set on the lane's
+# branch (D-3777), ends the run before its browser step, saying so; --full ignores it.
+#
 # --full ends with the update from the previous release (`npm run upgrade`) on this lane's browser site, after the
 # browser step (D-880): a class that release's container builds from these files is checked by the unit suite with no
 # site (tests/Unit/PreviousContainerTest.php), and the update itself by CI's newest leg on every push (D-1660).
@@ -150,7 +153,13 @@ until mkdir "$lock" 2> /dev/null; do
 done
 echo "$$" > "$lock/pid"
 stopped=0
+# The run's line in tmp/verify/history.jsonl (D-3779): every exit leaves one, a failure's too.
+record_history() { # <exit code>
+	node tools/run-history.mjs verify "$logs/steps.tsv" "$run_started" "$(date +%s)" "$1" 2> /dev/null || true
+}
 finish() {
+	local code=$?
+	[ -z "${run_started:-}" ] || record_history "$code"
 	if [ "$stopped" -eq 1 ]; then
 		# Its own processes, then the suite inside the container, which outlives the docker exec that started it.
 		# The static groups' own commands first (S5): they are the groups' children, not this shell's.
@@ -192,20 +201,32 @@ failed() { # <log> <the step's words> [browser]
 	[ "${3:-}" != browser ] || keep_traces
 	exit 1
 }
+# Each step's status and seconds, for the run's history line (D-3779).
+noted() { # <words> <ok|FAILED> <start> <log>
+	printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$(($(date +%s) - $3))" "$4" >> "$logs/steps.tsv"
+}
 step() {
-	local log
+	local log start
 	log="$(log_of "$@")"
 	steps=$((steps + 1))
 	echo "== $*"
-	"$@" > "$log" 2>&1 || failed "$log" "$*"
+	start="$(date +%s)"
+	if "$@" > "$log" 2>&1; then
+		noted "$*" ok "$start" "$log"
+	else
+		noted "$*" FAILED "$start" "$log"
+		failed "$log" "$*"
+	fi
 }
 shown() {
-	local log code
+	local log code start
 	log="$(log_of "$@")"
 	steps=$((steps + 1))
 	echo "== $*"
+	start="$(date +%s)"
 	"$@" 2>&1 | tee "$log"
 	code="${PIPESTATUS[0]}"
+	if [ "$code" -eq 0 ]; then noted "$*" ok "$start" "$log"; else noted "$*" FAILED "$start" "$log"; fi
 	[ "$code" -eq 0 ] || failed "$log" "$*" "${kind:-}"
 }
 # A browser step: shown, and its traces kept when it fails.
@@ -214,8 +235,10 @@ browser() {
 }
 
 mkdir -p tmp
-rm -rf "$logs"
+# The logs of the last run go; the history of every run stays (D-3779).
 mkdir -p "$logs"
+find "$logs" -mindepth 1 -maxdepth 1 ! -name history.jsonl -exec rm -rf {} +
+run_started="$(date +%s)"
 steps=0
 other=''
 if [ -n "$split_dir" ]; then
@@ -239,16 +262,6 @@ if [ "$(cat "$mark" 2> /dev/null)" != "$locks" ]; then
 	step npm ci
 	echo "$locks" > "$mark"
 fi
-
-# Which of the lane's two sites is down, in words, or nothing when both answer (B1, D-1522).
-sites_down() {
-	local said=''
-	curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || said="the browser site on :${CBUILD_PORT}"
-	if ! curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null; then
-		said="${said:+${said} and }the integration site on :${CBUILD_TESTS_PORT}"
-	fi
-	printf '%s' "$said"
-}
 
 if [ -n "$half" ]; then
 	step npm run build
@@ -331,6 +344,11 @@ shown env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
 # (tools/land-i18n.sh) and CI's strict composer i18n:check: a lane commits only its .po (D-922), so they lag here.
 step composer i18n:check-sources
 shown npm run plugin-check
+# The handback that hands its browser step to CI's full set on the lane's branch (D-3777) runs every step but this one.
+if [ "${CBUILD_VERIFY_BROWSER:-}" = ci ] && [ "$full" -eq 0 ]; then
+	echo "VERIFIED, the browser step left to CI's full set on the branch, which the handback reads (CBUILD_VERIFY_BROWSER=ci)"
+	exit 0
+fi
 if [ "$full" -eq 1 ]; then
 	browser bash tools/fresh-lane.sh
 fi

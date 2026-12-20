@@ -3,7 +3,7 @@
 # mutation jobs ran late in milestone 17 (the translators gate, the domain's branch coverage, Infection's and
 # StrykerJS's mutants on the changed lines) fail in the lane, not after the landing's push.
 #
-#   bash tools/lane.sh <1|2|3> bash tools/handback.sh <wave base>
+#   bash tools/lane.sh <1|2|3> bash tools/handback.sh <wave base> [--ci-run <id>]
 #   bash tools/handback.sh --steps                  the steps, and the commands of CI's jobs it leaves out, with why
 #
 # The agent pastes the block it prints last. It must say "Handback: green."; a red line is the agent's to fix. The tree
@@ -27,15 +27,31 @@
 #   bash tools/focused.sh <merge base>              always, on the lane's sites; where it can't map a change, the
 #                                                   full /verify it asks for (bash tools/verify.sh), its browser
 #                                                   step against the merge base (CBUILD_DIFF_BASE, D-3753)
+#   CI's full set                                   the browser step, where a lane can't run it (D-3777): a change
+#                                                   to the browser tests' shared support (tests/e2e/support,
+#                                                   mu-plugins or fixtures, playwright.config.ts), or a plan
+#                                                   focused.sh would run whole (its dry run, --browser-only, exits 3
+#                                                   or names no spec). focused.sh then runs with --integration-only
+#                                                   and /verify with CBUILD_VERIFY_BROWSER=ci, and this step prints
+#                                                   `gh workflow run ci.yml --ref <branch> -f job=all` and fails
+#                                                   until given that run's ID (--ci-run <id>). It passes on the
+#                                                   run's success at HEAD with the passed-code marker of HEAD's code
+#                                                   (a full run, D-3223), or on one red only at CI's strict i18n
+#                                                   check, which a lane's .po-only tree fails by design (D-922)
 #
 # The independent steps run side by side in groups, as /verify's static steps do (D-1536, D-3734): the PHP checks, the
 # unit coverage, the server's budgets, Infection, the types with the build and the budget after them, npm's checks and
 # StrykerJS; the steps that need the build and the sites run after all of them, in order. A red step does not stop the
 # others, so one run shows every red line (D-1834). Each step's output is in tmp/handback/, and a red step's last lines are printed above the block. Last,
 # an untracked file under tests/ fails it, named: a test removes what it writes (W0-4, D-1835).
+# The i18n check and focused.sh need the lane's two sites. While either is down they fail, each saying "the lane's sites
+# are down: start them (npm run env:start in this lane)", and run nothing; the run says so before its first step too,
+# and a fallback /verify that skipped its site steps for want of them fails the same way (D-3776). Given a full CI run
+# that passed at HEAD (--ci-run), the two take it as their site: it ran the whole integration suite, the browsers and
+# the i18n check, so they pass naming it and run nothing here (D-3777).
 # Run in a lane's ports, it takes the lane's lock as /verify does, and refuses while another command holds it.
-# CBUILD_COMPOSER, CBUILD_NPM, CBUILD_FOCUSED, CBUILD_VERIFY and CBUILD_WORKFLOW_LINT stand in for Composer, npm,
-# focused.sh, verify.sh and workflow-lint.sh in tools/landing-selftest.sh, which also holds the steps to CI's scope,
+# CBUILD_COMPOSER, CBUILD_NPM, CBUILD_FOCUSED, CBUILD_VERIFY, CBUILD_WORKFLOW_LINT and CBUILD_GH stand in for Composer,
+# npm, focused.sh, verify.sh, workflow-lint.sh and gh in tools/landing-selftest.sh, which also holds the steps to CI's scope,
 # static, js and mutation jobs so the two can't drift.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -60,8 +76,9 @@ steps() {
 		jsmutants	npm run mutate:js	ts
 		build	npm run build	always
 		build	npm run budget	assets
-		after	composer i18n:check	always
-		after	bash tools/focused.sh	always
+		after	composer i18n:check	site
+		after	bash tools/focused.sh	site
+		after	CI's full set	ci
 	EOF
 }
 # The commands CI's scope, static, js and mutation jobs run that the handback leaves out, and why.
@@ -88,8 +105,12 @@ if [ "${1:-}" = --steps ]; then
 	not_run | awk -F '\t' '{ print "not\t" $1 "\t" $2 }'
 	exit 0
 fi
-if [ $# -ne 1 ]; then
-	echo "Usage: bash tools/handback.sh <wave base>, in the lane: bash tools/lane.sh <n> bash tools/handback.sh <wave base>" >&2
+usage="Usage: bash tools/handback.sh <wave base> [--ci-run <id>], in the lane: bash tools/lane.sh <n> bash tools/handback.sh <wave base> [--ci-run <id>]"
+ci_run=''
+if [ $# -eq 3 ] && [ "$2" = --ci-run ] && [ -n "$3" ]; then
+	ci_run="$3"
+elif [ $# -ne 1 ]; then
+	echo "$usage" >&2
 	exit 2
 fi
 base="$1"
@@ -115,6 +136,7 @@ read -r -a npm <<< "${CBUILD_NPM:-npm}"
 read -r -a focused <<< "${CBUILD_FOCUSED:-bash tools/focused.sh}"
 read -r -a verify <<< "${CBUILD_VERIFY:-bash tools/verify.sh}"
 read -r -a workflow_lint <<< "${CBUILD_WORKFLOW_LINT:-bash tools/workflow-lint.sh}"
+read -r -a gh <<< "${CBUILD_GH:-gh}"
 
 from="$(git merge-base HEAD "$base")"
 changed="$(git diff --name-only "$from" HEAD)"
@@ -126,13 +148,17 @@ mkdir -p "$logs"
 skip_reason() {
 	local pattern why
 	case "$1" in
-		always) return 1 ;;
+		always | site) return 1 ;;
 		domain) pattern='^(src/Domain/|tests/Unit/Domain/|phpunit-domain\.xml\.dist$|tools/coverage)' why='nothing in src/Domain or its tests changed' ;;
 		src) pattern='^src/' why='nothing in src/ changed' ;;
 		locks) pattern='^(composer\.lock|package-lock\.json|tools/integration/composer\.lock)$' why='no lock file changed' ;;
 		ts) pattern='^assets/src/.*\.ts$' why='no TypeScript changed' ;;
 		assets) pattern='^assets/' why='nothing in assets/ changed' ;;
 		workflows) pattern='^\.github/' why='no workflow changed' ;;
+		ci)
+			[ -z "$browser_why" ] && [ -z "$ci_run" ] || return 1
+			echo "the browser step runs on the lane's sites (focused.sh)"
+			return 0 ;;
 	esac
 	grep -qE "$pattern" <<< "$changed" && return 1
 	echo "$why"
@@ -149,19 +175,28 @@ types_step() {
 }
 # focused.sh on the lane's sites, and the full /verify where it says a change can't be mapped.
 focused_step() {
-	local out
+	local out only=()
 	out="$(mktemp)"
-	if ! "${focused[@]}" "$from" 2>&1 | tee "$out"; then
+	# The browser step handed to CI's full set (D-3777): the integration tests alone here.
+	[ -z "$browser_why" ] || only=(--integration-only)
+	if ! "${focused[@]}" ${only[@]+"${only[@]}"} "$from" 2>&1 | tee "$out"; then
 		rm -f "$out"
 		return 1
 	fi
 	if grep -q '^Not run: ' "$out"; then
-		rm -f "$out"
 		echo "== focused.sh can't map a change: the full /verify, as it asks"
 		# Its browser step against the merge base: the lane's change is committed, and against HEAD it saw none and
 		# ran no browser test (D-3753).
-		CBUILD_DIFF_BASE="$from" "${verify[@]}"
-		return
+		if ! CBUILD_DIFF_BASE="$from" CBUILD_VERIFY_BROWSER="${browser_why:+ci}" "${verify[@]}" 2>&1 | tee "$out"; then
+			rm -f "$out"
+			return 1
+		fi
+		# With both sites down /verify passes, its site steps skipped: owed here, never passed (D-3776).
+		if grep -q '^VERIFIED, but wp-env is down' "$out"; then
+			rm -f "$out"
+			echo "$sites_said"
+			return 1
+		fi
 	fi
 	rm -f "$out"
 }
@@ -175,6 +210,78 @@ i18n_step() {
 	git clean -qfd -- languages
 	return "$code"
 }
+# The browser step's reason to be CI's full set, or nothing where the lane runs it (D-3777): a change to the browser
+# tests' shared support, which every spec reads, or a plan focused.sh would run whole, which its dry run says by exiting
+# 3 (a change it can't map, or a plan past the whole step) or by a Playwright command that names no spec.
+browser_reason() {
+	local support plan whole code=0
+	support="$(grep -E '^(tests/e2e/(support|mu-plugins|fixtures)/|playwright\.config\.ts$)' <<< "$changed" | sed -n 1p || true)"
+	if [ -n "$support" ]; then
+		echo "the change touches the browser tests' shared support (${support}), which every spec reads"
+		return 0
+	fi
+	plan="$("${focused[@]}" --dry-run --browser-only "$from" 2>&1)" || code=$?
+	whole="$(grep -E '^\+ npx playwright test' <<< "$plan" | grep -v 'tests/e2e/' || true)"
+	if [ "$code" -eq 3 ] || [ -n "$whole" ]; then
+		echo "focused.sh's browser plan is the whole browser step, longer than a lane can run"
+	fi
+}
+# The CI run given (--ci-run), read once: "green" for a full run's success at HEAD, "browsers" for a full run at HEAD red
+# only at CI's strict i18n check, which a lane's .po-only tree fails by design (D-922), or why it counts for nothing.
+ci_read() {
+	local run head status conclusion code artifacts failed
+	if ! run="$("${gh[@]}" run view "$ci_run" --json headSha,status,conclusion,workflowName,jobs 2>&1)"; then
+		echo "gh could not read run ${ci_run}: ${run}"
+		return 0
+	fi
+	head="$(git rev-parse HEAD)"
+	if [ "$(jq -r .workflowName <<< "$run")" != CI ]; then
+		echo "run ${ci_run} is not ci.yml's: give the ID of a run of CI"
+	elif [ "$(jq -r .headSha <<< "$run")" != "$head" ]; then
+		echo "run ${ci_run} ran on $(jq -r '.headSha[0:9]' <<< "$run"), not HEAD ${head:0:9}: push HEAD and run it again (gh workflow run ci.yml --ref ${branch} -f job=all)"
+	elif status="$(jq -r .status <<< "$run")" && [ "$status" != completed ]; then
+		echo "run ${ci_run} is still ${status}: wait for it (gh run watch ${ci_run}), then hand back again"
+	else
+		code="$(bash tools/ci-code-hash.sh)"
+		artifacts="$("${gh[@]}" api "repos/{owner}/{repo}/actions/runs/${ci_run}/artifacts?per_page=100" --jq '.artifacts[].name' 2>&1 || true)"
+		conclusion="$(jq -r '.conclusion // ""' <<< "$run")"
+		failed="$(jq -r '[.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name] | join(", ")' <<< "$run")"
+		if ! grep -qxF "passed-code-${code}" <<< "$artifacts"; then
+			echo "run ${ci_run} is not CI's full set (no passed-code-${code} marker): run gh workflow run ci.yml --ref ${branch} -f job=all, with no part or form"
+		elif [ "$conclusion" = success ]; then
+			echo green
+		elif [ -z "$(jq -r '.jobs[] | . as $j | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")
+			| if ($j.name | startswith("Plugin Check, the zip and the update")) then
+				(.steps[] | select(.conclusion == "failure" and .name != "The i18n check (the POT current, the translations complete)") | .name)
+				else .name end' <<< "$run")" ] && [ -n "$failed" ]; then
+			echo browsers
+		else
+			echo "run ${ci_run} ended ${conclusion}: ${failed:-no job named}"
+		fi
+	fi
+}
+# Whether the CI run given ran a site step at HEAD (D-3777): a green full run ran the whole integration suite, every
+# browser project and the i18n check. One red at its i18n check ran no i18n check worth the name, nor what followed it
+# in that job, Plugin Check among it, which /verify's fallback runs: the lane's sites run both then.
+ci_covers() { # <command>
+	[ "$ci_verdict" = green ]
+}
+ci_step() {
+	if [ -z "$ci_run" ]; then
+		echo "The browser step is CI's full set on this branch: ${browser_why}."
+		echo "Push the branch, then run: gh workflow run ci.yml --ref ${branch} -f job=all"
+		echo "Once it has finished, hand back with its ID: bash tools/handback.sh ${base} --ci-run <id>"
+		return 1
+	fi
+	case "$ci_verdict" in
+		green) echo "CI run ${ci_run} passed CI's full set at HEAD." ;;
+		browsers) echo "CI run ${ci_run} passed CI's full set at HEAD but CI's strict i18n check, which a lane's .po-only tree fails (D-922); the handback's own i18n check holds the strings." ;;
+		*)
+			echo "$ci_verdict"
+			return 1
+			;;
+	esac
+}
 command_of() { # <command>: runs it as CI does, on this change
 	case "$1" in
 		"composer infection:diff") CBUILD_DIFF_BASE="$from" "${composer[@]}" infection:diff ;;
@@ -186,6 +293,7 @@ command_of() { # <command>: runs it as CI does, on this change
 		"bash tools/focused.sh") focused_step ;;
 		"bash tools/decisions-kept.sh") bash tools/decisions-kept.sh "$base" ;;
 		"bash tools/workflow-lint.sh") "${workflow_lint[@]}" ;;
+		"CI's full set") ci_step ;;
 	esac
 }
 # Runs one step into its log, and writes its result: <status><TAB><command><TAB><note>.
@@ -197,13 +305,28 @@ run_step() { # <number> <command> <when>
 		printf 'skipped\t%s\t%s\n' "$2" "$why" > "$result"
 		return 0
 	fi
+	# A step a green full CI run at HEAD ran: its site was CI's (D-3777).
+	if [ "$3" = site ] && ci_covers "$2"; then
+		printf 'ok\t%s\t%s\n' "$2" "CI run ${ci_run} ran it at HEAD" > "$result"
+		return 0
+	fi
+	# A step that needs the lane's sites, with them down: owed, so red, and nothing run (D-3776).
+	if [ "$3" = site ] && [ -n "$down" ]; then
+		printf 'FAILED\t%s\t%s\n' "$2" "$sites_said" > "$result"
+		return 0
+	fi
 	echo "== $2"
 	start="$(date +%s)"
 	code=0
 	command_of "$2" > "$log" 2>&1 || code=$?
 	took="$(($(date +%s) - start))"
 	took="$((took / 60))m$(printf '%02d' $((took % 60)))s"
-	if [ "$code" -eq 0 ]; then
+	printf '%s\t%s\t%s\t%s\n' "$2" "$([ "$code" -eq 0 ] && echo ok || echo FAILED)" "$(($(date +%s) - start))" "$log" \
+		> "$(printf '%s/%02d.tsv' "$logs" "$1")"
+	if [ "$code" -eq 0 ] && [ "$3" = ci ]; then
+		# CI's step names the run it read, not its own few seconds.
+		printf 'ok\t%s\t%s\n' "$2" "$(tail -n 1 "$log")" > "$result"
+	elif [ "$code" -eq 0 ]; then
 		printf 'ok\t%s\t%s\n' "$2" "$took" > "$result"
 	else
 		printf 'FAILED\t%s\t%s, %s\n' "$2" "$took" "$log" > "$result"
@@ -218,6 +341,19 @@ group() { # <group>: its steps, in order
 	done <<< "$(steps)"
 }
 
+# The lane's sites, which the i18n check and focused.sh need (D-3776): said before the first step, and read again before
+# those steps, so sites started while the static steps run are used.
+sites_said="the lane's sites are down: start them (npm run env:start in this lane)"
+down="$(sites_down)"
+if [ -n "$down" ]; then
+	echo "The lane's sites are down (${down}): the i18n check and focused.sh will fail unless they are started (npm run env:start in this lane) before the static steps end."
+fi
+
+branch="$(git rev-parse --abbrev-ref HEAD)"
+browser_why="$(browser_reason)"
+ci_verdict=''
+[ -z "$ci_run" ] || ci_verdict="$(ci_read)"
+
 started="$(date +%s)"
 # Each group but the last in its own background job, as /verify's static steps run (D-1536), and the last group when
 # they are done. A group's steps record their own results, so a red one does not stop the others (D-1834).
@@ -229,6 +365,7 @@ done
 for pid in "${pids[@]}"; do
 	wait "$pid" || true
 done
+down="$(sites_down)"
 group after
 
 # Nothing a step made is left under tests/ (W0-4, D-1835): a test that writes a file removes it, so a run's leftover
@@ -257,9 +394,23 @@ for result in "$logs"/*.result; do
 	IFS="$(printf '\t')" read -r status command note < "$result"
 	printf '  %-8s %-26s %s\n' "$status" "$command" "$note"
 done
+# The run's line in tmp/verify/history.jsonl (D-3779): each step's status and seconds, and the tests its logs count.
+for result in "$logs"/*.result; do
+	tsv="${result%.result}.tsv"
+	if [ -f "$tsv" ]; then
+		cat "$tsv"
+	else
+		IFS="$(printf '\t')" read -r status command _ < "$result"
+		printf '%s\t%s\t0\t\n' "$command" "$status"
+	fi
+done > "$logs/steps.tsv"
+node tools/run-history.mjs handback "$logs/steps.tsv" "$started" "$(date +%s)" "$([ "$red" -gt 0 ] && echo 1 || echo 0)" 2> /dev/null || true
 if [ "$red" -gt 0 ]; then
 	if [ "$red" -eq 1 ]; then failed='1 step failed'; else failed="${red} steps failed"; fi
 	echo "Handback: red, ${failed}. Fix each before you report."
-	exit 1
+else
+	echo "Handback: green."
 fi
-echo "Handback: green."
+# The lane agent fills this in before it pastes the block: the landing's notes carry each lane's cost (D-3779).
+echo "Tokens: <fill in: the tokens this lane has used>"
+[ "$red" -eq 0 ] || exit 1
