@@ -545,6 +545,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08](#d-2446--a11ymd-draws-190s-editor-step-21-walks-it-and-gate-43-holds-each-releases-section-results-row-and-benchmarks--2026-12-08)
 - [D-3781 · At the bar's narrow width Next is never narrower than its longest word, and Back takes its own row where both do not fit · 2026-12-19](#d-3781--at-the-bars-narrow-width-next-is-never-narrower-than-its-longest-word-and-back-takes-its-own-row-where-both-do-not-fit--2026-12-19)
 - [D-3783 · At 320 px with the text at 200 % the cards' picture gives way to their words, the rail's name is centred under the row, and the review's fields keep no width of their own · 2026-12-19](#d-3783--at-320-px-with-the-text-at-200--the-cards-picture-gives-way-to-their-words-the-rails-name-is-centred-under-the-row-and-the-reviews-fields-keep-no-width-of-their-own--2026-12-19)
+- [D-3786 · The builder stays unseen until its markup is whole, so a page painted half read shows nothing that the rest then moves · 2026-12-19](#d-3786--the-builder-stays-unseen-until-its-markup-is-whole-so-a-page-painted-half-read-shows-nothing-that-the-rest-then-moves--2026-12-19)
+- [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](#d-3787--a-steps-mark-on-the-rail-is-a-figures-width-whether-it-shows-the-number-or-the-tick-so-a-pill-is-one-box-open-and-done--2026-12-20)
 
 ### Motion
 
@@ -1399,6 +1401,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3769 · SCRIPT_DEBUG is on in the newest chromium-desktop leg for the administrator alone, by a cookie login() sets · 2026-12-19](#d-3769--script_debug-is-on-in-the-newest-chromium-desktop-leg-for-the-administrator-alone-by-a-cookie-login-sets--2026-12-19)
 - [D-3770 · The admin's browser tests save only what they prove, the fixture putting back the rest, and set up the import, a waiting file and a table's view by WP-CLI · 2026-12-19](#d-3770--the-admins-browser-tests-save-only-what-they-prove-the-fixture-putting-back-the-rest-and-set-up-the-import-a-waiting-file-and-a-tables-view-by-wp-cli--2026-12-19)
 - [D-3774 · The browser tests' route takes only the shop's own requests that are not a static file of WordPress's, and their polls and waits ask every 20 ms · 2026-12-19](#d-3774--the-browser-tests-route-takes-only-the-shops-own-requests-that-are-not-a-static-file-of-wordpresss-and-their-polls-and-waits-ask-every-20-ms--2026-12-19)
+- [D-3775 · The browser tests ask WebGL before a page opens, start the cart's session from the add, and set the plain-permalinks case in one PHP run · 2026-12-19](#d-3775--the-browser-tests-ask-webgl-before-a-page-opens-start-the-carts-session-from-the-add-and-set-the-plain-permalinks-case-in-one-php-run--2026-12-19)
 - [D-3776 · A handback whose lane's sites are down fails its site steps, saying so, and never passes a /verify that skipped them · 2026-12-19](#d-3776--a-handback-whose-lanes-sites-are-down-fails-its-site-steps-saying-so-and-never-passes-a-verify-that-skipped-them--2026-12-19)
 - [D-3777 · The handback hands a browser step a lane can't run to CI's full set on the lane's branch, reads that run, and takes a green full run as its site · 2026-12-19](#d-3777--the-handback-hands-a-browser-step-a-lane-cant-run-to-cis-full-set-on-the-lanes-branch-reads-that-run-and-takes-a-green-full-run-as-its-site--2026-12-19)
 - [D-3778 · The integration benchmarks fail at once on a runner over 2.5 times slower than their calibration, naming it · 2026-12-19](#d-3778--the-integration-benchmarks-fail-at-once-on-a-runner-over-25-times-slower-than-their-calibration-naming-it--2026-12-19)
@@ -31070,6 +31073,37 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 
 **Status:** Accepted. To measure on the first full run.
 
+### D-3775 · The browser tests ask WebGL before a page opens, start the cart's session from the add, and set the plain-permalinks case in one PHP run · 2026-12-19
+
+**Context.** The shopper's browser specs for the cart, the 3D view and AR spent time on steps that prove nothing:
+
+- A test that needs WebGL 2 or a fine pointer opened the builder's page, waited for the page to be ready, and only then asked whether the browser could run it, so a skip cost a page load. This happened in 3d-fallback, 3d-look, 3d-page, 3d-tricks, 3d-drawing, ar-button and ar-quick-look, and in `open()` in `support/ar.ts` and `support/three-d.ts`.
+- Seven cart tests opened the cart page before the add only to start WooCommerce's session, which the Store API's first call starts anyway.
+- ar-desktop's plain-permalinks test made seven WP-CLI calls, each a `docker exec`, to read and set the kit's settings and the site's permalinks, and as many again to put them back.
+
+**Decision.**
+
+- **WebGL and the pointer are asked first.** They are asked on the blank page before the goto, as the browser's own answers: the canvas `drawsWebGL()` makes and `matchMedia('(pointer: fine)')` read the same there as on the page.
+- **The cart's session starts with the add.** `add()` and `addWith()` take the cart from the Store API's first read, as before, with no cart page opened first.
+- **ar-desktop sets the case in one PHP run.** That run reads the kit's id, the site's permalink structure and the kit's settings, then turns Link to this build off and permalinks plain. Another single run puts them back. `editKitSettingsCode()` in `support/kit-settings.ts` gives the PHP that `editKitSettings()` runs, so both edit a kit's settings one way.
+- **The permalinks' rules are dropped, not flushed.** The structure is set and the rules option deleted, so the next request makes the rules again. A flush in the same run leaves WooCommerce's product rules out, because that run's post types were registered under the old structure: the lane's product pages answered 404 until `wp rewrite flush`, and four WebKit cart tests failed on it.
+
+**Why.** Each step removed was either repeated or asked too late, and every test still opens the same pages and asserts the same things.
+
+Measured on lane 3, chromium-desktop, three runs each of the nine specs: 230.2 s before and 212.6 s after.
+
+- ar-button: 28.1 to 21.5 s.
+- ar-desktop: 14.0 to 9.3 s.
+- 3d-page: 28.2 to 25.2 s.
+- 3d-tricks: 24.5 to 22.3 s.
+- 3d-look: 30.1 to 28.4 s.
+- The others are within noise.
+- The cart spec on webkit-desktop, its slowest engine: 61.9 to 53.1 s.
+
+**Tests.** All nine specs pass on chromium-desktop three times and the cart spec on webkit-desktop. A deliberate break, the flush kept in place of the dropped rules, left `/product/cart-test-kit/` answering 404 after ar-desktop's run and failed "Edit build reopens the builder at the review" on its heading.
+
+**Status:** Accepted.
+
 ### D-3776 · A handback whose lane's sites are down fails its site steps, saying so, and never passes a /verify that skipped them · 2026-12-19
 
 **Context.** M22's plan, item 4: a lane may not hand back while a check that needs a site is owed. On 19 Dec two of a landing's checks went red only because the lane's sites had been stopped, and the handback said nothing plainer than each step's own failure. Worse, where focused.sh can't map a change the handback runs the full /verify, and /verify with both sites down prints "VERIFIED, but wp-env is down" and exits 0, its integration suite, i18n check, Plugin Check and browsers skipped (B1, D-1522): the handback passed it.
@@ -31183,6 +31217,36 @@ Merges: two lanes now add different files, which never conflict; two lanes givin
 **Tests.** `StateRouteQueriesTest::test_the_deck_steps_boards_build_no_product_a_deck`: the products a deck-step request builds, warm and cold, are the same with 10 decks listed as with 30. `KeptLayersTest` and `KeptCardLayerTest` hold the stale stamp, the card an earlier release kept and the variation's parent's layer. Red before: 12 against 28 at line 364. The deliberate break, `KeptLayers::of()` returning nothing, fails it the same way.
 
 **Why:** the boards drew from what the same request had just read and kept, and built each deck again to read one meta value. The kept card is the cheapest place that already holds it, under the same stamp and the same forgetting as the card it fixes.
+
+**Status:** Accepted.
+
+### D-3786 · The builder stays unseen until its markup is whole, so a page painted half read shows nothing that the rest then moves · 2026-12-19
+
+**Context.** #370: CI's French 320 px run of `3d-page.spec.ts` saw the board move 27 px at first paint (0.0043), and the same run's shards saw it again. A browser paints a page it has only begun to read, and under load Chromium does. A probe that gave the browser the page cut every 1,500 characters through the builder's markup found what moved: the rail when the stage was read below it, the board 27 px when its turn and 3D controls were read, the bar's parts list from 760 to 531 px wide when Back and Next were read. Each is a layout shift a shopper on a slow phone sees.
+
+**Decision.** The builder's root ends with `<span class="cbuild__end" hidden>`, and `.cbuild:not(:has(.cbuild__end)) { visibility: hidden }` keeps it unseen until the browser has read that far. A hidden box's moves are not layout shifts, and the builder appears once, whole. Without `:has()` (an old browser, or a theme's sanitiser dropping the selector) the rule is dropped and nothing hides, as before. `<link rel="expect" blocking="render">` was considered and not taken: it holds the whole shop page's first render, the header and words above the builder too, where this holds only the builder.
+
+**Measured.** Lighthouse (`npm run lhci`, lane 3, medians of five) before and after, LCP: Kadence 2,266 and 2,240 ms, Kadence 3D 2,259 and 2,255 ms, Kadence build 2,305 and 2,386 ms, Twenty Twenty-Five 2,361 and 2,344 ms; CLS unchanged (0, 0, 0, 0.0123), TBT 0. The D-3606 budgets hold. The styles' budget holds without a change: 10,166 B and 10,163 B (RTL) of 10,240.
+
+**Tests.** `builder-first-paint.spec.ts`: the builder's and the 3D view's pages in French at 320 by 640 and 844 by 390, given to the browser cut every 1,500 characters through the builder with scripts left out, fonts loaded, and each element's place compared with the whole page's. Red before on all four in Chromium, among them "/2 nav.cbuild-progress at 0,303, then 0,521"; green on all twelve in Chromium, WebKit and Firefox. The break, the marker taken out, fails "the whole page shows the builder" (expected over 10, received 0).
+
+**Autofocus.** A browser gives the page's autofocus at a paint, and skips an element it cannot focus then: Chromium and Firefox, painting the page half read, met the heading of a saved build that has changed while the builder was unseen and gave focus to nothing (CI run 50595612585, `builder-saved.spec.ts` "opens with what changed, its heading in focus"; a probe page holding its end 800 ms left the focus on the body in both, and on the heading without the rule). So the builder's ready callback focuses what the server marked `autofocus` where nothing has focus yet, as the builder is whole by then; a control the shopper is on keeps focus. Without the script nothing could give it back, so the rule is held to `@media (scripting: enabled)`: a page without the script is never hidden, paints as it did before this decision, and keeps the browser's own autofocus (`builder-first-paint.spec.ts`, the no-js project's "keeps the autofocus the server gave a heading in the builder", the page sent with an 800 ms pause before the builder's end: red with the rule unscoped, "Expected: focused, Received: inactive"; green scoped). The styles' budget holds: 10,173 B and 10,168 B (RTL) of 10,240.
+
+**Tests, the walk's cost.** A page load a cut ran past a minute on CI's oldest WebKit phone (run 50595612585), and a parse of each cut put in place of the page's body cost WebKit a whole layout a cut, 385 ms. The walk writes the page into a frame the page's size a cut at a time with `document.write`, the browser's own parser reading it as it reads a page arriving, and reads the places after each write: 491 cuts of 250 characters take 0.3 s in Chromium and Firefox and 6 s in WebKit on the Mac. The stylesheets are waited for and every font face loaded before the builder's first cut (Firefox holds `fonts.ready` until the page is whole), so neither arriving is read as the markup moving. Without the rule, all three engines find the same 736 moves on the review's page.
+
+**Why:** A layout shift is what the shopper sees move; hiding the builder until it is whole stops it at the cause, costs no script and no request, and leaves the rest of the page painting as early as it did.
+
+**Status:** Accepted.
+
+### D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20
+
+**Context.** A done step's mark is a tick (✓) and an open step's its number, and the tick is wider than a figure. When the page's state answer came late, the store drew the tick where the number had been and every pill after it moved: CI run 50580899464, `builder-motion-slowed.spec.ts`, "li.cbuild-progress__step 675,0,106,27 to 678,0,106,27". A shopper on a slow connection saw the rail jump. At 320 px the closed pills are already held at 44 px; the desktop's pills, sized by their words, moved by 2.4 px and the done pill grew by 4.8.
+
+**Decision.** The mark (`::before` of the link and the label) is a flex box one figure wide, `inline-size: 1ch`, its content centred, so the number and the tick take the same room and the tick's extra width spills evenly into the gap beside it. Nothing else of the rail changes. The builder's styles grow 10 B compressed, within the 10 kB budget.
+
+**Tests.** `builder-layout-targets.spec.ts` "The rail's pills, a step open and then done (D-3787)", at 320 px and on a desktop, in English and French: the trucks step shown with the deck open, then done; every pill's left edge and width the same. Red before on the desktop: "360.3 74" against "357.9 78.8" and each pill after 2.4 px along. Green after on chromium-desktop and -phone, firefox-desktop and -phone, webkit-desktop and -phone and rtl. The break, the mark's width taken out, fails the two desktop cases the same way. The pills moved in 25 of the visual baselines, remade on purpose: the start and the review on a desktop and a tablet on each theme where the rail shows a done step, and the nine moments of Twenty Twenty-Five, light, desktop; with the change taken out all 38 pass on the old ones.
+
+**Why:** a layout shift the shopper did not cause is what CLS counts and what `builder-motion-slowed.spec.ts` refuses. A fixed slot for the mark is the usual cure for a glyph swapped in place, as tabular figures are for numbers, and costs neither the pill's look nor the budget.
 
 **Status:** Accepted.
 

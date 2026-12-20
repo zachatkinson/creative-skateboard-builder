@@ -18,13 +18,14 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		const asked: string[] = [];
 		page.on( 'request', ( request ) => asked.push( request.url() ) );
-		await page.goto( build( fixture().three.page ) );
 		// Without WebGL 2 the chunk still loads on the press, then the view goes back to the board, so the stage never
-		// shows: CI's Linux Firefox has none (#173, D-538). The fallback tests cover that path.
+		// shows: CI's Linux Firefox has none (#173, D-538). The fallback tests cover that path. Asked before the page
+		// opens, as the engine's WebGL 2 is the same on a blank page (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the fallback tests cover it.'
 		);
+		await page.goto( build( fixture().three.page ) );
 		await expect( page.locator( '.cbuild-3d__stage' ) ).toBeHidden();
 		expect(
 			asked.filter( ( url ) => url.includes( '/build/builder/three' ) )

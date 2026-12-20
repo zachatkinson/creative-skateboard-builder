@@ -166,3 +166,66 @@ export function shiftTotal( shifts: Recorded[] ): number {
 export function movedSaid( shifts: Recorded[] ): string {
 	return shifts.flatMap( ( shift ) => shift.moved ).join( '\n' );
 }
+
+/**
+ * In the page: the widths that hold the builder, read on each frame from the first the builder is in until the page
+ * is ready, into `window.cbuildWidths`: `.cbuild`'s, its parent's, the body's and the document's, and the document's
+ * scroll width. A shift that moves the whole board names the box that moved it (#370: a container 51 px wider than a
+ * 320 px screen at first paint). Given to `page.addInitScript()`; it holds all it needs.
+ */
+export function recordWidths(): void {
+	const seen = window as unknown as { cbuildWidths?: number[][] };
+	const widths: number[][] = [];
+	seen.cbuildWidths = widths;
+	const wide = ( element: Element | null | undefined ) =>
+		Math.round( element?.getBoundingClientRect().width ?? -1 );
+	const frame = ( frames: number ): void => {
+		const builder = document.querySelector( '.cbuild' );
+		if ( builder ) {
+			const root = document.documentElement;
+			const row = [
+				Math.round( performance.now() ),
+				wide( builder ),
+				wide( builder.parentElement ),
+				wide( document.body ),
+				wide( root ),
+				root.scrollWidth,
+			];
+			const last = widths.at( -1 );
+			if ( ! last || row.slice( 1 ).join() !== last.slice( 1 ).join() ) {
+				widths.push( row );
+			}
+			if ( builder.hasAttribute( 'data-ready' ) ) {
+				return;
+			}
+		}
+		if ( frames < 600 ) {
+			requestAnimationFrame( () => frame( frames + 1 ) );
+		}
+	};
+	requestAnimationFrame( () => frame( 0 ) );
+}
+
+/**
+ * The widths `recordWidths` read, each change once, for a failure's message: "at <ms>: builder, parent, body,
+ * document, scroll width".
+ *
+ * @param page The page, recording (`recordWidths`).
+ */
+export async function widthsSaid( page: Page ): Promise< string > {
+	const widths = await page.evaluate(
+		() =>
+			( window as unknown as { cbuildWidths?: number[][] } )
+				.cbuildWidths ?? []
+	);
+	return (
+		widths
+			.map(
+				( [ at, ...row ] ) =>
+					`at ${ at } ms: builder, parent, body, document, scroll ${ row.join(
+						', '
+					) }`
+			)
+			.join( '; ' ) || 'no widths read'
+	);
+}

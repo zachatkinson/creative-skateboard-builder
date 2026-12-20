@@ -71,4 +71,6 @@ defined( 'ABSPATH' ) || exit;
 		?>
 		<?php require __DIR__ . '/bar.php'; ?>
 	</div>
+	<?php // The builder's markup ends here: until a browser has read this far, the builder stays unseen, so a page painted half read shows nothing that the rest then moves (#370, D-3786). ?>
+	<span class="cbuild__end" hidden></span>
 </div>

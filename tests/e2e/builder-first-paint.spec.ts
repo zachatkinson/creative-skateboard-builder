@@ -1,0 +1,208 @@
+/**
+ * The builder's first paint on a page the browser has only begun to read (#370). A browser paints a page before it has
+ * parsed all of it when the parse runs long, as on a busy machine or a slow line, and what it paints then is laid out
+ * from the markup it has. The builder's later markup moved what came before it: the turn and View in 3D, read after
+ * the board, raised the board 27 px; the bar's Back and Next, read after its parts list, narrowed that list from 760
+ * to 531 px. So nothing of the builder may be seen at a place it then leaves.
+ */
+import { createServer } from 'node:http';
+import { type AddressInfo } from 'node:net';
+import { build, fixture } from './support/three-d';
+import { expect, test } from './support/test';
+
+/**
+ * In the page: the markup written into a frame the size of the page a cut at a time, through the browser's own parser,
+ * which reads it as it reads a page arriving, and after each cut the place of every element of the builder that is
+ * seen, by its place in the tree, as "x,y"; the whole page's last. Each write adds to the page laid out before it, so
+ * a cut costs what the browser does as the page arrives: a page load a cut ran past a minute on a phone's WebKit in
+ * CI (run 50595612585). The styles are read and the fonts loaded before the builder's first cut, so neither arriving
+ * is read as the markup moving.
+ *
+ * @param input      The page and its cuts.
+ * @param input.html The page's markup, its scripts taken out.
+ * @param input.cuts Where each read stops, the first before the builder.
+ */
+async function placesAtCuts( {
+	html,
+	cuts,
+}: {
+	html: string;
+	cuts: number[];
+} ): Promise< Record< string, string >[] > {
+	const frame = document.createElement( 'iframe' );
+	frame.style.cssText =
+		'position: fixed; inset: 0; inline-size: 100%; block-size: 100%; border: 0';
+	document.body.append( frame );
+	const read = frame.contentDocument!;
+	const view = frame.contentWindow!;
+	const seenPlaces = () => {
+		const places: Record< string, string > = {};
+		const root = read.querySelector( '.cbuild' );
+		if ( ! root ) {
+			return places;
+		}
+		const walk = ( element: Element, path: string ) => {
+			const box = element.getBoundingClientRect();
+			if (
+				box.width > 0 &&
+				box.height > 0 &&
+				'visible' === view.getComputedStyle( element ).visibility
+			) {
+				places[
+					`${ path } ${ element.tagName.toLowerCase() }.${ [
+						...element.classList,
+					].join( '.' ) }`
+				] = [ box.x, box.y ].map( Math.round ).join( ',' );
+			}
+			[ ...element.children ].forEach( ( child, at ) =>
+				walk( child, `${ path }/${ at }` )
+			);
+		};
+		walk( root, '' );
+		return places;
+	};
+	read.open();
+	read.write( html.slice( 0, cuts[ 0 ] ) );
+	await Promise.all(
+		[
+			...read.querySelectorAll< HTMLLinkElement >(
+				'link[rel=stylesheet]'
+			),
+		]
+			.filter( ( link ) => ! link.sheet )
+			.map(
+				( link ) =>
+					new Promise( ( done ) => {
+						link.addEventListener( 'load', done );
+						link.addEventListener( 'error', done );
+					} )
+			)
+	);
+	// Every face the styles name, loaded now: Firefox holds fonts.ready until the page is whole.
+	await Promise.all(
+		[ ...read.fonts ].map( ( face ) => face.load().catch( () => face ) )
+	);
+	const seen: Record< string, string >[] = [];
+	cuts.slice( 1 ).forEach( ( cut, at ) => {
+		read.write( html.slice( cuts[ at ], cut ) );
+		seen.push( seenPlaces() );
+	} );
+	read.write( html.slice( cuts[ cuts.length - 1 ] ) );
+	read.close();
+	return [ ...seen, seenPlaces() ];
+}
+
+test.describe( 'The builder on a page read in part (#370)', () => {
+	test.skip(
+		( { javaScriptEnabled } ) => false === javaScriptEnabled,
+		'Without the script the builder is never hidden, so a page without it keeps its autofocus (the case below, D-3786).'
+	);
+
+	for ( const [ name, size ] of [
+		[ '320 px wide', { width: 320, height: 640 } ],
+		[ 'a phone held sideways', { width: 844, height: 390 } ],
+	] as const ) {
+		for ( const kit of [ 'the builder', 'the 3D view' ] as const ) {
+			test( `shows nothing of ${ kit } at ${ name } that the rest of its markup then moves`, async ( {
+				page,
+			} ) => {
+				await page.setViewportSize( size );
+				// French, the longer words, as the strip's own tests read it (D-483).
+				const target = build(
+					'the 3D view' === kit
+						? fixture().three.page
+						: fixture().page
+				);
+				const whole = await (
+					await page.request.get( target, {
+						headers: {
+							'x-cbuild-e2e-locale': 'fr_CA',
+							'x-cbuild-e2e-translated': '1',
+						},
+					} )
+				).text();
+				// The first paint comes before any script runs: the page is laid out as parsed, with no script.
+				const unscripted = whole.replace(
+					/<script\b[\s\S]*?<\/script>/g,
+					''
+				);
+				// A cut every 250 characters from the builder's start to its last element, each at a tag's end.
+				const start = unscripted.indexOf( 'class="cbuild ' );
+				const last = unscripted.indexOf( 'cbuild__end', start );
+				const cuts: number[] = [];
+				for ( let at = start; at < last; at += 250 ) {
+					cuts.push( unscripted.indexOf( '>', at ) + 1 );
+				}
+				await page.setContent(
+					'<!doctype html><title>Read in part</title>'
+				);
+				const places = await page.evaluate( placesAtCuts, {
+					html: unscripted,
+					cuts: [ start, ...cuts ],
+				} );
+				const end = places.pop() ?? {};
+				const moved = places.flatMap( ( seen, at ) =>
+					Object.entries( seen )
+						.filter(
+							( [ which, place ] ) =>
+								which in end && end[ which ] !== place
+						)
+						.map(
+							( [ which, place ] ) =>
+								`${ which } at ${ place }, then ${ end[ which ] } (cut at ${ cuts[ at ] })`
+						)
+				);
+				expect(
+					Object.keys( end ).length,
+					'the whole page shows the builder'
+				).toBeGreaterThan( 10 );
+				expect( moved, 'seen, then moved' ).toEqual( [] );
+			} );
+		}
+	}
+} );
+
+test.describe( 'The builder on a page read slowly, without the script (#370)', () => {
+	test.skip(
+		( { javaScriptEnabled } ) => false !== javaScriptEnabled,
+		'A page that runs the script gives the autofocus back once the builder is whole (store-autofocus.test.ts).'
+	);
+
+	test( 'keeps the autofocus the server gave a heading in the builder', async ( {
+		page,
+	} ) => {
+		const whole = await (
+			await page.request.get( build( fixture().page ) )
+		).text();
+		// The heading of a saved build that has changed is the builder's autofocus (changes.php); the step's heading
+		// stands in for it, as no saved build is needed to show the browser skip one.
+		const marked = whole.replace(
+			'id="cbuild-heading" tabindex="-1"',
+			'id="cbuild-heading" tabindex="-1" autofocus'
+		);
+		expect( marked, 'the heading marked autofocus' ).not.toBe( whole );
+		const held = marked.indexOf( 'cbuild__end' ) - 2000;
+		// The page sent as a slow line sends it: up to the builder's middle, a pause the browser paints in, then the rest.
+		const server = createServer( ( _request, response ) => {
+			response.writeHead( 200, {
+				'content-type': 'text/html; charset=utf-8',
+			} );
+			response.write( marked.slice( 0, held ) );
+			// Fixed wait: the pause a slow line leaves mid-page, which the browser paints in (#370, D-3786).
+			setTimeout( () => response.end( marked.slice( held ) ), 800 );
+		} );
+		await new Promise< void >( ( listening ) =>
+			server.listen( 0, '127.0.0.1', listening )
+		);
+		try {
+			const { port } = server.address() as AddressInfo;
+			await page.goto( `http://127.0.0.1:${ port }/` );
+			await expect(
+				page.locator( '#cbuild-heading' ),
+				'the heading the server marked autofocus'
+			).toBeFocused();
+		} finally {
+			server.close();
+		}
+	} );
+} );

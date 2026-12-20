@@ -16,11 +16,13 @@ test.describe( '3D view (milestone 14)', () => {
 	test( 'offers no trick where the kit’s Trick buttons is off', async ( {
 		page,
 	} ) => {
-		await page.goto( build( fixture().three.quiet ) );
+		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+		// skips without loading it (D-3775).
 		test.skip(
 			! ( await drawsWebGL( page ) ),
 			'This browser has no WebGL 2 here; the fallback tests cover it.'
 		);
+		await page.goto( build( fixture().three.quiet ) );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 		await expect(
 			page.getByRole( 'group', { name: 'Views of the board' } )

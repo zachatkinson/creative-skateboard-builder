@@ -28,6 +28,21 @@ export function forgetListeners(): void {
 	heard = null;
 }
 
+/**
+ * Focus what the server marked autofocus, where nothing has focus yet. A browser gives an autofocus at a paint, and
+ * skips one it can't focus: a page painted half read has the builder unseen until its markup is whole (#370,
+ * D-3786), so the heading of a saved build that has changed went without focus on a busy machine.
+ *
+ * @param builder The builder's root.
+ */
+function autofocus( builder: Element ): void {
+	const page = builder.ownerDocument;
+	if ( page.activeElement !== page.body ) {
+		return;
+	}
+	builder.querySelector< HTMLElement >( '[autofocus]' )?.focus();
+}
+
 export const builderCallbacks = {
 	/**
 	 * Say on the builder whether an answer is awaited: its root is no region, so no directive binds it (D-296).
@@ -47,6 +62,7 @@ export const builderCallbacks = {
 		if ( builder ) {
 			builder.setAttribute( 'data-ready', '' );
 			scrollReady( builder );
+			autofocus( builder );
 		}
 		rendered( builder ?? null, state.view );
 	},

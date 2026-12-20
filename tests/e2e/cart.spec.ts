@@ -21,7 +21,9 @@ import { axe } from './support/axe';
 const fixture = cartFixture;
 
 /**
- * Adds the fixture's build to the browser's cart through the Store API.
+ * Adds the fixture's build to the browser's cart through the Store API. Its first read of the cart starts the
+ * browser's session, which the page opened after shows: no page needs opening before it, as the Mini-Cart's test
+ * has always added (D-3775).
  *
  * @param page     The page, for its session.
  * @param quantity How many of the build.
@@ -157,7 +159,6 @@ test.describe( 'A build in the Cart block', () => {
 	test( 'is grouped under its kit, and its parts are locked', async ( {
 		page,
 	} ) => {
-		await page.goto( '/cart/' );
 		await add( page );
 		await page.goto( '/cart/' );
 
@@ -241,7 +242,6 @@ test.describe( 'A build in the Cart block', () => {
 			const name = `Cart test ${ slot } ${ process.pid } ${ Date.now() }`;
 			const part = ownPart( slot, name );
 			try {
-				await page.goto( '/cart/' );
 				await addWith( page, { [ slot ]: part } );
 				change( part, shopChange );
 				await page.goto( '/cart/' );
@@ -294,7 +294,6 @@ test.describe( 'A build in the Cart block', () => {
 		const soldOut =
 			'$p->set_manage_stock( true ); $p->set_stock_quantity( 0 );';
 		try {
-			await page.goto( '/cart/' );
 			await addWith( page, { wheels: part } );
 			change( part, soldOut );
 			await page.goto( '/cart/' );
@@ -368,7 +367,6 @@ test.describe( 'A build in the Cart block', () => {
 		const name = `Race test wheels ${ process.pid } ${ Date.now() }`;
 		const part = ownPart( 'wheels', name );
 		try {
-			await page.goto( '/cart/' );
 			await addWith( page, { wheels: part } );
 			await page.goto( '/cart/' );
 			const edit = new URL(
@@ -413,7 +411,6 @@ test.describe( 'A build in the Cart block', () => {
 		context,
 	} ) => {
 		await withLook( context, { theme: 'kadence' } );
-		await page.goto( '/cart/' );
 		await add( page );
 		await page.route( /\/build\/cart\/lines\.js/, async ( route ) => {
 			// Fixed wait: the lines script is held 1.5 s so the page is drawn without it; the span is the case.
@@ -566,7 +563,6 @@ test.describe( 'A build in a classic cart and checkout', () => {
 		page,
 		javaScriptEnabled,
 	} ) => {
-		await page.goto( '/cart-test-classic-cart/' );
 		await add( page );
 		await page.goto( '/cart-test-classic-cart/' );
 
@@ -669,7 +665,6 @@ test.describe( 'A build in a classic cart and checkout', () => {
 		page,
 		javaScriptEnabled,
 	} ) => {
-		await page.goto( '/cart-test-classic-cart/' );
 		await add( page );
 		await page.goto( '/cart-test-classic-cart/' );
 		// The build in the cart, by the identifier Edit build's link asks to replace (ALL-M-1, D-3004).

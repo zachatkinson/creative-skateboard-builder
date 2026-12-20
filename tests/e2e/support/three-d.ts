@@ -61,11 +61,13 @@ export function viewTests(): void {
  * @param page The page.
  */
 export async function open( page: Page ) {
-	await page.goto( build( fixture().three.page ) );
+	// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
+	// skips without loading it (D-3775).
 	test.skip(
 		! ( await drawsWebGL( page ) ),
 		'This browser has no WebGL 2 here; the fallback tests cover it.'
 	);
+	await page.goto( build( fixture().three.page ) );
 	await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 	await expect(
 		page.getByRole( 'button', { name: 'View in 3D' } )
