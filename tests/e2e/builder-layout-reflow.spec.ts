@@ -233,26 +233,34 @@ test.describe( "The review's rows at 320 px (walkthrough 1)", () => {
 	} );
 } );
 
+/** What the bar and its Next measure at one step. */
+type BarSeen = {
+	sideways: number;
+	wider: number;
+	clipped: boolean;
+	outside: boolean;
+	height: number;
+};
+
+/** The text each walk reads the bar in: the reader's default, twice its size (WCAG 1.4.4) and WCAG 1.4.12's spacing. */
+const TEXT = [ 'default', '200 % text', '1.4.12 spacing' ] as const;
+
 /**
- * The bar at 320 px in French on each step that has a pick: what the page and the bar's Next measure there.
+ * The bar at 320 px on each step that has a pick: what the page and the bar's Next measure there, in each of `TEXT`,
+ * on one load of the step (the text is changed in place, then put back).
  *
- * @param page The page.
+ * @param page   The page.
+ * @param french Whether the walk is in French (fr_CA), whose Next is the longest.
  */
-async function barAtEachStep( page: Page ) {
-	await page.setExtraHTTPHeaders( {
-		'x-cbuild-e2e-locale': 'fr_CA',
-		'x-cbuild-e2e-translated': '1',
-	} );
+async function barAtEachStep( page: Page, french = true ) {
+	if ( french ) {
+		await page.setExtraHTTPHeaders( {
+			'x-cbuild-e2e-locale': 'fr_CA',
+			'x-cbuild-e2e-translated': '1',
+		} );
+	}
 	await page.setViewportSize( { width: 320, height: 640 } );
-	const seen: Record<
-		string,
-		{
-			sideways: number;
-			clipped: boolean;
-			outside: boolean;
-			height: number;
-		}
-	> = {};
+	const seen: Record< string, Record< string, BarSeen > > = {};
 	for ( const step of [
 		'deck',
 		'trucks',
@@ -264,24 +272,63 @@ async function barAtEachStep( page: Page ) {
 		await page.goto( linkTo( { ...fullBuild(), step } ) );
 		await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount( 1 );
 		await page.evaluate( () => document.fonts.ready );
-		seen[ step ] = await page.evaluate( () => {
-			const bar = document.querySelector( '.cbuild-bar' )!;
-			const next = document.querySelector( '.cbuild-bar__next' )!;
-			const box = bar.getBoundingClientRect();
-			const own = next.getBoundingClientRect();
-			const root = document.documentElement;
-			return {
-				sideways: root.scrollWidth - root.clientWidth,
-				clipped:
-					next.scrollWidth > next.clientWidth ||
-					next.scrollHeight > next.clientHeight,
-				outside:
-					own.right > box.right + 0.5 || own.left < box.left - 0.5,
-				height: Math.round( box.height ),
+		seen[ step ] = await page.evaluate( ( texts ) => {
+			const measure = () => {
+				const bar = document.querySelector( '.cbuild-bar' )!;
+				const next = document.querySelector( '.cbuild-bar__next' )!;
+				const box = bar.getBoundingClientRect();
+				const own = next.getBoundingClientRect();
+				const root = document.documentElement;
+				return {
+					sideways: root.scrollWidth - root.clientWidth,
+					// How far the bar reaches past the screen's edges.
+					wider: Math.round(
+						Math.max( 0, box.right - root.clientWidth, -box.left )
+					),
+					clipped:
+						next.scrollWidth > next.clientWidth ||
+						next.scrollHeight > next.clientHeight,
+					outside:
+						own.right > box.right + 0.5 ||
+						own.left < box.left - 0.5,
+					height: Math.round( box.height ),
+				};
 			};
-		} );
+			// Twice the root's own size, as a reader's text setting sets it, whatever the theme starts from.
+			const base = parseFloat(
+				getComputedStyle( document.documentElement ).fontSize
+			);
+			const css: Record< string, string > = {
+				default: '',
+				'200 % text': `html { font-size: ${ base * 2 }px !important; }`,
+				'1.4.12 spacing':
+					'.cbuild * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } .cbuild p { margin-block-end: 2em !important; }',
+			};
+			const style = document.createElement( 'style' );
+			document.head.append( style );
+			const out: Record< string, ReturnType< typeof measure > > = {};
+			for ( const text of texts ) {
+				style.textContent = css[ text ] ?? '';
+				out[ text ] = measure();
+			}
+			style.remove();
+			return out;
+		}, TEXT );
 	}
 	return seen;
+}
+
+/**
+ * The bar's height on each step, in one of `TEXT`.
+ *
+ * @param seen What `barAtEachStep` measured.
+ * @param text The text.
+ */
+function heights(
+	seen: Record< string, Record< string, BarSeen > >,
+	text: string
+) {
+	return new Set( Object.values( seen ).map( ( s ) => s[ text ]?.height ) );
 }
 
 // The 1.12.0 walkthrough, defect 3: in French at 320 px the Next button's words broke onto two lines on the hardware and
@@ -295,7 +342,7 @@ test.describe( "The bar's height at 320 px in French (walkthrough 3)", () => {
 		);
 		const seen = await barAtEachStep( page );
 		expect(
-			new Set( Object.values( seen ).map( ( s ) => s.height ) ).size,
+			heights( seen, 'default' ).size,
 			`the bar's height on each step: ${ JSON.stringify( seen ) }`
 		).toBe( 1 );
 	} );
@@ -303,28 +350,57 @@ test.describe( "The bar's height at 320 px in French (walkthrough 3)", () => {
 
 // The M22 diff audit's A11Y-1: Next is a flex button, where text-overflow does nothing, and its row is as wide as its
 // words' one line, so "Suivant : Récapitulatif" at 320 px ran past the bar's edge or was cut on both sides. Next wraps
-// and keeps two lines of room instead (D-3751).
-test.describe( 'Next at 320 px in French (A11Y-1)', () => {
-	test( 'loses no words and leaves the page no wider', async ( {
-		page,
-		javaScriptEnabled,
-	} ) => {
-		test.skip(
-			! javaScriptEnabled,
-			'The bar is the same without the script.'
-		);
-		const seen = await barAtEachStep( page );
-		for ( const [ step, found ] of Object.entries( seen ) ) {
-			expect(
-				found.sideways,
-				`${ step }: the page scrolls sideways`
-			).toBe( 0 );
-			expect( found.clipped, `${ step }: Next's words are clipped` ).toBe(
-				false
+// and keeps two lines of room instead (D-3751). The 1.12.0 audit's N-1: at the bar's narrow width Next may be narrower
+// than a word, so the walk also takes the text at 200 % and with WCAG 1.4.12's spacing, in English and in French, and
+// the bar keeps one height across the steps in each.
+test.describe( 'Next at 320 px (A11Y-1, N-1)', () => {
+	for ( const french of [ true, false ] ) {
+		test( `loses no words and leaves the page no wider, in ${
+			french ? 'French' : 'English'
+		}, at 200 % text and with 1.4.12's spacing`, async ( {
+			page,
+			javaScriptEnabled,
+		} ) => {
+			test.skip(
+				! javaScriptEnabled,
+				'The bar is the same without the script.'
 			);
-			expect( found.outside, `${ step }: Next is outside the bar` ).toBe(
-				false
-			);
-		}
-	} );
+			const seen = await barAtEachStep( page, french );
+			for ( const [ step, texts ] of Object.entries( seen ) ) {
+				for ( const [ text, found ] of Object.entries( texts ) ) {
+					const where = `${ step }, ${ text }`;
+					expect(
+						found.wider,
+						`${ where }: the bar is wider than the screen`
+					).toBe( 0 );
+					// At twice the text, Twenty Twenty-Five's header row (nowrap) is wider than the screen: the theme's.
+					if ( '200 % text' !== text ) {
+						expect(
+							found.sideways,
+							`${ where }: the page scrolls sideways`
+						).toBe( 0 );
+					}
+					expect(
+						found.clipped,
+						`${ where }: Next's words are clipped`
+					).toBe( false );
+					expect(
+						found.outside,
+						`${ where }: Next is outside the bar`
+					).toBe( false );
+				}
+			}
+			// One height at the reader's size and with the spacing (D-3751). At twice the text Next's words take a third
+			// line where Back shares its row and not on the first step, which has no Back: holding one height there would
+			// keep three lines of room at every size (D-3781).
+			for ( const text of [ 'default', '1.4.12 spacing' ] ) {
+				expect(
+					heights( seen, text ).size,
+					`${ text }: the bar's height on each step: ${ JSON.stringify(
+						seen
+					) }`
+				).toBe( 1 );
+			}
+		} );
+	}
 } );
