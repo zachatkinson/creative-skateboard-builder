@@ -30,6 +30,7 @@
 import { execFileSync } from 'node:child_process';
 import {
 	existsSync,
+	readdirSync,
 	mkdtempSync,
 	readFileSync,
 	rmSync,
@@ -66,13 +67,26 @@ const key = ( clone ) =>
 const pairOf = ( clone ) => clone.replace( / \(\d+ lines\)$/, '' );
 const linesOf = ( clone ) => Number( clone.match( /\((\d+) lines\)$/ )?.[ 1 ] );
 
-// The decisions docs/DECISIONS.md holds, by number.
+// The decisions the repository holds, by number: docs/DECISIONS.md's `### D-n` entries, or, once the decisions are one
+// file each (D-3780), each file's `# D-n` title in docs/decisions/.
 const decisions = () => {
-	const text = existsSync( 'docs/DECISIONS.md' )
-		? readFileSync( 'docs/DECISIONS.md', 'utf8' )
-		: '';
+	const folder = 'docs/decisions';
+	const texts = existsSync( folder )
+		? readdirSync( folder )
+				.filter( ( name ) => /^D-\d+\.md$/.test( name ) )
+				.map( ( name ) =>
+					readFileSync( `${ folder }/${ name }`, 'utf8' )
+				)
+		: [];
+	if ( existsSync( 'docs/DECISIONS.md' ) ) {
+		texts.push( readFileSync( 'docs/DECISIONS.md', 'utf8' ) );
+	}
 	return new Set(
-		[ ...text.matchAll( /^### (D-\d+) /gm ) ].map( ( found ) => found[ 1 ] )
+		texts.flatMap( ( text ) =>
+			[ ...text.matchAll( /^(?:#|###) (D-\d+) /gm ) ].map(
+				( found ) => found[ 1 ]
+			)
+		)
 	);
 };
 

@@ -8,6 +8,12 @@
  * times, and the job was cancelled at its 45 minutes (run 50452827010). Both figures are read from MachineSpeed, so the
  * threshold and the reference live in one place.
  *
+ * With CBUILD_RUNNER_CHECK=benchmarks it is the integration benchmarks' check instead (item 39, D-3778): run in the
+ * integration site's CLI (`wp eval-file --use-include`, by tools/benchmark-integration.sh on a shared runner), it times
+ * RunnerSpeed's work, the arrays and the database reads, against RunnerSpeed::REFERENCE, and fails over
+ * RunnerSpeed::MOST, the most the benchmarks' budgets are scaled by: past it a budget is held to less than the runner
+ * can do (run 50538672884's Redis job: 25.74 ms against 7.05, 3.65 times, ran eleven minutes to fail a 200 ms budget).
+ *
  * CBUILD_RUNNER_TOOK_MS stands in for the timing, for the self-test. RUNNER_NAME is the runner's name in Actions.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
@@ -20,7 +26,32 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\MachineSpeed;
 require_once __DIR__ . '/../tests/Support/RunnerSpeed.php';
 require_once __DIR__ . '/../tests/Support/MachineSpeed.php';
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+
 $stub = getenv( 'CBUILD_RUNNER_TOOK_MS' );
+$name = (string) ( getenv( 'RUNNER_NAME' ) ?: 'this machine' );
+
+if ( 'benchmarks' === getenv( 'CBUILD_RUNNER_CHECK' ) ) {
+	$took  = false !== $stub && '' !== $stub ? (float) $stub : RunnerSpeed::took();
+	$ratio = $took / RunnerSpeed::REFERENCE;
+	if ( $ratio > RunnerSpeed::MOST ) {
+		fwrite(
+			STDERR,
+			sprintf(
+				"Runner %s is %.1fx slower than the calibration (the fixed work %.2f ms against %.2f ms), over the %.1fx cap: rerun the job.\n",
+				$name,
+				$ratio,
+				$took,
+				RunnerSpeed::REFERENCE,
+				RunnerSpeed::MOST
+			)
+		);
+		exit( 1 );
+	}
+	printf( "Runner %s: %.1fx the calibration, under the %.1fx cap (the fixed work %.2f ms against %.2f ms).\n", $name, $ratio, RunnerSpeed::MOST, $took, RunnerSpeed::REFERENCE );
+	return;
+}
+
 $took = false !== $stub && '' !== $stub
 	? (float) $stub
 	: MachineSpeed::median(
@@ -32,7 +63,6 @@ $took = false !== $stub && '' !== $stub
 	);
 
 $factor = $took / MachineSpeed::REFERENCE;
-$name   = (string) ( getenv( 'RUNNER_NAME' ) ?: 'this machine' );
 if ( $factor > MachineSpeed::SLOW_RUNNER ) {
 	fwrite(
 		STDERR,

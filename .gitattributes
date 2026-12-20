@@ -87,5 +87,7 @@ GOVERNANCE.md export-ignore
 
 # Merge drivers (D-462, D-463), which `composer hooks` registers: lanes' decisions and translations join by entry, not
 # by line, so two lanes that each add some never conflict. A clone without the drivers merges these as git always has.
+# Once the decisions are one file each (D-3780), the driver joins the two indexes the files write.
 docs/DECISIONS.md merge=decisions
+docs/decisions/README.md merge=decisions
 languages/*.po merge=po

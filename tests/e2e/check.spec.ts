@@ -1,5 +1,5 @@
 import { test, expect, Page } from './support/test';
-import { tieToMissingChart } from './support/spec-table';
+import { MISSING_CHART } from './support/spec-table';
 import { core } from './support/admin-kit/core-words';
 import { axe } from './support/axe';
 import { openProductBoxes, wp } from './support/cli';
@@ -39,11 +39,12 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 	} );
 
 	// The last run is kept until the next (D-790): each test starts from a check never run, and with every box of the
-	// product editor open, whatever a test before left (#282, D-2454), in one call (D-3762).
+	// product editor open, whatever a test before left (#282, D-2454), and the deck tied to a chart that is not there
+	// (support/spec-table.ts), which each test finds, in one call (D-3762).
 	test.beforeEach( () => {
 		openProductBoxes(
 			'',
-			"delete_option( 'cbuild_check_run' ); delete_option( 'cbuild_check_fresh' );"
+			`delete_option( 'cbuild_check_run' ); delete_option( 'cbuild_check_fresh' ); update_post_meta( ${ deck }, '_cbuild_spec_table', array( 'table' => ${ MISSING_CHART }, 'size' => '1' ) );`
 		);
 	} );
 
@@ -51,7 +52,6 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		page,
 		javaScriptEnabled,
 	} ) => {
-		tieToMissingChart( deck );
 		await login( page );
 		await page.goto( TAB );
 		await expect(
@@ -115,17 +115,14 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		page,
 		javaScriptEnabled,
 	} ) => {
-		tieToMissingChart( deck );
 		// A SKU the shop's fixture knows as a test's own, so one left by a stopped run is gone by the next (D-3003).
 		const kept = wp(
 			`wc product create --name="Kept for the check" --sku=check-test-kept --regular_price=40 --status=publish --meta_data='[{"key":"_cbuild_not_offered","value":"yes"}]' --porcelain --user=1`
 		);
 		try {
+			forgetView( 'check' );
 			await login( page );
 			await page.goto( TAB );
-			if ( javaScriptEnabled ) {
-				await forgetView( page, 'check' );
-			}
 			await run( page, 'Run the check' );
 			await expect( page.getByText( /^Last run on / ) ).toBeVisible();
 			const found = page.getByRole( 'region', { name: 'What it found' } );
@@ -236,9 +233,7 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 		} finally {
 			wp( `post delete ${ kept } --force` );
 			forget( deck );
-			if ( javaScriptEnabled && ! page.isClosed() ) {
-				await forgetView( page, 'check' );
-			}
+			forgetView( 'check' );
 		}
 	} );
 } );

@@ -49,9 +49,10 @@ async function clipped( page: Page, region: string ) {
 	);
 }
 
-// Every box of the product editor open, whatever a test before left (#282, D-2454).
+// Every box of the product editor open, whatever a test before left (#282, D-2454), and the panel's parts with none of
+// the specs a test saved (fixtures/part-specs-parts.php): a test saves only what it proves, and is not put back by a save.
 test.beforeEach( () => {
-	openProductBoxes();
+	openProductBoxes( 'part-specs-parts' );
 } );
 
 test.describe( 'The Part specs panel', () => {
@@ -118,12 +119,6 @@ test.describe( 'The Part specs panel', () => {
 		await expect( width ).toHaveValue( '8.25' );
 		await expect( length ).toHaveValue( '' );
 		await axe( page, 'the Part specs tab, with a value', PANEL );
-
-		// As the fixture left it.
-		await width.fill( '' );
-		await updateProduct( page );
-		await tab( page, PANEL );
-		await expect( width ).toHaveValue( '' );
 	} );
 
 	// #116: "Not offered in the builder", ticked by keyboard, is listed apart by the Catalogue check, whose link lands
@@ -167,8 +162,8 @@ test.describe( 'The Part specs panel', () => {
 			).toHaveAttribute( 'aria-expanded', 'true' );
 			await expect( box ).toBeChecked();
 
+			forgetView( 'check' );
 			await page.goto( '/wp-admin/admin.php?page=cbuild&tab=check' );
-			await forgetView( page, 'check' );
 			await page.getByRole( 'button', { name: 'Run the check' } ).click();
 			// The kit's table of every finding, in front of the server's lists (D-633): a part kept out is its own kind,
 			// a filter away from the things to fix it opens on.
@@ -216,11 +211,8 @@ test.describe( 'The Part specs panel', () => {
 		} finally {
 			// Offered again whatever happened above: a run stopped with the box ticked kept the part out of every
 			// project after it (the rtl and Firefox runs on a9555f3, after fr-ca's stopped at the check, D-722).
-			const deck = wp(
-				'wc product list --sku=smoke-test-deck --field=id --user=1'
-			);
 			wp(
-				`eval "delete_post_meta( ${ deck }, '_cbuild_not_offered' );"`
+				`eval "delete_post_meta( wc_get_product_id_by_sku( 'smoke-test-deck' ), '_cbuild_not_offered' );"`
 			);
 		}
 	} );
@@ -312,15 +304,6 @@ test.describe( 'The Part specs panel', () => {
 		).toBeVisible();
 		await axe( page, "a variation's Part specs, with a chart", FIELDS );
 		await targets();
-
-		// As the fixture left it.
-		await chart.selectOption( '' );
-		await save();
-		await page.reload();
-		await variations();
-		await open( page, FIELDS, 'Trucks' );
-		await expect( axle ).toBeEnabled();
-		await expect( axle ).toHaveValue( '' );
 	} );
 
 	// Cowork's review of 1.5.0, F2 (#201): a change in Part specs, the product's or a variation's, was lost with no
@@ -385,14 +368,11 @@ test.describe( 'The Part specs panel', () => {
 		await updateProduct( page );
 		expect( prompts ).toEqual( [ 'beforeunload', 'beforeunload' ] );
 
-		// As the fixture left it.
+		// The variation's change was saved.
 		await variation();
 		await expect(
 			kit( page, FIELDS ).getByLabel( 'Axle width', { exact: true } )
 		).toHaveValue( '8' );
-		await type( FIELDS, '' );
-		await updateProduct( page );
-		expect( prompts ).toEqual( [ 'beforeunload', 'beforeunload' ] );
 	} );
 
 	test( "an address that names a variation opens it, as the Catalogue check's links do", async ( {

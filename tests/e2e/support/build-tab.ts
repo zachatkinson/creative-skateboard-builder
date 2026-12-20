@@ -74,8 +74,9 @@ export async function slots( page: Page ) {
 
 export function openBoxes(): void {
 	// Every box of the product editor open, whatever a test before left (#282, D-2454), and the kit written again as the
-	// fixture makes it (ALL-K-3, D-3000): each test saves the kit and puts it back as its last step, so one that failed in
-	// between left its change for every test after it.
+	// fixture makes it (ALL-K-3, D-3000): a test that failed between its save and its putting back left its change for
+	// every test after it. So a test no longer puts the kit back by saving it again (build-tab-settings.spec.ts's first
+	// test holds this), and saves only what it proves.
 	test.beforeEach( () => {
 		openProductBoxes( 'build-tab-kit' );
 	} );

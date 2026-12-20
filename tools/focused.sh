@@ -2,7 +2,7 @@
 # Runs, before the full /verify, only the integration tests and browser tests that cover what changed, so a long
 # /verify isn't spent finding an early failure. It never replaces /verify (D-324).
 #
-#   bash tools/focused.sh [--dry-run] [--browser-only] [<base-ref>]
+#   bash tools/focused.sh [--dry-run] [--browser-only | --integration-only] [<base-ref>]
 #   bash tools/lane.sh 2 bash tools/focused.sh            (a second checkout's sites, tools/lane.sh)
 #   composer focused -- --dry-run 757b8e4~1
 #   bash tools/lane.sh 1 bash tools/focused.sh --landing [<base-ref>]
@@ -54,6 +54,10 @@
 # --browser-only is tools/verify.sh's browser step before a commit (D-567): only the browser tests, with no build (the
 # run has built) and no integration tests (the run has had the whole suite). Where a change can't be mapped, it runs
 # nothing and exits 3, so the caller runs the whole browser step.
+#
+# --integration-only is the handback's run where it hands the browser step to CI's full set on the lane's branch
+# (D-3777): the plan is printed whole, the integration tests and the build run, and no browser test runs or browser
+# site is asked for; a line says the browser tests are CI's.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=tools/ports.sh
@@ -63,14 +67,16 @@ source tools/browser-map.sh
 
 dry=0
 browser_only=0
+integration_only=0
 landing=0
 base=HEAD
 given=0
-usage="Usage: bash tools/focused.sh [--dry-run] [--browser-only] [<base-ref>], or bash tools/focused.sh --landing [<base-ref>]"
+usage="Usage: bash tools/focused.sh [--dry-run] [--browser-only | --integration-only] [<base-ref>], or bash tools/focused.sh --landing [<base-ref>]"
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--dry-run) dry=1 ;;
 		--browser-only) browser_only=1 ;;
+		--integration-only) integration_only=1 ;;
 		--landing) landing=1 ;;
 		-h | --help)
 			sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'
@@ -81,8 +87,12 @@ while [ $# -gt 0 ]; do
 	esac
 	shift
 done
+if [ "$browser_only" -eq 1 ] && [ "$integration_only" -eq 1 ]; then
+	echo "focused: --browser-only and --integration-only leave nothing between them. ${usage}" >&2
+	exit 2
+fi
 if [ "$landing" -eq 1 ]; then
-	if [ "$dry" -eq 1 ] || [ "$browser_only" -eq 1 ]; then
+	if [ "$dry" -eq 1 ] || [ "$browser_only" -eq 1 ] || [ "$integration_only" -eq 1 ]; then
 		echo "focused: --landing runs the handback, and takes no other option. ${usage}" >&2
 		exit 2
 	fi
@@ -733,6 +743,14 @@ fi
 if [ -z "$int_tests" ] && [ "$int_all" -eq 0 ] && [ -z "$whole_specs" ] && [ -z "$title_specs" ] && [ -z "$map_specs" ] && [ "$e2e_all" -eq 0 ]; then
 	echo "No integration or browser test covers these changes. Run the full /verify."
 	exit 0
+fi
+
+# The browser tests handed to CI's full set (D-3777): listed above, run there.
+if [ "$integration_only" -eq 1 ]; then
+	if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ] || [ -n "$map_specs" ]; then
+		echo "The browser tests are left to CI's full set on the branch, which the handback reads (--integration-only)."
+	fi
+	e2e_all=0 whole_specs='' title_specs='' map_specs=''
 fi
 
 if [ "$dry" -eq 0 ]; then

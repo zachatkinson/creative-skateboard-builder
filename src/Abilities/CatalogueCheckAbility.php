@@ -169,7 +169,12 @@ final class CatalogueCheckAbility implements Hookable {
 		foreach ( array_slice( $found, 0, self::MOST ) as $finding ) {
 			$record = FindingRecord::of( $finding );
 			// The command line's fields, and the values, after the spec as before (the 1.11.0 audit's ALL-F-12, D-3421).
-			$findings[] = array_slice( $record, 0, 5 ) + array(
+			$findings[] = array(
+				'code'    => $record['code'],
+				'part'    => $record['part'],
+				'kit'     => $record['kit'],
+				'slot'    => $record['slot'],
+				'spec'    => $record['spec'],
 				// An object though empty, so it is `{}` as JSON and never `[]`.
 				'values'  => (object) $finding->values,
 				'message' => $record['message'],

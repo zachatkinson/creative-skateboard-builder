@@ -2,11 +2,11 @@
  * The builder's layout: the board's size on a desktop, and a width's dimmed state and the marks beside the total.
  */
 import { axe } from './support/axe';
-import { wp } from './support/cli';
 import { BUILDER_KIT_PAGE } from './support/fixture';
 import { withLook } from './support/look';
 import { test, expect, type Locator, inLocale } from './support/test';
 import { id, linkTo, runPhp } from './support/builder';
+import { phpIndexed } from './support/php';
 
 // Cowork's 1.0.0 review, F12 (#97): Board size's labels are "Large, 60 % of the width" and "Balanced, 50 % of the
 // width", but the panel stopped growing at 520 or 640 px, so past about 1,300 px the board took more. The board's
@@ -109,15 +109,13 @@ test.describe( "The builder's styles", () => {
 			} );
 		const dim = ( shown: Locator ) =>
 			shown.evaluate( ( chip ) => getComputedStyle( chip ).opacity );
-		const stock = ( status: string ) =>
-			runPhp(
-				`$p = wc_get_product( ${ id(
-					'builder-test-deck-8-25'
-				) } ); $p->set_stock_status( '${ status }' ); $cbuild_index( $p );`
-			);
+		const stockCode = ( status: string ) =>
+			`$p = wc_get_product( ${ id(
+				'builder-test-deck-8-25'
+			) } ); $p->set_stock_status( '${ status }' ); $cbuild_index( $p );`;
 		const wheels: Record< string, number > = {};
 		try {
-			stock( 'outofstock' );
+			runPhp( stockCode( 'outofstock' ) );
 			await page.goto( linkTo( { step: 'deck' } ) );
 			await expect( width( '8.25″, 0 in stock' ) ).toHaveClass(
 				/cbuild-chip--dimmed/
@@ -155,18 +153,16 @@ test.describe( "The builder's styles", () => {
 				);
 				await context.clearCookies( { name: 'cbuild_e2e_theme' } );
 			}
-			stock( 'instock' );
-			// One look of wheels in 52 and 54 mm, the 54 sold out.
-			runPhp(
-				`$a = new WC_Product_Attribute(); $a->set_name( 'diameter' ); $a->set_options( array( '52', '54' ) ); $a->set_variation( true ); $p = new WC_Product_Variable( wc_get_product_id_by_sku( 'builder-test-wheels-look' ) ); $p->set_name( 'Builder test look wheels' ); $p->set_sku( 'builder-test-wheels-look' ); $p->set_status( 'publish' ); $p->set_attributes( array( $a ) ); $p->set_category_ids( array( get_term_by( 'slug', 'builder-test-wheels', 'product_cat' )->term_id ) ); $p->save(); foreach ( array( '52' => 'instock', '54' => 'outofstock' ) as $o => $s ) { $v = new WC_Product_Variation( wc_get_product_id_by_sku( 'builder-test-wheels-look-' . $o ) ); $v->set_parent_id( $p->get_id() ); $v->set_sku( 'builder-test-wheels-look-' . $o ); $v->set_attributes( array( 'diameter' => $o ) ); $v->set_regular_price( '31' ); $v->set_stock_status( $s ); $v->update_meta_data( '_cbuild_specs', array( 'wheel_diameter' => $o . '.0000', 'set_size' => '4' ) ); $cbuild_index( $v ); } WC_Product_Variable::sync( $p->get_id() ); $cbuild_index( wc_get_product( $p->get_id() ) );`
-			);
-			for ( const size of [ '52', '54' ] ) {
-				wheels[ size ] = Number(
-					wp(
-						`post list --post_type=product_variation --meta_key=_sku --meta_value=builder-test-wheels-look-${ size } --format=ids`
+			// One call, as each is a WP-CLI start (D-3762): the deck back in stock, and one look of wheels in 52 and 54 mm,
+			// the 54 sold out, with their variations' IDs.
+			Object.assign(
+				wheels,
+				JSON.parse(
+					phpIndexed(
+						`${ stockCode( 'instock' ) } $a = new WC_Product_Attribute(); $a->set_name( 'diameter' ); $a->set_options( array( '52', '54' ) ); $a->set_variation( true ); $p = new WC_Product_Variable( wc_get_product_id_by_sku( 'builder-test-wheels-look' ) ); $p->set_name( 'Builder test look wheels' ); $p->set_sku( 'builder-test-wheels-look' ); $p->set_status( 'publish' ); $p->set_attributes( array( $a ) ); $p->set_category_ids( array( get_term_by( 'slug', 'builder-test-wheels', 'product_cat' )->term_id ) ); $p->save(); foreach ( array( '52' => 'instock', '54' => 'outofstock' ) as $o => $s ) { $v = new WC_Product_Variation( wc_get_product_id_by_sku( 'builder-test-wheels-look-' . $o ) ); $v->set_parent_id( $p->get_id() ); $v->set_sku( 'builder-test-wheels-look-' . $o ); $v->set_attributes( array( 'diameter' => $o ) ); $v->set_regular_price( '31' ); $v->set_stock_status( $s ); $v->update_meta_data( '_cbuild_specs', array( 'wheel_diameter' => $o . '.0000', 'set_size' => '4' ) ); $cbuild_index( $v ); } WC_Product_Variable::sync( $p->get_id() ); $cbuild_index( wc_get_product( $p->get_id() ) ); $ids = array(); foreach ( array( '52', '54' ) as $o ) { $ids[ $o ] = wc_get_product_id_by_sku( 'builder-test-wheels-look-' . $o ); } echo wp_json_encode( $ids );`
 					)
-				);
-			}
+				) as Record< string, number >
+			);
 			await page.goto(
 				linkTo( {
 					deck: id( 'builder-test-deck-8-0' ),
@@ -217,9 +213,8 @@ test.describe( "The builder's styles", () => {
 				'pointer'
 			);
 		} finally {
-			stock( 'instock' );
 			runPhp(
-				`foreach ( array( 'builder-test-wheels-look-52', 'builder-test-wheels-look-54', 'builder-test-wheels-look' ) as $s ) { $i = wc_get_product_id_by_sku( $s ); if ( $i ) { wc_get_product( $i )->delete( true ); } }`
+				`${ stockCode( 'instock' ) } foreach ( array( 'builder-test-wheels-look-52', 'builder-test-wheels-look-54', 'builder-test-wheels-look' ) as $s ) { $i = wc_get_product_id_by_sku( $s ); if ( $i ) { wc_get_product( $i )->delete( true ); } }`
 			);
 		}
 	} );

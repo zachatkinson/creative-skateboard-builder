@@ -196,10 +196,17 @@ if [ ${#docs[@]} -gt 0 ]; then
 	scripts=()
 	selftests=()
 	left=()
+	searched=' '
 	for doc in "${docs[@]}"; do
-		# A reader names the doc's path, or a changelog fragment's folder, in a line that is not a comment.
+		# A reader names the doc's path, or a changelog fragment's folder, or the decisions' folder for a decision's file
+		# (D-3780: the split stages over two thousand of them), in a line that is not a comment. Each is searched once.
 		needle="$doc"
-		case "$doc" in changelog.d/*) needle='changelog.d' ;; esac
+		case "$doc" in
+			changelog.d/*) needle='changelog.d' ;;
+			docs/decisions/*) needle='docs/decisions' ;;
+		esac
+		case "$searched" in *" $needle "*) continue ;; esac
+		searched+="$needle "
 		while IFS= read -r reader; do
 			case "$reader" in
 				tests/Unit/*Test.php) unit+=("$reader") ;;

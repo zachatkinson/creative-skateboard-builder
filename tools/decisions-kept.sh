@@ -8,8 +8,9 @@
 # tools/handback.sh runs it against its <wave base>, and so the landing's run (focused.sh --landing) against its base.
 # A heading the wave base gained after HEAD's merge base with it, and HEAD does not have, is not lost: the lane has not
 # merged it yet. One HEAD holds under the same number with other text is refused all the same, as the two would meet at
-# the landing as one number given twice. tools/gate-decisions.php compares the headings;
-# tools/decisions-kept-selftest.sh holds the cases.
+# the landing as one number given twice. The headings are read from either layout, the single file or one file a
+# decision in docs/decisions/ (D-3780), so a lane before the split and one after it are held alike.
+# tools/gate-decisions.php compares the headings; tools/decisions-kept-selftest.sh holds the cases.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ $# -ne 1 ]; then
@@ -24,15 +25,31 @@ fi
 file=docs/DECISIONS.md
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-if ! git show "${base}:${file}" > "$work/base" 2> /dev/null; then
+# Each commit's headings, as `### D-n · …` lines, from whichever layout it holds: the single file's `### D-n` entries,
+# or each decision's own file's `# D-n` title (D-3780). A wave base before the split and a HEAD after it are compared
+# heading by heading all the same.
+held() { # <commit>: whether it holds decisions in either layout
+	git cat-file -e "$1:${file}" 2> /dev/null || git cat-file -e "$1:docs/decisions" 2> /dev/null
+}
+headings() { # <commit> <out>
+	local code=0
+	git grep -h -E '^(#|###) D-[0-9]+' "$1" -- "$file" 'docs/decisions/D-*.md' > "$2.raw" || code=$?
+	if [ "$code" -gt 1 ]; then
+		echo "decisions-kept: the headings of $1 could not be read: git grep exited ${code}." >&2
+		exit 2
+	fi
+	sed -E 's/^#+ /### /' "$2.raw" > "$2"
+}
+if ! held "$base"; then
 	echo "Decisions kept: ${base} has no ${file}, so none can be lost."
 	exit 0
 fi
-git show "HEAD:${file}" > "$work/head" 2> /dev/null || : > "$work/head"
+headings "$base" "$work/base"
+headings HEAD "$work/head"
 compared=("$work/base" "$work/head")
 # Without a merge base, every heading on the wave base must be here.
 if from="$(git merge-base HEAD "$base")"; then
-	git show "${from}:${file}" > "$work/merged" 2> /dev/null || : > "$work/merged"
+	headings "$from" "$work/merged"
 	compared+=("$work/merged")
 fi
 # The comparison exits 1 with what is lost; any other failure, or a failure that names nothing, is a comparison that

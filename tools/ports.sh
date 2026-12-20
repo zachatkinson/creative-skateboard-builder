@@ -18,6 +18,17 @@ lane_of_port() {
 	esac
 }
 
+# sites_down: which of the lane's two sites is down, in words, or nothing when both answer (B1, D-1522). verify.sh
+# reads it before its site steps, and tools/handback.sh before its own, which fail while it says anything (D-3776).
+sites_down() {
+	local said=''
+	curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || said="the browser site on :${CBUILD_PORT}"
+	if ! curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null; then
+		said="${said:+${said} and }the integration site on :${CBUILD_TESTS_PORT}"
+	fi
+	printf '%s' "$said"
+}
+
 # in_own_lane <script> <args…>: the script made again inside the lane its ports are, unless the run already holds that
 # lane or the ports are no lane's, so a bare run on lane 1 holds the lane's lock too (B6, D-567, D-918, D-1525). It
 # returns only when the run goes on here.

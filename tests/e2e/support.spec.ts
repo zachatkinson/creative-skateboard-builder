@@ -11,6 +11,7 @@ import { PLUGIN } from './support/net';
 import { answerDrawn, STATE } from './support/state';
 import { fixture, pickDeck, ride } from './support/builder';
 import { fetchHeld } from './support/held';
+import { login } from './support/login';
 
 /**
  * The suites' own support, tested where a test leans on it to be right.
@@ -20,6 +21,8 @@ import { fetchHeld } from './support/held';
  * - `answerDrawn` (support/state.ts, D-3431): the press's own answer drawn, not a drawing still due before it.
  * - The shared picks (support/builder.ts, D-3432): a pick returns with its answer drawn.
  * - `fetchHeld` (support/held.ts, #357): a held answer fetched after its test has ended fails nothing.
+ * - The scripts' build (D-3769): CBUILD_E2E_SCRIPT_DEBUG says what the run's site serves, `on` (wp-env's SCRIPT_DEBUG,
+ *   the default), `off`, or `admin`, the development scripts for the administrator alone, by login()'s cookie.
  */
 
 /** A file under the plugin's folder that the server doesn't have. */
@@ -353,5 +356,48 @@ test.describe( 'A held answer (#357)', () => {
 			.click();
 		await fetching;
 		silent.unref();
+	} );
+} );
+
+test.describe( 'The scripts the site serves (D-3769)', () => {
+	const asked = process.env.CBUILD_E2E_SCRIPT_DEBUG || 'on';
+
+	test.beforeEach( ( { javaScriptEnabled } ) => {
+		test.skip( ! javaScriptEnabled, 'A page without script loads none.' );
+	} );
+
+	test( 'the admin gets React’s development build where the run asks for it, and the minified one where not', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await page.goto( `${ SITE }/wp-admin/admin.php?page=cbuild` );
+		await expect
+			.poll( () => page.evaluate( () => 'React' in window ) )
+			.toBe( true );
+		// Minified, the admin's scripts come joined through load-scripts.php, so the development build is the one named.
+		const development = page.locator(
+			'script[src*="/js/dist/vendor/react.js"]'
+		);
+		await expect( development ).toHaveCount( 'off' === asked ? 0 : 1 );
+	} );
+
+	test( 'a visitor gets the Interactivity API’s minified module unless the run asks for every script unminified', async ( {
+		page,
+	} ) => {
+		await page.goto( fixture().page );
+		const map = await page
+			.locator( 'script[type="importmap"]' )
+			.first()
+			.textContent();
+		const imports = (
+			JSON.parse( map ?? '{}' ) as {
+				imports?: Record< string, string >;
+			}
+		 ).imports;
+		const module = imports?.[ '@wordpress/interactivity' ] ?? '';
+		expect( module, 'the page maps the Interactivity API' ).not.toBe( '' );
+		expect( module ).toMatch(
+			'on' === asked ? /\/index\.js/ : /\/index\.min\.js/
+		);
 	} );
 } );

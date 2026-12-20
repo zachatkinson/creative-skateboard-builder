@@ -22,10 +22,22 @@
  * HEAD does not have yet, is not lost: the lane has not merged it. One HEAD has under the same number with other text is
  * refused all the same, as the two would meet at the landing as one number given twice.
  *
+ *     php tools/gate-decisions.php docs/decisions
+ *     php tools/gate-decisions.php --fix docs/decisions
+ *
+ * The same for the decisions split one file a decision (D-3780; tools/decisions-lib.php has the layout): each file a
+ * decision in its shape, whose name is its number; docs/DECISIONS.md's index lines and docs/decisions/README.md exactly
+ * as the files write them, which gives each decision one index line in each, in number order; and every number up to
+ * the highest given either a decision or listed under docs/DECISIONS.md's `## Numbers not given`. --fix writes both
+ * indexes from the files and takes a number a decision now has off that list. A number neither given nor listed is
+ * for a person to list.
+ *
  * @package CreativeBranding\SkateboardBuilder
  */
 
 declare( strict_types=1 );
+
+require_once __DIR__ . '/decisions-lib.php';
 
 /**
  * A file's headings or index lines: each one's number, its line and its text.
@@ -364,6 +376,28 @@ if ( 'gate-decisions.php' === basename( (string) ( $argv[0] ?? '' ) ) ) {
 		}
 		return $text;
 	};
+	// The decisions one file each (D-3780): a folder in place of the single file.
+	if ( 3 === $argc && '--fix' === $argv[1] && is_dir( $argv[2] ) ) {
+		$cbuild_folder = rtrim( $argv[2], '/' );
+		$cbuild_index  = dirname( $cbuild_folder ) . '/DECISIONS.md';
+		$cbuild_fixed  = cbuild_decisions_folder_fix( cbuild_decisions_load( $cbuild_folder ), $cbuild_read( $cbuild_index ) );
+		if ( is_string( $cbuild_fixed ) ) {
+			fwrite( STDERR, "gate-decisions --fix: nothing is written: {$cbuild_fixed}\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- A tool.
+			exit( 2 );
+		}
+		file_put_contents( $cbuild_index, $cbuild_fixed['index'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A tool.
+		file_put_contents( $cbuild_folder . '/README.md', $cbuild_fixed['readme'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A tool.
+		printf( "gate-decisions --fix: %s and %s/README.md written from the files.\n", $cbuild_index, $cbuild_folder ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A tool's report.
+		exit( 0 );
+	}
+	if ( 2 === $argc && is_dir( $argv[1] ) ) {
+		$cbuild_folder = rtrim( $argv[1], '/' );
+		$cbuild_lines  = cbuild_decisions_folder_faults( cbuild_decisions_load( $cbuild_folder ), $cbuild_read( dirname( $cbuild_folder ) . '/DECISIONS.md' ) );
+		foreach ( $cbuild_lines as $cbuild_line ) {
+			echo $cbuild_line, "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A tool's report.
+		}
+		exit( array() === $cbuild_lines ? 0 : 1 );
+	}
 	if ( '--fix' === ( $argv[1] ?? '' ) && 3 === $argc ) {
 		$cbuild_text  = $cbuild_read( $argv[2] );
 		$cbuild_fixed = cbuild_decisions_fix( $cbuild_text );
@@ -384,7 +418,7 @@ if ( 'gate-decisions.php' === basename( (string) ( $argv[0] ?? '' ) ) ) {
 		$cbuild_lines = cbuild_decisions_faults( $cbuild_read( $argv[1] ) );
 		$cbuild_name  = $argv[1] . ':';
 	} else {
-		fwrite( STDERR, "Usage: php tools/gate-decisions.php <decisions.md>\n       php tools/gate-decisions.php --fix <decisions.md>\n       php tools/gate-decisions.php --kept <wave base's file> <HEAD's file> [<merge base's file>]\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- A tool.
+		fwrite( STDERR, "Usage: php tools/gate-decisions.php <decisions.md | decisions folder>\n       php tools/gate-decisions.php --fix <decisions.md | decisions folder>\n       php tools/gate-decisions.php --kept <wave base's file> <HEAD's file> [<merge base's file>]\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- A tool.
 		exit( 2 );
 	}
 	foreach ( $cbuild_lines as $cbuild_line ) {
