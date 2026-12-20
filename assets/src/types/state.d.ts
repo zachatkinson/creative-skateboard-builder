@@ -826,6 +826,10 @@ export interface CbuildState {
 						[k: string]: unknown;
 					};
 					guide: {
+						/**
+						 * Whether the guide is open: a first board or a gift (1.13.0, #380).
+						 */
+						open: boolean;
 						shown: boolean;
 						summary: string;
 						caption: string;
@@ -907,6 +911,20 @@ export interface CbuildState {
 			 * The fields at the form's end.
 			 */
 			tail: Field[];
+			/**
+			 * Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).
+			 */
+			for: {
+				shown: boolean;
+				legend: string;
+				name: string;
+				options: {
+					value: string;
+					text: string;
+					[k: string]: unknown;
+				}[];
+				[k: string]: unknown;
+			};
 			[k: string]: unknown;
 		};
 		review: {
@@ -1092,6 +1110,16 @@ export interface CbuildState {
 			[k: string]: unknown;
 		};
 		bar?: {
+			/**
+			 * Who the board is for, with Change, which asks again with every pick kept; Skip says nothing (1.13.0, #380, D-3803).
+			 */
+			for: {
+				shown: boolean;
+				text: string;
+				change: string;
+				url: string;
+				[k: string]: unknown;
+			};
 			/**
 			 * The total as the bar shows it: the server's string, which the counting total writes its frames over and ends on (1.1.0).
 			 */

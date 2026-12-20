@@ -55,13 +55,14 @@ final class ShelfView {
 	 *                                           name; empty where there is no step.
 	 * @param string                     $asked  From 1.13.0, the width the link asks, `all` for All widths (#381).
 	 * @param string                     $every  From 1.13.0, the address of every width's decks at the search.
+	 * @param bool                       $helped From 1.13.0, whether the width guide opens: a first board or a gift (#380).
 	 * @return array<string, mixed>
 	 */
-	public static function shelf( array $shelf, string $slot, array $folded, int $kit, ?SizeGuide $sizes = null, string $label = '', string $asked = '', string $every = '' ): array {
+	public static function shelf( array $shelf, string $slot, array $folded, int $kit, ?SizeGuide $sizes = null, string $label = '', string $asked = '', string $every = '', bool $helped = false ): array {
 		$offered            = Cast::int( $shelf['offered'] ?? null );
 		$groups             = ChipsView::chips( $shelf, $slot );
 		$searched           = $offered > self::SEARCHED;
-		[ $width, $asking ] = WidthQuestion::question( $shelf, $kit, $sizes, $asked, $searched ? $every : '' );
+		[ $width, $asking ] = WidthQuestion::question( $shelf, $kit, $sizes, $asked, $searched ? $every : '', $helped );
 		$tools              = $offered > self::CARDS_ALONE;
 		return array(
 			'width'   => $width,

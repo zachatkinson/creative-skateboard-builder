@@ -95,6 +95,9 @@ final readonly class BuildLink {
 	 * @param array<string, int>      $undo     The picks before a smart swap, which its Undo puts back, or none (from
 	 *                                          1.3.0, D-397). Only a swap's own link carries it: no link made from
 	 *                                          this one does.
+	 * @param string                  $boardFor Who the board is for, a `BoardFor` value, or empty where the link does
+	 *                                          not say (from 1.13.0, #380, D-3803). Every link made from this one
+	 *                                          carries it.
 	 */
 	public function __construct(
 		public array $picks = array(),
@@ -111,7 +114,8 @@ final readonly class BuildLink {
 		public bool $asked = false,
 		public string $saved = '',
 		public GuideAnswers $guide = new GuideAnswers(),
-		public array $undo = array()
+		public array $undo = array(),
+		public string $boardFor = ''
 	) {}
 
 	/**
@@ -241,6 +245,7 @@ final readonly class BuildLink {
 			LinkKeys::SORT    => ShelfSort::Recommended->value === $this->shelf->sort ? '' : $this->shelf->sort,
 			LinkKeys::CHIPS   => $this->shelf->chips,
 			LinkKeys::GUIDE   => $this->guide->isEmpty() ? array() : $this->guide->query(),
+			BoardFor::KEY     => $this->boardFor,
 		);
 		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}
@@ -397,7 +402,8 @@ final readonly class BuildLink {
 			$changes['none'] ?? $this->none,
 			$changes['shelf'] ?? $this->shelf,
 			guide: $changes['guide'] ?? new GuideAnswers(),
-			undo: $changes['undo'] ?? array()
+			undo: $changes['undo'] ?? array(),
+			boardFor: $this->boardFor
 		);
 	}
 
@@ -423,6 +429,6 @@ final readonly class BuildLink {
 	 */
 	public function shared(): self {
 		// Nothing of the shelf: its width comes with the deck.
-		return new self( $this->picks, null, $this->step, $this->assembly, none: $this->none );
+		return new self( $this->picks, null, $this->step, $this->assembly, none: $this->none, boardFor: $this->boardFor );
 	}
 }

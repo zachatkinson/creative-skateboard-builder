@@ -148,6 +148,12 @@
                     "value": "401"
                 }
             ],
+            "for": {
+                "shown": false,
+                "legend": "",
+                "name": "cbuild[_for]",
+                "options": []
+            },
             "compact": false,
             "options": [
                 {
@@ -309,6 +315,7 @@
                         "url": ""
                     },
                     "guide": {
+                        "open": false,
                         "shown": false,
                         "summary": "",
                         "caption": "",
@@ -452,6 +459,12 @@
                 "disabled": false,
                 "ready": true,
                 "missing": "Choose your risers first."
+            },
+            "for": {
+                "shown": false,
+                "text": "",
+                "change": "Change",
+                "url": ""
             }
         },
         "picture": {
@@ -695,6 +708,12 @@
                     "value": "301"
                 }
             ],
+            "for": {
+                "shown": false,
+                "legend": "",
+                "name": "cbuild[_for]",
+                "options": []
+            },
             "compact": false,
             "options": [
                 {
@@ -795,6 +814,7 @@
                         "url": ""
                     },
                     "guide": {
+                        "open": false,
                         "shown": false,
                         "summary": "",
                         "caption": "",
@@ -938,6 +958,12 @@
                 "disabled": false,
                 "ready": false,
                 "missing": "Choose your bearings first."
+            },
+            "for": {
+                "shown": false,
+                "text": "",
+                "change": "Change",
+                "url": ""
             }
         },
         "picture": {

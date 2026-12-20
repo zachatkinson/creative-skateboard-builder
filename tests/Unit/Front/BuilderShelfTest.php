@@ -237,6 +237,7 @@ final class BuilderShelfTest extends TestCase {
 		$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
 		self::assertSame(
 			array(
+				'open'    => false,
 				'shown'   => false,
 				'summary' => '',
 				'caption' => '',

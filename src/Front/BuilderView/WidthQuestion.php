@@ -39,9 +39,10 @@ final class WidthQuestion {
 	 * @param string               $asked  The width the link asks, `all` for All widths, or empty.
 	 * @param string               $search The address of every width's decks at the search, or empty where the step has
 	 *                                     no search.
+	 * @param bool                 $helped Whether the width guide opens: a first board or a gift (#380, D-3803).
 	 * @return array{0: array<string, mixed>, 1: bool} The question, and whether it is asking.
 	 */
-	public static function question( array $shelf, int $kit, ?SizeGuide $sizes, string $asked = '', string $search = '' ): array {
+	public static function question( array $shelf, int $kit, ?SizeGuide $sizes, string $asked = '', string $search = '', bool $helped = false ): array {
 		$widths = array();
 		foreach ( Cast::items( $shelf['widths'] ?? null ) as $width ) {
 			$width    = Cast::map( $width );
@@ -79,7 +80,7 @@ final class WidthQuestion {
 					'link'  => __( 'Search decks', 'creative-skateboard-builder' ),
 					'url'   => $asking ? $search : '',
 				),
-				'guide'   => self::guide( array() === $widths ? array() : WidthGuide::rows( $kit, $sizes ), $sizes ),
+				'guide'   => array( 'open' => $helped ) + self::guide( array() === $widths ? array() : WidthGuide::rows( $kit, $sizes ), $sizes ),
 			),
 			$asking,
 		);
