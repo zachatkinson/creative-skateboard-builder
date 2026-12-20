@@ -36,7 +36,9 @@ final class GraphicEditorsTest extends IntegrationTestCase {
 				self::assertNotNull( $room, 'GD saves, so its room holds' );
 				self::assertLessThan( 8000000, $room );
 				// The same room the deck step's limits hold, read a moment later: PHP's memory may have taken one more 2 MB chunk.
-				self::assertEqualsWithDelta( $room, $this->service( GraphicTerms::class )->limits()->memory, intdiv( 2097152, 9 ) );
+				// The room is the bytes left over 9, rounded down, so one chunk moves it by 233,016 or 233,017 pixels as the
+				// remainders fall: the chunk over 9 rounded up (CI's oldest leg, run 50619369792, read 233,017).
+				self::assertEqualsWithDelta( $room, $this->service( GraphicTerms::class )->limits()->memory, intdiv( 2097152 + 8, 9 ) );
 			}
 		);
 	}
