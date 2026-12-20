@@ -74,9 +74,13 @@
 
 /* Unseen until its markup is whole (#370, D-3786): a browser paints a page it has only begun to read, and the
    builder's later markup moved what came before it, the rail by the stage, the board by its turn, the parts list by
-   the bar's buttons. The marker closes the builder's markup; without :has() the rule is dropped and nothing hides. */
-.cbuild:not(:has(.cbuild__end)) {
-	visibility: hidden;
+   the bar's buttons. The marker closes the builder's markup; without :has() the rule is dropped and nothing hides.
+   Only where scripts run: the browser skips an autofocus it meets unseen, and the script gives it back once the
+   builder is whole, which a page without it can't. */
+@media (scripting: enabled) {
+	.cbuild:not(:has(.cbuild__end)) {
+		visibility: hidden;
+	}
 }
 
 :where(.cbuild) {

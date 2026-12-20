@@ -5,6 +5,8 @@
  * the board, raised the board 27 px; the bar's Back and Next, read after its parts list, narrowed that list from 760
  * to 531 px. So nothing of the builder may be seen at a place it then leaves.
  */
+import { createServer } from 'node:http';
+import { type AddressInfo } from 'node:net';
 import { build, fixture } from './support/three-d';
 import { expect, test } from './support/test';
 
@@ -91,6 +93,11 @@ async function placesAtCuts( {
 }
 
 test.describe( 'The builder on a page read in part (#370)', () => {
+	test.skip(
+		( { javaScriptEnabled } ) => false === javaScriptEnabled,
+		'Without the script the builder is never hidden, so a page without it keeps its autofocus (the case below, D-3786).'
+	);
+
 	for ( const [ name, size ] of [
 		[ '320 px wide', { width: 320, height: 640 } ],
 		[ 'a phone held sideways', { width: 844, height: 390 } ],
@@ -153,4 +160,49 @@ test.describe( 'The builder on a page read in part (#370)', () => {
 			} );
 		}
 	}
+} );
+
+test.describe( 'The builder on a page read slowly, without the script (#370)', () => {
+	test.skip(
+		( { javaScriptEnabled } ) => false !== javaScriptEnabled,
+		'A page that runs the script gives the autofocus back once the builder is whole (store-autofocus.test.ts).'
+	);
+
+	test( 'keeps the autofocus the server gave a heading in the builder', async ( {
+		page,
+	} ) => {
+		const whole = await (
+			await page.request.get( build( fixture().page ) )
+		).text();
+		// The heading of a saved build that has changed is the builder's autofocus (changes.php); the step's heading
+		// stands in for it, as no saved build is needed to show the browser skip one.
+		const marked = whole.replace(
+			'id="cbuild-heading" tabindex="-1"',
+			'id="cbuild-heading" tabindex="-1" autofocus'
+		);
+		expect( marked, 'the heading marked autofocus' ).not.toBe( whole );
+		const held = marked.indexOf( 'cbuild__end' ) - 2000;
+		// The page sent as a slow line sends it: up to the builder's middle, a pause the browser paints in, then the rest.
+		const server = createServer( ( _request, response ) => {
+			response.writeHead( 200, {
+				'content-type': 'text/html; charset=utf-8',
+			} );
+			response.write( marked.slice( 0, held ) );
+			// Fixed wait: the pause a slow line leaves mid-page, which the browser paints in (#370, D-3786).
+			setTimeout( () => response.end( marked.slice( held ) ), 800 );
+		} );
+		await new Promise< void >( ( listening ) =>
+			server.listen( 0, '127.0.0.1', listening )
+		);
+		try {
+			const { port } = server.address() as AddressInfo;
+			await page.goto( `http://127.0.0.1:${ port }/` );
+			await expect(
+				page.locator( '#cbuild-heading' ),
+				'the heading the server marked autofocus'
+			).toBeFocused();
+		} finally {
+			server.close();
+		}
+	} );
 } );
