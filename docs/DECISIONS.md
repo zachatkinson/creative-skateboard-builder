@@ -30994,4 +30994,6 @@ What `recheck()` alone leaves out: `tidy()` puts a build's part quantities right
 
 **What the first run found.** Run 50549650328 failed `3d-page.spec.ts`'s "View in 3D covers nothing" at both sizes in that leg, with a shift of 0.072 at 773 ms that moved `nav.cbuild-progress` down 218 px. The trace shows the theme's Manrope file asked for 495 to 700 ms in, once the styles were laid out, and done after the first paint. Its `font-display: fallback` drew the words in the system's font first, and Manrope's wider words then wrapped the steps. Minified, the page paints sooner, so the race the other minified legs already ran reached this one. The test now preloads the theme's fonts, by a `<link rel="preload">` added to the page it fetches, so the shifts it counts are the builder's alone.
 
-**Status:** Accepted. The leg's times before and after go here from the pilot's runs.
+**Measured.** The newest pair's chromium-desktop spec steps, three shards summed, two workers (D-3766): before, 1,572 s and 1,538 s (runs 50546004658, 50546013111); after, 1,669 s and 1,727 s (runs 50552131478, 50552143300, both green). The oldest pair's, unchanged by this, went from 1,323 s and 1,476 s to 1,405 s and 1,480 s in the same runs. So the change saves nothing measurable: the unminified weight was the admin's 110 scripts, which the admin specs still load, and the shopper's pages load few classic scripts. It stays, as the shopper specs in that leg now run what a shop serves, and the net still hears React.
+
+**Status:** Accepted.
