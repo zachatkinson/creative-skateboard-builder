@@ -4,7 +4,8 @@
 # issues). Otherwise the merge would leave the fixed issues open, as v1.11.0's did.
 #
 # Usage: bash tools/release-fixes-check.sh <body file> <milestone title>
-# A pull request with no milestone has nothing to check; the caller passes an empty title and the check says so.
+# The workflow runs it on a pull request into main alone, and every such pull request releases a milestone: an empty
+# title (no milestone set, as #356's) fails and says so, where it once passed with nothing checked.
 # CBUILD_RELEASE_FIXES_ISSUES is passed on to tools/release-fixes.sh (a file of issues, for the self-test).
 set -euo pipefail
 if [ "$#" -ne 2 ]; then
@@ -14,8 +15,9 @@ fi
 body="$1"
 milestone="$2"
 if [ -z "$milestone" ]; then
-	echo "release-fixes-check.sh: the pull request has no milestone, so there is nothing to check."
-	exit 0
+	echo "release-fixes-check.sh: the pull request into main has no milestone, so its issues cannot be checked." >&2
+	echo "Set the milestone it releases (gh pr edit <number> --milestone \"Milestone N\"), then push or rerun." >&2
+	exit 1
 fi
 here="$(dirname "$0")"
 open="$(bash "$here/release-fixes.sh" "$milestone")"
