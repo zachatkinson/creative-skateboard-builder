@@ -96,6 +96,10 @@ run pull true '1 Error response from daemon: failed to resolve reference "docker
 check "an image pull that times out at Docker Hub is tried again (D-1479)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
 run blob true '1 ✖ Could not pull `mariadb:lts` (mysql), and it is not available locally. Check that "mariadbVersion" is a published MariaDB version, such as "10.11" or "lts".\nunknown: failed to copy: httpReadSeeker: failed open: unexpected status from GET request to https://registry-1.docker.io/v2/library/mariadb/blobs/sha256:aebea292' '0 Done!'
 check "an image layer Docker Hub fails to serve is tried again (run 50451700235)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
+run token true '1 Error response from daemon: unknown: failed to resolve reference "docker.io/library/mariadb:lts": failed to authorize: failed to fetch oauth token: unexpected status from POST request to https://auth.docker.io/token: 502 Bad Gateway' '0 Done!'
+check "a token Docker Hub answers with a 502 is tried again (run 50577879647)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
+run manifest true '1 Error response from daemon: unknown: failed to resolve reference "docker.io/library/mariadb:lts": unexpected status from HEAD request to https://registry-1.docker.io/v2/library/mariadb/manifests/lts: 502 Bad Gateway' '0 Done!'
+check "a manifest Docker Hub answers with a 502 is tried again (run 50577879647)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
 
 run socket true '1 Error [ERR_SOCKET_CLOSED_BEFORE_CONNECTION]: Socket closed before the connection was established' '0 Done!'
 check "a socket closed before its download connected is tried again (run 48376585627's integration shard 2)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
