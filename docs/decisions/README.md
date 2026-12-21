@@ -16,6 +16,21 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3805 · The builder's styles held to 10,512 B, for lane A's press-time rules on the merged tree · 2026-12-20](D-3805.md)
 - [D-3806 · The brands' row is laid out only once it is drawn, and "N more" is unseen till it is · 2026-12-20](D-3806.md)
 - [D-3807 · What 1.13.0 adds to the build's link is read through LinkAdded, so a request begun on 1.12.0 draws · 2026-12-21](D-3807.md)
+- [D-3820 · A graphic need not cover the deck: the server keeps the part on the deck at the size floor, never the middle · 2026-12-20](D-3820.md)
+- [D-3821 · The editor is handled directly: corner handles, Option or Alt to turn, pinch and twist, two turn buttons, Shift on the keys · 2026-12-20](D-3821.md)
+- [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](D-3822.md)
+- [D-3823 · Without the script, the editor keeps its plain form: the upload placed with Fit to deck, and Remove graphic · 2026-12-20](D-3823.md)
+- [D-3824 · Before the upload, the least size for a sharp print of the picked deck, from the resolution's own sharp line, and tips closed until asked for · 2026-12-20](D-3824.md)
+- [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](D-3825.md)
+- [D-3826 · The upload's drop zone around Choose file, paste while the editor shows, and the file's name, thumbnail and progress as it is sent · 2026-12-20](D-3826.md)
+- [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](D-3827.md)
+- [D-3828 · The editor's deck selects no text, so a second drag of a corner is never the browser's own drag · 2026-12-20](D-3828.md)
+- [D-3829 · The builder's styles held to 10,432 B and its script to 15,584 B from 1.13.0 · 2026-12-20](D-3829.md)
+- [D-3830 · The tips for the best print sit above the upload, so the step ends on a line the bar's room clears · 2026-12-20](D-3830.md)
+- [D-3860 · A builder module that handles input runs its focused specs on Firefox and WebKit too · 2026-12-20](D-3860.md)
+- [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](D-3861.md)
+- [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](D-3862.md)
+- [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](D-3863.md)
 
 ## 1.12.0
 

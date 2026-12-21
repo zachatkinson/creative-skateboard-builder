@@ -174,6 +174,7 @@ file tools/browser-map.json '{
 	"modules": {
 		"assets/src/builder/ar-view.ts": { "tests/e2e/3d.spec.ts": "whole" },
 		"assets/src/builder/bar.ts": { "tests/e2e/builder.spec.ts": [ "a > b", "c", "d", "e", "f", "g" ] },
+		"assets/src/builder/grab.ts": { "tests/e2e/3d.spec.ts": "whole" },
 		"assets/src/builder/later.ts": { "tests/e2e/cart.spec.ts": "whole" },
 		"assets/src/builder/money.ts": { "tests/e2e/builder.spec.ts": [ "x.y (z)" ] },
 		"assets/src/builder/nav.ts": {
@@ -184,6 +185,11 @@ file tools/browser-map.json '{
 		"assets/src/builder/three/stage.ts": { "tests/e2e/3d.spec.ts": "whole" }
 	}
 }'
+# D-3860: grab.ts handles the shopper's input, so its specs run on every engine; the comment and blank line are skipped.
+file assets/src/builder/grab.ts "document.addEventListener( 'pointerdown', () => {} );"
+file tools/engine-input.txt '# Modules that handle input.
+
+assets/src/builder/grab.ts'
 file assets/src/types/state.d.ts 'export type State = object;'
 file assets/src/builder/view.ts "import type { State } from '../types/state';"
 file assets/src/admin/settle.ts 'export const settle = 1;'
@@ -385,6 +391,21 @@ fi
 check 'edit assets/src/builder/style.scss ".x { color: blue; }"' \
 	'+ npm run build' "$pw $engines tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts" \
 	'  browser project firefox-desktop  (assets/src/builder/style.scss is a stylesheet)' '!fr-ca'
+# D-3860: a builder module that handles input adds every engine to its specs; a module not listed adds none.
+check 'edit assets/src/builder/grab.ts "// changed"' \
+	"$pw $engines tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" \
+	'  browser project firefox-desktop  (assets/src/builder/grab.ts handles the shopper'"'"'s input (tools/engine-input.txt))' \
+	'  browser project firefox-phone  (assets/src/builder/grab.ts handles the shopper'"'"'s input (tools/engine-input.txt))' \
+	'  browser project webkit-desktop  (assets/src/builder/grab.ts handles the shopper'"'"'s input (tools/engine-input.txt))' \
+	'  browser project webkit-phone  (assets/src/builder/grab.ts handles the shopper'"'"'s input (tools/engine-input.txt))' '!fr-ca'
+check 'edit assets/src/builder/ar-view.ts "// changed"' "$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!firefox' '!webkit'
+# Past the whole Chromium step's cost on every engine, the engines go and its specs stay on Chromium, as a partial's.
+jq '.modules["assets/src/builder/grab.ts"] = { "tests/e2e/many.spec.ts": "whole" }' tools/browser-map.json > "$work.wide-map.json"
+check 'export CBUILD_BROWSER_MAP="$work.wide-map.json"; edit assets/src/builder/grab.ts "// changed"' \
+	"$pw tests/e2e/many.spec.ts tests/e2e/smoke.spec.ts" '!--project=firefox' '!tests/e2e/builder.spec.ts' \
+	'The plan runs 21 tests on 6 projects, 126 in all, past the whole Chromium step'"'"'s 58: the engines are left to verify.sh --full'"'"'s set and CI.'
+unset CBUILD_BROWSER_MAP
+rm -f "$work.wide-map.json"
 # D-3746: a piece partial runs its blocks' specs and smoke's on every engine, not the builder's whole set.
 check 'edit assets/src/builder/style/_bar.scss ".cbuild__bar { color: blue; }"' \
 	'+ npm run build' "$pw $engines tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
@@ -544,6 +565,12 @@ if ! ( cd "$here/.." && node tools/php-tests.mjs --check > "$work.check" 2>&1 );
 	echo "focused self-test: tools/php-tests.mjs --check fails on the plugin's own tree:"; cat "$work.check"; status=1
 fi
 rm -f "$work.check"
+
+# D-3860: every module the plugin's engine-input list names is in the tree.
+count=$((count + 1))
+while IFS= read -r listed; do
+	[ -f "$here/../$listed" ] || { echo "focused self-test: tools/engine-input.txt names $listed, which is not in the tree"; status=1; }
+done < <(sed 's/#.*//; s/[[:space:]]*$//; /^$/d' "$here/engine-input.txt")
 
 if [ "$status" -eq 0 ]; then echo "Focused tests self-test: ${count} cases."; fi
 exit "$status"

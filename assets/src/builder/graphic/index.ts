@@ -6,7 +6,8 @@
  * bound to the view, which this changes.
  *
  * The chunk's entry, one module a job (COH-T-5, D-3104): the moves (`moves.ts`), the route's client (`client.ts`), the
- * upload and Remove graphic (`files.ts`), the pointer's gestures (`gestures.ts`) and what is said (`said.ts`).
+ * upload and Remove graphic (`files.ts`), the pointer's gestures (`gestures.ts`), what is said (`said.ts`) and the 3D view
+ * while the shopper edits (`stage.ts`, #376).
  */
 export {
 	PAUSE,
@@ -20,4 +21,6 @@ export {
 } from './moves';
 export { SAYING, say } from './said';
 export { BUSY, remove, upload } from './files';
+export { dropped } from './drop';
 export { drag, drop, grab, type Pointer } from './gestures';
+export { back, done, preview } from './stage';

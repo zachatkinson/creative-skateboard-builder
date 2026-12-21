@@ -15,6 +15,7 @@
 	overflow: clip;
 	max-inline-size: 100%;
 	touch-action: none;
+	user-select: none;
 }
 
 :where(.cbuild-graphic__bleed) {

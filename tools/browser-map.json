@@ -1,6 +1,6 @@
 {
 	"about": "Made by tools/browser-map.mjs from a Chromium coverage run (W5-cov). Read by tools/focused.sh.",
-	"tests": 1256,
+	"tests": 1262,
 	"whole": [
 		"assets/src/builder/graphic/index.ts",
 		"assets/src/builder/index.ts",
@@ -79,6 +79,7 @@
 		"tests/e2e/fixture.spec.ts": 1,
 		"tests/e2e/focus.spec.ts": 2,
 		"tests/e2e/french.spec.ts": 8,
+		"tests/e2e/graphic-editor-drop.spec.ts": 6,
 		"tests/e2e/graphic-editor-guides.spec.ts": 3,
 		"tests/e2e/graphic-editor-moves.spec.ts": 7,
 		"tests/e2e/graphic-editor-picture.spec.ts": 2,
@@ -1820,6 +1821,23 @@
 			"tests/e2e/graphic-editor-upload.spec.ts": "whole"
 		},
 		"assets/src/builder/graphic/client.ts": {
+			"tests/e2e/graphic-editor-drop.spec.ts": "whole",
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
+		},
+		"assets/src/builder/graphic/drop.ts": {
+			"tests/e2e/graphic-editor-drop.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
 			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
@@ -1835,6 +1853,7 @@
 			]
 		},
 		"assets/src/builder/graphic/files.ts": {
+			"tests/e2e/graphic-editor-drop.spec.ts": "whole",
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
 			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
@@ -1850,6 +1869,36 @@
 			]
 		},
 		"assets/src/builder/graphic/gestures.ts": {
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
+		},
+		"assets/src/builder/graphic/handles.ts": {
+			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
+			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
+			"tests/e2e/graphic-editor-picture.spec.ts": "whole",
+			"tests/e2e/graphic-editor-signed-in.spec.ts": [
+				"the graphic editor > says beside the upload whose image may be printed, and that the proof comes at the review"
+			],
+			"tests/e2e/graphic-editor-theme.spec.ts": "whole",
+			"tests/e2e/graphic-editor-upload.spec.ts": [
+				"the graphic editor > Remove graphic moves focus to the file field and says so",
+				"the graphic editor > a file over the shop's limit is not sent, and a second chosen during an upload is said, not dropped",
+				"the graphic editor > says why a file is refused, at the editor, with and without the script",
+				"the graphic editor > uploads as the file is chosen, focus kept on the field"
+			]
+		},
+		"assets/src/builder/graphic/stage.ts": {
 			"tests/e2e/graphic-editor-guides.spec.ts": "whole",
 			"tests/e2e/graphic-editor-moves.spec.ts": "whole",
 			"tests/e2e/graphic-editor-picture.spec.ts": "whole",

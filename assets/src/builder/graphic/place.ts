@@ -4,7 +4,7 @@
  * and y along to the tail, the width the graphic prints at, and its clockwise turn in degrees. The server keeps the
  * placement on the deck and works out its resolution and safe area; this only draws the move until it answers.
  */
-import { TURNS, type Move, type Turn } from './keys';
+import type { Move, Turn } from './keys';
 
 /** A placement, with the height its width gives. */
 export interface Place {
@@ -24,32 +24,52 @@ export interface Size {
 /** A step of the arrows and the move buttons: 1/8 in. */
 export const STEP = 3175;
 
+/** How many steps Shift with an arrow moves it (#377, D-3821): 1 in. */
+export const FAR = 8;
+
 /** How much Larger and Smaller scale by. */
 export const SCALE = 1.05;
 
+/** How far each turn turns the graphic, in degrees: below 0 to the left. In the chunk, which alone turns it (#377). */
+export const TURNS: Readonly< Record< Turn, number > > = {
+	left90: -90,
+	right90: 90,
+	left1: -1,
+	right1: 1,
+	left15: -15,
+	right15: 15,
+};
+
 /**
- * A placement moved.
+ * A placement moved. With Shift a move goes eight steps (an inch) and a 1° turn 15° (#377, D-3821).
  *
  * @param place  Where it is.
  * @param move   What the shopper asked.
  * @param pixels The graphic's size in pixels, which keeps its shape as it scales.
+ * @param far    Whether Shift is held.
  */
-export function moved( place: Place, move: Move, pixels: Size ): Place {
+export function moved(
+	place: Place,
+	move: Move,
+	pixels: Size,
+	far = false
+): Place {
+	const step = far ? FAR * STEP : STEP;
 	switch ( move ) {
 		case 'up':
-			return { ...place, y: place.y - STEP };
+			return { ...place, y: place.y - step };
 		case 'down':
-			return { ...place, y: place.y + STEP };
+			return { ...place, y: place.y + step };
 		case 'left':
-			return { ...place, x: place.x - STEP };
+			return { ...place, x: place.x - step };
 		case 'right':
-			return { ...place, x: place.x + STEP };
+			return { ...place, x: place.x + step };
 		case 'larger':
 			return sized( place, place.width * SCALE, pixels );
 		case 'smaller':
 			return sized( place, place.width / SCALE, pixels );
 		default:
-			return turned( place, move );
+			return turned( place, move, far );
 	}
 }
 
@@ -74,9 +94,11 @@ export function sized( place: Place, width: number, pixels: Size ): Place {
  *
  * @param place Where it is.
  * @param move  Which way and how far.
+ * @param far   Whether Shift is held: a 1° turn goes 15°.
  */
-function turned( place: Place, move: Turn ): Place {
-	const by = TURNS[ move ];
+function turned( place: Place, move: Turn, far: boolean ): Place {
+	const by =
+		TURNS[ move ] * ( far && 1 === Math.abs( TURNS[ move ] ) ? 15 : 1 );
 	return { ...place, turn: ( ( ( place.turn + by ) % 360 ) + 360 ) % 360 };
 }
 
