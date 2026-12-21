@@ -10,14 +10,16 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Guide;
 
 use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 
 use function array_filter;
+use function array_map;
 use function array_values;
 
 /**
  * The deck width a chart's row comes to among the widths the kit's decks come in (#381, D-3885): the row's width with a
- * deck in stock nearest its middle, the narrower of two as near, as the guided start's width is (D-3867). Where none
+ * deck in stock nearest its middle, the narrower of two as near, ranked by `RowWidth` as the guided start's width is
+ * (D-3867, D-3876). Where none
  * of the row's widths has a deck in stock, the nearest widths that have, the narrower then the wider, each with its
  * count, so the shopper is never led to an empty list.
  *
@@ -58,21 +60,9 @@ final readonly class WidthSuggestion {
 	 * @param list<Width> $widths The widths the kit's decks come in.
 	 */
 	private static function best( Span $row, array $widths ): ?Width {
-		$best = null;
-		$rank = array();
-		foreach ( $widths as $width ) {
-			$size = $width->width;
-			if ( $width->inStock < 1 || ! $row->holds( $size ) ) {
-				continue;
-			}
-			$ranked = array( $row->fromMiddle( $size ), $size->to( Unit::Inch )->tenThousandths );
-			// Taken only where it ranks strictly first: of two as near and as wide, the first stays (D-3867).
-			if ( null === $best || 1 === ( $rank <=> $ranked ) ) {
-				$best = $width;
-				$rank = $ranked;
-			}
-		}
-		return $best;
+		$stocked = self::stocked( $widths );
+		$best    = RowWidth::best( $row, array_map( static fn( Width $width ): Measure => $width->width, $stocked ) );
+		return null === $best ? null : $stocked[ $best ];
 	}
 
 	/**
@@ -85,11 +75,8 @@ final readonly class WidthSuggestion {
 	private static function nearest( Span $row, array $widths ): array {
 		$narrower = null;
 		$wider    = null;
-		foreach ( $widths as $width ) {
+		foreach ( self::stocked( $widths ) as $width ) {
 			$size = $width->width;
-			if ( $width->inStock < 1 ) {
-				continue;
-			}
 			if ( $size->lessThan( $row->from ) ) {
 				$narrower = null === $narrower || $size->moreThan( $narrower->width ) ? $width : $narrower;
 			} else {
@@ -97,5 +84,16 @@ final readonly class WidthSuggestion {
 			}
 		}
 		return array_values( array_filter( array( $narrower, $wider ) ) );
+	}
+
+	/**
+	 * The widths with a deck in stock, each by its place in the list. The shelf counts a width's decks as the cards
+	 * are counted, by R7's `Option::available()`, as the guided start does (D-3876).
+	 *
+	 * @param list<Width> $widths The widths the kit's decks come in.
+	 * @return array<int, Width>
+	 */
+	private static function stocked( array $widths ): array {
+		return array_filter( $widths, static fn( Width $width ): bool => $width->inStock > 0 );
 	}
 }
