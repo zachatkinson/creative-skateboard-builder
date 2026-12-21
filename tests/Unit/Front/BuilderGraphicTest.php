@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
@@ -22,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
+use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
@@ -335,6 +337,31 @@ final class BuilderGraphicTest extends TestCase {
 	 * @param bool   $offered Whether the kit offers a graphic.
 	 * @return array<string, mixed>
 	 */
+	// Cowork's 1.12.0 review, #384 (D-3842): the cart's Edit build puts the build's own graphic back on the deck as it
+	// opens, as a saved build's reopen does. Only Edit build's own link asks the cart, only a builder given the cart's
+	// graphics and the editor asks it, and giving them leaves the builder it came from as it was.
+	public function test_the_carts_edit_build_puts_its_own_graphic_back_on_the_deck(): void {
+		$carts   = new class() implements CartArts {
+			public function of( int $kit, string $build ): ?array {
+				return 'carted' === $build ? array( 'art' => new SavedArt( 'abcdefabcdefabcdefabcdefabcdef12', '0,0,203200,0' ) ) : null;
+			}
+		};
+		$builder = $this->builder();
+		$carted  = $builder->withCarts( $carts );
+		$link    = static fn( bool $cart, string $build = 'carted' ): BuildLink => new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK, replace: $build, cart: $cart );
+		self::assertNotNull( $builder->show( self::KIT, $link( true ), self::BASE ) );
+		self::assertSame( array(), $this->placed->kept, 'the builder it came from asks no cart' );
+		self::assertNotNull( $carted->show( self::KIT, $link( false ), self::BASE ) );
+		self::assertSame( array(), $this->placed->kept, 'a link that is not Edit build\'s puts nothing back' );
+		self::assertNotNull( $carted->show( self::KIT, $link( true, 'other' ), self::BASE ) );
+		self::assertSame( array(), $this->placed->kept, 'a build the cart does not hold puts nothing back' );
+		self::assertNotNull( $this->builder( false )->withCarts( $carts )->show( self::KIT, $link( true ), self::BASE ), 'a builder with no editor' );
+		self::assertSame( array(), $this->placed->kept, 'and one with no editor puts nothing back' );
+		self::assertNotNull( $carted->show( self::KIT, $link( true ), self::BASE ) );
+		self::assertSame( self::TOKEN, $this->placed->kept[ self::KIT ]['token'] ?? '', 'Edit build\'s own link' );
+		self::assertSame( '0,0,203200,0', $this->placed->kept[ self::KIT ]['at'] ?? '' );
+	}
+
 	private function view( string $step, bool $offered = true, int $deck = 101 ): array {
 		$this->graphics->offering = $offered ? array( self::KIT ) : array();
 		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => $deck ), null, $step ), self::BASE );
@@ -358,17 +385,18 @@ final class BuilderGraphicTest extends TestCase {
 		self::fail( "No {$slot} row." );
 	}
 
-	private function builder(): Builder {
+	private function builder( bool $graphic = true ): Builder {
 		$states  = Answers::buildState( $this->kits );
 		$own     = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
 		$placing  = new ArtPlacing( $states, $own, $this->graphics, $this->placed );
 		$printing = $this->printing;
 		$placing  = null === $printing ? $placing : $placing->withPrinting( $printing );
 		$artwork = new LayerArtwork( $this->layers, $this->renditions );
-		return ( new Builder(
+		$builder = ( new Builder(
 			$states,
 			( Answers::state( $this->kits ) )->withArtwork( $artwork ),
 			new BuilderView()
-		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) )->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics, null === $printing ? null : static fn(): InMemoryPrintTerms => $printing ) );
+		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) );
+		return ! $graphic ? $builder : $builder->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics, null === $printing ? null : static fn(): InMemoryPrintTerms => $printing ) );
 	}
 }
