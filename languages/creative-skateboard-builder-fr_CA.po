@@ -8915,8 +8915,8 @@ msgstr[1] "%s images à approuver"
 #. translators: %s: the order's new total, with its currency, as the shop writes a price.
 #: src/Words/TakenOffWords.php:32
 #, php-format
-msgid "Nothing was refunded, as the order isn't paid. The deck and its tax came off the order, and its total is now %s."
-msgstr "Rien n’a été remboursé, car la commande n’est pas payée. La planche et sa taxe ont été retirées de la commande, dont le total est maintenant de %s."
+msgid "The deck and its tax came off the order, and its total is now %s."
+msgstr "La planche et sa taxe ont été retirées de la commande, dont le total est maintenant de %s."
 
 #: src/Words/ArtRequiredWords.php:30
 msgid "Add artwork to this board"
