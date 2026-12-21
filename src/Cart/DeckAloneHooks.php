@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Service\ArtRequired;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
+use CreativeBranding\SkateboardBuilder\Support\AddedPart;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -108,7 +109,7 @@ final class DeckAloneHooks implements Hookable {
 	 */
 	public function validate( mixed $passed, mixed $product, mixed $quantity = 1, mixed $variation = 0 ): mixed {
 		unset( $quantity );
-		$part = Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product );
+		$part = AddedPart::of( $product, $variation );
 		// The Store API's add was judged by `sent()`; its request posts no form, so nothing is judged here again.
 		if ( true !== $passed ) {
 			return $passed;
@@ -134,7 +135,7 @@ final class DeckAloneHooks implements Hookable {
 	 * @param mixed $variation The variation's ID, or 0.
 	 */
 	public function itemData( mixed $item, mixed $product, mixed $variation = 0 ): mixed {
-		$line = ( $this->lines )()->of( Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product ) );
+		$line = ( $this->lines )()->of( AddedPart::of( $product, $variation ) );
 		if ( ! is_array( $item ) || null === $line || isset( $item[ Options::CART_SLOT ] ) ) {
 			return $item;
 		}
@@ -152,7 +153,7 @@ final class DeckAloneHooks implements Hookable {
 	 * @param mixed $variation The variation's ID, or 0.
 	 */
 	public function quantity( mixed $quantity, mixed $product, mixed $variation = 0 ): mixed {
-		return null === ( $this->lines )()->of( Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product ) ) ? $quantity : 1;
+		return null === ( $this->lines )()->of( AddedPart::of( $product, $variation ) ) ? $quantity : 1;
 	}
 
 	/**
