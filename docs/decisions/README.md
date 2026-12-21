@@ -15,6 +15,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](D-3825.md)
 - [D-3826 · The upload's drop zone around Choose file, paste while the editor shows, and the file's name, thumbnail and progress as it is sent · 2026-12-20](D-3826.md)
 - [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](D-3827.md)
+- [D-3828 · The editor's deck selects no text, so a second drag of a corner is never the browser's own drag · 2026-12-20](D-3828.md)
 
 ## 1.12.0
 

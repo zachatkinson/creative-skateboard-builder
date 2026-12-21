@@ -500,6 +500,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3823 · Without the script, the editor keeps its plain form: the upload placed with Fit to deck, and Remove graphic · 2026-12-20](decisions/D-3823.md)
 - [D-3824 · Before the upload, the least size for a sharp print of the picked deck, from the resolution's own sharp line, and tips closed until asked for · 2026-12-20](decisions/D-3824.md)
 - [D-3826 · The upload's drop zone around Choose file, paste while the editor shows, and the file's name, thumbnail and progress as it is sent · 2026-12-20](decisions/D-3826.md)
+- [D-3828 · The editor's deck selects no text, so a second drag of a corner is never the browser's own drag · 2026-12-20](decisions/D-3828.md)
 
 ### Accessibility
 
@@ -2449,4 +2450,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3771 to D-3772
 - D-3784
 - D-3792 to D-3819
-- D-3828 to D-3839
+- D-3829 to D-3839
