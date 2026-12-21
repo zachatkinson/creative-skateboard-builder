@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\DeckAloneKeys;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use WC_Product;
 
@@ -102,7 +103,7 @@ final class AloneChoice {
 			'value' => '1',
 		);
 		$fields[] = array(
-			'name'  => LinkKeys::field( 'alone' ),
+			'name'  => LinkKeys::field( DeckAloneKeys::REQUEST ),
 			'value' => (string) $kit,
 		);
 		return $fields;
