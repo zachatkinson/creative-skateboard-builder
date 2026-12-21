@@ -140,6 +140,7 @@ export function page( anchor = true ): HTMLAnchorElement | null {
 			</div>
 			<p class="cbuild-3d__failed">The 3D view can't be shown here.</p>
 			<form id="cbuild-review-form"></form>
+			<template class="cbuild-3d__qr-styles"><link rel="stylesheet" href="https://shop.test/build/builder/qr-dialog.css?ver=1" data-cbuild-qr></template>
 			<dialog class="cbuild-3d__qr"><input class="cbuild-3d__qr-link" readonly></dialog>
 		</div>`;
 	setElement( document.querySelector< HTMLElement >( '.cbuild__status' ) );
@@ -242,6 +243,8 @@ export function resetStore(): void {
 			.splice( 0 )
 			.forEach( ( id ) => window.cancelAnimationFrame( id ) );
 		document.body.innerHTML = '';
+		// The QR dialog's stylesheet, which the store links in the head (D-3979).
+		document.head.innerHTML = '';
 		vi.restoreAllMocks();
 	} );
 }

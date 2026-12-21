@@ -186,6 +186,7 @@ final class OptionsTest extends TestCase {
 			'cbuild-3d__qr-share',
 			'cbuild-3d__qr-link',
 			'cbuild-3d__qr-said',
+			'cbuild-3d__qr-styles', // The template holding the dialog's stylesheet link, which the 3D view's chunk copies (D-3979).
 		);
 		$printed = array();
 		foreach ( glob( $root . '/templates/builder/*.php' ) ?: array() as $file ) {
