@@ -24,7 +24,7 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 <?php // A region named by its title, focused as the deck step's artwork state begins (#375, D-3881). ?>
 <section class="cbuild-graphic" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::GRAPHIC ); ?>" tabindex="-1" aria-labelledby="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::GRAPHIC_HEADING ); ?>" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown" data-wp-class--cbuild-graphic--held="state.view.graphic.held">
 	<?php // In the stage, before the panel's head, so no heading, as the picture's title (D-1290): it names the region, and the h1 stays the page's first heading (#375, D-3880). An h3 for its look. ?>
-	<h3 class="cbuild-graphic__heading" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::GRAPHIC_HEADING ); ?>" role="none"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
+	<h3 class="cbuild-graphic__heading" role="none" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::GRAPHIC_HEADING ); ?>"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
 	<?php // The types the shop takes, from its limits (D-2232). ?>
 	<p class="cbuild-graphic__lead" id="cbuild-graphic-lead" data-wp-bind--hidden="state.view.graphic.closed" data-wp-text="state.view.graphic.lead"></p>
 	<?php // Where no image editor of the site saves any type the shop takes, said in place of the upload, which is not offered (D-2734): the deck is a blank (the walkthrough's D-6, D-2821). ?>
