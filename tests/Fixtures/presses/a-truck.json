@@ -137,6 +137,7 @@
             },
             "artwork": false,
             "away": false,
+            "stage": "cbuild-picture-heading",
             "compact": false,
             "options": [
                 {
@@ -442,6 +443,7 @@
                 "shown": false,
                 "text": "",
                 "change": "Change",
+                "label": "Change who the board is for",
                 "url": ""
             }
         },
@@ -634,6 +636,7 @@
             },
             "artwork": false,
             "away": false,
+            "stage": "cbuild-picture-heading",
             "compact": false,
             "options": [
                 {
@@ -939,6 +942,7 @@
                 "shown": false,
                 "text": "",
                 "change": "Change",
+                "label": "Change who the board is for",
                 "url": ""
             }
         },

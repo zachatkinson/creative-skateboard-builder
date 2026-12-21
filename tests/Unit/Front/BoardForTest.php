@@ -117,6 +117,7 @@ final class BoardForTest extends TestCase {
 		self::assertTrue( $bar['shown'] );
 		self::assertSame( 'For: first board', $bar['text'] );
 		self::assertSame( 'Change', $bar['change'] );
+		self::assertSame( 'Change who the board is for', $bar['label'], 'named for a list of links (F7-13)' );
 		self::assertStringContainsString( 'cbuild%5Bdeck%5D=101', $bar['url'], 'Change keeps the picks' );
 		self::assertStringContainsString( 'cbuild%5B_for%5D=ask', $bar['url'] );
 
