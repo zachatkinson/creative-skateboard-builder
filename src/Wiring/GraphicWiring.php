@@ -98,6 +98,7 @@ final class GraphicWiring {
 			Cart\GraphicCartHooks::class       => array( Scope::Everywhere ),
 			// From 1.13.0 a deck that takes the shopper's graphic goes to the cart only with it, on every route (#373).
 			Cart\ArtRequiredHooks::class       => array( Scope::Everywhere ),
+			Cart\DeckAloneHooks::class         => array( Scope::Everywhere ),
 			// And its page sells it only with artwork (#373).
 			Front\ArtworkStart::class          => array( Scope::Storefront ),
 			// The editor's plain form is sent to the builder's page (A2).

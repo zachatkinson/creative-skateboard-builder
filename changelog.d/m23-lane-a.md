@@ -1,5 +1,6 @@
 ### Added
 
+- A deck that takes your own graphic can go to the cart on its own with your artwork: one deck, with the proof checked and the rights confirmed as for a complete, sent with `cbuild[alone]` naming the kit, on the plain form or the Store API. A complete added later with the same artwork takes that deck's place in the cart, so it is never printed twice (#374).
 - `cbuild_start_button` takes `step`, a slot of the kit's for the button to open the builder on (#373).
 - The deck step asks "Who's this board for?" at its top: a skater, a first board, a gift, or Skip. A first board or a gift opens the width guide; the bar says the answer with Change, which asks again and keeps every pick. A width or a deck pressed first passes it by (#380).
 
