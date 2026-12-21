@@ -39,9 +39,12 @@ describe( 'a request of a graphics route', () => {
 		const fetched = vi.fn().mockResolvedValue( new Response( '{}' ) );
 		vi.stubGlobal( 'fetch', fetched );
 		await asked( graphic, '/placement', 'POST', '{}' );
-		expect( fetched.mock.calls[ 0 ][ 1 ].headers ).toEqual( {
-			'X-CBuild-Nonce': 'n0nce',
-		} );
+		expect( fetched ).toHaveBeenCalledWith(
+			'/placement',
+			expect.objectContaining( {
+				headers: { 'X-CBuild-Nonce': 'n0nce' },
+			} )
+		);
 		const set: Record< string, string > = {};
 		class Upload {
 			upload = {};
