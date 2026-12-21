@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# /verify's steps (.claude/skills/verify/SKILL.md), in order, stopping at the first failure (D-567).
+# /verify's steps (.claude/skills/verify/SKILL.md), in order, stopping at the first failure (D-567): first every quick
+# check side by side, each reporting its own failure, then the long steps (D-3870).
 #
 #   bash tools/verify.sh [--full]                    before a commit; --full to reproduce a CI failure (D-1660)
 #   bash tools/lane.sh 2 bash tools/verify.sh        a second checkout's sites (tools/lane.sh)
@@ -162,8 +163,8 @@ finish() {
 	[ -z "${run_started:-}" ] || record_history "$code"
 	if [ "$stopped" -eq 1 ]; then
 		# Its own processes, then the suite inside the container, which outlives the docker exec that started it.
-		# The static groups' own commands first (S5): they are the groups' children, not this shell's.
-		for group in ${php_pid:-} ${js_pid:-}; do pkill -TERM -P "$group" 2> /dev/null || true; done
+		# The quick jobs' own commands first (S5, D-3870): they are the jobs' children, not this shell's.
+		for group in ${php_pid:-} ${gates_pid:-} ${js_pid:-}; do pkill -TERM -P "$group" 2> /dev/null || true; done
 		pkill -TERM -P "$$" 2> /dev/null || true
 		stop_phpunit "that the stopped run left in the lane's integration container"
 	fi
@@ -282,39 +283,96 @@ types_digest() {
 	find assets/src/types -type f -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256
 }
 
-# The static steps need no site, and none reads another's output: the PHP group and the JavaScript group run side by
-# side, each in its own order into its own logs, and a failure in either prints its log's tail as before (S5, D-1536).
-# The JavaScript group's logs are numbered from 20, so the two never share a number.
-php_group() {
-	step composer lint
-	step composer analyse
-	step composer arch
-	step composer gates
-	step composer test:coverage
-	step composer api:check
+# The quick checks (D-3870): every static check but the unit coverage, before any long step. They need no site, and
+# none reads another's output, so they run side by side in three jobs (the PHP checks, the gates, the JavaScript), each
+# in its own order into its own logs (S5, D-1536). A red one stops none of the others: once all are done, the run prints
+# each failure's tail and stops, so one run shows every quick fault, and the long steps (the unit coverage, the build
+# and the budget, the sites' steps) start only when all are green. npm run check runs as its parts, each a step, so a
+# red part stops none after it; its script, read from package.json, stays the one list of them.
+# The jobs' logs are numbered from 0, 10 and 20, so no two share a number.
+failures="$logs/quick-failures.tsv"
+quick() { # <the step's words…>: a step that, when red, is noted for the report and stops nothing
+	local log start
+	log="$(log_of "$@")"
+	steps=$((steps + 1))
+	echo "== $*"
+	start="$(date +%s)"
+	if "$@" > "$log" 2>&1; then
+		noted "$*" ok "$start" "$log"
+	else
+		noted "$*" FAILED "$start" "$log"
+		printf '%s\t%s\n' "$log" "$*" >> "$failures"
+		# Said at once, so a red lint is seen in seconds while the gates still run; its tail follows at the end.
+		echo "RED: $* (its whole output: ${log}; the other quick checks go on)"
+		return 1
+	fi
 }
-js_group() {
+# npm run check's parts, when its script is a chain of `npm run <script>`; otherwise the script whole.
+check_parts() {
+	local script line chain='^npm run [A-Za-z0-9:_-]+( && npm run [A-Za-z0-9:_-]+)*$'
+	script="$(jq -r '.scripts.check // ""' package.json)"
+	if ! [[ "$script" =~ $chain ]]; then
+		echo check
+		return 0
+	fi
+	while IFS= read -r line; do
+		echo "${line#npm run }"
+	done <<< "${script// && /$'\n'}"
+}
+php_quick() {
+	local red=0
+	quick composer lint || red=1
+	quick composer analyse || red=1
+	quick composer arch || red=1
+	quick composer api:check || red=1
+	return "$red"
+}
+gates_quick() {
+	steps=$((steps + 10))
+	quick composer gates
+}
+js_quick() {
+	local red=0 part
 	steps=$((steps + 20))
 	# The types must be what the schemas make: regenerating them changes nothing in the tree. Before a commit the tree
 	# may hold a schema's change with its types made; in CI, on a clean checkout, this is the same as against the commit.
 	types_before="$(types_digest)"
-	step npm run types
+	quick npm run types || red=1
 	if [ "$(types_digest)" != "$types_before" ]; then
-		git status --porcelain -- assets/src/types
-		echo "FAILED: the generated types differ from what the schemas make: run npm run types"
-		exit 1
+		steps=$((steps + 1))
+		{
+			git status --porcelain -- assets/src/types
+			echo "The generated types differ from what the schemas make: run npm run types"
+		} > "$logs/$(printf '%02d' "$steps")-types-differ.log"
+		printf '%s\t%s\n' "$logs/$(printf '%02d' "$steps")-types-differ.log" "the generated types differ from what the schemas make" >> "$failures"
+		red=1
 	fi
-	step npm run check
+	for part in $(check_parts); do
+		quick npm run "$part" || red=1
+	done
+	return "$red"
 }
-php_group &
+php_quick &
 php_pid=$!
-js_group &
+gates_quick &
+gates_pid=$!
+js_quick &
 js_pid=$!
-static_failed=0
-wait "$php_pid" || static_failed=1
-wait "$js_pid" || static_failed=1
-[ "$static_failed" -eq 0 ] || exit 1
-steps=$((steps + 30))
+quick_red=0
+for job in "$php_pid" "$gates_pid" "$js_pid"; do
+	wait "$job" || quick_red=1
+done
+if [ "$quick_red" -eq 1 ] || [ -s "$failures" ]; then
+	while IFS="$(printf '\t')" read -r log words; do
+		echo "-- the last ${CBUILD_VERIFY_TAIL:-80} lines of ${log}:"
+		tail -n "${CBUILD_VERIFY_TAIL:-80}" "$log"
+		echo "FAILED: ${words} (its whole output: ${log})"
+	done < "$failures"
+	echo "FAILED: the quick checks above are red, so no long step ran (D-3870)"
+	exit 1
+fi
+steps=$((steps + 40))
+step composer test:coverage
 step npm run build
 # This tree's build, from here on: build-zip.sh (Plugin Check's zip and the update's), fresh-lane.sh and visual.sh build
 # again only without it (S6, B8, D-1528).
