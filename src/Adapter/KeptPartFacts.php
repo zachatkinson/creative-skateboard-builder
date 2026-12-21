@@ -207,12 +207,29 @@ final class KeptPartFacts {
 	 * @param array<int, string>|null $marks   Their forget marks before the read; null where there are none to ask.
 	 */
 	private function write( string $context, array $ids, array $said, ?array $marks ): void {
-		$moved = null === $marks ? array() : ( $this->marks()?->moved( $ids, $marks ) ?? array() );
+		$moved = null === $marks ? array() : $this->moved( $ids, $marks );
 		if ( array() !== $moved ) {
 			$ids  = array_values( array_diff( $ids, $moved ) );
 			$said = array_filter( $said, static fn( PartFact $fact ): bool => ! in_array( $fact->id, $moved, true ) && ! in_array( $fact->of, $moved, true ) );
 		}
 		$this->facts->replace( $context, $ids, array_values( $said ) );
+	}
+
+	/**
+	 * The products whose forget mark is not what was taken before their read, asked of the table now: each of them
+	 * where every product's moved. The comparison is this class's rule; the table keeps the marks (the 1.13.0 release
+	 * audit's SRV-3).
+	 *
+	 * @param list<int>          $ids   The products read.
+	 * @param array<int, string> $marks Their marks before the read, by ID, and every product's under 0.
+	 * @return list<int>
+	 */
+	private function moved( array $ids, array $marks ): array {
+		$now = $this->marks()?->marks( ...$ids ) ?? $marks;
+		if ( ( $marks[0] ?? '' ) !== ( $now[0] ?? '' ) ) {
+			return $ids;
+		}
+		return array_values( array_filter( $ids, static fn( int $id ): bool => ( $now[ $id ] ?? '' ) !== ( $marks[ $id ] ?? '' ) ) );
 	}
 
 	/**
