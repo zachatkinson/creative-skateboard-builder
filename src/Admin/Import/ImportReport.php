@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Import;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Service\ImportPlan;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\RefusedRows;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -63,7 +64,7 @@ final readonly class ImportReport {
 			$counts['same']    = $summary['same'];
 			$changes           = self::changes( $summary['changed'] );
 		}
-		$counts['refused'] = count( array_unique( array_column( $wrong, 'row' ) ) );
+		$counts['refused'] = RefusedRows::count( $wrong );
 		return new self( $counts, $changes, $wrong );
 	}
 

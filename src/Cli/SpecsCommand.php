@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Port\Files;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\RefusedRows;
 use CreativeBranding\SkateboardBuilder\Service\SheetMark;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
@@ -180,7 +181,7 @@ final class SpecsCommand {
 			WP_CLI::error( __( 'A batch of the import failed. The rows before it are written, and the rest are tried again in the background. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ) );
 		}
 		self::listRefused( $state->refused, $format );
-		$unwritten = self::rows( $state->refused );
+		$unwritten = RefusedRows::count( $state->refused );
 		$said      = ListWords::sentencesOf(
 			array(
 				__( 'Imported.', 'creative-skateboard-builder' ),
@@ -207,15 +208,6 @@ final class SpecsCommand {
 			return;
 		}
 		WP_CLI::error( $said );
-	}
-
-	/**
-	 * How many rows a list of problems is about.
-	 *
-	 * @param list<array{row: int, key: string, code: string, text: string}> $refused The problems.
-	 */
-	private static function rows( array $refused ): int {
-		return count( array_unique( array_column( $refused, 'row' ) ) );
 	}
 
 	/**
