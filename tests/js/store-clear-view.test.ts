@@ -392,6 +392,42 @@ describe( 'measuring the bar and the stage', () => {
 		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
 	} );
 
+	// The 1.13.0 whole read's F3-2: a resize observer delivers a first observation for each box it is given, which
+	// init has just measured; where the sizes are still what init kept, that delivery writes nothing again.
+	it( 'writes nothing again at the observer’s first delivery where the sizes are still what init kept', () => {
+		const root = builder();
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		const stage = root.querySelector< HTMLElement >( '.cbuild__stage' )!;
+		let height = 70;
+		for ( const element of [ bar, stage ] ) {
+			element.getClientRects = () => [ {} ] as unknown as DOMRectList;
+			element.getBoundingClientRect = () =>
+				( { top: 0, bottom: height, height } ) as DOMRect;
+		}
+		Object.defineProperty( document, 'elementsFromPoint', {
+			value: () => [],
+			configurable: true,
+		} );
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+		);
+		const { resized } = observed();
+		const page = document.documentElement.style;
+		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '70px' );
+		const written = vi.spyOn( page, 'setProperty' );
+		const frames = vi.spyOn( window, 'requestAnimationFrame' );
+		resized( bar, stage );
+		expect( frames, 'no frame asked for' ).not.toHaveBeenCalled();
+		expect( written, 'nothing written' ).not.toHaveBeenCalled();
+		// Only the first delivery is init's: a later one with the same sizes is kept as before.
+		resized( bar );
+		expect( frames ).toHaveBeenCalledOnce();
+		// A first delivery whose sizes changed since init is kept: the test above.
+		height = 90;
+		resized( bar );
+		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '90px' );
+	} );
+
 	// #338 (D-3173, D-3221): the two sizes are registered not to inherit, so the graphic editor, whose room reads both
 	// (--cbuild-graphic-room), is given them where it reads them, as the page's root is, and loses them as it does.
 	it( 'keeps both sizes on the graphic editor too, which reads them for its room', () => {
