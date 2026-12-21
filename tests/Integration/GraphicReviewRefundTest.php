@@ -332,12 +332,41 @@ final class GraphicReviewRefundTest extends IntegrationTestCase {
 		self::assertSame( array(), wc_get_order( $this->order->get_id() )?->get_refunds() );
 		self::assertSame( array( 'refused', false ), array( $this->review()['state'], $this->review()['refunded'] ) );
 		self::assertNotContains( self::BY_HAND, $this->notes( false ), 'nothing to pay back' );
-		self::assertContains( 'Nothing was refunded, as the order isn\'t paid. Take the deck off the order before it is paid.', $this->notes( false ) );
+		// From 1.13.0 the deck comes off the order, and the note says so with the new total (#386, D-3844).
+		self::assertCount( 1, array_filter( $this->notes( false ), static fn( string $note ): bool => str_starts_with( $note, 'Nothing was refunded, as the order isn\'t paid. The deck and its tax came off the order, and its total is now ' ) ) );
 		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
 		self::assertCount( 1, $ours );
 		self::assertStringContainsString( 'Nothing was taken for the deck, so there is nothing to refund.', html_entity_decode( $ours[0]['body'], ENT_QUOTES ) );
 		self::assertStringNotContainsString( 'has refunded', $ours[0]['body'] );
 		self::assertStringContainsString( 'Refused. Nothing was refunded, as the order isn\'t paid.', html_entity_decode( $this->box(), ENT_QUOTES ) );
+	}
+
+	// Cowork's 1.12.0 review, #386 (Zach's call, 20 December; D-3844): the shopper was told the deck comes off what they
+	// pay, and the order's total still held it. Refusing a deck on an order not paid takes the deck and its tax off the
+	// order and works its total out again, with a note; the shopper's email gives the new total. The line stays, at
+	// nothing, with its graphic's review, and nothing is refunded.
+	public function test_a_refusal_on_an_order_not_paid_takes_the_deck_and_its_tax_off_the_total(): void {
+		$rate = $this->taxed();
+		$this->ordered( 'cheque', true, false );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$order->update_status( 'on-hold' );
+		self::assertSame( '143.00', wc_format_decimal( $order->get_total(), 2 ), '80 and 40 and 10 shipping, each with 10 % tax' );
+		$this->sent( 'refuse', 1 );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertSame( '55.00', wc_format_decimal( $order->get_total(), 2 ), 'the wheels and shipping with their tax, and no deck' );
+		$line = $order->get_item( $this->item );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $line, 'the line stays' );
+		self::assertSame( array( '0.00', '0.00', 0.0 ), array( wc_format_decimal( $line->get_subtotal(), 2 ), wc_format_decimal( $line->get_total(), 2 ), (float) ( $line->get_taxes()['total'][ $rate ] ?? 0 ) ) );
+		self::assertSame( array(), $order->get_refunds(), 'nothing refunded' );
+		self::assertSame( 'refused', $this->review()['state'] );
+		$said = array_map( static fn( string $note ): string => html_entity_decode( wp_strip_all_tags( $note ), ENT_QUOTES ), $this->notes( false ) );
+		self::assertContains( 'Nothing was refunded, as the order isn\'t paid. The deck and its tax came off the order, and its total is now ' . html_entity_decode( wp_strip_all_tags( wc_price( 55 ) ), ENT_QUOTES ) . '.', $said );
+		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
+		self::assertCount( 1, $ours );
+		self::assertStringContainsString( html_entity_decode( wp_strip_all_tags( wc_price( 55 ) ), ENT_QUOTES ), html_entity_decode( wp_strip_all_tags( $ours[0]['body'] ), ENT_QUOTES ), 'the email gives the new total' );
+		self::assertStringNotContainsString( '143', $ours[0]['body'], 'and not the old one' );
 	}
 
 	// Cowork's 1.10.0 review, F2 (#345): nothing prints before approval, so a refused deck is still a blank on the shelf,

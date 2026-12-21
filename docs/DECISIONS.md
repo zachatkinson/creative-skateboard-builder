@@ -736,6 +736,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19](decisions/D-3761.md)
 - [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](decisions/D-3842.md)
 - [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](decisions/D-3843.md)
+- [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](decisions/D-3844.md)
 
 ### Saved builds and privacy
 

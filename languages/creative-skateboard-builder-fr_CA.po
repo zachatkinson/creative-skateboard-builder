@@ -7472,6 +7472,12 @@ msgstr "L’image du client pour %1$s est refusée, et la planche est remboursé
 msgid "Reason given to the shopper: “%s”"
 msgstr "Raison donnée au client : « %s »"
 
+#. translators: %s: the order's new total, with its currency, as the shop writes a price.
+#: src/Words/TakenOffWords.php:32
+#, php-format
+msgid "Nothing was refunded, as the order isn't paid. The deck and its tax came off the order, and its total is now %s."
+msgstr "Rien n’a été remboursé, car la commande n’est pas payée. La planche et sa taxe ont été retirées de la commande, dont le total est maintenant de %s."
+
 #: src/Words/ReviewWords.php:278
 msgid "Nothing was refunded, as the order isn't paid. Take the deck off the order before it is paid."
 msgstr "Rien n’a été remboursé, car la commande n’est pas payée. Retirez la planche de la commande avant qu’elle soit payée."
