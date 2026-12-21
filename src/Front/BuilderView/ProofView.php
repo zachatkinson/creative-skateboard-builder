@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\FitAdvice;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -123,9 +123,9 @@ final class ProofView {
 	 */
 	private static function fields(): array {
 		return array(
-			'proof'  => BuildLink::PARAM . '[' . GraphicLineKeys::PROOF . ']',
-			'rights' => BuildLink::PARAM . '[' . GraphicLineKeys::RIGHTS . ']',
-			'soft'   => BuildLink::PARAM . '[' . GraphicSoftKey::SOFT . ']',
+			'proof'  => LinkKeys::field( GraphicLineKeys::PROOF ),
+			'rights' => LinkKeys::field( GraphicLineKeys::RIGHTS ),
+			'soft'   => LinkKeys::field( GraphicSoftKey::SOFT ),
 		);
 	}
 }
