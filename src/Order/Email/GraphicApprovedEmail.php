@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
+use CreativeBranding\SkateboardBuilder\Service\GraphicEmailIds;
 use CreativeBranding\SkateboardBuilder\Words\GraphicEmailLines;
 use CreativeBranding\SkateboardBuilder\Words\UnpaidWords;
 use WC_Order;
@@ -34,7 +35,7 @@ final class GraphicApprovedEmail extends GraphicEmail {
 	 * @since 1.11.0 No days: the deck's line says them (#351, D-3253).
 	 */
 	public function __construct() {
-		parent::__construct( 'cbuild_graphic_approved', true );
+		parent::__construct( GraphicEmailIds::APPROVED, true );
 		add_action( 'cbuild_graphic_approved_notification', array( $this, 'trigger' ), 10, 2 );
 	}
 

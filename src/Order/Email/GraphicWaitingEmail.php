@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Service\GraphicEmailIds;
 use CreativeBranding\SkateboardBuilder\Words\GraphicEmailWords;
 use CreativeBranding\SkateboardBuilder\Words\WaitingEmailWords;
 use WC_Order;
@@ -52,7 +53,7 @@ final class GraphicWaitingEmail extends GraphicEmail {
 	 * @param Closure(int): int $count How many of an order's lines carry a graphic.
 	 */
 	public function __construct( private Closure $count ) {
-		parent::__construct( 'cbuild_graphic_waiting', false );
+		parent::__construct( GraphicEmailIds::WAITING, false );
 		$recipient       = $this->get_option( 'recipient', self::admin() );
 		$this->recipient = is_string( $recipient ) && '' !== $recipient ? $recipient : self::admin();
 		foreach ( array( 'pending', 'failed', 'cancelled' ) as $from ) {

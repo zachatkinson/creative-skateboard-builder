@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Words;
 
+use CreativeBranding\SkateboardBuilder\Service\GraphicEmailIds;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -30,8 +32,8 @@ final class GraphicEmailWords {
 	 */
 	public static function title( string $id ): string {
 		return match ( $id ) {
-			'cbuild_graphic_approved' => __( 'Graphic approved', 'creative-skateboard-builder' ),
-			'cbuild_graphic_refused'  => __( 'Graphic refused', 'creative-skateboard-builder' ),
+			GraphicEmailIds::APPROVED => __( 'Graphic approved', 'creative-skateboard-builder' ),
+			GraphicEmailIds::REFUSED  => __( 'Graphic refused', 'creative-skateboard-builder' ),
 			default                   => __( 'Graphic waiting for approval', 'creative-skateboard-builder' ),
 		};
 	}
@@ -45,8 +47,8 @@ final class GraphicEmailWords {
 	 */
 	public static function description( string $id ): string {
 		return match ( $id ) {
-			'cbuild_graphic_approved' => __( 'Sent to the shopper when staff approve their own graphic for print, with the days printing adds.', 'creative-skateboard-builder' ),
-			'cbuild_graphic_refused'  => __( 'Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded.', 'creative-skateboard-builder' ),
+			GraphicEmailIds::APPROVED => __( 'Sent to the shopper when staff approve their own graphic for print, with the days printing adds.', 'creative-skateboard-builder' ),
+			GraphicEmailIds::REFUSED  => __( 'Sent to the shopper when staff refuse their own graphic, with the reason and whether the deck is refunded.', 'creative-skateboard-builder' ),
 			default                   => __( 'Sent to the shop once, when an order with a shopper\'s own graphic is placed, so staff approve or refuse it.', 'creative-skateboard-builder' ),
 		};
 	}
@@ -60,8 +62,8 @@ final class GraphicEmailWords {
 	 */
 	public static function subject( string $id ): string {
 		return match ( $id ) {
-			'cbuild_graphic_approved' => __( 'Your graphic on order #{order_number} is approved', 'creative-skateboard-builder' ),
-			'cbuild_graphic_refused'  => __( 'The shop can\'t print your graphic on order #{order_number}', 'creative-skateboard-builder' ),
+			GraphicEmailIds::APPROVED => __( 'Your graphic on order #{order_number} is approved', 'creative-skateboard-builder' ),
+			GraphicEmailIds::REFUSED  => __( 'The shop can\'t print your graphic on order #{order_number}', 'creative-skateboard-builder' ),
 			default                   => __( '[{site_title}]: A graphic to approve on order #{order_number}', 'creative-skateboard-builder' ),
 		};
 	}
@@ -75,8 +77,8 @@ final class GraphicEmailWords {
 	 */
 	public static function heading( string $id ): string {
 		return match ( $id ) {
-			'cbuild_graphic_approved' => __( 'Your graphic is approved', 'creative-skateboard-builder' ),
-			'cbuild_graphic_refused'  => __( 'Your graphic can\'t be printed', 'creative-skateboard-builder' ),
+			GraphicEmailIds::APPROVED => __( 'Your graphic is approved', 'creative-skateboard-builder' ),
+			GraphicEmailIds::REFUSED  => __( 'Your graphic can\'t be printed', 'creative-skateboard-builder' ),
 			default                   => __( 'A graphic to approve', 'creative-skateboard-builder' ),
 		};
 	}

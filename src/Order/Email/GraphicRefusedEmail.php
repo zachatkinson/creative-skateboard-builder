@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
 use CreativeBranding\SkateboardBuilder\Order\RefusedDeckOrder;
+use CreativeBranding\SkateboardBuilder\Service\GraphicEmailIds;
 use CreativeBranding\SkateboardBuilder\Words\GraphicEmailLines;
 use CreativeBranding\SkateboardBuilder\Words\RefusedEmailLine;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
@@ -35,7 +36,7 @@ final class GraphicRefusedEmail extends GraphicEmail {
 	 * @since 1.10.0
 	 */
 	public function __construct() {
-		parent::__construct( 'cbuild_graphic_refused', true );
+		parent::__construct( GraphicEmailIds::REFUSED, true );
 		add_action( 'cbuild_graphic_refused_notification', array( $this, 'trigger' ), 10, 3 );
 	}
 
