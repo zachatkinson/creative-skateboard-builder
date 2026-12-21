@@ -168,6 +168,10 @@ export async function placed(
 	graphic.said = '';
 	graphic.art = art;
 	pictured( state, art );
+	// Deck-alone mode's panel holds the server's proof of the placement, so the view is asked again (#374, D-3813).
+	if ( state.view.alone?.on ) {
+		again( state );
+	}
 	// The server's sentences as it put them together, in the shopper's language, never joined here (U-1, D-3545).
 	say( state, art.spoken );
 }

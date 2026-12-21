@@ -130,6 +130,9 @@ final class StartChoiceTest extends TestCase {
 		$chosen = StartChoice::chosen( $button, $kits );
 		self::assertSame( array( SlotKey::DECK, 10 ), array( $chosen['slot']->key ?? null, $chosen['priority'] ?? null ), 'its first slot, at 10' );
 		self::assertSame( SlotKey::DECK, StartChoice::chosen( array( 'slot' => 'tail' ) + $button, $kits )['slot']->key ?? null, 'a slot the kit lacks' );
+		self::assertFalse( $chosen['alone'] ?? null, 'no deck-alone mode unless asked' );
+		self::assertTrue( StartChoice::chosen( array( 'alone' => true ) + $button, $kits )['alone'] ?? null, 'deck-alone mode, as Add artwork to this board asks (#374)' );
+		self::assertFalse( StartChoice::chosen( array( 'alone' => '1' ) + $button, $kits )['alone'] ?? null, 'only a true' );
 	}
 
 	public function test_a_button_with_no_kit_a_visitor_sees_no_part_no_words_or_no_hook_is_none(): void {

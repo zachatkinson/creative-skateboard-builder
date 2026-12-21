@@ -132,6 +132,13 @@ final class ArtworkStateTest extends TestCase {
 		self::assertSame( '101', $link->query( Shop::kit()->slots )[ ArtworkState::KEY ], 'the address says the deck\'s ID' );
 	}
 
+	public function test_choose_a_different_deck_keeps_deck_alone_mode(): void {
+		$url = ArtworkState::onto( self::step(), 0, new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK, alone: true ), self::url( ... ) )['options'][0]['chooseUrl'];
+		parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $followed );
+		self::assertIsArray( $followed['cbuild'] );
+		self::assertTrue( BuildLink::read( $followed['cbuild'] )->alone, 'the deck page\'s mode kept (#374)' );
+	}
+
 	public function test_no_state_for_a_deck_that_takes_none(): void {
 		$link = new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK );
 		$step = ArtworkState::onto( self::step( '' ), 0, $link, self::url( ... ) );

@@ -108,14 +108,15 @@ final class StartButton implements Hookable {
 		 * Filters "Build a complete with this deck" on a product's page. The button is an array with `kit` (the kit
 		 * product's ID), `part` (the product or variation it opens picked), `slot` (the kit's slot it is picked in: the first, or another of the kit's slots), `text`, `hook` (the action it prints on,
 		 * `woocommerce_after_add_to_cart_form` by default) and `priority`, and from 1.13.0 may take `step` (a slot of
-		 * the kit's to open on, where the builder opens on the step after the part's without it); or false where no kit offers the product in
+		 * the kit's to open on, where the builder opens on the step after the part's without it) and `alone` (true opens
+		 * the builder in deck-alone mode, the deck step alone, then the deck on its own or a complete built with it); or false where no kit offers the product in
 		 * its first slot. Return false to leave the button out, or an array to choose the kit, move it or word it. A
 		 * kit a visitor may not see shows no button, and the builder checks the part as it checks any link.
 		 *
 		 * @since 1.0.0
-		 * @since 1.13.0 Takes `step`.
+		 * @since 1.13.0 Takes `step` and `alone`.
 		 *
-		 * @param array{kit: int, part: int, slot: string, text: string, hook: string, priority: int, step?: string}|false $button  The button, or false.
+		 * @param array{kit: int, part: int, slot: string, text: string, hook: string, priority: int, step?: string, alone?: bool}|false $button  The button, or false.
 		 * @param int                                                                                       $product The product's ID.
 		 */
 		$chosen = StartChoice::chosen( apply_filters( 'cbuild_start_button', $button, $product ), $kits );
@@ -128,6 +129,11 @@ final class StartButton implements Hookable {
 		$starts = $found instanceof \WC_Product_Variable ? StartChoice::variations( $kits, $children ?? array(), $chosen['kit'], $chosen['slot'], $chosen['read'], $base ) : array();
 		// From 1.13.0 the step it opens on, where the filter names one (#373, D-3808): each variation's link too.
 		$starts = '' === $chosen['step'] ? $starts : array_map( static fn( string $start ): string => add_query_arg( 'cbuild[step]', rawurlencode( $chosen['step'] ), $start ), $starts );
+		// From 1.13.0 deck-alone mode, where the filter asks for it (#374, D-3812): each variation's link too.
+		if ( $chosen['alone'] ) {
+			$url    = AloneMode::onto( $url );
+			$starts = array_map( AloneMode::onto( ... ), $starts );
+		}
 		self::print( $chosen['hook'], $chosen['priority'], $url, $chosen['text'], $starts );
 	}
 

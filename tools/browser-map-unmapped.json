@@ -2,6 +2,7 @@
 	"about": "The browser specs and integration tests no map picks, each with its reason (D-3528). Read by tools/browser-map.mjs --check, in npm run check.",
 	"specs": {
 		"tests/e2e/3d-visual.spec.ts": "Runs in the visual project alone, in Playwright's Linux container (bash tools/visual.sh), which the Chromium coverage run the map is made from never runs; CI's Browser (visual) job runs it on every push.",
+		"tests/e2e/alone-choice.spec.ts": "New with #374 (M23, lane A's builder side), before a coverage run could place it: the map's next refresh (bash tools/browser-map-refresh.sh) at the milestone's landing places it and takes this line out. CI's full set runs it on every push.",
 		"tests/e2e/artwork-required.spec.ts": "New with #373 (M23, lane A), before a coverage run could place it: the map's next refresh (bash tools/browser-map-refresh.sh) at the milestone's landing places it and takes this line out. CI's full set runs it on every push.",
 		"tests/e2e/builder-first-paint.spec.ts": "Loads no builder module: it gives the browser the page's markup with its scripts taken out, to see what a half read page paints (D-3786), so no coverage run places it. What it guards is in the builder's styles, whose change runs every engine's whole set, and CI runs it on every push.",
 		"tests/e2e/builder-width-stages.spec.ts": "New with #381 (M23, lane A), before a coverage run could place it: the map's next refresh (bash tools/browser-map-refresh.sh) at the milestone's landing places it and takes this line out. CI's full set runs it on every push.",

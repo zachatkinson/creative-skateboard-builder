@@ -68,18 +68,7 @@ defined( 'ABSPATH' ) || exit;
 		$cbuild_carry = array( 'state.view.review.fields' );
 		require __DIR__ . '/carry.php';
 		?>
-		<?php
-		// The confirmations, in words, where a graphic of the shopper's own is placed (A3, D-2204): fields of this form,
-		// so they go with the build with or without the script, and the server checks each. Shut, and so none sent or
-		// required, where there is no graphic.
-		?>
-		<fieldset class="cbuild-proof__confirm" data-wp-bind--hidden="!state.view.proof.shown" data-wp-bind--disabled="!state.view.proof.shown">
-			<legend class="cbuild-proof__legend"><?php esc_html_e( 'Before you add your own graphic', 'creative-skateboard-builder' ); ?></legend>
-			<label class="cbuild-proof__check"><input type="checkbox" value="1" required data-wp-bind--name="state.view.proof.fields.proof"> <?php esc_html_e( 'I checked the proof: where my graphic sits, what the cut line trims and how white prints.', 'creative-skateboard-builder' ); ?></label>
-			<label class="cbuild-proof__check"><input type="checkbox" value="1" required data-wp-bind--name="state.view.proof.fields.rights"> <?php esc_html_e( 'I own this graphic, or I have permission to print it.', 'creative-skateboard-builder' ); ?></label>
-			<?php // From 1.11.0 the third, only where the graphic may print a little soft: shut, so neither sent nor required, where it prints sharp (#323, D-3171, D-3182). ?>
-			<label class="cbuild-proof__check" data-wp-bind--hidden="!state.view.proof.soft"><input type="checkbox" value="1" required data-wp-bind--disabled="!state.view.proof.soft" data-wp-bind--name="state.view.proof.fields.soft"> <?php esc_html_e( 'I have seen that this image may print a little soft, and I want it printed as it is.', 'creative-skateboard-builder' ); ?></label>
-		</fieldset>
+		<?php require __DIR__ . '/confirm.php'; ?>
 		<button class="cbuild-button cbuild-button--primary" type="submit" data-wp-bind--disabled="!state.view.review.addable" data-wp-text="state.view.review.add"></button>
 	</form>
 	<?php // From 1.5.0 the kit may leave the build's link out (the options audit's S2, D-650). ?>

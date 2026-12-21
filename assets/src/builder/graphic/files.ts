@@ -113,9 +113,31 @@ async function uploaded(
 		return;
 	}
 	graphic.art.token = read.token;
+	if ( state.view.alone?.on ) {
+		toPanel();
+	}
 	await placed( state, { frame: 'fit' } );
 	form.reset();
 	shown( graphic, null );
+}
+
+/**
+ * In deck-alone mode, focus to the choice's heading once the view asked after the upload shows it (#374, D-3813).
+ */
+function toPanel(): void {
+	const panel = document.querySelector< HTMLElement >( '.cbuild-alone' );
+	if ( ! panel ) {
+		return;
+	}
+	const seen = new MutationObserver( () => {
+		if ( ! panel.hidden ) {
+			seen.disconnect();
+			panel.querySelector< HTMLElement >( 'h3' )?.focus();
+		}
+	} );
+	seen.observe( panel, { attributes: true, attributeFilter: [ 'hidden' ] } );
+	// An upload whose view never shows it leaves no watch behind.
+	setTimeout( () => seen.disconnect(), 10000 );
 }
 
 /**

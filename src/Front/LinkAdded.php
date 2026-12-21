@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * A request begun on the previous release holds its `BuildLink`, loaded before the files were replaced, with no
- * `boardFor`, `choose` or `cart`, while this release's files read it (the update's straddle, D-3807). Each is read
+ * `boardFor`, `choose`, `cart` or `alone`, while this release's files read it (the update's straddle, D-3807). Each is read
  * here, as none on that link: the question asked as for a link that says nothing, no Choose a different deck, and no
- * graphic put back from the cart.
+ * graphic put back from the cart, and no deck-alone mode.
  *
  * @since 1.13.0
  */
@@ -57,6 +57,18 @@ final class LinkAdded {
 	 */
 	public static function cart( object $link ): bool {
 		return true === ( get_object_vars( $link )['cart'] ?? null );
+	}
+
+	/**
+	 * Whether the link is in deck-alone mode, opened from a deck's page to buy the deck with artwork on its own (#374,
+	 * D-3812): never on the previous release's link.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param object $link The build's link, of this release or the previous one.
+	 */
+	public static function alone( object $link ): bool {
+		return true === ( get_object_vars( $link )['alone'] ?? null );
 	}
 
 	/**

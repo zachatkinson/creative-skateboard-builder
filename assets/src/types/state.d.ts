@@ -1530,7 +1530,48 @@ export interface CbuildState {
 			};
 		};
 		/**
-		 * From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review.
+		 * From 1.13.0 (#374, D-3812 to D-3815): deck-alone mode, opened from a deck's page. Its panel under the editor once a graphic is placed on the picked deck: the deck on its own, a plain form to its page, or a complete built with it. Every field set on every view.
+		 */
+		alone?: {
+			/**
+			 * Whether the deck step is in deck-alone mode: the rail at the deck and no Next on.
+			 */
+			on: boolean;
+			/**
+			 * Whether the panel shows: the mode, the deck step's artwork state and a graphic placed on the deck.
+			 */
+			shown: boolean;
+			/**
+			 * The form's address: the deck's page, its parent's for a variation. Empty where not shown.
+			 */
+			action: string;
+			/**
+			 * The form's hidden fields: `add-to-cart`, `variation_id` for a variation, `quantity` and `cbuild[alone]`, the kit's ID.
+			 */
+			fields: Field[];
+			/**
+			 * The deck's name.
+			 */
+			name: string;
+			/**
+			 * Its price, as plain text.
+			 */
+			price: string;
+			/**
+			 * Add this deck to cart.
+			 */
+			add: string;
+			/**
+			 * Build a complete with it: the link to the next step, the deck picked, out of the mode; its words; and what the other parts cost at least, or empty.
+			 */
+			complete: {
+				url: string;
+				text: string;
+				from: string;
+			};
+		};
+		/**
+		 * From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review. From 1.13.0 also on the deck step in deck-alone mode, for its panel (#374, D-3813).
 		 */
 		proof?: {
 			/**

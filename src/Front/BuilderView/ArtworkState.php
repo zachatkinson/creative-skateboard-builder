@@ -152,7 +152,8 @@ final class ArtworkState {
 	}
 
 	/**
-	 * The link Choose a different deck goes to: the deck step's cards at the deck's width, every pick kept. Made here,
+	 * The link Choose a different deck goes to: the deck step's cards at the deck's width, every pick kept, and
+	 * deck-alone mode where the page is in it (#374, D-3812). Made here,
 	 * as `BuildLink` shipped before it and gains no method (D-1351).
 	 *
 	 * @param BuildLink $link The address.
@@ -163,6 +164,6 @@ final class ArtworkState {
 		if ( ! LinkAdded::has( $link ) ) {
 			return $link;
 		}
-		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: LinkAdded::boardFor( $link ), choose: $deck );
+		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: LinkAdded::boardFor( $link ), choose: $deck, alone: LinkAdded::alone( $link ) );
 	}
 }
