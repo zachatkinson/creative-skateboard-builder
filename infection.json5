@@ -254,6 +254,10 @@
 			"Cart/ArtRequiredAnswer.php",
 			"Cart/DeckAloneHooks.php",
 			"Cart/DeckAloneAnswer.php",
+			// The refusal those hooks and GraphicCartHooks say, built once (the 1.13.0 audit's W4-10, D-3956): RouteException
+			// and wc_add_notice(). ArtRequiredCartTest and GraphicCartHoldTest prove it; its status is GraphicRefusalStatus',
+			// mutated.
+			"Cart/GraphicRefused.php",
 			// The takeover, moved from DeckAloneAnswer unchanged but for AloneLine's one reading of the line: the cart's
 			// lines (the 1.13.0 release audit's SRV-7, D-3872). ArtRequiredCartTest proves it, the token too (TST-1).
 			"Cart/DeckAloneTakeOver.php",
