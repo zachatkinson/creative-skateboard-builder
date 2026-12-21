@@ -204,10 +204,11 @@ focused_step() {
 }
 # A lane commits only its .po; the landing makes the POT and the compiled files (D-922). So the check reads them made
 # in the tree as tools/land-i18n.sh makes them, with the copy gates 8 and 8b on them as the landing runs them (D-3990),
-# and languages/ is put back as the commit holds it (D-1837).
+# and languages/ is put back as the commit holds it (D-1837). First, each string the code gives the text domain has its
+# translation in every .po, read with no site (gate 55, D-3991), which composer check's gates also run.
 i18n_step() {
 	local code=0
-	"${composer[@]}" i18n:pot && "${composer[@]}" i18n:po && "${composer[@]}" i18n:compile && "${composer[@]}" i18n:check \
+	php tools/i18n-strings.php && "${composer[@]}" i18n:pot && "${composer[@]}" i18n:po && "${composer[@]}" i18n:compile && "${composer[@]}" i18n:check \
 		&& CBUILD_GATES_ONLY='8 8b' "${gates[@]}" || code=$?
 	git checkout -q -- languages
 	git clean -qfd -- languages
