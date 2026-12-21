@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
 use CreativeBranding\SkateboardBuilder\Support\Posted;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
+use CreativeBranding\SkateboardBuilder\Words\NotRefundedWords;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
@@ -217,7 +218,7 @@ final class GraphicReviewActions {
 		$approval = ( $this->approval )();
 		return match ( $decision ) {
 			ReviewForms::APPROVE => $approval->approve( $order, $item, get_current_user_id() ),
-			ReviewForms::REFUSE  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand(), ReviewWords::notRefunded() ),
+			ReviewForms::REFUSE  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand(), ReviewWords::notRefunded(), NotRefundedWords::note( ... ) ),
 			ReviewForms::AGAIN   => $approval->again( $order, $item ),
 			default              => ReviewRefusal::Missing,
 		};
