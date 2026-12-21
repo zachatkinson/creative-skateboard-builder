@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
 use CreativeBranding\SkateboardBuilder\Service\ReviewLine;
 use CreativeBranding\SkateboardBuilder\Support\Posted;
+use CreativeBranding\SkateboardBuilder\Support\PostedField;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Words\NotRefundedWords;
@@ -137,8 +138,8 @@ final class GraphicReviewActions {
 	 * @since 1.10.0
 	 */
 	public function decide(): void {
-		$order = isset( $_POST['order'] ) && is_string( $_POST['order'] ) ? absint( $_POST['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the line's own nonce is checked next, and needs its IDs.
-		$item  = isset( $_POST['item'] ) && is_string( $_POST['item'] ) ? absint( $_POST['item'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
+		$order = PostedField::of( 'order' )->number(); // The line's own nonce is checked below. next, and needs its IDs.
+		$item  = PostedField::of( 'item' )->number();
 		$nonce = Posted::text( '_wpnonce' );
 		self::allowed( $order );
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
@@ -194,8 +195,8 @@ final class GraphicReviewActions {
 	 */
 	private static function sent(): array {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- decide() checks the line's nonce before it calls this.
-		$decision = isset( $_POST['decision'] ) && is_string( $_POST['decision'] ) ? sanitize_key( wp_unslash( $_POST['decision'] ) ) : '';
-		$key      = isset( $_POST['reason'] ) && is_string( $_POST['reason'] ) ? sanitize_key( wp_unslash( $_POST['reason'] ) ) : '';
+		$decision = PostedField::of( 'decision' )->key();
+		$key      = PostedField::of( 'reason' )->key();
 		$paid     = isset( $_POST['paid'] ) && '1' === $_POST['paid'];
 		// phpcs:enable
 		return array( $decision, $key, $paid );
