@@ -33,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * "Help me pick a width" (#381, D-3885): inside "Not sure? Help me pick a width", a button of the step's GET form for
- * each shoe size of the kit's width guide, each height of the chart by height (D-3886), and "I don't know their size",
+ * each shoe size of the kit's width guide, each height of the chart by height (D-3886), and "I don't know the size",
  * the kit's most common adult width (D-3887). Once one is pressed, the server's answer: one line why, and the width
  * suggested with its count, or, where none of it is in stock, the nearest widths that are, with theirs (D-3888). The
  * domain decides the width; this class words it.

@@ -354,7 +354,7 @@
                             ],
                             "common": {
                                 "value": "common",
-                                "text": "I don't know their size",
+                                "text": "I don't know the size",
                                 "pressed": "false"
                             },
                             "said": {

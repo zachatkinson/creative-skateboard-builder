@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Kit;
 
 /**
- * The width "I don't know their size" names under the deck step's width question (#381, D-3887): the kit's own,
+ * The width "I don't know the size" names under the deck step's width question (#381, D-3887): the kit's own,
  * `common_width`, a setting, never written in the code; a kit with none has the default, 8.25″, the width Skate
  * Warehouse's deck buying guide names its most popular.
  *
