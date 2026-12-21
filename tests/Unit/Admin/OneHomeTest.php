@@ -72,6 +72,17 @@ final class OneHomeTest extends TestCase {
 			),
 			ProductSearch::attributes( 'None', true )
 		);
+		self::assertSame(
+			array(
+				'class' => 'wc-product-search',
+				'data'  => array(
+					'action'      => 'woocommerce_json_search_products_and_variations',
+					'placeholder' => 'One',
+				),
+			),
+			ProductSearch::attributes( 'One' ),
+			'by default, one product and no clearing'
+		);
 	}
 
 	public function test_a_presets_legend_is_said_once(): void {

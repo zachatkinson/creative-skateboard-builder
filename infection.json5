@@ -47,6 +47,11 @@
 			"Admin/BuildTab/HeldDocuments.php",
 			"Admin/BuildTabHooks.php",
 			"Admin/PartSpecsHooks.php",
+			// The two the hooks and the refusal notices share since the 1.13.0 audit (ADM-24, ADM-5; D-3896, D-3899):
+			// get_current_screen() and WC_Admin_Meta_Boxes::add_error(). BuildTabSaveTest, PartSpecsPanelTest and the
+			// BuildTab*Test classes prove them.
+			"Admin/ProductScreen.php",
+			"Admin/FieldNotice.php",
 			"Admin/SettingsHooks.php",
 			// The admin's script and styles, registered and enqueued with their translations.
 			// AdminFormMountTest and PartSpecsPanelTest prove them (TEST-1, D-2140).
@@ -710,6 +715,8 @@
 			"ignore": [
 				// Equivalent (D-1675): PHP casts an array key itself; the cast is for static analysis alone.
 				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::map",
+				// Equivalent (D-3899), as for RowsField::map: PHP casts an array key itself.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\SlotQuestions::of",
 				// Equivalent (D-2141), as for RowsField::map: PHP casts a list's value used as a key itself.
 				"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\SpecsFields::choices",
 				// Equivalent (D-2140), as for RowsField::map: PHP casts an array key itself.
