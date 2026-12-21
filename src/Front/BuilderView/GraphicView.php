@@ -166,6 +166,25 @@ final class GraphicView {
 				'place'  => '',
 				'remove' => '',
 			),
+		) + self::zone( $words );
+	}
+
+	/**
+	 * From 1.13.0 the drop zone's (#390, D-3826): a file of a type the shop doesn't take, refused as it is dropped or
+	 * pasted, in the server's own words; the pattern the percentage sent is said in; and, which the script fills, the
+	 * file's name and its thumbnail as it is sent, the percentage sent, and whether a file is dragged over the upload.
+	 *
+	 * @param array{wrong: string, percent: string} $words The editor's fixed words.
+	 * @return array{wrong: string, percent: string, chosen: string, thumb: string, progress: int, dragged: bool}
+	 */
+	private static function zone( array $words ): array {
+		return array(
+			'wrong'    => $words['wrong'],
+			'percent'  => $words['percent'],
+			'chosen'   => '',
+			'thumb'    => '',
+			'progress' => 0,
+			'dragged'  => false,
 		);
 	}
 
@@ -263,7 +282,7 @@ final class GraphicView {
 	 *
 	 * @param UploadLimits|null $limits The shop's limits, where the editor is shown.
 	 * @param int               $bleed  The bleed the legend names, in micrometres (D-2511).
-	 * @return array{failed: string, unsaved: string, uploading: string, busy: string, over: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
+	 * @return array{failed: string, unsaved: string, uploading: string, busy: string, over: string, wrong: string, percent: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
 	 */
 	private static function words( ?UploadLimits $limits, int $bleed ): array {
 		if ( null === $limits ) {
@@ -273,6 +292,8 @@ final class GraphicView {
 				'uploading' => '',
 				'busy'      => '',
 				'over'      => '',
+				'wrong'     => '',
+				'percent'   => '',
 				'lead'      => '',
 				'accept'    => '',
 				'bleed'     => '',
@@ -290,6 +311,10 @@ final class GraphicView {
 			// refusal (#354, D-3272).
 			'busy'      => UploadBusyWords::said(),
 			'over'      => GraphicWords::refused( UploadRefusal::Bytes, $limits ),
+			// A file of another type dropped or pasted, in the server's own refusal, and the percentage sent (#390).
+			'wrong'     => GraphicWords::refused( UploadRefusal::Type, $limits ),
+			/* translators: %s: how much of the image has been sent, as a percentage, such as "40 %". */
+			'percent'   => __( 'Uploading your image: %s sent.', 'creative-skateboard-builder' ),
 			// The lead and the file field's types, from the types the shop takes (D-2232).
 			'lead'      => GraphicWords::lead( $limits ),
 			'accept'    => implode( ',', array_map( static fn( GraphicType $type ): string => $type->value, $limits->types ) ),

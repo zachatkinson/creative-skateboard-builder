@@ -179,28 +179,26 @@ export const graphicActions = {
 		}
 	} ),
 	/**
-	 * A file chosen: with the script the upload starts at once, as the form's Upload would send it, and focus stays on
-	 * the field (D-2749). The field is emptied after each try, so the same file chosen again after a refusal is sent
-	 * again. Where the editor's chunk can't load, the plain form is sent.
+	 * A file chosen, dragged over, out of or dropped on the upload, or pasted (#390): held from the browser at once, and
+	 * handed to the chunk with its files, which a drag or a paste holds only while it runs. With the script a file is
+	 * sent as it comes, focus kept where it is (D-2749). Where the chunk can't load, a chosen file goes in the plain form.
+	 *
+	 * @param event The change, the drag or the paste.
 	 */
-	graphicChosen(): void {
-		const field = on();
-		if ( ! ( field instanceof HTMLInputElement ) ) {
-			return;
+	graphicFiles: withSyncEvent(
+		( event: DragEvent & ClipboardEvent ): void => {
+			const zone = on() as HTMLInputElement | null;
+			const files = ( event.dataTransfer ?? event.clipboardData ?? zone )
+				?.files;
+			if ( 'paste' !== event.type || files?.length ) {
+				event.preventDefault();
+			}
+			using(
+				( editor ) => editor.dropped( state, event, files, zone ),
+				() => zone?.form?.submit()
+			);
 		}
-		const form = field.form;
-		if ( null === form || 0 === ( field.files?.length ?? 0 ) ) {
-			return;
-		}
-		using(
-			async ( editor ) => {
-				// The editor's upload says a refusal itself and throws nothing.
-				await editor.upload( state, form );
-				field.value = '';
-			},
-			() => form.submit()
-		);
-	},
+	),
 	/**
 	 * The picked deck's link to its upload, under the list: focus goes to the file field, which the browser brings into
 	 * view clear of the bar (#295, D-2736): the one in the section the link's address names. Without one the browser

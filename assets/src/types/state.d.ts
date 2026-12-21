@@ -1235,6 +1235,30 @@ export interface CbuildState {
 			 */
 			sending: string;
 			/**
+			 * From 1.13.0 (#390, D-3826): what the script says of a file dropped or pasted of a type the shop doesn't take, the server's own refusal; empty where the editor is not shown.
+			 */
+			wrong: string;
+			/**
+			 * From 1.13.0 (#390, D-3826): the pattern the script says the percentage sent in, politely, its %s the percentage; empty where the editor is not shown.
+			 */
+			percent: string;
+			/**
+			 * From 1.13.0 (#390, D-3826): the name of the file being sent, which the script fills; empty from the server.
+			 */
+			chosen: string;
+			/**
+			 * From 1.13.0 (#390, D-3826): the address of the file's thumbnail as it is sent, a blob: address the script fills; empty from the server.
+			 */
+			thumb: string;
+			/**
+			 * From 1.13.0 (#390, D-3826): how much of the file has been sent, 0 to 100, which the script fills; 0 from the server.
+			 */
+			progress: number;
+			/**
+			 * From 1.13.0 (#390, D-3826): whether a file is dragged over the upload, which the script sets; false from the server.
+			 */
+			dragged: boolean;
+			/**
 			 * From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes. From 1.10.0 on the deck step whether or not the editor shows, so a deck's press keeps the editor's room with its words (#320, D-3100); empty off the deck step.
 			 */
 			lead: string;

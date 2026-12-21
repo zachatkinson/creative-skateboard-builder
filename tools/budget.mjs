@@ -19,6 +19,10 @@
  * script, which loads it once the panel is opened, keeps the 15 kB (D-621). DataViews' stylesheet, 8.5 kB, fits the
  * stylesheets' 10 kB.
  *
+ * From 1.13.0 the builder's styles, build/builder/style-index.css and its right-to-left copy, have 10,320 B, Zach's
+ * call on 20 Dec (D-3827): the upload's drop zone and its file's thumbnail (#390) took them 49 B past 10,240 B, with
+ * nothing left to take out; the margin is 31 B. Every other stylesheet keeps 10 kB.
+ *
  * DataViews' parts that no screen draws as it loads are chunks of their own, loaded once drawn (tools/admin-chunks.cjs,
  * D-680): the date controls, the layouts but the table, and a filter's search. Each is held to the screens' line on
  * its own, as a part of the screen that loads it.
@@ -40,6 +44,14 @@ const {
 } = createRequire( import.meta.url )( './admin-chunks.cjs' );
 
 const BUDGETS = { '.js': 15 * 1024, '.css': 10 * 1024 };
+
+/** The builder's styles' line from 1.13.0 (D-3827). */
+const STYLES = Object.fromEntries(
+	[ 'style-index.css', 'style-index-rtl.css' ].map( ( file ) => [
+		join( 'build', 'builder', file ),
+		10320,
+	] )
+);
 
 /** The screens' line (D-553). */
 const SCREEN = 170 * 1024;
@@ -122,7 +134,9 @@ for ( const file of files ) {
 	const budget =
 		EDITOR === file
 			? 5 * 1024
-			: ( SCREENS[ file ] ?? BUDGETS[ extname( file ) ] );
+			: ( SCREENS[ file ] ??
+				STYLES[ file ] ??
+				BUDGETS[ extname( file ) ] );
 	const ok = size <= budget;
 	failed ||= ! ok;
 	console.log(

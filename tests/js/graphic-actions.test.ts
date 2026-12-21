@@ -19,6 +19,7 @@ const standIn = vi.hoisted( () => () => ( {
 	move: vi.fn(),
 	frame: vi.fn(),
 	upload: vi.fn(),
+	dropped: vi.fn(),
 	remove: vi.fn(),
 	grab: vi.fn(),
 	drag: vi.fn(),
@@ -449,8 +450,21 @@ describe( 'a chunk that fails to load', () => {
 			.spyOn( chosen, 'submit' )
 			.mockImplementation( () => undefined );
 		directive.setElement( field );
-		fresh.graphicActions.graphicChosen();
+		fresh.graphicActions.graphicFiles( new Event( 'change' ) as never );
 		await vi.waitFor( () => expect( sends ).toHaveBeenCalledTimes( 1 ) );
+		// #390 (D-3826): a drop has no plain form to go in, so it is lost, as a press is, and so is an event heard on no
+		// element, with no fault to report.
+		const reported = vi.fn();
+		vi.stubGlobal( 'reportError', reported );
+		directive.setElement( chosen );
+		fresh.graphicActions.graphicFiles( new Event( 'drop' ) as never );
+		await expect( fresh.chunk() ).rejects.toThrow();
+		directive.setElement( null );
+		fresh.graphicActions.graphicFiles( new Event( 'change' ) as never );
+		await expect( fresh.chunk() ).rejects.toThrow();
+		await Promise.resolve();
+		expect( sends ).toHaveBeenCalledTimes( 1 );
+		expect( reported ).not.toHaveBeenCalled();
 	} );
 } );
 
@@ -491,60 +505,96 @@ describe( 'the way to the upload', () => {
 	} );
 } );
 
-describe( 'a file chosen', () => {
-	// D-2749: with the script the upload starts as the file is chosen, through the route, and the field is emptied
-	// after, so the same file chosen again after a refusal is sent again.
-	it( 'starts the upload at once and empties the field after', async () => {
+describe( 'a file chosen, dropped or pasted', () => {
+	/**
+	 * An event of the given type carrying the given files, as a drop carries them in its data, and a paste in its
+	 * clipboard's.
+	 *
+	 * @param type  The event's type.
+	 * @param files Its files, or none for an event that holds no data.
+	 */
+	function carrying(
+		type: string,
+		files?: File[]
+	): DragEvent & ClipboardEvent {
+		const event = new Event( type, { cancelable: true } );
+		if ( undefined !== files ) {
+			Object.defineProperty(
+				event,
+				'paste' === type ? 'clipboardData' : 'dataTransfer',
+				{ value: { files } }
+			);
+		}
+		return event as DragEvent & ClipboardEvent;
+	}
+
+	const png = new File( [ 'x' ], 'art.png', { type: 'image/png' } );
+
+	// D-2749: with the script the upload starts as the file is chosen, the field's own files handed to the chunk.
+	it( "hands a chosen file's field and files to the chunk", async () => {
 		document.body.innerHTML =
-			'<form><input type="file" name="graphic"><button type="submit">Upload</button></form>';
-		const form = document.body.querySelector( 'form' ) as HTMLFormElement;
-		const field = form.querySelector( 'input' ) as HTMLInputElement;
-		const file = new File( [ 'x' ], 'art.png', { type: 'image/png' } );
+			'<form><input type="file" name="graphic"></form>';
+		const field = document.body.querySelector(
+			'input'
+		) as HTMLInputElement;
 		Object.defineProperty( field, 'files', {
 			configurable: true,
-			get: () => ( 'cleared' === field.dataset.state ? [] : [ file ] ),
-		} );
-		Object.defineProperty( field, 'value', {
-			configurable: true,
-			get: () => '',
-			set: ( value: string ) => {
-				field.dataset.state = '' === value ? 'cleared' : 'set';
-			},
+			get: () => [ png ],
 		} );
 		setElement( field );
-		graphicActions.graphicChosen();
+		const event = carrying( 'change' );
+		graphicActions.graphicFiles( event );
 		await vi.waitFor( () =>
-			expect( editor.upload ).toHaveBeenCalledWith( shop, form )
-		);
-		await vi.waitFor( () =>
-			expect( field.dataset.state ).toBe( 'cleared' )
+			expect( editor.dropped ).toHaveBeenCalledWith(
+				shop,
+				event,
+				[ png ],
+				field
+			)
 		);
 	} );
 
-	it( 'sends nothing where no file was chosen, the field is in no form or the element is no field', async () => {
-		document.body.innerHTML = '<form><input type="file"></form>';
-		setElement( document.body.querySelector< HTMLElement >( 'input' ) );
-		graphicActions.graphicChosen();
-		document.body.innerHTML = '<input type="file">';
-		const loose = document.body.querySelector(
-			'input'
-		) as HTMLInputElement;
-		Object.defineProperty( loose, 'files', {
-			configurable: true,
-			get: () => [ new File( [ 'x' ], 'art.png' ) ],
+	// #390 (D-3826): a drag's and a paste's files are read as they happen, and the browser kept from opening the file.
+	it( "reads a drop's and a paste's files at once, and keeps the browser from the drag", async () => {
+		document.body.innerHTML = '<form></form>';
+		const form = document.body.querySelector( 'form' ) as HTMLFormElement;
+		setElement( form );
+		for ( const type of [ 'dragenter', 'dragover', 'dragleave' ] ) {
+			const event = carrying( type, [] );
+			graphicActions.graphicFiles( event );
+			expect( event.defaultPrevented ).toBe( true );
+		}
+		const drop = carrying( 'drop', [ png ] );
+		graphicActions.graphicFiles( drop );
+		expect( drop.defaultPrevented ).toBe( true );
+		const paste = carrying( 'paste', [ png ] );
+		graphicActions.graphicFiles( paste );
+		expect( paste.defaultPrevented ).toBe( true );
+		await vi.waitFor( () => {
+			expect( editor.dropped ).toHaveBeenCalledWith(
+				shop,
+				drop,
+				[ png ],
+				form
+			);
+			expect( editor.dropped ).toHaveBeenCalledWith(
+				shop,
+				paste,
+				[ png ],
+				form
+			);
 		} );
-		setElement( loose );
-		graphicActions.graphicChosen();
-		setElement( document.body );
-		graphicActions.graphicChosen();
-		// A field that takes no files has none to read.
-		document.body.innerHTML = '<form><input type="text"></form>';
-		setElement( document.body.querySelector< HTMLElement >( 'input' ) );
-		graphicActions.graphicChosen();
+	} );
+
+	it( 'leaves a paste with no file to the browser, so text is pasted as ever', () => {
 		setElement( null );
-		graphicActions.graphicChosen();
-		await chunk();
-		expect( editor.upload ).not.toHaveBeenCalled();
+		for ( const paste of [
+			carrying( 'paste', [] ),
+			carrying( 'paste' ),
+		] ) {
+			graphicActions.graphicFiles( paste );
+			expect( paste.defaultPrevented ).toBe( false );
+		}
 	} );
 } );
 
