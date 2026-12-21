@@ -25,8 +25,8 @@ benchmarks() {
 # On a shared runner, the runner first (item 39, D-3778): RunnerSpeed's work timed in the site's CLI, as the benchmarks
 # time it, and a runner past RunnerSpeed::MOST, the most a budget is scaled by, fails now, naming itself and its ratio,
 # not after eleven minutes on a budget it can't meet. The cap and the budgets are as they were.
-# Its own words, and only they, leave tmp/runner-slow.txt, the mark CI's rerun workflow reads to rerun the job once
-# (D-3862): a run that failed for any other reason, wp-env's or PHP's, is left for a person to read.
+# Its own words, and only they, leave tmp/runner-slow.txt, the mark CI's rerun workflow reads to rerun the job by itself
+# (D-3862, D-3866): a run that failed for any other reason, wp-env's or PHP's, is left for a person to read.
 if [ "${CBUILD_BENCHMARK_SHARED:-0}" = 1 ]; then
 	checked="$(mktemp)"
 	speed=0

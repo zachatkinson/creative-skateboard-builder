@@ -86,6 +86,16 @@ runner "$(times 3.6)" || code=$?
 check "a runner 3.6 times the reference fails it, with the factor, the runner's name and what to do" "[ \"$code\" = 1 ] && grep -F 'GitHub-Actions-7 is 3.6 times slower' '$work/runner.out' > /dev/null && grep -F 'a slow runner, not the change: rerun this job' '$work/runner.out' > /dev/null"
 check "a runner 3 times the reference, a fair x64 runner near the benchmarks' limit, passes, and says its factor" "runner \"\$(times 3)\" && grep -F '3.0 times the reference, under 3.5' '$work/runner.out' > /dev/null"
 check "a runner just under the limit passes, just over fails" "runner \"\$(times 3.49)\" && ! runner \"\$(times 3.51)\""
+# Its verdict, and nothing else, writes the mark's file where CBUILD_RUNNER_SLOW_FILE names one, which the browser
+# jobs' step "Runner too slow, marked for one rerun" reads for rerun.yml (D-3866).
+slow_file="$work/slow/runner-slow.txt"
+code=0
+CBUILD_RUNNER_SLOW_FILE="$slow_file" runner "$(times 3.6)" || code=$?
+check "a runner over the limit writes its sentence to the mark's file, and still fails (D-3866)" "[ \"$code\" = 1 ] && grep -F 'GitHub-Actions-7 is 3.6 times slower' '$slow_file' > /dev/null"
+rm -f "$slow_file"
+CBUILD_RUNNER_SLOW_FILE="$slow_file" runner "$(times 1.2)" || true
+check "one under the limit writes none" "[ ! -e '$slow_file' ]"
+check "every job that checks its runner is marked on its verdict alone: the shards, the browser parts and the benchmarks" "[ \"\$(grep -c 'CBUILD_RUNNER_SLOW_FILE: tmp/runner-slow.txt' '$workflow')\" = 2 ] && [ \"\$(grep -c \"if: \\\${{ failure() && hashFiles('tmp/runner-slow.txt') != '' }}\" '$workflow')\" = 4 ]"
 check "the limit and the reference are MachineSpeed's, written nowhere else" "! grep -vE '^\\s*(\\*|/\\*|//)' tools/runner-check.php | grep -E '[^0-9.]3\\.5[^0-9]|5\\.2[^0-9]' > /dev/null"
 check "every browser shard runs the check after its set-up and before its site starts" "step_of browsers | awk '/uses: shivammathur\\/setup-php/ { s = NR } /uses: ramsey\\/composer-install/ { c = NR } /runner-check\\.php/ { r = NR } /npm run env:start/ { e = NR } END { exit ! ( s && c && r > c && e > r ) }'"
 # The sharded legs (the e2e job) are where run 50452827010's slow runner was: they run it too, before their site.
