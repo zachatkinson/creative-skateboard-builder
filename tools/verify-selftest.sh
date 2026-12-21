@@ -7,7 +7,8 @@
 # - focused.sh --browser-only exits 3 for a change it can't map, so verify.sh runs the whole browser step;
 # - run as the handback's fallback (CBUILD_DIFF_BASE), the browser step picks against that base, by hand against HEAD,
 #   and a picker that sees nothing where git sees a change runs the whole step (D-3753);
-# - --split refuses a tree with changes, and a partner checkout with changes of its own, before any gate (D-570).
+# - --split refuses a tree with changes, and a partner checkout with changes of its own, before any gate (D-570);
+# - every quick check runs, side by side, before any long step, and all their failures are reported at once (D-3870).
 set -euo pipefail
 # A hook's git variables would point its worktree commands at the index of the commit being made (D-1048, D-1553).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -374,6 +375,42 @@ jq '.scripts.check = "printf \"the js: check found a fault\\n\" >&2; exit 1"' "$
 js_fail="$(stub_port="$side_port" stub_run "$work/s5" "$work/js-fail.log")"
 check "and a failure in the JavaScript group fails the run with its own reason (S5)" '[ "$js_fail" = 1 ] && grep -q "the js: check found a fault" "$work/js-fail.log" && grep -q "^FAILED: npm run check" "$work/js-fail.log" && ! grep -q "^VERIFIED" "$work/js-fail.log"'
 git worktree remove --force "$work/s5"
+
+# D-3870: every quick check runs before any long step, side by side, and a red one stops none of the others: the run
+# prints each failure's reason, then stops before the unit coverage, the build and the sites. Two red at once are both
+# reported, two in the same group among them, with their steps red in the history line, and nothing long runs.
+export CBUILD_STUB_LOG="$work/quick.log"
+stub_tree "$work/q" arch api:check check
+# shellcheck disable=SC2034 # read by check's eval.
+quick_red="$(stub_port="$side_port" stub_run "$work/q" "$work/quick-red.log")"
+# shellcheck disable=SC2034 # read by check's eval.
+quick_history="$(tail -n 1 "$work/q/tmp/verify/history.jsonl" 2> /dev/null || true)"
+git worktree remove --force "$work/q"
+check "quick checks red at once are all reported, each with its reason (D-3870)" '[ "$quick_red" = 1 ] && grep -q "the reason: arch found a fault" "$work/quick-red.log" && grep -q "the reason: api:check found a fault" "$work/quick-red.log" && grep -q "^FAILED: composer api:check" "$work/quick-red.log" && grep -q "the reason: check found a fault" "$work/quick-red.log" && grep -q "^FAILED: composer arch" "$work/quick-red.log" && grep -q "^FAILED: npm run check" "$work/quick-red.log"'
+check "and the other quick checks still ran (D-3870)" '( for s in lint analyse gates types; do grep -qx "$s" "$CBUILD_STUB_LOG" || exit 1; done )'
+check "and no long step ran (D-3870)" '! grep -qxE "test:coverage|build|budget" "$CBUILD_STUB_LOG" && ! grep -q "^VERIFIED" "$work/quick-red.log"'
+check "and the history line holds the red steps (D-3870)" '[ "$(jq -r "[.steps[] | select(.status == \"FAILED\") | .name] | sort | join(\",\")" <<< "$quick_history")" = "composer api:check,composer arch,npm run check" ]'
+# All green: the long steps follow, after every quick check.
+: > "$CBUILD_STUB_LOG"
+stub_tree "$work/q"
+# shellcheck disable=SC2034 # read by check's eval.
+quick_green="$(stub_port="$side_port" stub_run "$work/q" "$work/quick-green.log")"
+git worktree remove --force "$work/q"
+# shellcheck disable=SC2034 # read by check's eval.
+first_long="$(grep -nx "test:coverage" "$CBUILD_STUB_LOG" | cut -d: -f1)"
+check "all quick checks green go on to the long steps, after every quick one (D-3870)" '[ "$quick_green" = 0 ] && [ -n "$first_long" ] && grep -qx build "$CBUILD_STUB_LOG" && ( for s in lint analyse arch gates api:check types check; do n="$(grep -nx "$s" "$CBUILD_STUB_LOG" | cut -d: -f1)"; [ -n "$n" ] && [ "$n" -lt "$first_long" ] || exit 1; done )'
+# npm run check's own parts each run, so two red inside it are both reported, not the first alone.
+stub_tree "$work/q"
+jq '.scripts.check = "npm run one && npm run two && npm run three"
+	| .scripts.one = "printf \"the reason: one found a fault\\n\" >&2; exit 1"
+	| .scripts.two = "printf \"the reason: two found a fault\\n\" >&2; exit 1"
+	| .scripts.three = "echo three >> \"$CBUILD_STUB_LOG\""' "$work/q/package.json" > "$work/q/p.json" && mv "$work/q/p.json" "$work/q/package.json"
+: > "$CBUILD_STUB_LOG"
+# shellcheck disable=SC2034 # read by check's eval.
+parts_red="$(stub_port="$side_port" stub_run "$work/q" "$work/parts-red.log")"
+git worktree remove --force "$work/q"
+check "npm run check's parts each run, and two red in it are both reported (D-3870)" '[ "$parts_red" = 1 ] && grep -q "^FAILED: npm run one" "$work/parts-red.log" && grep -q "^FAILED: npm run two" "$work/parts-red.log" && grep -qx three "$CBUILD_STUB_LOG"'
+unset CBUILD_STUB_LOG
 
 # B3 (D-1523): integration.sh installs its own toolchain again when tools/integration/composer.lock changed since its
 # last install, and not otherwise. Stand-ins for Composer and npx note their calls; the toolchain looks installed.
