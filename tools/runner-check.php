@@ -15,6 +15,9 @@
  * can do (run 50538672884's Redis job: 25.74 ms against 7.05, 3.65 times, ran eleven minutes to fail a 200 ms budget).
  *
  * CBUILD_RUNNER_TOOK_MS stands in for the timing, for the self-test. RUNNER_NAME is the runner's name in Actions.
+ * Where CBUILD_RUNNER_SLOW_FILE names a file, a runner over its limit also writes its sentence there: the file the
+ * browser jobs' step "Runner too slow, marked for one rerun" looks for, so CI reruns the job by itself (D-3866). Nothing
+ * else writes it, so a job that failed any other way carries no mark.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -28,6 +31,23 @@ require_once __DIR__ . '/../tests/Support/MachineSpeed.php';
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 
+/**
+ * Says the runner is too slow, writes the sentence to CBUILD_RUNNER_SLOW_FILE where that is set (D-3866), and exits 1.
+ *
+ * @param string $sentence What the runner is, against its limit.
+ */
+function cbuild_runner_too_slow( string $sentence ): never {
+	fwrite( STDERR, $sentence );
+	$file = getenv( 'CBUILD_RUNNER_SLOW_FILE' );
+	if ( false !== $file && '' !== $file ) {
+		if ( ! is_dir( dirname( $file ) ) ) {
+			mkdir( dirname( $file ), 0777, true );
+		}
+		file_put_contents( $file, $sentence );
+	}
+	exit( 1 );
+}
+
 $stub = getenv( 'CBUILD_RUNNER_TOOK_MS' );
 $name = (string) ( getenv( 'RUNNER_NAME' ) ?: 'this machine' );
 
@@ -35,8 +55,7 @@ if ( 'benchmarks' === getenv( 'CBUILD_RUNNER_CHECK' ) ) {
 	$took  = false !== $stub && '' !== $stub ? (float) $stub : RunnerSpeed::took();
 	$ratio = $took / RunnerSpeed::REFERENCE;
 	if ( $ratio > RunnerSpeed::MOST ) {
-		fwrite(
-			STDERR,
+		cbuild_runner_too_slow(
 			sprintf(
 				"Runner %s is %.1fx slower than the calibration (the fixed work %.2f ms against %.2f ms), over the %.1fx cap: rerun the job.\n",
 				$name,
@@ -46,7 +65,6 @@ if ( 'benchmarks' === getenv( 'CBUILD_RUNNER_CHECK' ) ) {
 				RunnerSpeed::MOST
 			)
 		);
-		exit( 1 );
 	}
 	printf( "Runner %s: %.1fx the calibration, under the %.1fx cap (the fixed work %.2f ms against %.2f ms).\n", $name, $ratio, RunnerSpeed::MOST, $took, RunnerSpeed::REFERENCE );
 	return;
@@ -64,8 +82,7 @@ $took = false !== $stub && '' !== $stub
 
 $factor = $took / MachineSpeed::REFERENCE;
 if ( $factor > MachineSpeed::SLOW_RUNNER ) {
-	fwrite(
-		STDERR,
+	cbuild_runner_too_slow(
 		sprintf(
 			"Runner %s is %.1f times slower than the reference (%.2f ms against %.2f ms; the limit is %.1f): a slow runner, not the change: rerun this job.\n",
 			$name,
@@ -75,6 +92,5 @@ if ( $factor > MachineSpeed::SLOW_RUNNER ) {
 			MachineSpeed::SLOW_RUNNER
 		)
 	);
-	exit( 1 );
 }
 printf( "Runner %s: %.1f times the reference, under %.1f (%.2f ms against %.2f ms).\n", $name, $factor, MachineSpeed::SLOW_RUNNER, $took, MachineSpeed::REFERENCE );
