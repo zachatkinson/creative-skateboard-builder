@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
@@ -66,10 +67,10 @@ final class SettingsDocument {
 			SettingsKeys::START_BUTTON => self::starts( $sent, $stored ),
 		);
 		if ( is_array( $sent['width_guide'] ?? null ) ) {
-			$document['width_guide'] = WidthGuideSection::from( $sent['width_guide'], $separator );
+			$document[ SettingsDocumentKeys::WIDTH_GUIDE ] = WidthGuideSection::from( $sent['width_guide'], $separator );
 		}
 		if ( is_array( $sent['wheel_guide'] ?? null ) ) {
-			$document['wheel_guide'] = WheelGuideSection::from( $sent['wheel_guide'], $separator );
+			$document[ SettingsDocumentKeys::WHEEL_GUIDE ] = WheelGuideSection::from( $sent['wheel_guide'], $separator );
 		}
 		// A switch sent as Shop default keeps the kit's value here: the kit's documents are written with the shop's (D-2492).
 		foreach ( array( ...self::BOXES, ...array_values( ViewControls::TRICKS ), ViewControls::ZOOM, ViewControls::PAN, ...array_values( ViewControls::VIEWS ) ) as $key ) {
@@ -84,18 +85,18 @@ final class SettingsDocument {
 		// the kit's too, and one with none stored leaves it out, the shopper's.
 		$document = self::field( $document, $sent, $stored, 'assembly', static fn( string $assembly ): ?string => null === AssemblyChoice::tryFrom( $assembly ) ? null : $assembly, true );
 		// Each slot's question is sent with the slots, not the settings (D-652): the kit's is kept here.
-		if ( isset( $stored['slot_questions'] ) ) {
-			$document['slot_questions'] = $stored['slot_questions'];
+		if ( isset( $stored[ SettingsDocumentKeys::SLOT_QUESTIONS ] ) ) {
+			$document[ SettingsDocumentKeys::SLOT_QUESTIONS ] = $stored[ SettingsDocumentKeys::SLOT_QUESTIONS ];
 		}
 		// The Builder page (#113): a page's ID, or none for the kit's own page; anything but an ID is kept as typed, for
 		// the domain to refuse.
-		$document = self::field( $document, $sent, $stored, 'builder_page', static fn( string $page ): int|string|null => '' === $page || '0' === $page ? null : ( SentFields::id( $page ) ?? $page ) );
+		$document = self::field( $document, $sent, $stored, SettingsDocumentKeys::BUILDER_PAGE, static fn( string $page ): int|string|null => '' === $page || '0' === $page ? null : ( SentFields::id( $page ) ?? $page ) );
 		// The most common adult width (1.13.0, #381, D-3887), in inches however the shop writes a measure; what does not read
 		// is kept as typed, for the domain to refuse. One sent empty leaves it out, at the default.
 		$document = self::field( $document, $sent, $stored, CommonWidth::KEY, static fn( string $width ): ?string => '' === $width ? null : SentFields::measure( $width, Unit::Inch, $separator ) );
 		// The assembly time (#142), as "2-4" however it was typed; text that is not business days is kept as typed. One
 		// sent empty leaves it out.
-		return self::field( $document, $sent, $stored, 'lead_days', self::days( ... ) );
+		return self::field( $document, $sent, $stored, SettingsDocumentKeys::LEAD_DAYS, self::days( ... ) );
 	}
 
 	/**
