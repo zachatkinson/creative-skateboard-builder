@@ -56,6 +56,11 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](D-3889.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](D-3890.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
+- [D-3895 · The admin's limits said from their constants, through the unit patterns · 2026-12-21](D-3895.md)
+- [D-3896 · One writer for the notice that leads to a refused field · 2026-12-21](D-3896.md)
+- [D-3897 · The admin quotes the builder's labels from the builder's own strings · 2026-12-21](D-3897.md)
+- [D-3898 · One builder of the Builder page's address · 2026-12-21](D-3898.md)
+- [D-3899 · The 1.13.0 admin audit's minors: one home each, and the forwarders 1.14.0 can remove · 2026-12-21](D-3899.md)
 
 ## 1.12.0
 
