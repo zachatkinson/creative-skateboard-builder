@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
+use CreativeBranding\SkateboardBuilder\Service\ReviewLine;
 use CreativeBranding\SkateboardBuilder\Support\Posted;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
@@ -170,7 +171,7 @@ final class GraphicReviewActions {
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
 			self::expired();
 		}
-		$name  = ( $this->reviews )()->lines( $order )[ $item ]['print'] ?? '';
+		$name  = ReviewLine::of( ( $this->reviews )(), $order, $item )['print'] ?? '';
 		$files = ( $this->files )();
 		$size  = '' === $name ? 0 : $files->size( $name );
 		if ( 0 === $size ) {
@@ -237,7 +238,7 @@ final class GraphicReviewActions {
 			return $decision;
 		}
 		// Refunded unless the order wasn't paid, when nothing was taken (A4's audit, F3, D-2692).
-		$review = ( ( $this->reviews )()->lines( $order )[ $item ] ?? null )['review'] ?? null;
+		$review = ReviewLine::of( ( $this->reviews )(), $order, $item )['review'] ?? null;
 		// And where the payment method can't send the refund, the shop pays it back by hand (D-2826).
 		return match ( true ) {
 			null !== $review && ! $review->refunded => 'refuse_unpaid',

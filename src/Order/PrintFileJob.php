@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Service\PrintFiles;
 use CreativeBranding\SkateboardBuilder\Service\PrintOutcome;
+use CreativeBranding\SkateboardBuilder\Service\ThrownContext;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use Throwable;
 
@@ -60,9 +61,7 @@ final class PrintFileJob {
 			$this->logger->log(
 				Logger::ERROR,
 				'A print file\'s job failed; the file was not made.',
-				array(
-					'class' => $failed::class,
-					'code'  => $failed->getCode(),
+				ThrownContext::of( $failed ) + array(
 					'order' => $order,
 					'item'  => $item,
 				)
