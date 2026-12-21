@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedReason;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -50,7 +51,7 @@ final class ChangesView {
 			$closest = Cast::map( $change['closest'] ?? null );
 			$items[] = array(
 				'key'     => Cast::str( $change['slot'] ?? null ),
-				'text'    => ChangedWords::reason( 'fit', Cast::str( $change['label'] ?? null ), Cast::str( $change['name'] ?? null ) ),
+				'text'    => ChangedWords::reason( SavedReason::NoLongerFits->value, Cast::str( $change['label'] ?? null ), Cast::str( $change['name'] ?? null ) ),
 				'reasons' => ProblemText::reasons( $change['messages'] ?? null ),
 				'closest' => ChangedWords::closest( array() === $closest ? null : Cast::str( Cast::map( $closest['card'] ?? null )['name'] ?? null ) ),
 			);
