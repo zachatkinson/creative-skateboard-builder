@@ -661,6 +661,34 @@ describe( 'the store', () => {
 		expect( state.limited ).toBe( '' );
 	} );
 
+	// The 1.13.0 whole read's F3-3: a second late answer sets the same words, which a live region does not say again, so
+	// the region is emptied and given them again on the next frame (sayAgain).
+	it( 'says the late line again when a second move is late too', async () => {
+		const late = 'The shop did not answer in time. Try again in a moment.';
+		setConfig( NAME, { endpoint: ENDPOINT, late } );
+		vi.stubGlobal(
+			'fetch',
+			( _input: string, init?: RequestInit ) =>
+				new Promise< Response >( ( _done, fail ) =>
+					init?.signal?.addEventListener( 'abort', () =>
+						fail( new DOMException( 'Aborted', 'AbortError' ) )
+					)
+				)
+		);
+		actions.back();
+		await vi.advanceTimersByTimeAsync( 10000 );
+		await settle();
+		expect( state.status ).toBe( late );
+
+		actions.back();
+		await vi.advanceTimersByTimeAsync( 10000 );
+		await settle();
+		expect( state.limited ).toBe( late );
+		expect( state.status ).toBe( '' );
+		vi.advanceTimersToNextFrame();
+		expect( state.status ).toBe( late );
+	} );
+
 	it( "sends a signed-in shopper's REST nonce with each move, so the route reads them as themselves (D-2158)", async () => {
 		const inits: ( RequestInit | undefined )[] = [];
 		vi.stubGlobal( 'fetch', ( input: string, init?: RequestInit ) => {
