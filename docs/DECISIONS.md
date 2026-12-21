@@ -578,6 +578,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](decisions/D-3787.md)
 - [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](decisions/D-3822.md)
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](decisions/D-3889.md)
+- [D-3932 · WebXR clears its placement line at the tap and says it at the session's next frame, so a second placement is read · 2026-12-21](decisions/D-3932.md)
+- [D-3933 · WebXR's reticle is a white ring edged by a dark one, so it shows on a pale floor as on a dark one · 2026-12-21](decisions/D-3933.md)
 
 ### Motion
 
@@ -694,6 +696,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14](decisions/D-3525.md)
 - [D-3700 · The 3D view's watch reads the whole scene, whichever renderer draws it (#361) · 2026-12-16](decisions/D-3700.md)
 - [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](decisions/D-3825.md)
+- [D-3930 · The wheel's and bearings' lathe profiles live in `wheel-shapes.ts`, apart from the deck's shapes · 2026-12-21](decisions/D-3930.md)
+- [D-3931 · A graphic laid on the deck with no sheet or no pen to lay it is refused, and the deck stays its maple · 2026-12-21](decisions/D-3931.md)
+- [D-3934 · The mounting bolt's sizes, `BOLT`, stay in `parts.ts` beside `bolts()` · 2026-12-21](decisions/D-3934.md)
 
 ### Cart, checkout and orders
 
@@ -2502,4 +2507,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3871 to D-3874
 - D-3876 to D-3879
 - D-3882 to D-3884
-- D-3892 to D-3894
+- D-3892 to D-3929

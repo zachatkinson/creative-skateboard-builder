@@ -58,6 +58,11 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](D-3889.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](D-3890.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
+- [D-3930 · The wheel's and bearings' lathe profiles live in `wheel-shapes.ts`, apart from the deck's shapes · 2026-12-21](D-3930.md)
+- [D-3931 · A graphic laid on the deck with no sheet or no pen to lay it is refused, and the deck stays its maple · 2026-12-21](D-3931.md)
+- [D-3932 · WebXR clears its placement line at the tap and says it at the session's next frame, so a second placement is read · 2026-12-21](D-3932.md)
+- [D-3933 · WebXR's reticle is a white ring edged by a dark one, so it shows on a pale floor as on a dark one · 2026-12-21](D-3933.md)
+- [D-3934 · The mounting bolt's sizes, `BOLT`, stay in `parts.ts` beside `bolts()` · 2026-12-21](D-3934.md)
 
 ## 1.12.0
 
