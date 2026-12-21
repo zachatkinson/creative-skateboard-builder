@@ -274,6 +274,56 @@ final class ArtRequiredCartTest extends CartTestCase {
 		self::assertSame( 'deck', array_values( $printed )[0][ Options::CART_SLOT ] ?? null );
 	}
 
+	// The 1.13.0 audit's TST-1: every case used one graphic, so a takeover of any deck bought alone, whatever it
+	// carried, passed. A complete, or a deck alone again, takes over only the line with its own graphic.
+	public function test_only_the_line_with_the_same_graphic_is_taken_over(): void {
+		$other = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+		$this->graphic( $other, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$alone = array(
+			'id'     => $this->parts['deck'],
+			'cbuild' => array(
+				'alone'  => $this->kit,
+				'proof'  => true,
+				'rights' => true,
+			),
+		);
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		self::assertSame( 201, $this->store( $alone )->get_status() );
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], $other, Frame::Fit );
+		$again = $this->store( $alone );
+		self::assertSame( 201, $again->get_status(), (string) wp_json_encode( $again->get_data() ) );
+		self::assertSame( array( self::TOKEN, $other ), self::printed(), 'another graphic alone is another deck' );
+		WC()->cart->remove_cart_item( (string) array_key_last( WC()->cart->get_cart() ) );
+		$complete = $this->store(
+			array(
+				'id'     => $this->kit,
+				'cbuild' => array(
+					'picks'  => $this->picks(),
+					'proof'  => true,
+					'rights' => true,
+				),
+			)
+		);
+		self::assertSame( 201, $complete->get_status(), (string) wp_json_encode( $complete->get_data() ) );
+		self::assertSame( array( self::TOKEN, $other ), self::printed(), 'a complete with another graphic leaves the deck alone' );
+	}
+
+	/**
+	 * The graphics the cart's lines carry, in its order.
+	 *
+	 * @return list<string>
+	 */
+	private static function printed(): array {
+		$tokens = array();
+		foreach ( WC()->cart->get_cart() as $item ) {
+			$line = GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null );
+			if ( null !== $line ) {
+				$tokens[] = $line->token;
+			}
+		}
+		return $tokens;
+	}
+
 	// The 1.13.0 audit's SEC-1: the add held the deck alone to one, but its line's quantity could be changed after, by
 	// the Store API's update-item and the classic cart's Update cart, as LineHooks passes a line of no build through.
 	// D-3810: one deck whatever quantity is asked.
