@@ -86,26 +86,12 @@ final class AloneChoice {
 	 */
 	private static function fields( WC_Product $product, int $kit ): array {
 		$parent = $product->get_parent_id();
-		$fields = array(
-			array(
-				'name'  => 'add-to-cart',
-				'value' => (string) ( $parent > 0 ? $parent : $product->get_id() ),
-			),
-		);
+		$fields = array( FormFields::pair( CartFormKeys::ADD, (string) ( $parent > 0 ? $parent : $product->get_id() ) ) );
 		if ( $parent > 0 ) {
-			$fields[] = array(
-				'name'  => 'variation_id',
-				'value' => (string) $product->get_id(),
-			);
+			$fields[] = FormFields::pair( CartFormKeys::VARIATION, (string) $product->get_id() );
 		}
-		$fields[] = array(
-			'name'  => 'quantity',
-			'value' => '1',
-		);
-		$fields[] = array(
-			'name'  => LinkKeys::field( DeckAloneKeys::REQUEST ),
-			'value' => (string) $kit,
-		);
+		$fields[] = FormFields::pair( CartFormKeys::QUANTITY, '1' );
+		$fields[] = FormFields::pair( LinkKeys::field( DeckAloneKeys::REQUEST ), (string) $kit );
 		return $fields;
 	}
 }

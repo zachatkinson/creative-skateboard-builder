@@ -9082,3 +9082,22 @@ msgstr "À qui sont destinées les planches commandées"
 #: src/Privacy/BoardForExportItem.php:53
 msgid "Who you said each board you ordered is for, as the order keeps it."
 msgstr "À qui vous avez dit que chaque planche commandée est destinée, comme la commande le garde."
+
+#: src/Front/BuilderView/WidthChange.php
+msgid "A new width clears your deck, and your other parts are checked again for fit."
+msgstr "Une nouvelle largeur retire votre planche, et vos autres pièces sont vérifiées de nouveau."
+
+#: templates/builder/graphic.php
+msgctxt "the graphic editor's controls"
+msgid "Place your graphic"
+msgstr "Placer votre image"
+
+#. translators: %s: a build's title, such as Board 1 of 2.
+#: templates/admin/order-build.php
+#, php-format
+msgid "Parts of %s"
+msgstr "Pièces de %s"
+
+#: src/Front/BuilderView/ForQuestion.php
+msgid "Change who the board is for"
+msgstr "Changer pour qui est la planche"

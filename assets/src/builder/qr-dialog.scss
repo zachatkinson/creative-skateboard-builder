@@ -1,0 +1,45 @@
+/**
+ * The QR dialog's styles (D-1046), out of the builder's blocking stylesheet (F2-4, D-3979): the dialog is closed until
+ * its button opens it, and its button is drawn by the 3D view's chunk, so the rules come with that chunk, as its own
+ * stylesheet, which the chunk links as it loads. The tokens are the builder's, set on its root, which the dialog sits in.
+ */
+
+/* The QR dialog on a desktop (D-1046): the code at a size a phone reads from a screen, with the link and Copy link under
+   it. Its parent shows it, so it is never opened unseen. */
+:where(.cbuild-3d__qr) {
+	max-inline-size: min(28rem, calc(100vw - 2rem));
+	padding: var(--cbuild-gap);
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-ground);
+	color: inherit;
+}
+
+:where(.cbuild-3d__qr)::backdrop {
+	background: rgb(0 0 0 / 50%);
+}
+
+:where(.cbuild-3d__qr-heading) {
+	margin-block: 0 var(--cbuild-gap-small);
+}
+
+:where(.cbuild-3d__qr-code) {
+	display: block;
+	inline-size: 12.5rem;
+	block-size: auto;
+	margin-block: var(--cbuild-gap-small);
+	margin-inline: auto;
+	image-rendering: pixelated;
+}
+
+:where(.cbuild-3d__qr-share) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--cbuild-gap-small);
+
+	:where(label) {
+		inline-size: 100%;
+		font-size: var(--cbuild-small);
+	}
+}

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\StepField;
 use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
@@ -73,7 +74,7 @@ final class StepView {
 				'help'    => Cast::str( $step['help'] ?? null ),
 				'hasHelp' => '' !== Cast::str( $step['help'] ?? null ),
 			) + self::lead( $state, $counted, $every ? AllWidths::VALUE : $width ) + array(
-				'name'   => BuildLink::PARAM . '[' . $slot . ']',
+				'name'   => LinkKeys::field( $slot ),
 				'before' => FormFields::fields( BuildLink::PARAM, $link->picks, $link->none, $state->kit->slots->before( $slot ) ),
 				'after'  => FormFields::fields( BuildLink::PARAM, $link->picks, $link->none, $state->kit->slots->after( $slot ) ),
 				'tail'   => array_merge( FormFields::tail( $link, $slot, $on, $width, $state->kit->slots->keys() ), ForQuestion::carried( $link ) ),
@@ -85,7 +86,7 @@ final class StepView {
 				'hidden'    => HiddenParts::of( $answer, $step ),
 				'filters'   => null === $shelf ? $filters : FiltersView::filters( array(), '' ),
 				'more'      => null === $shelf ? ShowMore::more( $answer, count( $options ) ) : ShowMore::page( $shelf, count( $options ), $link ),
-				'shelf'     => ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, Cast::str( $step['label'] ?? $slot ), $link->shelf->width, $url( $link->shelved( new ShelfQuery( AllWidths::VALUE ) ) ) . '#cbuild-search', BoardFor::tryFrom( LinkAdded::boardFor( $link ) )?->helped() ?? false, HelpAsked::of( $fit, $state->kit->settings ) ),
+				'shelf'     => WidthChange::onto( ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, Cast::str( $step['label'] ?? $slot ), $link->shelf->width, $url( $link->shelved( new ShelfQuery( AllWidths::VALUE ) ) ) . '#' . BuilderAnchors::SEARCH, BoardFor::tryFrom( LinkAdded::boardFor( $link ) )?->helped() ?? false, HelpAsked::of( $fit, $state->kit->settings ) ), isset( $counted[ SlotKey::DECK ] ) ),
 				// The deck step asking its width lists nothing yet, and says nothing is missing; a search that lists nothing
 				// says so itself, so the fit rule is not given as the reason (#83).
 				'empty'     => array() === $options && ! ( null !== $shelf && SlotKey::DECK === $slot && '' === $link->shelf->width ) && true !== $found['shown'],
@@ -126,7 +127,7 @@ final class StepView {
 			'hidden'    => HiddenParts::of( array(), array() ),
 			'filters'   => FiltersView::filters( array(), '' ),
 			'more'      => ShowMore::none(),
-			'shelf'     => ShelfView::shelf( array(), '', array(), $kit ),
+			'shelf'     => WidthChange::none( ShelfView::shelf( array(), '', array(), $kit ) ),
 			'empty'     => false,
 			'emptyText' => '',
 			'found'     => EmptySearch::found( array(), '', array() ),

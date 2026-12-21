@@ -793,6 +793,10 @@ export interface CbuildState {
 					 */
 					chosen: string;
 					change: string;
+					/**
+					 * From 1.13.0, what Change says first with a deck picked: a new width clears it and checks the later picks again for fit, or empty (#381).
+					 */
+					clears?: string;
 					name: string;
 					options: {
 						/**
@@ -964,6 +968,10 @@ export interface CbuildState {
 			 * Whether the step's cards are away: the width asked (1.13.0).
 			 */
 			away: boolean;
+			/**
+			 * From 1.13.0: the id of the title that names the stage, the picture's, or the editor's in the deck step's artwork state (D-3970).
+			 */
+			stage?: string;
 			/**
 			 * Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).
 			 */
@@ -1170,6 +1178,10 @@ export interface CbuildState {
 				shown: boolean;
 				text: string;
 				change: string;
+				/**
+				 * Change's name, for a list of links (1.13.0).
+				 */
+				label: string;
 				url: string;
 				[k: string]: unknown;
 			};
@@ -2029,6 +2041,10 @@ export interface CbuildState {
 			 * Whether the shopper asked it for builds, so a width's press keeps them and the status says the builds found.
 			 */
 			asked: boolean;
+			/**
+			 * From 1.13.0, whether Help me choose is drawn as a button, for a first board or a gift, or as a text link (#380).
+			 */
+			button?: boolean;
 			summary: string;
 			intro: string;
 			shoe: {

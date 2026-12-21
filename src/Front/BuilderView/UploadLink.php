@@ -82,6 +82,6 @@ final class UploadLink {
 	 * @param array<string, mixed> $editor The editor's part of the view.
 	 */
 	private static function open( array $editor ): bool {
-		return true === ( $editor['shown'] ?? false ) && true !== ( $editor['closed'] ?? false ) && true !== ( Cast::map( $editor['art'] ?? null )['shown'] ?? false );
+		return true === ( $editor['shown'] ?? false ) && EditorOpen::of( $editor );
 	}
 }

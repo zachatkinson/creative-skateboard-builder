@@ -6,7 +6,7 @@
  * @var string $root The root's classes, from the kit's layout (BuilderPage::root()).
  * @var array{state: \CreativeBranding\SkateboardBuilder\Service\State, answer: array<string, mixed>, view: array<string, mixed>} $shown The build as `BuilderPage::shown()` gives it: its state, the state route's answer and the view the template binds.
  * @var array{shop: string, title: string} $head The panel's head: the shop's address, and the product's name where the builder prints the page's h1, or empty.
- * @var bool|null $graphic Whether the kit offers the shopper's own graphic, so the editor's markup is drawn (#304); unset by 1.9.0's caller during an update, which draws it.
+ * @var bool|null $graphic Whether the kit offers the shopper's own graphic, so the editor's markup is drawn (#304); null, as the previous release's template declares it, which the update checks take for its caller's type (D-2584), and drawn.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -36,7 +36,7 @@ defined( 'ABSPATH' ) || exit;
 		// place, a phone's first block at its full height; the picture comes back while Preview in 3D shows it, and once
 		// the state ends (#375, D-3880). Which shows is the stage's class's, the server's state or the store's preview.
 		?>
-		<section class="cbuild__stage" aria-labelledby="cbuild-picture-heading" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned" data-wp-class--cbuild__stage--held="state.view.picture.held" data-wp-class--cbuild__stage--artwork="state.view.step.artwork" data-wp-class--cbuild__stage--preview="state.graphicPreview">
+		<section class="cbuild__stage" aria-labelledby="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::PICTURE_HEADING ); ?>" data-wp-bind--aria-labelledby="state.view.step.stage" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned" data-wp-class--cbuild__stage--held="state.view.picture.held" data-wp-class--cbuild__stage--artwork="state.view.step.artwork" data-wp-class--cbuild__stage--preview="state.graphicPreview">
 			<?php require __DIR__ . '/picture.php'; ?>
 			<?php // The shopper's own graphic, outside the step's form, only for a kit that offers it (#304). ?>
 			<?php if ( $graphic ?? true ) : ?>

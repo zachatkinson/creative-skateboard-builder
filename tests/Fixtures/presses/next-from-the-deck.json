@@ -12,6 +12,7 @@
             "offered": true,
             "shown": false,
             "asked": false,
+            "button": false,
             "summary": "Help me choose",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
@@ -135,6 +136,7 @@
             },
             "artwork": false,
             "away": false,
+            "stage": "cbuild-picture-heading",
             "compact": true,
             "options": [
                 {
@@ -221,6 +223,7 @@
             },
             "shelf": {
                 "width": {
+                    "clears": "A new width clears your deck, and your other parts are checked again for fit.",
                     "shown": true,
                     "asking": false,
                     "legend": "Width",
@@ -504,6 +507,7 @@
                 "shown": false,
                 "text": "",
                 "change": "Change",
+                "label": "Change who the board is for",
                 "url": ""
             }
         },
@@ -567,6 +571,7 @@
             "offered": true,
             "shown": false,
             "asked": false,
+            "button": false,
             "summary": "Help me choose",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
@@ -691,6 +696,7 @@
             },
             "artwork": false,
             "away": false,
+            "stage": "cbuild-picture-heading",
             "compact": false,
             "options": [
                 {
@@ -815,6 +821,7 @@
             },
             "shelf": {
                 "width": {
+                    "clears": "",
                     "shown": false,
                     "asking": false,
                     "legend": "Width",
@@ -995,6 +1002,7 @@
                 "shown": false,
                 "text": "",
                 "change": "Change",
+                "label": "Change who the board is for",
                 "url": ""
             }
         },

@@ -14,7 +14,8 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <section class="cbuild-guide" data-wp-interactive="creative-skateboard-builder" aria-labelledby="cbuild-guide-summary" data-wp-bind--hidden="!state.view.guide.shown">
 	<details class="cbuild-guide__ask">
-		<summary class="cbuild-guide__summary" id="cbuild-guide-summary" data-wp-text="state.view.guide.summary"></summary>
+		<?php // A button for a first board or a gift, a text link for the rest (#380, D-3965). ?>
+		<summary class="cbuild-guide__summary" id="cbuild-guide-summary" data-wp-class--cbuild-button="state.view.guide.button" data-wp-text="state.view.guide.summary"></summary>
 		<form class="cbuild-guide__form" method="get" data-wp-on--submit="actions.submit" data-wp-bind--action="state.view.action">
 			<?php
 			$cbuild_carry = array( 'state.view.carry' );
@@ -42,7 +43,7 @@ defined( 'ABSPATH' ) || exit;
 			<p class="cbuild-guide__question">
 				<label for="cbuild-guide-budget" data-wp-text="state.view.guide.budget.label"></label>
 				<span class="cbuild-guide__hint" id="cbuild-guide-budget-hint" data-wp-text="state.view.guide.budget.hint"></span>
-				<input class="cbuild-guide__budget" id="cbuild-guide-budget" type="text" inputmode="numeric" spellcheck="false" maxlength="20" autocomplete="off" aria-describedby="cbuild-guide-budget-hint" data-wp-bind--name="state.view.guide.budget.name" data-wp-bind--value="state.view.guide.budget.value">
+				<input class="cbuild-guide__budget" id="cbuild-guide-budget" type="text" inputmode="numeric" spellcheck="false" maxlength="<?php echo esc_attr( (string) \CreativeBranding\SkateboardBuilder\Front\BudgetTyped::MOST ); ?>" autocomplete="off" aria-describedby="cbuild-guide-budget-hint" data-wp-bind--name="state.view.guide.budget.name" data-wp-bind--value="state.view.guide.budget.value">
 			</p>
 			<input type="hidden" data-wp-bind--name="state.view.guide.asks.name" data-wp-bind--value="state.view.guide.asks.value">
 			<p class="cbuild-guide__actions">

@@ -360,6 +360,14 @@ test.describe( 'the graphic editor', () => {
 			() => matchMedia( '(pointer: coarse)' ).matches
 		);
 		const hint = page.locator( '#cbuild-graphic-controls' );
+		// Named short, the hint its description, not its name (the 1.13.0 whole read's F7-7).
+		const controls = page.locator( '.cbuild-graphic__controls' );
+		await expect( controls ).toHaveAccessibleName(
+			/^(Place your graphic|Placer votre image)$/
+		);
+		await expect( controls ).toHaveAccessibleDescription(
+			( await hint.innerText() ).trim()
+		);
 		await expect(
 			hint.locator( '.cbuild-graphic__hint-touch' ),
 			'the touch wording'

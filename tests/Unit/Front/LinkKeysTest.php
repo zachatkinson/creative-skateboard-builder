@@ -9,8 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Front\AloneMode;
+use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
+use CreativeBranding\SkateboardBuilder\Front\FromCart;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
+use CreativeBranding\SkateboardBuilder\Front\WidthHelp;
+use CreativeBranding\SkateboardBuilder\Support\DeckAloneKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -50,5 +56,28 @@ final class LinkKeysTest extends TestCase {
 			}
 		}
 		self::assertSame( array(), $found );
+	}
+
+	// The 1.13.0 whole read's F6-4: the keys 1.13.0 adds each live beside the code that reads it, in the front, as the
+	// classes that shipped gain no constant (D-1351); each is a field of the link, none another's, and none the add's
+	// own `alone` field, a different key from the link's `_alone`.
+	public function test_the_keys_1_13_0_adds_are_front_link_fields_apart_from_each_other_and_the_adds(): void {
+		$added = array( BoardFor::KEY, AloneMode::KEY, WidthHelp::KEY, ArtworkState::KEY, FromCart::KEY );
+		$keys  = array_values( ( new ReflectionClass( LinkKeys::class ) )->getConstants() );
+		foreach ( $added as $key ) {
+			self::assertMatchesRegularExpression( '/\A_[a-z]+\z/', $key );
+			self::assertNotContains( $key, $keys, 'not one of LinkKeys\' own' );
+		}
+		self::assertCount( count( $added ), array_unique( $added ) );
+		self::assertNotContains( DeckAloneKeys::REQUEST, $added );
+		self::assertSame( array(), SourceCode::holding( 'CartArts::MARK' ), 'no front key in a port' );
+	}
+
+	// The 1.13.0 whole read's F5-4: a field under the build's parameter is written by LinkKeys::field() alone, in the
+	// code and the templates, so its shape has one home.
+	public function test_only_link_keys_writes_a_field_under_the_builds_parameter(): void {
+		self::assertSame( array( 'Front/LinkKeys.php' ), SourceCode::holding( "PARAM . '['" ) );
+		$templates = array_values( array_filter( SourceCode::files( 'templates' ), static fn( string $file ): bool => str_contains( (string) file_get_contents( dirname( __DIR__, 3 ) . '/' . $file ), "PARAM . '['" ) ) );
+		self::assertSame( array(), $templates );
 	}
 }

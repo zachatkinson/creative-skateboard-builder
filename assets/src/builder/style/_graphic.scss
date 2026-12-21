@@ -115,8 +115,8 @@
 	gap: var(--cbuild-gap-small);
 }
 
-/* Adjust's summary is pressed as a button is (spec: Targets). */
-:where(.cbuild-graphic__adjust-summary) {
+/* Adjust's and the tips' summaries are pressed as a button is (spec: Targets). */
+:where(.cbuild-graphic__summary) {
 	min-block-size: var(--cbuild-target);
 	align-content: center;
 }

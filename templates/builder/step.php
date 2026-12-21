@@ -35,6 +35,8 @@ defined( 'ABSPATH' ) || exit;
 		<?php // Open while the step asks; once a width is chosen, its summary is that width with Change (spec: The deck's width first). ?>
 		<details class="cbuild-width__pick" data-wp-bind--open="state.view.step.shelf.width.asking">
 			<summary class="cbuild-width__chosen" data-wp-bind--hidden="state.view.step.shelf.width.asking"><span class="cbuild-width__text" data-wp-text="state.view.step.shelf.width.chosen"></span> <span class="cbuild-width__change" data-wp-text="state.view.step.shelf.width.change"></span></summary>
+			<?php // With a deck picked, Change says first what a new width does to it (#381, D-3966). ?>
+			<p class="cbuild-width__clears" data-wp-bind--hidden="!state.view.step.shelf.width.clears" data-wp-text="state.view.step.shelf.width.clears"></p>
 			<div class="cbuild-width__options">
 				<template data-wp-each--width="state.view.step.shelf.width.options" data-wp-each-key="context.width.value">
 					<button class="cbuild-chip cbuild-width__option" type="submit" data-wp-bind--name="state.view.step.shelf.width.name" data-wp-bind--value="context.width.value" data-wp-bind--aria-label="context.width.said" data-wp-bind--aria-pressed="context.width.pressed" data-wp-bind--disabled="context.width.disabled"><span class="cbuild-chip__text" data-wp-text="context.width.text"></span> <span class="cbuild-chip__count" data-wp-text="context.width.count"></span></button>
@@ -89,9 +91,9 @@ defined( 'ABSPATH' ) || exit;
 		</details>
 	</fieldset>
 	<div class="cbuild-search" role="search" data-wp-bind--hidden="!state.view.step.shelf.search.shown">
-		<label class="cbuild-search__label" for="cbuild-search" data-wp-text="state.view.step.shelf.search.label"></label>
+		<label class="cbuild-search__label" for="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::SEARCH ); ?>" data-wp-text="state.view.step.shelf.search.label"></label>
 		<span class="cbuild-search__row">
-			<input class="cbuild-search__input" id="cbuild-search" type="search" maxlength="<?php echo esc_attr( (string) \CreativeBranding\SkateboardBuilder\Service\ShelfQuery::QUERY ); ?>" autocomplete="off" data-wp-bind--name="state.view.step.shelf.search.name" data-wp-bind--value="state.view.step.shelf.search.value" data-wp-bind--placeholder="state.view.step.shelf.search.hint" data-wp-bind--disabled="!state.view.step.shelf.search.shown" data-wp-on--input="actions.search">
+			<input class="cbuild-search__input" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::SEARCH ); ?>" type="search" maxlength="<?php echo esc_attr( (string) \CreativeBranding\SkateboardBuilder\Service\ShelfQuery::QUERY ); ?>" autocomplete="off" data-wp-bind--name="state.view.step.shelf.search.name" data-wp-bind--value="state.view.step.shelf.search.value" data-wp-bind--placeholder="state.view.step.shelf.search.hint" data-wp-bind--disabled="!state.view.step.shelf.search.shown" data-wp-on--input="actions.search">
 			<button class="cbuild-button cbuild-search__go" type="submit" data-wp-bind--hidden="state.live" data-wp-text="state.view.step.shelf.search.button"></button>
 		</span>
 	</div>
@@ -162,7 +164,7 @@ defined( 'ABSPATH' ) || exit;
 			<p class="cbuild-found__text" data-wp-text="state.view.step.found.text"></p>
 			<p class="cbuild-found__ways">
 				<template data-wp-each--width="state.view.step.found.widths" data-wp-each-key="context.width.value">
-					<button class="cbuild-button cbuild-found__width" type="submit" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuildLink::PARAM . '[' . \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::WIDTH . ']' ); ?>" data-wp-bind--value="context.width.value" data-wp-text="context.width.label"></button>
+					<button class="cbuild-button cbuild-found__width" type="submit" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\LinkKeys::field( \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::WIDTH ) ); ?>" data-wp-bind--value="context.width.value" data-wp-text="context.width.label"></button>
 				</template>
 				<a class="cbuild-found__why" href="#cbuild-hidden" data-wp-bind--hidden="!state.view.step.found.why.shown" data-wp-text="state.view.step.found.why.text"></a>
 				<button class="cbuild-button cbuild-found__clear" type="submit" value="" data-wp-bind--name="state.view.step.found.clear.name" data-wp-bind--hidden="!state.view.step.found.clear.shown" data-wp-text="state.view.step.found.clear.text"></button>
@@ -224,7 +226,7 @@ defined( 'ABSPATH' ) || exit;
 					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. From a pick's press until the next press the line keeps its place for them (#228, D-2213), as tall as the step's longest swap (D-2616). ?>
 					<?php // A picked deck that takes the shopper's graphic: the way to its upload, under the list (#295, D-2736), on a line of its own, as it is no swap (D-2812). From the cards, a link into the step's artwork state, the editor on the stage (#375, D-3880), which the store follows. From a deck's press until the next press the line keeps its place for it (#228, D-2814). ?>
 					<p class="cbuild-card__upload-line" data-wp-bind--hidden="!context.option.hasUpload" data-wp-class--cbuild-card__upload-line--held="context.option.uploadHeld">
-						<a class="cbuild-card__upload" rel="nofollow" href="#cbuild-graphic" data-wp-bind--href="context.option.uploadUrl" data-wp-bind--hidden="context.option.hasChoose" data-wp-text="context.option.upload" data-wp-on--click="actions.follow"></a>
+						<a class="cbuild-card__upload" rel="nofollow" href="<?php echo esc_url( '#' . \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::GRAPHIC ); ?>" data-wp-bind--href="context.option.uploadUrl" data-wp-bind--hidden="context.option.hasChoose" data-wp-text="context.option.upload" data-wp-on--click="actions.follow"></a>
 						<?php // The artwork state's way back to the cards, in the room the upload link kept from the press (#375, D-3804). ?>
 						<a class="cbuild-card__upload cbuild-card__choose" rel="nofollow" hidden data-wp-bind--hidden="!context.option.hasChoose" data-wp-bind--href="context.option.chooseUrl" data-wp-text="context.option.chooseText" data-wp-on--click="actions.follow"></a>
 					</p>

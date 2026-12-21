@@ -94,6 +94,8 @@ final class ArtworkStateTest extends TestCase {
 		$link = new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK, shelf: new ShelfQuery( '8.25in' ) );
 		$step = ArtworkState::onto( self::step(), 0, $link, self::url( ... ) );
 		self::assertTrue( $step['artwork'] );
+		self::assertSame( 'cbuild-graphic-heading', $step['stage'], 'the editor holds the stage, so its title names it (F7-11, D-3970)' );
+		self::assertSame( 'cbuild-picture-heading', ArtworkState::none()['stage'], 'else the picture\'s' );
 		self::assertFalse( $step['away'], 'the cards\' list stays, the picked card in its place' );
 		[ $picked, $other ] = $step['options'];
 		self::assertTrue( $other['away'], 'another card gives way' );

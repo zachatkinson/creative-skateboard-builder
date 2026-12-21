@@ -112,9 +112,11 @@ final class RemovalNotesTest extends TestCase {
 		// The files by SourceCode (the 1.11.0 release audit's ALL-K4-11), each read whole: the notes are comments.
 		foreach ( SourceCode::files( 'templates' ) as $file ) {
 			$text = (string) preg_replace( '/\n\s*(?:\*|\/\/)\s*/', ' ', (string) file_get_contents( SourceCode::path( $file ) ) );
-			preg_match_all( "/\\b(?:began|begun) on (\\d+\\.\\d+\\.\\d+)\\b|\\b(\\d+\\.\\d+\\.\\d+)'s (?:[A-Z]\\w+|classes) (?:gives|passes|sets|drew)\\b/", $text, $found, PREG_SET_ORDER );
+			// The 1.13.0 whole read's F7-2: also "unset by 1.9.0's caller", "1.9.0's page draws it", "a row 1.9.0 passes",
+			// "1.9.0's template declared" and "a cache kept from 1.7.0".
+			preg_match_all( "/\\b(?:began|begun) on (\\d+\\.\\d+\\.\\d+)\\b|\\b(\\d+\\.\\d+\\.\\d+)'s (?:[A-Z]\\w+|classes|caller|page|template|view|screen) (?:gives|passes|sets|drew|draws|declared)\\b|\\b(?:unset by|kept from|a row|where) (\\d+\\.\\d+\\.\\d+)\\b/", $text, $found, PREG_SET_ORDER );
 			foreach ( $found as $match ) {
-				$release = '' !== $match[1] ? $match[1] : (string) ( $match[2] ?? '' );
+				$release = implode( '', array_slice( $match, 1 ) );
 				if ( version_compare( $release, $reaches['release'], '<' ) ) {
 					$stale[] = $file . ': ' . $release;
 				}

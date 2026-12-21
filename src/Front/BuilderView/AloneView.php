@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Pricing\PartCost;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\LeastRest;
 use CreativeBranding\SkateboardBuilder\Front\AloneMode;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
@@ -57,12 +57,7 @@ final class AloneView {
 			// Every link the page makes keeps the mode: the step's form too (D-3812).
 			$step['tail'] = array_merge(
 				Cast::items( $step['tail'] ?? null ),
-				array(
-					array(
-						'name'  => LinkKeys::field( AloneMode::KEY ),
-						'value' => '1',
-					),
-				)
+				array( FormFields::pair( LinkKeys::field( AloneMode::KEY ), '1' ) )
 			);
 			$view['step'] = $step;
 		}
@@ -85,8 +80,7 @@ final class AloneView {
 	 * @param array<string, mixed> $view The builder's view, with its editor.
 	 */
 	private static function open( array $view ): bool {
-		$graphic = Cast::map( $view['graphic'] ?? null );
-		return true !== ( $graphic['closed'] ?? null ) && true !== ( Cast::map( $graphic['art'] ?? null )['shown'] ?? null );
+		return EditorOpen::of( Cast::map( $view['graphic'] ?? null ) );
 	}
 
 	/**
@@ -147,31 +141,21 @@ final class AloneView {
 
 	/**
 	 * The least the other parts of a complete cost together: each slot the kit requires but the deck, at its cheapest
-	 * part in stock that fits the deck, as the build would charge it (D-3815). Null where one has none.
+	 * part in stock that fits the deck, as the build would charge it (D-3815), priced by the domain (D-3967). Null where
+	 * one has none.
 	 *
 	 * @since 1.13.0
 	 *
 	 * @param State $state The build's state, with the deck picked.
 	 */
 	public static function from( State $state ): ?int {
-		$total = 0;
+		$slots = array();
 		foreach ( $state->steps as $step ) {
-			if ( SlotKey::DECK === $step->slot->key || ! $step->slot->required ) {
-				continue;
+			if ( SlotKey::DECK !== $step->slot->key && $step->slot->required ) {
+				$slots[] = $step->options;
 			}
-			$costs = array();
-			foreach ( $step->options->offered as $option ) {
-				$cost = $option->part->inStock ? PartCost::of( $option, $state->discount ) : null;
-				if ( null !== $cost ) {
-					$costs[] = $cost;
-				}
-			}
-			if ( array() === $costs ) {
-				return null;
-			}
-			$total += min( $costs );
 		}
-		return $total;
+		return LeastRest::of( $slots, $state->discount );
 	}
 
 	/**

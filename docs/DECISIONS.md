@@ -170,6 +170,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3955 · The cart's and the order's repeated reads of a graphic and a class get one home each · 2026-12-21](decisions/D-3955.md)
 - [D-3956 · A graphic's refusal is built once, and the cart's numbers are Cast's · 2026-12-21](decisions/D-3956.md)
 - [D-3957 · The rest of W1-10, W1-11 and W1-14: a line's review, an account and a failure's context read one way · 2026-12-21](decisions/D-3957.md)
+- [D-3968 · BuilderExtras composes the view's parts the container gives the builder · 2026-12-21](decisions/D-3968.md)
 - [D-3980 · A posted key or whole number has one reader, `Support\PostedField` · 2026-12-21](decisions/D-3980.md)
 - [D-3981 · The import screen asks `StaffCapability` itself · 2026-12-21](decisions/D-3981.md)
 
@@ -190,6 +191,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1957 · The recommender and the size picker keep their own rules; the engine already keeps bearings out · 2026-12-04](decisions/D-1957.md)
 - [D-2370 · A swap's own slot has no problem after it, so a sold-out pick is never swapped for another sold-out part · 2026-12-08](decisions/D-2370.md)
 - [D-2371 · A kit's slot order changes no answer: the riser is judged with the wheels, and the bundled bearings are found on both slots · 2026-12-08](decisions/D-2371.md)
+- [D-3967 · Deck-alone mode's "Parts from" is priced by the domain's LeastRest · 2026-12-21](decisions/D-3967.md)
 
 ### Specs, the index and the Catalogue check
 
@@ -551,6 +553,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3942 · The board layer's key and place are held to the server's by a contract test, not carried in the view · 2026-12-21](decisions/D-3942.md)
 - [D-3943 · `picture.ts` keeps its name, and `wordpress.d.ts` stays one file that names the admin kit's members · 2026-12-21](decisions/D-3943.md)
 - [D-3945 · The editor's size floor is held to the server's by a fixture; the quarter snap is the script's own · 2026-12-21](decisions/D-3945.md)
+- [D-3965 · Help me choose is drawn by who the board is for: a button for a first board or a gift, a link for the rest · 2026-12-21](decisions/D-3965.md)
+- [D-3966 · Change on the width says a picked deck will be cleared and the later picks checked again · 2026-12-21](decisions/D-3966.md)
 
 ### Accessibility
 
@@ -611,6 +615,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3935 · A slot dragged on the Build tab is a change of the form · 2026-12-21](decisions/D-3935.md)
 - [D-3938 · A summary's link reaches a field in a card the staff shut · 2026-12-21](decisions/D-3938.md)
 - [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](decisions/D-3946.md)
+- [D-3970 · The stage is named by what holds it, and no two regions share a name · 2026-12-21](decisions/D-3970.md)
 
 ### Motion
 
@@ -1021,6 +1026,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3875 · A part's row read before a forget is not kept: forget marks, taken before the read and checked at the write · 2026-12-21](decisions/D-3875.md)
 - [D-3905 · A slot read alone is read through `KitSlotOffers`, and its kept rows are judged at the moment the shop's answer is stamped with · 2026-12-21](decisions/D-3905.md)
 - [D-3908 · What `KeptByStamp` keeps of a part is named by `Adapter\KeptKind` · 2026-12-21](decisions/D-3908.md)
+- [D-3979 · The QR dialog's styles load with the 3D view, not the page's first paint · 2026-12-21](decisions/D-3979.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -1530,6 +1536,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3940 · AR's opening goes into the 3D view's chunk by its chunk name: D-1861's revisit point is reached · 2026-12-21](decisions/D-3940.md)
 - [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](decisions/D-3950.md)
 - [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](decisions/D-3951.md)
+- [D-3969 · The Catalogue check's notice is RunNotice's, and templates keep no key fallback the previous release's code fills · 2026-12-21](decisions/D-3969.md)
 - [D-3990 · The copy gates read the POT the landing, CI's lane form and the handback make, and stop each on a hit · 2026-12-21](decisions/D-3990.md)
 - [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](decisions/D-3991.md)
 
@@ -2575,7 +2582,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3923 to D-3924
 - D-3944
 - D-3947 to D-3949
-- D-3954
-- D-3959 to D-3979
+- D-3952 to D-3979
 - D-3983 to D-3989
 - D-3992 to D-3999
