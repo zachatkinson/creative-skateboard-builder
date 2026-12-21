@@ -50,18 +50,6 @@ final class BoardForCart implements Hookable {
 	}
 
 	/**
-	 * The answer kept, or empty: only one that says who the board is for.
-	 *
-	 * @since 1.13.0
-	 *
-	 * @param mixed $sent What was sent.
-	 */
-	public static function answer( mixed $sent ): string {
-		$answer = BoardFor::read( $sent );
-		return null !== $answer && $answer->said() ? $answer->value : '';
-	}
-
-	/**
 	 * The Store API's add of a build: its answer onto the line's data.
 	 *
 	 * @since 1.13.0
@@ -103,7 +91,7 @@ final class BoardForCart implements Hookable {
 	 * @return array<array-key, mixed>
 	 */
 	private static function with( array $item, mixed $sent ): array {
-		$answer = self::answer( $sent );
+		$answer = BoardFor::kept( $sent );
 		if ( '' !== $answer ) {
 			$item[ BoardForKeys::CART ] = $answer;
 		}

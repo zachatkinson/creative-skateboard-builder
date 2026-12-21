@@ -56,11 +56,15 @@ enum BoardFor: string {
 	}
 
 	/**
-	 * Whether it says who the board is for, so the build's line keeps it (#380, D-3891): not Skip or Ask.
+	 * The answer the build's lines keep (#380, D-3891), or empty: only one that says who the board is for, never Skip
+	 * or Ask, nor anything it can't hold.
 	 *
 	 * @since 1.13.0
+	 *
+	 * @param mixed $sent The value sent.
 	 */
-	public function said(): bool {
-		return self::Skip !== $this && self::Ask !== $this;
+	public static function kept( mixed $sent ): string {
+		$answer = self::read( $sent );
+		return in_array( $answer, array( self::Skate, self::First, self::Gift ), true ) ? $answer->value : '';
 	}
 }

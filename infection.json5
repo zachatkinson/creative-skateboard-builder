@@ -242,6 +242,11 @@
 			"Cart/ArtRequiredAnswer.php",
 			"Cart/DeckAloneHooks.php",
 			"Cart/DeckAloneAnswer.php",
+			// From 1.13.0 who the board is for on the build's lines (#380, D-3891): WooCommerce's add filters, the Store
+			// API's request, the form's $_POST, the order item's CRUD and its display filters. BoardForLineTest proves
+			// them in wp-env, with a deliberate break; which answers are kept is Front\BoardFor::kept(), which is mutated.
+			"Cart/BoardForCart.php",
+			"Order/BoardForOrder.php",
 			"Front/BuilderView/ProofView.php",
 			"Adapter/PostGraphicHolds.php",
 			"Adapter/WooGraphicReviews.php",
