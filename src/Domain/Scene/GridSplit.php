@@ -14,7 +14,6 @@ use function array_map;
 use function array_slice;
 use function count;
 use function intdiv;
-use function max;
 
 /**
  * A pack of four wheels photographed in a square, two by two, or in a row of four, as some makers shoot a mixed pack
@@ -107,7 +106,7 @@ final class GridSplit {
 		if ( $width <= 0 ) {
 			return null;
 		}
-		if ( abs( $width - $height ) * 100 <= PhotoThresholds::SHAPE_PERCENT * max( $width, $height ) ) {
+		if ( PhotoShape::square( $width, $height ) ) {
 			return self::SQUARE;
 		}
 		return abs( $width - 4 * $height ) * 100 <= PhotoThresholds::SHAPE_PERCENT * $width ? self::ROW : null;
