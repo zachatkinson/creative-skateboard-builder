@@ -25,7 +25,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The words of the Build box, the assembly ticket and the orders list (spec: Admin, On orders; Pricing, stock,
  * assembly and returns). The services answer codes; each has one sentence here, through the text domain, and the
- * two filters a workshop answers to change the ticket.
+ * filter a workshop answers to change the ticket's steps, `cbuild_ticket_steps`. The specs a ticket lists, and their
+ * filter, are `TicketSpecs`' since 1.7.0 (D-1314).
  *
  * @since 0.8.0
  */
