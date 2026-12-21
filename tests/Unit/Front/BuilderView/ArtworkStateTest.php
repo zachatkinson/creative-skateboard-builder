@@ -28,7 +28,7 @@ final class ArtworkStateTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function step( string $graphic = 'takes' ): array {
-		return ArtworkState::none( false ) + array(
+		return ArtworkState::none() + array(
 			'slot'    => SlotKey::DECK,
 			'options' => array(
 				array(
@@ -69,7 +69,7 @@ final class ArtworkStateTest extends TestCase {
 
 	public function test_a_picked_deck_that_takes_a_graphic_is_a_summary_and_the_cards_give_way(): void {
 		$link = new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK, shelf: new ShelfQuery( '8.25in' ) );
-		$step = ArtworkState::onto( self::step(), true, $link, self::url( ... ) );
+		$step = ArtworkState::onto( self::step(), false, $link, self::url( ... ) );
 		self::assertTrue( $step['artwork'] );
 		self::assertTrue( $step['away'], 'the cards are not drawn' );
 		self::assertSame( 'Hard Hat', $step['deck']['name'] );
@@ -84,12 +84,12 @@ final class ArtworkStateTest extends TestCase {
 	}
 
 	public function test_choose_a_different_deck_shows_the_cards_with_the_pick(): void {
-		parse_str( (string) parse_url( ArtworkState::onto( self::step(), true, new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK ), self::url( ... ) )['deck']['url'], PHP_URL_QUERY ), $followed );
+		parse_str( (string) parse_url( ArtworkState::onto( self::step(), false, new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK ), self::url( ... ) )['deck']['url'], PHP_URL_QUERY ), $followed );
 		self::assertIsArray( $followed['cbuild'] );
 		$link = BuildLink::read( $followed['cbuild'] );
 		self::assertTrue( $link->choose );
 		self::assertSame( SlotKey::DECK, $link->step );
-		$step = ArtworkState::onto( self::step(), true, $link, self::url( ... ) );
+		$step = ArtworkState::onto( self::step(), $link->choose, $link, self::url( ... ) );
 		self::assertFalse( $step['artwork'] );
 		self::assertFalse( $step['away'] );
 		self::assertTrue( $step['shelf']['width']['shown'] );
@@ -98,8 +98,11 @@ final class ArtworkStateTest extends TestCase {
 
 	public function test_no_state_without_the_editor_or_for_a_deck_that_takes_none(): void {
 		$link = new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK );
-		self::assertFalse( ArtworkState::onto( self::step(), false, $link, self::url( ... ) )['artwork'], 'a kit with no graphic' );
-		self::assertFalse( ArtworkState::onto( self::step( '' ), true, $link, self::url( ... ) )['artwork'], 'a deck that takes none' );
-		self::assertTrue( ArtworkState::none( true )['away'], 'the width asked keeps the cards away, as before' );
+		self::assertFalse( ArtworkState::onto( self::step( '' ), false, $link, self::url( ... ) )['artwork'], 'a deck that takes none' );
+		self::assertFalse( ArtworkState::none()['away'] );
+		self::assertTrue( ArtworkState::away( array( 'shelf' => array( 'width' => array( 'asking' => true ) ) ) )['away'], 'the width asked keeps the cards away, as before' );
+		$unsized                             = self::step();
+		$unsized['shelf']['width']['chosen'] = '';
+		self::assertSame( '$64.00', ArtworkState::onto( $unsized, false, $link, self::url( ... ) )['deck']['text'], 'no width, the price alone' );
 	}
 }

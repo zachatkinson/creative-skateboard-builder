@@ -115,7 +115,7 @@ final class ForQuestion {
 	 * @param BuildLink $link The address.
 	 */
 	private static function again( BuildLink $link ): BuildLink {
-		return new BuildLink( $link->picks, null, SlotKey::DECK, $link->assembly, $link->preset, '', '', 0, $link->replace, $link->none, new ShelfQuery( $link->shelf->width ), boardFor: BoardFor::Ask->value );
+		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: BoardFor::Ask->value );
 	}
 
 	/**

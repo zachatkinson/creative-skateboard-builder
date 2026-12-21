@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthQuestion;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ShelvedKit;
 use PHPUnit\Framework\TestCase;
@@ -105,7 +106,10 @@ final class BoardForTest extends TestCase {
 		self::assertSame( SlotKey::DECK, $asked['step']['slot'], 'Change opens the deck step' );
 		self::assertTrue( $asked['step']['for']['shown'], 'and asks again, with the deck picked' );
 
+		self::assertSame( 'For: me', $this->view( array( '_for' => 'skate' ) )['bar']['for']['text'] );
+		self::assertSame( 'For: a gift', $this->view( array( '_for' => 'gift' ) )['bar']['for']['text'] );
 		self::assertFalse( $this->view( array( '_for' => 'skip' ) )['bar']['for']['shown'], 'Skip says nothing in the bar' );
+		self::assertFalse( WidthQuestion::question( array(), 0, null )[0]['guide']['open'], 'the guide shut unless asked' );
 		self::assertFalse( $this->view( array() )['bar']['for']['shown'] );
 	}
 }

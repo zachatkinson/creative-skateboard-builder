@@ -860,6 +860,11 @@ final class BuilderShelfTest extends TestCase {
 		);
 		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=101', Cast::str( $shown['view']['url'] ) );
 		self::assertCount( 1, $this->looks->asked, 'the step\'s own shelf alone: no width asked, nothing to move' );
+		// All widths asks no width either (#381, D-3800).
+		$this->looks->asked = array();
+		$all                = $this->shown( BuildLink::read( array( 'deck' => '101', 'step' => 'deck', '_width' => 'all' ) ) );
+		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=101', Cast::str( $all['view']['url'] ) );
+		self::assertCount( 1, $this->looks->asked, 'all widths: nothing to move' );
 	}
 
 	public function test_a_picked_deck_with_no_width_of_its_own_is_kept_whatever_width_is_asked(): void {

@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Listing;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfLook;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfStep;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelved;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
@@ -533,5 +534,10 @@ final class ShelfTest extends TestCase {
 		[ $parts, $shelved ] = self::wheels();
 		unset( $shelved[304] );
 		self::assertArrayNotHasKey( '20:3:0', self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->looks ) );
+	}
+
+	// The previous release builds a step with six arguments (PreviousContainerTest): that step asks one width (#381).
+	public function test_a_step_built_as_the_previous_release_builds_it_asks_one_width(): void {
+		self::assertFalse( ( new ShelfStep( KitDocuments::kit(), SlotKey::DECK, Picks::none(), null, null, null ) )->every );
 	}
 }

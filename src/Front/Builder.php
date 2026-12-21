@@ -289,7 +289,7 @@ final class Builder {
 		$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
 		$view['step']    = UploadLink::onto( $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) ), $editor );
 		// The deck step's artwork state: the picked deck a summary, the cards away (#375, D-3804).
-		$view['step'] = ArtworkState::onto( $view['step'], true === $editor['shown'] && ! $choosing, $link, static fn( BuildLink $to ): string => $to->address( $base, $state->kit->slots ) );
+		$view['step'] = ArtworkState::onto( $view['step'], $choosing, $link, static fn( BuildLink $to ): string => $to->address( $base, $state->kit->slots ) );
 		// Where the picked deck's upload is, said after the build on the deck's pick (#295, D-2736, D-2743).
 		$view['status'] = UploadLink::said( Cast::str( $view['status'] ?? null ), $editor, $link );
 		// What the plain form was refused for is an error, said first in the title as the rail's are: without the
