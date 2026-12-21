@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use WP_Post;
 
@@ -46,7 +47,7 @@ final class Page {
 	 * @return array<string, mixed>
 	 */
 	public function field( array $document, int $kit ): array {
-		$chosen = $document['builder_page'] ?? '';
+		$chosen = $document[ SettingsDocumentKeys::BUILDER_PAGE ] ?? '';
 		return $this->fields->field(
 			Cards::IDS . '-settings-builder_page',
 			Cards::FIELD . '[settings][builder_page]',
@@ -69,7 +70,7 @@ final class Page {
 	 * @param int          $kit      The kit's ID.
 	 */
 	public function form( array $document, int $kit ): Field {
-		$chosen  = $document['builder_page'] ?? '';
+		$chosen  = $document[ SettingsDocumentKeys::BUILDER_PAGE ] ?? '';
 		$choices = array();
 		foreach ( $this->options( $document, $kit ) as $value => $title ) {
 			$choices[ (string) $value ] = $title;
@@ -94,7 +95,7 @@ final class Page {
 		foreach ( $this->place->pages( $kit ) as $page ) {
 			$options[ $page ] = self::title( $page );
 		}
-		$chosen = $document['builder_page'] ?? '';
+		$chosen = $document[ SettingsDocumentKeys::BUILDER_PAGE ] ?? '';
 		if ( is_int( $chosen ) && ! isset( $options[ $chosen ] ) ) {
 			/* translators: %s: a page's title. */
 			$options[ $chosen ] = sprintf( __( '%s (not in use now)', 'creative-skateboard-builder' ), self::title( $chosen ) );

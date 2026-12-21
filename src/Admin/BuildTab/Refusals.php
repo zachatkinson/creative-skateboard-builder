@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
@@ -96,11 +97,11 @@ final class Refusals {
 	 */
 	public static function refusedField( string $field ): string {
 		return match ( $field ) {
-			'builder_page' => __( 'The kit\'s Builder page was not saved. The Build tab shows it as you chose it, with what to put right.', 'creative-skateboard-builder' ),
-			'width_guide'  => __( 'The kit\'s width guide was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
-			'wheel_guide'  => __( 'The kit\'s wheel guide was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
-			'lead_days'    => __( 'The kit\'s assembly time in business days was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
-			'slot_questions' => __( 'The slots\' questions were not saved. The Build tab shows them as you typed them.', 'creative-skateboard-builder' ),
+			SettingsDocumentKeys::BUILDER_PAGE => __( 'The kit\'s Builder page was not saved. The Build tab shows it as you chose it, with what to put right.', 'creative-skateboard-builder' ),
+			SettingsDocumentKeys::WIDTH_GUIDE  => __( 'The kit\'s width guide was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
+			SettingsDocumentKeys::WHEEL_GUIDE  => __( 'The kit\'s wheel guide was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
+			SettingsDocumentKeys::LEAD_DAYS    => __( 'The kit\'s assembly time in business days was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
+			SettingsDocumentKeys::SLOT_QUESTIONS => __( 'The slots\' questions were not saved. The Build tab shows them as you typed them.', 'creative-skateboard-builder' ),
 			CommonWidth::KEY => __( 'The kit\'s most common adult width was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
 			// A field the editor never refuses alone: the sentence for the whole settings is true of it.
 			default        => self::refused( Codes::SETTINGS ),
@@ -215,7 +216,7 @@ final class Refusals {
 	private static function labels(): array {
 		$slots    = array( 'key', 'label', 'help', 'question', 'units', 'default', 'sources.categories', 'sources.brands', 'sources.products', 'sources.attributes' );
 		$rules    = array( 'range_tolerance', 'axle_fit', 'axle_warn', 'limits.low', 'limits.mid', 'limits.high', 'over', 'riser' );
-		$assembly = array( 'fee', 'lead_time', 'lead_days', 'returns_notice', 'assembly' );
+		$assembly = array( 'fee', 'lead_time', SettingsDocumentKeys::LEAD_DAYS, 'returns_notice', 'assembly' );
 		$layout   = array( 'start_button', 'swaps', 'stage_side', 'board_size', 'search', 'motion' );
 		$switches = array( ...Switches::ids(), 'view_3d' );
 		$three    = ThreeCard::ids();
@@ -226,19 +227,19 @@ final class Refusals {
 			+ array_combine( $switches, array_map( array( Switches::class, 'label' ), $switches ) )
 			+ array_combine( $three, array_map( array( ThreeCard::class, 'label' ), $three ) )
 			+ array(
-				'name'              => ControlLabels::preset( 'name' ),
-				'description'       => ControlLabels::preset( 'description' ),
+				'name'                             => ControlLabels::preset( 'name' ),
+				'description'                      => ControlLabels::preset( 'description' ),
 				// A preset's photo, as its field is labelled (the 1.11.0 audit's ALL-A-13, D-3320).
-				'image'             => ControlLabels::preset( 'photo' ),
-				'show_presets'      => ControlLabels::preset( 'show_presets' ),
-				'wheelbase'         => ControlLabels::picture( 'wheelbase' ),
-				'builder_page'      => ControlLabels::page(),
-				'width_guide'       => WidthGuideCard::title(),
-				'width_guide.rows'  => WidthGuideCard::title(),
-				'width_guide.shown' => WidthGuideCard::label( 'width_guide.shown' ),
-				CommonWidth::KEY    => WidthGuideCard::label( CommonWidth::KEY ),
-				'wheel_guide'       => WheelGuideCard::title(),
-				'wheel_guide.rows'  => WheelGuideCard::title(),
+				'image'                            => ControlLabels::preset( 'photo' ),
+				'show_presets'                     => ControlLabels::preset( 'show_presets' ),
+				'wheelbase'                        => ControlLabels::picture( 'wheelbase' ),
+				SettingsDocumentKeys::BUILDER_PAGE => ControlLabels::page(),
+				SettingsDocumentKeys::WIDTH_GUIDE  => WidthGuideCard::title(),
+				SettingsDocumentKeys::WIDTH_GUIDE . '.rows' => WidthGuideCard::title(),
+				SettingsDocumentKeys::WIDTH_GUIDE . '.shown' => WidthGuideCard::label( SettingsDocumentKeys::WIDTH_GUIDE . '.shown' ),
+				CommonWidth::KEY                   => WidthGuideCard::label( CommonWidth::KEY ),
+				SettingsDocumentKeys::WHEEL_GUIDE  => WheelGuideCard::title(),
+				SettingsDocumentKeys::WHEEL_GUIDE . '.rows' => WheelGuideCard::title(),
 			);
 	}
 }

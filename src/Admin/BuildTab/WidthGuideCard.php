@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\LimitWords;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
@@ -159,7 +160,7 @@ final class WidthGuideCard {
 	 */
 	public static function typedOver( array $sent ): bool {
 		$settings = is_array( $sent['settings'] ?? null ) ? $sent['settings'] : array();
-		$guide    = is_array( $settings['width_guide'] ?? null ) ? $settings['width_guide'] : array();
+		$guide    = is_array( $settings[ SettingsDocumentKeys::WIDTH_GUIDE ] ?? null ) ? $settings[ SettingsDocumentKeys::WIDTH_GUIDE ] : array();
 		if ( '' === Cards::text( $guide, 'plugins' ) || ! is_array( $guide['rows'] ?? null ) ) {
 			return false;
 		}
@@ -235,7 +236,7 @@ final class WidthGuideCard {
 	 * @return array{0: array<mixed>, 1: bool, 2: list<array<mixed>>}
 	 */
 	private static function kept( array $settings ): array {
-		$guide   = is_array( $settings['width_guide'] ?? null ) ? $settings['width_guide'] : array();
+		$guide   = is_array( $settings[ SettingsDocumentKeys::WIDTH_GUIDE ] ?? null ) ? $settings[ SettingsDocumentKeys::WIDTH_GUIDE ] : array();
 		$plugins = ! isset( $guide['rows'] );
 		return array( $guide, $plugins, $plugins ? self::pluginRows() : Cards::rows( $guide, 'rows' ) );
 	}
