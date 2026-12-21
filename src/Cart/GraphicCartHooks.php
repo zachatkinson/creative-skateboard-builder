@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
+use CreativeBranding\SkateboardBuilder\Support\AddedPart;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNoteClass;
@@ -196,7 +197,7 @@ final class GraphicCartHooks implements Hookable {
 	 * @param mixed $variation The variation's ID, or 0.
 	 */
 	public function itemData( mixed $item, mixed $product, mixed $variation = 0 ): mixed {
-		$part = Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product );
+		$part = AddedPart::of( $product, $variation );
 		$line = array_find( $this->confirmed, static fn( GraphicLine $line ): bool => $line->deck === $part );
 		if ( ! is_array( $item ) || null === $line || SlotKey::DECK !== ( $item[ Options::CART_SLOT ] ?? null ) ) {
 			return $item;
