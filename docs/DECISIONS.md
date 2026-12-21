@@ -740,6 +740,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3931 · A graphic laid on the deck with no sheet or no pen to lay it is refused, and the deck stays its maple · 2026-12-21](decisions/D-3931.md)
 - [D-3934 · The mounting bolt's sizes, `BOLT`, stay in `parts.ts` beside `bolts()` · 2026-12-21](decisions/D-3934.md)
 - [D-3952 · The print tips' title is "Tips for a sharp print" · 2026-12-21](decisions/D-3952.md)
+- [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](decisions/D-4012.md)
 
 ### Cart, checkout and orders
 

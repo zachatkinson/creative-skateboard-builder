@@ -136,6 +136,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](D-3991.md)
 - [D-4010 · A shared link drops who the board is for; the visit's own links keep it · 2026-12-21](D-4010.md)
 - [D-4011 · The width help's sentences are said in `WidthHelpWords`, and "I don't know the size" fits every answer · 2026-12-21](D-4011.md)
+- [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](D-4012.md)
 
 ## 1.12.0
 
