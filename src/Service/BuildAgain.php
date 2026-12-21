@@ -40,8 +40,8 @@ final class BuildAgain {
 		}
 		$picks = array();
 		foreach ( $stored as $slot => $pick ) {
-			$part = is_array( $pick ) ? ( $pick['part'] ?? null ) : null;
-			if ( ! is_int( $part ) || $part < 1 ) {
+			$part = SoldPart::of( $pick );
+			if ( null === $part ) {
 				return null;
 			}
 			$picks[ $slot ] = $part;

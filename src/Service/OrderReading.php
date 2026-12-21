@@ -267,9 +267,9 @@ final readonly class OrderReading {
 	 */
 	private static function pick( string $slot, mixed $pick ): ?array {
 		$pick     = is_array( $pick ) ? $pick : array();
-		$part     = $pick['part'] ?? null;
+		$part     = SoldPart::of( $pick );
 		$quantity = $pick['quantity'] ?? null;
-		if ( ! is_int( $part ) || $part < 1 || ! is_int( $quantity ) || $quantity < 1 ) {
+		if ( null === $part || ! is_int( $quantity ) || $quantity < 1 ) {
 			return null;
 		}
 		$label = StoredValue::text( $pick['label'] ?? null );
