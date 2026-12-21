@@ -167,6 +167,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3928 · The whole service read's minor copies each get one home, a new 1.13.0 class or a private helper · 2026-12-21](decisions/D-3928.md)
 - [D-3937 · The admin's frame waits and its list of controls to land on, written once · 2026-12-21](decisions/D-3937.md)
 - [D-3939 · The front-end whole read's admin minors, and the generated types kept as the schemas' contract · 2026-12-21](decisions/D-3939.md)
+- [D-3968 · BuilderExtras composes the view's parts the container gives the builder · 2026-12-21](decisions/D-3968.md)
 
 ### Fit rules and pricing in the domain
 
@@ -185,6 +186,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1957 · The recommender and the size picker keep their own rules; the engine already keeps bearings out · 2026-12-04](decisions/D-1957.md)
 - [D-2370 · A swap's own slot has no problem after it, so a sold-out pick is never swapped for another sold-out part · 2026-12-08](decisions/D-2370.md)
 - [D-2371 · A kit's slot order changes no answer: the riser is judged with the wheels, and the bundled bearings are found on both slots · 2026-12-08](decisions/D-2371.md)
+- [D-3967 · Deck-alone mode's "Parts from" is priced by the domain's LeastRest · 2026-12-21](decisions/D-3967.md)
 
 ### Specs, the index and the Catalogue check
 
@@ -607,6 +609,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3935 · A slot dragged on the Build tab is a change of the form · 2026-12-21](decisions/D-3935.md)
 - [D-3938 · A summary's link reaches a field in a card the staff shut · 2026-12-21](decisions/D-3938.md)
 - [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](decisions/D-3946.md)
+- [D-3970 · The stage is named by what holds it, and no two regions share a name · 2026-12-21](decisions/D-3970.md)
 
 ### Motion
 
@@ -1014,6 +1017,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3875 · A part's row read before a forget is not kept: forget marks, taken before the read and checked at the write · 2026-12-21](decisions/D-3875.md)
 - [D-3905 · A slot read alone is read through `KitSlotOffers`, and its kept rows are judged at the moment the shop's answer is stamped with · 2026-12-21](decisions/D-3905.md)
 - [D-3908 · What `KeptByStamp` keeps of a part is named by `Adapter\KeptKind` · 2026-12-21](decisions/D-3908.md)
+- [D-3979 · The QR dialog's styles load with the 3D view, not the page's first paint · 2026-12-21](decisions/D-3979.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -1523,6 +1527,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3940 · AR's opening goes into the 3D view's chunk by its chunk name: D-1861's revisit point is reached · 2026-12-21](decisions/D-3940.md)
 - [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](decisions/D-3950.md)
 - [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](decisions/D-3951.md)
+- [D-3969 · The Catalogue check's notice is RunNotice's, and templates keep no key fallback the previous release's code fills · 2026-12-21](decisions/D-3969.md)
 
 ### Releases and the repository
 
@@ -2567,3 +2572,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3944
 - D-3947 to D-3949
 - D-3952 to D-3964
+- D-3971 to D-3978

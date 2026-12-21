@@ -118,6 +118,11 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](D-3951.md)
 - [D-3965 · Help me choose is drawn by who the board is for: a button for a first board or a gift, a link for the rest · 2026-12-21](D-3965.md)
 - [D-3966 · Change on the width says a picked deck will be cleared and the later picks checked again · 2026-12-21](D-3966.md)
+- [D-3967 · Deck-alone mode's "Parts from" is priced by the domain's LeastRest · 2026-12-21](D-3967.md)
+- [D-3968 · BuilderExtras composes the view's parts the container gives the builder · 2026-12-21](D-3968.md)
+- [D-3969 · The Catalogue check's notice is RunNotice's, and templates keep no key fallback the previous release's code fills · 2026-12-21](D-3969.md)
+- [D-3970 · The stage is named by what holds it, and no two regions share a name · 2026-12-21](D-3970.md)
+- [D-3979 · The QR dialog's styles load with the 3D view, not the page's first paint · 2026-12-21](D-3979.md)
 
 ## 1.12.0
 
