@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Service\FailedWork;
+use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
@@ -46,8 +47,9 @@ final class FailedWorkTest extends TestCase {
 		self::assertSame( 0, $queue->since, 'from the beginning with no reindex' );
 	}
 
-	public function test_failed_work_counts_from_when_the_last_reindex_finished(): void {
+	public function test_the_previous_releases_call_says_the_same(): void {
 		$done = new ReindexState( ReindexState::DONE, 3, 300, 100, 200 );
+		self::assertSame( FailedWork::since( $done ), Health::since( $done ) );
 		self::assertSame( 200, FailedWork::since( $done ) );
 		self::assertSame( 0, FailedWork::since( new ReindexState( ReindexState::DONE, 3, 300, 100 ) ), 'done, with no time it finished: from the beginning' );
 	}
