@@ -29,7 +29,6 @@ final class StateRouteSceneTest extends StateRouteCase {
 	public function test_the_scene_is_null_before_a_deck_where_the_kits_3d_view_is_on(): void {
 		$view = function ( array $settings ): array {
 			$whole     = $this->whole( null, null, $settings );
-			$this->kit = $whole['kit'];
 			$picks     = $whole['picks'];
 			unset( $picks['deck'] );
 			return $this->answer( array( 'cbuild' => array( 'step' => 'deck' ) + array_map( 'strval', $picks ) ) )['view'];
@@ -45,7 +44,6 @@ final class StateRouteSceneTest extends StateRouteCase {
 	public function test_the_view_carries_the_scene_only_where_the_kits_3d_view_is_on_and_a_hostile_deck_is_held_to_its_limits(): void {
 		$scene = function ( ?array $settings, ?int $deck = null ): array {
 			$whole     = $this->whole( null, null, $settings );
-			$this->kit = $whole['kit'];
 			$picks     = array( 'step' => 'review' ) + array_map( 'strval', ( null === $deck ? array() : array( 'deck' => $deck ) ) + $whole['picks'] );
 			return $this->answer( array( 'cbuild' => $picks ) )['view'];
 		};
@@ -93,7 +91,6 @@ final class StateRouteSceneTest extends StateRouteCase {
 	public function test_the_scenes_bushings_are_the_colour_the_trucks_spec_names(): void {
 		$on        = array( 'schema_version' => 1, 'view_3d' => true );
 		$whole     = $this->whole( null, null, $on );
-		$this->kit = $whole['kit'];
 		$review    = array( 'cbuild' => array( 'step' => 'review' ) + array_map( 'strval', $whole['picks'] ) );
 		self::assertSame( array( 'color' => null ), $this->answer( $review )['view']['scene']['trucks']['bushings'], 'none named' );
 
@@ -111,7 +108,6 @@ final class StateRouteSceneTest extends StateRouteCase {
 	 */
 	public function test_the_3d_description_names_the_trucks_product_not_its_pieces_and_is_the_flat_boards(): void {
 		$whole     = $this->whole( null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
-		$this->kit = $whole['kit'];
 		$review    = array( 'cbuild' => array( 'step' => 'review' ) + array_map( 'strval', $whole['picks'] ) );
 		$said      = $this->answer( $review )['view'];
 		self::assertIsArray( $said['scene'], 'a 3D scene to describe' );
@@ -166,7 +162,6 @@ final class StateRouteSceneTest extends StateRouteCase {
 	 */
 	private function packOfFour(): array {
 		$whole     = $this->whole( null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
-		$this->kit = $whole['kit'];
 		$listed    = array();
 		foreach ( array( 'Red', 'Blue', 'Green', 'Gold' ) as $name ) {
 			$wheel   = $this->wheels( $name . ' single', '3' );
@@ -178,7 +173,7 @@ final class StateRouteSceneTest extends StateRouteCase {
 		$pack = wc_get_product( $whole['picks']['wheels'] );
 		PackMeta::put( $pack, $listed, false );
 		$pack->save();
-		$review = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );
+		$review = array( 'cbuild' => self::atReview( $whole ) );
 		$photo  = (string) wp_get_attachment_image_url( (int) get_post_thumbnail_id( $listed[3] ), 'medium_large' );
 		return array( $listed, $review, $photo );
 	}

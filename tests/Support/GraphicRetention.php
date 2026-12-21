@@ -1,6 +1,7 @@
 <?php
 /**
- * What the graphic retention tests share: a graphic's post, an upload of the plain PNG, and the day's run at a time.
+ * What the graphic retention tests share: a graphic's post, an upload of the plain PNG, the day's run at a time, and a
+ * record deleted with its file left behind.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -10,6 +11,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
@@ -80,5 +82,31 @@ trait GraphicRetention {
 			$this->service( GraphicLeftovers::class ),
 			$this->service( Logger::class )
 		);
+	}
+
+	/**
+	 * Run the retention at a moment. How many were deleted.
+	 *
+	 * @param int $at The moment, as a timestamp.
+	 */
+	private function purge( int $at ): int {
+		return $this->retention( $at )->run( 0 );
+	}
+
+	/**
+	 * Delete graphics' records with the plugin's hook off, so each file stays behind with no record: an orphan.
+	 *
+	 * @param Graphic ...$graphics The graphics.
+	 */
+	private function deleteRecordAlone( Graphic ...$graphics ): void {
+		$hooks = $this->service( GraphicHooks::class );
+		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
+		try {
+			foreach ( $graphics as $graphic ) {
+				wp_delete_post( $this->postOf( $graphic ), true );
+			}
+		} finally {
+			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
+		}
 	}
 }

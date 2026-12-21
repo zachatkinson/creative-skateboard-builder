@@ -120,7 +120,7 @@ abstract class StateRouteCase extends IntegrationTestCase {
 	}
 
 	/**
-	 * A kit like set_up's whose Street is whole (#104): each of its picks one of its slot's parts, in stock and
+	 * A kit like set_up's whose Street is whole (#104), and the kit the route is asked about: each of its picks one of its slot's parts, in stock and
 	 * fitting, so its tile is shown. Set up's Street names the 8.0 deck in every other slot, which no other slot
 	 * offers, so it is left out for shoppers.
 	 *
@@ -187,10 +187,22 @@ abstract class StateRouteCase extends IntegrationTestCase {
 				Options::META_KIT_SETTINGS => $settings,
 			)
 		)->get_id();
+		// The route is asked about it from here on: every caller set it by hand (the 1.13.0 audit's T4-6).
+		$this->kit = $kit;
 		return array(
 			'kit'   => $kit,
 			'picks' => $picks,
 		);
+	}
+
+	/**
+	 * A whole kit's picks, at its review.
+	 *
+	 * @param array{kit: int, picks: array<string, int>} $whole What `whole()` made.
+	 * @return array<string, string>
+	 */
+	protected static function atReview( array $whole ): array {
+		return array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' );
 	}
 
 	/**
@@ -252,15 +264,23 @@ abstract class StateRouteCase extends IntegrationTestCase {
 	}
 
 	/**
+	 * fr_CA a language the site has, and a switcher to reach it, as a request that asks for it finds them; tear_down
+	 * puts both back. One home for what StateRouteWordsTest wrote by hand (the 1.13.0 audit's T4-7).
+	 */
+	protected static function frenchListed(): void {
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$GLOBALS['wp_locale_switcher'] = new \WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+	}
+
+	/**
 	 * Let the site switch to Canadian French, and give a spy that notes each locale a string is translated in.
 	 *
 	 * @param array<string, true> $during The locales noted, by reference.
 	 * @return \Closure(string): string The spy, for a gettext filter.
 	 */
 	protected static function localeSpy( array &$during ): \Closure {
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
-		$GLOBALS['wp_locale_switcher'] = new \WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
+		self::frenchListed();
 		return static function ( string $translation ) use ( &$during ): string {
 			$during[ determine_locale() ] = true;
 			return $translation;

@@ -82,11 +82,25 @@ final class GraphicMailPartTest extends IntegrationTestCase {
 	}
 
 	public function test_the_email_carries_the_graphic_in_its_own_type_where_its_display_copy_is_webp(): void {
+		$opened = 0;
+		$count  = static function ( mixed $editors ) use ( &$opened ): mixed {
+			++$opened;
+			return $editors;
+		};
 		foreach ( array( GraphicType::Png, GraphicType::Jpeg ) as $type ) {
 			$token  = $this->webp( $type, 425, 1600 );
 			$folder = dirname( (string) $this->service( GraphicFiles::class )->path( $token . '-view.webp' ) );
 			$before = scandir( $folder );
-			$parts  = $this->sent( $token );
+			$opened = 0;
+			add_filter( 'wp_image_editors', $count );
+			try {
+				$parts = $this->sent( $token );
+			} finally {
+				remove_filter( 'wp_image_editors', $count );
+			}
+			// A copy an earlier test left in the request's memo would skip the editor, and the checks of what is kept
+			// below would hold of nothing (the 1.13.0 audit's T2-2).
+			self::assertSame( 1, $opened, $type->value . ': made in this test, not an earlier one\'s copy' );
 			self::assertCount( 1, $parts, $type->value );
 			[ $bytes, $file, , , $said, $string, $disposition, $cid ] = $parts[0];
 			self::assertSame( array( 'inline', 'cbuild-graphic-' . $token ), array( $disposition, $cid ) );

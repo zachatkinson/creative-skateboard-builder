@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -32,9 +33,14 @@ trait PartSpecsPanels {
 
 	/**
 	 * The hooks with a panel of this test's own.
+	 *
+	 * @param bool $packs Whether the panel draws a wheel product's mixed pack card too.
 	 */
-	private function freshHooks(): PartSpecsHooks {
+	private function freshHooks( bool $packs = false ): PartSpecsHooks {
 		$panel = ( new PartSpecsPanel( $this->service( SpecWriter::class ), $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) ) )->withImages( $this->service( LayerImages::class ) );
+		if ( $packs ) {
+			$panel = $panel->withPacks( $this->service( WheelPacks::class ) );
+		}
 		return new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
 	}
 

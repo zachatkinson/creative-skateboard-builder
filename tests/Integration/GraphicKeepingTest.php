@@ -107,7 +107,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	}
 
 	public function test_a_graphic_no_order_holds_goes_seven_days_after_its_upload_on_the_clock(): void {
-		$graphic  = $this->upload( $this->ana );
+		$graphic  = $this->uploadAs( $this->ana );
 		$uploaded = $graphic->uploaded->getTimestamp();
 		self::assertSame( 0, $this->purge( $uploaded + 7 * DAY_IN_SECONDS - 1 ), 'a second before its seventh day ends' );
 		self::assertNotNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
@@ -133,8 +133,8 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	}
 
 	public function test_the_exporter_lists_an_accounts_graphics_and_no_one_elses(): void {
-		$graphic = $this->upload( $this->ana );
-		$this->upload( self::factory()->user->create( array( 'user_email' => 'shopper+192@example.com' ) ) );
+		$graphic = $this->uploadAs( $this->ana );
+		$this->uploadAs( self::factory()->user->create( array( 'user_email' => 'shopper+192@example.com' ) ) );
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		$export    = call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+191@example.com', 1 );
 		self::assertTrue( $export['done'] );
@@ -180,8 +180,8 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 
 	// Audit #7 (D-2225): the archive WordPress sends holds the images themselves, at the path the report lists.
 	public function test_the_exports_archive_holds_the_accounts_images_and_no_one_elses(): void {
-		$graphic = $this->upload( $this->ana );
-		$other   = $this->upload( self::factory()->user->create( array( 'user_email' => 'shopper+193@example.com' ) ) );
+		$graphic = $this->uploadAs( $this->ana );
+		$other   = $this->uploadAs( self::factory()->user->create( array( 'user_email' => 'shopper+193@example.com' ) ) );
 		$archive = $this->archived( 'shopper+191@example.com' );
 		$zip     = new ZipArchive();
 		self::assertTrue( $zip->open( $archive ) );
@@ -207,11 +207,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	// The release audit's SEC-6 (D-2834): a graphic a guest ordered has no account to find it by. The exporter and the
 	// archive find it through its order, by the billing email, with the order beside it; another address finds none.
 	public function test_a_guests_ordered_graphic_is_exported_through_its_order_by_the_billing_email(): void {
-		$deck = new \WC_Product_Simple();
-		$deck->set_name( 'Deck' );
-		$deck->set_status( 'publish' );
-		$deck->set_regular_price( '80' );
-		$deck->save();
+		$deck = DeckOrder::deck();
 		$order = wc_create_order();
 		$id    = (int) $order->add_product( $deck, 1 );
 		$order->set_billing_email( 'shopper+195@example.com' );
@@ -244,7 +240,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 
 	// The 1.9.0 audit's ALL-D-2 (D-2381): a graphic whose file is gone is said to be missing, not named as in the export.
 	public function test_the_exporter_says_a_graphics_file_is_missing_where_it_is_gone(): void {
-		$graphic = $this->upload( $this->ana );
+		$graphic = $this->uploadAs( $this->ana );
 		wp_delete_file( self::stored( $graphic->fileName() ) );
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		$data      = call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+191@example.com', 1 )['data'][0]['data'];
@@ -261,7 +257,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	// The 1.9.0 audit's ALL-D-1 (D-2381): an archive the images can't be put in is a warning in the log, with the
 	// request's ID alone, where the export went without them unsaid.
 	public function test_an_archive_the_images_cant_go_in_is_one_warning_with_the_request_alone(): void {
-		$this->upload( $this->ana );
+		$this->uploadAs( $this->ana );
 		$request = wp_create_user_request( 'shopper+191@example.com', 'export_personal_data' );
 		self::assertIsInt( $request );
 		$logger = WcLogSpy::given();
@@ -279,7 +275,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 
 	// Audit #15 (D-2233): an account's graphics are found by the post's author, an indexed column, not the title alone.
 	public function test_an_accounts_graphics_are_read_by_the_author_column(): void {
-		$graphic = $this->upload( $this->ana );
+		$graphic = $this->uploadAs( $this->ana );
 		$asked   = array();
 		$seen    = static function ( string $sql ) use ( &$asked ): string {
 			$asked[] = $sql;
@@ -297,7 +293,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	}
 
 	public function test_the_eraser_deletes_an_accounts_graphics_and_keeps_one_an_order_holds(): void {
-		$free  = $this->upload( $this->ana );
+		$free  = $this->uploadAs( $this->ana );
 		$order = wc_create_order();
 		$order->save();
 		$held = $this->kept( (int) $order->get_id(), $this->ana );
@@ -306,15 +302,15 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		$erased  = call_user_func( $erasers[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+191@example.com', 1 );
 		self::assertTrue( $erased['items_removed'] );
 		self::assertTrue( $erased['items_retained'] );
-		self::assertCount( 1, $erased['messages'] );
+		self::assertSame( array( 'A graphic that is part of an order is kept with the order, and deleted on the shop\'s retention once the order is completed.' ), $erased['messages'], 'the shop is told why the one it kept is kept' );
 		self::assertNull( $this->service( GraphicStore::class )->find( $free->token ) );
 		self::assertFileDoesNotExist( self::stored( $free->fileName() ) );
 		self::assertNotNull( $this->service( GraphicStore::class )->find( $held->token ), 'kept with its order' );
 	}
 
 	public function test_a_deleted_account_takes_its_graphics_with_it(): void {
-		$graphic = $this->upload( $this->ana );
-		$other   = $this->upload( self::factory()->user->create( array( 'user_email' => 'shopper+192@example.com' ) ) );
+		$graphic = $this->uploadAs( $this->ana );
+		$other   = $this->uploadAs( self::factory()->user->create( array( 'user_email' => 'shopper+192@example.com' ) ) );
 		require_once ABSPATH . 'wp-admin/includes/user.php';
 		wp_delete_user( $this->ana );
 		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
@@ -325,7 +321,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	// Audit UPD-4 (D-2271): where the host won't delete the file (here a filter that stops wp_delete_file(), as an
 	// offload plugin's may), the record stays, so the eraser, the export and the next run still find the file.
 	public function test_a_graphic_whose_file_the_host_will_not_delete_keeps_its_record_until_it_can(): void {
-		$graphic = $this->upload( $this->ana );
+		$graphic = $this->uploadAs( $this->ana );
 		$at      = $graphic->uploaded->getTimestamp() + 7 * DAY_IN_SECONDS;
 		add_filter( 'wp_delete_file', '__return_empty_string' );
 		try {
@@ -342,7 +338,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 
 	// Audit SEC-3 and D-20 (D-2272): a graphic's post deleted by any path, here WordPress's own, takes its file.
 	public function test_a_graphics_file_goes_with_its_post_whatever_deletes_it(): void {
-		$graphic = $this->upload( $this->ana );
+		$graphic = $this->uploadAs( $this->ana );
 		self::assertFileExists( self::stored( $graphic->fileName() ) );
 		self::assertCount( 2, $this->filesOf( $graphic ), 'the print file and its display copy (D-2297)' );
 		// A4's audit, A-2 (D-2685): and a line's print file, which `Graphic::files()` does not name.
@@ -357,18 +353,12 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	// off) is deleted by the day's run once it is older than the retention for a graphic no order holds; a newer one, and
 	// one with a record, stay.
 	public function test_the_days_run_deletes_a_file_with_no_record_once_past_the_retention(): void {
-		$orphan = $this->upload( $this->ana );
-		$young  = $this->upload( $this->ana );
+		$orphan = $this->uploadAs( $this->ana );
+		$young  = $this->uploadAs( $this->ana );
 		$order  = wc_create_order();
 		$order->save();
 		$held = $this->kept( (int) $order->get_id(), $this->ana );
-		remove_action( 'before_delete_post', array( $this->service( GraphicHooks::class ), 'deleted' ), 10 );
-		try {
-			wp_delete_post( $this->postOf( $orphan ), true );
-			wp_delete_post( $this->postOf( $young ), true );
-		} finally {
-			add_action( 'before_delete_post', array( $this->service( GraphicHooks::class ), 'deleted' ), 10, 2 );
-		}
+		$this->deleteRecordAlone( $orphan, $young );
 		$now = $this->now();
 		// A4's audit, A-2 (D-2685): a print file whose record is gone is swept as the original is.
 		$printed = self::stored( $orphan->token . '.print.7.png' );
@@ -555,7 +545,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		$id     = wp_insert_post( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private', 'post_name' => $token, 'post_title' => 'user:' . $this->ana, 'post_date_gmt' => $gmt, 'post_date' => get_date_from_gmt( $gmt ) ), true );
 		self::assertIsInt( $id );
 		copy( self::FIXTURE, (string) $this->service( GraphicFiles::class )->path( $token . '.png' ) );
-		$young = $this->upload( $this->ana );
+		$young = $this->uploadAs( $this->ana );
 		$store = $this->service( GraphicStore::class );
 		$page  = $store->page( 0, 5 );
 		self::assertSame( 2, $page->read() );
@@ -572,7 +562,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		$refuse = static fn( mixed $check, int $id, string $key ): mixed => GraphicKeys::META === $key ? false : $check;
 		add_filter( 'add_post_metadata', $refuse, 10, 3 );
 		try {
-			$this->upload( $this->ana );
+			$this->uploadAs( $this->ana );
 			self::fail( 'The upload was kept.' );
 		} catch ( GraphicRefused $refused ) {
 			self::assertSame( UploadRefusal::Unavailable, $refused->reason, 'the site\'s, not the file\'s (UPD-6, D-2277)' );
@@ -580,15 +570,6 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			remove_filter( 'add_post_metadata', $refuse, 10 );
 		}
 		self::assertSame( array(), get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'fields' => 'ids' ) ) );
-	}
-
-	/**
-	 * Upload the plain PNG as a signed-in user.
-	 *
-	 * @param int $user The user.
-	 */
-	private function upload( int $user ): Graphic {
-		return $this->uploadAs( $user );
 	}
 
 	/**
@@ -614,14 +595,5 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	 */
 	private function filesOf( Graphic $graphic ): array {
 		return array_values( array_filter( $graphic->files(), static fn( string $file ): bool => is_file( self::stored( $file ) ) ) );
-	}
-
-	/**
-	 * Run the retention at a moment. How many were deleted.
-	 *
-	 * @param int $at The moment, as a timestamp.
-	 */
-	private function purge( int $at ): int {
-		return $this->retention( $at )->run( 0 );
 	}
 }

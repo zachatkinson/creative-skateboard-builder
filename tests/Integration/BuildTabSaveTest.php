@@ -314,15 +314,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 		unset( $sent['settings']['start_button'] );
 		$sent['settings']['builder_page'] = (string) $page;
 		$posted = $_POST;
-		$save   = static function ( string $nonce ) use ( $kit, $sent ): void {
-			( new \ReflectionProperty( \WC_Admin_Meta_Boxes::class, 'saved_meta_boxes' ) )->setValue( null, false );
-			$_POST = array(
-				'woocommerce_meta_nonce' => $nonce,
-				'post_ID'                => (string) $kit->get_id(),
-				BuildTab::FIELD          => wp_slash( $sent + array( BuildTab::END => '1' ) ),
-			);
-			( new \WC_Admin_Meta_Boxes() )->save_meta_boxes( $kit->get_id(), get_post( $kit->get_id() ) );
-		};
+		$save   = static fn( string $nonce ) => self::savedByWooCommerce( $kit, $sent, $nonce );
 		try {
 			$save( 'not-the-nonce' );
 			self::assertNull( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ], 'nothing saved without the nonce' );
@@ -348,16 +340,7 @@ final class BuildTabSaveTest extends BuildTabCase {
 		);
 		$hooks = $this->hooks();
 		$hooks->register();
-		$save = function ( ?string $nonce ) use ( $kit, $sent ): void {
-			$property = new \ReflectionProperty( \WC_Admin_Meta_Boxes::class, 'saved_meta_boxes' );
-			$property->setValue( null, false );
-			$_POST = array(
-				'post_ID'      => (string) $kit->get_id(),
-				'product-type' => Options::PRODUCT_TYPE_KIT,
-				BuildTab::FIELD => wp_slash( $sent + array( BuildTab::END => '1' ) ),
-			) + ( null === $nonce ? array() : array( 'woocommerce_meta_nonce' => $nonce ) );
-			( new \WC_Admin_Meta_Boxes() )->save_meta_boxes( $kit->get_id(), get_post( $kit->get_id() ) );
-		};
+		$save = static fn( ?string $nonce ) => self::savedByWooCommerce( $kit, $sent, $nonce, array( 'product-type' => Options::PRODUCT_TYPE_KIT ) );
 		try {
 			$this->signedInAs( 'shop_manager' );
 			$save( null );

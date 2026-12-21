@@ -41,9 +41,7 @@ final class GripRenditionsTest extends CartTestCase {
 	private const SIZES = array( '115x420', '229x839', '458x1677' );
 
 	public function tear_down(): void {
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		LayerFiles::emptyRenditions();
 		as_unschedule_all_actions( Options::JOB_INDEX_PART, array(), Options::QUEUE_GROUP );
 		as_unschedule_all_actions( Options::JOB_REINDEX, array(), Options::QUEUE_GROUP );
 		parent::tear_down();
@@ -117,9 +115,7 @@ final class GripRenditionsTest extends CartTestCase {
 	public function test_read_every_part_again_makes_a_grips_missing_copies(): void {
 		$image = $this->layered( false );
 		self::work();
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		LayerFiles::emptyRenditions();
 		self::assertSame( array( $this->parts['grip'] ), $this->service( PartRenditions::class )->unrenderedParts(), 'Site Health counts it' );
 
 		$this->service( Reindex::class )->requestReindex();

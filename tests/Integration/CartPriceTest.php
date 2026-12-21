@@ -34,22 +34,6 @@ final class CartPriceTest extends CartTestCase {
 	}
 
 	/**
-	 * Add the usual build, and give its kit's line's key.
-	 *
-	 * @param bool $assembly Whether the shop assembles it.
-	 * @param int  $quantity How many.
-	 */
-	private function added( bool $assembly = false, int $quantity = 1 ): string {
-		$this->addBuild( array( 'assembly' => $assembly ), $quantity );
-		foreach ( WC()->cart->get_cart() as $key => $item ) {
-			if ( isset( $item[ Options::CART_BUILD ] ) ) {
-				return $key;
-			}
-		}
-		self::fail( 'no kit line was added' );
-	}
-
-	/**
 	 * The shop's settings for builds.
 	 *
 	 * @param array<string, string> $settings The keys to set.
@@ -95,7 +79,7 @@ final class CartPriceTest extends CartTestCase {
 	public function test_the_build_discount_comes_off_each_part_once_and_never_off_the_fee_or_another_line(): void {
 		self::settings( array( 'build_discount' => '10' ) );
 		$loose = (string) WC()->cart->add_to_cart( $this->parts['deck'], 1 );
-		$key   = $this->added( true, 2 );
+		$key   = $this->kitLine( array( 'assembly' => true ), 2 );
 
 		WC()->cart->calculate_totals();
 		WC()->cart->calculate_totals();
@@ -139,7 +123,7 @@ final class CartPriceTest extends CartTestCase {
 
 	public function test_a_price_another_plugin_sets_on_the_line_is_the_one_discounted(): void {
 		self::settings( array( 'build_discount' => '50' ) );
-		$key  = $this->added();
+		$key  = $this->kitLine( array( 'assembly' => false ) );
 		$deck = WC()->cart->get_cart()[ WC()->cart->get_cart()[ $key ][ Options::CART_CHILDREN ][0] ]['data'];
 		// A trade price, set on every totals as such plugins do.
 		add_action(
@@ -154,7 +138,7 @@ final class CartPriceTest extends CartTestCase {
 	}
 
 	public function test_a_coupon_that_takes_the_kit_takes_its_parts(): void {
-		$this->added( true );
+		$this->kitLine( array( 'assembly' => true ) );
 		$loose = (string) WC()->cart->add_to_cart( $this->parts['deck'], 1 );
 
 		// A percentage off the kit alone: off the fee, and off each of its parts. Not off the deck beside it.
@@ -202,7 +186,7 @@ final class CartPriceTest extends CartTestCase {
 	 */
 	public function test_a_cart_read_from_the_session_shows_each_part_at_what_it_is_charged(): void {
 		self::settings( array( 'build_discount' => '10' ) );
-		$key = $this->added();
+		$key = $this->kitLine( array( 'assembly' => false ) );
 		WC()->cart->calculate_totals();
 		WC()->cart->set_session();
 		$child = WC()->cart->get_cart()[ $key ][ Options::CART_CHILDREN ][0];
@@ -227,7 +211,7 @@ final class CartPriceTest extends CartTestCase {
 		$wheels->set_regular_price( '40' );
 		$wheels->set_sale_price( '32' );
 		$wheels->save();
-		$this->added( true );
+		$this->kitLine( array( 'assembly' => true ) );
 		$every = array(
 			'kit'      => 1.5,
 			'deck'     => 7.0,
@@ -255,7 +239,7 @@ final class CartPriceTest extends CartTestCase {
 	 * (includes/wc-product-functions.php:1251-1258).
 	 */
 	public function test_a_part_or_a_kit_woocommerce_leaves_out_is_left_out_of_the_build(): void {
-		$this->added( true );
+		$this->kitLine( array( 'assembly' => true ) );
 		$deck    = $this->parts['deck'];
 		$exclude = static fn ( mixed $valid, mixed $product ): mixed => $product instanceof WC_Product && $deck === $product->get_id() ? false : $valid;
 
@@ -287,7 +271,7 @@ final class CartPriceTest extends CartTestCase {
 	 * lands changes nothing for the other types.
 	 */
 	public function test_a_percentage_and_a_fixed_cart_coupon_are_the_same_with_the_setting_either_way(): void {
-		$this->added( true );
+		$this->kitLine( array( 'assembly' => true ) );
 		$seen = array();
 		foreach ( array( 'kit', 'parts' ) as $setting ) {
 			self::settings( array( 'fixed_coupons' => $setting ) );
@@ -305,7 +289,7 @@ final class CartPriceTest extends CartTestCase {
 	}
 
 	public function test_a_fixed_product_coupon_lands_where_the_setting_says(): void {
-		$this->added( true, 2 );
+		$this->kitLine( array( 'assembly' => true ), 2 );
 		WC()->cart->add_to_cart( $this->parts['deck'], 1 );
 
 		// By default on the kit's line alone, for each of the two builds, and on what is not of a build.
@@ -346,7 +330,7 @@ final class CartPriceTest extends CartTestCase {
 	}
 
 	public function test_a_build_counts_once_in_the_carts_count(): void {
-		$this->added( false, 2 );
+		$this->kitLine( array( 'assembly' => false ), 2 );
 		self::assertSame( 2, WC()->cart->get_cart_contents_count(), 'two builds' );
 		WC()->cart->add_to_cart( $this->parts['deck'], 3 );
 		self::assertSame( 5, WC()->cart->get_cart_contents_count(), 'and three decks beside them' );
@@ -365,18 +349,7 @@ final class CartPriceTest extends CartTestCase {
 		update_option( 'woocommerce_calc_taxes', 'yes' );
 		update_option( 'woocommerce_prices_include_tax', 'no' );
 		update_option( 'woocommerce_tax_display_shop', 'excl' );
-		$base   = WC()->countries->get_base_country();
-		$abroad = 'FR' === $base ? 'DE' : 'FR';
-		foreach ( array( $base => '10.0000', $abroad => '20.0000' ) as $country => $rate ) {
-			WC_Tax::_insert_tax_rate(
-				array(
-					'tax_rate_country' => $country,
-					'tax_rate'         => $rate,
-					'tax_rate_name'    => 'Tax ' . $country,
-					'tax_rate_class'   => '',
-				)
-			);
-		}
+		$abroad = self::taxRates();
 		$own = WC()->customer;
 		$in  = static function ( string $country ): string {
 			$shopper = new WC_Customer( 0, true );
@@ -439,18 +412,7 @@ final class CartPriceTest extends CartTestCase {
 		update_option( 'woocommerce_prices_include_tax', 'no' );
 		update_option( 'woocommerce_tax_display_shop', 'incl' );
 		update_option( 'woocommerce_tax_display_cart', 'incl' );
-		$base = WC()->countries->get_base_country();
-		foreach ( array( $base => '10.0000', 'FR' === $base ? 'DE' : 'FR' => '20.0000' ) as $country => $rate ) {
-			WC_Tax::_insert_tax_rate(
-				array(
-					'tax_rate_country' => $country,
-					'tax_rate'         => $rate,
-					'tax_rate_name'    => 'Tax ' . $country,
-					'tax_rate_class'   => '',
-				)
-			);
-		}
-		$abroad  = 'FR' === $base ? 'DE' : 'FR';
+		$abroad  = self::taxRates();
 		$shopper = self::factory()->user->create( array( 'user_email' => 'shopper+27@example.com' ) );
 		update_user_meta( $shopper, 'billing_country', $abroad );
 		update_user_meta( $shopper, 'shipping_country', $abroad );
@@ -491,7 +453,7 @@ final class CartPriceTest extends CartTestCase {
 			self::assertSame( 21960, $priced['total']['total']['amount'] );
 
 			// The cart, for the same shopper.
-			$this->added();
+			$this->kitLine( array( 'assembly' => false ) );
 			WC()->cart->calculate_totals();
 			self::assertSame( '219.60', number_format( (float) WC()->cart->get_total( 'edit' ), 2, '.', '' ), 'which is what the cart charges' );
 			WC()->cart->empty_cart();
@@ -548,7 +510,7 @@ final class CartPriceTest extends CartTestCase {
 		foreach ( array( 'excl', 'incl' ) as $shown ) {
 			update_option( 'woocommerce_tax_display_cart', $shown );
 			WC()->cart->empty_cart();
-			$key = $this->added( true );
+			$key = $this->kitLine( array( 'assembly' => true ) );
 			WC()->cart->calculate_totals();
 			$taxes = array();
 			foreach ( WC()->cart->get_cart() as $item ) {

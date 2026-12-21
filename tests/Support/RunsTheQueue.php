@@ -61,25 +61,7 @@ trait RunsTheQueue {
 	 * @return int How many ran.
 	 */
 	protected static function work(): int {
-		$ran = 0;
-		do {
-			$due = as_get_scheduled_actions(
-				array(
-					'group'        => Options::QUEUE_GROUP,
-					'status'       => \ActionScheduler_Store::STATUS_PENDING,
-					'date'         => as_get_datetime_object(),
-					'date_compare' => '<=',
-					'per_page'     => 50,
-				),
-				'ids'
-			);
-			foreach ( $due as $id ) {
-				\ActionScheduler::runner()->process_action( (int) $id, 'tests' );
-				++$ran;
-			}
-			self::assertLessThan( 200, $ran, 'the queue does not empty' );
-		} while ( array() !== $due );
-		return $ran;
+		return self::drained( true );
 	}
 
 	/**
@@ -88,22 +70,36 @@ trait RunsTheQueue {
 	 * @return int How many ran.
 	 */
 	protected static function workAll(): int {
+		return self::drained( false );
+	}
+
+	/**
+	 * Run the plugin's pending actions, as the queue's runner does, until none is left: those due, the time read again
+	 * each round, or all.
+	 *
+	 * @param bool $due Whether only the actions due now run.
+	 * @return int How many ran.
+	 */
+	private static function drained( bool $due ): int {
 		$ran = 0;
 		do {
-			$waiting = as_get_scheduled_actions(
+			$found = as_get_scheduled_actions(
 				array(
 					'group'    => Options::QUEUE_GROUP,
 					'status'   => \ActionScheduler_Store::STATUS_PENDING,
 					'per_page' => 50,
-				),
+				) + ( $due ? array(
+					'date'         => as_get_datetime_object(),
+					'date_compare' => '<=',
+				) : array() ),
 				'ids'
 			);
-			foreach ( $waiting as $id ) {
+			foreach ( $found as $id ) {
 				\ActionScheduler::runner()->process_action( (int) $id, 'tests' );
 				++$ran;
 			}
 			self::assertLessThan( 200, $ran, 'the queue does not empty' );
-		} while ( array() !== $waiting );
+		} while ( array() !== $found );
 		return $ran;
 	}
 

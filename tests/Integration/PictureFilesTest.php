@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Layer;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerFile;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ComposesPictures;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 
@@ -30,6 +31,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
  */
 final class PictureFilesTest extends IntegrationTestCase {
 
+	use ComposesPictures;
+
 	/**
 	 * The most a channel may differ between the two libraries on average over the picture, out of 255, and at any
 	 * pixel. Set from the first comparison, a mean of 0.0492 and 40 at most, with room for another build of either library (D-196).
@@ -39,8 +42,8 @@ final class PictureFilesTest extends IntegrationTestCase {
 	private const MOST = 48;
 
 	public function tear_down(): void {
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
+		foreach ( self::pictureFiles() as $file ) {
+			wp_delete_file( $file );
 		}
 		parent::tear_down();
 	}
@@ -53,7 +56,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 	 */
 	private static function composition( Canvas $canvas, string $type = 'png' ): Composition {
 		$deck   = LayerFiles::attachment( 400, 1600, true, $type );
-		$wheel  = (int) ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( LayerFiles::draw( 60, 100, true, 'png', 0xd1242f ) );
+		$wheel  = LayerFiles::uploaded( LayerFiles::draw( 60, 100, true, 'png', 0xd1242f ) );
 		$layout = new Layout(
 			2000000,
 			8000000,
@@ -149,7 +152,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 			wp_delete_file( $path );
 		}
 		self::assertNull( ( new PictureRaster( array() ) )->library( 'image/webp' ), 'no library, none chosen' );
-		self::assertSame( array(), (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ), 'nothing in the pictures folder' );
+		self::assertSame( array(), self::pictureFiles(), 'nothing in the pictures folder' );
 	}
 
 	public function test_an_avif_layer_is_drawn_by_a_library_that_reads_avif_and_a_png_an_output_format_made_avif_by_either(): void {
@@ -219,7 +222,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 		wp_delete_file( (string) get_attached_file( $gone->placements[1]->attachment ) );
 		self::assertSame( PictureFiles::LAYER_UNREADABLE, $files->draw( $gone ), 'a picture missing a part is not drawn, and says why' );
 		self::assertNull( $files->url( $gone->name() ) );
-		self::assertSame( array( $path ), (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ), 'no temporary file is left' );
+		self::assertSame( array( $path ), self::pictureFiles(), 'no temporary file is left' );
 	}
 
 	/**
@@ -252,7 +255,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 		clearstatcache();
 		$files = new WpPictureFiles();
 		self::assertSame( 4, $files->prune( $month, 250 ), 'a and the half-written file, unused for 30 days; then f and c, the oldest, to get under 250 bytes' );
-		self::assertSame( array( 'd.jpg', 'e.webp' ), array_map( 'basename', array_map( 'strval', (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) ) ) );
+		self::assertSame( array( 'd.jpg', 'e.webp' ), array_map( 'basename', self::pictureFiles() ) );
 		self::assertSame( 0, $files->prune( $month, 250 ), 'nothing more to do' );
 		// S12-11 (D-1777): the prune counts what it keeps, and each picture drawn after adds its bytes.
 		self::assertSame( 200, $files->bytes() );
@@ -274,7 +277,17 @@ final class PictureFilesTest extends IntegrationTestCase {
 		$files = new WpPictureFiles();
 		$files->used( 'old.webp', $now );
 		$files->used( 'fresh.webp', $now );
-		$files->used( '../../../wp-config.php', $now );
+		// A name that climbs out of the folder touches nothing outside it: a file one folder up, last changed long ago.
+		$outside = dirname( $old, 2 ) . '/cbuild-outside-' . wp_generate_password( 8, false ) . '.webp';
+		file_put_contents( $outside, 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A fixture outside the pictures' folder.
+		touch( $outside, $now - 2 * 86400 );
+		try {
+			$files->used( '../' . basename( $outside ), $now );
+			clearstatcache();
+			self::assertSame( $now - 2 * 86400, filemtime( $outside ), 'a file outside the pictures\' folder is not touched' );
+		} finally {
+			wp_delete_file( $outside );
+		}
 		$files->used( 'never-made.webp', $now );
 		clearstatcache();
 		self::assertSame( $now, filemtime( $old ) );
@@ -295,10 +308,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 			$grey = 0 === $band % 2 ? 0 : 255;
 			imagefilledrectangle( $image, 40, 80 + 40 * $band, 359, 119 + 40 * $band, imagecolorallocate( $image, $grey, $grey, $grey ) );
 		}
-		$path = sys_get_temp_dir() . '/cbuild-bands-' . wp_generate_password( 8, false ) . '.png';
-		imagepng( $image, $path );
-		$deck = (int) ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
-		unlink( $path );
+		$deck = LayerFiles::uploadedImage( $image, 'bands', 'png' );
 		$layout = new Layout( 2000000, 8000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ) ) );
 		$art    = array( 100 => new LayerArt( $deck, (string) wp_get_attachment_url( $deck ), 400, 1600, array() ) );
 		// Down the deck's middle, where the bands are: how far apart the darkest and the lightest are.

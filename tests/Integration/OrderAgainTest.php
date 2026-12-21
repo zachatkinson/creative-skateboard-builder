@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use WC_Order;
 
 /**
@@ -22,6 +23,8 @@ use WC_Order;
  * (includes/class-wc-cart-session.php:139 and :625), which is how each test asks for it.
  */
 final class OrderAgainTest extends CartTestCase {
+
+	use ChequeCheckout;
 
 	private int $shopper;
 
@@ -43,17 +46,7 @@ final class OrderAgainTest extends CartTestCase {
 	private function ordered(): WC_Order {
 		$this->addBuild( array( 'assembly' => true ), 2 );
 		WC()->cart->add_to_cart( $this->parts['deck'], 1 );
-		$id = WC()->checkout()->create_order(
-			array(
-				'billing_first_name' => 'Sam',
-				'billing_last_name'  => 'Shopper',
-				'billing_email'      => 'shopper+7@example.com',
-				'payment_method'     => 'cheque',
-			)
-		);
-		self::assertIsInt( $id );
-		$order = wc_get_order( $id );
-		self::assertInstanceOf( WC_Order::class, $order );
+		$order = $this->classic( array( 'billing_email' => 'shopper+7@example.com' ) );
 		$order->set_customer_id( $this->shopper );
 		$order->set_status( 'completed' );
 		$order->save();

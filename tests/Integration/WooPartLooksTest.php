@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
-use WC_Product_Attribute;
 use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -37,48 +36,8 @@ final class WooPartLooksTest extends IntegrationTestCase {
 		return $this->service( PartLooks::class );
 	}
 
-	/**
-	 * A global attribute with these terms, by name; the slugs back.
-	 *
-	 * @param string $slug  The attribute's slug, without `pa_`.
-	 * @param string ...$names The terms' names.
-	 * @return list<int> The terms' IDs.
-	 */
-	private static function attribute( string $slug, string ...$names ): array {
-		$taxonomy = 'pa_' . $slug;
-		// The attribute's row is rolled back after each test; the taxonomy registered in this process is not.
-		if ( 0 === wc_attribute_taxonomy_id_by_name( $taxonomy ) ) {
-			unregister_taxonomy( $taxonomy );
-			self::assertIsInt( wc_create_attribute( array( 'name' => ucfirst( $slug ), 'slug' => $slug ) ) );
-		}
-		if ( ! taxonomy_exists( $taxonomy ) ) {
-			register_taxonomy( $taxonomy, array( 'product' ) );
-		}
-		$ids = array();
-		foreach ( $names as $name ) {
-			$term  = term_exists( $name, $taxonomy ) ?: wp_insert_term( $name, $taxonomy );
-			$ids[] = (int) $term['term_id'];
-		}
-		return $ids;
-	}
-
-	/**
-	 * A product attribute on the taxonomy.
-	 *
-	 * @param list<int> $terms The terms.
-	 */
-	private static function held( string $taxonomy, array $terms, bool $variation ): WC_Product_Attribute {
-		$attribute = new WC_Product_Attribute();
-		$attribute->set_id( wc_attribute_taxonomy_id_by_name( $taxonomy ) );
-		$attribute->set_name( $taxonomy );
-		$attribute->set_options( $terms );
-		$attribute->set_visible( true );
-		$attribute->set_variation( $variation );
-		return $attribute;
-	}
-
 	public function test_a_product_is_its_own_look_with_its_photo_layer_attributes_and_what_orders_it(): void {
-		$terms = self::attribute( 'hardness', '99A', '101A' );
+		$terms = $this->globalAttribute( 'hardness', '99A', '101A' );
 		$photo = LayerFiles::photo();
 		$layer = LayerFiles::photo();
 		$wheel = new WC_Product_Simple();
@@ -88,7 +47,7 @@ final class WooPartLooksTest extends IntegrationTestCase {
 		$wheel->set_featured( true );
 		$wheel->set_total_sales( 41 );
 		$wheel->set_date_created( '2026-03-04T05:06:07+00:00' );
-		$wheel->set_attributes( array( self::held( 'pa_hardness', array( $terms[0] ), false ) ) );
+		$wheel->set_attributes( array( self::heldAttribute( 'pa_hardness', array( $terms[0] ), false ) ) );
 		$wheel->update_meta_data( Options::META_LAYER, $layer );
 		$id = $wheel->save();
 
@@ -101,9 +60,9 @@ final class WooPartLooksTest extends IntegrationTestCase {
 	}
 
 	public function test_a_variation_is_of_its_parent_with_its_own_photo_and_layer_or_its_parents(): void {
-		$colours  = self::attribute( 'colour', 'Mint', 'Black' );
-		$sizes    = self::attribute( 'diameter', '52', '54' );
-		$hardness = self::attribute( 'hardness', '99A' );
+		$colours  = $this->globalAttribute( 'colour', 'Mint', 'Black' );
+		$sizes    = $this->globalAttribute( 'diameter', '52', '54' );
+		$hardness = $this->globalAttribute( 'hardness', '99A' );
 		$photo    = LayerFiles::photo();
 		$own      = LayerFiles::photo();
 		$layer    = LayerFiles::photo();
@@ -114,9 +73,9 @@ final class WooPartLooksTest extends IntegrationTestCase {
 		$parent->update_meta_data( Options::META_LAYER, $layer );
 		$parent->set_attributes(
 			array(
-				self::held( 'pa_colour', $colours, true ),
-				self::held( 'pa_diameter', $sizes, true ),
-				self::held( 'pa_hardness', $hardness, false ),
+				self::heldAttribute( 'pa_colour', $colours, true ),
+				self::heldAttribute( 'pa_diameter', $sizes, true ),
+				self::heldAttribute( 'pa_hardness', $hardness, false ),
 			)
 		);
 		$parent->save();
@@ -155,7 +114,7 @@ final class WooPartLooksTest extends IntegrationTestCase {
 	}
 
 	public function test_an_attributes_name_is_the_shops(): void {
-		self::attribute( 'finish', 'Gloss' );
+		$this->globalAttribute( 'finish', 'Gloss' );
 		self::assertSame( array( 'pa_finish' => 'Finish' ), $this->looks()->attributes( array( 'pa_nothing', 'pa_finish', 'brand' ) ) );
 		self::assertSame( array(), $this->looks()->attributes( array() ) );
 	}
@@ -163,7 +122,7 @@ final class WooPartLooksTest extends IntegrationTestCase {
 	// ALL-E2 (D-2392): the chip group's name goes through woocommerce_attribute_label, as WooCommerce's own do, so a
 	// translation plugin's name for the attribute reaches the builder.
 	public function test_an_attributes_name_goes_through_woocommerces_label_filter(): void {
-		self::attribute( 'finish', 'Gloss' );
+		$this->globalAttribute( 'finish', 'Gloss' );
 		$named = static fn( string $label, string $name ): string => 'pa_finish' === $name ? 'Fini' : $label;
 		add_filter( 'woocommerce_attribute_label', $named, 10, 2 );
 		try {

@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -33,11 +32,7 @@ final class CheckCountTest extends IntegrationTestCase {
 	 */
 	public function test_the_catalogue_check_site_health_and_wp_cli_count_the_same_things_to_fix(): void {
 		$this->service( ReindexStore::class )->save( ( new ReindexState( ReindexState::FAILED, 0, 0, 1 ) )->toArray() );
-		$kept = new \WC_Product_Simple();
-		$kept->set_name( 'Kept deck' );
-		$kept->set_regular_price( '50' );
-		$kept->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
-		$kept->save();
+		$kept = self::keptPart( 'Kept deck' );
 		$kits  = new InMemoryKits();
 		$check = $this->checkOf( $kits )->withKeptOut( $this->service( PartsKeptOut::class ) );
 		$found = $check->run();

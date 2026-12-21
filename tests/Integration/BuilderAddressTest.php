@@ -83,6 +83,13 @@ final class BuilderAddressTest extends IntegrationTestCase {
 	 */
 	private function sent(): ?string {
 		$this->go_to( (string) get_permalink( $this->kit ) );
+		return $this->onward();
+	}
+
+	/**
+	 * Where the request now on the kit's page sends its visitor, or null where they stay.
+	 */
+	private function onward(): ?string {
 		return ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) );
 	}
 
@@ -137,12 +144,12 @@ final class BuilderAddressTest extends IntegrationTestCase {
 		$this->settings( array( 'builder_page' => $page ) );
 		$there = (string) get_permalink( $page );
 		$this->go_to( add_query_arg( array( 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ', 'fbclid' => 'IwAR3x' ), (string) get_permalink( $this->kit ) ) );
-		self::assertSame( add_query_arg( array( 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ', 'fbclid' => 'IwAR3x' ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
+		self::assertSame( add_query_arg( array( 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ', 'fbclid' => 'IwAR3x' ), $there ), $this->onward() );
 
 		// With a build, the build after them; a value that is no text, or one with markup, is not carried as it came.
 		$this->go_to( add_query_arg( array( 'utm_campaign' => 'spring <b>sale</b>', 'odd' => array( 'a' => 'b' ) ), (string) get_permalink( $this->kit ) ) );
 		$_GET['cbuild'] = array( 'step' => 'trucks' );
-		self::assertSame( add_query_arg( array( 'utm_campaign' => rawurlencode( 'spring sale' ), 'cbuild' => array( 'step' => 'trucks' ) ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
+		self::assertSame( add_query_arg( array( 'utm_campaign' => rawurlencode( 'spring sale' ), 'cbuild' => array( 'step' => 'trucks' ) ), $there ), $this->onward() );
 		unset( $_GET['cbuild'] );
 	}
 
@@ -163,20 +170,20 @@ final class BuilderAddressTest extends IntegrationTestCase {
 		try {
 			$request( array( 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ', 'foo' => 'bar' ) );
 			unset( $_GET['utm_source'], $_GET['utm_medium'], $_GET['gclid'] );
-			self::assertSame( add_query_arg( array( 'foo' => 'bar', 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ' ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
+			self::assertSame( add_query_arg( array( 'foo' => 'bar', 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ' ), $there ), $this->onward() );
 
 			// Every argument a tracking one: $_GET is left empty, and the cache cuts the request's address too.
 			$request( array( 'utm_campaign' => 'spring', 'fbclid' => 'IwAR3x' ) );
 			unset( $_GET['utm_campaign'], $_GET['fbclid'] );
 			$_SERVER['REQUEST_URI'] = strtok( (string) $_SERVER['REQUEST_URI'], '?' );
-			self::assertSame( add_query_arg( array( 'utm_campaign' => 'spring', 'fbclid' => 'IwAR3x' ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
+			self::assertSame( add_query_arg( array( 'utm_campaign' => 'spring', 'fbclid' => 'IwAR3x' ), $there ), $this->onward() );
 
 			// $_GET's value is carried where both have the key; one from the query string is judged as $_GET's are.
 			$request( array( 'utm_term' => "it's <b>on</b>" ) );
 			$_GET['utm_term'] = 'kept';
-			self::assertSame( add_query_arg( array( 'utm_term' => 'kept' ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
+			self::assertSame( add_query_arg( array( 'utm_term' => 'kept' ), $there ), $this->onward() );
 			unset( $_GET['utm_term'] );
-			self::assertSame( add_query_arg( array( 'utm_term' => rawurlencode( "it's on" ) ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
+			self::assertSame( add_query_arg( array( 'utm_term' => rawurlencode( "it's on" ) ), $there ), $this->onward() );
 		} finally {
 			unset( $_SERVER['QUERY_STRING'] );
 		}

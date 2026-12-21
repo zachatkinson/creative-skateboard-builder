@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
@@ -36,9 +35,7 @@ final class RenditionsUpgradeTest extends CartTestCase {
 		self::work();
 		self::assertSame( 0, count( $this->service( PartRenditions::class )->unrenderedParts() ), 'the save made them' );
 		// What 0.7.0-rc.1 left: the copies gone.
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		LayerFiles::emptyRenditions();
 		self::assertSame( array( $this->parts['deck'] ), $this->service( PartRenditions::class )->unrenderedParts() );
 	}
 
@@ -54,17 +51,12 @@ final class RenditionsUpgradeTest extends CartTestCase {
 		global $wpdb;
 		$deck     = wc_get_product( $this->parts['deck'] );
 		$image    = (int) $deck->get_meta( Options::META_LAYER );
-		$category = wp_get_object_terms( $this->parts['deck'], 'product_cat', array( 'fields' => 'ids' ) );
+		$category = (int) wp_get_object_terms( $this->parts['deck'], 'product_cat', array( 'fields' => 'ids' ) )[0];
 		$more     = function ( int $count ) use ( $image, $category ): void {
 			for ( $made = 0; $made < $count; $made++ ) {
-				$copy = new \WC_Product_Simple();
-				$copy->set_name( 'Deck ' . $made );
-				$copy->set_status( 'publish' );
-				$copy->set_regular_price( '70' );
-				$copy->update_meta_data( Options::META_SPECS, array( 'deck_width' => '8.5000', 'deck_length' => '32.0000', 'hole_pattern' => 'new_school' ) );
+				$copy = wc_get_product( $this->part( 'Deck ' . $made, '70', array( 'deck_width' => '8.5000', 'deck_length' => '32.0000', 'hole_pattern' => 'new_school' ), $category ) );
 				$copy->update_meta_data( Options::META_LAYER, (string) $image );
 				$copy->save();
-				wp_set_object_terms( $copy->get_id(), $category, 'product_cat' );
 				$this->service( SpecIndexer::class )->index( $copy->get_id() );
 			}
 		};

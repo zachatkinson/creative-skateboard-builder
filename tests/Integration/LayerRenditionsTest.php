@@ -32,7 +32,7 @@ final class LayerRenditionsTest extends IntegrationTestCase {
 		parent::set_up();
 		// Another class's renditions outlive its rollback, as files do, so each case starts from an empty folder
 		// (L3-14's shuffled run, D-1960).
-		self::emptyFolder();
+		LayerFiles::emptyRenditions();
 	}
 
 	public function tear_down(): void {
@@ -42,14 +42,8 @@ final class LayerRenditionsTest extends IntegrationTestCase {
 		LooseQualityEditor::$resizeThrows = false;
 		remove_all_filters( 'wp_editor_set_quality' );
 		remove_all_filters( 'wp_image_editors' );
-		self::emptyFolder();
+		LayerFiles::emptyRenditions();
 		parent::tear_down();
-	}
-
-	private static function emptyFolder(): void {
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
 	}
 
 	private function renditions(): LayerRenditions {
@@ -223,9 +217,7 @@ final class LayerRenditionsTest extends IntegrationTestCase {
 			self::assertSame( array(), $logger->lines, 'quality ' . $quality );
 			self::assertSame( $quality, apply_filters( 'wp_editor_set_quality', 82, 'image/jpeg', array() ), "the shop's own uploads keep its setting" ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter.
 			remove_all_filters( 'wp_editor_set_quality' );
-			foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) as $file ) {
-				wp_delete_file( (string) $file );
-			}
+			LayerFiles::emptyRenditions();
 		}
 	}
 

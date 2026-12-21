@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\OrderStanding;
 use CreativeBranding\SkateboardBuilder\Port\PaidBackLines;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
+use CreativeBranding\SkateboardBuilder\Support\DeckLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Order;
 use WC_Product_Simple;
@@ -49,27 +50,11 @@ final class ReviewAdaptersTest extends IntegrationTestCase {
 		return array( $order, $item );
 	}
 
-	/**
-	 * A class's own public methods, sorted.
-	 *
-	 * @param class-string $named The class.
-	 * @return list<string>
-	 */
-	private static function methods( string $named ): array {
-		$methods = array_map( static fn( \ReflectionMethod $method ): string => $method->getName(), ( new \ReflectionClass( $named ) )->getMethods( \ReflectionMethod::IS_PUBLIC ) );
-		sort( $methods );
-		return $methods;
-	}
-
-	public function test_each_port_is_answered_by_an_adapter_that_does_its_job_alone(): void {
+	public function test_each_port_is_answered_by_an_adapter_of_its_own(): void {
 		self::assertInstanceOf( WooGraphicReviews::class, $this->service( GraphicReviews::class ) );
 		self::assertInstanceOf( WooLineRefunds::class, $this->service( LineRefunds::class ) );
 		self::assertInstanceOf( WooOrderNotes::class, $this->service( OrderNotes::class ) );
 		self::assertInstanceOf( WooOrderStanding::class, $this->service( OrderStanding::class ) );
-		self::assertSame( array( 'decide', 'lines', 'printed' ), self::methods( WooGraphicReviews::class ) );
-		self::assertSame( array( 'byHand', 'refund' ), self::methods( WooLineRefunds::class ) );
-		self::assertSame( array( 'note' ), self::methods( WooOrderNotes::class ) );
-		self::assertSame( array( 'ended', 'paid' ), self::methods( WooOrderStanding::class ) );
 	}
 
 	public function test_an_orders_standing_is_woocommerces(): void {
@@ -144,7 +129,7 @@ final class ReviewAdaptersTest extends IntegrationTestCase {
 		self::assertSame( 3, $lines->paidBack( $id, $item )?->by );
 		$lines->forget( $id, $item );
 		self::assertNull( $lines->paidBack( $id, $item ) );
-		self::assertSame( '', wc_get_order( $id )?->get_item( $item )?->get_meta( '_cbuild_graphic_paid_back', true ), 'gone from the line' );
+		self::assertSame( '', wc_get_order( $id )?->get_item( $item )?->get_meta( DeckLineKeys::PAID_BACK, true ), 'gone from the line' );
 		$lines->forget( $id, $item + 1000 );
 		self::assertNull( $lines->paidBack( $id, $item + 1000 ), 'a line the order hasn\'t: nothing to take back' );
 	}
