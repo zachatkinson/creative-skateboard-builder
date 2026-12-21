@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 
@@ -40,7 +41,7 @@ final class ForQuestion {
 	 * @param bool      $decked  Whether the build counts a deck.
 	 */
 	public static function asks( string $slot, BuildLink $link, bool $decked ): bool {
-		return SlotKey::DECK === $slot && ( BoardFor::Ask->value === $link->boardFor || ( '' === $link->boardFor && '' === $link->shelf->width && ! $decked ) );
+		return SlotKey::DECK === $slot && ( BoardFor::Ask->value === LinkAdded::boardFor( $link ) || ( '' === LinkAdded::boardFor( $link ) && '' === $link->shelf->width && ! $decked ) );
 	}
 
 	/**
@@ -75,7 +76,7 @@ final class ForQuestion {
 	 * @return list<array{name: string, value: string}> The field, or none.
 	 */
 	public static function carried( BuildLink $link ): array {
-		$value = BoardFor::Ask->value === $link->boardFor ? '' : $link->boardFor;
+		$value = BoardFor::Ask->value === LinkAdded::boardFor( $link ) ? '' : LinkAdded::boardFor( $link );
 		return '' === $value ? array() : array(
 			array(
 				'name'  => LinkKeys::field( BoardFor::KEY ),
@@ -95,7 +96,7 @@ final class ForQuestion {
 	 * @return array{shown: bool, text: string, change: string, url: string}
 	 */
 	public static function said( BuildLink $link, callable $url ): array {
-		$text = match ( BoardFor::tryFrom( $link->boardFor ) ) {
+		$text = match ( BoardFor::tryFrom( LinkAdded::boardFor( $link ) ) ) {
 			BoardFor::Skate => __( 'For: me', 'creative-skateboard-builder' ),
 			BoardFor::First => __( 'For: first board', 'creative-skateboard-builder' ),
 			BoardFor::Gift  => __( 'For: a gift', 'creative-skateboard-builder' ),

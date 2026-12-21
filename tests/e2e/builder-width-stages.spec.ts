@@ -7,6 +7,7 @@ import { overflows } from './support/builder-layout';
 import { builderReady, expect, inLocale, test } from './support/test';
 import { cards, shelf } from './support/shelf';
 import { deckStep } from './support/graphic-editor';
+import { holdAnswers } from './support/held';
 
 test.describe( 'The width first, then its decks (#381)', () => {
 	test( 'asks the width alone, then lists every width at All widths, the search above the cards', async ( {
@@ -67,6 +68,39 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		await expect( page.locator( '.cbuild-width__chosen' ) ).toContainText(
 			inLocale( info.project.name, '8″' )
 		);
+	} );
+
+	// #380 (D-3803): the question gives way at the press itself, as the answer will have it, not once the builder is
+	// busy (an answer slower than SLOW), so the cards under it never move up as a late answer comes.
+	test( 'passes who the board is for by at a width’s press, with its answer still to come (#380)', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'The press is the script’s.' );
+		await page.goto( shelf().page );
+		await builderReady( page );
+		await expect( page.locator( '.cbuild-for' ) ).toBeVisible();
+		await holdAnswers( page );
+		await page
+			.locator( '.cbuild-width .cbuild-width__option' )
+			.first()
+			.click();
+		// Two frames after the press, its answer held: read once, as a retry would wait past the slow mark.
+		const shown = await page.evaluate(
+			() =>
+				new Promise< boolean >( ( done ) =>
+					requestAnimationFrame( () =>
+						requestAnimationFrame( () =>
+							done(
+								( document
+									.querySelector( '.cbuild-for' )
+									?.getClientRects().length ?? 0 ) > 0
+							)
+						)
+					)
+				)
+		);
+		expect( shown, 'the question gone at the press' ).toBe( false );
 	} );
 
 	test( 'asks who the board is for above the width, opens the guide for a first board, and Change asks again (#380)', async ( {

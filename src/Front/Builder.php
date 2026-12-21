@@ -225,7 +225,7 @@ final class Builder {
 		}
 		// Choose a different deck is the request's own: the link shown is made again, and leaves it behind (#375). The
 		// cards' form carries it, so a deck picked there keeps the cards in place; the summary is back at the next step.
-		$choosing = $link->choose;
+		$choosing = LinkAdded::choose( $link );
 		$link     = $this->remembering( $kit, $link );
 		$state    = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
 		if ( null === $state ) {
