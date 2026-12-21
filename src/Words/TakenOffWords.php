@@ -16,14 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The order's note where a refusal took the deck off an order not paid (#386, D-3844).
  *
- * @since 1.12.0
+ * @since 1.13.0
  */
 final class TakenOffWords {
 
 	/**
 	 * The note, with the order's total as it now is.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param string $total The order's new total, as WooCommerce writes a price, HTML.
 	 */

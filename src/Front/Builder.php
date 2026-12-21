@@ -217,7 +217,7 @@ final class Builder {
 	 * The builder with the graphic of each build in the shopper's cart, which the cart's Edit build puts back on the
 	 * deck as the build opens (#384, D-3842). Only this release's container calls it (D-208).
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param CartArts $carts The graphic each build in the cart carries.
 	 */

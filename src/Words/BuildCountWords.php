@@ -16,14 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * "Complete skateboard (1 of 2)" in a held build's notice, and "1 of 2" on its line in the cart (#388, D-3845).
  *
- * @since 1.12.0
+ * @since 1.13.0
  */
 final class BuildCountWords {
 
 	/**
 	 * The kit's name with the build's place, where the cart holds more than one build of the kit; else the name alone.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param string $name  The kit's name.
 	 * @param int    $place The build's place among them, from 1.
@@ -37,7 +37,7 @@ final class BuildCountWords {
 	/**
 	 * The build's place on its line in the cart, under the label `label()`.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param int $place The build's place among them, from 1.
 	 * @param int $of    How many builds of the kit the cart holds.
