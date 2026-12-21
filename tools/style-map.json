@@ -27,6 +27,7 @@
 		"filters": [
 			"cbuild-filters",
 			"cbuild-width",
+			"cbuild-for",
 			"cbuild-chips",
 			"cbuild-chip",
 			"cbuild-sizes",

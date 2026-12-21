@@ -1,6 +1,6 @@
 ### Added
 
-- The deck step asks "Who's this board for?" at its top: a skater, a first board, a gift, or Skip. A first board or a gift opens the width guide; the bar says the answer with Change, which asks again and keeps every pick. A width or a deck pressed first counts as Skip (#380).
+- The deck step asks "Who's this board for?" at its top: a skater, a first board, a gift, or Skip. A first board or a gift opens the width guide; the bar says the answer with Change, which asks again and keeps every pick. A width or a deck pressed first passes it by (#380).
 
 ### Changed
 

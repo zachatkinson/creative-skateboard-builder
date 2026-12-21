@@ -415,3 +415,9 @@ $-settle: 4s;
 	min-block-size: var(--cbuild-target);
 	cursor: pointer;
 }
+
+/* Who the board is for gives way at a press, while the builder awaits the answer, which passes it by: gone then, it
+   moves nothing when a late answer comes (CLS leaves out the 500 ms after a press; #380, D-3803). */
+.cbuild[aria-busy="true"] .cbuild-for {
+	display: none;
+}

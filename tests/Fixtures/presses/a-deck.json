@@ -172,34 +172,13 @@
                 {
                     "name": "cbuild[_width]",
                     "value": "8.25in"
-                },
-                {
-                    "name": "cbuild[_for]",
-                    "value": "skip"
                 }
             ],
             "for": {
-                "shown": true,
-                "legend": "Who's this board for?",
+                "shown": false,
+                "legend": "",
                 "name": "cbuild[_for]",
-                "options": [
-                    {
-                        "value": "skate",
-                        "text": "Me, I already skate"
-                    },
-                    {
-                        "value": "first",
-                        "text": "Me, it's my first board"
-                    },
-                    {
-                        "value": "gift",
-                        "text": "Someone else, as a gift"
-                    },
-                    {
-                        "value": "skip",
-                        "text": "Skip"
-                    }
-                ]
+                "options": []
             },
             "artwork": false,
             "away": false,
