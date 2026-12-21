@@ -58,8 +58,14 @@ defined( 'ABSPATH' ) || exit;
 				<?php // The shopper's own graphic, after the deck step's cards and outside its form (Module A, A2), only for a kit that offers it (#304). ?>
 				<?php if ( $graphic ?? true ) : ?>
 					<?php require __DIR__ . '/graphic.php'; ?>
-					<?php // Deck-alone mode's choice, under the editor once a graphic is placed (#374, D-3813). ?>
-					<?php require __DIR__ . '/alone.php'; ?>
+					<?php
+					// Deck-alone mode's choice, under the editor once a graphic is placed (#374, D-3813), on a page opened in
+					// the mode alone: the mode is entered and left by a page load, so no other page holds a second proof
+					// or second confirmations beside the review's.
+					if ( true === ( $shown['view']['alone']['on'] ?? null ) ) {
+						require __DIR__ . '/alone.php';
+					}
+					?>
 				<?php endif; ?>
 				<?php // The ready builds after the step's question, as another way in (spec: Ways in). ?>
 				<?php require __DIR__ . '/presets.php'; ?>
