@@ -76,6 +76,55 @@ function kept(): void {
 	).mockResolvedValueOnce( answer( 200, { ...art(), token: TOKEN } ) );
 }
 
+/**
+ * Everything said in the polite region, in order, as the region is written.
+ *
+ * @param shop The store's state.
+ */
+function heard( shop: ReturnType< typeof state > ): string[] {
+	const said: string[] = [];
+	let now = '';
+	Object.defineProperty( shop, 'graphicSaid', {
+		get: () => now,
+		set: ( words: string ) => {
+			now = words;
+			said.push( words );
+		},
+	} );
+	return said;
+}
+
+/** The file's thumbnail made and let go, as the browser would. */
+function thumbs(): void {
+	vi.spyOn( URL, 'createObjectURL' ).mockReturnValue( 'blob:thumb' );
+	vi.spyOn( URL, 'revokeObjectURL' ).mockImplementation( () => undefined );
+}
+
+/**
+ * An upload's answer that comes a moment past the editor's busy words.
+ *
+ * @param response The answer.
+ */
+function late( response: Response ): () => Promise< Response > {
+	return () =>
+		new Promise( ( resolve ) => {
+			setTimeout( () => resolve( response ), BUSY + 10 );
+		} );
+}
+
+/**
+ * An upload kept and placed, each share told a second apart once its answer is on its way.
+ *
+ * @param told The shares told, 0 to 1, or below 0 for one the browser can't measure.
+ */
+function paced( ...told: number[] ): void {
+	shares.push( ...told );
+	pace.ms = SAYING;
+	sent.mockImplementationOnce(
+		late( answer( 201, { token: TOKEN } ) )
+	).mockResolvedValueOnce( answer( 200, { ...art(), token: TOKEN } ) );
+}
+
 const PNG = new File( [ 'png' ], 'deck.png', { type: 'image/png' } );
 
 describe( 'the drop zone', () => {
@@ -204,26 +253,8 @@ describe( 'the file being sent', () => {
 			.spyOn( URL, 'revokeObjectURL' )
 			.mockImplementation( () => undefined );
 		setConfig( NAME, { locale: 'fr_CA' } );
-		const said: string[] = [];
-		let now = '';
-		Object.defineProperty( shop, 'graphicSaid', {
-			get: () => now,
-			set: ( words: string ) => {
-				now = words;
-				said.push( words );
-			},
-		} );
-		shares.push( -1, 0.1, 0.3, 0.6, 1 );
-		pace.ms = SAYING;
-		sent.mockImplementationOnce(
-			() =>
-				new Promise( ( resolve ) => {
-					setTimeout(
-						() => resolve( answer( 201, { token: TOKEN } ) ),
-						BUSY + 10
-					);
-				} )
-		).mockResolvedValueOnce( answer( 200, { ...art(), token: TOKEN } ) );
+		const said = heard( shop );
+		paced( -1, 0.1, 0.3, 0.6, 1 );
 		const sending = dropped( shop, drag( 'drop' ), list( PNG ), form );
 		expect( editor( shop ).chosen ).toBe( 'deck.png' );
 		expect( editor( shop ).thumb ).toBe( 'blob:thumb' );
@@ -260,34 +291,13 @@ describe( 'the file being sent', () => {
 	] )( 'says each quarter in %s as %s reads it', async ( locale, tag ) => {
 		const shop = state( false );
 		const { form } = zone();
-		vi.spyOn( URL, 'createObjectURL' ).mockReturnValue( 'blob:thumb' );
-		vi.spyOn( URL, 'revokeObjectURL' ).mockImplementation(
-			() => undefined
-		);
+		thumbs();
 		setConfig( NAME, { locale } );
 		// The tag each quarter is put in: pt-PT writes a share as the browser's own English does, so it is read here.
 		const formats = vi.spyOn( Intl, 'NumberFormat' );
-		const said: string[] = [];
-		let now = '';
-		Object.defineProperty( shop, 'graphicSaid', {
-			get: () => now,
-			set: ( words: string ) => {
-				now = words;
-				said.push( words );
-			},
-		} );
+		const said = heard( shop );
 		// The last quarter gives way to what the placement says, as in the test above.
-		shares.push( 0.3, 0.6, 1 );
-		pace.ms = SAYING;
-		sent.mockImplementationOnce(
-			() =>
-				new Promise( ( resolve ) => {
-					setTimeout(
-						() => resolve( answer( 201, { token: TOKEN } ) ),
-						BUSY + 10
-					);
-				} )
-		).mockResolvedValueOnce( answer( 200, { ...art(), token: TOKEN } ) );
+		paced( 0.3, 0.6, 1 );
 		const sending = dropped( shop, drag( 'drop' ), list( PNG ), form );
 		await vi.advanceTimersByTimeAsync( BUSY + 10 + 5 * SAYING );
 		await sending;
@@ -311,10 +321,7 @@ describe( 'the file being sent', () => {
 	it( 'draws the share sent as it goes, and says nothing of a quick one', async () => {
 		const shop = state( false );
 		const { form } = zone();
-		vi.spyOn( URL, 'createObjectURL' ).mockReturnValue( 'blob:thumb' );
-		vi.spyOn( URL, 'revokeObjectURL' ).mockImplementation(
-			() => undefined
-		);
+		thumbs();
 		// A share the browser can't measure leaves the last one drawn.
 		shares.push( 0.42, -1 );
 		// Refused: the name and thumbnail stay beside the refusal, and the share drawn.
@@ -331,30 +338,12 @@ describe( 'the file being sent', () => {
 	it( 'says no quarter after a refusal, though one was waiting to be said', async () => {
 		const shop = state( false );
 		const { form } = zone();
-		vi.spyOn( URL, 'createObjectURL' ).mockReturnValue( 'blob:thumb' );
-		vi.spyOn( URL, 'revokeObjectURL' ).mockImplementation(
-			() => undefined
-		);
-		const said: string[] = [];
-		let now = '';
-		Object.defineProperty( shop, 'graphicSaid', {
-			get: () => now,
-			set: ( words: string ) => {
-				now = words;
-				said.push( words );
-			},
-		} );
+		thumbs();
+		const said = heard( shop );
 		// Two quarters told at once, the second waiting for the first's second, then the refusal.
 		shares.push( 0.3, 0.6 );
 		sent.mockImplementationOnce(
-			() =>
-				new Promise( ( resolve ) => {
-					setTimeout(
-						() =>
-							resolve( answer( 422, { message: 'Too small.' } ) ),
-						BUSY + 10
-					);
-				} )
+			late( answer( 422, { message: 'Too small.' } ) )
 		);
 		const sending = dropped( shop, drag( 'drop' ), list( PNG ), form );
 		await vi.advanceTimersByTimeAsync( BUSY + 10 );
@@ -369,10 +358,7 @@ describe( 'the file being sent', () => {
 	it( "says the view's words where the answer is one a page can't read, and keeps no token a refusal holds", async () => {
 		const shop = state( false );
 		const { form } = zone();
-		vi.spyOn( URL, 'createObjectURL' ).mockReturnValue( 'blob:thumb' );
-		vi.spyOn( URL, 'revokeObjectURL' ).mockImplementation(
-			() => undefined
-		);
+		thumbs();
 		// No status an answer can hold: no answer.
 		sent.mockResolvedValueOnce( {
 			status: 0,
