@@ -258,17 +258,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 			)
 		);
 		self::assertSame( 201, $alone->get_status(), (string) wp_json_encode( $alone->get_data() ) );
-		$complete = $this->store(
-			array(
-				'id'     => $this->kit,
-				'cbuild' => array(
-					'picks'  => $this->picks(),
-					'proof'  => true,
-					'rights' => true,
-				),
-			)
-		);
-		self::assertSame( 201, $complete->get_status(), (string) wp_json_encode( $complete->get_data() ) );
+		$this->complete();
 		$printed = array_filter( WC()->cart->get_cart(), static fn( array $item ): bool => isset( $item[ GraphicLineKeys::CART ] ) );
 		self::assertCount( 1, $printed, 'one printed deck, the complete\'s' );
 		self::assertSame( 'deck', array_values( $printed )[0][ Options::CART_SLOT ] ?? null );
@@ -294,6 +284,14 @@ final class ArtRequiredCartTest extends CartTestCase {
 		self::assertSame( 201, $again->get_status(), (string) wp_json_encode( $again->get_data() ) );
 		self::assertSame( array( self::TOKEN, $other ), self::printed(), 'another graphic alone is another deck' );
 		WC()->cart->remove_cart_item( (string) array_key_last( WC()->cart->get_cart() ) );
+		$this->complete();
+		self::assertSame( array( self::TOKEN, $other ), self::printed(), 'a complete with another graphic leaves the deck alone' );
+	}
+
+	/**
+	 * The complete added by the Store API with its picks, the proof and the rights ticked, and taken.
+	 */
+	private function complete(): void {
 		$complete = $this->store(
 			array(
 				'id'     => $this->kit,
@@ -305,7 +303,6 @@ final class ArtRequiredCartTest extends CartTestCase {
 			)
 		);
 		self::assertSame( 201, $complete->get_status(), (string) wp_json_encode( $complete->get_data() ) );
-		self::assertSame( array( self::TOKEN, $other ), self::printed(), 'a complete with another graphic leaves the deck alone' );
 	}
 
 	/**

@@ -39,8 +39,9 @@ final class SentConfirmationsTest extends TestCase {
 			GraphicLineKeys::RIGHTS => '1',
 			GraphicSoftKey::SOFT    => '1',
 			'alone'                 => '9',
+			'picks'                 => array( 'deck' => '103' ),
 		);
-		self::assertSame( array( 'alone' => '9' ), SentConfirmations::unticked( $sent ) );
+		self::assertSame( array( 'alone' => '9', 'picks' => array( 'deck' => '103' ) ), SentConfirmations::unticked( $sent ) );
 		self::assertSame( array(), SentConfirmations::unticked( 'no add' ) );
 	}
 
