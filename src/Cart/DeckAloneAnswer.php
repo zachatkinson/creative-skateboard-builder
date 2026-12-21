@@ -99,13 +99,37 @@ final class DeckAloneAnswer {
 	public static function over( string $key, mixed $item ): array {
 		$item  = Cast::map( $item );
 		$token = SlotKey::DECK === ( $item[ Options::CART_SLOT ] ?? null ) ? GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null )?->token : null;
-		$over  = array();
-		foreach ( null === $token ? array() : ShopCart::items() as $at => $line ) {
-			if ( (string) $at !== $key && ! isset( $line[ Options::CART_SLOT ] ) && GraphicLine::read( $line[ GraphicLineKeys::CART ] ?? null )?->token === $token ) {
-				$over[] = (string) $at;
+		return null === $token ? array() : self::alone( $token, $key );
+	}
+
+	/**
+	 * The lines a deck added alone again with the same graphic replaces, so the cart holds it once, one deck: WooCommerce
+	 * would otherwise add one to that line's quantity.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param GraphicLine $line What the deck just judged carries.
+	 * @return list<string>
+	 */
+	public static function again( GraphicLine $line ): array {
+		return self::alone( $line->token, '' );
+	}
+
+	/**
+	 * The cart's lines of decks bought alone with the graphic, but the one named.
+	 *
+	 * @param string $token  The graphic's token.
+	 * @param string $except The line to leave.
+	 * @return list<string>
+	 */
+	private static function alone( string $token, string $except ): array {
+		$alone = array();
+		foreach ( ShopCart::items() as $at => $line ) {
+			if ( (string) $at !== $except && ! isset( $line[ Options::CART_SLOT ] ) && GraphicLine::read( $line[ GraphicLineKeys::CART ] ?? null )?->token === $token ) {
+				$alone[] = (string) $at;
 			}
 		}
-		return $over;
+		return $alone;
 	}
 
 	/**
