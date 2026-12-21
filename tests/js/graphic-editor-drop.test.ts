@@ -249,6 +249,63 @@ describe( 'the file being sent', () => {
 		expect( gone ).toHaveBeenCalledWith( 'blob:thumb' );
 	} );
 
+	// WordPress names a locale's variant after a second underscore, which `Intl` reads only as a tag's subtag, and a
+	// variant of four letters, as ao90, not even then: each quarter is said in the tag `Intl` reads, else the language
+	// and region alone, never a throw that leaves every quarter unsaid (F2-1).
+	it.each( [
+		[ 'de_DE_formal', 'de-DE-formal' ],
+		[ 'pt_PT_ao90', 'pt-PT' ],
+	] )( 'says each quarter in %s as %s reads it', async ( locale, tag ) => {
+		const shop = state( false );
+		const { form } = zone();
+		vi.spyOn( URL, 'createObjectURL' ).mockReturnValue( 'blob:thumb' );
+		vi.spyOn( URL, 'revokeObjectURL' ).mockImplementation(
+			() => undefined
+		);
+		setConfig( NAME, { locale } );
+		// The tag each quarter is put in: pt-PT writes a share as the browser's own English does, so it is read here.
+		const formats = vi.spyOn( Intl, 'NumberFormat' );
+		const said: string[] = [];
+		let now = '';
+		Object.defineProperty( shop, 'graphicSaid', {
+			get: () => now,
+			set: ( words: string ) => {
+				now = words;
+				said.push( words );
+			},
+		} );
+		// The last quarter gives way to what the placement says, as in the test above.
+		shares.push( 0.3, 0.6, 1 );
+		pace.ms = SAYING;
+		sent.mockImplementationOnce(
+			() =>
+				new Promise( ( resolve ) => {
+					setTimeout(
+						() => resolve( answer( 201, { token: TOKEN } ) ),
+						BUSY + 10
+					);
+				} )
+		).mockResolvedValueOnce( answer( 200, { ...art(), token: TOKEN } ) );
+		const sending = dropped( shop, drag( 'drop' ), list( PNG ), form );
+		await vi.advanceTimersByTimeAsync( BUSY + 10 + 5 * SAYING );
+		await sending;
+		await vi.advanceTimersByTimeAsync( 8 * SAYING );
+		const quarter = ( share: number ) =>
+			PERCENT.replace(
+				'%s',
+				new Intl.NumberFormat( tag, { style: 'percent' } ).format(
+					share
+				)
+			);
+		expect( said.filter( ( words ) => words.startsWith( 'Upl' ) ) ).toEqual(
+			[ UPLOADING, ...[ 0.25, 0.5 ].map( quarter ) ]
+		);
+		expect( formats ).toHaveBeenCalledWith( tag, { style: 'percent' } );
+		expect(
+			formats.mock.calls.every( ( [ asked ] ) => tag === asked )
+		).toBe( true );
+	} );
+
 	it( 'draws the share sent as it goes, and says nothing of a quick one', async () => {
 		const shop = state( false );
 		const { form } = zone();

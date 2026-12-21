@@ -95,7 +95,10 @@ async function uploaded(
 			const quarter = Math.floor( share * 4 );
 			if ( graphic.sending && quarter > said ) {
 				said = quarter;
-				say( state, graphic.percent.replace( '%s', percent( share ) ) );
+				say(
+					state,
+					graphic.percent.replace( '%s', percent( quarter ) )
+				);
 			}
 		}
 	);
@@ -205,14 +208,31 @@ export async function remove(
 }
 
 /**
- * A share as a percentage in the shop's language, such as "40 %" in French: the builder's locale, as WordPress names
- * it, in the form `Intl` reads.
+ * The quarters sent as a percentage in the shop's language, such as "50 %" in French: the builder's locale, as WordPress
+ * names it, in the form `Intl` reads.
  *
- * @param share The share, 0 to 1.
+ * @param quarters How many quarters have gone, 0 to 4.
  */
-function percent( share: number ): string {
+function percent( quarters: number ): string {
+	return new Intl.NumberFormat( tagged(), { style: 'percent' } ).format(
+		quarters / 4
+	);
+}
+
+/**
+ * The builder's locale as a tag `Intl` reads, or none for the browser's own. WordPress joins every subtag with an
+ * underscore, as de_DE_formal; a variant `Intl` can't read, as pt_PT_ao90's four letters, leaves the language and its
+ * region (F2-1).
+ */
+function tagged(): string | undefined {
 	const locale = ( getConfig( NAME ) as Partial< Config > ).locale ?? '';
-	return new Intl.NumberFormat( locale.replace( '_', '-' ) || undefined, {
-		style: 'percent',
-	} ).format( Math.floor( share * 4 ) / 4 );
+	const tag = locale.replaceAll( '_', '-' );
+	for ( const tried of [ tag, tag.split( '-' ).slice( 0, 2 ).join( '-' ) ] ) {
+		try {
+			return Intl.getCanonicalLocales( tried )[ 0 ];
+		} catch {
+			// The next, shorter tag.
+		}
+	}
+	return undefined;
 }
