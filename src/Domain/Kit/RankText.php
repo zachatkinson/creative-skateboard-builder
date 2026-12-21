@@ -22,7 +22,8 @@ use function preg_match;
 final class RankText {
 
 	/**
-	 * The most a rank can be: nine digits, up to `RankLimit::MOST`.
+	 * The most a rank can be: nine digits, up to `RankLimit::MOST`. A pattern cannot be built from the constant, so
+	 * `RankTextTest::test_the_most_a_rank_can_be_is_the_most_the_pattern_takes` holds the two together (DOM-22).
 	 *
 	 * @since 1.7.0
 	 */

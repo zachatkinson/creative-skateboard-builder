@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Kit;
 
+use function array_column;
+
 /**
  * The side of the builder the stage stands on, on a desktop, the left the default. `KitLayout::SIDES` kept
  * their values for 1.6.0's callers until 1.8.0 (the 1.6.0 audit's S1-12, D-1632, D-1956).
@@ -39,6 +41,6 @@ enum StageSide: string {
 	 * @return non-empty-list<string>
 	 */
 	public static function values(): array {
-		return array( self::Left->value, self::Right->value );
+		return array_column( self::cases(), 'value' );
 	}
 }

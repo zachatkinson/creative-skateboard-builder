@@ -153,6 +153,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15](decisions/D-3660.md)
 - [D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15](decisions/D-3665.md)
 - [D-3730 · The 1.12.0 release audit's DRY and SOLID findings: each rule, value or message written twice has one home, and what stays has its reason · 2026-12-18](decisions/D-3730.md)
+- [D-3877 · The print settings count a refusal reason by the domain's pattern, not mbstring · 2026-12-21](decisions/D-3877.md)
+- [D-3878 · The domain's rules the 1.13.0 audit found written twice each get one home, on a class of its own · 2026-12-21](decisions/D-3878.md)
 
 ### Fit rules and pricing in the domain
 
@@ -518,6 +520,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3830 · The tips for the best print sit above the upload, so the step ends on a line the bar's room clears · 2026-12-20](decisions/D-3830.md)
 - [D-3840 · The builder breaks words between words, whatever the theme's word-break · 2026-12-20](decisions/D-3840.md)
 - [D-3841 · A bar taller than a third of the window scrolls with the page · 2026-12-20](decisions/D-3841.md)
+- [D-3876 · The width help and the guided start rank a row's width in one place, and count a deck in stock by R7's rule · 2026-12-21](decisions/D-3876.md)
 - [D-3880 · In the deck step's artwork state the editor holds the stage, a phone's first block at its full height · 2026-12-21](decisions/D-3880.md)
 - [D-3881 · The artwork state begins with focus on the editor and ends at the step's own moves, which wait for the artwork's end · 2026-12-21](decisions/D-3881.md)
 - [D-3885 · "Not sure? Help me pick a width" is a server-answered form under the width question, its answer request-only · 2026-12-21](decisions/D-3885.md)
@@ -1040,6 +1043,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08](decisions/D-2428.md)
 - [D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08](decisions/D-2429.md)
 - [D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14](decisions/D-3568.md)
+- [D-3879 · Three domain members only their own class reads go private, and what the 1.13.0 domain audit leaves · 2026-12-21](decisions/D-3879.md)
 
 ### Tooling, CI and tests
 
@@ -2501,6 +2505,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3847 to D-3859
 - D-3868 to D-3869
 - D-3871 to D-3874
-- D-3876 to D-3879
 - D-3882 to D-3884
 - D-3892 to D-3894

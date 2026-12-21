@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Guide;
 
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-
-use function round;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
 /**
  * The deck width by the rider's height (#381, D-3886), after Skate Warehouse's deck buying guide, the one the width
@@ -67,7 +67,7 @@ final class HeightChart {
 	 * @param int $inches The height, in inches.
 	 */
 	public static function centimetres( int $inches ): int {
-		// 2.54 cm an inch: in hundredths, a whole number, then halved up.
-		return (int) round( $inches * 254 / 100 );
+		// The inch's length is `Unit`'s; a centimetre is 100,000 ten-thousandths of a millimetre.
+		return Rounding::halfUp( Measure::inches( 10000 * $inches )->to( Unit::Millimetre )->tenThousandths, 100000 );
 	}
 }

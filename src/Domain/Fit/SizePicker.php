@@ -96,7 +96,7 @@ final readonly class SizePicker {
 			$rank = array(
 				! $option->available(),
 				SlotKey::RISERS === $slot && null !== $has && null !== $target && $has->lessThan( $target ),
-				null === $has || null === $target ? PHP_INT_MAX : $has->gap( $target )->tenThousandths,
+				SizeGap::of( $has, $target ),
 				SlotKey::HARDWARE === $slot && null !== $has && null !== $target && $has->lessThan( $target ),
 				self::length( $has ),
 				self::length( $option->part->specs->measure( SpecKey::GripLength ) ),

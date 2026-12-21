@@ -47,7 +47,9 @@ final class PartsUpkeep {
 	public const AGED = 7200;
 
 	/**
-	 * How long a row is kept unread before the daily job deletes it, in seconds: a day.
+	 * How long a row is kept unread before the daily job deletes it, in seconds: a day. Not `Domain\Time\Day::SECONDS`:
+	 * `uninstall.php` loads this file below the PHP floor, where a typed constant does not parse (gate 39), and a row's
+	 * lifetime is its own choice that happens to be a day (D-3323, the 1.13.0 release audit's DOM-21).
 	 *
 	 * @since 1.7.0
 	 */

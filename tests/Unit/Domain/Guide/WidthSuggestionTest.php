@@ -9,11 +9,23 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Guide;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
+use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuilds;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Suggested;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WidthSuggestion;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Shelved;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -100,6 +112,27 @@ final class WidthSuggestionTest extends TestCase {
 		self::assertNull( $suggested->width );
 		self::assertSame( array(), $suggested->nearest );
 		self::assertSame( Suggested::None, WidthSuggestion::of( $row, array() )->code, 'nor where the kit has no widths' );
+	}
+
+	/**
+	 * The 1.13.0 release audit's DOM-1 (D-3876): the help and the guided start judge a deck in stock by one rule, R7's
+	 * (`Option::available()`), so they name one width for one row. A deck the shop calls in stock but holds none of is
+	 * sold out to both; the help counted it, the guided start did not.
+	 */
+	public function test_the_help_and_the_guided_start_name_the_same_width_for_a_row(): void {
+		$kit     = Shop::kit();
+		$engine  = FitEngine::standard();
+		$decks   = array( Builds::deck( '8.0', 102 ), Shop::priced( Builds::deck( '8.125', 106 ), 6000, true, 0 ), Builds::deck( '8.25', 103 ) );
+		$options = $engine->options( $kit, SlotKey::DECK, Picks::none(), $decks );
+		$shelved = array();
+		foreach ( $decks as $deck ) {
+			$shelved[ $deck->id ] = new Shelved( $deck->id, 0, 0, array(), array(), array(), array(), false, 0, 0, 'Deck ' . $deck->id, 0 );
+		}
+		$listing = ( new Shelf( new SizePicker( $engine ), RecommendedOrder::BestSelling->value ) )->of( $kit, SlotKey::DECK, Picks::none(), $options->offered, null, null, $shelved, new ShelfAsk() );
+		$row     = new Span( Parts::inches( '8' ), Parts::inches( '8.25' ) );
+		$guided  = ReadyBuilds::width( $row, array( ...$options->offered, ...$options->hidden ) );
+		self::assertSame( '8.0000', $guided?->decimal(), 'the guided start: 8.125, nearest the middle, has none left' );
+		self::assertSame( $guided?->decimal(), WidthSuggestion::of( $row, $listing->widths )->width?->width->decimal(), 'the help names the same width' );
 	}
 
 	public function test_the_codes_are_the_words_the_edge_says(): void {
