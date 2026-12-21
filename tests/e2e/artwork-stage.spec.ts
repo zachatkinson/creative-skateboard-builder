@@ -14,6 +14,7 @@ import {
 } from './support/graphic-editor';
 import { graphicsRemoved } from './support/uploads';
 import { linkTo } from './support/builder';
+import { drawsWebGL } from './support/webgl';
 
 clearUploads();
 
@@ -101,9 +102,9 @@ test.describe( 'the artwork state on the stage (#375)', () => {
 		await expect( editor ).toBeVisible();
 		await expect( picture ).toBeHidden();
 		await upload( page );
-		// Preview in 3D, where the kit shows the 3D view: the picture holds the stage until Back to your artwork.
+		// Preview in 3D, where the kit shows the 3D view and the browser draws WebGL 2 (D-538): the picture holds the stage until Back to your artwork.
 		const preview = editor.locator( '.cbuild-graphic__preview' );
-		if ( await preview.isVisible() ) {
+		if ( ( await drawsWebGL( page ) ) && ( await preview.isVisible() ) ) {
 			await preview.click();
 			await expect( held ).toHaveClass( /cbuild__stage--preview/ );
 			await expect( picture ).toBeVisible();
