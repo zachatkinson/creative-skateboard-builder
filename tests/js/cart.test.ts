@@ -212,6 +212,19 @@ describe( 'adding', () => {
 		);
 	} );
 
+	// The 1.13.0 whole read's F3-12: a language plugin's query on rest_url() stays a query, the route's path on the path.
+	it( 'puts the route on the path of a cart address that carries a query, as a language plugin gives it', async () => {
+		const french = 'https://shop.example/wp-json/wc/store/v1/cart?lang=fr';
+		const { asked, fetch } = fetcher(
+			nonced( 'n' ),
+			new Response( '{}', { status: 201 } )
+		);
+		await add( { cart: french, fetch }, FIELDS );
+		expect( asked[ 1 ]!.url ).toBe(
+			'https://shop.example/wp-json/wc/store/v1/cart/add-item?lang=fr'
+		);
+	} );
+
 	it( 'fails, posting nothing, when the cart gives no nonce or cannot be read', async () => {
 		for ( const first of [
 			nonced( null ),

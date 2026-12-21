@@ -4888,6 +4888,8 @@
 		}
 	},
 	"new": [
+		"assets/src/builder/ar-open.ts",
+		"assets/src/builder/bar-room.ts",
 		"assets/src/builder/graphic/shown.ts",
 		"assets/src/builder/three/dom.ts",
 		"assets/src/builder/three/wheel-shapes.ts"

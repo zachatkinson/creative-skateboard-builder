@@ -48,6 +48,24 @@ describe( 'the store', () => {
 		return div;
 	}
 
+	/**
+	 * A route that never answers, so each move is given up past the store's limit, and the page's words for it.
+	 *
+	 * @param late The page's words for a late answer.
+	 */
+	function hanging( late: string ): void {
+		setConfig( NAME, { endpoint: ENDPOINT, late } );
+		vi.stubGlobal(
+			'fetch',
+			( _input: string, init?: RequestInit ) =>
+				new Promise< Response >( ( _done, fail ) =>
+					init?.signal?.addEventListener( 'abort', () =>
+						fail( new DOMException( 'Aborted', 'AbortError' ) )
+					)
+				)
+		);
+	}
+
 	async function move(): Promise< void > {
 		actions.follow(
 			new MouseEvent( 'click', { cancelable: true, button: 0 } )
@@ -628,19 +646,7 @@ describe( 'the store', () => {
 
 	// D-364: past the store's limit the request is given up, and the step says so in the page's words, as past the rate limit.
 	it( "says the page's words when the route has not answered in time, and keeps the view", async () => {
-		setConfig( NAME, {
-			endpoint: ENDPOINT,
-			late: 'The shop did not answer in time. Try again in a moment.',
-		} );
-		vi.stubGlobal(
-			'fetch',
-			( _input: string, init?: RequestInit ) =>
-				new Promise< Response >( ( _done, fail ) =>
-					init?.signal?.addEventListener( 'abort', () =>
-						fail( new DOMException( 'Aborted', 'AbortError' ) )
-					)
-				)
-		);
+		hanging( 'The shop did not answer in time. Try again in a moment.' );
 		actions.back();
 		await vi.advanceTimersByTimeAsync( 10000 );
 		await settle();
@@ -659,6 +665,25 @@ describe( 'the store', () => {
 		await vi.advanceTimersByTimeAsync( 10000 );
 		await settle();
 		expect( state.limited ).toBe( '' );
+	} );
+
+	// The 1.13.0 whole read's F3-3: a second late answer sets the same words, which a live region does not say again, so
+	// the region is emptied and given them again on the next frame (sayAgain).
+	it( 'says the late line again when a second move is late too', async () => {
+		const late = 'The shop did not answer in time. Try again in a moment.';
+		hanging( late );
+		actions.back();
+		await vi.advanceTimersByTimeAsync( 10000 );
+		await settle();
+		expect( state.status ).toBe( late );
+
+		actions.back();
+		await vi.advanceTimersByTimeAsync( 10000 );
+		await settle();
+		expect( state.limited ).toBe( late );
+		expect( state.status ).toBe( '' );
+		vi.advanceTimersToNextFrame();
+		expect( state.status ).toBe( late );
 	} );
 
 	it( "sends a signed-in shopper's REST nonce with each move, so the route reads them as themselves (D-2158)", async () => {

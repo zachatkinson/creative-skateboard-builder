@@ -92,10 +92,21 @@ final class ConfirmationNamesTest extends TestCase {
 		self::assertSame( BuildLink::PARAM . '[' . StepField::KEY . ']', StepField::name() );
 		self::assertStringContainsString( "'stepName' => StepField::name(),", SourceCode::code( 'src/Front/BuilderView/StepView.php' ) );
 		self::assertSame( array(), SourceCode::holding( "'[step]'" ), 'no PHP file writes the field but through StepField' );
+		// The 1.13.0 whole read's F3-15: the step's fields are written once, in nav.ts's stepFields(), which the shelf's
+		// and the card's forms both send.
+		self::assertSame( 1, substr_count( SourceCode::code( 'assets/src/builder/nav.ts' ), '[ state.view.step.stepName, state.view.step.slot ]' ), 'nav.ts sends the step by the name the server gives' );
 		foreach ( array( 'assets/src/builder/nav.ts', 'assets/src/builder/card-actions.ts' ) as $module ) {
-			self::assertSame( 1, substr_count( SourceCode::code( $module ), '[ state.view.step.stepName, state.view.step.slot ]' ), $module . ' sends the step by the name the server gives' );
+			self::assertSame( 1, preg_match_all( '/\bstepFields\( state, \w+(?:\.form)? \)/', SourceCode::code( $module ) ), $module . ' sends its form\'s fields with the step through stepFields()' );
 		}
+		self::assertSame( array( 'assets/src/builder/nav.ts' ), self::writing( 'state.view.step.stepName' ), 'only nav.ts names the step\'s field' );
 		self::assertSame( array(), self::writing( "'" . BuildLink::PARAM . '[' . StepField::KEY . "]'" ), 'no module of the plugin writes the name itself' );
+	}
+
+	public function test_the_state_routes_client_asks_by_the_links_parameter(): void {
+		// The 1.13.0 whole read's F3-8: route-client.ts decides by its PARAM which fields reach the route and writes the
+		// clean page's `cbuild=`, so its name is the link's.
+		self::assertSame( 1, preg_match( "/^const PARAM = '(\\w+)';$/m", SourceCode::code( 'assets/src/builder/route-client.ts' ), $param ), 'route-client.ts holds its PARAM' );
+		self::assertSame( BuildLink::PARAM, $param[1] );
 	}
 
 	/**

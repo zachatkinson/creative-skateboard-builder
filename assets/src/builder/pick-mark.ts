@@ -1,6 +1,6 @@
 /**
  * Marks a pick in the store at its press as its answer will show it, so the late answer moves nothing (#47; F20, #118;
- * D-356).
+ * D-356), and who the board is for passed by at a width's or a deck's press (#380).
  */
 import type { Shown } from './shape';
 import { cards } from './step-cards';
@@ -65,5 +65,17 @@ export function foretell( view: Shown, value: string ): void {
 		card.hasDelta = part;
 		// A step recommends a part only while it has none picked.
 		card.recommended = card.recommended && ! part;
+	}
+}
+
+/**
+ * Who the board is for passed by at a width's or a deck's press, as the answer will have it: gone at the press, not once
+ * the builder is busy with a slow answer, it leaves a late answer nothing to move (#380, D-3803).
+ *
+ * @param step The step's view.
+ */
+export function passBy( step: Shown[ 'step' ] ): void {
+	if ( step.for ) {
+		step.for.shown = false;
 	}
 }
