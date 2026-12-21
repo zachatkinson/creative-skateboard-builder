@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
 use CreativeBranding\SkateboardBuilder\Service\ArtRequired;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\DeckAloneKeys;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,13 +31,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.13.0
  */
 final class DeckAloneAnswer {
-
-	/**
-	 * The add's key under `cbuild` that names the kit whose graphic the deck carries.
-	 *
-	 * @since 1.13.0
-	 */
-	public const string ALONE = 'alone';
 
 	/**
 	 * Constructor.
@@ -71,7 +65,7 @@ final class DeckAloneAnswer {
 	 */
 	public function store( int $part, mixed $sent ): GraphicLine|OrderRefusal|null {
 		$sent = Cast::map( $sent );
-		$kit  = Cast::int( $sent[ self::ALONE ] ?? null );
+		$kit  = Cast::int( $sent[ DeckAloneKeys::REQUEST ] ?? null );
 		if ( ! in_array( $kit, $this->rule->kits( $part ), true ) ) {
 			return null;
 		}
