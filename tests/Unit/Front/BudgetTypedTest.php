@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\BudgetTyped;
 use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,9 +23,9 @@ final class BudgetTypedTest extends TestCase {
 	public function test_no_template_writes_a_length_of_its_own(): void {
 		$root  = dirname( __DIR__, 3 );
 		$found = array();
-		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/templates', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-			if ( 1 === preg_match( '/maxlength="\d/', (string) file_get_contents( (string) $file ) ) ) {
-				$found[] = substr( (string) $file, strlen( $root ) + 1 );
+		foreach ( SourceCode::files( 'templates' ) as $file ) {
+			if ( 1 === preg_match( '/maxlength="\d/', (string) file_get_contents( $root . '/' . $file ) ) ) {
+				$found[] = $file;
 			}
 		}
 		self::assertSame( array(), $found );
