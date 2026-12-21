@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
@@ -69,7 +70,7 @@ final class ShareCard {
 			return null;
 		}
 		$counted             = $state->counted();
-		$picks               = array_map( static fn( $part ): int => $part->id, $counted );
+		$picks               = BuildParts::ids( $counted );
 		[ $image, $waiting ] = $this->image( $state, $picks, Cast::map( $answer['picture'] ?? null ) );
 		return array(
 			'title'       => $this->title( $counted ),
