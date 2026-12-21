@@ -373,14 +373,16 @@ final class GraphicReviewRefundTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Each coupon type, at 4 off the wheels: its code, its type and its amount, and the order's total before.
+	 * Each coupon type, at 4 off the wheels: its code, its type and its amount, and the order's total before. A fixed
+	 * cart discount is shared out evenly a unit, not by price (`WC_Discounts::apply_coupon_fixed_cart()`,
+	 * includes/class-wc-discounts.php:493 in 11.4.0), so 8 is 4 off the deck and 4 off the wheels.
 	 *
 	 * @return array<string, array{string, string, string}>
 	 */
 	public static function coupons(): array {
 		return array(
 			'a percentage'          => array( 'percent', '10', '129.80' ),
-			'a fixed cart discount' => array( 'fixed_cart', '12', '129.80' ),
+			'a fixed cart discount' => array( 'fixed_cart', '8', '134.20' ),
 			'a fixed product one'   => array( 'fixed_product', '4', '134.20' ),
 		);
 	}
