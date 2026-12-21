@@ -3,6 +3,8 @@
  * and a preset's Photo on the kit's Build tab (D-252).
  */
 
+/** WooCommerce's variations box, where a variation's fields arrive after the page. */
+const VARIATIONS = 'variable_product_options';
 /**
  * What WordPress's media modal hands back for the image chosen.
  */
@@ -190,8 +192,9 @@ function choose(
 /**
  * A field's Choose button (spec: Admin, Milestone 7; D-252). Without this script the field takes an attachment's ID
  * and the button stays hidden; with WordPress's media modal on the page, the button shows and opens it, offering the
- * types its `data-cbuild-types` names, the server's own list, and the image chosen fills the field and the preview. A variation's fields arrive after the page,
- * so the buttons are shown as they arrive and a click is heard on the document. The server checks what is sent.
+ * types its `data-cbuild-types` names, the server's own list, and the image chosen fills the field and the preview. A
+ * variation's fields arrive after the page, so their buttons are shown as they arrive in the variations box, and a
+ * click is heard on the document. The server checks what is sent.
  *
  * @param doc   The product screen.
  * @param media WordPress's `wp.media`, when the page has it.
@@ -210,10 +213,16 @@ export function layers( doc: Document, media: Media | undefined ): void {
 	}
 	const held = { media };
 	page[ BOUND ] = held;
-	new MutationObserver( () => reveal( doc ) ).observe( doc.body, {
-		childList: true,
-		subtree: true,
-	} );
+	// Only a variation's fields arrive after the page, inside WooCommerce's variations box, which its product data box
+	// draws on every product type; the Build tab's buttons are all in its first HTML, so it watches nothing
+	// (the front-end whole read's F4-8, D-3939).
+	const variations = doc.getElementById( VARIATIONS );
+	if ( variations ) {
+		new MutationObserver( () => reveal( doc ) ).observe( variations, {
+			childList: true,
+			subtree: true,
+		} );
+	}
 	doc.addEventListener( 'click', ( event ) => {
 		const target = event.target instanceof Element ? event.target : null;
 		const remove = target?.closest( REMOVE );

@@ -152,25 +152,60 @@ describe( 'the Layer image field', () => {
 		).toBe( '7' );
 	} );
 
+	// On pages of their own, which no earlier test has bound, so each one's own watch is the one that hears.
 	it( 'shows the button of a variation that arrives later, and ignores other clicks', async () => {
+		const page = document.implementation.createHTMLDocument( '' );
+		page.body.innerHTML = '<div id="variable_product_options"></div>';
 		const { media, opened } = modal( undefined );
-		layers( document, media );
-		document.body.insertAdjacentHTML( 'beforeend', markup() );
+		layers( page, media );
+		page.getElementById( 'variable_product_options' )?.insertAdjacentHTML(
+			'beforeend',
+			markup()
+		);
 		await Promise.resolve();
-		const button = document.querySelector< HTMLButtonElement >(
+		const button = page.querySelector< HTMLButtonElement >(
 			'.cbuild-layer__choose'
 		);
 		expect( button?.hidden ).toBe( false );
-		document.querySelector( 'input' )?.click();
+		page.querySelector( 'input' )?.click();
 		button?.setAttribute( 'data-cbuild-layer', 'nowhere' );
 		button?.click();
 		expect( opened ).not.toHaveBeenCalled();
 	} );
 
-	// On a page of its own, which no earlier test has bound, so its own watch is the one that hears the arrival.
+	// F4-8 (D-3939): only a variation's fields arrive late, inside WooCommerce's variations box, so only it is
+	// watched; a page without it, the Build tab, is not watched at all.
+	it( 'watches only the variations box, and nothing on a page without one', async () => {
+		const page = document.implementation.createHTMLDocument( '' );
+		page.body.innerHTML = '<div id="elsewhere"></div>';
+		layers( page, modal( undefined ).media );
+		page.getElementById( 'elsewhere' )?.insertAdjacentHTML(
+			'beforeend',
+			markup()
+		);
+		await Promise.resolve();
+		expect(
+			page.querySelector< HTMLButtonElement >( '.cbuild-layer__choose' )
+				?.hidden
+		).toBe( true );
+		const boxed = document.implementation.createHTMLDocument( '' );
+		boxed.body.innerHTML =
+			'<div id="variable_product_options"></div><div id="elsewhere"></div>';
+		layers( boxed, modal( undefined ).media );
+		boxed
+			.getElementById( 'elsewhere' )
+			?.insertAdjacentHTML( 'beforeend', markup() );
+		await Promise.resolve();
+		expect(
+			boxed.querySelector< HTMLButtonElement >( '.cbuild-layer__choose' )
+				?.hidden
+		).toBe( true );
+	} );
+
 	it( 'shows the button of a variation that arrives deep inside a row already on the page', async () => {
 		const page = document.implementation.createHTMLDocument( '' );
-		page.body.innerHTML = '<div id="variations"><div id="row"></div></div>';
+		page.body.innerHTML =
+			'<div id="variable_product_options"><div id="variations"><div id="row"></div></div></div>';
 		// What the page held before is settled first, so only the variation's arrival is heard.
 		await Promise.resolve();
 		layers( page, modal( undefined ).media );
@@ -347,22 +382,27 @@ describe( 'the Picture card', () => {
 		);
 	} );
 
+	// On a page of its own with WooCommerce's variations box, where a variation's fields arrive (F4-8, D-3939).
 	it( 'shows a Remove that arrives later, and leaves one that names no field, or a field with no preview or Choose', () => {
-		document.body.innerHTML = '';
-		layers( document, media );
-		document.body.innerHTML = markup();
+		const page = document.implementation.createHTMLDocument( '' );
+		page.body.innerHTML = '<div id="variable_product_options"></div>';
+		const box = page.getElementById( 'variable_product_options' )!;
+		const here = < T extends HTMLElement >( selector: string ) =>
+			page.querySelector< T >( selector ) as T;
+		layers( page, media );
+		box.innerHTML = markup();
 		return Promise.resolve().then( () => {
-			expect( one( '.cbuild-layer__remove' ).hidden ).toBe( false );
-			one( 'figure' ).remove();
-			one( '.cbuild-layer__choose' ).remove();
-			one< HTMLButtonElement >( '.cbuild-layer__remove' ).click();
+			expect( here( '.cbuild-layer__remove' ).hidden ).toBe( false );
+			here( 'figure' ).remove();
+			here( '.cbuild-layer__choose' ).remove();
+			here< HTMLButtonElement >( '.cbuild-layer__remove' ).click();
 			expect(
-				one< HTMLInputElement >( '#cbuild-spec-layer' ).value
+				here< HTMLInputElement >( '#cbuild-spec-layer' ).value
 			).toBe( '' );
-			const stray = Object.assign( document.createElement( 'button' ), {
+			const stray = Object.assign( page.createElement( 'button' ), {
 				className: 'cbuild-layer__remove',
 			} );
-			document.body.append( stray );
+			box.append( stray );
 			expect( () => stray.click() ).not.toThrow();
 			return Promise.resolve().then( () =>
 				expect(
