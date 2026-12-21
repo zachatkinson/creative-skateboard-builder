@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\PartCost;
 use CreativeBranding\SkateboardBuilder\Front\AloneMode;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
@@ -18,9 +17,7 @@ use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use CreativeBranding\SkateboardBuilder\Words\ArtRequiredWords;
-use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -77,7 +74,7 @@ final class AloneView {
 		$view          = self::stepAlone( $view );
 		$artwork       = true === ( Cast::map( $view['step'] ?? null )['artwork'] ?? null );
 		$shown         = $artwork && true === ( Cast::map( $view['proof'] ?? null )['shown'] ?? null );
-		$view['alone'] = $shown ? self::choice( $state, $answer, $link, $base ) : self::none( true, $artwork && self::open( $view ) );
+		$view['alone'] = $shown ? AloneChoice::of( $state, $answer, $link, $base ) : self::none( true, $artwork && self::open( $view ) );
 		return $view;
 	}
 
@@ -134,88 +131,16 @@ final class AloneView {
 	}
 
 	/**
-	 * The choice, once a graphic is placed on the picked deck.
-	 *
-	 * @param State                $state  The build's state, at the deck step.
-	 * @param array<string, mixed> $answer The state's answer.
-	 * @param BuildLink            $link   The address shown.
-	 * @param string               $base   The builder page's address.
-	 * @return array<string, mixed>
-	 */
-	private static function choice( State $state, array $answer, BuildLink $link, string $base ): array {
-		$deck    = $state->counted()[ SlotKey::DECK ] ?? null;
-		$product = null === $deck ? null : wc_get_product( $deck->id );
-		if ( ! $product instanceof WC_Product ) {
-			return self::none( true );
-		}
-		$line   = array();
-		$amount = static fn( int $minor ): string => PlainText::of( wc_price( (float) MinorUnits::to( $minor, Cast::int( Cast::map( $answer['currency'] ?? null )['decimals'] ?? null ) ) ) );
-		foreach ( Cast::items( Cast::map( $answer['total'] ?? null )['lines'] ?? null ) as $each ) {
-			$each = Cast::map( $each );
-			$line = SlotKey::DECK === ( $each['slot'] ?? null ) ? $each : $line;
-		}
-		$parent = $product->get_parent_id();
-		$from   = self::from( $state );
-		return array(
-			'on'       => true,
-			'shown'    => true,
-			'upload'   => false,
-			'action'   => (string) get_permalink( $parent > 0 ? $parent : $product->get_id() ),
-			'fields'   => self::fields( $product, $state->id ),
-			'name'     => Cast::str( $line['name'] ?? null ),
-			'price'    => Cast::str( Cast::map( $line['total'] ?? null )['text'] ?? null ),
-			'add'      => __( 'Add this deck to cart', 'creative-skateboard-builder' ),
-			'complete' => array(
-				'url'  => self::complete( $state, $link, $deck->id )->address( $base, $state->kit->slots ),
-				'text' => __( 'Build a complete with it', 'creative-skateboard-builder' ),
-				/* translators: %s: the least the other parts of a complete that fit the deck cost together, such as $86.00. */
-				'from' => null === $from ? '' : sprintf( __( 'Parts from %s', 'creative-skateboard-builder' ), $amount( $from ) ),
-			),
-		);
-	}
-
-	/**
-	 * The add's fields, as `WC_Form_Handler` and the server's deck-alone add read them (D-3814): the deck, or its parent
-	 * and the variation, one of it, and the kit whose graphic it carries. The confirmations are the panel's own fields.
-	 *
-	 * @param WC_Product $product The deck.
-	 * @param int        $kit     The kit's ID.
-	 * @return list<array{name: string, value: string}>
-	 */
-	private static function fields( WC_Product $product, int $kit ): array {
-		$parent = $product->get_parent_id();
-		$fields = array(
-			array(
-				'name'  => 'add-to-cart',
-				'value' => (string) ( $parent > 0 ? $parent : $product->get_id() ),
-			),
-		);
-		if ( $parent > 0 ) {
-			$fields[] = array(
-				'name'  => 'variation_id',
-				'value' => (string) $product->get_id(),
-			);
-		}
-		$fields[] = array(
-			'name'  => 'quantity',
-			'value' => '1',
-		);
-		$fields[] = array(
-			'name'  => LinkKeys::field( 'alone' ),
-			'value' => (string) $kit,
-		);
-		return $fields;
-	}
-
-	/**
 	 * Build a complete with it: the deck picked, the step after it, out of the mode; the assembly and who the board is
 	 * for kept. The art is kept by kit on the server, so the complete's deck step has it.
+	 *
+	 * @since 1.13.0
 	 *
 	 * @param State     $state The build's state.
 	 * @param BuildLink $link  The address shown.
 	 * @param int       $deck  The deck's ID.
 	 */
-	private static function complete( State $state, BuildLink $link, int $deck ): BuildLink {
+	public static function complete( State $state, BuildLink $link, int $deck ): BuildLink {
 		$next = $state->kit->slots->after( SlotKey::DECK )[0] ?? State::REVIEW;
 		return new BuildLink( array( SlotKey::DECK => $deck ), null, $next, $link->assembly, boardFor: LinkAdded::boardFor( $link ) );
 	}
@@ -224,9 +149,11 @@ final class AloneView {
 	 * The least the other parts of a complete cost together: each slot the kit requires but the deck, at its cheapest
 	 * part in stock that fits the deck, as the build would charge it (D-3815). Null where one has none.
 	 *
+	 * @since 1.13.0
+	 *
 	 * @param State $state The build's state, with the deck picked.
 	 */
-	private static function from( State $state ): ?int {
+	public static function from( State $state ): ?int {
 		$total = 0;
 		foreach ( $state->steps as $step ) {
 			if ( SlotKey::DECK === $step->slot->key || ! $step->slot->required ) {
@@ -250,11 +177,13 @@ final class AloneView {
 	/**
 	 * The panel with nothing to show.
 	 *
+	 * @since 1.13.0
+	 *
 	 * @param bool $on     Whether the mode is on the step.
 	 * @param bool $upload Whether the upload takes the page's autofocus.
 	 * @return array<string, mixed>
 	 */
-	private static function none( bool $on, bool $upload = false ): array {
+	public static function none( bool $on, bool $upload = false ): array {
 		return array(
 			'on'       => $on,
 			'shown'    => false,

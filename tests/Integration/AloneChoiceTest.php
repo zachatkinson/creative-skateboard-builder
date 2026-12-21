@@ -172,9 +172,9 @@ final class AloneChoiceTest extends CartTestCase {
 		$complete = $xpath->query( './/a[contains(@class, "cbuild-alone__complete")]', $section );
 		self::assertNotFalse( $complete );
 		self::assertSame( 'Build a complete with it', trim( (string) $complete->item( 0 )?->textContent ) );
-		$plain = $this->page( false )->query( '//section[contains(@class, "cbuild-alone")][@hidden]' );
+		$plain = $this->page( false )->query( '//section[contains(@class, "cbuild-alone")]' );
 		self::assertNotFalse( $plain );
-		self::assertSame( 1, $plain->length, 'hidden out of the mode' );
+		self::assertSame( 0, $plain->length, 'out of the mode no panel, so no second proof or confirmations beside the review\'s' );
 	}
 
 	// #373: "Add artwork to this board" opens the deck step with the upload open, in view and focused, with and without
