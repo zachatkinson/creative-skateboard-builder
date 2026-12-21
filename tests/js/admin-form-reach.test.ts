@@ -172,6 +172,21 @@ describe( 'reaching a field an address names', () => {
 		vi.unstubAllGlobals();
 	} );
 
+	// ADM-25 (D-3899): the look that finds the field is the last; it lands once and asks no frame more.
+	it( 'stops looking once it finds the field, landing on it once', async () => {
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( callback: FrameRequestCallback ) => frames.push( callback )
+		);
+		const focus = vi.spyOn( named( 'dataform-1' ), 'focus' );
+		const found = await reach( named( 'cbuild-spec-deck-width' ), 5 );
+		expect( found?.id ).toBe( 'dataform-1' );
+		expect( frames ).toHaveLength( 0 );
+		expect( focus ).toHaveBeenCalledOnce();
+		vi.unstubAllGlobals();
+	} );
+
 	it( 'waits for a field in no card, and gives up', async () => {
 		const loose = { ...description, cards: [] };
 		document.querySelector( 'script' )!.textContent =
