@@ -167,10 +167,11 @@ final class KeptPartFacts {
 		if ( array() === $missing ) {
 			return $kept;
 		}
+		$asked = array_values( $missing );
 		$table = $this->marks();
-		$marks = $table?->marks( ...array_values( $missing ) ) ?? array();
-		$said  = $read( array_values( $missing ) );
-		$this->write( $context, array_values( $missing ), $said, $table, $marks );
+		$marks = $table?->marks( ...$asked ) ?? array();
+		$said  = $read( $asked );
+		$this->write( $context, $asked, $said, $table, $marks );
 		// What was kept of them and of their variations gives way to what was read.
 		return array_filter( $kept, static fn( PartFact $fact ): bool => ! isset( $missing[ $fact->id ] ) && ! isset( $missing[ $fact->of ] ) ) + $said;
 	}
