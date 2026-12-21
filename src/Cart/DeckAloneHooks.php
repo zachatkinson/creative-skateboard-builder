@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Support\AddedPart;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WP_REST_Request;
 
@@ -66,6 +67,11 @@ final class DeckAloneHooks implements Hookable {
 		add_filter( 'woocommerce_add_to_cart_quantity', array( $this, 'quantity' ), 20, 3 );
 		// includes/class-wc-cart.php:1483, after CartHooks (10) has added the build's parts.
 		add_action( 'woocommerce_add_to_cart', array( $this, 'added' ), 30, 6 );
+		// One deck after the add too (the 1.13.0 audit's SEC-1, D-3873): src/StoreApi/Utilities/QuantityLimits.php:281
+		// for the Store API's carts, and includes/class-wc-form-handler.php:1129 for the classic cart's Update cart.
+		add_filter( 'woocommerce_store_api_product_quantity_editable', array( $this, 'editable' ), 20, 3 );
+		add_filter( 'woocommerce_store_api_product_quantity_maximum', array( $this, 'maximum' ), 20, 3 );
+		add_filter( 'woocommerce_stock_amount_cart_item', array( $this, 'updated' ), 20, 2 );
 	}
 
 	/**
@@ -173,6 +179,47 @@ final class DeckAloneHooks implements Hookable {
 		foreach ( DeckAloneAnswer::over( Cast::str( $key ), $item ) as $over ) {
 			( $this->cart )()->remove( $over );
 		}
+	}
+
+	/**
+	 * A deck bought alone's quantity is not the shopper's to set in the Store API's carts: one printed deck a graphic.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $editable What WooCommerce says.
+	 * @param mixed $product  The product.
+	 * @param mixed $item     The cart item, or null for a product not in the cart.
+	 */
+	public function editable( mixed $editable, mixed $product = null, mixed $item = null ): mixed {
+		unset( $product );
+		return null === AloneLine::graphic( $item ) ? $editable : false;
+	}
+
+	/**
+	 * The most of a deck bought alone the Store API's carts allow: one.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $maximum What WooCommerce says.
+	 * @param mixed $product The product.
+	 * @param mixed $item    The cart item, or null for a product not in the cart.
+	 */
+	public function maximum( mixed $maximum, mixed $product = null, mixed $item = null ): mixed {
+		unset( $product );
+		return null === AloneLine::graphic( $item ) ? $maximum : 1;
+	}
+
+	/**
+	 * The quantity the classic cart's Update cart sets on a deck bought alone: one, or none to take it out.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $quantity The quantity asked for.
+	 * @param mixed $key      The line's cart key.
+	 */
+	public function updated( mixed $quantity, mixed $key = '' ): mixed {
+		$line = ShopCart::item( Cast::str( $key ) );
+		return null === AloneLine::graphic( $line ) || ! is_numeric( $quantity ) || $quantity <= 0 ? $quantity : 1;
 	}
 
 	/**

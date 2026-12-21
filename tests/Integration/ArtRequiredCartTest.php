@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use WC_Form_Handler;
+use WP_REST_Request;
 
 /**
  * #373, Zach's calls of 20 Dec (D-3808): a deck that takes the shopper's graphic, in a kit that offers one, is sold
@@ -267,6 +268,40 @@ final class ArtRequiredCartTest extends CartTestCase {
 		$printed = array_filter( WC()->cart->get_cart(), static fn( array $item ): bool => isset( $item[ GraphicLineKeys::CART ] ) );
 		self::assertCount( 1, $printed, 'one printed deck, the complete\'s' );
 		self::assertSame( 'deck', array_values( $printed )[0][ Options::CART_SLOT ] ?? null );
+	}
+
+	// The 1.13.0 audit's SEC-1: the add held the deck alone to one, but its line's quantity could be changed after, by
+	// the Store API's update-item and the classic cart's Update cart, as LineHooks passes a line of no build through.
+	// D-3810: one deck whatever quantity is asked.
+	public function test_the_deck_alone_stays_one_deck_when_its_quantity_is_changed_on_either_route(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$added = $this->store(
+			array(
+				'id'     => $this->parts['deck'],
+				'cbuild' => array(
+					'alone'  => $this->kit,
+					'proof'  => true,
+					'rights' => true,
+				),
+			)
+		);
+		self::assertSame( 201, $added->get_status(), (string) wp_json_encode( $added->get_data() ) );
+		$key = (string) array_key_first( WC()->cart->get_cart() );
+		self::assertFalse( array_column( $added->get_data()['items'], null, 'key' )[ $key ]['quantity_limits']->editable, 'the Cart block shows no stepper' );
+		$request = new WP_REST_Request( 'POST', '/wc/store/v1/cart/update-item' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body( (string) wp_json_encode( array( 'key' => $key, 'quantity' => 3 ) ) );
+		$updated = rest_get_server()->dispatch( $request );
+		self::assertSame( 400, $updated->get_status(), (string) wp_json_encode( $updated->get_data() ) );
+		self::assertSame( 1, WC()->cart->get_cart()[ $key ]['quantity'], 'one deck by the Store API' );
+		// The classic cart's Update cart reads the quantity through this filter, and skips a line it leaves as it was
+		// (includes/class-wc-form-handler.php:1129-1131 in WooCommerce 11.4.0).
+		self::assertSame( 1, apply_filters( 'woocommerce_stock_amount_cart_item', 3, $key ), 'one deck by the classic cart' );
+		self::assertSame( 0, apply_filters( 'woocommerce_stock_amount_cart_item', 0, $key ), 'its line can still be taken out' );
+		$plain = $this->store( array( 'id' => $this->deck( '8.5000' ) ) );
+		self::assertSame( 201, $plain->get_status(), (string) wp_json_encode( $plain->get_data() ) );
+		$blank = (string) array_key_last( WC()->cart->get_cart() );
+		self::assertSame( 3, apply_filters( 'woocommerce_stock_amount_cart_item', 3, $blank ), 'a plain blank takes any quantity' );
 	}
 
 	/**
