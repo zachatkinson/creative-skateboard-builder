@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -206,13 +205,13 @@ final class ShareHooks implements Hookable {
 	 * @return array{title: string, description: string, url: string, image: array{src: string, width: int, height: int, type: string}|null, waiting: bool}|null
 	 */
 	private function card(): ?array {
-		$sent = RequestedBuild::sent();
-		$post = is_singular() && is_array( $sent ) && array() !== $sent ? get_queried_object() : null;
-		$kit  = $post instanceof WP_Post ? $this->place->kit( $post->ID, $post->post_type ) : 0;
-		if ( ! $post instanceof WP_Post || $kit < 1 ) {
+		$sent  = RequestedBuild::sent();
+		$found = is_singular() && is_array( $sent ) && array() !== $sent ? QueriedKit::of( $this->place ) : null;
+		if ( null === $found ) {
 			return null;
 		}
-		$key = $post->ID . "\n" . wp_json_encode( $sent );
+		[ 'post' => $post, 'kit' => $kit ] = $found;
+		$key                               = $post->ID . "\n" . wp_json_encode( $sent );
 		if ( ! array_key_exists( $key, $this->cards ) ) {
 			$this->cards[ $key ] = ( $this->page )()->card( $kit, RequestedBuild::link(), (string) get_permalink( $post ), ( $this->card )() ) ?? false;
 		}
