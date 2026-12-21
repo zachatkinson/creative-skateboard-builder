@@ -413,17 +413,6 @@ final class GraphicCheckoutTest extends CartTestCase {
 	}
 
 	/**
-	 * The builder's view of the usual build at the review.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function review(): array {
-		$shown = $this->service( Builder::class )->show( $this->kit, new BuildLink( $this->picks(), null, 'review' ), (string) get_permalink( $this->kit ) );
-		self::assertNotNull( $shown );
-		return $shown['view'];
-	}
-
-	/**
 	 * The Store API refuses the usual build with the ticks given, in words, and nothing goes to the cart.
 	 *
 	 * @param array<string, bool> $ticked The confirmations.

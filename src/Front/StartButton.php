@@ -107,13 +107,15 @@ final class StartButton implements Hookable {
 		/**
 		 * Filters "Build a complete with this deck" on a product's page. The button is an array with `kit` (the kit
 		 * product's ID), `part` (the product or variation it opens picked), `slot` (the kit's slot it is picked in: the first, or another of the kit's slots), `text`, `hook` (the action it prints on,
-		 * `woocommerce_after_add_to_cart_form` by default) and `priority`; or false where no kit offers the product in
+		 * `woocommerce_after_add_to_cart_form` by default) and `priority`, and from 1.13.0 may take `step` (a slot of
+		 * the kit's to open on, where the builder opens on the step after the part's without it); or false where no kit offers the product in
 		 * its first slot. Return false to leave the button out, or an array to choose the kit, move it or word it. A
 		 * kit a visitor may not see shows no button, and the builder checks the part as it checks any link.
 		 *
 		 * @since 1.0.0
+		 * @since 1.13.0 Takes `step`.
 		 *
-		 * @param array{kit: int, part: int, slot: string, text: string, hook: string, priority: int}|false $button  The button, or false.
+		 * @param array{kit: int, part: int, slot: string, text: string, hook: string, priority: int, step?: string}|false $button  The button, or false.
 		 * @param int                                                                                       $product The product's ID.
 		 */
 		$chosen = StartChoice::chosen( apply_filters( 'cbuild_start_button', $button, $product ), $kits );
@@ -121,8 +123,11 @@ final class StartButton implements Hookable {
 			return;
 		}
 		$base   = KitAddress::of( $this->address, $chosen['kit'], $chosen['read'] );
-		$url    = ( new BuildLink() )->pick( $chosen['slot']->key, $chosen['part'] )->address( $base, $chosen['read']->slots );
+		$link   = ( new BuildLink() )->pick( $chosen['slot']->key, $chosen['part'] );
+		$url    = ( '' === $chosen['step'] ? $link : $link->at( $chosen['step'] ) )->address( $base, $chosen['read']->slots );
 		$starts = $found instanceof \WC_Product_Variable ? StartChoice::variations( $kits, $children ?? array(), $chosen['kit'], $chosen['slot'], $chosen['read'], $base ) : array();
+		// From 1.13.0 the step it opens on, where the filter names one (#373, D-3808): each variation's link too.
+		$starts = '' === $chosen['step'] ? $starts : array_map( static fn( string $start ): string => add_query_arg( 'cbuild[step]', rawurlencode( $chosen['step'] ), $start ), $starts );
 		self::print( $chosen['hook'], $chosen['priority'], $url, $chosen['text'], $starts );
 	}
 

@@ -750,6 +750,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3750 · The page that edits a build judges that build alone, so the cart is looked over once and a build that came apart is still said · 2026-12-19](decisions/D-3750.md)
 - [D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19](decisions/D-3760.md)
 - [D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19](decisions/D-3761.md)
+- [D-3808 · A deck that takes the shopper's graphic is sold only with artwork, on its page, in the builder and on the server · 2026-12-21](decisions/D-3808.md)
 - [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](decisions/D-3842.md)
 - [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](decisions/D-3843.md)
 - [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](decisions/D-3844.md)
@@ -1440,6 +1441,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](decisions/D-3789.md)
 - [D-3790 · Three members only 1.11.0's code or nothing called are removed, which shipmonk's dead-code detector 1.6.0 finds · 2026-12-20](decisions/D-3790.md)
 - [D-3791 · The jobs' minutes reads GitHub's API three times and never fails the run · 2026-12-20](decisions/D-3791.md)
+- [D-3809 · The panel's end is where a wheel leaves it, read as it settles, not scrollHeight less clientHeight · 2026-12-21](decisions/D-3809.md)
 - [D-3860 · A builder module that handles input runs its focused specs on Firefox and WebKit too · 2026-12-20](decisions/D-3860.md)
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](decisions/D-3861.md)
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](decisions/D-3862.md)
@@ -2473,7 +2475,7 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3784
 - D-3794 to D-3799
 - D-3802
-- D-3808 to D-3819
+- D-3810 to D-3819
 - D-3831 to D-3839
 - D-3847 to D-3859
 - D-3864 to D-3869
