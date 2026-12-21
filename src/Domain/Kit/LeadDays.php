@@ -62,7 +62,7 @@ final readonly class LeadDays {
 	 * @throws InvalidDocument When it is not a count or a range (`document_bad_measure`), the most comes first
 	 *                         (`rules_out_of_order`), or a count is over 60 (`document_out_of_range`).
 	 */
-	public static function read( string $typed, string $path = 'lead_days' ): self {
+	public static function read( string $typed, string $path = SettingsDocumentKeys::LEAD_DAYS ): self {
 		$found = array();
 		if ( 1 !== preg_match( self::FORM, self::ascii( $typed ), $found ) ) {
 			$refused = InvalidDocument::because( DocumentError::BadMeasure, $path );
@@ -93,7 +93,7 @@ final readonly class LeadDays {
 	 * @throws InvalidDocument As `read()` does, and when they are business days in any other form
 	 *                         (`document_bad_measure`).
 	 */
-	public static function kept( string $kept, string $path = 'lead_days' ): self {
+	public static function kept( string $kept, string $path = SettingsDocumentKeys::LEAD_DAYS ): self {
 		$days = self::read( $kept, $path );
 		if ( $days->stored() !== $kept ) {
 			$refused = InvalidDocument::because( DocumentError::BadMeasure, $path );

@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
@@ -148,7 +149,7 @@ final class ImportScreen {
 	 * @since 0.3.0
 	 */
 	public function render(): void {
-		if ( ! Capability::held() ) {
+		if ( ! StaffCapability::held() ) {
 			return;
 		}
 		// An import left running with no job, by a request that died or a deactivation, gets its job back here.
