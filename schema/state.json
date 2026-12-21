@@ -2563,6 +2563,7 @@
 					"required": [
 						"on",
 						"shown",
+						"upload",
 						"action",
 						"fields",
 						"name",
@@ -2577,6 +2578,10 @@
 						},
 						"shown": {
 							"description": "Whether the panel shows: the mode, the deck step's artwork state and a graphic placed on the deck.",
+							"type": "boolean"
+						},
+						"upload": {
+							"description": "From 1.13.0 (#373, D-3890): whether the editor's upload takes the page's autofocus: the mode, the deck step's artwork state, the upload offered and no graphic placed yet.",
 							"type": "boolean"
 						},
 						"action": {
