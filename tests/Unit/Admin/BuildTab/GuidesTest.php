@@ -65,6 +65,7 @@ final class GuidesTest extends TestCase {
 		self::assertSame( array( 'cbuild_kit[settings][common_width]', 'cbuild-kit-settings-common_width', '' ), array( $fields['guide_common']['name'], $fields['guide_common']['at'], $fields['guide_common']['value'] ), 'the most common adult width, empty for the default (#381)' );
 		self::assertSame( 'The builder\'s rows', $fields['guide_said']['value'] );
 		self::assertSame( 'Width guide', $fields['guide_said']['label'] );
+		self::assertSame( '8.5', FormFields::byId( WidthGuideCard::form( array( 'common_width' => '8.5' ) )['fields'] )['guide_common']['value'], 'a kit\'s own, as it keeps it' );
 
 		$card = $form['card']->toArray();
 		self::assertSame( array( 'guide_card', 'Width guide', array( 'guide_shown', 'guide_plugins', 'guide_rows', 'guide_common' ), 'guide_said' ), array( $card['id'], $card['label'], $card['fields'], $card['summary'] ) );

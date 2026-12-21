@@ -94,7 +94,8 @@ final class WidthHelp {
 		if ( self::COMMON === $fit ) {
 			return new Span( $common, $common );
 		}
-		[ $chart, $at ] = explode( '-', $fit . '-' );
+		// Past `common`, what `read()` keeps is a chart and its row: `shoe-2`.
+		[ $chart, $at ] = explode( '-', $fit );
 		$at             = (int) $at;
 		if ( self::HEIGHT === $chart ) {
 			return HeightChart::row( $at )?->widths;
