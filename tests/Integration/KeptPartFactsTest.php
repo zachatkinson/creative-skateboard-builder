@@ -85,12 +85,14 @@ final class KeptPartFactsTest extends IntegrationTestCase {
 		$this->shopChanges( $facts );
 		$job = $this->kept( $facts );
 		$job->forget( self::PART );
-		$job->fresh( self::CONTEXT, $this->now(), array( self::PART ), fn(): array => array( self::PART => $this->fact( '9.0000' ) ) );
+		// One now for the read and the assertion: two reads of the clock a second apart failed it (run 50868029828).
+		$now = $this->now();
+		$job->fresh( self::CONTEXT, $now, array( self::PART ), fn(): array => array( self::PART => $this->fact( '9.0000', $now ) ) );
 		remove_action( 'shutdown', array( $job, 'settle' ), 10 );
 
 		$kept = $facts->of( self::CONTEXT, self::PART );
 		self::assertSame( '9.0000', $kept[ self::PART ]->specs['deck_min'] ?? null, 'what was read after the change is kept' );
-		self::assertSame( $this->now(), $kept[ self::PART ]->readAt, 'as read now, so believed for its hour' );
+		self::assertSame( $now, $kept[ self::PART ]->readAt, 'as read now, so believed for its hour' );
 	}
 
 	/**
