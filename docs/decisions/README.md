@@ -58,6 +58,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
 - [D-3900 · Staff read any shopper's graphic but place, cart and order only their own · 2026-12-21](D-3900.md)
 - [D-3901 · Check again forgets the manifest only for who may update plugins, with no nonce of its own · 2026-12-21](D-3901.md)
+- [D-3902 · Integration tests read one now each, from the Clock, and the rate-limit tests count by a clock held mid-minute · 2026-12-21](D-3902.md)
+- [D-3903 · A refused deck taken off an order with a coupon leaves the coupon as WooCommerce's own Delete item does · 2026-12-21](D-3903.md)
 
 ## 1.12.0
 

@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicReviewFixture;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RefundingGateway;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use WC_Coupon;
 use WC_Order;
 use WC_Order_Item_Product;
 
@@ -367,6 +368,52 @@ final class GraphicReviewRefundTest extends IntegrationTestCase {
 		self::assertCount( 1, $ours );
 		self::assertStringContainsString( html_entity_decode( wp_strip_all_tags( wc_price( 55 ) ), ENT_QUOTES ), html_entity_decode( wp_strip_all_tags( $ours[0]['body'] ), ENT_QUOTES ), 'the email gives the new total' );
 		self::assertStringNotContainsString( '143', $ours[0]['body'], 'and not the old one' );
+	}
+
+	/**
+	 * Each coupon type, at 4 off the wheels: its code, its type and its amount, and the order's total before.
+	 *
+	 * @return array<string, array{string, string, string}>
+	 */
+	public static function coupons(): array {
+		return array(
+			'a percentage'          => array( 'percent', '10', '129.80' ),
+			'a fixed cart discount' => array( 'fixed_cart', '12', '129.80' ),
+			'a fixed product one'   => array( 'fixed_product', '4', '134.20' ),
+		);
+	}
+
+	/**
+	 * The 1.13.0 audit's TST-14 (D-3903): with a coupon on the order, the deck taken off leaves the wheels at what the
+	 * coupon made them, and the order's discount is theirs alone, worked out again from its lines. The coupon's own line
+	 * keeps what it gave at checkout, as WooCommerce's own Delete item leaves it.
+	 *
+	 * @dataProvider coupons
+	 *
+	 * @param string $type   The coupon's type.
+	 * @param string $amount Its amount.
+	 * @param string $before The order's total with it, before the refusal.
+	 */
+	public function test_a_refusal_on_an_order_not_paid_with_a_coupon_leaves_the_rest_as_the_coupon_made_it( string $type, string $amount, string $before ): void {
+		$this->taxed();
+		$this->ordered( 'cheque', true, false );
+		$coupon = new WC_Coupon();
+		$coupon->set_code( 'cbuild-' . $type );
+		$coupon->set_discount_type( $type );
+		$coupon->set_amount( $amount );
+		$coupon->save();
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertTrue( $order->apply_coupon( 'cbuild-' . $type ) );
+		$order->save();
+		$order->update_status( 'on-hold' );
+		self::assertSame( $before, wc_format_decimal( $order->get_total(), 2 ), 'the deck and the wheels as the coupon made them, shipping, and 10 % tax' );
+		$this->sent( 'refuse', 1 );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertSame( '50.60', wc_format_decimal( $order->get_total(), 2 ), 'the wheels at 36 and shipping at 10, with their tax' );
+		self::assertSame( '4.00', wc_format_decimal( $order->get_discount_total(), 2 ), 'the order\'s discount is the wheels\' alone' );
+		self::assertSame( array(), $order->get_refunds(), 'nothing refunded' );
 	}
 
 	// Cowork's 1.10.0 review, F2 (#345): nothing prints before approval, so a refused deck is still a blank on the shelf,
