@@ -796,18 +796,8 @@
 				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::jpeg"
 			]
 		},
-		"MatchArmRemoval": {
-			"ignore": [
-				// Equivalent (D-1675): RowsTable says only the six keys the other arms read, so the default is never met.
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::table"
-			]
-		},
 		"UnwrapArrayMap": {
 			"ignore": [
-				// Equivalent (D-1675): a list's headings and the columns it names are strings before RowsField reads them,
-				// as RowsTable::headed() trims each heading and Rows refuses a column that is not one of its ids.
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::table",
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::strings",
 				// Equivalent (D-2043): each four values Imagick gives a pixel are already a list of four; the map names them
 				// a sample's red, green, blue and opacity for static analysis alone.
 				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::imagick"
