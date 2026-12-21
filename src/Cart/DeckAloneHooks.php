@@ -177,7 +177,7 @@ final class DeckAloneHooks implements Hookable {
 	 */
 	public function added( mixed $key, mixed $product = 0, mixed $quantity = 1, mixed $variation = 0, mixed $chosen = array(), mixed $item = array() ): void {
 		unset( $product, $quantity, $variation, $chosen );
-		foreach ( DeckAloneAnswer::over( Cast::str( $key ), $item ) as $over ) {
+		foreach ( DeckAloneTakeOver::over( Cast::str( $key ), $item ) as $over ) {
 			( $this->cart )()->remove( $over );
 		}
 	}
@@ -231,7 +231,7 @@ final class DeckAloneHooks implements Hookable {
 	 */
 	private function keep( int $part, GraphicLine $line ): void {
 		( $this->lines )()->keep( $part, $line );
-		foreach ( DeckAloneAnswer::again( $line ) as $again ) {
+		foreach ( DeckAloneTakeOver::again( $line ) as $again ) {
 			( $this->cart )()->remove( $again );
 		}
 	}
