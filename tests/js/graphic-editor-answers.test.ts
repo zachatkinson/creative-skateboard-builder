@@ -51,6 +51,7 @@ describe( 'any answer from the graphics routes', () => {
 					box: fc.jsonValue(),
 					styles: fc.jsonValue(),
 					guides: fc.jsonValue(),
+					spoken: fc.jsonValue(),
 				},
 				{ requiredKeys: [] }
 			)
@@ -79,7 +80,9 @@ describe( 'any answer from the graphics routes', () => {
 			'number' === typeof shown.pixels?.width &&
 			'number' === typeof shown.place?.x &&
 			'string' === typeof shown.styles?.deck &&
-			'number' === typeof shown.guides?.bleed?.width
+			'string' === typeof shown.spoken &&
+			'number' === typeof shown.guides?.bleed?.width &&
+			'number' === typeof shown.guides?.cut?.width
 		);
 	}
 
@@ -131,7 +134,7 @@ describe( 'any answer from the graphics routes', () => {
 	it( 'takes an answer as lost where any field it draws from is not of its type', async () => {
 		const wrong: [ string, ( drawn: ReturnType< typeof art > ) => void ][] =
 			[
-				...( [ 'src', 'at', 'box', 'token' ] as const ).map(
+				...( [ 'src', 'at', 'box', 'token', 'spoken' ] as const ).map(
 					(
 						key
 					): [
@@ -217,6 +220,23 @@ describe( 'any answer from the graphics routes', () => {
 						},
 					]
 				),
+				// The cut line's width, which a drag's and a pinch's floor reads (F2-2).
+				[
+					'guides.cut.width',
+					( drawn ) => {
+						(
+							drawn.guides.cut as Record< string, unknown >
+						 ).width = '7';
+					},
+				],
+				[
+					'guides.cut missing',
+					( drawn ) => {
+						delete (
+							drawn.guides as Partial< Record< string, unknown > >
+						 ).cut;
+					},
+				],
 				[
 					'guides.bleed missing',
 					( drawn ) => {
