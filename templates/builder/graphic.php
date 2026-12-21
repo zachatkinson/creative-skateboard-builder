@@ -34,6 +34,15 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 	// graphic takes it off the deck: outside the editor, which is hidden then (D-2226).
 	?>
 	<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
+	<?php // Before the upload, closed until asked for: the usual mistakes (#378, D-3824). Above the form, so the step ends on a line the shopper sees, which the bar's room clears (#382, D-3830). ?>
+	<details class="cbuild-graphic__tips" data-wp-bind--hidden="state.view.graphic.closed">
+		<summary class="cbuild-graphic__adjust-summary"><?php esc_html_e( 'Getting the best print', 'creative-skateboard-builder' ); ?></summary>
+		<ul>
+			<li><?php esc_html_e( 'Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller.', 'creative-skateboard-builder' ); ?></li>
+			<li><?php esc_html_e( 'A phone photo across the deck\'s width prints sharp over about a third of its length.', 'creative-skateboard-builder' ); ?></li>
+			<li><?php esc_html_e( 'A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller.', 'creative-skateboard-builder' ); ?></li>
+		</ul>
+	</details>
 	<?php // The plain form: a page with no script sends it, and the graphic comes back placed with Fit to deck. ?>
 	<?php
 	// With the script the form is a drop zone around the file field, never in its place: a file dropped on it, or pasted
@@ -60,16 +69,8 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 		<?php // With the script a file is sent as it is chosen, focus kept on the field, and Upload is the plain form's alone (D-2749). ?>
 		<button class="cbuild-chip cbuild-graphic__send" type="submit" data-wp-bind--hidden="state.live"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
 	</form>
-	<?php // Under the file field, before a file is chosen, with and without the script: the least size for a sharp print that fills this deck (#378, D-3824), then the usual mistakes, closed until asked for. ?>
+	<?php // Under the file field, before a file is chosen, with and without the script: the least size for a sharp print that fills this deck (#378, D-3824). ?>
 	<p class="cbuild-graphic__sharp" id="cbuild-graphic-sharp" data-wp-bind--hidden="!state.view.graphic.sharp" data-wp-text="state.view.graphic.sharp"></p>
-	<details class="cbuild-graphic__tips" data-wp-bind--hidden="state.view.graphic.closed">
-		<summary class="cbuild-graphic__adjust-summary"><?php esc_html_e( 'Getting the best print', 'creative-skateboard-builder' ); ?></summary>
-		<ul>
-			<li><?php esc_html_e( 'Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller.', 'creative-skateboard-builder' ); ?></li>
-			<li><?php esc_html_e( 'A phone photo across the deck\'s width prints sharp over about a third of its length.', 'creative-skateboard-builder' ); ?></li>
-			<li><?php esc_html_e( 'A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller.', 'creative-skateboard-builder' ); ?></li>
-		</ul>
-	</details>
 	<?php // Shown by the script while an upload is on its way, past a moment, and said in the polite region above (D-2254). ?>
 	<p class="cbuild-graphic__sending" hidden data-wp-bind--hidden="!state.view.graphic.sending" data-wp-text="state.view.graphic.sending"></p>
 	<div class="cbuild-graphic__editor" data-wp-bind--hidden="!state.view.graphic.art.shown">

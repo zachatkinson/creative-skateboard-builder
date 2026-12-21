@@ -19,6 +19,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](D-3827.md)
 - [D-3828 · The editor's deck selects no text, so a second drag of a corner is never the browser's own drag · 2026-12-20](D-3828.md)
 - [D-3829 · The builder's styles held to 10,432 B and its script to 15,584 B from 1.13.0 · 2026-12-20](D-3829.md)
+- [D-3830 · The tips for the best print sit above the upload, so the step ends on a line the bar's room clears · 2026-12-20](D-3830.md)
 
 ## 1.12.0
 
