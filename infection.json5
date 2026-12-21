@@ -503,6 +503,9 @@
 			// wc_get_product(), WooCommerce's add-to-cart actions and KitOrder's menu order. ArtworkStartTest proves it in
 			// wp-env; which kits is Service\ArtRequired's, mutated.
 			"Front/ArtworkStart.php",
+			// From 1.13.0 deck-alone mode's choice (#374, D-3814): wc_get_product(), get_permalink() and wc_price().
+			// AloneChoiceTest proves it in wp-env; the complete, the least and the empty panel are AloneView's, mutated.
+			"Front/BuilderView/AloneChoice.php",
 			// SQL through $wpdb.
 			"Repository",
 			// The classes that add hooks and hand WordPress's arguments on, each named: a rule of their own goes in a class
