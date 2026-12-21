@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShelfSearch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -191,11 +192,10 @@ final class StepShelf {
 			[ $choices, $own, $folded, $named ] = $this->folded( $fact, $attributes );
 			$labels                             = array_replace_recursive( $labels, $named );
 			$brand                              = $option->part->brand;
-			$words                              = array( $this->folding->fold( $brands[ $brand ] ?? $brand ), $this->folding->fold( $fact->name ) );
-			$folded[ Shelf::BRAND ][ $brand ]   = $words[0];
 			$size                               = null === $spec ? null : $option->part->specs->measure( $spec );
+			$words                              = $this->words( $option->part, $fact, $brands, $size );
+			$folded[ Shelf::BRAND ][ $brand ]   = $words[0];
 			if ( null !== $size ) {
-				$words[]                        = SizeName::of( $size );
 				$sizes[ SizeName::of( $size ) ] = $size;
 			}
 			$names[ $fact->product ]      = $fact->name;
@@ -254,13 +254,34 @@ final class StepShelf {
 		if ( '' !== $ask->query && array() === $listing->looks && array() === $listing->soldOut && array() === $listing->elsewhere ) {
 			$parts = array_map( static fn( $option ) => $option->part, $current->options->hidden );
 			$known = $this->looks->looks( array_map( static fn( $part ): int => $part->id, $parts ) );
+			$spec  = SlotSize::spec( $current->slot->key );
 			foreach ( $parts as $part ) {
 				$fact = $known[ $part->id ] ?? null;
-				if ( null !== $fact && Query::matches( $ask->query, array( $this->folding->fold( $brands[ $part->brand ] ?? $part->brand ), $this->folding->fold( $fact->name ) ) ) ) {
+				// Matched by the words the shelf matches a part by, its size's name among them (W2-12, D-3929).
+				if ( null !== $fact && Query::matches( $ask->query, $this->words( $part, $fact, $brands, null === $spec ? null : $part->specs->measure( $spec ) ) ) ) {
 					++$hidden;
 				}
 			}
 		}
 		return $hidden;
+	}
+
+	/**
+	 * The words a search matches a part by: its brand's name and its own, folded, and its size's name where the step
+	 * has a size. The shelf and the count of the parts that don't fit ask it, so one search means one thing to both
+	 * (W2-12, D-3929).
+	 *
+	 * @param Part                  $part   The part.
+	 * @param LookFact              $fact   What is known of its look.
+	 * @param array<string, string> $brands The brands' names, by slug.
+	 * @param Measure|null          $size   Its size on the step, or null where the step has none or the part lacks it.
+	 * @return list<string> The brand's, the name's, then the size's.
+	 */
+	private function words( Part $part, LookFact $fact, array $brands, ?Measure $size ): array {
+		$words = array( $this->folding->fold( $brands[ $part->brand ] ?? $part->brand ), $this->folding->fold( $fact->name ) );
+		if ( null !== $size ) {
+			$words[] = SizeName::of( $size );
+		}
+		return $words;
 	}
 }
