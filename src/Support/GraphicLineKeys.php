@@ -18,6 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * with an underscore, so WooCommerce lists none of them to the shopper or on the order screen's items; staff see them
  * in the order's Your own graphic box. Untyped, as `uninstall.php` loads this file on PHP 7.4 too.
  *
+ * It holds more than the line's keys, each for a reason (the 1.13.0 whole read's W5-11): the printing settings' keys
+ * (`PRINTING`), the print file's two jobs (`JOB`, `OWED`) and their queue group (`PRINT_GROUP`), and the print file's
+ * name pattern (`PRINTED`), each where the uninstall can load it below the floor. None moves: the previous release's
+ * classes read them here, and would find nothing in a request that loaded this release's copy (D-1351, gate 39).
+ *
  * @since 1.10.0
  */
 final class GraphicLineKeys {

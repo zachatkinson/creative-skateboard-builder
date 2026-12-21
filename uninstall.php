@@ -37,6 +37,7 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 	require_once __DIR__ . '/src/Support/OptionCache.php';
 	require_once __DIR__ . '/src/Support/MyBuildsAddress.php';
 	require_once __DIR__ . '/src/Support/PhotoReadings.php';
+	require_once __DIR__ . '/src/Support/PhotoReadingNames.php';
 	require_once __DIR__ . '/src/Support/ThemeClasses.php';
 	require_once __DIR__ . '/src/Support/GraphicNoteClass.php';
 	require_once __DIR__ . '/src/Support/Tables.php';
@@ -45,7 +46,9 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 	require_once __DIR__ . '/src/Port/PartsUpkeep.php';
 	require_once __DIR__ . '/src/Port/GraphicJobs.php';
 	require_once __DIR__ . '/src/Port/Upkeep.php';
+	require_once __DIR__ . '/src/Install/QueueTables.php';
 	require_once __DIR__ . '/src/Install/Sites.php';
+	require_once __DIR__ . '/src/Install/NetworkFileMark.php';
 	require_once __DIR__ . '/src/Install/NetworkFile.php';
 	require_once __DIR__ . '/src/Install/ErasedTimes.php';
 	require_once __DIR__ . '/src/Install/QueuePages.php';

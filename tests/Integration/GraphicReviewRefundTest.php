@@ -334,7 +334,7 @@ final class GraphicReviewRefundTest extends IntegrationTestCase {
 		self::assertSame( array( 'refused', false ), array( $this->review()['state'], $this->review()['refunded'] ) );
 		self::assertNotContains( self::BY_HAND, $this->notes( false ), 'nothing to pay back' );
 		// From 1.13.0 the deck comes off the order, and the note says so with the new total (#386, D-3844).
-		self::assertCount( 1, array_filter( $this->notes( false ), static fn( string $note ): bool => str_starts_with( $note, 'Nothing was refunded, as the order isn\'t paid. The deck and its tax came off the order, and its total is now ' ) ) );
+		self::assertCount( 1, array_filter( $this->notes( false ), static fn( string $note ): bool => str_starts_with( $note, 'The deck and its tax came off the order, and its total is now ' ) ) );
 		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
 		self::assertCount( 1, $ours );
 		self::assertStringContainsString( 'Nothing was taken for the deck, so there is nothing to refund.', html_entity_decode( $ours[0]['body'], ENT_QUOTES ) );
@@ -363,7 +363,9 @@ final class GraphicReviewRefundTest extends IntegrationTestCase {
 		self::assertSame( array(), $order->get_refunds(), 'nothing refunded' );
 		self::assertSame( 'refused', $this->review()['state'] );
 		$said = array_map( static fn( string $note ): string => html_entity_decode( wp_strip_all_tags( $note ), ENT_QUOTES ), $this->notes( false ) );
-		self::assertContains( 'Nothing was refunded, as the order isn\'t paid. The deck and its tax came off the order, and its total is now ' . html_entity_decode( wp_strip_all_tags( wc_price( 55 ) ), ENT_QUOTES ) . '.', $said );
+		self::assertContains( 'The deck and its tax came off the order, and its total is now ' . html_entity_decode( wp_strip_all_tags( wc_price( 55 ) ), ENT_QUOTES ) . '.', $said );
+		// The refused note before it says nothing was taken: the staff are told that once (W5-3, D-3910).
+		self::assertSame( array(), array_values( array_filter( $said, static fn( string $note ): bool => str_contains( $note, 'Nothing was refunded' ) ) ) );
 		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
 		self::assertCount( 1, $ours );
 		self::assertStringContainsString( html_entity_decode( wp_strip_all_tags( wc_price( 55 ) ), ENT_QUOTES ), html_entity_decode( wp_strip_all_tags( $ours[0]['body'] ), ENT_QUOTES ), 'the email gives the new total' );

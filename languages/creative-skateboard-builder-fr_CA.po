@@ -6211,10 +6211,6 @@ msgstr "Ajoutez votre image"
 msgid "This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart."
 msgstr "Cette planche est imprimée avec votre image. Ajoutez votre image à l’étape de la planche, puis ajoutez la planche complète au panier."
 
-#: src/Words/ArtRequiredWords.php:57
-msgid "This deck is sold only with your artwork. Use Add artwork to this board on its page."
-msgstr "Cette planche est vendue seulement avec votre image. Utilisez « Ajouter votre image à cette planche » sur sa page."
-
 #. translators: %s: dots an inch, such as 150. "Smaller" is the editor's button.
 #: src/Words/ArtWords.php:44
 #, php-format
@@ -7983,12 +7979,6 @@ msgstr "Un cran au-dessus : %s, même prix"
 msgid "Swapped: %s."
 msgstr "Remplacement : %s."
 
-#. translators: %s: the order's new total, with its currency, as the shop writes a price.
-#: src/Words/TakenOffWords.php:32
-#, php-format
-msgid "Nothing was refunded, as the order isn't paid. The deck and its tax came off the order, and its total is now %s."
-msgstr "Rien n’a été remboursé, car la commande n’est pas payée. La planche et sa taxe ont été retirées de la commande, dont le total est maintenant de %s."
-
 #. translators: %s: the page's heading, such as "Step 2 of 7: Trucks".
 #: src/Words/TitleWords.php:33
 #, php-format
@@ -9035,3 +9025,15 @@ msgstr "planche à roulettes"
 #, php-format
 msgid "Put back the %s option from the backup these files came with. If there is none, use this site's key, and the clean-up starts again."
 msgstr "Remettez l’option %s à partir de la sauvegarde d’où viennent ces fichiers. S’il n’y en a pas, utilisez la clé de ce site, et le nettoyage reprend."
+
+#. translators: %s: the order's new total, with its currency, as the shop writes a price.
+#: src/Words/TakenOffWords.php:32
+#, php-format
+msgid "The deck and its tax came off the order, and its total is now %s."
+msgstr "La planche et sa taxe ont été retirées de la commande, dont le total est maintenant de %s."
+
+#. translators: %s: the deck page's button, "Add artwork to this board", as its own string is translated.
+#: src/Words/ArtRequiredWords.php:58
+#, php-format
+msgid "This deck is sold only with your artwork. Use %s on its page."
+msgstr "Cette planche est vendue seulement avec votre image. Utilisez « %s » sur sa page."

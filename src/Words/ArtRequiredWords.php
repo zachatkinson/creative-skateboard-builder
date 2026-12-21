@@ -54,6 +54,7 @@ final class ArtRequiredWords {
 	 * @since 1.13.0
 	 */
 	public static function bare(): string {
-		return __( 'This deck is sold only with your artwork. Use Add artwork to this board on its page.', 'creative-skateboard-builder' );
+		/* translators: %s: the deck page's button, "Add artwork to this board", as its own string is translated. */
+		return sprintf( __( 'This deck is sold only with your artwork. Use %s on its page.', 'creative-skateboard-builder' ), self::button() );
 	}
 }

@@ -34,8 +34,8 @@ final class UnsizedRenditionsMigration implements Migration {
 	 *
 	 * @since 1.2.0
 	 *
-	 * @param Closure(): Reindex          $index  Queues the jobs of the parts whose layer images have no copies, built when the
-	 *                                            migration runs.
+	 * @param Closure(): Reindex          $index  Passed on to `RenditionsMigration`, which takes it and does not read it:
+	 *                                            1.7.0's container passes it first (D-1956, W5-13).
 	 * @param Logger                      $logger Where how many were queued is written.
 	 * @param Closure(): RenditionBatches $batches @since 1.7.0. Queues one batch's jobs; required from 1.8.0 (D-1956).
 	 */
