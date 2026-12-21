@@ -96,8 +96,8 @@ export function open( opening: Opening ): Opened {
 	const { canvas } = opening;
 	const view = windowOf( canvas );
 	// Canvases off the page, to read a colour with and to draw images on: no element, so gate 14 reads the chunk as it
-	// reads the rest of the builder (S5-5). A browser without OffscreenCanvas has the usual maple and the images as
-	// they are.
+	// reads the rest of the builder (S5-5). A browser without OffscreenCanvas has the usual maple, the images as
+	// they are, and no graphic laid on the deck, which needs a sheet to lie where it was placed (F1-16, D-3931).
 	const sheet = (): OffscreenCanvas | null =>
 		'function' === typeof OffscreenCanvas
 			? new OffscreenCanvas( 1, 1 )
