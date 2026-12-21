@@ -11,8 +11,8 @@ export type Graphic = NonNullable< State[ 'view' ][ 'graphic' ] >;
 export type Art = Graphic[ 'art' ];
 
 /**
- * The placed graphic an answer holds, or null where it holds none the editor can draw: the fields a move, the picture
- * and the 3D view read, each of its type (D-2644). The server decides the rest.
+ * The placed graphic an answer holds, or null where it holds none the editor can draw: the fields a move, a drag, the
+ * picture, the 3D view and what is said read, each of its type (D-2644). The server decides the rest.
  *
  * @param body The answer, parsed.
  */
@@ -24,8 +24,7 @@ export function artOf( body: unknown ): Art | null {
 	const art = body as Record< string, unknown >;
 	const read = ( value: unknown, key: string ) =>
 		( value as Record< string, unknown > | null | undefined )?.[ key ];
-	const bleed = read( art.guides, 'bleed' );
-	const texts = [ art.src, art.at, art.box, art.token ].concat(
+	const texts = [ art.src, art.at, art.box, art.token, art.spoken ].concat(
 		[ 'deck', 'shape' ].map( ( key ) => read( art.styles, key ) )
 	);
 	const numbers = [ 'x', 'y', 'width', 'height', 'turn' ]
@@ -33,7 +32,13 @@ export function artOf( body: unknown ): Art | null {
 		.concat(
 			[ 'width', 'height' ].map( ( key ) => read( art.pixels, key ) )
 		)
-		.concat( [ 'width', 'height' ].map( ( key ) => read( bleed, key ) ) );
+		.concat(
+			[ 'width', 'height' ].map( ( key ) =>
+				read( read( art.guides, 'bleed' ), key )
+			)
+		)
+		// The cut line's width: a drag's and a pinch's floor (F2-2).
+		.concat( read( read( art.guides, 'cut' ), 'width' ) );
 	return texts.every( ( value ) => 'string' === typeof value ) &&
 		numbers.every( ( value ) => 'number' === typeof value )
 		? ( body as Art )
