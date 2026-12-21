@@ -917,6 +917,11 @@ jobs:
           SHARD: ${{ matrix.shard }}
           CBUILD_BENCHMARK_SHARED: '1'
         run: bash tools/e2e-shard-run.sh "$PROJECT" "$SHARD"
+      # Each failed test on the job's summary page, project, file:line, titles and the error's first line, so a red is
+      # read where GitHub has lost the job's log (D-3861). A report that is missing is said in one line.
+      - name: The failed tests on the summary page
+        if: failure()
+        run: node tools/e2e-failures.mjs tmp/e2e-unit/report.json >> "$GITHUB_STEP_SUMMARY"
       # The project's whole list, made once the run has made the fixtures its specs read as they load; after a failed
       # run as well, so e2e-merge names what failed and counts the rest.
       - name: The project's list of tests
