@@ -96,7 +96,9 @@ function under( cart: string, path: string ): string {
 		url.searchParams.set( 'rest_route', route + path );
 		return url.toString();
 	}
-	return cart + path;
+	// On the parsed path, so a query on the cart's address, as a language plugin's `?lang=fr`, stays a query (F3-12).
+	url.pathname += path;
+	return url.toString();
 }
 
 /**
