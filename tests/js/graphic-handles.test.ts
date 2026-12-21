@@ -122,11 +122,10 @@ describe( 'a corner handle', () => {
 		expect(
 			turnedBy( place, 'ne', { x: -50000, y: 150000 }, false ).turn
 		).toBe( 90 );
-		// A little: 10° or so, kept to the degree; with Shift, to 15°.
+		// A little: from atan2(-50,000, 100,000) to atan2(-33,000, 108,600), 9.66°, kept to the whole degree, 10
+		// (F2-23); with Shift, to 15°.
 		const little = { x: 8600, y: 17000 };
-		const free = turnedBy( place, 'ne', little, false ).turn;
-		expect( free ).toBeGreaterThan( 3 );
-		expect( free ).toBeLessThan( 15 );
+		expect( turnedBy( place, 'ne', little, false ).turn ).toBe( 10 );
 		expect( turnedBy( place, 'ne', little, true ).turn ).toBe( 15 );
 		expect( turnedBy( place, 'ne', little, false ) ).toMatchObject( {
 			x: 0,
