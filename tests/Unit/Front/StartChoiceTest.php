@@ -130,6 +130,10 @@ final class StartChoiceTest extends TestCase {
 		$chosen = StartChoice::chosen( $button, $kits );
 		self::assertSame( array( SlotKey::DECK, 10 ), array( $chosen['slot']->key ?? null, $chosen['priority'] ?? null ), 'its first slot, at 10' );
 		self::assertSame( SlotKey::DECK, StartChoice::chosen( array( 'slot' => 'tail' ) + $button, $kits )['slot']->key ?? null, 'a slot the kit lacks' );
+		// From 1.13.0 the step it opens on, a slot of the kit's, or none (#373, D-3808).
+		self::assertSame( '', StartChoice::chosen( $button, $kits )['step'] ?? null, 'no step said' );
+		self::assertSame( SlotKey::DECK, StartChoice::chosen( array( 'step' => SlotKey::DECK ) + $button, $kits )['step'] ?? null );
+		self::assertSame( '', StartChoice::chosen( array( 'step' => 'tail' ) + $button, $kits )['step'] ?? null, 'a step the kit lacks' );
 	}
 
 	public function test_a_button_with_no_kit_a_visitor_sees_no_part_no_words_or_no_hook_is_none(): void {

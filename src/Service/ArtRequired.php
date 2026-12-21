@@ -46,7 +46,7 @@ final class ArtRequired {
 	 * @param int $deck The deck picked, or 0.
 	 */
 	public function asked( int $kit, int $deck ): bool {
-		return $deck > 0 && $this->decks->offered( $kit ) && $this->decks->takes( $deck );
+		return $this->decks->offered( $kit ) && $this->decks->takes( $deck );
 	}
 
 	/**
@@ -71,7 +71,7 @@ final class ArtRequired {
 	 * @return list<int>
 	 */
 	public function kits( int $part ): array {
-		if ( $part <= 0 || ! $this->decks->takes( $part ) ) {
+		if ( ! $this->decks->takes( $part ) ) {
 			return array();
 		}
 		$kits = array();
