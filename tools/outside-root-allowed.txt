@@ -7,5 +7,4 @@ assets/src/builder/clearance.ts D-272 sets the bar's and the stage's measured he
 assets/src/builder/motion.ts D-161 marks the page's root while the builder's own view transition runs, and its direction
 assets/src/builder/three/index.ts D-492 reads the test probe's attribute on the page's root, and writes nothing there
 assets/src/builder/style/_page.scss D-272 the page's scroll padding, clear of the bar and the stage, only while the builder is on the page
-assets/src/builder/style/_focus.scss D-272 the page's scroll padding under a stage that scrolls with the page, without the script
 assets/src/builder/style/_motion.scss D-161 the view transition's rules and its direction, only while the root carries the builder's own mark

@@ -238,3 +238,21 @@ describe( "the builder's templates and the state route's schema", () => {
 		expect( described( 'view.notDescribed.shown' ) ).toBe( false );
 	} );
 } );
+
+/**
+ * STANDARDS.md (HTML): inline `style` only sets the builder's custom properties and the picked deck's own shape, both
+ * the server's, bound from the view. A static `style` written in a builder template is a rule the stylesheet should
+ * hold, where a theme can reach it: the graphic editor's corner handles held their places so (F2-19).
+ */
+describe( "the builder's templates", () => {
+	it( 'write no style of their own', () => {
+		const written = readdirSync( TEMPLATES ).flatMap( ( file ) =>
+			[
+				...readFileSync( join( TEMPLATES, file ), 'utf8' ).matchAll(
+					/\sstyle="([^"]*)"/g
+				),
+			].map( ( [ , style ] ) => `${ file }: ${ style }` )
+		);
+		expect( written ).toEqual( [] );
+	} );
+} );
