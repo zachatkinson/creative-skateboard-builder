@@ -492,7 +492,7 @@ The board as it's built (P6). It heads every step and the review, and is redrawn
 - It also shows assembly on or off with its fee and lead time, the arrival date, the total, and the returns notice the owner writes, all before Add to cart.
 - The build then goes into the cart as one line with its parts under it (P10).
 - Copy link makes a build link, shareable without an account (P12). Save build keeps it under My builds for a signed-in customer.
-- After adding, the cart line carries an "Edit build" link that reopens the builder. Saving there replaces the build in the cart.
+- After adding, the cart line carries an "Edit build" link that reopens the builder. Saving there replaces the build in the cart. The build opens with its own graphic, placed as it was in the cart, or with none if it was added without one (#384).
 
 **Motion.** Motion confirms a pick and keeps the shopper oriented:
 

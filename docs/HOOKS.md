@@ -1370,6 +1370,7 @@ Keys that start with an underscore are the builder's own forms' and are not part
   `_guide[budget]`, a whole amount of the shop's currency, 1 to 999999, read forgivingly from what was typed: a currency sign, spaces and thousands separators are taken out and a decimal amount is rounded, and what is still no amount is left out with a line saying so (D-433); and `_guide[asked]`, `1` once "Help me choose" is sent.
   They change no other parameter, are kept only in the address of the builder's start, and are stored nowhere. An answer that is not one is left out.
 - from 1.3.0, `_undo` (the picks before a smart swap, slot key to part ID, which the swap's Undo puts back; on a swap's own link alone, D-397).
+- from 1.13.0, `_cart` (`1` on the cart's Edit build link alone: the graphic of the build `_replace` names goes back on the deck as it opens, #384, D-3842).
 
 A slot's key starts with a letter, so none can be one.
 

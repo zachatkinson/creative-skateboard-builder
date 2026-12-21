@@ -53,6 +53,7 @@ final class GraphicWiring {
 			Port\GraphicTerms::class    => Adapter\OptionGraphicTerms::class,
 			Port\GraphicDecks::class    => Adapter\WooGraphicDecks::class,
 			Port\PlacedArts::class      => Adapter\WooPlacedArts::class,
+			Port\CartArts::class        => Cart\CartBuildArts::class,
 			Port\PrintTerms::class      => Adapter\OptionPrintTerms::class,
 			Port\GraphicHolds::class    => Adapter\PostGraphicHolds::class,
 			Port\GraphicMetaSwap::class => Repository\GraphicMetaRepository::class,
