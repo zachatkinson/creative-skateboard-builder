@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\Build;
-use CreativeBranding\SkateboardBuilder\Service\OrderBuilds;
+use CreativeBranding\SkateboardBuilder\Service\OrderBuilds as KeptBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SoldBuild;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -44,8 +44,8 @@ final class BuildWriter {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Closure(): OrderBuilds $orders Builds the service, when an order has a build in it.
-	 * @param Closure(): Kits        $kits   The shop's kits, for the build as it is sold.
+	 * @param Closure(): KeptBuilds $orders Builds the service, when an order has a build in it.
+	 * @param Closure(): Kits       $kits   The shop's kits, for the build as it is sold.
 	 */
 	public function __construct( private Closure $orders, private Closure $kits ) {}
 
@@ -111,7 +111,7 @@ final class BuildWriter {
 				);
 			}
 		}
-		$ties = OrderBuilds::ties( $items );
+		$ties = KeptBuilds::ties( $items );
 		foreach ( $ties['parents'] as $part => $kit ) {
 			$found[ $part ]->update_meta_data( Options::ORDER_PARENT, (string) $kit );
 			$found[ $part ]->save();

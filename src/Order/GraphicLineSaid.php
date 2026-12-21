@@ -13,10 +13,8 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PaidBack;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\DeckLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WC_Order;
 use WC_Order_Item;
@@ -29,8 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The deck's order line carries the graphic (D-2205), but its keys are private, so the order received page, My
  * account's view-order and the emails read only "Deck: …" (the 1.10.0 walkthrough's D-2). Here the line says it, as
  * the cart's line did: that it is the shopper's own graphic, where the shop's review stands, the returns notice
- * (D-2202) and the days it adds; and an email's notes say those days after the assembly time (D-2817). From 1.11.0
- * the line's days are those its checkout promised and kept on it, the shop's setting only for an order placed before
+ * (D-2202) and the days it adds, said here alone from 1.11.0, not in an email's notes as well (D-3253). The
+ * line's days are those its checkout promised and kept on it, the shop's setting only for an order placed before
  * (`PromisedDays`, D-3424).
  *
  * @since 1.10.0
@@ -62,8 +60,7 @@ final class GraphicLineSaid {
 		if ( null === $review || ! is_array( $listed ) ) {
 			return $listed;
 		}
-		$keys = array_map( static fn( mixed $meta ): string => is_object( $meta ) && isset( $meta->key ) ? Cast::str( $meta->key ) : '', $listed );
-		if ( in_array( Options::ORDER_ROLE, $keys, true ) ) {
+		if ( ListedMeta::onScreen( ListedMeta::keys( $listed ) ) ) {
 			return $listed;
 		}
 		// Whether the order is paid: an approved deck on one not paid goes to print once it is (D-3291).
@@ -85,7 +82,7 @@ final class GraphicLineSaid {
 
 	/**
 	 * The days a one-off deck adds: those the line's checkout promised, or the shop's setting as it is now where the
-	 * line keeps none, as an order placed before 1.11.0 does, and for `leads()` (the 1.11.0 audit's ALL-F-2, D-3424).
+	 * line keeps none, as an order placed before 1.11.0 does (the 1.11.0 audit's ALL-F-2, D-3424).
 	 *
 	 * @param mixed $item The deck's order line, or null for none.
 	 */

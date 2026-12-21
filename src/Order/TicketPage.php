@@ -116,10 +116,12 @@ final class TicketPage {
 	}
 
 	/**
-	 * The page's tickets, one to a board: each build of each order, as many times as the order has boards of it, up to
-	 * the most one page prints (`TicketPages`, from 1.10.0; ALL-F-6, D-3026).
+	 * The page's tickets, one to a board: `TicketPages::of()`'s, from 1.10.0 (ALL-F-6, D-3026).
 	 *
 	 * @since 0.8.0
+	 * @api Nothing of this release calls it: `print()` asks `TicketPages::of()` (the 1.13.0 audit's W4-16, D-3918).
+	 *      1.12.0's container lists it as a method of its `TicketPage` service (`services.json`, D-208). It goes in
+	 *      1.14.0 if 1.13.0's list no longer names it (D-3686).
 	 *
 	 * @param list<View> $orders The orders, as the workshop reads them.
 	 * @return list<array{id: string, order: View, build: Shown, which: string, problems: list<string>}>
@@ -135,7 +137,7 @@ final class TicketPage {
 	 * @since 0.8.0
 	 */
 	public function print(): void {
-		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( ! WorkshopCapability::held() ) {
 			wp_die( esc_html__( 'You are not allowed to print assembly tickets.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
 		$nonce = Queried::text( '_wpnonce' );
@@ -147,7 +149,7 @@ final class TicketPage {
 			Queried::text( 'more' )
 		);
 		[ $orders, $skipped ] = $this->views( $ids );
-		$pages                = self::pages( $orders );
+		$pages                = TicketPages::of( $orders );
 		$unprinted            = TicketPages::left( $orders );
 		$most                 = self::MOST;
 		$back                 = self::back();
@@ -156,7 +158,7 @@ final class TicketPage {
 			header( 'Content-Type: text/html; charset=' . Cast::str( get_option( 'blog_charset' ), 'UTF-8' ) );
 		}
 		wp_register_style( self::HANDLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::HANDLE, Inline::text( Sheets::BOARD_LAYER ) . Inline::text( Sheets::ORDER_BOARD ) . Inline::text( Sheets::TICKETS ) );
+		wp_add_inline_style( self::HANDLE, BoardSheets::text() . Inline::text( Sheets::TICKETS ) );
 		wp_register_script( self::HANDLE, false, array(), CBUILD_VERSION, true );
 		wp_add_inline_script( self::HANDLE, self::SCRIPT );
 		$handle = self::HANDLE;

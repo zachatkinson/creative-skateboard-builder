@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
+use CreativeBranding\SkateboardBuilder\Words\SpecMeasureWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -82,7 +82,7 @@ final class SizeWords {
 
 	/**
 	 * A size of a slot's parts: how the address names it, as `8.25in` or `54mm`, and how a person reads it, bolts and
-	 * risers in fractions (spec: Numbers and units; C-69, D-1342).
+	 * risers in fractions (spec: Numbers and units; C-69, D-1342), by `SpecMeasureWords` from 1.13.0 (D-3915).
 	 *
 	 * @since 1.7.0
 	 *
@@ -93,7 +93,7 @@ final class SizeWords {
 	public static function measured( string $slot, Measure $measure ): array {
 		return array(
 			'value' => SizeName::of( $measure ),
-			'text'  => MeasureWords::measure( $measure, in_array( SlotSize::spec( $slot ), array( SpecKey::RiserThickness, SpecKey::BoltLength ), true ) ),
+			'text'  => SpecMeasureWords::of( $measure, SlotSize::spec( $slot ) ),
 		);
 	}
 
