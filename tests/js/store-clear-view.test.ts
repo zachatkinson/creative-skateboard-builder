@@ -312,6 +312,25 @@ describe( 'measuring the bar and the stage', () => {
 	}
 
 	/**
+	 * Draw the bar and the stage at a height from the top of the screen, as tall as it, with nothing over the page's
+	 * points.
+	 *
+	 * @param elements The bar and the stage.
+	 * @param height   Their height now.
+	 */
+	function drawn( elements: HTMLElement[], height: () => number ): void {
+		for ( const element of elements ) {
+			element.getClientRects = () => [ {} ] as unknown as DOMRectList;
+			element.getBoundingClientRect = () =>
+				( { top: 0, bottom: height(), height: height() } ) as DOMRect;
+		}
+		Object.defineProperty( document, 'elementsFromPoint', {
+			value: () => [],
+			configurable: true,
+		} );
+	}
+
+	/**
 	 * A resize observer that keeps what it watches and its callback, which a test calls with the elements resized.
 	 */
 	function observed(): {
@@ -399,15 +418,7 @@ describe( 'measuring the bar and the stage', () => {
 		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
 		const stage = root.querySelector< HTMLElement >( '.cbuild__stage' )!;
 		let height = 70;
-		for ( const element of [ bar, stage ] ) {
-			element.getClientRects = () => [ {} ] as unknown as DOMRectList;
-			element.getBoundingClientRect = () =>
-				( { top: 0, bottom: height, height } ) as DOMRect;
-		}
-		Object.defineProperty( document, 'elementsFromPoint', {
-			value: () => [],
-			configurable: true,
-		} );
+		drawn( [ bar, stage ], () => height );
 		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
 			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
 		);
@@ -445,15 +456,7 @@ describe( 'measuring the bar and the stage', () => {
 			'.cbuild-graphic__editor'
 		)!;
 		let height = 80;
-		for ( const element of [ bar, stage ] ) {
-			element.getClientRects = () => [ {} ] as unknown as DOMRectList;
-			element.getBoundingClientRect = () =>
-				( { top: 0, bottom: height, height } ) as DOMRect;
-		}
-		Object.defineProperty( document, 'elementsFromPoint', {
-			value: () => [],
-			configurable: true,
-		} );
+		drawn( [ bar, stage ], () => height );
 		let position = 'sticky';
 		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
 			() => ( { position, top: '0px' } ) as CSSStyleDeclaration
