@@ -58,6 +58,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](D-3889.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](D-3890.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
+- [D-3945 · The editor's size floor is held to the server's by a fixture; the quarter snap is the script's own · 2026-12-21](D-3945.md)
+- [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](D-3946.md)
 
 ## 1.12.0
 

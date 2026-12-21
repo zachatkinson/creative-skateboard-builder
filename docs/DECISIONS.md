@@ -523,6 +523,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3885 · "Not sure? Help me pick a width" is a server-answered form under the width question, its answer request-only · 2026-12-21](decisions/D-3885.md)
 - [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](decisions/D-3888.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](decisions/D-3890.md)
+- [D-3945 · The editor's size floor is held to the server's by a fixture; the quarter snap is the script's own · 2026-12-21](decisions/D-3945.md)
 
 ### Accessibility
 
@@ -578,6 +579,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](decisions/D-3787.md)
 - [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](decisions/D-3822.md)
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](decisions/D-3889.md)
+- [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](decisions/D-3946.md)
 
 ### Motion
 
@@ -2502,4 +2504,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3871 to D-3874
 - D-3876 to D-3879
 - D-3882 to D-3884
-- D-3892 to D-3894
+- D-3892 to D-3944
+- D-3947 to D-3949
