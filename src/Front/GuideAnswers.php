@@ -40,11 +40,6 @@ final readonly class GuideAnswers {
 	private const int MOST_BUDGET = 999999;
 
 	/**
-	 * The most characters of a budget read: room for a sign, separators, decimals and spaces around six digits.
-	 */
-	private const int TYPED = 20;
-
-	/**
 	 * Where they skate, or null.
 	 *
 	 * @since 1.3.0
@@ -78,7 +73,7 @@ final readonly class GuideAnswers {
 	 */
 	public static function read( mixed $sent ): self {
 		$sent   = is_array( $sent ) ? $sent : array();
-		$shoe   = self::row( $sent['shoe'] ?? null );
+		$shoe   = RowPlace::of( $sent['shoe'] ?? null );
 		$typed  = $sent['budget'] ?? null;
 		$budget = is_string( $typed ) ? self::amount( $typed ) : null;
 		$style  = $sent['style'] ?? null;
@@ -135,7 +130,7 @@ final readonly class GuideAnswers {
 	 * @param string $typed What was typed.
 	 */
 	private static function amount( string $typed ): ?int {
-		if ( strlen( $typed ) > self::TYPED ) {
+		if ( strlen( $typed ) > BudgetTyped::MOST ) {
 			return null;
 		}
 		$plain = (string) preg_replace( '/[\p{Sc}\p{Z}\s]+/u', '', $typed );
@@ -149,15 +144,5 @@ final readonly class GuideAnswers {
 			}
 		}
 		return null;
-	}
-
-	/**
-	 * A row's place, a whole number of one or two digits written as PHP writes one, or null. `read()` holds it below
-	 * `ROWS`.
-	 *
-	 * @param mixed $value What was sent.
-	 */
-	private static function row( mixed $value ): ?int {
-		return is_string( $value ) && 1 === preg_match( '/\A(?:0|[1-9][0-9]?)\z/', $value ) ? (int) $value : null;
 	}
 }

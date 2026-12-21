@@ -123,12 +123,11 @@ final class StartButton implements Hookable {
 		if ( null === $chosen ) {
 			return;
 		}
-		$base   = KitAddress::of( $this->address, $chosen['kit'], $chosen['read'] );
-		$link   = ( new BuildLink() )->pick( $chosen['slot']->key, $chosen['part'] );
-		$url    = ( '' === $chosen['step'] ? $link : $link->at( $chosen['step'] ) )->address( $base, $chosen['read']->slots );
-		$starts = $found instanceof \WC_Product_Variable ? StartChoice::variations( $kits, $children ?? array(), $chosen['kit'], $chosen['slot'], $chosen['read'], $base ) : array();
+		$base = KitAddress::of( $this->address, $chosen['kit'], $chosen['read'] );
+		$link = ( new BuildLink() )->pick( $chosen['slot']->key, $chosen['part'] );
+		$url  = ( '' === $chosen['step'] ? $link : $link->at( $chosen['step'] ) )->address( $base, $chosen['read']->slots );
 		// From 1.13.0 the step it opens on, where the filter names one (#373, D-3808): each variation's link too.
-		$starts = '' === $chosen['step'] ? $starts : array_map( static fn( string $start ): string => add_query_arg( 'cbuild[step]', rawurlencode( $chosen['step'] ), $start ), $starts );
+		$starts = $found instanceof \WC_Product_Variable ? StartChoice::variations( $kits, $children ?? array(), $chosen['kit'], $chosen['slot'], $chosen['read'], $base, $chosen['step'] ) : array();
 		// From 1.13.0 deck-alone mode, where the filter asks for it (#374, D-3812): each variation's link too.
 		if ( $chosen['alone'] ) {
 			$url    = AloneMode::onto( $url );

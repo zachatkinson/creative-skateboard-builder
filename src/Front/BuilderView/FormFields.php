@@ -88,10 +88,7 @@ final class FormFields {
 		$fields = array();
 		foreach ( $keys as $key ) {
 			if ( isset( $picks[ $key ] ) || in_array( $key, $none, true ) ) {
-				$fields[] = array(
-					'name'  => $under . '[' . $key . ']',
-					'value' => (string) ( $picks[ $key ] ?? 0 ),
-				);
+				$fields[] = self::pair( $under . '[' . $key . ']', (string) ( $picks[ $key ] ?? 0 ) );
 			}
 		}
 		return $fields;
@@ -107,10 +104,7 @@ final class FormFields {
 	public static function flat( array $query ): array {
 		$fields = array();
 		foreach ( $query as $key => $value ) {
-			$fields[] = array(
-				'name'  => BuildLink::PARAM . '[' . $key . ']',
-				'value' => Cast::str( $value ),
-			);
+			$fields[] = self::field( $key, Cast::str( $value ) );
 		}
 		return $fields;
 	}
@@ -160,7 +154,7 @@ final class FormFields {
 	 * @return array{name: string, value: string}
 	 */
 	private static function field( string $key, string $value ): array {
-		return self::pair( BuildLink::PARAM . '[' . $key . ']', $value );
+		return self::pair( LinkKeys::field( $key ), $value );
 	}
 
 	/**

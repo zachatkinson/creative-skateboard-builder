@@ -22,9 +22,9 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 ?>
 <?php // From the press of a deck whose answer shows the editor until the next press, its room is kept, unseen (#320, D-3100). ?>
 <?php // A region named by its title, focused as the deck step's artwork state begins (#375, D-3881). ?>
-<section class="cbuild-graphic" id="cbuild-graphic" tabindex="-1" aria-labelledby="cbuild-graphic-heading" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown" data-wp-class--cbuild-graphic--held="state.view.graphic.held">
+<section class="cbuild-graphic" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::GRAPHIC ); ?>" tabindex="-1" aria-labelledby="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::GRAPHIC_HEADING ); ?>" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown" data-wp-class--cbuild-graphic--held="state.view.graphic.held">
 	<?php // In the stage, before the panel's head, so no heading, as the picture's title (D-1290): it names the region, and the h1 stays the page's first heading (#375, D-3880). An h3 for its look. ?>
-	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading" role="none"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
+	<h3 class="cbuild-graphic__heading" role="none" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::GRAPHIC_HEADING ); ?>"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
 	<?php // The types the shop takes, from its limits (D-2232). ?>
 	<p class="cbuild-graphic__lead" id="cbuild-graphic-lead" data-wp-bind--hidden="state.view.graphic.closed" data-wp-text="state.view.graphic.lead"></p>
 	<?php // Where no image editor of the site saves any type the shop takes, said in place of the upload, which is not offered (D-2734): the deck is a blank (the walkthrough's D-6, D-2821). ?>
@@ -37,7 +37,7 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 	<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
 	<?php // Before the upload, closed until asked for: the usual mistakes (#378, D-3824). Above the form, so the step ends on a line the shopper sees, which the bar's room clears (#382, D-3830). ?>
 	<details class="cbuild-graphic__tips" data-wp-bind--hidden="state.view.graphic.closed">
-		<summary class="cbuild-graphic__adjust-summary"><?php esc_html_e( 'Tips for a sharp print', 'creative-skateboard-builder' ); ?></summary>
+		<summary class="cbuild-graphic__summary"><?php esc_html_e( 'Tips for a sharp print', 'creative-skateboard-builder' ); ?></summary>
 		<ul>
 			<li><?php esc_html_e( 'Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller.', 'creative-skateboard-builder' ); ?></li>
 			<li><?php esc_html_e( 'A phone photo across the deck\'s width prints sharp over about a third of its length.', 'creative-skateboard-builder' ); ?></li>
@@ -102,7 +102,8 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 		?>
 		<div class="cbuild-graphic__side">
 			<?php // The controls need the script, which places by numbers the server checks (spec: Without JavaScript). ?>
-			<div class="cbuild-graphic__controls" role="group" aria-labelledby="cbuild-graphic-controls" hidden data-wp-bind--hidden="!state.live" data-wp-on--keydown="actions.graphicKey">
+			<?php // Named short, as a group is; the hint that shows describes it (the 1.13.0 whole read's F7-7). ?>
+			<div class="cbuild-graphic__controls" role="group" aria-label="<?php echo esc_attr_x( 'Place your graphic', 'the graphic editor\'s controls', 'creative-skateboard-builder' ); ?>" aria-describedby="cbuild-graphic-controls" hidden data-wp-bind--hidden="!state.live" data-wp-on--keydown="actions.graphicKey">
 				<?php // One wording shows: a phone's gestures where the pointer is coarse, the keys where it is fine (UX-12, D-2266; as D-589), each naming the handles (#377, D-3821). ?>
 				<p class="cbuild-graphic__hint" id="cbuild-graphic-controls"><span class="cbuild-graphic__hint-fine"><?php esc_html_e( 'Drag your graphic to move it, and a corner to scale it. Hold Option or Alt on a corner to turn it, and Shift too to turn it by 15°. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°; with Shift, arrows move it further and [ and ] turn it 15°.', 'creative-skateboard-builder' ); ?></span><span class="cbuild-graphic__hint-touch"><?php esc_html_e( 'Drag your graphic to move it, and a corner or two fingers to scale it. Twist two fingers to turn it, or use the buttons.', 'creative-skateboard-builder' ); ?></span></p>
 				<?php // The only buttons in view: two icon buttons, each named and with its tooltip (#377). ?>
@@ -110,11 +111,11 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 					<button class="cbuild-chip cbuild-graphic__turn" type="button" data-move="left90" data-wp-on--click="actions.graphicMove" aria-label="<?php esc_attr_e( 'Turn left 90°', 'creative-skateboard-builder' ); ?>" title="<?php esc_attr_e( 'Turn left 90°', 'creative-skateboard-builder' ); ?>"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 4v5h5M7.6 9A8 8 0 1 1 6 15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 					<button class="cbuild-chip cbuild-graphic__turn" type="button" data-move="right90" data-wp-on--click="actions.graphicMove" aria-label="<?php esc_attr_e( 'Turn right 90°', 'creative-skateboard-builder' ); ?>" title="<?php esc_attr_e( 'Turn right 90°', 'creative-skateboard-builder' ); ?>"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M17 4v5h-5M16.4 9A8 8 0 1 0 18 15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 				</div>
-				<?php // Every drag's way with one pointer and no drag (WCAG 2.2's 2.5.7, AA), closed until asked for: the size, the place and the two fits (#377, D-3822). ?>
 				<?php // Preview in 3D: the 3D view drawn once with the kept placement, which is not drawn while the shopper edits (#376, D-3825). Where the kit shows no 3D view, none. ?>
-		<button class="cbuild-chip cbuild-graphic__preview" type="button" data-wp-bind--hidden="!state.view.scene" data-wp-on--click="actions.graphicPreview"><?php esc_html_e( 'Preview in 3D', 'creative-skateboard-builder' ); ?></button>
-		<details class="cbuild-graphic__adjust">
-					<summary class="cbuild-graphic__adjust-summary"><?php echo esc_html_x( 'Adjust', 'the graphic editor\'s steppers for size and position', 'creative-skateboard-builder' ); ?></summary>
+				<button class="cbuild-chip cbuild-graphic__preview" type="button" data-wp-bind--hidden="!state.view.scene" data-wp-on--click="actions.graphicPreview"><?php esc_html_e( 'Preview in 3D', 'creative-skateboard-builder' ); ?></button>
+				<?php // Every drag's way with one pointer and no drag (WCAG 2.2's 2.5.7, AA), closed until asked for: the size, the place and the two fits (#377, D-3822). ?>
+				<details class="cbuild-graphic__adjust">
+					<summary class="cbuild-graphic__summary"><?php echo esc_html_x( 'Adjust', 'the graphic editor\'s steppers for size and position', 'creative-skateboard-builder' ); ?></summary>
 					<div class="cbuild-graphic__row" role="group" aria-label="<?php echo esc_attr_x( 'Size', 'of the shopper\'s graphic on the deck', 'creative-skateboard-builder' ); ?>">
 						<button class="cbuild-chip" type="button" data-move="smaller" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Smaller', 'creative-skateboard-builder' ); ?></button>
 						<button class="cbuild-chip" type="button" data-move="larger" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Larger', 'creative-skateboard-builder' ); ?></button>

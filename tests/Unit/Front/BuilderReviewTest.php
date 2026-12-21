@@ -52,6 +52,7 @@ final class BuilderReviewTest extends BuilderTestCase {
 	private static function emptyShelf(): array {
 		return array(
 			'width'   => array(
+				'clears'  => '',
 				'shown'   => false,
 				'asking'  => false,
 				'legend'  => 'Width',
@@ -135,6 +136,7 @@ final class BuilderReviewTest extends BuilderTestCase {
 				),
 				'artwork'   => false,
 				'away'      => false,
+				'stage'     => 'cbuild-picture-heading',
 				'compact'   => false,
 				'options'   => array(),
 				'hidden'    => array(

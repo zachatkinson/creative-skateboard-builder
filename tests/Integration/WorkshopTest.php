@@ -166,6 +166,9 @@ final class WorkshopTest extends CartTestCase {
 		self::assertStringContainsString( 'cbuild-order__layer--deck', $box );
 
 		self::assertStringContainsString( '<h3 id="cbuild-order-build-0">Complete</h3>', $box );
+		// The parts' scrolling region is named apart from the build's section (the 1.13.0 whole read's F7-11).
+		self::assertStringContainsString( 'role="region" aria-label="Parts of Complete"', $box );
+		self::assertSame( 1, substr_count( $box, 'aria-labelledby="cbuild-order-build-0"' ), 'one landmark a name' );
 		self::assertStringContainsString( '1 board, assembled by the shop.', $box );
 		self::assertMatchesRegularExpression( '#<th scope="row">Trucks</th>\s*<td>Trucks</td>\s*<td>TRK-149</td>#', $box );
 		self::assertStringContainsString( 'Deck width: ', $box );

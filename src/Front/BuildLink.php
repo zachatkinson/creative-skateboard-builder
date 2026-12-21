@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
-use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
@@ -259,7 +258,7 @@ final readonly class BuildLink {
 			LinkKeys::GUIDE   => $this->guide->isEmpty() ? array() : $this->guide->query(),
 			BoardFor::KEY     => $this->boardFor,
 			ArtworkState::KEY => 0 === $this->choose ? '' : (string) $this->choose,
-			CartArts::MARK    => $this->cart ? '1' : '',
+			FromCart::KEY     => $this->cart ? '1' : '',
 			AloneMode::KEY    => $this->alone ? '1' : '',
 			WidthHelp::KEY    => $this->fit,
 		);
@@ -438,7 +437,7 @@ final readonly class BuildLink {
 	}
 
 	/**
-	 * The link as it is shared: part IDs, the step and assembly on or off (spec: Privacy), no more.
+	 * Shared: part IDs, the step, assembly (spec: Privacy), the slots left empty, who it is for (D-3803); no more.
 	 *
 	 * @since 0.6.0
 	 */

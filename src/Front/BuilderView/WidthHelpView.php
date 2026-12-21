@@ -19,11 +19,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Front\WidthHelp;
+use CreativeBranding\SkateboardBuilder\Front\WidthHelpAsk;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\HeightWords;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
-use CreativeBranding\SkateboardBuilder\Words\RangeWords;
+use CreativeBranding\SkateboardBuilder\Words\SpanWords;
 use CreativeBranding\SkateboardBuilder\Words\WidthHelpWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -65,6 +66,7 @@ final class WidthHelpView {
 			$heights[] = self::choice( WidthHelp::value( WidthHelp::HEIGHT, $at ), HeightWords::row( $row ), $fit );
 		}
 		$span = '' === $fit ? null : WidthHelp::span( $fit, $kit, $sizes, $asked->common );
+		$ask  = WidthHelpAsk::of( $fit );
 		return array(
 			'name'   => LinkKeys::field( WidthHelp::KEY ),
 			'intro'  => __( 'Pick what you know, and the builder suggests a width.', 'creative-skateboard-builder' ),
@@ -72,7 +74,7 @@ final class WidthHelpView {
 			'charts' => array(
 				array(
 					'key'     => WidthHelp::SHOE,
-					'legend'  => null === $sizes->rows ? __( 'By shoe size (US)', 'creative-skateboard-builder' ) : __( 'By shoe size', 'creative-skateboard-builder' ),
+					'legend'  => UsSizes::of( $sizes ) ? __( 'By shoe size (US)', 'creative-skateboard-builder' ) : __( 'By shoe size', 'creative-skateboard-builder' ),
 					'options' => $shoes,
 				),
 				array(
@@ -82,7 +84,7 @@ final class WidthHelpView {
 				),
 			),
 			'common' => self::choice( WidthHelp::COMMON, WidthHelpWords::unknown(), $fit ),
-			'said'   => null === $span ? self::unsaid() : self::said( $fit, $span, self::row( $fit, $kit, $sizes ), $shelf, $options ),
+			'said'   => null === $span ? self::unsaid() : self::said( $ask, $span, self::row( $ask, $kit, $sizes ), $shelf, $options ),
 		);
 	}
 
@@ -152,33 +154,31 @@ final class WidthHelpView {
 	/**
 	 * The words of the row asked: a shoe size as the guide writes it, or a height's.
 	 *
-	 * @param string    $fit   What was asked.
-	 * @param int       $kit   The kit product's ID.
-	 * @param SizeGuide $sizes The kit's width guide.
+	 * @param WidthHelpAsk $ask   What was asked.
+	 * @param int          $kit   The kit product's ID.
+	 * @param SizeGuide    $sizes The kit's width guide.
 	 */
-	private static function row( string $fit, int $kit, SizeGuide $sizes ): string {
-		[ $chart, $at ] = explode( '-', $fit . '-' );
-		$at             = (int) $at;
-		if ( WidthHelp::HEIGHT === $chart ) {
-			$row = HeightChart::row( $at );
+	private static function row( WidthHelpAsk $ask, int $kit, SizeGuide $sizes ): string {
+		if ( WidthHelp::HEIGHT === $ask->chart ) {
+			$row = HeightChart::row( $ask->at );
 			return null === $row ? '' : HeightWords::row( $row );
 		}
-		return WidthGuide::structured( $kit, $sizes )[ $at ]['shoe'] ?? '';
+		return WidthGuide::structured( $kit, $sizes )[ $ask->at ]['shoe'] ?? '';
 	}
 
 	/**
 	 * The answer to what was pressed: why, and the widths to press.
 	 *
-	 * @param string                     $fit     What was asked.
+	 * @param WidthHelpAsk               $ask     What was asked.
 	 * @param Span                       $span    The deck widths it comes to.
 	 * @param string                     $row     The row's words.
 	 * @param array<string, mixed>       $shelf   The answer's shelf.
 	 * @param list<array<string, mixed>> $options The width question's buttons.
 	 * @return array{shown: true, text: string, nearest: string, status: string, widths: list<array<string, mixed>>}
 	 */
-	private static function said( string $fit, Span $span, string $row, array $shelf, array $options ): array {
+	private static function said( WidthHelpAsk $ask, Span $span, string $row, array $shelf, array $options ): array {
 		$suggested = WidthSuggestion::of( $span, self::widths( $shelf ) );
-		$text      = self::why( $fit, $span, $row, $suggested->width );
+		$text      = self::why( $ask->chart, $span, $row, $suggested->width );
 		$nearest   = match ( $suggested->code ) {
 			Suggested::InStock => '',
 			Suggested::Nearest => __( 'The nearest widths in stock:', 'creative-skateboard-builder' ),
@@ -223,19 +223,19 @@ final class WidthHelpView {
 	/**
 	 * Why, in one line: the width to try and what it comes from, or that none of it is in stock.
 	 *
-	 * @param string     $fit       What was asked.
+	 * @param string     $chart     The chart asked: `WidthHelp::COMMON`, `::SHOE` or `::HEIGHT`.
 	 * @param Span       $span      The deck widths it comes to.
 	 * @param string     $row       The row's words.
 	 * @param Width|null $suggested The width suggested, or null where none of the row's is in stock.
 	 */
-	private static function why( string $fit, Span $span, string $row, ?Width $suggested ): string {
-		$widths = self::span( $span );
+	private static function why( string $chart, Span $span, string $row, ?Width $suggested ): string {
+		$widths = SpanWords::of( $span->from, $span->to );
 		if ( null === $suggested ) {
 			return match ( true ) {
 				/* translators: %s: a deck width, such as 8.25″. */
-				WidthHelp::COMMON === $fit => sprintf( __( 'The shop\'s most common width for adults is %s, and none is in stock right now.', 'creative-skateboard-builder' ), $widths ),
+				WidthHelp::COMMON === $chart => sprintf( __( 'The shop\'s most common width for adults is %s, and none is in stock right now.', 'creative-skateboard-builder' ), $widths ),
 				/* translators: 1: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 2: deck widths, such as 7.75″ to 8″. */
-				str_starts_with( $fit, WidthHelp::HEIGHT ) => sprintf( __( 'Riders of %1$s usually ride %2$s, and none is in stock right now.', 'creative-skateboard-builder' ), $row, $widths ),
+				WidthHelp::HEIGHT === $chart => sprintf( __( 'Riders of %1$s usually ride %2$s, and none is in stock right now.', 'creative-skateboard-builder' ), $row, $widths ),
 				/* translators: 1: a shoe size from the kit's width guide, such as 8.5 to 9. 2: deck widths, such as 8″ to 8.25″. */
 				default => sprintf( __( 'Riders with shoe size %1$s usually ride %2$s, and none is in stock right now.', 'creative-skateboard-builder' ), $row, $widths ),
 			};
@@ -243,24 +243,11 @@ final class WidthHelpView {
 		$width = MeasureWords::measure( $suggested->width );
 		return match ( true ) {
 			/* translators: %s: a deck width, such as 8.25″. */
-			WidthHelp::COMMON === $fit => sprintf( __( 'Try %s: the shop\'s most common width for adults.', 'creative-skateboard-builder' ), $width ),
+			WidthHelp::COMMON === $chart => sprintf( __( 'Try %s: the shop\'s most common width for adults.', 'creative-skateboard-builder' ), $width ),
 			/* translators: 1: a deck width, such as 8″. 2: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 3: deck widths, such as 7.75″ to 8″. */
-			str_starts_with( $fit, WidthHelp::HEIGHT ) => sprintf( __( 'Try %1$s: riders of %2$s usually ride %3$s.', 'creative-skateboard-builder' ), $width, $row, $widths ),
+			WidthHelp::HEIGHT === $chart => sprintf( __( 'Try %1$s: riders of %2$s usually ride %3$s.', 'creative-skateboard-builder' ), $width, $row, $widths ),
 			/* translators: 1: a deck width, such as 8″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. 3: deck widths, such as 8″ to 8.25″. */
 			default => sprintf( __( 'Try %1$s: riders with shoe size %2$s usually ride %3$s.', 'creative-skateboard-builder' ), $width, $row, $widths ),
 		};
-	}
-
-	/**
-	 * A row's deck widths, as the guide's table says them: "8″ to 8.25″", "8.25″ and wider", or one alone.
-	 *
-	 * @param Span $span The widths.
-	 */
-	private static function span( Span $span ): string {
-		if ( null === $span->to ) {
-			/* translators: %s: a deck width, such as 8.25″. */
-			return sprintf( __( '%s and wider', 'creative-skateboard-builder' ), MeasureWords::measure( $span->from ) );
-		}
-		return $span->from->equals( $span->to ) ? MeasureWords::measure( $span->from ) : RangeWords::of( MeasureWords::measure( $span->from ), MeasureWords::measure( $span->to ) );
 	}
 }

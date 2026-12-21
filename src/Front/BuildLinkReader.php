@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
-use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Service\AllWidths;
@@ -70,7 +69,7 @@ final class BuildLinkReader {
 			self::ids( $sent[ LinkKeys::UNDO ] ?? null ),
 			BoardFor::read( $sent[ BoardFor::KEY ] ?? null )->value ?? '',
 			PostId::of( $sent[ ArtworkState::KEY ] ?? null ),
-			true === self::onOff( $sent[ CartArts::MARK ] ?? null ),
+			true === self::onOff( $sent[ FromCart::KEY ] ?? null ),
 			true === self::onOff( $sent[ AloneMode::KEY ] ?? null ),
 			WidthHelp::read( $sent[ WidthHelp::KEY ] ?? null )
 		);

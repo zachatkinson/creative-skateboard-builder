@@ -141,6 +141,39 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		await expect( said ).toBeHidden();
 	} );
 
+	// #381: Change opens the widths again; with a deck picked they first say the deck will be cleared and the later
+	// picks checked again for fit, and with none they say nothing more.
+	test( 'Change on the width says the deck will be cleared where one is picked, and nothing where none is (#381)', async ( {
+		page,
+	} ) => {
+		const ponies = shelf().decks[ 51 ] ?? 0;
+		const clears = page.locator( '.cbuild-width__clears' );
+		const change = page.locator( '.cbuild-width__chosen' );
+
+		const url = new URL( shelf().page );
+		url.searchParams.set( 'cbuild[_width]', '8in' );
+		await page.goto( url.toString() );
+		await builderReady( page );
+		await change.click();
+		await expect(
+			page.locator( '.cbuild-width__option' ).first()
+		).toBeVisible();
+		await expect( clears, 'no deck picked' ).toBeHidden();
+
+		url.searchParams.set( 'cbuild[deck]', String( ponies ) );
+		url.searchParams.set( 'cbuild[step]', 'deck' );
+		await page.goto( url.toString() );
+		await builderReady( page );
+		await expect( clears, 'folded with the summary' ).toBeHidden();
+		await change.click();
+		await expect( clears ).toHaveText(
+			'A new width clears your deck, and your other parts are checked again for fit.'
+		);
+		await expect(
+			page.locator( '.cbuild-width__option' ).first()
+		).toBeVisible();
+	} );
+
 	test( 'keeps a picked deck that takes a graphic as the summary, the rest away, and Choose a different deck brings them back (#375)', async ( {
 		page,
 	}, info ) => {
@@ -148,6 +181,11 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		await builderReady( page );
 		const cardsShown = page.locator( '.cbuild-cards > li:visible' );
 		await expect( cardsShown, 'the picked card alone' ).toHaveCount( 1 );
+		// The editor holds the stage, so its title names it, not the hidden picture's (F7-11, D-3970).
+		await expect( page.locator( '.cbuild__stage' ) ).toHaveAttribute(
+			'aria-labelledby',
+			'cbuild-graphic-heading'
+		);
 		await expect(
 			cardsShown.locator( '.cbuild-card__control' )
 		).toBeChecked();

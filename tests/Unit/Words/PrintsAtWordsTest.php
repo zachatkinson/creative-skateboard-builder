@@ -35,9 +35,9 @@ final class PrintsAtWordsTest extends TestCase {
 		self::assertSame( 'Prints at 300 DPI at its placed size.', PrintsAtWords::of( true, true, 300 ), 'sharp' );
 	}
 
-	// The after-fixes review's N-5 (D-3624): the template's fallback, for a line the previous release's view drew
-	// without `prints` (D-1611), asked without the line's soft band, so it would word a soft graphic as a sharp one. Every
-	// call passes the line's band.
+	// The after-fixes review's N-5 (D-3624): every call passes the line's soft band, so none words a soft graphic as a
+	// sharp one. The template's fallback for the previous release's view went with the 1.13.0 whole read's F7-2: that
+	// view gives `prints` (D-1611), so the view's is the one call.
 	public function test_every_call_says_whether_the_line_prints_soft(): void {
 		$calls = array();
 		foreach ( array_merge( SourceCode::files(), SourceCode::files( 'templates' ) ) as $file ) {
@@ -48,8 +48,7 @@ final class PrintsAtWordsTest extends TestCase {
 		}
 		self::assertSame(
 			array(
-				'src/Order/GraphicReviewView.php'   => array( true ),
-				'templates/admin/order-graphic.php' => array( true ),
+				'src/Order/GraphicReviewView.php' => array( true ),
 			),
 			$calls
 		);

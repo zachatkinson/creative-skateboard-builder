@@ -6,7 +6,8 @@
  * The build's link sits under it to copy, as a field without JavaScript and with a Copy link button with it (D-156).
  *
  * @var bool|null $graphic Whether the kit offers the shopper's own graphic, so the proof's markup is drawn (#304,
- *                         D-2824); from builder.php, unset by 1.9.0's caller during an update, which draws it.
+ *                         D-2824); from builder.php. Null, as the previous release's template declares it, which the
+ *                         update checks take for its caller's type (D-2584), and drawn.
  *
  * @package CreativeBranding\SkateboardBuilder
  */

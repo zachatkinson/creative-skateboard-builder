@@ -29,7 +29,7 @@ defined( 'ABSPATH' ) || exit;
 		</dl>
 	</details>
 	<?php // Who the board is for, with Change, which asks again and keeps every pick (#380, D-3803). ?>
-	<p class="cbuild-bar__for" data-wp-bind--hidden="!state.view.bar.for.shown"><span data-wp-text="state.view.bar.for.text"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.bar.for.url" data-wp-text="state.view.bar.for.change"></a></p>
+	<p class="cbuild-bar__for" data-wp-bind--hidden="!state.view.bar.for.shown"><span data-wp-text="state.view.bar.for.text"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.bar.for.url" data-wp-bind--aria-label="state.view.bar.for.label" data-wp-text="state.view.bar.for.change"></a></p>
 	<div class="cbuild-bar__more-lines">
 		<p class="cbuild-bar__ships" data-wp-bind--hidden="!state.view.summary.hasShips" data-wp-text="state.view.summary.ships"></p>
 		<p class="cbuild-bar__arrival" data-wp-bind--hidden="!state.view.summary.hasArrival" data-wp-text="state.view.summary.arrival"></p>
@@ -43,8 +43,9 @@ defined( 'ABSPATH' ) || exit;
 		<a class="cbuild-button cbuild-bar__back" rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--hidden="!state.view.bar.back.shown" data-wp-bind--href="state.view.bar.back.url" data-wp-bind--aria-label="state.view.bar.back.label" data-wp-text="state.view.bar.back.text"></a>
 		<?php
 		// The step's Next is dimmed until the step has a pick, once the script runs: aria-disabled, never disabled, so it
-		// stays in the tab order, and a press says what is missing in the live region beside it rather than sending the
-		// form for an error summary (#100). Without the script the form is sent and the server answers as before.
+		// stays in the tab order, and a press says what is missing in the builder's status region, and in the line beside
+		// it, which describes Next, rather than sending the form for an error summary (#100). Without the script the form
+		// is sent and the server answers as before.
 		?>
 		<p class="cbuild-bar__missing" id="cbuild-bar-missing" data-wp-text="state.missing"></p>
 		<button class="cbuild-button cbuild-button--primary cbuild-bar__next" type="submit" form="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::STEP_FORM ); ?>" aria-describedby="cbuild-bar-missing" data-wp-bind--hidden="!state.view.bar.next.onStep" data-wp-bind--aria-disabled="state.dimmed" data-wp-bind--name="state.view.bar.next.name" data-wp-bind--value="state.view.bar.next.value" data-wp-text="state.view.bar.next.text"></button>

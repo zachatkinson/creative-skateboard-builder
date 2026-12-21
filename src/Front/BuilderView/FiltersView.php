@@ -88,10 +88,12 @@ final class FiltersView {
 			$value     = Cast::map( $value );
 			$pressed   = Cast::bool( $value['selected'] ?? null );
 			$selected  = $selected || $pressed;
+			$count     = Cast::int( $value['count'] ?? null );
 			$options[] = array(
 				'value'   => Cast::str( $value['value'] ?? null ),
-				/* translators: 1: a brand or a size, such as Independent or 8.25 in. 2: how many parts have it. */
-				'text'    => sprintf( __( '%1$s (%2$s)', 'creative-skateboard-builder' ), Cast::str( $value['label'] ?? null ), PlainNumber::of( Cast::int( $value['count'] ?? null ) ) ),
+				// Said as the chips say it, with what the number counts (the 1.13.0 whole read's F5-19, D-2058).
+				/* translators: 1: a chip, such as a brand. 2: how many parts it leaves, such as 12. */
+				'text'    => sprintf( _n( '%1$s, %2$s part', '%1$s, %2$s parts', $count, 'creative-skateboard-builder' ), Cast::str( $value['label'] ?? null ), PlainNumber::of( $count ) ),
 				'pressed' => $pressed ? 'true' : 'false',
 			);
 		}

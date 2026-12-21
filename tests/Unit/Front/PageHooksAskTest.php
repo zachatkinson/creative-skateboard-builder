@@ -32,7 +32,7 @@ final class PageHooksAskTest extends TestCase {
 		return array(
 			'the module queue read'    => array( 'wp_script_modules()', 'src/Front/ModuleOrder.php' ),
 			'a module put again'       => array( 'wp_enqueue_script_module(', 'src/Front/ModuleOrder.php' ),
-			'the page\'s post'         => array( 'get_queried_object()', 'src/Front/StepTitle.php' ),
+			'the page\'s post'         => array( 'get_queried_object()', 'src/Front/QueriedKit.php' ),
 			'the title\'s own pattern' => array( 'PageTitle::around(', 'src/Front/StepTitle.php' ),
 			'WooCommerce\'s parts taken off' => array( 'remove_action(', 'src/Front/KitPageLayout.php' ),
 			'the kit page\'s body class'   => array( "'body_class'", 'src/Front/KitPageLayout.php' ),

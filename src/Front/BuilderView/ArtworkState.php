@@ -9,11 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
-use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -43,7 +41,7 @@ final class ArtworkState {
 	/**
 	 * The editor's ID, which the links to it name (`templates/builder/graphic.php`).
 	 */
-	private const string EDITOR = 'cbuild-graphic';
+	private const string EDITOR = BuilderAnchors::GRAPHIC;
 
 	/**
 	 * The step's fields of the state, where there is none: the review, a step that is not the deck's, a kit with no
@@ -51,12 +49,14 @@ final class ArtworkState {
 	 *
 	 * @since 1.13.0
 	 *
-	 * @return array{artwork: bool, away: bool}
+	 * @return array{artwork: bool, away: bool, stage: string}
 	 */
 	public static function none(): array {
 		return array(
 			'artwork' => false,
 			'away'    => false,
+			// The title that names the stage: the picture's, or the editor's while it holds the stage (F7-11, D-3970).
+			'stage'   => BuilderAnchors::PICTURE_HEADING,
 		);
 	}
 
@@ -113,6 +113,7 @@ final class ArtworkState {
 		}
 		$choose          = $url( self::cards( $link, Cast::int( $picked['id'] ?? null ) ) ) . '#' . Cast::str( $picked['input'] ?? null );
 		$step['artwork'] = true;
+		$step['stage']   = BuilderAnchors::GRAPHIC_HEADING;
 		$step['options'] = array_map(
 			static function ( mixed $card ) use ( $picked, $choose ): array {
 				$card = Cast::map( $card );
@@ -148,12 +149,7 @@ final class ArtworkState {
 		);
 		$step['tail']    = array_merge(
 			Cast::items( $step['tail'] ?? null ),
-			array(
-				array(
-					'name'  => LinkKeys::field( self::KEY ),
-					'value' => (string) $choosing,
-				),
-			)
+			array( FormFields::pair( LinkKeys::field( self::KEY ), (string) $choosing ) )
 		);
 		return $step;
 	}
@@ -188,6 +184,6 @@ final class ArtworkState {
 		if ( ! LinkAdded::has( $link ) ) {
 			return $link;
 		}
-		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: LinkAdded::boardFor( $link ), choose: $deck, alone: LinkAdded::alone( $link ) );
+		return DeckStepLink::of( $link, LinkAdded::boardFor( $link ), $deck );
 	}
 }

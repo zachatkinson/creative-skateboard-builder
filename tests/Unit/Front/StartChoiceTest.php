@@ -173,5 +173,10 @@ final class StartChoiceTest extends TestCase {
 		);
 		self::assertStringContainsString( '102', StartChoice::variations( $kits, array( 102 ), 9, $slot, $read, $base )[102] ?? '' );
 		self::assertSame( array( 102, 103 ), array_keys( StartChoice::variations( $kits, array( 103, 102 ), 9, $slot, $read, $base ) ), 'each, in the slot\'s order' );
+		// The step the filter names, as the simple deck's button gives it, byte for byte (the 1.13.0 whole read's F6-5).
+		self::assertSame(
+			array( 102 => ( new BuildLink() )->pick( SlotKey::DECK, 102 )->at( SlotKey::DECK )->address( $base, $read->slots ) ),
+			StartChoice::variations( $kits, array( 102 ), 9, $slot, $read, $base, SlotKey::DECK )
+		);
 	}
 }
