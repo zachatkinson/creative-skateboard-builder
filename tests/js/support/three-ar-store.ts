@@ -169,8 +169,23 @@ export const needs = (): Needs =>
 export const xrNeeds = (): XrNeeds =>
 	loaded.webXr.mock.calls[ 0 ]![ 0 ] as XrNeeds;
 
+/**
+ * The frames a test asked the page for, each cancelled once it ends: a frame left waiting, as `sayAgain()`'s, would
+ * otherwise write the store's shared state during a later test, now that `settle()` waits for a dynamic import, which
+ * takes as long as a frame (D-3940).
+ */
+const asked: number[] = [];
+
 export function resetStore(): void {
 	beforeEach( () => {
+		const ask = window.requestAnimationFrame.bind( window );
+		vi.spyOn( window, 'requestAnimationFrame' ).mockImplementation(
+			( run ) => {
+				const id = ask( run );
+				asked.push( id );
+				return id;
+			}
+		);
 		reset();
 		vi.clearAllMocks();
 		opened.open.mockImplementation( () => drawn );
@@ -223,6 +238,9 @@ export function resetStore(): void {
 	} );
 
 	afterEach( () => {
+		asked
+			.splice( 0 )
+			.forEach( ( id ) => window.cancelAnimationFrame( id ) );
 		document.body.innerHTML = '';
 		vi.restoreAllMocks();
 	} );
