@@ -102,8 +102,9 @@ test.describe( 'the upload’s drop zone', () => {
 				cancelable: true,
 				clipboardData: given,
 			} );
-			// A browser that leaves the data out of a made event is given it, as a shopper's paste carries it.
-			if ( null === paste.clipboardData ) {
+			// A browser that leaves the data out of a made event, or copies it without its files as Firefox does, is
+			// given it, as a shopper's paste carries it.
+			if ( paste.clipboardData !== given ) {
 				Object.defineProperty( paste, 'clipboardData', {
 					value: given,
 				} );
