@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Service\ThrownContext;
 use Throwable;
 use WP_Error;
 
@@ -65,10 +66,7 @@ final class RouteGuard {
 			$mark . md5( $failure::class ),
 			Logger::ERROR,
 			$said,
-			$context + array(
-				'class' => $failure::class,
-				'code'  => $failure->getCode(),
-			)
+			$context + ThrownContext::of( $failure )
 		);
 		return BuildArguments::unavailable();
 	}

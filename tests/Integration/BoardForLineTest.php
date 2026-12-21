@@ -14,8 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
-use WC_Order;
-use WC_Order_Item_Product;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KitOrderLine;
 
 /**
  * #380 (D-3891): "Who's this board for?" is passed on as the build's line meta, so a checkout plugin can read a gift.
@@ -27,6 +26,7 @@ use WC_Order_Item_Product;
 final class BoardForLineTest extends CartTestCase {
 
 	use ChequeCheckout;
+	use KitOrderLine;
 
 	private const string KEY = '_cbuild_line_for';
 
@@ -206,19 +206,5 @@ final class BoardForLineTest extends CartTestCase {
 		$shown = $this->service( Builder::class )->show( $this->kit, new BuildLink( $this->picks(), null, 'review', boardFor: $answer ), (string) get_permalink( $this->kit ) );
 		self::assertNotNull( $shown );
 		return $shown['view']['review'];
-	}
-
-	/**
-	 * The order's kit's line.
-	 *
-	 * @param WC_Order $order The order.
-	 */
-	private static function kitLine( WC_Order $order ): WC_Order_Item_Product {
-		foreach ( $order->get_items() as $item ) {
-			if ( $item instanceof WC_Order_Item_Product && Options::ROLE_KIT === $item->get_meta( Options::ORDER_ROLE ) ) {
-				return $item;
-			}
-		}
-		self::fail( 'No kit line on the order.' );
 	}
 }

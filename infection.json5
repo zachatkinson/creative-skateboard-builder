@@ -254,6 +254,10 @@
 			"Cart/ArtRequiredAnswer.php",
 			"Cart/DeckAloneHooks.php",
 			"Cart/DeckAloneAnswer.php",
+			// The refusal those hooks and GraphicCartHooks say, built once (the 1.13.0 audit's W4-10, D-3956): RouteException
+			// and wc_add_notice(). ArtRequiredCartTest and GraphicCartHoldTest prove it; its status is GraphicRefusalStatus',
+			// mutated.
+			"Cart/GraphicRefused.php",
 			// The takeover, moved from DeckAloneAnswer unchanged but for AloneLine's one reading of the line: the cart's
 			// lines (the 1.13.0 release audit's SRV-7, D-3872). ArtRequiredCartTest proves it, the token too (TST-1).
 			"Cart/DeckAloneTakeOver.php",
@@ -378,6 +382,11 @@
 			// 1.13.0: the graphic each build in the cart carries, read from WooCommerce's cart for the cart's Edit build (#384,
 			// D-3842). GraphicEditBuildTest proves it in wp-env; what it reads is Domain\Graphic\GraphicLine's, mutated.
 			"Cart/CartBuildArts.php",
+			// The 1.13.0 audit's W4-9 and W4-13 (D-3955): the graphic a kit line's deck line carries, through WooCommerce's
+			// cart, and the one an order's line carries, through its CRUD. GraphicEditBuildTest, GraphicBuildShownTest and
+			// ItemGraphicTest prove them in wp-env; what they read is Domain\Graphic\GraphicLine's, mutated.
+			"Cart/DeckLineGraphic.php",
+			"Order/ItemGraphic.php",
 			"Order/BuildGraphic.php",
 			"Order/GraphicMail.php",
 			"Order/GraphicLineSaid.php",
@@ -570,6 +579,11 @@
 			// A saved build's export: the product and wc_price(); its item is BuildExport's, mutated. PrivacyTest (TEST-1,
 			// D-2140, D-2141).
 			"Privacy/SavedBuildExport.php",
+			// 1.13.0: who each board ordered was for, in the export (D-3958): the orders and their lines through WooCommerce's
+			// CRUD, and the exporter's filter. BoardForExportTest proves them in wp-env; the item and its words are
+			// BoardForExportItem's and Order\BoardForSaid's, mutated.
+			"Privacy/BoardForExport.php",
+			"Privacy/BoardForExporter.php",
 			// The product's meta through WooCommerce's CRUD, the object cache, WP_Filesystem, wp_json_file_decode(),
 			// is_post_publicly_viewable() and WC()->cart (TEST-1, D-2140). KitTypeTest, SpecsMetaTest, SchemaAndDiskTest,
 			// LineRolesTest, SpecTablesTest and DeprecatedCopiesTest prove them.

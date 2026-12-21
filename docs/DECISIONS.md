@@ -167,6 +167,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3928 · The whole service read's minor copies each get one home, a new 1.13.0 class or a private helper · 2026-12-21](decisions/D-3928.md)
 - [D-3937 · The admin's frame waits and its list of controls to land on, written once · 2026-12-21](decisions/D-3937.md)
 - [D-3939 · The front-end whole read's admin minors, and the generated types kept as the schemas' contract · 2026-12-21](decisions/D-3939.md)
+- [D-3955 · The cart's and the order's repeated reads of a graphic and a class get one home each · 2026-12-21](decisions/D-3955.md)
+- [D-3956 · A graphic's refusal is built once, and the cart's numbers are Cast's · 2026-12-21](decisions/D-3956.md)
+- [D-3957 · The rest of W1-10, W1-11 and W1-14: a line's review, an account and a failure's context read one way · 2026-12-21](decisions/D-3957.md)
 - [D-3980 · A posted key or whole number has one reader, `Support\PostedField` · 2026-12-21](decisions/D-3980.md)
 - [D-3981 · The import screen asks `StaffCapability` itself · 2026-12-21](decisions/D-3981.md)
 
@@ -855,6 +858,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3601 · PRIVACY.md lists every class that logs, and the export says where its archive stops, held by gate 51 · 2026-12-14](decisions/D-3601.md)
 - [D-3900 · Staff read any shopper's graphic but place, cart and order only their own · 2026-12-21](decisions/D-3900.md)
 - [D-3926 · The export's archive is chosen by `Privacy\ExportArchive`, and the graphics' privacy tools read an account one way · 2026-12-21](decisions/D-3926.md)
+- [D-3958 · Who a board is for is personal data once an order holds it, and the export lists it · 2026-12-21](decisions/D-3958.md)
 
 ### SEO and sharing
 
@@ -2569,5 +2573,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3923 to D-3924
 - D-3944
 - D-3947 to D-3949
-- D-3954 to D-3979
+- D-3952 to D-3979
 - D-3983 to D-3989

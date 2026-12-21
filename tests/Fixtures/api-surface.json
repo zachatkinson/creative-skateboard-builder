@@ -283,7 +283,8 @@
     ],
     "privacy_tools": [
         "creative-skateboard-builder",
-        "creative-skateboard-builder-graphics"
+        "creative-skateboard-builder-graphics",
+        "creative-skateboard-builder-board-for"
     ],
     "admin_scripts": [
         "cbuild-admin-build-tab",

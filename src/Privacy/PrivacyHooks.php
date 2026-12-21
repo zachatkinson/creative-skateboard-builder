@@ -15,9 +15,9 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\PolicyWords;
-use WP_User;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -114,8 +114,7 @@ final class PrivacyHooks implements Hookable {
 	 * @return array{data: list<array{group_id: string, group_label: string, group_description: string, item_id: string, data: list<array{name: string, value: string}>}>, done: bool}
 	 */
 	public function export( string $email, int $page = 1 ): array {
-		$user = get_user_by( 'email', $email );
-		return PrivacyAnswers::exported( $this->saved, $user instanceof WP_User ? $user->ID : null, $page, SavedBuildExport::item( ... ) );
+		return PrivacyAnswers::exported( $this->saved, PrivacyAccount::of( $email ), $page, SavedBuildExport::item( ... ) );
 	}
 
 	/**
@@ -129,8 +128,7 @@ final class PrivacyHooks implements Hookable {
 	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
 	 */
 	public function erase( string $email, int $page = 1 ): array {
-		$user = get_user_by( 'email', $email );
-		return PrivacyAnswers::erased( $this->erased, $user instanceof WP_User ? $user->ID : null, $page );
+		return PrivacyAnswers::erased( $this->erased, PrivacyAccount::of( $email ), $page );
 	}
 
 	/**
@@ -160,7 +158,7 @@ final class PrivacyHooks implements Hookable {
 			// The must-use file does it, in one query to find the tables and a delete each (#8, D-220).
 			return;
 		}
-		$id    = is_numeric( $user ) ? (int) $user : 0;
+		$id    = Cast::int( $user );
 		$saved = ( $this->saved )();
 		// The one walk of the sites the plugin runs on, which the graphics' handler takes too (COH-2, D-2289).
 		RunningSites::each(
