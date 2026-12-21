@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\WidthHelp;
@@ -114,6 +116,23 @@ final class WidthHelpTest extends TestCase {
 		$said = $this->guide( array( '_fit' => 'common' ) )['help']['said'];
 		self::assertSame( 'The shop\'s most common width for adults is 9″, and none is in stock right now.', $said['text'] );
 		self::assertSame( array( '8.5in' ), array_column( $said['widths'], 'value' ) );
+	}
+
+	public function test_with_no_deck_in_stock_each_way_of_asking_says_so_and_offers_no_width(): void {
+		$parts                  = Shop::parts();
+		$parts[ SlotKey::DECK ] = array_map( static fn( Part $part ): Part => Shop::priced( $part, $part->price, false, 0 ), $parts[ SlotKey::DECK ] );
+		$this->stock( $parts );
+		$none = 'No deck is in stock in any width right now.';
+		foreach (
+			array(
+				'shoe-2'   => 'Riders with shoe size 8.5 to 9 usually ride 8″ to 8.25″, and none is in stock right now.',
+				'height-3' => "Riders of 6′ (183\u{a0}cm) and over usually ride 8.25″ and wider, and none is in stock right now.",
+				'common'   => 'The shop\'s most common width for adults is 8.25″, and none is in stock right now.',
+			) as $fit => $text
+		) {
+			$said = $this->guide( array( '_fit' => $fit ) )['help']['said'];
+			self::assertSame( array( $text, $none, array() ), array( $said['text'], $said['nearest'], $said['widths'] ), $fit );
+		}
 	}
 
 	public function test_a_kits_own_shoe_sizes_are_its_rows_and_a_hidden_guide_has_no_help(): void {

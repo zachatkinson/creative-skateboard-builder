@@ -157,11 +157,12 @@ final class WidthHelpView {
 	 */
 	private static function row( string $fit, int $kit, SizeGuide $sizes ): string {
 		[ $chart, $at ] = explode( '-', $fit . '-' );
+		$at             = (int) $at;
 		if ( WidthHelp::HEIGHT === $chart ) {
-			$row = HeightChart::row( (int) $at );
+			$row = HeightChart::row( $at );
 			return null === $row ? '' : HeightWords::row( $row );
 		}
-		return WidthGuide::structured( $kit, $sizes )[ (int) $at ]['shoe'] ?? '';
+		return WidthGuide::structured( $kit, $sizes )[ $at ]['shoe'] ?? '';
 	}
 
 	/**
