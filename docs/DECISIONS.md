@@ -1447,6 +1447,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](decisions/D-3861.md)
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](decisions/D-3862.md)
 - [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](decisions/D-3863.md)
+- [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](decisions/D-3870.md)
 
 ### Releases and the repository
 
@@ -2480,3 +2481,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3831 to D-3839
 - D-3847 to D-3859
 - D-3864 to D-3869
+- D-3871 to D-3874
