@@ -44,7 +44,8 @@ final class ExportArchive {
 		$files = null === $user ? array() : $graphics()->files( $user );
 		if ( '' !== $email && null !== $billed ) {
 			// Those on the orders billed to the address too, a guest's among them (SEC-6, D-2834).
-			$files += $billed()->files( $email, $user ?? 0 );
+			// No account is 0, which leaves no owner's graphics out.
+			$files += $billed()->files( $email, (int) $user );
 		}
 		return $files;
 	}
