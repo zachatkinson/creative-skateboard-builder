@@ -1039,6 +1039,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08](decisions/D-2428.md)
 - [D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08](decisions/D-2429.md)
 - [D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14](decisions/D-3568.md)
+- [D-3911 · A photo reading's transient names have one home the uninstall loads below the floor · 2026-12-21](decisions/D-3911.md)
 
 ### Tooling, CI and tests
 

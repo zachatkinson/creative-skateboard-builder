@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadingNames;
 use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
 use CreativeBranding\SkateboardBuilder\Support\ReviewLockKey;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
@@ -163,8 +164,8 @@ final class Uninstaller {
 			foreach ( $photos as $photo ) {
 				$after = (int) $photo;
 				foreach ( PhotoReadings::all() as $kind ) {
-					$names[] = Options::TRANSIENT_PREFIX . $kind . $after;
-					$names[] = Options::TRANSIENT_PREFIX . $kind . 'seen_' . $after;
+					$names[] = PhotoReadingNames::kept( $kind, $after );
+					$names[] = PhotoReadingNames::seen( $kind, $after );
 				}
 			}
 			if ( array() !== $names ) {

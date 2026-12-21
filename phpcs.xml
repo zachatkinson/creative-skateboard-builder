@@ -130,6 +130,7 @@
 		<exclude-pattern>src/Support/OptionCache.php$</exclude-pattern>
 		<exclude-pattern>src/Support/Options.php$</exclude-pattern>
 		<exclude-pattern>src/Support/PackMeta.php$</exclude-pattern>
+		<exclude-pattern>src/Support/PhotoReadingNames.php$</exclude-pattern>
 		<exclude-pattern>src/Support/PhotoReadings.php$</exclude-pattern>
 		<exclude-pattern>src/Support/Requirements.php$</exclude-pattern>
 		<exclude-pattern>src/Support/ReviewLockKey.php$</exclude-pattern>
