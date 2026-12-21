@@ -77,12 +77,7 @@ final class ForQuestion {
 	 */
 	public static function carried( BuildLink $link ): array {
 		$value = BoardFor::Ask->value === LinkAdded::boardFor( $link ) ? '' : LinkAdded::boardFor( $link );
-		return '' === $value ? array() : array(
-			array(
-				'name'  => LinkKeys::field( BoardFor::KEY ),
-				'value' => $value,
-			),
-		);
+		return '' === $value ? array() : array( FormFields::pair( LinkKeys::field( BoardFor::KEY ), $value ) );
 	}
 
 	/**

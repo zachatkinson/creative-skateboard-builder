@@ -57,12 +57,7 @@ final class AloneView {
 			// Every link the page makes keeps the mode: the step's form too (D-3812).
 			$step['tail'] = array_merge(
 				Cast::items( $step['tail'] ?? null ),
-				array(
-					array(
-						'name'  => LinkKeys::field( AloneMode::KEY ),
-						'value' => '1',
-					),
-				)
+				array( FormFields::pair( LinkKeys::field( AloneMode::KEY ), '1' ) )
 			);
 			$view['step'] = $step;
 		}

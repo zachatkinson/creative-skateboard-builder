@@ -41,7 +41,7 @@ final class AloneMode {
 	 * @param string $url The builder's address.
 	 */
 	public static function onto( string $url ): string {
-		return add_query_arg( BuildLink::PARAM . '[' . self::KEY . ']', '1', $url );
+		return add_query_arg( LinkKeys::field( self::KEY ), '1', $url );
 	}
 
 	/**
@@ -59,7 +59,7 @@ final class AloneMode {
 		$back = (string) strtok( $back, '#' );
 		// Read as written, not parsed: FormFields alone parses an address for a form's fields (ALL-K4-10).
 		$query  = '&' . urldecode( explode( '?', $back, 2 )[1] ?? '' ) . '&';
-		$placed = $upload && ! str_contains( $query, '&' . GraphicView::SAID . '=' ) && str_contains( $query, '&' . BuildLink::PARAM . '[' . self::KEY . ']=1&' );
+		$placed = $upload && ! str_contains( $query, '&' . GraphicView::SAID . '=' ) && str_contains( $query, '&' . LinkKeys::field( self::KEY ) . '=1&' );
 		return $placed ? $back : $back . '#' . $at;
 	}
 }

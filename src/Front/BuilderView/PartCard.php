@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -198,7 +198,7 @@ final readonly class PartCard {
 	 * @return array<string, mixed>
 	 */
 	private function sizes( array $look, bool $checked, string $input, string $title ): array {
-		$field  = BuildLink::PARAM . '[' . $this->state->step . ']';
+		$field  = LinkKeys::field( $this->state->step );
 		$inputs = array();
 		foreach ( Cast::items( $look['sized'] ?? null ) as $sized ) {
 			$sized    = Cast::map( $sized );

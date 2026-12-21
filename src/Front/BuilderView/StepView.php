@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\StepField;
 use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
@@ -73,7 +74,7 @@ final class StepView {
 				'help'    => Cast::str( $step['help'] ?? null ),
 				'hasHelp' => '' !== Cast::str( $step['help'] ?? null ),
 			) + self::lead( $state, $counted, $every ? AllWidths::VALUE : $width ) + array(
-				'name'   => BuildLink::PARAM . '[' . $slot . ']',
+				'name'   => LinkKeys::field( $slot ),
 				'before' => FormFields::fields( BuildLink::PARAM, $link->picks, $link->none, $state->kit->slots->before( $slot ) ),
 				'after'  => FormFields::fields( BuildLink::PARAM, $link->picks, $link->none, $state->kit->slots->after( $slot ) ),
 				'tail'   => array_merge( FormFields::tail( $link, $slot, $on, $width, $state->kit->slots->keys() ), ForQuestion::carried( $link ) ),

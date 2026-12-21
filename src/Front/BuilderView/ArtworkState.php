@@ -148,12 +148,7 @@ final class ArtworkState {
 		);
 		$step['tail']    = array_merge(
 			Cast::items( $step['tail'] ?? null ),
-			array(
-				array(
-					'name'  => LinkKeys::field( self::KEY ),
-					'value' => (string) $choosing,
-				),
-			)
+			array( FormFields::pair( LinkKeys::field( self::KEY ), (string) $choosing ) )
 		);
 		return $step;
 	}

@@ -51,4 +51,12 @@ final class LinkKeysTest extends TestCase {
 		}
 		self::assertSame( array(), $found );
 	}
+
+	// The 1.13.0 whole read's F5-4: a field under the build's parameter is written by LinkKeys::field() alone, in the
+	// code and the templates, so its shape has one home.
+	public function test_only_link_keys_writes_a_field_under_the_builds_parameter(): void {
+		self::assertSame( array( 'Front/LinkKeys.php' ), SourceCode::holding( "PARAM . '['" ) );
+		$templates = array_values( array_filter( SourceCode::files( 'templates' ), static fn( string $file ): bool => str_contains( (string) file_get_contents( dirname( __DIR__, 3 ) . '/' . $file ), "PARAM . '['" ) ) );
+		self::assertSame( array(), $templates );
+	}
 }
