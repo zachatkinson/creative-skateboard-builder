@@ -8,7 +8,7 @@ name: Rerun a slow runner
 #
 # zizmor flags workflow_run as such: it runs with the base repository's rights on another run's completion. Here it
 # checks out the default branch's own tools, never the run's head or its artifacts, reads the run's jobs through the
-# API, and its run lines take the run's ID and attempt through env alone. Its token can rerun jobs and nothing more.
+# API, and its run lines take the run's ID and attempt through env alone. Its token can read the repository and rerun jobs, and nothing more.
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [CI]
@@ -36,6 +36,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: write # reads the run's jobs and reruns its failed ones
+      contents: read # the checkout of the default branch's own tools
     steps:
       # The default branch's tools, this workflow's own commit: the run's head is never checked out.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
