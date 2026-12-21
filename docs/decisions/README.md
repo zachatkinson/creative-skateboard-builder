@@ -61,6 +61,11 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3897 · The admin quotes the builder's labels from the builder's own strings · 2026-12-21](D-3897.md)
 - [D-3898 · One builder of the Builder page's address · 2026-12-21](D-3898.md)
 - [D-3899 · The 1.13.0 admin audit's minors: one home each, and the forwarders 1.14.0 can remove · 2026-12-21](D-3899.md)
+- [D-3935 · A slot dragged on the Build tab is a change of the form · 2026-12-21](D-3935.md)
+- [D-3936 · The Mixed pack's moves are named by one translated pattern · 2026-12-21](D-3936.md)
+- [D-3937 · The admin's frame waits and its list of controls to land on, written once · 2026-12-21](D-3937.md)
+- [D-3938 · A summary's link reaches a field in a card the staff shut · 2026-12-21](D-3938.md)
+- [D-3939 · The front-end whole read's admin minors, and the generated types kept as the schemas' contract · 2026-12-21](D-3939.md)
 
 ## 1.12.0
 
