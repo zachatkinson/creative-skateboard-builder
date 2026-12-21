@@ -91,7 +91,11 @@ final class WooKitCache implements KitCache {
 			return;
 		}
 		$wanted = array_values( $wanted );
-		$this->kept->keep( $this->prices->key(), $wanted, $this->offers->says( $this->clock->now()->getTimestamp(), ...$wanted ) );
+		// Through `fresh()`, which takes the parts' forget marks before it reads them, so a part the shop changes while
+		// this job reads it is left to be read again, not kept as it was (#392, D-3875). What moved here is settled
+		// first, so each part forgotten or aged is read; one a request has read again since is fresh, and kept.
+		$now = $this->clock->now()->getTimestamp();
+		$this->kept->fresh( $this->prices->key(), $now, $wanted, fn( array $ids ): array => $this->offers->says( $now, ...$ids ) );
 	}
 
 	/**

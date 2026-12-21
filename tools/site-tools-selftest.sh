@@ -470,6 +470,17 @@ chmod +x "$iv/bin/docker"
 check "lane 2's database variants run on servers named for its port (ALL-H2-3)" "grep -qx 'integration cbuild-mysql84-8901' '$work/iv.log' && grep -qx 'integration cbuild-mariadb1011-8901' '$work/iv.log'"
 check "and remove only those, not another lane's (ALL-H2-3)" "grep -q '^docker rm' '$work/iv.log' && [ -z \"\$(grep '^docker rm' '$work/iv.log' | grep -v -- '-8901\$')\" ]"
 : > "$work/iv.log"
+# D-3864: CI runs each variant in a job of its own, so a variant's name runs it alone, and an unknown one stops the run.
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" CBUILD_TESTS_PORT=8901 bash tools/integration-variants.sh hpos-off ) > "$work/iv.out" 2>&1
+check "one variant named runs that variant alone, and passes (D-3864)" "[ \"\$(grep -c '^integration' '$work/iv.log')\" = 1 ] && grep -q 'Variant hpos-off: passed' '$work/iv.out' && grep -q '(hpos-off): 1 ran, 1 passed' '$work/iv.out'"
+: > "$work/iv.log"
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" CBUILD_TESTS_PORT=8901 bash tools/integration-variants.sh mysql84,hpos-sync ) > "$work/iv.out" 2>&1
+check "variants joined by commas run those, and no other (D-3864)" "grep -qx 'integration cbuild-mysql84-8901' '$work/iv.log' && [ \"\$(grep -c '^integration' '$work/iv.log')\" = 2 ] && grep -q '2 ran, 2 passed' '$work/iv.out'"
+: > "$work/iv.log"
+iv_status=0
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" bash tools/integration-variants.sh hpos-of ) > "$work/iv.out" 2>&1 || iv_status=$?
+check "an unknown variant stops the run before any variant runs (D-3864)" "[ '$iv_status' = 2 ] && [ ! -s '$work/iv.log' ] && grep -q 'Unknown variant: hpos-of' '$work/iv.out'"
+: > "$work/iv.log"
 ( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS=cbuild-x-8901 IV_NET=other-net bash tools/matrix-db.sh mysql:8.4 cbuild-x-8901 ) > /dev/null 2>&1 || true
 check "matrix-db.sh starts its own server where the one running by that name is on another network (ALL-H2-3)" "grep -q '^docker run -d --name cbuild-x-8901 --network lane-net' '$work/iv.log'"
 : > "$work/iv.log"
