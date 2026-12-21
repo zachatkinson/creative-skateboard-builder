@@ -43,6 +43,6 @@ final class NamedProducts {
 		foreach ( Cards::rows( $presets, 'presets' ) as $preset ) {
 			$ids = array( ...$ids, ...array_values( is_array( $preset['picks'] ?? null ) ? $preset['picks'] : array() ) );
 		}
-		return array_values( array_unique( array_filter( $ids, static fn( mixed $id ): bool => is_int( $id ) && $id > 0 ) ) );
+		return array_values( array_unique( PositiveIds::of( $ids ) ) );
 	}
 }

@@ -27,9 +27,15 @@ final class CardsNamesTest extends TestCase {
 	private const string READER = 'src/Admin/BuildTab/ChosenNames.php';
 
 	public function test_the_ids_are_filtered_once(): void {
-		// The rule is IdNames', mutated apart from the reads (D-3647); both of ChosenNames' reads go through it.
+		// The rule is IdNames', mutated apart from the reads (D-3647); both of ChosenNames' reads go through it. From
+		// 1.13.0 which values are IDs is PositiveIds', which IdNames and the two prefetches ask (ADM-24, D-3899).
 		$rule = SourceCode::code( 'src/Admin/BuildTab/IdNames.php' );
-		self::assertSame( 1, substr_count( $rule, 'is_int( $id ) && $id > 0' ) );
+		self::assertSame( 1, substr_count( $rule, 'PositiveIds::of(' ) );
+		self::assertSame( array( 'Admin/BuildTab/PositiveIds.php' ), array_values( array_filter( SourceCode::holding( '$value > 0' ), static fn( string $file ): bool => str_starts_with( $file, 'Admin/' ) ) ) );
+		self::assertSame( array(), array_values( array_filter( SourceCode::holding( 'is_int( $id ) && $id > 0' ), static fn( string $file ): bool => str_starts_with( $file, 'Admin/' ) ) ) );
+		foreach ( array( 'NamedProducts', 'NamedTerms' ) as $prefetch ) {
+			self::assertStringContainsString( 'PositiveIds::of(', SourceCode::code( 'src/Admin/BuildTab/' . $prefetch . '.php' ) );
+		}
 		self::assertSame( 1, substr_count( $rule, "'#' . \$id" ) );
 		$code = SourceCode::code( self::READER );
 		self::assertSame( 2, substr_count( $code, 'IdNames::of(' ) );
