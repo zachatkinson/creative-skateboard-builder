@@ -11,21 +11,17 @@ When `focused.sh`'s browser tests pass, it stamps the tree, and the script's foc
 
 One run a lane: a second run on the same sites refuses. Stopped with Ctrl-C or a signal, a run stops its own processes and the integration suite in the container.
 
-Steps 2 to 7 and steps 8 and 9 run as two groups side by side, each in its own order (D-1536).
+Steps 2 to 4 are the quick checks: three jobs side by side, and a red check stops none of the others. Once all are done, the run prints every red check's last lines and stops before step 5, so one run shows every quick fault (D-1536, D-3870).
 
 1. `composer install` and `npm ci`, when a lock file changed since this checkout's last run
-2. `composer lint`
-3. `composer analyse`
-4. `composer arch`
-5. `composer gates`
-6. `composer test:coverage`
-7. `composer api:check`
-8. `npm run types`, then `git status --porcelain -- assets/src/types`, which must print nothing. Generated types must already be committed.
-9. `npm run check`
-10. `npm run build && npm run budget`
-11. If wp-env is up on the lane's port:
+2. `composer lint`, `composer analyse`, `composer arch` and `composer api:check`, in order
+3. `composer gates`
+4. `npm run types`, then `git status --porcelain -- assets/src/types`, which must print nothing (generated types must already be committed), then each part of `npm run check` (`npm run lint:js`, `npm run lint:css` and the rest, as its script lists them) as its own step
+5. `composer test:coverage`
+6. `npm run build && npm run budget`
+7. If wp-env is up on the lane's port:
     1. `CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all` (the whole integration suite, and the 95 % floor on both suites together; pcov can only under-count, so it is stricter than CI's Xdebug, D-312)
-    2. `composer i18n:check`
+    2. `composer i18n:check-sources` (the translations against the code's own strings, D-2189)
     3. `npm run plugin-check`
     4. With `--full`, the fresh-lane check (`tools/fresh-lane.sh`): the lane's sites cleaned and started again, and the browser tests the push touches run on them once (D-1084).
     5. The browser tests, chromium-desktop and chromium-phone:
