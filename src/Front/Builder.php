@@ -249,9 +249,11 @@ final class Builder {
 		// Choose a different deck is the request's own: the link shown is made again, and leaves it behind (#375). The
 		// cards' form carries it, so a deck picked there keeps the cards in place; the summary is back at the next step.
 		$choosing = LinkAdded::choose( $link );
-		$gone     = $this->fromCart( $kit, $link );
-		$link     = $this->remembering( $kit, $link );
-		$state    = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+		// So is "Help me pick a width": its answer is drawn, and the link shown leaves it behind (#381, D-3885).
+		$fit   = LinkAdded::fit( $link );
+		$gone  = $this->fromCart( $kit, $link );
+		$link  = $this->remembering( $kit, $link );
+		$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
 		if ( null === $state ) {
 			return null;
 		}
@@ -269,7 +271,7 @@ final class Builder {
 		$state              = $state->at( $step );
 		$link               = self::shownAt( $state, $link, $step );
 		$answer             = $this->writer->of( $state, $link );
-		$view               = $this->view->of( $state, $answer, $link, $base, $steps, $stopped, $moved['said'] ?? '' );
+		$view               = $this->view->of( $state, $answer, $link, $base, $steps, $stopped, $moved['said'] ?? '', $fit );
 		if ( null !== $this->guided && $link->guide->asked && BuildStart::is( $state, $link ) && Shown::guide( $state->id, $state->kit->settings ) ) {
 			$view['guide'] = GuideView::guide( $state, $answer, $link, $base, $this->guided->of( $state, $link->guide ) );
 		}

@@ -41,7 +41,7 @@ final class CardIntros {
 			Codes::ASSEMBLY => __( 'What the shop charges to put a build together, and what the shopper is told of it.', 'creative-skateboard-builder' ),
 			Codes::PICTURE  => __( 'How the picture of a build stacks its parts, seen from underneath with the nose up. Layer 1 is drawn first, at the bottom. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ),
 			Codes::LAYOUT   => __( 'How the builder is laid out on a desktop, which search its steps use, and where shoppers find it. A phone always shows the board above the step.', 'creative-skateboard-builder' ),
-			Cards::GUIDE    => __( 'Under the deck step\'s question "What width do you ride?", "Not sure of your width?" opens a table of shoe sizes and the deck widths each rides.', 'creative-skateboard-builder' ),
+			Cards::GUIDE    => __( 'Under the deck step\'s question "What width do you ride?", "Not sure? Help me pick a width" opens a table of shoe sizes and the deck widths each rides, and suggests a width by shoe size, by height or, for "I don\'t know their size", the most common adult width below.', 'creative-skateboard-builder' ),
 			default         => __( 'Before the first step, "Help me choose" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ),
 		};
 	}

@@ -12,9 +12,12 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows, RowsField};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -39,6 +42,11 @@ final class WidthGuideCard {
 	 * The card's list of rows, which a refused row is summed up on.
 	 */
 	public const string ROWS = 'guide_rows';
+
+	/**
+	 * The most common adult width's path among the tab's fields (1.13.0, #381, D-3887).
+	 */
+	private const string COMMON = 'settings.' . CommonWidth::KEY;
 
 	/**
 	 * Constructor.
@@ -83,6 +91,15 @@ final class WidthGuideCard {
 						$plugins ? '1' : '',
 						array( 'note' => __( 'The builder\'s rows go by US shoe size and are shown in the shopper\'s language. Ticked, the rows below are not saved: untick it to save your own. With no rows, the guide has the builder\'s.', 'creative-skateboard-builder' ) )
 					),
+					// From 1.13.0, the width "I don't know their size" names (#381, D-3887).
+					$this->fields->field(
+						Cards::at( self::COMMON ),
+						Cards::name( self::COMMON ),
+						UnitLabel::of( self::label( CommonWidth::KEY ), Labels::sign( Unit::Inch ) ),
+						'text',
+						Cards::measure( $document[ CommonWidth::KEY ] ?? '' ),
+						array( 'note' => self::commonNote() )
+					),
 				)
 			),
 		);
@@ -109,6 +126,9 @@ final class WidthGuideCard {
 			Cards::toggle( 'guide_plugins', 'settings.width_guide.plugins', self::label( 'width_guide.plugins' ), $plugins ? '1' : '' )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'By US shoe size, in the shopper\'s language. Turn it off to show and save rows of your own.', 'creative-skateboard-builder' ) ),
 			self::rowsField( $rows ),
+			Cards::typed( 'guide_common', self::COMMON, self::label( CommonWidth::KEY ), $settings[ CommonWidth::KEY ] ?? '' )
+				->suffix( Labels::sign( Unit::Inch ) )
+				->help( sprintf( /* translators: %s: a deck width, such as 8.25″. A field's help, 140 characters at most. */ __( 'Suggested to a shopper who does not know their size. Leave it empty for %s.', 'creative-skateboard-builder' ), self::common() ) ),
 			Field::says(
 				'guide_said',
 				self::title(),
@@ -122,7 +142,7 @@ final class WidthGuideCard {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'guide_card', self::title(), array( self::FIRST, 'guide_plugins', self::ROWS ) )->closed( 'guide_said' ),
+			'card'   => Card::of( 'guide_card', self::title(), array( self::FIRST, 'guide_plugins', self::ROWS, 'guide_common' ) )->closed( 'guide_said' ),
 		);
 	}
 
@@ -159,16 +179,33 @@ final class WidthGuideCard {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param string $key The field's key: `width_guide.shown` or `.plugins`, or a row's `shoe`, `from` or `to`.
+	 * @param string $key The field's key: `width_guide.shown` or `.plugins`, `common_width` (1.13.0), or a row's `shoe`,
+	 *                    `from` or `to`.
 	 */
 	public static function label( string $key ): string {
 		return match ( $key ) {
 			'width_guide.shown'   => __( 'Show the width guide', 'creative-skateboard-builder' ),
 			'width_guide.plugins' => __( 'Use the builder\'s rows', 'creative-skateboard-builder' ),
+			CommonWidth::KEY      => __( 'Most common adult width', 'creative-skateboard-builder' ),
 			'shoe'                => __( 'Shoe size', 'creative-skateboard-builder' ),
 			'from'                => __( 'Deck width from', 'creative-skateboard-builder' ),
 			default               => __( 'Deck width to', 'creative-skateboard-builder' ),
 		};
+	}
+
+	/**
+	 * The note under the most common adult width (1.13.0, #381, D-3887).
+	 */
+	private static function commonNote(): string {
+		/* translators: %s: a deck width, such as 8.25″. */
+		return sprintf( __( 'The width the deck step suggests to a shopper who does not know their size, under "Not sure? Help me pick a width", from 5 to 12 in. Leave it empty for %s.', 'creative-skateboard-builder' ), self::common() );
+	}
+
+	/**
+	 * The width a kit with none names, as the notes say it.
+	 */
+	private static function common(): string {
+		return MeasureWords::measure( Measure::inches( CommonWidth::DEFAULT ) );
 	}
 
 	/**

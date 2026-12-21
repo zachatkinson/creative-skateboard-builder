@@ -46,6 +46,11 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](D-3862.md)
 - [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](D-3863.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](D-3870.md)
+- [D-3885 · "Not sure? Help me pick a width" is a server-answered form under the width question, its answer request-only · 2026-12-21](D-3885.md)
+- [D-3886 · The width by height follows Skate Warehouse's deck buying guide, from 7″, and there is no chart by age · 2026-12-21](D-3886.md)
+- [D-3887 · The kit's most common adult width is a setting, `common_width`, 8.25″ unless the shop sets another · 2026-12-21](D-3887.md)
+- [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](D-3888.md)
+- [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](D-3889.md)
 
 ## 1.12.0
 

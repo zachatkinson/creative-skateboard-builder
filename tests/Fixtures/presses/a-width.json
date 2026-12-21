@@ -268,7 +268,7 @@
                     "guide": {
                         "open": false,
                         "shown": true,
-                        "summary": "Not sure of your width?",
+                        "summary": "Not sure? Help me pick a width",
                         "caption": "Deck width by shoe size",
                         "shoe": "Shoe size (US)",
                         "width": "Deck width",
@@ -289,7 +289,77 @@
                                 "shoe": "9.5 and larger",
                                 "width": "8.25″ and wider"
                             }
-                        ]
+                        ],
+                        "help": {
+                            "name": "cbuild[_fit]",
+                            "intro": "Pick what you know, and the builder suggests a width.",
+                            "charts": [
+                                {
+                                    "key": "shoe",
+                                    "legend": "By shoe size (US)",
+                                    "options": [
+                                        {
+                                            "value": "shoe-0",
+                                            "text": "6.5 or smaller",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "shoe-1",
+                                            "text": "7 to 8",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "shoe-2",
+                                            "text": "8.5 to 9",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "shoe-3",
+                                            "text": "9.5 and larger",
+                                            "pressed": "false"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "key": "height",
+                                    "legend": "By height",
+                                    "options": [
+                                        {
+                                            "value": "height-0",
+                                            "text": "5′3″ (160 cm) and under",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "height-1",
+                                            "text": "5′3″ to 5′8″ (160 cm to 173 cm)",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "height-2",
+                                            "text": "5′8″ to 6′ (173 cm to 183 cm)",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "height-3",
+                                            "text": "6′ (183 cm) and over",
+                                            "pressed": "false"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "common": {
+                                "value": "common",
+                                "text": "I don't know their size",
+                                "pressed": "false"
+                            },
+                            "said": {
+                                "shown": false,
+                                "text": "",
+                                "nearest": "",
+                                "status": "",
+                                "widths": []
+                            }
+                        }
                     }
                 },
                 "search": {
@@ -784,7 +854,7 @@
                     "guide": {
                         "open": false,
                         "shown": true,
-                        "summary": "Not sure of your width?",
+                        "summary": "Not sure? Help me pick a width",
                         "caption": "Deck width by shoe size",
                         "shoe": "Shoe size (US)",
                         "width": "Deck width",
@@ -805,7 +875,77 @@
                                 "shoe": "9.5 and larger",
                                 "width": "8.25″ and wider"
                             }
-                        ]
+                        ],
+                        "help": {
+                            "name": "cbuild[_fit]",
+                            "intro": "Pick what you know, and the builder suggests a width.",
+                            "charts": [
+                                {
+                                    "key": "shoe",
+                                    "legend": "By shoe size (US)",
+                                    "options": [
+                                        {
+                                            "value": "shoe-0",
+                                            "text": "6.5 or smaller",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "shoe-1",
+                                            "text": "7 to 8",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "shoe-2",
+                                            "text": "8.5 to 9",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "shoe-3",
+                                            "text": "9.5 and larger",
+                                            "pressed": "false"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "key": "height",
+                                    "legend": "By height",
+                                    "options": [
+                                        {
+                                            "value": "height-0",
+                                            "text": "5′3″ (160 cm) and under",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "height-1",
+                                            "text": "5′3″ to 5′8″ (160 cm to 173 cm)",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "height-2",
+                                            "text": "5′8″ to 6′ (173 cm to 183 cm)",
+                                            "pressed": "false"
+                                        },
+                                        {
+                                            "value": "height-3",
+                                            "text": "6′ (183 cm) and over",
+                                            "pressed": "false"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "common": {
+                                "value": "common",
+                                "text": "I don't know their size",
+                                "pressed": "false"
+                            },
+                            "said": {
+                                "shown": false,
+                                "text": "",
+                                "nearest": "",
+                                "status": "",
+                                "widths": []
+                            }
+                        }
                     }
                 },
                 "search": {

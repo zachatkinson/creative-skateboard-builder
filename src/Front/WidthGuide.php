@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The rows of "Not sure of your width?" under the deck step's width question (spec: The deck's width first): a shoe
+ * The rows of "Not sure? Help me pick a width" under the deck step's width question (spec: The deck's width first): a shoe
  * size and the deck width it usually rides, after Skate Warehouse's deck buying guide, in the plugin's own words.
  * From 1.2.0 a kit's Build tab gives its own rows or hides the guide (#114); a plugin's answer to `cbuild_width_guide`
  * comes last.
@@ -59,7 +59,7 @@ final class WidthGuide {
 			self::structured( $kit, $guide )
 		);
 		/**
-		 * Filters the rows of the deck width guide by shoe size, "Not sure of your width?", under the deck step's width
+		 * Filters the rows of the deck width guide by shoe size, "Not sure? Help me pick a width", under the deck step's width
 		 * question. Each row is an array with `shoe` (the shoe size, as the shop writes it) and `width` (the deck width
 		 * it rides). Each is shown as plain text; a row without both is left out, and twelve rows are shown at most. An
 		 * empty list takes the guide away.

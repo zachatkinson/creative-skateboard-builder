@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
 /**
- * "Not sure of your width?" under the deck step's width question, as a kit sets it (#114, D-350): shown or hidden,
+ * "Not sure? Help me pick a width" under the deck step's width question, as a kit sets it (#114, D-350): shown or hidden,
  * with the plugin's rows or the shop's own. From the `width_guide` object of the `_cbuild_settings` document
  * (D-354); a kit with none shows the plugin's rows, as 1.1.0 did.
  *
