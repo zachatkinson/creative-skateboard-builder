@@ -8917,3 +8917,19 @@ msgstr[1] "%s images à approuver"
 #, php-format
 msgid "Nothing was refunded, as the order isn't paid. The deck and its tax came off the order, and its total is now %s."
 msgstr "Rien n’a été remboursé, car la commande n’est pas payée. La planche et sa taxe ont été retirées de la commande, dont le total est maintenant de %s."
+
+#: src/Words/ArtRequiredWords.php:30
+msgid "Add artwork to this board"
+msgstr "Ajouter votre image à cette planche"
+
+#: src/Words/ArtRequiredWords.php:39
+msgid "Add your artwork"
+msgstr "Ajoutez votre image"
+
+#: src/Words/ArtRequiredWords.php:48
+msgid "This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart."
+msgstr "Cette planche est imprimée avec votre image. Ajoutez votre image à l’étape de la planche, puis ajoutez la planche complète au panier."
+
+#: src/Words/ArtRequiredWords.php:57
+msgid "This deck is sold only with your artwork. Use Add artwork to this board on its page."
+msgstr "Cette planche est vendue seulement avec votre image. Utilisez « Ajouter votre image à cette planche » sur sa page."
