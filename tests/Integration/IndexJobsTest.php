@@ -238,9 +238,10 @@ final class IndexJobsTest extends IntegrationTestCase {
 	// D-378: a job an update's step asks for is due later, past any runner the earlier release started; one due now,
 	// which such a runner may claim, does not stand in for it, and one already waiting for later does.
 	public function test_a_job_scheduled_for_later_is_scheduled_once_and_one_due_now_does_not_stand_in_for_it(): void {
+		$now = $this->now();
 		$queue = $this->service( Queue::class );
 		$queue->cancelAll( Options::JOB_INDEX_PART );
-		$later = time() + IndexJobs::AFTER_UPDATE;
+		$later = $now + IndexJobs::AFTER_UPDATE;
 		$queue->enqueueDistinct( Options::JOB_INDEX_PART, array( 'part' => 7 ) );
 		$queue->scheduleDistinct( $later, Options::JOB_INDEX_PART, array( 'part' => 7 ) );
 		$queue->scheduleDistinct( $later + 60, Options::JOB_INDEX_PART, array( 'part' => 7 ) );
@@ -259,14 +260,15 @@ final class IndexJobsTest extends IntegrationTestCase {
 	// wall's: the job it scheduled is still to come by that clock, so a second call schedules nothing. A clock a day
 	// ahead: a job due at its now is due, not to come, so it does not stand in for one scheduled later.
 	public function test_a_job_to_come_is_judged_by_the_plugins_clock_not_the_systems(): void {
+		$now = $this->now();
 		$this->service( Queue::class )->cancelAll( Options::JOB_INDEX_PART );
-		$behind = new FakeClock( time() - 3600 );
+		$behind = new FakeClock( $now - 3600 );
 		$queue  = new ActionSchedulerQueue( $behind );
 		$queue->scheduleDistinct( $behind->timestamp() + IndexJobs::AFTER_UPDATE, Options::JOB_INDEX_PART, array( 'part' => 7 ) );
 		$queue->scheduleDistinct( $behind->timestamp() + IndexJobs::AFTER_UPDATE, Options::JOB_INDEX_PART, array( 'part' => 7 ) );
 		self::assertCount( 1, self::pendingAt( 7 ), 'an hour behind: scheduled once' );
 
-		$ahead = new FakeClock( time() + 86_400 );
+		$ahead = new FakeClock( $now + 86_400 );
 		$queue = new ActionSchedulerQueue( $ahead );
 		as_schedule_single_action( $ahead->timestamp(), Options::JOB_INDEX_PART, array( 'part' => 8 ), Options::QUEUE_GROUP );
 		$queue->scheduleDistinct( $ahead->timestamp() + IndexJobs::AFTER_UPDATE, Options::JOB_INDEX_PART, array( 'part' => 8 ) );

@@ -12,10 +12,14 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\AloneMode;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
+use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\StateSchema;
+use WP_REST_Request;
 
 /**
  * The deck's page opens the kit's deck step in deck-alone mode (`cbuild[_alone]=1`): the rail stops at the deck and
@@ -26,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 final class AloneChoiceTest extends CartTestCase {
 
 	use \CreativeBranding\SkateboardBuilder\Tests\Support\EditsAGraphic;
+	use StateSchema;
 
 	public function test_the_mode_shows_the_deck_step_alone_and_every_link_keeps_it(): void {
 		$view = $this->view( true );
@@ -85,6 +90,33 @@ final class AloneChoiceTest extends CartTestCase {
 		self::assertFalse( $complete->alone, 'out of the mode' );
 		self::assertTrue( $view['proof']['shown'], 'the proof, as the review\'s' );
 		self::assertSame( array( 'proof', 'rights', 'soft' ), array_keys( $view['proof']['fields'] ) );
+	}
+
+	// The 1.13.0 audit's TST-5: the state route answers the populated panel too, and the store reads it there, so the
+	// answer is held to the published schema made strict (`StateSchema`), as `StateRouteCase::answer()` holds the rest.
+	// A field of the panel renamed or retyped on the server (a field's value as a number, `complete.from` gone) fails
+	// here, where before only the browser specs would notice, by behaviour.
+	public function test_the_state_routes_answer_in_the_mode_with_the_panel_shown_is_the_published_schemas(): void {
+		$this->place();
+		$this->restRoutes( StateRoute::class );
+		$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $this->kit . '/state' );
+		$request->set_query_params(
+			array(
+				'cbuild' => array(
+					'deck'          => (string) $this->parts['deck'],
+					'step'          => 'deck',
+					AloneMode::KEY  => '1',
+				),
+			)
+		);
+		$response = self::dispatched( $request );
+		self::assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$body = json_decode( (string) wp_json_encode( rest_get_server()->response_to_data( $response, false ) ), true );
+		self::assertIsArray( $body );
+		self::assertTrue( $body['view']['alone']['shown'] ?? null, 'the panel, populated' );
+		self::assertNotSame( array(), $body['view']['alone']['fields'] ?? array(), 'with its fields' );
+		$valid = rest_validate_value_from_schema( $body, self::schema(), 'state' );
+		self::assertTrue( $valid, is_wp_error( $valid ) ? $valid->get_error_message() : '' );
 	}
 
 	public function test_build_a_complete_with_it_lands_on_trucks_with_the_art_kept_and_back_reaches_the_deck(): void {

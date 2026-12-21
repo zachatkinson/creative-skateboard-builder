@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Cart\ArtRequiredHooks;
 use CreativeBranding\SkateboardBuilder\Cart\DeckAloneHooks;
+use CreativeBranding\SkateboardBuilder\Cart\DeckAloneLines;
 use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
@@ -42,6 +43,9 @@ final class ArtRequiredCartTest extends CartTestCase {
 
 	/** An 8.5 by 32 in deck's art at 300 DPI. */
 	private const TOKEN = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+	/** The refusal of a graphic placed whose proof or rights are not ticked. */
+	private const UNTICKED = 'Check the proof, then tick each box under it to add this build to your cart.';
 
 	public function set_up(): void {
 		parent::set_up();
@@ -170,7 +174,8 @@ final class ArtRequiredCartTest extends CartTestCase {
 		self::assertSame( self::TOKEN, $line->token );
 		self::assertSame( $this->parts['deck'], $line->deck );
 		self::assertSame( $this->kit, $line->kit );
-		// The same artwork added alone again is still one printed deck, by either route.
+		// The same artwork added alone again is still one printed deck, by either route, each add a request of its own.
+		$this->nextRequest();
 		$again = $this->store(
 			array(
 				'id'     => $this->parts['deck'],
@@ -184,6 +189,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 		self::assertSame( 201, $again->get_status(), (string) wp_json_encode( $again->get_data() ) );
 		self::assertSame( array( 1 ), array_values( array_column( WC()->cart->get_cart(), 'quantity' ) ), 'one deck, not two' );
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		$this->nextRequest();
 		$this->deckForm( array( 'proof' => '1', 'rights' => '1' ) );
 		self::assertSame( array( 1 ), array_values( array_column( WC()->cart->get_cart(), 'quantity' ) ), 'one deck, not two, by the form' );
 	}
@@ -193,7 +199,8 @@ final class ArtRequiredCartTest extends CartTestCase {
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
 		$this->deckForm( array( 'proof' => '1', 'rights' => '1' ) );
 		self::assertSame( array(), WC()->cart->get_cart(), 'a form another site posts: no ticks' );
-		self::assertNotSame( array(), self::errors() );
+		// The 1.13.0 audit's TST-7: refused for its ticks, in their words, not for another reason.
+		self::assertContains( self::UNTICKED, self::errors() );
 		wc_clear_notices();
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
 		$this->deckForm( array( 'proof' => '1', 'rights' => '1' ), '2' );
@@ -223,6 +230,9 @@ final class ArtRequiredCartTest extends CartTestCase {
 			)
 		);
 		self::assertSame( 400, $placed->get_status(), 'no rights: ' . wp_json_encode( $placed->get_data() ) );
+		// The 1.13.0 audit's TST-7: refused for the missing tick, by its code and words, not its resolution or artwork.
+		self::assertSame( 'cbuild_graphic_unconfirmed', $placed->get_data()['code'] ?? null );
+		self::assertSame( self::UNTICKED, $placed->get_data()['message'] ?? null );
 		self::assertSame( array(), WC()->cart->get_cart() );
 		// A kit that offers no graphic sells the deck as a plain blank, carrying none.
 		$this->offer( false );
@@ -267,6 +277,14 @@ final class ArtRequiredCartTest extends CartTestCase {
 		$printed = array_filter( WC()->cart->get_cart(), static fn( array $item ): bool => isset( $item[ GraphicLineKeys::CART ] ) );
 		self::assertCount( 1, $printed, 'one printed deck, the complete\'s' );
 		self::assertSame( 'deck', array_values( $printed )[0][ Options::CART_SLOT ] ?? null );
+	}
+
+	/**
+	 * Start the next request: `DeckAloneLines` keeps the lines one request judged, and no request of a shop's judges
+	 * three adds, so a later add found nothing an earlier one left (the 1.13.0 audit's TST-9).
+	 */
+	private function nextRequest(): void {
+		$this->container()->set( DeckAloneLines::class, new DeckAloneLines() );
 	}
 
 	/**

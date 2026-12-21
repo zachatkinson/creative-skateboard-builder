@@ -768,6 +768,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3845 · Two builds of one kit are told apart in the cart · 2026-12-20](decisions/D-3845.md)
 - [D-3846 · The waiting email's subject and heading follow the count · 2026-12-20](decisions/D-3846.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](decisions/D-3891.md)
+- [D-3903 · A refused deck taken off an order with a coupon leaves the coupon as WooCommerce's own Delete item does · 2026-12-21](decisions/D-3903.md)
 
 ### Saved builds and privacy
 
@@ -1463,6 +1464,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3864 · The integration suite's variants run a job each, and each half's check reads their markers · 2026-12-21](decisions/D-3864.md)
 - [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](decisions/D-3867.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](decisions/D-3870.md)
+- [D-3902 · Integration tests read one now each, from the Clock, and the rate-limit tests count by a clock held mid-minute · 2026-12-21](decisions/D-3902.md)
 
 ### Releases and the repository
 

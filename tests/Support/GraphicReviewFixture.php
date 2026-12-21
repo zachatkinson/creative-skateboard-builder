@@ -174,7 +174,7 @@ trait GraphicReviewFixture {
 		if ( $paid ) {
 			// Paid, so a refusal has something to refund (D-2692).
 			$order->set_status( 'processing' );
-			$order->set_date_paid( time() );
+			$order->set_date_paid( $this->now() );
 		}
 		$order->save();
 		$item = $order->get_item( $this->item );

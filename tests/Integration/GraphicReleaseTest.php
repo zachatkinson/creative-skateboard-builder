@@ -76,9 +76,9 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		$order = $this->ordered();
 		self::assertSame( array( $order->get_id() ), $this->meta()['orders'] ?? null, 'held at checkout' );
 		self::assertSame( $order->get_id(), $this->parent(), 'in the indexed column' );
-		$before = time();
+		$before = $this->now();
 		$order->update_status( $end );
-		$after = time();
+		$after = $this->now();
 		$meta  = $this->meta();
 		self::assertSame( array( array(), 0 ), array( $meta['orders'] ?? null, $meta['order'] ?? null ) );
 		self::assertSame( 0, $this->parent() );
@@ -94,16 +94,18 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 	}
 
 	public function test_an_order_paid_after_failing_holds_its_graphic_again(): void {
+		$now = $this->now();
 		$order = $this->ordered();
 		$order->update_status( 'failed' );
 		$order->update_status( 'processing' );
 		$meta = $this->meta();
 		self::assertSame( array( array( $order->get_id() ), $order->get_id(), '' ), array( $meta['orders'] ?? null, $meta['order'] ?? null, $meta['released'] ?? null ) );
 		self::assertSame( $order->get_id(), $this->parent() );
-		self::assertSame( 0, $this->purge( time() + 400 * self::DAY ), 'its order is open' );
+		self::assertSame( 0, $this->purge( $now + 400 * self::DAY ), 'its order is open' );
 	}
 
 	public function test_a_graphic_two_orders_hold_is_kept_while_either_goes_on(): void {
+		$now = $this->now();
 		$first  = $this->ordered();
 		$second = $this->ordered();
 		self::assertSame( array( $first->get_id(), $second->get_id() ), $this->meta()['orders'] ?? null );
@@ -112,11 +114,13 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		self::assertSame( array( array( $second->get_id() ), $second->get_id() ), array( $meta['orders'] ?? null, $meta['order'] ?? null ) );
 		self::assertNotSame( '', $meta['released'] ?? '', 'each let-go is kept, the last to let go counting (D-2689)' );
 		self::assertSame( $second->get_id(), $this->parent() );
-		self::assertSame( 0, $this->purge( time() + 400 * self::DAY ), 'the second order is open' );
-		$second->set_date_completed( time() );
+		self::assertSame( 0, $this->purge( $now + 400 * self::DAY ), 'the second order is open' );
+		$second->set_date_completed( $now );
 		$second->save();
-		self::assertSame( 0, $this->purge( time() + 90 * self::DAY - 60 ), 'kept ninety days after the second is completed' );
-		self::assertSame( 1, $this->purge( time() + 91 * self::DAY ) );
+		// One moment for the whole test (the 1.13.0 audit's TST-10): the completion and the purge read the same now, so
+		// the margin is a second, not a minute a slow runner had to finish inside.
+		self::assertSame( 0, $this->purge( $now + 90 * self::DAY - 1 ), 'kept ninety days after the second is completed, to the second' );
+		self::assertSame( 1, $this->purge( $now + 91 * self::DAY ) );
 	}
 
 	// The whole pass's ALL-E13 (D-2838): a hold read the list of orders, changed it and wrote it with nothing between,
@@ -162,12 +166,13 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 	}
 
 	public function test_an_order_let_go_after_another_was_completed_keeps_it_the_unordered_days_from_then(): void {
+		$now = $this->now();
 		// A4's audit, A-4 (D-2689): the first order was completed 100 days ago; the second fails now. The ordered clock
 		// alone ended ten days ago, so the day's run deleted the graphic the second, paid on a second try, needs.
 		$first = $this->ordered();
 		$first->update_status( 'completed' );
 		// Completed 100 days ago: WooCommerce stamps the status change now (class-wc-order.php:389), so the date after.
-		$first->set_date_completed( time() - 100 * self::DAY );
+		$first->set_date_completed( $now - 100 * self::DAY );
 		$first->save();
 		$second = $this->ordered();
 		$second->update_status( 'failed' );
@@ -226,7 +231,7 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		$order   = $this->ordered( true );
 		$item    = array_key_first( $order->get_items() );
 		$reasons = array( 'It is too soft.' );
-		$before  = time();
+		$before  = $this->now();
 		self::assertNull( $this->service( GraphicApproval::class )->refuse( $order->get_id(), (int) $item, $reasons[0], $reasons, 1, 'Pay it back.', 'Not refunded: %s' ) );
 		$graphic = $this->service( GraphicStore::class )->find( self::TOKEN );
 		self::assertNotNull( $graphic?->released );

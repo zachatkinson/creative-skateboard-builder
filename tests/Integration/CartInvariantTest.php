@@ -9,12 +9,17 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Cart\ArtRequiredHooks;
 use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\LineHooks;
 use CreativeBranding\SkateboardBuilder\Cart\PriceHooks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\Builder;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Catalogue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -50,6 +55,13 @@ final class CartInvariantTest extends IntegrationTestCase {
 	 */
 	private array $slots = array();
 
+	/**
+	 * The catalogue's decks.
+	 *
+	 * @var list<int>
+	 */
+	private array $decks = array();
+
 	public function set_up(): void {
 		parent::set_up();
 		$this->service( CardHooks::class )->register();
@@ -81,6 +93,9 @@ final class CartInvariantTest extends IntegrationTestCase {
 				$product->save();
 				wp_set_object_terms( $product->get_id(), array( $category ), 'product_cat' );
 				$this->service( SpecIndexer::class )->index( $product->get_id() );
+				if ( SlotKey::DECK === $slot['key'] ) {
+					$this->decks[] = $product->get_id();
+				}
 			}
 		}
 		$this->kit = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
@@ -216,5 +231,46 @@ final class CartInvariantTest extends IntegrationTestCase {
 			self::assertSame( array( 400, 'cbuild_build_refused' ), $this->add( $picks ), "seed {$seed}, wrong at {$wrong}: " . wp_json_encode( $picks ) );
 		}
 		self::assertGreaterThan( self::RUNS / 3, $made, 'enough walks found a part the route rules out' );
+	}
+
+	// The 1.13.0 audit's TST-4: the walks above meet no deck that takes the shopper's graphic, so 1.13.0's artwork
+	// refusal (#373, D-3808) was never generated. Here the kit offers a graphic and every other deck takes one, none
+	// placed: whatever the review says of Add to cart, the cart answers the same, so a build the review lets through
+	// that the cart then refuses for its artwork, or the reverse, fails here with its seed.
+	public function test_with_decks_that_take_a_graphic_the_reviews_add_to_cart_is_the_carts_answer(): void {
+		$this->service( ArtRequiredHooks::class )->register();
+		$kit = wc_get_product( $this->kit );
+		self::assertNotFalse( $kit );
+		$settings                = json_decode( (string) $kit->get_meta( Options::META_KIT_SETTINGS ), true );
+		$settings                = is_array( $settings ) ? $settings : array( 'schema_version' => 1 );
+		$settings['own_graphic'] = true;
+		$kit->update_meta_data( Options::META_KIT_SETTINGS, (string) wp_json_encode( $settings ) );
+		$kit->save();
+		foreach ( $this->decks as $n => $deck ) {
+			if ( 0 === $n % 2 ) {
+				update_post_meta( $deck, GraphicKeys::DECK, 'yes' );
+			}
+		}
+		$held  = 0;
+		$added = 0;
+		for ( $seed = 1; $seed <= self::RUNS; $seed++ ) {
+			$picks = $this->walk( new Randomizer( new Mt19937( 2000 + $seed ) ), null );
+			if ( null === $picks ) {
+				continue;
+			}
+			$shown = $this->service( Builder::class )->show( $this->kit, new BuildLink( $picks, null, 'review' ), (string) get_permalink( $this->kit ) );
+			self::assertNotNull( $shown );
+			$addable = (bool) ( $shown['view']['review']['addable'] ?? null );
+			$taking  = 'yes' === get_post_meta( $picks[ SlotKey::DECK ] ?? 0, GraphicKeys::DECK, true );
+			self::assertSame( ! $taking, $addable, "seed {$seed}: the review holds Add to cart only for the artwork: " . wp_json_encode( $picks ) );
+			self::assertSame( $addable ? 201 : 400, $this->add( $picks )[0], "seed {$seed}, the review's addable " . wp_json_encode( $addable ) . ': ' . wp_json_encode( $picks ) );
+			if ( $addable ) {
+				++$added;
+			} else {
+				++$held;
+			}
+		}
+		self::assertGreaterThan( 0, $held, 'some walks pick a deck that takes a graphic' );
+		self::assertGreaterThan( 0, $added, 'and some a plain one' );
 	}
 }
