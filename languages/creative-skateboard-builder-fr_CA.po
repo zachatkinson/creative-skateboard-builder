@@ -8947,3 +8947,19 @@ msgstr "Monter une planche complète avec celle-ci"
 #, php-format
 msgid "Parts from %s"
 msgstr "Pièces à partir de %s"
+
+#: src/Order/BoardForOrder.php:75
+msgid "Who it's for"
+msgstr "Pour qui"
+
+#: src/Order/BoardForOrder.php:91
+msgid "The shopper, who already skates"
+msgstr "Le client, qui fait déjà du skate"
+
+#: src/Order/BoardForOrder.php:92
+msgid "The shopper's first board"
+msgstr "La première planche du client"
+
+#: src/Order/BoardForOrder.php:93
+msgid "A gift"
+msgstr "Un cadeau"
