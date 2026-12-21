@@ -5,6 +5,7 @@
  * opening the card or the group it is in, and moves focus to it (D-620).
  */
 import type { Description, FieldDescription } from './describe';
+import { CONTROLS } from './controls';
 import { untilFrames } from './frames';
 import { control } from './labelled';
 import { describe } from './printed';
@@ -74,9 +75,7 @@ function inPart(
 		[
 			server as HTMLElement,
 			...Array.from(
-				element.querySelectorAll< HTMLElement >(
-					'input:not([type="hidden"]), select, textarea, button'
-				)
+				element.querySelectorAll< HTMLElement >( CONTROLS )
 			),
 		].find( ( one ) => null === one.closest( '[hidden]' ) ) ?? null
 	);
