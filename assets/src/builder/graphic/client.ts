@@ -8,6 +8,11 @@ import { signed } from '../route-client';
 import type { Config, State } from '../shape';
 
 export type Graphic = NonNullable< State[ 'view' ][ 'graphic' ] >;
+
+/**
+ * The header the editor's nonce goes in, which `Rest\GraphicAnswers::nonce()` reads (W6-22, D-3920).
+ */
+const NONCE_HEADER = 'X-CBuild-Nonce';
 export type Art = Graphic[ 'art' ];
 
 /**
@@ -79,7 +84,7 @@ export async function asked(
 			credentials: 'same-origin',
 			headers: signed( ( getConfig( NAME ) as Partial< Config > ).rest, {
 				...headers,
-				'X-CBuild-Nonce': graphic.nonce,
+				[ NONCE_HEADER ]: graphic.nonce,
 			} ),
 		} );
 	} catch {
@@ -107,7 +112,7 @@ export function sent(
 		request.open( 'POST', url );
 		const headers = signed(
 			( getConfig( NAME ) as Partial< Config > ).rest,
-			{ 'X-CBuild-Nonce': graphic.nonce }
+			{ [ NONCE_HEADER ]: graphic.nonce }
 		);
 		for ( const [ name, value ] of Object.entries( headers ) ) {
 			request.setRequestHeader( name, value );
