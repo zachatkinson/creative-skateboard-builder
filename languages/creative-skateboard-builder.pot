@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T19:55:02+00:00\n"
+"POT-Creation-Date: 2026-12-21T20:19:56+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.13.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -8691,7 +8691,7 @@ msgid "This shop can't take your own graphic right now. This deck is a blank, so
 msgstr ""
 
 #: templates/builder/graphic.php:40
-msgid "Getting the best print"
+msgid "Tips for a sharp print"
 msgstr ""
 
 #: templates/builder/graphic.php:42
