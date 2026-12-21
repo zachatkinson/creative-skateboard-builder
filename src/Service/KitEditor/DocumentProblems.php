@@ -167,7 +167,7 @@ final class DocumentProblems {
 			Codes::SLOTS === $key && Codes::SLOTS === $refused->path => Codes::SLOTS_COUNT,
 			Codes::PRESETS === $key && Codes::PRESETS === $refused->path => Codes::PRESETS_COUNT,
 			Codes::SLOTS === $key && 1 === preg_match( '/\Aslots\[\d+\]\.units\z/', $refused->path ) => Codes::UNITS_RANGE,
-			(bool) preg_match( '/\Awidth_guide\.rows\[\d+\]\.(from|to)\z/', $refused->path ) => Codes::GUIDE_WIDTH,
+			(bool) preg_match( '/\A(width_guide\.rows\[\d+\]\.(from|to)|common_width)\z/', $refused->path ) => Codes::GUIDE_WIDTH,
 			(bool) preg_match( '/\Awheel_guide\.rows\[\d+\]\.(from|to)\z/', $refused->path ) => Codes::WHEEL_SIZE,
 			default => $refused->reason->value,
 		};

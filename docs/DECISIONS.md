@@ -322,6 +322,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3625 · Follow the shop's help is the short form of its note, by design · 2026-12-15](decisions/D-3625.md)
 - [D-3641 · The Build tab's names of terms and products are read by ChosenNames, a class of its own · 2026-12-15](decisions/D-3641.md)
 - [D-3720 · The settings screen's admin kit says each card's description and the reasons' quoted three, each in a help's length · 2026-12-15](decisions/D-3720.md)
+- [D-3886 · The width by height follows Skate Warehouse's deck buying guide, from 7″, and there is no chart by age · 2026-12-21](decisions/D-3886.md)
+- [D-3887 · The kit's most common adult width is a setting, `common_width`, 8.25″ unless the shop sets another · 2026-12-21](decisions/D-3887.md)
 
 ### The state route and the public API
 
@@ -516,6 +518,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3830 · The tips for the best print sit above the upload, so the step ends on a line the bar's room clears · 2026-12-20](decisions/D-3830.md)
 - [D-3840 · The builder breaks words between words, whatever the theme's word-break · 2026-12-20](decisions/D-3840.md)
 - [D-3841 · A bar taller than a third of the window scrolls with the page · 2026-12-20](decisions/D-3841.md)
+- [D-3885 · "Not sure? Help me pick a width" is a server-answered form under the width question, its answer request-only · 2026-12-21](decisions/D-3885.md)
+- [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](decisions/D-3888.md)
 
 ### Accessibility
 
@@ -570,6 +574,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3786 · The builder stays unseen until its markup is whole, so a page painted half read shows nothing that the rest then moves · 2026-12-19](decisions/D-3786.md)
 - [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](decisions/D-3787.md)
 - [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](decisions/D-3822.md)
+- [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](decisions/D-3889.md)
 
 ### Motion
 
@@ -2491,4 +2496,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3865 to D-3866
 - D-3868 to D-3869
 - D-3871 to D-3874
-- D-3876 to D-3879
+- D-3876 to D-3884
