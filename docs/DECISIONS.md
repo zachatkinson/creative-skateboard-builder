@@ -156,7 +156,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3915 · Bolts and risers in fractions is one rule, `Words\SpecMeasureWords`, for the shopper's pages and the ticket · 2026-12-21](decisions/D-3915.md)
 - [D-3916 · The workshop's capability is written once, `Order\WorkshopCapability::held()` · 2026-12-21](decisions/D-3916.md)
 - [D-3917 · The order's repeated reads get one home each: the listed meta's keys, an order and its line, the board's sheets · 2026-12-21](decisions/D-3917.md)
-- [D-3918 · Dead and stale in `src/Order`: `EmailNotes::after()`'s `$graphics`, `TicketPage::pages()` unused, a hidden import, two docs · 2026-12-21](decisions/D-3918.md)
+- [D-3918 · Dead and stale in `src/Order`: `EmailNotes::after()`'s `$graphics` and `TicketPage::pages()` kept for 1.12.0, a hidden import, stale docs · 2026-12-21](decisions/D-3918.md)
 
 ### Fit rules and pricing in the domain
 
