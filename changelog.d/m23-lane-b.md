@@ -8,4 +8,4 @@
 - A graphic need not cover the deck: it may be as small as a tenth of the deck's width and placed anywhere so long as that much of it stays on the deck, never held by its middle, so a large or turned picture's title can be dragged onto the deck. A bare deck is said as information (#377, D-3820).
 - Before the upload, the editor names the least size for a sharp print that fills the picked deck, at 200 DPI, and keeps three tips for the best print in a closed "Getting the best print", with and without the script (#378, D-3824).
 - The 3D board is not drawn again while the shopper places their graphic, so a drag sends nothing to the graphics card: Preview in 3D draws it once with the graphic as kept, the last change winning, and Back to your artwork returns to the editor (#376, D-3825).
-- The builder's styles are held to 10,320 B, up 80 B, for the drop zone (D-3827).
+- The builder's styles are held to 10,432 B and its script to 15,584 B, for the graphic editor's handles, preview and drop zone and the bar's room (D-3827, D-3829).

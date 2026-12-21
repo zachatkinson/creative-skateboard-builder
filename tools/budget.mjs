@@ -19,9 +19,10 @@
  * script, which loads it once the panel is opened, keeps the 15 kB (D-621). DataViews' stylesheet, 8.5 kB, fits the
  * stylesheets' 10 kB.
  *
- * From 1.13.0 the builder's styles, build/builder/style-index.css and its right-to-left copy, have 10,320 B, Zach's
- * call on 20 Dec (D-3827): the upload's drop zone and its file's thumbnail (#390) took them 49 B past 10,240 B, with
- * nothing left to take out; the margin is 31 B. Every other stylesheet keeps 10 kB.
+ * From 1.13.0 the builder's styles, build/builder/style-index.css and its right-to-left copy, have 10,432 B, and its
+ * script, build/builder/view.js, 15,584 B, Zach's call on 20 Dec (D-3827, D-3829): M23's editor, drop zone and the
+ * bar's room took them to 10,326 B and 15,425 B; each line is that and about 1 %, rounded up to 16 B. Every other
+ * stylesheet keeps 10 kB, and every other script 15 kB.
  *
  * DataViews' parts that no screen draws as it loads are chunks of their own, loaded once drawn (tools/admin-chunks.cjs,
  * D-680): the date controls, the layouts but the table, and a filter's search. Each is held to the screens' line on
@@ -45,13 +46,16 @@ const {
 
 const BUDGETS = { '.js': 15 * 1024, '.css': 10 * 1024 };
 
-/** The builder's styles' line from 1.13.0 (D-3827). */
-const STYLES = Object.fromEntries(
-	[ 'style-index.css', 'style-index-rtl.css' ].map( ( file ) => [
-		join( 'build', 'builder', file ),
-		10320,
-	] )
-);
+/** The builder's styles' and script's lines from 1.13.0 (D-3829). */
+const BUILDER = {
+	...Object.fromEntries(
+		[ 'style-index.css', 'style-index-rtl.css' ].map( ( file ) => [
+			join( 'build', 'builder', file ),
+			10432,
+		] )
+	),
+	[ join( 'build', 'builder', 'view.js' ) ]: 15584,
+};
 
 /** The screens' line (D-553). */
 const SCREEN = 170 * 1024;
@@ -135,7 +139,7 @@ for ( const file of files ) {
 		EDITOR === file
 			? 5 * 1024
 			: ( SCREENS[ file ] ??
-				STYLES[ file ] ??
+				BUILDER[ file ] ??
 				BUDGETS[ extname( file ) ] );
 	const ok = size <= budget;
 	failed ||= ! ok;
