@@ -960,6 +960,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3785 · The deck step's boards read each deck's layer image from its kept card · 2026-12-19](decisions/D-3785.md)
 - [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](decisions/D-3827.md)
 - [D-3829 · The builder's styles held to 10,432 B and its script to 15,584 B from 1.13.0 · 2026-12-20](decisions/D-3829.md)
+- [D-3875 · A part's row read before a forget is not kept: forget marks, taken before the read and checked at the write · 2026-12-21](decisions/D-3875.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -1456,6 +1457,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](decisions/D-3861.md)
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](decisions/D-3862.md)
 - [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](decisions/D-3863.md)
+- [D-3864 · The integration suite's variants run a job each, and each half's check reads their markers · 2026-12-21](decisions/D-3864.md)
+- [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](decisions/D-3867.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](decisions/D-3870.md)
 
 ### Releases and the repository
@@ -2490,5 +2493,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3816 to D-3819
 - D-3831 to D-3839
 - D-3847 to D-3859
-- D-3864 to D-3869
+- D-3865 to D-3866
+- D-3868 to D-3869
 - D-3871 to D-3884
