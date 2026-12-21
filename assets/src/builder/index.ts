@@ -13,12 +13,13 @@ import {
 } from '@wordpress/components';
 import ServerSideRender from '@wordpress/server-side-render';
 import { __, sprintf } from '@wordpress/i18n';
-import { addQueryArgs } from '@wordpress/url';
 import { useKitName, useKits, type Found } from './kit-search';
+import metadata from './block.json';
 // The builder's styles, built to style-index.css: block.json's `style`, on the page and in the editor's preview.
 import './style.scss';
 
-const NAME = 'creative-skateboard-builder/builder';
+/** The block's name, as block.json gives it (F3-7). */
+const NAME = metadata.name;
 
 /**
  * A product's name as plain text: the Store API gives it with its entities written out.
@@ -87,13 +88,13 @@ function heading( { attributes, setAttributes }: EditProps ) {
 }
 
 /**
- * The IDs of the controls the sidebar's links lead to, the server's: the kit's first feature on its Build tab, and the
- * shop's default for it, handed to this script before it runs (`Admin\BlockLinks`, COH-T-9, D-3105). A link with none
- * leads to the page's top.
+ * Where the sidebar's links lead, the server's, handed to this script before it runs (`Admin\BlockLinks`, COH-T-9,
+ * D-3105; F3-7): the kit's edit screen, its post's ID a `%d` in the address, and the shop's defaults, with the IDs of
+ * the controls they lead to, the kit's first feature on its Build tab and the shop's default for it. A link with no ID
+ * leads to the page's top; with nothing handed, there are no links.
  */
-function ids(): { kit: string; shop: string } {
-	const handed = window.cbuildBlockLinks;
-	return { kit: handed?.kit ?? '', shop: handed?.shop ?? '' };
+function handed(): Window[ 'cbuildBlockLinks' ] | null {
+	return window.cbuildBlockLinks ?? null;
 }
 
 /**
@@ -114,21 +115,18 @@ function at( address: string, id: string ): string {
  * @param name Its name as the Store API gives it, or empty while it is not known.
  */
 function features( kit: number, name: string ) {
-	if ( kit <= 0 ) {
+	const to = handed();
+	if ( kit <= 0 || ! to ) {
 		return null;
 	}
 	const named = plain( name );
-	const to = ids();
 	return el(
 		'p',
 		null,
 		el(
 			'a',
 			{
-				href: at(
-					addQueryArgs( 'post.php', { post: kit, action: 'edit' } ),
-					to.kit
-				),
+				href: at( to.edit.replace( '%d', String( kit ) ), to.kit ),
 			},
 			'' === named
 				? __( "Edit the kit's features", 'creative-skateboard-builder' )
@@ -145,13 +143,7 @@ function features( kit: number, name: string ) {
 		el(
 			'a',
 			{
-				href: at(
-					addQueryArgs( 'admin.php', {
-						page: 'wc-settings',
-						tab: 'cbuild',
-					} ),
-					to.shop
-				),
+				href: at( to.defaults, to.shop ),
 			},
 			__(
 				"Edit the shop's default features",

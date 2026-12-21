@@ -541,6 +541,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](decisions/D-3888.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](decisions/D-3890.md)
 - [D-3925 · A tile's picture is read from its card by one rule, `Service\TileImage` · 2026-12-21](decisions/D-3925.md)
+- [D-3941 · The bar's and the stage's sizes are kept in bar-room.ts; clearance.ts keeps focus clear of them · 2026-12-21](decisions/D-3941.md)
+- [D-3942 · The board layer's key and place are held to the server's by a contract test, not carried in the view · 2026-12-21](decisions/D-3942.md)
+- [D-3943 · `picture.ts` keeps its name, and `wordpress.d.ts` stays one file that names the admin kit's members · 2026-12-21](decisions/D-3943.md)
 - [D-3945 · The editor's size floor is held to the server's by a fixture; the quarter snap is the script's own · 2026-12-21](decisions/D-3945.md)
 
 ### Accessibility
@@ -1515,6 +1518,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](decisions/D-3867.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](decisions/D-3870.md)
 - [D-3902 · Integration tests read one now each, from the Clock, and the rate-limit tests count by a clock held mid-minute · 2026-12-21](decisions/D-3902.md)
+- [D-3940 · AR's opening goes into the 3D view's chunk by its chunk name: D-1861's revisit point is reached · 2026-12-21](decisions/D-3940.md)
 - [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](decisions/D-3950.md)
 - [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](decisions/D-3951.md)
 
@@ -2558,5 +2562,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3909
 - D-3919
 - D-3923 to D-3924
-- D-3940 to D-3944
+- D-3944
 - D-3947 to D-3949
