@@ -40,16 +40,24 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertSame( 'false', $root->getAttribute( 'aria-busy' ) );
 		self::assertNotSame( '', $root->getAttribute( 'data-kit' ) );
 		$regions = array();
+		$inner   = array();
 		foreach ( $dom->query( './/*[@data-wp-interactive="creative-skateboard-builder"]', $root ) ?: array() as $region ) {
 			self::assertInstanceOf( \DOMElement::class, $region );
-			self::assertSame( 0, $dom->query( 'ancestor::*[@data-wp-interactive]', $region )->length, 'no region inside another' );
-			$regions[] = strtok( $region->getAttribute( 'class' ), ' ' );
+			$name = strtok( $region->getAttribute( 'class' ), ' ' );
+			// From 1.13.0 the editor is drawn in the stage (#375, D-3880): the one piece inside another, hydrated with it.
+			if ( 0 !== $dom->query( 'ancestor::*[@data-wp-interactive]', $region )->length ) {
+				$inner[] = $name . ' in ' . strtok( (string) $dom->query( 'ancestor::*[@data-wp-interactive][1]', $region )->item( 0 )?->getAttribute( 'class' ), ' ' );
+				continue;
+			}
+			$regions[] = $name;
 		}
+		self::assertSame( array( 'cbuild-graphic in cbuild__stage' ), $inner, 'no other region inside another' );
 		// From 1.3.0 the smart swap's notice is a piece of its own, before the step (#135, D-397); from 1.9.0 the editor of
 		// the shopper's own graphic follows the step (D-2154), after the line that says a graphic waits for a deck that
 		// takes one (D-2267), and the line a saved build opens with where its graphic is gone sits after the errors (D-2268).
+		// From 1.13.0 the editor is in the stage, and the kept line stays after the step (#375, D-3880).
 		self::assertSame(
-			array( 'cbuild__status', 'cbuild-progress', 'cbuild__stage', 'cbuild-errors', 'cbuild-graphic-gone', 'cbuild__heading', 'cbuild-step__lead', 'cbuild-guide', 'cbuild-swapped', 'cbuild-step', 'cbuild-graphic-kept', 'cbuild-graphic', 'cbuild-presets', 'cbuild-changes', 'cbuild-review', 'cbuild-bar' ),
+			array( 'cbuild__status', 'cbuild-progress', 'cbuild__stage', 'cbuild-errors', 'cbuild-graphic-gone', 'cbuild__heading', 'cbuild-step__lead', 'cbuild-guide', 'cbuild-swapped', 'cbuild-step', 'cbuild-graphic-kept', 'cbuild-presets', 'cbuild-changes', 'cbuild-review', 'cbuild-bar' ),
 			$regions
 		);
 		// No directive is left outside a region, where nothing would run it.

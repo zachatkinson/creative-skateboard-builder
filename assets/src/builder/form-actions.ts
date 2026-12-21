@@ -5,6 +5,7 @@
 import { type Move } from './navigate';
 import { browser, fields, leaving } from './forms';
 import { folding } from './press-fold';
+import { ending } from './graphic-actions';
 import { onward } from './press-onward';
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
 import { narrowed, narrows, nav } from './nav';
@@ -85,7 +86,8 @@ export const formActions = {
 		if ( form.classList.contains( 'cbuild-guide__form' ) ) {
 			move.press = 'show';
 		}
-		nav( state ).go( move );
+		// Next off the artwork state ends it first (#375, D-3881).
+		ending( () => nav( state ).go( move ) );
 	} ),
 	narrow( event: Event ): void {
 		const control = event.target;

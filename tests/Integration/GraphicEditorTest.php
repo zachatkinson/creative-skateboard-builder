@@ -104,7 +104,13 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertSame( 1, $shown->length, 'on the picked card alone' );
 		$upload = $shown->item( 0 );
 		self::assertInstanceOf( \DOMElement::class, $upload );
-		self::assertSame( array( 'Upload your graphic', '#cbuild-graphic' ), array( trim( $upload->textContent ), $upload->getAttribute( 'href' ) ) );
+		// With the cards asked for, the link goes to the deck step's artwork state, whose stage holds the editor (D-3880):
+		// every pick kept, the cards no longer asked for, at the editor.
+		$href = $upload->getAttribute( 'href' );
+		self::assertSame( 'Upload your graphic', trim( $upload->textContent ) );
+		self::assertStringEndsWith( '#cbuild-graphic', $href );
+		self::assertStringContainsString( 'cbuild%5Bstep%5D=deck', $href );
+		self::assertStringNotContainsString( '_choose', $href );
 		$card = $path->query( '//li[not(ancestor::template)][.//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)]]//input[@type="radio"][@checked]' );
 		self::assertNotFalse( $card );
 		self::assertSame( 1, $card->length, 'the picked card\'s' );
@@ -132,6 +138,39 @@ final class GraphicEditorTest extends CartTestCase {
 		$cards = $path->query( '//ul[contains(@class, "cbuild-cards")][not(ancestor::template)]/li[not(@hidden)]' );
 		self::assertNotFalse( $cards );
 		self::assertSame( 1, $cards->length, 'the picked card alone' );
+	}
+
+	// #375 (D-3880, Zach's comment of 20 Dec): the editor is drawn once, inside the stage, in the 3D view's or the board's
+	// place; the stage says the artwork state with no script, the editor takes focus as the state begins, and the
+	// line that keeps a graphic for a deck that takes one stays in the panel with the cards.
+	public function test_the_editor_is_drawn_once_in_the_stage_which_holds_it_in_the_artwork_state(): void {
+		[ , $path ] = $this->deckPage();
+		$stage = $path->query( '//section[contains(concat(" ", normalize-space(@class), " "), " cbuild__stage ")]' );
+		self::assertNotFalse( $stage );
+		self::assertSame( 1, $stage->length );
+		$shown = $stage->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $shown );
+		self::assertSame( 'state.view.step.artwork', $shown->getAttribute( 'data-wp-class--cbuild__stage--artwork' ) );
+		self::assertSame( 'state.graphicPreview', $shown->getAttribute( 'data-wp-class--cbuild__stage--preview' ) );
+		self::assertStringContainsString( 'cbuild__stage--artwork', $shown->getAttribute( 'class' ), 'the artwork state, drawn by the server' );
+		$editors = $path->query( '//section[@id="cbuild-graphic"]' );
+		self::assertNotFalse( $editors );
+		self::assertSame( 1, $editors->length, 'drawn once' );
+		$inside = $path->query( '//section[contains(@class, "cbuild__stage")]/section[@id="cbuild-graphic"]' );
+		self::assertNotFalse( $inside );
+		self::assertSame( 1, $inside->length, 'in the stage, beside the picture' );
+		$focused = $path->query( '//section[@id="cbuild-graphic"][@tabindex="-1"][@aria-labelledby="cbuild-graphic-heading"]/h3[@id="cbuild-graphic-heading"][@role="none"]' );
+		self::assertNotFalse( $focused );
+		self::assertSame( 1, $focused->length, 'a region named by its title, which is no heading before the h1 (D-1290), the region takes focus' );
+		$kept = $path->query( '//div[contains(@class, "cbuild__panel")]//p[contains(@class, "cbuild-graphic-kept")]' );
+		self::assertNotFalse( $kept );
+		self::assertSame( 1, $kept->length, 'the kept line with the cards' );
+		[ , $cards ] = $this->deckPage( true );
+		$stage = $cards->query( '//section[contains(@class, "cbuild__stage")]' );
+		self::assertNotFalse( $stage );
+		$shown = $stage->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $shown );
+		self::assertStringNotContainsString( 'cbuild__stage--artwork', $shown->getAttribute( 'class' ), 'the cards asked for: the picture holds the stage' );
 	}
 
 	// #304: the editor's markup is in the page only for a kit whose Your own graphic switch is on, on any step, with no

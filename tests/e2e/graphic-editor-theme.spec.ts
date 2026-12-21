@@ -209,9 +209,10 @@ test.describe( 'the graphic editor', () => {
 			) {
 				await upload( page, javaScriptEnabled );
 			}
+			// From 1.13.0 the editor is on the stage itself, in the picture's place (#375, D-3880).
 			const past = await page.evaluate( () => {
 				const stage = document
-					.querySelector( '.cbuild-picture' )
+					.querySelector( '.cbuild__stage' )
 					?.getBoundingClientRect();
 				return [ ...document.querySelectorAll( '#cbuild-graphic *' ) ]
 					.filter(
@@ -273,6 +274,12 @@ test.describe( 'the graphic editor', () => {
 				'The controls need the script; the no-js test covers the form.'
 			);
 			await filledOn( page, theme );
+			// The picture holds the stage once the artwork state ends: Next, which waits for the fill to be kept (#375,
+			// D-3880, D-3881).
+			await page.locator( '.cbuild-bar__next:visible' ).click();
+			await expect( page.locator( '.cbuild__stage' ) ).not.toHaveClass(
+				/cbuild__stage--artwork/
+			);
 			const selector =
 				'.cbuild-board:not(.cbuild-board--top) .cbuild-board__layer--graphic > img';
 			const layer = page.locator( selector );
@@ -336,7 +343,9 @@ test.describe( 'the graphic editor', () => {
 		] ) {
 			const url = new URL( graphic.page );
 			url.searchParams.set( 'cbuild[deck]', String( parts[ deck ] ) );
-			url.searchParams.set( 'cbuild[step]', 'deck' );
+			// The trucks step: on the deck step the 8.0 in deck's editor holds the stage, the picture off it (#375,
+			// D-3880). The stage sticks at the top here as it did over the editor.
+			url.searchParams.set( 'cbuild[step]', 'trucks' );
 			for ( const width of [ 320, 390 ] ) {
 				await page.setViewportSize( { width, height: 844 } );
 				await page.goto( url.toString() );

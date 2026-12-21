@@ -1,0 +1,216 @@
+/**
+ * The builder's store (D-148), private and locked.
+ * The deck step's artwork state on the stage (#375, D-3880, D-3881): the editor takes focus as the state
+ * begins, and a move off the state waits for the artwork's end, the placement on its way sent and the preview off.
+ */
+import { describe, expect, it, vi } from 'vitest';
+import { setElement } from './support/interactivity';
+import {
+	NEXT,
+	START,
+	actions,
+	answer,
+	fetched,
+	form,
+	route,
+	settle,
+	state,
+	wrapped,
+} from './support/store';
+import * as editor from '../../assets/src/builder/graphic/index';
+import { chunk } from '../../assets/src/builder/graphic-actions';
+import { WAIT } from '../../assets/src/builder/navigate';
+import { rooted } from '../../assets/src/builder/root';
+
+vi.mock( '../../assets/src/builder/graphic/index', () => ( {
+	done: vi.fn(),
+} ) );
+
+/**
+ * The deck step in its artwork state, or not.
+ *
+ * @param artwork Whether it is.
+ */
+const deck = ( artwork: boolean ) => ( {
+	...START,
+	step: { ...START.step, artwork },
+} );
+
+/** The page's document, read from the builder. */
+const builderDocument = (): Document =>
+	document.querySelector( '.cbuild' )!.ownerDocument;
+
+/**
+ * The step's form in a builder, with the editor the stage holds.
+ */
+function page(): ReturnType< typeof form > {
+	const made = form();
+	document.body.insertAdjacentHTML(
+		'afterbegin',
+		'<section id="cbuild-graphic" tabindex="-1"><h3 role="none">Your own graphic</h3></section>'
+	);
+	rooted( wrapped() );
+	setElement( made.form );
+	return made;
+}
+
+/**
+ * Press the step's Next.
+ *
+ * @param next The button.
+ */
+function pressNext( next: HTMLButtonElement ): void {
+	actions.submit(
+		new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+	);
+}
+
+/**
+ * A pick of the step's second card, its answer drawn and a frame after.
+ *
+ * @param radio The card's radio.
+ */
+async function picked( radio: HTMLInputElement ): Promise< void > {
+	actions.pick( { target: radio } as unknown as Event );
+	vi.advanceTimersByTime( WAIT );
+	await settle();
+	vi.advanceTimersToNextFrame();
+	vi.advanceTimersToNextFrame();
+}
+
+describe( 'the artwork state on the stage', () => {
+	it( 'puts focus on the editor once a pick begins the artwork state', async () => {
+		state.view = deck( false );
+		const { radio } = page();
+		radio.focus();
+		route.reply = () => answer( deck( true ) );
+		await picked( radio );
+		expect( builderDocument().activeElement?.id ).toBe( 'cbuild-graphic' );
+	} );
+
+	it( 'leaves focus where it is at a pick that stays in the artwork state or never enters it', async () => {
+		for ( const [ before, after ] of [
+			[ true, true ],
+			[ false, false ],
+			[ true, false ],
+		] as const ) {
+			state.view = deck( before );
+			const { radio } = page();
+			radio.focus();
+			route.reply = () => answer( deck( after ) );
+			await picked( radio );
+			expect(
+				builderDocument().activeElement,
+				`from ${ String( before ) } to ${ String( after ) }`
+			).toBe( radio );
+		}
+	} );
+
+	it( 'puts focus on the editor where a step change lands in the artwork state', async () => {
+		state.view = NEXT;
+		const { next } = page();
+		route.reply = () => answer( deck( true ) );
+		pressNext( next );
+		await settle();
+		vi.advanceTimersToNextFrame();
+		vi.advanceTimersToNextFrame();
+		expect( builderDocument().activeElement?.id ).toBe( 'cbuild-graphic' );
+	} );
+
+	// From the cards, the picked deck's link to its upload goes to the step's artwork state (D-3880): a move on the
+	// same step, which otherwise leaves focus on the control used.
+	it( 'puts focus on the editor where the upload’s link from the cards begins the artwork state', async () => {
+		state.view = deck( false );
+		page();
+		document
+			.querySelector( '.cbuild' )!
+			.insertAdjacentHTML(
+				'beforeend',
+				`<a class="cbuild-card__upload" href="${ window.location.origin }/?page_id=25&cbuild%5Bdeck%5D=12#cbuild-graphic">Upload your graphic</a>`
+			);
+		const link = document.querySelector< HTMLElement >(
+			'.cbuild-card__upload'
+		)!;
+		link.focus();
+		setElement( link );
+		route.reply = () => answer( deck( true ) );
+		actions.follow(
+			new MouseEvent( 'click', { cancelable: true, button: 0 } )
+		);
+		await settle();
+		vi.advanceTimersToNextFrame();
+		vi.advanceTimersToNextFrame();
+		expect( builderDocument().activeElement?.id ).toBe( 'cbuild-graphic' );
+	} );
+
+	it( 'sends Next only once the artwork has ended, the editor loaded', async () => {
+		await chunk();
+		let end = (): void => undefined;
+		vi.mocked( editor.done ).mockImplementation(
+			() =>
+				new Promise< void >( ( resolve ) => {
+					end = resolve;
+				} )
+		);
+		state.view = deck( true );
+		const { next } = page();
+		pressNext( next );
+		await settle();
+		expect( editor.done ).toHaveBeenCalledWith( state );
+		expect( fetched, 'nothing asked before the end' ).toHaveLength( 0 );
+		end();
+		await settle();
+		expect( fetched ).toHaveLength( 1 );
+		expect( fetched[ 0 ]!.searchParams.get( 'cbuild[step]' ) ).toBe(
+			'trucks'
+		);
+	} );
+
+	it( 'sends the move where the artwork’s end fails, as nothing more can be sent', async () => {
+		await chunk();
+		vi.mocked( editor.done ).mockRejectedValue( new Error( 'gone' ) );
+		state.view = deck( true );
+		const { next } = page();
+		pressNext( next );
+		await settle();
+		await settle();
+		expect( fetched ).toHaveLength( 1 );
+	} );
+
+	it( 'goes at once outside the artwork state, the editor loaded', async () => {
+		await chunk();
+		state.view = deck( false );
+		const { next } = page();
+		pressNext( next );
+		expect( fetched, 'asked at once' ).toHaveLength( 1 );
+		expect( editor.done ).not.toHaveBeenCalled();
+	} );
+
+	it( 'follows Choose a different deck, and the browser’s Back, once the artwork has ended', async () => {
+		await chunk();
+		vi.mocked( editor.done ).mockResolvedValue( undefined );
+		state.view = deck( true );
+		document.body.innerHTML = `<a href="${ window.location.origin }/?page_id=25&cbuild%5B_choose%5D=12">Choose a different deck</a>`;
+		wrapped();
+		setElement( document.querySelector( 'a' ) );
+		const click = new MouseEvent( 'click', {
+			cancelable: true,
+			button: 0,
+		} );
+		actions.follow( click );
+		expect( click.defaultPrevented, 'the store follows it' ).toBe( true );
+		expect( fetched ).toHaveLength( 0 );
+		await settle();
+		expect( editor.done ).toHaveBeenCalledTimes( 1 );
+		expect( fetched ).toHaveLength( 1 );
+		expect( fetched[ 0 ]!.searchParams.get( 'cbuild[_choose]' ) ).toBe(
+			'12'
+		);
+		state.view = deck( true );
+		actions.back();
+		expect( fetched ).toHaveLength( 1 );
+		await settle();
+		expect( editor.done ).toHaveBeenCalledTimes( 2 );
+		expect( fetched ).toHaveLength( 2 );
+	} );
+} );

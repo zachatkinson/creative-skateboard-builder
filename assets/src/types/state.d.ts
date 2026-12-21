@@ -957,7 +957,7 @@ export interface CbuildState {
 			 */
 			tail: Field[];
 			/**
-			 * Whether the deck step is in its artwork state: a deck that takes a graphic picked, its card the summary, the rest away and the editor under it (1.13.0, #375, D-3804). The server's.
+			 * Whether the deck step is in its artwork state: a deck that takes a graphic picked, its card the summary, the rest away and the editor in the stage (1.13.0, #375, D-3804, D-3880). The server's.
 			 */
 			artwork: boolean;
 			/**
@@ -2915,6 +2915,10 @@ export interface StepCard {
 	 * From 1.10.0 (D-2812): whether the card shows the line of its link to the upload, `upload`: on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload; false otherwise.
 	 */
 	hasUpload?: boolean;
+	/**
+	 * From 1.13.0 (#375, D-3880): the address of the link to the upload: from the cards, the step's artwork state, the cards no longer asked for, at the editor; `#cbuild-graphic` otherwise.
+	 */
+	uploadUrl?: string;
 	/**
 	 * From 1.13.0 (#375, D-3804): whether the card gives way to the picked one, the step's summary in its artwork state.
 	 */

@@ -17,13 +17,14 @@ defined( 'ABSPATH' ) || exit;
 
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 
-// The forms' fields are named as GraphicForm reads them (the 1.9.0 audit's COH-D-2, D-2255).
-// Outside the editor, which a deck that takes no graphic hides: the shopper's graphic waits for one that does (D-2267).
+// The forms' fields are named as GraphicForm reads them (the 1.9.0 audit's COH-D-2, D-2255). Drawn in the stage; the
+// line that keeps a graphic for a deck that takes one is the panel's, with the cards (#375, D-3880).
 ?>
-<p class="cbuild-graphic-kept" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.kept" data-wp-text="state.view.graphic.kept"></p>
 <?php // From the press of a deck whose answer shows the editor until the next press, its room is kept, unseen (#320, D-3100). ?>
-<section class="cbuild-graphic" id="cbuild-graphic" aria-labelledby="cbuild-graphic-heading" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown" data-wp-class--cbuild-graphic--held="state.view.graphic.held">
-	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
+<?php // A region named by its title, focused as the deck step's artwork state begins (#375, D-3881). ?>
+<section class="cbuild-graphic" id="cbuild-graphic" tabindex="-1" aria-labelledby="cbuild-graphic-heading" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown" data-wp-class--cbuild-graphic--held="state.view.graphic.held">
+	<?php // In the stage, before the panel's head, so no heading, as the picture's title (D-1290): it names the region, and the h1 stays the page's first heading (#375, D-3880). An h3 for its look. ?>
+	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading" role="none"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
 	<?php // The types the shop takes, from its limits (D-2232). ?>
 	<p class="cbuild-graphic__lead" id="cbuild-graphic-lead" data-wp-bind--hidden="state.view.graphic.closed" data-wp-text="state.view.graphic.lead"></p>
 	<?php // Where no image editor of the site saves any type the shop takes, said in place of the upload, which is not offered (D-2734): the deck is a blank (the walkthrough's D-6, D-2821). ?>
