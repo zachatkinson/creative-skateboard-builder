@@ -1370,6 +1370,7 @@ Keys that start with an underscore are the builder's own forms' and are not part
   `_guide[budget]`, a whole amount of the shop's currency, 1 to 999999, read forgivingly from what was typed: a currency sign, spaces and thousands separators are taken out and a decimal amount is rounded, and what is still no amount is left out with a line saying so (D-433); and `_guide[asked]`, `1` once "Help me choose" is sent.
   They change no other parameter, are kept only in the address of the builder's start, and are stored nowhere. An answer that is not one is left out.
 - from 1.3.0, `_undo` (the picks before a smart swap, slot key to part ID, which the swap's Undo puts back; on a swap's own link alone, D-397).
+- from 1.13.0, `_cart` (`1` on the cart's Edit build link alone: the graphic of the build `_replace` names goes back on the deck as it opens, #384, D-3842).
 
 A slot's key starts with a letter, so none can be one.
 
@@ -2322,6 +2323,7 @@ Since 1.10.0: `cbuild_graphic_not_on_deck` (named in the text below).
   "Graphic waiting for approval" to the shop's recipients (the site's admin address by default), once, when an order whose lines carry a graphic goes to processing, completed or on hold from waiting for payment, failed or cancelled, as WooCommerce's New order does.
 - Each in WooCommerce's header and footer with the order's details.
 - WooCommerce's block email editor does not list them: they keep its classic templates (D-2510).
+- From 1.13.0 each is in the mailer's list under its ID, so its screen at WooCommerce > Settings > Emails opens with its fields (#385, D-3843).
 
 #### Detail of cbuild_graphic_approved_notification, cbuild_graphic_refused_notification (actions listened to)
 

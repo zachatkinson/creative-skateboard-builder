@@ -54,6 +54,36 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 		}
 	}
 
+
+	// Cowork's 1.12.0 review, #385 (D-3843): WooCommerce shows an email's screen where the key it was added under,
+	// lowercased, is the section (`WC_Settings_Emails::output()`), and the list's Manage link and the request give the
+	// section through `sanitize_title()`, which drops a class name's backslashes. Under their class names no screen
+	// matched, and each showed no fields. Each is opened as the list links it, and shows its fields.
+	public function test_each_opens_from_the_email_list_with_its_fields(): void {
+		global $current_section;
+		self::freshMailer();
+		require_once WC_ABSPATH . 'includes/admin/class-wc-admin-settings.php';
+		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-page.php';
+		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-emails.php';
+		$was = $current_section;
+		try {
+			foreach ( array( 'cbuild_graphic_approved', 'cbuild_graphic_refused', 'cbuild_graphic_waiting' ) as $id ) {
+				$key = array_search( $this->email( $id ), WC()->mailer()->get_emails(), true );
+				self::assertIsString( $key, $id );
+				// As the list's Manage link gives it, and WooCommerce reads it from the request.
+				$current_section = sanitize_title( strtolower( $key ) );
+				ob_start();
+				( new \WC_Settings_Emails() )->output();
+				$shown = (string) ob_get_clean();
+				foreach ( array( 'enabled', 'subject', 'heading', 'email_type' ) as $field ) {
+					self::assertStringContainsString( 'woocommerce_' . $id . '_' . $field, $shown, $id . ' shows its ' . $field );
+				}
+			}
+		} finally {
+			$current_section = $was;
+		}
+	}
+
 	public function test_an_order_with_a_graphic_tells_the_shop_once_when_it_is_placed(): void {
 		self::freshMailer();
 		$order = $this->ordered( true );
@@ -70,6 +100,19 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 		$order->update_status( 'failed' );
 		$order->update_status( 'processing' );
 		self::assertSame( array(), $this->mails(), 'once' );
+	}
+
+	// Cowork's 1.12.0 review, #389 (D-3846): the subject and heading said "A graphic" above "has 2 graphics". They follow
+	// the count, as the opening sentence does.
+	public function test_the_subject_and_heading_follow_the_count_of_graphics(): void {
+		self::freshMailer();
+		$order = $this->ordered( true, 2 );
+		$order->update_status( 'processing' );
+		$mails = $this->mails();
+		self::assertCount( 1, $mails );
+		self::assertSame( '[' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) . ']: 2 graphics to approve on order #' . $order->get_order_number(), $mails[0]['subject'] );
+		self::assertStringContainsString( '2 graphics to approve</h1>', $mails[0]['body'], 'the heading' );
+		self::assertStringContainsString( 'Order #' . $order->get_order_number() . ' has 2 graphics to approve or refuse before they print.', $mails[0]['body'] );
 	}
 
 	public function test_an_order_without_a_graphic_tells_the_shop_nothing(): void {
@@ -171,17 +214,22 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 	 *
 	 * @param bool $graphic Whether the deck carries one.
 	 */
-	private function ordered( bool $graphic ): WC_Order {
-		$deck = DeckOrder::deck();
+	private function ordered( bool $graphic, int $decks = 1 ): WC_Order {
+		$deck  = DeckOrder::deck();
 		$order = wc_create_order();
-		$id    = (int) $order->add_product( $deck, 1 );
+		$ids   = array();
+		for ( $each = 0; $each < $decks; $each++ ) {
+			$ids[] = (int) $order->add_product( $deck, 1 );
+		}
 		$order->set_billing_email( 'shopper+3@example.com' );
 		$order->calculate_totals();
 		$order->save();
-		$item = $order->get_item( $id );
-		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
-		if ( $graphic ) {
-			DeckOrder::carries( $item, self::TOKEN, $deck->get_id() );
+		foreach ( $ids as $id ) {
+			$item = $order->get_item( $id );
+			self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+			if ( $graphic ) {
+				DeckOrder::carries( $item, self::TOKEN, $deck->get_id() );
+			}
 		}
 		$saved = wc_get_order( $order->get_id() );
 		self::assertInstanceOf( WC_Order::class, $saved );

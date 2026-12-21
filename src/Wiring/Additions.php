@@ -97,7 +97,7 @@ final class Additions {
 			self::adds( Front\BuilderPage::class, static fn( Front\BuilderPage $page, Container $c ): object => $page->withSaved( $c->get( Service\SavedBuilds::class ) )->withDecks( $c->get( Port\GraphicDecks::class ) ) ),
 			// 1.5.0: the wheels' faces, from their photos (M15).
 			self::adds( Front\SceneView::class, static fn( Front\SceneView $view, Container $c ): object => $view->withFaces( $c->get( Port\WheelFaces::class ) )->withColours( $c->get( Port\PartColours::class ) )->withPacks( $c->get( Port\WheelPackFaces::class ) )->withBushings( $c->get( Port\BushingColours::class ) ) ),
-			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) )->withGraphic( $c->get( Front\BuilderView\GraphicView::class ) )->withProof( $c->get( Front\BuilderView\ProofView::class ) ) ),
+			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) )->withGraphic( $c->get( Front\BuilderView\GraphicView::class ) )->withProof( $c->get( Front\BuilderView\ProofView::class ) )->withCarts( $c->get( Port\CartArts::class ) ) ),
 			// 1.2.0: the Builder page each kit's Build tab chose (#113, D-348).
 			self::adds( Front\PageHooks::class, static fn( Front\PageHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			self::adds( Front\StartButton::class, static fn( Front\StartButton $button, Container $c ): object => $button->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
@@ -120,7 +120,7 @@ final class Additions {
 			// 1.11.0: Mark as paid back on a refusal the shop pays back by hand (#330, #331, D-3252).
 			self::adds( Order\GraphicReviewActions::class, static fn( Order\GraphicReviewActions $actions, Container $c ): object => $actions->withPayBack( $c->lazy( Service\GraphicPayBack::class ) ) ),
 			// 1.11.0: a refusal puts the blank deck back in stock (#345, D-3251).
-			self::adds( Service\GraphicApproval::class, static fn( Service\GraphicApproval $approval, Container $c ): object => $approval->withStock( $c->get( Port\LineStock::class ) ) ),
+			self::adds( Service\GraphicApproval::class, static fn( Service\GraphicApproval $approval, Container $c ): object => $approval->withStock( $c->get( Port\LineStock::class ) )->withTakeOff( $c->get( Port\LineTakeOff::class ) ) ),
 			// 1.11.0: the deck's order line keeps the days its graphic adds (#344, D-3250), and a refund that settles a
 			// refused deck owed by hand marks it paid back (#330, D-3252).
 			self::adds( Order\GraphicOrderHooks::class, static fn( Order\GraphicOrderHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) )->withPayBack( $c->lazy( Service\GraphicPayBack::class ) ) ),

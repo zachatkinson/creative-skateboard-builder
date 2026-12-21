@@ -113,7 +113,10 @@ final class HeldRefusalsTest extends TestCase {
 		self::assertNull( $raised[ $keys[2] ] );
 		self::assertNotNull( $raised[ $keys[0] ] );
 		self::assertSame( CartRefusal::BuildRefused->value, $raised[ $keys[0] ][0] );
-		self::assertSame( 3, substr_count( $raised[ $keys[0] ][1], 'Complete cannot be bought as it is now.' ), 'each build, named by its kit line' );
+		// Three builds of one kit, each named with its place among them (#388, D-3845).
+		foreach ( array( 1, 2, 3 ) as $place ) {
+			self::assertSame( 1, substr_count( $raised[ $keys[0] ][1], 'Complete (' . $place . ' of 3) cannot be bought as it is now.' ), 'each build, named by its kit line' );
+		}
 		// Each slot by its label in the build's own kit (D-2042): with no kit, it would be its key, "wheels".
 		self::assertSame( 3, substr_count( $raised[ $keys[0] ][1], 'Wheels: the part chosen is sold out. Choose another part.' ), 'each slot by its kit\'s label' );
 		$held = $this->said->refusal( $keys[0] );
@@ -155,17 +158,18 @@ final class HeldRefusalsTest extends TestCase {
 		$keys                 = array( $this->build(), $this->build() );
 		$edited               = Build::read( $this->cart->lines[ $keys[0] ]->build )->id ?? '';
 		$this->kits->now[302] = Shop::priced( Shop::parts()['wheels'][1], 3200, false );
-		self::assertSame( 2, substr_count( $this->said->refusal( $keys[0] )->message ?? '', 'Complete cannot be bought as it is now.' ), 'a page that edits none says both' );
+		self::assertSame( 2, preg_match_all( '/Complete \(\d of 2\) cannot be bought as it is now\./', $this->said->refusal( $keys[0] )->message ?? '' ), 'a page that edits none says both' );
 		self::assertTrue( $this->edited( $keys[0], $edited ), 'the edited build\'s line' );
 		self::assertFalse( $this->edited( $keys[1], $edited ), 'another build\'s line' );
 		self::assertFalse( $this->edited( $keys[0], '' ), 'a page that edits none' );
 		self::assertNull( $this->said->refusal( $keys[0], $edited ), 'the edited build\'s line says nothing' );
 		$held = $this->said->refusal( $keys[1], $edited );
 		self::assertSame( CartRefusal::BuildRefused, $held?->code, 'the other build, now first, says it' );
-		self::assertSame( 1, substr_count( $held->message ?? '', 'Complete cannot be bought as it is now.' ), 'and only itself' );
+		self::assertSame( 1, preg_match_all( '/Complete \(\d of 2\) cannot be bought as it is now\./', $held->message ?? '' ), 'and only itself' );
+		self::assertStringContainsString( 'Complete (2 of 2) cannot be bought', $held->message ?? '', 'named by its place in the cart' );
 		self::assertCount( 1, $held->problems ?? array() );
 		$second = Build::read( $this->cart->lines[ $keys[1] ]->build )->id ?? '';
-		self::assertSame( 1, substr_count( $this->said->refusal( $keys[0], $second )->message ?? '', 'Complete cannot be bought as it is now.' ), 'nor only the first line\'s build is left out' );
+		self::assertSame( 1, preg_match_all( '/Complete \(\d of 2\) cannot be bought as it is now\./', $this->said->refusal( $keys[0], $second )->message ?? '' ), 'nor only the first line\'s build is left out' );
 	}
 
 	/**

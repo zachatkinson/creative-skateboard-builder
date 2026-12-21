@@ -132,6 +132,24 @@ final class GraphicApprovalTest extends TestCase {
 		self::assertSame( ReviewRefusal::NotApproved, $this->approval->again( self::ORDER, self::ITEM ) );
 	}
 
+	// Cowork's 1.12.0 review, #386 (D-3844): a deck refused on an order not paid comes off the order's total; a paid one
+	// is refunded and stays. An approval built by an earlier release's container, without the take-off, takes nothing off.
+	public function test_a_refusal_on_an_order_not_paid_takes_the_deck_off_and_a_paid_one_does_not(): void {
+		$approval = $this->approval->withTakeOff( $this->reviews );
+		foreach ( array( 'an order not paid' => array( false, array( array( self::ORDER, self::ITEM ) ) ), 'a paid order' => array( true, array() ) ) as $case => [ $paid, $off ] ) {
+			$this->reviews->takenOff                                      = array();
+			$this->reviews->orders[ self::ORDER ][ self::ITEM ]['review'] = Review::pending();
+			$this->reviews->paid                                          = $paid;
+			self::assertNull( $approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ), $case );
+			self::assertSame( $off, $this->reviews->takenOff, $case );
+		}
+		$this->reviews->takenOff                                      = array();
+		$this->reviews->orders[ self::ORDER ][ self::ITEM ]['review'] = Review::pending();
+		$this->reviews->paid                                          = false;
+		self::assertNull( $this->approval->refuse( self::ORDER, self::ITEM, self::REASONS[0], self::REASONS, 4, self::BY_HAND, self::FAILED ) );
+		self::assertSame( array(), $this->reviews->takenOff, 'without it, as 1.12.0' );
+	}
+
 	// Cowork's 1.10.0 review, F2 (#345, D-3251): a refused deck is never printed, so each refusal puts its blank back,
 	// once the refusal is kept, whether the gateway refunds, the shop pays back by hand or the order isn't paid; a
 	// refusal not taken puts nothing back. An approval built by an earlier release's container, without the stock,

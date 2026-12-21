@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
+use CreativeBranding\SkateboardBuilder\Words\BuildCountWords;
 use WC_Product;
 use WP_Error;
 
@@ -208,10 +209,12 @@ final class LineHooks implements Hookable {
 			return;
 		}
 		$tidied  = ( $this->lines )()->tidy();
+		$kits    = array_map( self::kit( ... ), $cart );
 		$refused = array();
 		foreach ( $tidied->refused as $key => $verdict ) {
-			$product   = $cart[ $key ]['data'] ?? null;
-			$refused[] = array( $verdict, self::kit( $cart[ $key ] ?? null ), $product instanceof WC_Product ? $product->get_name() : '' );
+			$product = $cart[ $key ]['data'] ?? null;
+			// Two builds of one kit are told apart by their place among its builds in the cart (#388, D-3845).
+			$refused[] = array( $verdict, $kits[ $key ] ?? 0, BuildCountWords::named( $product instanceof WC_Product ? $product->get_name() : '', ...BuildCount::of( $kits, $key ) ) );
 		}
 		// The words the Store API's answer says too (COH-B4-3, D-2343).
 		foreach ( HeldWords::sentences( $this->refusals, $tidied->dropped, $refused ) as $sentence ) {

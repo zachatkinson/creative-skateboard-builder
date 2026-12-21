@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Words\GraphicEmailWords;
+use CreativeBranding\SkateboardBuilder\Words\WaitingEmailWords;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,6 +35,14 @@ final class GraphicWaitingEmail extends GraphicEmail {
 	 * @since 1.10.0
 	 */
 	public const string SENT = '_cbuild_graphic_waiting_sent';
+
+	/**
+	 * How many graphics the order being sent waits on, for the subject and heading (#389, D-3846). 1 outside a send,
+	 * as on the settings screen.
+	 *
+	 * @var int
+	 */
+	private int $graphics = 1;
 
 	/**
 	 * Constructor.
@@ -73,6 +82,24 @@ final class GraphicWaitingEmail extends GraphicEmail {
 	}
 
 	/**
+	 * The default subject, by how many graphics the order waits on (#389, D-3846).
+	 *
+	 * @since 1.13.0
+	 */
+	public function get_default_subject() {
+		return WaitingEmailWords::subject( $this->graphics );
+	}
+
+	/**
+	 * The default heading, by how many graphics the order waits on (#389, D-3846).
+	 *
+	 * @since 1.13.0
+	 */
+	public function get_default_heading() {
+		return WaitingEmailWords::heading( $this->graphics );
+	}
+
+	/**
 	 * The site's admin email address, where the shop's recipients are left empty.
 	 */
 	private static function admin(): string {
@@ -99,7 +126,8 @@ final class GraphicWaitingEmail extends GraphicEmail {
 		if ( 0 === $count ) {
 			return;
 		}
-		$number = $found->get_order_number();
+		$this->graphics = $count;
+		$number         = $found->get_order_number();
 		if ( $this->deliver( $found, static fn(): array => array( GraphicEmailWords::waiting( $number, $count ) ), $found->get_edit_order_url() ) ) {
 			$found->update_meta_data( self::SENT, '1' );
 			$found->save();
