@@ -128,7 +128,7 @@ final class CardHooks implements Hookable {
 	 * @param mixed $what A product, its ID, or a list of IDs, as each hook gives it.
 	 */
 	public function moved( mixed $what ): void {
-		$ids = $what instanceof WC_Product ? array( $what->get_id() ) : Cast::ints( is_array( $what ) ? $what : array( $what ) );
+		$ids = $what instanceof WC_Product ? array( $what->get_id() ) : self::ids( $what );
 		( $this->cards )()->forget( ...array_values( $ids ) );
 		$this->stale();
 		if ( array() !== $ids ) {
@@ -146,7 +146,7 @@ final class CardHooks implements Hookable {
 	 */
 	public function changed( mixed $what = array() ): void {
 		$this->stale();
-		( $this->kits )()->forget( ...array_values( Cast::ints( is_array( $what ) ? $what : array( $what ) ) ) );
+		( $this->kits )()->forget( ...array_values( self::ids( $what ) ) );
 	}
 
 	/**
@@ -216,5 +216,15 @@ final class CardHooks implements Hookable {
 			$this->stale();
 			( $this->kits )()->forget( $post->ID );
 		}
+	}
+
+	/**
+	 * The IDs a hook gives: one, or a list of them (W1-16).
+	 *
+	 * @param mixed $what A product's ID or a list of them.
+	 * @return list<int>
+	 */
+	private static function ids( mixed $what ): array {
+		return Cast::ints( is_array( $what ) ? $what : array( $what ) );
 	}
 }
