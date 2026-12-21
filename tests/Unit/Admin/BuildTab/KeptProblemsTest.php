@@ -26,6 +26,9 @@ final class KeptProblemsTest extends TestCase {
 			array( 'document' => 'slots', 'field' => 'a', 'error' => 'a-second', 'text' => 'Deck: again.' ),
 			array( 'document' => 'rules', 'field' => 'b', 'error' => 'b-error', 'text' => 'Rule.' ),
 			array( 'document' => 'rules', 'field' => 7, 'error' => 'x', 'text' => 'Not one.' ),
+			array( 'document' => 3, 'field' => 'c', 'error' => 'x', 'text' => 'Not one.' ),
+			array( 'document' => 'rules', 'field' => 'c', 'error' => null, 'text' => 'Not one.' ),
+			array( 'document' => 'rules', 'field' => 'c', 'error' => 'x' ),
 			'none',
 		);
 		self::assertSame(
