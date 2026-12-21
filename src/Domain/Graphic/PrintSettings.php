@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TextLength;
 
 /**
@@ -218,7 +219,7 @@ final readonly class PrintSettings {
 	 * @since 1.10.0
 	 */
 	public function bleedMicrometres(): int {
-		return (int) round( $this->bleed() * ArtSize::INCH / 1000 );
+		return Rounding::halfUp( $this->bleed() * ArtSize::INCH, 1000 );
 	}
 
 	/**
