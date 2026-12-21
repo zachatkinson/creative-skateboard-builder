@@ -45,6 +45,9 @@ final class HeightChartTest extends TestCase {
 		self::assertSame( 8, HeightChart::centimetres( 3 ), '7.62 rounds up' );
 		self::assertSame( 10, HeightChart::centimetres( 4 ), '10.16 rounds down' );
 		self::assertSame( 64, HeightChart::centimetres( 25 ), '63.5 rounds up' );
+		// Exact at any height, through `Measure` (the 1.13.0 release audit's DOM-7): 2,062.48 is a hundredth of a per cent from
+		// the half, which a scale off by one part in 10,000 would cross.
+		self::assertSame( 2062, HeightChart::centimetres( 812 ), '2,062.48 rounds down, exactly' );
 	}
 
 	public function test_a_row_is_found_by_its_place_and_none_past_the_chart(): void {
