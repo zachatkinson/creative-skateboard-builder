@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\ArtworkStart;
 use CreativeBranding\SkateboardBuilder\Front\StartButton;
+use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -65,6 +66,8 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
 		remove_all_actions( 'woocommerce_simple_add_to_cart' );
 		add_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
+		// includes/wc-template-hooks.php:188 (WooCommerce 11.2.1), which a variable deck's page takes off.
+		add_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button', 20 );
 		parent::tear_down();
 	}
 
@@ -154,5 +157,97 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		$off = $this->form( $this->taking );
 		self::assertStringContainsString( '>Build a complete with this deck</a>', $off );
 		self::assertStringContainsString( 'class="single_add_to_cart_button', $off );
+	}
+
+	// The 1.13.0 audit's F6-6: no test sold a variable deck only with artwork. On its page the variation's Add to cart
+	// is left out, the form keeping its choices, and each variation's link opens the deck step in deck-alone mode
+	// (`ArtworkStart::page()`, `StartButton::place()`). A bare add of a variation is refused by
+	// `ArtRequiredCartTest::test_a_variable_deck_is_refused_bare_and_goes_alone_with_its_graphic_by_either_route`.
+	public function test_a_variable_deck_that_takes_a_graphic_loses_its_add_to_cart_and_each_variation_opens_the_deck_step_alone(): void {
+		[ $parent, $variations ] = $this->variableDeck( 'Variable blank', true );
+
+		$starts = $this->starts( $parent );
+
+		self::assertFalse( has_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button' ), 'no Add to cart for the variation chosen' );
+		self::assertSame( array_map( 'strval', $variations ), array_map( 'strval', array_keys( $starts ) ), 'each variation in stock' );
+		foreach ( $starts as $variation => $start ) {
+			$start = rawurldecode( $start );
+			self::assertStringContainsString( 'cbuild[deck]=' . $variation, $start, 'with its variation picked' );
+			self::assertStringContainsString( 'cbuild[step]=deck', $start, 'on the deck step, where its artwork is added' );
+			self::assertStringContainsString( 'cbuild[_alone]=1', $start, 'in deck-alone mode (#374)' );
+		}
+	}
+
+	public function test_a_plain_variable_blank_keeps_its_add_to_cart_and_its_links_open_no_deck_alone_mode(): void {
+		[ $parent ] = $this->variableDeck( 'Variable plain', false );
+
+		$starts = $this->starts( $parent );
+
+		self::assertSame( 20, has_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button' ) );
+		self::assertNotSame( array(), $starts );
+		foreach ( $starts as $start ) {
+			self::assertStringNotContainsString( '_alone', rawurldecode( $start ) );
+		}
+	}
+
+	/**
+	 * A variable deck in the kit's decks, with two sizes in stock.
+	 *
+	 * @param string $name    Its name.
+	 * @param bool   $graphic Whether it takes the shopper's graphic.
+	 * @return array{int, list<int>} The product's ID and its variations'.
+	 */
+	private function variableDeck( string $name, bool $graphic ): array {
+		$width = new \WC_Product_Attribute();
+		$width->set_name( 'Width' );
+		$width->set_options( array( '8.0', '8.5' ) );
+		$width->set_visible( true );
+		$width->set_variation( true );
+		$product = new \WC_Product_Variable();
+		$product->set_name( $name );
+		$product->set_status( 'publish' );
+		$product->set_attributes( array( $width ) );
+		$product->set_category_ids( array( $this->decks ) );
+		if ( $graphic ) {
+			$product->update_meta_data( GraphicKeys::DECK, 'yes' );
+		}
+		$parent     = $product->save();
+		$variations = array();
+		foreach ( array( '8.0' => '8.0000', '8.5' => '8.5000' ) as $option => $spec ) {
+			$variation = new \WC_Product_Variation();
+			$variation->set_parent_id( $parent );
+			$variation->set_status( 'publish' );
+			$variation->set_regular_price( '60' );
+			$variation->set_attributes( array( 'width' => $option ) );
+			$variation->update_meta_data( Options::META_SPECS, array( 'deck_width' => $spec ) );
+			$variations[] = $variation->save();
+		}
+		\WC_Product_Variable::sync( $parent );
+		foreach ( array( $parent, ...$variations ) as $id ) {
+			$this->service( SpecIndexer::class )->index( $id );
+		}
+		return array( $parent, $variations );
+	}
+
+	/**
+	 * Each variation's link on a variable deck's page, by its ID, the request gone to the page and the button placed.
+	 *
+	 * @param int $product The variable product.
+	 * @return array<int|string, string>
+	 */
+	private function starts( int $product ): array {
+		$this->go_to( (string) get_permalink( $product ) );
+		// `ArtworkStart::page()` runs on `wp`, as the request went to the page; asked again, it changes nothing.
+		$this->service( ArtworkStart::class )->page();
+		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
+		$this->service( StartButton::class )->place();
+		ob_start();
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_after_add_to_cart_form' );
+		$html = (string) ob_get_clean();
+		self::assertSame( 1, preg_match( '/data-cbuild-starts="([^"]*)"/', $html, $found ), $html );
+		$starts = json_decode( html_entity_decode( $found[1] ), true );
+		self::assertIsArray( $starts );
+		return array_map( 'strval', $starts );
 	}
 }
