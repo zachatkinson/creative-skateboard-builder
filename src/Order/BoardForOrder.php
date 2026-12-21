@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Cart\BoardForCart;
 use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -44,7 +43,7 @@ final class BoardForOrder {
 	public static function item( mixed $item, mixed $key = '', mixed $values = null ): void {
 		unset( $key );
 		$values = Cast::map( $values );
-		$answer = BoardForCart::answer( $values[ BoardForKeys::CART ] ?? null );
+		$answer = BoardFor::kept( $values[ BoardForKeys::CART ] ?? null );
 		if ( $item instanceof WC_Order_Item_Product && isset( $values[ Options::CART_BUILD ] ) && '' !== $answer ) {
 			$item->update_meta_data( BoardForKeys::ORDER, $answer );
 		}

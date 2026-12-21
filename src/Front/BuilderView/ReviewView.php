@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
-use CreativeBranding\SkateboardBuilder\Cart\BoardForCart;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
@@ -104,7 +104,7 @@ final class ReviewView {
 	 * @return list<array{name: string, value: string}>
 	 */
 	private static function boardFor( BuildLink $link ): array {
-		$answer = BoardForCart::answer( LinkAdded::boardFor( $link ) );
+		$answer = BoardFor::kept( LinkAdded::boardFor( $link ) );
 		return '' === $answer ? array() : array( FormFields::pair( BuildLink::PARAM . '[' . BoardForKeys::REQUEST . ']', $answer ) );
 	}
 
