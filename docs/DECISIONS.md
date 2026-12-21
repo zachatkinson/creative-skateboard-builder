@@ -1001,7 +1001,6 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08](decisions/D-2428.md)
 - [D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08](decisions/D-2429.md)
 - [D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14](decisions/D-3568.md)
-- [D-3802 · The three members only 1.11.0's update reached are removed, now the previous release is 1.12.0 · 2026-12-20](decisions/D-3802.md)
 
 ### Tooling, CI and tests
 
@@ -1416,6 +1415,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3782 · The builder's shopper specs set up in as few WP-CLI calls as they can, and a fixture run once a test, the waits that are the case kept · 2026-12-19](decisions/D-3782.md)
 - [D-3788 · CI's browser shards run two sites and two workers but WebKit's, their shards planned again, and a timed test holds the runner to itself · 2026-12-19](decisions/D-3788.md)
 - [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](decisions/D-3789.md)
+- [D-3790 · Three members only 1.11.0's code or nothing called are removed, which shipmonk's dead-code detector 1.6.0 finds · 2026-12-20](decisions/D-3790.md)
+- [D-3791 · The jobs' minutes reads GitHub's API three times and never fails the run · 2026-12-20](decisions/D-3791.md)
 
 ### Releases and the repository
 
@@ -2443,4 +2444,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3754 to D-3759
 - D-3771 to D-3772
 - D-3784
-- D-3790 to D-3799
+- D-3792 to D-3799
+- D-3802
