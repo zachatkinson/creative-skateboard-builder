@@ -22,14 +22,14 @@ final class BushingsTest extends TestCase {
 	public function test_each_colour_is_drawn_in_its_own_shade_and_no_two_alike(): void {
 		$shades = array();
 		foreach ( BushingColour::cases() as $colour ) {
-			$shade = Bushings::color( $colour );
+			$shade = (string) Bushings::of( array( 'bushing_colour' => $colour->value ) )['color'];
 			self::assertMatchesRegularExpression( '/^#[0-9a-f]{6}$/', $shade, $colour->value );
 			$shades[] = $shade;
 		}
 		self::assertSame( $shades, array_values( array_unique( $shades ) ), 'ten shades' );
-		self::assertSame( '#c8312f', Bushings::color( BushingColour::Red ) );
-		self::assertSame( '#2b2b2e', Bushings::color( BushingColour::Black ) );
-		self::assertSame( '#eeeae0', Bushings::color( BushingColour::White ) );
+		self::assertSame( '#c8312f', Bushings::of( array( 'bushing_colour' => BushingColour::Red->value ) )['color'] );
+		self::assertSame( '#2b2b2e', Bushings::of( array( 'bushing_colour' => BushingColour::Black->value ) )['color'] );
+		self::assertSame( '#eeeae0', Bushings::of( array( 'bushing_colour' => BushingColour::White->value ) )['color'] );
 	}
 
 	public function test_the_scenes_bushings_are_the_trucks_colour_or_none(): void {

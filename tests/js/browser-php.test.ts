@@ -158,7 +158,8 @@ describe( 'reach, on the real tree', () => {
 		for ( const spec of [ 'cart', '3d-page', 'builder-store-steps' ] ) {
 			expect( found.has( `tests/e2e/${ spec }.spec.ts` ) ).toBe( false );
 		}
-	} );
+		// It reads every PHP file of the real tree: about 4 s alone, past Vitest's 5 s under the whole suite's load.
+	}, 30_000 );
 } );
 
 // D-3516: the Mixed pack's tests moved out of part-specs.spec.ts are still picked for a change to the pack's save,

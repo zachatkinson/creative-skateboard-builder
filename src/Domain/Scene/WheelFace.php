@@ -21,7 +21,6 @@ use function intdiv;
 use function is_array;
 use function max;
 use function min;
-use function sprintf;
 
 /**
  * The 3D view draws a wheel's outer face from the wheel's own photo, trimmed to the wheel (M15, Zach, 27 November). A
@@ -126,15 +125,10 @@ final class WheelFace {
 	 * @param int                                   $side   How many rows the grid has.
 	 */
 	private static function unfit( int $width, int $height, array $grid, int $side ): ?string {
-		foreach ( $grid as $row ) {
-			if ( count( $row ) !== $side ) {
-				return self::TOO_SMALL;
-			}
-		}
-		if ( $side < PhotoThresholds::LEAST_SIDE || $width <= 0 || $height <= 0 ) {
+		if ( ! PhotoShape::grid( $grid ) || $side < PhotoThresholds::LEAST_SIDE || $width <= 0 || $height <= 0 ) {
 			return self::TOO_SMALL;
 		}
-		if ( abs( $width - $height ) * 100 > PhotoThresholds::SHAPE_PERCENT * max( $width, $height ) ) {
+		if ( ! PhotoShape::square( $width, $height ) ) {
 			return self::NOT_SQUARE;
 		}
 		return null;
@@ -262,7 +256,7 @@ final class WheelFace {
 		}
 		// A pale wheel: more than a tenth of its ring's samples pale. Its tread is its pale samples', ring and rim.
 		$tread = $ring[4] * 10 > $ring[3] ? $pale : $ring;
-		return sprintf( '#%02x%02x%02x', intdiv( $tread[0], $tread[3] ), intdiv( $tread[1], $tread[3] ), intdiv( $tread[2], $tread[3] ) );
+		return Hex::of( intdiv( $tread[0], $tread[3] ), intdiv( $tread[1], $tread[3] ), intdiv( $tread[2], $tread[3] ) );
 	}
 
 	/**

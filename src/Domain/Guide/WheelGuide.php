@@ -42,10 +42,10 @@ final readonly class WheelGuide {
 	 * The plugin's sizes, in ten-thousandths of a millimetre, by style (D-400): street 50 to 54 mm (Tactics, Sector 9,
 	 * Skate Warehouse's 54 mm and under), park 53 to 56 mm (skatedeluxe's ramps and mini ramps), bowl 55 to 58 mm
 	 * (Skate Warehouse's transition), cruising 59 to 65 mm (Skate Warehouse's 59 mm and larger, Sector 9's 60 to 65).
-	 *
-	 * @since 1.3.0
+	 * Private from 1.13.0: `plugins()` gives them, and no release reached the constant from another class (DOM-20,
+	 * D-3879).
 	 */
-	public const array DEFAULTS = array(
+	private const array DEFAULTS = array(
 		RidingStyle::Street->value   => array( 500000, 540000 ),
 		RidingStyle::Park->value     => array( 530000, 560000 ),
 		RidingStyle::Bowl->value     => array( 550000, 580000 ),

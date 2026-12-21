@@ -73,8 +73,8 @@ final readonly class ReadyBuilds {
 
 	/**
 	 * The width the builds are made at, from a row of the width guide: of the decks in stock in the row, the width
-	 * nearest its middle, or nearest its first width where it has no end; the narrower of two as near. Null where the
-	 * shop has no deck in stock in the row.
+	 * nearest its middle, or nearest its first width where it has no end; the narrower of two as near (`RowWidth`,
+	 * D-3876). Null where the shop has no deck in stock in the row.
 	 *
 	 * @since 1.3.0
 	 *
@@ -83,21 +83,15 @@ final readonly class ReadyBuilds {
 	 *                            build takes (R7).
 	 */
 	public static function width( Span $row, array $decks ): ?Measure {
-		$best = null;
-		$rank = array();
+		$widths = array();
 		foreach ( $decks as $deck ) {
 			$width = $deck->part->specs->measure( SpecKey::DeckWidth );
-			if ( null === $width || ! $deck->available() || ! $row->holds( $width ) ) {
-				continue;
-			}
-			$ranked = array( $row->fromMiddle( $width ), $width->to( Unit::Inch )->tenThousandths );
-			// Taken only where it ranks strictly first: of two decks as near and as wide, the first stays (D-3867).
-			if ( null === $best || 1 === ( $rank <=> $ranked ) ) {
-				$best = $width;
-				$rank = $ranked;
+			if ( null !== $width && $deck->available() ) {
+				$widths[] = $width;
 			}
 		}
-		return $best;
+		$best = RowWidth::best( $row, $widths );
+		return null === $best ? null : $widths[ $best ];
 	}
 
 	/**

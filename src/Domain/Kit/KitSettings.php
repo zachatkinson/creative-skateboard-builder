@@ -151,8 +151,10 @@ final readonly class KitSettings {
 	public static function fromDocument( mixed $document ): self {
 		// No document reads as an empty one, so the defaults are written once, below (the 1.6.0 audit's S1-14).
 		$root = Fields::document( $document ?? array( 'schema_version' => Fields::VERSION ) );
+		// A switch the document leaves out is on, each from the release named beside it.
+		$shows = static fn( string $key ): bool => ! $root->has( $key ) || $root->flag( $key );
 		// A kit with no start_button shows the button on its parts' pages, as one saved before 1.2.0 did.
-		$starts = ! $root->has( SettingsKeys::START_BUTTON ) || $root->flag( SettingsKeys::START_BUTTON );
+		$starts = $shows( SettingsKeys::START_BUTTON );
 		// One with no width_guide shows the plugin's rows.
 		$guide = $root->has( 'width_guide' ) ? SizeGuide::fromFields( $root->object( 'width_guide' ) ) : SizeGuide::plugins();
 		// One with no lead_days has no assembly time (#142).
@@ -160,9 +162,8 @@ final readonly class KitSettings {
 		// One with no wheel_guide, as every kit saved before 1.3.0, has the plugin's wheel sizes.
 		$wheels = $root->has( 'wheel_guide' ) ? WheelGuide::fromFields( $root->object( 'wheel_guide' ) ) : WheelGuide::plugins();
 		// One with no swaps offers them, as one saved before 1.3.0 is read.
-		$swaps = ! $root->has( SettingsKeys::SWAPS ) || $root->flag( SettingsKeys::SWAPS );
+		$swaps = $shows( SettingsKeys::SWAPS );
 		// One with no guide, picks or ratings shows each, as one saved before 1.3.0 is read (D-409).
-		$shows = static fn( string $key ): bool => ! $root->has( $key ) || $root->flag( $key );
 		// One with no view_3d, as every kit saved before 1.4.0, offers no 3D view; one with no tricks offers them with it
 		// (D-474).
 		$view3d = $root->has( SettingsKeys::VIEW_3D ) && $root->flag( SettingsKeys::VIEW_3D );

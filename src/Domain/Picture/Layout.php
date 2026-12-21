@@ -145,7 +145,7 @@ final readonly class Layout {
 				return self::sheet( $specs );
 			case SlotKey::TRUCKS:
 				$axle = $specs->measure( SpecKey::AxleWidth );
-				return null === $axle ? null : array( Board::mm( $axle ), Board::HOLE_SPACING + Board::BASEPLATE_MARGIN );
+				return null === $axle ? null : array( Board::mm( $axle ), Baseplate::length( Board::HOLE_SPACING ) );
 			case SlotKey::WHEELS:
 				return array( Board::wheelWidth( $specs ), Board::wheelDiameter( $specs ) );
 		}
@@ -165,7 +165,7 @@ final readonly class Layout {
 		$layers = array();
 		if ( null !== $trucks ) {
 			foreach ( array( $out, -$out ) as $y ) {
-				$layers[] = new Layer( SlotKey::TRUCKS, $trucks->id, 0, $y, $across, $spacing + Board::BASEPLATE_MARGIN );
+				$layers[] = new Layer( SlotKey::TRUCKS, $trucks->id, 0, $y, $across, Baseplate::length( $spacing ) );
 			}
 		}
 		return $layers;

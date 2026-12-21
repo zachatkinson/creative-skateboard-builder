@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Measure;
 use function explode;
 use function preg_match;
 use function rtrim;
-use function str_pad;
 
 /**
  * A size as the chips, the build link and the state route name it, `8.25in` or `54mm`, and back. The name is written
@@ -54,6 +53,6 @@ final class SizeName {
 		}
 		// Digits alone, so the length is whole ten-thousandths and never negative.
 		[ $whole, $fraction ] = explode( '.', $parts[1] . '.' );
-		return Measure::of( (int) $whole * 10000 + (int) str_pad( $fraction, 4, '0' ), Unit::from( $parts[2] ) );
+		return Measure::of( Rounding::decimal( $whole, $fraction ), Unit::from( $parts[2] ) );
 	}
 }

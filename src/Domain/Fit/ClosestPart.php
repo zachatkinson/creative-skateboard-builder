@@ -15,8 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 
 use function abs;
 
-use const PHP_INT_MAX;
-
 /**
  * For a pick that no longer fits, or is sold out or gone, the offered part closest to it: the nearest on the slot's
  * own spec (for trucks, nearest the deck's width), then the same brand, then the nearest price, among the parts the
@@ -59,7 +57,7 @@ final readonly class ClosestPart {
 			}
 			$has  = null === $spec ? null : $option->part->specs->measure( $spec );
 			$rank = array(
-				null === $wanted || null === $has ? PHP_INT_MAX : $has->gap( $wanted )->tenThousandths,
+				SizeGap::of( $has, $wanted ),
 				$option->part->brand !== $was->brand,
 				abs( $option->part->price - $was->price ),
 			);
