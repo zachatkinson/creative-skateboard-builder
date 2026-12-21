@@ -119,6 +119,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3955 · The cart's and the order's repeated reads of a graphic and a class get one home each · 2026-12-21](D-3955.md)
 - [D-3956 · A graphic's refusal is built once, and the cart's numbers are Cast's · 2026-12-21](D-3956.md)
 - [D-3957 · The rest of W1-10, W1-11 and W1-14: a line's review, an account and a failure's context read one way · 2026-12-21](D-3957.md)
+- [D-3958 · Who a board is for is personal data once an order holds it, and the export lists it · 2026-12-21](D-3958.md)
 
 ## 1.12.0
 

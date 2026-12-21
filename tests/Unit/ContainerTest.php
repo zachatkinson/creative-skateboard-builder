@@ -196,7 +196,7 @@ final class ContainerTest extends TestCase {
 		// The loop above walks only what the lists hold, so a service dropped from one is caught here alone. The counts
 		// move with each service a change adds or drops, in that change's commit, and `git log -L` on this line tells
 		// each one's story: the message no longer keeps that history (the 1.13.0 audit's TST-11).
-		self::assertSame( array( 88, 67, 51 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'bindings, factories and hookable classes: a service added or dropped moves its list\'s count' );
+		self::assertSame( array( 88, 68, 51 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'bindings, factories and hookable classes: a service added or dropped moves its list\'s count' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
