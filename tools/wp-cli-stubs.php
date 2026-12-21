@@ -69,4 +69,11 @@ namespace WP_CLI\Utils {
  * @param string[]|string                  $fields Fields.
  */
 function format_items( string $format, array $items, $fields ): void {}
+
+/**
+ * @param array<string, mixed> $assoc_args Flags.
+ * @param string               $flag       Flag.
+ * @param mixed                $default    What a flag not given reads as.
+ */
+function get_flag_value( array $assoc_args, string $flag, mixed $default = null ): mixed {}
 }

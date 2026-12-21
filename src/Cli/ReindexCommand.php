@@ -59,7 +59,7 @@ final class ReindexCommand {
 	 */
 	public function __invoke( array $args, array $assoc = array() ): void {
 		unset( $args );
-		if ( isset( $assoc['background'] ) && false !== $assoc['background'] ) {
+		if ( Flags::on( $assoc, 'background' ) ) {
 			$this->jobs->requestReindex();
 			/* translators: %s: how many parts a batch reads, such as 100. */
 			WP_CLI::success( sprintf( __( 'The reindex is queued. It runs in the background, %s parts at a time.', 'creative-skateboard-builder' ), PlainNumber::of( IndexJobs::BATCH ) ) );

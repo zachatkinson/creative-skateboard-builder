@@ -73,7 +73,7 @@ final class CheckCommand {
 	 */
 	public function __invoke( array $args, array $assoc = array() ): void {
 		unset( $args );
-		$format = is_string( $assoc['format'] ?? null ) ? $assoc['format'] : 'table';
+		$format = Flags::format( $assoc );
 		$found  = $this->check->run();
 		// Each finding's fields as the catalogue check ability answers them, less the values (ALL-F-12, D-3421).
 		$items = array_map( FindingRecord::of( ... ), $found );
