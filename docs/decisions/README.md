@@ -18,6 +18,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3807 · What 1.13.0 adds to the build's link is read through LinkAdded, so a request begun on 1.12.0 draws · 2026-12-21](D-3807.md)
 - [D-3808 · A deck that takes the shopper's graphic is sold only with artwork, on its page, in the builder and on the server · 2026-12-21](D-3808.md)
 - [D-3809 · The panel's end is where a wheel leaves it, read as it settles, not scrollHeight less clientHeight · 2026-12-21](D-3809.md)
+- [D-3810 · A deck bought alone with the shopper's graphic: its own line, judged by the complete's rule, taken over by a complete · 2026-12-21](D-3810.md)
 - [D-3812 · Deck-alone mode is the link's `_alone`, set by the deck page's button and kept by every link the page makes · 2026-12-21](D-3812.md)
 - [D-3813 · In deck-alone mode the deck step stands alone, and once a graphic is placed its panel offers the deck or a complete · 2026-12-21](D-3813.md)
 - [D-3814 · Add this deck to cart is a plain form to the deck's page, with exactly the fields the server's deck-alone add reads · 2026-12-21](D-3814.md)
@@ -44,6 +45,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](D-3861.md)
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](D-3862.md)
 - [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](D-3863.md)
+- [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](D-3870.md)
 
 ## 1.12.0
 
