@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Service\ReviewLine;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,5 +33,16 @@ final class ReviewLineTest extends TestCase {
 		self::assertSame( $line, ReviewLine::of( $reviews, 31, 1 ) );
 		self::assertNull( ReviewLine::of( $reviews, 31, 2 ), 'another line' );
 		self::assertNull( ReviewLine::of( $reviews, 32, 1 ), 'another order' );
+	}
+
+	public function test_no_other_class_reads_a_line_from_its_orders_lines_by_hand(): void {
+		$reading = array();
+		foreach ( SourceCode::files( 'src' ) as $file ) {
+			if ( 1 === preg_match( '/->lines\(\s*\$\w+\s*\)\[/', SourceCode::code( $file ) ) ) {
+				$reading[] = $file;
+			}
+		}
+		// The rest of W1-10, in wave 2 (D-3957): GraphicApproval's five reads and Order\ReviewDecisions'.
+		self::assertSame( array( 'src/Service/ReviewLine.php' ), $reading );
 	}
 }

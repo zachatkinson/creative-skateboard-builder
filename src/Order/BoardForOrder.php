@@ -73,12 +73,7 @@ final class BoardForOrder {
 		if ( ! self::ours( $meta ) ) {
 			return $value;
 		}
-		return match ( BoardFor::read( $value ) ) {
-			BoardFor::Skate => __( 'The shopper, who already skates', 'creative-skateboard-builder' ),
-			BoardFor::First => __( 'The shopper\'s first board', 'creative-skateboard-builder' ),
-			BoardFor::Gift  => __( 'A gift', 'creative-skateboard-builder' ),
-			default         => $value,
-		};
+		return BoardForSaid::of( $value ) ?? $value;
 	}
 
 	/**

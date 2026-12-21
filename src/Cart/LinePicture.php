@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicShown;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WC_Product;
 
@@ -54,7 +55,7 @@ final class LinePicture {
 		$graphic = CartGraphic::token( $line );
 		if ( null !== $graphic ) {
 			[ $width, $height ] = ComposedPictures::CANVASES[ ComposedPictures::CART ];
-			return GraphicShown::img( GraphicShown::address( $graphic ), ProofWords::own(), 'attachment-woocommerce_thumbnail cbuild-cart-picture', $width, $height );
+			return GraphicShown::img( GraphicShown::address( $graphic ), ProofWords::own(), 'attachment-woocommerce_thumbnail ' . ThemeClasses::CLASS_CART_PICTURE, $width, $height );
 		}
 		$picture = $this->picture( $line );
 		if ( null === $picture ) {

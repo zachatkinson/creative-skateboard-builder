@@ -470,7 +470,7 @@ $cbuild_surface = array(
 	'account_endpoints'       => cbuild_api_source_const( $cbuild_root . '/src/Front/SavedBuildHooks.php', 'ENDPOINT' ),
 	'admin_actions'           => cbuild_api_admin_actions( $cbuild_php ),
 	'list_columns'            => cbuild_api_source_const( $cbuild_root . '/src/Order/OrdersList.php', 'COLUMN' ),
-	'privacy_tools'           => array_merge( cbuild_api_source_const( $cbuild_root . '/src/Privacy/PrivacyHooks.php', 'ID' ), cbuild_api_source_const( $cbuild_root . '/src/Privacy/GraphicPrivacyHooks.php', 'ID' ) ),
+	'privacy_tools'           => array_merge( cbuild_api_source_const( $cbuild_root . '/src/Privacy/PrivacyHooks.php', 'ID' ), cbuild_api_source_const( $cbuild_root . '/src/Privacy/GraphicPrivacyHooks.php', 'ID' ), cbuild_api_source_const( $cbuild_root . '/src/Privacy/BoardForExporter.php', 'ID' ) ),
 	// The admin screens' script and style handles, which another plugin may load after or take off a screen (M15's
 	// plan, "The public API it adds"): each screen's script on the admin kit is `cbuild-admin-<screen>`.
 	'admin_scripts'           => cbuild_api_sorted(

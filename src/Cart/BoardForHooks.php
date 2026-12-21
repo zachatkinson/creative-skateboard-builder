@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Order\BoardForOrder;
+use CreativeBranding\SkateboardBuilder\Privacy\BoardForExporter;
 use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -26,13 +27,22 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the Store API's, and is kept on the kit's cart line under `cbuild_for`, for `Order\BoardForOrder` to put on its order
  * line. Only an answer: `skate`, `first` or `gift`. Skip, Ask and anything else keep nothing. It is never judged, and
  * changes no price or fit; it is read only after the build is taken, so a line without a build never gets it. It also
- * hooks `BoardForOrder`'s static callbacks, so the answer adds one hookable to the boot (D-3891), and is named for the
- * hooks of both lines, not the cart's alone (the 1.13.0 release audit's SRV-5; `BoardForCart` until then, a 1.13.0
+ * hooks `BoardForOrder`'s static callbacks and the export's (`Privacy\BoardForExporter`, D-3958), so the answer adds one
+ * hookable to the boot (D-3891), and is named for the hooks of both lines, not the cart's alone (the 1.13.0 release audit's SRV-5; `BoardForCart` until then, a 1.13.0
  * class).
  *
  * @since 1.13.0
  */
 final class BoardForHooks implements Hookable {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param BoardForExporter $exporter The answer in the personal data export (D-3958).
+	 */
+	public function __construct( private BoardForExporter $exporter ) {}
 
 	/**
 	 * Attach hooks: the cart's each after `CartHooks`, which takes the build at 10, and the order line's.
@@ -50,6 +60,8 @@ final class BoardForHooks implements Hookable {
 		add_action( 'woocommerce_checkout_create_order_line_item', array( BoardForOrder::class, 'item' ), 10, 3 );
 		add_filter( 'woocommerce_order_item_display_meta_key', array( BoardForOrder::class, 'key' ), 10, 2 );
 		add_filter( 'woocommerce_order_item_display_meta_value', array( BoardForOrder::class, 'value' ), 10, 2 );
+		// The answer in Tools > Export Personal Data, once an order holds it (D-3958).
+		add_filter( 'wp_privacy_personal_data_exporters', array( $this->exporter, 'exporters' ) );
 	}
 
 	/**

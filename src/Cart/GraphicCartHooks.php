@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Support\AddedPart;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNoteClass;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -110,7 +111,7 @@ final class GraphicCartHooks implements Hookable {
 	public function checked(): void {
 		foreach ( ShopCart::items() as $item ) {
 			if ( isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] ) ) {
-				wc_add_notice( esc_html( ProofWords::refused( OrderRefusal::NotOnDeck ) ), 'error' );
+				GraphicRefused::notice( OrderRefusal::NotOnDeck );
 				return;
 			}
 		}
@@ -129,8 +130,8 @@ final class GraphicCartHooks implements Hookable {
 	public function validated( mixed $product, mixed $item = null ): void {
 		unset( $product );
 		if ( is_array( $item ) && isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] ) ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The status is an integer of GraphicRefusalStatus's map, no output.
-			throw new RouteException( esc_html( OrderRefusal::NotOnDeck->value ), esc_html( ProofWords::refused( OrderRefusal::NotOnDeck ) ), GraphicRefusalStatus::of( OrderRefusal::NotOnDeck ) );
+			$error = GraphicRefused::error( OrderRefusal::NotOnDeck );
+			throw $error;
 		}
 	}
 
@@ -150,7 +151,7 @@ final class GraphicCartHooks implements Hookable {
 	 */
 	public function validate( mixed $passed, mixed $product, mixed $quantity = 1, mixed $variation = 0, mixed $chosen = array(), mixed $item = array() ): mixed {
 		unset( $quantity, $variation, $chosen );
-		$id = is_numeric( $product ) ? (int) $product : 0;
+		$id = Cast::int( $product );
 		if ( true !== $passed || isset( $this->confirmed[ $id ] ) ) {
 			return $passed;
 		}
@@ -158,7 +159,7 @@ final class GraphicCartHooks implements Hookable {
 		if ( null === $refusal ) {
 			return true;
 		}
-		wc_add_notice( esc_html( ProofWords::refused( $refusal ) ), 'error' );
+		GraphicRefused::notice( $refusal );
 		return false;
 	}
 
@@ -174,14 +175,14 @@ final class GraphicCartHooks implements Hookable {
 	 * @throws RouteException When the graphic may not be ordered.
 	 */
 	public function sent( mixed $data, mixed $request ): mixed {
-		$id = is_array( $data ) && is_numeric( $data['id'] ?? null ) ? (int) $data['id'] : 0;
+		$id = is_array( $data ) ? Cast::int( $data['id'] ?? null ) : 0;
 		if ( ! $request instanceof WP_REST_Request ) {
 			return $data;
 		}
 		$refusal = $this->kept( $id, $this->answer()->store( $id, $request->get_param( CartHooks::REQUEST ) ) );
 		if ( null !== $refusal ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The status is an integer of GraphicRefusalStatus's map, no output.
-			throw new RouteException( esc_html( $refusal->value ), esc_html( ProofWords::refused( $refusal ) ), GraphicRefusalStatus::of( $refusal ) );
+			$error = GraphicRefused::error( $refusal );
+			throw $error;
 		}
 		return $data;
 	}

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Wiring;
 
 use CreativeBranding\SkateboardBuilder\Cart\AgainHooks;
 use CreativeBranding\SkateboardBuilder\Cart\ArtRequiredHooks;
+use CreativeBranding\SkateboardBuilder\Cart\BoardForHooks;
 use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\DeckAloneHooks;
 use CreativeBranding\SkateboardBuilder\Cart\DeckAloneLines;
@@ -28,6 +29,8 @@ use CreativeBranding\SkateboardBuilder\Front\RequestedBuild;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartNames;
+use CreativeBranding\SkateboardBuilder\Privacy\BoardForExport;
+use CreativeBranding\SkateboardBuilder\Privacy\BoardForExporter;
 use CreativeBranding\SkateboardBuilder\Service\ArtRequired;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
@@ -58,6 +61,8 @@ final class CartWiring {
 			LineHooks::class        => static fn( Container $c ): object => new LineHooks( $c->lazy( BuildLines::class ), $c->get( Refusals::class ) ),
 			StoreHeldHooks::class   => static fn( Container $c ): object => self::held( $c ),
 			ThumbnailHooks::class   => static fn( Container $c ): object => new ThumbnailHooks( $c->lazy( ComposedPictures::class ) ),
+			// Who the board is for, with its exporter, whose orders are read when the privacy tools ask (D-3958).
+			BoardForHooks::class    => static fn( Container $c ): object => new BoardForHooks( new BoardForExporter( $c->lazy( BoardForExport::class ) ) ),
 			AgainHooks::class       => static fn( Container $c ): object => new AgainHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
 			PriceHooks::class       => static fn( Container $c ): object => new PriceHooks( $c->lazy( BuildCart::class ) ),
 			ShowHooks::class        => static fn( Container $c ): object => new ShowHooks( $c->lazy( Kits::class ) ),

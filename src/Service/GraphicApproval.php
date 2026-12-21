@@ -135,7 +135,7 @@ final class GraphicApproval {
 	 * @param int $by    Who approves it.
 	 */
 	private function approved( int $order, int $item, int $by ): ?ReviewRefusal {
-		$found = $this->reviews->lines( $order )[ $item ] ?? null;
+		$found = ReviewLine::of( $this->reviews, $order, $item );
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
 		}
@@ -160,7 +160,7 @@ final class GraphicApproval {
 	 * @param int $item  The line's ID.
 	 */
 	public function again( int $order, int $item ): ?ReviewRefusal {
-		$found = $this->reviews->lines( $order )[ $item ] ?? null;
+		$found = ReviewLine::of( $this->reviews, $order, $item );
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
 		}
@@ -222,7 +222,7 @@ final class GraphicApproval {
 	 * @param int $item  The line's ID.
 	 */
 	private function refunded( int $order, int $item ): bool {
-		$line = $this->reviews->lines( $order )[ $item ] ?? null;
+		$line = ReviewLine::of( $this->reviews, $order, $item );
 		return null === $line || $line['review']->refunded;
 	}
 
@@ -235,7 +235,7 @@ final class GraphicApproval {
 	 * @param Closure(): ?ReviewRefusal $decide The decision.
 	 */
 	private function held( int $order, int $item, Closure $decide ): ?ReviewRefusal {
-		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
+		if ( null === ReviewLine::of( $this->reviews, $order, $item ) ) {
 			return ReviewRefusal::Missing;
 		}
 		return ReviewHold::during( $this->locks, $this->clock, $order, $item, $decide, ReviewRefusal::Busy );
@@ -254,7 +254,7 @@ final class GraphicApproval {
 	 * @param (Closure(string): string)|null $said The note from what WooCommerce said, in place of `$failed`.
 	 */
 	private function refused( int $order, int $item, string $reason, array $reasons, int $by, string $byHand, string $failed, ?Closure $said ): ?ReviewRefusal {
-		$found = $this->reviews->lines( $order )[ $item ] ?? null;
+		$found = ReviewLine::of( $this->reviews, $order, $item );
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
 		}

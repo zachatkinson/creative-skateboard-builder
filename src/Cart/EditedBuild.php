@@ -13,7 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
-use CreativeBranding\SkateboardBuilder\Service\BuildLine;
+use CreativeBranding\SkateboardBuilder\Service\BuildLine as BuildLineKey;
 use CreativeBranding\SkateboardBuilder\Service\Tidied;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -89,7 +89,7 @@ final class EditedBuild {
 	private function refused( string $key, string $edited ): bool {
 		$lines = ( $this->cart )()->lines();
 		$build = Build::read( $lines[ $key ]->build ?? null );
-		if ( null === $build || BuildLine::key( $lines, $edited ) !== $key ) {
+		if ( null === $build || BuildLineKey::key( $lines, $edited ) !== $key ) {
 			return false;
 		}
 		return null !== ( $this->builds )()->recheck( $build );
@@ -108,7 +108,7 @@ final class EditedBuild {
 		if ( '' === $edited ) {
 			return $tidied;
 		}
-		$line    = BuildLine::key( $cart->lines(), $edited );
+		$line    = BuildLineKey::key( $cart->lines(), $edited );
 		$refused = array_filter( $tidied->refused, static fn( int|string $key ): bool => (string) $key !== $line, ARRAY_FILTER_USE_KEY );
 		return new Tidied( $tidied->dropped, $refused );
 	}
