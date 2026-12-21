@@ -451,12 +451,19 @@ check "a change focused.sh can't map runs the full /verify, as focused.sh asks, 
 # on one lane), and a plan focused.sh would run whole (its dry run, --browser-only, exits 3 or names no spec). It prints
 # the run's command, and passes once given a green full run (its passed-code marker) at the lane's HEAD.
 hb_run() { # <head sha> <status> <conclusion> [<failed job>:<failed step>]: CBUILD_STUB_RUN's JSON
+	# As CI's: the group's check (e2e-merge) mirrors the update job's result in its own first step, so it is red
+	# whenever that job is, whatever the shards did.
 	jq -n --arg sha "$1" --arg status "$2" --arg conclusion "$3" --arg failed "${4:-}" '
-		def job($name; $step): {name: $name, conclusion: (if $failed == "\($name):\($step)" then "failure" else "success" end),
-			steps: [{name: $step, conclusion: (if $failed == "\($name):\($step)" then "failure" else "success" end)}]};
-		{workflowName: "CI", headSha: $sha, status: $status, conclusion: $conclusion,
+		def red($name; $step): $failed == "\($name):\($step)";
+		def job($name; $step): {name: $name, conclusion: (if red($name; $step) then "failure" else "success" end),
+			steps: [{name: $step, conclusion: (if red($name; $step) then "failure" else "success" end)}]};
+		($failed | startswith("Plugin Check, the zip and the update (newest):")) as $update_red
+		| {workflowName: "CI", headSha: $sha, status: $status, conclusion: $conclusion,
 		 jobs: [job("Browser shard (newest, chromium-desktop, 1 of 3)"; "The shard'"'"'s spec files"),
-		        job("Plugin Check, the zip and the update (newest)"; "The i18n check (the POT current, the translations complete)")]}' > "$work/run.json"
+		        job("Plugin Check, the zip and the update (newest)"; "The i18n check (the POT current, the translations complete)"),
+		        {name: "Plugin Check, the zip, browser (newest)", conclusion: (if $update_red then "failure" else "success" end),
+		         steps: [{name: "Plugin Check, the zip and the update passed", conclusion: (if $update_red then "failure" else "success" end)},
+		                 {name: "Each shard passed and ran its part", conclusion: "success"}]}]}' > "$work/run.json"
 }
 (
 	cd "$hb"

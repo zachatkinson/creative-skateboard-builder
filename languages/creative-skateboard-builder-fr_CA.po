@@ -8947,3 +8947,135 @@ msgstr "Monter une planche complète avec celle-ci"
 #, php-format
 msgid "Parts from %s"
 msgstr "Pièces à partir de %s"
+
+#: src/Admin/BuildTab/CardIntros.php:44
+msgid "Under the deck step's question \"What width do you ride?\", \"Not sure? Help me pick a width\" opens a table of shoe sizes and the deck widths each rides, and suggests a width by shoe size, by height or, for \"I don't know their size\", the most common adult width below."
+msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-vous ? », « Vous hésitez ? Aidez-moi à choisir une largeur » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune, et suggère une largeur selon la pointure, la taille ou, pour « Je ne connais pas sa pointure », la largeur adulte la plus courante ci-dessous."
+
+#: src/Admin/BuildTab/Refusals.php:103
+msgid "The kit's most common adult width was not saved. The Build tab shows it as you typed it, with what to put right."
+msgstr "La largeur adulte la plus courante de l’ensemble n’a pas été enregistrée. L’onglet Montage l’affiche telle que vous l’avez saisie, avec ce qu’il faut corriger."
+
+#. translators: %s: a deck width, such as 8.25″. A field's help, 140 characters at most.
+#: src/Admin/BuildTab/WidthGuideCard.php:131
+#, php-format
+msgid "Suggested to a shopper who does not know their size. Leave it empty for %s."
+msgstr "Suggérée au client qui ne connaît pas la pointure. Laissez-la vide pour %s."
+
+#: src/Admin/BuildTab/WidthGuideCard.php:189
+msgid "Most common adult width"
+msgstr "Largeur adulte la plus courante"
+
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Admin/BuildTab/WidthGuideCard.php:201
+#, php-format
+msgid "The width the deck step suggests to a shopper who does not know their size, under \"Not sure? Help me pick a width\", from 5 to 12 in. Leave it empty for %s."
+msgstr "La largeur que l’étape de la planche suggère au client qui ne connaît pas la pointure, sous « Vous hésitez ? Aidez-moi à choisir une largeur », de 5 à 12 po. Laissez-la vide pour %s."
+
+#: src/Front/BuilderView/WidthHelpView.php:69
+msgid "Pick what you know, and the builder suggests a width."
+msgstr "Choisissez ce que vous savez, et le configurateur suggère une largeur."
+
+#: src/Front/BuilderView/WidthHelpView.php:72
+msgid "By shoe size (US)"
+msgstr "Selon la pointure (É.-U.)"
+
+#: src/Front/BuilderView/WidthHelpView.php:72
+msgid "By shoe size"
+msgstr "Selon la pointure"
+
+#: src/Front/BuilderView/WidthHelpView.php:76
+msgid "By height"
+msgstr "Selon la taille"
+
+#: src/Front/BuilderView/WidthHelpView.php:79
+msgid "I don't know their size"
+msgstr "Je ne connais pas sa pointure"
+
+#: src/Front/BuilderView/WidthHelpView.php:183
+msgid "The nearest widths in stock:"
+msgstr "Les largeurs en stock les plus proches :"
+
+#: src/Front/BuilderView/WidthHelpView.php:184
+msgid "No deck is in stock in any width right now."
+msgstr "Aucune planche n’est en stock dans aucune largeur pour le moment."
+
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Front/BuilderView/WidthHelpView.php:235
+#, php-format
+msgid "The shop's most common width for adults is %s, and none is in stock right now."
+msgstr "La largeur la plus courante de la boutique pour les adultes est %s, et aucune n’est en stock pour le moment."
+
+#. translators: 1: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 2: deck widths, such as 7.75″ to 8″.
+#: src/Front/BuilderView/WidthHelpView.php:237
+#, php-format
+msgid "Riders of %1$s usually ride %2$s, and none is in stock right now."
+msgstr "Les planchistes de %1$s roulent souvent en %2$s, et aucune n’est en stock pour le moment."
+
+#. translators: 1: a shoe size from the kit's width guide, such as 8.5 to 9. 2: deck widths, such as 8″ to 8.25″.
+#: src/Front/BuilderView/WidthHelpView.php:239
+#, php-format
+msgid "Riders with shoe size %1$s usually ride %2$s, and none is in stock right now."
+msgstr "Les planchistes qui chaussent du %1$s roulent souvent en %2$s, et aucune n’est en stock pour le moment."
+
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Front/BuilderView/WidthHelpView.php:245
+#, php-format
+msgid "Try %s: the shop's most common width for adults."
+msgstr "Essayez %s : la largeur la plus courante de la boutique pour les adultes."
+
+#. translators: 1: a deck width, such as 8″. 2: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 3: deck widths, such as 7.75″ to 8″.
+#: src/Front/BuilderView/WidthHelpView.php:247
+#, php-format
+msgid "Try %1$s: riders of %2$s usually ride %3$s."
+msgstr "Essayez %1$s : les planchistes de %2$s roulent souvent en %3$s."
+
+#. translators: 1: a deck width, such as 8″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. 3: deck widths, such as 8″ to 8.25″.
+#: src/Front/BuilderView/WidthHelpView.php:249
+#, php-format
+msgid "Try %1$s: riders with shoe size %2$s usually ride %3$s."
+msgstr "Essayez %1$s : les planchistes qui chaussent du %2$s roulent souvent en %3$s."
+
+#: src/Front/BuilderView/WidthQuestion.php:158
+msgid "Not sure? Help me pick a width"
+msgstr "Vous hésitez ? Aidez-moi à choisir une largeur"
+
+#. translators: %s: a height, such as 5′3″ (160 cm).
+#: src/Words/HeightWords.php:39
+#, php-format
+msgid "%s and under"
+msgstr "%s et moins"
+
+#. translators: %s: a height, such as 6′ (183 cm).
+#: src/Words/HeightWords.php:43
+#, php-format
+msgid "%s and over"
+msgstr "%s et plus"
+
+#. translators: 1: a height, or a range of heights, in feet and inches, such as 5′3″ to 5′8″. 2: the same in centimetres, such as 160 cm to 173 cm.
+#: src/Words/HeightWords.php:65
+#, php-format
+msgctxt "a height in feet and inches, then in centimetres"
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+#. translators: %s: a height in whole feet, such as 6. The prime is the foot sign.
+#: src/Words/HeightWords.php:78
+#, php-format
+msgctxt "a height in whole feet"
+msgid "%s′"
+msgstr "%s′"
+
+#. translators: 1: the feet of a height, such as 5. 2: its inches, such as 3. The prime is the foot sign, the double prime the inch sign.
+#: src/Words/HeightWords.php:81
+#, php-format
+msgctxt "a height in feet and inches"
+msgid "%1$s′%2$s″"
+msgstr "%1$s′%2$s″"
+
+#. translators: %s: a height in whole centimetres, such as 160. The space before cm is a no-break space, written as itself.
+#: src/Words/HeightWords.php:91
+#, php-format
+msgctxt "a height in centimetres"
+msgid "%s cm"
+msgstr "%s cm"

@@ -250,9 +250,13 @@ ci_read() {
 			echo "run ${ci_run} is not CI's full set (no passed-code-${code} marker): run gh workflow run ci.yml --ref ${branch} -f job=all, with no part or form"
 		elif [ "$conclusion" = success ]; then
 			echo green
+		# A browser group's check (e2e-merge) mirrors the update job in its first step, so it is red with it; its
+		# other steps, the shards' own check, still count.
 		elif [ -z "$(jq -r '.jobs[] | . as $j | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")
 			| if ($j.name | startswith("Plugin Check, the zip and the update")) then
 				(.steps[] | select(.conclusion == "failure" and .name != "The i18n check (the POT current, the translations complete)") | .name)
+				elif ($j.name | startswith("Plugin Check, the zip, browser")) then
+				(.steps[] | select(.conclusion == "failure" and .name != "Plugin Check, the zip and the update passed") | .name)
 				else .name end' <<< "$run")" ] && [ -n "$failed" ]; then
 			echo browsers
 		else

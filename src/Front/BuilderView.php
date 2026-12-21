@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\SummaryView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\SwapsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeSwitches;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -62,9 +63,10 @@ final class BuilderView {
 	 * @param list<string>         $steps   The slots that are steps, in step order.
 	 * @param BuildProblem|null    $stopped What kept the shopper from the step asked for, if anything did.
 	 * @param string               $moved   What the build moved to on its own, said first, such as "Hard Hat is now 8.5″." (#81).
+	 * @param string               $fit     From 1.13.0, what the request asked of "Help me pick a width" (#381, D-3885).
 	 * @return array<string, mixed>
 	 */
-	public function of( State $state, array $answer, BuildLink $link, string $base, array $steps, ?BuildProblem $stopped, string $moved = '' ): array {
+	public function of( State $state, array $answer, BuildLink $link, string $base, array $steps, ?BuildProblem $stopped, string $moved = '', string $fit = '' ): array {
 		$slots               = $state->kit->slots;
 		$url                 = static fn ( BuildLink $to ): string => $to->address( $base, $slots );
 		[ $counted, $lines ] = self::lines( $answer );
@@ -81,9 +83,11 @@ final class BuilderView {
 		// alone, so a screen reader does not hear the swap twice (D-432).
 		$swaps              = SwapsView::swaps( $state, $answer, $link, $url, $label );
 		[ $action, $carry ] = FormFields::form( $base );
-		$step               = $review ? StepView::none( $state->id ) : StepView::step( $state, $answer, $link, $url, $steps, $counted, $lines, $about, $swaps['slots'] );
-		$summary            = SummaryView::summary( $state, $answer, $link, $url, $lines, $label );
-		$shown              = ReviewView::review( $state, $answer, $link, $url, $steps, $counted, $lines, $label, $summary, $review ? $swaps['slots'] : array() );
+		$step               = $review ? StepView::none( $state->id ) : StepView::step( $state, $answer, $link, $url, $steps, $counted, $lines, $about, $swaps['slots'], $fit );
+		// A width suggested is what the answer says, heard in place of the build, which it leaves as it was (#381, D-3885).
+		$status  = WidthHelpView::status( $step, $status );
+		$summary = SummaryView::summary( $state, $answer, $link, $url, $lines, $label );
+		$shown   = ReviewView::review( $state, $answer, $link, $url, $steps, $counted, $lines, $label, $summary, $review ? $swaps['slots'] : array() );
 		return array(
 			'kit'    => $state->id,
 			'url'    => $url( $link ),

@@ -51,6 +51,11 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3875 · A part's row read before a forget is not kept: forget marks, taken before the read and checked at the write · 2026-12-21](D-3875.md)
 - [D-3880 · In the deck step's artwork state the editor holds the stage, a phone's first block at its full height · 2026-12-21](D-3880.md)
 - [D-3881 · The artwork state begins with focus on the editor and ends at the step's own moves, which wait for the artwork's end · 2026-12-21](D-3881.md)
+- [D-3885 · "Not sure? Help me pick a width" is a server-answered form under the width question, its answer request-only · 2026-12-21](D-3885.md)
+- [D-3886 · The width by height follows Skate Warehouse's deck buying guide, from 7″, and there is no chart by age · 2026-12-21](D-3886.md)
+- [D-3887 · The kit's most common adult width is a setting, `common_width`, 8.25″ unless the shop sets another · 2026-12-21](D-3887.md)
+- [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](D-3888.md)
+- [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](D-3889.md)
 
 ## 1.12.0
 

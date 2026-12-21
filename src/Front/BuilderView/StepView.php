@@ -47,9 +47,11 @@ final class StepView {
 	 * @param array<string, array<string, mixed>>        $lines   The total's lines, by slot.
 	 * @param array<string, array<string, mixed>>        $about   The answer's steps, by slot.
 	 * @param array<string, list<array<string, string>>> $swaps Each slot's smart swaps' controls (#135).
+	 * @param string                                     $fit   From 1.13.0, what the request asked of "Help me pick a
+	 *                                                          width", which the link shown leaves behind (#381).
 	 * @return array<string, mixed>
 	 */
-	public static function step( State $state, array $answer, BuildLink $link, callable $url, array $steps, array $counted, array $lines, array $about, array $swaps = array() ): array {
+	public static function step( State $state, array $answer, BuildLink $link, callable $url, array $steps, array $counted, array $lines, array $about, array $swaps = array(), string $fit = '' ): array {
 		$slot                 = $state->step;
 		$step                 = $about[ $slot ] ?? array();
 		$shelf                = isset( $answer['shelf'] ) ? Cast::map( $answer['shelf'] ) : null;
@@ -83,7 +85,7 @@ final class StepView {
 				'hidden'    => HiddenParts::of( $answer, $step ),
 				'filters'   => null === $shelf ? $filters : FiltersView::filters( array(), '' ),
 				'more'      => null === $shelf ? ShowMore::more( $answer, count( $options ) ) : ShowMore::page( $shelf, count( $options ), $link ),
-				'shelf'     => ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, Cast::str( $step['label'] ?? $slot ), $link->shelf->width, $url( $link->shelved( new ShelfQuery( AllWidths::VALUE ) ) ) . '#cbuild-search', BoardFor::tryFrom( LinkAdded::boardFor( $link ) )?->helped() ?? false ),
+				'shelf'     => ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, Cast::str( $step['label'] ?? $slot ), $link->shelf->width, $url( $link->shelved( new ShelfQuery( AllWidths::VALUE ) ) ) . '#cbuild-search', BoardFor::tryFrom( LinkAdded::boardFor( $link ) )?->helped() ?? false, HelpAsked::of( $fit, $state->kit->settings ) ),
 				// The deck step asking its width lists nothing yet, and says nothing is missing; a search that lists nothing
 				// says so itself, so the fit rule is not given as the reason (#83).
 				'empty'     => array() === $options && ! ( null !== $shelf && SlotKey::DECK === $slot && '' === $link->shelf->width ) && true !== $found['shown'],
