@@ -616,6 +616,17 @@ jobs:
       - name: The object cache removed
         if: ${{ always() && env.CBUILD_PASSED != 'true' && (matrix.part == 'benchmarks-redis') }}
         run: bash tools/object-cache.sh down
+      # A benchmark job whose runner said it is too slow for the budgets (D-3778) is marked by this step, by its name,
+      # which tools/rerun-slow-runner.mjs looks for: rerun.yml reruns the run's failed jobs once when every one is so
+      # marked (D-3862). Only tools/benchmark-integration.sh's runner check writes the file it reads.
+      - name: Runner too slow, marked for one rerun
+        if: ${{ failure() && hashFiles('tmp/runner-slow.txt') != '' }}
+        run: |
+          {
+            echo "The runner said it is too slow for the benchmarks' budgets, so the run's failed jobs are rerun once when every one says so (D-3862):"
+            echo
+            sed 's/^/    /' tmp/runner-slow.txt
+          } >> "$GITHUB_STEP_SUMMARY"
       # Two halves, about ten minutes each (D-300): the two database servers and HPOS off; HPOS syncing, the object
       # cache, the Yoast tests and multisite.
       - name: The integration suite's variants
