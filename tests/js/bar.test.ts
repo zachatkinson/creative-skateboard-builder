@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fit, taken, unclip } from '../../assets/src/builder/bar';
-import { OVER, above, size, stage } from '../../assets/src/builder/clearance';
+import { OVER, above, size, stage } from '../../assets/src/builder/bar-room';
 
 /**
  * A page: the builder, with its bar, inside two wrappers.

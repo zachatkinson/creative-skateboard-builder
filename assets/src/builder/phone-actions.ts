@@ -4,7 +4,7 @@
  * (builder-callbacks.ts), not an action no template binds (COH-C-4, D-2357).
  */
 import { fit } from './bar';
-import { size } from './clearance';
+import { size } from './bar-room';
 import { root } from './root';
 import { state } from './store-state';
 
