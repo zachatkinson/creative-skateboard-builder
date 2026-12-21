@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Abilities;
 
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -138,6 +139,6 @@ final class PriceBuildAbility extends BuildAbility {
 	 */
 	public function run( mixed $input = null ): array|WP_Error {
 		$answer = $this->answer( $input );
-		return $answer instanceof WP_Error ? $answer : array_intersect_key( $answer, array_flip( array( 'kit', 'total' ) ) );
+		return $answer instanceof WP_Error ? $answer : array_intersect_key( $answer, array_flip( Cast::strings( self::outputSchema()['required'] ) ) );
 	}
 }

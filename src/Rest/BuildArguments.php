@@ -30,7 +30,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Says what a request may ask of a build, as a schema, and words each refusal: the state route's and the build
- * abilities' alike (C-108, D-1127).
+ * abilities' alike (C-108, D-1127). Two of its refusals are every route's, the graphics' too: `tooMany()`, the words of
+ * a wait past a rate limit, and `unavailable()`, the answer `RouteGuard` gives a failure nothing expected. They stay
+ * here under the build's name, as D-1127 put them and the API's snapshot reads them (W6-7, D-3922).
  *
  * @since 1.7.0
  */
@@ -63,7 +65,7 @@ final class BuildArguments {
 	}
 
 	/**
-	 * What a sender over the rate limit is told: the route's and the build abilities' words (D-1101).
+	 * What a sender over a rate limit is told: the words of every route's 429 and the build abilities' (D-1101).
 	 *
 	 * @since 1.7.0
 	 *
@@ -219,7 +221,8 @@ final class BuildArguments {
 	}
 
 	/**
-	 * The answer to a failure nothing expected, which says nothing of the failure (S12-9, D-1120).
+	 * The answer to a failure nothing expected, which says nothing of the failure, on every route `RouteGuard` guards
+	 * (S12-9, D-1120).
 	 *
 	 * @since 1.7.0
 	 */
