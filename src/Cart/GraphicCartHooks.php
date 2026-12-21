@@ -239,12 +239,15 @@ final class GraphicCartHooks implements Hookable {
 	}
 
 	/**
-	 * The answer taken: a confirmed kit's line kept for its deck's line, added after it, and the refusal, or null.
+	 * The answer taken: a confirmed kit's line kept for its deck's line, added after it, and the refusal, or null. An
+	 * earlier add's line of the kit is let go first, so a build added with no graphic after one with a graphic, in one
+	 * request, does not take the other's onto its deck (#384, D-3842).
 	 *
 	 * @param int                           $kit    The kit's ID.
 	 * @param GraphicLine|OrderRefusal|null $answer What the add was judged, or null where its deck holds no graphic.
 	 */
 	private function kept( int $kit, GraphicLine|OrderRefusal|null $answer ): ?OrderRefusal {
+		unset( $this->confirmed[ $kit ] );
 		if ( $answer instanceof GraphicLine ) {
 			$this->confirmed[ $kit ] = $answer;
 			return null;

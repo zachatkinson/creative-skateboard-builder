@@ -384,6 +384,49 @@ describe( 'size', () => {
 	} );
 } );
 
+describe( 'size, a tall bar', () => {
+	const read = () =>
+		document.documentElement.style.getPropertyValue( '--cbuild-bar-size' );
+
+	// #387 (D-3841): at 200 % text on a phone the sticky bar took 493 of 640 pixels, which left the cards about 100.
+	// Over a third of the window it is marked, and the stylesheet lets it scroll with the page: nothing over the page.
+	it( 'marks the bar tall over a third of the window, keeps no room for it there, and takes the mark away under', () => {
+		const { root } = page( '', '' );
+		const bar = root.querySelector( '.cbuild-bar' ) as HTMLElement;
+		const shown = vi
+			.spyOn( bar, 'getClientRects' )
+			.mockReturnValue( [ new DOMRect() ] as unknown as DOMRectList );
+		vi.spyOn( window, 'innerHeight', 'get' ).mockReturnValue( 600 );
+		bar.style.position = 'sticky';
+		box( bar, 300, 200 );
+		size( root );
+		expect( root.hasAttribute( 'data-tall' ), 'a third, exactly' ).toBe(
+			false
+		);
+		expect( read() ).toBe( '200px' );
+		box( bar, 300, 200.5 );
+		size( root );
+		expect( root.hasAttribute( 'data-tall' ) ).toBe( true );
+		expect( read(), 'it covers nothing' ).toBe( '' );
+		const marked = vi.spyOn( root, 'toggleAttribute' );
+		size( root );
+		expect(
+			marked,
+			'written only where it changes'
+		).not.toHaveBeenCalled();
+		box( bar, 500, 100 );
+		size( root );
+		expect( root.hasAttribute( 'data-tall' ) ).toBe( false );
+		expect( read(), 'read again as it now sticks' ).toBe( '100px' );
+		shown.mockReturnValue( [] as unknown as DOMRectList );
+		box( bar, 0, 400 );
+		size( root );
+		expect( root.hasAttribute( 'data-tall' ), 'no bar shown' ).toBe(
+			false
+		);
+	} );
+} );
+
 // The auditor's M10 review, 1 (WCAG 2.4.11): narrower than 64rem the stage sticks at the top of the screen, so the page
 // keeps focus clear of it as it does of the bar. The scroll padding reads where the stage's foot is.
 describe( 'stage', () => {

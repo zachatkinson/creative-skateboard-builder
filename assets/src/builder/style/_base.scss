@@ -88,6 +88,8 @@
 	container: cbuild / inline-size;
 	color: var(--cbuild-text);
 	overflow-wrap: anywhere;
+	// A theme's `word-break: break-word` breaks a word anywhere whatever `overflow-wrap` says (#387, D-3840).
+	word-break: normal;
 
 	:where(ul, ol, dl, dd, p, fieldset, figure) {
 		margin: 0;

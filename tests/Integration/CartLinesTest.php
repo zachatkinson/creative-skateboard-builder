@@ -278,6 +278,39 @@ final class CartLinesTest extends CartTestCase {
 		self::assertSame( array( $loose ), array_keys( WC()->cart->get_cart() ) );
 	}
 
+	// Cowork's 1.12.0 review, #388 (D-3845): two builds of one kit held for the same sold-out part said the same
+	// sentences twice, with nothing to tell them apart, and the cart's lines carried no mark. Each is named with its place
+	// among the kit's builds in the cart, and its line says the same place.
+	public function test_two_held_builds_of_one_kit_are_told_apart_in_the_notice_and_on_their_lines(): void {
+		$first  = $this->added();
+		$second = $this->added();
+		$this->stock( 'grip', 0 );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_check_cart_items' );
+		$errors = self::errors();
+		self::assertContains( 'Complete (1 of 2) cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $errors, implode( ' | ', $errors ) );
+		self::assertContains( 'Complete (2 of 2) cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $errors, implode( ' | ', $errors ) );
+		wc_clear_notices();
+		$said = array_column( $this->cart( 'GET', '' )->get_data()['errors'], 'message' );
+		self::assertCount( 1, $said, implode( ' | ', $said ) );
+		self::assertStringStartsWith( 'Complete (1 of 2) cannot be bought as it is now.', $said[0] );
+		self::assertStringContainsString( ' Complete (2 of 2) cannot be bought as it is now.', $said[0] );
+		foreach ( array( $first => '1 of 2', $second => '2 of 2' ) as $key => $place ) {
+			$data = apply_filters( 'woocommerce_get_item_data', array(), WC()->cart->get_cart()[ $key ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+			self::assertContains( array( 'Build', $place ), array_map( static fn( array $entry ): array => array( $entry['key'] ?? '', $entry['value'] ?? '' ), $data ), $place );
+		}
+	}
+
+	public function test_one_build_of_a_kit_carries_no_place(): void {
+		$key = $this->added();
+		$this->stock( 'grip', 0 );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_check_cart_items' );
+		self::assertSame( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', self::errors()[0] );
+		$data = apply_filters( 'woocommerce_get_item_data', array(), WC()->cart->get_cart()[ $key ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
+		self::assertNotContains( 'cbuild_build_place', array_column( $data, 'raw_key' ) );
+	}
+
 	public function test_a_build_the_shop_would_no_longer_sell_stops_the_order_and_stays(): void {
 		$key = $this->added();
 
@@ -448,7 +481,9 @@ final class CartLinesTest extends CartTestCase {
 		self::fresh();
 		$errors = $this->storeErrors();
 		self::assertSame( array( 'cbuild_build_refused' ), array_column( $errors, 0 ), 'one notice for the block' );
-		self::assertStringStartsWith( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out. Deck: Deck is no longer offered here.', $errors[0][1] ?? '' );
+		// Two builds of the kit, each named with its place among them (#388, D-3845).
+		self::assertStringStartsWith( 'Complete (1 of 2) cannot be bought as it is now. Use Edit build to change it, or remove it to check out. Deck: Deck is no longer offered here.', $errors[0][1] ?? '' );
+		self::assertStringContainsString( ' Complete (2 of 2) cannot be bought as it is now.', $errors[0][1] ?? '' );
 		self::assertSame( self::classic(), $errors[0][1] ?? '', 'what the classic cart says, each build in the cart\'s order' );
 	}
 

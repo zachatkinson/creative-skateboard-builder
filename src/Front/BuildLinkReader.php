@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
+use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
@@ -64,7 +65,8 @@ final class BuildLinkReader {
 			null !== $step && null === $on,
 			self::matching( $sent[ LinkKeys::SAVED ] ?? null, UuidPattern::PATTERN ),
 			GuideAnswers::read( $sent[ LinkKeys::GUIDE ] ?? null ),
-			self::ids( $sent[ LinkKeys::UNDO ] ?? null )
+			self::ids( $sent[ LinkKeys::UNDO ] ?? null ),
+			true === self::onOff( $sent[ CartArts::MARK ] ?? null )
 		);
 	}
 
