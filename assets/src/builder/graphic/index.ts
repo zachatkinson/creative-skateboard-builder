@@ -21,5 +21,6 @@ export {
 } from './moves';
 export { SAYING, say } from './said';
 export { BUSY, remove, upload } from './files';
+export { dropped } from './drop';
 export { drag, drop, grab, type Pointer } from './gestures';
 export { back, done, preview } from './stage';

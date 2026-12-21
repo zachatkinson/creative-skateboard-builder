@@ -499,6 +499,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3821 · The editor is handled directly: corner handles, Option or Alt to turn, pinch and twist, two turn buttons, Shift on the keys · 2026-12-20](decisions/D-3821.md)
 - [D-3823 · Without the script, the editor keeps its plain form: the upload placed with Fit to deck, and Remove graphic · 2026-12-20](decisions/D-3823.md)
 - [D-3824 · Before the upload, the least size for a sharp print of the picked deck, from the resolution's own sharp line, and tips closed until asked for · 2026-12-20](decisions/D-3824.md)
+- [D-3826 · The upload's drop zone around Choose file, paste while the editor shows, and the file's name, thumbnail and progress as it is sent · 2026-12-20](decisions/D-3826.md)
 
 ### Accessibility
 
@@ -928,6 +929,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14](decisions/D-3567.md)
 - [D-3667 · The WooCommerce version whose variations ask their terms one at a time is told in one place, read by Products and its query test · 2026-12-15](decisions/D-3667.md)
 - [D-3785 · The deck step's boards read each deck's layer image from its kept card · 2026-12-19](decisions/D-3785.md)
+- [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](decisions/D-3827.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -2447,4 +2449,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3771 to D-3772
 - D-3784
 - D-3792 to D-3819
-- D-3826 to D-3839
+- D-3828 to D-3839

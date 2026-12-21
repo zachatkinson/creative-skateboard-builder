@@ -35,7 +35,11 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 	?>
 	<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
 	<?php // The plain form: a page with no script sends it, and the graphic comes back placed with Fit to deck. ?>
-	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--hidden="state.view.graphic.closed" data-wp-bind--action="state.view.graphic.action" data-wp-on--submit="actions.graphicUpload" data-wp-bind--aria-busy="state.graphicSending">
+	<?php
+	// With the script the form is a drop zone around the file field, never in its place: a file dropped on it, or pasted
+	// while the editor shows, goes the way a chosen one does (#390, D-3826). Without the script, the plain form alone.
+	?>
+	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--hidden="state.view.graphic.closed" data-wp-bind--action="state.view.graphic.action" data-wp-on--submit="actions.graphicUpload" data-wp-bind--aria-busy="state.graphicSending" data-wp-class--cbuild-graphic__zone="state.live" data-wp-class--cbuild-graphic__over="state.view.graphic.dragged" data-wp-on--dragenter="actions.graphicFiles" data-wp-on--dragover="actions.graphicFiles" data-wp-on--dragleave="actions.graphicFiles" data-wp-on--drop="actions.graphicFiles" data-wp-on-document--paste="actions.graphicFiles">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::ASK ); ?>" value="upload">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::BACK ); ?>" data-wp-bind--value="state.view.graphic.back">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::KIT ); ?>" data-wp-bind--value="state.view.graphic.kit">
@@ -45,7 +49,14 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 		<label class="cbuild-graphic__label" for="cbuild-graphic-file"><span data-wp-bind--hidden="state.view.graphic.art.shown"><?php esc_html_e( 'Your image', 'creative-skateboard-builder' ); ?></span><span data-wp-bind--hidden="!state.view.graphic.art.shown"><?php esc_html_e( 'Use another image', 'creative-skateboard-builder' ); ?></span></label>
 		<?php // Before the picker opens, beside the button, and read with the field (spec: Rights, before the picker opens; D-2227), after the lead's types and limits, which the picked deck's link moves focus past (D-2921). ?>
 		<p class="cbuild-graphic__rights" id="cbuild-graphic-rights"><?php esc_html_e( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', 'creative-skateboard-builder' ); ?></p>
-		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="<?php echo esc_attr( GraphicForm::FILE ); ?>" data-wp-bind--accept="state.view.graphic.accept" aria-describedby="cbuild-graphic-lead cbuild-graphic-rights cbuild-graphic-sharp cbuild-graphic-refused" data-wp-on--change="actions.graphicChosen" required>
+		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="<?php echo esc_attr( GraphicForm::FILE ); ?>" data-wp-bind--accept="state.view.graphic.accept" aria-describedby="cbuild-graphic-lead cbuild-graphic-rights cbuild-graphic-sharp cbuild-graphic-refused" data-wp-on--change="actions.graphicFiles" required>
+		<p class="cbuild-graphic__drop" hidden data-wp-bind--hidden="!state.live"><?php esc_html_e( 'Choose a file or drop it here.', 'creative-skateboard-builder' ); ?></p>
+		<?php // As a file is sent: its name and thumbnail at once, and how much has gone; the percentage said politely above (#390, D-3826). ?>
+		<p class="cbuild-graphic__chosen" hidden data-wp-bind--hidden="!state.view.graphic.chosen">
+			<img class="cbuild-graphic__thumb" alt="" data-wp-bind--src="state.view.graphic.thumb">
+			<span data-wp-text="state.view.graphic.chosen"></span>
+			<progress max="100" aria-label="<?php esc_attr_e( 'Sent', 'creative-skateboard-builder' ); ?>" data-wp-bind--hidden="!state.graphicSending" data-wp-bind--value="state.view.graphic.progress"></progress>
+		</p>
 		<?php // With the script a file is sent as it is chosen, focus kept on the field, and Upload is the plain form's alone (D-2749). ?>
 		<button class="cbuild-chip cbuild-graphic__send" type="submit" data-wp-bind--hidden="state.live"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
 	</form>

@@ -13,6 +13,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3823 · Without the script, the editor keeps its plain form: the upload placed with Fit to deck, and Remove graphic · 2026-12-20](D-3823.md)
 - [D-3824 · Before the upload, the least size for a sharp print of the picked deck, from the resolution's own sharp line, and tips closed until asked for · 2026-12-20](D-3824.md)
 - [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](D-3825.md)
+- [D-3826 · The upload's drop zone around Choose file, paste while the editor shows, and the file's name, thumbnail and progress as it is sent · 2026-12-20](D-3826.md)
+- [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](D-3827.md)
 
 ## 1.12.0
 

@@ -27,6 +27,11 @@ export const OVER =
 /** The shop's limit, in bytes. */
 export const MOST = 10 * 1024 * 1024;
 
+/** The refusal of a file of another type, and the pattern the share sent is said in (#390). */
+export const WRONG =
+	"This file isn't a JPEG or PNG image. Save it as one and upload it again.";
+export const PERCENT = 'Uploading your image: %s sent.';
+
 /** What Remove graphic says once (D-2226). */
 export const REMOVED =
 	'Graphic removed from the deck. You can upload another image.';
@@ -134,6 +139,12 @@ export function state( shown = true ): State {
 				busy: BUSY_WORDS,
 				most: MOST,
 				over: OVER,
+				wrong: WRONG,
+				percent: PERCENT,
+				chosen: '',
+				thumb: '',
+				progress: 0,
+				dragged: false,
 				lead: '',
 				accept: 'image/jpeg,image/png',
 				bleed: '',
@@ -182,6 +193,74 @@ export function answer( status: number, body: unknown ): Response {
 
 export let sent: ReturnType< typeof vi.fn >;
 
+/** The shares the stand-in request tells as it sends an upload, 0 to 1 (#390). */
+export const shares: number[] = [];
+
+/** How long the stand-in request waits before it tells each share, in milliseconds (#390). */
+export const pace = { ms: 0 };
+
+/**
+ * A stand-in for the upload's request (#390, D-3826): it hands what it is asked to `sent`, as `fetch` is, so a test
+ * reads an upload's address, method, headers and body as it reads any other ask, and tells the shares in `shares`
+ * before the answer comes.
+ */
+class Request {
+	upload: { onprogress: ( ( event: ProgressEvent ) => void ) | null } = {
+		onprogress: null,
+	};
+	onload: ( () => void ) | null = null;
+	onerror: ( () => void ) | null = null;
+	onabort: ( () => void ) | null = null;
+	status = 0;
+	responseText = '';
+	private method = '';
+	private url = '';
+	private headers: Record< string, string > = {};
+
+	open( method: string, url: string ): void {
+		this.method = method;
+		this.url = url;
+	}
+
+	setRequestHeader( name: string, value: string ): void {
+		this.headers[ name ] = value;
+	}
+
+	send( body: FormData ): void {
+		Promise.resolve(
+			( sent as unknown as typeof fetch )( this.url, {
+				method: this.method,
+				body,
+				headers: this.headers,
+			} )
+		).then(
+			async ( response: Response | null | undefined ) => {
+				if ( ! response ) {
+					this.onerror?.();
+					return;
+				}
+				// What was sent is told as the answer comes, so a test holds the answer to tell it past a moment.
+				for ( const share of shares ) {
+					if ( pace.ms > 0 ) {
+						await new Promise( ( told ) =>
+							setTimeout( told, pace.ms )
+						);
+					}
+					this.upload.onprogress?.( {
+						lengthComputable: share >= 0,
+						loaded: Math.max( 0, share ) * 100,
+						total: 100,
+					} as ProgressEvent );
+				}
+				this.status = response.status;
+				this.responseText = await response.text();
+				this.onload?.();
+			},
+			() => this.onerror?.()
+		);
+	}
+}
+
 /** Each test's clock starts well past the last thing an earlier test said. */
 export let clock = 1_000_000;
 
@@ -192,6 +271,9 @@ export function resetEditor(): void {
 		vi.setSystemTime( clock );
 		sent = vi.fn();
 		vi.stubGlobal( 'fetch', sent );
+		vi.stubGlobal( 'XMLHttpRequest', Request );
+		shares.length = 0;
+		pace.ms = 0;
 		navigator.forget.mockClear();
 		navigator.go.mockClear();
 	} );

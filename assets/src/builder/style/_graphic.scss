@@ -33,6 +33,8 @@
 	.cbuild-graphic__lead,
 	.cbuild-graphic__rights,
 	.cbuild-graphic__sharp,
+	.cbuild-graphic__drop,
+	.cbuild-graphic__chosen,
 	.cbuild-graphic__resolution,
 	.cbuild-graphic__safe,
 	.cbuild-graphic__refused,
@@ -91,8 +93,9 @@
 	cursor: crosshair;
 }
 
-/* The rights line has a row of its own in the upload's form, above the field and the button (D-2227). */
-:where(.cbuild-graphic__rights) {
+/* The rights line has a row of its own in the upload's form, above the field and the button (D-2227), as the file being
+   sent has below them (#390). */
+:where(.cbuild-graphic__rights, .cbuild-graphic__chosen) {
 	flex-basis: 100%;
 }
 
@@ -195,4 +198,19 @@
 
 .cbuild .cbuild-graphic__file:hover::file-selector-button {
 	border-color: var(--cbuild-text);
+}
+
+/* With the script, the upload is a drop zone around its field, a tile, its line the text's while a file is dragged over
+   it (#390, D-3826). */
+:where(.cbuild-graphic__zone) {
+	@include cbuild-tile;
+}
+
+:where(.cbuild-graphic__over) {
+	border-color: currentcolor;
+}
+
+:where(.cbuild-graphic__thumb) {
+	inline-size: 3rem;
+	@include cbuild-thumb;
 }
