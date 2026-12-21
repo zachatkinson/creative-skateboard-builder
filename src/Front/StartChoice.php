@@ -104,13 +104,16 @@ final class StartChoice {
 	 * @param Slot       $slot     The slot the deck is picked in.
 	 * @param Kit        $read     The kit.
 	 * @param string     $base     The builder's address for the kit.
+	 * @param string     $step     From 1.13.0, the step each link opens on, where the filter names one, or empty
+	 *                             (#373, D-3808): written as the simple deck's button writes it (the whole read's F6-5).
 	 * @return array<int, string>
 	 */
-	public static function variations( Kits $every, array $children, int $kit, Slot $slot, Kit $read, string $base ): array {
+	public static function variations( Kits $every, array $children, int $kit, Slot $slot, Kit $read, string $base, string $step = '' ): array {
 		$starts = array();
 		foreach ( $every->offered( $kit, $slot ) as $part ) {
 			if ( $part->inStock && in_array( $part->id, $children, true ) ) {
-				$starts[ $part->id ] = ( new BuildLink() )->pick( $slot->key, $part->id )->address( $base, $read->slots );
+				$link                = ( new BuildLink() )->pick( $slot->key, $part->id );
+				$starts[ $part->id ] = ( '' === $step ? $link : $link->at( $step ) )->address( $base, $read->slots );
 			}
 		}
 		return $starts;
