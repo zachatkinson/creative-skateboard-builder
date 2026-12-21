@@ -78,7 +78,8 @@
 /* The graphic's frame and its corner handles, turned with it (#377, D-3821): 24 px squares, padding and border (WCAG
    2.5.8), inside the corners, so a graphic fitted to the deck keeps them inside the deck's frame, which clips; in the
    guides' two lines, so one stands out on any art. The frame takes no pointer; the handles do. Each corner's place is
-   the template's, in its own style; as the frame turns, no cursor names a direction. */
+   its name's: an east corner at the frame's right, a south one at its foot, in the deck's own left to right; as the
+   frame turns, no cursor names a direction. */
 :where(.cbuild-graphic__handles) {
 	outline: 1px solid var(--cbuild-guide);
 	pointer-events: none;
@@ -91,6 +92,14 @@
 	border: 2px solid var(--cbuild-guide);
 	pointer-events: auto;
 	cursor: crosshair;
+}
+
+:where(.cbuild-graphic__handle[data-handle$="e"]) {
+	inset-inline-end: 0;
+}
+
+:where(.cbuild-graphic__handle[data-handle^="s"]) {
+	inset-block-end: 0;
 }
 
 /* The rights line has a row of its own in the upload's form, above the field and the button (D-2227), as the file being

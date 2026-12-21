@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MOVES, keyed, named } from '../../assets/src/builder/graphic/keys';
+import { MOVES, keyed, named } from '../../assets/src/builder/graphic-keys';
 import { TURNS, moved } from '../../assets/src/builder/graphic/place';
 
 describe( "the editor's moves", () => {

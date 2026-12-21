@@ -6,6 +6,6 @@ assets/src/builder/card-actions.ts
 assets/src/builder/copy-actions.ts
 assets/src/builder/early-press.ts
 assets/src/builder/graphic-actions.ts
+assets/src/builder/graphic-keys.ts
 assets/src/builder/graphic/gestures.ts
-assets/src/builder/graphic/keys.ts
 assets/src/builder/three/input.ts

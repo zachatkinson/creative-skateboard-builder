@@ -6,21 +6,12 @@
  * bound to the view, which this changes.
  *
  * The chunk's entry, one module a job (COH-T-5, D-3104): the moves (`moves.ts`), the route's client (`client.ts`), the
- * upload and Remove graphic (`files.ts`), the pointer's gestures (`gestures.ts`), what is said (`said.ts`) and the 3D view
- * while the shopper edits (`stage.ts`, #376).
+ * upload and Remove graphic (`files.ts`), the pointer's gestures (`gestures.ts`), what is said (`said.ts`), what an
+ * answer shows in the picture (`shown.ts`) and the 3D view while the shopper edits (`stage.ts`, #376). It exports what
+ * the store's actions call (graphic-actions.ts) and nothing else; a test reads a module itself (F2-18).
  */
-export {
-	PAUSE,
-	drawn,
-	frame,
-	later,
-	move,
-	pictured,
-	again,
-	placed,
-} from './moves';
-export { SAYING, say } from './said';
-export { BUSY, remove, upload } from './files';
+export { frame, move } from './moves';
+export { remove, upload } from './files';
 export { dropped } from './drop';
 export { drag, drop, grab, type Pointer } from './gestures';
 export { back, done, preview } from './stage';

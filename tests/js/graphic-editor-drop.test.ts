@@ -4,10 +4,10 @@
  * file being sent shows its name, its thumbnail and how much has gone, the share said politely past a moment.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { setConfig } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
 import './support/nav-mock';
-import { BUSY, SAYING, dropped } from '../../assets/src/builder/graphic/index';
+import { BUSY } from '../../assets/src/builder/graphic/files';
+import { SAYING } from '../../assets/src/builder/graphic/said';
 import {
 	FAILED,
 	PERCENT,
@@ -16,10 +16,12 @@ import {
 	WRONG,
 	answer,
 	art,
+	dropped,
 	editor,
+	pace,
 	resetEditor,
 	sent,
-	pace,
+	setConfig,
 	shares,
 	state,
 } from './support/graphic-editor';
@@ -71,6 +73,55 @@ function drag( type: string, to: Element | null = null ): Event {
 function kept(): void {
 	sent.mockResolvedValueOnce(
 		answer( 201, { token: TOKEN } )
+	).mockResolvedValueOnce( answer( 200, { ...art(), token: TOKEN } ) );
+}
+
+/**
+ * Everything said in the polite region, in order, as the region is written.
+ *
+ * @param shop The store's state.
+ */
+function heard( shop: ReturnType< typeof state > ): string[] {
+	const said: string[] = [];
+	let now = '';
+	Object.defineProperty( shop, 'graphicSaid', {
+		get: () => now,
+		set: ( words: string ) => {
+			now = words;
+			said.push( words );
+		},
+	} );
+	return said;
+}
+
+/** The file's thumbnail made and let go, as the browser would. */
+function thumbs(): void {
+	vi.spyOn( URL, 'createObjectURL' ).mockReturnValue( 'blob:thumb' );
+	vi.spyOn( URL, 'revokeObjectURL' ).mockImplementation( () => undefined );
+}
+
+/**
+ * An upload's answer that comes a moment past the editor's busy words.
+ *
+ * @param response The answer.
+ */
+function late( response: Response ): () => Promise< Response > {
+	return () =>
+		new Promise( ( resolve ) => {
+			setTimeout( () => resolve( response ), BUSY + 10 );
+		} );
+}
+
+/**
+ * An upload kept and placed, each share told a second apart once its answer is on its way.
+ *
+ * @param told The shares told, 0 to 1, or below 0 for one the browser can't measure.
+ */
+function paced( ...told: number[] ): void {
+	shares.push( ...told );
+	pace.ms = SAYING;
+	sent.mockImplementationOnce(
+		late( answer( 201, { token: TOKEN } ) )
 	).mockResolvedValueOnce( answer( 200, { ...art(), token: TOKEN } ) );
 }
 
@@ -202,26 +253,8 @@ describe( 'the file being sent', () => {
 			.spyOn( URL, 'revokeObjectURL' )
 			.mockImplementation( () => undefined );
 		setConfig( NAME, { locale: 'fr_CA' } );
-		const said: string[] = [];
-		let now = '';
-		Object.defineProperty( shop, 'graphicSaid', {
-			get: () => now,
-			set: ( words: string ) => {
-				now = words;
-				said.push( words );
-			},
-		} );
-		shares.push( -1, 0.1, 0.3, 0.6, 1 );
-		pace.ms = SAYING;
-		sent.mockImplementationOnce(
-			() =>
-				new Promise( ( resolve ) => {
-					setTimeout(
-						() => resolve( answer( 201, { token: TOKEN } ) ),
-						BUSY + 10
-					);
-				} )
-		).mockResolvedValueOnce( answer( 200, { ...art(), token: TOKEN } ) );
+		const said = heard( shop );
+		paced( -1, 0.1, 0.3, 0.6, 1 );
 		const sending = dropped( shop, drag( 'drop' ), list( PNG ), form );
 		expect( editor( shop ).chosen ).toBe( 'deck.png' );
 		expect( editor( shop ).thumb ).toBe( 'blob:thumb' );
@@ -249,13 +282,46 @@ describe( 'the file being sent', () => {
 		expect( gone ).toHaveBeenCalledWith( 'blob:thumb' );
 	} );
 
+	// WordPress names a locale's variant after a second underscore, which `Intl` reads only as a tag's subtag, and a
+	// variant of four letters, as ao90, not even then: each quarter is said in the tag `Intl` reads, else the language
+	// and region alone, never a throw that leaves every quarter unsaid (F2-1).
+	it.each( [
+		[ 'de_DE_formal', 'de-DE-formal' ],
+		[ 'pt_PT_ao90', 'pt-PT' ],
+	] )( 'says each quarter in %s as %s reads it', async ( locale, tag ) => {
+		const shop = state( false );
+		const { form } = zone();
+		thumbs();
+		setConfig( NAME, { locale } );
+		// The tag each quarter is put in: pt-PT writes a share as the browser's own English does, so it is read here.
+		const formats = vi.spyOn( Intl, 'NumberFormat' );
+		const said = heard( shop );
+		// The last quarter gives way to what the placement says, as in the test above.
+		paced( 0.3, 0.6, 1 );
+		const sending = dropped( shop, drag( 'drop' ), list( PNG ), form );
+		await vi.advanceTimersByTimeAsync( BUSY + 10 + 5 * SAYING );
+		await sending;
+		await vi.advanceTimersByTimeAsync( 8 * SAYING );
+		const quarter = ( share: number ) =>
+			PERCENT.replace(
+				'%s',
+				new Intl.NumberFormat( tag, { style: 'percent' } ).format(
+					share
+				)
+			);
+		expect( said.filter( ( words ) => words.startsWith( 'Upl' ) ) ).toEqual(
+			[ UPLOADING, ...[ 0.25, 0.5 ].map( quarter ) ]
+		);
+		expect( formats ).toHaveBeenCalledWith( tag, { style: 'percent' } );
+		expect(
+			formats.mock.calls.every( ( [ asked ] ) => tag === asked )
+		).toBe( true );
+	} );
+
 	it( 'draws the share sent as it goes, and says nothing of a quick one', async () => {
 		const shop = state( false );
 		const { form } = zone();
-		vi.spyOn( URL, 'createObjectURL' ).mockReturnValue( 'blob:thumb' );
-		vi.spyOn( URL, 'revokeObjectURL' ).mockImplementation(
-			() => undefined
-		);
+		thumbs();
 		// A share the browser can't measure leaves the last one drawn.
 		shares.push( 0.42, -1 );
 		// Refused: the name and thumbnail stay beside the refusal, and the share drawn.
@@ -268,13 +334,31 @@ describe( 'the file being sent', () => {
 		expect( shop.graphicSaid ).toBe( '' );
 	} );
 
+	// F2-17: a quarter waiting for the editor's second between things said is not said after the refusal's alert.
+	it( 'says no quarter after a refusal, though one was waiting to be said', async () => {
+		const shop = state( false );
+		const { form } = zone();
+		thumbs();
+		const said = heard( shop );
+		// Two quarters told at once, the second waiting for the first's second, then the refusal.
+		shares.push( 0.3, 0.6 );
+		sent.mockImplementationOnce(
+			late( answer( 422, { message: 'Too small.' } ) )
+		);
+		const sending = dropped( shop, drag( 'drop' ), list( PNG ), form );
+		await vi.advanceTimersByTimeAsync( BUSY + 10 );
+		await sending;
+		expect( editor( shop ).said ).toBe( 'Too small.' );
+		const before = said.length;
+		await vi.advanceTimersByTimeAsync( 4 * SAYING );
+		expect( said.slice( before ) ).toEqual( [] );
+		expect( shop.graphicSaid ).toBe( '' );
+	} );
+
 	it( "says the view's words where the answer is one a page can't read, and keeps no token a refusal holds", async () => {
 		const shop = state( false );
 		const { form } = zone();
-		vi.spyOn( URL, 'createObjectURL' ).mockReturnValue( 'blob:thumb' );
-		vi.spyOn( URL, 'revokeObjectURL' ).mockImplementation(
-			() => undefined
-		);
+		thumbs();
 		// No status an answer can hold: no answer.
 		sent.mockResolvedValueOnce( {
 			status: 0,

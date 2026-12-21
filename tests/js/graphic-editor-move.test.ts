@@ -3,17 +3,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import './support/nav-mock';
-import {
-	PAUSE,
-	drag,
-	drop,
-	frame,
-	grab,
-	move,
-	remove,
-	upload,
-} from '../../assets/src/builder/graphic/index';
-import { setConfig } from './support/interactivity';
+import { PAUSE } from '../../assets/src/builder/graphic/moves';
 import { NAME } from '../../assets/src/builder/name';
 import type { Pointer } from '../../assets/src/builder/graphic/index';
 import type { State } from '../../assets/src/builder/shape';
@@ -21,10 +11,18 @@ import {
 	UNSAVED,
 	answer,
 	art,
+	drag,
+	drop,
 	editor,
+	frame,
+	grab,
+	move,
+	remove,
 	resetEditor,
 	sent,
+	setConfig,
 	state,
+	upload,
 } from './support/graphic-editor';
 
 resetEditor();

@@ -3,6 +3,8 @@
  * size floor; with Option or Alt they turn it about its middle, by 15° with Shift; two fingers twist it; and any turn
  * comes to rest on a quarter within 3°.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
 	corner,
@@ -122,11 +124,10 @@ describe( 'a corner handle', () => {
 		expect(
 			turnedBy( place, 'ne', { x: -50000, y: 150000 }, false ).turn
 		).toBe( 90 );
-		// A little: 10° or so, kept to the degree; with Shift, to 15°.
+		// A little: from atan2(-50,000, 100,000) to atan2(-33,000, 108,600), 9.66°, kept to the whole degree, 10
+		// (F2-23); with Shift, to 15°.
 		const little = { x: 8600, y: 17000 };
-		const free = turnedBy( place, 'ne', little, false ).turn;
-		expect( free ).toBeGreaterThan( 3 );
-		expect( free ).toBeLessThan( 15 );
+		expect( turnedBy( place, 'ne', little, false ).turn ).toBe( 10 );
 		expect( turnedBy( place, 'ne', little, true ).turn ).toBe( 15 );
 		expect( turnedBy( place, 'ne', little, false ) ).toMatchObject( {
 			x: 0,
@@ -206,12 +207,36 @@ describe( 'a turn', () => {
 } );
 
 describe( 'the size floor', () => {
+	// F2-13 (D-3945): the widths the server keeps a graphic sent at its narrowest at, written by CoveringFloorTest from
+	// `Domain\Graphic\Covering`, so the floor the script draws before the answer is the server's for each case.
 	it( 'is a tenth of the deck across on the shorter side, rounded up, as the server keeps it', () => {
-		expect( least( 209550, { width: 5976, height: 8496 } ) ).toBe( 20955 );
-		expect( least( 209550, { width: 500, height: 500 } ) ).toBe( 20955 );
-		expect( least( 209550, { width: 2000, height: 1000 } ) ).toBe( 41910 );
-		expect( least( 209550, { width: 2001, height: 1000 } ) ).toBe( 41931 );
-		expect( least( 209551, { width: 1, height: 1 } ) ).toBe( 20956 );
+		const cases = JSON.parse(
+			readFileSync(
+				join( __dirname, 'fixtures/graphic-floor.json' ),
+				'utf8'
+			)
+		) as Record<
+			string,
+			{
+				deck: number;
+				pixels: { width: number; height: number };
+				least: number;
+			}
+		>;
+		expect( Object.keys( cases ).length ).toBeGreaterThan( 3 );
+		for ( const [ name, given ] of Object.entries( cases ) ) {
+			expect( {
+				name,
+				least: least( given.deck, given.pixels ),
+			} ).toEqual( {
+				name,
+				least: given.least,
+			} );
+		}
+	} );
+
+	// A graphic with no height, which the server never keeps, is drawn at the floor across.
+	it( 'reads a graphic with no height as one as tall as it is wide', () => {
 		expect( least( 100, { width: 5, height: 0 } ) ).toBe( 50 );
 	} );
 } );

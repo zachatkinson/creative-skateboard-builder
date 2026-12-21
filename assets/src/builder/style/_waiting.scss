@@ -40,7 +40,7 @@
  */
 :where(.cbuild-picture--drawing) :where(.cbuild-board) {
 	opacity: var(--cbuild-dim);
-	transition: opacity var(--cbuild-duration) ease;
+	transition: opacity var(--cbuild-duration) var(--cbuild-ease);
 }
 
 :where(.cbuild-picture--drawing) {
@@ -71,7 +71,7 @@
 		.cbuild-board > .cbuild-board__layer:not(.cbuild-board__layer--deck)
 	) {
 	opacity: var(--cbuild-dim);
-	transition: opacity var(--cbuild-duration) ease;
+	transition: opacity var(--cbuild-duration) var(--cbuild-ease);
 }
 
 @keyframes cbuild-drawing {

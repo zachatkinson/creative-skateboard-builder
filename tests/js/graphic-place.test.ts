@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { keyed, named } from '../../assets/src/builder/graphic/keys';
+import { keyed, named } from '../../assets/src/builder/graphic-keys';
 import {
 	SCALE,
 	STEP,

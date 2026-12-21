@@ -5,7 +5,7 @@
  */
 import { rise } from '../three-view';
 import type { State } from '../shape';
-import { settled, staged } from './moves';
+import { editing, settled } from './moves';
 
 /**
  * The artwork's end, or Back to your artwork: the kept placement into the scene, the preview off.
@@ -44,4 +44,20 @@ export async function back( state: State ): Promise< void > {
 			'#cbuild-graphic .cbuild-graphic__preview'
 		)
 		?.focus();
+}
+
+/**
+ * The kept placement into the 3D view's scene, which the scene's watch then draws once (#376, D-3825). While the
+ * shopper edits, the placements are not written there, so the 3D deck takes no texture while a graphic is dragged:
+ * Preview in 3D and the artwork's end write it, and a new view from the server carries its own.
+ *
+ * @param state The store's state.
+ */
+function staged( state: State ): void {
+	const art = editing( state )?.art;
+	const deck = state.view.scene?.deck;
+	if ( deck && art?.shown ) {
+		deck.texture.bottom = art.src;
+		deck.art = { ...art.place };
+	}
 }

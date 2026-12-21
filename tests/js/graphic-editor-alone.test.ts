@@ -4,13 +4,13 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { navigator } from './support/nav-mock';
-import { upload } from '../../assets/src/builder/graphic/index';
 import {
 	answer,
 	art,
 	resetEditor,
 	sent,
 	state,
+	upload,
 } from './support/graphic-editor';
 import type { State } from '../../assets/src/builder/shape';
 

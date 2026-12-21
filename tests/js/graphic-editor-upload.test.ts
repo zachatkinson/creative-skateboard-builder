@@ -3,7 +3,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import './support/nav-mock';
-import { BUSY, upload } from '../../assets/src/builder/graphic/index';
+import { BUSY } from '../../assets/src/builder/graphic/files';
 import {
 	BUSY_WORDS,
 	FAILED,
@@ -17,6 +17,7 @@ import {
 	resetEditor,
 	sent,
 	state,
+	upload,
 } from './support/graphic-editor';
 
 resetEditor();
@@ -178,6 +179,8 @@ describe( 'the upload', () => {
 		expect( editor( shop ).sending ).toBe( '' );
 		await vi.advanceTimersByTimeAsync( 1 );
 		expect( editor( shop ).sending ).toBe( UPLOADING );
+		// Said politely as all the editor says, through say(), its turn the next moment (F2-17).
+		await vi.advanceTimersByTimeAsync( 1 );
 		expect( shop.graphicSaid ).toBe( UPLOADING );
 		await upload( shop, sentForm );
 		expect( sent, 'a second press sends nothing' ).toHaveBeenCalledTimes(
@@ -264,7 +267,7 @@ describe( 'the upload', () => {
 			shop,
 			form( new File( [ 'gif' ], 'deck.gif' ) )
 		);
-		await vi.advanceTimersByTimeAsync( BUSY );
+		await vi.advanceTimersByTimeAsync( BUSY + 1 );
 		expect( shop.graphicSaid ).toBe( UPLOADING );
 		answered( answer( 415, { message: 'Not a JPEG or PNG.' } ) );
 		await refused;
@@ -279,6 +282,33 @@ describe( 'the upload', () => {
 		expect( shop.graphicSaid, 'words said since are left' ).toBe(
 			'said since'
 		);
+	} );
+
+	// F2-17 (D-3946): an answer that comes as the busy words are about to be said leaves them unsaid, where the
+	// placement after it is refused and says nothing politely of its own.
+	it( 'leaves the busy words unsaid once the answer has come', async () => {
+		const shop = state( false );
+		sent.mockImplementationOnce(
+			() =>
+				new Promise( ( resolve ) => {
+					setTimeout(
+						() =>
+							resolve(
+								answer( 201, { token: 'b'.repeat( 32 ) } )
+							),
+						BUSY
+					);
+				} )
+		).mockResolvedValueOnce( answer( 422, { message: 'Not kept.' } ) );
+		const sending = upload(
+			shop,
+			form( new File( [ 'png' ], 'deck.png' ) )
+		);
+		await vi.advanceTimersByTimeAsync( BUSY );
+		await sending;
+		expect( editor( shop ).said ).toBe( 'Not kept.' );
+		await vi.advanceTimersByTimeAsync( 2 * BUSY );
+		expect( shop.graphicSaid ).toBe( '' );
 	} );
 
 	// The refusal above the form is for the file before: it goes as the next one is sent, not once its answer comes.

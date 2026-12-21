@@ -5,7 +5,7 @@
  * without it, or where the chunk fails to load, which is tried again on the next press (JS-2, D-2252).
  */
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
-import { keyed, named, type Move } from './graphic/keys';
+import { keyed, named, type Move } from './graphic-keys';
 import type { Pointer } from './graphic/index';
 import { state } from './store-state';
 import type { State } from './shape';
