@@ -120,6 +120,7 @@ final class BoardForTest extends TestCase {
 		self::assertSame( 'Change who the board is for', $bar['label'], 'named for a list of links (F7-13)' );
 		self::assertStringContainsString( 'cbuild%5Bdeck%5D=101', $bar['url'], 'Change keeps the picks' );
 		self::assertStringContainsString( 'cbuild%5B_for%5D=ask', $bar['url'] );
+		self::assertStringNotContainsString( '_choose', $bar['url'], 'and asks no deck\'s cards in place of its graphic' );
 
 		parse_str( (string) parse_url( $bar['url'], PHP_URL_QUERY ), $followed );
 		self::assertIsArray( $followed['cbuild'] );

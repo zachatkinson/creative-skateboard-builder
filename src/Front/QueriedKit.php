@@ -34,8 +34,11 @@ final class QueriedKit {
 	 */
 	public static function of( BuilderPlace $place ): ?array {
 		$post = get_queried_object();
-		$kit  = $post instanceof WP_Post ? $place->kit( $post->ID, $post->post_type ) : 0;
-		return $post instanceof WP_Post && $kit > 0 ? array(
+		if ( ! $post instanceof WP_Post ) {
+			return null;
+		}
+		$kit = $place->kit( $post->ID, $post->post_type );
+		return $kit > 0 ? array(
 			'post' => $post,
 			'kit'  => $kit,
 		) : null;
