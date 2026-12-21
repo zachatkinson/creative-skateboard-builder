@@ -99,7 +99,8 @@ $-settle: 4s;
 	font-size: var(--cbuild-small);
 }
 
-:where(.cbuild-width__options, .cbuild-chips__options) {
+/* From 1.13.0 the width help's buttons too (#381). */
+:where(.cbuild-width__options, .cbuild-width__fits, .cbuild-chips__options) {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--cbuild-gap-small);
