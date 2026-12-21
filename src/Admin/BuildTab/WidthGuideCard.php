@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
+use CreativeBranding\SkateboardBuilder\Words\WidthHelpWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -198,8 +199,8 @@ final class WidthGuideCard {
 	 * The note under the most common adult width (1.13.0, #381, D-3887).
 	 */
 	private static function commonNote(): string {
-		/* translators: 1: the deck widths it takes, such as 5″ to 12″. 2: a deck width, such as 8.25″. */
-		return sprintf( __( 'The width the deck step suggests to a shopper who does not know their size, under "Not sure? Help me pick a width", from %1$s. Leave it empty for %2$s.', 'creative-skateboard-builder' ), self::widths(), self::common() );
+		/* translators: 1: the deck step's guide, as the builder labels it: Not sure? Help me pick a width. 2: the deck widths it takes, such as 5″ to 12″. 3: a deck width, such as 8.25″. */
+		return sprintf( __( 'The width the deck step suggests to a shopper who does not know their size, under "%1$s", from %2$s. Leave it empty for %3$s.', 'creative-skateboard-builder' ), WidthHelpWords::summary(), self::widths(), self::common() );
 	}
 
 	/**

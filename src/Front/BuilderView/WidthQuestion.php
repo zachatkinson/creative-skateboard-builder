@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
+use CreativeBranding\SkateboardBuilder\Words\WidthHelpWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -72,7 +73,7 @@ final class WidthQuestion {
 			array(
 				'shown'   => array() !== $widths,
 				'asking'  => $asking,
-				'legend'  => $asking ? __( 'What width do you ride?', 'creative-skateboard-builder' ) : __( 'Width', 'creative-skateboard-builder' ),
+				'legend'  => $asking ? WidthHelpWords::question() : __( 'Width', 'creative-skateboard-builder' ),
 				'chosen'  => $every ? __( 'All widths', 'creative-skateboard-builder' ) : $held,
 				'change'  => __( 'Change', 'creative-skateboard-builder' ),
 				'name'    => LinkKeys::field( LinkKeys::WIDTH ),
@@ -155,7 +156,7 @@ final class WidthQuestion {
 		$shoe = null === $sizes?->rows ? __( 'Shoe size (US)', 'creative-skateboard-builder' ) : __( 'Shoe size', 'creative-skateboard-builder' );
 		return array(
 			'shown'   => $shown,
-			'summary' => $shown ? __( 'Not sure? Help me pick a width', 'creative-skateboard-builder' ) : '',
+			'summary' => $shown ? WidthHelpWords::summary() : '',
 			'caption' => $shown ? __( 'Deck width by shoe size', 'creative-skateboard-builder' ) : '',
 			'shoe'    => $shown ? $shoe : '',
 			'width'   => $shown ? __( 'Deck width', 'creative-skateboard-builder' ) : '',
