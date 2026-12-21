@@ -361,7 +361,7 @@ final class SpecImport {
 				)
 			);
 			if ( ImportState::RUNNING === $failed->status ) {
-				$this->queue->schedule( $now + self::RETRY_AFTER * 2 ** $state->failures, self::JOB );
+				$this->queue->schedule( $now + RetryWait::after( self::RETRY_AFTER, $state->failures ), self::JOB );
 			}
 			return;
 		}
