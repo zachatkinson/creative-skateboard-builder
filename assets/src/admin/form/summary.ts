@@ -6,6 +6,22 @@
  * 4.2). With no script the links go to the server's controls by their ids (`Mount::controlId()`).
  */
 import { control } from './labelled';
+import { reach } from './reach';
+
+/**
+ * The server's control a summary's link names by its address, where it is in this mount (`Mount::controlId()`).
+ *
+ * @param kit  The mount.
+ * @param link The link.
+ */
+function serverControl(
+	kit: HTMLElement,
+	link: HTMLElement | null
+): HTMLElement | null {
+	const id = link?.getAttribute( 'href' )?.replace( /^#/, '' ) ?? '';
+	const server = '' === id ? null : kit.ownerDocument.getElementById( id );
+	return server && kit.contains( server ) ? server : null;
+}
 
 /**
  * Gives the summary focus and its links their way to DataForm's controls.
@@ -35,7 +51,15 @@ export function summarise(
 		const label = labels.get( link?.dataset.cbuildField ?? '' );
 		const found = undefined === label ? null : control( app, label );
 		if ( null === found ) {
-			// A field DataForm isn't showing: the link goes where the page would take it.
+			// A field in a card the staff shut has no control drawn: the link goes to the server's control, which
+			// reach() opens the card for and waits on, as the page's own route to an address does (F4-3, D-3938).
+			// A field DataForm isn't showing at all is left where the page would take it.
+			const server =
+				undefined === label ? null : serverControl( kit, link );
+			if ( null !== server ) {
+				event.preventDefault();
+				void reach( server );
+			}
 			return;
 		}
 		event.preventDefault();
