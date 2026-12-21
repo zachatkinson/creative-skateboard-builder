@@ -4,7 +4,8 @@
  * the board moves as one; nothing is simulated.
  *
  * - **Timed from the teardown** (docs/research/3d-teardown.md, "Tricks and other motion"): 930 ms for an ollie,
- *   1,200 for a kickflip or heelflip, 1,130 for a pop shove-it and 1,470 for a 360 flip.
+ *   1,200 for a kickflip or heelflip, 1,130 for a pop shove-it, then its 300 ms revert, 1,430 in all, and 1,470 for a
+ *   360 flip.
  * - **Heights** are about two-thirds of the teardown's, so the board stays in the frame from the three-quarter view.
  * - **Each starts and ends at rest.** A flip or a spin turns whole turns. A pop shove-it turns half a turn in the
  *   air, as the trick does, then reverts the other half on its wheels in 300 ms, so the nose ends where it began.
@@ -28,7 +29,7 @@ export interface Pose {
 /** Keys of one value: each a time in milliseconds and the value then, the first at 0; the last is held to the end. */
 type Keys = readonly ( readonly [ number, number ] )[];
 
-interface Moves {
+interface Keyframes {
 	rise: Keys;
 	/** In degrees, as the teardown measured them. */
 	roll?: Keys;
@@ -92,10 +93,10 @@ const KICKFLIP = {
 		[ 820, 360 ],
 		[ 1200, 360 ],
 	],
-} as const satisfies Moves;
+} as const satisfies Keyframes;
 
 /** Each trick's keys. */
-const MOVES: Record< TrickName, Moves > = {
+const KEYFRAMES: Record< TrickName, Keyframes > = {
 	// Rises 200 mm; nose up 24° at the pop, level at the top, the tail down 7° before it lands.
 	ollie: {
 		rise: [
@@ -176,7 +177,7 @@ const MOVES: Record< TrickName, Moves > = {
  *
  * @param moves The trick's keys.
  */
-function length( moves: Moves ): number {
+function length( moves: Keyframes ): number {
 	return moves.rise.at( -1 )![ 0 ];
 }
 
@@ -187,7 +188,7 @@ function length( moves: Moves ): number {
  * @param progress From 0 to 1.
  */
 export function at( name: TrickName, progress: number ): Pose {
-	const moves = MOVES[ name ];
+	const moves = KEYFRAMES[ name ];
 	const ms = progress * length( moves );
 	const turn = ( keys: Keys | undefined ): number =>
 		keys ? sample( keys, ms ) * DEGREE : 0;
@@ -216,10 +217,10 @@ export function place( board: Object3D, pose: Pose ): void {
 
 /** The tricks, as the stage plays them. */
 export const TRICKS: Record< TrickName, Trick > = Object.fromEntries(
-	( Object.keys( MOVES ) as TrickName[] ).map( ( name ) => [
+	( Object.keys( KEYFRAMES ) as TrickName[] ).map( ( name ) => [
 		name,
 		{
-			duration: length( MOVES[ name ] ),
+			duration: length( KEYFRAMES[ name ] ),
 			pose: ( board: Object3D, progress: number ) =>
 				place( board, at( name, progress ) ),
 		},

@@ -27,17 +27,6 @@ export interface Staging {
 }
 
 /**
- * The window a canvas is drawn in: its page's own, or the script's where the page has none.
- *
- * @param canvas The canvas.
- */
-export function windowOf(
-	canvas: HTMLCanvasElement
-): Window & typeof globalThis {
-	return canvas.ownerDocument.defaultView ?? window;
-}
-
-/**
  * Whether the view zooms and pans, the kit's switches (1.8.0, D-1951). A view that names neither zooms and doesn't pan,
  * as 1.7.0's did, the view a cache kept from it.
  */

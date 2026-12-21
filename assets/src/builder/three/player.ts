@@ -166,9 +166,9 @@ export class Player {
 	/**
 	 * The canvas left the screen, or the tab hid: a trick under way lands at rest at once.
 	 *
-	 * @return Whether one landed.
+	 * @return Whether one landed, so its board at rest waits to be drawn once the canvas shows.
 	 */
-	hidden(): boolean {
+	lostSight(): boolean {
 		if ( this.trick && null !== this.trick.start ) {
 			this.land();
 			return true;

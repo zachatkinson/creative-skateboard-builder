@@ -40,7 +40,7 @@ export interface Lent {
 }
 
 /** What the store gives WebXR's half. */
-export interface Needs {
+export interface WebXrNeeds {
 	/** The browser's `navigator.xr`, which a browser without WebXR doesn't have. */
 	xr: Pick< XRSystem, 'requestSession' > | undefined;
 	/** The server's overlay, the DOM overlay's root. */
@@ -101,7 +101,7 @@ class Immersion implements WebXr {
 	 *
 	 * @param needs What the store gives.
 	 */
-	constructor( private readonly needs: Needs ) {
+	constructor( private readonly needs: WebXrNeeds ) {
 		this.listen();
 		this.tell();
 	}
@@ -381,6 +381,6 @@ class Immersion implements WebXr {
  *
  * @param needs What the store gives.
  */
-export function webXr( needs: Needs ): WebXr {
+export function webXr( needs: WebXrNeeds ): WebXr {
 	return new Immersion( needs );
 }
