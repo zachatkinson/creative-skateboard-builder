@@ -27,6 +27,16 @@ export function moveStep< T extends Element >(
 		return undefined;
 	}
 	parent.insertBefore( up ? item : other, up ? other : item );
-	parent.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	told( parent );
 	return other;
+}
+
+/**
+ * Tells the form a list's order changed: a change the admin kit counts, so the page warns before it is left (D-609),
+ * and which jQuery hears. A move by its buttons and a drag both tell it (the front-end whole read's F4-1, D-3935).
+ *
+ * @param parent The list.
+ */
+export function told( parent: HTMLElement ): void {
+	parent.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 }
