@@ -226,7 +226,7 @@ export CBUILD_STUB_LOG="$work/composer.log"
 npm_stub="$work/npm-stub.sh"
 printf '#!/usr/bin/env bash\necho "$2" >> "$CBUILD_STUB_LOG"\n[ "$2" != "${CBUILD_STUB_FAIL:-}" ]\n' > "$npm_stub"
 unset CBUILD_BUILT
-land() { CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" bash tools/land-i18n.sh "$@"; }
+land() { CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" bash tools/land-i18n.sh; }
 git init -q -b main "$i18n"
 cd "$i18n"
 git config user.email selftest@example.com
@@ -234,7 +234,7 @@ git config user.name selftest
 git config commit.gpgsign false
 git config merge.po.driver "php $root/tools/merge-po.php %O %A %B"
 mkdir -p tools languages
-cp "$root/tools/land-i18n.sh" "$root/tools/ports.sh" "$root/tools/i18n-translators.sh" tools/
+cp "$root/tools/land-i18n.sh" "$root/tools/ci-i18n.sh" "$root/tools/ports.sh" "$root/tools/i18n-translators.sh" tools/
 printf 'languages/*.po merge=po\n.distignore export-ignore\n.gitattributes export-ignore\n' > .gitattributes
 printf '.distignore\n.gitattributes\n' > .distignore
 printf '<?php\ndeclare( strict_types=1 );\n' > creative-skateboard-builder.php
@@ -287,6 +287,75 @@ git checkout -q -- languages && git clean -qfd languages
 # shellcheck disable=SC2034 # read by check's eval.
 gated="$(CBUILD_GATES_ROOT="$i18n" CBUILD_I18N_BASE=main CBUILD_I18N_FLOOR="$base_i18n" bash "$root/tools/gates.sh" 2>&1 || true)"
 check "the landed tree passes gate 30, and every gate ran" "! grep -q '^Gate 30' <<<\"\$gated\" && grep -q '^Gates: clean.$' <<<\"\$gated\""
+
+# CI's i18n check (D-3865): on a lane's branch, the lane form makes the generated files as the landing does and checks
+# what it made, committing nothing; on main, a tag and a pull request into main, the strict check alone, on the
+# committed files. The form is read from GitHub's variables, never a branch's name.
+ci_i18n() { # <event> <ref> [<base>]: tools/ci-i18n.sh as that run would run it
+	GITHUB_EVENT_NAME="$1" GITHUB_REF="$2" GITHUB_BASE_REF="${3:-}" CBUILD_I18N_BASE="${CBUILD_I18N_BASE:-main}" \
+		CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" bash tools/ci-i18n.sh
+}
+printf '\n#: e.php:1\nmsgid "Grip"\nmsgstr "Antiderapant"\n' >> languages/fr.po
+git commit -qam "Lane four: the grip's word"
+# shellcheck disable=SC2034 # read by check's eval.
+lane_head="$(git rev-parse HEAD)"
+: > "$CBUILD_STUB_LOG"
+check "a manual run on a branch, a lane's, takes the lane form: the landing's steps on CI's build, then the check of what they made (D-3865)" "ci_i18n workflow_dispatch refs/heads/m23-lane >/dev/null 2>&1 && [ \"\$(tr '\n' ' ' < \"\$CBUILD_STUB_LOG\")\" = 'i18n:pot i18n:po i18n:compile i18n:check-po ' ]"
+check "it commits nothing and stages nothing" "[ \"\$(git rev-parse HEAD)\" = '$lane_head' ] && git diff --cached --quiet"
+check "what it made is in the tree, and tmp/i18n-made/differs.txt names the files that differ from the committed ones" "grep -q Antiderapant languages/fr.mo && grep -q 'languages/fr.mo' tmp/i18n-made/differs.txt"
+git checkout -q -- languages && git clean -qfd languages
+: > "$CBUILD_STUB_LOG"
+check "a pull request into a branch that is not main takes the lane form too" "ci_i18n pull_request refs/pull/9/merge m23-ux >/dev/null 2>&1 && grep -qx i18n:check-po '$CBUILD_STUB_LOG' && ! grep -qx i18n:check '$CBUILD_STUB_LOG'"
+git checkout -q -- languages && git clean -qfd languages
+check "a lane form whose check of what it made fails is red" "! CBUILD_STUB_FAIL=i18n:check-po ci_i18n workflow_dispatch refs/heads/m23-lane >/dev/null 2>&1"
+git checkout -q -- languages && git clean -qfd languages
+land >/dev/null 2>&1
+: > "$CBUILD_STUB_LOG"
+check "a branch whose landing's i18n: commit has its .po changes behind it, a milestone's once landed, takes the strict form" "ci_i18n workflow_dispatch refs/heads/m23-ux >/dev/null 2>&1 && [ \"\$(cat '$CBUILD_STUB_LOG')\" = i18n:check ]"
+landed_tip="$(git rev-parse HEAD)"
+git switch -qc lane-five "$base_i18n"
+printf '\n#: f.php:1\nmsgid "Nose"\nmsgstr "Nez"\n' >> languages/fr.po
+git commit -qam "Lane five: the nose's word"
+git merge -q --no-edit landing >/dev/null 2>&1
+: > "$CBUILD_STUB_LOG"
+check "a lane whose .po change came in beside the landing, merged after it, keeps the lane form" "ci_i18n workflow_dispatch refs/heads/m23-lane >/dev/null 2>&1 && grep -qx i18n:check-po '$CBUILD_STUB_LOG' && ! grep -qx i18n:check '$CBUILD_STUB_LOG'"
+git checkout -q -- languages && git clean -qfd languages && rm -rf tmp
+git switch -qc lane-six "$base_i18n"
+printf 'x\n' > six.txt && git add six.txt && git commit -qm "Lane six: no words"
+git merge -q --no-edit landing >/dev/null 2>&1
+: > "$CBUILD_STUB_LOG"
+check "a lane that merged the landed branch and changed no .po takes the strict form" "ci_i18n workflow_dispatch refs/heads/m23-lane >/dev/null 2>&1 && [ \"\$(cat '$CBUILD_STUB_LOG')\" = i18n:check ]"
+git switch -q landing
+[ "$(git rev-parse HEAD)" = "$landed_tip" ]
+check "where what it made matches the committed files, no file says they differ" "CBUILD_I18N_BASE=HEAD ci_i18n workflow_dispatch refs/heads/m23-ux >/dev/null 2>&1 && [ ! -e tmp/i18n-made/differs.txt ] && [ -z \"\$(git status --porcelain -- languages)\" ]"
+for strict_run in 'push refs/heads/main' 'pull_request refs/pull/9/merge main' 'workflow_dispatch refs/heads/main' 'push refs/tags/v1.13.0'; do
+	read -r -a strict_args <<< "$strict_run"
+	: > "$CBUILD_STUB_LOG"
+	check "${strict_run} takes the strict form: composer i18n:check alone, nothing made" "ci_i18n ${strict_args[*]} >/dev/null 2>&1 && [ \"\$(cat '$CBUILD_STUB_LOG')\" = i18n:check ] && [ ! -e tmp/i18n-made/differs.txt ]"
+done
+check "a run this can't place (no event) takes the strict form" ": > '$CBUILD_STUB_LOG' && ci_i18n '' '' >/dev/null 2>&1 && [ \"\$(cat '$CBUILD_STUB_LOG')\" = i18n:check ]"
+check "the strict form is red where the check is" "! CBUILD_STUB_FAIL=i18n:check ci_i18n pull_request refs/pull/9/merge main >/dev/null 2>&1"
+check "--form names the form and runs nothing" ": > '$CBUILD_STUB_LOG' && [ \"\$(GITHUB_EVENT_NAME=workflow_dispatch GITHUB_REF=refs/heads/m23-lane bash tools/ci-i18n.sh --form)\" = lane ] && [ \"\$(GITHUB_EVENT_NAME=push GITHUB_REF=refs/heads/main bash tools/ci-i18n.sh --form)\" = strict ] && [ ! -s '$CBUILD_STUB_LOG' ]"
+rm -rf tmp
+
+# The marker of a run that passed only in the lane form, its made files differing from the committed ones, does not
+# stand for code a strict run would check: a pull request into main, or main's push, runs everything again (D-3865).
+cd "$root"
+gh_stub="$work/gh-stub.sh"
+cat > "$gh_stub" <<'STUB'
+#!/usr/bin/env bash
+case "$2" in
+	*'artifacts?name=passed-code-'*) echo 41 ;;
+	*'runs/41/artifacts?name=i18n-made') echo "${CBUILD_STUB_I18N_MADE:-0}" ;;
+	*'runs/41') echo success ;;
+	*) exit 1 ;;
+esac
+STUB
+passed() { GITHUB_REPOSITORY=example/repo GITHUB_RUN_ID=50 CBUILD_GH="bash $gh_stub" bash tools/ci-code-passed.sh abc; }
+check "a passed run's marker stands for its code" "[ \"\$(GITHUB_EVENT_NAME=push GITHUB_REF=refs/heads/main passed)\" = 41 ]"
+check "but not, for main's push or a pull request into main, a run whose lane form made files that differ (D-3865)" "! CBUILD_STUB_I18N_MADE=1 GITHUB_EVENT_NAME=push GITHUB_REF=refs/heads/main passed >/dev/null && ! CBUILD_STUB_I18N_MADE=1 GITHUB_EVENT_NAME=pull_request GITHUB_REF=refs/pull/9/merge GITHUB_BASE_REF=main passed >/dev/null"
+check "while a pull request into another branch still takes it" "[ \"\$(CBUILD_STUB_I18N_MADE=1 GITHUB_EVENT_NAME=pull_request GITHUB_REF=refs/pull/9/merge GITHUB_BASE_REF=m23-ux passed)\" = 41 ]"
+cd "$i18n"
 
 cd "$root"
 frag="$work/frag"

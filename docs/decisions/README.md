@@ -46,6 +46,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](D-3862.md)
 - [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](D-3863.md)
 - [D-3864 · The integration suite's variants run a job each, and each half's check reads their markers · 2026-12-21](D-3864.md)
+- [D-3865 · On a lane's branch CI makes the generated translation files as the landing does, and checks them; main and its pull requests keep the strict check · 2026-12-21](D-3865.md)
 - [D-3866 · CI reruns each job whose runner said it was too slow, at most twice a run, the slow job alone beside another red · 2026-12-21](D-3866.md)
 - [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](D-3867.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](D-3870.md)
