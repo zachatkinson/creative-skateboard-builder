@@ -16,15 +16,11 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards as SettingsCards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PackFaces;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
@@ -50,29 +46,18 @@ final class CountsInWordsTest extends TestCase {
 	 */
 	public static function written(): iterable {
 		yield 'the proxy header' => array( 'src/Admin/Settings/HeaderName.php', 'public const int LONGEST = 64;', 64, self::headerLength() );
-		yield 'a reindex stopped, in Site Health' => array( 'src/Health/IndexVerdict.php', 'stopped after 5 failures', 5, ReindexState::MAX_FAILURES );
+		yield 'a reindex stopped, in Site Health' => array( 'src/Health/IndexVerdict.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
 		yield 'a copy failed, in Site Health' => array( 'src/Health/PicturesVerdict.php', 'Making a copy failed in the last 30 days.', 30, self::held( WpLayerRenditions::class, 'FAILED_DAYS' ) );
 		// UX-10 of the 1.9.0 release audit (D-2293): the wheel face's refusal on the Catalogue check names the pixel cap.
 		// From 1.13.0 its side is a constant the sentence says through PixelWords (ADM-3, D-3895).
 		yield 'a wheel photo read, on the check' => array( 'src/Admin/Check/FaceSentence.php', 'private const int SIDE = 4096;', 4096 * 4096, PixelCap::MOST );
 		yield 'a picture kept, in Site Health' => array( 'src/Health/PicturesVerdict.php', 'Pictures not shown for 30 days are deleted.', 30, ComposedPictures::KEPT_DAYS );
-		yield from self::measures();
+		// The admin's lengths are said from their constants from 1.13.0 (ADM-3, D-3895), held by LimitsInWordsTest.
 		yield from self::counts();
 		yield from self::printing();
 		yield from self::limits();
 	}
 
-	/**
-	 * The 1.9.0 release audit's COH-B-3 and COH-B2-2 (D-2330): the lengths a field takes, written in its help and
-	 * its refusal. A measure is held in ten-thousandths of its unit.
-	 *
-	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
-	 */
-	private static function measures(): iterable {
-		// From 1.13.0 the admin's wheelbase, width and wheel size are said from their constants (ADM-3, D-3895), held by
-		// LimitsInWordsTest; none is left in words here.
-		yield from array();
-	}
 
 	/**
 	 * The 1.9.0 release audit's COH-B-3 and COH-B2-2 (D-2330): counts and places written into the admin's words.
@@ -145,15 +130,6 @@ final class CountsInWordsTest extends TestCase {
 		self::assertStringContainsString( 'PrintBand::SHARP - 1', $source );
 	}
 
-	/**
-	 * A measure's whole number of its unit.
-	 *
-	 * @param int $ten_thousandths The measure, in ten-thousandths of its unit.
-	 */
-	private static function whole( int $ten_thousandths ): int {
-		self::assertSame( 0, $ten_thousandths % 10000, 'The words say a whole number' );
-		return intdiv( $ten_thousandths, 10000 );
-	}
 
 	/**
 	 * The percentage the discount stays below: ten to the power of the whole part's digits.
