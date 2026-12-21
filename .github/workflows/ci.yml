@@ -343,7 +343,7 @@ jobs:
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
       # composer gates runs tools/focused-selftest.sh, whose browser map reads a module's imports through TypeScript
       # (tools/browser-inherit.mjs), so the gates need the npm packages too (D-1477).
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -420,7 +420,7 @@ jobs:
           # The duplication gate reads each clone list at the merge base with origin/main, and fails on a clone listed
           # since then that no decision admits (D-3468).
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -482,7 +482,7 @@ jobs:
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
       # Node and npm's packages before anything that can fail: the dry run below runs whatever mutation testing found,
       # and after Infection failed on #264 these were skipped, so it met no wp-scripts (CI run 48201528527, D-2465).
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -569,7 +569,7 @@ jobs:
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
         if: env.CBUILD_PASSED != 'true'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.CBUILD_PASSED != 'true'
         with:
           node-version-file: .nvmrc
@@ -677,7 +677,7 @@ jobs:
           coverage: none
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -773,7 +773,7 @@ jobs:
           coverage: none
           tools: composer:v2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -871,7 +871,7 @@ jobs:
       # (D-3741, run 50452827010, which was a shard).
       - name: Check the runner's speed
         run: php -d xdebug.mode=off tools/runner-check.php
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -1069,7 +1069,7 @@ jobs:
       - name: Check the runner's speed
         if: env.CBUILD_PASSED != 'true'
         run: php -d xdebug.mode=off tools/runner-check.php
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.CBUILD_PASSED != 'true'
         with:
           node-version-file: .nvmrc
@@ -1129,10 +1129,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.run_id }}
           ATTEMPT: ${{ github.run_attempt }}
+        # A report, never a gate: GitHub's API answering 502 once (run 50667424564) turned it red. Read three times, a
+        # pause between; still unread, the summary says so and the step passes (D-3791).
         run: |
-          jobs="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN}/attempts/${ATTEMPT}/jobs?per_page=100" \
-            --jq '.jobs[] | select(.started_at != null and .completed_at != null and .conclusion != "skipped")
-              | [(((.completed_at | fromdate) - (.started_at | fromdate)) / 60), .conclusion, .name] | @tsv' | sort -t $'\t' -k1,1 -g -r)"
+          jobs=""
+          for try in 1 2 3; do
+            if read_jobs="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN}/attempts/${ATTEMPT}/jobs?per_page=100" \
+              --jq '.jobs[] | select(.started_at != null and .completed_at != null and .conclusion != "skipped")
+                | [(((.completed_at | fromdate) - (.started_at | fromdate)) / 60), .conclusion, .name] | @tsv')"; then
+              jobs="$(sort -t $'\t' -k1,1 -g -r <<< "$read_jobs")"
+              break
+            fi
+            [ "$try" -lt 3 ] && sleep $((try * 10))
+          done
+          if [ -z "$jobs" ]; then
+            echo "::warning::The jobs' minutes could not be read from GitHub's API after three tries; the run is not judged by them."
+            echo "The jobs' minutes could not be read from GitHub's API after three tries." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           {
             echo "### The jobs' minutes, longest first"
             echo

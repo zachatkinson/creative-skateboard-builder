@@ -5,9 +5,10 @@ Each decision under the release it first shipped in, newest first, and in number
 ## 1.13.0
 
 - [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](D-3789.md)
+- [D-3790 · Three members only 1.11.0's code or nothing called are removed, which shipmonk's dead-code detector 1.6.0 finds · 2026-12-20](D-3790.md)
+- [D-3791 · The jobs' minutes reads GitHub's API three times and never fails the run · 2026-12-20](D-3791.md)
 - [D-3800 · All widths: every width's decks, the width a filter above them, amending D-241 · 2026-12-20](D-3800.md)
 - [D-3801 · The width's stage stands alone: counts in words, a width with none not offered, and search and the brands after it · 2026-12-20](D-3801.md)
-- [D-3802 · The three members only 1.11.0's update reached are removed, now the previous release is 1.12.0 · 2026-12-20](D-3802.md)
 - [D-3803 · Who's this board for: an optional question at the deck step's top, each answer a button of its form · 2026-12-20](D-3803.md)
 - [D-3804 · The deck step's artwork state: the picked deck a summary, the cards away, the editor where they were · 2026-12-20](D-3804.md)
 
