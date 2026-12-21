@@ -727,6 +727,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3930 · The wheel's and bearings' lathe profiles live in `wheel-shapes.ts`, apart from the deck's shapes · 2026-12-21](decisions/D-3930.md)
 - [D-3931 · A graphic laid on the deck with no sheet or no pen to lay it is refused, and the deck stays its maple · 2026-12-21](decisions/D-3931.md)
 - [D-3934 · The mounting bolt's sizes, `BOLT`, stay in `parts.ts` beside `bolts()` · 2026-12-21](decisions/D-3934.md)
+- [D-3952 · The print tips' title is "Tips for a sharp print" · 2026-12-21](decisions/D-3952.md)
 
 ### Cart, checkout and orders
 
@@ -809,6 +810,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](decisions/D-3891.md)
 - [D-3903 · A refused deck taken off an order with a coupon leaves the coupon as WooCommerce's own Delete item does · 2026-12-21](decisions/D-3903.md)
 - [D-3910 · The taken-off note says only what came off, as the refused note before it says nothing was taken · 2026-12-21](decisions/D-3910.md)
+- [D-3953 · A saved build keeps no answer to "Who's this board for?" · 2026-12-21](decisions/D-3953.md)
 
 ### Saved builds and privacy
 
