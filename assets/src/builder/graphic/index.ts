@@ -9,16 +9,8 @@
  * upload and Remove graphic (`files.ts`), the pointer's gestures (`gestures.ts`), what is said (`said.ts`) and the 3D view
  * while the shopper edits (`stage.ts`, #376).
  */
-export {
-	PAUSE,
-	drawn,
-	frame,
-	later,
-	move,
-	pictured,
-	again,
-	placed,
-} from './moves';
+export { PAUSE, drawn, frame, later, move, placed } from './moves';
+export { again, pictured } from './shown';
 export { SAYING, say } from './said';
 export { BUSY, remove, upload } from './files';
 export { dropped } from './drop';
