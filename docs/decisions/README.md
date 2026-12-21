@@ -56,6 +56,9 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](D-3889.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](D-3890.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
+- [D-3920 · The whole read of Health, Rest, Repository, Abilities, Updates, Cli and the top-level files: each rule written once, on a new class where a shipped one may not take it · 2026-12-21](D-3920.md)
+- [D-3921 · What the W6 whole read leaves where it is, and why · 2026-12-21](D-3921.md)
+- [D-3922 · `BuildArguments` and `LimitAnswer` keep their names for every route's refusals · 2026-12-21](D-3922.md)
 
 ## 1.12.0
 
