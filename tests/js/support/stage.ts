@@ -130,6 +130,38 @@ export function frame(): void {
 	vi.advanceTimersToNextFrame();
 }
 
+/**
+ * Give a canvas a size on the page, as its layout would: what the stage reads at each resize (F1-18).
+ *
+ * @param canvas The canvas.
+ * @param width  Its width, in CSS pixels.
+ * @param height Its height, in CSS pixels.
+ */
+export function sized(
+	canvas: HTMLCanvasElement,
+	width: number,
+	height: number
+): void {
+	Object.defineProperty( canvas, 'clientWidth', {
+		configurable: true,
+		value: width,
+	} );
+	Object.defineProperty( canvas, 'clientHeight', {
+		configurable: true,
+		value: height,
+	} );
+}
+
+/**
+ * Let the stage's promises settle: a compile, a lighting's run or a texture's arrival handed on, four ticks deep
+ * (F1-18). A test that counts its ticks before a frame writes them out.
+ */
+export async function settle(): Promise< void > {
+	for ( let one = 0; one < 4; one++ ) {
+		await Promise.resolve();
+	}
+}
+
 beforeEach( () => {
 	vi.useFakeTimers( {
 		toFake: [
