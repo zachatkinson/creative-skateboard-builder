@@ -65,7 +65,7 @@ final class GraphicPayBack {
 		if ( ! $confirmed ) {
 			return PayBackRefusal::Unconfirmed;
 		}
-		if ( null === ( $this->reviews->lines( $order )[ $item ] ?? null ) ) {
+		if ( null === ReviewLine::of( $this->reviews, $order, $item ) ) {
 			return PayBackRefusal::Missing;
 		}
 		// Under the line's hold, so a double press records the refund once.
@@ -105,7 +105,7 @@ final class GraphicPayBack {
 	 * @param Closure(string): string $failed The note where the refund wasn't recorded, from what WooCommerce said.
 	 */
 	private function marked( int $order, int $item, int $by, string $note, Closure $failed ): ?PayBackRefusal {
-		$found = $this->reviews->lines( $order )[ $item ] ?? null;
+		$found = ReviewLine::of( $this->reviews, $order, $item );
 		if ( null === $found ) {
 			return PayBackRefusal::Missing;
 		}
