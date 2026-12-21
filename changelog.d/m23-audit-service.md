@@ -6,7 +6,3 @@
 ### Changed
 
 - A spec chart over its 100 sizes is refused with its own code, `chart_rows_too_many`, apart from a specs file over its rows, `rows_too_many`, which is unchanged (W2-6, D-3929).
-
-### Removed
-
-- `Service\Health::since()`, which no code of this release or of 1.12.0 calls; `FailedWork::since()` is the rule (W2-14, D-3929).

@@ -284,7 +284,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2376 · A specs sheet names a maker's chart whatever its case · 2026-12-08](decisions/D-2376.md)
 - [D-2377 · A variation set to Any of an attribute is no part, and the Catalogue check names it · 2026-12-08](decisions/D-2377.md)
 - [D-2378 · A chart WordPress refuses to save is a problem on the form and a line in the log · 2026-12-08](decisions/D-2378.md)
-- [D-3929 · A chart's row limit has its own code, a search counts hidden parts by size, `Health::since()` goes, and the settings document's keys are named · 2026-12-21](decisions/D-3929.md)
+- [D-3929 · A chart's row limit has its own code, a search counts hidden parts by size, `Health::since()` waits for 1.14.0, and the settings document's keys are named · 2026-12-21](decisions/D-3929.md)
 
 ### Kits and their settings
 
