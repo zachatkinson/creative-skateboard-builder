@@ -32,13 +32,17 @@ const owns = ( blocks, cls ) =>
 	);
 
 /**
- * The classes of a selector in document order, each with whether it sits in the last compound.
- * @param {string} selector A resolved selector.
+ * Each selector of a list, with its classes in document order, each with whether it sits in the last compound. A rule's
+ * selector resolves to its comma list as one string, so each of its selectors is read apart (F2-10).
+ * @param {string} selector A resolved selector, or a list of them.
  */
 function classesOf( selector ) {
-	const out = [];
+	const lists = [];
 	parser( ( root ) => {
 		root.each( ( sel ) => {
+			const out = [];
+			// A selector a Sass variable writes shows as `.__interp`.
+			lists.push( { text: sel.toString(), classes: out } );
 			let last = sel.nodes.length;
 			while ( last > 0 && sel.nodes[ last - 1 ].type !== 'combinator' ) {
 				last--;
@@ -65,17 +69,37 @@ function classesOf( selector ) {
 			} );
 		} );
 	} ).processSync( selector.replace( /#\{[^}]*\}/g, '.__interp' ) );
-	return out;
+	return lists;
 }
 
+/**
+ * Why a selector, or any selector of a list, is not this partial's: empty where each is.
+ * @param {string}   selector A resolved selector, or a list of them.
+ * @param {string[]} blocks   The partial's blocks.
+ */
 function judge( selector, blocks ) {
-	const classes = classesOf( selector ).filter(
-		( c ) => ! neutral.test( c.name )
-	);
+	for ( const { text, classes } of classesOf( selector ) ) {
+		const why = judgeOne( text, classes, blocks );
+		if ( why ) {
+			return why;
+		}
+	}
+	return '';
+}
+
+/**
+ * Why one selector is not this partial's, or empty.
+ * @param {string}   selector The selector.
+ * @param {Object[]} found    Its classes.
+ * @param {string[]} blocks   The partial's blocks.
+ */
+function judgeOne( selector, found, blocks ) {
+	const classes = found.filter( ( c ) => ! neutral.test( c.name ) );
 	// A selector a Sass variable writes (`#{$chosen}`) is judged by the classes it shows, and passes with none: the
 	// variable is set in the same partial or the tokens.
 	if ( classes.length === 0 ) {
-		return selector.includes( '#{' ) || /^(&|>)/.test( selector.trim() )
+		return selector.includes( '.__interp' ) ||
+			/^(&|>)/.test( selector.trim() )
 			? ''
 			: 'names no block class';
 	}

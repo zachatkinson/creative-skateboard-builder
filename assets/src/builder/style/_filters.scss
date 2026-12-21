@@ -51,28 +51,7 @@ $-settle: 4s;
 	}
 }
 
-/* The filters are toggles, drawn second to the step's one action whatever a theme does to a button: Kadence's
-   gave them its primary colour (Cowork's review, minor 23). Pressed, a filter keeps a thick border in the accent. */
-.cbuild .cbuild-filters__option,
-.cbuild .cbuild-filters__option:hover,
-.cbuild .cbuild-filters__option:focus,
-.cbuild .cbuild-filters__option:visited,
-.cbuild .cbuild-review__toggle button,
-.cbuild .cbuild-review__toggle button:hover,
-.cbuild .cbuild-review__toggle button:focus {
-	border: 1px solid var(--cbuild-line);
-	background: transparent;
-	box-shadow: none;
-	color: var(--cbuild-text);
-	font-size: inherit;
-	font-weight: 400;
-}
-
-.cbuild .cbuild-filters__option:hover,
-.cbuild .cbuild-review__toggle button:hover {
-	border-color: var(--cbuild-text);
-}
-
+/* Pressed, a filter keeps a thick border in the accent; its plain look is the buttons' (_buttons.scss). */
 .cbuild .cbuild-filters__option[aria-pressed="true"] {
 	border-color: $accent;
 	box-shadow: inset 0 0 0 1px $accent;
