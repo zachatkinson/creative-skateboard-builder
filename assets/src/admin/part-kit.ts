@@ -2,6 +2,7 @@
  * Loads the admin kit's entry for the Part specs panel (part-specs-form.ts) the first time the tab or a variation is
  * opened, so a product screen that never opens them loads none of DataForm (D-621).
  */
+import { afterFrames } from './form/frames';
 
 /** The Part specs panel, which carries the kit's addresses. */
 export const PANEL = 'cbuild_part_specs';
@@ -92,7 +93,7 @@ export function drawn(
 					done( loaded );
 					return;
 				}
-				frame( () => frame( () => done( true ) ) );
+				afterFrames( 2, () => done( true ), frame );
 			} )
 	);
 }

@@ -3,6 +3,7 @@
  * D-1063).
  */
 import { filled } from './filled';
+import { afterFrames } from './frames';
 import { icon } from './icon';
 import { createElement } from '@wordpress/element';
 import type {
@@ -89,17 +90,15 @@ function onToOther( other: string ): void {
 	if ( ! group ) {
 		return;
 	}
-	requestAnimationFrame( () =>
-		requestAnimationFrame( () => {
-			if ( group.contains( group.ownerDocument.activeElement ) ) {
-				return;
-			}
-			Array.from( group.querySelectorAll< HTMLElement >( 'button' ) )
-				// By its words: DataViews draws a row's own action as a compact button with its label as its text.
-				.find( ( button ) => other === button.textContent )
-				?.focus();
-		} )
-	);
+	afterFrames( 2, () => {
+		if ( group.contains( group.ownerDocument.activeElement ) ) {
+			return;
+		}
+		Array.from( group.querySelectorAll< HTMLElement >( 'button' ) )
+			// By its words: DataViews draws a row's own action as a compact button with its label as its text.
+			.find( ( button ) => other === button.textContent )
+			?.focus();
+	} );
 }
 
 /**

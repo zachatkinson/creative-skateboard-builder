@@ -2,6 +2,7 @@
  * Opens the Build tab at what a notice's link names: `#cbuild-kit-slots-2-units` opens the tab, the group the field is
  * in, or the admin kit's card for it, and moves to the field.
  */
+import { CONTROLS } from './form/controls';
 import { openTab, reachControl } from './product-tab';
 
 /** The Build tab's panel, `BuildTab::PANEL` (BuildLinkTest holds the two together). */
@@ -12,9 +13,6 @@ const IDS = 'cbuild-kit';
 
 /** An address that names one of the tab's IDs. */
 const NAMED = new RegExp( `^#(${ IDS }(?:-[a-z0-9_]+)+)$` );
-
-const CONTROLS =
-	'input:not([type="hidden"]), select, textarea, button:not(:disabled)';
 
 /**
  * The ID an address names, where it is one of the tab's, or nothing.
