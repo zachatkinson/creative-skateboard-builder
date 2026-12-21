@@ -464,7 +464,7 @@ git init -q -b main "$hb"
 	git config commit.gpgsign false
 	mkdir -p tools src/Domain assets/src docs tests/Unit languages
 	printf 'msgid ""\n' > languages/plugin.pot
-	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" "$root/tools/decisions-lib.php" "$root/tools/ci-code-hash.sh" "$root/tools/run-history.mjs" tools/
+	cp "$root/tools/handback.sh" "$root/tools/ports.sh" "$root/tools/decisions-kept.sh" "$root/tools/gate-decisions.php" "$root/tools/decisions-lib.php" "$root/tools/ci-code-hash.sh" "$root/tools/run-history.mjs" "$root/tools/i18n-strings.php" "$root/tools/i18n-lib.php" tools/
 	printf '/tmp/\n' > .gitignore
 	printf '<?php\n' > src/Domain/Fit.php
 	printf '<?php\n' > src/Cart.php
