@@ -9074,3 +9074,11 @@ msgstr "De %1$s. Suggérée au client qui ne connaît pas la pointure. Laissez-l
 #, php-format
 msgid "The width the deck step suggests to a shopper who does not know their size, under \"%1$s\", from %2$s. Leave it empty for %3$s."
 msgstr "La largeur que l’étape de la planche suggère au client qui ne connaît pas la pointure, sous « %1$s », de %2$s. Laissez-la vide pour %3$s."
+
+#: src/Privacy/BoardForExportItem.php:52
+msgid "Who ordered boards are for"
+msgstr "À qui sont destinées les planches commandées"
+
+#: src/Privacy/BoardForExportItem.php:53
+msgid "Who you said each board you ordered is for, as the order keeps it."
+msgstr "À qui vous avez dit que chaque planche commandée est destinée, comme la commande le garde."
