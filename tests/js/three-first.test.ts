@@ -345,6 +345,30 @@ describe( 'the board opening in 3D', () => {
 		expect( idle ).not.toHaveBeenCalled();
 	} );
 
+	// The 1.13.0 whole read's F3-5: no view comes between the restore and the second failure to rewrite the status, so
+	// the same words are emptied and said again on the next frame.
+	it( 'says the failure again when the view restored after a lost context fails the same way', async () => {
+		vi.useFakeTimers( { toFake: [ 'requestAnimationFrame' ] } );
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		const canvas = await lost();
+		const words =
+			'The 3D view can’t be shown here, so the board is drawn flat.';
+		expect( state.status ).toBe( words );
+		idle.mockClear();
+		canvas.dispatchEvent( new Event( 'webglcontextrestored' ) );
+		idle.mock.calls[ 0 ]![ 0 ]();
+		await settled();
+		expect( state.three.open ).toBe( true );
+		const { failed } = opened.open.mock.calls[ 1 ]![ 0 ] as {
+			failed: ( why: unknown ) => void;
+		};
+		failed( new Event( 'webglcontextlost' ) );
+		expect( state.status ).toBe( '' );
+		vi.advanceTimersToNextFrame();
+		expect( state.status ).toBe( words );
+		vi.useRealTimers();
+	} );
+
 	it( 'keeps the board on a restored context where it fell back for want of WebGL, which a restore does not give (#269)', async () => {
 		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
 		const canvas = page();
