@@ -20,7 +20,7 @@ use ReflectionProperty;
 /**
  * The 1.6.0 audit's S2-19: `Port\Kits` had 14 methods, three of them telling what is kept of the parts that a part or a
  * term moved. They are `Port\KitCache` (D-1823). Kits keeps the two the previous release's container still reaches
- * through `Adapter\WooKits`, `@api` until they go in 1.13.0 (src/Port/Kits.php; D-1610, D-2015, D-3686).
+ * through `Adapter\WooKits`, `@api` until they go in 1.14.0 (src/Port/Kits.php; D-1610, D-2015, D-3686).
  */
 final class KitCacheTest extends TestCase {
 
