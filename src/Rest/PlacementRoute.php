@@ -39,9 +39,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   is off all answer 404.
  * - **`DELETE /graphics/placement?kit=<id>`** takes the graphic off the kit's deck; the graphic stays uploaded.
  *
- * Neither counts against the builder's rate limit: no image is read or written, and a drag sends a placement every
- * 150 ms. A placement counts against its own, `Service\PlacementRate`, and past it is answered 429 `cbuild_rate_limited`
- * with `Retry-After`, as the state route's (audit #18, D-2235).
+ * A placement does not count against the builder's rate limit: no image is read or written, and a drag sends one every
+ * 150 ms. It counts against its own, `Service\PlacementRate`, and past it is answered 429 `cbuild_rate_limited` with
+ * `Retry-After`, as the state route's (audit #18, D-2235). Taking the graphic off counts against the builder's rate
+ * limit, as the plain form's Remove does (COH-B-7, D-2275).
  *
  * @since 1.9.0
  */

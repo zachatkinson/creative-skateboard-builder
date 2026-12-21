@@ -25,6 +25,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Where the image editor is GD and the memory WordPress gives image work takes fewer pixels than the shop's setting,
  * Site Health says so, with the size taken and what would give the setting's (D-2238). Nothing is said otherwise.
  *
+ * @phpstan-import-type Result from HealthResult
+ *
  * @since 1.9.0
  */
 final class GraphicMemoryHealth implements Hookable {
@@ -95,7 +97,7 @@ final class GraphicMemoryHealth implements Hookable {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function memory(): array {
 		$limits = ( $this->terms )()->limits();

@@ -32,6 +32,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * `SiteHealth` hooks it, and the container builds it only when Site Health asks for its tests, so no request builds
  * it at boot (D-2498, D-2549).
  *
+ * @phpstan-import-type Result from HealthResult
+ *
  * @since 1.10.0
  */
 final class GraphicHealth {
@@ -81,7 +83,7 @@ final class GraphicHealth {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function editor(): array {
 		$types   = ( $this->types )();
@@ -103,7 +105,7 @@ final class GraphicHealth {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function count(): array {
 		$count = ( $this->count )()->now();
