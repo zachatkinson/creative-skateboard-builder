@@ -10,15 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\ArtRequired;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Words\ArtRequiredWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * plain form's post and the Store API's add-item both ask (includes/class-wc-form-handler.php, and
  * src/StoreApi/Utilities/CartController.php:335, which turns the notice into the route's error). A complete on a deck
  * that takes the shopper's graphic, in a kit that offers one, with none placed on it, is refused; so is that deck
- * added on its own. The builder adds a complete's deck line itself, after the kit's, without the check, and a part's
+ * added on its own, unless it goes with its graphic (`DeckAloneHooks`, #374). The builder adds a complete's deck line itself, after the kit's, without the check, and a part's
  * line WooCommerce's Order again puts back is judged with its kit's.
  *
  * @since 1.13.0
@@ -43,8 +39,9 @@ final class ArtRequiredHooks implements Hookable {
 	 *
 	 * @param Closure(): ArtRequired     $rule     Which decks are sold only with artwork.
 	 * @param Closure(): GraphicCheckout $checkout Knows the graphic placed on a build's deck.
+	 * @param Closure(): DeckAloneLines  $alone    The decks this request judged may go alone, with their graphic (#374).
 	 */
-	public function __construct( private Closure $rule, private Closure $checkout ) {}
+	public function __construct( private Closure $rule, private Closure $checkout, private Closure $alone ) {}
 
 	/**
 	 * Attach hooks.
@@ -73,8 +70,7 @@ final class ArtRequiredHooks implements Hookable {
 		if ( true !== $passed || ( is_array( $item ) && isset( $item[ Options::CART_SLOT ] ) ) ) {
 			return $passed;
 		}
-		$id   = Cast::int( $product );
-		$said = KitType::is( $id ) ? $this->complete( $id, $item ) : $this->bare( Cast::int( $variation ) > 0 ? Cast::int( $variation ) : $id );
+		$said = $this->answer()->said( Cast::int( $product ), Cast::int( $variation ), $item );
 		if ( '' === $said ) {
 			return true;
 		}
@@ -83,26 +79,9 @@ final class ArtRequiredHooks implements Hookable {
 	}
 
 	/**
-	 * Why a complete can't go to the cart, or empty: its deck asks for artwork and none is placed on it.
-	 *
-	 * @param int   $kit  The kit's ID.
-	 * @param mixed $item The line's data.
+	 * The rule, asked of its own class: hooks hold no rule (D-3546).
 	 */
-	private function complete( int $kit, mixed $item ): string {
-		$built = LineRoles::build( $item );
-		$picks = null !== $built && $kit === $built->kit ? $built->picks : PostedBuild::picks();
-		if ( ! ( $this->rule )()->asked( $kit, PostId::of( $picks[ SlotKey::DECK ] ?? null ) ) ) {
-			return '';
-		}
-		return null === ( $this->checkout )()->placed( $kit, $picks ) ? ArtRequiredWords::complete() : '';
-	}
-
-	/**
-	 * Why the deck can't go to the cart on its own, or empty.
-	 *
-	 * @param int $part The product's or variation's ID.
-	 */
-	private function bare( int $part ): string {
-		return ( $this->rule )()->bare( $part ) ? ArtRequiredWords::bare() : '';
+	private function answer(): ArtRequiredAnswer {
+		return new ArtRequiredAnswer( ( $this->rule )(), ( $this->checkout )(), ( $this->alone )() );
 	}
 }

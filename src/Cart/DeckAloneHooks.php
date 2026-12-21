@@ -1,0 +1,182 @@
+<?php
+/**
+ * A deck bought alone, with the shopper's graphic.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Cart;
+
+use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
+use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\Cart;
+use CreativeBranding\SkateboardBuilder\Service\ArtRequired;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Words\ProofWords;
+use WP_REST_Request;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * #374 (D-3810): the deck that takes the shopper's graphic goes to the cart alone with the graphic placed on it for a
+ * kit that offers it, judged by the complete's own rule (`GraphicCheckout::refusal()`: on this deck, a resolution the
+ * shop takes, the proof checked, the rights confirmed). The add says which kit under `cbuild[alone]`. Its line is one
+ * deck and carries the graphic as a complete's deck line does, so the order's graphic code reads it unchanged. A
+ * complete added later with the same graphic takes that line over, so the cart never holds a second printed deck.
+ *
+ * @since 1.13.0
+ */
+final class DeckAloneHooks implements Hookable {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param Closure(): ArtRequired     $rule     Which kits offer a deck the shopper's artwork.
+	 * @param Closure(): GraphicCheckout $checkout Judges the graphic placed on a deck, and makes its line.
+	 * @param Closure(): DeckAloneLines  $lines    What this request judged.
+	 * @param Closure(): Cart            $cart     The shop's cart, to take a line over.
+	 */
+	public function __construct( private Closure $rule, private Closure $checkout, private Closure $lines, private Closure $cart ) {}
+
+	/**
+	 * Attach hooks.
+	 *
+	 * @since 1.13.0
+	 */
+	public function register(): void {
+		// src/StoreApi/Routes/V1/CartAddItem.php:116: the Store API's add, before the cart's own check.
+		add_filter( 'woocommerce_store_api_add_to_cart_data', array( $this, 'sent' ), 20, 2 );
+		// Before ArtRequiredHooks (11), which refuses the deck on its own unless judged here.
+		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'validate' ), 10, 4 );
+		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'itemData' ), 20, 3 );
+		// includes/class-wc-cart.php:1212.
+		add_filter( 'woocommerce_add_to_cart_quantity', array( $this, 'quantity' ), 20, 3 );
+		// includes/class-wc-cart.php:1483, after CartHooks (10) has added the build's parts.
+		add_action( 'woocommerce_add_to_cart', array( $this, 'added' ), 30, 6 );
+	}
+
+	/**
+	 * The Store API's add of a deck alone: refused with the route's own kind of error where its graphic may not be
+	 * ordered, else kept, one deck.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $data    What the route will add.
+	 * @param mixed $request The request.
+	 *
+	 * @throws RouteException When the graphic may not be ordered.
+	 */
+	public function sent( mixed $data, mixed $request ): mixed {
+		if ( ! is_array( $data ) || ! $request instanceof WP_REST_Request ) {
+			return $data;
+		}
+		$part   = Cast::int( $data['id'] ?? null );
+		$answer = $this->answer()->store( $part, $request->get_param( CartHooks::REQUEST ) );
+		if ( $answer instanceof OrderRefusal ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The status is an integer of GraphicRefusalStatus's map, no output.
+			throw new RouteException( esc_html( $answer->value ), esc_html( ProofWords::refused( $answer ) ), GraphicRefusalStatus::of( $answer ) );
+		}
+		if ( $answer instanceof GraphicLine ) {
+			( $this->lines )()->keep( $part, $answer );
+			$data['quantity'] = 1;
+		}
+		return $data;
+	}
+
+	/**
+	 * The plain form's add of a deck alone: refused in words where its graphic may not be ordered, else kept. Its
+	 * ticks count only from the shop's own pages, as a complete's do (SEC-9, D-2838).
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $passed    Whether it may be added so far.
+	 * @param mixed $product   The product's ID.
+	 * @param mixed $quantity  How many.
+	 * @param mixed $variation The variation's ID.
+	 */
+	public function validate( mixed $passed, mixed $product, mixed $quantity = 1, mixed $variation = 0 ): mixed {
+		unset( $quantity );
+		$part = Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product );
+		if ( true !== $passed || null !== ( $this->lines )()->of( $part ) ) {
+			return $passed;
+		}
+		$answer = $this->answer()->form( $part );
+		if ( $answer instanceof GraphicLine ) {
+			( $this->lines )()->keep( $part, $answer );
+		}
+		if ( ! $answer instanceof OrderRefusal ) {
+			return $passed;
+		}
+		wc_add_notice( esc_html( ProofWords::refused( $answer ) ), 'error' );
+		return false;
+	}
+
+	/**
+	 * The deck's line carries the graphic judged for it.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $item      The cart item data.
+	 * @param mixed $product   The product's ID.
+	 * @param mixed $variation The variation's ID, or 0.
+	 */
+	public function itemData( mixed $item, mixed $product, mixed $variation = 0 ): mixed {
+		$line = ( $this->lines )()->of( Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product ) );
+		if ( ! is_array( $item ) || null === $line || isset( $item[ Options::CART_SLOT ] ) ) {
+			return $item;
+		}
+		$item[ GraphicLineKeys::CART ] = $line->toArray();
+		return $item;
+	}
+
+	/**
+	 * One printed deck a graphic, whatever the form asked.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $quantity  How many.
+	 * @param mixed $product   The product's ID.
+	 * @param mixed $variation The variation's ID, or 0.
+	 */
+	public function quantity( mixed $quantity, mixed $product, mixed $variation = 0 ): mixed {
+		return null === ( $this->lines )()->of( Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product ) ) ? $quantity : 1;
+	}
+
+	/**
+	 * A complete's deck line added with a graphic takes over the line of a deck bought alone with the same graphic.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $key       The line's cart key.
+	 * @param mixed $product   The product's ID.
+	 * @param mixed $quantity  How many.
+	 * @param mixed $variation The variation's ID.
+	 * @param mixed $chosen    The variation's attributes.
+	 * @param mixed $item      The line's data.
+	 */
+	public function added( mixed $key, mixed $product = 0, mixed $quantity = 1, mixed $variation = 0, mixed $chosen = array(), mixed $item = array() ): void {
+		unset( $product, $quantity, $variation, $chosen );
+		foreach ( DeckAloneAnswer::over( Cast::str( $key ), $item ) as $over ) {
+			( $this->cart )()->remove( $over );
+		}
+	}
+
+	/**
+	 * The judging, asked of its own class: hooks hold no rule (D-3546).
+	 */
+	private function answer(): DeckAloneAnswer {
+		return new DeckAloneAnswer( ( $this->rule )(), ( $this->checkout )() );
+	}
+}

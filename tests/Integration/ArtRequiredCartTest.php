@@ -10,11 +10,14 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Cart\ArtRequiredHooks;
+use CreativeBranding\SkateboardBuilder\Cart\DeckAloneHooks;
 use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
@@ -26,6 +29,10 @@ use WC_Form_Handler;
  * own, on the plain form's post and the Store API's add, never the browser alone; the review names Add your artwork
  * as the missing piece, linked to the deck step, and holds Add to cart. A plain blank, and a kit with the switch off,
  * go to the cart as before.
+ *
+ * #374 (D-3810): the deck goes to the cart alone only with its artwork placed, the proof checked and the rights
+ * confirmed, judged by the complete's own rule (`GraphicCheckout::refusal()`), on both routes. Its line is one deck,
+ * carrying the graphic as a complete's deck line does; a complete added later with the same graphic takes it over.
  */
 final class ArtRequiredCartTest extends CartTestCase {
 
@@ -40,6 +47,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 		parent::set_up();
 		$this->service( GraphicCartHooks::class )->register();
 		$this->service( ArtRequiredHooks::class )->register();
+		$this->service( DeckAloneHooks::class )->register();
 		$this->visitorOnTheKit( self::VISITOR );
 		$this->graphic( self::TOKEN, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
 	}
@@ -47,7 +55,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 	public function tear_down(): void {
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
-		unset( $_REQUEST['add-to-cart'], $_REQUEST['quantity'] );
+		unset( $_REQUEST['add-to-cart'], $_REQUEST['quantity'], $_SERVER['HTTP_SEC_FETCH_SITE'] );
 		$_POST = array();
 		parent::tear_down();
 	}
@@ -136,5 +144,126 @@ final class ArtRequiredCartTest extends CartTestCase {
 		$this->offer( false );
 		WC()->session->set( GraphicKeys::PLACED, null );
 		self::assertTrue( $this->review()['review']['addable'], 'a kit that offers none' );
+	}
+
+	public function test_the_deck_alone_goes_to_the_cart_by_the_store_api_with_its_graphic_as_one_deck(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$added = $this->store(
+			array(
+				'id'       => $this->parts['deck'],
+				'quantity' => 3,
+				'cbuild'   => array(
+					'alone'  => $this->kit,
+					'proof'  => true,
+					'rights' => true,
+				),
+			)
+		);
+		self::assertSame( 201, $added->get_status(), (string) wp_json_encode( $added->get_data() ) );
+		$lines = array_values( WC()->cart->get_cart() );
+		self::assertCount( 1, $lines, 'the deck alone, no kit line' );
+		self::assertSame( $this->parts['deck'], $lines[0]['product_id'] );
+		self::assertSame( 1, $lines[0]['quantity'], 'one printed deck' );
+		self::assertArrayNotHasKey( Options::CART_SLOT, $lines[0], 'no build' );
+		$line = GraphicLine::read( $lines[0][ GraphicLineKeys::CART ] ?? null );
+		self::assertNotNull( $line, 'the graphic goes with the deck' );
+		self::assertSame( self::TOKEN, $line->token );
+		self::assertSame( $this->parts['deck'], $line->deck );
+		self::assertSame( $this->kit, $line->kit );
+	}
+
+	public function test_the_deck_alone_by_the_plain_form_counts_its_ticks_only_from_the_shops_own_pages(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
+		$this->deckForm( array( 'proof' => '1', 'rights' => '1' ) );
+		self::assertSame( array(), WC()->cart->get_cart(), 'a form another site posts: no ticks' );
+		self::assertNotSame( array(), self::errors() );
+		wc_clear_notices();
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		$this->deckForm( array( 'proof' => '1', 'rights' => '1' ), '2' );
+		$lines = array_values( WC()->cart->get_cart() );
+		self::assertCount( 1, $lines, (string) wp_json_encode( self::errors() ) );
+		self::assertSame( 1, $lines[0]['quantity'], 'one printed deck' );
+		self::assertSame( self::TOKEN, GraphicLine::read( $lines[0][ GraphicLineKeys::CART ] ?? null )?->token );
+	}
+
+	public function test_the_deck_alone_is_refused_without_its_graphic_or_its_ticks_and_goes_plain_for_a_kit_that_offers_none(): void {
+		$unticked = $this->store(
+			array(
+				'id'     => $this->parts['deck'],
+				'cbuild' => array( 'alone' => $this->kit ),
+			)
+		);
+		self::assertSame( 400, $unticked->get_status(), 'nothing placed: ' . wp_json_encode( $unticked->get_data() ) );
+		self::assertSame( 'This deck is sold only with your artwork. Use Add artwork to this board on its page.', $unticked->get_data()['message'] ?? null );
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$placed = $this->store(
+			array(
+				'id'     => $this->parts['deck'],
+				'cbuild' => array(
+					'alone' => $this->kit,
+					'proof' => true,
+				),
+			)
+		);
+		self::assertSame( 400, $placed->get_status(), 'no rights: ' . wp_json_encode( $placed->get_data() ) );
+		self::assertSame( array(), WC()->cart->get_cart() );
+		// A kit that offers no graphic sells the deck as a plain blank, carrying none.
+		$this->offer( false );
+		$plain = $this->store(
+			array(
+				'id'     => $this->parts['deck'],
+				'cbuild' => array(
+					'alone'  => $this->kit,
+					'proof'  => true,
+					'rights' => true,
+				),
+			)
+		);
+		self::assertSame( 201, $plain->get_status(), 'the switch off: ' . wp_json_encode( $plain->get_data() ) );
+		self::assertArrayNotHasKey( GraphicLineKeys::CART, array_values( WC()->cart->get_cart() )[0] );
+	}
+
+	public function test_a_complete_with_the_same_graphic_takes_the_deck_alone_line_over(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$alone = $this->store(
+			array(
+				'id'     => $this->parts['deck'],
+				'cbuild' => array(
+					'alone'  => $this->kit,
+					'proof'  => true,
+					'rights' => true,
+				),
+			)
+		);
+		self::assertSame( 201, $alone->get_status(), (string) wp_json_encode( $alone->get_data() ) );
+		$complete = $this->store(
+			array(
+				'id'     => $this->kit,
+				'cbuild' => array(
+					'picks'  => $this->picks(),
+					'proof'  => true,
+					'rights' => true,
+				),
+			)
+		);
+		self::assertSame( 201, $complete->get_status(), (string) wp_json_encode( $complete->get_data() ) );
+		$printed = array_filter( WC()->cart->get_cart(), static fn( array $item ): bool => isset( $item[ GraphicLineKeys::CART ] ) );
+		self::assertCount( 1, $printed, 'one printed deck, the complete\'s' );
+		self::assertSame( 'deck', array_values( $printed )[0][ Options::CART_SLOT ] ?? null );
+	}
+
+	/**
+	 * The deck's plain form, posted to its page.
+	 *
+	 * @param array<string, string> $ticks    The confirmations.
+	 * @param string                $quantity How many the post asks for.
+	 */
+	private function deckForm( array $ticks, string $quantity = '1' ): void {
+		$_REQUEST['add-to-cart'] = (string) $this->parts['deck'];
+		$_REQUEST['quantity']    = $quantity;
+		$_POST['quantity']       = $quantity;
+		$_POST['cbuild']         = wp_slash( array( 'alone' => (string) $this->kit ) + $ticks );
+		WC_Form_Handler::add_to_cart_action();
 	}
 }

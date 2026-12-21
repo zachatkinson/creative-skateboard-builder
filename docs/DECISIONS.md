@@ -751,6 +751,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19](decisions/D-3760.md)
 - [D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19](decisions/D-3761.md)
 - [D-3808 · A deck that takes the shopper's graphic is sold only with artwork, on its page, in the builder and on the server · 2026-12-21](decisions/D-3808.md)
+- [D-3810 · A deck bought alone with the shopper's graphic: its own line, judged by the complete's rule, taken over by a complete · 2026-12-21](decisions/D-3810.md)
 - [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](decisions/D-3842.md)
 - [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](decisions/D-3843.md)
 - [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](decisions/D-3844.md)
@@ -2475,7 +2476,7 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3784
 - D-3794 to D-3799
 - D-3802
-- D-3810 to D-3819
+- D-3811 to D-3819
 - D-3831 to D-3839
 - D-3847 to D-3859
 - D-3864 to D-3869
