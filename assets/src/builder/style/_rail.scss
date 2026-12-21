@@ -7,68 +7,6 @@
 @use "tokens" as *;
 
 /*
- * Buttons: the step's Next and Back, Add to cart, the filters, Show more, Use these and Undo, Copy link.
- *
- * The reset is written once for two selectors, each with its own weight (#96, D-321):
- * - every builder button at no weight, so a theme restyles one with a class;
- * - a plain `button` again at two classes' weight. A classic theme's rule for every `button`, and its `button:hover`
- *   and `button:focus` (an element and a pseudo-class), outweigh a reset at no weight: on Kadence, Filters and Show
- *   the top took the theme's fill and shadow, and its `display` showed Filters on a desktop. The step's one action
- *   keeps whatever fill a theme gives it, and what the builder hides (`[hidden]`, the step form's default button, the
- *   step's own Next) is left out, so this never shows it. The builder's rules for a kind of button (a chip, a filter,
- *   Filters on a desktop) sit after this at the same weight or more, and win.
- */
-:where(.cbuild) :where(button, .cbuild-button),
-.cbuild.cbuild
-	:where(button):not(
-		:where(
-			.cbuild-button--primary,
-			.cbuild-step__next,
-			.cbuild-step__default,
-			[hidden]
-		)
-	) {
-	box-sizing: border-box;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--cbuild-gap-small);
-	min-block-size: var(--cbuild-target);
-	min-inline-size: var(--cbuild-target);
-	padding-block: 0.5rem;
-	padding-inline: 1rem;
-	border: 1px solid var(--cbuild-line);
-	border-radius: var(--cbuild-radius);
-	background: transparent;
-	box-shadow: none;
-	color: inherit;
-	font: inherit;
-	line-height: 1.3;
-	cursor: pointer;
-}
-
-:where(.cbuild) :where(button:disabled),
-.cbuild.cbuild
-	:where(button:disabled):not(
-		:where(
-			.cbuild-button--primary,
-			.cbuild-step__next,
-			.cbuild-step__default,
-			[hidden]
-		)
-	) {
-	cursor: not-allowed;
-	opacity: var(--cbuild-dim);
-}
-
-:where(.cbuild-button--primary, .cbuild-step__next) {
-	border-color: $accent;
-	background: $accent;
-	color: var(--cbuild-on-accent);
-	font-weight: 600;
-}
-
-/*
  * The rail (spec: The step rail): a pill a step, numbered, a done step ticked and the current one in the accent. One
  * row of every step at every width, centred across the top on a desktop (D-268, D-330). The tick and the number are
  * drawn here and say nothing: each step's name and state are in its text.
