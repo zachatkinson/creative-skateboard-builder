@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Kit;
 
+use function array_column;
+
 /**
  * How much of the builder's width the board takes on a desktop, large the default. `KitLayout::SIZES` kept
  * their values for 1.6.0's callers until 1.8.0 (the 1.6.0 audit's S1-12, D-1632, D-1956).
@@ -39,6 +41,6 @@ enum BoardSize: string {
 	 * @return non-empty-list<string>
 	 */
 	public static function values(): array {
-		return array( self::Large->value, self::Balanced->value );
+		return array_column( self::cases(), 'value' );
 	}
 }
