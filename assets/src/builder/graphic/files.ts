@@ -6,7 +6,8 @@ import { getConfig } from '@wordpress/interactivity';
 import { NAME } from '../name';
 import type { Config, State } from '../shape';
 import { asked, refusal, sent, type Graphic } from './client';
-import { again, editing, placed } from './moves';
+import { editing, placed } from './moves';
+import { again } from './shown';
 import { say } from './said';
 
 /** How long an upload is on its way before the editor says so: a quick one says nothing (D-2254). */
