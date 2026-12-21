@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\BilledOrders;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Privacy\BilledGraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Privacy\ExportArchive;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyAnswers;
 use CreativeBranding\SkateboardBuilder\Service\BilledGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -184,6 +185,51 @@ final class BilledGraphicsTest extends TestCase {
 		self::assertSame( array( 'orders' => BilledGraphics::PAGE * BilledGraphics::PAGES ), $logger->lines[0]['context'], 'the orders read, and no address' );
 		$plain->files( 'shopper+1@example.com', 0 );
 		self::assertCount( 1, $logger->lines, 'the graphics given no logger say nothing, as 1.10.0\'s did' );
+	}
+
+	// The whole service read's W1-4 (D-3926): the archive's files were chosen in the hook's callback. ExportArchive
+	// chooses them: the account's, with the orders billed to the address added, and none of either where it is not asked.
+	public function test_the_export_archive_holds_the_accounts_images_and_the_billed_orders(): void {
+		$this->keep( self::OWN, GraphicOwner::signedIn( 5 )->key );
+		$this->keep( self::GUEST, GraphicOwner::session( 'theirs' )->key );
+		$this->line( 31, 1, self::GUEST );
+		$this->orders->orders['shopper+1@example.com'] = array( 31 );
+		$account                                       = KeptGraphics::privacy( $this->graphics );
+		$billed                                        = fn(): BilledGraphics => $this->billed();
+		$own                                           = array( self::OWN . '.png' => '/private/' . self::OWN . '.png' );
+		$guest                                         = array( self::GUEST . '.png' => '/private/' . self::GUEST . '.png' );
+		self::assertSame( $own + $guest, ExportArchive::files( $account, $billed, 'shopper+1@example.com', 5 ) );
+		self::assertSame( $guest, ExportArchive::files( $account, $billed, 'shopper+1@example.com', null ), 'no account: the orders\' alone' );
+		self::assertSame( $own, ExportArchive::files( $account, null, 'shopper+1@example.com', 5 ), 'an earlier release\'s container: the account\'s alone' );
+		self::assertSame( $own, ExportArchive::files( $account, $billed, '', 5 ), 'no address: no orders asked' );
+		$built = false;
+		$never = static function () use ( &$built, $account ) {
+			$built = true;
+			return $account();
+		};
+		self::assertSame( array(), ExportArchive::files( $never, null, '', null ) );
+		self::assertFalse( $built, 'no account: its graphics are not built' );
+	}
+
+	public function test_the_export_archive_tells_the_owner_where_its_images_could_not_be_put_in(): void {
+		$logger = new FakeLogger();
+		$log    = static fn(): Logger => $logger;
+		$files  = array( 'a.png' => '/private/a.png' );
+		ExportArchive::fill( '/nowhere/export.zip', array(), $log, 7 );
+		self::assertSame( array(), $logger->lines, 'no images: nothing to put in' );
+		ExportArchive::fill( '/nowhere/export.zip', $files, null, 7 );
+		self::assertSame( array(), $logger->lines, 'an earlier release\'s container has no log' );
+		ExportArchive::fill( '/nowhere/export.zip', $files, $log, 7 );
+		self::assertSame(
+			array(
+				array(
+					'level'   => Logger::WARNING,
+					'message' => 'The uploaded graphics could not all be put in the archive of personal data export request 7.',
+					'context' => array(),
+				),
+			),
+			$logger->lines
+		);
 	}
 
 	private function billed(): BilledGraphics {
