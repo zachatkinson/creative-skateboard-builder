@@ -216,7 +216,7 @@ final class GraphicRoute implements Hookable {
 		}
 		[ $path, $bytes ] = SentFile::of( $request->get_file_params()[ self::FIELD ] ?? null, fn( string $path ): bool => ( $this->sent )()->received( $path ) );
 		try {
-			$graphic = ( $this->uploads )()->upload( $path, $bytes, Cast::int( $request['kit'] ), Sender::who( $limit->header(), Cast::str( $request->get_header( $limit->header() ) ) ) );
+			$graphic = ( $this->uploads )()->upload( $path, $bytes, Cast::int( $request['kit'] ), RequestSender::who( $limit, $request ) );
 		} catch ( GraphicRefused $refused ) {
 			return self::refusal( $refused, ( $this->terms )() );
 		} catch ( SpaceRefused ) {
@@ -240,7 +240,7 @@ final class GraphicRoute implements Hookable {
 	 */
 	public function read( WP_REST_Request $request ) {
 		// Counted before anything is looked up, so a loop over guessed tokens is answered 429 (ALL-O-15, D-2839).
-		$refused = null === $this->reads ? null : LimitAnswer::after( ( $this->reads )()->wait( $this->who( $request ) ) );
+		$refused = null === $this->reads ? null : LimitAnswer::after( ( $this->reads )()->wait( RequestSender::who( ( $this->limit )(), $request ) ) );
 		if ( null !== $refused ) {
 			return $refused;
 		}
@@ -297,16 +297,6 @@ final class GraphicRoute implements Hookable {
 			return $refused;
 		}
 		return ( $this->own )()->delete( Cast::str( $request['token'] ) ) ? new WP_REST_Response( null, 204 ) : GraphicAnswers::missing();
-	}
-
-	/**
-	 * What the request's sender is counted as, by the header the shop's rate limit reads.
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request The request.
-	 */
-	private function who( WP_REST_Request $request ): string {
-		$header = ( $this->limit )()->header();
-		return Sender::who( $header, Cast::str( $request->get_header( $header ) ) );
 	}
 
 	/**

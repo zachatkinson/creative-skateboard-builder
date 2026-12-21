@@ -112,6 +112,9 @@
 			// them, each with a deliberate break (D-2105, D-2111). What they ask, the services and the domain, is mutated.
 			"Rest/GraphicRoute.php",
 			"Rest/LimitAnswer.php",
+			// The routes' one read of a request's sender (W6-1, D-3920): WordPress's REST request. GraphicRouteTest,
+			// GraphicLimitsTest and PlacementRouteTest count by it; Sender and CountedAddress, which it asks, are mutated.
+			"Rest/RequestSender.php",
 			// The graphics' routes' WordPress answers (WP_REST_Request, WP_Error): GraphicRouteTest and
 			// PlacementRouteTest, each nonce and code (D-2229).
 			"Rest/GraphicAnswers.php",
