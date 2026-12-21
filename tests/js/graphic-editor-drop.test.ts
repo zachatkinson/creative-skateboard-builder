@@ -327,6 +327,45 @@ describe( 'the file being sent', () => {
 		expect( shop.graphicSaid ).toBe( '' );
 	} );
 
+	// F2-17: a quarter waiting for the editor's second between things said is not said after the refusal's alert.
+	it( 'says no quarter after a refusal, though one was waiting to be said', async () => {
+		const shop = state( false );
+		const { form } = zone();
+		vi.spyOn( URL, 'createObjectURL' ).mockReturnValue( 'blob:thumb' );
+		vi.spyOn( URL, 'revokeObjectURL' ).mockImplementation(
+			() => undefined
+		);
+		const said: string[] = [];
+		let now = '';
+		Object.defineProperty( shop, 'graphicSaid', {
+			get: () => now,
+			set: ( words: string ) => {
+				now = words;
+				said.push( words );
+			},
+		} );
+		// Two quarters told at once, the second waiting for the first's second, then the refusal.
+		shares.push( 0.3, 0.6 );
+		sent.mockImplementationOnce(
+			() =>
+				new Promise( ( resolve ) => {
+					setTimeout(
+						() =>
+							resolve( answer( 422, { message: 'Too small.' } ) ),
+						BUSY + 10
+					);
+				} )
+		);
+		const sending = dropped( shop, drag( 'drop' ), list( PNG ), form );
+		await vi.advanceTimersByTimeAsync( BUSY + 10 );
+		await sending;
+		expect( editor( shop ).said ).toBe( 'Too small.' );
+		const before = said.length;
+		await vi.advanceTimersByTimeAsync( 4 * SAYING );
+		expect( said.slice( before ) ).toEqual( [] );
+		expect( shop.graphicSaid ).toBe( '' );
+	} );
+
 	it( "says the view's words where the answer is one a page can't read, and keeps no token a refusal holds", async () => {
 		const shop = state( false );
 		const { form } = zone();

@@ -179,6 +179,8 @@ describe( 'the upload', () => {
 		expect( editor( shop ).sending ).toBe( '' );
 		await vi.advanceTimersByTimeAsync( 1 );
 		expect( editor( shop ).sending ).toBe( UPLOADING );
+		// Said politely as all the editor says, through say(), its turn the next moment (F2-17).
+		await vi.advanceTimersByTimeAsync( 1 );
 		expect( shop.graphicSaid ).toBe( UPLOADING );
 		await upload( shop, sentForm );
 		expect( sent, 'a second press sends nothing' ).toHaveBeenCalledTimes(
@@ -265,7 +267,7 @@ describe( 'the upload', () => {
 			shop,
 			form( new File( [ 'gif' ], 'deck.gif' ) )
 		);
-		await vi.advanceTimersByTimeAsync( BUSY );
+		await vi.advanceTimersByTimeAsync( BUSY + 1 );
 		expect( shop.graphicSaid ).toBe( UPLOADING );
 		answered( answer( 415, { message: 'Not a JPEG or PNG.' } ) );
 		await refused;
