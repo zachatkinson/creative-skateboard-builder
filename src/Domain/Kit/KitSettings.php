@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
  * @since 1.5.0 Where the 3D view opens, Save build, the build's link, who decides assembly, each slot's question and
  *              the board's view.
  * @since 1.8.0 Which of the 3D view's controls it offers.
+ * @since 1.13.0 The most common adult width.
  */
 final readonly class KitSettings {
 
@@ -91,6 +92,10 @@ final readonly class KitSettings {
 	 *                                          (1.5.0, `assembly`, B6, D-651).
 	 * @param array<string, string> $questions Each slot's question as its step's heading asks it, by the slot's key, for
 	 *                                   the slots the owner gave one (1.5.0, `slot_questions`, C1, D-652).
+	 * @param int                   $commonWidth The shop's most common adult deck width, in ten-thousandths of an inch,
+	 *                                           which "I don't know their size" names (1.13.0, `common_width`, #381,
+	 *                                           D-3887). Read it through `HelpAsked::of()`, as a request begun
+	 *                                           on 1.12.0 holds a `KitSettings` with none (D-3807).
 	 */
 	private function __construct(
 		public bool $startButton,
@@ -116,7 +121,8 @@ final readonly class KitSettings {
 		public bool $saves,
 		public bool $shares,
 		public AssemblyChoice $assembly,
-		private array $questions
+		private array $questions,
+		public int $commonWidth = CommonWidth::DEFAULT
 	) {
 		$this->view3d = $board->offers3d();
 	}
@@ -194,6 +200,8 @@ final readonly class KitSettings {
 			shares: $shows( SettingsKeys::BUILD_LINK ),
 			assembly: $chooses,
 			questions: $questions,
+			// One with no common_width, as every kit saved before 1.13.0, names 8.25″ (D-3887).
+			commonWidth: CommonWidth::read( $root ),
 		);
 	}
 
