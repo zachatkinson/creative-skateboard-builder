@@ -22,6 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The specs index's test on Tools > Site Health: up to date, being rebuilt, stopped part way or failed, in the shop's
  * words. Split from `SiteHealth`, which registers it (the 1.10.0 audit's ALL-G-3).
  *
+ * @phpstan-import-type Result from HealthResult
+ *
  * @since 1.11.0
  */
 final class IndexVerdict {
@@ -40,12 +42,12 @@ final class IndexVerdict {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function result(): array {
-		$verdict  = ( $this->health )()->index();
-		$parts    = number_format_i18n( $verdict['parts'] );
-		$settings = CheckLink::html();
+		$verdict = ( $this->health )()->index();
+		$parts   = number_format_i18n( $verdict['parts'] );
+		$open    = CheckLink::html();
 		switch ( $verdict['code'] ) {
 			case Health::INDEX_FAILED:
 				$label = __( 'The skateboard builder\'s specs index was not rebuilt', 'creative-skateboard-builder' );
@@ -59,14 +61,14 @@ final class IndexVerdict {
 			case Health::INDEX_BUILDING:
 				$label = __( 'The skateboard builder\'s specs index is being rebuilt', 'creative-skateboard-builder' );
 				/* translators: 1: how many parts a batch reads, such as 100. 2: a number of parts. */
-				$says     = sprintf( __( 'Every part is being read again in the background, %1$s at a time: %2$s so far. Parts keep what they held until they are reached.', 'creative-skateboard-builder' ), PlainNumber::of( IndexJobs::BATCH ), $parts );
-				$settings = '';
+				$says = sprintf( __( 'Every part is being read again in the background, %1$s at a time: %2$s so far. Parts keep what they held until they are reached.', 'creative-skateboard-builder' ), PlainNumber::of( IndexJobs::BATCH ), $parts );
+				$open = '';
 				break;
 			default:
-				$label    = __( 'The skateboard builder\'s specs index is up to date', 'creative-skateboard-builder' );
-				$says     = __( 'The index holds each part\'s specs, and a part is read again in the background whenever it is saved.', 'creative-skateboard-builder' );
-				$settings = '';
+				$label = __( 'The skateboard builder\'s specs index is up to date', 'creative-skateboard-builder' );
+				$says  = __( 'The index holds each part\'s specs, and a part is read again in the background whenever it is saved.', 'creative-skateboard-builder' );
+				$open  = '';
 		}
-		return HealthResult::of( SiteHealth::TEST_INDEX, $verdict['status'], $label, $says, $settings );
+		return HealthResult::of( SiteHealth::TEST_INDEX, $verdict['status'], $label, $says, $open );
 	}
 }

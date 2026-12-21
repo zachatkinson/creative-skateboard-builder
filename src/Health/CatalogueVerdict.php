@@ -23,6 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The Catalogue check's test on Tools > Site Health: what keeps a part out of the builder, counted, and the parts with
  * no layer image (D-211). Split from `SiteHealth`, which registers it (the 1.10.0 audit's ALL-G-3).
  *
+ * @phpstan-import-type Result from HealthResult
+ *
  * @since 1.11.0
  */
 final class CatalogueVerdict {
@@ -42,7 +44,7 @@ final class CatalogueVerdict {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function result(): array {
 		// It counts no shared cards, so it doesn't work them out (the auditor's 1.0.0 minor 11).
