@@ -35,4 +35,31 @@ final class AloneModeTest extends TestCase {
 		$plain = 'https://shop.example.com/kit/?cbuild%5Bdeck%5D=12';
 		self::assertSame( $plain . '#cbuild-graphic', AloneMode::back( $plain, 'cbuild-graphic', true ), 'out of the mode, as before' );
 	}
+
+	public function test_the_mode_and_a_refusal_are_read_as_whole_parameters_wherever_they_stand(): void {
+		$at = 'cbuild-graphic';
+		foreach (
+			array(
+				'first'                    => '?cbuild%5B_alone%5D=1&cbuild%5Bdeck%5D=12',
+				'alone'                    => '?cbuild%5B_alone%5D=1',
+				'after a question mark'    => '?a=?&cbuild%5B_alone%5D=1',
+				'written plain'            => '?cbuild[_alone]=1&b=2',
+				'beside a near refusal'    => '?xcbuild_graphic_said=1&cbuild_graphic_saidx=1&cbuild%5B_alone%5D=1',
+			) as $what => $query
+		) {
+			self::assertSame( 'https://shop.example.com/kit/' . $query, AloneMode::back( 'https://shop.example.com/kit/' . $query . '#x', $at, true ), $what );
+		}
+		foreach (
+			array(
+				'another key ending so'    => '?xcbuild%5B_alone%5D=1',
+				'another value'            => '?cbuild%5B_alone%5D=10',
+				'another value after'      => '?cbuild%5B_alone%5D=1x&b=2',
+				'a refusal first'          => '?cbuild_graphic_said=x&cbuild%5B_alone%5D=1',
+				'no query'                 => '',
+			) as $what => $query
+		) {
+			self::assertSame( 'https://shop.example.com/kit/' . $query . '#' . $at, AloneMode::back( 'https://shop.example.com/kit/' . $query, $at, true ), $what );
+		}
+		self::assertSame( '#' . $at, AloneMode::back( '', $at, true ), 'no address' );
+	}
 }

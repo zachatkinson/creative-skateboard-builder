@@ -61,6 +61,8 @@ done
 for job in browser-checks e2e e2e-merge suite-merge; do
 	check "ci.yml's ${job} job runs on a manual run of every job (#342)" "awk -v job='${job}' '\$0 == \"  \" job \":\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -F \"inputs.job == 'all'\" > /dev/null"
 done
+check "the variants' halves run with the integration legs on a manual run (D-3864)" "awk '\$0 == \"  variants:\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -F \"inputs.job == 'integration'\" | grep -F \"inputs.job == 'all'\" > /dev/null"
+check "and the jobs' minutes wait for them (D-3864)" "awk '\$0 == \"  minutes:\" { on = 1; next } on && /^    needs:/ { print; exit }' '$workflow' | grep -E '[[, ]variants[],]' > /dev/null"
 check "suite-merge runs with the suite" "awk '\$0 == \"  suite-merge:\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -F \"inputs.job == 'suite'\" > /dev/null"
 
 # The static and js jobs keep PHPStan's result cache and ESLint's between runs (D-3734): the folders, keyed on the lock

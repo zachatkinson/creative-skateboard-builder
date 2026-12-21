@@ -91,7 +91,8 @@ final readonly class ReadyBuilds {
 				continue;
 			}
 			$ranked = array( $row->fromMiddle( $width ), $width->to( Unit::Inch )->tenThousandths );
-			if ( null === $best || ( $ranked <=> $rank ) < 0 ) {
+			// Taken only where it ranks strictly first: of two decks as near and as wide, the first stays (D-3867).
+			if ( null === $best || 1 === ( $rank <=> $ranked ) ) {
 				$best = $width;
 				$rank = $ranked;
 			}
