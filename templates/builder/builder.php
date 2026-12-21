@@ -31,8 +31,17 @@ defined( 'ABSPATH' ) || exit;
 		// The stage: the board, which stays in view as the panel scrolls (spec: Desktop, Tablet, Phone). A region named
 		// by the picture's title, which is no heading, so the page's first heading is the panel's h1 (S9-12, D-1290).
 		?>
-		<section class="cbuild__stage" aria-labelledby="cbuild-picture-heading" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned" data-wp-class--cbuild__stage--held="state.view.picture.held">
+		<?php
+		// In the deck step's artwork state the editor holds the stage, drawn once here in the 3D view's or the board's
+		// place, a phone's first block at its full height; the picture comes back while Preview in 3D shows it, and once
+		// the state ends (#375, D-3880). Which shows is the stage's class's, the server's state or the store's preview.
+		?>
+		<section class="cbuild__stage" aria-labelledby="cbuild-picture-heading" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned" data-wp-class--cbuild__stage--held="state.view.picture.held" data-wp-class--cbuild__stage--artwork="state.view.step.artwork" data-wp-class--cbuild__stage--preview="state.graphicPreview">
 			<?php require __DIR__ . '/picture.php'; ?>
+			<?php // The shopper's own graphic, outside the step's form, only for a kit that offers it (#304). ?>
+			<?php if ( $graphic ?? true ) : ?>
+				<?php require __DIR__ . '/graphic.php'; ?>
+			<?php endif; ?>
 		</section>
 		<?php // The panel: the step, scrolling inside itself on a desktop. ?>
 		<div class="cbuild__panel">
@@ -55,13 +64,13 @@ defined( 'ABSPATH' ) || exit;
 				<?php endif; ?>
 				<?php require __DIR__ . '/swapped.php'; ?>
 				<?php require __DIR__ . '/step.php'; ?>
-				<?php // The shopper's own graphic, after the deck step's cards and outside its form (Module A, A2), only for a kit that offers it (#304). ?>
 				<?php if ( $graphic ?? true ) : ?>
-					<?php require __DIR__ . '/graphic.php'; ?>
+					<?php // Outside the editor, which a deck that takes no graphic hides: the shopper's graphic waits for one that does (D-2267), said with the cards. ?>
+					<p class="cbuild-graphic-kept" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.kept" data-wp-text="state.view.graphic.kept"></p>
 					<?php
-					// Deck-alone mode's choice, under the editor once a graphic is placed (#374, D-3813), on a page opened in
-					// the mode alone: the mode is entered and left by a page load, so no other page holds a second proof
-					// or second confirmations beside the review's.
+					// Deck-alone mode's choice, once a graphic is placed: the step's own end, in the panel (#374, D-3813; #375,
+					// D-3880), on a page opened in the mode alone: the mode is entered and left by a page load, so no other page
+					// holds a second proof or second confirmations beside the review's.
 					if ( true === ( $shown['view']['alone']['on'] ?? null ) ) {
 						require __DIR__ . '/alone.php';
 					}

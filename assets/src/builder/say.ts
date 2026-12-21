@@ -29,7 +29,23 @@ function first( view: Shown ): string {
 	if ( view.errors.shown ) {
 		return '.cbuild-errors';
 	}
-	return view.isChanges ? '.cbuild-changes__heading' : '.cbuild__heading';
+	if ( view.isChanges ) {
+		return '.cbuild-changes__heading';
+	}
+	// The deck step's artwork state: its one task is the editor on the stage, a phone's first block (#375, D-3881).
+	return view.step.artwork ? '#cbuild-graphic' : '.cbuild__heading';
+}
+
+/**
+ * Focus what the template's selector finds once the page shows the new view, as the Interactivity API renders it
+ * before the next frame.
+ *
+ * @param target The selector.
+ */
+function focusOn( target: string ): void {
+	window.requestAnimationFrame( () => {
+		root?.querySelector< HTMLElement >( target )?.focus();
+	} );
 }
 
 /**
@@ -58,6 +74,11 @@ export function say(
 	if ( guided instanceof Object ) {
 		swappedFrom = guided.swap;
 	}
+	// A view that begins the artwork state: the cards a pick or the upload's link was pressed on give way to the editor
+	// (#375, D-3881). A step change focuses the same below.
+	if ( view.step.artwork && ! before.step.artwork ) {
+		focusOn( first( view ) );
+	}
 	if ( 'replace' === history ) {
 		state.status = view.status;
 		return;
@@ -83,11 +104,7 @@ export function say(
 	state.status = view.isChanges ? view.status : '';
 	const around = config.title ?? { before: '', after: '' };
 	document.title = around.before + view.title + around.after;
-	const target = first( view );
-	// The page shows the new view once the Interactivity API has rendered it, before the next frame.
-	window.requestAnimationFrame( () => {
-		root?.querySelector< HTMLElement >( target )?.focus();
-	} );
+	focusOn( first( view ) );
 }
 
 /**
@@ -104,13 +121,11 @@ function guide( state: State, view: Shown, guided: 'show' | 'skip' ): void {
 	if ( 'skip' === guided ) {
 		root?.querySelector( '.cbuild-guide__ask' )?.removeAttribute( 'open' );
 	}
-	const target =
+	focusOn(
 		'show' === guided && true === view.guide?.asked && ! view.errors.shown
 			? '.cbuild-guide__heading'
-			: first( view );
-	window.requestAnimationFrame( () => {
-		root?.querySelector< HTMLElement >( target )?.focus();
-	} );
+			: first( view )
+	);
 }
 
 /**
@@ -161,11 +176,7 @@ function stay( state: State, view: Shown, before: Shown ): void {
 	// After Show more the region says how many it added, and the card focus goes to is read with it.
 	state.status = more ? ( view.step.more?.added ?? '' ) : view.status;
 	if ( more ) {
-		window.requestAnimationFrame( () => {
-			root?.querySelector< HTMLElement >(
-				`.cbuild-cards > li:nth-child(${ shown + 1 }) input`
-			)?.focus();
-		} );
+		focusOn( `.cbuild-cards > li:nth-child(${ shown + 1 }) input` );
 	}
 }
 

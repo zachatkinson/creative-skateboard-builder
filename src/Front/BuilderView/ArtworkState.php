@@ -1,6 +1,6 @@
 <?php
 /**
- * The deck step's artwork state: the picked deck as a summary, and the editor on the stage.
+ * The deck step's artwork state: the picked deck as a summary, and the editor on the stage (D-3880).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -23,11 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * #375 (D-3804, amends D-2736): once a deck that takes a graphic is picked, its card stays where it is as the step's
  * summary, with Choose a different deck in the line its upload link kept (#295), and the other cards, the width and the
- * shelf's tools give way; the editor under it is the step's task. The styles hide the same from the press, before the
+ * shelf's tools give way; the editor is the step's task. The styles hide the same from the press, before the
  * answer (`_filters.scss`, `_cards.scss`), so the answer moves nothing. Choose a different deck is a link to the step's
  * cards (`cbuild[_choose]` with the picked deck's ID), so it works with no script; the cards' form carries it, so a
  * filter or another deck picked there keeps the cards in place, and the summary is back once the shopper leaves the
- * step.
+ * step. From the same release the editor is drawn in the stage, in the picture's place, while the state holds (D-3880).
  *
  * @since 1.13.0
  */
@@ -39,6 +39,11 @@ final class ArtworkState {
 	 * @since 1.13.0
 	 */
 	public const string KEY = '_choose';
+
+	/**
+	 * The editor's ID, which the links to it name (`templates/builder/graphic.php`).
+	 */
+	private const string EDITOR = 'cbuild-graphic';
 
 	/**
 	 * The step's fields of the state, where there is none: the review, a step that is not the deck's, a kit with no
@@ -89,20 +94,12 @@ final class ArtworkState {
 				'hasChoose'  => false,
 				'chooseUrl'  => '',
 				'chooseText' => '',
+				'uploadUrl'  => '#' . self::EDITOR,
 			),
 			Cast::items( $step['options'] ?? null )
 		);
 		if ( 0 !== $choosing ) {
-			$step['tail'] = array_merge(
-				Cast::items( $step['tail'] ?? null ),
-				array(
-					array(
-						'name'  => LinkKeys::field( self::KEY ),
-						'value' => (string) $choosing,
-					),
-				)
-			);
-			return $step;
+			return self::choosing( $step, $choosing, $url( self::cards( $link, 0 ) ) . '#' . self::EDITOR );
 		}
 		$picked = null;
 		foreach ( $step['options'] as $card ) {
@@ -135,6 +132,33 @@ final class ArtworkState {
 	}
 
 	/**
+	 * The step's cards, asked for in place of the picked deck: the cards' form carries the ask, and the picked deck's
+	 * link to its upload goes to the artwork state, where the editor is on the stage (D-3880), the cards no longer asked
+	 * for.
+	 *
+	 * @param array<string, mixed> $step     The step's view, each card with its fields of the state.
+	 * @param int                  $choosing The deck the cards are asked in place of.
+	 * @param string               $upload   The artwork state's address, at the editor.
+	 * @return array<string, mixed>
+	 */
+	private static function choosing( array $step, int $choosing, string $upload ): array {
+		$step['options'] = array_map(
+			static fn( mixed $card ): array => array_replace( Cast::map( $card ), array( 'uploadUrl' => $upload ) ),
+			Cast::items( $step['options'] ?? null )
+		);
+		$step['tail']    = array_merge(
+			Cast::items( $step['tail'] ?? null ),
+			array(
+				array(
+					'name'  => LinkKeys::field( self::KEY ),
+					'value' => (string) $choosing,
+				),
+			)
+		);
+		return $step;
+	}
+
+	/**
 	 * The shelf's tools away while the picked card is the summary: the width, the search, the chips and Sort.
 	 *
 	 * @param array<string, mixed> $step The step's view.
@@ -153,11 +177,11 @@ final class ArtworkState {
 
 	/**
 	 * The link Choose a different deck goes to: the deck step's cards at the deck's width, every pick kept, and
-	 * deck-alone mode where the page is in it (#374, D-3812). Made here,
-	 * as `BuildLink` shipped before it and gains no method (D-1351).
+	 * deck-alone mode where the page is in it (#374, D-3812); with no deck, the step's artwork state, the cards no longer
+	 * asked for (D-3880). Made here, as `BuildLink` shipped before it and gains no method (D-1351).
 	 *
 	 * @param BuildLink $link The address.
-	 * @param int       $deck The picked deck, which the cards are asked in place of.
+	 * @param int       $deck The picked deck, which the cards are asked in place of, or 0.
 	 */
 	private static function cards( BuildLink $link, int $deck ): BuildLink {
 		// A request begun on the previous release holds its link, which takes neither (D-3807): the page itself, then.

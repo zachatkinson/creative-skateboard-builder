@@ -59,6 +59,29 @@ $-panel-min: 23.75rem;
 	}
 }
 
+/* The deck step's artwork state (#375, D-3880): the editor holds the stage, and the picture with the 3D view only while
+   Preview in 3D shows it. By the stage's classes, the server's state and the store's preview, so with no script too. */
+.cbuild__stage:not(.cbuild__stage--artwork:not(.cbuild__stage--preview))
+	> .cbuild-graphic,
+.cbuild__stage--artwork:not(.cbuild__stage--preview) > .cbuild-picture {
+	display: none;
+}
+
+/* Stacked, the stage in the artwork state is the page's first block at its full height, not the band that sticks, so
+   the handles have room. From the press of the deck, as the cards give way (D-3804), so its answer moves nothing. */
+@include cbuild-at(stacked) {
+	:where(
+		.cbuild:not(:has([name="cbuild[_choose]"])):has(
+				.cbuild-step :checked ~ * .cbuild-card__graphic:not([hidden])
+			)
+			.cbuild__stage
+	) {
+		position: static;
+		block-size: auto;
+		min-block-size: calc(100svh - var(--cbuild-top, 0px));
+	}
+}
+
 :where(.cbuild__panel) {
 	display: grid;
 	align-content: start;
@@ -86,8 +109,8 @@ $-panel-min: 23.75rem;
 /* A heading the builder moves focus to is where a screen reader starts reading, not a control: not boxed when a theme
    outlines anything in focus (a block theme's `:focus`), as after a press of the pointer. Where the browser shows
    focus, after a key, the builder's own ring outranks this (_focus.scss), so a keyboard shopper sees where a new step
-   left them (WCAG 2.4.7; ALL-G-8, D-2419). The error summary keeps its ring. */
-.cbuild :is(.cbuild__heading, .cbuild-changes__heading):focus {
+   left them (WCAG 2.4.7; ALL-G-8, D-2419). The error summary keeps its ring. The editor's region, from 1.13.0, too (#375). */
+.cbuild :is(.cbuild__heading, .cbuild-changes__heading, .cbuild-graphic):focus {
 	outline: none;
 }
 
