@@ -12,7 +12,8 @@ import {
 } from 'three';
 import { wheels } from '../../assets/src/builder/three/parts';
 import { asked, COLOURS } from '../../assets/src/builder/three/materials';
-import { photoUv, spot } from '../../assets/src/builder/three/shapes';
+import { spot } from '../../assets/src/builder/three/shapes';
+import { photoUv } from '../../assets/src/builder/three/wheel-shapes';
 import { scene } from './support/scene';
 import { look, meshes, none } from './support/three-parts';
 

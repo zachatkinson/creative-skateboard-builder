@@ -4887,7 +4887,7 @@
 			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		}
 	},
-	"new": [],
+	"new": [ "assets/src/builder/three/wheel-shapes.ts" ],
 	"declared": {
 		"tests/e2e/3d-camera.spec.ts": 14,
 		"tests/e2e/3d-drawing.spec.ts": 7,
