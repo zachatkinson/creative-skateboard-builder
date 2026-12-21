@@ -116,6 +116,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](D-3946.md)
 - [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](D-3950.md)
 - [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](D-3951.md)
+- [D-3980 · A posted key or whole number has one reader, `Support\PostedField` · 2026-12-21](D-3980.md)
 
 ## 1.12.0
 
