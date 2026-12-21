@@ -6,6 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reach } from '../../assets/src/admin/form/reach';
+import { summarise } from '../../assets/src/admin/form/summary';
 
 const description = {
 	id: 'cbuild-part-specs',
@@ -185,6 +186,35 @@ describe( 'reaching a field an address names', () => {
 		expect( frames ).toHaveLength( 0 );
 		expect( focus ).toHaveBeenCalledOnce();
 		vi.unstubAllGlobals();
+	} );
+
+	// F4-3 (D-3938): a summary's link to a field in a card the staff shut finds no control drawn; on a screen where
+	// nothing hears the address (Settings, Import, Spec tables), the link reaches the field itself, opening its card.
+	it( "takes a summary's link to a field in a shut card there, opening the card", async () => {
+		const kit = document.querySelector< HTMLElement >( '.cbuild-form' )!;
+		kit.insertAdjacentHTML(
+			'afterbegin',
+			'<div class="cbuild-form__summary" tabindex="-1"><a href="#cbuild-spec-wheel-diameter" data-cbuild-field="wheel_diameter">Wheel diameter: No.</a></div>'
+		);
+		summarise(
+			kit,
+			kit.querySelector< HTMLElement >( '.cbuild-form__app' )!,
+			new Map( [ [ 'wheel_diameter', 'Wheel diameter' ] ] )
+		);
+		const followed = kit
+			.querySelector( '[data-cbuild-field]' )!
+			.dispatchEvent(
+				new MouseEvent( 'click', { bubbles: true, cancelable: true } )
+			);
+		expect( followed ).toBe( false );
+		await vi.waitFor( () =>
+			expect( document.activeElement?.id ).toBe( 'dataform-2' )
+		);
+		expect(
+			document
+				.querySelector( '.wheels button' )!
+				.getAttribute( 'aria-expanded' )
+		).toBe( 'true' );
 	} );
 
 	it( 'waits for a field in no card, and gives up', async () => {
