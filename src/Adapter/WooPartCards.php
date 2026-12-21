@@ -273,7 +273,7 @@ final class WooPartCards implements PartCards {
 	 * @since 0.5.0
 	 * @api Nothing of this release calls it: `WooCart` asks `WooPriceContext` itself (the 1.10.0 audit's ALL-E12,
 	 *      D-2979). 1.9.0's `WooCart` does (`tests/Fixtures/previous-release/reaches.json`), and a request that began
-	 *      on 1.9.0 still runs it (D-208). It goes in 1.13.0 if 1.11.0's list no longer names it (D-2584, D-3686).
+	 *      on 1.9.0 still runs it (D-208). It goes in 1.14.0 if 1.13.0's list no longer names it (D-2584, D-3686).
 	 */
 	public static function byAddress(): bool {
 		return ( new WooPriceContext() )->byAddress();
