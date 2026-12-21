@@ -75,6 +75,7 @@ final class ArtworkStateTest extends TestCase {
 				'hasChoose'  => false,
 				'chooseUrl'  => '',
 				'chooseText' => '',
+				'uploadUrl'  => '#cbuild-graphic',
 			),
 			$step['options']
 		);
@@ -118,7 +119,24 @@ final class ArtworkStateTest extends TestCase {
 		self::assertSame( SlotKey::DECK, $link->step );
 		$step = ArtworkState::onto( self::step(), $link->choose, $link, self::url( ... ) );
 		self::assertFalse( $step['artwork'] );
-		self::assertSame( self::plain( self::step() ), $step['options'], 'every card, as it was, saying it has no Choose' );
+		// #375's stage (D-3880): the editor is on the stage in the artwork state alone, so the picked deck's link to its
+		// upload goes there, the cards no longer asked for, every pick kept, at the editor.
+		$upload = array_column( $step['options'], 'uploadUrl' );
+		self::assertCount( 2, $upload );
+		self::assertSame( $upload[0], $upload[1], 'every card\'s, as the press keeps the line of the one picked' );
+		self::assertStringStartsWith( 'https://shop.test/kit/?', $upload[0] );
+		self::assertStringEndsWith( '#cbuild-graphic', $upload[0] );
+		self::assertStringNotContainsString( '_choose', $upload[0], 'the cards no longer asked for' );
+		self::assertStringContainsString( 'cbuild%5Bdeck%5D=101', $upload[0], 'the pick kept' );
+		self::assertStringContainsString( 'cbuild%5Bstep%5D=deck', $upload[0], 'on the deck step' );
+		parse_str( (string) parse_url( $upload[0], PHP_URL_QUERY ), $artwork );
+		self::assertIsArray( $artwork['cbuild'] );
+		self::assertTrue( ArtworkState::onto( self::step(), BuildLink::read( $artwork['cbuild'] )->choose, BuildLink::read( $artwork['cbuild'] ), self::url( ... ) )['artwork'], 'followed, the artwork state' );
+		self::assertSame(
+			self::plain( self::step() ),
+			array_map( static fn( array $card ): array => array_replace( $card, array( 'uploadUrl' => '#cbuild-graphic' ) ), $step['options'] ),
+			'every card, as it was, saying it has no Choose'
+		);
 		self::assertTrue( $step['shelf']['width']['shown'] );
 		self::assertSame(
 			array(

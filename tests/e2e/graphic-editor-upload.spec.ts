@@ -126,8 +126,9 @@ test.describe( 'the graphic editor', () => {
 		);
 	} );
 
-	// #295 (D-2736): the picked deck that takes a graphic links to its upload under the list; with the script the link
-	// moves focus to the file field, without it the browser follows it to the editor.
+	// #295 (D-2736): the picked deck that takes a graphic links to its upload under the list. From 1.13.0 the editor is
+	// on the stage in the step's artwork state alone (#375, D-3880): from the cards the link goes there, followed by the
+	// store with focus on the editor (D-3881), and by the browser to the editor without the script.
 	test( 'links the picked deck to its upload, under the list, and takes focus there', async ( {
 		page,
 		javaScriptEnabled,
@@ -140,14 +141,17 @@ test.describe( 'the graphic editor', () => {
 			/^(Upload your graphic|Téléverser votre image)$/
 		);
 		await link.click();
+		await expect( page.locator( '.cbuild__stage' ) ).toHaveClass(
+			/cbuild__stage--artwork/
+		);
 		if ( false === javaScriptEnabled ) {
 			await expect( page ).toHaveURL( /#cbuild-graphic$/ );
 			await expect( page.locator( '#cbuild-graphic' ) ).toBeInViewport();
 			return;
 		}
-		const file = page.locator( '#cbuild-graphic-file' );
-		await expect( file ).toBeFocused();
-		await expect( file ).toBeInViewport();
+		await expect( page ).not.toHaveURL( /_choose/ );
+		await expect( page.locator( '#cbuild-graphic' ) ).toBeFocused();
+		await expect( page.locator( '#cbuild-graphic' ) ).toBeInViewport();
 	} );
 
 	// #298 (WCAG 2.4.11): without the script, on a screen wide enough for the bar to stick under the step, the file

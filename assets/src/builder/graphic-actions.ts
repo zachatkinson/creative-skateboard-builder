@@ -116,6 +116,21 @@ export async function done( given: State ): Promise< void > {
 	await ( await loading?.catch( () => null ) )?.done( given );
 }
 
+/**
+ * A move off the deck step's artwork state (#375, D-3881): Next, a link or the browser's Back. Where the editor was
+ * loaded, the artwork ends first, so the placement on its way is kept before the next view is asked, and the preview
+ * is off; the move goes whether or not the end could send it. Otherwise it goes at once.
+ *
+ * @param go The move.
+ */
+export function ending( go: () => void ): void {
+	if ( loading && state.view.step.artwork ) {
+		void done( state ).then( go, go );
+	} else {
+		go();
+	}
+}
+
 export const graphicState = {
 	/**
 	 * Whether the editor holds the stage: the deck step's artwork, no preview asked (#376, D-3825).
@@ -199,28 +214,6 @@ export const graphicActions = {
 			);
 		}
 	),
-	/**
-	 * The picked deck's link to its upload, under the list: focus goes to the file field, which the browser brings into
-	 * view clear of the bar (#295, D-2736): the one in the section the link's address names. Without one the browser
-	 * follows the link.
-	 *
-	 * @param event The link's click.
-	 */
-	graphicOpen: withSyncEvent( ( event: MouseEvent ): void => {
-		// The section the link's own address names, as the template writes it, not an ID kept here too (D-2743).
-		const link = on();
-		const field =
-			link instanceof HTMLAnchorElement
-				? ( document
-						.getElementById( link.hash.slice( 1 ) )
-						?.querySelector< HTMLElement >( 'input[type=file]' ) ??
-					null )
-				: null;
-		if ( null !== field ) {
-			event.preventDefault();
-			field.focus();
-		}
-	} ),
 	/**
 	 * Remove graphic, through the route; focus then goes to the upload's file field (D-2226).
 	 *

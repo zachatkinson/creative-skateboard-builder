@@ -297,8 +297,9 @@ test.describe( 'the graphic editor', () => {
 		).toBeLessThanOrEqual( room.left );
 	} );
 
-	// The 1.9.0 audit's UX-6 (D-2256): with the 3D view open beside the editor, its pan buttons and the editor's move
-	// buttons are told apart by their names, so a screen reader's list of buttons holds each once.
+	// The 1.9.0 audit's UX-6 (D-2256): with the 3D view open, its pan buttons and the editor's move buttons are told
+	// apart by their names, so a screen reader's list of buttons holds each once. From 1.13.0 the 3D view is on the
+	// stage in the editor's place, opened by Preview in 3D (#375, D-3880).
 	test( "names its move buttons apart from the 3D view's", async ( {
 		page,
 		javaScriptEnabled,
@@ -312,12 +313,11 @@ test.describe( 'the graphic editor', () => {
 			'This browser has no WebGL 2 here (D-538, D-2476); the 3D view, and so its pan buttons, never shows.'
 		);
 		await upload( page );
-		const open = page.getByRole( 'button', {
-			name: /^(View in 3D|Voir en 3D)$/,
-		} );
-		if ( await open.isVisible() ) {
-			await open.click();
-		}
+		await page
+			.getByRole( 'button', {
+				name: /^(Preview in 3D|Aperçu en 3D)$/,
+			} )
+			.click();
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
 		// Each move button's name, against every button the builder shows.
 		const twice = await page.evaluate( () => {
@@ -404,6 +404,8 @@ test.describe( 'the graphic editor', () => {
 		).toHaveText( [
 			/^(Takes your own graphic|Accepte votre propre image)$/,
 		] );
+		// Its artwork state, the editor on the stage with the graphic back on the deck (D-3880).
+		await page.goto( deckStep() );
 		await expect(
 			page.locator( '#cbuild-graphic .cbuild-graphic__deck' )
 		).toBeVisible();

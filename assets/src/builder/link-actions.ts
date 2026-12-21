@@ -3,6 +3,7 @@
  */
 import { browser } from './forms';
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
+import { ending } from './graphic-actions';
 import { narrows, nav } from './nav';
 import { state } from './store-state';
 import type { Move } from './navigate';
@@ -59,18 +60,25 @@ export const linkActions = {
 		}
 		event.preventDefault();
 		narrows( false );
-		nav( state ).go( {
-			fields: [ ...url.searchParams ],
-			history: 'push',
-			fallback: () => browser.assign( url.href ),
-			...pressed( link ),
-		} );
+		// Choose a different deck or a step's link ends the artwork first (#375, D-3881).
+		ending( () =>
+			nav( state ).go( {
+				fields: [ ...url.searchParams ],
+				history: 'push',
+				fallback: () => browser.assign( url.href ),
+				...pressed( link ),
+			} )
+		);
 	} ),
 	back(): void {
 		narrows( false );
-		nav( state ).go( {
-			fields: [ ...new URLSearchParams( window.location.search ) ],
-			fallback: () => browser.reload(),
-		} );
+		// The address is read now: the browser's Back has already moved it.
+		const fields = [ ...new URLSearchParams( window.location.search ) ];
+		ending( () =>
+			nav( state ).go( {
+				fields,
+				fallback: () => browser.reload(),
+			} )
+		);
 	},
 };

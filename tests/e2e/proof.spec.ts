@@ -635,7 +635,8 @@ test.describe( "the graphic on the deck's photo", () => {
 		);
 		await page.goto( at( 'deck', DECK ) );
 		await placedLeft( page, javaScriptEnabled );
-		await page.reload();
+		// On the next step, where the picture holds the stage: on the deck step the editor does (#375, D-3880).
+		await page.goto( at( 'trucks', DECK ) );
 		const art = page.locator(
 			'.cbuild__stage .cbuild-picture--hero .cbuild-picture__art:not([hidden]) > img'
 		);
