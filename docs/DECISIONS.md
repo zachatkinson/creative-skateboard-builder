@@ -1418,6 +1418,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3860 · A builder module that handles input runs its focused specs on Firefox and WebKit too · 2026-12-20](decisions/D-3860.md)
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](decisions/D-3861.md)
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](decisions/D-3862.md)
+- [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](decisions/D-3863.md)
 
 ### Releases and the repository
 
@@ -2446,3 +2447,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3771 to D-3772
 - D-3784
 - D-3794 to D-3859
+- D-3864 to D-3869
