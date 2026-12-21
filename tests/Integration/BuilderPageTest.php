@@ -49,7 +49,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		// the shopper's own graphic follows the step (D-2154), after the line that says a graphic waits for a deck that
 		// takes one (D-2267), and the line a saved build opens with where its graphic is gone sits after the errors (D-2268).
 		self::assertSame(
-			array( 'cbuild__status', 'cbuild-progress', 'cbuild__stage', 'cbuild-errors', 'cbuild-graphic-gone', 'cbuild__heading', 'cbuild-step__lead', 'cbuild-guide', 'cbuild-swapped', 'cbuild-step', 'cbuild-graphic-kept', 'cbuild-graphic', 'cbuild-presets', 'cbuild-changes', 'cbuild-review', 'cbuild-bar' ),
+			array( 'cbuild__status', 'cbuild-progress', 'cbuild__stage', 'cbuild-errors', 'cbuild-graphic-gone', 'cbuild__heading', 'cbuild-step__lead', 'cbuild-guide', 'cbuild-swapped', 'cbuild-step', 'cbuild-graphic-kept', 'cbuild-graphic', 'cbuild-alone', 'cbuild-presets', 'cbuild-changes', 'cbuild-review', 'cbuild-bar' ),
 			$regions
 		);
 		// No directive is left outside a region, where nothing would run it.
