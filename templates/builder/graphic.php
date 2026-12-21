@@ -91,9 +91,9 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 			<template data-wp-each--hole="state.view.graphic.art.styles.holes" data-wp-each-key="context.hole.key">
 				<div class="cbuild-graphic__guide cbuild-graphic__guide--hole" data-wp-bind--style="context.hole.style"></div>
 			</template>
-			<?php // The graphic's frame with its corner handles inside its corners, turned with it: a corner scales it, with Option or Alt it turns it (#377, D-3821). Drawn with the script alone, which moves them. Each corner's place is its own style. ?>
+			<?php // The graphic's frame with its corner handles inside its corners, turned with it: a corner scales it, with Option or Alt it turns it (#377, D-3821). Drawn with the script alone, which moves them. Each corner's place is the stylesheet's, by its name. ?>
 			<div class="cbuild-graphic__handles" hidden data-wp-bind--hidden="!state.live" data-wp-bind--style="state.view.graphic.art.styles.outside">
-				<span class="cbuild-graphic__handle" data-handle="nw"></span><span class="cbuild-graphic__handle" data-handle="ne" style="inset-inline-start:100%;translate:-100%"></span><span class="cbuild-graphic__handle" data-handle="sw" style="inset-block-start:100%;translate:0 -100%"></span><span class="cbuild-graphic__handle" data-handle="se" style="inset:100% auto auto 100%;translate:-100% -100%"></span>
+				<span class="cbuild-graphic__handle" data-handle="nw"></span><span class="cbuild-graphic__handle" data-handle="ne"></span><span class="cbuild-graphic__handle" data-handle="sw"></span><span class="cbuild-graphic__handle" data-handle="se"></span>
 			</div>
 		</div>
 		<?php
