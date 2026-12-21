@@ -7630,6 +7630,10 @@ msgstr "Raison donnée au client : « %s »"
 msgid "Nothing was refunded, as the order isn't paid. Take the deck off the order before it is paid."
 msgstr "Rien n’a été remboursé, car la commande n’est pas payée. Retirez la planche de la commande avant qu’elle soit payée."
 
+#: src/Words/NotRefundedWords.php:34
+msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting."
+msgstr "WooCommerce n’a pas pu rembourser la planche, l’image attend donc toujours."
+
 #. translators: %s: what WooCommerce or the payment method said, which may be empty.
 #: src/Words/ReviewWords.php:288
 #, php-format
