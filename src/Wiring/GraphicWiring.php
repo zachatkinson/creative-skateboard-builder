@@ -60,6 +60,7 @@ final class GraphicWiring {
 			Port\GraphicReviews::class  => Adapter\WooGraphicReviews::class,
 			Port\LineRefunds::class     => Adapter\WooLineRefunds::class,
 			Port\LineStock::class       => Adapter\WooLineStock::class,
+			Port\LineTakeOff::class     => Adapter\WooLineTakeOff::class,
 			Port\PaidBackLines::class   => Adapter\WooPaidBackLines::class,
 			Port\OrderNotes::class      => Adapter\WooOrderNotes::class,
 			Port\OrderStanding::class   => Adapter\WooOrderStanding::class,

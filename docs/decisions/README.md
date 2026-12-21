@@ -13,6 +13,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3841 · A bar taller than a third of the window scrolls with the page · 2026-12-20](D-3841.md)
 - [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](D-3842.md)
 - [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](D-3843.md)
+- [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](D-3844.md)
 
 ## 1.12.0
 

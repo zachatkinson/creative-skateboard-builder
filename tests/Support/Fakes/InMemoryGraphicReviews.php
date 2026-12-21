@@ -14,14 +14,16 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\LineRefunds;
 use CreativeBranding\SkateboardBuilder\Port\LineStock;
+use CreativeBranding\SkateboardBuilder\Port\LineTakeOff;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\OrderStanding;
 use CreativeBranding\SkateboardBuilder\Port\ReviewLocks;
 
 /**
- * Each order's lines by ID, the refunds asked for, whether they are made, the lines restocked, and the notes added.
+ * Each order's lines by ID, the refunds asked for, whether they are made, the lines restocked and taken off, and the
+ * notes added.
  */
-final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineRefunds, LineStock, OrderNotes, OrderStanding {
+final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineRefunds, LineStock, LineTakeOff, OrderNotes, OrderStanding {
 
 	/**
 	 * Each order's graphic lines, by the line's ID.
@@ -29,6 +31,13 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 	 * @var array<int, array<int, array{line: GraphicLine, review: Review, print: string}>>
 	 */
 	public array $orders = array();
+
+	/**
+	 * Each line taken off its order's total: the order and the line.
+	 *
+	 * @var list<array{int, int}>
+	 */
+	public array $takenOff = array();
 
 	/**
 	 * Each line put back in stock: the order and the line.
@@ -111,6 +120,10 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 
 	public function restock( int $order, int $item ): void {
 		$this->restocked[] = array( $order, $item );
+	}
+
+	public function takeOff( int $order, int $item ): void {
+		$this->takenOff[] = array( $order, $item );
 	}
 
 	public function byHand( int $order, int $item ): bool {
