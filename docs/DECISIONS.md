@@ -775,6 +775,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3845 · Two builds of one kit are told apart in the cart · 2026-12-20](decisions/D-3845.md)
 - [D-3846 · The waiting email's subject and heading follow the count · 2026-12-20](decisions/D-3846.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](decisions/D-3891.md)
+- [D-3903 · A refused deck taken off an order with a coupon leaves the coupon as WooCommerce's own Delete item does · 2026-12-21](decisions/D-3903.md)
 
 ### Saved builds and privacy
 
@@ -814,6 +815,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](decisions/D-2445.md)
 - [D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08](decisions/D-2448.md)
 - [D-3601 · PRIVACY.md lists every class that logs, and the export says where its archive stops, held by gate 51 · 2026-12-14](decisions/D-3601.md)
+- [D-3900 · Staff read any shopper's graphic but place, cart and order only their own · 2026-12-21](decisions/D-3900.md)
 
 ### SEO and sharing
 
@@ -1474,6 +1476,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3866 · CI reruns each job whose runner said it was too slow, at most twice a run, the slow job alone beside another red · 2026-12-21](decisions/D-3866.md)
 - [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](decisions/D-3867.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](decisions/D-3870.md)
+- [D-3902 · Integration tests read one now each, from the Clock, and the rate-limit tests count by a clock held mid-minute · 2026-12-21](decisions/D-3902.md)
 
 ### Releases and the repository
 
@@ -2326,6 +2329,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3712 · The graphic's order notes are written for staff, and an unpaid approval's goes to print once the order is paid · 2026-12-15](decisions/D-3712.md)
 - [D-3713 · The refusal email says an assembled board waits for its deck, read from the order, with nothing new stored · 2026-12-16](decisions/D-3713.md)
 - [D-3732 · The 1.12.0 walkthrough's eight defects: the review at 320 px, French numbers, the bar, the refusal's words and the cart note · 2026-12-18](decisions/D-3732.md)
+- [D-3901 · Check again forgets the manifest only for who may update plugins, with no nonce of its own · 2026-12-21](decisions/D-3901.md)
 
 ## Numbers not given
 

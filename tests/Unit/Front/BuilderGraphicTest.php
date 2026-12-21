@@ -26,9 +26,8 @@ use CreativeBranding\SkateboardBuilder\Front\SceneView;
 use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
@@ -36,7 +35,6 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
@@ -425,7 +423,7 @@ final class BuilderGraphicTest extends TestCase {
 
 	private function builder( bool $graphic = true ): Builder {
 		$states  = Answers::buildState( $this->kits );
-		$own     = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
+		$own     = new PlaceableGraphic( $this->graphics, $this->graphics );
 		$placing  = new ArtPlacing( $states, $own, $this->graphics, $this->placed );
 		$printing = $this->printing;
 		$placing  = null === $printing ? $placing : $placing->withPrinting( $printing );

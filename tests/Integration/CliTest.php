@@ -239,6 +239,7 @@ final class CliTest extends IntegrationTestCase {
 	}
 
 	public function test_a_file_that_cannot_be_read_exits_1_with_the_reason_and_changes_nothing(): void {
+		$now = $this->now();
 		$deck  = self::deck( 'DK-1' );
 		$specs = $this->service( SpecsCommand::class );
 		$gone  = sys_get_temp_dir() . '/cbuild-not-there.csv';
@@ -257,7 +258,7 @@ final class CliTest extends IntegrationTestCase {
 		self::assertNull( $this->service( ImportStore::class )->load() );
 
 		// An import that runs is left to finish.
-		$this->service( ImportStore::class )->save( ( new ImportState( ImportState::RUNNING, 't', 'id', '.', time(), array(), array(), 1 ) )->toArray() );
+		$this->service( ImportStore::class )->save( ( new ImportState( ImportState::RUNNING, 't', 'id', '.', $now, array(), array(), 1 ) )->toArray() );
 		self::assertSame( 'An import is running. Wait for it to finish.', self::exits( static fn() => $specs->import( array( $keyless ) ) ) );
 	}
 

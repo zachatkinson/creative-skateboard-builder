@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 
 /**
  * Cowork's 1.12.0 review, #384 (D-3842): the cart's Edit build carried nothing of the build's graphic, so the builder
@@ -62,12 +63,26 @@ final class GraphicEditBuildTest extends CartTestCase {
 		$first  = $this->carted( self::FIRST, Frame::Fit );
 		$second = $this->carted( self::SECOND, Frame::Fill );
 		self::assertSame( array( $first => self::FIRST, $second => self::SECOND ), self::graphics(), 'each build its own graphic in the cart' );
+		$placed = self::graphics( true );
+		self::assertNotSame( $placed[ $first ], $placed[ $second ], 'Fit and Fill place the two apart' );
 		$this->edit( $first );
 		self::assertSame( self::FIRST, $this->service( PlacedArts::class )->of( $this->kit )['token'] ?? null, 'Edit build of the first opens with its graphic' );
+		self::assertSame( $placed[ $first ], $this->service( PlacedArts::class )->of( $this->kit )['at'] ?? null, 'where the first build placed it' );
 		$this->addBuild( array( 'replace' => $first, 'proof' => true, 'rights' => true ), 0, 'Save changes' );
 		$after = array_values( self::graphics() );
 		sort( $after );
 		self::assertSame( array( self::FIRST, self::SECOND ), $after, 'Save changes keeps each build\'s graphic, two builds still' );
+		// The 1.13.0 audit's TST-8: each graphic keeps its own build's placement too, so the edited build reopened with
+		// the right token and the other build's placement (`CartBuildArts`) fails here.
+		$kept = array_combine( array_values( self::graphics() ), array_values( self::graphics( true ) ) );
+		self::assertSame(
+			array(
+				self::FIRST  => $placed[ $first ],
+				self::SECOND => $placed[ $second ],
+			),
+			array( self::FIRST => $kept[ self::FIRST ] ?? null, self::SECOND => $kept[ self::SECOND ] ?? null ),
+			'each graphic where its own build placed it'
+		);
 	}
 
 	public function test_edit_build_of_a_build_with_no_graphic_opens_with_none(): void {
@@ -92,7 +107,7 @@ final class GraphicEditBuildTest extends CartTestCase {
 		$first = $this->carted( self::FIRST, Frame::Fit );
 		$this->service( GraphicStore::class )->remove( self::FIRST );
 		$shown = $this->edit( $first );
-		self::assertNotSame( '', $shown['view']['graphic']['gone'] ?? '', 'the graphic is gone, and the builder says so' );
+		self::assertSame( GraphicWords::gone(), $shown['view']['graphic']['gone'] ?? null, 'the graphic is gone, and the builder says so' );
 	}
 
 	public function test_a_link_without_the_carts_mark_keeps_what_the_shopper_placed_since(): void {
@@ -165,16 +180,17 @@ final class GraphicEditBuildTest extends CartTestCase {
 	}
 
 	/**
-	 * Each build in the cart with a graphic, by its identifier, and its deck line's graphic.
+	 * Each build in the cart with a graphic, by its identifier, and its deck line's graphic, or where it is placed.
 	 *
+	 * @param bool $at Whether its placement is wanted, not its token.
 	 * @return array<string, string>
 	 */
-	private static function graphics(): array {
+	private static function graphics( bool $at = false ): array {
 		$cart = WC()->cart->get_cart();
 		$out  = array();
 		foreach ( self::builds() as $line ) {
 			foreach ( $cart[ $line['key'] ][ Options::CART_CHILDREN ] ?? array() as $child ) {
-				$token = $cart[ $child ][ GraphicLineKeys::CART ]['token'] ?? null;
+				$token = $cart[ $child ][ GraphicLineKeys::CART ][ $at ? 'at' : 'token' ] ?? null;
 				if ( is_string( $token ) ) {
 					$out[ $line['build']->id ] = $token;
 				}

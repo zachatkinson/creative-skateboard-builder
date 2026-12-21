@@ -459,6 +459,44 @@ final class CartAddTest extends CartTestCase {
 		self::assertSame( 1, $seen, 'the deck\'s line was found (the 1.10.0 audit\'s ALL-P-2, D-3278)' );
 	}
 
+	// The 1.13.0 audit's TST-13: prices are the server's. A build sent with a price, a total and a price for each part,
+	// by either route, is charged what the shop holds, line by line and in all, as the same build sent without them.
+	public function test_a_price_or_total_sent_with_the_build_is_never_charged(): void {
+		$this->addBuild();
+		$honest = self::charged();
+		WC()->cart->empty_cart();
+		$forged = array(
+			'price'  => '1',
+			'total'  => '1',
+			'prices' => array_map( static fn(): string => '0.01', $this->picks() ),
+		);
+		$this->addBuild( $forged, 0, 'the Store API with prices sent' );
+		self::assertSame( $honest, self::charged(), 'the Store API\'s add' );
+		WC()->cart->empty_cart();
+		$this->form( array( 'picks' => array_map( 'strval', $this->picks() ) ) + $forged );
+		self::assertSame( array(), self::errors() );
+		self::assertSame( $honest, self::charged(), 'the plain form\'s add' );
+		self::assertNotSame( '0', $honest['total'] );
+	}
+
+	/**
+	 * What the cart charges: each product's price, and the cart's total once worked out.
+	 *
+	 * @return array{lines: array<int, string>, total: string}
+	 */
+	private static function charged(): array {
+		$lines = array();
+		foreach ( WC()->cart->get_cart() as $item ) {
+			$lines[ (int) $item['product_id'] ] = (string) $item['data']->get_price();
+		}
+		ksort( $lines );
+		WC()->cart->calculate_totals();
+		return array(
+			'lines' => $lines,
+			'total' => (string) WC()->cart->get_total( 'edit' ),
+		);
+	}
+
 	public function test_a_part_woocommerce_will_not_add_takes_the_whole_build_out_and_fails_the_add(): void {
 		// Once the build has been judged and its kit added, the wheels stop being for sale.
 		$this->wheelsStopSelling();
