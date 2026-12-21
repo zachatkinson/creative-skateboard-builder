@@ -7,7 +7,7 @@
 import { offered, type ArRoute } from './ar-offered';
 import type { Renderer } from './picture';
 import { fail, words } from './failure';
-import { coded } from './qr-dialog';
+import { coded, dressed } from './qr-dialog';
 import { root } from './root';
 import { sayAgain } from './say-again';
 import { scened } from './picture';
@@ -127,6 +127,10 @@ async function routed(
 	// with no AR offers nothing.
 	if ( null === way ) {
 		state.ar.desk = window.matchMedia( '(pointer: fine)' ).matches;
+		// The dialog's styles come now, before its button shows, so it never opens unstyled (D-3979).
+		if ( state.ar.desk ) {
+			dressed();
+		}
 		return null;
 	}
 	// WebXR's overlay is the server's; a page a theme has changed without it offers no session.

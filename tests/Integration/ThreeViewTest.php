@@ -229,6 +229,20 @@ final class ThreeViewTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '~<input class="cbuild-3d__qr-link" id="cbuild-3d-qr-link" type="url" dir="ltr" readonly~', $html );
 	}
 
+	// F2-4 (D-3979): the dialog's rules are out of the builder's blocking stylesheet; their own stylesheet's link, with
+	// the plugin's version, waits inert in a template, which the 3D view's chunk puts in the page once a desktop is
+	// offered the dialog.
+	public function test_the_qr_dialog_holds_its_own_stylesheets_link_and_the_builders_styles_hold_none_of_it(): void {
+		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );
+		self::assertStringContainsString( '<template class="cbuild-3d__qr-styles"><link rel="stylesheet" href="' . esc_url( CBUILD_URL . 'build/builder/qr-dialog.css?ver=' . CBUILD_VERSION ) . '" data-cbuild-qr></template>', $html );
+		self::assertSame( 1, substr_count( $html, 'qr-dialog.css' ), 'the one link, inert in its template' );
+		$built = CBUILD_PATH . 'build/builder/';
+		if ( is_readable( $built . 'style-index.css' ) ) {
+			self::assertStringNotContainsString( '.cbuild-3d__qr)', (string) file_get_contents( $built . 'style-index.css' ) );
+			self::assertStringContainsString( ':where(.cbuild-3d__qr)', (string) file_get_contents( $built . 'qr-dialog.css' ) );
+		}
+	}
+
 	// PERF-2 (D-2038): Lighthouse counts an anchor with no address as one a search engine cannot follow, unless it has an
 	// ID or a role. Quick Look's anchor has none until its model is made, so it carries an ID: a role could change how
 	// Safari finds `rel="ar"` with an image as its first child, and a page holds one builder (D-144).
