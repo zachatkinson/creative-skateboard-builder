@@ -12,7 +12,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { FOV } from './aim';
-import { MOVES, type Moves } from './needs';
+import type { Moves } from './needs';
 
 /**
  * Make the world on a canvas.
@@ -22,7 +22,7 @@ import { MOVES, type Moves } from './needs';
  */
 export function world(
 	canvas: HTMLCanvasElement,
-	moves: Moves = MOVES
+	moves: Moves
 ): {
 	world: World;
 	camera: PerspectiveCamera;

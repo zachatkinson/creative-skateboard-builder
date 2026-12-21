@@ -10,25 +10,20 @@ import {
 	Float32BufferAttribute,
 	Group,
 	LatheGeometry,
-	type Material,
 	Mesh,
 	type MeshStandardMaterial,
 } from 'three';
+import { edge, face, mm, spot, surface, type Face } from './shapes';
 import {
-	edge,
-	face,
 	bearingRaces,
 	bearingRing,
 	halves,
-	mm,
 	photoUv,
 	profile,
-	spot,
-	surface,
-	type Face,
-} from './shapes';
+} from './wheel-shapes';
 import type { Scene, Slot, Spot, Wheels } from './scene';
-import { sized, TRUCK, truckMeshes } from './truck';
+import { TRUCK } from './hardware';
+import { piece, sized, truckMeshes } from './truck';
 import { barrel, lathed, nut, stood, turned } from './turned';
 import {
 	COLOURS,
@@ -39,8 +34,6 @@ import {
 	type Textures,
 	urethane,
 } from './materials';
-
-export { TRUCK } from './truck';
 
 /**
  * A bolt's head and shank, and its nylock nut's, in millimetres: a 10-32's, 3/8" across the flats, the hex's corners,
@@ -93,11 +86,7 @@ function group( slot: Slot, id: number ): Group {
  * @param textures Where its textures come from.
  * @param maple    The maple's colour, the shop's `--cbuild-maple` as the flat board's (options audit L3, D-601).
  */
-export function deck(
-	scene: Scene,
-	textures: Textures,
-	maple: string = COLOURS.maple
-): Group {
+export function deck( scene: Scene, textures: Textures, maple: string ): Group {
 	const board = scene.deck;
 	const made = group( 'deck', board.part );
 	const gripped = null !== ( scene.grip ?? null );
@@ -229,14 +218,8 @@ export function wheels( scene: Scene, textures: Textures ): Group | null {
 	return made;
 }
 
-/**
- * A wheel's lathe of a profile's points, turned about its y in 48 steps.
- *
- * @param points The profile's points, radius and y.
- */
-function lathe( points: [ number, number ][] ): LatheGeometry {
-	return lathed( points, 48 );
-}
+/** The steps round a wheel's lathe; a bearing, smaller, takes half as many. */
+const WHEEL_SIDES = 48;
 
 /**
  * What a map keeps for a key, made and kept the first time it is asked for.
@@ -273,7 +256,7 @@ function wheelMaker(
 		if ( null === shown ) {
 			// A lathe turns about its y, as the axle runs along the scene's.
 			plain ??= new Mesh(
-				lathe( whole ),
+				lathed( whole, WHEEL_SIDES ),
 				urethane(
 					textures,
 					wheel.texture,
@@ -287,9 +270,9 @@ function wheelMaker(
 		const outside = kept(
 			outsides,
 			`${ shown.x },${ shown.y },${ shown.w },${ shown.h }`,
-			() => mapped( lathe( outer ), radius, shown )
+			() => mapped( lathed( outer, WHEEL_SIDES ), radius, shown )
 		);
-		inside ??= lathe( rest );
+		inside ??= lathed( rest, WHEEL_SIDES );
 		const one = new Group();
 		one.add(
 			new Mesh(
@@ -405,26 +388,6 @@ export function risers( scene: Scene ): Group | null {
 }
 
 /**
- * A turned piece of a bolt, stood on the scene's z: a lathe stands on its y.
- *
- * @param name  Its name.
- * @param shape Its lathe.
- * @param look  Its material.
- * @param at    Where its middle is.
- */
-function hung(
-	name: string,
-	shape: BufferGeometry,
-	look: Material,
-	at: [ number, number, number ]
-): Mesh {
-	const made = stood( new Mesh( shape, look ) );
-	made.name = name;
-	made.position.set( ...at );
-	return made;
-}
-
-/**
  * The bolts, a head on the deck's top at each hole and a shank its length down through it.
  *
  * @param scene The scene.
@@ -462,17 +425,22 @@ export function bolts( scene: Scene ): Group | null {
 		made.add( top, down );
 		// A nut only where the bolt reaches through to hold one.
 		if ( length >= held + thick ) {
+			// A turned piece stands on its y, as the head and the shank do; the bolt stands on the scene's z.
 			made.add(
-				hung( 'bolt-nut', nutShape, steel, [
-					x,
-					y,
-					z - held - BOLT.hex / 2,
-				] ),
-				hung( 'bolt-collar', collar, steel, [
-					x,
-					y,
-					z - held - BOLT.hex - BOLT.collar / 2,
-				] )
+				stood(
+					piece( 'bolt-nut', nutShape, steel, [
+						x,
+						y,
+						z - held - BOLT.hex / 2,
+					] )
+				),
+				stood(
+					piece( 'bolt-collar', collar, steel, [
+						x,
+						y,
+						z - held - BOLT.hex - BOLT.collar / 2,
+					] )
+				)
 			);
 		}
 	}
@@ -491,7 +459,7 @@ export function part(
 	slot: Slot,
 	scene: Scene,
 	textures: Textures,
-	maple: string = COLOURS.maple
+	maple: string
 ): Group | null {
 	switch ( slot ) {
 		case 'deck':

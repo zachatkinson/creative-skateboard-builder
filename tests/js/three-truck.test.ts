@@ -15,6 +15,8 @@ import {
 	HARDWARE,
 	STACK,
 	TRUCK,
+} from '../../assets/src/builder/three/hardware';
+import {
 	framed,
 	plate,
 	sized,

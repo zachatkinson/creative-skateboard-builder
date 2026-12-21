@@ -19,6 +19,7 @@ import {
 	face,
 	halfWidth,
 } from '../../assets/src/builder/three/shapes';
+import { COLOURS } from '../../assets/src/builder/three/materials';
 import { inwardByRay, inwardOf, triangles } from './support/outward';
 import { scene } from './support/scene';
 
@@ -79,7 +80,7 @@ describe( 'the deck’s faces', () => {
 	} );
 
 	it( 'close the deck, every one looking out of it', () => {
-		const made = shapes( deck( scene(), none ) );
+		const made = shapes( deck( scene(), none, COLOURS.maple ) );
 		expect( made ).toHaveLength( 3 );
 		expect( inwardByRay( ...made ) ).toHaveLength( 0 );
 	} );

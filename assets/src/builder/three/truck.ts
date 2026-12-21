@@ -32,8 +32,6 @@ import {
 import { barrel, boss, nut, pin, stood, turned } from './turned';
 import type { Scene, Trucks } from './scene';
 
-export { HARDWARE, STACK, TRUCK, type TruckLooks } from './hardware';
-
 /** A truck's sizes, in millimetres, as one truck reads them from the scene. */
 export interface TruckSizes {
 	/** The axle's centre. */
@@ -156,14 +154,14 @@ export function framed( size: TruckSizes ): Frame {
 }
 
 /**
- * A piece named for what it is.
+ * A piece named for what it is, at its place: the truck's, and the bolts' nut and collar, stood (F1-4).
  *
  * @param name     Its name.
  * @param shape    Its geometry.
  * @param material Its material.
  * @param at       Where it stands.
  */
-function piece(
+export function piece(
 	name: string,
 	shape: BufferGeometry,
 	material: Material,

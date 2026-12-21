@@ -106,12 +106,14 @@ class Stage {
 		this.canvas = this.renderer.domElement;
 		const { canvas } = this;
 		this.view = windowOf( canvas );
+		// The kit's switches and the shop's maple, each resolved once here for every module that reads them (F1-6).
+		const moves = needs.moves ?? MOVES;
 		( {
 			world: this.world,
 			camera: this.camera,
 			board: this.board,
 			controls: this.controls,
-		} = made( canvas, needs.moves ?? MOVES ) );
+		} = made( canvas, moves ) );
 		this.maple = needs.maple ?? COLOURS.maple;
 		this.floor = floor( this.world );
 		this.frames = new Frames( this.view, {
@@ -150,7 +152,7 @@ class Stage {
 			canvas,
 			this.view,
 			( which ) => this.nudge( which ),
-			needs.moves ?? MOVES
+			moves
 		);
 		canvas.addEventListener( 'webglcontextlost', this.lost );
 		this.controls.addEventListener( 'start', this.director.yields );

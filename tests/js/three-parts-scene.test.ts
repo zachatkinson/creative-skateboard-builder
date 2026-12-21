@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { drawnFrom, part } from '../../assets/src/builder/three/parts';
+import { COLOURS } from '../../assets/src/builder/three/materials';
 import { SLOTS } from '../../assets/src/builder/three/scene';
 import { scene } from './support/scene';
 import { none } from './support/three-parts';
@@ -11,7 +12,9 @@ describe( 'part', () => {
 	it( 'makes each slot’s group', () => {
 		const full = { ...scene(), risers: { part: 9, thickness: 3175 } };
 		for ( const slot of SLOTS ) {
-			expect( part( slot, full, none )?.name ).toBe( slot );
+			expect( part( slot, full, none, COLOURS.maple )?.name ).toBe(
+				slot
+			);
 		}
 	} );
 } );
