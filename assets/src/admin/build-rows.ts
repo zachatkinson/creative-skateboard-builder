@@ -3,6 +3,7 @@
  * their handles where jQuery UI's sortable is loaded.
  */
 import { placed, type Speak } from './form/rows';
+import { moveStep } from './move-step';
 
 /**
  * As much of jQuery as this script uses: the rows made to drag, and a callback for when the page is ready.
@@ -87,14 +88,10 @@ export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 	const all = rowsOf( list );
 	const at = all.indexOf( row );
 	const up = pressed.dataset.cbuildMove === 'up';
-	const other = all[ up ? at - 1 : at + 1 ];
-	if ( ! other ) {
+	if ( ! moveStep( list, all, at, up ) ) {
 		return;
 	}
-	list.insertBefore( up ? row : other, up ? other : row );
 	edges( list );
-	// A change of the form, which the admin kit counts, so the page warns before it is left (D-609).
-	list.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 	// A button that is switched off cannot hold focus, so the row's other one takes it.
 	( pressed.disabled ? button( row, up ? 'down' : 'up' ) : pressed )?.focus();
 

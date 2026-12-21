@@ -24,10 +24,10 @@ import {
 	shownAs,
 	titledView,
 	viewOf,
-	written,
 	type Record_,
 	type TableDescription,
 } from '../../assets/src/admin/form/table';
+import { written } from '../../assets/src/admin/form/number';
 import { FINDINGS, FINDINGS_TABLE } from './support/findings';
 import {
 	mountTable,
