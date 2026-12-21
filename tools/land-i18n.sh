@@ -7,6 +7,9 @@
 #
 #   bash tools/land-i18n.sh                         the landing tree's sites, lane 1
 #   bash tools/lane.sh 2 bash tools/land-i18n.sh    a second checkout's (tools/lane.sh)
+#   bash tools/land-i18n.sh --no-commit             the same steps and checks, with what they made left in the tree,
+#                                                   staged nowhere and committed nowhere: CI's lane form of the i18n
+#                                                   check (tools/ci-i18n.sh, D-3865)
 #
 # It runs, in order and stopping at the first failure, `npm run build` (make-pot reads the built scripts, and build/ is
 # whatever the checkout last built; CBUILD_BUILT=1 says the caller has just built, B2), then `composer i18n:pot`,
@@ -24,6 +27,15 @@ cd "$(dirname "$0")/.."
 # shellcheck source=tools/ports.sh
 source tools/ports.sh
 subject="i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes"
+commit=true
+case "${1:-}" in
+	'') ;;
+	--no-commit) commit=false ;;
+	*)
+		echo "Usage: bash tools/land-i18n.sh [--no-commit]" >&2
+		exit 2
+		;;
+esac
 
 if ! git diff --cached --quiet || [ -n "$(git status --porcelain -- languages)" ]; then
 	echo "land-i18n: the tree has staged changes or changes under languages/. Commit or remove them first: the i18n commit holds the generated files alone." >&2
@@ -65,14 +77,22 @@ for script in i18n:pot i18n:po i18n:compile i18n:check-po; do
 	fi
 done
 
-git add -A -- languages
 others="$(git status --porcelain -- . ':!languages')"
 if [ "$others" != "$outside" ]; then
-	git reset -q -- languages
 	echo "land-i18n: the scripts changed files outside languages/, and nothing was committed:" >&2
 	echo "$others" >&2
 	exit 1
 fi
+if [ "$commit" = false ]; then
+	if [ -z "$(git status --porcelain -- languages)" ]; then
+		echo "land-i18n: made and checked; the generated files match the committed ones."
+	else
+		echo "land-i18n: made and checked, and left in the tree uncommitted (--no-commit). The landing would commit:"
+		git status --short -- languages
+	fi
+	exit 0
+fi
+git add -A -- languages
 if git diff --cached --quiet; then
 	echo "land-i18n: the generated files already match the landed .po files. Nothing to commit."
 	exit 0

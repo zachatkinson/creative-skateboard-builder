@@ -228,6 +228,7 @@ browser_reason() {
 }
 # The CI run given (--ci-run), read once: "green" for a full run's success at HEAD, "browsers" for a full run at HEAD red
 # only at CI's strict i18n check, which a lane's .po-only tree fails by design (D-922), or why it counts for nothing.
+# Since D-3865 a lane's run is green at its i18n check; the exemption stays harmless, for a run made before it.
 ci_read() {
 	local run head status conclusion code artifacts failed
 	if ! run="$("${gh[@]}" run view "$ci_run" --json headSha,status,conclusion,workflowName,jobs 2>&1)"; then
