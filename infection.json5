@@ -378,6 +378,11 @@
 			// 1.13.0: the graphic each build in the cart carries, read from WooCommerce's cart for the cart's Edit build (#384,
 			// D-3842). GraphicEditBuildTest proves it in wp-env; what it reads is Domain\Graphic\GraphicLine's, mutated.
 			"Cart/CartBuildArts.php",
+			// The 1.13.0 audit's W4-9 and W4-13 (D-3955): the graphic a kit line's deck line carries, through WooCommerce's
+			// cart, and the one an order's line carries, through its CRUD. GraphicEditBuildTest, GraphicBuildShownTest and
+			// ItemGraphicTest prove them in wp-env; what they read is Domain\Graphic\GraphicLine's, mutated.
+			"Cart/DeckLineGraphic.php",
+			"Order/ItemGraphic.php",
 			"Order/BuildGraphic.php",
 			"Order/GraphicMail.php",
 			"Order/GraphicLineSaid.php",

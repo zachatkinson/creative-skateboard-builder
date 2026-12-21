@@ -56,7 +56,7 @@ final class GraphicOrderLine {
 	public static function tokens( WC_Order $order ): array {
 		$tokens = array();
 		foreach ( $order->get_items() as $item ) {
-			$line = GraphicLine::read( $item->get_meta( GraphicLineKeys::LINE, true ) );
+			$line = ItemGraphic::of( $item );
 			if ( null !== $line ) {
 				$tokens[] = $line->token;
 			}

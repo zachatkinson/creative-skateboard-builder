@@ -68,5 +68,17 @@ final class OneReaderTest extends TestCase {
 		// ALL-F-12 (D-3421): a finding's fields, for the CLI and the ability, are built in one place.
 		yield 'a finding\'s fields' => array( '/\'message\'\s*=> FindingSentence::of\(/', array( 'src' ), 'src/Admin/Check/FindingRecord.php' );
 		yield 'what is left of a line to refund' => array( '/array_sum\(\s*\$left\s*\)/', array( 'src' ), 'src/Adapter/LineRefund.php' );
+		// The 1.13.0 audit's W4-1 (D-3955): the cart picture's class is written once, where the theme's classes are.
+		yield 'the cart picture\'s class' => array( '/cbuild-cart-picture/', array( 'src' ), 'src/Support/ThemeClasses.php' );
+		// W4-10 (D-3956): a graphic's refusal is built as the Store API's error, and said as the form's notice, in one place.
+		yield 'a graphic\'s refusal as the Store API\'s error' => array( '/GraphicRefusalStatus::of\(/', array( 'src' ), 'src/Cart/GraphicRefused.php' );
+		yield 'a graphic\'s refusal as the form\'s notice' => array( '/wc_add_notice\(\s*esc_html\(\s*ProofWords::refused\(/', array( 'src' ), 'src/Cart/GraphicRefused.php' );
+		// W4-11 (D-3956): a number from what WordPress passes is Cast::int()'s, in the cart.
+		yield 'a number cast from mixed' => array( '/is_numeric\([^;]*\?\s*\(int\)/', array( 'src/Cart', 'src/Support' ), 'src/Support/Cast.php' );
+		// The 1.13.0 audit's W4-9 and W4-13 (D-3955): the graphic a kit line's deck line carries in the cart, and the one an
+		// order's line carries, are each read in one place. The Adapter's own read of an order line stays, as the Adapter
+		// may not reach Order (deptrac).
+		yield 'the graphic on a kit line\'s deck line' => array( '/GraphicLine::read\(\s*ShopCart::item\(/', array( 'src' ), 'src/Cart/DeckLineGraphic.php' );
+		yield 'the graphic an order\'s line carries' => array( '/GraphicLine::read\(\s*\$item->get_meta\(\s*GraphicLineKeys::LINE/', array( 'src/Order' ), 'src/Order/ItemGraphic.php' );
 	}
 }

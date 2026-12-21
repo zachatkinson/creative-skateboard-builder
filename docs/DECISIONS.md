@@ -167,6 +167,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3928 · The whole service read's minor copies each get one home, a new 1.13.0 class or a private helper · 2026-12-21](decisions/D-3928.md)
 - [D-3937 · The admin's frame waits and its list of controls to land on, written once · 2026-12-21](decisions/D-3937.md)
 - [D-3939 · The front-end whole read's admin minors, and the generated types kept as the schemas' contract · 2026-12-21](decisions/D-3939.md)
+- [D-3955 · The cart's and the order's repeated reads of a graphic and a class get one home each · 2026-12-21](decisions/D-3955.md)
+- [D-3956 · A graphic's refusal is built once, and the cart's numbers are Cast's · 2026-12-21](decisions/D-3956.md)
 
 ### Fit rules and pricing in the domain
 
@@ -2564,3 +2566,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3923 to D-3924
 - D-3944
 - D-3947 to D-3949
+- D-3952 to D-3954

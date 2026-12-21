@@ -22,7 +22,6 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
-use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WP_REST_Request;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -93,8 +92,8 @@ final class DeckAloneHooks implements Hookable {
 		$part   = StoreVariation::of( Cast::int( $data['id'] ?? null ), $data['variation'] ?? null );
 		$answer = $this->answer()->store( $part, $request->get_param( CartHooks::REQUEST ) );
 		if ( $answer instanceof OrderRefusal ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The status is an integer of GraphicRefusalStatus's map, no output.
-			throw new RouteException( esc_html( $answer->value ), esc_html( ProofWords::refused( $answer ) ), GraphicRefusalStatus::of( $answer ) );
+			$error = GraphicRefused::error( $answer );
+			throw $error;
 		}
 		if ( $answer instanceof GraphicLine ) {
 			$this->keep( $part, $answer );
@@ -128,7 +127,7 @@ final class DeckAloneHooks implements Hookable {
 		if ( ! $answer instanceof OrderRefusal ) {
 			return $passed;
 		}
-		wc_add_notice( esc_html( ProofWords::refused( $answer ) ), 'error' );
+		GraphicRefused::notice( $answer );
 		return false;
 	}
 
