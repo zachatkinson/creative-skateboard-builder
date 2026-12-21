@@ -575,6 +575,11 @@
 			// A saved build's export: the product and wc_price(); its item is BuildExport's, mutated. PrivacyTest (TEST-1,
 			// D-2140, D-2141).
 			"Privacy/SavedBuildExport.php",
+			// 1.13.0: who each board ordered was for, in the export (D-3958): the orders and their lines through WooCommerce's
+			// CRUD, and the exporter's filter. BoardForExportTest proves them in wp-env; the item and its words are
+			// BoardForExportItem's and Order\BoardForSaid's, mutated.
+			"Privacy/BoardForExport.php",
+			"Privacy/BoardForExporter.php",
 			// The product's meta through WooCommerce's CRUD, the object cache, WP_Filesystem, wp_json_file_decode(),
 			// is_post_publicly_viewable() and WC()->cart (TEST-1, D-2140). KitTypeTest, SpecsMetaTest, SchemaAndDiskTest,
 			// LineRolesTest, SpecTablesTest and DeprecatedCopiesTest prove them.
