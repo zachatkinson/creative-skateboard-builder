@@ -8,7 +8,7 @@ import type { Config, State } from '../shape';
 import { asked, refusal, sent, type Graphic } from './client';
 import { editing, placed } from './moves';
 import { again } from './shown';
-import { say } from './said';
+import { hush, say } from './said';
 
 /** How long an upload is on its way before the editor says so: a quick one says nothing (D-2254). */
 export const BUSY = 300;
@@ -53,15 +53,17 @@ export async function upload(
 	body.append( 'kit', String( graphic.kit ) );
 	graphic.said = '';
 	state.graphicSending = true;
-	// Past a moment, the editor says the image is on its way, shown and said politely (D-2254).
+	// Past a moment, the editor says the image is on its way, shown and said politely (D-2254), through say() as all
+	// it says politely, so no two writers race in the region (F2-17).
 	const busy = setTimeout( () => {
 		graphic.sending = graphic.uploading;
-		state.graphicSaid = graphic.uploading;
+		say( state, graphic.uploading );
 	}, BUSY );
 	try {
 		await uploaded( state, graphic, body, form );
 	} finally {
 		clearTimeout( busy );
+		hush( graphic.uploading );
 		graphic.sending = '';
 		state.graphicSending = false;
 		// Its own words go once the answer comes, so the next upload is said again (#302); words said since are left.
@@ -110,7 +112,9 @@ async function uploaded(
 	if ( ! answer?.ok || 'string' !== typeof read?.token ) {
 		// The server's own words, or the view's where no answer could be read: the network failed, or the host refused
 		// the file before the plugin saw it (D-2222).
-		// Words alone: a message of another type is no refusal the editor can say (D-2644).
+		// Words alone: a message of another type is no refusal the editor can say (D-2644). A quarter still waiting to be
+		// said politely is not said after the alert (F2-17).
+		hush();
 		graphic.said =
 			'string' === typeof read?.message ? read.message : graphic.failed;
 		clear( form );
