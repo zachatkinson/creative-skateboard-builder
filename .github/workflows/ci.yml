@@ -861,6 +861,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # tools/ci-i18n.sh reads the branch's commits since main: a landed branch takes the strict check (D-3865).
+          fetch-depth: 0
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
@@ -878,10 +880,24 @@ jobs:
         run: npm run env:oldest
       - name: The browser site
         run: bash tools/wp-env.sh start
-      # The POT is made in the browser site's CLI.
+      # The POT is made in the browser site's CLI. Strict (the committed POT current, the translations complete) on
+      # main, a tag, a pull request into main and a branch whose landing's i18n: commit is in; on any other, a lane's, the generated files made as the
+      # landing makes them and checked, committing nothing, so the steps after it run on a lane's branch too
+      # (tools/ci-i18n.sh, D-3865).
       - name: The i18n check (the POT current, the translations complete)
         if: matrix.pair == 'newest'
-        run: composer i18n:check
+        run: bash tools/ci-i18n.sh
+      # Where the lane form made files that differ from the committed ones: tools/ci-code-passed.sh then takes no
+      # marker from this run for main's push or a pull request into main, which run the strict check (D-3865).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: matrix.pair == 'newest' && hashFiles('tmp/i18n-made/differs.txt') != ''
+        with:
+          # Read by later runs' scope job while the run's marker lasts.
+          retention-days: 30
+          name: i18n-made
+          overwrite: true
+          path: tmp/i18n-made
+          if-no-files-found: error
       - run: npm run plugin-check
       - name: The zip installs, upgrades over itself and uninstalls clean
         run: npm run zip-lifecycle
