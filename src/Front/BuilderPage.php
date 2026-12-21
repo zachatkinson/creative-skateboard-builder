@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Service\ThrownContext;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use CreativeBranding\SkateboardBuilder\Words\UnreadKitWords;
@@ -188,11 +189,7 @@ final class BuilderPage {
 				'render_' . $kit,
 				Logger::ERROR,
 				'The builder could not be shown.',
-				array(
-					'kit'   => $kit,
-					'class' => $failure::class,
-					'code'  => $failure->getCode(),
-				)
+				array( 'kit' => $kit ) + ThrownContext::of( $failure )
 			);
 			return self::failed( $titled ? get_the_title( $kit ) : '', $failure->getMessage() );
 		}
