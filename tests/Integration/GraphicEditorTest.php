@@ -282,11 +282,7 @@ final class GraphicEditorTest extends CartTestCase {
 	 */
 	private function deckPage( bool $cards = false ): array {
 		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) + ( $cards ? array( '_choose' => (string) $this->parts['deck'] ) : array() ) );
-		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
-		$dom  = new \DOMDocument();
-		libxml_use_internal_errors( true );
-		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
-		libxml_clear_errors();
-		return array( $html, new \DOMXPath( $dom ), $link );
+		[ $html, $xpath ] = $this->drawn( $link );
+		return array( $html, $xpath, $link );
 	}
 }

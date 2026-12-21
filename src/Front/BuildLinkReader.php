@@ -70,7 +70,8 @@ final class BuildLinkReader {
 			self::ids( $sent[ LinkKeys::UNDO ] ?? null ),
 			BoardFor::read( $sent[ BoardFor::KEY ] ?? null )->value ?? '',
 			PostId::of( $sent[ ArtworkState::KEY ] ?? null ),
-			true === self::onOff( $sent[ CartArts::MARK ] ?? null )
+			true === self::onOff( $sent[ CartArts::MARK ] ?? null ),
+			true === self::onOff( $sent[ AloneMode::KEY ] ?? null )
 		);
 	}
 

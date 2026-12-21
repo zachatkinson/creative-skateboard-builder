@@ -93,6 +93,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'name="quantity"', $html, 'no quantity' );
 		self::assertStringContainsString( 'cbuild[deck]=' . $this->taking, rawurldecode( html_entity_decode( $html ) ), 'with the deck picked' );
 		self::assertStringContainsString( 'cbuild[step]=deck', rawurldecode( html_entity_decode( $html ) ), 'on the deck step, where its artwork is added' );
+		self::assertStringContainsString( 'cbuild[_alone]=1', rawurldecode( html_entity_decode( $html ) ), 'in deck-alone mode (#374)' );
 	}
 
 	public function test_a_shops_filter_names_the_step_the_button_opens_on_a_slot_of_the_kits_alone(): void {
@@ -145,6 +146,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		$html = $this->form( $this->plain );
 		self::assertStringContainsString( '>Build a complete with this deck</a>', $html );
 		self::assertStringContainsString( 'class="single_add_to_cart_button', $html );
+		self::assertStringNotContainsString( '_alone', rawurldecode( html_entity_decode( $html ) ), 'no deck-alone mode (#374)' );
 		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
 		remove_all_actions( 'woocommerce_simple_add_to_cart' );
 		add_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );

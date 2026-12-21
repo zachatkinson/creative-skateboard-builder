@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\AloneView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
@@ -280,9 +281,11 @@ final class Builder {
 		$view = $this->drawnGraphic( $view, $state, $link, $base, $choosing );
 		// The proof of the shopper's own graphic (A3, D-2203); under the shop's floor it holds Add to cart, saying why (D-3300).
 		if ( null !== $this->proof ) {
-			$view['proof'] = $this->proof->of( $state );
+			$view['proof'] = $this->proof->of( $state, LinkAdded::alone( $link ) );
 			$view          = GraphicHeld::onto( $view, $link->at( SlotKey::DECK )->address( $base, $state->kit->slots ) );
 		}
+		// Deck-alone mode, from the deck's page: the deck step alone, then the deck on its own or a complete (#374).
+		$view = AloneView::onto( $view, $state, $answer, $link, $base );
 		return array(
 			'state'  => $state,
 			'answer' => $answer,

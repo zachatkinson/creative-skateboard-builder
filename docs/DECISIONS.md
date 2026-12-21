@@ -504,6 +504,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3805 · The builder's styles held to 10,512 B, for lane A's press-time rules on the merged tree · 2026-12-20](decisions/D-3805.md)
 - [D-3806 · The brands' row is laid out only once it is drawn, and "N more" is unseen till it is · 2026-12-20](decisions/D-3806.md)
 - [D-3807 · What 1.13.0 adds to the build's link is read through LinkAdded, so a request begun on 1.12.0 draws · 2026-12-21](decisions/D-3807.md)
+- [D-3812 · Deck-alone mode is the link's `_alone`, set by the deck page's button and kept by every link the page makes · 2026-12-21](decisions/D-3812.md)
+- [D-3813 · In deck-alone mode the deck step stands alone, and once a graphic is placed its panel offers the deck or a complete · 2026-12-21](decisions/D-3813.md)
+- [D-3815 · Build a complete with it goes to the step after the deck out of the mode, with the parts' least total · 2026-12-21](decisions/D-3815.md)
 - [D-3820 · A graphic need not cover the deck: the server keeps the part on the deck at the size floor, never the middle · 2026-12-20](decisions/D-3820.md)
 - [D-3821 · The editor is handled directly: corner handles, Option or Alt to turn, pinch and twist, two turn buttons, Shift on the keys · 2026-12-20](decisions/D-3821.md)
 - [D-3823 · Without the script, the editor keeps its plain form: the upload placed with Fit to deck, and Remove graphic · 2026-12-20](decisions/D-3823.md)
@@ -751,6 +754,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19](decisions/D-3760.md)
 - [D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19](decisions/D-3761.md)
 - [D-3808 · A deck that takes the shopper's graphic is sold only with artwork, on its page, in the builder and on the server · 2026-12-21](decisions/D-3808.md)
+- [D-3814 · Add this deck to cart is a plain form to the deck's page, with exactly the fields the server's deck-alone add reads · 2026-12-21](decisions/D-3814.md)
 - [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](decisions/D-3842.md)
 - [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](decisions/D-3843.md)
 - [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](decisions/D-3844.md)
@@ -2475,7 +2479,8 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3784
 - D-3794 to D-3799
 - D-3802
-- D-3810 to D-3819
+- D-3810 to D-3811
+- D-3816 to D-3819
 - D-3831 to D-3839
 - D-3847 to D-3859
 - D-3864 to D-3869

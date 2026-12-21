@@ -12,7 +12,10 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 use CreativeBranding\SkateboardBuilder\Adapter\PhpSentFiles;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
+use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
@@ -62,5 +65,20 @@ trait EditsAGraphic {
 		self::assertNotNull( $shown );
 		self::assertIsArray( $shown['view']['graphic'] ?? null );
 		return $shown['view']['graphic'];
+	}
+
+	/**
+	 * The builder's page for a build, as the server draws it, and the page read as a document.
+	 *
+	 * @param BuildLink $link The build.
+	 * @return array{string, \DOMXPath} The markup and its query.
+	 */
+	private function drawn( BuildLink $link ): array {
+		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		$dom  = new \DOMDocument();
+		libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+		libxml_clear_errors();
+		return array( $html, new \DOMXPath( $dom ) );
 	}
 }

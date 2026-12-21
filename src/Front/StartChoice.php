@@ -62,11 +62,11 @@ final class StartChoice {
 	 * one of the kit's slots, else empty: the step after the part's, as before (#373, D-3808).
 	 *
 	 * @since 1.9.0
-	 * @since 1.13.0 Reads `step`.
+	 * @since 1.13.0 Reads `step`, and `alone`: deck-alone mode, where it is true (#374, D-3812).
 	 *
 	 * @param mixed $said What `cbuild_start_button` returned.
 	 * @param Kits  $kits The kits.
-	 * @return array{kit: int, read: Kit, slot: Slot, part: int, text: string, hook: string, priority: int, step: string}|null
+	 * @return array{kit: int, read: Kit, slot: Slot, part: int, text: string, hook: string, priority: int, step: string, alone: bool}|null
 	 */
 	public static function chosen( mixed $said, Kits $kits ): ?array {
 		$said = is_array( $said ) ? $said : array();
@@ -89,6 +89,7 @@ final class StartChoice {
 			'hook'     => $hook,
 			'priority' => Cast::int( $said['priority'] ?? 10 ),
 			'step'     => $read->slots->get( Cast::str( $said['step'] ?? null ) )->key ?? '',
+			'alone'    => true === ( $said['alone'] ?? null ),
 		);
 	}
 

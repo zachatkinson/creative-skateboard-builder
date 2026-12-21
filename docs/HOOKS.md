@@ -1371,6 +1371,7 @@ Keys that start with an underscore are the builder's own forms' and are not part
   They change no other parameter, are kept only in the address of the builder's start, and are stored nowhere. An answer that is not one is left out.
 - from 1.3.0, `_undo` (the picks before a smart swap, slot key to part ID, which the swap's Undo puts back; on a swap's own link alone, D-397).
 - from 1.13.0, `_cart` (`1` on the cart's Edit build link alone: the graphic of the build `_replace` names goes back on the deck as it opens, #384, D-3842).
+- from 1.13.0, `_alone` (`1`: deck-alone mode, from a deck's page's Add artwork to this board; the deck step alone, then the deck on its own or a complete built with it. Every link the page makes keeps it but Build a complete with it, #374, D-3812).
 
 A slot's key starts with a letter, so none can be one.
 
@@ -1670,6 +1671,8 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 - From 1.13.0 (`@since 1.13.0`, #373, D-3808) it may take `step`, a slot key of the kit's, and the button opens the builder on that step with the part picked, each variation's link too.
   Without it, or naming no slot of the kit's, it opens on the step after the part's, as before.
   On a deck that takes the shopper's own graphic, in a kit that offers one, the button starts as `Add artwork to this board`, on that kit (the first by menu order that offers one), with `step` the deck's slot.
+- From 1.13.0 (`@since 1.13.0`, #374, D-3812) it may take `alone`: `true` opens the builder in deck-alone mode (`cbuild[_alone]=1`, each variation's link too), the deck step alone, then the deck on its own or a complete built with it.
+  Anything but `true` is off. The button on a deck that takes the shopper's own graphic starts with `alone` true.
 - The filter answers last: from 1.2.0 it may still name a kit whose `start_button` is off.
 - Return an array to choose the kit or the part, word the button or move it to another action; return false to leave it out.
 - A kit a visitor may not see shows no button, and the builder checks the part as it checks any link.

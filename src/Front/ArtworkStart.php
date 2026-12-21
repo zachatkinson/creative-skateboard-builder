@@ -121,6 +121,8 @@ final class ArtworkStart implements Hookable {
 		}
 		$button['text'] = ArtRequiredWords::button();
 		$button['step'] = SlotKey::DECK;
+		// Deck-alone mode: the deck step alone, then the deck on its own or a complete built with it (#374, D-3812).
+		$button['alone'] = true;
 		return $button;
 	}
 }

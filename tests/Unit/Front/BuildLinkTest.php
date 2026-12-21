@@ -629,18 +629,7 @@ final class BuildLinkTest extends TestCase {
 	 */
 	public function test_no_link_made_from_another_carries_the_saved_build_or_the_asked_step(): void {
 		$link  = new BuildLink( array( 'deck' => 12 ), step: 'trucks', asked: true, saved: '0f8fad5b-d9cb-469f-a165-70867728950e', cart: true );
-		$made  = array(
-			'pick'      => $link->pick( 'deck', 13 ),
-			'at'        => $link->at( 'wheels' ),
-			'filtered'  => $link->filtered( 'acme', '' ),
-			'showing'   => $link->showing( 24 ),
-			'assembled' => $link->assembled( true ),
-			'after'     => $link->after( array( 'deck' => 11 ) ),
-			'shelved'   => $link->shelved( new ShelfQuery( '8.25' ) ),
-			'guided'    => $link->guided( new GuideAnswers( asked: true ) ),
-			'undoing'   => $link->undoing( array( 'deck' => 11 ) ),
-			'shared'    => $link->shared(),
-		);
+		$made  = self::madeFrom( $link ) + array( 'shared' => $link->shared() );
 		foreach ( $made as $wither => $copy ) {
 			self::assertSame( '', $copy->saved, $wither );
 			self::assertFalse( $copy->asked, $wither );
@@ -661,5 +650,44 @@ final class BuildLinkTest extends TestCase {
 		foreach ( array( 'zero' => '0', 'a word' => 'yes', 'a number' => 1, 'a list' => array( '1' ) ) as $what => $sent ) {
 			self::assertFalse( BuildLink::read( array( '_cart' => $sent ) )->cart, $what );
 		}
+	}
+
+	/**
+	 * Deck-alone mode, the deck page's Add artwork to this board (#374, D-3812): written as `_alone=1`, read back from
+	 * that alone, kept by every link made from the page, and left out of the link as it is shared.
+	 */
+	public function test_deck_alone_mode_is_written_read_back_and_kept_by_every_link_made_from_it(): void {
+		$link  = new BuildLink( array( 'deck' => 12 ), step: 'deck', alone: true );
+		$query = $link->query( self::slots() );
+		self::assertSame( '1', $query['_alone'] ?? null );
+		self::assertTrue( BuildLink::read( $query )->alone, 'read back' );
+		self::assertArrayNotHasKey( '_alone', ( new BuildLink( array( 'deck' => 12 ) ) )->query( self::slots() ) );
+		foreach ( array( 'zero' => '0', 'a word' => 'yes', 'a number' => 1, 'a list' => array( '1' ) ) as $what => $sent ) {
+			self::assertFalse( BuildLink::read( array( '_alone' => $sent ) )->alone, $what );
+		}
+		foreach ( self::madeFrom( $link ) as $wither => $copy ) {
+			self::assertTrue( $copy->alone, $wither );
+		}
+		self::assertFalse( $link->shared()->alone, 'a shared link is the build alone' );
+	}
+
+	/**
+	 * Every link a wither makes from another, by the wither's name.
+	 *
+	 * @param BuildLink $link The link they are made from.
+	 * @return array<string, BuildLink>
+	 */
+	private static function madeFrom( BuildLink $link ): array {
+		return array(
+			'pick'      => $link->pick( 'deck', 13 ),
+			'at'        => $link->at( 'wheels' ),
+			'filtered'  => $link->filtered( 'acme', '' ),
+			'showing'   => $link->showing( 24 ),
+			'assembled' => $link->assembled( true ),
+			'after'     => $link->after( array( 'deck' => 11 ) ),
+			'shelved'   => $link->shelved( new ShelfQuery( '8.25' ) ),
+			'guided'    => $link->guided( new GuideAnswers( asked: true ) ),
+			'undoing'   => $link->undoing( array( 'deck' => 11 ) ),
+		);
 	}
 }
