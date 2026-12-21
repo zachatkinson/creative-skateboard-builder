@@ -8,7 +8,9 @@ import {
 	HemisphereLight,
 	Matrix4,
 	Mesh,
+	MeshBasicMaterial,
 	MeshStandardMaterial,
+	RingGeometry,
 	Vector3,
 } from 'three';
 import {
@@ -71,6 +73,30 @@ describe( 'WebXR', () => {
 		session.tap();
 		await draw( frame( [ 1, -1.2, -3 ] ) );
 		expect( stands( placed() ) ).toEqual( [ 1, -1.2, -3 ] );
+	} );
+
+	// F1-14 of the 1.13.0 audit (WCAG 4.1.3): a second placement said 'placed' again, the same words, so the live
+	// region said nothing. The line is cleared at the tap and said at the session's next frame, as 'floor' is, since
+	// WebXR may pause the page's own animation frames during the session (D-3932).
+	it( 'says each placement, a second one too: the line cleared at the tap and said at the next frame', async () => {
+		const { needs, session, draw } = await running();
+		await draw( frame( [ 0.5, -1.2, -2 ] ) );
+		session.tap();
+		expect( needs.said ).toHaveBeenLastCalledWith( null );
+		await draw( frame( [ 0.5, -1.2, -2 ] ) );
+		expect( needs.said ).toHaveBeenLastCalledWith( 'placed' );
+		await draw( frame( [ 1, -1.2, -3 ] ) );
+		session.tap();
+		expect( needs.said ).toHaveBeenLastCalledWith( null );
+		await draw( frame( [ 1, -1.2, -3 ] ) );
+		expect( vi.mocked( needs.said ).mock.calls.slice( -2 ) ).toEqual( [
+			[ null ],
+			[ 'placed' ],
+		] );
+		// Said once a placement: a frame after it says nothing more.
+		const said = vi.mocked( needs.said ).mock.calls.length;
+		await draw( frame( [ 1, -1.2, -3 ] ) );
+		expect( needs.said ).toHaveBeenCalledTimes( said );
 	} );
 
 	it( 'holds the board by an anchor where the device offers one, and where the hit offers none, where it was put', async () => {
@@ -252,6 +278,42 @@ describe( 'WebXR', () => {
 		>;
 		const geometry = vi.spyOn( reticle.geometry, 'dispose' );
 		const material = vi.spyOn( reticle.material, 'dispose' );
+		await session.end();
+		expect( geometry ).toHaveBeenCalledTimes( 1 );
+		expect( material ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	// F1-15 of the 1.13.0 audit (WCAG 1.4.11): a white ring alone vanished on a pale floor. A dark ring edges it, a
+	// child, so the reticle's pose and whether it shows carry over, and it is given back with it (D-3933).
+	it( 'edges the reticle with a dark ring, so it shows on a pale floor as on a dark one, and gives it back on the end', async () => {
+		const { session, draw, made } = await running();
+		await draw( frame( null ) );
+		const reticle = made.rendered
+			.at( -1 )!
+			.getObjectByName( 'cbuild-ar-reticle' ) as Mesh<
+			RingGeometry,
+			MeshBasicMaterial
+		>;
+		expect( reticle.children ).toHaveLength( 1 );
+		const edge = reticle.children[ 0 ] as Mesh<
+			RingGeometry,
+			MeshBasicMaterial
+		>;
+		expect( edge.name ).toBe( 'cbuild-ar-reticle-edge' );
+		// Round the white ring, flat in its plane, facing up as it does.
+		expect( edge.geometry.parameters.innerRadius ).toBe(
+			reticle.geometry.parameters.outerRadius
+		);
+		expect( edge.geometry.parameters.outerRadius ).toBeGreaterThan(
+			reticle.geometry.parameters.outerRadius
+		);
+		const up = edge.geometry.getAttribute( 'normal' );
+		expect( up.getY( 0 ) ).toBeCloseTo( 1, 9 );
+		// White on the one, near black on the other: one of the two shows at 3:1 on any floor.
+		expect( reticle.material.color.getHex() ).toBe( 0xffffff );
+		expect( edge.material.color.getHex() ).toBeLessThan( 0x333333 );
+		const geometry = vi.spyOn( edge.geometry, 'dispose' );
+		const material = vi.spyOn( edge.material, 'dispose' );
 		await session.end();
 		expect( geometry ).toHaveBeenCalledTimes( 1 );
 		expect( material ).toHaveBeenCalledTimes( 1 );

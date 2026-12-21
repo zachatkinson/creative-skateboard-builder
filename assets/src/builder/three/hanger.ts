@@ -97,7 +97,7 @@ export function signed( value: number, power: number ): number {
  * Where the sections stand across, as shares from the middle out, from one end to the other, and how much of the
  * section each keeps: the body's steps, the housing's run, and its chamfered end.
  */
-export function stations(): [ number, number ][] {
+export function sections(): [ number, number ][] {
 	const half: [ number, number ][] = [];
 	for ( let at = 1; at <= HANGER.body; at++ ) {
 		half.push( [ ( HANGER.housing * at ) / HANGER.body, 1 ] );
@@ -114,14 +114,14 @@ export function stations(): [ number, number ][] {
 }
 
 /**
- * The hanger's body as a geometry: a ring of points at each station, joined to the next, with each end closed by a
- * fan. A ring runs from along the board toward up, and the stations from -y to +y, so each quad's faces look out.
+ * The hanger's body as a geometry: a ring of points at each section, joined to the next, with each end closed by a
+ * fan. A ring runs from along the board toward up, and the sections from -y to +y, so each quad's faces look out.
  *
  * @param size The hanger's sizes.
  */
 export function hangerGeometry( size: HangerSizes ): BufferGeometry {
 	const { sides } = HANGER;
-	const across = stations();
+	const across = sections();
 	const points: number[] = [];
 	for ( const [ out, keep ] of across ) {
 		const cut = section( out, size );

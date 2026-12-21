@@ -67,7 +67,7 @@ describe( 'geometry', () => {
 
 describe( 'deck', () => {
 	it( 'is the deck’s width and length, the top at the origin', () => {
-		const group = deck( scene(), none );
+		const group = deck( scene(), none, COLOURS.maple );
 		expect( group.name ).toBe( 'deck' );
 		expect( group.userData ).toEqual( { slot: 'deck', part: 101 } );
 		const box = new Box3().setFromObject( group );
@@ -79,14 +79,16 @@ describe( 'deck', () => {
 	} );
 
 	it( 'draws its top at the top and its underside the deck’s thickness under it', () => {
-		const [ top, bottom ] = deck( scene(), none ).children;
+		const [ top, bottom ] = deck( scene(), none, COLOURS.maple ).children;
 		const over = new Box3().setFromObject( top! );
 		const under = new Box3().setFromObject( bottom! );
 		expect( over.min.z - under.min.z ).toBeCloseTo( 11, 3 );
 	} );
 
 	it( 'draws the maple, a graphic, and the plies on its edge', () => {
-		const [ top, bottom, side ] = meshes( deck( scene(), none ) );
+		const [ top, bottom, side ] = meshes(
+			deck( scene(), none, COLOURS.maple )
+		);
 		expect( look( top ).map ).toBeNull();
 		expect( look( top ).color.getHexString() ).toBe(
 			COLOURS.maple.slice( 1 )
@@ -113,7 +115,7 @@ describe( 'deck', () => {
 
 	it( 'draws a grip without a texture in the grip’s colour', () => {
 		const gripped = { ...scene(), grip: { part: 5, texture: null } };
-		const [ top ] = meshes( deck( gripped, none ) );
+		const [ top ] = meshes( deck( gripped, none, COLOURS.maple ) );
 		expect( look( top ).color.getHexString() ).toBe(
 			COLOURS.grip.slice( 1 )
 		);
@@ -132,7 +134,9 @@ describe( 'deck', () => {
 		);
 		const textured = scene();
 		textured.deck.texture = { top: '/top.png', bottom: '/bottom.png' };
-		const [ top, bottom ] = meshes( deck( textured, { load } ) );
+		const [ top, bottom ] = meshes(
+			deck( textured, { load }, COLOURS.maple )
+		);
 		expect( load ).toHaveBeenCalledWith(
 			'/top.png',
 			expect.any( Function ),
@@ -153,7 +157,7 @@ describe( 'deck', () => {
 			...scene(),
 			grip: { part: 5, texture: '/grip.png' },
 		};
-		deck( gripped, { load } );
+		deck( gripped, { load }, COLOURS.maple );
 		expect( load ).toHaveBeenCalledWith(
 			'/grip.png',
 			expect.any( Function ),
@@ -163,7 +167,7 @@ describe( 'deck', () => {
 		const placed = scene();
 		placed.deck.texture = { top: null, bottom: '/graphic.png' };
 		placed.deck.art = { x: 1, y: -2, width: 3, height: 4, turn: 90 };
-		deck( placed, { load } );
+		deck( placed, { load }, COLOURS.maple );
 		expect( load ).toHaveBeenCalledWith(
 			'/graphic.png',
 			expect.any( Function ),
@@ -195,7 +199,9 @@ describe( 'deck', () => {
 		);
 		const textured = scene();
 		textured.deck.texture = { top: null, bottom: '/bottom.png' };
-		const [ , bottom ] = meshes( deck( textured, { load } ) );
+		const [ , bottom ] = meshes(
+			deck( textured, { load }, COLOURS.maple )
+		);
 		expect( look( bottom ).map ).toBeNull();
 		expect( look( bottom ).color.getHexString() ).toBe(
 			COLOURS.maple.slice( 1 )
@@ -210,7 +216,9 @@ describe( 'deck', () => {
 	} );
 
 	it( 'is rough on top and smoother underneath', () => {
-		const [ top, bottom, side ] = meshes( deck( scene(), none ) );
+		const [ top, bottom, side ] = meshes(
+			deck( scene(), none, COLOURS.maple )
+		);
 		expect( look( top ).roughness ).toBe( 0.85 );
 		expect( look( bottom ).roughness ).toBe( 0.6 );
 		expect( look( side ).roughness ).toBe( 0.7 );

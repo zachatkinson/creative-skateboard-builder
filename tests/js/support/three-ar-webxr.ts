@@ -8,7 +8,10 @@ import {
 	Vector3,
 	type Object3D,
 } from 'three';
-import { webXr, type Needs } from '../../../assets/src/builder/three/ar/webxr';
+import {
+	webXr,
+	type WebXrNeeds,
+} from '../../../assets/src/builder/three/ar/webxr';
 
 /**
  * A pose at a place on the floor, in metres, as a hit or an anchor gives it.
@@ -162,7 +165,7 @@ export let opened: ReturnType< typeof open > | undefined;
  * Open WebXR's half with a stub system that grants, refuses or waits.
  * @param more
  */
-export function open( more: Partial< Needs > = {} ) {
+export function open( more: Partial< WebXrNeeds > = {} ) {
 	const root = overlay();
 	const { made, floor } = lent();
 	const session = new Session();
@@ -191,7 +194,7 @@ export function open( more: Partial< Needs > = {} ) {
 		ended: vi.fn(),
 		...more,
 	};
-	const xr = webXr( needs as unknown as Needs );
+	const xr = webXr( needs as unknown as WebXrNeeds );
 	const made2 = {
 		xr,
 		needs,
@@ -231,7 +234,7 @@ export function open( more: Partial< Needs > = {} ) {
  * Open, press and grant: a session running, its first frame not drawn.
  * @param more
  */
-export async function running( more: Partial< Needs > = {} ) {
+export async function running( more: Partial< WebXrNeeds > = {} ) {
 	const made = open( more );
 	made.xr.press();
 	await made.grant();

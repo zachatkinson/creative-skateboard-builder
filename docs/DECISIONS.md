@@ -596,6 +596,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](decisions/D-3787.md)
 - [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](decisions/D-3822.md)
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](decisions/D-3889.md)
+- [D-3932 · WebXR clears its placement line at the tap and says it at the session's next frame, so a second placement is read · 2026-12-21](decisions/D-3932.md)
+- [D-3933 · WebXR's reticle is a white ring edged by a dark one, so it shows on a pale floor as on a dark one · 2026-12-21](decisions/D-3933.md)
 - [D-3935 · A slot dragged on the Build tab is a change of the form · 2026-12-21](decisions/D-3935.md)
 - [D-3938 · A summary's link reaches a field in a card the staff shut · 2026-12-21](decisions/D-3938.md)
 
@@ -717,6 +719,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3906 · A graphic's display copy is shrunk and saved at its quality by `Adapter\DisplayCopy` · 2026-12-21](decisions/D-3906.md)
 - [D-3907 · A part's meta value, its own or its product's, is read through WooCommerce by `Adapter\PartMetaOwners` · 2026-12-21](decisions/D-3907.md)
 - [D-3927 · The size the picture draws a part at has one home, `Service\DrawnSize` · 2026-12-21](decisions/D-3927.md)
+- [D-3930 · The wheel's and bearings' lathe profiles live in `wheel-shapes.ts`, apart from the deck's shapes · 2026-12-21](decisions/D-3930.md)
+- [D-3931 · A graphic laid on the deck with no sheet or no pen to lay it is refused, and the deck stays its maple · 2026-12-21](decisions/D-3931.md)
+- [D-3934 · The mounting bolt's sizes, `BOLT`, stay in `parts.ts` beside `bolts()` · 2026-12-21](decisions/D-3934.md)
 
 ### Cart, checkout and orders
 

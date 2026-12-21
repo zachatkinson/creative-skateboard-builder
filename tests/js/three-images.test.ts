@@ -138,4 +138,38 @@ describe( 'images', () => {
 		] );
 		expect( made?.image ).toBe( sheet );
 	} );
+
+	// F1-16 of the 1.13.0 audit: a graphic laid with no sheet to lay it on, or no pen to draw it with, was put whole
+	// across the underside, a print the shopper didn't place. It is refused, and the deck stays its maple.
+	it( "refuses a graphic laid where there is no sheet or no pen to lay it with, and leaves the deck's maple", () => {
+		const where = {
+			x: 0,
+			y: 0,
+			width: 107950,
+			height: 406400,
+			turn: 0,
+			across: 215900,
+			along: 812800,
+		};
+		const penless = { width: 0, height: 0 } as OffscreenCanvas;
+		( penless as unknown as { getContext: () => unknown } ).getContext =
+			() => null;
+		for ( const sheet of [ () => null, () => penless ] ) {
+			loads.length = 0;
+			const arrived = vi.fn();
+			const refused = vi.fn();
+			const made = images( window, sheet )(
+				'/graphic.png',
+				arrived,
+				'#dcbf8f',
+				refused,
+				where
+			);
+			loads[ 0 ]!.done( document.createElement( 'img' ) );
+			expect( arrived ).not.toHaveBeenCalled();
+			expect( refused ).toHaveBeenCalledTimes( 1 );
+			expect( made?.userData.refused ).toBe( true );
+			expect( made?.image ).toBeFalsy();
+		}
+	} );
 } );
