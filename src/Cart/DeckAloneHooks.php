@@ -89,7 +89,8 @@ final class DeckAloneHooks implements Hookable {
 		if ( ! is_array( $data ) || ! $request instanceof WP_REST_Request ) {
 			return $data;
 		}
-		$part   = Cast::int( $data['id'] ?? null );
+		// A variation named by its product and its attributes is judged and kept by its own ID, as its line has it (TST-2).
+		$part   = StoreVariation::of( Cast::int( $data['id'] ?? null ), $data['variation'] ?? null );
 		$answer = $this->answer()->store( $part, $request->get_param( CartHooks::REQUEST ) );
 		if ( $answer instanceof OrderRefusal ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The status is an integer of GraphicRefusalStatus's map, no output.
