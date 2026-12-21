@@ -2453,5 +2453,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3754 to D-3759
 - D-3771 to D-3772
 - D-3784
-- D-3794 to D-3859
+- D-3794 to D-3839
+- D-3847 to D-3859
 - D-3864 to D-3869
