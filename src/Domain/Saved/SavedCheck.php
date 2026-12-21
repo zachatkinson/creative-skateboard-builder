@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Saved;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\ClosestPart;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Recommender;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
@@ -111,7 +112,8 @@ final readonly class SavedCheck {
 	 * @param list<Part> $offered The slot's parts.
 	 */
 	private static function fault( Kit $kit, FitEngine $engine, string $slot, Part $part, Picks $held, array $offered ): ?SavedReason {
-		if ( ! $part->covers( $engine->quantity( $kit, $slot, $part ) ?? 1 ) ) {
+		// R7's stock rule, as the validator reads it (the 1.13.0 release audit's DOM-4).
+		if ( ! ( new Option( $part, array(), $engine->quantity( $kit, $slot, $part ) ) )->available() ) {
 			return SavedReason::SoldOut;
 		}
 		if ( null === $engine->options( $kit, $slot, $held, $offered )->offer( $part->id ) ) {

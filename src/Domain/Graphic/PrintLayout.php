@@ -60,7 +60,7 @@ final readonly class PrintLayout {
 		}
 		$at         = $line->placement;
 		$art_width  = \max( 1, self::pixels( $at->width, $dpi ) );
-		$art_height = \max( 1, intdiv( 2 * $art_width * $art->height + $art->width, 2 * $art->width ) );
+		$art_height = \max( 1, $art->height( $art_width ) );
 		// The graphic is resized whole before what falls outside is cropped, so it is held to the same pixels (A4's
 		// audit, A-3, D-2688): one placed four decks wide is no file a host makes.
 		if ( $art_width * $art_height > self::MOST ) {
