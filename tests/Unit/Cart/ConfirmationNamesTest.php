@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StepField;
 use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
+use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
@@ -46,7 +47,9 @@ final class ConfirmationNamesTest extends TestCase {
 		foreach ( array( BuildRequestKeys::ASSEMBLY, BuildRequestKeys::REPLACE ) as $key ) {
 			self::assertStringContainsString( "'" . CartHooks::REQUEST . '[' . $key . "]' === name", $cart );
 		}
-		self::assertSame( 2, preg_match_all( "/'cbuild\\[(\\w+)\\]' === name/", $cart ), 'no other name under cbuild is compared' );
+		// From 1.13.0 who the board is for, which the server reads by BoardForKeys (#380, D-3891).
+		self::assertStringContainsString( "'" . CartHooks::REQUEST . '[' . BoardForKeys::REQUEST . "]' === name", $cart );
+		self::assertSame( 3, preg_match_all( "/'cbuild\\[(\\w+)\\]' === name/", $cart ), 'no other name under cbuild is compared' );
 	}
 
 	public function test_the_servers_readers_and_writers_of_the_add_name_its_fields_by_the_constants(): void {
@@ -55,7 +58,7 @@ final class ConfirmationNamesTest extends TestCase {
 		// a literal, as BuildCheck once read `$request['picks']` (the release audit's D-5).
 		$readers = array_values( array_unique( array( ...SourceCode::holding( 'CartHooks::REQUEST' ), ...SourceCode::holding( 'BuildRequestKeys::' ) ) ) );
 		sort( $readers );
-		self::assertSame( array( 'Cart/DeckAloneHooks.php', 'Cart/GraphicCartAnswer.php', 'Cart/GraphicCartHooks.php', 'Cart/PostedBuild.php', 'Front/BuilderView/ReviewView.php', 'Service/BuildCheck.php' ), $readers, 'the add\'s readers and writers, found by what they name' );
+		self::assertSame( array( 'Cart/BoardForCart.php', 'Cart/DeckAloneHooks.php', 'Cart/GraphicCartAnswer.php', 'Cart/GraphicCartHooks.php', 'Cart/PostedBuild.php', 'Front/BuilderView/ReviewView.php', 'Service/BuildCheck.php' ), $readers, 'the add\'s readers and writers, found by what they name' );
 		$keys  = implode( '|', array( BuildRequestKeys::PICKS, BuildRequestKeys::ASSEMBLY, BuildRequestKeys::REPLACE ) );
 		$field = '/([\'"])[^\'"\n]*\[(?:' . $keys . ')\][^\'"\n]*\1/';
 		$key   = '/([\'"])(?:' . $keys . ')\1/';

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthQuestion;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
@@ -56,6 +57,16 @@ final class BoardForTest extends TestCase {
 			}
 		}
 		return null;
+	}
+
+	// #380 (D-3891): the build's lines keep an answer that says who the board is for, never Skip, Ask or anything else.
+	public function test_the_lines_keep_only_an_answer_that_says_who_the_board_is_for(): void {
+		self::assertSame( 'skate', BoardFor::kept( 'skate' ) );
+		self::assertSame( 'first', BoardFor::kept( 'first' ) );
+		self::assertSame( 'gift', BoardFor::kept( 'gift' ) );
+		foreach ( array( 'skip', 'ask', '', 'Gift', 'someone', null, 1, array( 'gift' ) ) as $sent ) {
+			self::assertSame( '', BoardFor::kept( $sent ), (string) wp_json_encode( $sent ) );
+		}
 	}
 
 	public function test_the_blank_deck_step_asks_who_the_board_is_for_above_the_width_which_it_never_hides(): void {

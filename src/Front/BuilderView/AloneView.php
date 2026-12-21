@@ -72,9 +72,21 @@ final class AloneView {
 			return $view;
 		}
 		$view          = self::stepAlone( $view );
-		$shown         = true === ( Cast::map( $view['step'] ?? null )['artwork'] ?? null ) && true === ( Cast::map( $view['proof'] ?? null )['shown'] ?? null );
-		$view['alone'] = $shown ? AloneChoice::of( $state, $answer, $link, $base ) : self::none( true );
+		$artwork       = true === ( Cast::map( $view['step'] ?? null )['artwork'] ?? null );
+		$shown         = $artwork && true === ( Cast::map( $view['proof'] ?? null )['shown'] ?? null );
+		$view['alone'] = $shown ? AloneChoice::of( $state, $answer, $link, $base ) : self::none( true, $artwork && self::open( $view ) );
 		return $view;
+	}
+
+	/**
+	 * Whether the upload takes the page's autofocus (#373, D-3890): the editor's upload offered and no graphic on the
+	 * deck yet, so the deck page's Add artwork to this board lands on it, in view and focused.
+	 *
+	 * @param array<string, mixed> $view The builder's view, with its editor.
+	 */
+	private static function open( array $view ): bool {
+		$graphic = Cast::map( $view['graphic'] ?? null );
+		return true !== ( $graphic['closed'] ?? null ) && true !== ( Cast::map( $graphic['art'] ?? null )['shown'] ?? null );
 	}
 
 	/**
@@ -167,13 +179,15 @@ final class AloneView {
 	 *
 	 * @since 1.13.0
 	 *
-	 * @param bool $on Whether the mode is on the step.
+	 * @param bool $on     Whether the mode is on the step.
+	 * @param bool $upload Whether the upload takes the page's autofocus.
 	 * @return array<string, mixed>
 	 */
-	public static function none( bool $on ): array {
+	public static function none( bool $on, bool $upload = false ): array {
 		return array(
 			'on'       => $on,
 			'shown'    => false,
+			'upload'   => $upload,
 			'action'   => '',
 			'fields'   => array(),
 			'name'     => '',

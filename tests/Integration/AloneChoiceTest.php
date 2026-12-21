@@ -177,6 +177,47 @@ final class AloneChoiceTest extends CartTestCase {
 		self::assertSame( 0, $plain->length, 'out of the mode no panel, so no second proof or confirmations beside the review\'s' );
 	}
 
+	// #373: "Add artwork to this board" opens the deck step with the upload open, in view and focused, with and without
+	// the script. The arrival's address has no fragment, so the upload takes the page's autofocus, as the panel's
+	// heading does once a graphic is placed (D-3813): one autofocus a page, never both.
+	public function test_the_mode_gives_the_upload_the_pages_autofocus_until_a_graphic_is_placed(): void {
+		self::assertTrue( $this->view( true )['alone']['upload'], 'the upload, before a graphic is placed' );
+		self::assertSame( array( 'cbuild-graphic-file' ), self::autofocused( $this->page( true ) ) );
+		self::assertFalse( $this->view( false )['alone']['upload'], 'out of the mode' );
+		self::assertSame( array(), self::autofocused( $this->page( false ) ), 'nothing takes focus out of the mode' );
+		$this->place();
+		self::assertFalse( $this->view( true )['alone']['upload'], 'the panel\'s heading takes it once a graphic is placed' );
+		self::assertSame( array( 'cbuild-alone-heading' ), self::autofocused( $this->page( true ) ) );
+	}
+
+	public function test_the_cards_in_the_mode_give_the_upload_no_autofocus(): void {
+		$link = BuildLink::read(
+			array(
+				'deck'    => (string) $this->parts['deck'],
+				'step'    => 'deck',
+				'_choose' => (string) $this->parts['deck'],
+				'_alone'  => '1',
+			)
+		);
+		self::assertFalse( $this->shown( $link )['alone']['upload'], 'the cards, where the shopper picks a deck' );
+	}
+
+	/**
+	 * The IDs of what a page marks autofocus.
+	 *
+	 * @param \DOMXPath $xpath The page.
+	 * @return list<string>
+	 */
+	private static function autofocused( \DOMXPath $xpath ): array {
+		$ids = array();
+		foreach ( $xpath->query( '//*[@autofocus]' ) ?: array() as $node ) {
+			if ( $node instanceof \DOMElement ) {
+				$ids[] = $node->getAttribute( 'id' );
+			}
+		}
+		return $ids;
+	}
+
 	/**
 	 * The visitor's graphic placed on the kit's deck.
 	 */
