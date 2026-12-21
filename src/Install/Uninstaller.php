@@ -290,9 +290,9 @@ final class Uninstaller {
 	 */
 	public static function deleteJobsBySql(): void {
 		global $wpdb;
-		$actions = $wpdb->prefix . 'actionscheduler_actions';
-		$groups  = $wpdb->prefix . 'actionscheduler_groups';
-		$logs    = $wpdb->prefix . 'actionscheduler_logs';
+		$actions = $wpdb->prefix . QueueTables::ACTIONS;
+		$groups  = $wpdb->prefix . QueueTables::GROUPS;
+		$logs    = $wpdb->prefix . QueueTables::LOGS;
 		if ( ! Sites::hasQueueTables() ) {
 			return;
 		}

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Install;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
+use CreativeBranding\SkateboardBuilder\Install\NetworkFileMark;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use PHPUnit\Framework\TestCase;
 
@@ -24,6 +25,13 @@ final class NetworkFileTest extends TestCase {
 	public function test_the_file_is_written_as_every_network_holds_it(): void {
 		$held = file_get_contents( dirname( __DIR__, 2 ) . '/Fixtures/network-file.php.txt' );
 		self::assertSame( $held, NetworkFile::content() );
+	}
+
+	// The 1.13.0 whole read's W5-7 (D-3912): remove() finds the file by the mark, so the mark is the one every release
+	// since 0.8.0 wrote, in the description content() writes.
+	public function test_the_mark_the_uninstall_looks_for_is_the_one_every_release_wrote(): void {
+		self::assertSame( 'Written by Creative Skateboard Builder', NetworkFileMark::TEXT );
+		self::assertStringContainsString( "\n * Description: " . NetworkFileMark::TEXT . ' on a network, ', NetworkFile::content() );
 	}
 
 	public function test_the_file_is_php_that_names_every_table_of_the_plugins(): void {

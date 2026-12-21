@@ -413,7 +413,9 @@ final class Options {
 	}
 
 	/**
-	 * Every key the plugin puts on an order item.
+	 * Every key the plugin puts on an order item that the order screen hides (`OrderLineWords`). Left out on purpose,
+	 * as staff read them on the line: `Order\LineKeys::ASSEMBLY` and `::TOLD` (D-1177), and `BoardForKeys::ORDER`
+	 * (D-3891). A key added here is hidden from staff (the 1.13.0 whole read's W5-10).
 	 *
 	 * @since 0.5.0
 	 *

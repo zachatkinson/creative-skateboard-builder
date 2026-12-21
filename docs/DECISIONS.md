@@ -885,6 +885,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3742 · Numbers in plain-text sinks come from one helper, and the 1.12.0 release audit's other i18n and upgrade findings · 2026-12-19](decisions/D-3742.md)
 - [D-3752 · The 1.12.0 audit's copy minors: the visitor-requests help names the IP address, the French says « clients » and holds a number to its unit, and the scene watch reads nothing while the 3D view is closed · 2026-12-19](decisions/D-3752.md)
 - [D-3773 · The builder's right-to-left styles are served where SCRIPT_DEBUG is off, and the rail's name is held centred under its pill · 2026-12-19](decisions/D-3773.md)
+- [D-3914 · The bare deck's refusal names the button by the button's own string · 2026-12-21](decisions/D-3914.md)
 
 ### Performance
 
@@ -1040,6 +1041,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08](decisions/D-2429.md)
 - [D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14](decisions/D-3568.md)
 - [D-3911 · A photo reading's transient names have one home the uninstall loads below the floor · 2026-12-21](decisions/D-3911.md)
+- [D-3912 · Install's repeated read, table names and the network file's mark each get one home on a 1.13.0 class · 2026-12-21](decisions/D-3912.md)
+- [D-3913 · Site Health escapes the space's action line where it writes it, from a 1.13.0 class · 2026-12-21](decisions/D-3913.md)
 
 ### Tooling, CI and tests
 
