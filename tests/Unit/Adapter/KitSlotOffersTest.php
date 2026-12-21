@@ -63,6 +63,23 @@ final class KitSlotOffersTest extends TestCase {
 		self::assertSame( array(), $this->facts->asked );
 	}
 
+	// The whole read's W3-12 (D-3905): `WooKitOffers::kitNow()` stamps what the shop says with one moment, and the kept
+	// rows were judged at a second read of the clock, so a tick between the two judged them a second late.
+	public function test_the_kept_rows_are_judged_at_the_moment_given_else_the_clocks(): void {
+		$asked  = array();
+		$says   = static function ( array $ids ) use ( &$asked ): array {
+			$asked[] = $ids;
+			return array();
+		};
+		$clock  = new FakeClock( 1_800_000_000 + 2 * 86400 );
+		$offers = new KitSlotOffers( new KeptPartFacts( $this->facts ), $clock, new FakePriceContext(), $says );
+		$deck   = SlotSources::slot( 'deck', array( 'products' => array( 20 ) ) );
+		$offers->of( array( $deck ), 1_800_000_000 );
+		self::assertSame( array(), $asked, 'the row read at the moment given is fresh then, whatever the clock says' );
+		$offers->of( array( $deck ) );
+		self::assertSame( array( array( 20 ) ), $asked, 'with none given, the clock\'s moment, two days on, finds it stale' );
+	}
+
 	public function test_a_slot_nothing_was_read_for_is_read_alone(): void {
 		self::assertSame( array( 'alone' ), KitSlotOffers::taken( null, SlotSources::slot( 'deck', array( 'products' => array( 20 ) ) ), static fn(): array => array( 'alone' ) ) );
 	}

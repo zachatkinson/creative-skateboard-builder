@@ -60,7 +60,7 @@ final class ClearCorners {
 		}
 		$right = imagesx( $image ) - 1;
 		$foot  = imagesy( $image ) - 1;
-		foreach ( array( array( 0, 0 ), array( $right, 0 ), array( 0, $foot ), array( $right, $foot ) ) as $corner ) {
+		foreach ( self::corners( $right, $foot ) as $corner ) {
 			$colour = imagecolorat( $image, $corner[0], $corner[1] );
 			if ( false === $colour || 127 !== ( imagecolorsforindex( $image, $colour )['alpha'] ) ) {
 				return false;
@@ -83,7 +83,7 @@ final class ClearCorners {
 		try {
 			$right = $image->getImageWidth() - 1;
 			$foot  = $image->getImageHeight() - 1;
-			foreach ( array( array( 0, 0 ), array( $right, 0 ), array( 0, $foot ), array( $right, $foot ) ) as $corner ) {
+			foreach ( self::corners( $right, $foot ) as $corner ) {
 				if ( $image->getImagePixelColor( $corner[0], $corner[1] )->getColorValue( Imagick::COLOR_ALPHA ) > 0.0 ) {
 					return false;
 				}
@@ -92,5 +92,16 @@ final class ClearCorners {
 		} catch ( ImagickException ) {
 			return null;
 		}
+	}
+
+	/**
+	 * The four corners' pixels, each as its column and row, for both libraries (the whole read's W3-9).
+	 *
+	 * @param int $right The last column.
+	 * @param int $foot  The last row.
+	 * @return list<array{int, int}>
+	 */
+	private static function corners( int $right, int $foot ): array {
+		return array( array( 0, 0 ), array( $right, 0 ), array( 0, $foot ), array( $right, $foot ) );
 	}
 }

@@ -47,11 +47,14 @@ final class KitSlotOffers {
 	 * Each slot's sources and parts, by its key: what each finds, then the kept parts of them all in one read.
 	 *
 	 * @since 1.11.0
+	 * @since 1.13.0 The moment, `$now`: a caller whose `says` closure carries a moment gives the same one, so the kept
+	 *               rows are judged at the moment the shop's answer is stamped with (the whole read's W3-12, D-3905).
 	 *
 	 * @param list<Slot> $slots A kit's stored slots.
+	 * @param int|null   $now   The moment the kept rows are judged at, a UTC timestamp; the clock's where none is given.
 	 * @return array<string, array{SlotSources, list<Part>}>
 	 */
-	public function of( array $slots ): array {
+	public function of( array $slots, ?int $now = null ): array {
 		$found = array();
 		$ids   = array();
 		foreach ( $slots as $one ) {
@@ -61,7 +64,8 @@ final class KitSlotOffers {
 		if ( array() === $ids ) {
 			return array();
 		}
-		$kept = $this->kept->fresh( $this->prices->key(), $this->clock->now()->getTimestamp(), array_values( array_unique( $ids ) ), $this->says );
+		// Each ID once, in the order first found, as a list.
+		$kept = $this->kept->fresh( $this->prices->key(), $now ?? $this->clock->now()->getTimestamp(), array_keys( array_flip( $ids ) ), $this->says );
 		$read = array();
 		foreach ( $slots as $one ) {
 			$read[ $one->key ] = array( $one->sources, WooSlotParts::of( $one->sources, $found[ $one->key ], $kept ) );

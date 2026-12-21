@@ -143,7 +143,7 @@ final class WooPartCards implements PartCards {
 		$this->settle();
 		$posts = PartPosts::of( $ids );
 		$cards = $this->kept->of(
-			'card',
+			KeptKind::CARD,
 			$this->prices->key(),
 			array_map( PartPosts::stamp( ... ), $posts ),
 			self::read( ... ),

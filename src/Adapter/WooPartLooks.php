@@ -97,7 +97,7 @@ final class WooPartLooks implements PartLooks {
 	public function looks( array $ids ): array {
 		$posts = PartPosts::of( $ids );
 		$facts = $this->kept->of(
-			'look',
+			KeptKind::LOOK,
 			$this->prices->key(),
 			array_map( PartPosts::stamp( ... ), $posts ),
 			self::read( ... ),
@@ -316,6 +316,6 @@ final class WooPartLooks implements PartLooks {
 	 * @param int $id The part's ID.
 	 */
 	public static function key( int $id ): string {
-		return KeptByStamp::key( 'look', $id );
+		return KeptByStamp::key( KeptKind::LOOK, $id );
 	}
 }

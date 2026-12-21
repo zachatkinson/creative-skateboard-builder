@@ -382,6 +382,9 @@
 			"Adapter/WooKitMeta.php",
 			"Adapter/WooKitReading.php",
 			"Adapter/WooPartsKeptOut.php",
+			// 1.13.0: WooCommerce's half of OwnOrParent's rule, wc_get_product() alone; the rule is OwnOrParent's, mutated,
+			// and NotOfferedTest and LayerImageFieldTest prove the calls (the whole read's W3-5, D-3907).
+			"Adapter/PartMetaOwners.php",
 			"Adapter/WooPriceContext.php",
 			"Adapter/WooShopperSession.php",
 			"Adapter/WooStoredSessions.php",
