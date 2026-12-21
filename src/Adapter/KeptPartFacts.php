@@ -92,9 +92,7 @@ final class KeptPartFacts {
 	 * @since 1.7.0
 	 */
 	public function ageAll(): void {
-		if ( false === has_action( 'shutdown', array( $this, 'settle' ) ) ) {
-			add_action( 'shutdown', array( $this, 'settle' ), 10, 0 );
-		}
+		$this->atShutdown();
 		$this->aged = true;
 	}
 
@@ -108,9 +106,7 @@ final class KeptPartFacts {
 	 * @param int ...$ids Products' and variations' IDs.
 	 */
 	public function forget( int ...$ids ): void {
-		if ( false === has_action( 'shutdown', array( $this, 'settle' ) ) ) {
-			add_action( 'shutdown', array( $this, 'settle' ), 10, 0 );
-		}
+		$this->atShutdown();
 		if ( array() === $ids ) {
 			$this->every = true;
 			return;
@@ -230,6 +226,16 @@ final class KeptPartFacts {
 			return $ids;
 		}
 		return array_values( array_filter( $ids, static fn( int $id ): bool => ( $now[ $id ] ?? '' ) !== ( $marks[ $id ] ?? '' ) ) );
+	}
+
+	/**
+	 * Settle what moved when the request ends, asked once however often a row is aged or forgotten (the 1.13.0 release
+	 * audit's SRV-16).
+	 */
+	private function atShutdown(): void {
+		if ( false === has_action( 'shutdown', array( $this, 'settle' ) ) ) {
+			add_action( 'shutdown', array( $this, 'settle' ), 10, 0 );
+		}
 	}
 
 	/**
