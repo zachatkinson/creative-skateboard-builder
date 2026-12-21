@@ -39,11 +39,10 @@ final readonly class Placement {
 	public const int WIDEST = 4;
 
 	/**
-	 * Degrees in a whole turn.
-	 *
-	 * @since 1.9.0
+	 * Degrees in a whole turn. Private from 1.13.0: only this class reads it, and no release reached it from another
+	 * class (the 1.13.0 release audit's DOM-20, D-3879).
 	 */
-	public const int TURN = 360;
+	private const int TURN = 360;
 
 	/**
 	 * How a placement is written: four whole numbers, offsets of at most seven digits with a sign, a width of at most
