@@ -64,7 +64,8 @@ final class KitSlotOffers {
 		if ( array() === $ids ) {
 			return array();
 		}
-		$kept = $this->kept->fresh( $this->prices->key(), $now ?? $this->clock->now()->getTimestamp(), array_values( array_unique( $ids ) ), $this->says );
+		// Each ID once, in the order first found, as a list.
+		$kept = $this->kept->fresh( $this->prices->key(), $now ?? $this->clock->now()->getTimestamp(), array_keys( array_flip( $ids ) ), $this->says );
 		$read = array();
 		foreach ( $slots as $one ) {
 			$read[ $one->key ] = array( $one->sources, WooSlotParts::of( $one->sources, $found[ $one->key ], $kept ) );
