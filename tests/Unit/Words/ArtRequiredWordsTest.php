@@ -26,4 +26,17 @@ final class ArtRequiredWordsTest extends TestCase {
 		self::assertSame( 'This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart.', ArtRequiredWords::complete() );
 		self::assertSame( 'This deck is sold only with your artwork. Use Add artwork to this board on its page.', ArtRequiredWords::bare() );
 	}
+
+	// The 1.13.0 whole read's W5-15: the refusal names the button by the button's own translation, so the two can't drift.
+	public function test_the_refusal_names_the_button_as_the_button_is_translated(): void {
+		$GLOBALS['cbuild_test_translations'] = array(
+			'Add artwork to this board'                                     => 'Ajouter votre image à cette planche',
+			'This deck is sold only with your artwork. Use %s on its page.' => 'Cette planche est vendue seulement avec votre image. Utilisez « %s » sur sa page.',
+		);
+		try {
+			self::assertSame( 'Cette planche est vendue seulement avec votre image. Utilisez « Ajouter votre image à cette planche » sur sa page.', ArtRequiredWords::bare() );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
+	}
 }

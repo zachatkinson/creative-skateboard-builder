@@ -8930,9 +8930,11 @@ msgstr "Ajoutez votre image"
 msgid "This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart."
 msgstr "Cette planche est imprimée avec votre image. Ajoutez votre image à l’étape de la planche, puis ajoutez la planche complète au panier."
 
-#: src/Words/ArtRequiredWords.php:57
-msgid "This deck is sold only with your artwork. Use Add artwork to this board on its page."
-msgstr "Cette planche est vendue seulement avec votre image. Utilisez « Ajouter votre image à cette planche » sur sa page."
+#. translators: %s: the deck page's button, "Add artwork to this board", as its own string is translated.
+#: src/Words/ArtRequiredWords.php:58
+#, php-format
+msgid "This deck is sold only with your artwork. Use %s on its page."
+msgstr "Cette planche est vendue seulement avec votre image. Utilisez « %s » sur sa page."
 
 #: src/Front/BuilderView/AloneView.php:152
 msgid "Add this deck to cart"

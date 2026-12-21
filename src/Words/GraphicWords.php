@@ -20,8 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Each refusal of an upload in plain words, saying why and what to do (spec: Your own graphic, Failure). The limits
- * named are the shop's own.
+ * What the shopper is told of their own graphic, and the units its limits are said in (the 1.13.0 whole read's W5-12):
+ * each refusal of an upload in plain words, saying why and what to do (spec: Your own graphic, Failure), with the
+ * shop's own limits; the editor's statuses, the legend's bleed and safe area, and saved builds' lines about the graphic;
+ * and megabytes and megapixels as the limits are written.
  *
  * @since 1.9.0
  */
