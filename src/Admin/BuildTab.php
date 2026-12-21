@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\CardTitles;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fresh;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\HeldDocuments;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\KeptProblems;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\KeptRefusal;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\NamedProducts;
@@ -27,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Save;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\SlotQuestions;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Slots;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
@@ -272,9 +274,9 @@ final class BuildTab {
 	 * @return list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>, add: string}>
 	 */
 	private function sections( WC_Product $product ): array {
-		$stored                 = HeldDocuments::of( $product );
-		[ $refused, $problems ] = KeptRefusal::take( $product->get_id() );
-		[ $listed, $errors ]    = $this->listed( $problems );
+		$stored                           = HeldDocuments::of( $product );
+		[ $refused, $problems ]           = KeptRefusal::take( $product->get_id() );
+		[ $listed, $errors, $this->kept ] = KeptProblems::of( $problems );
 
 		// A kit never saved as one, with no slots stored, is new: its 3D view starts ticked (D-476). Every kit a shop sells
 		// has its slots stored, so one saved before 1.4.0 keeps the 3D view off, settings row or none.
@@ -319,36 +321,6 @@ final class BuildTab {
 	}
 
 	/**
-	 * The problems kept from the save, by the document they are in, as each section lists them, and what was not saved,
-	 * by the ID of the field or of the row it belongs to: the ID of the sentence that says why. What was not saved is
-	 * kept for the admin kit's form as well.
-	 *
-	 * @param array<mixed> $problems The problems the save kept.
-	 * @return array{array<string, list<array{error: string, field: string, text: string}>>, array<string, string>}
-	 */
-	private function listed( array $problems ): array {
-		$errors     = array();
-		$this->kept = array();
-		$listed     = array();
-		foreach ( $problems as $problem ) {
-			if ( is_array( $problem ) && is_string( $problem['document'] ?? null ) && is_string( $problem['field'] ?? null ) && is_string( $problem['error'] ?? null ) && is_string( $problem['text'] ?? null ) ) {
-				$this->kept[]                     = array(
-					'field' => $problem['field'],
-					'text'  => $problem['text'],
-					'said'  => is_string( $problem['said'] ?? null ) ? $problem['said'] : $problem['text'],
-				);
-				$errors[ $problem['field'] ]    ??= $problem['error'];
-				$listed[ $problem['document'] ][] = array(
-					'error' => $problem['error'],
-					'field' => $problem['field'],
-					'text'  => $problem['text'],
-				);
-			}
-		}
-		return array( $listed, $errors );
-	}
-
-	/**
 	 * Each section's heading, its introduction and its groups of fields, by its name, in the tab's order.
 	 *
 	 * @param array<string, array<mixed>> $shown  The kit's documents as the tab shows them.
@@ -363,7 +335,7 @@ final class BuildTab {
 			Codes::SLOTS    => array(
 				CardTitles::of( Codes::SLOTS ),
 				CardIntros::of( Codes::SLOTS ),
-				( new Slots( $fields ) )->groups( $shown[ Codes::SLOTS ], $known, Presets::naming( $shown[ Codes::PRESETS ] ), self::questions( $settings ) ),
+				( new Slots( $fields ) )->groups( $shown[ Codes::SLOTS ], $known, Presets::naming( $shown[ Codes::PRESETS ] ), SlotQuestions::of( $settings ) ),
 			),
 			Codes::RULES    => array(
 				CardTitles::of( Codes::RULES ),
@@ -442,21 +414,5 @@ final class BuildTab {
 			array_column( $cards, 'card' )
 		);
 		return $form->failed( RefusalPlaces::onForm( $form, $this->kept ) )->listedByHost();
-	}
-
-	/**
-	 * Each slot's question in the settings to show, by the slot's key (C1, D-652). Anything else there is passed over.
-	 *
-	 * @param array<mixed>|null $settings The settings document to show.
-	 * @return array<string, string>
-	 */
-	private static function questions( ?array $settings ): array {
-		$asked = array();
-		foreach ( is_array( $settings['slot_questions'] ?? null ) ? $settings['slot_questions'] : array() as $key => $question ) {
-			if ( is_string( $question ) ) {
-				$asked[ (string) $key ] = $question;
-			}
-		}
-		return $asked;
 	}
 }
