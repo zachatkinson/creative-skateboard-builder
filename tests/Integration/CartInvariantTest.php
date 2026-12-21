@@ -258,8 +258,13 @@ final class CartInvariantTest extends IntegrationTestCase {
 			if ( null === $picks ) {
 				continue;
 			}
-			$shown = $this->service( Builder::class )->show( $this->kit, new BuildLink( $picks, null, 'review' ), (string) get_permalink( $this->kit ) );
+			// The review as the shopper reaches it: each optional part the walk left out is one they said No to. Without
+			// it a build whose wheels want risers lands on the risers step first (`Builder::landing()`), and the review's
+			// Add to cart read there is one no shopper is shown.
+			$none  = array_keys( array_filter( array_diff_key( $this->slots, $picks ), static fn( bool $required ): bool => ! $required ) );
+			$shown = $this->service( Builder::class )->show( $this->kit, new BuildLink( $picks, null, 'review', none: $none ), (string) get_permalink( $this->kit ) );
 			self::assertNotNull( $shown );
+			self::assertTrue( (bool) ( $shown['view']['isReview'] ?? null ), "seed {$seed}: the review is shown: " . wp_json_encode( $picks ) );
 			$addable = (bool) ( $shown['view']['review']['addable'] ?? null );
 			$taking  = 'yes' === get_post_meta( $picks[ SlotKey::DECK ] ?? 0, GraphicKeys::DECK, true );
 			self::assertSame( ! $taking, $addable, "seed {$seed}: the review holds Add to cart only for the artwork: " . wp_json_encode( $picks ) );
