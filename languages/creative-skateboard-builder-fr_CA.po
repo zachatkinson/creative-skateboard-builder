@@ -978,7 +978,7 @@ msgstr "L’onglet Montage n’a pas été enregistré, car une partie seulement
 #: src/Admin/BuildTab/SaveNotices.php:31
 #, php-format
 msgid "Width guide: the rows you typed were not saved, since \"%s\" is ticked. Untick it and save again to keep them."
-msgstr "Guide des largeurs : les lignes que vous avez tapées n’ont pas été enregistrées, car « %s » est coché. Décochez-le et enregistrez de nouveau pour les garder."
+msgstr "Guide des largeurs : les lignes que vous avez tapées n’ont pas été enregistrées, car « %s » est coché. Décochez-le et enregistrez de nouveau pour les garder."
 
 #. translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks.
 #: src/Admin/BuildTab/SaveNotices.php:44
@@ -1550,8 +1550,8 @@ msgstr "%1$s : %2$s contient « %3$s », qui ne peut pas être lu comme une v
 #, php-format
 msgid "Reading every part again stopped after %s failure. Start it again with \"Read every part again\" on this page; WooCommerce > Status > Logs has the reason."
 msgid_plural "Reading every part again stopped after %s failures. Start it again with \"Read every part again\" on this page; WooCommerce > Status > Logs has the reason."
-msgstr[0] "La relecture de toutes les pièces s’est arrêtée après %s échec. Relancez-la avec « Relire toutes les pièces » sur cette page ; la raison se trouve dans WooCommerce > État > Journaux."
-msgstr[1] "La relecture de toutes les pièces s’est arrêtée après %s échecs. Relancez-la avec « Relire toutes les pièces » sur cette page ; la raison se trouve dans WooCommerce > État > Journaux."
+msgstr[0] "La relecture de toutes les pièces s’est arrêtée après %s échec. Relancez-la avec « Relire toutes les pièces » sur cette page ; la raison se trouve dans WooCommerce > État > Journaux."
+msgstr[1] "La relecture de toutes les pièces s’est arrêtée après %s échecs. Relancez-la avec « Relire toutes les pièces » sur cette page ; la raison se trouve dans WooCommerce > État > Journaux."
 
 #: src/Admin/Check/FindingSentence.php:111
 msgid "The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason."
@@ -1980,8 +1980,8 @@ msgstr "Le fichier n’a pas été lu. Rien n’a été changé."
 #, php-format
 msgid "The import stopped: a batch failed %s time. The parts before it were written. WooCommerce > Status > Logs has the reason."
 msgid_plural "The import stopped: a batch failed %s times. The parts before it were written. WooCommerce > Status > Logs has the reason."
-msgstr[0] "L’importation s’est arrêtée : un lot a échoué %s fois. Les pièces qui le précèdent ont été écrites. La raison se trouve dans WooCommerce > État > Journaux."
-msgstr[1] "L’importation s’est arrêtée : un lot a échoué %s fois. Les pièces qui le précèdent ont été écrites. La raison se trouve dans WooCommerce > État > Journaux."
+msgstr[0] "L’importation s’est arrêtée : un lot a échoué %s fois. Les pièces qui le précèdent ont été écrites. La raison se trouve dans WooCommerce > État > Journaux."
+msgstr[1] "L’importation s’est arrêtée : un lot a échoué %s fois. Les pièces qui le précèdent ont été écrites. La raison se trouve dans WooCommerce > État > Journaux."
 
 #: src/Admin/ImportScreen.php:213
 msgid "The import had stopped part way and has been started again from where it was."
@@ -2598,7 +2598,7 @@ msgstr "Les emplacements n’ont pas été enregistrés. Un modèle prêt de l�
 #: src/Admin/Sentences.php:196
 #, php-format
 msgid "%1$s: type a wheelbase from %2$s, or leave it empty."
-msgstr "%1$s : tapez un empattement de %2$s, ou laissez le champ vide."
+msgstr "%1$s : tapez un empattement de %2$s, ou laissez le champ vide."
 
 #. translators: %s: a field's name, Builder page.
 #: src/Admin/Sentences.php:193
@@ -2610,13 +2610,13 @@ msgstr "%s : choisissez une des pages de la liste, ou la page de l’ensemble. 
 #: src/Admin/Sentences.php:200
 #, php-format
 msgid "%1$s: type a width from %2$s."
-msgstr "%1$s : tapez une largeur de %2$s."
+msgstr "%1$s : tapez une largeur de %2$s."
 
 #. translators: 1: the field, such as "Wheel guide, Street, Smallest wheel". 2: the wheel sizes it takes, such as 40 mm to 90 mm.
 #: src/Admin/Sentences.php:202
 #, php-format
 msgid "%1$s: type a size from %2$s."
-msgstr "%1$s : tapez une taille de %2$s."
+msgstr "%1$s : tapez une taille de %2$s."
 
 #. translators: %s: a field's name, Assembly time in business days.
 #: src/Admin/Sentences.php:199
@@ -3142,8 +3142,8 @@ msgstr "Choisissez l’ordre recommandé dans la liste."
 #, php-format
 msgid "Type the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, %s character at most."
 msgid_plural "Type the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, %s characters at most."
-msgstr[0] "Tapez seulement le nom de l’en-tête, comme X-Forwarded-For : des lettres, des chiffres et des traits d’union, en commençant par une lettre, %s caractère au plus."
-msgstr[1] "Tapez seulement le nom de l’en-tête, comme X-Forwarded-For : des lettres, des chiffres et des traits d’union, en commençant par une lettre, %s caractères au plus."
+msgstr[0] "Tapez seulement le nom de l’en-tête, comme X-Forwarded-For : des lettres, des chiffres et des traits d’union, en commençant par une lettre, %s caractère au plus."
+msgstr[1] "Tapez seulement le nom de l’en-tête, comme X-Forwarded-For : des lettres, des chiffres et des traits d’union, en commençant par une lettre, %s caractères au plus."
 
 #: src/Admin/Settings/ProblemWords.php:53
 msgid "Type an amount with up to four decimals, or 0 for none."
@@ -8039,7 +8039,7 @@ msgstr "%s retirée. Les lignes suivantes sont remontées."
 #: templates/admin/build-tab.php:259
 #, php-format
 msgid "\"%s\" is now unticked, so the rows you type are saved."
-msgstr "« %s » est maintenant décoché, donc les lignes que vous tapez sont enregistrées."
+msgstr "« %s » est maintenant décoché, donc les lignes que vous tapez sont enregistrées."
 
 #: templates/admin/builder-header.php:27
 msgid "Breadcrumbs"
@@ -8995,7 +8995,7 @@ msgstr "Un cadeau"
 #: src/Admin/BuildTab/CardIntros.php:46
 #, php-format
 msgid "Under the deck step's question \"%1$s\", \"%2$s\" opens a table of shoe sizes and the deck widths each rides, and suggests a width by shoe size, by height or, for \"%3$s\", the most common adult width below."
-msgstr "Sous la question de l’étape de la planche, « %1$s », « %2$s » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune, et suggère une largeur selon la pointure, la taille ou, pour « %3$s », la largeur adulte la plus courante ci-dessous."
+msgstr "Sous la question de l’étape de la planche, « %1$s », « %2$s » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune, et suggère une largeur selon la pointure, la taille ou, pour « %3$s », la largeur adulte la plus courante ci-dessous."
 
 #: src/Admin/BuildTab/Refusals.php:103
 msgid "The kit's most common adult width was not saved. The Build tab shows it as you typed it, with what to put right."
@@ -9015,7 +9015,7 @@ msgstr "Largeur adulte la plus courante"
 #: src/Admin/BuildTab/WidthGuideCard.php:203
 #, php-format
 msgid "The width the deck step suggests to a shopper who does not know their size, under \"%1$s\", from %2$s. Leave it empty for %3$s."
-msgstr "La largeur que l’étape de la planche suggère au client qui ne connaît pas la pointure, sous « %1$s », de %2$s. Laissez-la vide pour %3$s."
+msgstr "La largeur que l’étape de la planche suggère au client qui ne connaît pas la pointure, sous « %1$s », de %2$s. Laissez-la vide pour %3$s."
 
 #: src/Front/BuilderView/WidthHelpView.php:69
 msgid "Pick what you know, and the builder suggests a width."
