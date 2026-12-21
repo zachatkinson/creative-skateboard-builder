@@ -153,6 +153,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15](decisions/D-3660.md)
 - [D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15](decisions/D-3665.md)
 - [D-3730 · The 1.12.0 release audit's DRY and SOLID findings: each rule, value or message written twice has one home, and what stays has its reason · 2026-12-18](decisions/D-3730.md)
+- [D-3928 · The whole service read's minor copies each get one home, a new 1.13.0 class or a private helper · 2026-12-21](decisions/D-3928.md)
 
 ### Fit rules and pricing in the domain
 
@@ -283,6 +284,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2376 · A specs sheet names a maker's chart whatever its case · 2026-12-08](decisions/D-2376.md)
 - [D-2377 · A variation set to Any of an attribute is no part, and the Catalogue check names it · 2026-12-08](decisions/D-2377.md)
 - [D-2378 · A chart WordPress refuses to save is a problem on the form and a line in the log · 2026-12-08](decisions/D-2378.md)
+- [D-3929 · A chart's row limit has its own code, a search counts hidden parts by size, `Health::since()` goes, and the settings document's keys are named · 2026-12-21](decisions/D-3929.md)
 
 ### Kits and their settings
 
@@ -693,6 +695,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14](decisions/D-3525.md)
 - [D-3700 · The 3D view's watch reads the whole scene, whichever renderer draws it (#361) · 2026-12-16](decisions/D-3700.md)
 - [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](decisions/D-3825.md)
+- [D-3927 · The size the picture draws a part at has one home, `Service\DrawnSize` · 2026-12-21](decisions/D-3927.md)
 
 ### Cart, checkout and orders
 
