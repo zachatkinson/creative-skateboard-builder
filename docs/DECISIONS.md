@@ -153,6 +153,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15](decisions/D-3660.md)
 - [D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15](decisions/D-3665.md)
 - [D-3730 · The 1.12.0 release audit's DRY and SOLID findings: each rule, value or message written twice has one home, and what stays has its reason · 2026-12-18](decisions/D-3730.md)
+- [D-3877 · The print settings count a refusal reason by the domain's pattern, not mbstring · 2026-12-21](decisions/D-3877.md)
 
 ### Fit rules and pricing in the domain
 
@@ -2499,5 +2500,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3865 to D-3866
 - D-3868 to D-3869
 - D-3871 to D-3874
-- D-3877 to D-3884
+- D-3878 to D-3884
 - D-3892 to D-3894

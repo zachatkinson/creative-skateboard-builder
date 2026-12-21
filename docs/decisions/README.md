@@ -50,6 +50,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](D-3870.md)
 - [D-3875 · A part's row read before a forget is not kept: forget marks, taken before the read and checked at the write · 2026-12-21](D-3875.md)
 - [D-3876 · The width help and the guided start rank a row's width in one place, and count a deck in stock by R7's rule · 2026-12-21](D-3876.md)
+- [D-3877 · The print settings count a refusal reason by the domain's pattern, not mbstring · 2026-12-21](D-3877.md)
 - [D-3885 · "Not sure? Help me pick a width" is a server-answered form under the width question, its answer request-only · 2026-12-21](D-3885.md)
 - [D-3886 · The width by height follows Skate Warehouse's deck buying guide, from 7″, and there is no chart by age · 2026-12-21](D-3886.md)
 - [D-3887 · The kit's most common adult width is a setting, `common_width`, 8.25″ unless the shop sets another · 2026-12-21](D-3887.md)
