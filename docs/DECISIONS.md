@@ -692,6 +692,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14](decisions/D-3525.md)
 - [D-3700 · The 3D view's watch reads the whole scene, whichever renderer draws it (#361) · 2026-12-16](decisions/D-3700.md)
 - [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](decisions/D-3825.md)
+- [D-3906 · A graphic's display copy is shrunk and saved at its quality by `Adapter\DisplayCopy` · 2026-12-21](decisions/D-3906.md)
 
 ### Cart, checkout and orders
 

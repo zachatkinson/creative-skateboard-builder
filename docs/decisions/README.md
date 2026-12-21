@@ -57,6 +57,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](D-3890.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
 - [D-3905 · A slot read alone is read through `KitSlotOffers`, and its kept rows are judged at the moment the shop's answer is stamped with · 2026-12-21](D-3905.md)
+- [D-3906 · A graphic's display copy is shrunk and saved at its quality by `Adapter\DisplayCopy` · 2026-12-21](D-3906.md)
 
 ## 1.12.0
 
