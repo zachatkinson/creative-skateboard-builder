@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PositiveIds;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PresetLegend;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\SlotLabel;
 use CreativeBranding\SkateboardBuilder\Admin\ProductSearch;
@@ -86,5 +87,10 @@ final class OneHomeTest extends TestCase {
 
 	public function test_the_packs_move_buttons_are_the_kits(): void {
 		self::assertStringNotContainsString( "'Move up'", SourceCode::code( 'src/Admin/PartSpecs/PackCard.php' ), 'ADM-18' );
+	}
+
+	public function test_the_product_screen_is_checked_once(): void {
+		self::assertSame( array( 'Admin/ProductScreen.php' ), array_values( array_filter( SourceCode::holding( '\'product\' === $screen->id' ), static fn( string $file ): bool => str_starts_with( $file, 'Admin/' ) ) ), 'ADM-24' );
+		self::assertSame( array( 3, 7 ), PositiveIds::of( array( 0, 3, -1, '4', 7, null ) ), 'ADM-24' );
 	}
 }
