@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Port\Files;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\SheetMark;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
@@ -78,7 +79,7 @@ final class SpecsCommand {
 		}
 		try {
 			// A byte-order mark first, as the screen's download has: without it a spreadsheet misreads accents.
-			$this->files->write( $path, "\xEF\xBB\xBF" . $text );
+			$this->files->write( $path, SheetMark::marked( $text ) );
 		} catch ( UploadRefused $refused ) {
 			WP_CLI::error( self::whyNot( $refused->getMessage(), $path ) );
 		}
