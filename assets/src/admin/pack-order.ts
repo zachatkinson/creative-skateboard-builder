@@ -4,6 +4,7 @@
  * D-2059). The form posts the select's options in their order, so a move reorders them and redraws the chips.
  */
 import { placed, type Speak } from './form/rows';
+import { moveStep } from './move-step';
 
 /**
  * As much of a jQuery collection as this script uses.
@@ -94,15 +95,10 @@ function move(
 	);
 	const up = pressed.dataset.cbuildMove === 'up';
 	const wheel = wheels[ at ];
-	const other = wheels[ up ? at - 1 : at + 1 ];
 	// The select changed since the list was drawn, with no change told of it.
-	if ( ! wheel || ! other ) {
+	if ( ! wheel || ! moveStep( select, wheels, at, up ) ) {
 		return;
 	}
-	select.insertBefore( up ? wheel : other, up ? other : wheel );
-	// A change of the form: Select2 draws its chips again, as jQuery hears a change the DOM sends, and the admin kit
-	// counts it, so the page warns before it is left (D-609).
-	select.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 	draw( list, select );
 	// Its Move up, then its Move down, as drawn: the one pressed first.
 	const buttons = Array.from(

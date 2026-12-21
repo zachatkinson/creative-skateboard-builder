@@ -3,7 +3,8 @@
  * summary's links moving focus there, or leaving the page to go where the link goes.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { control, summarise } from '../../assets/src/admin/form/summary';
+import { control } from '../../assets/src/admin/form/labelled';
+import { summarise } from '../../assets/src/admin/form/summary';
 
 /**
  * A box of DataForm's markup.
