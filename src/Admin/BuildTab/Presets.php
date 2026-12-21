@@ -11,10 +11,10 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\ProductSearch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Preset;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
-use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -68,9 +68,8 @@ final class Presets {
 		);
 		$shown  = max( Kit::MAX_PRESETS, count( $rows ) );
 		for ( $at = 0; $at < $shown; ++$at ) {
-			$row = $rows[ $at ] ?? array();
-			/* translators: %s: a preset's number, 1 to 6. */
-			$legend   = sprintf( __( 'Preset %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
+			$row      = $rows[ $at ] ?? array();
+			$legend   = PresetLegend::of( $at );
 			$fields   = array( ...$this->own( $at, $row, $legend ), ...$this->picks( $at, $row, $slots ) );
 			$groups[] = array(
 				'id'     => Cards::IDS . '-presets-' . $at,
@@ -122,8 +121,7 @@ final class Presets {
 		$named = array();
 		foreach ( Cards::rows( $document, 'presets' ) as $at => $preset ) {
 			$picks = is_array( $preset['picks'] ?? null ) ? $preset['picks'] : array();
-			/* translators: %s: a preset's number, 1 to 6. */
-			$name = '' === Cards::text( $preset, 'name' ) ? sprintf( __( 'Preset %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) ) : Cards::text( $preset, 'name' );
+			$name  = '' === Cards::text( $preset, 'name' ) ? PresetLegend::of( $at ) : Cards::text( $preset, 'name' );
 			foreach ( $picks as $slot => $part ) {
 				if ( is_string( $slot ) && self::picked( $part ) ) {
 					$named[ $slot ][] = $name;
@@ -201,14 +199,7 @@ final class Presets {
 				'' === $label ? $key : $label,
 				'search',
 				ChosenNames::products( array( $picks[ $key ] ?? null ) ),
-				array(
-					'class' => 'wc-product-search',
-					'data'  => array(
-						'action'      => 'woocommerce_json_search_products_and_variations',
-						'allow_clear' => 'true',
-						'placeholder' => __( 'None', 'creative-skateboard-builder' ),
-					),
-				)
+				ProductSearch::attributes( __( 'None', 'creative-skateboard-builder' ), true )
 			);
 		}
 		return $fields;

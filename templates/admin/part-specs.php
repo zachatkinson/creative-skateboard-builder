@@ -189,14 +189,14 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 				<label for="<?php echo esc_attr( $cbuild_pack['id'] ); ?>" id="<?php echo esc_attr( $cbuild_pack['id'] . '-label' ); ?>"><?php echo esc_html( $cbuild_pack['label'] ); ?></label>
 				<?php // Half the row with no script, as WooCommerce's own product searches are, by the stylesheet's class; once the kit draws it in its card, selectWoo's data-width spans the card, even a closed one (D-2065). ?>
 				<select
-					class="wc-product-search cbuild-pack__wheels"
+					class="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\ProductSearch::CLASS_NAME ); ?> cbuild-pack__wheels"
 					multiple="multiple"
 					data-width="100%"
 					id="<?php echo esc_attr( $cbuild_pack['id'] ); ?>"
 					name="<?php echo esc_attr( $cbuild_pack['name'] ); ?>"
 					data-sortable="true"
 					data-placeholder="<?php echo esc_attr( $cbuild_pack['placeholder'] ); ?>"
-					data-action="woocommerce_json_search_products_and_variations"
+					data-action="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\ProductSearch::ACTION ); ?>"
 					data-exclude="<?php echo esc_attr( (string) $cbuild_pack['own'] ); ?>"
 					<?php
 					$cbuild_describes = $cbuild_pack['id'] . '-note';
