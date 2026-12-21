@@ -9,11 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
-use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -186,6 +184,6 @@ final class ArtworkState {
 		if ( ! LinkAdded::has( $link ) ) {
 			return $link;
 		}
-		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: LinkAdded::boardFor( $link ), choose: $deck, alone: LinkAdded::alone( $link ) );
+		return DeckStepLink::of( $link, LinkAdded::boardFor( $link ), $deck );
 	}
 }

@@ -80,8 +80,7 @@ final class AloneView {
 	 * @param array<string, mixed> $view The builder's view, with its editor.
 	 */
 	private static function open( array $view ): bool {
-		$graphic = Cast::map( $view['graphic'] ?? null );
-		return true !== ( $graphic['closed'] ?? null ) && true !== ( Cast::map( $graphic['art'] ?? null )['shown'] ?? null );
+		return EditorOpen::of( Cast::map( $view['graphic'] ?? null ) );
 	}
 
 	/**

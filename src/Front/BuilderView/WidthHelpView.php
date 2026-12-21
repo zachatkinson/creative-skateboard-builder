@@ -74,7 +74,7 @@ final class WidthHelpView {
 			'charts' => array(
 				array(
 					'key'     => WidthHelp::SHOE,
-					'legend'  => null === $sizes->rows ? __( 'By shoe size (US)', 'creative-skateboard-builder' ) : __( 'By shoe size', 'creative-skateboard-builder' ),
+					'legend'  => UsSizes::of( $sizes ) ? __( 'By shoe size (US)', 'creative-skateboard-builder' ) : __( 'By shoe size', 'creative-skateboard-builder' ),
 					'options' => $shoes,
 				),
 				array(

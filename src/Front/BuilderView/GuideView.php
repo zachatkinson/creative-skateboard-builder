@@ -103,7 +103,7 @@ final class GuideView {
 				'shown'   => array() !== $shoes,
 				// The plugin's rows are US sizes; a shop's own say which sizes they are in their own words, as the width
 				// guide's heading does.
-				'legend'  => null === $state->kit->settings->guide->rows ? __( 'Your shoe size (US)', 'creative-skateboard-builder' ) : __( 'Your shoe size', 'creative-skateboard-builder' ),
+				'legend'  => UsSizes::of( $state->kit->settings->guide ) ? __( 'Your shoe size (US)', 'creative-skateboard-builder' ) : __( 'Your shoe size', 'creative-skateboard-builder' ),
 				'name'    => $name . '[shoe]',
 				'choices' => array( self::choice( '', __( 'Not sure', 'creative-skateboard-builder' ), null === $answers->shoe ), ...$shoes ),
 			),
