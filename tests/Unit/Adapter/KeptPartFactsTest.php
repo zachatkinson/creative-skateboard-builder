@@ -326,6 +326,19 @@ final class KeptPartFactsTest extends TestCase {
 		self::assertSame( array( array( 'card', array(), array() ) ), $this->facts->replaced );
 	}
 
+	public function test_each_product_forgotten_while_read_is_left_out(): void {
+		$now                 = 1_800_000_000;
+		$kept                = new KeptPartFacts( $this->marked(), $this->clock, $this->rows );
+		$this->marks->moving = array( 5, 7 );
+		$said                = array(
+			5 => self::fact( 5, $now ),
+			6 => self::fact( 6, $now ),
+			7 => self::fact( 7, $now ),
+		);
+		$kept->fresh( 'card', $now, array( 5, 6, 7 ), static fn(): array => $said );
+		self::assertSame( array( array( 'card', array( 6 ), array( $said[6] ) ) ), $this->facts->replaced );
+	}
+
 	public function test_where_none_moved_all_that_was_read_is_kept(): void {
 		$now  = 1_800_000_000;
 		$kept = new KeptPartFacts( $this->marked(), $this->clock, $this->rows );
