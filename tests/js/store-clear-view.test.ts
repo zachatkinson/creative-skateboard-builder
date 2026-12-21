@@ -743,11 +743,36 @@ describe( 'measuring the bar and the stage', () => {
 
 		site.style.overflowX = 'hidden';
 		actions.fit();
+		vi.advanceTimersToNextFrame();
 		expect( site.style.overflowX ).toBe( 'clip' );
 	} );
 
+	// The 1.13.0 whole read's F3-6: iOS Safari fires resize as its toolbars collapse while the shopper scrolls, so the
+	// fit and the bar's size are read once in the next frame, however many came in it.
+	it( 'fits and measures once in the next frame, however many times the screen changed in it', () => {
+		const root = builder();
+		(
+			defined.definition as { callbacks: { init: () => void } }
+		 ).callbacks.init();
+		stuck( root );
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		const read = vi.spyOn( bar, 'getBoundingClientRect' );
+		actions.fit();
+		actions.fit();
+		actions.fit();
+		expect( read ).not.toHaveBeenCalled();
+		vi.advanceTimersToNextFrame();
+		const once = read.mock.calls.length;
+		expect( once ).toBeGreaterThan( 0 );
+		actions.fit();
+		actions.fit();
+		vi.advanceTimersToNextFrame();
+		expect( read ).toHaveBeenCalledTimes( once * 2 );
+	} );
+
 	it( 'fits nothing, and throws nothing, when the screen changes where no builder was found', () => {
-		expect( () => actions.fit() ).not.toThrow();
+		actions.fit();
+		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
 	} );
 
 	it( 'fits and measures the bar again when the screen changes', () => {
@@ -757,6 +782,7 @@ describe( 'measuring the bar and the stage', () => {
 		 ).callbacks.init();
 		stuck( root );
 		actions.fit();
+		vi.advanceTimersToNextFrame();
 		expect(
 			document.documentElement.style.getPropertyValue(
 				'--cbuild-bar-size'
