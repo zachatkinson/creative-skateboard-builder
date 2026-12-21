@@ -4866,6 +4866,10 @@ msgstr "Selon la taille"
 msgid "I don't know their size"
 msgstr "Je ne connais pas sa pointure"
 
+#: src/Words/WidthHelpWords.php:50
+msgid "I don't know the size"
+msgstr "Je ne connais pas la pointure"
+
 #: src/Front/BuilderView/WidthHelpView.php:183
 msgid "The nearest widths in stock:"
 msgstr "Les largeurs en stock les plus proches :"
