@@ -9,6 +9,10 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3791 · The jobs' minutes reads GitHub's API three times and never fails the run · 2026-12-20](D-3791.md)
 - [D-3792 · The panel's scroll hands on to the page's at its end · 2026-12-20](D-3792.md)
 - [D-3793 · The step's end keeps room for the bar in every scroll box it covers · 2026-12-20](D-3793.md)
+- [D-3860 · A builder module that handles input runs its focused specs on Firefox and WebKit too · 2026-12-20](D-3860.md)
+- [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](D-3861.md)
+- [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](D-3862.md)
+- [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](D-3863.md)
 
 ## 1.12.0
 
