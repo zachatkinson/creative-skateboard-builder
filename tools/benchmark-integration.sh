@@ -25,8 +25,19 @@ benchmarks() {
 # On a shared runner, the runner first (item 39, D-3778): RunnerSpeed's work timed in the site's CLI, as the benchmarks
 # time it, and a runner past RunnerSpeed::MOST, the most a budget is scaled by, fails now, naming itself and its ratio,
 # not after eleven minutes on a budget it can't meet. The cap and the budgets are as they were.
+# Its own words, and only they, leave tmp/runner-slow.txt, the mark CI's rerun workflow reads to rerun the job once
+# (D-3862): a run that failed for any other reason, wp-env's or PHP's, is left for a person to read.
 if [ "${CBUILD_BENCHMARK_SHARED:-0}" = 1 ]; then
-	npx wp-env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/creative-skateboard-builder -- env XDEBUG_MODE=off CBUILD_RUNNER_CHECK=benchmarks "RUNNER_NAME=${RUNNER_NAME:-}" wp eval-file --use-include tools/runner-check.php
+	checked="$(mktemp)"
+	speed=0
+	npx wp-env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/creative-skateboard-builder -- env XDEBUG_MODE=off CBUILD_RUNNER_CHECK=benchmarks "RUNNER_NAME=${RUNNER_NAME:-}" wp eval-file --use-include tools/runner-check.php > "$checked" 2>&1 || speed=$?
+	cat "$checked"
+	if [ "$speed" -ne 0 ] && grep -q 'slower than the calibration' "$checked"; then
+		mkdir -p tmp
+		cp "$checked" tmp/runner-slow.txt
+	fi
+	rm -f "$checked"
+	[ "$speed" -eq 0 ] || exit "$speed"
 fi
 status=0
 benchmarks --exclude-group own-process "$@" || status=$?

@@ -16,6 +16,10 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](D-3844.md)
 - [D-3845 · Two builds of one kit are told apart in the cart · 2026-12-20](D-3845.md)
 - [D-3846 · The waiting email's subject and heading follow the count · 2026-12-20](D-3846.md)
+- [D-3860 · A builder module that handles input runs its focused specs on Firefox and WebKit too · 2026-12-20](D-3860.md)
+- [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](D-3861.md)
+- [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](D-3862.md)
+- [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](D-3863.md)
 
 ## 1.12.0
 
