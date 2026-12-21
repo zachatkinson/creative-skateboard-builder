@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -43,7 +42,7 @@ final class OptionGraphicTerms implements GraphicTerms {
 	 * @since 1.9.0
 	 */
 	public function shown(): UploadLimits {
-		$limits = UploadLimits::read( get_option( Options::SETTINGS, array() ) );
+		$limits = UploadLimits::read( StoredSettings::read() );
 		/**
 		 * Filters the limits on a shopper's graphic: the types the shop takes, the most bytes a file may have, the most
 		 * pixels its header may claim, how many graphics one shopper keeps (an account, or a visitor's session), how many
@@ -65,7 +64,7 @@ final class OptionGraphicTerms implements GraphicTerms {
 	 * @since 1.9.0
 	 */
 	public function retention(): GraphicRetention {
-		return GraphicRetention::read( get_option( Options::SETTINGS, array() ) );
+		return GraphicRetention::read( StoredSettings::read() );
 	}
 
 	/**
@@ -74,7 +73,7 @@ final class OptionGraphicTerms implements GraphicTerms {
 	 * @since 1.9.0
 	 */
 	public function settings(): GraphicSettings {
-		return GraphicSettings::read( get_option( Options::SETTINGS, array() ) );
+		return GraphicSettings::read( StoredSettings::read() );
 	}
 
 	/**
