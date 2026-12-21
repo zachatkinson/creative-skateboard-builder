@@ -63,6 +63,7 @@
             "offered": true,
             "shown": false,
             "asked": false,
+            "button": false,
             "summary": "Help me choose",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
@@ -268,6 +269,7 @@
             },
             "shelf": {
                 "width": {
+                    "clears": "",
                     "shown": true,
                     "asking": false,
                     "legend": "Width",
@@ -598,6 +600,7 @@
             "offered": true,
             "shown": false,
             "asked": false,
+            "button": false,
             "summary": "Help me choose",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
@@ -807,6 +810,7 @@
             },
             "shelf": {
                 "width": {
+                    "clears": "A new width clears your deck, and your other parts are checked again for fit.",
                     "shown": true,
                     "asking": false,
                     "legend": "Width",

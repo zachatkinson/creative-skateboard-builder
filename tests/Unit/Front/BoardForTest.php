@@ -132,4 +132,17 @@ final class BoardForTest extends TestCase {
 		self::assertFalse( WidthQuestion::question( array(), 0, null )[0]['guide']['open'], 'the guide shut unless asked' );
 		self::assertFalse( $this->view( array() )['bar']['for']['shown'] );
 	}
+
+	// #380: Help me choose is everyone's, drawn by the answer: a button for a first board or a gift, a text link for a
+	// skater, for Skip, for no answer yet and while Change asks again.
+	public function test_help_me_choose_is_a_button_for_a_first_board_or_a_gift_and_a_link_for_the_rest(): void {
+		self::assertTrue( $this->view( array( '_for' => 'first' ) )['guide']['button'], 'a first board' );
+		self::assertTrue( $this->view( array( '_for' => 'gift' ) )['guide']['button'], 'a gift' );
+		self::assertFalse( $this->view( array( '_for' => 'skate' ) )['guide']['button'], 'a skater' );
+		self::assertFalse( $this->view( array( '_for' => 'skip' ) )['guide']['button'], 'Skip' );
+		self::assertFalse( $this->view( array( '_for' => 'ask' ) )['guide']['button'], 'asked again' );
+		self::assertFalse( $this->view( array() )['guide']['button'], 'no answer yet' );
+		self::assertTrue( $this->view( array( '_for' => 'gift' ) )['guide']['shown'], 'shown for every answer' );
+		self::assertTrue( $this->view( array( '_for' => 'skate' ) )['guide']['shown'] );
+	}
 }

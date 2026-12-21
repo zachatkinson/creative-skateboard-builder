@@ -63,6 +63,7 @@
             "offered": true,
             "shown": true,
             "asked": false,
+            "button": false,
             "summary": "Help me choose",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
@@ -219,6 +220,7 @@
             },
             "shelf": {
                 "width": {
+                    "clears": "",
                     "shown": true,
                     "asking": true,
                     "legend": "What width do you ride?",
@@ -600,6 +602,7 @@
             "offered": true,
             "shown": false,
             "asked": false,
+            "button": false,
             "summary": "Help me choose",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
@@ -805,6 +808,7 @@
             },
             "shelf": {
                 "width": {
+                    "clears": "",
                     "shown": true,
                     "asking": false,
                     "legend": "Width",

@@ -545,6 +545,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3942 · The board layer's key and place are held to the server's by a contract test, not carried in the view · 2026-12-21](decisions/D-3942.md)
 - [D-3943 · `picture.ts` keeps its name, and `wordpress.d.ts` stays one file that names the admin kit's members · 2026-12-21](decisions/D-3943.md)
 - [D-3945 · The editor's size floor is held to the server's by a fixture; the quarter snap is the script's own · 2026-12-21](decisions/D-3945.md)
+- [D-3965 · Help me choose is drawn by who the board is for: a button for a first board or a gift, a link for the rest · 2026-12-21](decisions/D-3965.md)
+- [D-3966 · Change on the width says a picked deck will be cleared and the later picks checked again · 2026-12-21](decisions/D-3966.md)
 
 ### Accessibility
 
@@ -2564,3 +2566,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3923 to D-3924
 - D-3944
 - D-3947 to D-3949
+- D-3952 to D-3964

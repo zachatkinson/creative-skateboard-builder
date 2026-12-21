@@ -35,6 +35,8 @@ defined( 'ABSPATH' ) || exit;
 		<?php // Open while the step asks; once a width is chosen, its summary is that width with Change (spec: The deck's width first). ?>
 		<details class="cbuild-width__pick" data-wp-bind--open="state.view.step.shelf.width.asking">
 			<summary class="cbuild-width__chosen" data-wp-bind--hidden="state.view.step.shelf.width.asking"><span class="cbuild-width__text" data-wp-text="state.view.step.shelf.width.chosen"></span> <span class="cbuild-width__change" data-wp-text="state.view.step.shelf.width.change"></span></summary>
+			<?php // With a deck picked, Change says first what a new width does to it (#381, D-3966). ?>
+			<p class="cbuild-width__clears" data-wp-bind--hidden="!state.view.step.shelf.width.clears" data-wp-text="state.view.step.shelf.width.clears"></p>
 			<div class="cbuild-width__options">
 				<template data-wp-each--width="state.view.step.shelf.width.options" data-wp-each-key="context.width.value">
 					<button class="cbuild-chip cbuild-width__option" type="submit" data-wp-bind--name="state.view.step.shelf.width.name" data-wp-bind--value="context.width.value" data-wp-bind--aria-label="context.width.said" data-wp-bind--aria-pressed="context.width.pressed" data-wp-bind--disabled="context.width.disabled"><span class="cbuild-chip__text" data-wp-text="context.width.text"></span> <span class="cbuild-chip__count" data-wp-text="context.width.count"></span></button>

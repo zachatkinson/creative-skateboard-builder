@@ -52,6 +52,7 @@ final class BuilderReviewTest extends BuilderTestCase {
 	private static function emptyShelf(): array {
 		return array(
 			'width'   => array(
+				'clears'  => '',
 				'shown'   => false,
 				'asking'  => false,
 				'legend'  => 'Width',
