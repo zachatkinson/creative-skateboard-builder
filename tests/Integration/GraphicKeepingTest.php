@@ -369,7 +369,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		} finally {
 			add_action( 'before_delete_post', array( $this->service( GraphicHooks::class ), 'deleted' ), 10, 2 );
 		}
-		$now = time();
+		$now = $this->now();
 		// A4's audit, A-2 (D-2685): a print file whose record is gone is swept as the original is.
 		$printed = self::stored( $orphan->token . '.print.7.png' );
 		copy( self::stored( $orphan->fileName() ), $printed );
@@ -391,7 +391,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	// rules are held here. Only the folder's graphic files older than the moment, in batches of the size asked, the
 	// last one short, and no further once a batch answers false.
 	public function test_the_walk_gives_the_old_graphic_files_a_batch_at_a_time_and_stops_when_told(): void {
-		$now   = time();
+		$now   = $this->now();
 		$names = array();
 		foreach ( array( 'a', 'b', 'c', 'd', 'e' ) as $letter ) {
 			$names[] = str_repeat( $letter, 32 ) . '.png';
@@ -549,8 +549,9 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	// Audit UPD-3 (D-2273): a record with no meta, as an uninstall of 1.8.0 leaves one, is read as such, counted in
 	// the page's read, and deleted on the retention with its file; it no longer counts against the site.
 	public function test_a_record_that_cant_be_read_is_deleted_on_the_retention_with_its_file(): void {
+		$now = $this->now();
 		$token  = str_repeat( 'c3', 16 );
-		$gmt    = gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS );
+		$gmt    = gmdate( 'Y-m-d H:i:s', $now - 8 * DAY_IN_SECONDS );
 		$id     = wp_insert_post( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private', 'post_name' => $token, 'post_title' => 'user:' . $this->ana, 'post_date_gmt' => $gmt, 'post_date' => get_date_from_gmt( $gmt ) ), true );
 		self::assertIsInt( $id );
 		copy( self::FIXTURE, (string) $this->service( GraphicFiles::class )->path( $token . '.png' ) );
@@ -560,7 +561,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertSame( 2, $page->read() );
 		self::assertSame( array( $id ), array_map( static fn( $record ): int => $record->id, $page->unreadable ) );
 		self::assertSame( 2, $store->unordered() );
-		self::assertSame( 0, $this->purge( time() ), 'no graphic is due' );
+		self::assertSame( 0, $this->purge( $now ), 'no graphic is due' );
 		self::assertNull( get_post( $id ), 'the record that can\'t be read' );
 		self::assertFileDoesNotExist( self::stored( $token . '.png' ), 'and its file, through the post\'s deletion' );
 		self::assertSame( 1, $store->unordered() );

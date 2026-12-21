@@ -252,12 +252,56 @@ final class UpdaterTest extends IntegrationTestCase {
 	public function test_check_again_forgets_the_manifest_through_the_source(): void {
 		$source = new FakeManifestSource( self::manifest() );
 		( new Updater( $source, self::BASENAME ) )->register();
+		wp_set_current_user( self::updater() );
 		do_action( 'load-update-core.php' );
 		self::assertSame( 0, $source->forgotten, 'an ordinary load of the screen keeps it' );
 		$_GET['force-check'] = '1';
 		do_action( 'load-update-core.php' );
 		unset( $_GET['force-check'] );
+		wp_set_current_user( 0 );
 		self::assertSame( 1, $source->forgotten, 'Check again asks the source the updater holds, not a class by name (S3-21)' );
+	}
+
+	// The 1.13.0 release audit's SEC-4 (D-3901): load-update-core.php fires before update-core.php asks its capability,
+	// and on a multisite network a site's administrator reaches it. Check again forgets the manifest only for someone
+	// who may update plugins, as core's own force-check runs only after that check.
+	public function test_check_again_is_only_for_who_may_update_plugins(): void {
+		$source  = new FakeManifestSource( self::manifest() );
+		$authors = array(
+			'a contributor' => self::factory()->user->create( array( 'role' => 'contributor' ) ),
+			'an editor'     => self::factory()->user->create( array( 'role' => 'editor' ) ),
+			'no one signed in' => 0,
+		);
+		if ( is_multisite() ) {
+			$authors['a site\'s administrator, not the network\'s'] = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		}
+		( new Updater( $source, self::BASENAME ) )->register();
+		$_GET['force-check'] = '1';
+		try {
+			foreach ( $authors as $who => $user ) {
+				wp_set_current_user( $user );
+				do_action( 'load-update-core.php' );
+				self::assertSame( 0, $source->forgotten, $who . ' keeps the manifest kept' );
+			}
+			wp_set_current_user( self::updater() );
+			do_action( 'load-update-core.php' );
+			self::assertSame( 1, $source->forgotten, 'who may update plugins forgets it' );
+		} finally {
+			unset( $_GET['force-check'] );
+			wp_set_current_user( 0 );
+		}
+	}
+
+	/**
+	 * A user who may update plugins: an administrator, and on a network its super admin, as WordPress gives
+	 * `update_plugins` there to super admins alone (map_meta_cap()).
+	 */
+	private static function updater(): int {
+		$user = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		if ( is_multisite() ) {
+			grant_super_admin( $user );
+		}
+		return $user;
 	}
 
 	public function test_the_constant_turns_updates_off(): void {

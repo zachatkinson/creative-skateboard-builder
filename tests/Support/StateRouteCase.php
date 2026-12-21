@@ -29,6 +29,8 @@ use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
  */
 abstract class StateRouteCase extends IntegrationTestCase {
 
+	use StateSchema;
+
 	// The subclasses add parts of their own, so the trait's part() is theirs too (D-3466).
 	use StocksDecksAndTrucks {
 		part as protected;
@@ -54,13 +56,6 @@ abstract class StateRouteCase extends IntegrationTestCase {
 	 * @var array<string, int>
 	 */
 	protected array $categories = array();
-
-	/**
-	 * The schema, with each reference written out.
-	 *
-	 * @var array<string, mixed>|null
-	 */
-	protected static ?array $schema = null;
 
 	/**
 	 * The locale switcher there before the test, put back after it (the 1.10.0 audit's ALL-P-6, D-3278).
@@ -222,46 +217,6 @@ abstract class StateRouteCase extends IntegrationTestCase {
 		$body = json_decode( (string) wp_json_encode( rest_get_server()->response_to_data( $response, false ) ), true );
 		self::assertIsArray( $body );
 		return $body;
-	}
-
-	/**
-	 * `schema/state.json` with each `$ref` written out, which WordPress's validator needs, and made strict: the
-	 * published schema lets a field it does not describe through, since the answer gains fields, and here every
-	 * object takes its own properties alone, so a field the schema does not describe fails the test.
-	 *
-	 * @return array<string, mixed>
-	 */
-	protected static function schema(): array {
-		if ( null === self::$schema ) {
-			$schema = json_decode( (string) file_get_contents( CBUILD_PATH . 'schema/state.json' ), true );
-			self::assertIsArray( $schema );
-			$definitions = $schema['definitions'];
-			$resolve     = static function ( mixed $node ) use ( &$resolve, $definitions ): mixed {
-				if ( ! is_array( $node ) ) {
-					return $node;
-				}
-				if ( isset( $node['$ref'] ) ) {
-					$name = substr( $node['$ref'], strlen( '#/definitions/' ) );
-					self::assertArrayHasKey( $name, $definitions, 'A reference to a definition the schema lacks.' );
-					$rest = $node;
-					unset( $rest['$ref'] );
-					return $resolve( $rest + $definitions[ $name ] );
-				}
-				$node = array_map( $resolve, $node );
-				if ( isset( $node['properties'] ) && is_array( $node['properties'] ) && isset( $node['type'] ) ) {
-					self::assertNotFalse( $node['additionalProperties'] ?? null, 'The published schema closes no object.' );
-					// Closed here, so an answer with a field the schema does not describe fails; but for the view, which
-					// says it is open: what the store reads and the templates bind is described (S9, D-2350), and more may come.
-					if ( true !== ( $node['additionalProperties'] ?? null ) ) {
-						$node['additionalProperties'] = false;
-					}
-				}
-				return $node;
-			};
-			unset( $schema['definitions'] );
-			self::$schema = $resolve( $schema );
-		}
-		return self::$schema;
 	}
 
 	/**

@@ -568,7 +568,8 @@ final class MigrationTest extends IntegrationTestCase {
 	private function raceForTheLock( string $case, callable $seed ): void {
 		foreach ( array( 4, 8, 16 ) as $wait ) {
 			$seed();
-			$at    = time() + $wait;
+			// Read each round: the rounds before took their own waits, and both processes wait until this moment.
+			$at    = $this->now() + $wait;
 			$code  = 'use CreativeBranding\SkateboardBuilder\Plugin; use CreativeBranding\SkateboardBuilder\Port\MigrationStore;';
 			$code .= '$store = Plugin::container()->get( MigrationStore::class ); $early = microtime( true ) < ' . $at . ';';
 			$code .= 'while ( microtime( true ) < ' . $at . ' ) { usleep( 2000 ); }';
@@ -675,6 +676,7 @@ final class MigrationTest extends IntegrationTestCase {
 	}
 
 	public function test_a_wait_written_to_the_table_after_the_request_read_it_is_kept(): void {
+		$now = $this->now();
 		delete_option( Options::DB_VERSION );
 		delete_option( Options::MIGRATIONS );
 		$m      = new BatchMigration( 10, 3 );
@@ -682,7 +684,7 @@ final class MigrationTest extends IntegrationTestCase {
 		self::assertTrue( $runner->due(), 'init: this request reads the states, and finds none' );
 
 		// Another process failed and recorded a wait of five minutes.
-		$failed = ( new MigrationState( 'batch_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->failed( 'no', time() + 300 )->toArray(); // phpcs:ignore -- the test's own clock
+		$failed = ( new MigrationState( 'batch_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->failed( 'no', $now + 300 )->toArray();
 		$this->writeStatesRow( array( 'batch_1' => $failed ) );
 
 		self::assertSame( RunResult::Waiting, $runner->run() );

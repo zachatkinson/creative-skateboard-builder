@@ -201,8 +201,9 @@ final class GraphicNamesTest extends IntegrationTestCase {
 
 	// Zach, 9 Dec: every 1.9.0 graphic is unordered, so it goes on the retention for one no order holds.
 	public function test_a_graphic_uploaded_before_1_10_0_expires_with_its_file_on_the_retention(): void {
+		$now = $this->now();
 		$graphic = $this->old( 8 * DAY_IN_SECONDS );
-		self::assertSame( 1, $this->purge( time() ) );
+		self::assertSame( 1, $this->purge( $now ) );
 		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
 		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
 	}
@@ -210,6 +211,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	// The day's sweep deletes a file with no record once past the retention, by either name, and keeps one a record holds
 	// by either name (audit SEC-3, D-2272).
 	public function test_the_days_sweep_matches_files_to_records_by_either_name(): void {
+		$now = $this->now();
 		$order = wc_create_order();
 		$order->save();
 		$heldNew    = $this->kept( (int) $order->get_id() );
@@ -224,12 +226,12 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		} finally {
 			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
 		}
-		$old = time() - 400 * DAY_IN_SECONDS;
+		$old = $now - 400 * DAY_IN_SECONDS;
 		foreach ( array( self::stored( $heldNew->fileName() ), self::folder() . '/' . $heldOld->fileName(), self::stored( $orphanNew->fileName() ), self::folder() . '/' . $orphanOld->fileName() ) as $file ) {
 			self::assertFileExists( $file );
 			touch( $file, $old );
 		}
-		self::assertSame( 0, $this->purge( time() ), 'no record is due' );
+		self::assertSame( 0, $this->purge( $now ), 'no record is due' );
 		self::assertFileExists( self::stored( $heldNew->fileName() ), 'its record holds it' );
 		self::assertFileExists( self::folder() . '/' . $heldOld->fileName(), 'its record holds it' );
 		self::assertFileDoesNotExist( self::stored( $orphanNew->fileName() ), 'no record' );
@@ -239,6 +241,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	// A4's lane audit, F2 (D-2705): a database restored from elsewhere brings another key. The folder's mark tells it,
 	// so the sweep keeps every file it can't match, ordered ones among them, says why once, and Site Health says it too.
 	public function test_a_changed_key_keeps_every_file_the_sweep_cannot_match_and_says_so(): void {
+		$now = $this->now();
 		// The site's key, as its first stored file makes it; a bare install has none (D-2807).
 		$was   = (string) GraphicNameKey::made();
 		$order = wc_create_order();
@@ -250,15 +253,15 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$heldFile   = self::stored( $held->fileName() );
 		$orphanFile = self::stored( $orphan->fileName() );
 		foreach ( array( $heldFile, $orphanFile ) as $file ) {
-			touch( $file, time() - 400 * DAY_IN_SECONDS );
+			touch( $file, $now - 400 * DAY_IN_SECONDS );
 		}
 		$logger    = new FakeLogger();
 		$leftovers = new GraphicLeftovers( $this->service( GraphicStore::class ), $this->service( GraphicFiles::class ), $logger );
 		$health    = $this->service( NameKeyHealth::class );
 		try {
 			update_option( GraphicNameKey::OPTION, str_repeat( 'e5', 32 ), true );
-			self::assertSame( 0, $leftovers->sweep( time() ) );
-			self::assertSame( 0, $leftovers->sweep( time() ) );
+			self::assertSame( 0, $leftovers->sweep( $now ) );
+			self::assertSame( 0, $leftovers->sweep( $now ) );
 			self::assertFileExists( $heldFile, 'the ordered graphic\'s file stays' );
 			self::assertFileExists( $orphanFile, 'and every file the key can\'t match' );
 			self::assertSame( array( 'graphic_name_key_changed' => true ), $logger->keys );
@@ -271,7 +274,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 			self::assertSame( array( $health, 'key' ), $tests['direct'][ NameKeyHealth::TEST ]['test'] ?? null, 'on Site Health\'s page, built when it runs' );
 			update_option( GraphicNameKey::OPTION, $was, true );
 			self::assertSame( 'good', $health->key()['status'], 'the key put back' );
-			self::assertSame( 1, $leftovers->sweep( time() ), 'and the sweep matches again' );
+			self::assertSame( 1, $leftovers->sweep( $now ), 'and the sweep matches again' );
 			self::assertFileExists( $heldFile );
 			self::assertFileDoesNotExist( $orphanFile );
 		} finally {
@@ -306,15 +309,16 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	 * @param Graphic $held The graphic whose record holds its file.
 	 */
 	private function sweptQueries( Graphic $held ): int {
+		$now = $this->now();
 		global $wpdb;
 		$orphan = $this->kept( 0 );
 		$this->deleteRecordAlone( $orphan );
 		foreach ( array( self::stored( $held->fileName() ), self::stored( $orphan->fileName() ) ) as $file ) {
-			touch( $file, time() - 400 * DAY_IN_SECONDS );
+			touch( $file, $now - 400 * DAY_IN_SECONDS );
 		}
 		$leftovers = $this->service( GraphicLeftovers::class );
 		$before    = $wpdb->num_queries;
-		self::assertSame( 1, $leftovers->sweep( time() ) );
+		self::assertSame( 1, $leftovers->sweep( $now ) );
 		$queries = $wpdb->num_queries - $before;
 		self::assertFileExists( self::stored( $held->fileName() ) );
 		self::assertFileDoesNotExist( self::stored( $orphan->fileName() ) );
@@ -346,6 +350,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	// The lane audit of A4's fixes, should-fix 1 (D-2714): the record keeps the stem before a file is renamed to it, and
 	// where it can't, nothing is renamed: a renamed file no record names is one the sweep deletes, an ordered graphic's.
 	public function test_a_graphic_whose_record_cannot_keep_its_stem_is_not_renamed_and_the_sweep_keeps_it(): void {
+		$now = $this->now();
 		$graphic = $this->old( 0 );
 		$file    = self::folder() . '/' . $graphic->fileName();
 		$refuse  = static fn( mixed $done, int $id, string $key ): mixed => GraphicNameKey::STEM === $key ? false : $done;
@@ -360,8 +365,8 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		self::assertFileExists( $file, 'the file keeps its token\'s name' );
 		self::assertFileDoesNotExist( self::stored( $graphic->fileName() ), 'and takes no stem no record names' );
 		self::assertSame( '', get_post_meta( $this->postOf( $graphic ), GraphicNameKey::STEM, true ) );
-		touch( $file, time() - 400 * DAY_IN_SECONDS );
-		$this->service( GraphicLeftovers::class )->sweep( time() );
+		touch( $file, $now - 400 * DAY_IN_SECONDS );
+		$this->service( GraphicLeftovers::class )->sweep( $now );
 		self::assertFileExists( $file, 'the sweep keeps it' );
 	}
 
@@ -471,6 +476,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	}
 
 	public function test_the_purge_deletes_stem_and_token_print_files_alike(): void {
+		$now = $this->now();
 		$folder  = $this->service( GraphicFiles::class );
 		$stemmed = $this->kept( 0 );
 		$print   = (string) $folder->path( $stemmed->token . '.print.7.png' );
@@ -478,7 +484,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$old      = $this->old( 0 );
 		$oldPrint = self::folder() . '/' . $old->token . '.print.8.png';
 		copy( self::FIXTURE, $oldPrint );
-		self::assertGreaterThanOrEqual( 2, $this->purge( time() + 400 * DAY_IN_SECONDS ) );
+		self::assertGreaterThanOrEqual( 2, $this->purge( $now + 400 * DAY_IN_SECONDS ) );
 		self::assertFileDoesNotExist( $print, 'under its stem' );
 		self::assertFileDoesNotExist( $oldPrint, 'under its token' );
 		self::assertNull( $folder->found( $stemmed->fileName() ) );
@@ -488,6 +494,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	// D-2715 settles D-2705's owner call: staff with manage_woocommerce use the site's key from Site Health, and the sweep
 	// starts again, keeping every recorded file whichever key named it and deleting only what no record names.
 	public function test_staff_use_the_sites_key_and_the_sweep_keeps_every_recorded_file(): void {
+		$now = $this->now();
 		$was    = (string) GraphicNameKey::made();
 		$before = $this->kept( 0 );
 		$older  = $this->old( 0 );
@@ -515,10 +522,10 @@ final class GraphicNamesTest extends IntegrationTestCase {
 			$paths = array();
 			foreach ( $files as $graphic ) {
 				$path = $this->service( GraphicFiles::class )->found( $graphic->fileName() ) ?? self::folder() . '/' . GraphicStem::name( $graphic->fileName(), $was );
-				touch( $path, time() - 400 * DAY_IN_SECONDS );
+				touch( $path, $now - 400 * DAY_IN_SECONDS );
 				$paths[] = $path;
 			}
-			self::assertSame( 1, $this->service( GraphicLeftovers::class )->sweep( time() ), 'the orphan alone' );
+			self::assertSame( 1, $this->service( GraphicLeftovers::class )->sweep( $now ), 'the orphan alone' );
 			self::assertFileExists( $paths[0], 'stored under the old key' );
 			self::assertFileExists( $paths[1], 'named by its token' );
 			self::assertFileExists( $paths[2], 'stored under the new key' );

@@ -74,6 +74,7 @@ final class BoardForLineTest extends CartTestCase {
 	 */
 	public function test_the_store_apis_add_keeps_the_answer_on_the_kits_order_line( string $answer ): void {
 		$this->addBuild( array( 'for' => $answer ) );
+		self::assertKitsCartLineAlone( $answer );
 		$kit = self::kitLine( $this->classic() );
 		self::assertSame( $answer, $kit->get_meta( self::KEY ) );
 		foreach ( $kit->get_order()->get_items() as $item ) {
@@ -96,7 +97,24 @@ final class BoardForLineTest extends CartTestCase {
 			)
 		);
 		self::assertSame( array(), self::errors() );
+		self::assertKitsCartLineAlone( $answer );
 		self::assertSame( $answer, self::kitLine( $this->classic() )->get_meta( self::KEY ) );
+	}
+
+	/**
+	 * The 1.13.0 audit's TST-6: the answer goes on the kit's cart line alone, the one with the build, never on a part's
+	 * (`BoardForCart::posted()`'s "a line without a build never gets it"). The order leaves a part's out by its own
+	 * check (`BoardForOrder::item()`), so only the cart shows it.
+	 *
+	 * @param string $answer The answer sent.
+	 */
+	private static function assertKitsCartLineAlone( string $answer ): void {
+		$carrying = array_filter( WC()->cart->get_cart(), static fn( array $line ): bool => isset( $line['cbuild_for'] ) );
+		self::assertCount( 1, $carrying, 'one cart line carries the answer' );
+		$line = reset( $carrying );
+		self::assertIsArray( $line );
+		self::assertArrayHasKey( Options::CART_BUILD, $line, 'the kit\'s, with the build' );
+		self::assertSame( $answer, $line['cbuild_for'] );
 	}
 
 	/**

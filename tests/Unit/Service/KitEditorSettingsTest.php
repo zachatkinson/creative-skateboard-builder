@@ -370,6 +370,18 @@ final class KitEditorSettingsTest extends TestCase {
 			self::assertSame( $kept, $draft->documents[ Codes::SETTINGS ]['common_width'] ?? null, (string) $typed );
 		}
 
+		// The 1.13.0 audit's TST-12: a shop that writes decimals with a comma types the width as it types every measure.
+		foreach ( array(
+			'8,25'   => '8.25',
+			'7,875'  => '7.875',
+			'8 1/4'  => '8.25',
+		) as $typed => $kept ) {
+			$sent['settings'] = array( 'common_width' => (string) $typed );
+			$draft            = $this->editor->draft( $sent, self::stored(), ',' );
+			self::assertSame( array(), $draft->problems, 'with a comma: ' . $typed );
+			self::assertSame( $kept, $draft->documents[ Codes::SETTINGS ]['common_width'] ?? null, 'with a comma: ' . $typed );
+		}
+
 		$stored                    = self::stored();
 		$stored[ Codes::SETTINGS ] = array(
 			'schema_version' => 1,

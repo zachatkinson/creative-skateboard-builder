@@ -90,6 +90,8 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		$used = new \CreativeBranding\SkateboardBuilder\Adapter\WooGraphicsUsed( $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class ) );
 		$this->container()->set( \CreativeBranding\SkateboardBuilder\Port\GraphicsUsed::class, $used );
 		$this->container()->set( \CreativeBranding\SkateboardBuilder\Adapter\WooGraphicsUsed::class, $used );
+		// The deck-alone lines judged are kept for one request too (#374): the 1.13.0 audit's TST-9.
+		$this->container()->set( \CreativeBranding\SkateboardBuilder\Cart\DeckAloneLines::class, new \CreativeBranding\SkateboardBuilder\Cart\DeckAloneLines() );
 		// WordPress loads the suite at its non-debug error level, which hides deprecations and notices. Every level
 		// is reported while a test runs, and phpunit-integration.xml.dist turns each into a failure.
 		$this->errorLevel = error_reporting( E_ALL ); // phpcs:ignore
