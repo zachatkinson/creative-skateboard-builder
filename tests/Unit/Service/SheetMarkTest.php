@@ -1,6 +1,6 @@
 <?php
 /**
- * SheetMark.
+ * The byte-order mark a specs sheet is written with.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -9,33 +9,18 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
-use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SheetMark;
-use CreativeBranding\SkateboardBuilder\Service\SheetReader;
-use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartSpecs;
 use PHPUnit\Framework\TestCase;
 
 /**
- * W6-4 of the 1.13.0 whole read (D-3920): the screen's download and `wp cbuild specs export` write one mark before the
- * sheet, and the import takes that same mark off a sheet sent back.
+ * The whole service read's W2-11 (D-3928): the mark was written by the reader and each writer.
  */
 final class SheetMarkTest extends TestCase {
 
-	public function test_a_sheet_is_written_after_utf8s_byte_order_mark(): void {
-		self::assertSame( "\xEF\xBB\xBFid,deck_width\n", SheetMark::on( "id,deck_width\n" ) );
-	}
-
-	public function test_a_marked_sheet_is_read_as_the_sheet_without_it(): void {
-		$parts = new InMemoryPartSpecs();
-		$parts->add( 7, 'DK-7750', array(), 0, '', 'Katie 7.75' );
-		$reader = new SheetReader( $parts, new FakeClock() );
-		$plain  = $reader->read( "id,deck_width\n7,8.25\n", SpecSheet::ID, '.', 3 );
-		$marked = $reader->read( SheetMark::on( "id,deck_width\n7,8.25\n" ), SpecSheet::ID, '.', 3 );
-		self::assertInstanceOf( ImportState::class, $plain );
-		self::assertInstanceOf( ImportState::class, $marked );
-		self::assertSame( array( $plain->key, $plain->total, $plain->found ), array( $marked->key, $marked->total, $marked->found ) );
-		self::assertSame( 1, $marked->total );
+	public function test_a_sheet_is_written_with_the_mark_and_read_without_it(): void {
+		self::assertSame( "\xEF\xBB\xBFsku,deck_width\n", SheetMark::marked( "sku,deck_width\n" ) );
+		self::assertSame( "sku\n", SheetMark::strip( SheetMark::marked( "sku\n" ) ) );
+		self::assertSame( "sku\n", SheetMark::strip( "sku\n" ), 'a sheet with no mark is read as it is' );
+		self::assertSame( "x\xEF\xBB\xBF", SheetMark::strip( "x\xEF\xBB\xBF" ), 'only a mark first' );
 	}
 }

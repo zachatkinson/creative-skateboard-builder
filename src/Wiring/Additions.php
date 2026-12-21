@@ -119,7 +119,8 @@ final class Additions {
 			self::adds( Cart\GraphicCartHooks::class, static fn( Cart\GraphicCartHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) ) ),
 			// 1.11.0: Mark as paid back on a refusal the shop pays back by hand (#330, #331, D-3252).
 			self::adds( Order\GraphicReviewActions::class, static fn( Order\GraphicReviewActions $actions, Container $c ): object => $actions->withPayBack( $c->lazy( Service\GraphicPayBack::class ) ) ),
-			// 1.11.0: a refusal puts the blank deck back in stock (#345, D-3251).
+			// 1.11.0: a refusal puts the blank deck back in stock (#345, D-3251). 1.13.0: a deck refused on an order not
+			// paid comes off its total (#386, D-3844).
 			self::adds( Service\GraphicApproval::class, static fn( Service\GraphicApproval $approval, Container $c ): object => $approval->withStock( $c->get( Port\LineStock::class ) )->withTakeOff( $c->get( Port\LineTakeOff::class ) ) ),
 			// 1.11.0: the deck's order line keeps the days its graphic adds (#344, D-3250), and a refund that settles a
 			// refused deck owed by hand marks it paid back (#330, D-3252).

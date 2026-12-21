@@ -192,19 +192,19 @@ final readonly class ImportState {
 		}
 		return new self(
 			$status,
-			self::text( $data['token'] ?? null ),
+			StoredValue::text( $data['token'] ?? null ),
 			$key,
-			self::text( $data['separator'] ?? null ),
-			self::int( $data['at'] ?? null ),
+			StoredValue::text( $data['separator'] ?? null ),
+			StoredValue::count( $data['at'] ?? null ),
 			self::columns( $data['columns'] ?? null ),
 			self::rows( $data['rows'] ?? null ),
-			self::int( $data['total'] ?? null ),
-			self::int( $data['cursor'] ?? null ),
-			self::int( $data['changed'] ?? null ),
-			self::int( $data['same'] ?? null ),
+			StoredValue::count( $data['total'] ?? null ),
+			StoredValue::count( $data['cursor'] ?? null ),
+			StoredValue::count( $data['changed'] ?? null ),
+			StoredValue::count( $data['same'] ?? null ),
 			self::refused( $data['refused'] ?? null ),
-			self::int( $data['failures'] ?? null ),
-			self::int( $data['by'] ?? null ),
+			StoredValue::count( $data['failures'] ?? null ),
+			StoredValue::count( $data['by'] ?? null ),
 			self::found( $data['found'] ?? null )
 		);
 	}
@@ -234,7 +234,7 @@ final readonly class ImportState {
 	private static function rows( mixed $kept ): array {
 		$rows = array();
 		foreach ( is_array( $kept ) ? $kept : array() as $row ) {
-			$rows[] = array_map( self::text( ... ), array_values( is_array( $row ) ? $row : array() ) );
+			$rows[] = array_map( StoredValue::text( ... ), array_values( is_array( $row ) ? $row : array() ) );
 		}
 		return $rows;
 	}
@@ -250,12 +250,12 @@ final readonly class ImportState {
 		foreach ( is_array( $kept ) ? $kept : array() as $problem ) {
 			if ( is_array( $problem ) ) {
 				$refused[] = array(
-					'row'  => self::int( $problem['row'] ?? null ),
+					'row'  => StoredValue::count( $problem['row'] ?? null ),
 					// None in a state kept before 1.5.0 (D-795).
-					'part' => self::text( $problem['part'] ?? null ),
-					'key'  => self::text( $problem['key'] ?? null ),
-					'code' => self::text( $problem['code'] ?? null ),
-					'text' => self::text( $problem['text'] ?? null ),
+					'part' => StoredValue::text( $problem['part'] ?? null ),
+					'key'  => StoredValue::text( $problem['key'] ?? null ),
+					'code' => StoredValue::text( $problem['code'] ?? null ),
+					'text' => StoredValue::text( $problem['text'] ?? null ),
 				);
 			}
 		}
@@ -276,23 +276,5 @@ final readonly class ImportState {
 			}
 		}
 		return $found;
-	}
-
-	/**
-	 * A count as kept, or 0 where it is not a whole number of 0 or more.
-	 *
-	 * @param mixed $value What was stored.
-	 */
-	private static function int( mixed $value ): int {
-		return is_int( $value ) ? max( 0, $value ) : 0;
-	}
-
-	/**
-	 * Text as kept, or empty where it is not text.
-	 *
-	 * @param mixed $value What was stored.
-	 */
-	private static function text( mixed $value ): string {
-		return is_string( $value ) ? $value : '';
 	}
 }

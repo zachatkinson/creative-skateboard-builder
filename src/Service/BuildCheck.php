@@ -196,7 +196,7 @@ final class BuildCheck {
 		foreach ( $asked as $key => $part ) {
 			$read = $parts[ $key ] ?? null;
 			if ( null === $read ) {
-				$problems[] = new BuildProblem( null === $kit->slots->get( $key ) ? Problem::SlotUnknown : Problem::PartNotInSlot, $key, 0 === $part ? null : $part );
+				$problems[] = UnfoundPick::problem( null !== $kit->slots->get( $key ), $key, 0 === $part ? null : $part );
 				continue;
 			}
 			$picks         = $picks->with( $key, $read );

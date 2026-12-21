@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Service\ChartNotSaved;
+use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -330,7 +331,9 @@ final class SpecTableEditorTest extends TestCase {
 		$rows[] = self::row( '' );
 		self::assertTrue( $this->editor->save( $id, 'Indy', $rows )->saved(), 'a blank row is not counted' );
 		$rows[] = self::row( '101' );
-		self::assertSame( array( '0:size:rows_too_many' ), self::codes( $this->editor->save( $id, 'Indy', $rows )->problems ) );
+		// The whole service read's W2-6 (D-3929): a chart over its rows has a code of its own, not a file's over its rows.
+		self::assertSame( array( '0:size:chart_rows_too_many' ), self::codes( $this->editor->save( $id, 'Indy', $rows )->problems ) );
+		self::assertNotSame( SpecImport::ROWS_MANY, SpecTableEditor::TOO_MANY, 'one code, one meaning' );
 		self::assertSame( 2, $this->tables->updates );
 	}
 

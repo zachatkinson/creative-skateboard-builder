@@ -134,7 +134,7 @@ final class ImportScreen {
 	 */
 	public function download(): ?string {
 		// The mark `wp cbuild specs export` writes too: without it a spreadsheet reads the names' accents as another alphabet.
-		return 'export' === ImportActions::asked() ? SheetMark::on( $this->export->text() ) : null;
+		return 'export' === ImportActions::asked() ? SheetMark::marked( $this->export->text() ) : null;
 	}
 
 	/**

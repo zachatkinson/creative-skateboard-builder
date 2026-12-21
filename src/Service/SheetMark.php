@@ -1,6 +1,6 @@
 <?php
 /**
- * The byte-order mark an exported sheet starts with.
+ * The byte-order mark a specs sheet is written with.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -14,30 +14,40 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The mark a written sheet starts with, so a spreadsheet reads the names' accents as UTF-8 and not another alphabet:
- * one place for the screen's download and `wp cbuild specs export`, so a file reads the same from either, and the
- * mark `SheetReader` takes off a sheet sent back (the 1.13.0 whole read's W6-4, D-3920). A new class, as `SpecExport`
- * shipped and may gain no static (D-1351).
+ * A specs sheet is written with UTF-8's byte-order mark first, as without it a spreadsheet misreads accents, and read
+ * with it taken off. One home, which the reader and the writers ask (the whole service read's W2-11, D-3928). A class of
+ * its own, beside `SpecExport`, an earlier release's (D-1351).
  *
  * @since 1.13.0
  */
 final class SheetMark {
 
 	/**
-	 * UTF-8's byte-order mark.
+	 * The mark.
 	 *
 	 * @since 1.13.0
 	 */
-	public const string BOM = "\xEF\xBB\xBF";
+	public const string MARK = "\xEF\xBB\xBF";
 
 	/**
-	 * A sheet's text as it is written to a file: the mark, then the text.
+	 * The sheet's text with the mark first, as a spreadsheet reads it.
 	 *
 	 * @since 1.13.0
 	 *
 	 * @param string $text The sheet's text.
 	 */
-	public static function on( string $text ): string {
-		return self::BOM . $text;
+	public static function marked( string $text ): string {
+		return self::MARK . $text;
+	}
+
+	/**
+	 * The sheet's text without the mark, where it has one.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param string $text The sheet's text, as read.
+	 */
+	public static function strip( string $text ): string {
+		return str_starts_with( $text, self::MARK ) ? substr( $text, strlen( self::MARK ) ) : $text;
 	}
 }
