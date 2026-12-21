@@ -36,7 +36,8 @@ final class BuildCount {
 		if ( 0 === $kit ) {
 			return array( 1, 1 );
 		}
-		$same = array_keys( array_filter( $kits, static fn( int $each ): bool => $each === $kit ) );
-		return array( (int) array_search( $key, $same, true ) + 1, count( $same ) );
+		// Each of the kit's lines by its place among them, from 0.
+		$same = array_flip( array_keys( array_filter( $kits, static fn( int $each ): bool => $each === $kit ) ) );
+		return array( $same[ $key ] + 1, count( $same ) );
 	}
 }

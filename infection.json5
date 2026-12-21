@@ -242,6 +242,9 @@
 			// 1.11.0: a refused line's stock put back through wc_restock_refunded_items() (#345, D-3251). GraphicReviewTest's
 			// "every refusal puts the blank deck back in stock" proves it in wp-env.
 			"Adapter/WooLineStock.php",
+			// 1.13.0: a deck refused on an order not paid taken off its total through the order's own CRUD (#386, D-3844).
+			// GraphicReviewRefundTest's "a refusal on an order not paid takes the deck and its tax off the total" proves it.
+			"Adapter/WooLineTakeOff.php",
 			// 1.11.0: a refusal's refund made once, by the gateway or recorded when marked paid back, and the mark kept on
 			// the order item (#330, D-3252). GraphicReviewTest's "a refusal refunds the deck's line and its tax and nothing
 			// else", "marking a refusal paid back records its refund then" and "a refund of the deck made on the order
@@ -336,6 +339,9 @@
 			// GraphicBuildShownTest proves them in wp-env; the picture they draw is Front\BuilderView\GraphicShown's, and
 			// the words they say are Words\ProofWords' and Order\NotesWithGraphic's, which are mutated.
 			"Cart/CartGraphic.php",
+			// 1.13.0: the graphic each build in the cart carries, read from WooCommerce's cart for the cart's Edit build (#384,
+			// D-3842). GraphicEditBuildTest proves it in wp-env; what it reads is Domain\Graphic\GraphicLine's, mutated.
+			"Cart/CartBuildArts.php",
 			"Order/BuildGraphic.php",
 			"Order/GraphicMail.php",
 			"Order/GraphicLineSaid.php",
