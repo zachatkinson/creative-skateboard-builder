@@ -233,6 +233,15 @@
 			// From 1.11.0 the add's judging is GraphicCartAnswer's, moved from GraphicCartHooks unchanged: the form's
 			// $_POST, the Store API line's items and the request's origin (the release audit's D-14, D-3546).
 			"Cart/GraphicCartAnswer.php",
+			// From 1.13.0 artwork required and the deck bought alone (#373, #374; D-3808, D-3810), each hooks class asking
+			// its answer as GraphicCartHooks does: the form's $_POST, the Store API line's items and request, the request's
+			// origin, KitType's post type, the cart's lines, wc_add_notice() and RouteException. ArtRequiredCartTest proves
+			// them in wp-env, with a deliberate break each; the rule is Service\ArtRequired's, which is mutated, and
+			// DeckAloneLines', mutated.
+			"Cart/ArtRequiredHooks.php",
+			"Cart/ArtRequiredAnswer.php",
+			"Cart/DeckAloneHooks.php",
+			"Cart/DeckAloneAnswer.php",
 			"Front/BuilderView/ProofView.php",
 			"Adapter/PostGraphicHolds.php",
 			"Adapter/WooGraphicReviews.php",
@@ -490,6 +499,13 @@
 			// Start building on a deck's page: is_singular(), wc_get_product() and WC_Product_Variable; the choice is
 			// StartChoice's, mutated. StartButtonTest (TEST-1, D-2140, D-2141).
 			"Front/StartButton.php",
+			// From 1.13.0 the deck page's Add artwork to this board (#373, D-3808): the `wp` action, is_product(),
+			// wc_get_product(), WooCommerce's add-to-cart actions and KitOrder's menu order. ArtworkStartTest proves it in
+			// wp-env; which kits is Service\ArtRequired's, mutated.
+			"Front/ArtworkStart.php",
+			// From 1.13.0 deck-alone mode's choice (#374, D-3814): wc_get_product(), get_permalink() and wc_price().
+			// AloneChoiceTest proves it in wp-env; the complete, the least and the empty panel are AloneView's, mutated.
+			"Front/BuilderView/AloneChoice.php",
 			// SQL through $wpdb.
 			"Repository",
 			// The classes that add hooks and hand WordPress's arguments on, each named: a rule of their own goes in a class
@@ -839,7 +855,11 @@
 				"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::policy",
 				// Equivalent (D-2140): WordPress finds no object in a taxonomy it does not have (get_objects_in_term() gives a
 				// WP_Error, read as none), so the early return only spares the query.
-				"CreativeBranding\\SkateboardBuilder\\Adapter\\WooSourceFinds::found"
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WooSourceFinds::found",
+				// Not reachable in the unit suite (D-3807): cards() returns the old link only where the loaded BuildLink is
+				// 1.12.0's, in a request that straddles the update, whose constructor takes no `choose`. The unit suite loads
+				// this release's class alone; CI's update job holds it.
+				"CreativeBranding\\SkateboardBuilder\\Front\\BuilderView\\ArtworkState::cards"
 			]
 		},
 		"Ternary": {

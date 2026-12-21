@@ -170,6 +170,31 @@
                     "value": "deck"
                 }
             ],
+            "for": {
+                "shown": true,
+                "legend": "Who's this board for?",
+                "name": "cbuild[_for]",
+                "options": [
+                    {
+                        "value": "skate",
+                        "text": "Me, I already skate"
+                    },
+                    {
+                        "value": "first",
+                        "text": "Me, it's my first board"
+                    },
+                    {
+                        "value": "gift",
+                        "text": "Someone else, as a gift"
+                    },
+                    {
+                        "value": "skip",
+                        "text": "Skip"
+                    }
+                ]
+            },
+            "artwork": false,
+            "away": true,
             "compact": true,
             "options": [],
             "hidden": {
@@ -204,31 +229,44 @@
                         {
                             "value": "8in",
                             "text": "8″",
-                            "count": "1",
-                            "said": "8″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8″, 1 deck",
                             "pressed": "false",
-                            "dimmed": false
+                            "disabled": false
                         },
                         {
                             "value": "8.25in",
                             "text": "8.25″",
-                            "count": "1",
-                            "said": "8.25″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8.25″, 1 deck",
                             "pressed": "false",
-                            "dimmed": false
+                            "disabled": false
                         },
                         {
                             "value": "8.5in",
                             "text": "8.5″",
-                            "count": "1",
-                            "said": "8.5″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8.5″, 1 deck",
                             "pressed": "false",
-                            "dimmed": false
+                            "disabled": false
+                        },
+                        {
+                            "value": "all",
+                            "text": "All widths",
+                            "count": "",
+                            "said": "All widths",
+                            "pressed": "false",
+                            "disabled": false
                         }
                     ],
-                    "hasNone": false,
-                    "none": "",
+                    "search": {
+                        "shown": false,
+                        "text": "Know the deck you want?",
+                        "link": "Search decks",
+                        "url": ""
+                    },
                     "guide": {
+                        "open": false,
                         "shown": true,
                         "summary": "Not sure of your width?",
                         "caption": "Deck width by shoe size",
@@ -389,6 +427,12 @@
                 "disabled": false,
                 "ready": false,
                 "missing": "Choose your deck first."
+            },
+            "for": {
+                "shown": false,
+                "text": "",
+                "change": "Change",
+                "url": ""
             }
         },
         "picture": {
@@ -597,6 +641,14 @@
                     "value": "8.25in"
                 }
             ],
+            "for": {
+                "shown": false,
+                "legend": "",
+                "name": "cbuild[_for]",
+                "options": []
+            },
+            "artwork": false,
+            "away": false,
             "compact": true,
             "options": [
                 {
@@ -693,31 +745,44 @@
                         {
                             "value": "8in",
                             "text": "8″",
-                            "count": "1",
-                            "said": "8″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8″, 1 deck",
                             "pressed": "false",
-                            "dimmed": false
+                            "disabled": false
                         },
                         {
                             "value": "8.25in",
                             "text": "8.25″",
-                            "count": "1",
-                            "said": "8.25″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8.25″, 1 deck",
                             "pressed": "true",
-                            "dimmed": false
+                            "disabled": false
                         },
                         {
                             "value": "8.5in",
                             "text": "8.5″",
-                            "count": "1",
-                            "said": "8.5″, 1 in stock",
+                            "count": "1 deck",
+                            "said": "8.5″, 1 deck",
                             "pressed": "false",
-                            "dimmed": false
+                            "disabled": false
+                        },
+                        {
+                            "value": "all",
+                            "text": "All widths",
+                            "count": "",
+                            "said": "All widths",
+                            "pressed": "false",
+                            "disabled": false
                         }
                     ],
-                    "hasNone": false,
-                    "none": "",
+                    "search": {
+                        "shown": false,
+                        "text": "Know the deck you want?",
+                        "link": "Search decks",
+                        "url": ""
+                    },
                     "guide": {
+                        "open": false,
                         "shown": true,
                         "summary": "Not sure of your width?",
                         "caption": "Deck width by shoe size",
@@ -878,6 +943,12 @@
                 "disabled": false,
                 "ready": false,
                 "missing": "Choose your deck first."
+            },
+            "for": {
+                "shown": false,
+                "text": "",
+                "change": "Change",
+                "url": ""
             }
         },
         "picture": {

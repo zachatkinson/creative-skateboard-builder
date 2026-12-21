@@ -128,13 +128,8 @@ $-settle: 4s;
 	margin-block-end: var(--cbuild-gap-small);
 }
 
-.cbuild.cbuild :where(.cbuild-width__none) {
+.cbuild.cbuild :where(.cbuild-width__search) {
 	margin-block: var(--cbuild-gap-small) 0;
-}
-
-:where(.cbuild-width__none) {
-	color: var(--cbuild-muted);
-	font-size: var(--cbuild-small);
 }
 
 :where(.cbuild-chips, .cbuild-chips__body) {
@@ -199,15 +194,14 @@ $-settle: 4s;
 	font-weight: 400;
 }
 
-/* A width with no deck in stock: a live button, which can still be pressed, so its words keep their contrast in the
-   builder's muted colour, clamped to 4.5:1 on any ground (D-380), where opacity faded them to 2.19:1 on Storefront
-   (the 1.8.0 release audit's UX-3, D-2059). Its count is muted with it, not twice. A pressed chip's words are the
-   colour on the accent, so it is left as it is. */
-.cbuild .cbuild-chip--dimmed:not([aria-pressed="true"]) {
+/* A width with no deck in stock is no longer offered (#381, D-3801): disabled, its words in the builder's muted colour,
+   not faded as a disabled button is, so they keep their contrast (D-380); its count muted with it, not twice. */
+.cbuild .cbuild-width__option:disabled {
 	color: var(--cbuild-muted);
+	opacity: 1;
 }
 
-.cbuild .cbuild-chip--dimmed .cbuild-chip__count {
+.cbuild .cbuild-width__option:disabled .cbuild-chip__count {
 	color: inherit;
 }
 
@@ -301,6 +295,11 @@ $-settle: 4s;
 
 		.cbuild .cbuild-chips__options--laying > * {
 			flex-shrink: 0;
+		}
+
+		/* "N more" unseen till the row is laid out, so a row an answer shows comes with it in its place (#381, D-3806). */
+		.cbuild .cbuild-chips__options--laying > .cbuild-chips__more {
+			visibility: hidden;
 		}
 	}
 }
@@ -420,4 +419,11 @@ $-settle: 4s;
 :where(.cbuild-sold-out__summary) {
 	min-block-size: var(--cbuild-target);
 	cursor: pointer;
+}
+
+/* #375 (D-3804): at the press of a deck that takes the shopper's graphic, the width, the search, the brands and Sort give way from the press, before
+   the answer, as its summary will have them, so the answer moves nothing (CLS leaves out the 500 ms after a press). */
+#{$artwork-picked}
+	:is(.cbuild-width, .cbuild-search, .cbuild-chips, .cbuild-step__bar) {
+	display: none;
 }

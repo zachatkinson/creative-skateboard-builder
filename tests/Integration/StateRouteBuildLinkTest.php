@@ -217,7 +217,7 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 
 		$this->kit = $this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'shown' => false, 'rows' => $rows ) ) )['kit'];
 		$body      = (string) wp_json_encode( $this->answer( $deck ) );
-		self::assertSame( array( 'shown' => false, 'summary' => '', 'caption' => '', 'shoe' => '', 'width' => '', 'rows' => array() ), $guide( json_decode( $body, true ) ) );
+		self::assertSame( array( 'open' => false, 'shown' => false, 'summary' => '', 'caption' => '', 'shoe' => '', 'width' => '', 'rows' => array() ), $guide( json_decode( $body, true ) ) );
 		self::assertStringNotContainsString( 'EU 38', $body, 'nothing of the rows in the answer' );
 		self::assertStringNotContainsString( 'Not sure of your width?', $body );
 	}

@@ -8,7 +8,6 @@ import { builderFixture } from './support/fixture';
 import { withLook } from './support/look';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { crc32, deflateSync } from 'node:zlib';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { expectGuidesShow, guideTones } from './support/guides';
@@ -17,6 +16,7 @@ import { login } from './support/login';
 import { expect, test, Page, WAIT_POLLING } from './support/test';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
 import { tab } from './support/keys';
+import { png } from './support/png';
 import { sentForm } from './support/forms';
 
 const fixture = builderFixture;
@@ -30,42 +30,6 @@ const IMAGE = path.join(
 );
 
 const SHOTS = path.join( process.cwd(), 'tmp', 'a3-shots' );
-
-/**
- * A plain RGB PNG of the size given, made here: the fixtures are too small to print on a deck, which the cart refuses.
- *
- * @param width  Its width in pixels.
- * @param height Its height in pixels.
- */
-const png = ( width: number, height: number ): Buffer => {
-	const chunk = ( type: string, data: Buffer ): Buffer => {
-		const length = Buffer.alloc( 4 );
-		length.writeUInt32BE( data.length );
-		const sum = Buffer.alloc( 4 );
-		sum.writeUInt32BE(
-			crc32( Buffer.concat( [ Buffer.from( type ), data ] ) )
-		);
-		return Buffer.concat( [ length, Buffer.from( type ), data, sum ] );
-	};
-	const header = Buffer.alloc( 13 );
-	header.writeUInt32BE( width, 0 );
-	header.writeUInt32BE( height, 4 );
-	header[ 8 ] = 8;
-	header[ 9 ] = 2;
-	const row = Buffer.alloc( 1 + width * 3 );
-	for ( let x = 0; x < width; x++ ) {
-		row.set( [ 30, 90, 200 ], 1 + x * 3 );
-	}
-	return Buffer.concat( [
-		Buffer.from( [ 137, 80, 78, 71, 13, 10, 26, 10 ] ),
-		chunk( 'IHDR', header ),
-		chunk(
-			'IDAT',
-			deflateSync( Buffer.concat( Array( height ).fill( row ) ) )
-		),
-		chunk( 'IEND', Buffer.alloc( 0 ) ),
-	] );
-};
 
 /**
  * The kit's page at a step, a whole build picked on the 8.0 in deck, which takes a graphic, so the review shows.

@@ -288,9 +288,28 @@ test.describe( 'Room at the end for the bar (#382)', () => {
 		await panel.evaluate( ( box ) => ( box.scrollTop = box.scrollHeight ) );
 		const at = ( await panel.boundingBox() )!;
 		await page.mouse.move( at.x + at.width / 2, at.y + at.height / 3 );
+		// The panel at its end as a wheel leaves it. Its extent is the layout's, a part of a pixel (on CI's Linux
+		// 818.41 px: a box 626.34 px tall): set by a script the end sits on that part, and the first wheel snaps the
+		// panel to the whole pixel a wheel stops at, its end. scrollHeight and clientHeight are rounded each on its own,
+		// so their difference can read a pixel past it; the end is where a wheel leaves the panel, read as it settles.
+		await page.mouse.wheel( 0, 300 );
+		let settled = -1;
+		await expect
+			.poll( async () => {
+				const now = await panel.evaluate( ( box ) => box.scrollTop );
+				const same = now === settled;
+				settled = now;
+				return same;
+			} )
+			.toBe( true );
+		// The next wheel goes on to the page, and the panel takes none of it: no last pixel of its own first.
 		await page.mouse.wheel( 0, 300 );
 		await expect
 			.poll( () => page.evaluate( () => window.scrollY ) )
 			.toBeGreaterThan( 0 );
+		expect(
+			await panel.evaluate( ( box ) => box.scrollTop ),
+			'the panel stays at its end'
+		).toBe( settled );
 	} );
 } );

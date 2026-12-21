@@ -1,0 +1,59 @@
+<?php
+/**
+ * What is said where a deck that takes the shopper's graphic has none.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Words;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Artwork required (#373, D-3808): the deck page's button, the review's missing piece, and why the cart refuses a
+ * complete or a deck with none.
+ *
+ * @since 1.13.0
+ */
+final class ArtRequiredWords {
+
+	/**
+	 * The deck page's button, in place of Build a complete with this deck.
+	 *
+	 * @since 1.13.0
+	 */
+	public static function button(): string {
+		return __( 'Add artwork to this board', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The review's missing piece, linked to the deck step.
+	 *
+	 * @since 1.13.0
+	 */
+	public static function missing(): string {
+		return __( 'Add your artwork', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * Why the cart refuses a complete on a deck that takes the shopper's graphic, with none placed.
+	 *
+	 * @since 1.13.0
+	 */
+	public static function complete(): string {
+		return __( 'This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * Why the cart refuses the deck added on its own.
+	 *
+	 * @since 1.13.0
+	 */
+	public static function bare(): string {
+		return __( 'This deck is sold only with your artwork. Use Add artwork to this board on its page.', 'creative-skateboard-builder' );
+	}
+}

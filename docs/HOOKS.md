@@ -1371,6 +1371,7 @@ Keys that start with an underscore are the builder's own forms' and are not part
   They change no other parameter, are kept only in the address of the builder's start, and are stored nowhere. An answer that is not one is left out.
 - from 1.3.0, `_undo` (the picks before a smart swap, slot key to part ID, which the swap's Undo puts back; on a swap's own link alone, D-397).
 - from 1.13.0, `_cart` (`1` on the cart's Edit build link alone: the graphic of the build `_replace` names goes back on the deck as it opens, #384, D-3842).
+- from 1.13.0, `_alone` (`1`: deck-alone mode, from a deck's page's Add artwork to this board; the deck step alone, then the deck on its own or a complete built with it. Every link the page makes keeps it but Build a complete with it, #374, D-3812).
 
 A slot's key starts with a letter, so none can be one.
 
@@ -1582,7 +1583,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 - From 1.2.0 it starts as the Builder page the kit's Build tab chose (`builder_page` in `_cbuild_settings`), where that is still a published page a visitor may see that holds the kit's Builder block, checked each time, and the kit's own page otherwise (#113, D-348).
 - The filter answers last.
 - An address on another host, or an answer that is no address, is ignored, and the starting value kept.
-- A deck's "Build a complete with this deck" button (D-253; the start button's filter, below) is this address with `cbuild[<deck slot key>]=<deck ID>` added (The build link, above): it opens on the step after the deck, with the deck picked.
+- A deck's "Build a complete with this deck" button (D-253; the start button's filter, below) is this address with `cbuild[<deck slot key>]=<deck ID>` added (The build link, above): it opens on the step after the deck, with the deck picked, or from 1.13.0 on the step the button's `step` names (#373).
 
 #### Detail of cbuild_part_classes
 
@@ -1667,6 +1668,11 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 - `$button` has `kit` (the first kit by menu order whose first slot offers the product in stock and, from 1.2.0 (`@since 1.2.0`, #115), whose `start_button` is on), `part` (the product, or its first variation that kit offers), `slot` (the slot it is picked in:
   the kit's first, or another of the kit's slots the filter names), `text`, `hook` (`woocommerce_after_add_to_cart_form`) and `priority` (10);
   or it is false where no such kit offers the product first.
+- From 1.13.0 (`@since 1.13.0`, #373, D-3808) it may take `step`, a slot key of the kit's, and the button opens the builder on that step with the part picked, each variation's link too.
+  Without it, or naming no slot of the kit's, it opens on the step after the part's, as before.
+  On a deck that takes the shopper's own graphic, in a kit that offers one, the button starts as `Add artwork to this board`, on that kit (the first by menu order that offers one), with `step` the deck's slot.
+- From 1.13.0 (`@since 1.13.0`, #374, D-3812) it may take `alone`: `true` opens the builder in deck-alone mode (`cbuild[_alone]=1`, each variation's link too), the deck step alone, then the deck on its own or a complete built with it.
+  Anything but `true` is off. The button on a deck that takes the shopper's own graphic starts with `alone` true.
 - The filter answers last: from 1.2.0 it may still name a kit whose `start_button` is off.
 - Return an array to choose the kit or the part, word the button or move it to another action; return false to leave it out.
 - A kit a visitor may not see shows no button, and the builder checks the part as it checks any link.
@@ -2216,6 +2222,7 @@ The deck's own cart line and order line carry the graphic. Nothing prints until 
 | --- | --- | --- |
 | `view.proof` (state route) | 1.10.0 | **@since 1.10.0.** **Private, the builder's own, not for other plugins: it may change in any release (D-2883).** The proof at the review: `shown`. [Detail](#detail-of-viewproof-state-route) |
 | `cbuild[proof]`, `cbuild[rights]` (adding a build) | 1.10.0 | **@since 1.10.0.** The two confirmations, with the build's `cbuild`: `true` in the Store API's `cart/add-item` (`"cbuild": {"picks": …, "proof": true, "rights": true}`), `1` in the plain form. [Detail](#detail-of-cbuildproof-cbuildrights-adding-a-build) |
+| `cbuild[alone]` (adding a deck alone) | 1.13.0 | **@since 1.13.0.** The kit whose graphic a deck added on its own carries, with the confirmations: `"cbuild": {"alone": <kit>, "proof": true, "rights": true}` in the Store API's `cart/add-item` with the deck's `id`, `cbuild[alone]=<kit>` and `1` for each in the plain form. [Detail](#detail-of-cbuildalone-adding-a-deck-alone) |
 | `cbuild_graphic` (cart item key) | 1.10.0 | **@since 1.10.0.** On the deck's line alone: `array{token: string, kit: int, deck: int, at: string, dpi: int, width: int, length: int, holes: list<array{int, int}>}`, the graphic's token, the kit. [Detail](#detail-of-cbuild_graphic-cart-item-key) |
 | `_cbuild_graphic_line` (order item key) | 1.10.0 | **@since 1.10.0.** On the deck's order line: the cart line's `cbuild_graphic` as it was sold. The order holds the graphic from then on, so its retention counts from the order's completion, until the order is cancelled, failed or refunded or the line is refused (D-2507). |
 | `_cbuild_graphic_review` (order item key) | 1.10.0 | **@since 1.10.0.** Staff's review: `array{state: string, reason: string, by: int, at: string, refunded: bool, by_hand: bool}`, `state` one of `pending`, `approved` or `refused`. [Detail](#detail-of-_cbuild_graphic_review-order-item-key) |
@@ -2252,6 +2259,13 @@ Since 1.10.0: `cbuild_graphic_not_on_deck` (named in the text below).
 - Each with a sentence for the shopper.
 - `cbuild_graphic_not_on_deck` is also what the cart and checkout answer for a deck's line whose graphic is gone since it was carted (D-2684): a notice from `woocommerce_check_cart_items`, and the same 409 from the Store API through `woocommerce_store_api_validate_cart_item`.
 - One status a code, wherever the Store API answers it, from `Cart\GraphicRefusalStatus` (D-3024): 409 where the request is whole and the shop no longer holds what it asks for, so the shopper places the graphic again and sends it again; 400 where what was sent can't be taken as it is.
+
+#### Detail of cbuild[alone] (adding a deck alone)
+
+- **@since 1.13.0** (#374, D-3810). A deck that takes the shopper's own graphic goes to the cart on its own only with the graphic placed on it for a kit that offers one, named by `alone`.
+  The same rule and the same refusals as a build's deck (`cbuild[proof]`, `cbuild[rights]`, and `cbuild[soft]` in the soft band). With no graphic placed for that kit, the deck is refused as artwork required (D-3808).
+- Its line is one deck, whatever quantity is asked, and carries `cbuild_graphic` as a build's deck line does. A build added later with the same graphic on its deck takes that line out, so the cart never holds the graphic printed twice.
+- In the plain form the confirmations count only from the shop's own pages, as a build's do (D-2838).
 
 #### Detail of cbuild_graphic (cart item key)
 

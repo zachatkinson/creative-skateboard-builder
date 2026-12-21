@@ -497,6 +497,16 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15](decisions/D-3661.md)
 - [D-3792 · The panel's scroll hands on to the page's at its end · 2026-12-20](decisions/D-3792.md)
 - [D-3793 · The step's end keeps room for the bar in every scroll box it covers · 2026-12-20](decisions/D-3793.md)
+- [D-3800 · All widths: every width's decks, the width a filter above them, amending D-241 · 2026-12-20](decisions/D-3800.md)
+- [D-3801 · The width's stage stands alone: counts in words, a width with none not offered, and search and the brands after it · 2026-12-20](decisions/D-3801.md)
+- [D-3803 · Who's this board for: an optional question at the deck step's top, each answer a button of its form · 2026-12-20](decisions/D-3803.md)
+- [D-3804 · The deck step's artwork state: the picked card the summary, the rest away, the editor under it · 2026-12-20](decisions/D-3804.md)
+- [D-3805 · The builder's styles held to 10,512 B, for lane A's press-time rules on the merged tree · 2026-12-20](decisions/D-3805.md)
+- [D-3806 · The brands' row is laid out only once it is drawn, and "N more" is unseen till it is · 2026-12-20](decisions/D-3806.md)
+- [D-3807 · What 1.13.0 adds to the build's link is read through LinkAdded, so a request begun on 1.12.0 draws · 2026-12-21](decisions/D-3807.md)
+- [D-3812 · Deck-alone mode is the link's `_alone`, set by the deck page's button and kept by every link the page makes · 2026-12-21](decisions/D-3812.md)
+- [D-3813 · In deck-alone mode the deck step stands alone, and once a graphic is placed its panel offers the deck or a complete · 2026-12-21](decisions/D-3813.md)
+- [D-3815 · Build a complete with it goes to the step after the deck out of the mode, with the parts' least total · 2026-12-21](decisions/D-3815.md)
 - [D-3820 · A graphic need not cover the deck: the server keeps the part on the deck at the size floor, never the middle · 2026-12-20](decisions/D-3820.md)
 - [D-3821 · The editor is handled directly: corner handles, Option or Alt to turn, pinch and twist, two turn buttons, Shift on the keys · 2026-12-20](decisions/D-3821.md)
 - [D-3823 · Without the script, the editor keeps its plain form: the upload placed with Fit to deck, and Remove graphic · 2026-12-20](decisions/D-3823.md)
@@ -743,6 +753,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3750 · The page that edits a build judges that build alone, so the cart is looked over once and a build that came apart is still said · 2026-12-19](decisions/D-3750.md)
 - [D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19](decisions/D-3760.md)
 - [D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19](decisions/D-3761.md)
+- [D-3808 · A deck that takes the shopper's graphic is sold only with artwork, on its page, in the builder and on the server · 2026-12-21](decisions/D-3808.md)
+- [D-3810 · A deck bought alone with the shopper's graphic: its own line, judged by the complete's rule, taken over by a complete · 2026-12-21](decisions/D-3810.md)
+- [D-3814 · Add this deck to cart is a plain form to the deck's page, with exactly the fields the server's deck-alone add reads · 2026-12-21](decisions/D-3814.md)
 - [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](decisions/D-3842.md)
 - [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](decisions/D-3843.md)
 - [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](decisions/D-3844.md)
@@ -1434,6 +1447,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](decisions/D-3789.md)
 - [D-3790 · Three members only 1.11.0's code or nothing called are removed, which shipmonk's dead-code detector 1.6.0 finds · 2026-12-20](decisions/D-3790.md)
 - [D-3791 · The jobs' minutes reads GitHub's API three times and never fails the run · 2026-12-20](decisions/D-3791.md)
+- [D-3809 · The panel's end is where a wheel leaves it, read as it settles, not scrollHeight less clientHeight · 2026-12-21](decisions/D-3809.md)
 - [D-3860 · A builder module that handles input runs its focused specs on Firefox and WebKit too · 2026-12-20](decisions/D-3860.md)
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](decisions/D-3861.md)
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](decisions/D-3862.md)
@@ -2468,7 +2482,10 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3754 to D-3759
 - D-3771 to D-3772
 - D-3784
-- D-3794 to D-3819
+- D-3794 to D-3799
+- D-3802
+- D-3811
+- D-3816 to D-3819
 - D-3831 to D-3839
 - D-3847 to D-3859
 - D-3865 to D-3866

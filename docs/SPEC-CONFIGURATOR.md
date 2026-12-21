@@ -17,7 +17,7 @@ Milestone 10 builds the configurator and closes 1.0 (D-236). Milestone 11 adds t
   - [The review](#the-review)
 - [Finding a part](#finding-a-part)
   - [One card per look (D-240)](#one-card-per-look-d-240)
-  - [The deck's width first, with no All (D-241)](#the-decks-width-first-with-no-all-d-241)
+  - [The deck's width first, then its decks (D-241, D-3800, D-3801)](#the-decks-width-first-then-its-decks-d-241-d-3800-d-3801)
   - [Only what fits, then the sold-out fold](#only-what-fits-then-the-sold-out-fold)
   - [The order (D-243)](#the-order-d-243)
   - [30 at a time (D-244)](#30-at-a-time-d-244)
@@ -114,14 +114,16 @@ Each part with its fit tick, price and Change; the assembly choice with its fee 
 - **Each look's photo and layer image** come from its variation, falling back to the product's, as layer images do today. The Catalogue check says which variations share a photo, and so share a card.
 - **No admin settings for this.** A part's sizes are the slot's mapped size spec; its looks follow its photos; everything else is chosen after the pick.
 
-### The deck's width first, with no All (D-241)
+### The deck's width first, then its decks (D-241, D-3800, D-3801)
 
-- **The question.** The deck step opens on one question, "What width do you ride?", with each width the kit's decks come in and how many of them are in stock in it. A width with none in stock shows dimmed and named under the choices: "Nothing in 7.75″, 8.125″ or 9″ is in stock right now."
-- **Then the decks.** Once a width is picked, the step lists the decks in it. The width shows as the step's first line, with Change, and changing it keeps the step's filters.
+- **Who's this board for?** Above the width, while the width is asked and no deck is picked: "Me, I already skate", "Me, it's my first board", "Someone else, as a gift" and Skip, each a button of the step's form. It is never a gate: the width is asked under it, and a width or a deck pressed passes it by, with no answer kept. A first board or a gift opens the width guide. The answer travels in the build link; the bar says it ("For: first board") with Change, which asks again and keeps every pick (#380, D-3803).
+- **Stage 1, the question.** The deck step opens on one question, "What width do you ride?", alone: each width the kit's decks come in, with how many are in stock in it ("8″ · 12 decks"). A width with none in stock is not offered: its button is disabled and says "None in stock". **All widths** comes last. No search field, brand chips or Sort: they narrow a list, and stage 1 has none (#381).
+- **Search decks.** Where the step has a search, the stage ends with "Know the deck you want? Search decks", a link to every width's decks at the search field. A deck picked there brings its width.
+- **Stage 2, the decks.** Once a width is picked, the step lists the decks in it, with the search, the brand chips and Sort above them. The width shows as the step's first line, with Change, and changing it keeps the step's filters. **All widths** lists every deck, each look once in its narrowest width in stock, with the widths above them as a filter.
 - **Not sure of your width?** This opens a guide by shoe size, from Skate Warehouse's deck buying guide, in the plugin's own translatable words. `cbuild_width_guide` lets a shop give its own rows.
 - **What brings a width.** A preset, a build link, a saved build, and "Build a complete with this deck" each bring their own width, and skip the question.
-- **Remembered** for the visit: the width travels in the build link and history. A signed-in customer's width comes from their most recent saved build. Nothing is stored on the device (D-242).
-- **Without JavaScript** each width is a button in the step's GET form.
+- **Remembered** for the visit: the width travels in the build link and history, All widths with it. A signed-in customer's width comes from their most recent saved build. Nothing is stored on the device (D-242).
+- **Without JavaScript** each width, and All widths, is a button in the step's GET form.
 
 ### Only what fits, then the sold-out fold
 

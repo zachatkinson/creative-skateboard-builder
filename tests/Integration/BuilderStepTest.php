@@ -292,7 +292,7 @@ final class BuilderStepTest extends IntegrationTestCase {
 		self::assertFalse( $dom->query( $path )->item( 0 )->hasAttribute( 'hidden' ) );
 		self::assertSame( 'What width do you ride?', self::text( $dom, $path . '//legend' ) );
 		$buttons = $dom->query( $path . '//button[contains(@class,"cbuild-width__option")]' );
-		self::assertSame( array( '8in', '8.5in' ), array_map( static fn( $button ) => $button->getAttribute( 'value' ), iterator_to_array( $buttons ) ) );
+		self::assertSame( array( '8in', '8.5in', 'all' ), array_map( static fn( $button ) => $button->getAttribute( 'value' ), iterator_to_array( $buttons ) ), 'each width, then All widths (D-3800)' );
 		self::assertSame( 'cbuild[_width]', $buttons->item( 1 )->getAttribute( 'name' ) );
 		self::assertSame( 'submit', $buttons->item( 1 )->getAttribute( 'type' ) );
 		self::assertSame( 'false', $buttons->item( 1 )->getAttribute( 'aria-pressed' ) );

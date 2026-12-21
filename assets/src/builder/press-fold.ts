@@ -126,6 +126,19 @@ function fold(
 	if ( notice ) {
 		notice.shown = false;
 	}
+	passBy( step );
+}
+
+/**
+ * Who the board is for passed by at a width's or a deck's press, as the answer will have it: gone at the press, not once
+ * the builder is busy with a slow answer, it leaves a late answer nothing to move (#380, D-3803).
+ *
+ * @param step The step's view.
+ */
+export function passBy( step: Shown[ 'step' ] ): void {
+	if ( step.for ) {
+		step.for.shown = false;
+	}
 }
 
 /**

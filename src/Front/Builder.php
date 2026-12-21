@@ -16,7 +16,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\AloneView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicHeld;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
@@ -24,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
 use CreativeBranding\SkateboardBuilder\Port\CartArts;
+use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -243,9 +246,12 @@ final class Builder {
 		if ( '' !== $link->saved && null !== $this->saved ) {
 			return $this->reopen( $kit, $link, $base, $this->saved );
 		}
-		$gone  = $this->fromCart( $kit, $link );
-		$link  = $this->remembering( $kit, $link );
-		$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+		// Choose a different deck is the request's own: the link shown is made again, and leaves it behind (#375). The
+		// cards' form carries it, so a deck picked there keeps the cards in place; the summary is back at the next step.
+		$choosing = LinkAdded::choose( $link );
+		$gone     = $this->fromCart( $kit, $link );
+		$link     = $this->remembering( $kit, $link );
+		$state    = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
 		if ( null === $state ) {
 			return null;
 		}
@@ -272,32 +278,52 @@ final class Builder {
 		if ( null !== $this->scene && $state->kit->settings->view3d ) {
 			$view['scene'] = $this->scene->of( $state );
 		}
-		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154), and the
-		// graphic placed, on the picture's deck and the 3D deck's underside on every step (D-2162).
-		if ( null !== $this->graphic ) {
-			$art             = $this->graphic->placed( $state );
-			$editor          = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
-			$view['graphic'] = $editor;
-			$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
-			$view['step']    = UploadLink::onto( $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) ), $editor );
-			// Where the picked deck's upload is, said after the build on the deck's pick (#295, D-2736, D-2743).
-			$view['status'] = UploadLink::said( Cast::str( $view['status'] ?? null ), $editor, $link );
-			// What the plain form was refused for is an error, said first in the title as the rail's are: without the
-			// script the new page's title is what is announced (UX-5, D-2257).
-			if ( '' !== $editor['said'] ) {
-				$view['title'] = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
-			}
-		}
+		$view = $this->drawnGraphic( $view, $state, $link, $base, $choosing );
 		// The proof of the shopper's own graphic (A3, D-2203); under the shop's floor it holds Add to cart, saying why (D-3300).
 		if ( null !== $this->proof ) {
-			$view['proof'] = $this->proof->of( $state );
+			$view['proof'] = $this->proof->of( $state, LinkAdded::alone( $link ) );
 			$view          = GraphicHeld::onto( $view, $link->at( SlotKey::DECK )->address( $base, $state->kit->slots ) );
 		}
+		// Deck-alone mode, from the deck's page: the deck step alone, then the deck on its own or a complete (#374).
+		$view = AloneView::onto( $view, $state, $answer, $link, $base );
 		return array(
 			'state'  => $state,
 			'answer' => $answer,
 			'view'   => self::gone( $view, $gone ),
 		);
+	}
+
+	/**
+	 * The editor of the shopper's own graphic and what it draws, said and puts away on the deck step.
+	 *
+	 * @param array<string, mixed> $view     The builder's view.
+	 * @param State                $state    The build's state, at the step shown.
+	 * @param BuildLink            $link     The address shown.
+	 * @param string               $base     The builder page's address.
+	 * @param int                  $choosing The deck the request asks the cards in place of, or 0 (#375).
+	 * @return array<string, mixed>
+	 */
+	private function drawnGraphic( array $view, State $state, BuildLink $link, string $base, int $choosing ): array {
+		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154), and the
+		// graphic placed, on the picture's deck and the 3D deck's underside on every step (D-2162).
+		if ( null === $this->graphic ) {
+			return $view;
+		}
+		$art             = $this->graphic->placed( $state );
+		$editor          = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
+		$view['graphic'] = $editor;
+		$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
+		$view['step']    = UploadLink::onto( $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) ), $editor );
+		// The deck step's artwork state: the picked deck a summary, the cards away (#375, D-3804).
+		$view['step'] = ArtworkState::onto( $view['step'], $choosing, $link, static fn( BuildLink $to ): string => $to->address( $base, $state->kit->slots ) );
+		// Where the picked deck's upload is, said after the build on the deck's pick (#295, D-2736, D-2743).
+		$view['status'] = UploadLink::said( Cast::str( $view['status'] ?? null ), $editor, $link );
+		// What the plain form was refused for is an error, said first in the title as the rail's are: without the
+		// script the new page's title is what is announced (UX-5, D-2257).
+		if ( '' !== $editor['said'] ) {
+			$view['title'] = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
+		}
+		return $view;
 	}
 
 	/**
@@ -350,7 +376,7 @@ final class Builder {
 	private function fromCart( int $kit, BuildLink $link ): string {
 		$carts   = $this->carts;
 		$graphic = $this->graphic;
-		if ( ! $link->cart || null === $carts || null === $graphic ) {
+		if ( ! LinkAdded::cart( $link ) || null === $carts || null === $graphic ) {
 			return '';
 		}
 		$line = $carts->of( $kit, $link->replace );
@@ -491,7 +517,7 @@ final class Builder {
 			}
 		}
 		$width = $picked?->part->specs->measure( SpecKey::DeckWidth );
-		if ( null === $this->shelf || null === $picked || null === $width || '' === $link->shelf->width || SizeName::of( $width ) === $link->shelf->width ) {
+		if ( null === $this->shelf || null === $picked || null === $width || '' === $link->shelf->width || AllWidths::VALUE === $link->shelf->width || SizeName::of( $width ) === $link->shelf->width ) {
 			return null;
 		}
 		$view = $this->shelf->of( $state->at( SlotKey::DECK ), new ShelfQuery( $link->shelf->width, shown: Shelf::MOST ) );

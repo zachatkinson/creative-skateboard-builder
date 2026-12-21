@@ -36,40 +36,102 @@
 		"currency": {
 			"description": "From 1.0.0: how the shop writes a price, from WooCommerce's settings and their filters, for a page that formats a total itself. `format` puts the symbol (`%1$s`) beside the amount (`%2$s`), as `get_woocommerce_price_format()` does.",
 			"type": "object",
-			"required": [ "code", "symbol", "decimals", "decimal_separator", "thousand_separator", "format" ],
+			"required": [
+				"code",
+				"symbol",
+				"decimals",
+				"decimal_separator",
+				"thousand_separator",
+				"format"
+			],
 			"properties": {
-				"code": { "description": "The currency's ISO 4217 code: the shop's, or a currency switcher's.", "type": "string" },
-				"symbol": { "description": "Its symbol, as plain text.", "type": "string" },
-				"decimals": { "description": "How many decimals a price shows.", "type": "integer", "minimum": 0 },
-				"decimal_separator": { "description": "Between the whole amount and its decimals, as plain text with no HTML entity.", "type": "string" },
-				"thousand_separator": { "description": "Between thousands, as plain text with no HTML entity.", "type": "string" },
-				"format": { "description": "Where the symbol goes, as plain text: `%1$s%2$s`, `%2$s%1$s`, or either with a no-break space (U+00A0) between, as WooCommerce has it. From 1.0.0 the space is the character, not `&nbsp;`.", "type": "string" }
+				"code": {
+					"description": "The currency's ISO 4217 code: the shop's, or a currency switcher's.",
+					"type": "string"
+				},
+				"symbol": {
+					"description": "Its symbol, as plain text.",
+					"type": "string"
+				},
+				"decimals": {
+					"description": "How many decimals a price shows.",
+					"type": "integer",
+					"minimum": 0
+				},
+				"decimal_separator": {
+					"description": "Between the whole amount and its decimals, as plain text with no HTML entity.",
+					"type": "string"
+				},
+				"thousand_separator": {
+					"description": "Between thousands, as plain text with no HTML entity.",
+					"type": "string"
+				},
+				"format": {
+					"description": "Where the symbol goes, as plain text: `%1$s%2$s`, `%2$s%1$s`, or either with a no-break space (U+00A0) between, as WooCommerce has it. From 1.0.0 the space is the character, not `&nbsp;`.",
+					"type": "string"
+				}
 			}
 		},
 		"reopened": {
 			"description": "From 1.0.0, only on the answer to a build link that carries `_saved`, the UUID of the signed-in customer's own saved build of this kit, where it has changed since it was saved: what changed and the prices then and now (spec: A saved build that has changed; D-254, D-278). The answer's state is then the build with the closest parts in place, at the review.",
 			"type": "object",
-			"required": [ "changes", "prices", "then", "now", "picks", "first" ],
+			"required": [
+				"changes",
+				"prices",
+				"then",
+				"now",
+				"picks",
+				"first"
+			],
 			"properties": {
 				"changes": {
 					"description": "Each part gone, sold out or no longer fitting, in step order, with the closest part that fits in its place, or null where none does.",
 					"type": "array",
 					"items": {
 						"type": "object",
-						"required": [ "slot", "label", "was", "name", "reason", "closest" ],
+						"required": [
+							"slot",
+							"label",
+							"was",
+							"name",
+							"reason",
+							"closest"
+						],
 						"properties": {
-							"slot": { "description": "The slot's key.", "type": "string" },
-							"label": { "description": "The slot's label.", "type": "string" },
-							"was": { "description": "The part saved: a product's or a variation's ID.", "type": "integer" },
-							"name": { "description": "Its name, or empty where it no longer reads.", "type": "string" },
-							"reason": { "description": "`gone`, `sold_out` or `no_fit`.", "type": "string", "enum": [ "gone", "sold_out", "no_fit" ] },
+							"slot": {
+								"description": "The slot's key.",
+								"type": "string"
+							},
+							"label": {
+								"description": "The slot's label.",
+								"type": "string"
+							},
+							"was": {
+								"description": "The part saved: a product's or a variation's ID.",
+								"type": "integer"
+							},
+							"name": {
+								"description": "Its name, or empty where it no longer reads.",
+								"type": "string"
+							},
+							"reason": {
+								"description": "`gone`, `sold_out` or `no_fit`.",
+								"type": "string",
+								"enum": [ "gone", "sold_out", "no_fit" ]
+							},
 							"closest": {
 								"description": "The closest part that fits in its place, or null.",
 								"type": [ "object", "null" ],
 								"required": [ "id", "name" ],
 								"properties": {
-									"id": { "description": "The part's ID.", "type": "integer" },
-									"name": { "description": "Its name.", "type": "string" }
+									"id": {
+										"description": "The part's ID.",
+										"type": "integer"
+									},
+									"name": {
+										"description": "Its name.",
+										"type": "string"
+									}
 								}
 							}
 						}
@@ -80,21 +142,59 @@
 					"type": "array",
 					"items": {
 						"type": "object",
-						"required": [ "slot", "label", "part", "name", "then", "now" ],
+						"required": [
+							"slot",
+							"label",
+							"part",
+							"name",
+							"then",
+							"now"
+						],
 						"properties": {
-							"slot": { "description": "The slot's key.", "type": "string" },
-							"label": { "description": "The slot's label.", "type": "string" },
-							"part": { "description": "The part's ID.", "type": "integer" },
-							"name": { "description": "Its name.", "type": "string" },
-							"then": { "description": "Its price when saved.", "type": "string" },
-							"now": { "description": "Its price now.", "type": "string" }
+							"slot": {
+								"description": "The slot's key.",
+								"type": "string"
+							},
+							"label": {
+								"description": "The slot's label.",
+								"type": "string"
+							},
+							"part": {
+								"description": "The part's ID.",
+								"type": "integer"
+							},
+							"name": {
+								"description": "Its name.",
+								"type": "string"
+							},
+							"then": {
+								"description": "Its price when saved.",
+								"type": "string"
+							},
+							"now": {
+								"description": "Its price now.",
+								"type": "string"
+							}
 						}
 					}
 				},
-				"then": { "description": "The build's total when saved, as text, or null where no prices were kept in this currency (a build saved before 1.0.0).", "type": [ "string", "null" ] },
-				"now": { "description": "The total now, with the closest parts in place, as text.", "type": "string" },
-				"picks": { "description": "The build with the closest parts in place: a part ID per slot.", "type": "object", "additionalProperties": { "type": "integer" } },
-				"first": { "description": "The first slot that changed, which Choose myself opens, or `review`.", "type": "string" }
+				"then": {
+					"description": "The build's total when saved, as text, or null where no prices were kept in this currency (a build saved before 1.0.0).",
+					"type": [ "string", "null" ]
+				},
+				"now": {
+					"description": "The total now, with the closest parts in place, as text.",
+					"type": "string"
+				},
+				"picks": {
+					"description": "The build with the closest parts in place: a part ID per slot.",
+					"type": "object",
+					"additionalProperties": { "type": "integer" }
+				},
+				"first": {
+					"description": "The first slot that changed, which Choose myself opens, or `review`.",
+					"type": "string"
+				}
 			}
 		},
 		"kit": {
@@ -491,10 +591,25 @@
 							"type": "object",
 							"required": [ "slot", "was", "part", "name" ],
 							"properties": {
-								"slot": { "description": "The slot's key.", "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}(?!\\n)$" },
-								"was": { "description": "The ID of the part the build has now.", "type": "integer", "minimum": 1 },
-								"part": { "description": "The ID of the part it takes in its place.", "type": "integer", "minimum": 1 },
-								"name": { "description": "That part's name, or an empty string when its product has gone.", "type": "string" }
+								"slot": {
+									"description": "The slot's key.",
+									"type": "string",
+									"pattern": "^[a-z][a-z0-9_]{0,31}(?!\\n)$"
+								},
+								"was": {
+									"description": "The ID of the part the build has now.",
+									"type": "integer",
+									"minimum": 1
+								},
+								"part": {
+									"description": "The ID of the part it takes in its place.",
+									"type": "integer",
+									"minimum": 1
+								},
+								"name": {
+									"description": "That part's name, or an empty string when its product has gone.",
+									"type": "string"
+								}
 							}
 						}
 					},
@@ -609,7 +724,14 @@
 		"picture": {
 			"description": "What is in the box: each part the total counts, in step order. From 0.7.0, the board as well: the layers of the parts with a layer image, placed in the layout's units, ten-thousandths of a millimetre, with the nose at the top.",
 			"type": "object",
-			"required": [ "items", "description", "width", "height", "layers", "top" ],
+			"required": [
+				"items",
+				"description",
+				"width",
+				"height",
+				"layers",
+				"top"
+			],
 			"properties": {
 				"items": {
 					"type": "array",
@@ -744,25 +866,68 @@
 		"view": {
 			"description": "Only in an answer to a build link (the cbuild argument): what the builder's template draws for it, as the page's first render has it. The builder's own, and no part of the public API: it may change in any release. From 1.9.0 every field the store's script reads and every one the builder's templates bind is described, so the store's types are generated from here and a template's binding the schema lacks fails `tests/js/template-contract.test.ts` (COH-C-1, D-2350). An object still lets through a field it doesn't describe.",
 			"type": "object",
-			"required": ["url", "kit", "title", "status", "isChanges", "errors", "step", "review", "swapped", "action", "board", "carry", "changes", "count", "guide", "heading", "isReview", "isStep", "presets", "progress", "summary"],
+			"required": [
+				"url",
+				"kit",
+				"title",
+				"status",
+				"isChanges",
+				"errors",
+				"step",
+				"review",
+				"swapped",
+				"action",
+				"board",
+				"carry",
+				"changes",
+				"count",
+				"guide",
+				"heading",
+				"isReview",
+				"isStep",
+				"presets",
+				"progress",
+				"summary"
+			],
 			"properties": {
-				"url": { "description": "The view's own address, which the store puts in the page's.", "type": "string" },
-				"kit": { "description": "The kit product's ID.", "type": "integer" },
-				"title": { "description": "The step's heading, which the store puts in the page's title.", "type": "string" },
-				"status": { "description": "What the status region says of the view.", "type": "string" },
-				"isChanges": { "description": "Whether the change panel is shown.", "type": "boolean" },
+				"url": {
+					"description": "The view's own address, which the store puts in the page's.",
+					"type": "string"
+				},
+				"kit": {
+					"description": "The kit product's ID.",
+					"type": "integer"
+				},
+				"title": {
+					"description": "The step's heading, which the store puts in the page's title.",
+					"type": "string"
+				},
+				"status": {
+					"description": "What the status region says of the view.",
+					"type": "string"
+				},
+				"isChanges": {
+					"description": "Whether the change panel is shown.",
+					"type": "boolean"
+				},
 				"swapped": {
 					"description": "After a smart swap, from 1.3.0 (#135): whether its notice, with Undo, is shown. The store puts focus on it after a swap.",
 					"type": "object",
-					"required": ["shown", "text", "undo"],
+					"required": [ "shown", "text", "undo" ],
 					"properties": {
-						"shown": { "description": "Whether the notice is shown.", "type": "boolean" },
+						"shown": {
+							"description": "Whether the notice is shown.",
+							"type": "boolean"
+						},
 						"text": { "type": "string" },
 						"undo": {
 							"description": "The notice's Undo.",
 							"type": "object",
-							"required": ["url", "text"],
-							"properties": { "url": { "type": "string" }, "text": { "type": "string" } },
+							"required": [ "url", "text" ],
+							"properties": {
+								"url": { "type": "string" },
+								"text": { "type": "string" }
+							},
 							"additionalProperties": true
 						}
 					},
@@ -770,24 +935,62 @@
 				},
 				"errors": {
 					"type": "object",
-					"required": ["shown", "heading", "items"],
-					"properties": { "shown": { "description": "Whether the error summary is shown.", "type": "boolean" }, "heading": { "type": "string" }, "items": {
+					"required": [ "shown", "heading", "items" ],
+					"properties": {
+						"shown": {
+							"description": "Whether the error summary is shown.",
+							"type": "boolean"
+						},
+						"heading": { "type": "string" },
+						"items": {
 							"description": "Each problem, linked to the step that fixes it.",
 							"type": "array",
 							"items": {
 								"type": "object",
-								"required": ["text", "url"],
-								"properties": { "text": { "type": "string" }, "url": { "type": "string" } },
+								"required": [ "text", "url" ],
+								"properties": {
+									"text": { "type": "string" },
+									"url": { "type": "string" }
+								},
 								"additionalProperties": true
 							}
-						} },
+						}
+					},
 					"additionalProperties": true
 				},
 				"step": {
 					"type": "object",
-					"required": ["slot", "options", "after", "back", "before", "empty", "emptyText", "filters", "found", "hasHelp", "hasLead", "help", "hidden", "lead", "leave", "name", "next", "room", "shelf", "stepName", "tail"],
+					"required": [
+						"slot",
+						"options",
+						"after",
+						"back",
+						"before",
+						"empty",
+						"emptyText",
+						"filters",
+						"found",
+						"hasHelp",
+						"hasLead",
+						"help",
+						"hidden",
+						"lead",
+						"leave",
+						"name",
+						"next",
+						"room",
+						"shelf",
+						"stepName",
+						"tail",
+						"for",
+						"artwork",
+						"away"
+					],
 					"properties": {
-						"slot": { "description": "The step's slot, or empty at the review.", "type": "string" },
+						"slot": {
+							"description": "The step's slot, or empty at the review.",
+							"type": "string"
+						},
 						"options": {
 							"description": "The step's listed parts.",
 							"type": "array",
@@ -795,10 +998,23 @@
 						},
 						"more": {
 							"type": "object",
-							"required": ["added", "count", "name", "shown", "text", "value"],
+							"required": [
+								"added",
+								"count",
+								"name",
+								"shown",
+								"text",
+								"value"
+							],
 							"properties": {
-								"added": { "description": "What the status says after Show more: how many it added, or empty (1.0.0).", "type": "string" },
-								"count": { "description": "How many are shown, such as Showing 24 of 30. The store empties it at a width's press and Next's.", "type": "string" },
+								"added": {
+									"description": "What the status says after Show more: how many it added, or empty (1.0.0).",
+									"type": "string"
+								},
+								"count": {
+									"description": "How many are shown, such as Showing 24 of 30. The store empties it at a width's press and Next's.",
+									"type": "string"
+								},
 								"name": { "type": "string" },
 								"shown": { "type": "boolean" },
 								"text": { "type": "string" },
@@ -806,21 +1022,38 @@
 							},
 							"additionalProperties": true
 						},
-						"after": { "description": "The fields after the step's list.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+						"after": {
+							"description": "The fields after the step's list.",
+							"type": "array",
+							"items": { "$ref": "#/definitions/field" }
+						},
 						"back": {
 							"type": "object",
-							"required": ["shown", "url", "text"],
-							"properties": { "shown": { "type": "boolean" }, "url": { "type": "string" }, "text": { "type": "string" } },
+							"required": [ "shown", "url", "text" ],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"url": { "type": "string" },
+								"text": { "type": "string" }
+							},
 							"additionalProperties": true
 						},
-						"before": { "description": "The fields before the step's list, carrying the build.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+						"before": {
+							"description": "The fields before the step's list, carrying the build.",
+							"type": "array",
+							"items": { "$ref": "#/definitions/field" }
+						},
 						"compact": { "type": "boolean" },
 						"empty": { "type": "boolean" },
 						"emptyText": { "type": "string" },
 						"filters": {
 							"description": "The step's filters: a drawer on phones.",
 							"type": "object",
-							"required": ["shown", "open", "heading", "groups"],
+							"required": [
+								"shown",
+								"open",
+								"heading",
+								"groups"
+							],
 							"properties": {
 								"shown": { "type": "boolean" },
 								"open": { "type": "boolean" },
@@ -829,11 +1062,22 @@
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": ["key", "legend", "name", "options", "clear"],
+										"required": [
+											"key",
+											"legend",
+											"name",
+											"options",
+											"clear"
+										],
 										"properties": {
 											"clear": {
 												"type": "object",
-												"properties": { "shown": { "type": "boolean" }, "text": { "type": "string" } },
+												"properties": {
+													"shown": {
+														"type": "boolean"
+													},
+													"text": { "type": "string" }
+												},
 												"additionalProperties": true
 											},
 											"key": { "type": "string" },
@@ -843,7 +1087,17 @@
 												"type": "array",
 												"items": {
 													"type": "object",
-													"properties": { "pressed": { "type": "string" }, "text": { "type": "string" }, "value": { "type": "string" } },
+													"properties": {
+														"pressed": {
+															"type": "string"
+														},
+														"text": {
+															"type": "string"
+														},
+														"value": {
+															"type": "string"
+														}
+													},
 													"additionalProperties": true
 												}
 											}
@@ -857,7 +1111,13 @@
 						"found": {
 							"description": "What a search found, when it found nothing.",
 							"type": "object",
-							"required": ["shown", "text", "widths", "why", "clear"],
+							"required": [
+								"shown",
+								"text",
+								"widths",
+								"why",
+								"clear"
+							],
 							"properties": {
 								"shown": { "type": "boolean" },
 								"text": { "type": "string" },
@@ -865,33 +1125,51 @@
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": ["value", "label"],
-										"properties": { "label": { "type": "string" }, "value": { "type": "string" } },
+										"required": [ "value", "label" ],
+										"properties": {
+											"label": { "type": "string" },
+											"value": { "type": "string" }
+										},
 										"additionalProperties": true
 									}
 								},
 								"why": {
 									"type": "object",
-									"required": ["shown", "text"],
-									"properties": { "shown": { "type": "boolean" }, "text": { "type": "string" } },
+									"required": [ "shown", "text" ],
+									"properties": {
+										"shown": { "type": "boolean" },
+										"text": { "type": "string" }
+									},
 									"additionalProperties": true
 								},
 								"clear": {
 									"type": "object",
-									"required": ["shown", "text", "name"],
-									"properties": { "shown": { "type": "boolean" }, "text": { "type": "string" }, "name": { "type": "string" } },
+									"required": [ "shown", "text", "name" ],
+									"properties": {
+										"shown": { "type": "boolean" },
+										"text": { "type": "string" },
+										"name": { "type": "string" }
+									},
 									"additionalProperties": true
 								}
 							},
 							"additionalProperties": true
 						},
 						"hasHelp": { "type": "boolean" },
-						"hasLead": { "description": "Whether the step's lead line shows. The store takes the deck step's at a pick's press (D-356) and a width's (D-405).", "type": "boolean" },
+						"hasLead": {
+							"description": "Whether the step's lead line shows. The store takes the deck step's at a pick's press (D-356) and a width's (D-405).",
+							"type": "boolean"
+						},
 						"help": { "type": "string" },
 						"hidden": {
 							"description": "The parts that don't fit, and why.",
 							"type": "object",
-							"required": ["shown", "summary", "groups", "items"],
+							"required": [
+								"shown",
+								"summary",
+								"groups",
+								"items"
+							],
 							"properties": {
 								"shown": { "type": "boolean" },
 								"summary": { "type": "string" },
@@ -899,8 +1177,10 @@
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": ["text"],
-										"properties": { "text": { "type": "string" } },
+										"required": [ "text" ],
+										"properties": {
+											"text": { "type": "string" }
+										},
 										"additionalProperties": true
 									}
 								},
@@ -908,12 +1188,22 @@
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": ["id", "name", "url", "reasons"],
+										"required": [
+											"id",
+											"name",
+											"url",
+											"reasons"
+										],
 										"properties": {
 											"id": { "type": "integer" },
 											"name": { "type": "string" },
 											"url": { "type": "string" },
-											"reasons": { "type": "array", "items": { "$ref": "#/definitions/line" } }
+											"reasons": {
+												"type": "array",
+												"items": {
+													"$ref": "#/definitions/line"
+												}
+											}
 										},
 										"additionalProperties": true
 									}
@@ -925,13 +1215,26 @@
 						"leave": {
 							"description": "The step's No risers, where the slot may be left empty.",
 							"type": "object",
-							"required": ["shown", "onward", "id", "label", "checked", "delta"],
+							"required": [
+								"shown",
+								"onward",
+								"id",
+								"label",
+								"checked",
+								"delta"
+							],
 							"properties": {
 								"shown": { "type": "boolean" },
-								"onward": { "description": "Whether leaving the slot empty moves the builder on to the next step, as risers the wheels don't need are a step only while the build holds some (1.10.0, D-2617).", "type": "boolean" },
+								"onward": {
+									"description": "Whether leaving the slot empty moves the builder on to the next step, as risers the wheels don't need are a step only while the build holds some (1.10.0, D-2617).",
+									"type": "boolean"
+								},
 								"id": { "type": "string" },
 								"label": { "type": "string" },
-								"checked": { "description": "Whether it is picked. The store marks it at its press (#47).", "type": "boolean" },
+								"checked": {
+									"description": "Whether it is picked. The store marks it at its press (#47).",
+									"type": "boolean"
+								},
 								"delta": { "type": "string" }
 							},
 							"additionalProperties": true
@@ -940,55 +1243,147 @@
 						"room": {
 							"description": "The longest words a pick's answer can bring to the step's cards, kept unseen under them from a pick's press to the shopper's next press (1.10.0, D-2616): every change at the step's dearest price, and the picked card's swap down and up naming its longest name. Empty at the review.",
 							"type": "object",
-							"required": ["style"],
-							"properties": { "style": { "description": "The words as the custom properties --cbuild-room-more, -less, -down and -up, each a CSS string, which the step's lists hold once for every card (D-2781); empty where the step lists nothing.", "type": "string" } },
+							"required": [ "style" ],
+							"properties": {
+								"style": {
+									"description": "The words as the custom properties --cbuild-room-more, -less, -down and -up, each a CSS string, which the step's lists hold once for every card (D-2781); empty where the step lists nothing.",
+									"type": "string"
+								}
+							},
 							"additionalProperties": true
 						},
 						"next": {
 							"description": "The step's own Next, in the form.",
 							"type": "object",
-							"required": ["value", "text", "ahead"],
-							"properties": { "value": { "description": "The step it goes to, which the store compares with the press.", "type": "string" }, "text": { "type": "string" }, "ahead": { "description": "The next step's own Next, its words and the step it goes to, or both empty where this Next goes to the review (1.10.0, D-2615, D-2780).", "type": "object", "required": ["text", "value"], "properties": { "text": { "type": "string" }, "value": { "type": "string" } } } },
+							"required": [ "value", "text", "ahead" ],
+							"properties": {
+								"value": {
+									"description": "The step it goes to, which the store compares with the press.",
+									"type": "string"
+								},
+								"text": { "type": "string" },
+								"ahead": {
+									"description": "The next step's own Next, its words and the step it goes to, or both empty where this Next goes to the review (1.10.0, D-2615, D-2780).",
+									"type": "object",
+									"required": [ "text", "value" ],
+									"properties": {
+										"text": { "type": "string" },
+										"value": { "type": "string" }
+									}
+								}
+							},
 							"additionalProperties": true
 						},
 						"shelf": {
 							"description": "The step's shelf: its search, chips, sort, sold-out fold and width question.",
 							"type": "object",
-							"required": ["width", "search", "chips", "sort", "soldOut"],
+							"required": [
+								"width",
+								"search",
+								"chips",
+								"sort",
+								"soldOut"
+							],
 							"properties": {
 								"width": {
 									"description": "The deck step's width question (D-360).",
 									"type": "object",
-									"required": ["shown", "asking", "legend", "chosen", "change", "name", "options", "hasNone", "none", "guide"],
+									"required": [
+										"shown",
+										"asking",
+										"legend",
+										"chosen",
+										"change",
+										"name",
+										"options",
+										"search",
+										"guide"
+									],
 									"properties": {
 										"shown": { "type": "boolean" },
-										"asking": { "description": "Whether the question is asked, its widths shown. The store folds it at a width's press (D-356).", "type": "boolean" },
+										"asking": {
+											"description": "Whether the question is asked, its widths shown. The store folds it at a width's press (D-356).",
+											"type": "boolean"
+										},
 										"legend": { "type": "string" },
-										"chosen": { "description": "The width chosen, said on the folded line.", "type": "string" },
+										"chosen": {
+											"description": "The width chosen, said on the folded line.",
+											"type": "string"
+										},
 										"change": { "type": "string" },
 										"name": { "type": "string" },
 										"options": {
 											"type": "array",
 											"items": {
 												"type": "object",
-												"required": ["value", "text", "count", "said", "pressed", "dimmed"],
+												"required": [
+													"value",
+													"text",
+													"count",
+													"said",
+													"pressed",
+													"disabled"
+												],
 												"properties": {
-													"value": { "type": "string" },
-													"text": { "type": "string" },
-													"count": { "type": "string" },
-													"said": { "type": "string" },
-													"pressed": { "description": "Whether the width is pressed, as aria-pressed takes it: true or false.", "type": "string" },
-													"dimmed": { "type": "boolean" }
+													"value": {
+														"description": "A width as a size is named, or all for All widths (1.13.0, #381).",
+														"type": "string"
+													},
+													"text": {
+														"type": "string"
+													},
+													"count": {
+														"description": "How many decks of the width are in stock, in words, or None in stock (1.13.0).",
+														"type": "string"
+													},
+													"said": {
+														"type": "string"
+													},
+													"pressed": {
+														"description": "Whether the width is pressed, as aria-pressed takes it: true or false.",
+														"type": "string"
+													},
+													"disabled": {
+														"description": "Whether the width has no deck in stock, so it is not offered (1.13.0, #381).",
+														"type": "boolean"
+													}
 												},
 												"additionalProperties": true
 											}
 										},
-										"hasNone": { "type": "boolean" },
-										"none": { "type": "string" },
+										"search": {
+											"description": "Know the deck you want? Search decks: a link to every width's decks at the search, while the width is asked of a step that has one (1.13.0, #381).",
+											"type": "object",
+											"required": [
+												"shown",
+												"text",
+												"link",
+												"url"
+											],
+											"properties": {
+												"shown": { "type": "boolean" },
+												"text": { "type": "string" },
+												"link": { "type": "string" },
+												"url": { "type": "string" }
+											},
+											"additionalProperties": true
+										},
 										"guide": {
 											"type": "object",
-											"required": ["shown", "summary", "caption", "shoe", "width", "rows"],
+											"required": [
+												"open",
+												"shown",
+												"summary",
+												"caption",
+												"shoe",
+												"width",
+												"rows"
+											],
 											"properties": {
+												"open": {
+													"description": "Whether the guide is open: a first board or a gift (1.13.0, #380).",
+													"type": "boolean"
+												},
 												"shown": { "type": "boolean" },
 												"summary": { "type": "string" },
 												"caption": { "type": "string" },
@@ -998,8 +1393,18 @@
 													"type": "array",
 													"items": {
 														"type": "object",
-														"required": ["shoe", "width"],
-														"properties": { "shoe": { "type": "string" }, "width": { "type": "string" } },
+														"required": [
+															"shoe",
+															"width"
+														],
+														"properties": {
+															"shoe": {
+																"type": "string"
+															},
+															"width": {
+																"type": "string"
+															}
+														},
 														"additionalProperties": true
 													}
 												}
@@ -1011,7 +1416,14 @@
 								},
 								"search": {
 									"type": "object",
-									"required": ["shown", "label", "hint", "name", "value", "button"],
+									"required": [
+										"shown",
+										"label",
+										"hint",
+										"name",
+										"value",
+										"button"
+									],
 									"properties": {
 										"shown": { "type": "boolean" },
 										"label": { "type": "string" },
@@ -1024,37 +1436,78 @@
 								},
 								"chips": {
 									"type": "object",
-									"required": ["shown", "groups", "apply", "toggle"],
+									"required": [
+										"shown",
+										"groups",
+										"apply",
+										"toggle"
+									],
 									"properties": {
 										"shown": { "type": "boolean" },
 										"groups": {
 											"type": "array",
 											"items": {
 												"type": "object",
-												"required": ["key", "legend", "inputs", "more"],
+												"required": [
+													"key",
+													"legend",
+													"inputs",
+													"more"
+												],
 												"properties": {
 													"inputs": {
 														"type": "array",
 														"items": {
 															"type": "object",
-															"required": ["said", "id", "name", "value", "text", "count", "checked"],
+															"required": [
+																"said",
+																"id",
+																"name",
+																"value",
+																"text",
+																"count",
+																"checked"
+															],
 															"properties": {
-																"checked": { "type": "boolean" },
-																"count": { "type": "string" },
-																"id": { "type": "string" },
-																"name": { "type": "string" },
-																"said": { "type": "string" },
-																"text": { "type": "string" },
-																"value": { "type": "string" }
+																"checked": {
+																	"type": "boolean"
+																},
+																"count": {
+																	"type": "string"
+																},
+																"id": {
+																	"type": "string"
+																},
+																"name": {
+																	"type": "string"
+																},
+																"said": {
+																	"type": "string"
+																},
+																"text": {
+																	"type": "string"
+																},
+																"value": {
+																	"type": "string"
+																}
 															},
 															"additionalProperties": true
 														}
 													},
 													"key": { "type": "string" },
-													"legend": { "type": "string" },
+													"legend": {
+														"type": "string"
+													},
 													"more": {
 														"type": "object",
-														"properties": { "id": { "type": "string" }, "shown": { "type": "boolean" } },
+														"properties": {
+															"id": {
+																"type": "string"
+															},
+															"shown": {
+																"type": "boolean"
+															}
+														},
 														"additionalProperties": true
 													}
 												},
@@ -1068,7 +1521,13 @@
 								},
 								"sort": {
 									"type": "object",
-									"required": ["shown", "label", "apply", "name", "options"],
+									"required": [
+										"shown",
+										"label",
+										"apply",
+										"name",
+										"options"
+									],
 									"properties": {
 										"shown": { "type": "boolean" },
 										"label": { "type": "string" },
@@ -1078,8 +1537,22 @@
 											"type": "array",
 											"items": {
 												"type": "object",
-												"required": ["value", "text", "selected"],
-												"properties": { "value": { "type": "string" }, "text": { "type": "string" }, "selected": { "type": "boolean" } },
+												"required": [
+													"value",
+													"text",
+													"selected"
+												],
+												"properties": {
+													"value": {
+														"type": "string"
+													},
+													"text": {
+														"type": "string"
+													},
+													"selected": {
+														"type": "boolean"
+													}
+												},
 												"additionalProperties": true
 											}
 										}
@@ -1089,39 +1562,141 @@
 								"soldOut": {
 									"description": "The fold of sold-out parts.",
 									"type": "object",
-									"required": ["shown", "summary", "options"],
+									"required": [
+										"shown",
+										"summary",
+										"options"
+									],
 									"properties": {
 										"shown": { "type": "boolean" },
 										"summary": { "type": "string" },
-										"options": { "type": "array", "items": { "$ref": "#/definitions/stepCard" } }
+										"options": {
+											"type": "array",
+											"items": {
+												"$ref": "#/definitions/stepCard"
+											}
+										}
 									},
 									"additionalProperties": true
 								}
 							},
 							"additionalProperties": true
 						},
-						"stepName": { "description": "The name the step's buttons send to change step.", "type": "string" },
-						"tail": { "description": "The fields at the form's end.", "type": "array", "items": { "$ref": "#/definitions/field" } }
+						"stepName": {
+							"description": "The name the step's buttons send to change step.",
+							"type": "string"
+						},
+						"tail": {
+							"description": "The fields at the form's end.",
+							"type": "array",
+							"items": { "$ref": "#/definitions/field" }
+						},
+						"artwork": {
+							"description": "Whether the deck step is in its artwork state: a deck that takes a graphic picked, its card the summary, the rest away and the editor under it (1.13.0, #375, D-3804). The server's.",
+							"type": "boolean"
+						},
+						"away": {
+							"description": "Whether the step's cards are away: the width asked (1.13.0).",
+							"type": "boolean"
+						},
+						"for": {
+							"description": "Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).",
+							"type": "object",
+							"required": [
+								"shown",
+								"legend",
+								"name",
+								"options"
+							],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"legend": { "type": "string" },
+								"name": { "type": "string" },
+								"options": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": [ "value", "text" ],
+										"properties": {
+											"value": { "type": "string" },
+											"text": { "type": "string" }
+										},
+										"additionalProperties": true
+									}
+								}
+							},
+							"additionalProperties": true
+						}
 					},
 					"additionalProperties": true
 				},
 				"review": {
 					"type": "object",
-					"required": ["link", "page", "copied", "added", "banner", "action", "add", "addRisers", "arrival", "assembly", "copy", "fields", "hasArrival", "hasAssembly", "hasLead", "hasNotice", "heading", "items", "lead", "notice", "ready", "replaces", "replacing", "save", "saveFields", "saveName", "saves", "share", "signIn", "signInText", "total"],
+					"required": [
+						"link",
+						"page",
+						"copied",
+						"added",
+						"banner",
+						"action",
+						"add",
+						"addRisers",
+						"arrival",
+						"assembly",
+						"copy",
+						"fields",
+						"hasArrival",
+						"hasAssembly",
+						"hasLead",
+						"hasNotice",
+						"heading",
+						"items",
+						"lead",
+						"notice",
+						"ready",
+						"replaces",
+						"replacing",
+						"save",
+						"saveFields",
+						"saveName",
+						"saves",
+						"share",
+						"signIn",
+						"signInText",
+						"total"
+					],
 					"properties": {
-						"link": { "description": "The build's shared link.", "type": "string" },
-						"arLink": { "description": "From 1.8.0, the build's link as AR's QR code and Quick Look's page send it: at the review once the build is ready, and at the step shown until then, so a phone never opens it as an error (F1, D-1850). Missing on a page a cache kept from 1.7.0, which sends the review's link.", "type": "string" },
-						"shares": { "description": "Whether the kit offers the build's link (1.5.0). Without it, AR's Share sends the builder page's address (1.6.0, D-902).", "type": "boolean" },
-						"page": { "description": "The builder page's own address, with no build in it, as the server writes it: what AR's Share, Quick Look's page and the QR code send where the kit offers no link (1.7.0, D-1136).", "type": "string" },
-						"copied": { "description": "What the status says once the link is copied.", "type": "string" },
-						"added": { "description": "What the builder says once the build is in the cart.", "type": "string" },
+						"link": {
+							"description": "The build's shared link.",
+							"type": "string"
+						},
+						"arLink": {
+							"description": "From 1.8.0, the build's link as AR's QR code and Quick Look's page send it: at the review once the build is ready, and at the step shown until then, so a phone never opens it as an error (F1, D-1850). Missing on a page a cache kept from 1.7.0, which sends the review's link.",
+							"type": "string"
+						},
+						"shares": {
+							"description": "Whether the kit offers the build's link (1.5.0). Without it, AR's Share sends the builder page's address (1.6.0, D-902).",
+							"type": "boolean"
+						},
+						"page": {
+							"description": "The builder page's own address, with no build in it, as the server writes it: what AR's Share, Quick Look's page and the QR code send where the kit offers no link (1.7.0, D-1136).",
+							"type": "string"
+						},
+						"copied": {
+							"description": "What the status says once the link is copied.",
+							"type": "string"
+						},
+						"added": {
+							"description": "What the builder says once the build is in the cart.",
+							"type": "string"
+						},
 						"banner": {
 							"description": "From 1.6.0, Quick Look's Add to cart banner, each part plain text: the add's words, the kit's name and the build's total. Only where the kit offers See it at real size and the build can go to the cart; null otherwise (D-1039, D-1044).",
 							"oneOf": [
 								{ "type": "null" },
 								{
 									"type": "object",
-									"required": ["action", "title", "price"],
+									"required": [ "action", "title", "price" ],
 									"properties": {
 										"action": { "type": "string" },
 										"title": { "type": "string" },
@@ -1135,14 +1710,22 @@
 						"addRisers": {
 							"description": "The link that adds risers, where the build has none and the kit offers them.",
 							"type": "object",
-							"required": ["shown", "text", "url"],
-							"properties": { "shown": { "type": "boolean" }, "text": { "type": "string" }, "url": { "type": "string" } },
+							"required": [ "shown", "text", "url" ],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"text": { "type": "string" },
+								"url": { "type": "string" }
+							},
 							"additionalProperties": true
 						},
 						"arrival": { "type": "string" },
 						"assembly": { "type": "string" },
 						"copy": { "type": "string" },
-						"fields": { "description": "The fields Add to cart sends.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+						"fields": {
+							"description": "The fields Add to cart sends.",
+							"type": "array",
+							"items": { "$ref": "#/definitions/field" }
+						},
 						"hasArrival": { "type": "boolean" },
 						"hasAssembly": { "type": "boolean" },
 						"hasLead": { "type": "boolean" },
@@ -1153,7 +1736,26 @@
 							"type": "array",
 							"items": {
 								"type": "object",
-								"required": ["key", "classes", "photoClasses", "label", "name", "fit", "amount", "url", "text", "change", "swaps", "hasSwaps", "hasImage", "src", "srcset", "sizes", "width", "height"],
+								"required": [
+									"key",
+									"classes",
+									"photoClasses",
+									"label",
+									"name",
+									"fit",
+									"amount",
+									"url",
+									"text",
+									"change",
+									"swaps",
+									"hasSwaps",
+									"hasImage",
+									"src",
+									"srcset",
+									"sizes",
+									"width",
+									"height"
+								],
 								"properties": {
 									"key": { "type": "string" },
 									"classes": { "type": "string" },
@@ -1165,7 +1767,12 @@
 									"url": { "type": "string" },
 									"text": { "type": "string" },
 									"change": { "type": "string" },
-									"swaps": { "type": "array", "items": { "$ref": "#/definitions/swap" } },
+									"swaps": {
+										"type": "array",
+										"items": {
+											"$ref": "#/definitions/swap"
+										}
+									},
 									"hasSwaps": { "type": "boolean" },
 									"hasImage": { "type": "boolean" },
 									"src": { "type": "string" },
@@ -1180,11 +1787,18 @@
 						"lead": { "type": "string" },
 						"notice": { "type": "string" },
 						"ready": { "type": "boolean" },
-						"addable": { "description": "From 1.11.0 (D-3300): whether Add to cart may be pressed: `ready`, unless the shopper's own graphic can't be ordered as placed. Save build keeps `ready`. Missing on a page a cache kept from 1.10.0.", "type": "boolean" },
+						"addable": {
+							"description": "From 1.11.0 (D-3300): whether Add to cart may be pressed: `ready`, unless the shopper's own graphic can't be ordered as placed. Save build keeps `ready`. Missing on a page a cache kept from 1.10.0.",
+							"type": "boolean"
+						},
 						"replaces": { "type": "string" },
 						"replacing": { "type": "boolean" },
 						"save": { "type": "string" },
-						"saveFields": { "description": "The fields Save build sends.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+						"saveFields": {
+							"description": "The fields Save build sends.",
+							"type": "array",
+							"items": { "$ref": "#/definitions/field" }
+						},
 						"saveName": { "type": "string" },
 						"saves": { "type": "boolean" },
 						"share": { "type": "string" },
@@ -1196,44 +1810,127 @@
 				},
 				"picture": {
 					"type": "object",
-					"required": ["turnable", "turned", "captioned", "description", "empty", "heading", "hero", "seen", "side", "sided", "sides"],
+					"required": [
+						"turnable",
+						"turned",
+						"captioned",
+						"description",
+						"empty",
+						"heading",
+						"hero",
+						"seen",
+						"side",
+						"sided",
+						"sides"
+					],
 					"properties": {
-						"turnable": { "description": "Whether the board has a top to show: its deck has a layer image (0.8.0).", "type": "boolean" },
-						"turned": { "description": "Whether the board shows its top: on the grip step, as the server renders it; the store keeps the side the shopper turned it to (0.8.0).", "type": "boolean" },
-						"board": { "$ref": "#/definitions/drawn", "description": "The underside as drawn: its layers, which the motion compares with the last view's (1.1.0)." },
-						"top": { "$ref": "#/definitions/drawn", "description": "The top as drawn, the same way (1.1.0)." },
+						"turnable": {
+							"description": "Whether the board has a top to show: its deck has a layer image (0.8.0).",
+							"type": "boolean"
+						},
+						"turned": {
+							"description": "Whether the board shows its top: on the grip step, as the server renders it; the store keeps the side the shopper turned it to (0.8.0).",
+							"type": "boolean"
+						},
+						"board": {
+							"$ref": "#/definitions/drawn",
+							"description": "The underside as drawn: its layers, which the motion compares with the last view's (1.1.0)."
+						},
+						"top": {
+							"$ref": "#/definitions/drawn",
+							"description": "The top as drawn, the same way (1.1.0)."
+						},
 						"items": {
 							"description": "The stage's photos, by slot: a part removed is closed over by the rest (1.1.0).",
 							"type": "array",
-							"items": { "type": "object", "required": ["key", "classes", "drawn", "hasImage", "height", "label", "loading", "priority", "sizes", "src", "srcset", "width"], "properties": { "key": { "type": "string" }, "art": { "description": "From 1.9.0 (D-2250): on the deck's photo alone, where a deck with no layer image is drawn by its photo, the shopper's graphic in the photo's place: its image (empty until one is placed), the cut line's box as `ArtView`'s `shape`, and the graphic's place in it as the board's graphic layer's `inner`.", "type": "object", "required": ["src", "shape", "inner"], "properties": { "src": { "type": "string" }, "shape": { "type": "string" }, "inner": { "type": "string" } } }, "classes": { "type": "string" }, "drawn": { "type": "boolean" }, "hasImage": { "type": "boolean" }, "height": { "type": "integer" }, "label": { "type": "string" }, "loading": { "type": "string" }, "priority": { "type": "string" }, "sizes": { "type": "string" }, "src": { "type": "string" }, "srcset": { "type": "string" }, "width": { "type": "integer" } }, "additionalProperties": true }
+							"items": {
+								"type": "object",
+								"required": [
+									"key",
+									"classes",
+									"drawn",
+									"hasImage",
+									"height",
+									"label",
+									"loading",
+									"priority",
+									"sizes",
+									"src",
+									"srcset",
+									"width"
+								],
+								"properties": {
+									"key": { "type": "string" },
+									"art": {
+										"description": "From 1.9.0 (D-2250): on the deck's photo alone, where a deck with no layer image is drawn by its photo, the shopper's graphic in the photo's place: its image (empty until one is placed), the cut line's box as `ArtView`'s `shape`, and the graphic's place in it as the board's graphic layer's `inner`.",
+										"type": "object",
+										"required": [ "src", "shape", "inner" ],
+										"properties": {
+											"src": { "type": "string" },
+											"shape": { "type": "string" },
+											"inner": { "type": "string" }
+										}
+									},
+									"classes": { "type": "string" },
+									"drawn": { "type": "boolean" },
+									"hasImage": { "type": "boolean" },
+									"height": { "type": "integer" },
+									"label": { "type": "string" },
+									"loading": { "type": "string" },
+									"priority": { "type": "string" },
+									"sizes": { "type": "string" },
+									"src": { "type": "string" },
+									"srcset": { "type": "string" },
+									"width": { "type": "integer" }
+								},
+								"additionalProperties": true
+							}
 						},
 						"captioned": { "type": "boolean" },
-						"held": { "description": "The store's, never the server's: whether a bare stage keeps the room of the stage a part shows, from the press of the first part to the next press, so the first pick's answer moves nothing on a tablet or a phone (1.10.0, N5, D-3150).", "type": "boolean" },
-						"description": { "description": "The build in a sentence, the caption's and the 3D canvas's name; from 1.9.0 it says the shopper's graphic where one is placed (the 1.9.0 audit's UX-11, D-2265).", "type": "string" },
-						"graphic": { "description": "From 1.9.0 (D-2265): the description with the shopper's graphic said, where one is placed or the editor is shown, for the editor's script to take as the description once a graphic is placed.", "type": "string" },
+						"held": {
+							"description": "The store's, never the server's: whether a bare stage keeps the room of the stage a part shows, from the press of the first part to the next press, so the first pick's answer moves nothing on a tablet or a phone (1.10.0, N5, D-3150).",
+							"type": "boolean"
+						},
+						"description": {
+							"description": "The build in a sentence, the caption's and the 3D canvas's name; from 1.9.0 it says the shopper's graphic where one is placed (the 1.9.0 audit's UX-11, D-2265).",
+							"type": "string"
+						},
+						"graphic": {
+							"description": "From 1.9.0 (D-2265): the description with the shopper's graphic said, where one is placed or the editor is shown, for the editor's script to take as the description once a graphic is placed.",
+							"type": "string"
+						},
 						"empty": { "type": "string" },
 						"heading": { "type": "string" },
 						"hero": { "type": "boolean" },
 						"seen": {
 							"description": "What the picture is described as on each side, as a sentence.",
 							"type": "object",
-							"required": ["under", "top"],
-							"properties": { "under": { "type": "string" }, "top": { "type": "string" } },
+							"required": [ "under", "top" ],
+							"properties": {
+								"under": { "type": "string" },
+								"top": { "type": "string" }
+							},
 							"additionalProperties": true
 						},
 						"side": {
 							"description": "The side shown, as the turn's status says it.",
 							"type": "object",
-							"required": ["under", "top"],
-							"properties": { "under": { "type": "string" }, "top": { "type": "string" } },
+							"required": [ "under", "top" ],
+							"properties": {
+								"under": { "type": "string" },
+								"top": { "type": "string" }
+							},
 							"additionalProperties": true
 						},
 						"sided": { "type": "boolean" },
 						"sides": {
 							"description": "The turn's two buttons' words.",
 							"type": "object",
-							"required": ["under", "top"],
-							"properties": { "under": { "type": "string" }, "top": { "type": "string" } },
+							"required": [ "under", "top" ],
+							"properties": {
+								"under": { "type": "string" },
+								"top": { "type": "string" }
+							},
 							"additionalProperties": true
 						}
 					},
@@ -1241,25 +1938,74 @@
 				},
 				"bar": {
 					"type": "object",
-					"required": ["amount", "next", "estimate", "hasEstimate", "hide", "parts", "shown", "total"],
+					"required": [
+						"amount",
+						"next",
+						"estimate",
+						"hasEstimate",
+						"hide",
+						"parts",
+						"shown",
+						"total",
+						"for"
+					],
 					"properties": {
-						"amount": { "description": "The total as the bar shows it: the server's string, which the counting total writes its frames over and ends on (1.1.0).", "type": "string" },
-						"started": { "description": "Whether the build has a part, so the bar keeps the estimate's line while there is none. The store sets it at a part's press, before the answer (1.2.0, D-374).", "type": "boolean" },
+						"for": {
+							"description": "Who the board is for, with Change, which asks again with every pick kept; Skip says nothing (1.13.0, #380, D-3803).",
+							"type": "object",
+							"required": [ "shown", "text", "change", "url" ],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"text": { "type": "string" },
+								"change": { "type": "string" },
+								"url": { "type": "string" }
+							},
+							"additionalProperties": true
+						},
+						"amount": {
+							"description": "The total as the bar shows it: the server's string, which the counting total writes its frames over and ends on (1.1.0).",
+							"type": "string"
+						},
+						"started": {
+							"description": "Whether the build has a part, so the bar keeps the estimate's line while there is none. The store sets it at a part's press, before the answer (1.2.0, D-374).",
+							"type": "boolean"
+						},
 						"back": {
 							"description": "The bar's Back: shown, with its address and the words it is read with (1.4.0 describes it).",
 							"type": "object",
-							"required": ["shown", "url", "label", "ahead", "text"],
+							"required": [
+								"shown",
+								"url",
+								"label",
+								"ahead",
+								"text"
+							],
 							"properties": {
-								"shown": { "description": "Whether Back is shown: on every step but the first, and at the review.", "type": "boolean" },
-								"url": { "description": "Where Back goes.", "type": "string" },
-								"label": { "description": "What Back is read as, such as Back: Deck.", "type": "string" },
+								"shown": {
+									"description": "Whether Back is shown: on every step but the first, and at the review.",
+									"type": "boolean"
+								},
+								"url": {
+									"description": "Where Back goes.",
+									"type": "string"
+								},
+								"label": {
+									"description": "What Back is read as, such as Back: Deck.",
+									"type": "string"
+								},
 								"ahead": {
 									"description": "From 1.4.0, on a step with no Back of its own: the Back the next step shows, which the store shows at Next's press, so it does not come in with the answer and move Next (#152, D-512). Empty elsewhere.",
 									"type": "object",
-									"required": ["url", "label"],
+									"required": [ "url", "label" ],
 									"properties": {
-										"url": { "description": "Where it goes: this step.", "type": "string" },
-										"label": { "description": "What it is read as, such as Back: Deck.", "type": "string" }
+										"url": {
+											"description": "Where it goes: this step.",
+											"type": "string"
+										},
+										"label": {
+											"description": "What it is read as, such as Back: Deck.",
+											"type": "string"
+										}
 									}
 								},
 								"text": { "type": "string" }
@@ -1268,21 +2014,60 @@
 						},
 						"next": {
 							"type": "object",
-							"required": ["ready", "missing", "disabled", "name", "onReview", "onStep", "text", "value", "ahead"],
+							"required": [
+								"ready",
+								"missing",
+								"disabled",
+								"name",
+								"onReview",
+								"onStep",
+								"text",
+								"value",
+								"ahead"
+							],
 							"properties": {
-								"ahead": { "description": "The words the next step's own Next will say and the step it will go to, which the store shows at Next's press, and at No risers' where it moves the builder on, so the answer, a second late, renames nothing and a press goes where it says; both empty where Next goes to the review, and at the review (1.10.0, D-2615, D-2780).", "type": "object", "required": ["text", "value"], "properties": { "text": { "type": "string" }, "value": { "type": "string" } } },
-								"ready": { "description": "Whether the step's Next goes on: the step has a pick, or needs none; true at the review and on the change panel. Until then the store dims Next (1.1.0).", "type": "boolean" },
-								"missing": { "description": "What a press of the dimmed Next says is missing, such as Choose your deck first., or empty where Next is ready (1.1.0).", "type": "string" },
+								"ahead": {
+									"description": "The words the next step's own Next will say and the step it will go to, which the store shows at Next's press, and at No risers' where it moves the builder on, so the answer, a second late, renames nothing and a press goes where it says; both empty where Next goes to the review, and at the review (1.10.0, D-2615, D-2780).",
+									"type": "object",
+									"required": [ "text", "value" ],
+									"properties": {
+										"text": { "type": "string" },
+										"value": { "type": "string" }
+									}
+								},
+								"ready": {
+									"description": "Whether the step's Next goes on: the step has a pick, or needs none; true at the review and on the change panel. Until then the store dims Next (1.1.0).",
+									"type": "boolean"
+								},
+								"missing": {
+									"description": "What a press of the dimmed Next says is missing, such as Choose your deck first., or empty where Next is ready (1.1.0).",
+									"type": "string"
+								},
 								"disabled": { "type": "boolean" },
-								"name": { "description": "The name Next sends.", "type": "string" },
-								"onReview": { "description": "Whether Next goes to the review.", "type": "boolean" },
-								"onStep": { "description": "Whether Next goes to another step, so the store asks for that step ahead of its press (D-355).", "type": "boolean" },
+								"name": {
+									"description": "The name Next sends.",
+									"type": "string"
+								},
+								"onReview": {
+									"description": "Whether Next goes to the review.",
+									"type": "boolean"
+								},
+								"onStep": {
+									"description": "Whether Next goes to another step, so the store asks for that step ahead of its press (D-355).",
+									"type": "boolean"
+								},
 								"text": { "type": "string" },
-								"value": { "description": "The value Next sends: the step it goes to.", "type": "string" }
+								"value": {
+									"description": "The value Next sends: the step it goes to.",
+									"type": "string"
+								}
 							},
 							"additionalProperties": true
 						},
-						"estimate": { "description": "The bar's estimate of the whole build, such as Complete from about $120.00, or empty. The total counts toward it as it changes (1.2.0).", "type": "string" },
+						"estimate": {
+							"description": "The bar's estimate of the whole build, such as Complete from about $120.00, or empty. The total counts toward it as it changes (1.2.0).",
+							"type": "string"
+						},
 						"hasEstimate": { "type": "boolean" },
 						"hide": { "type": "string" },
 						"parts": { "type": "string" },
@@ -1294,13 +2079,23 @@
 				"money": {
 					"description": "From 1.1.0: the total in minor units and the shop's way of writing it, for the counting total's in-between frames (D-257).",
 					"type": "object",
-					"required": ["amount", "currency"],
+					"required": [ "amount", "currency" ],
 					"properties": {
-						"amount": { "description": "The total in whole minor units.", "type": "integer" },
+						"amount": {
+							"description": "The total in whole minor units.",
+							"type": "integer"
+						},
 						"currency": {
 							"description": "The answer's `currency`, as it is.",
 							"type": "object",
-							"required": [ "code", "symbol", "decimals", "decimal_separator", "thousand_separator", "format" ],
+							"required": [
+								"code",
+								"symbol",
+								"decimals",
+								"decimal_separator",
+								"thousand_separator",
+								"format"
+							],
 							"properties": {
 								"code": { "type": "string" },
 								"symbol": { "type": "string" },
@@ -1315,54 +2110,232 @@
 				"graphic": {
 					"description": "From 1.9.0 (Module A, A2, D-2154): the editor of the shopper's own graphic. Shown on the deck step where the kit's `own_graphic` is on and the deck it counts takes a graphic.",
 					"type": "object",
-					"required": [ "shown", "kit", "deck", "back", "action", "failed", "unsaved", "uploading", "busy", "most", "over", "sending", "wrong", "percent", "chosen", "thumb", "progress", "dragged", "lead", "accept", "bleed", "safe", "nonce", "gone", "again", "removed", "kept", "said", "closed", "art", "routes" ],
+					"required": [
+						"shown",
+						"kit",
+						"deck",
+						"back",
+						"action",
+						"failed",
+						"unsaved",
+						"uploading",
+						"busy",
+						"most",
+						"over",
+						"sending",
+						"wrong",
+						"percent",
+						"chosen",
+						"thumb",
+						"progress",
+						"dragged",
+						"lead",
+						"accept",
+						"bleed",
+						"safe",
+						"nonce",
+						"gone",
+						"again",
+						"removed",
+						"kept",
+						"said",
+						"closed",
+						"art",
+						"routes"
+					],
 					"properties": {
-						"shown": { "description": "Whether the editor shows.", "type": "boolean" },
-						"kit": { "description": "The kit product's ID.", "type": "integer" },
-						"deck": { "description": "The deck's part ID, or 0 where none takes a graphic.", "type": "integer" },
-						"back": { "description": "The address the plain form comes back to.", "type": "string" },
-						"action": { "description": "From 1.9.0 (D-2222): the plain form's address, `back` marked with `cbuild_graphic_sent`, so a file over the host's `post_max_size` is still said to be too large; empty where the editor is not shown.", "type": "string" },
-						"failed": { "description": "From 1.9.0 (D-2222): what the script says where an upload got no answer it can read, the network failing or the host refusing the file before the plugin sees it; empty where the editor is not shown.", "type": "string" },
-						"unsaved": { "description": "From 1.9.0 (D-2253): what the script says where a placement or Remove graphic got no answer it can read; empty where the editor is not shown.", "type": "string" },
-						"uploading": { "description": "From 1.9.0 (D-2254): what the script shows and says politely while an upload is on its way, past a moment; empty where the editor is not shown.", "type": "string" },
-						"busy": { "description": "From 1.11.0 (#350, D-3271): what the script says where a second file is chosen while one is on its way, and sends nothing; empty where the editor is not shown.", "type": "string" },
-						"most": { "description": "From 1.11.0 (#354, D-3272): the most bytes a file may have, the shop's limit, which the script compares a file with before it sends it; the server checks again. 0 where the editor is not shown.", "type": "integer", "minimum": 0 },
-						"over": { "description": "From 1.11.0 (#354, D-3272): what the script says of a file over `most`, the server's own refusal; empty where the editor is not shown.", "type": "string" },
-						"sending": { "description": "From 1.9.0 (D-2254): the line the editor shows while an upload is on its way: empty from the server, `uploading` once the script has waited a moment.", "type": "string" },
-						"wrong": { "description": "From 1.13.0 (#390, D-3826): what the script says of a file dropped or pasted of a type the shop doesn't take, the server's own refusal; empty where the editor is not shown.", "type": "string" },
-						"percent": { "description": "From 1.13.0 (#390, D-3826): the pattern the script says the percentage sent in, politely, its %s the percentage; empty where the editor is not shown.", "type": "string" },
-						"chosen": { "description": "From 1.13.0 (#390, D-3826): the name of the file being sent, which the script fills; empty from the server.", "type": "string" },
-						"thumb": { "description": "From 1.13.0 (#390, D-3826): the address of the file's thumbnail as it is sent, a blob: address the script fills; empty from the server.", "type": "string" },
-						"progress": { "description": "From 1.13.0 (#390, D-3826): how much of the file has been sent, 0 to 100, which the script fills; 0 from the server.", "type": "integer", "minimum": 0, "maximum": 100 },
-						"dragged": { "description": "From 1.13.0 (#390, D-3826): whether a file is dragged over the upload, which the script sets; false from the server.", "type": "boolean" },
-						"lead": { "description": "From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes. From 1.10.0 on the deck step whether or not the editor shows, so a deck's press keeps the editor's room with its words (#320, D-3100); empty off the deck step.", "type": "string" },
-						"accept": { "description": "From 1.9.0 (D-2232): the file field's types, the MIME types the shop takes joined by commas, such as image/jpeg,image/png; empty where the editor is not shown.", "type": "string" },
-						"bleed": { "description": "From 1.9.0 (D-2232): the legend's line for the bleed, its length through the inch's pattern; empty where the editor is not shown.", "type": "string" },
-						"safe": { "description": "From 1.9.0 (D-2232): the legend's line for the safe area, its length through the inch's pattern; empty where the editor is not shown.", "type": "string" },
-						"nonce": { "description": "The graphics' nonce, `cbuild_graphic`, where the editor shows.", "type": "string" },
-						"gone": { "description": "From 1.9.0 (D-2150): said once as a saved build opens without the graphic it was saved with, which the shop no longer keeps; empty otherwise.", "type": "string" },
-						"again": { "description": "From 1.9.0 (the walkthrough's D-9, D-2268): with `gone`, a link to the deck step, where the graphic can be uploaded again: its `url` and `text`, both empty otherwise.", "type": "object", "required": [ "url", "text" ], "properties": { "url": { "type": "string" }, "text": { "type": "string" } } },
-						"kept": { "description": "From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.", "type": "string" },
-						"sharp": { "description": "From 1.13.0 (#378, D-3824): before the upload, the least size in pixels for a sharp print that fills the picked deck, at 200 DPI; empty where the editor is not shown. Missing on a page a cache kept from 1.12.0.", "type": "string" },
-						"removed": { "description": "From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.", "type": "string" },
-						"said": { "description": "Why the last upload without the script was refused, in words, or empty.", "type": "string" },
-						"held": { "description": "The store's, never the server's: whether the editor keeps its room, unseen, from the press of a deck whose answer shows it to the next press (1.10.0, #320, D-3100).", "type": "boolean" },
-						"closed": { "description": "From 1.10.0 (#294's lane audit, 6, D-2734): on the deck step, true where no image editor of the site saves any type the shop takes, so the upload is not offered and the editor says why; false otherwise.", "type": "boolean" },
+						"shown": {
+							"description": "Whether the editor shows.",
+							"type": "boolean"
+						},
+						"kit": {
+							"description": "The kit product's ID.",
+							"type": "integer"
+						},
+						"deck": {
+							"description": "The deck's part ID, or 0 where none takes a graphic.",
+							"type": "integer"
+						},
+						"back": {
+							"description": "The address the plain form comes back to.",
+							"type": "string"
+						},
+						"action": {
+							"description": "From 1.9.0 (D-2222): the plain form's address, `back` marked with `cbuild_graphic_sent`, so a file over the host's `post_max_size` is still said to be too large; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"failed": {
+							"description": "From 1.9.0 (D-2222): what the script says where an upload got no answer it can read, the network failing or the host refusing the file before the plugin sees it; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"unsaved": {
+							"description": "From 1.9.0 (D-2253): what the script says where a placement or Remove graphic got no answer it can read; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"uploading": {
+							"description": "From 1.9.0 (D-2254): what the script shows and says politely while an upload is on its way, past a moment; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"busy": {
+							"description": "From 1.11.0 (#350, D-3271): what the script says where a second file is chosen while one is on its way, and sends nothing; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"most": {
+							"description": "From 1.11.0 (#354, D-3272): the most bytes a file may have, the shop's limit, which the script compares a file with before it sends it; the server checks again. 0 where the editor is not shown.",
+							"type": "integer",
+							"minimum": 0
+						},
+						"over": {
+							"description": "From 1.11.0 (#354, D-3272): what the script says of a file over `most`, the server's own refusal; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"sending": {
+							"description": "From 1.9.0 (D-2254): the line the editor shows while an upload is on its way: empty from the server, `uploading` once the script has waited a moment.",
+							"type": "string"
+						},
+						"wrong": {
+							"description": "From 1.13.0 (#390, D-3826): what the script says of a file dropped or pasted of a type the shop doesn't take, the server's own refusal; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"percent": {
+							"description": "From 1.13.0 (#390, D-3826): the pattern the script says the percentage sent in, politely, its %s the percentage; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"chosen": {
+							"description": "From 1.13.0 (#390, D-3826): the name of the file being sent, which the script fills; empty from the server.",
+							"type": "string"
+						},
+						"thumb": {
+							"description": "From 1.13.0 (#390, D-3826): the address of the file's thumbnail as it is sent, a blob: address the script fills; empty from the server.",
+							"type": "string"
+						},
+						"progress": {
+							"description": "From 1.13.0 (#390, D-3826): how much of the file has been sent, 0 to 100, which the script fills; 0 from the server.",
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 100
+						},
+						"dragged": {
+							"description": "From 1.13.0 (#390, D-3826): whether a file is dragged over the upload, which the script sets; false from the server.",
+							"type": "boolean"
+						},
+						"lead": {
+							"description": "From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes. From 1.10.0 on the deck step whether or not the editor shows, so a deck's press keeps the editor's room with its words (#320, D-3100); empty off the deck step.",
+							"type": "string"
+						},
+						"accept": {
+							"description": "From 1.9.0 (D-2232): the file field's types, the MIME types the shop takes joined by commas, such as image/jpeg,image/png; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"bleed": {
+							"description": "From 1.9.0 (D-2232): the legend's line for the bleed, its length through the inch's pattern; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"safe": {
+							"description": "From 1.9.0 (D-2232): the legend's line for the safe area, its length through the inch's pattern; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"nonce": {
+							"description": "The graphics' nonce, `cbuild_graphic`, where the editor shows.",
+							"type": "string"
+						},
+						"gone": {
+							"description": "From 1.9.0 (D-2150): said once as a saved build opens without the graphic it was saved with, which the shop no longer keeps; empty otherwise.",
+							"type": "string"
+						},
+						"again": {
+							"description": "From 1.9.0 (the walkthrough's D-9, D-2268): with `gone`, a link to the deck step, where the graphic can be uploaded again: its `url` and `text`, both empty otherwise.",
+							"type": "object",
+							"required": [ "url", "text" ],
+							"properties": {
+								"url": { "type": "string" },
+								"text": { "type": "string" }
+							}
+						},
+						"kept": {
+							"description": "From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.",
+							"type": "string"
+						},
+						"sharp": {
+							"description": "From 1.13.0 (#378, D-3824): before the upload, the least size in pixels for a sharp print that fills the picked deck, at 200 DPI; empty where the editor is not shown. Missing on a page a cache kept from 1.12.0.",
+							"type": "string"
+						},
+						"removed": {
+							"description": "From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.",
+							"type": "string"
+						},
+						"said": {
+							"description": "Why the last upload without the script was refused, in words, or empty.",
+							"type": "string"
+						},
+						"held": {
+							"description": "The store's, never the server's: whether the editor keeps its room, unseen, from the press of a deck whose answer shows it to the next press (1.10.0, #320, D-3100).",
+							"type": "boolean"
+						},
+						"closed": {
+							"description": "From 1.10.0 (#294's lane audit, 6, D-2734): on the deck step, true where no image editor of the site saves any type the shop takes, so the upload is not offered and the editor says why; false otherwise.",
+							"type": "boolean"
+						},
 						"art": {
 							"description": "The placed graphic as the server checked it, or the same fields empty (`shown` false) where none is placed. Lengths are whole micrometres round the deck's middle, nose up: x across to the right, y along to the tail.",
 							"type": "object",
-							"required": [ "shown", "kit", "deck", "token", "src", "at", "place", "pixels", "dpi", "band", "orderable", "resolution", "edges", "safe", "bare", "spoken", "box", "image", "styles", "guides" ],
+							"required": [
+								"shown",
+								"kit",
+								"deck",
+								"token",
+								"src",
+								"at",
+								"place",
+								"pixels",
+								"dpi",
+								"band",
+								"orderable",
+								"resolution",
+								"edges",
+								"safe",
+								"bare",
+								"spoken",
+								"box",
+								"image",
+								"styles",
+								"guides"
+							],
 							"properties": {
-								"shown": { "description": "Whether a graphic is placed on the deck.", "type": "boolean" },
-								"kit": { "description": "The kit product's ID.", "type": "integer" },
-								"deck": { "description": "The deck's part ID.", "type": "integer" },
-								"token": { "description": "The graphic's token.", "type": "string" },
-								"src": { "description": "Where the graphic's image is read, by its owner alone.", "type": "string" },
-								"at": { "description": "The placement as the route takes it: `x,y,width,turn`.", "type": "string" },
+								"shown": {
+									"description": "Whether a graphic is placed on the deck.",
+									"type": "boolean"
+								},
+								"kit": {
+									"description": "The kit product's ID.",
+									"type": "integer"
+								},
+								"deck": {
+									"description": "The deck's part ID.",
+									"type": "integer"
+								},
+								"token": {
+									"description": "The graphic's token.",
+									"type": "string"
+								},
+								"src": {
+									"description": "Where the graphic's image is read, by its owner alone.",
+									"type": "string"
+								},
+								"at": {
+									"description": "The placement as the route takes it: `x,y,width,turn`.",
+									"type": "string"
+								},
 								"place": {
 									"description": "The placement: the graphic's middle, its printed width and height, and its clockwise turn in degrees.",
 									"type": "object",
-									"required": [ "x", "y", "width", "height", "turn" ],
+									"required": [
+										"x",
+										"y",
+										"width",
+										"height",
+										"turn"
+									],
 									"properties": {
 										"x": { "type": "integer" },
 										"y": { "type": "integer" },
@@ -1380,19 +2353,62 @@
 										"height": { "type": "integer" }
 									}
 								},
-								"dpi": { "description": "The resolution at print size, rounded down.", "type": "integer" },
-								"band": { "description": "`sharp` (300 DPI or more), `soft` (150 to 299) or `low` (under 150); empty where none is placed.", "type": "string", "enum": [ "sharp", "soft", "low", "" ] },
-								"orderable": { "description": "Whether the resolution can be ordered.", "type": "boolean" },
-								"resolution": { "description": "The resolution in the shopper's words.", "type": "string" },
-								"edges": { "description": "The safe area's edges the graphic crosses.", "type": "array", "items": { "type": "string", "enum": [ "nose", "tail", "left", "right" ] } },
-								"safe": { "description": "The safe area's warning in words, or empty.", "type": "string" },
-								"bare": { "description": "From 1.11.0 (#343, D-3181): the edges of the bleed the graphic leaves blank in words, with the control that covers them, or empty.", "type": "string" },
-								"spoken": { "description": "From 1.11.0 (the release audit's U-1, D-3545): what the editor says aloud once a move is placed, the resolution, the safe area's warning and the bare edges put together by the server in the shopper's language; empty where none is placed.", "type": "string" },
-								"box": { "description": "The editor's viewBox: the bleed with a 1/2 in margin.", "type": "string" },
+								"dpi": {
+									"description": "The resolution at print size, rounded down.",
+									"type": "integer"
+								},
+								"band": {
+									"description": "`sharp` (300 DPI or more), `soft` (150 to 299) or `low` (under 150); empty where none is placed.",
+									"type": "string",
+									"enum": [ "sharp", "soft", "low", "" ]
+								},
+								"orderable": {
+									"description": "Whether the resolution can be ordered.",
+									"type": "boolean"
+								},
+								"resolution": {
+									"description": "The resolution in the shopper's words.",
+									"type": "string"
+								},
+								"edges": {
+									"description": "The safe area's edges the graphic crosses.",
+									"type": "array",
+									"items": {
+										"type": "string",
+										"enum": [
+											"nose",
+											"tail",
+											"left",
+											"right"
+										]
+									}
+								},
+								"safe": {
+									"description": "The safe area's warning in words, or empty.",
+									"type": "string"
+								},
+								"bare": {
+									"description": "From 1.11.0 (#343, D-3181): the edges of the bleed the graphic leaves blank in words, with the control that covers them, or empty.",
+									"type": "string"
+								},
+								"spoken": {
+									"description": "From 1.11.0 (the release audit's U-1, D-3545): what the editor says aloud once a move is placed, the resolution, the safe area's warning and the bare edges put together by the server in the shopper's language; empty where none is placed.",
+									"type": "string"
+								},
+								"box": {
+									"description": "The editor's viewBox: the bleed with a 1/2 in margin.",
+									"type": "string"
+								},
 								"image": {
 									"description": "The graphic's image: its box round its middle, and the transform that places and turns it.",
 									"type": "object",
-									"required": [ "x", "y", "width", "height", "transform" ],
+									"required": [
+										"x",
+										"y",
+										"width",
+										"height",
+										"transform"
+									],
 									"properties": {
 										"x": { "type": "integer" },
 										"y": { "type": "integer" },
@@ -1402,30 +2418,65 @@
 									}
 								},
 								"styles": {
-								"description": "The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162).",
-								"type": "object",
-								"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "deck", "shape", "holes" ],
-								"properties": {
-									"frame": { "type": "string" },
-									"outside": { "type": "string" },
-									"bleed": { "type": "string" },
-									"art": { "type": "string" },
-									"cut": { "type": "string" },
-									"safe": { "type": "string" },
-									"deck": { "type": "string" },
-									"shape": { "type": "string" },
-									"holes": { "type": "array", "items": { "type": "object", "required": [ "key", "style" ], "properties": { "key": { "type": "integer" }, "style": { "type": "string" } } } }
-								}
-							},
-							"guides": {
+									"description": "The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162).",
+									"type": "object",
+									"required": [
+										"frame",
+										"outside",
+										"bleed",
+										"art",
+										"cut",
+										"safe",
+										"deck",
+										"shape",
+										"holes"
+									],
+									"properties": {
+										"frame": { "type": "string" },
+										"outside": { "type": "string" },
+										"bleed": { "type": "string" },
+										"art": { "type": "string" },
+										"cut": { "type": "string" },
+										"safe": { "type": "string" },
+										"deck": { "type": "string" },
+										"shape": { "type": "string" },
+										"holes": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"required": [ "key", "style" ],
+												"properties": {
+													"key": {
+														"type": "integer"
+													},
+													"style": {
+														"type": "string"
+													}
+												}
+											}
+										}
+									}
+								},
+								"guides": {
 									"description": "The guides, drawn from the deck's own sizes.",
 									"type": "object",
-									"required": [ "cut", "bleed", "safe", "holes" ],
+									"required": [
+										"cut",
+										"bleed",
+										"safe",
+										"holes"
+									],
 									"properties": {
 										"cut": {
 											"description": "The cut line.",
 											"type": "object",
-											"required": [ "x", "y", "width", "height", "rx" ],
+											"required": [
+												"x",
+												"y",
+												"width",
+												"height",
+												"rx"
+											],
 											"properties": {
 												"x": { "type": "integer" },
 												"y": { "type": "integer" },
@@ -1437,7 +2488,13 @@
 										"bleed": {
 											"description": "The bleed, 1/8 in past it.",
 											"type": "object",
-											"required": [ "x", "y", "width", "height", "rx" ],
+											"required": [
+												"x",
+												"y",
+												"width",
+												"height",
+												"rx"
+											],
 											"properties": {
 												"x": { "type": "integer" },
 												"y": { "type": "integer" },
@@ -1449,7 +2506,13 @@
 										"safe": {
 											"description": "The safe area, 1/4 in inside it.",
 											"type": "object",
-											"required": [ "x", "y", "width", "height", "rx" ],
+											"required": [
+												"x",
+												"y",
+												"width",
+												"height",
+												"rx"
+											],
 											"properties": {
 												"x": { "type": "integer" },
 												"y": { "type": "integer" },
@@ -1464,9 +2527,15 @@
 											"items": {
 												"description": "A hole.",
 												"type": "object",
-												"required": [ "key", "cx", "cy" ],
+												"required": [
+													"key",
+													"cx",
+													"cy"
+												],
 												"properties": {
-													"key": { "type": "integer" },
+													"key": {
+														"type": "integer"
+													},
 													"cx": { "type": "integer" },
 													"cy": { "type": "integer" }
 												}
@@ -1480,22 +2549,113 @@
 							"description": "Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `TOKEN`, and Remove graphic.",
 							"type": "object",
 							"required": [ "upload", "place", "remove" ],
-							"properties": { "upload": { "type": "string" }, "place": { "type": "string" }, "remove": { "type": "string" } }
+							"properties": {
+								"upload": { "type": "string" },
+								"place": { "type": "string" },
+								"remove": { "type": "string" }
+							}
+						}
+					}
+				},
+				"alone": {
+					"description": "From 1.13.0 (#374, D-3812 to D-3815): deck-alone mode, opened from a deck's page. Its panel under the editor once a graphic is placed on the picked deck: the deck on its own, a plain form to its page, or a complete built with it. Every field set on every view.",
+					"type": "object",
+					"required": [
+						"on",
+						"shown",
+						"action",
+						"fields",
+						"name",
+						"price",
+						"add",
+						"complete"
+					],
+					"properties": {
+						"on": {
+							"description": "Whether the deck step is in deck-alone mode: the rail at the deck and no Next on.",
+							"type": "boolean"
+						},
+						"shown": {
+							"description": "Whether the panel shows: the mode, the deck step's artwork state and a graphic placed on the deck.",
+							"type": "boolean"
+						},
+						"action": {
+							"description": "The form's address: the deck's page, its parent's for a variation. Empty where not shown.",
+							"type": "string"
+						},
+						"fields": {
+							"description": "The form's hidden fields: `add-to-cart`, `variation_id` for a variation, `quantity` and `cbuild[alone]`, the kit's ID.",
+							"type": "array",
+							"items": { "$ref": "#/definitions/field" }
+						},
+						"name": {
+							"description": "The deck's name.",
+							"type": "string"
+						},
+						"price": {
+							"description": "Its price, as plain text.",
+							"type": "string"
+						},
+						"add": {
+							"description": "Add this deck to cart.",
+							"type": "string"
+						},
+						"complete": {
+							"description": "Build a complete with it: the link to the next step, the deck picked, out of the mode; its words; and what the other parts cost at least, or empty.",
+							"type": "object",
+							"required": [ "url", "text", "from" ],
+							"properties": {
+								"url": { "type": "string" },
+								"text": { "type": "string" },
+								"from": { "type": "string" }
+							}
 						}
 					}
 				},
 				"proof": {
-					"description": "From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review.",
+					"description": "From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review. From 1.13.0 also on the deck step in deck-alone mode, for its panel (#374, D-3813).",
 					"type": "object",
-					"required": [ "shown", "white", "src", "styles", "resolution", "band", "soft", "prints", "hasLead", "lead", "returns", "fields" ],
+					"required": [
+						"shown",
+						"white",
+						"src",
+						"styles",
+						"resolution",
+						"band",
+						"soft",
+						"prints",
+						"hasLead",
+						"lead",
+						"returns",
+						"fields"
+					],
 					"properties": {
-						"shown": { "description": "Whether the proof shows.", "type": "boolean" },
-						"white": { "description": "Whether white in the graphic prints white; false where it shows the wood, as the proof then draws it.", "type": "boolean" },
-						"src": { "description": "Where the graphic's image is read, by its owner alone.", "type": "string" },
+						"shown": {
+							"description": "Whether the proof shows.",
+							"type": "boolean"
+						},
+						"white": {
+							"description": "Whether white in the graphic prints white; false where it shows the wood, as the proof then draws it.",
+							"type": "boolean"
+						},
+						"src": {
+							"description": "Where the graphic's image is read, by its owner alone.",
+							"type": "string"
+						},
 						"styles": {
 							"description": "Each box's place, as the editor's `art.styles`, with 1.9.0's `deck` and `shape` (D-2250).",
 							"type": "object",
-							"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "deck", "shape", "holes" ],
+							"required": [
+								"frame",
+								"outside",
+								"bleed",
+								"art",
+								"cut",
+								"safe",
+								"deck",
+								"shape",
+								"holes"
+							],
 							"properties": {
 								"frame": { "type": "string" },
 								"outside": { "type": "string" },
@@ -1505,22 +2665,61 @@
 								"safe": { "type": "string" },
 								"deck": { "type": "string" },
 								"shape": { "type": "string" },
-								"holes": { "type": "array", "items": { "type": "object", "required": [ "key", "style" ], "properties": { "key": { "type": "integer" }, "style": { "type": "string" } } } }
+								"holes": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": [ "key", "style" ],
+										"properties": {
+											"key": { "type": "integer" },
+											"style": { "type": "string" }
+										}
+									}
+								}
 							}
 						},
-						"resolution": { "description": "The resolution at print size in the shopper's words.", "type": "string" },
-						"band": { "description": "`sharp`, `soft` or `low`, as the editor's; empty where none is placed.", "type": "string", "enum": [ "sharp", "soft", "low", "" ] },
-						"soft": { "description": "From 1.11.0 (#323, D-3171): whether the graphic is in the soft band, so the third confirmation, that it may print a little soft, is shown and required.", "type": "boolean" },
-						"refused": { "description": "From 1.11.0 (D-3300): why the cart will refuse the graphic as placed, under the shop's floor, in the shopper's words, as the review's error summary says it; empty where it may be ordered. Missing on a page a cache kept from 1.10.0.", "type": "string" },
-						"prints": { "description": "How white prints, in words.", "type": "string" },
-						"hasLead": { "description": "Whether the graphic adds days to the lead time.", "type": "boolean" },
-						"lead": { "description": "The days it adds, in words, or empty.", "type": "string" },
-						"returns": { "description": "The one-off deck's returns notice.", "type": "string" },
+						"resolution": {
+							"description": "The resolution at print size in the shopper's words.",
+							"type": "string"
+						},
+						"band": {
+							"description": "`sharp`, `soft` or `low`, as the editor's; empty where none is placed.",
+							"type": "string",
+							"enum": [ "sharp", "soft", "low", "" ]
+						},
+						"soft": {
+							"description": "From 1.11.0 (#323, D-3171): whether the graphic is in the soft band, so the third confirmation, that it may print a little soft, is shown and required.",
+							"type": "boolean"
+						},
+						"refused": {
+							"description": "From 1.11.0 (D-3300): why the cart will refuse the graphic as placed, under the shop's floor, in the shopper's words, as the review's error summary says it; empty where it may be ordered. Missing on a page a cache kept from 1.10.0.",
+							"type": "string"
+						},
+						"prints": {
+							"description": "How white prints, in words.",
+							"type": "string"
+						},
+						"hasLead": {
+							"description": "Whether the graphic adds days to the lead time.",
+							"type": "boolean"
+						},
+						"lead": {
+							"description": "The days it adds, in words, or empty.",
+							"type": "string"
+						},
+						"returns": {
+							"description": "The one-off deck's returns notice.",
+							"type": "string"
+						},
 						"fields": {
 							"description": "The confirmations' field names, under the build's own `cbuild`; from 1.11.0 `soft`, the third's.",
 							"type": "object",
 							"required": [ "proof", "rights", "soft" ],
-							"properties": { "proof": { "type": "string" }, "rights": { "type": "string" }, "soft": { "type": "string" } }
+							"properties": {
+								"proof": { "type": "string" },
+								"rights": { "type": "string" },
+								"soft": { "type": "string" }
+							}
 						}
 					}
 				},
@@ -1530,41 +2729,138 @@
 						{ "type": "null" },
 						{
 							"type": "object",
-							"required": ["assumed", "deck", "trucks", "wheels", "risers", "bolts", "grip"],
+							"required": [
+								"assumed",
+								"deck",
+								"trucks",
+								"wheels",
+								"risers",
+								"bolts",
+								"grip"
+							],
 							"properties": {
-								"assumed": { "description": "The spec keys a usual value stood in for, in the order they were assumed.", "type": "array", "items": { "type": "string" } },
+								"assumed": {
+									"description": "The spec keys a usual value stood in for, in the order they were assumed.",
+									"type": "array",
+									"items": { "type": "string" }
+								},
 								"deck": {
 									"type": "object",
-									"required": ["part", "width", "length", "wheelbase", "nose", "tail", "middle", "concave", "kick", "thickness", "plies", "holes", "texture", "art"],
+									"required": [
+										"part",
+										"width",
+										"length",
+										"wheelbase",
+										"nose",
+										"tail",
+										"middle",
+										"concave",
+										"kick",
+										"thickness",
+										"plies",
+										"holes",
+										"texture",
+										"art"
+									],
 									"properties": {
-										"part": { "description": "The deck's part ID.", "type": "integer" },
-										"width": { "type": "integer", "minimum": 0 },
-										"length": { "description": "Nose tip to tail tip.", "type": "integer", "minimum": 0 },
-										"wheelbase": { "description": "Between the trucks' inner holes.", "type": "integer", "minimum": 0 },
-										"nose": { "description": "From the nose truck's outer holes to the nose's tip. The nose, the tail and the outer holes' span make the length.", "type": "integer", "minimum": 0 },
-										"tail": { "description": "From the tail truck's outer holes to the tail's tip.", "type": "integer", "minimum": 0 },
-										"middle": { "description": "From 1.9.0: the middle of the deck's length, along x from the trucks' midpoint, toward the nose. The 3D view draws the deck's ends half its length either side, and the shopper's own graphic is placed from it (D-2295).", "type": "integer" },
-										"concave": { "description": "The concave's depth across the deck, at most a quarter of its width.", "type": "integer", "minimum": 0 },
-										"kick": { "description": "The nose's and the tail's kick, in tenths of a degree, at most 450.", "type": "integer", "minimum": 0, "maximum": 450 },
-										"thickness": { "type": "integer", "minimum": 0 },
-										"plies": { "type": "integer", "minimum": 1 },
+										"part": {
+											"description": "The deck's part ID.",
+											"type": "integer"
+										},
+										"width": {
+											"type": "integer",
+											"minimum": 0
+										},
+										"length": {
+											"description": "Nose tip to tail tip.",
+											"type": "integer",
+											"minimum": 0
+										},
+										"wheelbase": {
+											"description": "Between the trucks' inner holes.",
+											"type": "integer",
+											"minimum": 0
+										},
+										"nose": {
+											"description": "From the nose truck's outer holes to the nose's tip. The nose, the tail and the outer holes' span make the length.",
+											"type": "integer",
+											"minimum": 0
+										},
+										"tail": {
+											"description": "From the tail truck's outer holes to the tail's tip.",
+											"type": "integer",
+											"minimum": 0
+										},
+										"middle": {
+											"description": "From 1.9.0: the middle of the deck's length, along x from the trucks' midpoint, toward the nose. The 3D view draws the deck's ends half its length either side, and the shopper's own graphic is placed from it (D-2295).",
+											"type": "integer"
+										},
+										"concave": {
+											"description": "The concave's depth across the deck, at most a quarter of its width.",
+											"type": "integer",
+											"minimum": 0
+										},
+										"kick": {
+											"description": "The nose's and the tail's kick, in tenths of a degree, at most 450.",
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 450
+										},
+										"thickness": {
+											"type": "integer",
+											"minimum": 0
+										},
+										"plies": {
+											"type": "integer",
+											"minimum": 1
+										},
 										"holes": {
 											"type": "object",
-											"required": ["pattern", "spacing", "columns", "points"],
+											"required": [
+												"pattern",
+												"spacing",
+												"columns",
+												"points"
+											],
 											"properties": {
-												"pattern": { "description": "The pattern the trucks are bolted through: a deck drilled for both takes old school trucks on its old school holes.", "type": "string", "enum": ["new_school", "old_school"] },
-												"spacing": { "description": "Between a truck's two rows of holes.", "type": "integer", "minimum": 0 },
-												"columns": { "description": "Between a truck's two columns of holes.", "type": "integer", "minimum": 0 },
-												"points": { "description": "The eight holes on the deck's top face, x then y: from the nose, its truck's outer row, its inner row, the tail truck's inner row and its outer row, each row's left first.", "type": "array", "items": { "$ref": "#/definitions/scenePoint" } }
+												"pattern": {
+													"description": "The pattern the trucks are bolted through: a deck drilled for both takes old school trucks on its old school holes.",
+													"type": "string",
+													"enum": [
+														"new_school",
+														"old_school"
+													]
+												},
+												"spacing": {
+													"description": "Between a truck's two rows of holes.",
+													"type": "integer",
+													"minimum": 0
+												},
+												"columns": {
+													"description": "Between a truck's two columns of holes.",
+													"type": "integer",
+													"minimum": 0
+												},
+												"points": {
+													"description": "The eight holes on the deck's top face, x then y: from the nose, its truck's outer row, its inner row, the tail truck's inner row and its outer row, each row's left first.",
+													"type": "array",
+													"items": {
+														"$ref": "#/definitions/scenePoint"
+													}
+												}
 											}
 										},
 										"texture": {
 											"description": "Same-origin rendition URLs of the plugin's own layer images, each after `cbuild_composed_layer` with the use `3d`: null where the part has none, or the answer is other than `as_is`. The top is the grip's. From 1.9.0 the bottom is the shopper's own graphic where one is placed, put on after `cbuild_scene` (D-2162).",
 											"type": "object",
-											"required": ["top", "bottom"],
+											"required": [ "top", "bottom" ],
 											"properties": {
-												"top": { "type": ["string", "null"] },
-												"bottom": { "type": ["string", "null"] }
+												"top": {
+													"type": [ "string", "null" ]
+												},
+												"bottom": {
+													"type": [ "string", "null" ]
+												}
 											}
 										},
 										"art": {
@@ -1573,8 +2869,30 @@
 												{ "type": "null" },
 												{
 													"type": "object",
-													"required": ["x", "y", "width", "height", "turn"],
-													"properties": { "x": { "type": "integer" }, "y": { "type": "integer" }, "width": { "type": "integer" }, "height": { "type": "integer" }, "turn": { "type": "integer" } }
+													"required": [
+														"x",
+														"y",
+														"width",
+														"height",
+														"turn"
+													],
+													"properties": {
+														"x": {
+															"type": "integer"
+														},
+														"y": {
+															"type": "integer"
+														},
+														"width": {
+															"type": "integer"
+														},
+														"height": {
+															"type": "integer"
+														},
+														"turn": {
+															"type": "integer"
+														}
+													}
 												}
 											]
 										}
@@ -1585,35 +2903,90 @@
 										{ "type": "null" },
 										{
 											"type": "object",
-											"required": ["part", "axle", "height", "hanger", "baseplate", "holes", "centres", "color"],
+											"required": [
+												"part",
+												"axle",
+												"height",
+												"hanger",
+												"baseplate",
+												"holes",
+												"centres",
+												"color"
+											],
 											"properties": {
 												"part": { "type": "integer" },
-												"axle": { "description": "The axle's width, end to end.", "type": "integer", "minimum": 0 },
-												"height": { "description": "From the baseplate's bottom to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).", "type": "integer", "minimum": 0 },
-												"hanger": { "type": "integer", "minimum": 0 },
+												"axle": {
+													"description": "The axle's width, end to end.",
+													"type": "integer",
+													"minimum": 0
+												},
+												"height": {
+													"description": "From the baseplate's bottom to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).",
+													"type": "integer",
+													"minimum": 0
+												},
+												"hanger": {
+													"type": "integer",
+													"minimum": 0
+												},
 												"baseplate": {
 													"type": "object",
-													"required": ["length", "width"],
+													"required": [
+														"length",
+														"width"
+													],
 													"properties": {
-														"length": { "type": "integer", "minimum": 0 },
-														"width": { "type": "integer", "minimum": 0 },
-														"color": { "description": "From 1.8.0 (D-1953): raw metal, `PartColour::RAW`, whatever the hanger's finish.", "$ref": "#/definitions/partColour" }
+														"length": {
+															"type": "integer",
+															"minimum": 0
+														},
+														"width": {
+															"type": "integer",
+															"minimum": 0
+														},
+														"color": {
+															"description": "From 1.8.0 (D-1953): raw metal, `PartColour::RAW`, whatever the hanger's finish.",
+															"$ref": "#/definitions/partColour"
+														}
 													}
 												},
-												"holes": { "description": "The deck's eight holes, the same points.", "type": "array", "items": { "$ref": "#/definitions/scenePoint" } },
+												"holes": {
+													"description": "The deck's eight holes, the same points.",
+													"type": "array",
+													"items": {
+														"$ref": "#/definitions/scenePoint"
+													}
+												},
 												"centres": {
 													"description": "From 1.4.0 (F9): each truck's axle's centre, x, y and z, the nose's first: between its rows of holes, on the centre line, at the height its wheels' `places` give. The view draws the trucks from these, so it measures nothing itself.",
 													"type": "array",
-													"items": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3 }
+													"items": {
+														"type": "array",
+														"items": {
+															"type": "integer"
+														},
+														"minItems": 3,
+														"maxItems": 3
+													}
 												},
-												"color": { "description": "The hanger's colour: from 1.8.0 (D-1953), the trucks' photo's.", "$ref": "#/definitions/partColour" },
-												"finish": { "$ref": "#/definitions/partFinish" },
+												"color": {
+													"description": "The hanger's colour: from 1.8.0 (D-1953), the trucks' photo's.",
+													"$ref": "#/definitions/partColour"
+												},
+												"finish": {
+													"$ref": "#/definitions/partFinish"
+												},
 												"bushings": {
 													"description": "From 1.8.0 (D-2011): the bushings' colour, `#rrggbb`, the shade `Domain\\Scene\\Bushings` gives the trucks' `bushing_colour` spec, or null where they name none and the view draws its usual urethane. `cbuild_scene` may give its own.",
 													"type": "object",
-													"required": ["color"],
+													"required": [ "color" ],
 													"properties": {
-														"color": { "type": ["string", "null"] }
+														"color": {
+															"type": [
+																"string",
+																"null"
+															]
+														}
 													}
 												}
 											}
@@ -1625,26 +2998,69 @@
 										{ "type": "null" },
 										{
 											"type": "object",
-											"required": ["part", "diameter", "width", "contact", "texture", "color", "places"],
+											"required": [
+												"part",
+												"diameter",
+												"width",
+												"contact",
+												"texture",
+												"color",
+												"places"
+											],
 											"properties": {
 												"part": { "type": "integer" },
-												"diameter": { "type": "integer", "minimum": 0 },
-												"width": { "type": "integer", "minimum": 0 },
-												"contact": { "description": "The contact band's width.", "type": "integer", "minimum": 0 },
-												"texture": { "description": "As the deck's, but from 1.9.0 null unless `cbuild_scene` gives one: the wheels' picture is a side view, so a wheel with no `face` is drawn plain (#266). Drawn only where the wheels have no `face`.", "type": ["string", "null"] },
-												"color": { "description": "From 1.5.0, where the wheels have a `face`, the tread's colour from their photo, for their sides and inner faces, unless `cbuild_scene` gave another.", "type": ["string", "null"] },
+												"diameter": {
+													"type": "integer",
+													"minimum": 0
+												},
+												"width": {
+													"type": "integer",
+													"minimum": 0
+												},
+												"contact": {
+													"description": "The contact band's width.",
+													"type": "integer",
+													"minimum": 0
+												},
+												"texture": {
+													"description": "As the deck's, but from 1.9.0 null unless `cbuild_scene` gives one: the wheels' picture is a side view, so a wheel with no `face` is drawn plain (#266). Drawn only where the wheels have no `face`.",
+													"type": [ "string", "null" ]
+												},
+												"color": {
+													"description": "From 1.5.0, where the wheels have a `face`, the tread's colour from their photo, for their sides and inner faces, unless `cbuild_scene` gave another.",
+													"type": [ "string", "null" ]
+												},
 												"face": {
 													"description": "From 1.5.0: each wheel's outer face, from the wheel part's featured photo where the domain reads it as one wheel seen face-on (`WheelFace`), or null. The photo's address at `medium_large`, and the face's box in it, in ten-thousandths of the photo's sides from its top left. Held back with the wheels' layer where `cbuild_composed_layer` answers other than `as_is` for `3d`.",
 													"oneOf": [
 														{ "type": "null" },
 														{
 															"type": "object",
-															"required": ["url", "x", "y", "size"],
+															"required": [
+																"url",
+																"x",
+																"y",
+																"size"
+															],
 															"properties": {
-																"url": { "type": "string" },
-																"x": { "type": "integer", "minimum": 0, "maximum": 10000 },
-																"y": { "type": "integer", "minimum": 0, "maximum": 10000 },
-																"size": { "type": "integer", "minimum": 1, "maximum": 10000 }
+																"url": {
+																	"type": "string"
+																},
+																"x": {
+																	"type": "integer",
+																	"minimum": 0,
+																	"maximum": 10000
+																},
+																"y": {
+																	"type": "integer",
+																	"minimum": 0,
+																	"maximum": 10000
+																},
+																"size": {
+																	"type": "integer",
+																	"minimum": 1,
+																	"maximum": 10000
+																}
 															}
 														}
 													]
@@ -1652,7 +3068,14 @@
 												"places": {
 													"description": "The four wheels' centres, x, y and z: the nose's pair first, each pair's left first. Each outer face is at its axle's end, and z is the axle's.",
 													"type": "array",
-													"items": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3 }
+													"items": {
+														"type": "array",
+														"items": {
+															"type": "integer"
+														},
+														"minItems": 3,
+														"maxItems": 3
+													}
 												},
 												"faces": {
 													"description": "From 1.8.0 (L3-5, D-1954): a pack of four wheels' faces, one a wheel in `places`' order, from the wheels listed in the pack, its gallery where it is ticked as mixed, or its photo split two by two or in a row; empty for wheels that are no pack, and held back with the wheels' layer as `face` is. Each is a photo's address at `medium_large`, the face's box in ten-thousandths of the photo's width (`x`, `w`) and height (`y`, `h`), and the tread's colour. Optional, so an answer of `cbuild_scene` made before 1.8.0 stays valid.",
@@ -1660,14 +3083,42 @@
 													"maxItems": 4,
 													"items": {
 														"type": "object",
-														"required": ["url", "x", "y", "w", "h", "tread"],
+														"required": [
+															"url",
+															"x",
+															"y",
+															"w",
+															"h",
+															"tread"
+														],
 														"properties": {
-															"url": { "type": "string" },
-															"x": { "type": "integer", "minimum": 0, "maximum": 10000 },
-															"y": { "type": "integer", "minimum": 0, "maximum": 10000 },
-															"w": { "type": "integer", "minimum": 1, "maximum": 10000 },
-															"h": { "type": "integer", "minimum": 1, "maximum": 10000 },
-															"tread": { "type": "string", "pattern": "^#[0-9a-f]{6}$" }
+															"url": {
+																"type": "string"
+															},
+															"x": {
+																"type": "integer",
+																"minimum": 0,
+																"maximum": 10000
+															},
+															"y": {
+																"type": "integer",
+																"minimum": 0,
+																"maximum": 10000
+															},
+															"w": {
+																"type": "integer",
+																"minimum": 1,
+																"maximum": 10000
+															},
+															"h": {
+																"type": "integer",
+																"minimum": 1,
+																"maximum": 10000
+															},
+															"tread": {
+																"type": "string",
+																"pattern": "^#[0-9a-f]{6}$"
+															}
 														}
 													}
 												}
@@ -1680,8 +3131,14 @@
 										{ "type": "null" },
 										{
 											"type": "object",
-											"required": ["part", "thickness"],
-											"properties": { "part": { "type": "integer" }, "thickness": { "type": "integer", "minimum": 0 } }
+											"required": [ "part", "thickness" ],
+											"properties": {
+												"part": { "type": "integer" },
+												"thickness": {
+													"type": "integer",
+													"minimum": 0
+												}
+											}
 										}
 									]
 								},
@@ -1690,13 +3147,31 @@
 										{ "type": "null" },
 										{
 											"type": "object",
-											"required": ["part", "length", "points"],
+											"required": [
+												"part",
+												"length",
+												"points"
+											],
 											"properties": {
 												"part": { "type": "integer" },
-												"length": { "type": "integer", "minimum": 0 },
-												"points": { "description": "A bolt in each of the deck's holes.", "type": "array", "items": { "$ref": "#/definitions/scenePoint" } },
-												"color": { "description": "The bolts' heads' colour, from the hardware's photo.", "$ref": "#/definitions/partColour" },
-												"finish": { "$ref": "#/definitions/partFinish" }
+												"length": {
+													"type": "integer",
+													"minimum": 0
+												},
+												"points": {
+													"description": "A bolt in each of the deck's holes.",
+													"type": "array",
+													"items": {
+														"$ref": "#/definitions/scenePoint"
+													}
+												},
+												"color": {
+													"description": "The bolts' heads' colour, from the hardware's photo.",
+													"$ref": "#/definitions/partColour"
+												},
+												"finish": {
+													"$ref": "#/definitions/partFinish"
+												}
 											}
 										}
 									]
@@ -1706,8 +3181,14 @@
 										{ "type": "null" },
 										{
 											"type": "object",
-											"required": ["part", "texture"],
-											"properties": { "part": { "type": "integer" }, "texture": { "description": "As the deck's.", "type": ["string", "null"] } }
+											"required": [ "part", "texture" ],
+											"properties": {
+												"part": { "type": "integer" },
+												"texture": {
+													"description": "As the deck's.",
+													"type": [ "string", "null" ]
+												}
+											}
 										}
 									]
 								},
@@ -1717,11 +3198,19 @@
 										{ "type": "null" },
 										{
 											"type": "object",
-											"required": ["part", "color", "finish"],
+											"required": [
+												"part",
+												"color",
+												"finish"
+											],
 											"properties": {
 												"part": { "type": "integer" },
-												"color": { "$ref": "#/definitions/partColour" },
-												"finish": { "$ref": "#/definitions/partFinish" }
+												"color": {
+													"$ref": "#/definitions/partColour"
+												},
+												"finish": {
+													"$ref": "#/definitions/partFinish"
+												}
 											}
 										}
 									]
@@ -1733,55 +3222,155 @@
 				"three": {
 					"description": "From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own; from 1.5.0 the place it opens on (`view_3d_opens`, D-660) and whether the board opens in 3D (`board_view`, #156, D-690).",
 					"type": "object",
-					"required": ["shown", "first", "tricks", "ar", "canvas", "opens", "veiled", "controls", "buttons"],
+					"required": [
+						"shown",
+						"first",
+						"tricks",
+						"ar",
+						"canvas",
+						"opens",
+						"veiled",
+						"controls",
+						"buttons"
+					],
 					"properties": {
-						"shown": { "description": "Whether the kit offers the 3D view: its Board view is the 3D view or both.", "type": "boolean" },
-						"first": { "description": "From 1.5.0 (D-690): whether the board opens in 3D, the kit's Board view the 3D view. The store opens it in the 2D picture's place once the page is idle, and offers no View in 3D; where it can't be shown the 2D picture stays. False for both, where View in 3D opens it, and wherever the view is not shown.", "type": "boolean" },
-						"tricks": { "description": "Whether the 3D view offers its trick buttons: only with the view. From 1.8.0 false where the kit turns every trick off (D-1951).", "type": "boolean" },
-						"ar": { "description": "From 1.6.0 (D-910): whether the kit offers See it at real size, the board in the room: its `ar` on and its Board view the 3D view or both. It says what the kit offers, not what the device can do, which the browser's own test decides.", "type": "boolean" },
-						"canvas": { "description": "The canvas's classes.", "type": "string" },
-						"veiled": { "description": "From 1.6.0 (the options audit's N2, D-1045): whether a plugin gives the canvas classes of its own, as one that blurs a part does. See it at real size hides while it is, since the model would show the part sharp.", "type": "boolean" },
-						"opens": { "description": "From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know, and from 1.8.0 for a view whose button the kit turns off (D-1951).", "type": "string", "enum": ["reset", "graphic", "top"] },
+						"shown": {
+							"description": "Whether the kit offers the 3D view: its Board view is the 3D view or both.",
+							"type": "boolean"
+						},
+						"first": {
+							"description": "From 1.5.0 (D-690): whether the board opens in 3D, the kit's Board view the 3D view. The store opens it in the 2D picture's place once the page is idle, and offers no View in 3D; where it can't be shown the 2D picture stays. False for both, where View in 3D opens it, and wherever the view is not shown.",
+							"type": "boolean"
+						},
+						"tricks": {
+							"description": "Whether the 3D view offers its trick buttons: only with the view. From 1.8.0 false where the kit turns every trick off (D-1951).",
+							"type": "boolean"
+						},
+						"ar": {
+							"description": "From 1.6.0 (D-910): whether the kit offers See it at real size, the board in the room: its `ar` on and its Board view the 3D view or both. It says what the kit offers, not what the device can do, which the browser's own test decides.",
+							"type": "boolean"
+						},
+						"canvas": {
+							"description": "The canvas's classes.",
+							"type": "string"
+						},
+						"veiled": {
+							"description": "From 1.6.0 (the options audit's N2, D-1045): whether a plugin gives the canvas classes of its own, as one that blurs a part does. See it at real size hides while it is, since the model would show the part sharp.",
+							"type": "boolean"
+						},
+						"opens": {
+							"description": "From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know, and from 1.8.0 for a view whose button the kit turns off (D-1951).",
+							"type": "string",
+							"enum": [ "reset", "graphic", "top" ]
+						},
 						"controls": {
 							"description": "From 1.8.0 (D-1951): the 3D view's controls the kit offers, each its own switch and on unless the kit turns it off. Turning and Reset view are always offered.",
 							"type": "object",
-							"required": ["tricks", "views", "zoom", "pan"],
+							"required": [ "tricks", "views", "zoom", "pan" ],
 							"properties": {
-								"tricks": { "description": "The trick buttons offered, by value, in the order they show; none where the kit's Trick buttons are off.", "type": "array", "items": { "type": "string", "enum": ["ollie", "kickflip", "heelflip", "pop-shove-it", "360-flip"] } },
-								"views": { "description": "The view buttons offered but Reset view, by value, in the order they show.", "type": "array", "items": { "type": "string", "enum": ["top", "under", "side", "graphic"] } },
-								"zoom": { "description": "Whether the view zooms: the wheel, a pinch and the zoom buttons.", "type": "boolean" },
-								"pan": { "description": "Whether the view pans: the board moved by dragging it.", "type": "boolean" }
+								"tricks": {
+									"description": "The trick buttons offered, by value, in the order they show; none where the kit's Trick buttons are off.",
+									"type": "array",
+									"items": {
+										"type": "string",
+										"enum": [
+											"ollie",
+											"kickflip",
+											"heelflip",
+											"pop-shove-it",
+											"360-flip"
+										]
+									}
+								},
+								"views": {
+									"description": "The view buttons offered but Reset view, by value, in the order they show.",
+									"type": "array",
+									"items": {
+										"type": "string",
+										"enum": [
+											"top",
+											"under",
+											"side",
+											"graphic"
+										]
+									}
+								},
+								"zoom": {
+									"description": "Whether the view zooms: the wheel, a pinch and the zoom buttons.",
+									"type": "boolean"
+								},
+								"pan": {
+									"description": "Whether the view pans: the board moved by dragging it.",
+									"type": "boolean"
+								}
 							}
 						},
 						"buttons": {
 							"description": "From 1.9.0 (COH-D-1, D-2351): the view buttons offered but Reset view, and the trick buttons, each with its value and its words, in the order they show. The template draws them; the Build tab's switches say the same words.",
 							"type": "object",
-							"required": ["views", "tricks"],
+							"required": [ "views", "tricks" ],
 							"properties": {
-								"views": { "type": "array", "items": { "$ref": "#/definitions/button" } },
-								"tricks": { "description": "None where the kit's Trick buttons are off.", "type": "array", "items": { "$ref": "#/definitions/button" } }
+								"views": {
+									"type": "array",
+									"items": { "$ref": "#/definitions/button" }
+								},
+								"tricks": {
+									"description": "None where the kit's Trick buttons are off.",
+									"type": "array",
+									"items": { "$ref": "#/definitions/button" }
+								}
 							}
 						}
 					}
 				},
-				"action": { "description": "Where the builder's forms go: the builder page's own address.", "type": "string" },
+				"action": {
+					"description": "Where the builder's forms go: the builder page's own address.",
+					"type": "string"
+				},
 				"board": {
 					"description": "The board's own smart swap, under the stage (#135).",
 					"type": "object",
-					"required": ["shown", "id", "url", "text"],
-					"properties": { "shown": { "type": "boolean" }, "id": { "type": "string" }, "url": { "type": "string" }, "text": { "type": "string" } },
+					"required": [ "shown", "id", "url", "text" ],
+					"properties": {
+						"shown": { "type": "boolean" },
+						"id": { "type": "string" },
+						"url": { "type": "string" },
+						"text": { "type": "string" }
+					},
 					"additionalProperties": true
 				},
-				"carry": { "description": "The fields every form of the builder carries, so a press without JavaScript keeps the build.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+				"carry": {
+					"description": "The fields every form of the builder carries, so a press without JavaScript keeps the build.",
+					"type": "array",
+					"items": { "$ref": "#/definitions/field" }
+				},
 				"changes": {
 					"description": "The change panel: a pick that moved other parts out, or a saved build changed since it was saved (templates/builder/changes.php).",
 					"type": "object",
-					"required": ["heading", "keptHead", "hasKept", "kept", "goneHead", "hasItems", "items", "pricesHead", "hasPrices", "prices", "hasTotals", "totals", "use", "undo"],
+					"required": [
+						"heading",
+						"keptHead",
+						"hasKept",
+						"kept",
+						"goneHead",
+						"hasItems",
+						"items",
+						"pricesHead",
+						"hasPrices",
+						"prices",
+						"hasTotals",
+						"totals",
+						"use",
+						"undo"
+					],
 					"properties": {
 						"heading": { "type": "string" },
 						"keptHead": { "type": "string" },
 						"hasKept": { "type": "boolean" },
-						"kept": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+						"kept": {
+							"type": "array",
+							"items": { "$ref": "#/definitions/line" }
+						},
 						"goneHead": { "type": "string" },
 						"hasItems": { "type": "boolean" },
 						"items": {
@@ -1789,11 +3378,21 @@
 							"type": "array",
 							"items": {
 								"type": "object",
-								"required": ["key", "text", "reasons", "closest"],
+								"required": [
+									"key",
+									"text",
+									"reasons",
+									"closest"
+								],
 								"properties": {
 									"closest": { "type": "string" },
 									"key": { "type": "string" },
-									"reasons": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+									"reasons": {
+										"type": "array",
+										"items": {
+											"$ref": "#/definitions/line"
+										}
+									},
 									"text": { "type": "string" }
 								},
 								"additionalProperties": true
@@ -1801,15 +3400,21 @@
 						},
 						"pricesHead": { "type": "string" },
 						"hasPrices": { "type": "boolean" },
-						"prices": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+						"prices": {
+							"type": "array",
+							"items": { "$ref": "#/definitions/line" }
+						},
 						"hasTotals": { "type": "boolean" },
 						"totals": { "type": "string" },
 						"use": {
 							"description": "Use these: the build with the closest parts.",
 							"type": "object",
-							"required": ["fields", "text"],
+							"required": [ "fields", "text" ],
 							"properties": {
-								"fields": { "type": "array", "items": { "$ref": "#/definitions/field" } },
+								"fields": {
+									"type": "array",
+									"items": { "$ref": "#/definitions/field" }
+								},
 								"text": { "type": "string" }
 							},
 							"additionalProperties": true
@@ -1817,9 +3422,12 @@
 						"undo": {
 							"description": "The way back: Undo, or Choose myself.",
 							"type": "object",
-							"required": ["fields", "text"],
+							"required": [ "fields", "text" ],
 							"properties": {
-								"fields": { "type": "array", "items": { "$ref": "#/definitions/field" } },
+								"fields": {
+									"type": "array",
+									"items": { "$ref": "#/definitions/field" }
+								},
 								"text": { "type": "string" }
 							},
 							"additionalProperties": true
@@ -1827,19 +3435,50 @@
 					},
 					"additionalProperties": true
 				},
-				"count": { "description": "Where the step is among the steps, said before the heading, such as Step 1 of 7:.", "type": "string" },
+				"count": {
+					"description": "Where the step is among the steps, said before the heading, such as Step 1 of 7:.",
+					"type": "string"
+				},
 				"guide": {
 					"description": "Help me choose: its questions and the builds it finds (templates/builder/guide.php).",
 					"type": "object",
-					"required": ["shown", "asked", "summary", "intro", "shoe", "style", "budget", "asks", "submit", "skip", "heading", "reasons", "tiles", "hasNone", "none", "width"],
+					"required": [
+						"shown",
+						"asked",
+						"summary",
+						"intro",
+						"shoe",
+						"style",
+						"budget",
+						"asks",
+						"submit",
+						"skip",
+						"heading",
+						"reasons",
+						"tiles",
+						"hasNone",
+						"none",
+						"width"
+					],
 					"properties": {
-						"shown": { "description": "Whether the guide is shown. The store takes it at a width's press unless it was asked (D-405).", "type": "boolean" },
-						"asked": { "description": "Whether the shopper asked it for builds, so a width's press keeps them and the status says the builds found.", "type": "boolean" },
+						"shown": {
+							"description": "Whether the guide is shown. The store takes it at a width's press unless it was asked (D-405).",
+							"type": "boolean"
+						},
+						"asked": {
+							"description": "Whether the shopper asked it for builds, so a width's press keeps them and the status says the builds found.",
+							"type": "boolean"
+						},
 						"summary": { "type": "string" },
 						"intro": { "type": "string" },
 						"shoe": {
 							"type": "object",
-							"required": ["shown", "legend", "name", "choices"],
+							"required": [
+								"shown",
+								"legend",
+								"name",
+								"choices"
+							],
 							"properties": {
 								"shown": { "type": "boolean" },
 								"legend": { "type": "string" },
@@ -1848,8 +3487,16 @@
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": ["value", "label", "checked"],
-										"properties": { "value": { "type": "string" }, "label": { "type": "string" }, "checked": { "type": "boolean" } },
+										"required": [
+											"value",
+											"label",
+											"checked"
+										],
+										"properties": {
+											"value": { "type": "string" },
+											"label": { "type": "string" },
+											"checked": { "type": "boolean" }
+										},
 										"additionalProperties": true
 									}
 								}
@@ -1858,7 +3505,7 @@
 						},
 						"style": {
 							"type": "object",
-							"required": ["legend", "name", "choices"],
+							"required": [ "legend", "name", "choices" ],
 							"properties": {
 								"legend": { "type": "string" },
 								"name": { "type": "string" },
@@ -1866,8 +3513,16 @@
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": ["value", "label", "checked"],
-										"properties": { "value": { "type": "string" }, "label": { "type": "string" }, "checked": { "type": "boolean" } },
+										"required": [
+											"value",
+											"label",
+											"checked"
+										],
+										"properties": {
+											"value": { "type": "string" },
+											"label": { "type": "string" },
+											"checked": { "type": "boolean" }
+										},
 										"additionalProperties": true
 									}
 								}
@@ -1876,48 +3531,84 @@
 						},
 						"budget": {
 							"type": "object",
-							"required": ["label", "hint", "name", "value"],
-							"properties": { "label": { "type": "string" }, "hint": { "type": "string" }, "name": { "type": "string" }, "value": { "type": "string" } },
+							"required": [ "label", "hint", "name", "value" ],
+							"properties": {
+								"label": { "type": "string" },
+								"hint": { "type": "string" },
+								"name": { "type": "string" },
+								"value": { "type": "string" }
+							},
 							"additionalProperties": true
 						},
 						"asks": {
 							"type": "object",
-							"required": ["name", "value"],
-							"properties": { "name": { "type": "string" }, "value": { "type": "string" } },
+							"required": [ "name", "value" ],
+							"properties": {
+								"name": { "type": "string" },
+								"value": { "type": "string" }
+							},
 							"additionalProperties": true
 						},
 						"submit": { "type": "string" },
 						"skip": {
 							"type": "object",
-							"required": ["url", "text"],
-							"properties": { "url": { "type": "string" }, "text": { "type": "string" } },
+							"required": [ "url", "text" ],
+							"properties": {
+								"url": { "type": "string" },
+								"text": { "type": "string" }
+							},
 							"additionalProperties": true
 						},
 						"heading": { "type": "string" },
-						"reasons": { "type": "array", "items": { "$ref": "#/definitions/line" } },
-						"tiles": { "type": "array", "items": { "$ref": "#/definitions/tile" } },
+						"reasons": {
+							"type": "array",
+							"items": { "$ref": "#/definitions/line" }
+						},
+						"tiles": {
+							"type": "array",
+							"items": { "$ref": "#/definitions/tile" }
+						},
 						"hasNone": { "type": "boolean" },
 						"none": { "type": "string" },
 						"width": {
 							"type": "object",
-							"required": ["shown", "url", "text"],
-							"properties": { "shown": { "type": "boolean" }, "url": { "type": "string" }, "text": { "type": "string" } },
+							"required": [ "shown", "url", "text" ],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"url": { "type": "string" },
+								"text": { "type": "string" }
+							},
 							"additionalProperties": true
 						}
 					},
 					"additionalProperties": true
 				},
-				"heading": { "description": "The panel's heading: the step's, the review's or the change panel's.", "type": "string" },
-				"isReview": { "description": "Whether the review is shown.", "type": "boolean" },
-				"isStep": { "description": "Whether a step is shown.", "type": "boolean" },
+				"heading": {
+					"description": "The panel's heading: the step's, the review's or the change panel's.",
+					"type": "string"
+				},
+				"isReview": {
+					"description": "Whether the review is shown.",
+					"type": "boolean"
+				},
+				"isStep": {
+					"description": "Whether a step is shown.",
+					"type": "boolean"
+				},
 				"presets": {
 					"description": "The ready builds offered at the start (templates/builder/presets.php).",
 					"type": "object",
-					"required": ["shown", "heading", "tiles"],
+					"required": [ "shown", "heading", "tiles" ],
 					"properties": {
-						"shown": { "description": "Whether they are shown: at the start alone. The store takes them at a pick's press, as the answer will (D-356).", "type": "boolean" },
+						"shown": {
+							"description": "Whether they are shown: at the start alone. The store takes them at a pick's press, as the answer will (D-356).",
+							"type": "boolean"
+						},
 						"heading": { "type": "string" },
-						"tiles": { "type": "array", "items": { "$ref": "#/definitions/tile" } }
+						"tiles": {
+							"type": "array",
+							"items": { "$ref": "#/definitions/tile" }
+						}
 					},
 					"additionalProperties": true
 				},
@@ -1927,16 +3618,31 @@
 					"items": {
 						"description": "A step on the rail.",
 						"type": "object",
-						"required": ["key", "label", "state", "done", "linked", "current", "url", "aria"],
+						"required": [
+							"key",
+							"label",
+							"state",
+							"done",
+							"linked",
+							"current",
+							"url",
+							"aria"
+						],
 						"properties": {
 							"key": { "type": "string" },
 							"label": { "type": "string" },
 							"state": { "type": "string" },
 							"done": { "type": "boolean" },
 							"linked": { "type": "boolean" },
-							"current": { "description": "Whether it is the step shown. The store finds the crossing's direction from its place.", "type": "boolean" },
+							"current": {
+								"description": "Whether it is the step shown. The store finds the crossing's direction from its place.",
+								"type": "boolean"
+							},
 							"url": { "type": "string" },
-							"aria": { "description": "Its aria-current: step on the step shown, false elsewhere.", "type": ["string", "boolean"] }
+							"aria": {
+								"description": "Its aria-current: step on the step shown, false elsewhere.",
+								"type": [ "string", "boolean" ]
+							}
 						},
 						"additionalProperties": true
 					}
@@ -1944,24 +3650,47 @@
 				"summary": {
 					"description": "The review's list of parts and totals, beside the stage (templates/builder/review.php).",
 					"type": "object",
-					"required": ["rows", "toggle", "hasArrival", "arrival", "hasShips", "ships", "notes"],
+					"required": [
+						"rows",
+						"toggle",
+						"hasArrival",
+						"arrival",
+						"hasShips",
+						"ships",
+						"notes"
+					],
 					"properties": {
 						"rows": {
 							"type": "array",
 							"items": {
 								"type": "object",
-								"required": ["key", "label", "name", "count", "amount"],
-								"properties": { "key": { "type": "string" }, "label": { "type": "string" }, "name": { "type": "string" }, "count": { "type": "string" }, "amount": { "type": "string" } },
+								"required": [
+									"key",
+									"label",
+									"name",
+									"count",
+									"amount"
+								],
+								"properties": {
+									"key": { "type": "string" },
+									"label": { "type": "string" },
+									"name": { "type": "string" },
+									"count": { "type": "string" },
+									"amount": { "type": "string" }
+								},
 								"additionalProperties": true
 							}
 						},
 						"toggle": {
 							"description": "The no-JavaScript button that adds or takes off assembly.",
 							"type": "object",
-							"required": ["shown", "fields", "text"],
+							"required": [ "shown", "fields", "text" ],
 							"properties": {
 								"shown": { "type": "boolean" },
-								"fields": { "type": "array", "items": { "$ref": "#/definitions/field" } },
+								"fields": {
+									"type": "array",
+									"items": { "$ref": "#/definitions/field" }
+								},
 								"text": { "type": "string" }
 							},
 							"additionalProperties": true
@@ -1970,7 +3699,10 @@
 						"arrival": { "type": "string" },
 						"hasShips": { "type": "boolean" },
 						"ships": { "type": "string" },
-						"notes": { "type": "array", "items": { "$ref": "#/definitions/line" } }
+						"notes": {
+							"type": "array",
+							"items": { "$ref": "#/definitions/line" }
+						}
 					},
 					"additionalProperties": true
 				}
@@ -1981,11 +3713,17 @@
 	"definitions": {
 		"partColour": {
 			"description": "From 1.8.0 (L3-3, D-1953): the colour a part is drawn in, as `#rrggbb`, from its featured photo as `Domain\\Scene\\PartColour` names it, or null where the photo gives none and the view draws its usual colour. `cbuild_scene` may give its own.",
-			"type": ["string", "null"]
+			"type": [ "string", "null" ]
 		},
 		"partFinish": {
 			"description": "From 1.8.0 (L3-3, D-1953): what the part's photo shows its metal to be: raw, black or gold, each drawn as metal in its own colour, or a colour, drawn in the photo's; null where the photo gives none.",
-			"oneOf": [{ "type": "null" }, { "type": "string", "enum": ["raw", "black", "gold", "colour"] }]
+			"oneOf": [
+				{ "type": "null" },
+				{
+					"type": "string",
+					"enum": [ "raw", "black", "gold", "colour" ]
+				}
+			]
 		},
 		"scenePoint": {
 			"description": "A place on the deck's top face, in micrometres: along the deck toward the nose, and across it.",
@@ -1996,24 +3734,36 @@
 		},
 		"drawn": {
 			"type": "object",
-			"required": ["layers", "shown", "style"],
+			"required": [ "layers", "shown", "style" ],
 			"properties": {
 				"layers": {
 					"type": "array",
 					"items": {
 						"type": "object",
-						"required": ["key", "style"],
+						"required": [ "key", "style" ],
 						"properties": {
-							"key": { "description": "The layer's slot and its place among that slot's, such as wheels-3.", "type": "string" },
-							"src": { "description": "Its image, which changes when the part is swapped: on the underside alone, as the top paints its layers from their style.", "type": "string" },
-							"style": { "description": "Where it is drawn, as custom properties.", "type": "string" },
-							"sizes": { "description": "Its image's sizes, on the underside: the store readies the new deck's before the view is shown (1.1.0, D-308).", "type": "string" },
+							"key": {
+								"description": "The layer's slot and its place among that slot's, such as wheels-3.",
+								"type": "string"
+							},
+							"src": {
+								"description": "Its image, which changes when the part is swapped: on the underside alone, as the top paints its layers from their style.",
+								"type": "string"
+							},
+							"style": {
+								"description": "Where it is drawn, as custom properties.",
+								"type": "string"
+							},
+							"sizes": {
+								"description": "Its image's sizes, on the underside: the store readies the new deck's before the view is shown (1.1.0, D-308).",
+								"type": "string"
+							},
 							"sources": {
 								"description": "Its image's files by type, on the underside (1.1.0, D-308).",
 								"type": "array",
 								"items": {
 									"type": "object",
-									"required": ["type", "srcset"],
+									"required": [ "type", "srcset" ],
 									"properties": {
 										"type": { "type": "string" },
 										"srcset": { "type": "string" },
@@ -2034,15 +3784,29 @@
 						"additionalProperties": true
 					}
 				},
-				"shown": { "description": "Whether the side is drawn.", "type": "boolean" },
-				"style": { "description": "Its size and place, as custom properties.", "type": "string" }
+				"shown": {
+					"description": "Whether the side is drawn.",
+					"type": "boolean"
+				},
+				"style": {
+					"description": "Its size and place, as custom properties.",
+					"type": "string"
+				}
 			},
 			"additionalProperties": true
 		},
 		"layer": {
 			"description": "One layer of the board: a part with a layer image, where it is drawn and the image.",
 			"type": "object",
-			"required": [ "slot", "part", "x", "y", "width", "height", "image" ],
+			"required": [
+				"slot",
+				"part",
+				"x",
+				"y",
+				"width",
+				"height",
+				"image"
+			],
 			"properties": {
 				"slot": {
 					"description": "The slot's key.",
@@ -2360,11 +4124,7 @@
 					"oneOf": [
 						{
 							"type": "object",
-							"required": [
-								"width",
-								"height",
-								"layers"
-							],
+							"required": [ "width", "height", "layers" ],
 							"properties": {
 								"width": {
 									"description": "The board's width, as the picture's.",
@@ -2487,7 +4247,19 @@
 		"shelf": {
 			"description": "A step's shelf: a page of the looks in stock, the sold-out fold, the chips, the deck's width question and the counts.",
 			"type": "object",
-			"required": [ "looks", "sold_out", "chips", "widths", "offered", "matching", "more", "query", "sort", "elsewhere", "hidden_matching" ],
+			"required": [
+				"looks",
+				"sold_out",
+				"chips",
+				"widths",
+				"offered",
+				"matching",
+				"more",
+				"query",
+				"sort",
+				"elsewhere",
+				"hidden_matching"
+			],
 			"properties": {
 				"looks": {
 					"description": "The page of looks in stock, in the order asked: 30 at most from `from`.",
@@ -2541,7 +4313,12 @@
 				"sort": {
 					"description": "The order the step was listed in.",
 					"type": "string",
-					"enum": [ "recommended", "price-asc", "price-desc", "newest" ]
+					"enum": [
+						"recommended",
+						"price-asc",
+						"price-desc",
+						"newest"
+					]
 				},
 				"elsewhere": {
 					"description": "From 1.0.0, on the deck step, where a search finds nothing in stock in the width asked: the widths its matches are in stock in, narrowest first, each with `value` and `text`; otherwise empty.",
@@ -2550,8 +4327,14 @@
 						"type": "object",
 						"required": [ "value", "text" ],
 						"properties": {
-							"value": { "description": "The width as the `width` argument names it: `8.5in`.", "type": "string" },
-							"text": { "description": "The width as a person reads it.", "type": "string" }
+							"value": {
+								"description": "The width as the `width` argument names it: `8.5in`.",
+								"type": "string"
+							},
+							"text": {
+								"description": "The width as a person reads it.",
+								"type": "string"
+							}
 						}
 					}
 				},
@@ -2565,7 +4348,16 @@
 		"look": {
 			"description": "A card: a product, or the variations of one that share a photo and a layer image.",
 			"type": "object",
-			"required": [ "key", "product", "name", "brand", "look", "part", "sizes", "choices" ],
+			"required": [
+				"key",
+				"product",
+				"name",
+				"brand",
+				"look",
+				"part",
+				"sizes",
+				"choices"
+			],
 			"properties": {
 				"key": {
 					"description": "What tells it from the step's other looks: its product, photo and layer image's IDs.",
@@ -2794,20 +4586,42 @@
 		"button": {
 			"description": "A button of the 3D view's: its value, which the store reads, and its words.",
 			"type": "object",
-			"required": ["value", "text"],
-			"properties": { "value": { "type": "string" }, "text": { "type": "string" } }
+			"required": [ "value", "text" ],
+			"properties": {
+				"value": { "type": "string" },
+				"text": { "type": "string" }
+			}
 		},
 		"field": {
 			"description": "A hidden field a form carries: its name and value, as the address without JavaScript has them.",
 			"type": "object",
-			"required": ["name", "value"],
-			"properties": { "name": { "type": "string" }, "value": { "type": "string" } },
+			"required": [ "name", "value" ],
+			"properties": {
+				"name": { "type": "string" },
+				"value": { "type": "string" }
+			},
 			"additionalProperties": true
 		},
 		"tile": {
 			"description": "A ready build's tile, at the start or among the guide's builds: its photo, name, words and total, and the fields its Start button sends (templates/builder/tile.php).",
 			"type": "object",
-			"required": ["hasImage", "src", "srcset", "sizes", "width", "height", "name", "description", "hasDescription", "total", "hasTotal", "notes", "fields", "photoClasses", "button"],
+			"required": [
+				"hasImage",
+				"src",
+				"srcset",
+				"sizes",
+				"width",
+				"height",
+				"name",
+				"description",
+				"hasDescription",
+				"total",
+				"hasTotal",
+				"notes",
+				"fields",
+				"photoClasses",
+				"button"
+			],
 			"properties": {
 				"hasImage": { "type": "boolean" },
 				"src": { "type": "string" },
@@ -2820,8 +4634,14 @@
 				"hasDescription": { "type": "boolean" },
 				"total": { "type": "string" },
 				"hasTotal": { "type": "boolean" },
-				"notes": { "type": "array", "items": { "$ref": "#/definitions/line" } },
-				"fields": { "type": "array", "items": { "$ref": "#/definitions/field" } },
+				"notes": {
+					"type": "array",
+					"items": { "$ref": "#/definitions/line" }
+				},
+				"fields": {
+					"type": "array",
+					"items": { "$ref": "#/definitions/field" }
+				},
 				"photoClasses": { "type": "string" },
 				"button": { "type": "string" }
 			},
@@ -2830,14 +4650,18 @@
 		"swap": {
 			"description": "A smart swap a part offers (#135): the link that makes it, by its control's ID.",
 			"type": "object",
-			"required": ["id", "url", "text"],
-			"properties": { "id": { "type": "string" }, "text": { "type": "string" }, "url": { "type": "string" } },
+			"required": [ "id", "url", "text" ],
+			"properties": {
+				"id": { "type": "string" },
+				"text": { "type": "string" },
+				"url": { "type": "string" }
+			},
 			"additionalProperties": true
 		},
 		"line": {
 			"description": "A line of words the template says as they are.",
 			"type": "object",
-			"required": ["text"],
+			"required": [ "text" ],
 			"properties": { "text": { "type": "string" } },
 			"additionalProperties": true
 		},
@@ -2845,28 +4669,74 @@
 			"description": "A part's card in the step's list (templates/builder/step.php and card-head.php): its radio, photo, words, price against the pick, fit, stock and swaps.",
 			"type": "object",
 			"properties": {
-				"graphic": { "description": "From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.", "type": "string" },
-				"upload": { "description": "From 1.10.0 (#295, D-2736): on the deck step, on each card whose deck takes the shopper's graphic, the words of its link to the upload, on a line of its own, which `hasUpload` shows on the picked card (D-2812, D-2814); empty otherwise.", "type": "string" },
-				"hasUpload": { "description": "From 1.10.0 (D-2812): whether the card shows the line of its link to the upload, `upload`: on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload; false otherwise.", "type": "boolean" },
-				"uploadHeld": { "description": "The store's, never the server's: whether the card keeps the room of the line of its link to the upload, unseen, from a deck's press to the next press (1.10.0, #228, D-2814).", "type": "boolean" },
+				"graphic": {
+					"description": "From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.",
+					"type": "string"
+				},
+				"upload": {
+					"description": "From 1.10.0 (#295, D-2736): on the deck step, on each card whose deck takes the shopper's graphic, the words of its link to the upload, on a line of its own, which `hasUpload` shows on the picked card (D-2812, D-2814); empty otherwise.",
+					"type": "string"
+				},
+				"hasUpload": {
+					"description": "From 1.10.0 (D-2812): whether the card shows the line of its link to the upload, `upload`: on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload; false otherwise.",
+					"type": "boolean"
+				},
+				"away": {
+					"description": "From 1.13.0 (#375, D-3804): whether the card gives way to the picked one, the step's summary in its artwork state.",
+					"type": "boolean"
+				},
+				"hasChoose": {
+					"description": "From 1.13.0 (#375, D-3804): whether the card's upload line holds Choose a different deck, `chooseUrl`, in place of the link to the upload: the picked card in the artwork state.",
+					"type": "boolean"
+				},
+				"chooseUrl": {
+					"description": "From 1.13.0 (#375, D-3804): on the picked card in the artwork state, the address of the step's cards, Choose a different deck; empty otherwise.",
+					"type": "string"
+				},
+				"chooseText": {
+					"description": "From 1.13.0: Choose a different deck's words, with `chooseUrl`; empty otherwise.",
+					"type": "string"
+				},
+				"uploadHeld": {
+					"description": "The store's, never the server's: whether the card keeps the room of the line of its link to the upload, unseen, from a deck's press to the next press (1.10.0, #228, D-2814).",
+					"type": "boolean"
+				},
 				"id": { "description": "The part's ID.", "type": "integer" },
 				"preload": {
 					"description": "A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).",
 					"type": "object",
-					"required": ["shown", "src", "avif", "webp", "sizes"],
+					"required": [ "shown", "src", "avif", "webp", "sizes" ],
 					"properties": {
-						"shown": { "description": "Whether the deck has a board image.", "type": "boolean" },
-						"src": { "description": "The image's own file.", "type": "string" },
-						"avif": { "description": "Its AVIF files, as a srcset, or empty.", "type": "string" },
-						"webp": { "description": "Its WebP files, as a srcset, or empty.", "type": "string" },
-						"sizes": { "description": "The sizes the picture draws it at.", "type": "string" }
+						"shown": {
+							"description": "Whether the deck has a board image.",
+							"type": "boolean"
+						},
+						"src": {
+							"description": "The image's own file.",
+							"type": "string"
+						},
+						"avif": {
+							"description": "Its AVIF files, as a srcset, or empty.",
+							"type": "string"
+						},
+						"webp": {
+							"description": "Its WebP files, as a srcset, or empty.",
+							"type": "string"
+						},
+						"sizes": {
+							"description": "The sizes the picture draws it at.",
+							"type": "string"
+						}
 					}
 				},
 				"about": { "type": "string" },
 				"also": { "type": "string" },
 				"brand": { "type": "string" },
 				"brandId": { "type": "string" },
-				"checked": { "description": "Whether the card is picked. The store marks it at its press (#47).", "type": "boolean" },
+				"checked": {
+					"description": "Whether the card is picked. The store marks it at its press (#47).",
+					"type": "boolean"
+				},
 				"choose": { "type": "string" },
 				"classes": { "type": "string" },
 				"delta": { "type": "string" },
@@ -2878,40 +4748,65 @@
 				"fitClass": { "type": "string" },
 				"hasAlso": { "type": "boolean" },
 				"hasBrand": { "type": "boolean" },
-				"hasDelta": { "description": "Whether the card says its price against the pick. The store sets it at a pick's press (D-356).", "type": "boolean" },
-				"deltaHeld": { "description": "The store's, never the server's: whether the card keeps the room of the step's longest change under its price, from a pick's press to the next press (1.10.0, #228, D-2616).", "type": "boolean" },
+				"hasDelta": {
+					"description": "Whether the card says its price against the pick. The store sets it at a pick's press (D-356).",
+					"type": "boolean"
+				},
+				"deltaHeld": {
+					"description": "The store's, never the server's: whether the card keeps the room of the step's longest change under its price, from a pick's press to the next press (1.10.0, #228, D-2616).",
+					"type": "boolean"
+				},
 				"hasImage": { "type": "boolean" },
 				"hasLook": { "type": "boolean" },
 				"hasPickedFor": { "type": "boolean" },
 				"hasRating": { "type": "boolean" },
 				"hasSizes": { "type": "boolean" },
-				"hasSwaps": { "description": "Whether the card shows its smart swaps.", "type": "boolean" },
+				"hasSwaps": {
+					"description": "Whether the card shows its smart swaps.",
+					"type": "boolean"
+				},
 				"height": { "type": "integer" },
 				"input": { "type": "string" },
 				"look": { "type": "string" },
 				"name": { "type": "string" },
-				"notes": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+				"notes": {
+					"type": "array",
+					"items": { "$ref": "#/definitions/line" }
+				},
 				"notesId": { "type": "string" },
 				"page": { "type": "string" },
 				"pickedFor": { "type": "string" },
 				"price": { "type": "string" },
 				"rated": { "type": "string" },
-				"recommended": { "description": "Whether the step recommends the part: only while the step has none picked.", "type": "boolean" },
+				"recommended": {
+					"description": "Whether the step recommends the part: only while the step has none picked.",
+					"type": "boolean"
+				},
 				"recommendedAs": { "type": "string" },
 				"score": { "type": "string" },
 				"sizeGroup": {
 					"description": "The look's sizes, each a radio, where the card groups them.",
 					"type": "object",
-					"required": ["legend", "inputs"],
+					"required": [ "legend", "inputs" ],
 					"properties": {
 						"legend": { "type": "string" },
 						"inputs": {
 							"type": "array",
 							"items": {
 								"type": "object",
-								"required": ["id", "name", "value", "checked", "disabled", "label"],
+								"required": [
+									"id",
+									"name",
+									"value",
+									"checked",
+									"disabled",
+									"label"
+								],
 								"properties": {
-									"checked": { "description": "Whether the size is picked. The store marks it at its press (D-279).", "type": "boolean" },
+									"checked": {
+										"description": "Whether the size is picked. The store marks it at its press (D-279).",
+										"type": "boolean"
+									},
 									"disabled": { "type": "boolean" },
 									"id": { "type": "string" },
 									"label": { "type": "string" },
@@ -2930,14 +4825,71 @@
 				"srcset": { "type": "string" },
 				"stock": { "type": "string" },
 				"stockClass": { "type": "string" },
-				"swaps": { "type": "array", "items": { "$ref": "#/definitions/swap" } },
-				"swapsHeld": { "description": "The store's, never the server's: whether the card keeps a line for its swaps from a pick's press to the next press (#228, D-2213), at least as tall as the step's `room` says from 1.10.0 (D-2616).", "type": "boolean" },
+				"swaps": {
+					"type": "array",
+					"items": { "$ref": "#/definitions/swap" }
+				},
+				"swapsHeld": {
+					"description": "The store's, never the server's: whether the card keeps a line for its swaps from a pick's press to the next press (#228, D-2213), at least as tall as the step's `room` says from 1.10.0 (D-2616).",
+					"type": "boolean"
+				},
 				"url": { "type": "string" },
-				"value": { "description": "The radio's value: the part's ID.", "type": "string" },
+				"value": {
+					"description": "The radio's value: the part's ID.",
+					"type": "string"
+				},
 				"width": { "type": "integer" }
 			},
 			"additionalProperties": true,
-			"required": ["about", "also", "brand", "brandId", "checked", "choose", "classes", "delta", "describedby", "disabled", "drawn", "field", "fit", "fitClass", "hasAlso", "hasBrand", "hasDelta", "hasImage", "hasLook", "hasPickedFor", "hasRating", "hasSizes", "hasSwaps", "height", "input", "look", "name", "notes", "notesId", "page", "pickedFor", "price", "rated", "recommended", "recommendedAs", "score", "sizeGroup", "sizes", "soldOut", "src", "srcset", "stock", "stockClass", "swaps", "url", "value", "width"]
+			"required": [
+				"about",
+				"also",
+				"brand",
+				"brandId",
+				"checked",
+				"choose",
+				"classes",
+				"delta",
+				"describedby",
+				"disabled",
+				"drawn",
+				"field",
+				"fit",
+				"fitClass",
+				"hasAlso",
+				"hasBrand",
+				"hasDelta",
+				"hasImage",
+				"hasLook",
+				"hasPickedFor",
+				"hasRating",
+				"hasSizes",
+				"hasSwaps",
+				"height",
+				"input",
+				"look",
+				"name",
+				"notes",
+				"notesId",
+				"page",
+				"pickedFor",
+				"price",
+				"rated",
+				"recommended",
+				"recommendedAs",
+				"score",
+				"sizeGroup",
+				"sizes",
+				"soldOut",
+				"src",
+				"srcset",
+				"stock",
+				"stockClass",
+				"swaps",
+				"url",
+				"value",
+				"width"
+			]
 		}
 	}
 }

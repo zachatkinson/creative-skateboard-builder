@@ -73,7 +73,10 @@ final class GraphicEditBuildTest extends CartTestCase {
 	public function test_edit_build_of_a_build_with_no_graphic_opens_with_none(): void {
 		$this->carted( self::FIRST, Frame::Fit );
 		$this->service( ArtPlacing::class )->remove( $this->kit );
+		// A build carted with none, as 1.12.0 took one: from 1.13.0 the kit's deck asks for artwork (#373, D-3808).
+		$this->offer( false );
 		$this->addBuild();
+		$this->offer( true );
 		$plain = '';
 		foreach ( self::builds() as $line ) {
 			if ( ! in_array( $line['build']->id, array_keys( self::graphics() ), true ) ) {
