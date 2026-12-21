@@ -61,8 +61,7 @@ final class ArtRequiredAnswer {
 	 * @param mixed $item The line's data.
 	 */
 	private function complete( int $kit, mixed $item ): string {
-		$built = LineRoles::build( $item );
-		$picks = null !== $built && $kit === $built->kit ? $built->picks : PostedBuild::picks();
+		$picks = KitPicks::of( $kit, $item );
 		if ( ! $this->rule->asked( $kit, PostId::of( $picks[ SlotKey::DECK ] ?? null ) ) ) {
 			return '';
 		}

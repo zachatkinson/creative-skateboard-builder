@@ -10,6 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use CreativeBranding\SkateboardBuilder\Cart\SentConfirmations;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -169,6 +173,30 @@ final class GraphicCheckoutTest extends TestCase {
 	 *
 	 * @param BuildState|null $states The kit's states, or null for the shop's.
 	 */
+	// The 1.13.0 release audit's SRV-1 (D-3872): a complete's add and a deck's added alone are judged by one rule, the
+	// confirmations read from what the add sent, each as its own tick.
+	public function test_the_adds_confirmations_are_judged_each_on_its_own_tick(): void {
+		$this->placed->kept[ self::KIT ]['at'] = '0,0,323851,0';
+		$judging                         = new SentConfirmations( $this->checkout() );
+		$placed                          = $this->checkout()->placed( self::KIT, array( SlotKey::DECK => self::DECK ) );
+		self::assertNotNull( $placed );
+		$all = array(
+			GraphicLineKeys::PROOF  => '1',
+			GraphicLineKeys::RIGHTS => '1',
+			GraphicSoftKey::SOFT    => '1',
+		);
+		$line = $judging->judged( $placed, self::DECK, $all );
+		self::assertInstanceOf( GraphicLine::class, $line );
+		self::assertSame( self::DECK, $line->deck );
+		foreach ( array_keys( $all ) as $missing ) {
+			$sent = $all;
+			unset( $sent[ $missing ] );
+			self::assertSame( OrderRefusal::Unconfirmed, $judging->judged( $placed, self::DECK, $sent ), $missing . ' not ticked' );
+		}
+		self::assertSame( OrderRefusal::NotOnDeck, $judging->judged( $placed, 101, $all ), 'on the deck the add counts' );
+		self::assertSame( OrderRefusal::Unconfirmed, $judging->judged( $placed, self::DECK, 'no add' ) );
+	}
+
 	private function checkout( ?BuildState $states = null ): GraphicCheckout {
 		$states ??= Answers::buildState( $this->kits );
 		$own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
