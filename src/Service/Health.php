@@ -154,19 +154,6 @@ final class Health {
 	}
 
 	/**
-	 * The moment failed jobs count from, as `FailedWork::since()` says.
-	 *
-	 * @since 0.3.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @param ReindexState|null $reindex The reindex's state.
-	 * @return int A UTC timestamp, 0 for the beginning.
-	 */
-	public static function since( ?ReindexState $reindex ): int {
-		return FailedWork::since( $reindex );
-	}
-
-	/**
 	 * The index's verdict.
 	 *
 	 * @param string $status How bad.
