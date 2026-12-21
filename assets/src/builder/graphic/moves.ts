@@ -22,6 +22,16 @@ let sending: ReturnType< typeof setTimeout > | undefined;
 let moves = 0;
 
 /**
+ * The placement on its way, or the last one sent, which the 3D view waits for (#376, D-3825).
+ */
+let pending: Promise< void > = Promise.resolve();
+
+/**
+ * Whether a placement waits for the shopper's pause, not yet sent.
+ */
+let due = false;
+
+/**
  * The editor's view, where the view has one.
  *
  * @param state The store's state.
@@ -66,13 +76,14 @@ export function drawn( art: Art, place: Place ): void {
  *
  * @param state  The store's state.
  * @param wanted What the shopper asked.
+ * @param far    Whether Shift is held (#377).
  */
-export function move( state: State, wanted: Move ): void {
+export function move( state: State, wanted: Move, far = false ): void {
 	const art = editing( state )?.art;
 	if ( ! art?.shown ) {
 		return;
 	}
-	drawn( art, moved( current( art ), wanted, art.pixels ) );
+	drawn( art, moved( current( art ), wanted, art.pixels, far ) );
 	later( state );
 }
 
@@ -85,8 +96,10 @@ export function later( state: State ): void {
 	// Stryker disable next-line UpdateOperator: equivalent, as only a change in the count is read.
 	moves++;
 	clearTimeout( sending );
+	due = true;
 	sending = setTimeout( () => {
-		void placed( state );
+		due = false;
+		pending = placed( state );
 	}, PAUSE );
 }
 
@@ -98,7 +111,9 @@ export function later( state: State ): void {
  */
 export async function frame( state: State, which: string ): Promise< void > {
 	clearTimeout( sending );
-	await placed( state, { frame: which } );
+	due = false;
+	pending = placed( state, { frame: which } );
+	await pending;
 }
 
 /**
@@ -158,7 +173,7 @@ export async function placed(
 }
 
 /**
- * Show the server's placement in the picture and the 3D view at once (D-2162): the graphic's layer over the deck, there
+ * Show the server's placement in the picture at once (D-2162; from 1.13.0 the 3D view waits for `staged()`, #376): the graphic's layer over the deck, there
  * with no image until one is placed, takes the graphic and its new place, as does the deck's photo where it stands in
  * for the board (D-2250), and the 3D deck's underside takes the graphic where it lies. The view is not asked again, so
  * a move made meanwhile is not undone. An answer asked ahead was asked before the move, and is forgotten.
@@ -189,8 +204,34 @@ export function pictured( state: State, art: Art ): void {
 	if ( picture?.graphic ) {
 		picture.description = picture.graphic;
 	}
+}
+
+/**
+ * Wait for the placement: one waiting for the shopper's pause is sent now, and the last answer is in. The last change
+ * wins, as a move made meanwhile drops an earlier answer (#376, D-3825).
+ *
+ * @param state The store's state.
+ */
+export async function settled( state: State ): Promise< void > {
+	if ( due ) {
+		clearTimeout( sending );
+		due = false;
+		pending = placed( state );
+	}
+	await pending;
+}
+
+/**
+ * The kept placement into the 3D view's scene, which the scene's watch then draws once (#376, D-3825). While the
+ * shopper edits, the placements are not written there, so the 3D deck takes no texture while a graphic is dragged:
+ * Preview in 3D and the artwork's end write it, and a new view from the server carries its own.
+ *
+ * @param state The store's state.
+ */
+export function staged( state: State ): void {
+	const art = editing( state )?.art;
 	const deck = state.view.scene?.deck;
-	if ( deck ) {
+	if ( deck && art?.shown ) {
 		deck.texture.bottom = art.src;
 		deck.art = { ...art.place };
 	}

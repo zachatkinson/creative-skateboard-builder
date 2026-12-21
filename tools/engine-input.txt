@@ -1,0 +1,11 @@
+# The builder's modules that handle the shopper's pointer, keys, selection or clipboard, which each engine delivers in
+# its own way: a change to one runs its picked browser specs on Firefox and WebKit too, as a stylesheet does (D-3860).
+# Read by tools/focused.sh; tools/focused-selftest.sh fails on a path here that is not in the tree. One path a line.
+assets/src/builder/builder-callbacks.ts
+assets/src/builder/card-actions.ts
+assets/src/builder/copy-actions.ts
+assets/src/builder/early-press.ts
+assets/src/builder/graphic-actions.ts
+assets/src/builder/graphic/gestures.ts
+assets/src/builder/graphic/keys.ts
+assets/src/builder/three/input.ts

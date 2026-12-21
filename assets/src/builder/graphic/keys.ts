@@ -1,6 +1,7 @@
 /**
  * The editor's keys (spec: The editor (A2)): the arrows move the graphic, plus and minus scale it, and [ and ] turn it
- * 1°. In the store's own bundle, so a key the editor takes is held from the page at once, before its chunk is in.
+ * 1°; with Shift the arrows move it eight times as far and [ and ] turn it 15° (#377, D-3821). In the store's own
+ * bundle, so a key the editor takes is held from the page at once, before its chunk is in.
  */
 
 /**
@@ -18,6 +19,8 @@ export const MOVES = [
 	'right90',
 	'left1',
 	'right1',
+	'left15',
+	'right15',
 ] as const;
 
 /** What a control or a key asks of the graphic. */
@@ -29,14 +32,6 @@ export type Turn = Exclude<
 	'up' | 'down' | 'left' | 'right' | 'larger' | 'smaller'
 >;
 
-/** How far each turn turns the graphic, in degrees: below 0 to the left. */
-export const TURNS: Readonly< Record< Turn, number > > = {
-	left90: -90,
-	right90: 90,
-	left1: -1,
-	right1: 1,
-};
-
 const KEYS: Readonly< Partial< Record< string, Move > > > = {
 	ArrowUp: 'up',
 	ArrowDown: 'down',
@@ -47,10 +42,14 @@ const KEYS: Readonly< Partial< Record< string, Move > > > = {
 	'-': 'smaller',
 	'[': 'left1',
 	']': 'right1',
+	// Shift with [ and ] types { and } on most keyboards.
+	'{': 'left15',
+	'}': 'right15',
 };
 
 /**
- * The move a key asks for, or null for a key the editor leaves to the page.
+ * The move a key asks for, or null for a key the editor leaves to the page. Shift's further moves are the chunk's
+ * (`place.ts`' `moved()`, #377).
  *
  * @param key The key's value, as `KeyboardEvent.key` gives it.
  */

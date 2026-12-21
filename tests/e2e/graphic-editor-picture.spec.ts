@@ -107,10 +107,10 @@ test.describe( 'the graphic editor', () => {
 		await expect( layer ).toBeHidden();
 	} );
 
-	// Cowork's 1.11.0 review, #361 (D-3700): on the deck step the 3D board stayed a bare deck while the graphic was
-	// uploaded and moved, and took it only on the next step. The store's watch had read none of the scene on the step
-	// the view opened on, so the editor's placement, written into the scene, was never drawn there.
-	test( 'draws the graphic on the 3D deck on the deck step, as it is uploaded and as it moves (#361)', async ( {
+	// #376 (D-3825), amending #361 (D-3700): while the shopper edits, the 3D deck is not drawn again, no texture going
+	// to the GPU as the graphic is dragged; Preview in 3D draws it once with the kept placement, the last change winning;
+	// Back to your artwork returns to the editor; and a step left and returned to draws the server's placement.
+	test( 'draws the graphic on the 3D deck once, on Preview in 3D, and not while it is moved (#376)', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
@@ -132,24 +132,95 @@ test.describe( 'the graphic editor', () => {
 		}
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
 		await still( page );
-		const deck = async () => ( await probe( page ) )?.groups.deck;
-		const bare = await deck();
-		expect( bare, 'the 3D deck, drawn' ).toBeTruthy();
+		const drawn = async () => {
+			const seen = await probe( page );
+			return { deck: seen?.groups.deck, textures: seen?.textures };
+		};
+		const bare = await drawn();
+		expect( bare.deck, 'the 3D deck, drawn' ).toBeTruthy();
 		await upload( page );
-		// The deck is drawn again with the graphic on its underside, on this step, with no new page or view.
-		await expect
-			.poll( deck, { message: 'the 3D deck, drawn with the graphic' } )
-			.not.toBe( bare );
-		await still( page );
-		const fitted = await deck();
 		await turnRight( page );
-		// And again as the server keeps a move.
-		await expect
-			.poll( deck, { message: 'the 3D deck, drawn with the move' } )
-			.not.toBe( fitted );
-		// Still on the deck step: no next view drew it.
-		expect( new URL( page.url() ).searchParams.get( 'cbuild[step]' ) ).toBe(
-			'deck'
+		// Dragged by a real pointer, and its answer in: the 3D deck is as it was, no texture sent.
+		const graphic = page.locator( '#cbuild-graphic .cbuild-graphic__deck' );
+		const box = await graphic.boundingBox();
+		if ( null === box ) {
+			throw new Error( 'No deck drawn in the editor.' );
+		}
+		const dragged = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				'PUT' === answer.request().method()
 		);
+		await page.mouse.move( box.x + box.width / 2, box.y + box.height / 2 );
+		await page.mouse.down();
+		await page.mouse.move(
+			box.x + box.width / 2,
+			box.y + box.height / 2 + 30,
+			{ steps: 10 }
+		);
+		await page.mouse.up();
+		await dragged;
+		await still( page );
+		expect(
+			await drawn(),
+			'nothing drawn while the shopper edits'
+		).toEqual( bare );
+		// Preview in 3D: drawn once with the kept placement, and the way back offered.
+		const preview = page.getByRole( 'button', {
+			name: /^(Preview in 3D|Aperçu en 3D)$/,
+		} );
+		await preview.click();
+		await expect
+			.poll( async () => ( await drawn() ).deck, {
+				message: 'the 3D deck, drawn with the graphic as kept',
+			} )
+			.not.toBe( bare.deck );
+		await still( page );
+		const previewed = await drawn();
+		const back = page.getByRole( 'button', {
+			name: /^(Back to your artwork|Retour à votre image)$/,
+		} );
+		await expect( back ).toBeVisible();
+		await back.click();
+		await expect( back ).toBeHidden();
+		await expect( preview ).toBeFocused();
+		// Fast changes, the last winning: two turns and a move, then Preview at once.
+		const right = page.getByRole( 'button', {
+			name: /^(Turn right 90°|Tourner à droite de 90°)$/,
+		} );
+		await right.click();
+		await right.click();
+		await page.keyboard.press( 'ArrowUp' );
+		const last = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				( answer.request().postData() ?? '' ).includes( ',270"' )
+		);
+		await preview.click();
+		await last;
+		await expect
+			.poll( async () => ( await drawn() ).deck, {
+				message: 'the 3D deck, drawn with the last change',
+			} )
+			.not.toBe( previewed.deck );
+		// Left and returned to: the 3D view draws the server's placement, the one the last preview drew.
+		const trucks = new URL( page.url() );
+		trucks.searchParams.set( 'cbuild[step]', 'trucks' );
+		await page.goto( trucks.toString() );
+		await page.goto( deckStep() );
+		const scene = await page.evaluate( () => {
+			const data = document.getElementById(
+				'wp-script-module-data-@wordpress/interactivity'
+			)?.textContent;
+			return JSON.parse( data ?? '{}' ).state?.[
+				'creative-skateboard-builder'
+			]?.view?.scene?.deck?.art;
+		} );
+		expect( scene ).toMatchObject( { turn: 270 } );
+		if ( await open.isVisible() ) {
+			await open.click();
+		}
+		await still( page );
+		expect( ( await drawn() ).deck, 'drawn again' ).toBeTruthy();
 	} );
 } );

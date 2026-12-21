@@ -247,6 +247,74 @@ describe( 'drag and pinch', () => {
 		drop( shop, pointer( 1, 1, 100 ) );
 	} );
 
+	// #377 (D-3821): a corner handle scales the graphic about the opposite corner, and with Option or Alt turns it.
+	it( 'scales the graphic by a corner, the opposite corner kept, and sends it once lifted', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art( '0,0,215900,0' ) ) );
+		const was = { ...editor( shop ).art.place };
+		const corner = { ...pointer( 1, 100, 100 ), handle: 'se' };
+		grab( shop, corner );
+		drag( shop, { ...corner, x: 110, y: 110 } );
+		const now = editor( shop ).art.place;
+		expect( now.width ).toBeGreaterThan( was.width );
+		expect( now.width / now.height ).toBeCloseTo(
+			was.width / was.height,
+			3
+		);
+		expect( now.x - now.width / 2 ).toBeCloseTo(
+			was.x - was.width / 2,
+			-1
+		);
+		expect( now.y - now.height / 2 ).toBeCloseTo(
+			was.y - was.height / 2,
+			-1
+		);
+		drop( shop, { ...corner, x: 110, y: 110 } );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+		// The next drag, with no corner, moves it.
+		grab( shop, pointer( 1, 100, 100 ) );
+		drag( shop, pointer( 1, 101, 100 ) );
+		expect( editor( shop ).art.place.width ).toBe( 215900 );
+		drop( shop, pointer( 1, 101, 100 ) );
+	} );
+
+	it( 'turns the graphic by a corner with Option or Alt, its size and middle kept, by 15° with Shift', () => {
+		const shop = state();
+		const was = { ...editor( shop ).art.place };
+		const corner = { ...pointer( 1, 0, 0 ), handle: 'ne', alt: true };
+		grab( shop, corner );
+		// The top right corner taken a quarter round, clockwise, about the middle.
+		const half = { x: was.width / 2000, y: was.height / 2000 };
+		drag( shop, { ...corner, x: half.y - half.x, y: half.x + half.y } );
+		expect( editor( shop ).art.place ).toEqual( { ...was, turn: 90 } );
+		// Swept 10°: kept to the degree, or with Shift held at the drag, 15°.
+		const by = ( 10 * Math.PI ) / 180;
+		const ten = {
+			x: half.x * Math.cos( by ) + half.y * Math.sin( by ) - half.x,
+			y: half.x * Math.sin( by ) - half.y * Math.cos( by ) + half.y,
+		};
+		drag( shop, { ...corner, ...ten } );
+		expect( editor( shop ).art.place.turn ).toBe( 10 );
+		drag( shop, { ...corner, ...ten, shift: true } );
+		expect( editor( shop ).art.place.turn ).toBe( 15 );
+		drop( shop, corner );
+	} );
+
+	it( 'twists the graphic with two fingers, and comes to rest on a quarter within 3°', () => {
+		const shop = state();
+		grab( shop, pointer( 1, 100, 100 ) );
+		grab( shop, pointer( 2, 200, 100 ) );
+		drag( shop, pointer( 2, 100, 200 ) );
+		expect( editor( shop ).art.place.turn ).toBe( 90 );
+		drag( shop, pointer( 2, 195, 110 ) );
+		expect( editor( shop ).art.place.turn ).toBe( 6 );
+		drag( shop, pointer( 2, 198, 105 ) );
+		expect( editor( shop ).art.place.turn ).toBe( 0 );
+		drop( shop, pointer( 2, 198, 105 ) );
+		drop( shop, pointer( 1, 100, 100 ) );
+	} );
+
 	it( 'leaves a pointer alone where the editor is gone', () => {
 		const shop = state();
 		const bare = { view: {} } as unknown as State;

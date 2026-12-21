@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
@@ -187,9 +188,12 @@ final class ArtPlacingTest extends TestCase {
 		$placed = $this->placing->place( self::KIT, self::DECK, self::TOKEN, new Placement( 99999999, -20, 100000, 450 ) );
 		self::assertNotNull( $placed );
 		self::assertSame( array( self::KIT, self::DECK, self::TOKEN ), array( $placed->kit, $placed->deck, $placed->graphic->token ) );
-		// Held to the bleed and to one circle, as Placement::within() keeps it.
-		$bleed = $placed->size->bleed();
-		self::assertSame( intdiv( $bleed->width, 2 ) . ',-20,100000,90', $placed->placed->placement->written() );
+		// Held where the part on the deck reaches the size floor, and to one circle (Covering::kept(), #377, D-3820):
+		// turned a quarter, its height runs across, so its middle may be the cut line's rail and half its height, less
+		// the floor, a tenth of the 8.5 in deck's width (215,900), from the deck's.
+		$cut    = $placed->size->cut();
+		$across = (int) round( ( $cut->width + ( new ArtSize( $placed->graphic->width, $placed->graphic->height ) )->height( 100000 ) ) / 2 - 21590 );
+		self::assertSame( $across . ',-20,100000,90', $placed->placed->placement->written() );
 		self::assertSame(
 			array(
 				'token' => self::TOKEN,

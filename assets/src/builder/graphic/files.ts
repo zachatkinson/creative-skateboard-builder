@@ -2,8 +2,10 @@
  * The editor's upload and Remove graphic (spec: The editor (A2)): an upload is sent and placed with Fit to deck, said
  * while it is on its way past a moment; Remove graphic takes the graphic off the deck (COH-T-5, D-3104).
  */
-import type { State } from '../shape';
-import { asked, refusal, type Graphic } from './client';
+import { getConfig } from '@wordpress/interactivity';
+import { NAME } from '../name';
+import type { Config, State } from '../shape';
+import { asked, refusal, sent, type Graphic } from './client';
 import { again, editing, placed } from './moves';
 import { say } from './said';
 
@@ -11,20 +13,23 @@ import { say } from './said';
 export const BUSY = 300;
 
 /**
- * Upload the graphic the form holds, and place it with Fit to deck.
+ * Upload the graphic the form holds, or one dropped or pasted (#390, D-3826), and place it with Fit to deck.
  *
  * @param state The store's state.
  * @param form  The upload's form.
+ * @param given A file dropped or pasted, else the form's own.
  */
 export async function upload(
 	state: State,
-	form: HTMLFormElement
+	form: HTMLFormElement,
+	given?: File
 ): Promise< void > {
 	const graphic = editing( state );
 	if ( null === graphic ) {
 		return;
 	}
 	const file =
+		given ??
 		form.querySelector< HTMLInputElement >( 'input[type=file]' )
 			?.files?.[ 0 ];
 	if ( undefined === file ) {
@@ -39,6 +44,8 @@ export async function upload(
 		clear( form );
 		return;
 	}
+	// Its name and thumbnail at once, in place of the last one's (#390, D-3826).
+	shown( graphic, file );
 	const body = new FormData();
 	body.append( 'graphic', file );
 	// The kit the shopper is building: the server takes an upload only for a kit whose switch is on (D-2220).
@@ -77,7 +84,21 @@ async function uploaded(
 	body: FormData,
 	form: HTMLFormElement
 ): Promise< void > {
-	const answer = await asked( graphic, graphic.routes.upload, 'POST', body );
+	let said = 0;
+	const answer = await sent(
+		graphic,
+		graphic.routes.upload,
+		body,
+		( share ) => {
+			graphic.progress = Math.round( share * 100 );
+			// Each quarter sent is said politely, once the upload is said to be on its way: a quick one says nothing.
+			const quarter = Math.floor( share * 4 );
+			if ( graphic.sending && quarter > said ) {
+				said = quarter;
+				say( state, graphic.percent.replace( '%s', percent( share ) ) );
+			}
+		}
+	);
 	const read = ( await answer?.json().catch( () => null ) ) as {
 		token?: unknown;
 		message?: unknown;
@@ -94,6 +115,21 @@ async function uploaded(
 	graphic.art.token = read.token;
 	await placed( state, { frame: 'fit' } );
 	form.reset();
+	shown( graphic, null );
+}
+
+/**
+ * The file being sent, its name and thumbnail, or none; the last one's thumbnail let go (#390, D-3826).
+ *
+ * @param graphic The editor's view.
+ * @param file    The file, or null.
+ */
+function shown( graphic: Graphic, file: File | null ): void {
+	// An empty address lets nothing go.
+	URL.revokeObjectURL( graphic.thumb );
+	graphic.chosen = file?.name ?? '';
+	graphic.thumb = file ? URL.createObjectURL( file ) : '';
+	graphic.progress = 0;
 }
 
 /**
@@ -144,4 +180,17 @@ export async function remove(
 	again( state );
 	field?.focus();
 	say( state, graphic.removed );
+}
+
+/**
+ * A share as a percentage in the shop's language, such as "40 %" in French: the builder's locale, as WordPress names
+ * it, in the form `Intl` reads.
+ *
+ * @param share The share, 0 to 1.
+ */
+function percent( share: number ): string {
+	const locale = ( getConfig( NAME ) as Partial< Config > ).locale ?? '';
+	return new Intl.NumberFormat( locale.replace( '_', '-' ) || undefined, {
+		style: 'percent',
+	} ).format( Math.floor( share * 4 ) / 4 );
 }
