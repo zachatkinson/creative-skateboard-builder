@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Admin\Import\ImportActions;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartActions;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
-use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
@@ -24,6 +23,8 @@ use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
+use CreativeBranding\SkateboardBuilder\Tests\Support\AdminPosts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
 /**
@@ -33,6 +34,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  * @coversNothing
  */
 final class ScreenActionsTest extends IntegrationTestCase {
+
+	use AdminPosts;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -44,16 +47,20 @@ final class ScreenActionsTest extends IntegrationTestCase {
 		parent::tear_down();
 	}
 
+	/**
+	 * Send a tab's form with its action and nonce, the fields an earlier send set cleared first.
+	 *
+	 * @param string               $action The form's action.
+	 * @param string               $nonce  The nonce's action.
+	 * @param array<string, mixed> $fields The form's other fields.
+	 */
 	private static function send( string $action, string $nonce, array $fields = array() ): void {
-		$_POST['cbuild_action'] = $action;
-		foreach ( wp_slash( $fields ) as $name => $value ) {
-			$_POST[ $name ] = $value;
-		}
-		$_REQUEST['_wpnonce'] = wp_create_nonce( $nonce );
+		self::posted( array( 'cbuild_action', 'cbuild_name', 'cbuild_key' ), array( 'cbuild_action' => $action ) + $fields, $nonce );
 	}
 
 	public function test_the_check_runs_when_asked_and_otherwise_answers_nothing(): void {
-		$actions = new CheckActions( $this->service( CatalogueCheck::class ), $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), $this->service( Clock::class ), null );
+		$clock   = new FakeClock();
+		$actions = new CheckActions( $this->service( CatalogueCheck::class ), $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), $clock, null );
 		self::assertNull( $actions->handle(), 'nothing sent' );
 		self::assertNull( $actions->recalled()->found, 'no run kept' );
 		self::assertTrue( $actions->recalled( true )->asked );
@@ -62,7 +69,8 @@ final class ScreenActionsTest extends IntegrationTestCase {
 		$answer = $actions->handle();
 		self::assertNotNull( $answer );
 		self::assertIsArray( $answer->found, 'the check ran' );
-		self::assertNotNull( $answer->ran );
+		self::assertEquals( $this->service( CatalogueCheck::class )->run(), $answer->found, 'and the page draws what it found' );
+		self::assertEquals( $clock->now(), $answer->ran, 'when it ran' );
 		self::assertFalse( $answer->stale );
 	}
 
@@ -74,6 +82,8 @@ final class ScreenActionsTest extends IntegrationTestCase {
 		$refused = $actions->handle();
 		self::assertNull( $refused->next );
 		self::assertNotNull( $refused->refused, 'a chart with no name is refused, to draw as typed' );
+		self::assertSame( '', $refused->refused->name );
+		self::assertSame( array( SpecTableEditor::NAME_MISSING ), array_column( $refused->refused->draft->problems, 'code' ), 'for its missing name alone' );
 
 		self::send( 'add', SpecTablesScreen::NONCE, array( 'cbuild_name' => 'Thunder' ) );
 		$added = $actions->handle();

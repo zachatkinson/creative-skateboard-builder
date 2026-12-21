@@ -212,7 +212,7 @@ final class GraphicEditorTest extends CartTestCase {
 	// D-2511: the legend names the shop's bleed, as the guides draw it and the print file is made with it.
 	public function test_the_legend_names_the_shops_bleed(): void {
 		self::assertStringContainsString( 'the bleed, ⅛″ past the cut line', $this->editor( $this->parts['deck'] )['bleed'] );
-		update_option( 'cbuild_settings', array( 'graphic_print_bleed' => '0.25' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::storeSettings( array( 'graphic_print_bleed' => '0.25' ) );
 		self::assertStringContainsString( 'the bleed, ¼″ past the cut line', $this->editor( $this->parts['deck'] )['bleed'] );
 	}
 

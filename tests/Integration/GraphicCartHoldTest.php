@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
@@ -54,7 +55,8 @@ final class GraphicCartHoldTest extends CartTestCase {
 				'cbuild' => array( 'picks' => $this->picks() ),
 			)
 		);
-		self::assertGreaterThanOrEqual( 400, $answer->get_status() );
+		self::assertSame( 400, $answer->get_status() );
+		self::assertSame( OrderRefusal::Unconfirmed->value, $answer->get_data()['code'] ?? null, 'refused for want of the boxes ticked' );
 		self::assertStringContainsString( 'tick each box under it', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
 		self::assertSame( array(), self::builds() );
 		$this->service( ArtPlacing::class )->remove( $this->kit );

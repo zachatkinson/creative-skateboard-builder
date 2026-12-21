@@ -80,7 +80,7 @@ final class BuildTabLayoutTest extends BuildTabCase {
 		self::assertSame( array( '2', '1' ), array( self::layer( $panel, 'deck' ), self::layer( $panel, 'grip' ) ) );
 		self::assertLessThan( strpos( $panel, '[layers][deck]' ), strpos( $panel, '[layers][grip]' ), 'drawn in the order in force' );
 		self::assertMatchesRegularExpression( '#name="cbuild_kit\[picture\]\[wheelbase\]"\s+value="14.25"#', $panel );
-		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() );
+		$read = $this->read( $kit->get_id() );
 		self::assertSame( array( 'grip', 'deck', 'trucks', 'wheels' ), $read?->picture->order, 'the kit the builder reads' );
 		self::assertSame( 142500, $read?->picture->wheelbase?->tenThousandths );
 	}
@@ -106,7 +106,7 @@ final class BuildTabLayoutTest extends BuildTabCase {
 		$this->send( $kit, $sent );
 		self::assertSame( array(), self::notices() );
 		self::assertSame( array( 'schema_version' => 1, 'stage_side' => 'right', 'board_size' => 'balanced', 'search' => 'own', 'motion' => 'subtle', 'show_presets' => true ), self::stored( $kit->get_id() )[ Options::META_KIT_LAYOUT ] );
-		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() );
+		$read = $this->read( $kit->get_id() );
 		self::assertSame( array( 'right', 'balanced', 'own', 'subtle' ), array( $read?->layout->stageSide, $read?->layout->boardSize, $read?->layout->search, $read?->layout->motion ), 'the kit the builder reads' );
 
 		$sent['layout']['stage_side'] = 'top';
@@ -151,7 +151,7 @@ final class BuildTabLayoutTest extends BuildTabCase {
 		$this->send( $kit, $sent );
 		self::assertSame( array(), self::notices() );
 		self::assertSame( $listed, self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['builder_page'] );
-		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() );
+		$read = $this->read( $kit->get_id() );
 		self::assertSame( $listed, $read?->settings->builderPage, 'the kit the builder reads' );
 		self::assertMatchesRegularExpression( '#<option value="' . $listed . '"\s+selected=\'selected\'>#', $select( $this->panel( $kit ) ) );
 
@@ -186,7 +186,7 @@ final class BuildTabLayoutTest extends BuildTabCase {
 		$this->send( $kit, $sent );
 		self::assertSame( array(), self::notices() );
 		self::assertArrayNotHasKey( 'builder_page', self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ], 'the kit\'s own page' );
-		self::assertNull( $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->builderPage );
+		self::assertNull( $this->read( $kit->get_id() )?->settings->builderPage );
 	}
 
 	public function test_a_wheelbase_outside_what_a_deck_has_is_not_saved_and_the_notice_says_the_range(): void {

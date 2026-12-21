@@ -241,29 +241,8 @@ final class WooKitsTest extends IntegrationTestCase {
 			)
 		);
 
-		$parent    = new \WC_Product_Variable();
-		$attribute = new \WC_Product_Attribute();
-		$attribute->set_id( 1 );
-		$attribute->set_name( 'pa_size' );
-		$attribute->set_options( array( $small, $large ) );
-		$attribute->set_variation( true );
-		$parent->set_name( 'Stage 11' );
-		$parent->set_status( 'publish' );
-		$parent->set_attributes( array( $attribute ) );
-		$parent->save();
-		wp_set_object_terms( $parent->get_id(), array( $trucks ), 'product_cat' );
-		wp_set_object_terms( $parent->get_id(), array( $small, $large ), 'pa_size' );
-		$make = function ( string $size, string $price, bool $enabled = true ) use ( $parent ): int {
-			$variation = new \WC_Product_Variation();
-			$variation->set_parent_id( $parent->get_id() );
-			$variation->set_attributes( array( 'pa_size' => $size ) );
-			$variation->set_regular_price( $price );
-			$variation->set_status( $enabled ? 'publish' : 'private' );
-			$variation->update_meta_data( Options::META_SPECS, array( 'axle_width' => '149' === $size ? '8.5000' : '8.0000' ) );
-			$variation->save();
-			$this->service( SpecIndexer::class )->index( $variation->get_id() );
-			return $variation->get_id();
-		};
+		$parent = self::sized( 'Stage 11', $trucks, array( $small, $large ) );
+		$make   = fn ( string $size, string $price, bool $enabled = true ): int => $this->variation( $parent, $size, $price, '149' === $size ? '8.5000' : '8.0000', $enabled );
 		$v139 = $make( '139', '30' );
 		$v149 = $make( '149', '32' );
 		$any  = $make( '', '31' );
@@ -332,28 +311,8 @@ final class WooKitsTest extends IntegrationTestCase {
 				)
 			);
 		}
-		$parent    = new \WC_Product_Variable();
-		$attribute = new \WC_Product_Attribute();
-		$attribute->set_id( 1 );
-		$attribute->set_name( 'pa_size' );
-		$attribute->set_options( array_values( $sizes ) );
-		$attribute->set_variation( true );
-		$parent->set_name( 'Sized' );
-		$parent->set_status( 'publish' );
-		$parent->set_attributes( array( $attribute ) );
-		$parent->save();
-		wp_set_object_terms( $parent->get_id(), array( $trucks ), 'product_cat' );
-		wp_set_object_terms( $parent->get_id(), array_values( $sizes ), 'pa_size' );
-		$make = function ( int $n ) use ( $parent ): void {
-			$variation = new \WC_Product_Variation();
-			$variation->set_parent_id( $parent->get_id() );
-			$variation->set_attributes( array( 'pa_size' => 'size-' . $n ) );
-			$variation->set_regular_price( '30' );
-			$variation->set_status( 'publish' );
-			$variation->update_meta_data( Options::META_SPECS, array( 'axle_width' => '8.0000' ) );
-			$variation->save();
-			$this->service( SpecIndexer::class )->index( $variation->get_id() );
-		};
+		$parent = self::sized( 'Sized', $trucks, array_values( $sizes ) );
+		$make   = fn ( int $n ): int => $this->variation( $parent, 'size-' . $n, '30', '8.0000' );
 		$slots                        = KitDocuments::slots();
 		$slots['slots'][1]['sources'] = array(
 			'categories' => array( $trucks ),
@@ -523,5 +482,49 @@ final class WooKitsTest extends IntegrationTestCase {
 			remove_filter( 'query', $spy );
 		}
 		self::assertSame( 0, $one, 'no post read alone' );
+	}
+
+	/**
+	 * A published variable product in a category, its `pa_size` attribute holding these terms for its variations.
+	 *
+	 * @param string    $name     Its name.
+	 * @param int       $category Its category.
+	 * @param list<int> $terms    The size terms.
+	 */
+	private static function sized( string $name, int $category, array $terms ): \WC_Product_Variable {
+		$parent    = new \WC_Product_Variable();
+		$attribute = new \WC_Product_Attribute();
+		$attribute->set_id( 1 );
+		$attribute->set_name( 'pa_size' );
+		$attribute->set_options( $terms );
+		$attribute->set_variation( true );
+		$parent->set_name( $name );
+		$parent->set_status( 'publish' );
+		$parent->set_attributes( array( $attribute ) );
+		$parent->save();
+		wp_set_object_terms( $parent->get_id(), array( $category ), 'product_cat' );
+		wp_set_object_terms( $parent->get_id(), $terms, 'pa_size' );
+		return $parent;
+	}
+
+	/**
+	 * A variation of a sized product, its axle width in its specs, indexed.
+	 *
+	 * @param \WC_Product_Variable $parent  The product.
+	 * @param string               $size    Its size's slug, or '' for any.
+	 * @param string               $price   Its price, as the shop enters it.
+	 * @param string               $axle    Its axle width.
+	 * @param bool                 $enabled Whether it is enabled.
+	 */
+	private function variation( \WC_Product_Variable $parent, string $size, string $price, string $axle, bool $enabled = true ): int {
+		$variation = new \WC_Product_Variation();
+		$variation->set_parent_id( $parent->get_id() );
+		$variation->set_attributes( array( 'pa_size' => $size ) );
+		$variation->set_regular_price( $price );
+		$variation->set_status( $enabled ? 'publish' : 'private' );
+		$variation->update_meta_data( Options::META_SPECS, array( 'axle_width' => $axle ) );
+		$variation->save();
+		$this->service( SpecIndexer::class )->index( $variation->get_id() );
+		return $variation->get_id();
 	}
 }

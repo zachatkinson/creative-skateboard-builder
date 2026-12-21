@@ -122,7 +122,6 @@ final class StateRouteCardsTest extends StateRouteCase {
 		update_option( 'woocommerce_enable_reviews', 'yes' );
 		update_option( 'woocommerce_enable_review_rating', 'yes' );
 		$whole     = $this->whole();
-		$this->kit = $whole['kit'];
 		self::review( $this->parts['truck 139'], 5, 1 );
 		self::review( $this->parts['truck 139'], 4, 2 );
 		$trucks = function (): array {
@@ -211,7 +210,6 @@ final class StateRouteCardsTest extends StateRouteCase {
 				),
 				$settings
 			);
-			$this->kit = $whole['kit'];
 			$answer    = $this->answer(
 				array(
 					'cbuild' => array(

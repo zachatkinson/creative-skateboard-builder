@@ -146,11 +146,7 @@ trait GraphicReviewFixture {
 	 * @param bool   $paid    Whether it is paid.
 	 */
 	private function ordered( string $gateway, bool $whole = false, bool $paid = true ): void {
-		$deck = new WC_Product_Simple();
-		$deck->set_name( 'Deck to print' );
-		$deck->set_status( 'publish' );
-		$deck->set_regular_price( '80' );
-		$deck->save();
+		$deck = DeckOrder::deck();
 		$order      = wc_create_order();
 		$this->item = (int) $order->add_product( $deck, 1 );
 		if ( $whole ) {

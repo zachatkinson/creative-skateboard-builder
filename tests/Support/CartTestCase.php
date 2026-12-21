@@ -35,7 +35,10 @@ use WP_REST_Response;
  */
 abstract class CartTestCase extends IntegrationTestCase {
 
-	use StocksDecksAndTrucks;
+	use StocksDecksAndTrucks {
+		// The graphics' support makes another deck through it (the 1.13.0 audit's T1-15).
+		part as protected;
+	}
 
 	/**
 	 * Each slot's part's specs, and its price.
@@ -193,6 +196,60 @@ abstract class CartTestCase extends IntegrationTestCase {
 		$response       = $this->store( $body );
 		self::assertSame( 201, $response->get_status(), ( '' === $why ? '' : $why . ': ' ) . wp_json_encode( $response->get_data() ) );
 		return $response;
+	}
+
+	/**
+	 * Add the usual build through the Store API, and give its new kit line's key (the 1.13.0 audit's T1-20: two classes
+	 * wrote it).
+	 *
+	 * @param array<string, mixed> $build    The build's other fields, such as `assembly`.
+	 * @param int                  $quantity How many.
+	 */
+	protected function kitLine( array $build = array(), int $quantity = 1 ): string {
+		$before = array_keys( WC()->cart->get_cart() );
+		$this->addBuild( $build, $quantity );
+		foreach ( WC()->cart->get_cart() as $key => $item ) {
+			if ( isset( $item[ Options::CART_BUILD ] ) && ! in_array( $key, $before, true ) ) {
+				return $key;
+			}
+		}
+		self::fail( 'no kit line was added' );
+	}
+
+	/**
+	 * Tax at 10 % in the shop's own country and 20 % in another, France or Germany.
+	 *
+	 * @return string The other country.
+	 */
+	protected static function taxRates(): string {
+		$base   = WC()->countries->get_base_country();
+		$abroad = 'FR' === $base ? 'DE' : 'FR';
+		foreach ( array( $base => '10.0000', $abroad => '20.0000' ) as $country => $rate ) {
+			\WC_Tax::_insert_tax_rate(
+				array(
+					'tax_rate_country' => $country,
+					'tax_rate'         => $rate,
+					'tax_rate_name'    => 'Tax ' . $country,
+					'tax_rate_class'   => '',
+				)
+			);
+		}
+		return $abroad;
+	}
+
+	/**
+	 * A published product that is no part, to sit in the cart beside a build.
+	 *
+	 * @param string $name  Its name.
+	 * @param string $price Its price.
+	 */
+	protected static function looseProduct( string $name, string $price ): int {
+		$product = new \WC_Product_Simple();
+		$product->set_name( $name );
+		$product->set_status( 'publish' );
+		$product->set_regular_price( $price );
+		$product->save();
+		return $product->get_id();
 	}
 
 	/**

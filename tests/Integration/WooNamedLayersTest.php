@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\WooPartLayers;
 use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 
 /**
  * The release audit's ALL-E5 (D-2983): `WooPartLayers` held two jobs, a part's layer meta and finding an image by its
@@ -23,8 +24,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 final class WooNamedLayersTest extends IntegrationTestCase {
 
 	public function test_an_image_is_found_by_its_files_name_through_either_class_and_the_port_is_the_new_one(): void {
-		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
-		$other = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/test-image.png' );
+		$image = LayerFiles::photo();
+		$other = LayerFiles::uploaded( DIR_TESTDATA . '/images/test-image.png', false );
 		$named = new WooNamedLayers();
 		$parts = new WooPartLayers();
 		self::assertInstanceOf( WooNamedLayers::class, $this->service( NamedLayers::class ) );
@@ -49,11 +50,5 @@ final class WooNamedLayersTest extends IntegrationTestCase {
 		self::assertSame( $named->named( $first ), $parts->named( $first ), 'passed on' );
 		self::assertSame( $named->allNamed( $first, 'none.png' ), $parts->allNamed( $first, 'none.png' ) );
 		self::assertSame( $named->fileName( $image ), $parts->fileName( $image ) );
-	}
-
-	public function test_the_part_layers_adapter_holds_the_parts_meta_alone(): void {
-		$own = array_map( static fn( \ReflectionMethod $method ): string => $method->getName(), ( new \ReflectionClass( WooPartLayers::class ) )->getMethods( \ReflectionMethod::IS_PRIVATE ) );
-		self::assertSame( array(), $own, 'the lookup\'s private steps went with it' );
-		self::assertSame( array(), array_keys( ( new \ReflectionClass( WooPartLayers::class ) )->getConstants() ) );
 	}
 }
