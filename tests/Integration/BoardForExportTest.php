@@ -42,7 +42,7 @@ final class BoardForExportTest extends CartTestCase {
 	public function test_the_export_lists_the_answer_on_the_kits_line_of_the_orders_billed_to_the_address(): void {
 		$this->addBuild( array( 'for' => 'gift' ) );
 		$order = $this->classic();
-		$kit   = self::kitLine( $order );
+		$kit   = self::orderKitLine( $order );
 
 		$export = $this->export( self::EMAIL, 1 );
 
