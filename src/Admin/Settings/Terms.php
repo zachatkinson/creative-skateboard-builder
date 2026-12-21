@@ -39,7 +39,7 @@ final class Terms {
 	/**
 	 * The longest a proxy header's name may be.
 	 */
-	private const int HEADER_LENGTH = 64;
+	private const int HEADER_LENGTH = HeaderName::LONGEST;
 
 	/**
 	 * Each of the terms, by name: its label, its control on the page (`text`, `select`, `checkbox` or `textarea`), its note on the page, its help in

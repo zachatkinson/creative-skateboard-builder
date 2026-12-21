@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows, RowsField};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\LimitWords;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
@@ -128,7 +129,7 @@ final class WidthGuideCard {
 			self::rowsField( $rows ),
 			Cards::typed( 'guide_common', self::COMMON, self::label( CommonWidth::KEY ), $settings[ CommonWidth::KEY ] ?? '' )
 				->suffix( Labels::sign( Unit::Inch ) )
-				->help( sprintf( /* translators: %s: a deck width, such as 8.25″. A field's help, 140 characters at most. */ __( 'Suggested to a shopper who does not know their size. Leave it empty for %s.', 'creative-skateboard-builder' ), self::common() ) ),
+				->help( sprintf( /* translators: 1: the deck widths it takes, such as 5″ to 12″. 2: a deck width, such as 8.25″. A field's help, 140 characters at most. */ __( 'From %1$s. Suggested to a shopper who does not know their size. Leave it empty for %2$s.', 'creative-skateboard-builder' ), self::widths(), self::common() ) ),
 			Field::says(
 				'guide_said',
 				self::title(),
@@ -197,8 +198,16 @@ final class WidthGuideCard {
 	 * The note under the most common adult width (1.13.0, #381, D-3887).
 	 */
 	private static function commonNote(): string {
-		/* translators: %s: a deck width, such as 8.25″. */
-		return sprintf( __( 'The width the deck step suggests to a shopper who does not know their size, under "Not sure? Help me pick a width", from 5 to 12 in. Leave it empty for %s.', 'creative-skateboard-builder' ), self::common() );
+		/* translators: 1: the deck widths it takes, such as 5″ to 12″. 2: a deck width, such as 8.25″. */
+		return sprintf( __( 'The width the deck step suggests to a shopper who does not know their size, under "Not sure? Help me pick a width", from %1$s. Leave it empty for %2$s.', 'creative-skateboard-builder' ), self::widths(), self::common() );
+	}
+
+	/**
+	 * The widths the most common adult width takes, from the domain's limits, said alike in its note and its help (the
+	 * 1.13.0 release audit's ADM-1 and ADM-3, D-3895).
+	 */
+	private static function widths(): string {
+		return LimitWords::range( SizeGuide::NARROWEST, SizeGuide::WIDEST, Unit::Inch );
 	}
 
 	/**

@@ -11,10 +11,12 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows, RowsField};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\LimitWords;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
@@ -77,7 +79,10 @@ final class Picture {
 			UnitLabel::of( ControlLabels::picture( 'wheelbase' ), Labels::sign( Unit::Inch ) ),
 			'text',
 			Cards::measure( is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' ),
-			array( 'note' => __( 'Where the picture puts the trucks on a deck whose wheelbase is not in its specs, from 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) )
+			array(
+				/* translators: %s: the wheelbases it takes, such as 10″ to 20″. */
+				'note' => sprintf( __( 'Where the picture puts the trucks on a deck whose wheelbase is not in its specs, from %s. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ), self::wheelbases() ),
+			)
 		);
 		return array( Cards::group( $id . '-fields', $fields ) );
 	}
@@ -109,7 +114,7 @@ final class Picture {
 				->at( Cards::at( 'picture.layers.' . ( $drawn['order'][0] ?? SlotKey::DECK ) ) ),
 			Cards::typed( 'wheelbase', 'picture.wheelbase', ControlLabels::picture( 'wheelbase' ), is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' )
 				->suffix( Labels::sign( Unit::Inch ) )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'From 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) ),
+				->help( sprintf( /* translators: %s: the wheelbases it takes, such as 10″ to 20″. A field's help, 140 characters at most. */ __( 'From %s. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ), self::wheelbases() ) ),
 			Field::says(
 				'picture_said',
 				CardTitles::of( Codes::PICTURE ),
@@ -180,5 +185,12 @@ final class Picture {
 			'order'  => $order,
 			'labels' => $labels,
 		);
+	}
+
+	/**
+	 * The wheelbases the picture takes, from the domain's limits (the 1.13.0 release audit's ADM-3, D-3895).
+	 */
+	private static function wheelbases(): string {
+		return LimitWords::range( PictureSettings::MIN_WHEELBASE, PictureSettings::MAX_WHEELBASE, Unit::Inch );
 	}
 }

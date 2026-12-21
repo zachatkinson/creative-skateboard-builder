@@ -49,13 +49,12 @@ final class CountsInWordsTest extends TestCase {
 	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
 	 */
 	public static function written(): iterable {
-		yield 'an attribute\'s name' => array( 'src/Admin/Settings/ProblemWords.php', 'Use 190 characters or fewer.', 190, AttributeMap::MAX_NAME );
-		yield 'the proxy header' => array( 'src/Admin/Settings/ProblemWords.php', '64 characters at most.', 64, self::headerLength() );
-		yield 'a reindex stopped, on the check' => array( 'src/Admin/Check/FindingSentence.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
-		yield 'a reindex stopped, in Site Health' => array( 'src/Health/IndexVerdict.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
+		yield 'the proxy header' => array( 'src/Admin/Settings/HeaderName.php', 'public const int LONGEST = 64;', 64, self::headerLength() );
+		yield 'a reindex stopped, in Site Health' => array( 'src/Health/IndexVerdict.php', 'stopped after 5 failures', 5, ReindexState::MAX_FAILURES );
 		yield 'a copy failed, in Site Health' => array( 'src/Health/PicturesVerdict.php', 'Making a copy failed in the last 30 days.', 30, self::held( WpLayerRenditions::class, 'FAILED_DAYS' ) );
 		// UX-10 of the 1.9.0 release audit (D-2293): the wheel face's refusal on the Catalogue check names the pixel cap.
-		yield 'a wheel photo read, on the check' => array( 'src/Admin/Check/FaceSentence.php', 'no larger than 4,096 by 4,096 pixels', 4096 * 4096, PixelCap::MOST );
+		// From 1.13.0 its side is a constant the sentence says through PixelWords (ADM-3, D-3895).
+		yield 'a wheel photo read, on the check' => array( 'src/Admin/Check/FaceSentence.php', 'private const int SIDE = 4096;', 4096 * 4096, PixelCap::MOST );
 		yield 'a picture kept, in Site Health' => array( 'src/Health/PicturesVerdict.php', 'Pictures not shown for 30 days are deleted.', 30, ComposedPictures::KEPT_DAYS );
 		yield from self::measures();
 		yield from self::counts();
@@ -70,19 +69,9 @@ final class CountsInWordsTest extends TestCase {
 	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
 	 */
 	private static function measures(): iterable {
-		$wheelbase = array(
-			'the wheelbase refused'   => array( 'src/Admin/Sentences.php', 'type a wheelbase from 10 to 20 in, or leave it empty.' ),
-			'the wheelbase\'s note'   => array( 'src/Admin/BuildTab/Picture.php', 'is not in its specs, from 10 to 20 in.' ),
-			'the wheelbase\'s help'   => array( 'src/Admin/BuildTab/Picture.php', '__( \'From 10 to 20 in. Leave it empty' ),
-		);
-		foreach ( $wheelbase as $name => $said ) {
-			yield $name . ', its least' => array( $said[0], $said[1], 10, self::whole( PictureSettings::MIN_WHEELBASE ) );
-			yield $name . ', its most' => array( $said[0], $said[1], 20, self::whole( PictureSettings::MAX_WHEELBASE ) );
-		}
-		yield 'a guide\'s width refused, its least' => array( 'src/Admin/Sentences.php', 'type a width from 5 to 12 in.', 5, self::whole( SizeGuide::NARROWEST ) );
-		yield 'a guide\'s width refused, its most' => array( 'src/Admin/Sentences.php', 'type a width from 5 to 12 in.', 12, self::whole( SizeGuide::WIDEST ) );
-		yield 'a wheel size refused, its least' => array( 'src/Admin/Sentences.php', 'type a size from 40 to 90 mm.', 40, self::whole( WheelGuide::SMALLEST ) );
-		yield 'a wheel size refused, its most' => array( 'src/Admin/Sentences.php', 'type a size from 40 to 90 mm.', 90, self::whole( WheelGuide::LARGEST ) );
+		// From 1.13.0 the admin's wheelbase, width and wheel size are said from their constants (ADM-3, D-3895), held by
+		// LimitsInWordsTest; none is left in words here.
+		yield from array();
 	}
 
 	/**
@@ -91,7 +80,6 @@ final class CountsInWordsTest extends TestCase {
 	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
 	 */
 	private static function counts(): iterable {
-		yield 'an import stopped, on its screen' => array( 'src/Admin/ImportScreen.php', 'a batch failed four times.', 4, ImportState::MAX_FAILURES );
 		yield 'an import stopped, in Site Health' => array( 'src/Health/JobsVerdict.php', 'A batch of the import failed four times,', 4, ImportState::MAX_FAILURES );
 		foreach ( array( 'src/Admin/Settings/ProblemWords.php' => 'Type a percentage below 100 with up to two decimals', 'src/Admin/Settings/Terms.php' => 'Below 100, with up to two decimals.' ) as $file => $words ) {
 			yield 'the discount in ' . $file . ', below' => array( $file, $words, 100, self::percentBelow() );

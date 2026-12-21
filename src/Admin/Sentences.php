@@ -11,12 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\SizeWords;
+use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerError;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
@@ -187,14 +191,14 @@ final class Sentences {
 			/* translators: %s: a field's name. */
 			DocumentError::SlotNotFilled->value => sprintf( __( '%s: choose a part. A build must have one.', 'creative-skateboard-builder' ), $field ),
 			Codes::LEAVE_PRESETS => __( 'The slots were not saved. A preset the kit already has names a slot these leave out, or leaves empty one a build must now have. Put that preset right, or remove it, in the same save.', 'creative-skateboard-builder' ),
-			/* translators: %s: a field's name. */
-			Codes::WHEELBASE_RANGE => sprintf( __( '%s: type a wheelbase from 10 to 20 in, or leave it empty.', 'creative-skateboard-builder' ), $field ),
+			/* translators: 1: a field's name. 2: the wheelbases it takes, such as 10″ to 20″. */
+			Codes::WHEELBASE_RANGE => sprintf( __( '%1$s: type a wheelbase from %2$s, or leave it empty.', 'creative-skateboard-builder' ), $field, LimitWords::range( PictureSettings::MIN_WHEELBASE, PictureSettings::MAX_WHEELBASE, Unit::Inch ) ),
 			/* translators: %s: a field's name, Builder page. */
 			Codes::BUILDER_PAGE => sprintf( __( '%s: choose one of the pages listed, or the kit\'s own page. A page is listed when it is published and holds this kit\'s Skateboard builder block.', 'creative-skateboard-builder' ), $field ),
-			/* translators: %s: a field's name. */
-			Codes::GUIDE_WIDTH => sprintf( __( '%s: type a width from 5 to 12 in.', 'creative-skateboard-builder' ), $field ),
-			/* translators: %s: the field, such as "Wheel guide, Street, Smallest wheel". */
-			Codes::WHEEL_SIZE => sprintf( __( '%s: type a size from 40 to 90 mm.', 'creative-skateboard-builder' ), $field ),
+			/* translators: 1: a field's name. 2: the deck widths it takes, such as 5″ to 12″. */
+			Codes::GUIDE_WIDTH => sprintf( __( '%1$s: type a width from %2$s.', 'creative-skateboard-builder' ), $field, LimitWords::range( SizeGuide::NARROWEST, SizeGuide::WIDEST, Unit::Inch ) ),
+			/* translators: 1: the field, such as "Wheel guide, Street, Smallest wheel". 2: the wheel sizes it takes, such as 40 mm to 90 mm. */
+			Codes::WHEEL_SIZE => sprintf( __( '%1$s: type a size from %2$s.', 'creative-skateboard-builder' ), $field, LimitWords::range( WheelGuide::SMALLEST, WheelGuide::LARGEST, Unit::Millimetre ) ),
 			/* translators: %s: a field's name, Assembly time in business days. */
 			Codes::LEAD_DAYS_FORM => sprintf( __( '%s: type a number of business days, such as 2, or a range with the fewer first, such as 2-4.', 'creative-skateboard-builder' ), $field ),
 			/* translators: 1: a field's name, Assembly time in business days. 2: the most business days it may be, 60. */
