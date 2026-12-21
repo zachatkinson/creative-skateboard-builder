@@ -83,7 +83,7 @@ final class GraphicApproval {
 	 * This approval, with a deck refused on an order not paid taken off the order's total (Cowork's 1.12.0 review, #386,
 	 * D-3844). Only this release's container calls it (D-208).
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param LineTakeOff $off Takes a line off an order's total.
 	 */

@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * A build's place among the builds of its kit in the cart, in the cart's order, so two builds of one kit can be told
  * apart: "Complete skateboard (1 of 2)" (Cowork's 1.12.0 review, #388, D-3845).
  *
- * @since 1.12.0
+ * @since 1.13.0
  */
 final class BuildCount {
 
@@ -25,7 +25,7 @@ final class BuildCount {
 	 * The build's place and how many builds of its kit the cart holds, from each line's kit: 0 for a line that is no
 	 * kit's. A line that is no kit's is one of one.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param array<array-key, int> $kits Each line's kit, by its cart key, in the cart's order.
 	 * @param array-key             $key  The kit's line's cart key.

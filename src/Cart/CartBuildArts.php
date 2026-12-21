@@ -25,14 +25,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The graphic on a cart build's deck line (D-2205) and where it is placed, by the build's identifier: the kit's line
  * holds the build, and its deck's line the graphic (#384, D-3842).
  *
- * @since 1.12.0
+ * @since 1.13.0
  */
 final class CartBuildArts implements CartArts {
 
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param int    $kit   The kit product's ID.
 	 * @param string $build The build's identifier in the cart.

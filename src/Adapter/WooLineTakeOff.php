@@ -20,14 +20,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The line's subtotal and total set to nothing, then the order's taxes and totals worked out again by WooCommerce, as
  * an edit of the order screen does (#386, D-3844).
  *
- * @since 1.12.0
+ * @since 1.13.0
  */
 final class WooLineTakeOff implements LineTakeOff {
 
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param int $order The order's ID.
 	 * @param int $item  The line's ID.
