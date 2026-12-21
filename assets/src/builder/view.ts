@@ -36,7 +36,7 @@ import { cartActions } from './cart-actions';
 import { copyActions } from './copy-actions';
 import { chipActions, chipCallbacks, chipState } from './chip-actions';
 import { formActions, formState } from './form-actions';
-import { graphicActions } from './graphic-actions';
+import { graphicActions, graphicState } from './graphic-actions';
 import { linkActions } from './link-actions';
 import { NAME } from './name';
 import { phoneActions } from './phone-actions';
@@ -88,7 +88,9 @@ const { state } = store(
 				laid: '',
 				graphicSaid: '',
 				graphicSending: false,
+				graphicPreview: false,
 			},
+			graphicState,
 			arState,
 			turnState,
 			formState,

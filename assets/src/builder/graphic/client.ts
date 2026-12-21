@@ -86,3 +86,51 @@ export async function asked(
 		return null;
 	}
 }
+
+/**
+ * Send an upload to its route with the editor's nonce, telling how much has gone as it goes, which `fetch` can't: the
+ * route's answer, or null where the network failed (#390, D-3826).
+ *
+ * @param graphic The editor's view.
+ * @param url     The route.
+ * @param body    The upload.
+ * @param gone    Told the share sent, 0 to 1, as it is sent.
+ */
+export function sent(
+	graphic: Graphic,
+	url: string,
+	body: FormData,
+	gone: ( share: number ) => void
+): Promise< Response | null > {
+	return new Promise( ( resolve ) => {
+		const request = new XMLHttpRequest();
+		request.open( 'POST', url );
+		const headers = signed(
+			( getConfig( NAME ) as Partial< Config > ).rest,
+			{ 'X-CBuild-Nonce': graphic.nonce }
+		);
+		for ( const [ name, value ] of Object.entries( headers ) ) {
+			request.setRequestHeader( name, value );
+		}
+		request.upload.onprogress = ( event ) => {
+			if ( event.lengthComputable ) {
+				gone( event.loaded / Math.max( 1, event.total ) );
+			}
+		};
+		request.onload = () => {
+			try {
+				resolve(
+					new Response( request.responseText, {
+						status: request.status,
+					} )
+				);
+			} catch {
+				// A status a Response can't hold is no answer the editor can read.
+				resolve( null );
+			}
+		};
+		request.onerror = () => resolve( null );
+		request.onabort = request.onerror;
+		request.send( body );
+	} );
+}

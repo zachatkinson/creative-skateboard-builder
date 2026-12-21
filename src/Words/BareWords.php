@@ -16,16 +16,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The blank-edge warning (#343, D-3172, D-3181; spec: The editor (A2)): where the graphic, as kept, leaves part of the
- * bleed bare, which edges, and the editor's control that covers them, as the safe area's line names its edges. The
- * legend's bleed line says what the bleed is for; this says where it is not met, live.
+ * The bare-deck line (#343, D-3181; #377, D-3820; spec: The editor (A2)): where the graphic, as kept, leaves part of
+ * the bleed bare, that the rest of the deck stays bare, and the editor's control that covers it. The legend's bleed
+ * line says what the bleed is for; this says where it is not met, live.
  *
  * @since 1.11.0
  */
 final class BareWords {
 
 	/**
-	 * The warning, or nothing where the graphic covers the bleed.
+	 * What the editor says where the graphic leaves part of the deck bare, as information, not a warning: from 1.13.0 a
+	 * graphic need not cover the deck (#377, D-3820), and Fill to edges, in Adjust, is one tap away. Nothing where the
+	 * graphic covers the bleed. Until 1.13.0 it named each edge left blank.
 	 *
 	 * @since 1.11.0
 	 *
@@ -35,29 +37,7 @@ final class BareWords {
 		if ( array() === $edges ) {
 			return '';
 		}
-		return sprintf(
-			/* translators: %s: the edges of the deck, such as "the nose and the left rail". "Fill to edges" is the editor's button of that name. */
-			__( 'Your graphic leaves %s blank. Fill to edges covers the whole deck.', 'creative-skateboard-builder' ),
-			ListWords::joined( array_map( self::edge( ... ), $edges ) )
-		);
-	}
-
-	/**
-	 * An edge of the deck, as the editor shows it, nose up.
-	 *
-	 * @param SafeEdge $edge The edge.
-	 */
-	private static function edge( SafeEdge $edge ): string {
-		// Each in this sentence's context alone, so a language may put it as the sentence needs (D-2702).
-		return match ( $edge ) {
-			/* translators: An edge of the deck, completing "Your graphic leaves %s blank". */
-			SafeEdge::Nose  => _x( 'the nose', 'an edge of the deck, in "Your graphic leaves %s blank"', 'creative-skateboard-builder' ),
-			/* translators: An edge of the deck, completing "Your graphic leaves %s blank". */
-			SafeEdge::Tail  => _x( 'the tail', 'an edge of the deck, in "Your graphic leaves %s blank"', 'creative-skateboard-builder' ),
-			/* translators: An edge of the deck, completing "Your graphic leaves %s blank". */
-			SafeEdge::Left  => _x( 'the left rail', 'an edge of the deck, in "Your graphic leaves %s blank"', 'creative-skateboard-builder' ),
-			/* translators: An edge of the deck, completing "Your graphic leaves %s blank". */
-			SafeEdge::Right => _x( 'the right rail', 'an edge of the deck, in "Your graphic leaves %s blank"', 'creative-skateboard-builder' ),
-		};
+		/* translators: "Fill to edges" and "Adjust" are the editor's button and disclosure of those names. */
+		return __( 'The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.', 'creative-skateboard-builder' );
 	}
 }

@@ -65,9 +65,14 @@ final class GraphicEditorTest extends CartTestCase {
 		// From 1.10.0 the refusal is read with it too, after it, as a file is uploaded once chosen (#315, D-2749).
 		// And the lead before both (the 1.10.0 audit's UX-15, D-2921): the picked deck's link moves focus to the field,
 		// past the one line that says the types and the limits.
-		$field = $path->query( '//input[@id="cbuild-graphic-file"][@aria-describedby="cbuild-graphic-lead cbuild-graphic-rights cbuild-graphic-refused"]' );
+		// From 1.13.0 the least size for a sharp print of the picked deck, drawn by the server for the plain form too
+		// (#378, D-3824).
+		$field = $path->query( '//input[@id="cbuild-graphic-file"][@aria-describedby="cbuild-graphic-lead cbuild-graphic-rights cbuild-graphic-sharp cbuild-graphic-refused"]' );
 		self::assertNotFalse( $field );
 		self::assertSame( 1, $field->length, 'read with the file field' );
+		$sharp = $path->query( '//p[@id="cbuild-graphic-sharp"]' );
+		self::assertNotFalse( $sharp );
+		self::assertMatchesRegularExpression( '/^For a sharp print that fills this deck, use an image of at least [\d,]+ by [\d,]+ pixels\.$/', trim( (string) $sharp->item( 0 )?->textContent ) );
 		$limits = $path->query( '//p[@id="cbuild-graphic-lead"][contains(@class, "cbuild-graphic__lead")]' );
 		self::assertNotFalse( $limits );
 		self::assertSame( 1, $limits->length, 'the lead is what the field names' );

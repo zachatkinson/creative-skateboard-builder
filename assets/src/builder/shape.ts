@@ -105,6 +105,10 @@ export interface State {
 	graphicSaid: string;
 	/** Whether an upload of the shopper's own graphic is on its way: a second press of Upload sends nothing (D-2254). */
 	graphicSending: boolean;
+	/** Whether the shopper asked to see their graphic in 3D, from the editor (#376, D-3825). */
+	graphicPreview: boolean;
+	/** Whether the editor holds the stage: the deck step's artwork with no preview asked (#376). */
+	readonly graphicStaged: boolean;
 	/** Whether the brand row shows chips it has not yet been laid out for: it then shows its first line alone. */
 	readonly laying: boolean;
 	/** Whether the rest are open. */

@@ -1235,6 +1235,30 @@ export interface CbuildState {
 			 */
 			sending: string;
 			/**
+			 * From 1.13.0 (#390, D-3826): what the script says of a file dropped or pasted of a type the shop doesn't take, the server's own refusal; empty where the editor is not shown.
+			 */
+			wrong: string;
+			/**
+			 * From 1.13.0 (#390, D-3826): the pattern the script says the percentage sent in, politely, its %s the percentage; empty where the editor is not shown.
+			 */
+			percent: string;
+			/**
+			 * From 1.13.0 (#390, D-3826): the name of the file being sent, which the script fills; empty from the server.
+			 */
+			chosen: string;
+			/**
+			 * From 1.13.0 (#390, D-3826): the address of the file's thumbnail as it is sent, a blob: address the script fills; empty from the server.
+			 */
+			thumb: string;
+			/**
+			 * From 1.13.0 (#390, D-3826): how much of the file has been sent, 0 to 100, which the script fills; 0 from the server.
+			 */
+			progress: number;
+			/**
+			 * From 1.13.0 (#390, D-3826): whether a file is dragged over the upload, which the script sets; false from the server.
+			 */
+			dragged: boolean;
+			/**
 			 * From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes. From 1.10.0 on the deck step whether or not the editor shows, so a deck's press keeps the editor's room with its words (#320, D-3100); empty off the deck step.
 			 */
 			lead: string;
@@ -1269,6 +1293,10 @@ export interface CbuildState {
 			 * From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.
 			 */
 			kept: string;
+			/**
+			 * From 1.13.0 (#378, D-3824): before the upload, the least size in pixels for a sharp print that fills the picked deck, at 200 DPI; empty where the editor is not shown. Missing on a page a cache kept from 1.12.0.
+			 */
+			sharp?: string;
 			/**
 			 * From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.
 			 */

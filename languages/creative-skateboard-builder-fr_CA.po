@@ -8743,3 +8743,75 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: templates/builder/graphic.php:93
+msgid "Drag your graphic to move it, and a corner to scale it. Hold Option or Alt on a corner to turn it, and Shift too to turn it by 15°. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°; with Shift, arrows move it further and [ and ] turn it 15°."
+msgstr "Faites glisser votre image pour la déplacer, et un coin pour changer sa taille. Tenez Option ou Alt sur un coin pour la tourner, et Maj aussi pour la tourner de 15°. Les flèches la déplacent, plus et moins changent sa taille, et [ et ] la tournent de 1° ; avec Maj, les flèches la déplacent plus loin et [ et ] la tournent de 15°."
+
+#: templates/builder/graphic.php:93
+msgid "Drag your graphic to move it, and a corner or two fingers to scale it. Twist two fingers to turn it, or use the buttons."
+msgstr "Faites glisser votre image pour la déplacer, et un coin ou deux doigts pour changer sa taille. Tournez deux doigts pour la tourner, ou utilisez les boutons."
+
+#: templates/builder/graphic.php
+msgctxt "the graphic editor's steppers for size and position"
+msgid "Adjust"
+msgstr "Réglages"
+
+#: templates/builder/graphic.php
+msgctxt "of the shopper's graphic on the deck"
+msgid "Size"
+msgstr "Taille"
+
+#: templates/builder/graphic.php
+msgctxt "of the shopper's graphic on the deck"
+msgid "Position"
+msgstr "Position"
+
+#: templates/builder/graphic.php
+msgid "Preview in 3D"
+msgstr "Aperçu en 3D"
+
+#: templates/builder/three.php
+msgid "Back to your artwork"
+msgstr "Retour à votre image"
+
+#: templates/builder/graphic.php
+msgid "Getting the best print"
+msgstr "Pour la meilleure impression"
+
+#: templates/builder/graphic.php
+msgid "Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller."
+msgstr "Utilisez le fichier d’origine, pas une capture d’écran ni une image enregistrée depuis un site Web ou une application de messagerie, souvent bien plus petites."
+
+#: templates/builder/graphic.php
+msgid "A phone photo across the deck's width prints sharp over about a third of its length."
+msgstr "Une photo de téléphone sur la largeur de la planche s’imprime nette sur environ le tiers de sa longueur."
+
+#: templates/builder/graphic.php
+msgid "A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller."
+msgstr "Un fichier trop lourd à téléverser peut être enregistré de nouveau en JPEG de qualité 85 à 90, ce qui garde ses pixels et le rend bien plus léger."
+
+#. translators: "Fill to edges" and "Adjust" are the editor's button and disclosure of those names.
+#: src/Words/BareWords.php:40
+msgid "The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck."
+msgstr "Le reste de la planche reste en érable nu. Remplir jusqu’aux bords, dans Réglages, couvre toute la planche."
+
+#. translators: %s: an image's size, such as "1,650 by 6,400 pixels".
+#: src/Front/BuilderView/GraphicView.php
+#, php-format
+msgid "For a sharp print that fills this deck, use an image of at least %s."
+msgstr "Pour une impression nette qui couvre cette planche, utilisez une image d’au moins %s."
+
+#: templates/builder/graphic.php
+msgid "Choose a file or drop it here."
+msgstr "Choisissez un fichier ou déposez-le ici."
+
+#: templates/builder/graphic.php
+msgid "Sent"
+msgstr "Envoyé"
+
+#. translators: %s: how much of the image has been sent, as a percentage, such as "40 %".
+#: src/Front/BuilderView/GraphicView.php
+#, php-format
+msgid "Uploading your image: %s sent."
+msgstr "Téléversement de votre image : %s envoyé."

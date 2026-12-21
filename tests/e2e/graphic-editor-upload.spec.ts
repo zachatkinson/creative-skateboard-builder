@@ -34,11 +34,41 @@ test.describe( 'the graphic editor', () => {
 		// deck's link moves focus to the field, past it.
 		const lead = editor.locator( '#cbuild-graphic-lead' );
 		await expect( lead ).toBeVisible();
+		// Then the least size for a sharp print of the picked deck, 8.0 in by 31.5 in at 200 DPI (#378, D-3824), in the
+		// shop's number format.
+		const sharp = editor.locator( '#cbuild-graphic-sharp' );
+		await expect( sharp ).toHaveText(
+			/^(For a sharp print that fills this deck, use an image of at least 1,600 by 6,300 pixels\.|.*1\s600.*6\s300.*)$/
+		);
 		await expect(
 			editor.locator( 'input[type=file]' )
 		).toHaveAccessibleDescription(
-			`${ await lead.innerText() } ${ await rights.innerText() }`
+			`${ await lead.innerText() } ${ await rights.innerText() } ${ await sharp.innerText() }`
 		);
+	} );
+
+	// #378 (D-3824): the tips are one press away, closed, with and without the script, and fit a 320 px screen.
+	test( 'keeps the tips for the best print closed until asked for, at 320 px too', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await page.setViewportSize( { width: 320, height: 640 } );
+		const tips = page.locator( '#cbuild-graphic .cbuild-graphic__tips' );
+		await expect( tips ).not.toHaveAttribute( 'open' );
+		const first = tips.locator( 'li' ).first();
+		await expect( first ).toBeHidden();
+		await tips.locator( 'summary' ).click();
+		await expect( first ).toBeVisible();
+		await expect( tips.locator( 'li' ) ).toHaveCount( 3 );
+		const wider = await page.evaluate(
+			() =>
+				document.documentElement.scrollWidth >
+				document.documentElement.clientWidth
+		);
+		expect( wider, 'no sideways scroll' ).toBe( false );
+		if ( false !== javaScriptEnabled ) {
+			await axeInView( page, 'the tips, open', '#cbuild-graphic' );
+		}
 	} );
 
 	// Audit #8 (D-2226): the button goes with the editor, so focus moves to the file field, and it is said once.
