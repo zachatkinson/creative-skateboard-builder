@@ -1,7 +1,7 @@
 /**
  * Which AR the device is offered (M16, D-903), asked by feature alone and never by the user agent: WebXR's
- * `immersive-ar` first, then AR Quick Look's `rel="ar"`. It is in the builder's own script, so the store can ask it
- * before the AR chunk, and three.js with it, is loaded (D-908).
+ * `immersive-ar` first, then AR Quick Look's `rel="ar"`. Asked only once the 3D view is open, by AR's opening, so it is
+ * in the 3D view's chunk with it, and before AR's own chunk is loaded (D-908, D-3940).
  *
  * - **WebXR:** `navigator.xr.isSessionSupported( 'immersive-ar' )`. A browser without `navigator.xr` says no, and so
  *   does a rejection, such as the `SecurityError` a Permissions Policy without `xr-spatial-tracking` gives, or a throw.
@@ -11,7 +11,7 @@
  */
 
 /** The AR a device is offered: WebXR's session, or Quick Look's anchor. */
-export type Route = 'webxr' | 'quicklook';
+export type ArRoute = 'webxr' | 'quicklook';
 
 /** What the test reads of the navigator. */
 export interface Asked {
@@ -27,7 +27,7 @@ export interface Asked {
 export async function offered(
 	nav: Asked = navigator as Asked,
 	anchor: Pick< HTMLAnchorElement, 'relList' > | null = null
-): Promise< Route | null > {
+): Promise< ArRoute | null > {
 	try {
 		// Only true is yes.
 		// Stryker disable next-line OptionalChaining: without navigator.xr the call throws, and the throw is the same no.

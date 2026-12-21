@@ -4887,7 +4887,10 @@
 			"tests/e2e/webgl-drawn.spec.ts": "whole"
 		}
 	},
-	"new": [ "assets/src/builder/bar-room.ts" ],
+	"new": [
+		"assets/src/builder/ar-open.ts",
+		"assets/src/builder/bar-room.ts"
+	],
 	"declared": {
 		"tests/e2e/3d-camera.spec.ts": 14,
 		"tests/e2e/3d-drawing.spec.ts": 7,
