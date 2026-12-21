@@ -933,6 +933,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3667 · The WooCommerce version whose variations ask their terms one at a time is told in one place, read by Products and its query test · 2026-12-15](decisions/D-3667.md)
 - [D-3785 · The deck step's boards read each deck's layer image from its kept card · 2026-12-19](decisions/D-3785.md)
 - [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](decisions/D-3827.md)
+- [D-3829 · The builder's styles held to 10,432 B and its script to 15,584 B from 1.13.0 · 2026-12-20](decisions/D-3829.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -2452,4 +2453,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3771 to D-3772
 - D-3784
 - D-3794 to D-3819
-- D-3829 to D-3839
+- D-3830 to D-3839
