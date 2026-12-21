@@ -13,6 +13,7 @@ import {
 	upload,
 } from './support/graphic-editor';
 import { graphicsRemoved } from './support/uploads';
+import { png } from './support/png';
 
 clearUploads();
 
@@ -98,6 +99,41 @@ test.describe( 'A deck bought alone (#374)', () => {
 			page.locator( '#cbuild-graphic .cbuild-graphic__editor' )
 		).toBeVisible();
 		await expect( panel ).toBeHidden();
+	} );
+
+	test( 'Add this deck to cart puts the one deck with its artwork in the cart (D-3810)', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await page.goto( `/?p=${ fixture().parts[ DECK ] }` );
+		await page.locator( '.cbuild-start__link' ).click();
+		// One that prints sharp: the fixtures are too small, and the cart refuses them (D-3300).
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'sharp.png',
+			mimeType: 'image/png',
+			buffer: png( 1800, 7200 ),
+		} );
+		if ( false === javaScriptEnabled ) {
+			await editor
+				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+				.click();
+		}
+		const form = page.locator( '.cbuild-alone form.cbuild-alone__form' );
+		await expect( form ).toBeVisible();
+		for ( const check of await form
+			.locator( '.cbuild-proof__check:visible input' )
+			.all() ) {
+			await check.check();
+		}
+		await form.locator( 'button[type="submit"]' ).click();
+		await page.waitForLoadState();
+		const cart = ( await (
+			await page.request.get( '/?rest_route=/wc/store/v1/cart' )
+		).json() ) as { items: Array< { id: number; quantity: number } > };
+		expect(
+			cart.items.map( ( item ) => [ item.id, item.quantity ] )
+		).toEqual( [ [ fixture().parts[ DECK ], 1 ] ] );
 	} );
 
 	test( 'opened any other way, the deck step goes on as before', async ( {
