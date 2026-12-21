@@ -39,23 +39,23 @@ final class PolicyWords {
 		$undo = sprintf(
 			/* translators: %s: how many minutes a deleted build can be brought back for, such as 15. */
 			_n( 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', UndoStore::MINUTES, 'creative-skateboard-builder' ),
-			number_format_i18n( UndoStore::MINUTES )
+			PlainNumber::of( UndoStore::MINUTES )
 		);
 		$unordered = sprintf(
 			/* translators: %s: how many days an uploaded image no order holds is kept, such as 7. */
 			_n( 'An image no order holds is deleted %s day after you upload it.', 'An image no order holds is deleted %s days after you upload it.', $retention->unorderedDays, 'creative-skateboard-builder' ),
-			number_format_i18n( $retention->unorderedDays )
+			PlainNumber::of( $retention->unorderedDays )
 		);
 		$ordered = sprintf(
 			/* translators: %s: how many days an image that is part of an order is kept after the order is completed, such as 90. */
 			_n( 'An image that is part of an order is kept with the order, and deleted %s day after the order is completed.', 'An image that is part of an order is kept with the order, and deleted %s days after the order is completed.', $retention->orderedDays, 'creative-skateboard-builder' ),
-			number_format_i18n( $retention->orderedDays )
+			PlainNumber::of( $retention->orderedDays )
 		);
 		// From 1.10.0 an order that ends, or a refusal, lets the image go on the unordered clock (D-2507, D-2834).
 		$ended = sprintf(
 			/* translators: %s: how many days an image is kept after its order ended or the shop refused it, such as 7. */
 			_n( 'Where the order is cancelled, fails or is refunded, or the shop refuses the image, it is deleted %s day after that.', 'Where the order is cancelled, fails or is refunded, or the shop refuses the image, it is deleted %s days after that.', $retention->unorderedDays, 'creative-skateboard-builder' ),
-			number_format_i18n( $retention->unorderedDays )
+			PlainNumber::of( $retention->unorderedDays )
 		);
 		return '<p>' . esc_html__( 'When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it.', 'creative-skateboard-builder' ) . '</p>'
