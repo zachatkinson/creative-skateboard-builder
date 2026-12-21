@@ -323,7 +323,24 @@
                         "caption": "",
                         "shoe": "",
                         "width": "",
-                        "rows": []
+                        "rows": [],
+                        "help": {
+                            "name": "",
+                            "intro": "",
+                            "charts": [],
+                            "common": {
+                                "value": "",
+                                "text": "",
+                                "pressed": "false"
+                            },
+                            "said": {
+                                "shown": false,
+                                "text": "",
+                                "nearest": "",
+                                "status": "",
+                                "widths": []
+                            }
+                        }
                     }
                 },
                 "search": {
@@ -824,7 +841,24 @@
                         "caption": "",
                         "shoe": "",
                         "width": "",
-                        "rows": []
+                        "rows": [],
+                        "help": {
+                            "name": "",
+                            "intro": "",
+                            "charts": [],
+                            "common": {
+                                "value": "",
+                                "text": "",
+                                "pressed": "false"
+                            },
+                            "said": {
+                                "shown": false,
+                                "text": "",
+                                "nearest": "",
+                                "status": "",
+                                "widths": []
+                            }
+                        }
                     }
                 },
                 "search": {

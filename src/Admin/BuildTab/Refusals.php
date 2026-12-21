@@ -100,6 +100,7 @@ final class Refusals {
 			'wheel_guide'  => __( 'The kit\'s wheel guide was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
 			'lead_days'    => __( 'The kit\'s assembly time in business days was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
 			'slot_questions' => __( 'The slots\' questions were not saved. The Build tab shows them as you typed them.', 'creative-skateboard-builder' ),
+			'common_width' => __( 'The kit\'s most common adult width was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
 			// A field the editor never refuses alone: the sentence for the whole settings is true of it.
 			default        => self::refused( Codes::SETTINGS ),
 		};
@@ -235,6 +236,7 @@ final class Refusals {
 				'width_guide'       => WidthGuideCard::title(),
 				'width_guide.rows'  => WidthGuideCard::title(),
 				'width_guide.shown' => WidthGuideCard::label( 'width_guide.shown' ),
+				'common_width'      => WidthGuideCard::label( 'common_width' ),
 				'wheel_guide'       => WheelGuideCard::title(),
 				'wheel_guide.rows'  => WheelGuideCard::title(),
 			);

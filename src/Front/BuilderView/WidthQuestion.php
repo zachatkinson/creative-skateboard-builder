@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
@@ -40,9 +41,11 @@ final class WidthQuestion {
 	 * @param string               $search The address of every width's decks at the search, or empty where the step has
 	 *                                     no search.
 	 * @param bool                 $helped Whether the width guide opens: a first board or a gift (#380, D-3803).
+	 * @param HelpAsked|null       $help   What the request asks of "Help me pick a width" (#381, D-3885).
 	 * @return array{0: array<string, mixed>, 1: bool} The question, and whether it is asking.
 	 */
-	public static function question( array $shelf, int $kit, ?SizeGuide $sizes, string $asked = '', string $search = '', bool $helped = false ): array {
+	public static function question( array $shelf, int $kit, ?SizeGuide $sizes, string $asked = '', string $search = '', bool $helped = false, ?HelpAsked $help = null ): array {
+		$help ??= new HelpAsked();
 		$widths = array();
 		foreach ( Cast::items( $shelf['widths'] ?? null ) as $width ) {
 			$width    = Cast::map( $width );
@@ -80,7 +83,8 @@ final class WidthQuestion {
 					'link'  => __( 'Search decks', 'creative-skateboard-builder' ),
 					'url'   => $asking ? $search : '',
 				),
-				'guide'   => array( 'open' => $helped ) + self::guide( array() === $widths ? array() : WidthGuide::rows( $kit, $sizes ), $sizes ),
+				// Open for a first board or a gift, and once the help is asked, for its answer (#381, D-3885).
+				'guide'   => array( 'open' => $helped || '' !== $help->fit ) + self::guide( array() === $widths ? array() : WidthGuide::rows( $kit, $sizes ), $sizes, static fn(): array => WidthHelpView::help( $help, $kit, $sizes, $shelf, $widths ) ),
 			),
 			$asking,
 		);
@@ -135,26 +139,28 @@ final class WidthQuestion {
 	}
 
 	/**
-	 * "Not sure of your width?" under the question, asked only where there is a question (spec: The deck's width).
+	 * "Not sure? Help me pick a width" under the question, asked only where there is a question (spec: The deck's width).
 	 * From 1.2.0 as the kit sets it (#114): its own rows, or none where it hides the guide. A guide with no rows is gone
 	 * from the view, words and all, so the page draws an empty, hidden box and the state route's answer carries nothing
 	 * of it.
 	 *
-	 * @param list<array<string, string>> $rows  The guide's rows.
-	 * @param SizeGuide|null              $sizes The kit's width guide.
+	 * @param list<array<string, string>>     $rows  The guide's rows.
+	 * @param SizeGuide|null                  $sizes The kit's width guide.
+	 * @param Closure(): array<string, mixed> $help  From 1.13.0, "Help me pick a width", asked only where the guide shows.
 	 * @return array<string, mixed>
 	 */
-	private static function guide( array $rows, ?SizeGuide $sizes ): array {
+	private static function guide( array $rows, ?SizeGuide $sizes, Closure $help ): array {
 		$shown = array() !== $rows;
 		// The plugin's rows are US sizes; a shop's own say which sizes they are in their own words.
 		$shoe = null === $sizes?->rows ? __( 'Shoe size (US)', 'creative-skateboard-builder' ) : __( 'Shoe size', 'creative-skateboard-builder' );
 		return array(
 			'shown'   => $shown,
-			'summary' => $shown ? __( 'Not sure of your width?', 'creative-skateboard-builder' ) : '',
+			'summary' => $shown ? __( 'Not sure? Help me pick a width', 'creative-skateboard-builder' ) : '',
 			'caption' => $shown ? __( 'Deck width by shoe size', 'creative-skateboard-builder' ) : '',
 			'shoe'    => $shown ? $shoe : '',
 			'width'   => $shown ? __( 'Deck width', 'creative-skateboard-builder' ) : '',
 			'rows'    => $rows,
+			'help'    => $shown ? $help() : WidthHelpView::none(),
 		);
 	}
 
