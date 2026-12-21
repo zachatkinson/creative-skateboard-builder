@@ -284,6 +284,33 @@ describe( 'the upload', () => {
 		);
 	} );
 
+	// F2-17 (D-3946): an answer that comes as the busy words are about to be said leaves them unsaid, where the
+	// placement after it is refused and says nothing politely of its own.
+	it( 'leaves the busy words unsaid once the answer has come', async () => {
+		const shop = state( false );
+		sent.mockImplementationOnce(
+			() =>
+				new Promise( ( resolve ) => {
+					setTimeout(
+						() =>
+							resolve(
+								answer( 201, { token: 'b'.repeat( 32 ) } )
+							),
+						BUSY
+					);
+				} )
+		).mockResolvedValueOnce( answer( 422, { message: 'Not kept.' } ) );
+		const sending = upload(
+			shop,
+			form( new File( [ 'png' ], 'deck.png' ) )
+		);
+		await vi.advanceTimersByTimeAsync( BUSY );
+		await sending;
+		expect( editor( shop ).said ).toBe( 'Not kept.' );
+		await vi.advanceTimersByTimeAsync( 2 * BUSY );
+		expect( shop.graphicSaid ).toBe( '' );
+	} );
+
 	// The refusal above the form is for the file before: it goes as the next one is sent, not once its answer comes.
 	it( 'takes down an earlier refusal as soon as the next file is sent', async () => {
 		const shop = state( false );

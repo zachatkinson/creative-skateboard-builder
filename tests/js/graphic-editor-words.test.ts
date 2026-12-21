@@ -8,6 +8,7 @@ import {
 	answer,
 	art,
 	frame,
+	hush,
 	resetEditor,
 	say,
 	sent,
@@ -103,5 +104,24 @@ describe( 'what the editor says', () => {
 		await vi.advanceTimersByTimeAsync( 1 );
 		expect( shop.graphicSaid ).toBe( 'two' );
 		expect( sets, 'said once, not once for each' ).toBe( 1 );
+	} );
+} );
+
+// F2-17 (D-3946): what waits to be said is left unsaid by hush(): anything, or only the words given.
+describe( 'what waits to be said', () => {
+	it( 'is left unsaid by a hush of anything, or of those words, and said past a hush of others', async () => {
+		const outcomes: string[] = [];
+		for ( const hushed of [ undefined, 'waiting', 'other' ] ) {
+			const shop = state();
+			// Said now, so what comes next waits its second.
+			say( shop, 'first' );
+			await vi.advanceTimersByTimeAsync( 0 );
+			say( shop, 'waiting' );
+			hush( hushed );
+			await vi.advanceTimersByTimeAsync( SAYING );
+			outcomes.push( shop.graphicSaid );
+			await vi.advanceTimersByTimeAsync( 2 * SAYING );
+		}
+		expect( outcomes ).toEqual( [ 'first', 'first', 'waiting' ] );
 	} );
 } );
