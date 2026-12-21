@@ -524,6 +524,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](decisions/D-3888.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](decisions/D-3890.md)
 - [D-3941 · The bar's and the stage's sizes are kept in bar-room.ts; clearance.ts keeps focus clear of them · 2026-12-21](decisions/D-3941.md)
+- [D-3942 · The board layer's key and place are held to the server's by a contract test, not carried in the view · 2026-12-21](decisions/D-3942.md)
+- [D-3943 · `picture.ts` keeps its name, and `wordpress.d.ts` stays one file that names the admin kit's members · 2026-12-21](decisions/D-3943.md)
 
 ### Accessibility
 
@@ -2505,3 +2507,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3876 to D-3879
 - D-3882 to D-3884
 - D-3892 to D-3939
+- D-3944
