@@ -139,7 +139,7 @@ final class ArtPlacing {
 	 */
 	public function deckOn( State $state ): ?int {
 		$part = $state->counted()[ SlotKey::DECK ] ?? null;
-		return null !== $part && $this->decks->offered( $state->id ) && $this->decks->takes( $part->id ) ? $part->id : null;
+		return null !== $part && $this->takes( $state->id, $part->id ) ? $part->id : null;
 	}
 
 	/**
@@ -311,6 +311,17 @@ final class ArtPlacing {
 	}
 
 	/**
+	 * Whether the kit offers the shopper's graphic and the deck takes one: the rule `deckOn()` and `deckOf()` ask, and
+	 * `ArtRequired::asked()` asks of the same port for its own question (the whole service read's W1-1).
+	 *
+	 * @param int $kit  The kit product's ID.
+	 * @param int $deck The deck's part ID.
+	 */
+	private function takes( int $kit, int $deck ): bool {
+		return $this->decks->offered( $kit ) && $this->decks->takes( $deck );
+	}
+
+	/**
 	 * The deck's sizes, where the kit offers a graphic and the part is one its deck step takes that takes one; null
 	 * otherwise, and where the build cannot be priced. The one deck is read where the container gave `OfferedDeck`.
 	 *
@@ -318,7 +329,7 @@ final class ArtPlacing {
 	 * @param int $deck The deck's part ID.
 	 */
 	private function deckOf( int $kit, int $deck ): ?DeckSize {
-		if ( ! $this->decks->offered( $kit ) || ! $this->decks->takes( $deck ) ) {
+		if ( ! $this->takes( $kit, $deck ) ) {
 			return null;
 		}
 		if ( null !== $this->offered ) {

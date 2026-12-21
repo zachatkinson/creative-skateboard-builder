@@ -80,7 +80,7 @@ final class SpecsCommand {
 		}
 		try {
 			// The mark the screen's download starts with too: without it a spreadsheet misreads accents.
-			$this->files->write( $path, SheetMark::on( $text ) );
+			$this->files->write( $path, SheetMark::marked( $text ) );
 		} catch ( UploadRefused $refused ) {
 			WP_CLI::error( self::whyNot( $refused->getMessage(), $path ) );
 		}

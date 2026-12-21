@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
@@ -160,8 +161,8 @@ final class DocumentProblems {
 	 */
 	public static function code( string $key, InvalidDocument $refused ): string {
 		return match ( true ) {
-			'lead_days' === $refused->path => DocumentError::OutOfRange === $refused->reason ? Codes::LEAD_DAYS_RANGE : Codes::LEAD_DAYS_FORM,
-			Codes::SETTINGS === $key && DocumentError::Duplicate === $refused->reason && str_starts_with( $refused->path, 'width_guide' ) => Codes::GUIDE_SHOE_TWICE,
+			SettingsDocumentKeys::LEAD_DAYS === $refused->path => DocumentError::OutOfRange === $refused->reason ? Codes::LEAD_DAYS_RANGE : Codes::LEAD_DAYS_FORM,
+			Codes::SETTINGS === $key && DocumentError::Duplicate === $refused->reason && str_starts_with( $refused->path, SettingsDocumentKeys::WIDTH_GUIDE ) => Codes::GUIDE_SHOE_TWICE,
 			DocumentError::OutOfRange !== $refused->reason => $refused->reason->value,
 			Codes::PICTURE === $key => Codes::WHEELBASE_RANGE,
 			Codes::SLOTS === $key && Codes::SLOTS === $refused->path => Codes::SLOTS_COUNT,
@@ -186,7 +187,7 @@ final class DocumentProblems {
 		if ( 1 !== preg_match( '/\Awheel_guide\.rows\[(\d+)\](.*)\z/', $path, $found ) ) {
 			return $path;
 		}
-		$rows  = SentFields::map( SentFields::map( $document['wheel_guide'] ?? null )['rows'] ?? null );
+		$rows  = SentFields::map( SentFields::map( $document[ SettingsDocumentKeys::WHEEL_GUIDE ] ?? null )['rows'] ?? null );
 		$style = SentFields::map( $rows[ $found[1] ] ?? null )['style'] ?? null;
 		return is_string( $style ) ? 'wheel_guide.' . $style . $found[2] : $path;
 	}

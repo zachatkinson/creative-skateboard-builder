@@ -9,8 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
-use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
+use CreativeBranding\SkateboardBuilder\Service\DrawnSize;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,8 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * cut-out (D-287; F18, #103). The field shows it and the save checks against it (the 1.6.0 cohesion review's §1.13,
  * D-1180).
  *
- * @since 1.9.0 Until 1.8.0, LayerNeeds' own, from the product; LayerNeeds keeps its methods for the previous release's
- *              code (D-208) and asks this (TEST-1, D-2141).
+ * @since 1.9.0 Until 1.8.0, `Admin\PartSpecs\LayerNeeds`' own, from the product; that class, not `Service\LayerNeeds`,
+ *              keeps its methods for the previous release's code (D-208) and asks this (TEST-1, D-2141). The size and
+ *              the first drawn slot are read through `Service\DrawnSize`, as `Service\LayerNeeds` and
+ *              `Service\LayerCheck::cutOutIn()` read them (W2-2, D-3927).
  */
 final class DrawnNeeds {
 
@@ -45,17 +46,12 @@ final class DrawnNeeds {
 	 * @return array{int, int}|null Null when it fills no such slot, or lacks the spec the size comes from.
 	 */
 	public function size( int $product ): ?array {
-		$slots = array_values( array_intersect( Layout::DRAWN, $this->part->slots( $product ) ) );
-		if ( array() === $slots || $product <= 0 ) {
+		$slot = DrawnSize::slot( $this->part->slots( $product ) );
+		if ( null === $slot || $product <= 0 ) {
 			return null;
 		}
 		// The page's variations were resolved together (PanelLookups::elsewhere()); one saved alone is resolved here, once.
-		$sourced = $this->part->sourced( $product );
-		$texts   = array();
-		foreach ( $sourced->resolution->rows() as $row ) {
-			$texts[ $row->key->value ] = $row->text;
-		}
-		return Layout::drawn( $slots[0], Specs::fromIndex( $texts ) );
+		return DrawnSize::of( $slot, $this->part->sourced( $product ) );
 	}
 
 	/**

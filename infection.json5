@@ -133,6 +133,8 @@
 			// PrivateAnswersTest proves each route's headers and that no one else's answer is touched (D-2287).
 			"Rest/PrivateAnswers.php",
 			"Privacy/GraphicPrivacyHooks.php",
+			// The account an address names: get_user_by() and WP_User alone (W1-4, D-3926); GraphicKeepingTest.
+			"Privacy/PrivacyAccount.php",
 			"Admin/PartSpecs/GraphicBox.php",
 			"Support/TakesGraphic.php",
 			// Adapters: WooCommerce's products, WordPress's options, posts, uploads, filesystem and the queue.

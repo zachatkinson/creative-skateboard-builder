@@ -515,42 +515,7 @@ final class CatalogueCheck {
 		}
 		// A variation set to "Any" of an attribute, which no kit offers (the 1.9.0 audit's ALL-E3, D-2377).
 		$found = array( ...$found, ...AnyValueFindings::of( $this->kept, ...$ids ) );
-		foreach ( $this->indexer->resolve( ...$ids ) as $id => $sourced ) {
-			foreach ( $sourced->resolution->disagreements as $disagreement ) {
-				foreach ( $disagreement->others as $other ) {
-					$found[] = new CheckFinding(
-						self::DISAGREE,
-						$id,
-						0,
-						'',
-						$disagreement->kept->key->value,
-						array(
-							'kept'       => $disagreement->kept->text,
-							'kept_from'  => $disagreement->kept->origin->value,
-							'kept_ref'   => $disagreement->kept->ref,
-							'other'      => $other->text,
-							'other_from' => $other->origin->value,
-							'other_ref'  => $other->ref,
-						)
-					);
-				}
-			}
-			foreach ( $sourced->unread as $unread ) {
-				$found[] = new CheckFinding(
-					self::UNREAD,
-					$id,
-					0,
-					'',
-					$unread->key,
-					array(
-						'text'   => $unread->text,
-						'from'   => $unread->origin->value,
-						'ref'    => $unread->ref,
-						'reason' => $unread->reason,
-					)
-				);
-			}
-		}
-		return $found;
+		// Where the sources disagree, and the values no source could read (W1-13).
+		return array( ...$found, ...SourceFindings::of( $this->indexer, ...$ids ) );
 	}
 }

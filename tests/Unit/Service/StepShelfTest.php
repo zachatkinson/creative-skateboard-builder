@@ -31,6 +31,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use PHPUnit\Framework\TestCase;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 
@@ -313,6 +315,22 @@ final class StepShelfTest extends TestCase {
 		unset( $this->looks->facts[149] );
 		self::assertSame( 3, $trucks( 'Indep' )?->hidden, 'Independent, the brand\'s name' );
 		self::assertSame( 3, $trucks( 'Stage' )?->hidden, 'the product\'s name' );
+	}
+
+	// The whole service read's W2-12 (D-3929): the shelf matches a part by its size's name too, so a part that does not
+	// fit is counted by it as well; it was matched by its brand and name alone.
+	public function test_the_parts_that_dont_fit_are_counted_by_their_size_too(): void {
+		foreach ( array( 139, 144, 149, 169 ) as $id ) {
+			$this->looks->facts[ $id ] = new LookFact( 40, $id, 0, 'Stage 11', array(), array(), false, 0, 0 );
+		}
+		$sizes = array();
+		foreach ( Shop::parts()[ SlotKey::TRUCKS ] as $part ) {
+			$size                 = $part->specs->measure( SlotSize::spec( SlotKey::TRUCKS ) );
+			$sizes[ $part->id ] = null === $size ? '' : SizeName::of( $size );
+		}
+		$trucks = fn( string $query ): ?ShelfView => $this->caseKept()->of( $this->state( SlotKey::TRUCKS, array( 'deck' => 103 ) ), new ShelfQuery( query: $query ) );
+		self::assertNotSame( $sizes[144], $sizes[149] );
+		self::assertSame( 1, $trucks( $sizes[144] )?->hidden, 'the 144, by its size alone' );
 	}
 
 	// D-264: a query left to its defaults starts at the first page, and a view that says nothing hides nothing.

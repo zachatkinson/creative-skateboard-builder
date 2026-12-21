@@ -67,9 +67,12 @@ final class BuildLines {
 				[ $kit, $build ] = $found;
 				foreach ( $kit->children as $child ) {
 					$part = $lines[ $child ] ?? null;
-					$each = null === $part ? null : ( $build->quantities[ $part->slot ] ?? null );
-					if ( null !== $part && null !== $each && $each * $kit->quantity !== $part->quantity ) {
-						$this->cart->setQuantity( $child, $each * $kit->quantity );
+					if ( null === $part || ! isset( $build->quantities[ $part->slot ] ) ) {
+						continue;
+					}
+					$want = PartLineQuantity::of( $build, $part->slot, $kit->quantity );
+					if ( $want !== $part->quantity ) {
+						$this->cart->setQuantity( $child, $want );
 					}
 				}
 			}
@@ -158,7 +161,7 @@ final class BuildLines {
 			if ( null === $found || ! isset( $found[1]->quantities[ $line->slot ] ) ) {
 				return Verdict::refused( CartRefusal::PartLocked );
 			}
-			return $found[1]->quantities[ $line->slot ] * $found[0]->quantity === $quantity ? null : Verdict::refused( CartRefusal::PartLocked );
+			return PartLineQuantity::of( $found[1], $line->slot, $found[0]->quantity ) === $quantity ? null : Verdict::refused( CartRefusal::PartLocked );
 		}
 		// Say which parts stop it: each the shop has too few of for that many builds.
 		$problems = array();

@@ -128,12 +128,8 @@ final class BilledGraphics {
 		$files = array();
 		$page  = 0;
 		do {
-			$read = $this->page( $email, $user, ++$page );
-			foreach ( $read['found'] as $one ) {
-				if ( null !== $one['path'] ) {
-					$files[ $one['graphic']->fileName() ] = $one['path'];
-				}
-			}
+			$read   = $this->page( $email, $user, ++$page );
+			$files += ArchiveFiles::of( $read['found'] );
 		} while ( $read['more'] && $page < self::PAGES );
 		if ( $read['more'] && null !== $this->logger && array() !== $this->orders->billedTo( $email, self::PAGE * self::PAGES + 1, 1 ) ) {
 			// The archive stops at 1,000 orders (D-2834); said once, with the orders read and no address (ALL-C-17).

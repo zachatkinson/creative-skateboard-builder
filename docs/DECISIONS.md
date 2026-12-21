@@ -161,6 +161,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3918 · Dead and stale in `src/Order`: `EmailNotes::after()`'s `$graphics` and `TicketPage::pages()` kept for 1.12.0, a hidden import, stale docs · 2026-12-21](decisions/D-3918.md)
 - [D-3920 · The whole read of Health, Rest, Repository, Abilities, Updates, Cli and the top-level files: each rule written once, on a new class where a shipped one may not take it · 2026-12-21](decisions/D-3920.md)
 - [D-3921 · What the W6 whole read leaves where it is, and why · 2026-12-21](decisions/D-3921.md)
+- [D-3928 · The whole service read's minor copies each get one home, a new 1.13.0 class or a private helper · 2026-12-21](decisions/D-3928.md)
 
 ### Fit rules and pricing in the domain
 
@@ -291,6 +292,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2376 · A specs sheet names a maker's chart whatever its case · 2026-12-08](decisions/D-2376.md)
 - [D-2377 · A variation set to Any of an attribute is no part, and the Catalogue check names it · 2026-12-08](decisions/D-2377.md)
 - [D-2378 · A chart WordPress refuses to save is a problem on the form and a line in the log · 2026-12-08](decisions/D-2378.md)
+- [D-3929 · A chart's row limit has its own code, a search counts hidden parts by size, `Health::since()` waits for 1.14.0, and the settings document's keys are named · 2026-12-21](decisions/D-3929.md)
 
 ### Kits and their settings
 
@@ -533,6 +535,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3885 · "Not sure? Help me pick a width" is a server-answered form under the width question, its answer request-only · 2026-12-21](decisions/D-3885.md)
 - [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](decisions/D-3888.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](decisions/D-3890.md)
+- [D-3925 · A tile's picture is read from its card by one rule, `Service\TileImage` · 2026-12-21](decisions/D-3925.md)
 
 ### Accessibility
 
@@ -706,6 +709,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](decisions/D-3825.md)
 - [D-3906 · A graphic's display copy is shrunk and saved at its quality by `Adapter\DisplayCopy` · 2026-12-21](decisions/D-3906.md)
 - [D-3907 · A part's meta value, its own or its product's, is read through WooCommerce by `Adapter\PartMetaOwners` · 2026-12-21](decisions/D-3907.md)
+- [D-3927 · The size the picture draws a part at has one home, `Service\DrawnSize` · 2026-12-21](decisions/D-3927.md)
 
 ### Cart, checkout and orders
 
@@ -824,6 +828,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08](decisions/D-2448.md)
 - [D-3601 · PRIVACY.md lists every class that logs, and the export says where its archive stops, held by gate 51 · 2026-12-14](decisions/D-3601.md)
 - [D-3900 · Staff read any shopper's graphic but place, cart and order only their own · 2026-12-21](decisions/D-3900.md)
+- [D-3926 · The export's archive is chosen by `Privacy\ExportArchive`, and the graphics' privacy tools read an account one way · 2026-12-21](decisions/D-3926.md)
 
 ### SEO and sharing
 
@@ -1490,6 +1495,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](decisions/D-3870.md)
 - [D-3902 · Integration tests read one now each, from the Clock, and the rate-limit tests count by a clock held mid-minute · 2026-12-21](decisions/D-3902.md)
 - [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](decisions/D-3950.md)
+- [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](decisions/D-3951.md)
 
 ### Releases and the repository
 
@@ -2531,4 +2537,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3904
 - D-3909
 - D-3919
-- D-3923 to D-3949
+- D-3923 to D-3924
+- D-3930 to D-3949

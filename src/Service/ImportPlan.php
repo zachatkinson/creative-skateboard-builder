@@ -239,14 +239,7 @@ final class ImportPlan {
 		if ( null === $this->column || null === $column ) {
 			return null;
 		}
-		$parts = array();
-		$cells = array();
-		foreach ( $keys as $at => $key ) {
-			if ( isset( $ids[ $key ] ) ) {
-				$parts[] = $ids[ $key ];
-				$cells[] = $rows[ $at ][ $column ] ?? '';
-			}
-		}
+		[ $parts, $cells ] = self::cells( $rows, $keys, $ids, $column );
 		return $this->column->page( $parts, $cells, array_values( $ids ) );
 	}
 
@@ -265,6 +258,20 @@ final class ImportPlan {
 		if ( null === $reader || null === $column ) {
 			return null;
 		}
+		[ $parts, $cells ] = self::cells( $rows, $keys, $ids, $column );
+		return $reader->page( $parts, $cells );
+	}
+
+	/**
+	 * A column's cells of the rows that name a part, each with its part, by the row's place on the page (W2-7).
+	 *
+	 * @param list<list<string>> $rows   The rows.
+	 * @param list<string>       $keys   Each row's key, as the rows are matched by it.
+	 * @param array<string, int> $ids    The part each key names.
+	 * @param int                $column The column's place in a row.
+	 * @return array{array<int, int>, array<int, string>} The parts, and the cells, by the row's place.
+	 */
+	private static function cells( array $rows, array $keys, array $ids, int $column ): array {
 		$parts = array();
 		$cells = array();
 		foreach ( $keys as $at => $key ) {
@@ -273,7 +280,7 @@ final class ImportPlan {
 				$cells[ $at ] = $rows[ $at ][ $column ] ?? '';
 			}
 		}
-		return $reader->page( $parts, $cells );
+		return array( $parts, $cells );
 	}
 
 	/**
@@ -287,7 +294,7 @@ final class ImportPlan {
 	 */
 	private static function outcome( int $at, int $part, ?array $now, array $problems ): array {
 		return array(
-			'row'      => $at + 2,
+			'row'      => SheetRows::number( $at ),
 			'part'     => $part,
 			'name'     => $now['name'] ?? '',
 			'sku'      => $now['sku'] ?? '',
