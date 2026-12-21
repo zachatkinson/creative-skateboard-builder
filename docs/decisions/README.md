@@ -58,6 +58,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
 - [D-3915 · Bolts and risers in fractions is one rule, `Words\SpecMeasureWords`, for the shopper's pages and the ticket · 2026-12-21](D-3915.md)
 - [D-3916 · The workshop's capability is written once, `Order\WorkshopCapability::held()` · 2026-12-21](D-3916.md)
+- [D-3917 · The order's repeated reads get one home each: the listed meta's keys, an order and its line, the board's sheets · 2026-12-21](D-3917.md)
 
 ## 1.12.0
 

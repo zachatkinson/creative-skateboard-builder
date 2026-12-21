@@ -319,6 +319,9 @@
 			// D-2985): wc_get_order() and the order's items. PrintFileTest, GraphicReviewTest and WorkshopTest.
 			"Order/PrintFileJob.php",
 			"Order/DeckLineName.php",
+			// The order and its line, through wc_get_order(), for the graphic's emails and DeckLineName (W4-17, D-3917).
+			// GraphicEmailsTest and GraphicReviewApprovalTest.
+			"Order/OrderItemOf.php",
 			"Order/ScreenOrder.php",
 			// The release audit's group S (D-2830 to D-2837): wp_upload_dir() behind the folder's walk, wc_get_orders() by
 			// billing email, Action Scheduler's group, get_post_type_object() and current_user_can(), and do_action() with
