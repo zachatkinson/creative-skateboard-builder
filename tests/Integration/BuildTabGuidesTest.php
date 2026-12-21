@@ -246,7 +246,7 @@ final class BuildTabGuidesTest extends BuildTabCase {
 		self::assertSame(
 			array(
 				'<a href="#cbuild-kit-settings-wheel_guide-cruising-to">The kit&#039;s wheel guide was not saved. The Build tab shows it as you typed it, with what to put right.</a>',
-				'<a href="#cbuild-kit-settings-wheel_guide-cruising-to">Wheel guide, Cruising, Largest wheel: type a size from 40 mm to 90 mm.</a>',
+				'<a href="#cbuild-kit-settings-wheel_guide-cruising-to">Wheel guide, Cruising, Largest wheel: type a size from 40 mm to 90 mm.</a>',
 			),
 			self::notices()
 		);
