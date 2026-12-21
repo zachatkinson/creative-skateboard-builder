@@ -288,6 +288,19 @@ test.describe( 'Room at the end for the bar (#382)', () => {
 		await panel.evaluate( ( box ) => ( box.scrollTop = box.scrollHeight ) );
 		const at = ( await panel.boundingBox() )!;
 		await page.mouse.move( at.x + at.width / 2, at.y + at.height / 3 );
+		// The panel at its end as a wheel leaves it. Its extent is the layout's, a part of a pixel where the step's
+		// lines are (the width stage, #381): set by a script, the end sits on that part, and Chromium takes the first
+		// wheel to snap the panel back to the pixel a wheel stops at, as a step of the panel's own. A shopper's wheel
+		// stops there, and the next one goes on to the page.
+		await page.mouse.wheel( 0, 300 );
+		await expect
+			.poll( () =>
+				panel.evaluate(
+					( box ) =>
+						box.scrollHeight - box.clientHeight - box.scrollTop
+				)
+			)
+			.toBeLessThan( 1 );
 		await page.mouse.wheel( 0, 300 );
 		await expect
 			.poll( () => page.evaluate( () => window.scrollY ) )

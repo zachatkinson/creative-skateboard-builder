@@ -95,6 +95,23 @@ describe( 'what a press foretells', () => {
 		expect( root.hasAttribute( 'data-folded' ) ).toBe( false );
 	} );
 
+	// #380 (D-3803): a width pressed passes who the board is for by, as its answer will, at the press: the builder is
+	// busy only once an answer is slow, so a rule on that left the question in place till then.
+	it( 'passes who the board is for by at a width’s press', () => {
+		const { width: button } = builder();
+		state.view = {
+			...structuredClone( ASKING ),
+			step: { ...structuredClone( ASKING.step ), for: { shown: true } },
+		} as unknown as typeof state.view;
+		route.reply = () => new Promise< Response >( () => undefined );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: button, cancelable: true } )
+		);
+		expect(
+			( state.view.step as { for: { shown: boolean } } ).for.shown
+		).toBe( false );
+	} );
+
 	// Cowork's review of 1.2.0, F30: the step's lead and the guided start went at the width's answer, 0.9 to 1.3 s after
 	// the press on the demo, and moved the step up then (D-405).
 	it( 'takes the step’s lead and the guided start away at a width’s press, keeping builds the guide was asked for', () => {

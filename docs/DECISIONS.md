@@ -503,6 +503,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3804 · The deck step's artwork state: the picked card the summary, the rest away, the editor under it · 2026-12-20](decisions/D-3804.md)
 - [D-3805 · The builder's styles held to 10,512 B, for lane A's press-time rules on the merged tree · 2026-12-20](decisions/D-3805.md)
 - [D-3806 · The brands' row is laid out only once it is drawn, and "N more" is unseen till it is · 2026-12-20](decisions/D-3806.md)
+- [D-3807 · What 1.13.0 adds to the build's link is read through LinkAdded, so a request begun on 1.12.0 draws · 2026-12-21](decisions/D-3807.md)
 
 ### Accessibility
 

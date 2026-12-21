@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -158,6 +159,10 @@ final class ArtworkState {
 	 * @param int       $deck The picked deck, which the cards are asked in place of.
 	 */
 	private static function cards( BuildLink $link, int $deck ): BuildLink {
-		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: $link->boardFor, choose: $deck );
+		// A request begun on the previous release holds its link, which takes neither (D-3807): the page itself, then.
+		if ( ! LinkAdded::has( $link ) ) {
+			return $link;
+		}
+		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: LinkAdded::boardFor( $link ), choose: $deck );
 	}
 }
