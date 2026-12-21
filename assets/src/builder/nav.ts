@@ -9,6 +9,7 @@ import { NAME } from './name';
 import { Navigator } from './navigate';
 import { undoPress } from './press-undo';
 import { root } from './root';
+import { sayAgain } from './say-again';
 import type { Config, Shown, State } from './shape';
 import { show } from './show';
 
@@ -95,7 +96,8 @@ export function nav( state: State ): Navigator {
 			limited: ( message ) => {
 				undoPress();
 				state.limited = message;
-				state.status = message;
+				// The same words twice, a second late answer's, are said again (F3-3).
+				sayAgain( state, 'status', message );
 			},
 			push: ( url ) => window.history.pushState( null, '', url ),
 			replace: ( url ) => window.history.replaceState( null, '', url ),
