@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\ChangeList;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\ChangePlanner;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
-use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Recommender;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\RiserClearance;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotOptions;
@@ -294,7 +293,7 @@ final class BuildState {
 			$id   = is_int( $id ) && $id > 0 ? $id : null;
 			$part = null === $id ? null : ( $parts[ $slot ][ $id ] ?? null );
 			if ( null === $part ) {
-				$refused[] = new BuildProblem( isset( $parts[ $slot ] ) ? Problem::PartNotInSlot : Problem::SlotUnknown, $slot, $id );
+				$refused[] = UnfoundPick::problem( isset( $parts[ $slot ] ), $slot, $id );
 				continue;
 			}
 			$found = $found->with( $slot, $part );
