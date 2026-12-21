@@ -210,14 +210,14 @@ test.describe( 'The review with JavaScript', () => {
 	} );
 } );
 
-// Spec (configurator): The deck's width first, "Not sure of your width?".
+// Spec (configurator): The deck's width first, "Not sure? Help me pick a width".
 test( 'the width question opens a guide by shoe size', async ( {
 	page,
 }, info ) => {
 	await page.goto( linkTo( {} ) );
 	const guide = page.locator( '.cbuild-width__guide' );
 	await expect( guide.getByRole( 'table' ) ).toBeHidden();
-	await guide.getByText( 'Not sure of your width?' ).click();
+	await guide.getByText( 'Not sure? Help me pick a width' ).click();
 	const table = page.getByRole( 'table', {
 		name: 'Deck width by shoe size',
 	} );

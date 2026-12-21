@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
@@ -74,6 +75,8 @@ final class BuilderReviewTest extends BuilderTestCase {
 					'shoe'    => '',
 					'width'   => '',
 					'rows'    => array(),
+					// From 1.13.0 "Help me pick a width" is in the guide, and goes with it (#381, D-3885).
+					'help'    => WidthHelpView::none(),
 				),
 			),
 			'search'  => array(

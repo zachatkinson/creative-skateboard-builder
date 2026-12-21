@@ -133,7 +133,7 @@ export interface CbuildKitSettings {
 	 */
 	view_3d?: boolean;
 	/**
-	 * "Not sure of your width?" under the deck step's width question. Left out, the guide is shown with the plugin's rows, by US shoe size.
+	 * "Not sure? Help me pick a width" under the deck step's width question. Left out, the guide is shown with the plugin's rows, by US shoe size.
 	 */
 	width_guide?: {
 		/**
@@ -161,6 +161,10 @@ export interface CbuildKitSettings {
 			to?: string;
 		}[];
 	};
+	/**
+	 * From 1.13.0 (#381): the shop's most common adult deck width, which "I don't know their size" names under the deck step's width question, in inches, from 5 to 12, with a point and up to four decimals. Left out or empty, 8.25, the width Skate Warehouse's deck buying guide names its most popular.
+	 */
+	common_width?: string;
 	/**
 	 * From 1.3.0 (#134): the wheel sizes the guided start recommends for each riding style, in millimetres. Left out, or a style with no row, the plugin's sizes, from published wheel guides: street 50 to 54, park 53 to 56, bowl 55 to 58 and cruising 59 to 65.
 	 */

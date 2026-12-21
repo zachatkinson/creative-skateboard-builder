@@ -1377,7 +1377,8 @@
 												"caption",
 												"shoe",
 												"width",
-												"rows"
+												"rows",
+												"help"
 											],
 											"properties": {
 												"open": {
@@ -1407,6 +1408,147 @@
 														},
 														"additionalProperties": true
 													}
+												},
+												"help": {
+													"description": "Help me pick a width (1.13.0, #381): a button of the step's form for each shoe size, each height and I don't know their size, and once one is pressed, the server's answer. Empty where the guide is not shown.",
+													"type": "object",
+													"required": [
+														"name",
+														"intro",
+														"charts",
+														"common",
+														"said"
+													],
+													"properties": {
+														"name": {
+															"type": "string"
+														},
+														"intro": {
+															"type": "string"
+														},
+														"charts": {
+															"description": "The charts, each a fieldset of buttons: the shoe sizes, then the heights. None where the guide is not shown.",
+															"type": "array",
+															"items": {
+																"type": "object",
+																"required": [
+																	"key",
+																	"legend",
+																	"options"
+																],
+																"properties": {
+																	"key": {
+																		"type": "string",
+																		"enum": [
+																			"shoe",
+																			"height"
+																		]
+																	},
+																	"legend": {
+																		"type": "string"
+																	},
+																	"options": {
+																		"type": "array",
+																		"items": {
+																			"type": "object",
+																			"required": [
+																				"value",
+																				"text",
+																				"pressed"
+																			],
+																			"properties": {
+																				"value": {
+																					"type": "string"
+																				},
+																				"text": {
+																					"type": "string"
+																				},
+																				"pressed": {
+																					"type": "string"
+																				}
+																			},
+																			"additionalProperties": true
+																		}
+																	}
+																},
+																"additionalProperties": true
+															}
+														},
+														"common": {
+															"type": "object",
+															"required": [
+																"value",
+																"text",
+																"pressed"
+															],
+															"properties": {
+																"value": {
+																	"type": "string"
+																},
+																"text": {
+																	"type": "string"
+																},
+																"pressed": {
+																	"type": "string"
+																}
+															},
+															"additionalProperties": true
+														},
+														"said": {
+															"description": "The answer: one line why, the nearest widths' line where none of the width is in stock, what the status region says, and the widths to press, as the width question's own buttons.",
+															"type": "object",
+															"required": [
+																"shown",
+																"text",
+																"nearest",
+																"status",
+																"widths"
+															],
+															"properties": {
+																"shown": {
+																	"type": "boolean"
+																},
+																"text": {
+																	"type": "string"
+																},
+																"nearest": {
+																	"type": "string"
+																},
+																"status": {
+																	"type": "string"
+																},
+																"widths": {
+																	"type": "array",
+																	"items": {
+																		"type": "object",
+																		"required": [
+																			"value",
+																			"text",
+																			"count",
+																			"said"
+																		],
+																		"properties": {
+																			"value": {
+																				"type": "string"
+																			},
+																			"text": {
+																				"type": "string"
+																			},
+																			"count": {
+																				"type": "string"
+																			},
+																			"said": {
+																				"type": "string"
+																			}
+																		},
+																		"additionalProperties": true
+																	}
+																}
+															},
+															"additionalProperties": true
+														}
+													},
+													"additionalProperties": true
 												}
 											},
 											"additionalProperties": true

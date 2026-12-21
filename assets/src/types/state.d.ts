@@ -840,6 +840,51 @@ export interface CbuildState {
 							width: string;
 							[k: string]: unknown;
 						}[];
+						/**
+						 * Help me pick a width (1.13.0, #381): a button of the step's form for each shoe size, each height and I don't know their size, and once one is pressed, the server's answer. Empty where the guide is not shown.
+						 */
+						help: {
+							name: string;
+							intro: string;
+							/**
+							 * The charts, each a fieldset of buttons: the shoe sizes, then the heights. None where the guide is not shown.
+							 */
+							charts: {
+								key: 'shoe' | 'height';
+								legend: string;
+								options: {
+									value: string;
+									text: string;
+									pressed: string;
+									[k: string]: unknown;
+								}[];
+								[k: string]: unknown;
+							}[];
+							common: {
+								value: string;
+								text: string;
+								pressed: string;
+								[k: string]: unknown;
+							};
+							/**
+							 * The answer: one line why, the nearest widths' line where none of the width is in stock, what the status region says, and the widths to press, as the width question's own buttons.
+							 */
+							said: {
+								shown: boolean;
+								text: string;
+								nearest: string;
+								status: string;
+								widths: {
+									value: string;
+									text: string;
+									count: string;
+									said: string;
+									[k: string]: unknown;
+								}[];
+								[k: string]: unknown;
+							};
+							[k: string]: unknown;
+						};
 						[k: string]: unknown;
 					};
 					[k: string]: unknown;
