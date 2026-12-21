@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedReason;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -73,11 +75,11 @@ final class ChangedWords {
 		}
 		return match ( $reason ) {
 			/* translators: 1: a slot's label, such as Wheels. 2: a part's name. */
-			'gone'     => sprintf( __( '%1$s: %2$s is no longer in the shop.', 'creative-skateboard-builder' ), $label, $name ),
+			SavedReason::Gone->value    => sprintf( __( '%1$s: %2$s is no longer in the shop.', 'creative-skateboard-builder' ), $label, $name ),
 			/* translators: 1: a slot's label, such as Wheels. 2: a part's name. */
-			'sold_out' => sprintf( __( '%1$s: %2$s is sold out.', 'creative-skateboard-builder' ), $label, $name ),
+			SavedReason::SoldOut->value => sprintf( __( '%1$s: %2$s is sold out.', 'creative-skateboard-builder' ), $label, $name ),
 			/* translators: 1: a slot's label, such as Trucks. 2: a part's name. */
-			default    => sprintf( __( '%1$s: %2$s no longer fits.', 'creative-skateboard-builder' ), $label, $name ),
+			default                     => sprintf( __( '%1$s: %2$s no longer fits.', 'creative-skateboard-builder' ), $label, $name ),
 		};
 	}
 
@@ -91,11 +93,11 @@ final class ChangedWords {
 	private static function unnamed( string $reason, string $label ): string {
 		return match ( $reason ) {
 			/* translators: %s: a slot's label, such as Wheels. */
-			'gone'     => sprintf( __( '%s: the part chosen is no longer in the shop.', 'creative-skateboard-builder' ), $label ),
+			SavedReason::Gone->value    => sprintf( __( '%s: the part chosen is no longer in the shop.', 'creative-skateboard-builder' ), $label ),
 			/* translators: %s: a slot's label, such as Wheels. */
-			'sold_out' => sprintf( __( '%s: the part chosen is sold out.', 'creative-skateboard-builder' ), $label ),
+			SavedReason::SoldOut->value => sprintf( __( '%s: the part chosen is sold out.', 'creative-skateboard-builder' ), $label ),
 			/* translators: %s: a slot's label, such as Trucks. */
-			default    => sprintf( __( '%s: the part chosen no longer fits.', 'creative-skateboard-builder' ), $label ),
+			default                     => sprintf( __( '%s: the part chosen no longer fits.', 'creative-skateboard-builder' ), $label ),
 		};
 	}
 
