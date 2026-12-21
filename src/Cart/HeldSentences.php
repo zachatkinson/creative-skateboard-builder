@@ -18,7 +18,6 @@ use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Tidied;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
-use CreativeBranding\SkateboardBuilder\Words\BuildCountWords;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -149,11 +148,11 @@ final class HeldSentences {
 			$products[] = $lines[ $key ]->part ?? 0;
 		}
 		$names = ( $this->names )()->names( ...$products );
-		$kits  = array_map( static fn( CartLine $line ): int => Build::read( $line->build )->kit ?? 0, $lines );
+		$kits  = BuildCount::lines( $lines );
 		$held  = array();
 		foreach ( $refused as $key => $verdict ) {
 			$line   = $lines[ $key ] ?? null;
-			$held[] = array( $verdict, $kits[ $key ] ?? 0, BuildCountWords::named( $names[ $line->part ?? 0 ] ?? '', ...BuildCount::of( $kits, $key ) ) );
+			$held[] = BuildCount::refused( $verdict, $kits, $key, $names[ $line->part ?? 0 ] ?? '' );
 		}
 		return $held;
 	}
