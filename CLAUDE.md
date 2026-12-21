@@ -16,6 +16,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
 - `docs/PROJECT.md`: the shop, the phases, the agency's other plugins.
 - `docs/STANDARDS.md`: how the code is written.
 - `docs/AUDIT.md`: how it's judged.
+- `docs/PIPELINE.md`: how the pipeline runs, from the pre-commit hook to the release, for a developer joining.
 - `docs/UX-RESEARCH.md`: patterns P1 to P12, failures W1 to W9.
 - `docs/DECISIONS.md`: what's decided, the index by area of `docs/decisions/`, one file a decision (`D-NNNN.md`), with [the index by release](docs/decisions/README.md). To add one: take the next number in your block, write `docs/decisions/D-NNNN.md` in a decision's shape (front matter with `status`, `date`, `release` and `area`, one of the index's areas; the title as `# D-n · Title · YYYY-MM-DD`; then the text and its `**Why:**` and `**Status:**`), list any number you leave unused under the index's `## Numbers not given`, and run `php tools/gate-decisions.php --fix docs/decisions`, which writes both indexes. A decision is amended by a new one, never renumbered, renamed or removed (D-3780).
 
