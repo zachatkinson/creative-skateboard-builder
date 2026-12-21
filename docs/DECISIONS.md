@@ -2523,5 +2523,8 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3868 to D-3869
 - D-3871 to D-3874
 - D-3882 to D-3884
-- D-3892 to D-3919
+- D-3892 to D-3899
+- D-3904
+- D-3909
+- D-3915 to D-3919
 - D-3923 to D-3949
