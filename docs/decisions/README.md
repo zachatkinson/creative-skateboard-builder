@@ -14,6 +14,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](D-3842.md)
 - [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](D-3843.md)
 - [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](D-3844.md)
+- [D-3845 · Two builds of one kit are told apart in the cart · 2026-12-20](D-3845.md)
 
 ## 1.12.0
 
