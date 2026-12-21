@@ -67,8 +67,14 @@ defined( 'ABSPATH' ) || exit;
 				<?php if ( $graphic ?? true ) : ?>
 					<?php // Outside the editor, which a deck that takes no graphic hides: the shopper's graphic waits for one that does (D-2267), said with the cards. ?>
 					<p class="cbuild-graphic-kept" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.kept" data-wp-text="state.view.graphic.kept"></p>
-					<?php // Deck-alone mode's choice, once a graphic is placed: the step's own end, in the panel (#374, D-3813; #375, D-3880). ?>
-					<?php require __DIR__ . '/alone.php'; ?>
+					<?php
+					// Deck-alone mode's choice, once a graphic is placed: the step's own end, in the panel (#374, D-3813; #375,
+					// D-3880), on a page opened in the mode alone: the mode is entered and left by a page load, so no other page
+					// holds a second proof or second confirmations beside the review's.
+					if ( true === ( $shown['view']['alone']['on'] ?? null ) ) {
+						require __DIR__ . '/alone.php';
+					}
+					?>
 				<?php endif; ?>
 				<?php // The ready builds after the step's question, as another way in (spec: Ways in). ?>
 				<?php require __DIR__ . '/presets.php'; ?>
