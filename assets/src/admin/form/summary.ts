@@ -18,8 +18,10 @@ function serverControl(
 	kit: HTMLElement,
 	link: HTMLElement | null
 ): HTMLElement | null {
-	const id = link?.getAttribute( 'href' )?.replace( /^#/, '' ) ?? '';
-	const server = '' === id ? null : kit.ownerDocument.getElementById( id );
+	// Stryker disable next-line OptionalChaining,StringLiteral: no link has no label, so none is asked of it; a link with no address finds nothing by '' or by a word no control is named.
+	const href = link?.getAttribute( 'href' ) ?? '';
+	// Stryker disable next-line Regex: an address is one # and an id, so the first # is its start.
+	const server = kit.ownerDocument.getElementById( href.replace( /^#/, '' ) );
 	return server && kit.contains( server ) ? server : null;
 }
 

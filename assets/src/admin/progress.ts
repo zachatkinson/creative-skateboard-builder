@@ -32,6 +32,30 @@ function askPage( url: string ): Promise< string > {
 }
 
 /**
+ * Writes the bar's value and its sentence as the page the server sent says them.
+ *
+ * @param doc  The page.
+ * @param html The page the server sent.
+ * @return Whether it had them: a page without both is an import that has ended.
+ */
+function written( doc: Document, html: string ): boolean {
+	const page = new DOMParser().parseFromString( html, 'text/html' );
+	const bar = page.getElementById( BAR );
+	const said = page.getElementById( SAID );
+	if ( null === bar || null === said ) {
+		return false;
+	}
+	const here = doc.getElementById( BAR );
+	here?.setAttribute( 'max', bar.getAttribute( 'max' ) ?? '1' );
+	here?.setAttribute( 'value', bar.getAttribute( 'value' ) ?? '0' );
+	const words = doc.getElementById( SAID );
+	if ( null !== words && words.textContent !== said.textContent ) {
+		words.textContent = said.textContent;
+	}
+	return true;
+}
+
+/**
  * Follows a running import's progress, where the page shows one.
  *
  * @param doc    The page.
@@ -60,29 +84,9 @@ export function follow(
 				if ( stopped || null === html ) {
 					return;
 				}
-				const page = new DOMParser().parseFromString(
-					html,
-					'text/html'
-				);
-				const bar = page.getElementById( BAR );
-				const said = page.getElementById( SAID );
-				if ( null === bar || null === said ) {
+				if ( ! written( doc, html ) ) {
 					stop();
 					reload();
-					return;
-				}
-				const here = doc.getElementById( BAR );
-				here?.setAttribute( 'max', bar.getAttribute( 'max' ) ?? '1' );
-				here?.setAttribute(
-					'value',
-					bar.getAttribute( 'value' ) ?? '0'
-				);
-				const words = doc.getElementById( SAID );
-				if (
-					null !== words &&
-					words.textContent !== said.textContent
-				) {
-					words.textContent = said.textContent;
 				}
 			} )
 			// The next ask waits for this answer, so a slow one never lands after a newer one, and a slow host is not
