@@ -963,6 +963,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](decisions/D-3827.md)
 - [D-3829 · The builder's styles held to 10,432 B and its script to 15,584 B from 1.13.0 · 2026-12-20](decisions/D-3829.md)
 - [D-3875 · A part's row read before a forget is not kept: forget marks, taken before the read and checked at the write · 2026-12-21](decisions/D-3875.md)
+- [D-3905 · A slot read alone is read through `KitSlotOffers`, and its kept rows are judged at the moment the shop's answer is stamped with · 2026-12-21](decisions/D-3905.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -2499,4 +2500,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3868 to D-3869
 - D-3871 to D-3874
 - D-3876 to D-3884
-- D-3892 to D-3894
+- D-3892 to D-3904
