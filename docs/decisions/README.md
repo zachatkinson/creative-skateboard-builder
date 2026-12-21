@@ -31,6 +31,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](D-3861.md)
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](D-3862.md)
 - [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](D-3863.md)
+- [D-3864 · The integration suite's variants run a job each, and each half's check reads their markers · 2026-12-21](D-3864.md)
 
 ## 1.12.0
 
