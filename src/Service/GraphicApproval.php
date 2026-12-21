@@ -73,7 +73,7 @@ final class GraphicApproval {
 
 	/**
 	 * Takes a deck refused on an order not paid off the order's total, given by the container through `withTakeOff()`
-	 * (#386, D-3844), which it gives `LineRefusal`, whose effect it is (D-3871). Without it the total keeps the deck, as
+	 * (#386, D-3844), which it gives `UnpaidRefusal`, whose effect it is (D-3871). Without it the total keeps the deck, as
 	 * 1.12.0's did.
 	 *
 	 * @var LineTakeOff|null
@@ -265,6 +265,7 @@ final class GraphicApproval {
 		}
 		// Its effects, the refund ahead of the refusal kept, so a refund that fails keeps nothing (D-3333).
 		// From 1.13.0 the take-off too, the refusal's own effect (SRV-2, D-3871).
-		return ( new LineRefusal( $this->reviews, $this->refunds, $this->notes, $this->release, $this->stock, $this->off ) )->carry( $order, $item, $refused, $byHand, $failed, $said );
+		$refusal = new LineRefusal( $this->reviews, $this->refunds, $this->notes, $this->release, $this->stock );
+		return ( null === $this->off ? $refusal : new UnpaidRefusal( $refusal, $this->off ) )->carry( $order, $item, $refused, $byHand, $failed, $said );
 	}
 }
