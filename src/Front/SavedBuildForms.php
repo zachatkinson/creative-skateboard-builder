@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Posted;
+use CreativeBranding\SkateboardBuilder\Support\PostedField;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -90,7 +91,7 @@ final class SavedBuildForms {
 	 * The kit a save sent.
 	 */
 	private static function kit(): int {
-		return isset( $_POST[ SavedBuildHooks::KIT ] ) && is_string( $_POST[ SavedBuildHooks::KIT ] ) ? absint( wp_unslash( $_POST[ SavedBuildHooks::KIT ] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read after answer() checked the nonce.
+		return PostedField::of( SavedBuildHooks::KIT )->number(); // Read after answer() checked the nonce.
 	}
 
 	/**
