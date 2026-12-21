@@ -125,6 +125,8 @@ async function placedLeft( page: Page, javaScriptEnabled: boolean ) {
 	if ( ! javaScriptEnabled ) {
 		return;
 	}
+	// Adjust holds the steppers (#377, D-3822).
+	await editor.locator( '.cbuild-graphic__adjust summary' ).click();
 	const left = editor.getByRole( 'button', {
 		name: /^(Move graphic left|Déplacer l’image à gauche)$/,
 	} );

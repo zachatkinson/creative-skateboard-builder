@@ -8,6 +8,7 @@ import { getElement, withSyncEvent } from '@wordpress/interactivity';
 import { keyed, named, type Move } from './graphic/keys';
 import type { Pointer } from './graphic/index';
 import { state } from './store-state';
+import type { State } from './shape';
 
 type Chunk = typeof import( './graphic/index' );
 
@@ -55,10 +56,11 @@ function underway( asked: ( editor: Chunk ) => unknown ): void {
  * Move the graphic, once the chunk is in.
  *
  * @param move What the shopper asked.
+ * @param far  Whether Shift is held (#377).
  */
-function moving( move: Move | null ): void {
+function moving( move: Move | null, far = false ): void {
 	if ( null !== move ) {
-		using( ( editor ) => editor.move( state, move ) );
+		using( ( editor ) => editor.move( state, move, far ) );
 	}
 }
 
@@ -86,7 +88,8 @@ function on(): HTMLElement | null {
 }
 
 /**
- * A pointer on the deck, read as it happens: the editor's chunk may take it later.
+ * A pointer on the deck, read as it happens: the editor's chunk may take it later. The corner handle it is on, if any,
+ * and Option or Alt and Shift go with it (#377, D-3821).
  *
  * @param event The pointer's event.
  */
@@ -96,10 +99,45 @@ function pointed( event: PointerEvent ): Pointer {
 		x: event.clientX,
 		y: event.clientY,
 		across: on()?.getBoundingClientRect().width ?? 0,
+		handle: ( event.target as HTMLElement | null )?.dataset.handle,
+		alt: event.altKey,
+		shift: event.shiftKey,
 	};
 }
 
+/**
+ * The artwork's end (#376, D-3825), for the deck step's own actions: the kept placement drawn once in the 3D view, the
+ * preview off. Where the editor's chunk never loaded, nothing was edited.
+ *
+ * @param given The store's state.
+ */
+export async function done( given: State ): Promise< void > {
+	// Stryker disable next-line ArrowFunction: equivalent, as undefined is as nullish as null.
+	await ( await loading?.catch( () => null ) )?.done( given );
+}
+
+export const graphicState = {
+	/**
+	 * Whether the editor holds the stage: the deck step's artwork, no preview asked (#376, D-3825).
+	 */
+	get graphicStaged(): boolean {
+		return true === state.view.step.artwork && ! state.graphicPreview;
+	},
+};
+
 export const graphicActions = {
+	/**
+	 * Preview in 3D (#376, D-3825).
+	 */
+	graphicPreview(): void {
+		using( ( editor ) => editor.preview( state ) );
+	},
+	/**
+	 * Back to your artwork (#376, D-3825).
+	 */
+	graphicDone(): void {
+		underway( ( editor ) => editor.back( state ) );
+	},
 	/**
 	 * A move button: Move up, down, left or right, Larger, Smaller, or a turn.
 	 */
@@ -115,7 +153,7 @@ export const graphicActions = {
 		const move = keyed( event.key );
 		if ( null !== move && ! browsers( event ) ) {
 			event.preventDefault();
-			moving( move );
+			moving( move, event.shiftKey );
 		}
 	} ),
 	/**
@@ -141,28 +179,26 @@ export const graphicActions = {
 		}
 	} ),
 	/**
-	 * A file chosen: with the script the upload starts at once, as the form's Upload would send it, and focus stays on
-	 * the field (D-2749). The field is emptied after each try, so the same file chosen again after a refusal is sent
-	 * again. Where the editor's chunk can't load, the plain form is sent.
+	 * A file chosen, dragged over, out of or dropped on the upload, or pasted (#390): held from the browser at once, and
+	 * handed to the chunk with its files, which a drag or a paste holds only while it runs. With the script a file is
+	 * sent as it comes, focus kept where it is (D-2749). Where the chunk can't load, a chosen file goes in the plain form.
+	 *
+	 * @param event The change, the drag or the paste.
 	 */
-	graphicChosen(): void {
-		const field = on();
-		if ( ! ( field instanceof HTMLInputElement ) ) {
-			return;
+	graphicFiles: withSyncEvent(
+		( event: DragEvent & ClipboardEvent ): void => {
+			const zone = on() as HTMLInputElement | null;
+			const files = ( event.dataTransfer ?? event.clipboardData ?? zone )
+				?.files;
+			if ( 'paste' !== event.type || files?.length ) {
+				event.preventDefault();
+			}
+			using(
+				( editor ) => editor.dropped( state, event, files, zone ),
+				() => zone?.form?.submit()
+			);
 		}
-		const form = field.form;
-		if ( null === form || 0 === ( field.files?.length ?? 0 ) ) {
-			return;
-		}
-		using(
-			async ( editor ) => {
-				// The editor's upload says a refusal itself and throws nothing.
-				await editor.upload( state, form );
-				field.value = '';
-			},
-			() => form.submit()
-		);
-	},
+	),
 	/**
 	 * The picked deck's link to its upload, under the list: focus goes to the file field, which the browser brings into
 	 * view clear of the bar (#295, D-2736): the one in the section the link's address names. Without one the browser

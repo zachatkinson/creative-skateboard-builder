@@ -89,11 +89,14 @@ export const threeCallbacks = {
 		// next view came: once the view is open the scene is read whole here (#361, D-3700). The watch reads whether it
 		// is open, so it runs again as the view opens and follows the scene from then; while it is closed nothing is
 		// read or serialised for a renderer that draws nothing (the 1.12.0 audit's PERF-2, D-3752).
-		if ( state.three.open ) {
-			JSON.stringify( shown );
+		// While the editor holds the stage nothing is drawn: Preview in 3D and the artwork's end draw it (#376, D-3825).
+		if ( ! state.graphicStaged ) {
+			if ( state.three.open ) {
+				JSON.stringify( shown );
+			}
+			renderer.show( shown, true === state.view.picture?.turned );
+			arDrawn( state.view );
 		}
-		renderer.show( shown, true === state.view.picture?.turned );
-		arDrawn( state.view );
 		// A new view may bring a new total, a build now ready for the cart, or another link (D-1044).
 		offerAgain( state );
 	},

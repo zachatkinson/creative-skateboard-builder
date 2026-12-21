@@ -8,6 +8,7 @@ import { expect, test } from './support/test';
 import { smallTargets } from './support/targets';
 import {
 	BLACK,
+	adjust,
 	clearUploads,
 	deckStep,
 	editorHooks,
@@ -100,6 +101,7 @@ test.describe( 'the graphic editor', () => {
 			'The editor is drawn by the script.'
 		);
 		await upload( page, true, BLACK );
+		await adjust( page );
 		await page
 			.getByRole( 'button', {
 				name: /^(Fill to edges|Remplir jusqu’aux bords)$/,

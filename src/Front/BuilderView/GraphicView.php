@@ -10,14 +10,20 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
@@ -33,6 +39,7 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\PixelWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use CreativeBranding\SkateboardBuilder\Words\UnavailableWords;
 use CreativeBranding\SkateboardBuilder\Words\UploadBusyWords;
@@ -70,6 +77,11 @@ final class GraphicView {
 	 * @since 1.9.0
 	 */
 	public const string TOKEN = 'TOKEN';
+
+	/**
+	 * What the least size for a sharp print is rounded up to, in pixels (#378).
+	 */
+	private const int ROUNDED = 50;
 
 	/**
 	 * Constructor.
@@ -126,6 +138,8 @@ final class GraphicView {
 			'over'      => $words['over'],
 			'sending'   => '',
 			'lead'      => $lead,
+			// From 1.13.0, before the upload, the least size for a sharp print that fills the picked deck (#378, D-3824).
+			'sharp'     => self::sharp( null !== $placing, $shown, $state ),
 			'accept'    => $words['accept'],
 			'bleed'     => $words['bleed'],
 			'safe'      => $words['safe'],
@@ -152,6 +166,25 @@ final class GraphicView {
 				'place'  => '',
 				'remove' => '',
 			),
+		) + self::zone( $words );
+	}
+
+	/**
+	 * From 1.13.0 the drop zone's (#390, D-3826): a file of a type the shop doesn't take, refused as it is dropped or
+	 * pasted, in the server's own words; the pattern the percentage sent is said in; and, which the script fills, the
+	 * file's name and its thumbnail as it is sent, the percentage sent, and whether a file is dragged over the upload.
+	 *
+	 * @param array{wrong: string, percent: string} $words The editor's fixed words.
+	 * @return array{wrong: string, percent: string, chosen: string, thumb: string, progress: int, dragged: bool}
+	 */
+	private static function zone( array $words ): array {
+		return array(
+			'wrong'    => $words['wrong'],
+			'percent'  => $words['percent'],
+			'chosen'   => '',
+			'thumb'    => '',
+			'progress' => 0,
+			'dragged'  => false,
 		);
 	}
 
@@ -197,11 +230,59 @@ final class GraphicView {
 	}
 
 	/**
+	 * The least size for a sharp print that fills the picked deck, before the upload (#378, D-3824): the deck's cut line
+	 * at the sharp line, `PrintBand::SHARP` (200 DPI), each side rounded up to 50 pixels, through `PixelWords`. The 100
+	 * to 199 band is not named before the upload. Where the editor is not shown yet, the largest deck of the step's, as
+	 * the issue asks with no deck picked: the editor's room, held from a deck's press, keeps this line's (#320, D-3100).
+	 * Empty where no deck has a size to measure.
+	 *
+	 * @param bool  $asked Whether the kit's editor is asked: on the deck step of a kit that may offer it.
+	 * @param bool  $shown Whether the editor is shown: a deck picked that takes a graphic.
+	 * @param State $state The build.
+	 */
+	private static function sharp( bool $asked, bool $shown, State $state ): string {
+		if ( ! $asked ) {
+			return '';
+		}
+		$decks = $shown ? array( $state->counted()[ SlotKey::DECK ] ?? null ) : self::decks( $state );
+		$sizes = array();
+		foreach ( $decks as $deck ) {
+			$scene = null === $deck ? null : Scene::of( Picks::none()->with( SlotKey::DECK, $deck ), $state->kit->picture );
+			if ( null !== $scene ) {
+				$sizes[] = array( $scene->deck['width'], $scene->deck['length'] );
+			}
+		}
+		usort( $sizes, static fn( array $one, array $other ): int => $other[0] * $other[1] <=> $one[0] * $one[1] );
+		$pixels  = static fn( int $micrometres ): int => (int) ( ceil( $micrometres * PrintBand::SHARP / ArtSize::INCH / self::ROUNDED ) * self::ROUNDED );
+		$largest = $sizes[0] ?? null;
+		return null === $largest ? '' : sprintf(
+			/* translators: %s: an image's size, such as "1,650 by 6,400 pixels". */
+			__( 'For a sharp print that fills this deck, use an image of at least %s.', 'creative-skateboard-builder' ),
+			PixelWords::by( $pixels( $largest[0] ), $pixels( $largest[1] ) )
+		);
+	}
+
+	/**
+	 * The deck step's decks the shopper may pick.
+	 *
+	 * @param State $state The build, on the deck step.
+	 * @return list<Part>
+	 */
+	private static function decks( State $state ): array {
+		foreach ( $state->steps as $step ) {
+			if ( SlotKey::DECK === $step->slot->key ) {
+				return array_map( static fn( Option $option ): Part => $option->part, $step->options->offered );
+			}
+		}
+		return array();
+	}
+
+	/**
 	 * The editor's fixed words, from the shop's limits, or none where it is not shown and the limits are not read.
 	 *
 	 * @param UploadLimits|null $limits The shop's limits, where the editor is shown.
 	 * @param int               $bleed  The bleed the legend names, in micrometres (D-2511).
-	 * @return array{failed: string, unsaved: string, uploading: string, busy: string, over: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
+	 * @return array{failed: string, unsaved: string, uploading: string, busy: string, over: string, wrong: string, percent: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
 	 */
 	private static function words( ?UploadLimits $limits, int $bleed ): array {
 		if ( null === $limits ) {
@@ -211,6 +292,8 @@ final class GraphicView {
 				'uploading' => '',
 				'busy'      => '',
 				'over'      => '',
+				'wrong'     => '',
+				'percent'   => '',
 				'lead'      => '',
 				'accept'    => '',
 				'bleed'     => '',
@@ -228,6 +311,10 @@ final class GraphicView {
 			// refusal (#354, D-3272).
 			'busy'      => UploadBusyWords::said(),
 			'over'      => GraphicWords::refused( UploadRefusal::Bytes, $limits ),
+			// A file of another type dropped or pasted, in the server's own refusal, and the percentage sent (#390).
+			'wrong'     => GraphicWords::refused( UploadRefusal::Type, $limits ),
+			/* translators: %s: how much of the image has been sent, as a percentage, such as "40 %". */
+			'percent'   => __( 'Uploading your image: %s sent.', 'creative-skateboard-builder' ),
 			// The lead and the file field's types, from the types the shop takes (D-2232).
 			'lead'      => GraphicWords::lead( $limits ),
 			'accept'    => implode( ',', array_map( static fn( GraphicType $type ): string => $type->value, $limits->types ) ),

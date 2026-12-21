@@ -497,6 +497,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15](decisions/D-3661.md)
 - [D-3792 · The panel's scroll hands on to the page's at its end · 2026-12-20](decisions/D-3792.md)
 - [D-3793 · The step's end keeps room for the bar in every scroll box it covers · 2026-12-20](decisions/D-3793.md)
+- [D-3820 · A graphic need not cover the deck: the server keeps the part on the deck at the size floor, never the middle · 2026-12-20](decisions/D-3820.md)
+- [D-3821 · The editor is handled directly: corner handles, Option or Alt to turn, pinch and twist, two turn buttons, Shift on the keys · 2026-12-20](decisions/D-3821.md)
+- [D-3823 · Without the script, the editor keeps its plain form: the upload placed with Fit to deck, and Remove graphic · 2026-12-20](decisions/D-3823.md)
+- [D-3824 · Before the upload, the least size for a sharp print of the picked deck, from the resolution's own sharp line, and tips closed until asked for · 2026-12-20](decisions/D-3824.md)
+- [D-3826 · The upload's drop zone around Choose file, paste while the editor shows, and the file's name, thumbnail and progress as it is sent · 2026-12-20](decisions/D-3826.md)
+- [D-3828 · The editor's deck selects no text, so a second drag of a corner is never the browser's own drag · 2026-12-20](decisions/D-3828.md)
+- [D-3830 · The tips for the best print sit above the upload, so the step ends on a line the bar's room clears · 2026-12-20](decisions/D-3830.md)
 
 ### Accessibility
 
@@ -550,6 +557,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3783 · At 320 px with the text at 200 % the cards' picture gives way to their words, the rail's name is centred under the row, and the review's fields keep no width of their own · 2026-12-19](decisions/D-3783.md)
 - [D-3786 · The builder stays unseen until its markup is whole, so a page painted half read shows nothing that the rest then moves · 2026-12-19](decisions/D-3786.md)
 - [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](decisions/D-3787.md)
+- [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](decisions/D-3822.md)
 
 ### Motion
 
@@ -665,6 +673,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08](decisions/D-2380.md)
 - [D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14](decisions/D-3525.md)
 - [D-3700 · The 3D view's watch reads the whole scene, whichever renderer draws it (#361) · 2026-12-16](decisions/D-3700.md)
+- [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](decisions/D-3825.md)
 
 ### Cart, checkout and orders
 
@@ -924,6 +933,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14](decisions/D-3567.md)
 - [D-3667 · The WooCommerce version whose variations ask their terms one at a time is told in one place, read by Products and its query test · 2026-12-15](decisions/D-3667.md)
 - [D-3785 · The deck step's boards read each deck's layer image from its kept card · 2026-12-19](decisions/D-3785.md)
+- [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](decisions/D-3827.md)
+- [D-3829 · The builder's styles held to 10,432 B and its script to 15,584 B from 1.13.0 · 2026-12-20](decisions/D-3829.md)
 
 ### Compatibility, upgrades and uninstall
 

@@ -31,6 +31,7 @@ use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -130,6 +131,32 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( $lead, $other['lead'], 'the same words the editor shows' );
 		self::assertSame( array( '', '', '' ), array( $other['accept'], $other['failed'], $other['said'] ), 'nothing else of the editor\'s' );
 		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['lead'], 'off the deck step' );
+	}
+
+	// #378 (D-3824): before the upload, the least size for a sharp print that fills the picked deck, at 200 DPI, each
+	// side rounded up to 50 pixels; the step's largest deck's where the editor is not shown yet; nothing off the step.
+	public function test_the_least_size_for_a_sharp_print_is_the_picked_decks_at_200_dpi_rounded_up_to_50(): void {
+		self::assertSame( 'For a sharp print that fills this deck, use an image of at least 1,600 by 6,400 pixels.', $this->view( SlotKey::DECK )['graphic']['sharp'], 'the 8.0 in deck, 32 in long: 200 DPI whole' );
+		self::assertSame( 'For a sharp print that fills this deck, use an image of at least 1,700 by 6,400 pixels.', $this->view( SlotKey::DECK, true, 102 )['graphic']['sharp'], 'not shown yet: the step\'s largest deck, the 8.5 in, for the room a deck\'s press holds' );
+		$this->graphics->takers = array( 101, 102 );
+		self::assertSame( 'For a sharp print that fills this deck, use an image of at least 1,650 by 6,400 pixels.', $this->view( SlotKey::DECK, true, 102 )['graphic']['sharp'], 'the 8.25 in deck: 1,650 at 200 DPI, the issue\'s own figure' );
+		// A deck 8.1 in by 31.9 in: 1,620 and 6,380 at 200 DPI, each rounded up, not to the nearest.
+		$parts                    = Shop::parts();
+		$parts[ SlotKey::DECK ][] = Shop::priced( Parts::of( array( 'deck_width' => '8.1', 'deck_length' => '31.9', 'hole_pattern' => 'new_school', 'set_size' => 1 ), 104 ), 6000 );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'view_3d' => true ) ), $parts );
+		$this->graphics->takers = array( 104 );
+		self::assertSame( 'For a sharp print that fills this deck, use an image of at least 1,650 by 6,400 pixels.', $this->view( SlotKey::DECK, true, 104 )['graphic']['sharp'] );
+		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['sharp'], 'off the deck step' );
+	}
+
+	// #378 (D-3824): a step whose decks list no width has no size to name.
+	public function test_no_size_is_named_where_no_deck_has_a_width_to_measure(): void {
+		$parts                  = Shop::parts();
+		$parts[ SlotKey::DECK ] = array( Shop::priced( Parts::of( array( 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), 105 ), 6000 ) );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'view_3d' => true ) ), $parts );
+		$graphic = $this->view( SlotKey::DECK, true, 105 )['graphic'];
+		self::assertFalse( $graphic['shown'] );
+		self::assertSame( '', $graphic['sharp'] );
 	}
 
 	public function test_off_the_deck_step_with_nothing_placed_there_is_no_editor_and_no_graphic(): void {

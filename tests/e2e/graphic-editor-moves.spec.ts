@@ -4,8 +4,11 @@
 
 import path from 'node:path';
 import { drawsWebGL } from './support/webgl';
-import { expect, test } from './support/test';
+import { expect, test, type Page } from './support/test';
+import type { Response } from '@playwright/test';
 import {
+	POSTER,
+	adjust,
 	axeInView,
 	clearUploads,
 	deckStep,
@@ -56,6 +59,18 @@ test.describe( 'the graphic editor', () => {
 			'the editor with a graphic placed',
 			'#cbuild-graphic'
 		);
+		// #377 (D-3822): Adjust is closed until asked for, and holds the steppers and fits, one press each.
+		await expect(
+			page.getByRole( 'button', {
+				name: /^(Move graphic up|Déplacer l’image vers le haut)$/,
+			} )
+		).toBeHidden();
+		await adjust( page );
+		await axeInView(
+			page,
+			'the editor with Adjust open',
+			'#cbuild-graphic'
+		);
 		// The control rows stand apart, as the editor's other pieces do.
 		const rows = page.locator( '.cbuild-graphic__row' );
 		const above = await rows.nth( 0 ).boundingBox();
@@ -91,6 +106,7 @@ test.describe( 'the graphic editor', () => {
 		await expect(
 			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
 		).toHaveAttribute( 'style', /rotate: ?1deg/ );
+		await adjust( page );
 		await page
 			.getByRole( 'button', {
 				name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
@@ -107,13 +123,19 @@ test.describe( 'the graphic editor', () => {
 		await expect(
 			page.locator( '.cbuild-graphic .cbuild-graphic__resolution' )
 		).toHaveAttribute( 'data-band', 'low' );
+		// #377: Reset goes; Turn left 90° and Fit to deck, each one press, bring it back.
 		await page
-			.getByRole( 'button', { name: /^(Reset|Réinitialiser)$/ } )
+			.getByRole( 'button', {
+				name: /^(Fit to deck|Ajuster à la planche)$/,
+			} )
 			.click();
 		await expect(
 			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
-		).toHaveAttribute( 'style', /rotate: ?0deg/ );
-		// Reset was scrolled into view to be clicked, which can leave the top row under the stage that sticks on a
+		).toHaveAttribute(
+			'style',
+			/--cbuild-layer-width: ?\d{1,2}(\.\d+)?%.*rotate: ?1deg/
+		);
+		// Fit to deck was scrolled into view to be clicked, which can leave the top row under the stage that sticks on a
 		// phone. Focus moved there is kept clear of the stage by the page's scroll padding (WCAG 2.4.11, D-2239).
 		const down = page.getByRole( 'button', {
 			name: /^(Move graphic down|Déplacer l’image vers le bas)$/,
@@ -218,6 +240,7 @@ test.describe( 'the graphic editor', () => {
 		// Moved left, the graphic is left of the deck's middle, on a right-to-left page too: the editor is a picture of
 		// the deck, as the board, the 3D view and the print are, and never mirrored (D-203).
 		kept = answered();
+		await adjust( page );
 		const left = page.getByRole( 'button', {
 			name: /^(Move graphic left|Déplacer l’image à gauche)$/,
 		} );
@@ -297,8 +320,11 @@ test.describe( 'the graphic editor', () => {
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
 		// Each move button's name, against every button the builder shows.
 		const twice = await page.evaluate( () => {
+			// An icon button's name is its label (#377).
 			const named = ( button: Element ) =>
-				button.textContent?.replace( /\s+/g, ' ' ).trim() ?? '';
+				button.getAttribute( 'aria-label' ) ??
+				button.textContent?.replace( /\s+/g, ' ' ).trim() ??
+				'';
 			const shown = [
 				...document.querySelectorAll( '.cbuild button' ),
 			].filter( ( button ) => ( button as HTMLElement ).offsetParent );
@@ -342,7 +368,7 @@ test.describe( 'the graphic editor', () => {
 		).toBeVisible( { visible: ! coarse } );
 		await expect( hint ).toHaveText(
 			coarse
-				? /Drag it to move it|Faites-la glisser/
+				? /Drag your graphic to move it|Faites glisser/
 				: /Arrow keys|flèches/,
 			{ useInnerText: true }
 		);
@@ -389,7 +415,11 @@ test.describe( 'the graphic editor', () => {
 		await upload( page );
 		const first = await placed( page );
 		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
-		await deck.scrollIntoViewIfNeeded();
+		// The deck's middle in the middle of the screen: on a phone the deck is taller than the screen, and a stroke that
+		// starts or ends off it is never the page's.
+		await deck.evaluate( ( element ) =>
+			element.scrollIntoView( { block: 'center', behavior: 'instant' } )
+		);
 		const box = await deck.boundingBox();
 		expect( box ).not.toBeNull();
 		if ( null === box ) {
@@ -407,134 +437,330 @@ test.describe( 'the graphic editor', () => {
 		await expect.poll( () => placed( page ) ).not.toBe( first );
 	} );
 
-	// #343 (D-3172): a large graphic turned a quarter is dragged so its far end lies over the deck, by a real pointer's
-	// press, move and release. 1.10.0 held its middle on the bleed, so the editor followed the drag and jumped back; the
-	// server now keeps it where it still covers the deck, and the editor, the picture and the 3D board draw that.
-	test( 'keeps a large turned graphic where a drag leaves it covering the deck, with no jump back', async ( {
-		page,
-		javaScriptEnabled,
-	} ) => {
-		test.skip( false === javaScriptEnabled, 'Drag needs the script.' );
-		await upload( page, true, TALL );
-		const turned = page.waitForResponse(
-			( answer ) =>
-				answer.url().includes( '/placement' ) &&
-				/,90"/.test( answer.request().postData() ?? '' )
-		);
-		await page
-			.getByRole( 'button', {
-				name: /^(Turn right 90°|Tourner à droite de 90°)$/,
-			} )
-			.click();
-		expect( ( await turned ).status() ).toBe( 200 );
-		const filled = page.waitForResponse(
-			( answer ) =>
-				answer.url().includes( '/placement' ) &&
-				( answer.request().postData() ?? '' ).includes(
-					'"frame":"fill"'
-				)
-		);
-		await page
-			.getByRole( 'button', {
-				name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
-			} )
-			.click();
-		const before = ( await ( await filled ).json() ) as {
-			place: { x: number; width: number; turn: number };
+	/** A placement as the route answers it: the middle, the printed size and the turn, and the editor's frame. */
+	interface Answered {
+		at: string;
+		place: {
+			x: number;
+			y: number;
+			width: number;
+			height: number;
+			turn: number;
 		};
-		expect( before.place.turn ).toBe( 90 );
-		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
-		await deck.scrollIntoViewIfNeeded();
-		const box = await deck.boundingBox();
-		expect( box ).not.toBeNull();
-		if ( null === box ) {
-			return;
-		}
-		// Across nine tenths of the frame, which is the bleed and half an inch each way: about 210,000 µm, twice the
-		// 104,775 the middle's hold allowed on the 8.0 in deck.
-		const kept = page.waitForResponse(
+		box: string;
+		styles: { art: string };
+	}
+
+	/**
+	 * The placement route's next answer to a placement sent as numbers, not a frame.
+	 *
+	 * @param page The page.
+	 */
+	const nextPlaced = ( page: Page ) =>
+		page.waitForResponse(
 			( answer ) =>
 				answer.url().includes( '/placement' ) &&
 				'PUT' === answer.request().method() &&
 				( answer.request().postData() ?? '' ).includes( '"at"' )
 		);
-		const y = box.y + box.height / 2;
-		await page.mouse.move( box.x + box.width * 0.05, y );
-		await page.mouse.down();
-		await page.mouse.move( box.x + box.width * 0.95, y, { steps: 8 } );
-		await page.mouse.up();
-		const answer = await kept;
-		expect( answer.status() ).toBe( 200 );
-		const sent = JSON.parse( answer.request().postData() ?? '{}' ) as {
-			at: string;
-		};
-		const after = ( await answer.json() ) as {
-			at: string;
-			place: { x: number };
-			styles: { art: string };
-		};
-		// Kept as sent, past the middle's old hold: no jump back.
-		expect( after.at ).toBe( sent.at );
-		expect( after.place.x ).toBeGreaterThan( 150000 );
-		// The editor draws what was kept, and stays there: its style as the browser writes it back, spaced.
-		const tidy = ( style: string | null ) =>
-			( style ?? '' ).replace( /\s+/g, '' ).replace( /;$/, '' );
-		await expect
-			.poll( async () => tidy( await placed( page ) ) )
-			.toBe( after.styles.art );
-		// What the server kept is what the next page draws, in the editor and on the 3D board.
-		await page.reload();
-		const view = await page.evaluate( () => {
-			const data = document.getElementById(
-				'wp-script-module-data-@wordpress/interactivity'
-			)?.textContent;
-			return JSON.parse( data ?? '{}' ).state?.[
-				'creative-skateboard-builder'
-			]?.view;
-		} );
-		expect( view?.graphic?.art?.at ).toBe( after.at );
-		expect( view?.scene?.deck?.art ).toMatchObject( {
-			x: after.place.x,
-			turn: 90,
-		} );
-		expect( tidy( await placed( page ) ) ).toBe( after.styles.art );
-		// The pre-audit walkthrough's defect 8 (D-3299): then dragged straight down, past where it covers the deck along,
-		// by a real pointer's press, move and release. The hold, 104,775 across, was nearer than the covering place, so
-		// the server moved it sideways too, an axis the drag didn't touch; now only the axis that broke cover comes back.
-		await deck.scrollIntoViewIfNeeded();
-		const frame = await deck.boundingBox();
-		expect( frame ).not.toBeNull();
-		if ( null === frame ) {
-			return;
-		}
-		const down = page.waitForResponse(
-			( reply ) =>
-				reply.url().includes( '/placement' ) &&
-				'PUT' === reply.request().method() &&
-				( reply.request().postData() ?? '' ).includes( '"at"' )
+
+	/**
+	 * Drag the graphic by a real pointer's press, move and release, from the deck's middle, so its middle moves by the
+	 * micrometres asked: in strokes no longer than a third of the deck across, each released, so the pointer stays on
+	 * the screen. Gives the route's answer to the last.
+	 *
+	 * @param page  The page.
+	 * @param by    How far, in micrometres, across then along.
+	 * @param by.x
+	 * @param by.y
+	 * @param frame The editor's frame, `left top width length`, in micrometres.
+	 */
+	async function dragBy(
+		page: Page,
+		by: { x: number; y: number },
+		frame: string
+	): Promise< { sent: string; answer: Answered } > {
+		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
+		// The deck's middle in the middle of the screen: on a phone the deck is taller than the screen, and a stroke that
+		// starts or ends off it is never the page's.
+		await deck.evaluate( ( element ) =>
+			element.scrollIntoView( { block: 'center', behavior: 'instant' } )
 		);
-		const across = frame.x + frame.width / 2;
-		await page.mouse.move( across, frame.y + frame.height * 0.3 );
-		await page.mouse.down();
-		await page.mouse.move( across, frame.y + frame.height * 0.7, {
-			steps: 8,
-		} );
-		await page.mouse.up();
-		const dropped = await down;
-		expect( dropped.status() ).toBe( 200 );
-		const [ sentX, sentY ] = (
-			JSON.parse( dropped.request().postData() ?? '{}' ) as { at: string }
-		 ).at.split( ',' );
-		expect( Number( sentX ) ).toBe( after.place.x );
-		expect( Number( sentY ) ).toBeGreaterThan( 150000 );
-		const below = ( await dropped.json() ) as {
-			place: { x: number; y: number };
-			styles: { art: string };
+		const box = await deck.boundingBox();
+		if ( null === box ) {
+			throw new Error( 'The deck is not drawn.' );
+		}
+		const scale = box.width / Number( frame.split( ' ' )[ 2 ] );
+		const total = { x: by.x * scale, y: by.y * scale };
+		const strokes = Math.max(
+			1,
+			Math.ceil( Math.hypot( total.x, total.y ) / ( box.width / 3 ) )
+		);
+		let last: Promise< Response > = nextPlaced( page );
+		for ( let stroke = 0; stroke < strokes; stroke++ ) {
+			last = nextPlaced( page );
+			// A press on the deck clear of the corner handles, which scale: on a phone a small graphic's handles cover
+			// its middle, and the deck takes a drag anywhere.
+			const handles = await page
+				.locator( '.cbuild-graphic .cbuild-graphic__handle' )
+				.evaluateAll( ( all ) =>
+					all.map( ( handle ) => handle.getBoundingClientRect() )
+				);
+			const middle = [ 0.5, 0.56, 0.44, 0.62, 0.38 ]
+				.map( ( down ) => ( {
+					x: box.x + box.width / 2,
+					y: box.y + box.height * down,
+				} ) )
+				.find(
+					( point ) =>
+						! handles.some(
+							( handle ) =>
+								point.x >= handle.left &&
+								point.x <= handle.right &&
+								point.y >= handle.top &&
+								point.y <= handle.bottom
+						)
+				);
+			if ( undefined === middle ) {
+				throw new Error( 'No place on the deck clear of the handles.' );
+			}
+			await page.mouse.move( middle.x, middle.y );
+			await page.mouse.down();
+			await page.mouse.move(
+				middle.x + total.x / strokes,
+				middle.y + total.y / strokes,
+				{ steps: 6 }
+			);
+			await page.mouse.up();
+			if ( stroke < strokes - 1 ) {
+				expect( ( await last ).status() ).toBe( 200 );
+			}
+		}
+		const answer = await last;
+		expect( answer.status() ).toBe( 200 );
+		return {
+			sent: (
+				JSON.parse( answer.request().postData() ?? '{}' ) as {
+					at: string;
+				}
+			 ).at,
+			answer: ( await answer.json() ) as Answered,
 		};
-		expect( below.place.x ).toBe( after.place.x );
-		expect( below.place.y ).toBeLessThan( Number( sentY ) );
-		await expect
-			.poll( async () => tidy( await placed( page ) ) )
-			.toBe( below.styles.art );
+	}
+
+	/**
+	 * Whether a point of the poster, as shares of its own width and height from its top left corner, lies on the deck's
+	 * cut line, the 8.0 in by 31.5 in deck's, as placed and turned.
+	 *
+	 * @param place        The placement.
+	 * @param place.x
+	 * @param place.y
+	 * @param place.width
+	 * @param place.height
+	 * @param place.turn
+	 * @param across       Across the poster, 0 to 1.
+	 * @param down         Down it, 0 to 1.
+	 */
+	function onDeck(
+		place: Answered[ 'place' ],
+		across: number,
+		down: number
+	): boolean {
+		const u = ( across - 0.5 ) * place.width;
+		const v = ( down - 0.5 ) * place.height;
+		const angle = ( place.turn * Math.PI ) / 180;
+		const x = place.x + u * Math.cos( angle ) - v * Math.sin( angle );
+		const y = place.y + u * Math.sin( angle ) + v * Math.cos( angle );
+		const rail = 203200 / 2;
+		const past = Math.max( 0, Math.abs( y ) - ( 800100 / 2 - rail ) );
+		return x ** 2 + past ** 2 <= rail ** 2;
+	}
+
+	const tidy = ( style: string | null ) =>
+		( style ?? '' ).replace( /\s+/g, '' ).replace( /;$/, '' );
+
+	// #343's case under #377 (Zach, 20 Dec; D-3820): the poster turned a quarter and enlarged by its corner, then dragged
+	// by a real pointer so its title band lies on the deck, toward the nose and then toward the tail, its middle far off
+	// the deck across. 1.12.0 held the middle on the bleed, or the graphic covering it, so the title never reached the
+	// deck and the editor jumped back. The server now keeps any place where the part on the deck reaches the size floor.
+	for ( const [ end, along ] of [
+		[ 'nose', -250000 ],
+		[ 'tail', 250000 ],
+	] as const ) {
+		test( `keeps a turned, enlarged poster where its title is dragged onto the deck at the ${ end }, with no jump back`, async ( {
+			page,
+			javaScriptEnabled,
+		} ) => {
+			test.skip( false === javaScriptEnabled, 'Drag needs the script.' );
+			await upload( page, true, POSTER );
+			const turned = page.waitForResponse(
+				( answer ) =>
+					answer.url().includes( '/placement' ) &&
+					/,90"/.test( answer.request().postData() ?? '' )
+			);
+			await page
+				.getByRole( 'button', {
+					name: /^(Turn right 90°|Tourner à droite de 90°)$/,
+				} )
+				.click();
+			const fitted = ( await ( await turned ).json() ) as Answered;
+			// Enlarged by its keys, plus pressed fourteen times on the turn button: about twice the size, its corners past the
+			// deck's frame, where Adjust, the keys and a pinch reach (the corner handles' test is the next).
+			const turn = page.getByRole( 'button', {
+				name: /^(Turn right 90°|Tourner à droite de 90°)$/,
+			} );
+			await turn.focus();
+			const enlarged = nextPlaced( page );
+			for ( let press = 0; press < 14; press++ ) {
+				await page.keyboard.press( '+' );
+			}
+			const larger = ( await ( await enlarged ).json() ) as Answered;
+			expect( larger.place.width ).toBeGreaterThan(
+				fitted.place.width * 1.3
+			);
+			expect( larger.place.turn ).toBe( 90 );
+			// Turned a quarter, the poster's top is to the right: its title band's middle, 15.5 % down, is 0.345 of its
+			// printed height right of its middle. Its middle goes that far left, so the band is on the deck's middle line.
+			const target = {
+				x: Math.round( -0.345 * larger.place.height ),
+				y: along,
+			};
+			expect( target.x, "past the middle's old hold" ).toBeLessThan(
+				-107950
+			);
+			const { sent, answer } = await dragBy(
+				page,
+				{ x: target.x - larger.place.x, y: target.y - larger.place.y },
+				larger.box
+			);
+			// Kept as sent: no jump back.
+			expect( answer.at ).toBe( sent );
+			expect( Math.abs( answer.place.x - target.x ) ).toBeLessThan(
+				20000
+			);
+			expect(
+				onDeck( answer.place, 0.5, 0.155 ),
+				'the title band on the deck'
+			).toBe( true );
+			// The editor draws what was kept, and the next page draws it again.
+			await expect
+				.poll( async () => tidy( await placed( page ) ) )
+				.toBe( answer.styles.art );
+			await page.reload();
+			expect( tidy( await placed( page ) ) ).toBe( answer.styles.art );
+		} );
+	}
+
+	// #377 (D-3821): the poster's bottom right handle dragged in by a real pointer: smaller, its shape kept, its top left
+	// corner where it was; and dragged with Option or Alt held, turned about its middle.
+	test( 'scales the graphic by a corner handle about the opposite corner, and turns it with Option or Alt', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( false === javaScriptEnabled, 'Handles need the script.' );
+		const fitted = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				( answer.request().postData() ?? '' ).includes(
+					'"frame":"fit"'
+				)
+		);
+		await upload( page, true, POSTER );
+		const was = ( await ( await fitted ).json() ) as Answered;
+		// The deck brought into view once, so no handle measured after moves the page under the ones measured before.
+		await page
+			.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+			.scrollIntoViewIfNeeded();
+		const corner = async ( name: string ) => {
+			const handle = page.locator(
+				`.cbuild-graphic .cbuild-graphic__handle[data-handle="${ name }"]`
+			);
+			const box = await handle.boundingBox();
+			if ( null === box ) {
+				throw new Error( 'No handle drawn.' );
+			}
+			return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+		};
+		const from = await corner( 'se' );
+		const nw = await corner( 'nw' );
+		let kept = nextPlaced( page );
+		await page.mouse.move( from.x, from.y );
+		await page.mouse.down();
+		await page.mouse.move(
+			from.x - ( from.x - nw.x ) * 0.3,
+			from.y - ( from.y - nw.y ) * 0.3,
+			{ steps: 6 }
+		);
+		await page.mouse.up();
+		const smaller = ( await ( await kept ).json() ) as Answered;
+		expect( smaller.place.width ).toBeLessThan( was.place.width * 0.85 );
+		expect( smaller.place.width / smaller.place.height ).toBeCloseTo(
+			was.place.width / was.place.height,
+			2
+		);
+		// The top left corner stays within a pixel or two of where it was.
+		const left = ( place: Answered[ 'place' ] ) =>
+			place.x - place.width / 2;
+		const top = ( place: Answered[ 'place' ] ) =>
+			place.y - place.height / 2;
+		expect(
+			Math.abs( left( smaller.place ) - left( was.place ) )
+		).toBeLessThan( 5000 );
+		expect(
+			Math.abs( top( smaller.place ) - top( was.place ) )
+		).toBeLessThan( 5000 );
+		// With Alt held, the top right corner taken round clockwise: turned, its size and middle kept.
+		const ne = await corner( 'ne' );
+		const middle = {
+			x: ( ne.x + nw.x ) / 2,
+			y: ( ne.y + ( await corner( 'se' ) ).y ) / 2,
+		};
+		kept = nextPlaced( page );
+		await page.keyboard.down( 'Alt' );
+		await page.mouse.move( ne.x, ne.y );
+		await page.mouse.down();
+		await page.mouse.move(
+			middle.x + ( middle.y - ne.y ),
+			middle.y + ( ne.x - middle.x ),
+			{ steps: 8 }
+		);
+		await page.mouse.up();
+		await page.keyboard.up( 'Alt' );
+		const turned = ( await ( await kept ).json() ) as Answered;
+		expect( turned.place.turn ).toBeGreaterThan( 45 );
+		expect( turned.place.turn ).toBeLessThan( 135 );
+		expect( turned.place.width ).toBe( smaller.place.width );
+	} );
+
+	test( 'keeps a small logo where it is dragged to the nose', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( false === javaScriptEnabled, 'Drag needs the script.' );
+		await upload( page );
+		// Smaller, one press at a time in Adjust, to about a third of the deck across.
+		await adjust( page );
+		const smaller = page.getByRole( 'button', {
+			name: /^(Smaller|Plus petit)$/,
+		} );
+		const kept = nextPlaced( page );
+		for ( let press = 0; press < 12; press++ ) {
+			await smaller.click();
+		}
+		const small = ( await ( await kept ).json() ) as Answered;
+		expect( small.place.width ).toBeLessThan( 120000 );
+		// Its top a fifth of its height short of the nose's tip, 400,050 µm from the deck's middle.
+		const y = -400050 + small.place.height * 0.7;
+		const dragged = await dragBy(
+			page,
+			{ x: -small.place.x, y: y - small.place.y },
+			small.box
+		);
+		expect( dragged.answer.at ).toBe( dragged.sent );
+		expect( dragged.answer.place.y ).toBeLessThan( -300000 );
+		expect(
+			onDeck( dragged.answer.place, 0.5, 0.1 ),
+			'its top on the deck'
+		).toBe( true );
 	} );
 } );
