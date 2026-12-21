@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceState;
 use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Words\SpaceActionWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -109,7 +110,7 @@ final class SpaceHealth {
 			},
 			SpaceWords::heading( $state ),
 			SpaceWords::says( $state, null === $free ? '' : (string) size_format( $free ), (string) size_format( $margin->margin ) ),
-			SpaceState::Low === $state || SpaceState::Critical === $state ? SpaceWords::actions() : ''
+			SpaceState::Low === $state || SpaceState::Critical === $state ? esc_html( SpaceActionWords::action() ) : ''
 		);
 	}
 }

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\PartCatalogue;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\PartTerms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -53,14 +54,15 @@ final class WooPartCatalogue implements PartCatalogue {
 	}
 
 	/**
-	 * Whether posts of this type are products or variations.
+	 * Whether posts of this type are products or variations: `PartTerms::isPart()`, the one home of the part's types, which
+	 * the cards' hooks read too (the 1.13.0 whole read's W5-2).
 	 *
 	 * @since 0.3.0
 	 *
 	 * @param string $postType A post type.
 	 */
 	public function holds( string $postType ): bool {
-		return 'product' === $postType || 'product_variation' === $postType;
+		return PartTerms::isPart( $postType );
 	}
 
 	/**

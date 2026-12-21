@@ -111,8 +111,10 @@
 		</properties>
 		<exclude-pattern>src/Install/ErasedTimes.php$</exclude-pattern>
 		<exclude-pattern>src/Install/NetworkFile.php$</exclude-pattern>
+		<exclude-pattern>src/Install/NetworkFileMark.php$</exclude-pattern>
 		<exclude-pattern>src/Install/QueueGroups.php$</exclude-pattern>
 		<exclude-pattern>src/Install/QueuePages.php$</exclude-pattern>
+		<exclude-pattern>src/Install/QueueTables.php$</exclude-pattern>
 		<exclude-pattern>src/Install/Sites.php$</exclude-pattern>
 		<exclude-pattern>src/Install/Uninstaller.php$</exclude-pattern>
 		<exclude-pattern>src/Port/GraphicJobs.php$</exclude-pattern>
@@ -130,6 +132,7 @@
 		<exclude-pattern>src/Support/OptionCache.php$</exclude-pattern>
 		<exclude-pattern>src/Support/Options.php$</exclude-pattern>
 		<exclude-pattern>src/Support/PackMeta.php$</exclude-pattern>
+		<exclude-pattern>src/Support/PhotoReadingNames.php$</exclude-pattern>
 		<exclude-pattern>src/Support/PhotoReadings.php$</exclude-pattern>
 		<exclude-pattern>src/Support/Requirements.php$</exclude-pattern>
 		<exclude-pattern>src/Support/ReviewLockKey.php$</exclude-pattern>
