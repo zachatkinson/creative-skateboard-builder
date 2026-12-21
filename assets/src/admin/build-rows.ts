@@ -22,15 +22,29 @@ export const LIST = '.cbuild-kit-rows';
 export const ROW = '.cbuild-kit-row';
 
 /**
+ * What a row's field holds, trimmed, or '' where the row has no such field. The row's name and its heading
+ * (build-headings.ts) both read their fields through it (the front-end whole read's F4-6, D-3939).
+ *
+ * @param row      The row.
+ * @param selector The field.
+ */
+export function fieldValue( row: Element, selector: string ): string {
+	return (
+		row.querySelector< HTMLInputElement >( selector )?.value.trim() ?? ''
+	);
+}
+
+/**
  * A slot row's name, as its heading and the words for its move both give it: its label trimmed, or its key where the
  * label is empty or only spaces (ALL-L4-11, D-3452).
  *
  * @param row The row.
  */
 export function rowName( row: Element ): string {
-	const value = ( selector: string ): string =>
-		row.querySelector< HTMLInputElement >( selector )?.value.trim() ?? '';
-	return value( 'input[id$="-label"]' ) || value( 'input[name$="[key]"]' );
+	return (
+		fieldValue( row, 'input[id$="-label"]' ) ||
+		fieldValue( row, 'input[name$="[key]"]' )
+	);
 }
 
 /**
