@@ -57,6 +57,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](D-3890.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
 - [D-3910 · The taken-off note says only what came off, as the refused note before it says nothing was taken · 2026-12-21](D-3910.md)
+- [D-3911 · A photo reading's transient names have one home the uninstall loads below the floor · 2026-12-21](D-3911.md)
 
 ## 1.12.0
 
