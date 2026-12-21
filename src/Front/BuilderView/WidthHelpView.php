@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Words\HeightWords;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Words\RangeWords;
+use CreativeBranding\SkateboardBuilder\Words\WidthHelpWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -80,7 +81,7 @@ final class WidthHelpView {
 					'options' => $heights,
 				),
 			),
-			'common' => self::choice( WidthHelp::COMMON, __( 'I don\'t know their size', 'creative-skateboard-builder' ), $fit ),
+			'common' => self::choice( WidthHelp::COMMON, WidthHelpWords::unknown(), $fit ),
 			'said'   => null === $span ? self::unsaid() : self::said( $fit, $span, self::row( $fit, $kit, $sizes ), $shelf, $options ),
 		);
 	}
