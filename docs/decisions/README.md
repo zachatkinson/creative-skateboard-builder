@@ -54,6 +54,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3887 · The kit's most common adult width is a setting, `common_width`, 8.25″ unless the shop sets another · 2026-12-21](D-3887.md)
 - [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](D-3888.md)
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](D-3889.md)
+- [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](D-3890.md)
+- [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
 
 ## 1.12.0
 

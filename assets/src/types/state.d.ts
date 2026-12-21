@@ -1587,6 +1587,10 @@ export interface CbuildState {
 			 */
 			shown: boolean;
 			/**
+			 * From 1.13.0 (#373, D-3890): whether the editor's upload takes the page's autofocus: the mode, the deck step's artwork state, the upload offered and no graphic placed yet.
+			 */
+			upload: boolean;
+			/**
 			 * The form's address: the deck's page, its parent's for a variation. Empty where not shown.
 			 */
 			action: string;

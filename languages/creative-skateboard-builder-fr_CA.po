@@ -8948,6 +8948,22 @@ msgstr "Monter une planche complète avec celle-ci"
 msgid "Parts from %s"
 msgstr "Pièces à partir de %s"
 
+#: src/Order/BoardForOrder.php:75
+msgid "Who it's for"
+msgstr "Pour qui"
+
+#: src/Order/BoardForOrder.php:91
+msgid "The shopper, who already skates"
+msgstr "Le client, qui fait déjà du skate"
+
+#: src/Order/BoardForOrder.php:92
+msgid "The shopper's first board"
+msgstr "La première planche du client"
+
+#: src/Order/BoardForOrder.php:93
+msgid "A gift"
+msgstr "Un cadeau"
+
 #: src/Admin/BuildTab/CardIntros.php:44
 msgid "Under the deck step's question \"What width do you ride?\", \"Not sure? Help me pick a width\" opens a table of shoe sizes and the deck widths each rides, and suggests a width by shoe size, by height or, for \"I don't know their size\", the most common adult width below."
 msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-vous ? », « Vous hésitez ? Aidez-moi à choisir une largeur » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune, et suggère une largeur selon la pointure, la taille ou, pour « Je ne connais pas sa pointure », la largeur adulte la plus courante ci-dessous."

@@ -119,6 +119,7 @@
 		<exclude-pattern>src/Port/ImportExpiry.php$</exclude-pattern>
 		<exclude-pattern>src/Port/PartsUpkeep.php$</exclude-pattern>
 		<exclude-pattern>src/Port/Upkeep.php$</exclude-pattern>
+		<exclude-pattern>src/Support/BoardForKeys.php$</exclude-pattern>
 		<exclude-pattern>src/Support/DeckLineKeys.php$</exclude-pattern>
 		<exclude-pattern>src/Support/GraphicKeys.php$</exclude-pattern>
 		<exclude-pattern>src/Support/GraphicLineKeys.php$</exclude-pattern>

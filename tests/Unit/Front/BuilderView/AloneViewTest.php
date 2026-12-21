@@ -107,8 +107,22 @@ final class AloneViewTest extends TestCase {
 		self::assertSame( array( self::DECK ), $asked->ids, 'then the choice asks WooCommerce for the deck' );
 
 		$art = AloneView::onto( self::view( proof: false ), $this->state( SlotKey::DECK ), array(), $alone, self::BASE );
-		self::assertSame( self::none( true ), $art['alone'], 'no proof yet' );
+		self::assertSame( self::none( true, true ), $art['alone'], 'no proof yet: the upload takes the page\'s autofocus (#373)' );
 		self::assertFalse( $art['bar']['next']['onStep'], 'the artwork has no Next' );
+		// #373 (D-3890): not where the upload is not offered, nor once a graphic is on the deck, nor with a value that is
+		// only truthy.
+		foreach ( array( 'closed' => array( 'closed' => true ), 'placed' => array( 'art' => array( 'shown' => true ) ) ) as $why => $graphic ) {
+			$held            = self::view( proof: false );
+			$held['graphic'] = $graphic + $held['graphic'];
+			self::assertFalse( AloneView::onto( $held, $this->state( SlotKey::DECK ), array(), $alone, self::BASE )['alone']['upload'], $why );
+		}
+		foreach ( array( 'closed' => array( 'closed' => 'yes' ), 'placed' => array( 'art' => array( 'shown' => 'yes' ) ) ) as $why => $graphic ) {
+			$said            = self::view( proof: false );
+			$said['graphic'] = $graphic + $said['graphic'];
+			self::assertTrue( AloneView::onto( $said, $this->state( SlotKey::DECK ), array(), $alone, self::BASE )['alone']['upload'], $why . ' only by a true' );
+		}
+		$cards = self::view( artwork: false, proof: false );
+		self::assertFalse( AloneView::onto( $cards, $this->state( SlotKey::DECK ), array(), $alone, self::BASE )['alone']['upload'], 'not in the cards' );
 	}
 
 	public function test_the_choice_is_woocommerces_to_draw_and_its_complete_and_least_are_the_views(): void {
@@ -204,12 +218,15 @@ final class AloneViewTest extends TestCase {
 	/**
 	 * The panel with nothing to show.
 	 *
+	 * @param bool $on     Whether the mode is on the step.
+	 * @param bool $upload Whether the upload takes the page's autofocus (#373, D-3890).
 	 * @return array<string, mixed>
 	 */
-	private static function none( bool $on ): array {
+	private static function none( bool $on, bool $upload = false ): array {
 		return array(
 			'on'       => $on,
 			'shown'    => false,
+			'upload'   => $upload,
 			'action'   => '',
 			'fields'   => array(),
 			'name'     => '',

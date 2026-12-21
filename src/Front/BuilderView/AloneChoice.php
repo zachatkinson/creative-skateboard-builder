@@ -60,6 +60,7 @@ final class AloneChoice {
 		return array(
 			'on'       => true,
 			'shown'    => true,
+			'upload'   => false,
 			'action'   => (string) get_permalink( $parent > 0 ? $parent : $product->get_id() ),
 			'fields'   => self::fields( $product, $state->id ),
 			'name'     => Cast::str( $line['name'] ?? null ),

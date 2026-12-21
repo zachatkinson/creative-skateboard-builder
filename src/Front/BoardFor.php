@@ -54,4 +54,17 @@ enum BoardFor: string {
 	public function helped(): bool {
 		return self::First === $this || self::Gift === $this;
 	}
+
+	/**
+	 * The answer the build's lines keep (#380, D-3891), or empty: only one that says who the board is for, never Skip
+	 * or Ask, nor anything it can't hold.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $sent The value sent.
+	 */
+	public static function kept( mixed $sent ): string {
+		$answer = self::read( $sent );
+		return in_array( $answer, array( self::Skate, self::First, self::Gift ), true ) ? $answer->value : '';
+	}
 }
