@@ -3,7 +3,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { Box3, CylinderGeometry, Mesh, Vector3, type Group } from 'three';
-import { TRUCK, trucks, wheels } from '../../assets/src/builder/three/parts';
+import { TRUCK } from '../../assets/src/builder/three/hardware';
+import { trucks, wheels } from '../../assets/src/builder/three/parts';
 import { COLOURS, FINISHES } from '../../assets/src/builder/three/materials';
 import { scene } from './support/scene';
 import { look, meshes, none } from './support/three-parts';

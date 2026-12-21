@@ -15,9 +15,6 @@ import { asked, type Textures } from './materials';
 import { drawnFrom, part } from './parts';
 import { SLOTS, type Slot } from './scene';
 
-/** What the assembly asks of the stage. */
-export type Assembled = Staging;
-
 export class Assembly {
 	/** Each slot's part as drawn: what it was drawn from, and its group, or null for an empty slot. */
 	private readonly drawn = new Map<
@@ -37,7 +34,7 @@ export class Assembly {
 		private readonly board: Group,
 		private readonly maple: string,
 		private readonly needs: Pick< Needs, 'texture' | 'changed' >,
-		private readonly stage: Assembled
+		private readonly stage: Staging
 	) {}
 
 	/**

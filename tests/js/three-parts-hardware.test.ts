@@ -11,9 +11,9 @@ import {
 	Vector3,
 	type Group,
 } from 'three';
+import { TRUCK } from '../../assets/src/builder/three/hardware';
 import {
 	BOLT,
-	TRUCK,
 	bolts,
 	drawnFrom,
 	risers,

@@ -22,7 +22,7 @@ import {
 	type MeshStandardMaterial,
 	type Object3D,
 } from 'three';
-import { asked, bare } from '../materials';
+import { bare, undrawn } from '../materials';
 import type { Slot } from '../scene';
 import { upright } from '../world';
 
@@ -91,36 +91,13 @@ function exportable(
 }
 
 /**
- * The slot a mesh draws: its nearest group that names one (parts.ts).
- *
- * @param object The mesh.
- */
-function slotOf( object: Object3D ): Slot {
-	let at: Object3D | null = object;
-	while ( at && ! at.userData.slot ) {
-		at = at.parent;
-	}
-	return at?.userData.slot as Slot;
-}
-
-/**
- * The slots whose texture was asked for and isn't drawn: each such part is in its colour (D-905, D-912).
+ * The slots whose texture was asked for and isn't drawn, refused or still to come: each such part is in its colour
+ * (D-905, D-912).
  *
  * @param board The 3D view's board group.
  */
 export function missing( board: Object3D ): Slot[] {
-	const found = new Set< Slot >();
-	board.traverse( ( object ) => {
-		if ( ! ( object instanceof Mesh ) ) {
-			return;
-		}
-		// Every part's mesh has one material (parts.ts).
-		const material = object.material as MeshStandardMaterial;
-		if ( asked( material ) && ! material.map ) {
-			found.add( slotOf( object ) );
-		}
-	} );
-	return [ ...found ];
+	return [ ...new Set( undrawn( board ).map( ( one ) => one.slot ) ) ];
 }
 
 /**

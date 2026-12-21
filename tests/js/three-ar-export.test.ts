@@ -58,7 +58,7 @@ function stageBoard(
 	const board = new Group();
 	board.name = 'board';
 	for ( const slot of SLOTS ) {
-		const group = part( slot, shown, textures );
+		const group = part( slot, shown, textures, COLOURS.maple );
 		if ( group ) {
 			board.add( group );
 		}

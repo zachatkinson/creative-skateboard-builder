@@ -12,11 +12,11 @@ import {
 	SRGBColorSpace,
 	WebGLRenderer,
 } from 'three';
-import type { Place } from '../picture';
 import { environment } from './environment';
 import { images } from './images';
 import { maple } from './maple';
-import { windowOf, type Moves, type Needs } from './needs';
+import { windowOf } from './dom';
+import type { Needs } from './needs';
 import { stage, type Staged } from './stage';
 import { TRICKS } from './tricks';
 
@@ -32,20 +32,11 @@ export { source } from './images';
 export const ar = (): Promise< typeof import( './ar/index' ) > =>
 	import( /* webpackChunkName: "builder/ar" */ './ar/index' );
 
-/** What the store gives the view. */
-export interface Opening {
-	canvas: HTMLCanvasElement;
-	/** Whether the device asks for reduced motion, read at each move. */
-	reduced: () => boolean;
-	/** The place the view opens on, the kit's choice (D-660). */
-	opens?: Place;
-	/** Whether the view zooms and pans, the kit's switches (D-1951); 1.7.0's where none. */
-	moves?: Moves | undefined;
-	/** Told once, when the view fails and has closed itself. */
-	failed: ( why: unknown ) => void;
-	/** Told when the board changes, for AR's export (M16, D-1038). */
-	changed?: () => void;
-}
+/** What the store gives the view: its canvas, and the stage's own needs it passes on as they are (F1-7). */
+export type Opening = { canvas: HTMLCanvasElement } & Pick<
+	Needs,
+	'reduced' | 'opens' | 'moves' | 'failed' | 'changed'
+>;
 
 /**
  * The 3D view's renderer, with its board for AR's export (M16, D-904), and for WebXR's session its WebGL renderer and
@@ -105,8 +96,8 @@ export function open( opening: Opening ): Opened {
 	const { canvas } = opening;
 	const view = windowOf( canvas );
 	// Canvases off the page, to read a colour with and to draw images on: no element, so gate 14 reads the chunk as it
-	// reads the rest of the builder (S5-5). A browser without OffscreenCanvas has the usual maple and the images as
-	// they are.
+	// reads the rest of the builder (S5-5). A browser without OffscreenCanvas has the usual maple, the images as
+	// they are, and no graphic laid on the deck, which needs a sheet to lie where it was placed (F1-16, D-3931).
 	const sheet = (): OffscreenCanvas | null =>
 		'function' === typeof OffscreenCanvas
 			? new OffscreenCanvas( 1, 1 )
