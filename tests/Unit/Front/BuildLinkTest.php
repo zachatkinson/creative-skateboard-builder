@@ -671,6 +671,17 @@ final class BuildLinkTest extends TestCase {
 		self::assertFalse( $link->shared()->alone, 'a shared link is the build alone' );
 	}
 
+	// The 1.13.0 whole read's F6-7: a shared link is the build alone, its picks, step, assembly and the slots left
+	// empty, and who the board is for (D-3803); nothing of the shelf, the saved build or the cart.
+	public function test_a_shared_link_keeps_who_the_board_is_for_and_the_slots_left_empty(): void {
+		$shared = ( new BuildLink( array( 'deck' => 12 ), null, 'deck', true, none: array( 'risers' ), boardFor: 'gift', shelf: new ShelfQuery( '8.25in' ) ) )->shared();
+		self::assertSame( 'gift', $shared->boardFor );
+		self::assertSame( array( 'risers' ), $shared->none );
+		self::assertSame( array( 'deck' => 12 ), $shared->picks );
+		self::assertSame( array( 'deck', true ), array( $shared->step, $shared->assembly ) );
+		self::assertSame( '', $shared->shelf->width, 'its width comes with the deck' );
+	}
+
 	/**
 	 * Every link a wither makes from another, by the wither's name.
 	 *

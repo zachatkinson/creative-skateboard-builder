@@ -438,7 +438,7 @@ final readonly class BuildLink {
 	}
 
 	/**
-	 * The link as it is shared: part IDs, the step and assembly on or off (spec: Privacy), no more.
+	 * Shared: part IDs, the step, assembly (spec: Privacy), the slots left empty, who it is for (D-3803); no more.
 	 *
 	 * @since 0.6.0
 	 */
