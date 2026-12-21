@@ -148,9 +148,10 @@ export function page( anchor = true ): HTMLAnchorElement | null {
 }
 
 /**
- * Let every promise waiting settle.
+ * Let every promise waiting settle, AR's opening loaded with the 3D view's chunk among them (D-3940).
  */
 export const settle = async (): Promise< void > => {
+	await vi.dynamicImportSettled();
 	for ( let i = 0; i < 10; i++ ) {
 		await Promise.resolve();
 	}

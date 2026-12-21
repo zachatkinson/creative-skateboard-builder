@@ -1465,6 +1465,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3864 · The integration suite's variants run a job each, and each half's check reads their markers · 2026-12-21](decisions/D-3864.md)
 - [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](decisions/D-3867.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](decisions/D-3870.md)
+- [D-3940 · AR's opening goes into the 3D view's chunk by its chunk name: D-1861's revisit point is reached · 2026-12-21](decisions/D-3940.md)
 
 ### Releases and the repository
 
@@ -2503,4 +2504,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3871 to D-3874
 - D-3876 to D-3879
 - D-3882 to D-3884
-- D-3892 to D-3940
+- D-3892 to D-3939
