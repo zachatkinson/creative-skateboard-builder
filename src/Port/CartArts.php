@@ -23,9 +23,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 interface CartArts {
 
-	/** The link key the cart's Edit build sets to `1`, so the build's graphic goes back on the deck. @since 1.13.0 */
-	public const string MARK = '_cart';
-
 	/**
 	 * Whether the shopper's cart holds the kit's build, and its graphic: `art` is null for a build in the cart with
 	 * none. Null where the cart holds no such build of the kit.
