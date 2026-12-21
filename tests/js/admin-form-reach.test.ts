@@ -208,7 +208,7 @@ describe( 'reaching a field an address names', () => {
 			);
 		expect( followed ).toBe( false );
 		await vi.waitFor( () =>
-			expect( document.activeElement?.id ).toBe( 'dataform-2' )
+			expect( kit.ownerDocument.activeElement?.id ).toBe( 'dataform-2' )
 		);
 		expect(
 			document

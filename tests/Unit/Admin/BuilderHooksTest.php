@@ -65,7 +65,7 @@ final class BuilderHooksTest extends TestCase {
 			'.wrap .cbuild-header__title{padding:0;font-size:var(--wpds-typography-font-size-lg,15px);font-weight:600;line-height:20px}',
 			'.cbuild-header__subtitle{margin:4px 0 0;color:var(--wpds-color-foreground-content-neutral-weak,#707070)}',
 			'.cbuild-tabs{display:flex;gap:16px;overflow-x:auto;white-space:nowrap;padding:0 24px}',
-			'.cbuild-tabs [aria-current]{border-color:var(--wp-admin-theme-color)}',
+			'.cbuild-tabs [aria-current]{border-color:var(--wp-admin-theme-color,#3858e9)}',
 			'@media (max-width:782px){.cbuild-header{margin-inline:-10px -12px}.cbuild-header__bar,.cbuild-tabs{padding-inline:16px}}',
 		) as $rule ) {
 			self::assertStringContainsString( $rule, $rules );
