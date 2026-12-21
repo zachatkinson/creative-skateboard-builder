@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -64,11 +65,12 @@ final class CartPicture {
 	public static function img( string $src, string $name ): string {
 		[ $width, $height ] = ComposedPictures::CANVASES[ ComposedPictures::CART ];
 		return sprintf(
-			'<img src="%1$s" width="%2$d" height="%3$d" alt="%4$s" class="attachment-woocommerce_thumbnail cbuild-cart-picture" loading="lazy" decoding="async" />',
+			'<img src="%1$s" width="%2$d" height="%3$d" alt="%4$s" class="attachment-woocommerce_thumbnail %5$s" loading="lazy" decoding="async" />',
 			esc_url( $src ),
 			$width,
 			$height,
-			esc_attr( $name )
+			esc_attr( $name ),
+			esc_attr( ThemeClasses::CLASS_CART_PICTURE )
 		);
 	}
 
