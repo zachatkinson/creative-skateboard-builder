@@ -26,6 +26,7 @@ function shop( on: boolean ): State {
 	made.view.alone = {
 		on,
 		shown: false,
+		upload: on,
 		action: '',
 		fields: [],
 		name: '',
