@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitEditorFixture;
 use PHPUnit\Framework\TestCase;
@@ -350,6 +351,46 @@ final class KitEditorSettingsTest extends TestCase {
 			self::assertSame( array( 'settings ' . $code . ' lead_days' ), self::problems( $draft ), (string) $typed );
 			self::assertSame( array( 'schema_version' => 1, 'start_button' => false, 'lead_days' => '3' ), $draft->documents[ Codes::SETTINGS ] ?? null, (string) $typed . ': the rest saved, with the time the kit has (D-385)' );
 			self::assertSame( (string) $typed, $draft->refused[ Codes::SETTINGS ]['lead_days'] ?? null, 'shown as typed' );
+		}
+	}
+
+	// #381 (D-3887): the most common adult width, kept in inches as the shop types a measure, empty for the default,
+	// and one out of range named at its field, the rest of the kit saved.
+	public function test_the_most_common_adult_width_is_kept_in_inches_and_one_out_of_range_is_named_at_its_field(): void {
+		$sent = self::sent();
+		foreach ( array(
+			'8.25'   => '8.25',
+			' 8 '    => '8',
+			'8 1/4'  => '8.25',
+			'12'     => '12',
+		) as $typed => $kept ) {
+			$sent['settings'] = array( 'common_width' => (string) $typed );
+			$draft            = $this->editor->draft( $sent, self::stored() );
+			self::assertSame( array(), $draft->problems, (string) $typed );
+			self::assertSame( $kept, $draft->documents[ Codes::SETTINGS ]['common_width'] ?? null, (string) $typed );
+		}
+
+		$stored                    = self::stored();
+		$stored[ Codes::SETTINGS ] = array(
+			'schema_version' => 1,
+			'common_width'   => '8',
+		);
+		$sent['settings']          = array( 'common_width' => '' );
+		self::assertArrayNotHasKey( 'common_width', $this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ], 'left empty, the default' );
+		$sent['settings'] = array( 'start_button' => '1' );
+		self::assertSame( '8', $this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ]['common_width'] ?? null, 'a form with no width keeps the kit\'s' );
+
+		foreach ( array(
+			'4.5'  => Codes::GUIDE_WIDTH,
+			'13'   => Codes::GUIDE_WIDTH,
+			'wide' => DocumentError::BadMeasure->value,
+		) as $typed => $code ) {
+			$typed            = (string) $typed;
+			$sent['settings'] = array( 'common_width' => $typed );
+			$draft            = $this->editor->draft( $sent, $stored );
+			self::assertSame( array( 'settings ' . $code . ' common_width' ), self::problems( $draft ), $typed );
+			self::assertSame( '8', $draft->documents[ Codes::SETTINGS ]['common_width'] ?? null, $typed . ': the rest saved, with the width the kit has (D-385)' );
+			self::assertSame( $typed, $draft->refused[ Codes::SETTINGS ]['common_width'] ?? null, 'shown as typed' );
 		}
 	}
 

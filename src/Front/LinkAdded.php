@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * A request begun on the previous release holds its `BuildLink`, loaded before the files were replaced, with no
- * `boardFor`, `choose`, `cart` or `alone`, while this release's files read it (the update's straddle, D-3807). Each is read
+ * `boardFor`, `choose`, `cart`, `alone` or `fit`, while this release's files read it (the update's straddle, D-3807). Each is read
  * here, as none on that link: the question asked as for a link that says nothing, no Choose a different deck, and no
- * graphic put back from the cart, and no deck-alone mode.
+ * graphic put back from the cart, no deck-alone mode, and no width help asked.
  *
  * @since 1.13.0
  */
@@ -69,6 +69,17 @@ final class LinkAdded {
 	 */
 	public static function alone( object $link ): bool {
 		return true === ( get_object_vars( $link )['alone'] ?? null );
+	}
+
+	/**
+	 * What "Help me pick a width" was asked (#381, D-3885), or empty.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param object $link The build's link, of this release or the previous one.
+	 */
+	public static function fit( object $link ): string {
+		return Cast::str( get_object_vars( $link )['fit'] ?? null );
 	}
 
 	/**

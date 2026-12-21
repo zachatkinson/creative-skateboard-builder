@@ -12,12 +12,14 @@ namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -88,6 +90,9 @@ final class SettingsDocument {
 		// The Builder page (#113): a page's ID, or none for the kit's own page; anything but an ID is kept as typed, for
 		// the domain to refuse.
 		$document = self::field( $document, $sent, $stored, 'builder_page', static fn( string $page ): int|string|null => '' === $page || '0' === $page ? null : ( SentFields::id( $page ) ?? $page ) );
+		// The most common adult width (1.13.0, #381, D-3887), in inches however the shop writes a measure; what does not read
+		// is kept as typed, for the domain to refuse. One sent empty leaves it out, at the default.
+		$document = self::field( $document, $sent, $stored, CommonWidth::KEY, static fn( string $width ): ?string => '' === $width ? null : SentFields::measure( $width, Unit::Inch, $separator ) );
 		// The assembly time (#142), as "2-4" however it was typed; text that is not business days is kept as typed. One
 		// sent empty leaves it out.
 		return self::field( $document, $sent, $stored, 'lead_days', self::days( ... ) );

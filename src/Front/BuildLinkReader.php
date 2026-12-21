@@ -71,7 +71,8 @@ final class BuildLinkReader {
 			BoardFor::read( $sent[ BoardFor::KEY ] ?? null )->value ?? '',
 			PostId::of( $sent[ ArtworkState::KEY ] ?? null ),
 			true === self::onOff( $sent[ CartArts::MARK ] ?? null ),
-			true === self::onOff( $sent[ AloneMode::KEY ] ?? null )
+			true === self::onOff( $sent[ AloneMode::KEY ] ?? null ),
+			WidthHelp::read( $sent[ WidthHelp::KEY ] ?? null )
 		);
 	}
 
