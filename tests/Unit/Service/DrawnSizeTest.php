@@ -35,23 +35,15 @@ final class DrawnSizeTest extends TestCase {
 	}
 
 	public function test_the_size_is_read_from_the_parts_specs_in_use(): void {
-		$indexer = new SpecIndexer(
-			new InMemorySpecIndex(),
-			new InMemoryShopSettings(),
-			new FakeClock(),
-			new InMemorySpecSource(
-				array(
-					7 => array(
-						Reading::of( SpecKey::DeckWidth, Measure::inches( 85000 ), Origin::Field ),
-						Reading::of( SpecKey::DeckLength, Measure::inches( 320000 ), Origin::Field ),
-						Reading::of( SpecKey::AxleWidth, Measure::inches( 80000 ), Origin::Field ),
-					),
-				)
-			)
+		$readings = array(
+			Reading::of( SpecKey::DeckWidth, Measure::inches( 82500 ), Origin::Field ),
+			Reading::of( SpecKey::DeckLength, Measure::inches( 315000 ), Origin::Field ),
+			Reading::of( SpecKey::AxleWidth, Measure::inches( 77500 ), Origin::Field ),
 		);
-		$sourced = $indexer->resolve( 7, 8 );
-		self::assertSame( array( 2159000, 8128000 ), DrawnSize::of( 'deck', $sourced[7] ) );
-		self::assertSame( 2032000, DrawnSize::of( 'trucks', $sourced[7] )[0] ?? null );
+		$source   = new InMemorySpecSource( array( 7 => $readings ) );
+		$sourced  = ( new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source ) )->resolve( 7, 8 );
+		self::assertSame( array( 2095500, 8001000 ), DrawnSize::of( 'deck', $sourced[7] ) );
+		self::assertSame( 1968500, DrawnSize::of( 'trucks', $sourced[7] )[0] ?? null );
 		self::assertNull( DrawnSize::of( 'deck', $sourced[8] ), 'no spec, no size' );
 	}
 }
