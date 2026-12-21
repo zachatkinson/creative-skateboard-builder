@@ -40,13 +40,12 @@ final class ArtworkState {
 	 *
 	 * @since 1.12.0
 	 *
-	 * @param bool $asking Whether the step asks the deck's width, so its cards are away.
 	 * @return array{artwork: bool, away: bool, deck: array{name: string, text: string, choose: string, url: string}}
 	 */
-	public static function none( bool $asking ): array {
+	public static function none(): array {
 		return array(
 			'artwork' => false,
-			'away'    => $asking,
+			'away'    => false,
 			'deck'    => array(
 				'name'   => '',
 				'text'   => '',
@@ -77,12 +76,12 @@ final class ArtworkState {
 	 * @since 1.12.0
 	 *
 	 * @param array<string, mixed>        $step   The step's view.
-	 * @param bool                        $editor Whether the editor is shown: the deck step, with a deck that takes one.
+	 * @param bool                        $cards  Whether the request asked for the cards: Choose a different deck.
 	 * @param BuildLink                   $link   The address.
 	 * @param callable(BuildLink): string $url    Makes an address.
 	 * @return array<string, mixed>
 	 */
-	public static function onto( array $step, bool $editor, BuildLink $link, callable $url ): array {
+	public static function onto( array $step, bool $cards, BuildLink $link, callable $url ): array {
 		$picked = null;
 		foreach ( Cast::items( $step['options'] ?? null ) as $card ) {
 			$card = Cast::map( $card );
@@ -90,7 +89,7 @@ final class ArtworkState {
 				$picked = $card;
 			}
 		}
-		if ( ! $editor || $link->choose || null === $picked ) {
+		if ( $cards || null === $picked ) {
 			return $step;
 		}
 		$shelf = Cast::map( $step['shelf'] ?? null );
@@ -145,6 +144,6 @@ final class ArtworkState {
 	 * @param BuildLink $link The address.
 	 */
 	private static function cards( BuildLink $link ): BuildLink {
-		return new BuildLink( $link->picks, null, SlotKey::DECK, $link->assembly, $link->preset, '', '', 0, $link->replace, $link->none, new ShelfQuery( $link->shelf->width ), boardFor: $link->boardFor, choose: true );
+		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: $link->boardFor, choose: true );
 	}
 }

@@ -106,6 +106,17 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( '', $this->view( SlotKey::DECK, false, 102 )['graphic']['kept'], 'a kit that offers none keeps none' );
 	}
 
+	// #375 (D-3804): a picked deck that takes the graphic is a summary while the editor shows; Choose a different deck
+	// asks for the cards.
+	public function test_a_picked_deck_that_takes_the_graphic_puts_the_cards_away_until_the_shopper_chooses_again(): void {
+		self::assertTrue( $this->view( SlotKey::DECK )['step']['artwork'] );
+		self::assertFalse( $this->view( SlotKey::DECK, true, 102 )['step']['artwork'], 'a deck that takes none' );
+		self::assertFalse( $this->view( SlotKey::DECK, false )['step']['artwork'], 'a kit that offers none' );
+		$shown = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK, choose: true ), self::BASE );
+		self::assertNotNull( $shown );
+		self::assertFalse( $shown['view']['step']['artwork'], 'the cards, asked for' );
+	}
+
 	// The 1.9.0 audit's D-16 (D-2267): on the deck step, a card whose deck takes the shopper's graphic says so.
 	public function test_a_deck_card_says_it_takes_your_own_graphic_where_the_kit_offers_one(): void {
 		$cards = array_column( $this->view( SlotKey::DECK, true, 102 )['step']['options'], 'graphic', 'id' );
