@@ -116,6 +116,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](D-3946.md)
 - [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](D-3950.md)
 - [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](D-3951.md)
+- [D-3965 · Help me choose is drawn by who the board is for: a button for a first board or a gift, a link for the rest · 2026-12-21](D-3965.md)
+- [D-3966 · Change on the width says a picked deck will be cleared and the later picks checked again · 2026-12-21](D-3966.md)
 
 ## 1.12.0
 

@@ -428,6 +428,48 @@ const helpMeChoose = ( on: boolean | null ): void =>
 // no disclosure, no form, no label, no builds, even for answers in the link, and the step follows the lead at the gap
 // the builder leaves between any two of its pieces, so nothing marks where the guide was. Once a width is pressed the
 // decks fill the same screen as with the guide on.
+// #380: Help me choose is everyone's, drawn by who the board is for: a button for a first board or a gift, and a text
+// link for a skater, Skip, or no answer yet.
+test.describe( 'Help me choose by who the board is for (#380)', () => {
+	test( 'is a button for a first board or a gift and a text link for the rest', async ( {
+		page,
+	} ) => {
+		const summary = page.locator( '.cbuild-guide__summary' );
+		for ( const [ answer, button ] of [
+			[ 'first', true ],
+			[ 'gift', true ],
+			[ 'skate', false ],
+			[ 'skip', false ],
+			[ '', false ],
+		] as const ) {
+			const url = new URL( fixture().page );
+			if ( '' !== answer ) {
+				url.searchParams.set( 'cbuild[_for]', answer );
+			}
+			await page.goto( url.toString() );
+			await expect( summary, answer ).toBeVisible();
+			await expect( summary, answer ).toHaveText( 'Help me choose' );
+			if ( button ) {
+				await expect( summary, answer ).toHaveClass(
+					/\bcbuild-button\b/
+				);
+				await expect( summary, answer ).toHaveCSS(
+					'text-decoration-line',
+					'none'
+				);
+			} else {
+				await expect( summary, answer ).not.toHaveClass(
+					/\bcbuild-button\b/
+				);
+				await expect( summary, answer ).toHaveCSS(
+					'text-decoration-line',
+					'underline'
+				);
+			}
+		}
+	} );
+} );
+
 test.describe( 'Help me choose turned off', () => {
 	test.afterAll( () => helpMeChoose( null ) );
 

@@ -1311,6 +1311,10 @@
 											"type": "string"
 										},
 										"change": { "type": "string" },
+										"clears": {
+											"description": "From 1.13.0, what Change says first with a deck picked: a new width clears it and checks the later picks again for fit, or empty (#381).",
+											"type": "string"
+										},
 										"name": { "type": "string" },
 										"options": {
 											"type": "array",
@@ -3614,6 +3618,10 @@
 						},
 						"asked": {
 							"description": "Whether the shopper asked it for builds, so a width's press keeps them and the status says the builds found.",
+							"type": "boolean"
+						},
+						"button": {
+							"description": "From 1.13.0, whether Help me choose is drawn as a button, for a first board or a gift, or as a text link (#380).",
 							"type": "boolean"
 						},
 						"summary": { "type": "string" },

@@ -793,6 +793,10 @@ export interface CbuildState {
 					 */
 					chosen: string;
 					change: string;
+					/**
+					 * From 1.13.0, what Change says first with a deck picked: a new width clears it and checks the later picks again for fit, or empty (#381).
+					 */
+					clears?: string;
 					name: string;
 					options: {
 						/**
@@ -2029,6 +2033,10 @@ export interface CbuildState {
 			 * Whether the shopper asked it for builds, so a width's press keeps them and the status says the builds found.
 			 */
 			asked: boolean;
+			/**
+			 * From 1.13.0, whether Help me choose is drawn as a button, for a first board or a gift, or as a text link (#380).
+			 */
+			button?: boolean;
 			summary: string;
 			intro: string;
 			shoe: {

@@ -14,9 +14,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
+use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuildStart;
 use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
+use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
@@ -64,6 +66,9 @@ final class GuideView {
 			// Builds asked for stay with the width they bring (D-404).
 			'shown'   => $offered && BuildStart::is( $state, $link ) && ( '' === $link->shelf->width || null !== $recommended ),
 			'asked'   => $offered && null !== $recommended,
+			// Everyone's, drawn by who the board is for: a button for a first board or a gift, a text link for the rest
+			// (#380, D-3965).
+			'button'  => BoardFor::read( LinkAdded::boardFor( $link ) )?->helped() ?? false,
 			'summary' => null === $recommended ? __( 'Help me choose', 'creative-skateboard-builder' ) : __( 'Change your answers', 'creative-skateboard-builder' ),
 			'intro'   => __( 'Answer what you know and leave the rest. Each answer is optional.', 'creative-skateboard-builder' ),
 		) + self::questions( $state, $answer, $link->guide, $base ) + array(

@@ -11,10 +11,14 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ShelvedKit;
+use DateTimeImmutable;
+use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -135,5 +139,88 @@ final class DeckWidthStagesTest extends TestCase {
 		)['shelf']['width'];
 		self::assertFalse( $width['asking'] );
 		self::assertSame( '8.5″', $width['chosen'] );
+	}
+
+	// #381: Change on the width, with a deck picked, says the deck will be cleared and the later picks checked again
+	// for fit, in the folded question it opens; with no deck picked, it says nothing.
+	public function test_change_with_a_deck_picked_says_the_deck_is_cleared_and_the_later_picks_checked_again(): void {
+		$picked = $this->step(
+			array(
+				'deck'   => '103',
+				'trucks' => '149',
+				'step'   => 'deck',
+			)
+		)['shelf']['width'];
+		self::assertFalse( $picked['asking'] );
+		self::assertSame( 'A new width clears your deck, and your other parts are checked again for fit.', $picked['clears'] );
+
+		self::assertSame( '', $this->step( array( '_width' => '8in' ) )['shelf']['width']['clears'], 'a width with no deck picked' );
+		self::assertSame( '', $this->step( array() )['shelf']['width']['clears'], 'the width still asked' );
+	}
+
+	// #381: "A deck link, a preset, a saved build and Edit build open at stage 2 with their deck's width" (spec review
+	// minor 10): each way in that brings a deck lists that deck's width at its cards, the question folded.
+	public function test_a_preset_a_saved_build_and_edit_build_open_at_the_cards_of_their_decks_width(): void {
+		$this->kits->add(
+			self::KIT,
+			Shop::kit(
+				presets: array(
+					array(
+						'name'  => 'Street',
+						'picks' => array(
+							SlotKey::DECK     => 103,
+							SlotKey::TRUCKS   => 149,
+							SlotKey::WHEELS   => 302,
+							SlotKey::BEARINGS => 501,
+							SlotKey::HARDWARE => 601,
+							SlotKey::GRIP     => 701,
+						),
+					),
+				)
+			),
+			Shop::parts()
+		);
+		$preset = $this->step(
+			array(
+				'deck'   => '103',
+				'preset' => '0',
+				'step'   => 'deck',
+			)
+		)['shelf']['width'];
+		self::assertSame( array( false, '8.5″' ), array( $preset['asking'], $preset['chosen'] ), 'a preset' );
+
+		$edit = $this->step(
+			array(
+				'deck'     => '102',
+				'_replace' => '0b9c4f6e-58a1-4d0e-9d57-3c1f2a6b7e10',
+				'_cart'    => '1',
+				'step'     => 'deck',
+			)
+		)['shelf']['width'];
+		self::assertSame( array( false, '8.25″' ), array( $edit['asking'], $edit['chosen'] ), 'Edit build' );
+
+		$store = new InMemorySavedBuilds();
+		$saved = Answers::savedBuilds( $store, $this->kits, null );
+		$at    = new DateTimeImmutable( '2026-11-02', new DateTimeZone( 'UTC' ) );
+		$store->put( new SavedBuild( 'b', 7, self::KIT, array( SlotKey::DECK => 101 ), true, 'Mine', $at, $at ) );
+		try {
+			$GLOBALS['cbuild_test_user'] = 7;
+			$shown                       = Answers::shelvedBuilder( $this->kits, $this->looks )->withSaved( null, $saved )->show(
+				self::KIT,
+				BuildLink::read(
+					array(
+						'deck'  => '101',
+						'saved' => 'b',
+						'step'  => 'deck',
+					)
+				),
+				self::BASE
+			);
+		} finally {
+			unset( $GLOBALS['cbuild_test_user'] );
+		}
+		self::assertNotNull( $shown );
+		$width = $shown['view']['step']['shelf']['width'];
+		self::assertSame( array( false, '8″' ), array( $width['asking'], $width['chosen'] ), 'a saved build' );
 	}
 }

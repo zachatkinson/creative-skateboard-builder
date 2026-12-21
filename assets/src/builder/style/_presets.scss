@@ -58,8 +58,12 @@
 	align-items: center;
 	min-block-size: var(--cbuild-target);
 	font-weight: 600;
-	text-decoration: underline;
 	cursor: pointer;
+}
+
+/* A text link, but a button for a first board or a gift (#380). */
+:where(.cbuild-guide__summary:not(.cbuild-button)) {
+	text-decoration: underline;
 }
 
 .cbuild :where(.cbuild-guide__question) {
