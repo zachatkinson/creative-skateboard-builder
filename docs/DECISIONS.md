@@ -156,6 +156,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3896 · One writer for the notice that leads to a refused field · 2026-12-21](decisions/D-3896.md)
 - [D-3898 · One builder of the Builder page's address · 2026-12-21](decisions/D-3898.md)
 - [D-3899 · The 1.13.0 admin audit's minors: one home each, and the forwarders 1.14.0 can remove · 2026-12-21](decisions/D-3899.md)
+- [D-3937 · The admin's frame waits and its list of controls to land on, written once · 2026-12-21](decisions/D-3937.md)
+- [D-3939 · The front-end whole read's admin minors, and the generated types kept as the schemas' contract · 2026-12-21](decisions/D-3939.md)
 
 ### Fit rules and pricing in the domain
 
@@ -579,6 +581,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](decisions/D-3787.md)
 - [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](decisions/D-3822.md)
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](decisions/D-3889.md)
+- [D-3935 · A slot dragged on the Build tab is a change of the form · 2026-12-21](decisions/D-3935.md)
+- [D-3938 · A summary's link reaches a field in a card the staff shut · 2026-12-21](decisions/D-3938.md)
 
 ### Motion
 
@@ -889,6 +893,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3773 · The builder's right-to-left styles are served where SCRIPT_DEBUG is off, and the rail's name is held centred under its pill · 2026-12-19](decisions/D-3773.md)
 - [D-3895 · The admin's limits said from their constants, through the unit patterns · 2026-12-21](decisions/D-3895.md)
 - [D-3897 · The admin quotes the builder's labels from the builder's own strings · 2026-12-21](decisions/D-3897.md)
+- [D-3936 · The Mixed pack's moves are named by one translated pattern · 2026-12-21](decisions/D-3936.md)
 
 ### Performance
 
@@ -2505,3 +2510,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3871 to D-3874
 - D-3876 to D-3884
 - D-3892 to D-3894
+- D-3900 to D-3934
