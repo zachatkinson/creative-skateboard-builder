@@ -34,7 +34,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Groups {
 
 	/**
-	 * The slot whose parts need each group, by the group's first spec. Sets are any part's.
+	 * The slot whose parts need each group, by the group's first spec. Sets are any part's. It reads as the inverse of
+	 * `SlotSize::SPECS` today, on purpose apart: that is the spec a shopper picks a slot by, for fit; this is the group
+	 * the panel opens, for the staff. Deriving one from the other would tie the panel's grouping to fit (the 1.13.0
+	 * release audit's ADM-4, D-3899).
 	 */
 	private const array SLOTS = array(
 		SpecKey::DeckWidth->value      => SlotKey::DECK,

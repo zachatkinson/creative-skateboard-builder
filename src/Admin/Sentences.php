@@ -40,7 +40,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * What the services answer with codes, said in the reader's language. The screens and `wp cbuild` both read from
- * here, so a finding or a refused row is the same sentence wherever it is met.
+ * here, so a finding or a refused row is the same sentence wherever it is met. Its families of codes are entries of
+ * one table, as `Labels`' are: one job, so it is not split (the 1.13.0 release audit's ADM-8, D-3899).
  *
  * @since 0.3.0
  */
