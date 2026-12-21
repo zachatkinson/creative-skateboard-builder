@@ -211,6 +211,22 @@ final class BilledGraphicsTest extends TestCase {
 		self::assertFalse( $built, 'no account: its graphics are not built' );
 	}
 
+	// W1-12 (D-3928): each page's images are added to the archive's, not put in their place.
+	public function test_the_archive_takes_the_images_of_every_page_of_orders(): void {
+		$this->keep( self::GUEST, GraphicOwner::session( 'theirs' )->key );
+		$this->keep( self::THEIRS, GraphicOwner::session( 'theirs' )->key );
+		$this->line( 1, 1, self::GUEST );
+		$this->line( BilledGraphics::PAGE + 1, 2, self::THEIRS );
+		$this->orders->orders['shopper+1@example.com'] = range( 1, BilledGraphics::PAGE + 1 );
+		self::assertSame(
+			array(
+				self::GUEST . '.png'  => '/private/' . self::GUEST . '.png',
+				self::THEIRS . '.png' => '/private/' . self::THEIRS . '.png',
+			),
+			$this->billed()->files( 'shopper+1@example.com', 0 )
+		);
+	}
+
 	public function test_the_export_archive_tells_the_owner_where_its_images_could_not_be_put_in(): void {
 		$logger = new FakeLogger();
 		$log    = static fn(): Logger => $logger;
