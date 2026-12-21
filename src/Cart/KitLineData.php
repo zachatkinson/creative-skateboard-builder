@@ -25,7 +25,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the build in its address and the build it replaces, so that the add there takes this one's place (spec: Review and
  * add to cart; D-157; the 1.6.0 audit's S4-4 and S4-15, D-1217). It places both entries for each cart that prints
  * them, so it is named for the line's data, not for the link alone (the cohesion review's C-75). What it adds is
- * KitLineEntries', from the product's name and price this reads through WooCommerce (TEST-1, D-2141).
+ * KitLineEntries', from the product's name and price this reads through WooCommerce (TEST-1, D-2141), and from 1.13.0
+ * the build's place among its kit's builds, "1 of 2", which it adds itself from the cart's lines (#388, D-3845).
  *
  * @since 1.7.0 From 0.5.0 to 1.6.0, in `ShowHooks`.
  */
