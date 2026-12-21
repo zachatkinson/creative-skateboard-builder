@@ -3,6 +3,7 @@
  * wheel has Move up and Move down, as the Build tab's rows do (WCAG 2.2, 2.5.7; the 1.8.0 release audit's UX-2,
  * D-2059). The form posts the select's options in their order, so a move reorders them and redraws the chips.
  */
+import { filled } from './form/filled';
 import { placed, type Speak } from './form/rows';
 import { moveStep } from './move-step';
 
@@ -41,6 +42,10 @@ function draw( list: HTMLElement, select: HTMLSelectElement ): void {
 	const wheels = chosen( select );
 	const doc = list.ownerDocument;
 	const words = { up: list.dataset.cbuildUp, down: list.dataset.cbuildDown };
+	const named = {
+		up: list.dataset.cbuildUpNamed,
+		down: list.dataset.cbuildDownNamed,
+	};
 	list.replaceChildren(
 		...( wheels.length < 2 ? [] : wheels ).map( ( option, at ) => {
 			const row = doc.createElement( 'span' );
@@ -59,11 +64,22 @@ function draw( list: HTMLElement, select: HTMLSelectElement ): void {
 				button.className = 'button button-small';
 				button.dataset.cbuildMove = way;
 				button.dataset.cbuildWheel = option.value;
-				// Its words, then the wheel's, read only by a screen reader: its name holds what it shows (2.5.3).
-				const hidden = doc.createElement( 'span' );
-				hidden.className = 'screen-reader-text';
-				hidden.textContent = ` ${ option.text }`;
-				button.append( words[ way ] ?? '', hidden );
+				// Its words shown, hidden from a screen reader, which reads one translated pattern with the wheel's
+				// name, starting with the words shown (2.5.3), as the Build tab's Remove (F4-2, D-3936).
+				const shown = doc.createElement( 'span' );
+				shown.setAttribute( 'aria-hidden', 'true' );
+				shown.textContent = words[ way ] ?? '';
+				const pattern = named[ way ];
+				const spoken = doc.createElement( 'span' );
+				spoken.className = 'screen-reader-text';
+				spoken.textContent =
+					undefined === pattern
+						? option.text
+						: filled( pattern, option.text );
+				button.append(
+					...( shown.textContent ? [ shown ] : [] ),
+					spoken
+				);
 				button.disabled =
 					way === 'up' ? at === 0 : at === wheels.length - 1;
 				moves.append( ' ', button );

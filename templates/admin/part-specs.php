@@ -217,6 +217,8 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 					data-cbuild-pack-order="<?php echo esc_attr( $cbuild_pack['id'] ); ?>"
 					data-cbuild-up="<?php echo esc_attr( $cbuild_pack['order']['up'] ); ?>"
 					data-cbuild-down="<?php echo esc_attr( $cbuild_pack['order']['down'] ); ?>"
+					data-cbuild-up-named="<?php echo esc_attr( $cbuild_pack['order']['upNamed'] ); ?>"
+					data-cbuild-down-named="<?php echo esc_attr( $cbuild_pack['order']['downNamed'] ); ?>"
 					data-cbuild-moved="<?php echo esc_attr( $cbuild_pack['order']['moved'] ); ?>"
 					hidden
 				></span>
