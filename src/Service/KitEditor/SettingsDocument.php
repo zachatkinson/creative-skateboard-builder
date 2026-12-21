@@ -73,7 +73,7 @@ final class SettingsDocument {
 		}
 		// A switch sent as Shop default keeps the kit's value here: the kit's documents are written with the shop's (D-2492).
 		foreach ( array( ...self::BOXES, ...array_values( ViewControls::TRICKS ), ViewControls::ZOOM, ViewControls::PAN, ...array_values( ViewControls::VIEWS ) ) as $key ) {
-			$document = self::field( $document, $sent, $stored, $key, static fn( string $box ): ?bool => ShopSwitches::SHOP === $box ? null : '' !== $box && '0' !== $box, true );
+			$document = self::field( $document, $sent, $stored, $key, static fn( string $box ): ?bool => ShopSwitches::SHOP === $box ? null : self::ticked( $box ), true );
 		}
 		$document = self::follows( $document, $sent, $stored );
 		$document = self::board( $document, $sent, $stored );
@@ -110,7 +110,16 @@ final class SettingsDocument {
 		if ( ShopSwitches::SHOP === $sent ) {
 			return false !== ( $stored[ SettingsKeys::START_BUTTON ] ?? true );
 		}
-		return '' !== $sent && '0' !== $sent;
+		return self::ticked( $sent );
+	}
+
+	/**
+	 * Whether a box that sends 0 unticked was ticked: sent with anything but nothing and 0 (W2-9).
+	 *
+	 * @param string $box What the box sent.
+	 */
+	private static function ticked( string $box ): bool {
+		return '' !== $box && '0' !== $box;
 	}
 
 	/**
