@@ -230,6 +230,7 @@ function percent( quarters: number ): string {
  * region (F2-1).
  */
 function tagged(): string | undefined {
+	// Stryker disable next-line StringLiteral: with no locale, '' and the mutant's sentence, neither of them a tag, both fail `Intl.getCanonicalLocales()` at both tries, so the browser's own locale is used either way.
 	const locale = ( getConfig( NAME ) as Partial< Config > ).locale ?? '';
 	const tag = locale.replaceAll( '_', '-' );
 	for ( const tried of [ tag, tag.split( '-' ).slice( 0, 2 ).join( '-' ) ] ) {
