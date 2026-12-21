@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The 1.13.0 release audit's ADM-13 (D-3899): `Capability::held()` and `PartSpecs\Refusals` only forward, to
  * `StaffCapability` and `PartRefusals`. 1.12.0 reaches them, so they stay this release; this release calls the homes
- * themselves, so 1.14.0 can remove the forwarders.
+ * themselves, so 1.14.0 can remove the forwarders. `ImportScreen`, the last caller, moved in wave 2 (D-3981).
  */
 final class ForwardersTest extends TestCase {
 
@@ -29,6 +29,6 @@ final class ForwardersTest extends TestCase {
 				}
 			}
 		}
-		self::assertSame( array( 'Admin/ImportScreen.php: Capability::held(' ), $calling, 'ImportScreen is another fix lane\'s this release; it moves when that lane lands' );
+		self::assertSame( array(), $calling );
 	}
 }

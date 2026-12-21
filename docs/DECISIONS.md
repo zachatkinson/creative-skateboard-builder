@@ -168,6 +168,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3937 · The admin's frame waits and its list of controls to land on, written once · 2026-12-21](decisions/D-3937.md)
 - [D-3939 · The front-end whole read's admin minors, and the generated types kept as the schemas' contract · 2026-12-21](decisions/D-3939.md)
 - [D-3980 · A posted key or whole number has one reader, `Support\PostedField` · 2026-12-21](decisions/D-3980.md)
+- [D-3981 · The import screen asks `StaffCapability` itself · 2026-12-21](decisions/D-3981.md)
 
 ### Fit rules and pricing in the domain
 
@@ -2566,4 +2567,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3944
 - D-3947 to D-3949
 - D-3952 to D-3979
-- D-3981 to D-3989
+- D-3982 to D-3989
