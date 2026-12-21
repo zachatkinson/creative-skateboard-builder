@@ -60,7 +60,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3926 · The export's archive is chosen by `Privacy\ExportArchive`, and the graphics' privacy tools read an account one way · 2026-12-21](D-3926.md)
 - [D-3927 · The size the picture draws a part at has one home, `Service\DrawnSize` · 2026-12-21](D-3927.md)
 - [D-3928 · The whole service read's minor copies each get one home, a new 1.13.0 class or a private helper · 2026-12-21](D-3928.md)
-- [D-3929 · A chart's row limit has its own code, a search counts hidden parts by size, `Health::since()` goes, and the settings document's keys are named · 2026-12-21](D-3929.md)
+- [D-3929 · A chart's row limit has its own code, a search counts hidden parts by size, `Health::since()` waits for 1.14.0, and the settings document's keys are named · 2026-12-21](D-3929.md)
 
 ## 1.12.0
 
