@@ -64,7 +64,7 @@ final class WidthHelp {
 	 * @param mixed $sent The value sent.
 	 */
 	public static function read( mixed $sent ): string {
-		return is_string( $sent ) && 1 === preg_match( '/\A(?:common|(?:shoe|height)-(?:0|[1-9]\d?))\z/', $sent ) ? $sent : '';
+		return is_string( $sent ) && 1 === preg_match( '/\A(?:' . self::COMMON . '|(?:' . self::SHOE . '|' . self::HEIGHT . ')-' . RowPlace::PATTERN . ')\z/', $sent ) ? $sent : '';
 	}
 
 	/**
@@ -95,12 +95,11 @@ final class WidthHelp {
 			return new Span( $common, $common );
 		}
 		// Past `common`, what `read()` keeps is a chart and its row: `shoe-2`.
-		[ $chart, $at ] = explode( '-', $fit );
-		$at             = (int) $at;
-		if ( self::HEIGHT === $chart ) {
-			return HeightChart::row( $at )?->widths;
+		$ask = WidthHelpAsk::of( $fit );
+		if ( self::HEIGHT === $ask->chart ) {
+			return HeightChart::row( $ask->at )?->widths;
 		}
-		$row = WidthGuide::structured( $kit, $guide )[ $at ] ?? null;
-		return self::SHOE === $chart && null !== $row ? new Span( $row['from'], $row['to'] ) : null;
+		$row = WidthGuide::structured( $kit, $guide )[ $ask->at ] ?? null;
+		return self::SHOE === $ask->chart && null !== $row ? new Span( $row['from'], $row['to'] ) : null;
 	}
 }
