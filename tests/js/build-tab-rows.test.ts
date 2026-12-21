@@ -250,12 +250,18 @@ describe( 'rows', () => {
 		expect( options.axis ).toBe( 'y' );
 
 		// A drag puts the last row first.
+		const changes = vi.fn();
+		document.addEventListener( 'change', changes );
 		list.prepend( list.lastElementChild as Element );
 		options.update();
 		expect( disabled() ).toEqual( [
 			'cbuild-kit-slots-2:up',
 			'cbuild-kit-slots-1:down',
 		] );
+		// F4-1 (D-3935): a drag is a change of the form, so the page warns before it is left (D-609).
+		expect( changes ).toHaveBeenCalledOnce();
+		expect( changes.mock.calls[ 0 ]?.[ 0 ].target ).toBe( list );
+		document.removeEventListener( 'change', changes );
 	} );
 
 	it( 'works where jQuery has no sortable', () => {

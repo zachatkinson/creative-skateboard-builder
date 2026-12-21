@@ -3,7 +3,7 @@
  * their handles where jQuery UI's sortable is loaded.
  */
 import { placed, type Speak } from './form/rows';
-import { moveStep } from './move-step';
+import { moveStep, told } from './move-step';
 
 /**
  * As much of jQuery as this script uses: the rows made to drag, and a callback for when the page is ready.
@@ -116,13 +116,16 @@ export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
  * @param $     jQuery, where the page has it.
  */
 export function rows( doc: Document, speak?: Speak, $?: Query ): void {
-	doc.querySelectorAll( LIST ).forEach( ( list ) => {
+	doc.querySelectorAll< HTMLElement >( LIST ).forEach( ( list ) => {
 		edges( list );
 		$?.( list ).sortable?.( {
 			items: `> ${ ROW }`,
 			handle: '.cbuild-kit-handle',
 			axis: 'y',
-			update: () => edges( list ),
+			update: () => {
+				edges( list );
+				told( list );
+			},
 		} );
 		list.addEventListener( 'click', ( event ) => {
 			const pressed =
