@@ -16,12 +16,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -70,7 +68,7 @@ final class SavedBuildArtTest extends TestCase {
 		$this->store  = new InMemorySavedBuilds();
 		$states       = Answers::buildState( $kits );
 		$this->plain  = Answers::savedBuilds( $this->store, $kits, new FakeMoney(), state: $states );
-		$this->saved  = $this->plain->withArt( new ArtPlacing( $states, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, $this->placed ) );
+		$this->saved  = $this->plain->withArt( new ArtPlacing( $states, new PlaceableGraphic( $graphics, $graphics ), $graphics, $this->placed ) );
 	}
 
 	public function test_a_build_saved_with_a_graphic_placed_keeps_it(): void {

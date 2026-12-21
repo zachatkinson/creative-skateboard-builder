@@ -807,6 +807,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](decisions/D-2445.md)
 - [D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08](decisions/D-2448.md)
 - [D-3601 · PRIVACY.md lists every class that logs, and the export says where its archive stops, held by gate 51 · 2026-12-14](decisions/D-3601.md)
+- [D-3900 · Staff read any shopper's graphic but place, cart and order only their own · 2026-12-21](decisions/D-3900.md)
 
 ### SEO and sharing
 
@@ -2314,6 +2315,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3712 · The graphic's order notes are written for staff, and an unpaid approval's goes to print once the order is paid · 2026-12-15](decisions/D-3712.md)
 - [D-3713 · The refusal email says an assembled board waits for its deck, read from the order, with nothing new stored · 2026-12-16](decisions/D-3713.md)
 - [D-3732 · The 1.12.0 walkthrough's eight defects: the review at 320 px, French numbers, the bar, the refusal's words and the cart note · 2026-12-18](decisions/D-3732.md)
+- [D-3901 · Check again forgets the manifest only for who may update plugins, with no nonce of its own · 2026-12-21](decisions/D-3901.md)
 
 ## Numbers not given
 
@@ -2499,4 +2501,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3868 to D-3869
 - D-3871 to D-3874
 - D-3876 to D-3884
-- D-3892 to D-3894
+- D-3892 to D-3899
+- D-3904

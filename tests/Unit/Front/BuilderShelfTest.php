@@ -32,13 +32,11 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPlacedArts;
@@ -151,7 +149,7 @@ final class BuilderShelfTest extends TestCase {
 	 */
 	private function placing( InMemoryGraphics $graphics ): ArtPlacing {
 		$graphics->offering = array( self::KIT );
-		return new ArtPlacing( Answers::buildState( $this->kits ), new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
+		return new ArtPlacing( Answers::buildState( $this->kits ), new PlaceableGraphic( $graphics, $graphics ), $graphics, new InMemoryPlacedArts() );
 	}
 
 	public function test_the_deck_step_asks_the_width_first_with_how_many_decks_are_in_stock_in_each(): void {
@@ -453,7 +451,7 @@ final class BuilderShelfTest extends TestCase {
 		$graphics->records[ $token ] = new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
 		$placed   = new InMemoryPlacedArts();
 		$state    = Answers::buildState( $this->kits );
-		$placing  = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, $placed );
+		$placing  = new ArtPlacing( $state, new PlaceableGraphic( $graphics, $graphics ), $graphics, $placed );
 		$view     = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics );
 		$store    = new InMemorySavedBuilds();
 		$saved    = Answers::savedBuilds( $store, $this->kits, new FakeMoney(), state: $state );
