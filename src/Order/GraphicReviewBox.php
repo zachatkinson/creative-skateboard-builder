@@ -22,7 +22,6 @@ use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Email;
 use WC_Email_Customer_Refunded_Order;
-use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -104,7 +103,8 @@ final class GraphicReviewBox {
 	 */
 	public function add( mixed $screen, mixed $subject = null ): void {
 		$order = ScreenOrder::of( $subject );
-		if ( wc_get_page_screen_id( 'shop-order' ) !== $screen || null === $order || ! self::allowed( $order ) ) {
+		// Who may see the order's graphics, by the one rule the decisions ask too (SEC-4, D-2832).
+		if ( wc_get_page_screen_id( 'shop-order' ) !== $screen || null === $order || ! StaffSeesOrder::of( $order ) ) {
 			return;
 		}
 		$lines = $this->view->of( $order );
@@ -127,7 +127,7 @@ final class GraphicReviewBox {
 	 */
 	public function render( mixed $subject = null ): void {
 		$order = ScreenOrder::of( $subject );
-		if ( null === $order || ! self::allowed( $order ) ) {
+		if ( null === $order || ! StaffSeesOrder::of( $order ) ) {
 			return;
 		}
 		$lines       = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );
@@ -180,15 +180,6 @@ final class GraphicReviewBox {
 			'text'  => $text,
 			'error' => null !== $refusal,
 		);
-	}
-
-	/**
-	 * Whether the user may see this order's graphics, by the one rule the decisions ask too (SEC-4, D-2832).
-	 *
-	 * @param WC_Order $order The order.
-	 */
-	private static function allowed( WC_Order $order ): bool {
-		return StaffSeesOrder::of( $order );
 	}
 
 	/**

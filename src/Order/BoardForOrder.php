@@ -87,6 +87,6 @@ final class BoardForOrder {
 	 * @param mixed $meta The meta, with its stored key.
 	 */
 	private static function ours( mixed $meta ): bool {
-		return is_object( $meta ) && isset( $meta->key ) && BoardForKeys::ORDER === $meta->key;
+		return BoardForKeys::ORDER === ListedMeta::key( $meta );
 	}
 }

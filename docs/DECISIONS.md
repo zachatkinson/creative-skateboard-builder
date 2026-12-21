@@ -155,6 +155,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3730 · The 1.12.0 release audit's DRY and SOLID findings: each rule, value or message written twice has one home, and what stays has its reason · 2026-12-18](decisions/D-3730.md)
 - [D-3877 · The print settings count a refusal reason by the domain's pattern, not mbstring · 2026-12-21](decisions/D-3877.md)
 - [D-3878 · The domain's rules the 1.13.0 audit found written twice each get one home, on a class of its own · 2026-12-21](decisions/D-3878.md)
+- [D-3915 · Bolts and risers in fractions is one rule, `Words\SpecMeasureWords`, for the shopper's pages and the ticket · 2026-12-21](decisions/D-3915.md)
+- [D-3916 · The workshop's capability is written once, `Order\WorkshopCapability::held()` · 2026-12-21](decisions/D-3916.md)
+- [D-3917 · The order's repeated reads get one home each: the listed meta's keys, an order and its line, the board's sheets · 2026-12-21](decisions/D-3917.md)
+- [D-3918 · Dead and stale in `src/Order`: `EmailNotes::after()`'s `$graphics` and `TicketPage::pages()` kept for 1.12.0, a hidden import, stale docs · 2026-12-21](decisions/D-3918.md)
 - [D-3920 · The whole read of Health, Rest, Repository, Abilities, Updates, Cli and the top-level files: each rule written once, on a new class where a shipped one may not take it · 2026-12-21](decisions/D-3920.md)
 - [D-3921 · What the W6 whole read leaves where it is, and why · 2026-12-21](decisions/D-3921.md)
 
@@ -2523,8 +2527,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3868 to D-3869
 - D-3871 to D-3874
 - D-3882 to D-3884
-- D-3892 to D-3899
-- D-3904
-- D-3909
-- D-3915 to D-3919
+- D-3892 to D-3919
 - D-3923 to D-3949

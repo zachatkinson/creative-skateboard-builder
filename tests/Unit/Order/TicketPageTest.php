@@ -56,7 +56,7 @@ final class TicketPageTest extends TestCase {
 	public function test_each_board_gets_its_own_page_with_the_orders_and_the_builds_problems(): void {
 		$one   = self::build( 'a', 'Complete', 1, array( 'The Grip line is no longer on the order.' ) );
 		$two   = self::build( 'b', 'Street', 2, array() );
-		$pages = TicketPage::pages(
+		$pages = TicketPages::of(
 			array(
 				self::order( '1001', array( 'A loose kit.' ), array( $one, $two ) ),
 				self::order( '1002', array(), array( $two ) ),
@@ -78,7 +78,7 @@ final class TicketPageTest extends TestCase {
 			self::order( '1001', array(), array( self::build( 'a', 'Street', 499, array() ) ) ),
 			self::order( '1002', array(), array( self::build( 'b', 'Cruiser', 9999, array() ), self::build( 'c', 'Complete', 1, array() ) ) ),
 		);
-		$pages  = TicketPage::pages( $orders );
+		$pages  = TicketPages::of( $orders );
 		self::assertCount( 500, $pages );
 		self::assertSame( array( 'Board 499 of 499', 'Board 1 of 9,999' ), array( $pages[498]['which'], $pages[499]['which'] ) );
 		self::assertSame( 'cbuild-ticket-500', $pages[499]['id'] );
@@ -100,7 +100,9 @@ final class TicketPageTest extends TestCase {
 	}
 
 	public function test_an_order_with_no_build_has_no_page(): void {
-		self::assertSame( array(), TicketPage::pages( array( self::order( '1003', array(), array() ) ) ) );
+		self::assertSame( array(), TicketPages::of( array( self::order( '1003', array(), array() ) ) ) );
+		$orders = array( self::order( '1001', array(), array( self::build( 'a', 'Street', 2, array() ) ) ) );
+		self::assertSame( TicketPages::of( $orders ), TicketPage::pages( $orders ), '1.12.0\'s TicketPage service keeps its delegate (D-3918)' );
 	}
 
 	/**
