@@ -147,7 +147,9 @@ describe( 'usersOf', () => {
 } );
 
 // D-3688: on the real tree, a settings class used by the form alone reaches the settings spec and not the builder's.
-describe( 'reach, on the real tree', () => {
+// It reads every PHP file under src/, about a second alone; beside the handback's composer check it ran past Vitest's
+// 5 s twice (21 Dec), so it takes the real-tree tests' 30 s, as lint-guards.test.ts does.
+describe( 'reach, on the real tree', { timeout: 30_000 }, () => {
 	it( "picks the settings spec for a settings class and none of the builder's", () => {
 		const found = reach(
 			[ 'src/Admin/Settings/ProblemWords.php' ],
