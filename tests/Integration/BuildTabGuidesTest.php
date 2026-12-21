@@ -158,7 +158,7 @@ final class BuildTabGuidesTest extends BuildTabCase {
 		self::assertSame(
 			array(
 				'<a href="#cbuild-kit-settings-width_guide-rows-1-to">The kit&#039;s width guide was not saved. The Build tab shows it as you typed it, with what to put right.</a>',
-				'<a href="#cbuild-kit-settings-width_guide-rows-1-to">Width guide, row 2, Deck width to: type a width from 5 to 12 in.</a>',
+				'<a href="#cbuild-kit-settings-width_guide-rows-1-to">Width guide, row 2, Deck width to: type a width from 5″ to 12″.</a>',
 			),
 			self::notices()
 		);
@@ -246,7 +246,7 @@ final class BuildTabGuidesTest extends BuildTabCase {
 		self::assertSame(
 			array(
 				'<a href="#cbuild-kit-settings-wheel_guide-cruising-to">The kit&#039;s wheel guide was not saved. The Build tab shows it as you typed it, with what to put right.</a>',
-				'<a href="#cbuild-kit-settings-wheel_guide-cruising-to">Wheel guide, Cruising, Largest wheel: type a size from 40 to 90 mm.</a>',
+				'<a href="#cbuild-kit-settings-wheel_guide-cruising-to">Wheel guide, Cruising, Largest wheel: type a size from 40 mm to 90 mm.</a>',
 			),
 			self::notices()
 		);

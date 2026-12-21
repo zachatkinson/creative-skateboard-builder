@@ -3,6 +3,7 @@
  * their handles where jQuery UI's sortable is loaded.
  */
 import { placed, type Speak } from './form/rows';
+import { moveStep, told } from './move-step';
 
 /**
  * As much of jQuery as this script uses: the rows made to drag, and a callback for when the page is ready.
@@ -21,15 +22,29 @@ export const LIST = '.cbuild-kit-rows';
 export const ROW = '.cbuild-kit-row';
 
 /**
+ * What a row's field holds, trimmed, or '' where the row has no such field. The row's name and its heading
+ * (build-headings.ts) both read their fields through it (the front-end whole read's F4-6, D-3939).
+ *
+ * @param row      The row.
+ * @param selector The field.
+ */
+export function fieldValue( row: Element, selector: string ): string {
+	return (
+		row.querySelector< HTMLInputElement >( selector )?.value.trim() ?? ''
+	);
+}
+
+/**
  * A slot row's name, as its heading and the words for its move both give it: its label trimmed, or its key where the
  * label is empty or only spaces (ALL-L4-11, D-3452).
  *
  * @param row The row.
  */
 export function rowName( row: Element ): string {
-	const value = ( selector: string ): string =>
-		row.querySelector< HTMLInputElement >( selector )?.value.trim() ?? '';
-	return value( 'input[id$="-label"]' ) || value( 'input[name$="[key]"]' );
+	return (
+		fieldValue( row, 'input[id$="-label"]' ) ||
+		fieldValue( row, 'input[name$="[key]"]' )
+	);
 }
 
 /**
@@ -87,14 +102,10 @@ export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
 	const all = rowsOf( list );
 	const at = all.indexOf( row );
 	const up = pressed.dataset.cbuildMove === 'up';
-	const other = all[ up ? at - 1 : at + 1 ];
-	if ( ! other ) {
+	if ( ! moveStep( list, all, at, up ) ) {
 		return;
 	}
-	list.insertBefore( up ? row : other, up ? other : row );
 	edges( list );
-	// A change of the form, which the admin kit counts, so the page warns before it is left (D-609).
-	list.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 	// A button that is switched off cannot hold focus, so the row's other one takes it.
 	( pressed.disabled ? button( row, up ? 'down' : 'up' ) : pressed )?.focus();
 
@@ -119,13 +130,16 @@ export function move( pressed: HTMLButtonElement, speak?: Speak ): void {
  * @param $     jQuery, where the page has it.
  */
 export function rows( doc: Document, speak?: Speak, $?: Query ): void {
-	doc.querySelectorAll( LIST ).forEach( ( list ) => {
+	doc.querySelectorAll< HTMLElement >( LIST ).forEach( ( list ) => {
 		edges( list );
 		$?.( list ).sortable?.( {
 			items: `> ${ ROW }`,
 			handle: '.cbuild-kit-handle',
 			axis: 'y',
-			update: () => edges( list ),
+			update: () => {
+				edges( list );
+				told( list );
+			},
 		} );
 		list.addEventListener( 'click', ( event ) => {
 			const pressed =

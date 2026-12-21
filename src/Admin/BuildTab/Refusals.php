@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
@@ -45,7 +46,7 @@ final class Refusals {
 			self::named( $problem['document'], $problem['path'], $shown ),
 			array(
 				'preset'  => $values['preset'] ?? '',
-				'slot'    => Cards::slotLabel( $shown, $values['slot'] ?? '' ),
+				'slot'    => SlotLabel::of( $shown, $values['slot'] ?? '' ),
 				'part'    => $part > 0 ? ( ChosenNames::products( array( $part ) )[ $part ] ?? '' ) : '',
 				'rule'    => $values['rule'] ?? '',
 				'message' => $values['message'] ?? '',
@@ -100,7 +101,7 @@ final class Refusals {
 			'wheel_guide'  => __( 'The kit\'s wheel guide was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
 			'lead_days'    => __( 'The kit\'s assembly time in business days was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
 			'slot_questions' => __( 'The slots\' questions were not saved. The Build tab shows them as you typed them.', 'creative-skateboard-builder' ),
-			'common_width' => __( 'The kit\'s most common adult width was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
+			CommonWidth::KEY => __( 'The kit\'s most common adult width was not saved. The Build tab shows it as you typed it, with what to put right.', 'creative-skateboard-builder' ),
 			// A field the editor never refuses alone: the sentence for the whole settings is true of it.
 			default        => self::refused( Codes::SETTINGS ),
 		};
@@ -140,7 +141,7 @@ final class Refusals {
 			$at    = (int) $found[2];
 			$field = (string) preg_replace( '/\[\d+\].*\z/', '', $found[3] );
 			if ( 'presets' === $found[1] ) {
-				return self::preset( $at, str_starts_with( $field, 'picks.' ) ? Cards::slotLabel( $shown, substr( $field, 6 ) ) : ( self::labels()[ $field ] ?? '' ) );
+				return self::preset( $at, str_starts_with( $field, 'picks.' ) ? SlotLabel::of( $shown, substr( $field, 6 ) ) : ( self::labels()[ $field ] ?? '' ) );
 			}
 			return self::slot( $at, Cards::text( Cards::rows( $shown[ $document ] ?? null, $found[1] )[ $at ] ?? array(), 'label' ), self::labels()[ $field ] ?? '' );
 		}
@@ -176,8 +177,7 @@ final class Refusals {
 	 */
 	private static function preset( int $at, string $label ): string {
 		if ( '' === $label ) {
-			/* translators: %s: a preset's number, 1 to 6. */
-			return sprintf( __( 'Preset %s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ) );
+			return PresetLegend::of( $at );
 		}
 		/* translators: 1: a preset's number. 2: a field's label, such as Name, or a slot's, such as Trucks. */
 		return sprintf( __( 'Preset %1$s, %2$s', 'creative-skateboard-builder' ), PlainNumber::of( $at + 1 ), $label );
@@ -236,7 +236,7 @@ final class Refusals {
 				'width_guide'       => WidthGuideCard::title(),
 				'width_guide.rows'  => WidthGuideCard::title(),
 				'width_guide.shown' => WidthGuideCard::label( 'width_guide.shown' ),
-				'common_width'      => WidthGuideCard::label( 'common_width' ),
+				CommonWidth::KEY    => WidthGuideCard::label( CommonWidth::KEY ),
 				'wheel_guide'       => WheelGuideCard::title(),
 				'wheel_guide.rows'  => WheelGuideCard::title(),
 			);

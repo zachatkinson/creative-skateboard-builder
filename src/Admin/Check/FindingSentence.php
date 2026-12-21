@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Service\AnyValueFindings;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\UnreadKitWords;
@@ -107,7 +108,8 @@ final class FindingSentence {
 	private static function work( CheckFinding $finding ): string {
 		$count = (int) ( $finding->values['count'] ?? '0' );
 		return match ( $finding->code ) {
-			CatalogueCheck::REINDEX_FAILED => __( 'Reading every part again stopped after five failures. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ),
+			/* translators: %s: how many failures stop it, such as 5. */
+			CatalogueCheck::REINDEX_FAILED => sprintf( _n( 'Reading every part again stopped after %s failure. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.', 'Reading every part again stopped after %s failures. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.', ReindexState::MAX_FAILURES, 'creative-skateboard-builder' ), number_format_i18n( ReindexState::MAX_FAILURES ) ),
 			CatalogueCheck::IMPORT_FAILED => __( 'The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ),
 			CatalogueCheck::JOBS_FAILED => 0 === $count
 				? __( 'Background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', 'creative-skateboard-builder' )

@@ -12,8 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\SlotKinds;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -175,34 +175,26 @@ final class Cards {
 	/**
 	 * The kinds of part the rules read, by slot key.
 	 *
+	 * @api The previous release calls it from outside the class (D-208, D-1271); from 1.13.0 the labels are `SlotKinds`',
+	 *      which this release's code asks (ADM-7, D-3899).
+	 *
 	 * @return array<string, string>
 	 */
 	public static function kinds(): array {
-		return array(
-			SlotKey::DECK     => __( 'Deck', 'creative-skateboard-builder' ),
-			SlotKey::TRUCKS   => __( 'Trucks', 'creative-skateboard-builder' ),
-			SlotKey::WHEELS   => __( 'Wheels', 'creative-skateboard-builder' ),
-			SlotKey::RISERS   => __( 'Risers', 'creative-skateboard-builder' ),
-			SlotKey::BEARINGS => __( 'Bearings', 'creative-skateboard-builder' ),
-			SlotKey::HARDWARE => __( 'Hardware', 'creative-skateboard-builder' ),
-			SlotKey::GRIP     => __( 'Grip tape', 'creative-skateboard-builder' ),
-			SlotKey::SPACERS  => __( 'Spacers', 'creative-skateboard-builder' ),
-		);
+		return SlotKinds::labels();
 	}
 
 	/**
 	 * A slot's label, or its key where it has none.
 	 *
+	 * @api The previous release calls it from outside the class (D-208, D-1271); from 1.13.0 it is `SlotLabel::of()`,
+	 *      which this release's code asks (ADM-7, D-3899).
+	 *
 	 * @param array<string, array<mixed>|null> $shown The kit's documents as the tab will show them.
 	 * @param string                           $key   The slot's key.
 	 */
 	public static function slotLabel( array $shown, string $key ): string {
-		foreach ( self::rows( $shown[ Codes::SLOTS ] ?? null, 'slots' ) as $slot ) {
-			if ( self::text( $slot, 'key' ) === $key && '' !== self::text( $slot, 'label' ) ) {
-				return self::text( $slot, 'label' );
-			}
-		}
-		return $key;
+		return SlotLabel::of( $shown, $key );
 	}
 
 	/**

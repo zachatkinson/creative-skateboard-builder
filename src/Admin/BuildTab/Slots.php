@@ -11,6 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\ProductSearch;
+use CreativeBranding\SkateboardBuilder\Admin\SlotKinds;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots as KitSlots;
@@ -155,7 +157,7 @@ final class Slots {
 				'select',
 				in_array( $key, SlotsDocument::KINDS, true ) ? $key : '',
 				array(
-					'options' => array( '' => __( 'Something else', 'creative-skateboard-builder' ) ) + Cards::kinds(),
+					'options' => array( '' => __( 'Something else', 'creative-skateboard-builder' ) ) + SlotKinds::labels(),
 					'note'    => __( 'The rules check a deck, trucks, wheels and the rest by their kind. A kit takes one slot of each. It cannot be changed once the slot is saved.', 'creative-skateboard-builder' ),
 				)
 			);
@@ -262,14 +264,7 @@ final class Slots {
 				ControlLabels::slot( 'sources.products' ),
 				'search',
 				ChosenNames::products( $sources['products'] ?? null ),
-				array(
-					'class'    => 'wc-product-search',
-					'multiple' => true,
-					'data'     => array(
-						'action'      => 'woocommerce_json_search_products_and_variations',
-						'placeholder' => __( 'Search for a product', 'creative-skateboard-builder' ),
-					),
-				)
+				ProductSearch::attributes( __( 'Search for a product', 'creative-skateboard-builder' ), false, true )
 			),
 			$this->fields->field(
 				$id . '-default',
@@ -277,14 +272,7 @@ final class Slots {
 				ControlLabels::slot( 'default' ),
 				'search',
 				ChosenNames::products( array( $row['default'] ?? null ) ),
-				array(
-					'class' => 'wc-product-search',
-					'data'  => array(
-						'action'      => 'woocommerce_json_search_products_and_variations',
-						'allow_clear' => 'true',
-						'placeholder' => __( 'None', 'creative-skateboard-builder' ),
-					),
-				)
+				ProductSearch::attributes( __( 'None', 'creative-skateboard-builder' ), true )
 			),
 		);
 	}

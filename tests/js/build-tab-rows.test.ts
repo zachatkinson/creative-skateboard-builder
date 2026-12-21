@@ -6,6 +6,7 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import {
 	edges,
+	fieldValue,
 	LIST,
 	move,
 	ROW,
@@ -250,12 +251,18 @@ describe( 'rows', () => {
 		expect( options.axis ).toBe( 'y' );
 
 		// A drag puts the last row first.
+		const changes = vi.fn();
+		document.addEventListener( 'change', changes );
 		list.prepend( list.lastElementChild as Element );
 		options.update();
 		expect( disabled() ).toEqual( [
 			'cbuild-kit-slots-2:up',
 			'cbuild-kit-slots-1:down',
 		] );
+		// F4-1 (D-3935): a drag is a change of the form, so the page warns before it is left (D-609).
+		expect( changes ).toHaveBeenCalledOnce();
+		expect( changes.mock.calls[ 0 ]?.[ 0 ].target ).toBe( list );
+		document.removeEventListener( 'change', changes );
 	} );
 
 	it( 'works where jQuery has no sortable', () => {
@@ -285,5 +292,24 @@ describe( 'the rows\u2019 selectors', () => {
 		for ( const selector of [ LIST, ROW ] ) {
 			expect( source ).not.toContain( selector );
 		}
+	} );
+} );
+
+// F4-6 (D-3939): a row's field read once, for its name and its heading alike.
+describe( "a row's field", () => {
+	it( 'is what it holds, trimmed, or nothing where the row has no such field', () => {
+		document.body.innerHTML =
+			'<div id="row"><input id="a-label" value="  Deck  "></div>';
+		const row = document.getElementById( 'row' )!;
+		expect( fieldValue( row, 'input[id$="-label"]' ) ).toBe( 'Deck' );
+		expect( fieldValue( row, 'input[id$="-units"]' ) ).toBe( '' );
+		const headings = readFileSync(
+			path.resolve(
+				__dirname,
+				'../../assets/src/admin/build-headings.ts'
+			),
+			'utf8'
+		);
+		expect( headings ).not.toContain( 'querySelector< HTMLInputElement >' );
 	} );
 } );

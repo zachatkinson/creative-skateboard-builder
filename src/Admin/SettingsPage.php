@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards as KitCards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ShopChoice;
@@ -42,14 +46,11 @@ use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
 use WC_Admin_Settings;
 use WC_Settings_Page;
-
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
 
 /**
  * The shop's settings, through WooCommerce's settings API (spec: Admin, Settings): the attribute mapping, which
@@ -321,7 +322,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @since 0.3.0
 	 */
 	public function save(): void {
-		if ( ! Capability::held() ) {
+		if ( ! StaffCapability::held() ) {
 			return;
 		}
 		check_admin_referer( 'woocommerce-settings' );

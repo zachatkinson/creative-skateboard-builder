@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Service\AssemblyKeys;
 use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -80,7 +81,7 @@ final class Cards {
 			self::KITS              => array(
 				'title' => __( 'New kits', 'creative-skateboard-builder' ),
 				'desc'  => /* translators: A card's description, and its help in the admin kit, 140 characters at most. */ __( 'What the assembly settings of a new kit start from. A kit that is already set up keeps its own.', 'creative-skateboard-builder' ),
-				'terms' => array( 'default_on', 'fee', 'lead_time', 'returns_notice' ),
+				'terms' => AssemblyKeys::all(),
 			),
 			SwitchTermFields::CARD  => array(
 				'title' => __( 'Kit features', 'creative-skateboard-builder' ),

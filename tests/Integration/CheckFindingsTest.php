@@ -121,7 +121,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 		$this->signedInAs( 'administrator' );
 		$page = self::checked( $this->screen() );
 		self::assertStringContainsString( 'The check found 3 things to fix.', $page );
-		self::assertStringContainsString( 'Reading every part again stopped after five failures.', $page );
+		self::assertStringContainsString( 'Reading every part again stopped after 5 failures.', $page );
 		self::assertStringContainsString( 'The last specs import stopped before its end.', $page );
 		self::assertStringContainsString( '2 background jobs of the builder have failed.', $page );
 		// Each put right where it is started again (D-791): the reindex by this page's own button, the import on its tab,

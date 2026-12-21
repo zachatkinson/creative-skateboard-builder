@@ -155,6 +155,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3730 · The 1.12.0 release audit's DRY and SOLID findings: each rule, value or message written twice has one home, and what stays has its reason · 2026-12-18](decisions/D-3730.md)
 - [D-3877 · The print settings count a refusal reason by the domain's pattern, not mbstring · 2026-12-21](decisions/D-3877.md)
 - [D-3878 · The domain's rules the 1.13.0 audit found written twice each get one home, on a class of its own · 2026-12-21](decisions/D-3878.md)
+- [D-3896 · One writer for the notice that leads to a refused field · 2026-12-21](decisions/D-3896.md)
+- [D-3898 · One builder of the Builder page's address · 2026-12-21](decisions/D-3898.md)
+- [D-3899 · The 1.13.0 admin audit's minors: one home each, and the forwarders 1.14.0 can remove · 2026-12-21](decisions/D-3899.md)
 - [D-3915 · Bolts and risers in fractions is one rule, `Words\SpecMeasureWords`, for the shopper's pages and the ticket · 2026-12-21](decisions/D-3915.md)
 - [D-3916 · The workshop's capability is written once, `Order\WorkshopCapability::held()` · 2026-12-21](decisions/D-3916.md)
 - [D-3917 · The order's repeated reads get one home each: the listed meta's keys, an order and its line, the board's sheets · 2026-12-21](decisions/D-3917.md)
@@ -162,6 +165,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3920 · The whole read of Health, Rest, Repository, Abilities, Updates, Cli and the top-level files: each rule written once, on a new class where a shipped one may not take it · 2026-12-21](decisions/D-3920.md)
 - [D-3921 · What the W6 whole read leaves where it is, and why · 2026-12-21](decisions/D-3921.md)
 - [D-3928 · The whole service read's minor copies each get one home, a new 1.13.0 class or a private helper · 2026-12-21](decisions/D-3928.md)
+- [D-3937 · The admin's frame waits and its list of controls to land on, written once · 2026-12-21](decisions/D-3937.md)
+- [D-3939 · The front-end whole read's admin minors, and the generated types kept as the schemas' contract · 2026-12-21](decisions/D-3939.md)
 
 ### Fit rules and pricing in the domain
 
@@ -591,6 +596,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](decisions/D-3787.md)
 - [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](decisions/D-3822.md)
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](decisions/D-3889.md)
+- [D-3935 · A slot dragged on the Build tab is a change of the form · 2026-12-21](decisions/D-3935.md)
+- [D-3938 · A summary's link reaches a field in a card the staff shut · 2026-12-21](decisions/D-3938.md)
 
 ### Motion
 
@@ -906,7 +913,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3742 · Numbers in plain-text sinks come from one helper, and the 1.12.0 release audit's other i18n and upgrade findings · 2026-12-19](decisions/D-3742.md)
 - [D-3752 · The 1.12.0 audit's copy minors: the visitor-requests help names the IP address, the French says « clients » and holds a number to its unit, and the scene watch reads nothing while the 3D view is closed · 2026-12-19](decisions/D-3752.md)
 - [D-3773 · The builder's right-to-left styles are served where SCRIPT_DEBUG is off, and the rail's name is held centred under its pill · 2026-12-19](decisions/D-3773.md)
+- [D-3895 · The admin's limits said from their constants, through the unit patterns · 2026-12-21](decisions/D-3895.md)
+- [D-3897 · The admin quotes the builder's labels from the builder's own strings · 2026-12-21](decisions/D-3897.md)
 - [D-3914 · The bare deck's refusal names the button by the button's own string · 2026-12-21](decisions/D-3914.md)
+- [D-3936 · The Mixed pack's moves are named by one translated pattern · 2026-12-21](decisions/D-3936.md)
 
 ### Performance
 
@@ -2533,9 +2543,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3868 to D-3869
 - D-3871 to D-3874
 - D-3882 to D-3884
-- D-3892 to D-3899
-- D-3904
-- D-3909
-- D-3919
-- D-3923 to D-3924
-- D-3930 to D-3949
+- D-3892 to D-3949

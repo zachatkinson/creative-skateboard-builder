@@ -62,10 +62,12 @@ final class PackFormTest extends TestCase {
 					),
 				),
 				'order'       => array(
-					'label' => 'Order of the wheels in this pack',
-					'up'    => 'Move up',
-					'down'  => 'Move down',
-					'moved' => '%1$s is now wheel %2$s of %3$s.',
+					'label'     => 'Order of the wheels in this pack',
+					'up'        => 'Move up',
+					'down'      => 'Move down',
+					'upNamed'   => 'Move up %s',
+					'downNamed' => 'Move down %s',
+					'moved'     => '%1$s is now wheel %2$s of %3$s.',
 				),
 				'mixed'       => array(
 					'id'      => Inputs::product()->id( PackForm::MIXED ),

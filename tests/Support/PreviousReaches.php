@@ -292,6 +292,13 @@ final class PreviousReaches {
 			} elseif ( $token->is( array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE, T_STATIC ) ) && null !== $next && $next->is( T_DOUBLE_COLON ) && cbuild_calls_named( $tokens[ $i + 2 ] ?? null ) && ( $tokens[ $i + 3 ] ?? null )?->is( '(' ) ) {
 				$on    = in_array( strtolower( $token->text ), array( 'self', 'static' ), true ) ? $class : cbuild_calls_resolve( $token, $space, $uses );
 				$calls = null === $on ? $calls : array_merge( $calls, self::chain( $tokens, $i + 3, $on, $tokens[ $i + 2 ]->text, $fluent, $class ?? '' ) );
+				// `$field = Field::rows( … );` then `$field->carries( … )`: a local assigned from a static call that
+				// returns its class is typed with it in the function it is in (D-1900's note, the 1.13.0 release audit's
+				// ADM-12, D-3899).
+				$assigned = $tokens[ $i - 2 ] ?? null;
+				if ( null !== $on && array() !== $scopes && null !== $prev && $prev->is( '=' ) && null !== $assigned && $assigned->is( T_VARIABLE ) && in_array( strtolower( $tokens[ $i + 2 ]->text ), $fluent[ $on ] ?? array(), true ) ) {
+					$scopes[ count( $scopes ) - 1 ]['types'][ $assigned->text ] = $on;
+				}
 			}
 		}
 		return $calls;

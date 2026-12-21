@@ -4,7 +4,7 @@
  * cohesion review, C-102).
  */
 import { filled } from './form/filled';
-import { LIST, ROW, rowName } from './build-rows';
+import { fieldValue, LIST, ROW, rowName } from './build-rows';
 
 /**
  * Writes a slot's heading from its fields as they are typed, as a DataForm card's summary follows its field: its label,
@@ -15,11 +15,9 @@ import { LIST, ROW, rowName } from './build-rows';
  * @param per The words for how many a build takes, with `%s` for the number.
  */
 export function heading( row: Element, per: string ): void {
-	const value = ( selector: string ) =>
-		row.querySelector< HTMLInputElement >( selector )?.value.trim() ?? '';
 	const name = row.querySelector( '.cbuild-kit-slot__name' );
 	const count = row.querySelector< HTMLElement >( '.cbuild-kit-slot__count' );
-	const units = value( 'input[id$="-units"]' );
+	const units = fieldValue( row, 'input[id$="-units"]' );
 	if ( name ) {
 		name.textContent = rowName( row );
 	}
