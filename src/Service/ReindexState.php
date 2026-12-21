@@ -160,7 +160,7 @@ final readonly class ReindexState {
 		if ( ! in_array( $phase, array( self::ROWS, self::CATALOGUE, self::DONE, self::FAILED ), true ) ) {
 			return null;
 		}
-		$int = static fn( mixed $value ): int => is_int( $value ) ? max( 0, $value ) : 0;
+		$int = StoredValue::count( ... );
 		return new self(
 			$phase,
 			$int( $data['position'] ?? null ),
