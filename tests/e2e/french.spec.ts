@@ -46,7 +46,8 @@ test.describe( 'The builder in French', () => {
 		url.searchParams.set( 'cbuild[step]', 'deck' );
 		await page.goto( url.toString() );
 		const editor = page.locator( '#cbuild-graphic' );
-		await expect( editor.getByRole( 'heading' ) ).toHaveText(
+		// The editor's title, no heading in the stage (#375, D-3880, D-1290).
+		await expect( editor.locator( '#cbuild-graphic-heading' ) ).toHaveText(
 			'Votre propre image'
 		);
 		// With a script the chosen file is sent at once and Upload is hidden, as support/graphic-editor.ts's upload()
