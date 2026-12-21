@@ -59,6 +59,13 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 	public bool $refunding = true;
 
 	/**
+	 * What a refund that fails says: empty where the line was gone meanwhile (W5-1).
+	 *
+	 * @var string
+	 */
+	public string $refusedWith = 'The gateway refused.';
+
+	/**
 	 * Each note: the order, the note and whether the shopper is told it.
 	 *
 	 * @var list<array{int, string, bool}>
@@ -115,7 +122,7 @@ final class InMemoryGraphicReviews implements GraphicReviews, ReviewLocks, LineR
 
 	public function refund( int $order, int $item, string $reason, string $byHand ): ?string {
 		$this->refunds[] = array( $order, $item, $reason, $byHand );
-		return $this->refunding ? null : 'The gateway refused.';
+		return $this->refunding ? null : $this->refusedWith;
 	}
 
 	public function restock( int $order, int $item ): void {
