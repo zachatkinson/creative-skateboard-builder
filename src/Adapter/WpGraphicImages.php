@@ -47,11 +47,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WpGraphicImages implements GraphicImages {
 
 	/**
-	 * The quality the display copy is saved at: the screen, not print (PERF-3, D-2297).
-	 */
-	private const int VIEW_QUALITY = 80;
-
-	/**
 	 * The types, as `wp_check_filetype_and_ext()` takes them.
 	 */
 	private const array MIMES = array(
@@ -173,9 +168,7 @@ final class WpGraphicImages implements GraphicImages {
 	 * @param array<string, string> $views  Where the copy may go, by the type it would be.
 	 */
 	private function view( WP_Image_Editor $editor, array $views ): void {
-		$size = $editor->get_size();
-		$long = max( Cast::int( $size['width'] ?? null ), Cast::int( $size['height'] ?? null ) );
-		if ( $long > GraphicFile::VIEW_SIDE && true !== $editor->resize( GraphicFile::VIEW_SIDE, GraphicFile::VIEW_SIDE, false ) ) {
+		if ( ! DisplayCopy::fitted( $editor, GraphicFile::VIEW_SIDE ) ) {
 			$this->logger->hourly( 'graphic_view_resize', Logger::WARNING, 'A shopper\'s graphic was kept without its display copy.', array( 'why' => 'resize' ) );
 			return;
 		}
@@ -183,7 +176,7 @@ final class WpGraphicImages implements GraphicImages {
 			if ( ! $editor::supports_mime_type( $mime ) ) {
 				continue;
 			}
-			$failed = EditorSave::to( $editor, $path, $mime, self::VIEW_QUALITY, static fn(): bool => false );
+			$failed = EditorSave::to( $editor, $path, $mime, DisplayCopy::QUALITY, static fn(): bool => false );
 			if ( null === $failed ) {
 				return;
 			}

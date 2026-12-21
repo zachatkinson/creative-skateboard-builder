@@ -32,6 +32,13 @@ final class CreativeSearchRanking implements Ranking {
 	public const int MOST = 2000;
 
 	/**
+	 * The most ranked IDs asked back: Creative Search's own cap on `limit`, "1 to 500, 500 by default"
+	 * (`csearch_ranked_ids`, its docs/HOOKS.md since 1.7.0), so a step is ranked as far as Search ranks at all (the
+	 * whole read's W3-16).
+	 */
+	private const int RANKED = 500;
+
+	/**
 	 * The ranking.
 	 *
 	 * @since 1.0.0
@@ -51,7 +58,7 @@ final class CreativeSearchRanking implements Ranking {
 			$query,
 			array(
 				'lang'        => determine_locale(),
-				'limit'       => 500,
+				'limit'       => self::RANKED,
 				'source'      => 'builder',
 				'product_ids' => array_slice( $products, 0, self::MOST ),
 			)

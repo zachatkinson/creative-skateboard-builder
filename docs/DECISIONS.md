@@ -697,6 +697,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14](decisions/D-3525.md)
 - [D-3700 · The 3D view's watch reads the whole scene, whichever renderer draws it (#361) · 2026-12-16](decisions/D-3700.md)
 - [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](decisions/D-3825.md)
+- [D-3906 · A graphic's display copy is shrunk and saved at its quality by `Adapter\DisplayCopy` · 2026-12-21](decisions/D-3906.md)
+- [D-3907 · A part's meta value, its own or its product's, is read through WooCommerce by `Adapter\PartMetaOwners` · 2026-12-21](decisions/D-3907.md)
 
 ### Cart, checkout and orders
 
@@ -968,6 +970,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](decisions/D-3827.md)
 - [D-3829 · The builder's styles held to 10,432 B and its script to 15,584 B from 1.13.0 · 2026-12-20](decisions/D-3829.md)
 - [D-3875 · A part's row read before a forget is not kept: forget marks, taken before the read and checked at the write · 2026-12-21](decisions/D-3875.md)
+- [D-3905 · A slot read alone is read through `KitSlotOffers`, and its kept rows are judged at the moment the shop's answer is stamped with · 2026-12-21](decisions/D-3905.md)
+- [D-3908 · What `KeptByStamp` keeps of a part is named by `Adapter\KeptKind` · 2026-12-21](decisions/D-3908.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -2506,4 +2510,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3868 to D-3869
 - D-3871 to D-3874
 - D-3882 to D-3884
-- D-3892 to D-3894
+- D-3892 to D-3904
