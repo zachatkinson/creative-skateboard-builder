@@ -40,4 +40,17 @@ final class WidthChange {
 		$shelf['width'] = array( 'clears' => $said ? __( 'A new width clears your deck, and your other parts are checked again for fit.', 'creative-skateboard-builder' ) : '' ) + $width;
 		return $shelf;
 	}
+
+	/**
+	 * A shelf with no step: nothing to clear.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param array<string, mixed> $shelf The empty shelf, as `ShelfView::shelf()` makes it.
+	 * @return array<string, mixed>
+	 */
+	public static function none( array $shelf ): array {
+		$shelf['width'] = array( 'clears' => '' ) + Cast::map( $shelf['width'] ?? null );
+		return $shelf;
+	}
 }

@@ -53,6 +53,7 @@ final class RunNoticeTest extends TestCase {
 			),
 			RunNotice::of( RunResult::FIXES, 2, 0, self::WHEN, true )
 		);
+		self::assertSame( array( 'The check found 2 things to fix.', self::STALE ), RunNotice::of( RunResult::FIXES, 2, 0, '', true )['lines'], 'a list, no gap where no time is said' );
 		self::assertSame( 'The check found 1 thing to fix. It also found 1 note that keeps no part out, such as a part with no layer image.', RunNotice::of( RunResult::FIXES, 1, 1, '', false )['lines'][0] );
 		self::assertSame( 'The check found 1 thing to fix. It also found 1,200 notes that keep no part out, such as parts with no layer image.', RunNotice::of( RunResult::FIXES, 1, 1200, '', false )['lines'][0] );
 	}

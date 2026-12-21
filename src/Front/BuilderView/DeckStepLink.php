@@ -37,7 +37,7 @@ final class DeckStepLink {
 	 * @param string    $boardFor Who the board is for, a `BoardFor` value, or empty.
 	 * @param int       $choose   The picked deck the cards are asked in place of, or 0.
 	 */
-	public static function of( BuildLink $link, string $boardFor, int $choose = 0 ): BuildLink {
+	public static function of( BuildLink $link, string $boardFor, int $choose ): BuildLink {
 		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: $boardFor, choose: $choose, alone: LinkAdded::alone( $link ) );
 	}
 }

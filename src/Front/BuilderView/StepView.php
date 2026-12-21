@@ -127,7 +127,7 @@ final class StepView {
 			'hidden'    => HiddenParts::of( array(), array() ),
 			'filters'   => FiltersView::filters( array(), '' ),
 			'more'      => ShowMore::none(),
-			'shelf'     => WidthChange::onto( ShelfView::shelf( array(), '', array(), $kit ), false ),
+			'shelf'     => WidthChange::none( ShelfView::shelf( array(), '', array(), $kit ) ),
 			'empty'     => false,
 			'emptyText' => '',
 			'found'     => EmptySearch::found( array(), '', array() ),
