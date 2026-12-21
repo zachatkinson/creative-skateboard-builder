@@ -50,17 +50,10 @@ final class WooPartsKeptOut implements PartsKeptOut, AnyValues {
 		$this->prime( $parts );
 		$kept = array_map(
 			static fn( array $found ): string => $found[1] ? self::PRODUCT : self::OWN,
-			OwnOrParent::of(
+			PartMetaOwners::of(
 				$parts,
-				static function ( int $part ): ?array {
-					$product = wc_get_product( $part );
-					return $product instanceof WC_Product ? array( (int) PartMeta::notOffered( $product ), $product->is_type( 'variation' ) ? $product->get_parent_id() : 0 ) : null;
-				},
-				fn( array $parents ) => $this->prime( $parents ),
-				static function ( int $owner ): int {
-					$product = wc_get_product( $owner );
-					return (int) ( $product instanceof WC_Product && PartMeta::notOffered( $product ) );
-				}
+				static fn( WC_Product $product ): int => (int) PartMeta::notOffered( $product ),
+				fn( array $parents ) => $this->prime( $parents )
 			)
 		);
 		ksort( $kept );
