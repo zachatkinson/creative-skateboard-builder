@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\LineRefunds;
 use CreativeBranding\SkateboardBuilder\Port\LineStock;
-use CreativeBranding\SkateboardBuilder\Port\LineTakeOff;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -24,8 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * A refusal's effects, in order: the line refunded first, or staff told to pay it back by hand (D-3176, D-3252); then
- * the refusal kept, the blank deck put back in stock (D-3251), the graphic let go on the unordered clock (D-2496), and
- * from 1.13.0 a deck on an order not paid taken off its total (D-3844, D-3871).
+ * the refusal kept, the blank deck put back in stock (D-3251) and the graphic let go on the unordered clock (D-2496).
+ * From 1.13.0 `UnpaidRefusal` adds the last, a deck on an order not paid taken off its total (D-3844, D-3871).
  * A refund that fails keeps nothing, so the line still waits (D-2693). `GraphicApproval` decides the line under its
  * hold and says the decision; each milestone's new effect had made it grow by a collaborator (the 1.11.0 audit's
  * ALL-C-4, D-3333). A class of its own, as `GraphicApproval` is 1.10.0's (D-1351).
@@ -39,15 +38,13 @@ final readonly class LineRefusal {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @param GraphicReviews   $reviews The orders' graphics, where the refusal is kept.
-	 * @param LineRefunds      $refunds Refunds a refused line (D-2497).
-	 * @param OrderNotes       $notes   The order's notes, for staff.
-	 * @param GraphicRelease   $release Lets a refused line's graphic go (D-2496).
-	 * @param LineStock|null   $stock   Puts the line's blank deck back in stock; none restocks nothing, as 1.10.0 did.
-	 * @param LineTakeOff|null $off     @since 1.13.0. Takes a deck refused on an order not paid off the order's total
-	 *                                  (#386, D-3844, D-3871); none takes nothing off, as 1.12.0's approval builds it.
+	 * @param GraphicReviews $reviews The orders' graphics, where the refusal is kept.
+	 * @param LineRefunds    $refunds Refunds a refused line (D-2497).
+	 * @param OrderNotes     $notes   The order's notes, for staff.
+	 * @param GraphicRelease $release Lets a refused line's graphic go (D-2496).
+	 * @param LineStock|null $stock   Puts the line's blank deck back in stock; none restocks nothing, as 1.10.0 did.
 	 */
-	public function __construct( private GraphicReviews $reviews, private LineRefunds $refunds, private OrderNotes $notes, private GraphicRelease $release, private ?LineStock $stock = null, private ?LineTakeOff $off = null ) {}
+	public function __construct( private GraphicReviews $reviews, private LineRefunds $refunds, private OrderNotes $notes, private GraphicRelease $release, private ?LineStock $stock = null ) {}
 
 	/**
 	 * Carry out a refusal staff decided, held for it: NotRefunded where WooCommerce did not refund the line, when
@@ -82,11 +79,6 @@ final readonly class LineRefusal {
 		$this->stock?->restock( $order, $item );
 		// The graphic goes on the unordered clock from the refusal, unless the order still holds it by another line.
 		$this->release->refused( $order, $item );
-		// Nothing was taken for a deck on an order not paid, so it and its tax come off the order's total (#386, D-3844),
-		// last, as the refusal's own effect (the 1.13.0 release audit's SRV-2, D-3871).
-		if ( ! $refused->refunded ) {
-			$this->off?->takeOff( $order, $item );
-		}
 		return null;
 	}
 }

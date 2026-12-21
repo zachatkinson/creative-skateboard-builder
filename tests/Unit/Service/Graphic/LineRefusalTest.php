@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
 use CreativeBranding\SkateboardBuilder\Service\LineRefusal;
+use CreativeBranding\SkateboardBuilder\Service\UnpaidRefusal;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeGraphicHolds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
@@ -27,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * decision kept, the blank deck back in stock and the graphic let go. A refund that fails keeps nothing.
  */
 #[CoversClass( LineRefusal::class )]
+#[CoversClass( UnpaidRefusal::class )]
 final class LineRefusalTest extends TestCase {
 
 	private const ORDER = 40;
@@ -98,7 +100,7 @@ final class LineRefusalTest extends TestCase {
 	// order's total as the refusal's last effect, here and not in GraphicApproval; a paid one is refunded instead, and a
 	// refusal built without the take-off, as 1.12.0's GraphicApproval builds it, takes nothing off.
 	public function test_a_line_not_paid_comes_off_the_orders_total_last_and_a_paid_one_does_not(): void {
-		$off = new LineRefusal( $this->reviews, $this->reviews, $this->reviews, new GraphicRelease( $this->reviews, $this->holds, new FakeClock() ), $this->reviews, $this->reviews );
+		$off = new UnpaidRefusal( $this->refusal, $this->reviews );
 		self::assertNull( $off->carry( self::ORDER, self::ITEM, self::refused( false, false ), 'by hand', 'failed %s' ) );
 		self::assertSame( array( array( self::ORDER, self::ITEM ) ), $this->reviews->takenOff );
 		self::assertCount( 1, $this->holds->calls, 'after the graphic is let go' );

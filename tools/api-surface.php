@@ -28,7 +28,8 @@
  *   `graphic_order_refusals` Domain\Graphic\OrderRefusal's cases: why the cart refuses a deck's graphic;
  *   `graphic_review_refusals` Domain\Graphic\ReviewRefusal's and PayBackRefusal's cases: why staff's review or Mark
  *                         as paid back was refused;
- *   `emails`              each email's ID under src/Order/Email, as its constructor gives it to WooCommerce;
+ *   `emails`              each email's ID under src/Order/Email, as its constructor gives it to WooCommerce, a literal
+ *                         or a constant of Service\GraphicEmailIds (SRV-12);
  *   `abilities`           wp_register_ability();
  *   `ability_schemas`     each ability's input and output schema, by a digest as the document schemas are;
  *   `cli_commands`, `cli_synopses`
@@ -182,6 +183,34 @@ function cbuild_api_matches( array $files, string $pattern ): array {
 		}
 	}
 	$out = array_values( array_unique( $out ) );
+	sort( $out );
+	return $out;
+}
+
+/**
+ * The emails' IDs these files give WooCommerce: each `parent::__construct()`'s first argument, a literal or a
+ * constant of `Service\GraphicEmailIds`, read from that class (the 1.13.0 release audit's SRV-12).
+ *
+ * @param list<string> $files The emails' files.
+ * @param string       $ids   GraphicEmailIds' file.
+ * @return list<string>
+ */
+function cbuild_api_emails( array $files, string $ids ): array {
+	$constants = array();
+	if ( is_file( $ids ) && preg_match_all( "/const string ([A-Z_]+) = '(cbuild_[a-z0-9_]+)'/", (string) file_get_contents( $ids ), $m, PREG_SET_ORDER ) ) {
+		foreach ( $m as $each ) {
+			$constants[ $each[1] ] = $each[2];
+		}
+	}
+	$out = array();
+	foreach ( $files as $file ) {
+		if ( preg_match_all( "/parent::__construct\\(\\s*(?:'(cbuild_[a-z0-9_]+)'|GraphicEmailIds::([A-Z_]+))/", (string) file_get_contents( $file ), $m, PREG_SET_ORDER ) ) {
+			foreach ( $m as $each ) {
+				$out[] = '' !== $each[1] ? $each[1] : ( $constants[ $each[2] ?? '' ] ?? '' );
+			}
+		}
+	}
+	$out = array_values( array_unique( array_filter( $out, static fn( string $id ): bool => '' !== $id ) ) );
 	sort( $out );
 	return $out;
 }
@@ -375,33 +404,33 @@ sort( $cbuild_tables_list );
 $cbuild_check = array_merge( array( $cbuild_root . '/src/Admin/CheckScreen.php' ), cbuild_api_files( $cbuild_root . '/src/Admin/Check', '.php' ) );
 
 $cbuild_surface = array(
-	'filters'               => cbuild_api_matches( $cbuild_php, "/apply_filters(?:_deprecated|_ref_array)?\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
-	'actions'               => cbuild_api_matches( $cbuild_php, "/do_action(?:_deprecated|_ref_array)?\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
-	'listened_actions'      => cbuild_api_matches( $cbuild_php, "/add_action\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
-	'constants'             => cbuild_api_matches( $cbuild_php, "/defined?\\(\\s*'(CBUILD_[A-Z0-9_]+)'/" ),
-	'options'               => cbuild_api_list( $cbuild_options, 'names' ),
-	'site_transients'       => cbuild_api_list( $cbuild_options, 'siteTransients' ),
-	'tables'                => $cbuild_tables_list,
+	'filters'                 => cbuild_api_matches( $cbuild_php, "/apply_filters(?:_deprecated|_ref_array)?\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
+	'actions'                 => cbuild_api_matches( $cbuild_php, "/do_action(?:_deprecated|_ref_array)?\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
+	'listened_actions'        => cbuild_api_matches( $cbuild_php, "/add_action\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
+	'constants'               => cbuild_api_matches( $cbuild_php, "/defined?\\(\\s*'(CBUILD_[A-Z0-9_]+)'/" ),
+	'options'                 => cbuild_api_list( $cbuild_options, 'names' ),
+	'site_transients'         => cbuild_api_list( $cbuild_options, 'siteTransients' ),
+	'tables'                  => $cbuild_tables_list,
 	// From 1.7.0 the upkeep jobs, filed in a group of their own, are listed beside the rest (D-1773).
-	'scheduled_actions'     => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'jobs' ), cbuild_api_list( $cbuild_upkeep, 'jobs' ) ) ),
-	'upkeep_group'          => cbuild_api_const( $cbuild_upkeep, 'GROUP' ),
-	'queue_group'           => cbuild_api_const( $cbuild_options, 'QUEUE_GROUP' ),
-	'log_source'            => cbuild_api_const( $cbuild_options, 'LOG_SOURCE' ),
-	'meta_keys'             => cbuild_api_list( $cbuild_options, 'metaKeys' ),
-	'post_types'            => cbuild_api_list( $cbuild_options, 'postTypes' ),
-	'product_types'         => cbuild_api_list( $cbuild_options, 'productTypes' ),
-	'cart_item_keys'        => cbuild_api_list( $cbuild_options, 'cartKeys' ),
-	'order_item_keys'       => cbuild_api_list( $cbuild_options, 'orderItemKeys' ),
+	'scheduled_actions'       => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'jobs' ), cbuild_api_list( $cbuild_upkeep, 'jobs' ) ) ),
+	'upkeep_group'            => cbuild_api_const( $cbuild_upkeep, 'GROUP' ),
+	'queue_group'             => cbuild_api_const( $cbuild_options, 'QUEUE_GROUP' ),
+	'log_source'              => cbuild_api_const( $cbuild_options, 'LOG_SOURCE' ),
+	'meta_keys'               => cbuild_api_list( $cbuild_options, 'metaKeys' ),
+	'post_types'              => cbuild_api_list( $cbuild_options, 'postTypes' ),
+	'product_types'           => cbuild_api_list( $cbuild_options, 'productTypes' ),
+	'cart_item_keys'          => cbuild_api_list( $cbuild_options, 'cartKeys' ),
+	'order_item_keys'         => cbuild_api_list( $cbuild_options, 'orderItemKeys' ),
 	// The kit's item's two lines for people, from 1.7.0: the order screen shows them, so they are not among the keys it
 	// hides above (S10-5, D-1177, D-1705).
-	'shown_order_item_keys' => cbuild_api_sorted( array_merge( array_values( array_map( 'strval', cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Order\\LineKeys' )?->getConstants() ?? array() ) ), null === $cbuild_board_for ? array() : array( (string) $cbuild_board_for->getConstant( 'ORDER' ) ) ) ),
-	'cart_item_fields'      => cbuild_api_list( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension' ), 'fields' ),
+	'shown_order_item_keys'   => cbuild_api_sorted( array_merge( array_values( array_map( 'strval', cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Order\\LineKeys' )?->getConstants() ?? array() ) ), null === $cbuild_board_for ? array() : array( (string) $cbuild_board_for->getConstant( 'ORDER' ) ) ) ),
+	'cart_item_fields'        => cbuild_api_list( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension' ), 'fields' ),
 	// With the shop's switch defaults, the one key kept on a domain class, which Options cannot name (D-2927).
-	'settings_keys'         => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'settingsKeys' ), cbuild_api_source_const( $cbuild_root . '/src/Domain/Kit/ShopSwitches.php', 'SETTING' ) ) ),
-	'rest_routes'           => array_map( static fn( string $r ): string => 'cbuild/v1/' . ltrim( $r, '/' ), cbuild_api_matches( $cbuild_php, "/register_rest_route\\(\\s*(?:self::NAMESPACE|RestNamespace::NAME|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" ) ),
+	'settings_keys'           => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'settingsKeys' ), cbuild_api_source_const( $cbuild_root . '/src/Domain/Kit/ShopSwitches.php', 'SETTING' ) ) ),
+	'rest_routes'             => array_map( static fn( string $r ): string => 'cbuild/v1/' . ltrim( $r, '/' ), cbuild_api_matches( $cbuild_php, "/register_rest_route\\(\\s*(?:self::NAMESPACE|RestNamespace::NAME|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" ) ),
 	// From 1.9.0 also the upload's refusals, an enum of the domain's, and the graphics' stale nonce, a constant the
 	// answers are made from (the 1.9.0 release audit's DOCS-1, D-2316).
-	'rest_error_codes'      => cbuild_api_sorted(
+	'rest_error_codes'        => cbuild_api_sorted(
 		array_merge(
 			cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*|LimitAnswer::refusal\\(\\s*|self::refusal\\(\\s*)'(cbuild_[a-z0-9_]+)'/" ),
 			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\UploadRefusal' ),
@@ -420,53 +449,53 @@ $cbuild_surface = array(
 			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\PayBackRefusal' )
 		)
 	),
-	'emails'                  => cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Order/Email', '.php' ), "/parent::__construct\\(\\s*'(cbuild_[a-z0-9_]+)'/" ),
-	'abilities'             => cbuild_api_abilities( $cbuild_php ),
-	'cli_commands'          => cbuild_api_matches( $cbuild_php, "/WP_CLI::add_command\\(\\s*'([^']+)'/" ),
-	'blocks'                => $cbuild_blocks,
-	'block_attributes'      => $cbuild_block_attributes,
+	'emails'                  => cbuild_api_emails( cbuild_api_files( $cbuild_root . '/src/Order/Email', '.php' ), $cbuild_root . '/src/Service/GraphicEmailIds.php' ),
+	'abilities'               => cbuild_api_abilities( $cbuild_php ),
+	'cli_commands'            => cbuild_api_matches( $cbuild_php, "/WP_CLI::add_command\\(\\s*'([^']+)'/" ),
+	'blocks'                  => $cbuild_blocks,
+	'block_attributes'        => $cbuild_block_attributes,
 	// The build link's parameters a shared link may carry, as BuildLink writes them; a slot's own key is the kit's.
 	// The builder's own keys start with an underscore and may change in any release.
-	'link_params'           => array_map( static fn( string $key ): string => 'cbuild[' . $key . ']', cbuild_api_matches( array( $cbuild_root . '/src/Front/BuildLink.php' ), "/\\\$query\\['([a-z][a-z0-9_]*)'\\]\\s*=/" ) ),
+	'link_params'             => array_map( static fn( string $key ): string => 'cbuild[' . $key . ']', cbuild_api_matches( array( $cbuild_root . '/src/Front/BuildLink.php' ), "/\\\$query\\['([a-z][a-z0-9_]*)'\\]\\s*=/" ) ),
 	// Names a shop, a theme or another plugin may hold on to: an address's parameter, an account endpoint, an
 	// admin-post action and a bulk action, a list column, and the privacy tools' ID (audit of milestone 8).
 	// From 1.9.0 the builder's address also carries what the graphic's plain form said, and that an upload was sent
 	// past the host's limit (D-2316).
-	'query_params'          => array_merge(
+	'query_params'            => array_merge(
 		cbuild_api_source_const( $cbuild_root . '/src/Front/MyBuildsView.php', 'PARAM' ),
 		cbuild_api_source_const( $cbuild_root . '/src/Front/CompareView.php', 'PARAM' ),
 		cbuild_api_source_const( $cbuild_root . '/src/Front/BuilderView/GraphicView.php', 'SAID' ),
 		cbuild_api_source_const( $cbuild_root . '/src/Front/OverflowedUpload.php', 'SENT' )
 	),
-	'account_endpoints'     => cbuild_api_source_const( $cbuild_root . '/src/Front/SavedBuildHooks.php', 'ENDPOINT' ),
-	'admin_actions'         => cbuild_api_admin_actions( $cbuild_php ),
-	'list_columns'          => cbuild_api_source_const( $cbuild_root . '/src/Order/OrdersList.php', 'COLUMN' ),
-	'privacy_tools'         => array_merge( cbuild_api_source_const( $cbuild_root . '/src/Privacy/PrivacyHooks.php', 'ID' ), cbuild_api_source_const( $cbuild_root . '/src/Privacy/GraphicPrivacyHooks.php', 'ID' ) ),
+	'account_endpoints'       => cbuild_api_source_const( $cbuild_root . '/src/Front/SavedBuildHooks.php', 'ENDPOINT' ),
+	'admin_actions'           => cbuild_api_admin_actions( $cbuild_php ),
+	'list_columns'            => cbuild_api_source_const( $cbuild_root . '/src/Order/OrdersList.php', 'COLUMN' ),
+	'privacy_tools'           => array_merge( cbuild_api_source_const( $cbuild_root . '/src/Privacy/PrivacyHooks.php', 'ID' ), cbuild_api_source_const( $cbuild_root . '/src/Privacy/GraphicPrivacyHooks.php', 'ID' ) ),
 	// The admin screens' script and style handles, which another plugin may load after or take off a screen (M15's
 	// plan, "The public API it adds"): each screen's script on the admin kit is `cbuild-admin-<screen>`.
-	'admin_scripts'         => cbuild_api_sorted(
+	'admin_scripts'           => cbuild_api_sorted(
 		array_merge(
 			cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Admin', '.php' ), "/const (?:string\\s+)?SCRIPT\\s*=\\s*'(cbuild-[a-z0-9-]+)'/" ),
 			array_map( static fn( string $screen ): string => 'cbuild-admin-' . $screen, cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Admin', '.php' ), "/Assets::enqueue\\(\\s*'([a-z0-9-]+)'/" ) )
 		)
 	),
-	'admin_styles'          => cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Admin', '.php' ), "/const (?:string\\s+)?STYLE\\s*=\\s*'(cbuild-[a-z0-9-]+)'/" ),
+	'admin_styles'            => cbuild_api_matches( cbuild_api_files( $cbuild_root . '/src/Admin', '.php' ), "/const (?:string\\s+)?STYLE\\s*=\\s*'(cbuild-[a-z0-9-]+)'/" ),
 	// The Catalogue check's "Offer in the builder again" (D-633): its button's id, the action it posts, the parts' field
 	// and the form's nonce action. The form's other actions, Run the check and Read every part again, are its own.
 	// From 1.9.0 the action is read by `PostedAction::of()` under `cbuild_action` and compared as `$action` (D-2346).
-	'admin_fields'          => cbuild_api_sorted(
+	'admin_fields'            => cbuild_api_sorted(
 		array_merge(
 			cbuild_api_matches( $cbuild_check, "/const (?:string\\s+)?(?:OFFER|NONCE)\\s*=\\s*'([^']+)'/" ),
 			array_map( static fn( string $action ): string => implode( ',', cbuild_api_matches( array( $cbuild_root . '/src/Admin/PostedAction.php' ), "/isset\\( \\\$_POST\\['([a-z_]+)'\\] \\)/" ) ) . '=' . $action, cbuild_api_matches( $cbuild_check, "/'(offer)' === \\\$action\\b/" ) ),
 			cbuild_api_matches( $cbuild_check, "/'(cbuild_parts\\[\\])'/" )
 		)
 	),
-	'css_classes'           => cbuild_api_list( $cbuild_theme, 'all' ),
-	'dom_events'            => cbuild_api_matches( $cbuild_assets, "/'(cbuild:[a-z0-9-]+)'/" ),
+	'css_classes'             => cbuild_api_list( $cbuild_theme, 'all' ),
+	'dom_events'              => cbuild_api_matches( $cbuild_assets, "/'(cbuild:[a-z0-9-]+)'/" ),
 	// Defined in the stylesheets, read there with var(), or set by the script: a theme may set any of them. The sheets
 	// printed inline that the builder's stylesheet takes in are its too: from 1.11.0 the layer's place is read there
 	// alone (ALL-H-1, D-3340).
-	'css_properties'        => cbuild_api_matches(
+	'css_properties'          => cbuild_api_matches(
 		array_merge(
 			cbuild_api_files( $cbuild_root . '/assets/src', '.scss' ),
 			array_map( static fn( string $sheet ): string => $cbuild_root . '/assets/src/inline/' . $sheet . '.css', cbuild_api_matches( cbuild_api_files( $cbuild_root . '/assets/src/builder', '.scss' ), '/@use "\.\.\/\.\.\/inline\/([a-z-]+)"/' ) ),
