@@ -40,4 +40,15 @@ final class PlaceableGraphicTest extends TestCase {
 		self::assertNull( $mine->of( str_repeat( 'f', 32 ) ), 'a token that names nothing' );
 		self::assertNull( $mine->of( '../' . self::TOKEN ), 'nor what is no token' );
 	}
+
+	public function test_asking_starts_no_session_for_a_guest_with_none(): void {
+		$graphics                          = new InMemoryGraphics();
+		$started                           = GraphicOwner::session( 'started' );
+		$graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, $started->key, 2550, 9600, 1000, uploaded: new DateTimeImmutable( '@1800000000' ) );
+		$graphics->asking                  = null;
+		$graphics->startable               = true;
+
+		self::assertNull( ( new PlaceableGraphic( $graphics, $graphics ) )->of( self::TOKEN ), 'a guest with no session owns nothing' );
+		self::assertNull( $graphics->asking, 'and is given no session by asking' );
+	}
 }
