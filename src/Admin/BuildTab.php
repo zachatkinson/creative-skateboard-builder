@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\CardIntros;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
@@ -48,10 +52,6 @@ use CreativeBranding\SkateboardBuilder\Support\Primed;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use WC_Product;
 use WP_Post;
-
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
 
 /**
  * A kit's slots, rules, presets and assembly settings, on a tab of its product data box (spec: Admin, The kit's
