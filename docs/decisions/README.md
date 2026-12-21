@@ -34,6 +34,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3864 · The integration suite's variants run a job each, and each half's check reads their markers · 2026-12-21](D-3864.md)
 - [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](D-3867.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](D-3870.md)
+- [D-3875 · A part's row read before a forget is not kept: forget marks, taken before the read and checked at the write · 2026-12-21](D-3875.md)
 
 ## 1.12.0
 

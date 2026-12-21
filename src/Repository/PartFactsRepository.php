@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
+use CreativeBranding\SkateboardBuilder\Port\PartMarks;
 use CreativeBranding\SkateboardBuilder\Port\PartRows;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
@@ -31,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 0.4.0
  */
-final class PartFactsRepository implements PartFacts, PartRows {
+final class PartFactsRepository implements PartFacts, PartMarks, PartRows {
 
 	/**
 	 * How many rows one INSERT writes.
@@ -54,6 +55,12 @@ final class PartFactsRepository implements PartFacts, PartRows {
 	 * (D-289). A version is only ever raised, so it never changes.
 	 */
 	private const string LOOKS_FROM = '7';
+
+	/**
+	 * The context of a product's forget mark (#392, D-3875): no price context, which is an MD5 of 32 hex digits. The
+	 * mark is in `brand`, and `read_at` is when it was set, so the daily purge deletes it a day on.
+	 */
+	private const string MARKS = 'forgotten';
 
 	/**
 	 * Constructor.
@@ -165,6 +172,8 @@ final class PartFactsRepository implements PartFacts, PartRows {
 		// of its pictures.
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = 0 WHERE part_id IN (' . Marks::of( '%d', count( $own ) ) . ') OR parent_id IN (' . $marks . ')', array( Tables::parts(), ...$own, ...$ids ) ) );
+		// After the rows, so a read that began before this forget and writes after it finds the mark moved (#392).
+		$this->markForgotten( ...$own );
 	}
 
 	/**
@@ -175,6 +184,29 @@ final class PartFactsRepository implements PartFacts, PartRows {
 	public function forgetAll(): void {
 		global $wpdb;
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', Tables::parts() ) );
+		$this->markForgotten( 0 );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param int ...$ids Products' IDs.
+	 * @return array<int, string>
+	 */
+	public function marks( int ...$ids ): array {
+		global $wpdb;
+		$ids   = array_values( array_unique( array( 0, ...$ids ) ) );
+		$found = array_fill_keys( $ids, '' );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT part_id, brand FROM %i WHERE context = %s AND part_id IN (' . Marks::of( '%d', count( $ids ) ) . ')', array( Tables::parts(), self::MARKS, ...$ids ) ) );
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			if ( is_object( $row ) ) {
+				$found[ Cast::int( $row->part_id ?? null ) ] = Cast::str( $row->brand ?? null );
+			}
+		}
+		return $found;
 	}
 
 	/**
@@ -305,6 +337,45 @@ final class PartFactsRepository implements PartFacts, PartRows {
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET look = NULL, card = NULL WHERE part_id IN (' . Marks::of( '%d', count( $ids ) ) . ')', array( Tables::parts(), ...array_values( $ids ) ) ) );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param list<int>          $ids   The products read.
+	 * @param array<int, string> $marks Their marks before the read, by ID, and every product's under 0.
+	 * @return list<int>
+	 */
+	public function moved( array $ids, array $marks ): array {
+		if ( array() === $ids ) {
+			return array();
+		}
+		$now = $this->marks( ...$ids );
+		if ( ( $marks[0] ?? '' ) !== $now[0] ) {
+			return $ids;
+		}
+		return array_values( array_filter( $ids, static fn( int $id ): bool => ( $now[ $id ] ?? '' ) !== ( $marks[ $id ] ?? '' ) ) );
+	}
+
+	/**
+	 * Give these products a new forget mark, one for this forget: a mark never comes back, so a read that saw the one
+	 * before always finds it moved (#392, D-3875).
+	 *
+	 * @param int ...$ids Products' IDs, or 0 for every product.
+	 */
+	private function markForgotten( int ...$ids ): void {
+		global $wpdb;
+		$mark = bin2hex( random_bytes( 16 ) );
+		$now  = $this->clock->now()->getTimestamp();
+		$args = array( Tables::parts() );
+		foreach ( $ids as $id ) {
+			array_push( $args, $id, self::MARKS, $mark, $now );
+		}
+		array_push( $args, $mark, $now );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one group per product.
+		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (part_id, context, brand, read_at) VALUES ' . implode( ', ', array_fill( 0, count( $ids ), '(%d, %s, %s, %d)' ) ) . ' ON DUPLICATE KEY UPDATE brand = %s, read_at = %d', $args ) );
 	}
 
 	/**

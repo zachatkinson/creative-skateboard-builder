@@ -942,6 +942,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3785 · The deck step's boards read each deck's layer image from its kept card · 2026-12-19](decisions/D-3785.md)
 - [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](decisions/D-3827.md)
 - [D-3829 · The builder's styles held to 10,432 B and its script to 15,584 B from 1.13.0 · 2026-12-20](decisions/D-3829.md)
+- [D-3875 · A part's row read before a forget is not kept: forget marks, taken before the read and checked at the write · 2026-12-21](decisions/D-3875.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -2471,5 +2472,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3831 to D-3839
 - D-3847 to D-3859
 - D-3865 to D-3866
-- D-3868 to D-3869
-- D-3871 to D-3874
+- D-3868 to D-3874
+- D-3876 to D-3879
