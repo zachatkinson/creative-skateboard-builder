@@ -1,0 +1,9 @@
+### Changed
+
+- The admin's limits (the wheelbase, the width guide and the wheels' ranges, a header's and an attribute's longest name, the failures a reindex or an import stops after, the largest face photo) are written from the plugin's own constants through the shop's units, so the copy follows a limit that changes (D-3895).
+- The Build tab quotes the builder's width question, its help link and its "I don't know" from the builder's own strings, so a rename reaches both (D-3897).
+- One writer of the notice that leads to a refused field, and one builder of the Builder page's address (D-3896, D-3898).
+
+### Deprecated
+
+- `Admin\Form\Field`'s thirteen list methods, `Admin\Capability::held()` and `Admin\PartSpecs\Refusals` are no longer called by this release, and go in 1.14.0 (D-3899).
