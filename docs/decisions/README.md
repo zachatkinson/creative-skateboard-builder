@@ -108,6 +108,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3937 · The admin's frame waits and its list of controls to land on, written once · 2026-12-21](D-3937.md)
 - [D-3938 · A summary's link reaches a field in a card the staff shut · 2026-12-21](D-3938.md)
 - [D-3939 · The front-end whole read's admin minors, and the generated types kept as the schemas' contract · 2026-12-21](D-3939.md)
+- [D-3945 · The editor's size floor is held to the server's by a fixture; the quarter snap is the script's own · 2026-12-21](D-3945.md)
+- [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](D-3946.md)
 - [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](D-3950.md)
 - [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](D-3951.md)
 

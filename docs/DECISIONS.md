@@ -541,6 +541,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](decisions/D-3888.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](decisions/D-3890.md)
 - [D-3925 · A tile's picture is read from its card by one rule, `Service\TileImage` · 2026-12-21](decisions/D-3925.md)
+- [D-3945 · The editor's size floor is held to the server's by a fixture; the quarter snap is the script's own · 2026-12-21](decisions/D-3945.md)
 
 ### Accessibility
 
@@ -600,6 +601,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3933 · WebXR's reticle is a white ring edged by a dark one, so it shows on a pale floor as on a dark one · 2026-12-21](decisions/D-3933.md)
 - [D-3935 · A slot dragged on the Build tab is a change of the form · 2026-12-21](decisions/D-3935.md)
 - [D-3938 · A summary's link reaches a field in a card the staff shut · 2026-12-21](decisions/D-3938.md)
+- [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](decisions/D-3946.md)
 
 ### Motion
 
@@ -2556,4 +2558,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3909
 - D-3919
 - D-3923 to D-3924
-- D-3940 to D-3949
+- D-3940 to D-3944
+- D-3947 to D-3949

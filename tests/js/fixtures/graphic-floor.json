@@ -1,0 +1,50 @@
+{
+	"an upright poster on the usual deck": {
+		"deck": 209550,
+		"pixels": {
+			"width": 5976,
+			"height": 8496
+		},
+		"least": 20955
+	},
+	"a square logo": {
+		"deck": 209550,
+		"pixels": {
+			"width": 500,
+			"height": 500
+		},
+		"least": 20955
+	},
+	"a graphic twice as wide as it is tall": {
+		"deck": 209550,
+		"pixels": {
+			"width": 2000,
+			"height": 1000
+		},
+		"least": 41910
+	},
+	"a wide graphic whose width rounds up": {
+		"deck": 209550,
+		"pixels": {
+			"width": 2001,
+			"height": 1000
+		},
+		"least": 41931
+	},
+	"a deck whose tenth rounds up": {
+		"deck": 209551,
+		"pixels": {
+			"width": 1,
+			"height": 1
+		},
+		"least": 20956
+	},
+	"a banner on a 7.5 in deck": {
+		"deck": 190500,
+		"pixels": {
+			"width": 9000,
+			"height": 1000
+		},
+		"least": 171450
+	}
+}

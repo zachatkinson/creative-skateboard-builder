@@ -3,13 +3,14 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import './support/nav-mock';
-import { SAYING, remove } from '../../assets/src/builder/graphic/index';
+import { SAYING } from '../../assets/src/builder/graphic/said';
 import {
 	REMOVED,
 	ROUTES,
 	UNSAVED,
 	answer,
 	editor,
+	remove,
 	resetEditor,
 	sent,
 	state,

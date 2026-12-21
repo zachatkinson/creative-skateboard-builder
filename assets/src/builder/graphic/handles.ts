@@ -4,7 +4,14 @@
  * middle, by 15° steps with Shift too; and any turn comes to rest on a quarter within 3°. The numbers are the server's,
  * whole micrometres round the deck's middle, nose up, turned clockwise; it keeps the placement and the size floor.
  */
-import { sized, type Place, type Size } from './place';
+import {
+	SHIFT_STEP,
+	circled,
+	degrees,
+	sized,
+	type Place,
+	type Size,
+} from './place';
 
 /** A point on the deck, in micrometres from its middle: across to the right, along to the tail. */
 export interface Point {
@@ -15,18 +22,15 @@ export interface Point {
 /** Within how many degrees of a quarter a turn comes to rest on it. */
 export const QUARTER_SNAP = 3;
 
-/** The step a turn takes with Shift held. */
-export const SHIFT_STEP = 15;
-
 /** The size floor's share of the deck's width: the server's, a tenth (Domain\Graphic\Covering). */
 const FLOOR = 10;
 
 /**
  * Degrees as radians.
  *
- * @param degrees The angle.
+ * @param turn The angle, in degrees.
  */
-const radians = ( degrees: number ): number => ( degrees * Math.PI ) / 180;
+const radians = ( turn: number ): number => ( turn * Math.PI ) / 180;
 
 /**
  * A turn as the editor keeps it: whole degrees within one circle, by 15° with Shift, and on a quarter within 3° of one.
@@ -40,7 +44,7 @@ export function snapped( turn: number, shift: boolean ): number {
 		: Math.round( turn );
 	const quarter = Math.round( whole / 90 ) * 90;
 	const kept = Math.abs( whole - quarter ) <= QUARTER_SNAP ? quarter : whole;
-	return ( ( kept % 360 ) + 360 ) % 360;
+	return circled( kept );
 }
 
 /**
@@ -146,7 +150,7 @@ export function turnedBy(
 	} );
 	const to = { x: from.x + moved.x, y: from.y + moved.y };
 	const angle = ( point: Point ): number =>
-		( Math.atan2( point.y - start.y, point.x - start.x ) * 180 ) / Math.PI;
+		degrees( Math.atan2( point.y - start.y, point.x - start.x ) );
 	return {
 		...start,
 		turn: snapped( start.turn + angle( to ) - angle( from ), shift ),
@@ -162,5 +166,5 @@ export function turnedBy(
 export function twist( was: [ Point, Point ], now: [ Point, Point ] ): number {
 	const angle = ( [ one, two ]: [ Point, Point ] ): number =>
 		Math.atan2( two.y - one.y, two.x - one.x );
-	return ( ( angle( now ) - angle( was ) ) * 180 ) / Math.PI;
+	return degrees( angle( now ) - angle( was ) );
 }
