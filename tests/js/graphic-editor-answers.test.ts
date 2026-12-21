@@ -4,16 +4,18 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import './support/nav-mock';
-import { frame, remove, upload } from '../../assets/src/builder/graphic/index';
 import type { State } from '../../assets/src/builder/shape';
 import {
 	UNSAVED,
 	answer,
 	art,
 	editor,
+	frame,
+	remove,
 	resetEditor,
 	sent,
 	state,
+	upload,
 } from './support/graphic-editor';
 
 resetEditor();

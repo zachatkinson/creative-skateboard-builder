@@ -3,11 +3,13 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import './support/nav-mock';
-import { SAYING, frame, say } from '../../assets/src/builder/graphic/index';
+import { SAYING } from '../../assets/src/builder/graphic/said';
 import {
 	answer,
 	art,
+	frame,
 	resetEditor,
+	say,
 	sent,
 	state,
 } from './support/graphic-editor';

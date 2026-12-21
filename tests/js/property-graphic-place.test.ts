@@ -5,7 +5,12 @@
  */
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { MOVES, keyed, named } from '../../assets/src/builder/graphic/keys';
+import {
+	KEYS,
+	MOVES,
+	keyed,
+	named,
+} from '../../assets/src/builder/graphic-keys';
 import {
 	framed,
 	moved,
@@ -52,24 +57,18 @@ describe( "the editor's numbers, from any input", () => {
 	} );
 
 	// ALL-R-6 (D-2964): the generator above gives `keyed()` a key it takes in no run of two hundred, since it adds
-	// the moves' names and not the keys. Each key the editor takes is its move.
+	// the moves' names and not the keys. Each key the editor takes is its move, over the editor's own table, so a key
+	// added there is read here too (F2-21): Shift's { and } among them.
 	it( 'reads each key the editor takes as its move', () => {
-		const keys = {
-			ArrowUp: 'up',
-			ArrowDown: 'down',
-			ArrowLeft: 'left',
-			ArrowRight: 'right',
-			'+': 'larger',
-			'=': 'larger',
-			'-': 'smaller',
-			'[': 'left1',
-			']': 'right1',
-		} as const;
+		expect( Object.keys( KEYS ) ).toEqual(
+			expect.arrayContaining( [ '{', '}' ] )
+		);
 		fc.assert(
 			fc.property(
-				fc.constantFrom( ...Object.entries( keys ) ),
+				fc.constantFrom( ...Object.entries( KEYS ) ),
 				( [ key, move ] ) => {
 					expect( keyed( key ) ).toBe( move );
+					expect( MOVES ).toContain( move );
 				}
 			)
 		);

@@ -1,7 +1,8 @@
 /**
  * The editor's keys (spec: The editor (A2)): the arrows move the graphic, plus and minus scale it, and [ and ] turn it
  * 1°; with Shift the arrows move it eight times as far and [ and ] turn it 15° (#377, D-3821). In the store's own
- * bundle, so a key the editor takes is held from the page at once, before its chunk is in.
+ * bundle, beside the store's actions, so a key the editor takes is held from the page at once, before the editor's
+ * chunk is in; the chunk reads its types alone (F2-18).
  */
 
 /**
@@ -32,7 +33,8 @@ export type Turn = Exclude<
 	'up' | 'down' | 'left' | 'right' | 'larger' | 'smaller'
 >;
 
-const KEYS: Readonly< Partial< Record< string, Move > > > = {
+/** Each key the editor takes, and its move: read by the tests too, which check every one (F2-21). */
+export const KEYS: Readonly< Partial< Record< string, Move > > > = {
 	ArrowUp: 'up',
 	ArrowDown: 'down',
 	ArrowLeft: 'left',

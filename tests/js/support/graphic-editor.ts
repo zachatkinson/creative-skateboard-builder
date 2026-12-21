@@ -1,9 +1,59 @@
 import { navigator } from './nav-mock';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { SAYING } from '../../../assets/src/builder/graphic/index';
-import { setConfig } from './interactivity';
+import { SAYING } from '../../../assets/src/builder/graphic/said';
 import { NAME } from '../../../assets/src/builder/name';
 import type { State } from '../../../assets/src/builder/shape';
+import type * as Chunk from '../../../assets/src/builder/graphic/index';
+import type * as ShownModule from '../../../assets/src/builder/graphic/shown';
+import type * as Said from '../../../assets/src/builder/graphic/said';
+import type * as Interactivity from './interactivity';
+
+/**
+ * The editor's modules, imported afresh before each test (F2-22): what one test leaves in them, a placement due, a
+ * pointer held or the last time something was said, never reaches the next. The stand-in of
+ * `@wordpress/interactivity` comes afresh with them, so a test gives the editor its config through `setConfig()` here.
+ */
+let fresh: {
+	chunk: typeof Chunk;
+	shown: typeof ShownModule;
+	said: typeof Said;
+	interactivity: typeof Interactivity;
+};
+
+/* The editor's functions a test calls, each the fresh module's. */
+export const upload: typeof Chunk.upload = ( ...args ) =>
+	fresh.chunk.upload( ...args );
+export const remove: typeof Chunk.remove = ( ...args ) =>
+	fresh.chunk.remove( ...args );
+export const frame: typeof Chunk.frame = ( ...args ) =>
+	fresh.chunk.frame( ...args );
+export const move: typeof Chunk.move = ( ...args ) =>
+	fresh.chunk.move( ...args );
+export const dropped: typeof Chunk.dropped = ( ...args ) =>
+	fresh.chunk.dropped( ...args );
+export const grab: typeof Chunk.grab = ( ...args ) =>
+	fresh.chunk.grab( ...args );
+export const drag: typeof Chunk.drag = ( ...args ) =>
+	fresh.chunk.drag( ...args );
+export const drop: typeof Chunk.drop = ( ...args ) =>
+	fresh.chunk.drop( ...args );
+export const back: typeof Chunk.back = ( ...args ) =>
+	fresh.chunk.back( ...args );
+export const done: typeof Chunk.done = ( ...args ) =>
+	fresh.chunk.done( ...args );
+export const preview: typeof Chunk.preview = ( ...args ) =>
+	fresh.chunk.preview( ...args );
+export const pictured: typeof ShownModule.pictured = ( ...args ) =>
+	fresh.shown.pictured( ...args );
+export const say: typeof Said.say = ( ...args ) => fresh.said.say( ...args );
+
+/**
+ * Give the editor its config, as the page does.
+ *
+ * @param args The store's name and its config.
+ */
+export const setConfig: typeof Interactivity.setConfig = ( ...args ) =>
+	fresh.interactivity.setConfig( ...args );
 
 /** What the view says where an upload got no answer the script can read. */
 export const FAILED =
@@ -265,7 +315,15 @@ class Request {
 export let clock = 1_000_000;
 
 export function resetEditor(): void {
-	beforeEach( () => {
+	beforeEach( async () => {
+		vi.resetModules();
+		const [ chunk, shown, said, interactivity ] = await Promise.all( [
+			import( '../../../assets/src/builder/graphic/index' ),
+			import( '../../../assets/src/builder/graphic/shown' ),
+			import( '../../../assets/src/builder/graphic/said' ),
+			import( './interactivity' ),
+		] );
+		fresh = { chunk, shown, said, interactivity };
 		vi.useFakeTimers();
 		clock += 10 * SAYING;
 		vi.setSystemTime( clock );

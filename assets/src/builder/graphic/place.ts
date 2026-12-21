@@ -4,7 +4,7 @@
  * and y along to the tail, the width the graphic prints at, and its clockwise turn in degrees. The server keeps the
  * placement on the deck and works out its resolution and safe area; this only draws the move until it answers.
  */
-import type { Move, Turn } from './keys';
+import type { Move, Turn } from '../graphic-keys';
 
 /** A placement, with the height its width gives. */
 export interface Place {

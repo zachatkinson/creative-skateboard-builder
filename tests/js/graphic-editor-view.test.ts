@@ -5,16 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { rise } from '../../assets/src/builder/three-view';
 import { navigator } from './support/nav-mock';
-import {
-	PAUSE,
-	back,
-	done,
-	frame,
-	move,
-	pictured,
-	preview,
-	remove,
-} from '../../assets/src/builder/graphic/index';
+import { PAUSE } from '../../assets/src/builder/graphic/moves';
 
 vi.mock( '../../assets/src/builder/three-view', () => ( {
 	rise: vi.fn( () => Promise.resolve() ),
@@ -24,7 +15,14 @@ import {
 	Shown,
 	answer,
 	art,
+	back,
+	done,
+	frame,
 	layer,
+	move,
+	pictured,
+	preview,
+	remove,
 	resetEditor,
 	sent,
 	state,
@@ -305,10 +303,15 @@ describe( "Preview in 3D and the artwork's end", () => {
 		await expect( back( shop ) ).resolves.toBeUndefined();
 	} );
 
+	// F2-22: each test has the editor's modules afresh (resetEditor()), so the move this one leaves waiting for the
+	// shopper's pause is not the next one's to send.
+	it( 'leaves a move waiting for the pause', () => {
+		move( state(), 'up' );
+		expect( sent ).not.toHaveBeenCalled();
+	} );
+
 	it( 'sends nothing at the end where nothing was moved, on a page just loaded', async () => {
-		vi.resetModules();
-		const fresh = await import( '../../assets/src/builder/graphic/index' );
-		await fresh.done( state() );
+		await done( state() );
 		expect( sent ).not.toHaveBeenCalled();
 	} );
 } );
