@@ -156,17 +156,15 @@
 	counter-increment: cbuild-step;
 }
 
+/* A step's pill is a filter's pill, in the muted colour (F2-8): not a chip's look, whose pointer and line height a
+   step's name, a span where it is the step shown, does not take. */
 :where(.cbuild-progress__link, .cbuild-progress__label) {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.375em;
 	box-sizing: border-box;
 	min-block-size: var(--cbuild-target);
-	padding-inline: 1em;
-	border: 1px solid var(--cbuild-line);
-	border-radius: calc(var(--cbuild-target) / 2);
-	color: var(--cbuild-muted);
-	font-weight: 600;
+	@include cbuild-pill(var(--cbuild-muted));
 	text-decoration: none;
 	white-space: nowrap;
 }
