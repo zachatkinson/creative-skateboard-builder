@@ -54,7 +54,7 @@ final class GuidesTest extends TestCase {
 	public function test_the_width_guide_shows_the_builders_rows_until_the_kit_keeps_its_own(): void {
 		$form   = WidthGuideCard::form( array() );
 		$fields = FormFields::byId( $form['fields'] );
-		self::assertSame( array( 'guide_shown', 'guide_plugins', 'guide_rows', 'guide_said' ), array_keys( $fields ) );
+		self::assertSame( array( 'guide_shown', 'guide_plugins', 'guide_rows', 'guide_common', 'guide_said' ), array_keys( $fields ) );
 		self::assertSame( array( '1', '1' ), array( $fields['guide_shown']['value'], $fields['guide_plugins']['value'] ) );
 		self::assertSame( 'cbuild_kit[settings][width_guide][shown]', $fields['guide_shown']['name'] );
 		self::assertSame( 'cbuild-kit-settings-width_guide-shown', $fields['guide_shown']['at'] );
@@ -62,11 +62,13 @@ final class GuidesTest extends TestCase {
 		self::assertSame( 'cbuild_kit[settings][width_guide][plugins]', $fields['guide_plugins']['name'] );
 		self::assertSame( 'By US shoe size, in the shopper\'s language. Turn it off to show and save rows of your own.', $fields['guide_plugins']['description'] );
 		self::assertSame( self::PLUGINS, $fields['guide_rows']['rows'] );
+		self::assertSame( array( 'cbuild_kit[settings][common_width]', 'cbuild-kit-settings-common_width', '' ), array( $fields['guide_common']['name'], $fields['guide_common']['at'], $fields['guide_common']['value'] ), 'the most common adult width, empty for the default (#381)' );
 		self::assertSame( 'The builder\'s rows', $fields['guide_said']['value'] );
 		self::assertSame( 'Width guide', $fields['guide_said']['label'] );
+		self::assertSame( '8.5', FormFields::byId( WidthGuideCard::form( array( 'common_width' => '8.5' ) )['fields'] )['guide_common']['value'], 'a kit\'s own, as it keeps it' );
 
 		$card = $form['card']->toArray();
-		self::assertSame( array( 'guide_card', 'Width guide', array( 'guide_shown', 'guide_plugins', 'guide_rows' ), 'guide_said' ), array( $card['id'], $card['label'], $card['fields'], $card['summary'] ) );
+		self::assertSame( array( 'guide_card', 'Width guide', array( 'guide_shown', 'guide_plugins', 'guide_rows', 'guide_common' ), 'guide_said' ), array( $card['id'], $card['label'], $card['fields'], $card['summary'] ) );
 	}
 
 	public function test_the_kits_own_rows_are_listed_and_counted_and_a_hidden_guide_says_so(): void {
@@ -224,13 +226,14 @@ final class GuidesTest extends TestCase {
 		self::assertCount( 1 + 12, $groups );
 		self::assertSame( 'cbuild-kit-settings-width_guide-fields', $groups[0]['id'] );
 		$switches = $groups[0]['fields'];
-		self::assertSame( array( 'cbuild-kit-settings-width_guide-shown', 'cbuild-kit-settings-width_guide-plugins' ), array_column( $switches, 'id' ) );
-		self::assertSame( array( 'cbuild_kit[settings][width_guide][shown]', 'cbuild_kit[settings][width_guide][plugins]' ), array_column( $switches, 'name' ) );
-		self::assertSame( array( '1', '1' ), array_column( $switches, 'value' ) );
-		self::assertSame( array( 'checkbox', 'checkbox' ), array_column( $switches, 'type' ) );
-		self::assertSame( array( 'Show the width guide', 'Use the builder\'s rows' ), array_column( $switches, 'label' ) );
+		self::assertSame( array( 'cbuild-kit-settings-width_guide-shown', 'cbuild-kit-settings-width_guide-plugins', 'cbuild-kit-settings-common_width' ), array_column( $switches, 'id' ) );
+		self::assertSame( array( 'cbuild_kit[settings][width_guide][shown]', 'cbuild_kit[settings][width_guide][plugins]', 'cbuild_kit[settings][common_width]' ), array_column( $switches, 'name' ) );
+		self::assertSame( array( '1', '1', '' ), array_column( $switches, 'value' ) );
+		self::assertSame( array( 'checkbox', 'checkbox', 'text' ), array_column( $switches, 'type' ) );
+		self::assertSame( array( 'Show the width guide', 'Use the builder\'s rows', 'Most common adult width (in)' ), array_column( $switches, 'label' ) );
 		self::assertSame( 'Off, the guide is left out of the page, and its rows are kept.', $switches[0]['note'] );
 		self::assertStringStartsWith( 'The builder\'s rows go by US shoe size', $switches[1]['note'] );
+		self::assertStringEndsWith( 'Leave it empty for 8.25″.', $switches[2]['note'] );
 
 		$row = $groups[1];
 		self::assertSame( array( 'cbuild-kit-settings-width_guide-rows-0', 'Row 1', false, 'Remove' ), array( $row['id'], $row['legend'], $row['hidden'], $row['remove'] ) );
@@ -250,7 +253,8 @@ final class GuidesTest extends TestCase {
 
 		$own = ( new WidthGuideCard( new Fields() ) )->groups(
 			array(
-				'width_guide' => array(
+				'common_width' => '8',
+				'width_guide'  => array(
 					'shown' => false,
 					'rows'  => array(
 						array(
@@ -261,7 +265,7 @@ final class GuidesTest extends TestCase {
 				),
 			)
 		);
-		self::assertSame( array( '', '' ), array_column( $own[0]['fields'], 'value' ) );
+		self::assertSame( array( '', '', '8' ), array_column( $own[0]['fields'], 'value' ) );
 		self::assertSame( array( '9', '8', '' ), array_column( $own[1]['fields'], 'value' ) );
 		self::assertSame( array( false, false, true ), array_column( array_slice( $own, 1, 3 ), 'hidden' ) );
 	}

@@ -193,7 +193,7 @@ The meta keys that hold the documents arrive with the kit in milestone 4.
 | `schema/kit-assembly.json` | 0.2.0 | Whether assembly is on by default, its fee as a decimal string in the shop's currency, the lead time and the returns notice. |
 | `schema/kit-picture.json` | 0.7.0 | The picture's settings: the field order, slot keys from the bottom of the stack, each once, 20 at most; and the field wheelbase, where the trucks sit on a deck that gives none. [Detail](#detail-of-schemakit-picturejson) |
 | `schema/kit-layout.json` | 1.0.0 | The kit's layout, in the product meta `_cbuild_layout`: the stage's side and the board's size on a desktop and the steps' search, from 1.1.0 also `motion` and `show_presets` (D-255, D-256, D-315). See Kit meta. A kit may have none: each setting reads as its default. |
-| `schema/kit-settings.json` | 1.2.0 | The kit's settings from 1.2.0 on (D-354): `builder_page`, `start_button`, `width_guide` and `lead_days` (#142), and from 1.3.0 `wheel_guide` (#134), `swaps` (#135, D-397), and `guide`. [Detail](#detail-of-schemakit-settingsjson) |
+| `schema/kit-settings.json` | 1.2.0 | The kit's settings from 1.2.0 on (D-354): `builder_page`, `start_button`, `width_guide` and `lead_days` (#142), and from 1.3.0 `wheel_guide` (#134), `swaps` (#135, D-397), and `guide`, and from 1.13.0 `common_width` (#381). [Detail](#detail-of-schemakit-settingsjson) |
 | `schema/settings.json` | 0.3.0 | Not a kit document: the shape of the option `cbuild_settings` as the plugin writes it. [Detail](#detail-of-schemasettingsjson) |
 | `schema/order-snapshot.json` | 0.5.0 | Not a kit document: the order item meta `_cbuild_snapshot`, a build as it was sold. See Order item keys. From 1.2.0 it closes no object with properties (`additionalProperties`), as the state route's schema does not, so a reader that checks a snapshot against one release's schema accepts the keys a later release adds. |
 
@@ -210,7 +210,7 @@ Since 1.2.0: `_cbuild_settings` (named in the text below).
 - The kit's settings from 1.2.0 on (D-354):
   `builder_page`, `start_button`, `width_guide` and `lead_days` (#142), and from 1.3.0 `wheel_guide` (#134), `swaps` (#135, D-397), and `guide`, `picks` and `ratings` (#134, #137, D-409), and from 1.4.0 `view_3d` and `tricks` (#139, D-474), and from 1.5.0 `board_view` (#156, D-690), `view_3d_opens` (D-660), `save_build` and `build_link` (the options audit's S1 and S2, D-650),
   `assembly` (B6, D-651) and `slot_questions` (C1, D-652), and from 1.6.0 `ar` (D-909), and from 1.8.0 `trick_ollie`, `trick_kickflip`, `trick_heelflip`, `trick_shove_it`, `trick_360_flip`, `view_zoom`, `view_pan`, `view_top`, `view_under`, `view_side` and `view_graphic` (D-1951), from 1.9.0 `own_graphic` (D-2076), and from 1.10.0 `shop_switches` (D-2541),
-  as `_cbuild_settings` below has them.
+  and from 1.13.0 `common_width` (#381, D-3887), as `_cbuild_settings` below has them.
 - Unlike every other kit document, it lets through a key it does not know (`additionalProperties` true at the top), so a later release adds its settings here and the release before still reads the kit.
 - A kit may have none.
 
@@ -886,7 +886,7 @@ Each is on a kit product, as JSON text, and is the document its schema describes
 #### Detail of _cbuild_settings
 
 - The kit's settings from 1.2.0 on, in a document the release before never reads, so a rollback leaves the kit readable (D-354): `start_button`, whether the kit places "Build a complete with this deck" on its parts' pages (#115, D-349); `builder_page`, the ID of the published page its builder is on (#113, D-348), left out for the kit's own page;
-  and `width_guide` (#114, D-350): `shown`, whether "Not sure of your width?" is on the page, and `rows`, the shop's own rows, one to twelve, each with `shoe` (plain text, up to 40 characters), `from` and, optionally, `to` (deck widths in inches, 5 to 12, as decimals); with no `rows` the guide has the plugin's;
+  and `width_guide` (#114, D-350): `shown`, whether "Not sure? Help me pick a width" is on the page, and `rows`, the shop's own rows, one to twelve, each with `shoe` (plain text, up to 40 characters), `from` and, optionally, `to` (deck widths in inches, 5 to 12, as decimals); with no `rows` the guide has the plugin's;
   and `lead_days` (#142, D-375), the assembly time in business days, `"2"` or `"2-4"` from 0 to 60, left out for none; the shop's `graphic_lead_days` is calendar days (D-3502).
 - **@since 1.3.0** `wheel_guide` (#134, D-400): `rows`, up to four, each with `style` (`street`, `park`, `bowl` or `cruising`, each once), `from` and, optionally, `to` (wheel sizes in millimetres, 40 to 90, as decimals, `to` never under `from`), the wheel sizes the guided start recommends for that style;
   a style with no row, or a kit with no `wheel_guide`, has the plugin's: street 50 to 54, park 53 to 56, bowl 55 to 58, cruising 59 to 65.
@@ -913,6 +913,7 @@ Each is on a kit product, as JSON text, and is the document its schema describes
 - Each is read with the shop's value and written with it, so 1.9.0, which passes the list over, reads what the shop set; a kit made from 1.10.0 lists all twelve, and a kit saved before 1.10.0 lists none.
 - The schema holds the list to keys (`^[a-z][a-z0-9_]{0,31}$`, up to 64, each once) and not to these twelve: a key in the list this release does not know, such as a switch a later release adds, is passed over where the kit is read and dropped by the next Build tab save, so a rollback from that release still reads the kit (D-2900).
 - A save writes none but these twelve.
+- **@since 1.13.0** `common_width` (#381, D-3887), the shop's most common adult deck width, which "I don't know their size" names under the deck step's width question: inches, 5 to 12, as a decimal, 8.25 where it is left out or empty. A key of its own at the top, never in `width_guide`, which lets nothing through, so a rollback to 1.12.0 still reads the kit.
 - In the rest of the document a key this release does not know is kept and passed over.
 - A kit may have none, and has the defaults.
 
@@ -1578,7 +1579,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 | `cbuild_scene` | 1.4.0 | `array $scene`, `int $kit`, `array $parts` | **@since 1.4.0** (#139, D-470, D-475). [Detail](#detail-of-cbuild_scene) |
 | `cbuild_summary_notes` | 0.6.0 | `array $notes`, `array $context` | Lines under a build's total in the builder: the points a build earns, or a word to a signed-in dealer. [Detail](#detail-of-cbuild_summary_notes) |
 | `cbuild_swaps` | 1.3.0 | `bool $offers` (the kit's Offer smart swaps, `swaps` in `_cbuild_settings`: true where the kit has none), `int $kit` | Whether the builder offers smart swaps for the kit (`@since 1.3.0`, #135, D-397). False: the state route's answer has no `swaps`, and the review and the picked card show no swap control. [Detail](#detail-of-cbuild_swaps) |
-| `cbuild_width_guide` | 1.0.0 | `array $rows`, `int $kit` | The rows of "Not sure of your width?" under the deck step's width question, each an array with `shoe` (a shoe size, as the shop writes it) and `width` (the deck width it rides). [Detail](#detail-of-cbuild_width_guide) |
+| `cbuild_width_guide` | 1.0.0 | `array $rows`, `int $kit` | The rows of "Not sure? Help me pick a width" under the deck step's width question, each an array with `shoe` (a shoe size, as the shop writes it) and `width` (the deck width it rides). [Detail](#detail-of-cbuild_width_guide) |
 | `cbuild_guided_start` | 1.3.0 | `array $recommended`, `array $answers`, `int $kit` | **@since 1.3.0** (#134, D-402). [Detail](#detail-of-cbuild_guided_start) |
 | `cbuild_help_me_choose` | 1.3.0 | `bool $offered` (the kit's Help me choose, `guide` in `_cbuild_settings`: true where the kit has none), `int $kit` | **@since 1.3.0** (D-409). Whether the builder offers "Help me choose", the guided start (#134), at its start. [Detail](#detail-of-cbuild_help_me_choose) |
 | `cbuild_card_picks` | 1.3.0 | `bool $shown` (the kit's Ready-build picks on cards, `picks` in `_cbuild_settings`: true where the kit has none), `int $kit` | **@since 1.3.0** (D-409). Whether a card in the builder says which ready builds pick its part, such as "Picked for Street" (#137). False: no card says it. It never adds a pick. Anything but `true` is off. |
@@ -1649,7 +1650,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 
 #### Detail of cbuild_width_guide
 
-- The rows of "Not sure of your width?" under the deck step's width question, each an array with `shoe` (a shoe size, as the shop writes it) and `width` (the deck width it rides).
+- The rows of "Not sure? Help me pick a width" under the deck step's width question, each an array with `shoe` (a shoe size, as the shop writes it) and `width` (the deck width it rides).
 - `$rows` starts as the plugin's, by US shoe size after Skate Warehouse's deck buying guide, in its own translatable words.
 - From 1.2.0 (`@since 1.2.0`, #114, D-350) it starts as the kit's own rows where its Build tab has them, each shoe size after `cbuild_kit_text`, and as an empty list where the kit hides the guide; the filter still answers last.
 - Each is shown as plain text, a row without both is left out, and twelve rows are shown at most; an empty list takes the guide away, words and all, from the page and from the state route's answer.

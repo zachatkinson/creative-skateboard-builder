@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
@@ -171,12 +172,12 @@ final class BuilderShelfTest extends TestCase {
 		self::assertFalse( $step['shelf']['search']['shown'] );
 	}
 
-	// Spec (configurator): The deck's width first, "Not sure of your width?", a guide by shoe size from Skate
+	// Spec (configurator): The deck's width first, "Not sure? Help me pick a width" (#381), a guide by shoe size from Skate
 	// Warehouse's deck buying guide, in the plugin's own words; `cbuild_width_guide` gives a shop's own rows.
 	public function test_the_width_question_has_a_guide_by_shoe_size_that_a_shop_can_replace(): void {
 		$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
 		self::assertTrue( $guide['shown'] );
-		self::assertSame( 'Not sure of your width?', $guide['summary'] );
+		self::assertSame( 'Not sure? Help me pick a width', $guide['summary'] );
 		self::assertSame( array( 'Shoe size (US)', 'Deck width' ), array( $guide['shoe'], $guide['width'] ) );
 		self::assertSame(
 			array(
@@ -244,6 +245,8 @@ final class BuilderShelfTest extends TestCase {
 				'shoe'    => '',
 				'width'   => '',
 				'rows'    => array(),
+				// From 1.13.0 "Help me pick a width" is in the guide, and goes with it (#381, D-3885).
+				'help'    => WidthHelpView::none(),
 			),
 			$guide,
 			'nothing of the guide left to draw or to read'
