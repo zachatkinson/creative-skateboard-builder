@@ -355,7 +355,7 @@ final class SpecImport {
 				Logger::ERROR,
 				'A batch of the specs import failed.',
 				array(
-					'row'      => $state->cursor + 2,
+					'row'      => SheetRows::number( $state->cursor ),
 					'failures' => $failed->failures,
 					'error'    => $failure->getMessage(),
 				)
