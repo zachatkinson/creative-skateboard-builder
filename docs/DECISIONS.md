@@ -1437,6 +1437,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](decisions/D-3861.md)
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](decisions/D-3862.md)
 - [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](decisions/D-3863.md)
+- [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](decisions/D-3867.md)
 
 ### Releases and the repository
 
@@ -2467,4 +2468,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3794 to D-3819
 - D-3831 to D-3839
 - D-3847 to D-3859
-- D-3864 to D-3869
+- D-3864 to D-3866
+- D-3868 to D-3869
