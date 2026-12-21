@@ -4,10 +4,10 @@
  * file being sent shows its name, its thumbnail and how much has gone, the share said politely past a moment.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { setConfig } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
 import './support/nav-mock';
-import { BUSY, SAYING, dropped } from '../../assets/src/builder/graphic/index';
+import { BUSY } from '../../assets/src/builder/graphic/files';
+import { SAYING } from '../../assets/src/builder/graphic/said';
 import {
 	FAILED,
 	PERCENT,
@@ -16,10 +16,12 @@ import {
 	WRONG,
 	answer,
 	art,
+	dropped,
 	editor,
+	pace,
 	resetEditor,
 	sent,
-	pace,
+	setConfig,
 	shares,
 	state,
 } from './support/graphic-editor';

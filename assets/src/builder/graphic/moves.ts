@@ -4,7 +4,7 @@
  * puts the graphic back where the server last kept it (COH-T-5, D-3104; F2-12).
  */
 import type { State } from '../shape';
-import type { Move } from './keys';
+import type { Move } from '../graphic-keys';
 import { framed, moved, styles, written, type Place } from './place';
 import { artOf, asked, refusal, type Art, type Graphic } from './client';
 import { say } from './said';

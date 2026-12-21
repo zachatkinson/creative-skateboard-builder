@@ -3,7 +3,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import './support/nav-mock';
-import { BUSY, upload } from '../../assets/src/builder/graphic/index';
+import { BUSY } from '../../assets/src/builder/graphic/files';
 import {
 	BUSY_WORDS,
 	FAILED,
@@ -17,6 +17,7 @@ import {
 	resetEditor,
 	sent,
 	state,
+	upload,
 } from './support/graphic-editor';
 
 resetEditor();
