@@ -75,7 +75,7 @@ final class BoardForLineTest extends CartTestCase {
 	public function test_the_store_apis_add_keeps_the_answer_on_the_kits_order_line( string $answer ): void {
 		$this->addBuild( array( 'for' => $answer ) );
 		self::assertKitsCartLineAlone( $answer );
-		$kit = self::kitLine( $this->classic() );
+		$kit = self::orderKitLine( $this->classic() );
 		self::assertSame( $answer, $kit->get_meta( self::KEY ) );
 		foreach ( $kit->get_order()->get_items() as $item ) {
 			if ( $item->get_id() !== $kit->get_id() ) {
@@ -98,7 +98,7 @@ final class BoardForLineTest extends CartTestCase {
 		);
 		self::assertSame( array(), self::errors() );
 		self::assertKitsCartLineAlone( $answer );
-		self::assertSame( $answer, self::kitLine( $this->classic() )->get_meta( self::KEY ) );
+		self::assertSame( $answer, self::orderKitLine( $this->classic() )->get_meta( self::KEY ) );
 	}
 
 	/**
@@ -141,12 +141,12 @@ final class BoardForLineTest extends CartTestCase {
 
 	public function test_none_given_puts_nothing_on_the_line(): void {
 		$this->addBuild();
-		self::assertFalse( self::kitLine( $this->classic() )->meta_exists( self::KEY ) );
+		self::assertFalse( self::orderKitLine( $this->classic() )->meta_exists( self::KEY ) );
 	}
 
 	public function test_staff_read_it_on_the_order_screen_and_the_shopper_does_not(): void {
 		$this->addBuild( array( 'for' => 'gift' ) );
-		$kit = self::kitLine( $this->classic() );
+		$kit = self::orderKitLine( $this->classic() );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its order screen applies it.
 		$hidden = apply_filters( 'woocommerce_hidden_order_itemmeta', array() );
 		$shown  = array();
@@ -173,7 +173,7 @@ final class BoardForLineTest extends CartTestCase {
 		);
 		$words  = static fn( string $translation, string $text ): string => $french[ $text ] ?? $translation;
 		$this->addBuild( array( 'for' => 'first' ) );
-		$kit = self::kitLine( $this->classic() );
+		$kit = self::orderKitLine( $this->classic() );
 		add_filter( 'gettext_creative-skateboard-builder', $words, 10, 2 );
 		$said = array();
 		foreach ( $kit->get_meta_data() as $meta ) {
