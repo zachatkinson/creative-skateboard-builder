@@ -36,7 +36,7 @@ final class IdNames {
 	 */
 	public static function of( mixed $ids, callable $prime, callable $name ): array {
 		$names = array();
-		$ids   = is_array( $ids ) ? array_values( array_filter( $ids, static fn( mixed $id ): bool => is_int( $id ) && $id > 0 ) ) : array();
+		$ids   = is_array( $ids ) ? PositiveIds::of( $ids ) : array();
 		if ( count( $ids ) > 1 ) {
 			$prime( $ids );
 		}

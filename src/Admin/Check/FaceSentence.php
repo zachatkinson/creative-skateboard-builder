@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Domain\Scene\WheelFace;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Words\PixelWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,6 +25,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.9.0
  */
 final class FaceSentence {
+
+	/**
+	 * The side of the largest square photo the 3D view reads: the adapter's `PixelCap::MOST` is its square, which the
+	 * admin may not read (deptrac), so `CountsInWordsTest` holds the two equal (the 1.13.0 release audit's ADM-3,
+	 * D-3895).
+	 */
+	private const int SIDE = 4096;
 
 	/**
 	 * The finding as a sentence.
@@ -40,7 +48,8 @@ final class FaceSentence {
 			WheelFace::NOT_FACE_ON => __( 'The wheel in its photo is seen at an angle, so the 3D view draws it with a plain face. Give it a photo taken straight at the wheel\'s face.', 'creative-skateboard-builder' ),
 			WheelFace::NOT_CENTRED => __( 'The wheel is off centre in its photo, so the 3D view draws it with a plain face. Crop the photo with the wheel in its middle.', 'creative-skateboard-builder' ),
 			WheelFace::NOT_ONE_WHEEL => __( 'Its photo shows more than one wheel, or something that is not round, so the 3D view draws the wheel with a plain face. Give it a photo of one wheel, face-on.', 'creative-skateboard-builder' ),
-			default => __( 'The 3D view could not read its photo\'s file, so it draws the wheel with a plain face. Upload the photo again, no larger than 4,096 by 4,096 pixels.', 'creative-skateboard-builder' ),
+			/* translators: %s: the largest photo it reads, its width by its height in pixels. */
+			default => sprintf( __( 'The 3D view could not read its photo\'s file, so it draws the wheel with a plain face. Upload the photo again, no larger than %s.', 'creative-skateboard-builder' ), PixelWords::by( self::SIDE, self::SIDE ) ),
 		};
 	}
 }

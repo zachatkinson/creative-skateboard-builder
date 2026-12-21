@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -31,7 +33,7 @@ final class PostedAction {
 	 * @param string $nonce The form's nonce action.
 	 */
 	public static function of( string $nonce ): ?string {
-		if ( ! isset( $_POST['cbuild_action'] ) || ! Capability::held() ) {
+		if ( ! isset( $_POST['cbuild_action'] ) || ! StaffCapability::held() ) {
 			return null;
 		}
 		check_admin_referer( $nonce );

@@ -199,7 +199,7 @@ final class BuildTabLayoutTest extends BuildTabCase {
 		self::assertSame(
 			array(
 				'<a href="#cbuild-kit-picture-wheelbase">The kit&#039;s picture settings were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
-				'<a href="#cbuild-kit-picture-wheelbase">Wheelbase where a deck gives none: type a wheelbase from 10 to 20 in, or leave it empty.</a>',
+				'<a href="#cbuild-kit-picture-wheelbase">Wheelbase where a deck gives none: type a wheelbase from 10″ to 20″, or leave it empty.</a>',
 			),
 			self::notices()
 		);

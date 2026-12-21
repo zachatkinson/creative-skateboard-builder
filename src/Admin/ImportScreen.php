@@ -102,16 +102,7 @@ final class ImportScreen {
 	 * @param array<string, int|string> $args Query arguments.
 	 */
 	public static function url( array $args = array() ): string {
-		return add_query_arg(
-			array_merge(
-				array(
-					'page' => BuilderHooks::PAGE,
-					'tab'  => BuilderHooks::TAB_IMPORT,
-				),
-				$args
-			),
-			admin_url( 'admin.php' )
-		);
+		return BuilderPage::url( BuilderHooks::TAB_IMPORT, $args );
 	}
 
 	/**
@@ -208,7 +199,8 @@ final class ImportScreen {
 			return array( __( 'The file was not read. Nothing was changed.', 'creative-skateboard-builder' ), true );
 		}
 		if ( ImportState::FAILED === $status ) {
-			return array( __( 'The import stopped: a batch failed four times. The parts before it were written. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ), true );
+			/* translators: %s: how many times a batch is tried, such as 4. */
+			return array( sprintf( _n( 'The import stopped: a batch failed %s time. The parts before it were written. WooCommerce > Status > Logs has the reason.', 'The import stopped: a batch failed %s times. The parts before it were written. WooCommerce > Status > Logs has the reason.', ImportState::MAX_FAILURES, 'creative-skateboard-builder' ), number_format_i18n( ImportState::MAX_FAILURES ) ), true );
 		}
 		if ( $resumed ) {
 			return array( __( 'The import had stopped part way and has been started again from where it was.', 'creative-skateboard-builder' ), false );

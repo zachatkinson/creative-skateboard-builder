@@ -211,6 +211,34 @@ describe( 'what the server says of a running import', () => {
 		] );
 	} );
 
+	// F4-7 (D-3939): the next ask waits for the last answer, so a slow answer is never written over a newer one, and
+	// a slow host is not sent a pile of asks.
+	it( 'asks again only once the last answer is in, so an answer never lands after a newer one', async () => {
+		const answers: Array< ( html: string ) => void > = [];
+		follow(
+			document,
+			() =>
+				new Promise< string >( ( done ) => {
+					answers.push( done );
+				} ),
+			vi.fn()
+		);
+		await vi.advanceTimersByTimeAsync( EVERY * 3 );
+		expect( answers ).toHaveLength( 1 );
+		answers[ 0 ]!( running( 100, 300 ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( answers ).toHaveLength( 1 );
+		await vi.advanceTimersByTimeAsync( EVERY );
+		expect( answers ).toHaveLength( 2 );
+		answers[ 1 ]!( running( 200, 300 ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect(
+			document
+				.getElementById( 'cbuild-progress' )
+				?.getAttribute( 'value' )
+		).toBe( '200' );
+	} );
+
 	it( 'changes nothing once stopped while it was asked', async () => {
 		let answer: ( html: string ) => void = () => {};
 		const reload = vi.fn();

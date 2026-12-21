@@ -11,6 +11,8 @@
  */
 import { PANEL, VARIATIONS, drawn } from './part-kit';
 import { REACH } from './reach-event';
+import { CONTROLS } from './form/controls';
+import { untilFrames } from './form/frames';
 import { openTab, reachControl } from './product-tab';
 import { settle } from './settle';
 import { enable } from './spec-groups';
@@ -43,9 +45,8 @@ const INVENTORY = 'inventory_product_data';
 const STOCKS = [ '#_stock', '[name="_stock_status"]', '#_manage_stock' ];
 
 // A group of fields opens from its summary, or in the kit from its card's heading, a div with the button role
-// (D-1066), so that comes first where the fields are grouped.
-const CONTROLS =
-	'summary, [role="button"], input:not([type="hidden"]), select, textarea';
+// (D-1066), so those come before the kit's own list (form/controls.ts, F4-5, D-3937).
+const OPENERS = `summary, [role="button"], ${ CONTROLS }`;
 
 /**
  * What an address names: the panel, a variation's ID, or nothing of ours.
@@ -111,29 +112,33 @@ function reachServer( doc: Document, own: HTMLElement ): void {
  *
  * @param doc     The product screen.
  * @param element The element.
- * @param left    How many frames it may still wait.
  */
-function land( doc: Document, element: Element | null, left = FRAMES ): void {
-	if ( left === FRAMES ) {
-		element?.scrollIntoView( { block: 'start' } );
-	}
-	const control =
-		Array.from(
-			element?.querySelectorAll< HTMLElement >( CONTROLS ) ?? []
-		).find( ( one ) => null === one.closest( '[hidden]' ) ) ?? null;
-	const frame = doc.defaultView?.requestAnimationFrame;
-	if (
-		null === control &&
-		left > 0 &&
-		frame &&
-		true === element?.isConnected &&
-		null !== element.querySelector( '.cbuild-form' )
-	) {
-		frame.call( doc.defaultView, () => land( doc, element, left - 1 ) );
-		return;
-	}
-	control?.focus( { preventScroll: true } );
-	settle( doc.defaultView, control );
+function land( doc: Document, element: Element | null ): void {
+	element?.scrollIntoView( { block: 'start' } );
+	const win = doc.defaultView;
+	untilFrames(
+		( last ) => {
+			const control =
+				Array.from(
+					element?.querySelectorAll< HTMLElement >( OPENERS ) ?? []
+				).find( ( one ) => null === one.closest( '[hidden]' ) ) ?? null;
+			if (
+				null === control &&
+				! last &&
+				win &&
+				true === element?.isConnected &&
+				null !== element.querySelector( '.cbuild-form' )
+			) {
+				return false;
+			}
+			control?.focus( { preventScroll: true } );
+			settle( win, control );
+			return true;
+		},
+		FRAMES,
+		// Stryker disable next-line OptionalChaining: a look with no window is done, so no frame is asked of none.
+		( run ) => win?.requestAnimationFrame( run )
+	);
 }
 
 /** What opening an address needs. */

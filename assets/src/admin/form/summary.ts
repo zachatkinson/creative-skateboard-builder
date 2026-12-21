@@ -5,78 +5,24 @@
  * its label, since DataForm names its controls with ids of its own (docs/research/admin-handbooks-2026.md, finding
  * 4.2). With no script the links go to the server's controls by their ids (`Mount::controlId()`).
  */
+import { control } from './labelled';
+import { reach } from './reach';
 
 /**
- * Whether a label's words are a field's label: the same, or the label and more after a space, as DataForm writes a
- * required field's "Assembly time (Required)", translated.
+ * The server's control a summary's link names by its address, where it is in this mount (`Mount::controlId()`).
  *
- * @param words The label element's words.
- * @param label The field's label.
- * @param exact Whether only the same words will do.
+ * @param kit  The mount.
+ * @param link The link.
  */
-function names( words: string, label: string, exact: boolean ): boolean {
-	return words === label || ( ! exact && words.startsWith( `${ label } ` ) );
-}
-
-/**
- * An element's words, trimmed. An element's `textContent` is never null, only a document's or a doctype's is.
- *
- * @param element The element.
- */
-function wordsOf( element: Element ): string {
-	return ( element.textContent as string ).trim();
-}
-
-/**
- * The control DataForm drew for a label: the one its label points to, a list's group (list.ts), or the first inside a
- * fieldset named by it. A label
- * of the same words is taken before one that only starts with them, so "Unit" never lands on "Unit price".
- *
- * @param app   DataForm's box.
- * @param label The field's label.
- */
-export function control( app: HTMLElement, label: string ): HTMLElement | null {
-	const labels = Array.from( app.querySelectorAll( 'label' ) );
-	for ( const exact of [ true, false ] ) {
-		const named = labels.find( ( one ) =>
-			names( wordsOf( one ), label, exact )
-		);
-		if ( named ) {
-			const pointed = named.htmlFor
-				? app.ownerDocument.getElementById( named.htmlFor )
-				: null;
-			return (
-				pointed ??
-				named.querySelector< HTMLElement >( 'input, select, textarea' )
-			);
-		}
-		// A list: a group named by its label (list.ts), which takes focus itself.
-		const group = Array.from(
-			app.querySelectorAll< HTMLElement >(
-				'[role="group"][aria-labelledby]'
-			)
-		).find( ( one ) => {
-			const heading = app.ownerDocument.getElementById(
-				one.getAttribute( 'aria-labelledby' ) as string
-			);
-			return (
-				null !== heading && names( wordsOf( heading ), label, exact )
-			);
-		} );
-		if ( group ) {
-			return group;
-		}
-		const legend = Array.from( app.querySelectorAll( 'legend' ) ).find(
-			( one ) => names( wordsOf( one ), label, exact )
-		);
-		if ( legend ) {
-			// A legend found inside the box has a parent: its fieldset.
-			return (
-				legend.parentElement as HTMLElement
-			 ).querySelector< HTMLElement >( 'input, select, textarea' );
-		}
-	}
-	return null;
+function serverControl(
+	kit: HTMLElement,
+	link: HTMLElement | null
+): HTMLElement | null {
+	// Stryker disable next-line OptionalChaining,StringLiteral: no link has no label, so none is asked of it; a link with no address finds nothing by '' or by a word no control is named.
+	const href = link?.getAttribute( 'href' ) ?? '';
+	// Stryker disable next-line Regex: an address is one # and an id, so the first # is its start.
+	const server = kit.ownerDocument.getElementById( href.replace( /^#/, '' ) );
+	return server && kit.contains( server ) ? server : null;
 }
 
 /**
@@ -107,7 +53,15 @@ export function summarise(
 		const label = labels.get( link?.dataset.cbuildField ?? '' );
 		const found = undefined === label ? null : control( app, label );
 		if ( null === found ) {
-			// A field DataForm isn't showing: the link goes where the page would take it.
+			// A field in a card the staff shut has no control drawn: the link goes to the server's control, which
+			// reach() opens the card for and waits on, as the page's own route to an address does (F4-3, D-3938).
+			// A field DataForm isn't showing at all is left where the page would take it.
+			const server =
+				undefined === label ? null : serverControl( kit, link );
+			if ( null !== server ) {
+				event.preventDefault();
+				void reach( server );
+			}
 			return;
 		}
 		event.preventDefault();
