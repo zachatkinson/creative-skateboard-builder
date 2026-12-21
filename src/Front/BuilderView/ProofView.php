@@ -14,12 +14,14 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\FitAdvice;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
+use CreativeBranding\SkateboardBuilder\Words\ArtRequiredWords;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,17 +50,25 @@ final class ProofView {
 	public function __construct( private Closure $placing, private Closure $terms ) {}
 
 	/**
-	 * The proof's part of the view: shown at the review where a graphic is placed on the build's deck.
+	 * The proof's part of the view: shown at the review where a graphic is placed on the build's deck, and from 1.13.0
+	 * on the deck step in deck-alone mode, whose panel offers the deck on its own (#374, D-3813).
 	 *
 	 * @since 1.10.0
+	 * @since 1.13.0 Takes `$alone`.
 	 *
 	 * @param State $state The build's state, at its step.
+	 * @param bool  $alone Whether the builder is in deck-alone mode.
 	 * @return array<string, mixed>
 	 */
-	public function of( State $state ): array {
-		$placed = State::REVIEW === $state->step ? ( $this->placing )()->placedOn( $state ) : null;
+	public function of( State $state, bool $alone = false ): array {
+		$review  = State::REVIEW === $state->step;
+		$placing = $review || ( $alone && SlotKey::DECK === $state->step ) ? ( $this->placing )() : null;
+		$placed  = $placing?->placedOn( $state );
 		if ( null === $placed ) {
-			return self::none();
+			// Artwork required (#373, D-3808): on a deck that takes the shopper's graphic, in a kit that offers one, the
+			// review names the missing piece, which `GraphicHeld` says in its error summary, linked to the deck step,
+			// holding Add to cart. At the review alone: in deck-alone mode the deck step's editor is where it is added.
+			return array( 'refused' => $review && null !== $placing && null !== $placing->deckOn( $state ) ? ArtRequiredWords::missing() : '' ) + self::none();
 		}
 		$settings = ( $this->terms )()->settings();
 		$art      = ArtView::of( $placed );

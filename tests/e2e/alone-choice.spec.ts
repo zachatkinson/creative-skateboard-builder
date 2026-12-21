@@ -1,0 +1,163 @@
+/**
+ * A custom deck bought alone, the builder's side (#374, D-3812 to D-3815): the deck's page's Add artwork to this board
+ * opens the deck step alone, in deck-alone mode; once the shopper's graphic is placed, a panel under the editor shows
+ * its proof, the deck, the confirmations, Add this deck to cart and Build a complete with it, which goes on to the
+ * trucks with the art kept, and Back reaches the deck. With and without the script, and in every language the
+ * projects run.
+ */
+import { builderReady, expect, test } from './support/test';
+import {
+	axeInView,
+	clearUploads,
+	fixture,
+	upload,
+} from './support/graphic-editor';
+import { graphicsRemoved } from './support/uploads';
+import { png } from './support/png';
+import { tab } from './support/keys';
+
+clearUploads();
+
+const DECK = 'builder-test-deck-8-0';
+
+test.describe( 'A deck bought alone (#374)', () => {
+	test.afterEach( () => graphicsRemoved() );
+
+	test( 'the deck page opens the deck step alone, and its art offers the deck or a complete', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		const scripted = false !== javaScriptEnabled;
+		await page.goto( `/?p=${ fixture().parts[ DECK ] }` );
+		await page.locator( '.cbuild-start__link' ).click();
+		await expect( page ).toHaveURL( /cbuild%5B_alone%5D=1/ );
+		// The editor takes a file once the builder is live: WebKit hydrates after its first paint.
+		await builderReady( page );
+		// The deck step alone: the rail stops at the deck, and neither Next goes on.
+		await expect( page.locator( '.cbuild-progress__step' ) ).toHaveCount(
+			1
+		);
+		for ( const next of await page.locator( '.cbuild-bar__next' ).all() ) {
+			await expect( next ).toBeHidden();
+		}
+		const panel = page.locator( '.cbuild-alone' );
+		await expect( panel ).toBeHidden();
+
+		await upload( page, scripted );
+		await expect( panel ).toBeVisible();
+		await expect( page ).toHaveURL( /cbuild%5B_alone%5D=1/ );
+		// Focus on the panel's heading as it appears: by the editor's script, or the page's autofocus without it.
+		await expect( panel.locator( '#cbuild-alone-heading' ) ).toBeFocused();
+		await expect( panel.locator( '.cbuild-proof__deck' ) ).toBeVisible();
+		await expect( panel.locator( '.cbuild-alone__deck' ) ).toHaveText(
+			/\S+ .*\d/
+		);
+		const form = panel.locator( 'form.cbuild-alone__form' );
+		expect(
+			new URL(
+				( await form.getAttribute( 'action' ) ) ?? ''
+			).searchParams.get( 'p' ) ?? ( await form.getAttribute( 'action' ) )
+		).toBeTruthy();
+		await expect( form.locator( 'input[name="add-to-cart"]' ) ).toHaveValue(
+			String( fixture().parts[ DECK ] )
+		);
+		await expect( form.locator( 'input[name="quantity"]' ) ).toHaveValue(
+			'1'
+		);
+		await expect(
+			form.locator( 'input[name="cbuild[alone]"]' )
+		).toHaveValue( String( fixture().graphic.kit ) );
+		await expect(
+			form.locator( '.cbuild-proof__check:visible input' )
+		).not.toHaveCount( 0 );
+		const add = form.locator( 'button[type="submit"]' );
+		await expect( add ).toBeVisible();
+		await expect( add ).toHaveAccessibleName( /\S/ );
+		const complete = panel.locator( '.cbuild-alone__complete' );
+		await expect( complete ).toBeVisible();
+		await expect( complete ).toHaveAccessibleName( /\S/ );
+		if ( scripted ) {
+			await axeInView( page, 'the deck-alone choice', '.cbuild-alone' );
+		}
+		// Both reached by keyboard: the add after its confirmations, then the complete.
+		await add.focus();
+		// Tab as the engine moves through links too: Safari's Option-Tab.
+		await tab( page );
+		await expect( complete ).toBeFocused();
+
+		// Build a complete with it: the trucks, out of the mode, the art kept.
+		await complete.click();
+		await expect( page ).toHaveURL( /cbuild%5Bstep%5D=trucks/ );
+		expect( page.url() ).not.toContain( '_alone' );
+		await expect(
+			page.locator( '.cbuild-progress__step' )
+		).not.toHaveCount( 1 );
+		await expect( panel ).toBeHidden();
+		// Back to the deck: its editor with the art.
+		await page
+			.locator( '.cbuild-step__back:visible, .cbuild-bar__back:visible' )
+			.first()
+			.click();
+		await expect( page ).toHaveURL( /cbuild%5Bstep%5D=deck/ );
+		await expect(
+			page.locator( '#cbuild-graphic .cbuild-graphic__editor' )
+		).toBeVisible();
+		await expect( panel ).toBeHidden();
+	} );
+
+	test( 'Add this deck to cart puts the one deck with its artwork in the cart (D-3810)', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await page.goto( `/?p=${ fixture().parts[ DECK ] }` );
+		await page.locator( '.cbuild-start__link' ).click();
+		await expect( page ).toHaveURL( /cbuild%5B_alone%5D=1/ );
+		await builderReady( page );
+		// One that prints sharp: the fixtures are too small, and the cart refuses them (D-3300).
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'sharp.png',
+			mimeType: 'image/png',
+			buffer: png( 1800, 7200 ),
+		} );
+		if ( false === javaScriptEnabled ) {
+			await editor
+				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+				.click();
+		}
+		const form = page.locator( '.cbuild-alone form.cbuild-alone__form' );
+		await expect( form ).toBeVisible();
+		for ( const check of await form
+			.locator( '.cbuild-proof__check:visible input' )
+			.all() ) {
+			await check.check();
+		}
+		await form.locator( 'button[type="submit"]' ).click();
+		await page.waitForLoadState();
+		const cart = ( await (
+			await page.request.get( '/?rest_route=/wc/store/v1/cart' )
+		).json() ) as { items: Array< { id: number; quantity: number } > };
+		expect(
+			cart.items.map( ( item ) => [ item.id, item.quantity ] )
+		).toEqual( [ [ fixture().parts[ DECK ], 1 ] ] );
+	} );
+
+	test( 'opened any other way, the deck step goes on as before', async ( {
+		page,
+	} ) => {
+		const url = new URL( fixture().graphic.page );
+		url.searchParams.set(
+			'cbuild[deck]',
+			String( fixture().parts[ DECK ] )
+		);
+		url.searchParams.set( 'cbuild[step]', 'deck' );
+		await page.goto( url.toString() );
+		await expect(
+			page.locator( '.cbuild-progress__step' )
+		).not.toHaveCount( 1 );
+		await expect( page.locator( '.cbuild-bar__next:visible' ) ).toHaveCount(
+			1
+		);
+		await expect( page.locator( '.cbuild-alone' ) ).toBeHidden();
+	} );
+} );

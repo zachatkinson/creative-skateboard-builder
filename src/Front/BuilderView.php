@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ErrorsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ForQuestion;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PictureView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
@@ -108,7 +109,8 @@ final class BuilderView {
 			// The 3D view (1.4.0, #139): whether the kit offers it and its trick buttons, and its canvas's classes, with
 			// what another plugin adds for the deck picked, so a flagged deck's graphic blurs there too.
 			'three'    => ThreeSwitches::three( $state, $counted ),
-			'bar'      => BarView::bar( $summary, $step, $shown, $review, $panel, BarView::back( $review, $step, $steps, $link, $url, $label ) ),
+			// Who the board is for, with Change (#380, D-3803).
+			'bar'      => BarView::bar( $summary, $step, $shown, $review, $panel, BarView::back( $review, $step, $steps, $link, $url, $label ) ) + array( 'for' => ForQuestion::said( $link, $url ) ),
 			'picture'  => $picture,
 			'review'   => $shown,
 		);

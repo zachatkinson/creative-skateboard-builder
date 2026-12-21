@@ -21,6 +21,15 @@ defined( 'ABSPATH' ) || exit;
 	$cbuild_carry = array( 'state.view.carry', 'state.view.step.before', 'state.view.step.after', 'state.view.step.tail' );
 	require __DIR__ . '/carry.php';
 	?>
+	<?php // "Who's this board for?": optional, never a gate; one press answers, as a width does (#380, D-3803). ?>
+	<fieldset class="cbuild-for" data-wp-bind--hidden="!state.view.step.for.shown">
+		<legend class="cbuild-width__legend" data-wp-text="state.view.step.for.legend"></legend>
+		<div class="cbuild-width__options">
+			<template data-wp-each--answer="state.view.step.for.options" data-wp-each-key="context.answer.value">
+				<button class="cbuild-chip" type="submit" data-wp-bind--name="state.view.step.for.name" data-wp-bind--value="context.answer.value" data-wp-text="context.answer.text"></button>
+			</template>
+		</div>
+	</fieldset>
 	<fieldset class="cbuild-width" data-wp-bind--hidden="!state.view.step.shelf.width.shown" data-wp-class--cbuild-width--asking="state.view.step.shelf.width.asking">
 		<legend class="cbuild-width__legend" data-wp-text="state.view.step.shelf.width.legend"></legend>
 		<?php // Open while the step asks; once a width is chosen, its summary is that width with Change (spec: The deck's width first). ?>
@@ -28,12 +37,13 @@ defined( 'ABSPATH' ) || exit;
 			<summary class="cbuild-width__chosen" data-wp-bind--hidden="state.view.step.shelf.width.asking"><span class="cbuild-width__text" data-wp-text="state.view.step.shelf.width.chosen"></span> <span class="cbuild-width__change" data-wp-text="state.view.step.shelf.width.change"></span></summary>
 			<div class="cbuild-width__options">
 				<template data-wp-each--width="state.view.step.shelf.width.options" data-wp-each-key="context.width.value">
-					<button class="cbuild-chip cbuild-width__option" type="submit" data-wp-bind--name="state.view.step.shelf.width.name" data-wp-bind--value="context.width.value" data-wp-bind--aria-label="context.width.said" data-wp-bind--aria-pressed="context.width.pressed" data-wp-class--cbuild-chip--dimmed="context.width.dimmed"><span class="cbuild-chip__text" data-wp-text="context.width.text"></span> <span class="cbuild-chip__count" data-wp-text="context.width.count"></span></button>
+					<button class="cbuild-chip cbuild-width__option" type="submit" data-wp-bind--name="state.view.step.shelf.width.name" data-wp-bind--value="context.width.value" data-wp-bind--aria-label="context.width.said" data-wp-bind--aria-pressed="context.width.pressed" data-wp-bind--disabled="context.width.disabled"><span class="cbuild-chip__text" data-wp-text="context.width.text"></span> <span class="cbuild-chip__count" data-wp-text="context.width.count"></span></button>
 				</template>
 			</div>
-			<p class="cbuild-width__none" data-wp-bind--hidden="!state.view.step.shelf.width.hasNone" data-wp-text="state.view.step.shelf.width.none"></p>
+			<?php // One way past the width for a shopper who knows the deck: every width's decks, at the search (#381, D-3801). ?>
+			<p class="cbuild-width__search" data-wp-bind--hidden="!state.view.step.shelf.width.search.shown"><span data-wp-text="state.view.step.shelf.width.search.text"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.search.url" data-wp-text="state.view.step.shelf.width.search.link"></a></p>
 			<?php // "Not sure of your width?": a disclosure that opens without JavaScript, by shoe size (spec: The deck's width first). ?>
-			<details class="cbuild-width__guide" data-wp-bind--hidden="!state.view.step.shelf.width.guide.shown">
+			<details class="cbuild-width__guide" data-wp-bind--hidden="!state.view.step.shelf.width.guide.shown" data-wp-bind--open="state.view.step.shelf.width.guide.open">
 				<summary data-wp-text="state.view.step.shelf.width.guide.summary"></summary>
 				<table class="cbuild-width__table">
 					<caption class="screen-reader-text" data-wp-text="state.view.step.shelf.width.guide.caption"></caption>
@@ -121,7 +131,7 @@ defined( 'ABSPATH' ) || exit;
 	// The step's heading names its group: the count and the question, one name for the eye and the ear (D-269). While
 	// the deck step asks the width, there is nothing in it to show (spec: The deck's width first).
 	?>
-	<fieldset class="cbuild-step__fieldset" aria-labelledby="cbuild-heading" data-wp-bind--hidden="state.view.step.shelf.width.asking">
+	<fieldset class="cbuild-step__fieldset" aria-labelledby="cbuild-heading" data-wp-bind--hidden="state.view.step.away">
 		<p class="cbuild-step__help" data-wp-bind--hidden="!state.view.step.hasHelp" data-wp-text="state.view.step.help"></p>
 		<p class="cbuild-step__empty" data-wp-bind--hidden="!state.view.step.empty" data-wp-text="state.view.step.emptyText"></p>
 		<?php // A search that lists nothing says why and offers the way on (spec: Search, when nothing is found). ?>
@@ -145,7 +155,8 @@ defined( 'ABSPATH' ) || exit;
 		<ul class="cbuild-cards" data-wp-class--cbuild-cards--compact="state.view.step.compact" data-wp-bind--style="state.view.step.room.style">
 			<template data-wp-each--option="state.view.step.options" data-wp-each-key="context.option.id">
 				<?php // A pointer resting on a deck's card fetches its board's image; a press asks for the pick at once (D-308). ?>
-				<li data-wp-bind--class="context.option.classes" data-wp-on--pointerenter="actions.point" data-wp-on--pointerdown="actions.point" data-wp-on--pointerleave="actions.leave">
+				<?php // In the artwork state the picked card is the step's summary, and every other gives way (#375, D-3804). ?>
+				<li data-wp-bind--class="context.option.classes" data-wp-bind--hidden="context.option.away" data-wp-on--pointerenter="actions.point" data-wp-on--pointerdown="actions.point" data-wp-on--pointerleave="actions.leave">
 					<input class="cbuild-card__control" type="radio" data-wp-bind--id="context.option.input" data-wp-bind--name="context.option.field" data-wp-bind--value="context.option.value" data-wp-bind--checked="context.option.checked" data-wp-bind--disabled="context.option.disabled" data-wp-bind--aria-label="context.option.choose" data-wp-bind--aria-describedby="context.option.describedby">
 					<label class="cbuild-card__body" data-wp-bind--for="context.option.input">
 						<?php require __DIR__ . '/card-head.php'; ?>
@@ -190,7 +201,9 @@ defined( 'ABSPATH' ) || exit;
 					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. From a pick's press until the next press the line keeps its place for them (#228, D-2213), as tall as the step's longest swap (D-2616). ?>
 					<?php // A picked deck that takes the shopper's graphic: the way to its upload, under the list (#295, D-2736), on a line of its own, as it is no swap (D-2812). With the script it moves focus to the file field. From a deck's press until the next press the line keeps its place for it (#228, D-2814). ?>
 					<p class="cbuild-card__upload-line" data-wp-bind--hidden="!context.option.hasUpload" data-wp-class--cbuild-card__upload-line--held="context.option.uploadHeld">
-						<a class="cbuild-card__upload" href="#cbuild-graphic" data-wp-text="context.option.upload" data-wp-on--click="actions.graphicOpen"></a>
+						<a class="cbuild-card__upload" href="#cbuild-graphic" data-wp-bind--hidden="context.option.hasChoose" data-wp-text="context.option.upload" data-wp-on--click="actions.graphicOpen"></a>
+						<?php // The artwork state's way back to the cards, in the room the upload link kept from the press (#375, D-3804). ?>
+						<a class="cbuild-card__upload cbuild-card__choose" rel="nofollow" hidden data-wp-bind--hidden="!context.option.hasChoose" data-wp-bind--href="context.option.chooseUrl" data-wp-text="context.option.chooseText" data-wp-on--click="actions.follow"></a>
 					</p>
 					<p class="cbuild-card__swaps" data-wp-bind--hidden="!context.option.hasSwaps" data-wp-class--cbuild-card__swaps--held="context.option.swapsHeld">
 						<template data-wp-each--swap="context.option.swaps" data-wp-each-key="context.swap.id">

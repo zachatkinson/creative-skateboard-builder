@@ -10,6 +10,7 @@ import {
 	POSTER,
 	adjust,
 	axeInView,
+	choosing,
 	clearUploads,
 	deckStep,
 	editorHooks,
@@ -395,7 +396,8 @@ test.describe( 'the graphic editor', () => {
 		await expect( page.locator( '.cbuild-graphic-kept' ) ).toHaveText(
 			/Your graphic is kept|Votre image est conservée/
 		);
-		await page.goto( deckStep() );
+		// The cards, with the graphic's deck picked again (#375, D-3804).
+		await page.goto( choosing() );
 		await expect( page.locator( '.cbuild-graphic-kept' ) ).toBeHidden();
 		await expect(
 			page.locator( '.cbuild-card__graphic:visible' )

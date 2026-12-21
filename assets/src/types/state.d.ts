@@ -795,20 +795,41 @@ export interface CbuildState {
 					change: string;
 					name: string;
 					options: {
+						/**
+						 * A width as a size is named, or all for All widths (1.13.0, #381).
+						 */
 						value: string;
 						text: string;
+						/**
+						 * How many decks of the width are in stock, in words, or None in stock (1.13.0).
+						 */
 						count: string;
 						said: string;
 						/**
 						 * Whether the width is pressed, as aria-pressed takes it: true or false.
 						 */
 						pressed: string;
-						dimmed: boolean;
+						/**
+						 * Whether the width has no deck in stock, so it is not offered (1.13.0, #381).
+						 */
+						disabled: boolean;
 						[k: string]: unknown;
 					}[];
-					hasNone: boolean;
-					none: string;
+					/**
+					 * Know the deck you want? Search decks: a link to every width's decks at the search, while the width is asked of a step that has one (1.13.0, #381).
+					 */
+					search: {
+						shown: boolean;
+						text: string;
+						link: string;
+						url: string;
+						[k: string]: unknown;
+					};
 					guide: {
+						/**
+						 * Whether the guide is open: a first board or a gift (1.13.0, #380).
+						 */
+						open: boolean;
 						shown: boolean;
 						summary: string;
 						caption: string;
@@ -890,6 +911,28 @@ export interface CbuildState {
 			 * The fields at the form's end.
 			 */
 			tail: Field[];
+			/**
+			 * Whether the deck step is in its artwork state: a deck that takes a graphic picked, its card the summary, the rest away and the editor under it (1.13.0, #375, D-3804). The server's.
+			 */
+			artwork: boolean;
+			/**
+			 * Whether the step's cards are away: the width asked (1.13.0).
+			 */
+			away: boolean;
+			/**
+			 * Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).
+			 */
+			for: {
+				shown: boolean;
+				legend: string;
+				name: string;
+				options: {
+					value: string;
+					text: string;
+					[k: string]: unknown;
+				}[];
+				[k: string]: unknown;
+			};
 			[k: string]: unknown;
 		};
 		review: {
@@ -1075,6 +1118,16 @@ export interface CbuildState {
 			[k: string]: unknown;
 		};
 		bar?: {
+			/**
+			 * Who the board is for, with Change, which asks again with every pick kept; Skip says nothing (1.13.0, #380, D-3803).
+			 */
+			for: {
+				shown: boolean;
+				text: string;
+				change: string;
+				url: string;
+				[k: string]: unknown;
+			};
 			/**
 			 * The total as the bar shows it: the server's string, which the counting total writes its frames over and ends on (1.1.0).
 			 */
@@ -1477,7 +1530,48 @@ export interface CbuildState {
 			};
 		};
 		/**
-		 * From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review.
+		 * From 1.13.0 (#374, D-3812 to D-3815): deck-alone mode, opened from a deck's page. Its panel under the editor once a graphic is placed on the picked deck: the deck on its own, a plain form to its page, or a complete built with it. Every field set on every view.
+		 */
+		alone?: {
+			/**
+			 * Whether the deck step is in deck-alone mode: the rail at the deck and no Next on.
+			 */
+			on: boolean;
+			/**
+			 * Whether the panel shows: the mode, the deck step's artwork state and a graphic placed on the deck.
+			 */
+			shown: boolean;
+			/**
+			 * The form's address: the deck's page, its parent's for a variation. Empty where not shown.
+			 */
+			action: string;
+			/**
+			 * The form's hidden fields: `add-to-cart`, `variation_id` for a variation, `quantity` and `cbuild[alone]`, the kit's ID.
+			 */
+			fields: Field[];
+			/**
+			 * The deck's name.
+			 */
+			name: string;
+			/**
+			 * Its price, as plain text.
+			 */
+			price: string;
+			/**
+			 * Add this deck to cart.
+			 */
+			add: string;
+			/**
+			 * Build a complete with it: the link to the next step, the deck picked, out of the mode; its words; and what the other parts cost at least, or empty.
+			 */
+			complete: {
+				url: string;
+				text: string;
+				from: string;
+			};
+		};
+		/**
+		 * From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review. From 1.13.0 also on the deck step in deck-alone mode, for its panel (#374, D-3813).
 		 */
 		proof?: {
 			/**
@@ -2772,6 +2866,22 @@ export interface StepCard {
 	 * From 1.10.0 (D-2812): whether the card shows the line of its link to the upload, `upload`: on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload; false otherwise.
 	 */
 	hasUpload?: boolean;
+	/**
+	 * From 1.13.0 (#375, D-3804): whether the card gives way to the picked one, the step's summary in its artwork state.
+	 */
+	away?: boolean;
+	/**
+	 * From 1.13.0 (#375, D-3804): whether the card's upload line holds Choose a different deck, `chooseUrl`, in place of the link to the upload: the picked card in the artwork state.
+	 */
+	hasChoose?: boolean;
+	/**
+	 * From 1.13.0 (#375, D-3804): on the picked card in the artwork state, the address of the step's cards, Choose a different deck; empty otherwise.
+	 */
+	chooseUrl?: string;
+	/**
+	 * From 1.13.0: Choose a different deck's words, with `chooseUrl`; empty otherwise.
+	 */
+	chooseText?: string;
 	/**
 	 * The store's, never the server's: whether the card keeps the room of the line of its link to the upload, unseen, from a deck's press to the next press (1.10.0, #228, D-2814).
 	 */

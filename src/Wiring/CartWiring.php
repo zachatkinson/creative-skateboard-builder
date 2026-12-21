@@ -10,7 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
 use CreativeBranding\SkateboardBuilder\Cart\AgainHooks;
+use CreativeBranding\SkateboardBuilder\Cart\ArtRequiredHooks;
 use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
+use CreativeBranding\SkateboardBuilder\Cart\DeckAloneHooks;
+use CreativeBranding\SkateboardBuilder\Cart\DeckAloneLines;
 use CreativeBranding\SkateboardBuilder\Cart\EditedBuild;
 use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Cart\HeldSentences;
@@ -25,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Front\RequestedBuild;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartNames;
+use CreativeBranding\SkateboardBuilder\Service\ArtRequired;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
@@ -60,6 +64,11 @@ final class CartWiring {
 			Refusals::class         => static fn( Container $c ): object => new Refusals( $c->lazy( Kits::class ), $c->lazy( PartNames::class ) ),
 			// 1.9.0: a build whose deck holds the shopper's own graphic waits out of the cart (Module A).
 			GraphicCartHooks::class => static fn( Container $c ): object => new GraphicCartHooks( $c->lazy( GraphicCheckout::class ) ),
+			// 1.13.0: a deck that takes the shopper's graphic goes to the cart only with it (#373).
+			ArtRequiredHooks::class => static fn( Container $c ): object => new ArtRequiredHooks( $c->lazy( ArtRequired::class ), $c->lazy( GraphicCheckout::class ), $c->lazy( DeckAloneLines::class ) ),
+			// 1.13.0: the deck bought alone with its graphic (#374), and what the request judged, one for both hooks.
+			DeckAloneHooks::class   => static fn( Container $c ): object => new DeckAloneHooks( $c->lazy( ArtRequired::class ), $c->lazy( GraphicCheckout::class ), $c->lazy( DeckAloneLines::class ), $c->lazy( Cart::class ) ),
+			DeckAloneLines::class   => static fn(): object => new DeckAloneLines(),
 		);
 	}
 

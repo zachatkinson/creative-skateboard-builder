@@ -16,9 +16,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
 use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
+use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -66,7 +68,10 @@ final class BuildLinkReader {
 			self::matching( $sent[ LinkKeys::SAVED ] ?? null, UuidPattern::PATTERN ),
 			GuideAnswers::read( $sent[ LinkKeys::GUIDE ] ?? null ),
 			self::ids( $sent[ LinkKeys::UNDO ] ?? null ),
-			true === self::onOff( $sent[ CartArts::MARK ] ?? null )
+			BoardFor::read( $sent[ BoardFor::KEY ] ?? null )->value ?? '',
+			PostId::of( $sent[ ArtworkState::KEY ] ?? null ),
+			true === self::onOff( $sent[ CartArts::MARK ] ?? null ),
+			true === self::onOff( $sent[ AloneMode::KEY ] ?? null )
 		);
 	}
 
@@ -116,7 +121,8 @@ final class BuildLinkReader {
 	 * @param bool         $own  Whether the step's own filters were sent with it.
 	 */
 	private static function shelfOf( array $sent, bool $own ): ShelfQuery {
-		$width = self::matching( $sent[ LinkKeys::WIDTH ] ?? null, '/' . SizeName::PATTERN . '/' );
+		// A size, or All widths (#381, D-3800).
+		$width = AllWidths::VALUE === ( $sent[ LinkKeys::WIDTH ] ?? null ) ? AllWidths::VALUE : self::matching( $sent[ LinkKeys::WIDTH ] ?? null, '/' . SizeName::PATTERN . '/' );
 		if ( ! $own ) {
 			return new ShelfQuery( $width );
 		}

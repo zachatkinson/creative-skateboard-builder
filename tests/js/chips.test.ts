@@ -353,6 +353,19 @@ describe( 'the brand chips in one row', () => {
 		expect( state.shut ).toEqual( [ 'acme' ] );
 	} );
 
+	it( "lays out nothing in a row not drawn, as the width's stage hides it, so the row it shows has every chip till it is measured (#381)", () => {
+		// Hidden, the row is no width and each chip none: measured, every chip would be shut, and "N more" would move as
+		// the answer that shows the row is laid out again.
+		const { options } = rendered( [ 0, 0, 0, 0 ], 0, 0 );
+		setElement( options );
+		setContext( { group: BRAND } );
+		callbacks.row();
+		vi.advanceTimersToNextFrame();
+		expect( state.shut ).toEqual( [] );
+		expect( state.laid ).toBe( '' );
+		expect( state.laying, 'still to be laid out' ).toBe( true );
+	} );
+
 	it( "measures again with the button's new words, and never takes back what a wider button left out", () => {
 		const { options, more } = rendered( [ 100, 100, 100, 100 ], 400, 60 );
 		setElement( options );

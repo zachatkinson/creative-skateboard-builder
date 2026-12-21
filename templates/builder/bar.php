@@ -28,6 +28,8 @@ defined( 'ABSPATH' ) || exit;
 			</template>
 		</dl>
 	</details>
+	<?php // Who the board is for, with Change, which asks again and keeps every pick (#380, D-3803). ?>
+	<p class="cbuild-bar__for" data-wp-bind--hidden="!state.view.bar.for.shown"><span data-wp-text="state.view.bar.for.text"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.bar.for.url" data-wp-text="state.view.bar.for.change"></a></p>
 	<div class="cbuild-bar__more-lines">
 		<p class="cbuild-bar__ships" data-wp-bind--hidden="!state.view.summary.hasShips" data-wp-text="state.view.summary.ships"></p>
 		<p class="cbuild-bar__arrival" data-wp-bind--hidden="!state.view.summary.hasArrival" data-wp-text="state.view.summary.arrival"></p>

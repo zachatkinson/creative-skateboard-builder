@@ -145,7 +145,8 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 				<input type="hidden" name="<?php echo esc_attr( GraphicForm::NONCE ); ?>" data-wp-bind--value="state.view.graphic.nonce">
 				<button class="cbuild-button" type="submit"><?php esc_html_e( 'Remove graphic', 'creative-skateboard-builder' ); ?></button>
 			</form>
-			<p class="cbuild-graphic__next"><?php esc_html_e( 'You check the proof and confirm it at the review, before you add the build to your cart.', 'creative-skateboard-builder' ); ?></p>
+			<?php // Not in deck-alone mode, whose panel under the editor holds the proof and its confirmations (#374, D-3813). ?>
+			<p class="cbuild-graphic__next" data-wp-bind--hidden="state.view.alone.on"><?php esc_html_e( 'You check the proof and confirm it at the review, before you add the build to your cart.', 'creative-skateboard-builder' ); ?></p>
 		</div>
 	</div>
 </section>
