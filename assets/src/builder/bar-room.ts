@@ -127,8 +127,9 @@ function pressed( bar: Element ): string | null {
  *
  * @param builder The builder's element.
  * @param was     The bar's room, as read.
+ * @return The bar's room kept: read again where the mark changed.
  */
-function keepBar( builder: Element, was: BarRoom ): void {
+function keepBar( builder: Element, was: BarRoom ): BarRoom {
 	let room = was;
 	// The mark is written only where it changes. Taken away, the bar sticks again, and its room is read as it now is.
 	if ( builder.hasAttribute( 'data-tall' ) !== room.tall ) {
@@ -146,6 +147,7 @@ function keepBar( builder: Element, was: BarRoom ): void {
 	// The room at the panel's end, on the panel alone: registered not to inherit, the write restyles it alone (#382).
 	panel?.style.setProperty( '--cbuild-bar-size', room.panel );
 	keepSize( builder, '--cbuild-bar-size', room.height );
+	return room;
 }
 
 /**
@@ -193,6 +195,16 @@ export function stage( builder: Element ): void {
 	keepSize( builder, '--cbuild-stage-size', stageRoom( builder ) );
 }
 
+/**
+ * The bar's room and the stage's foot, as one text, to tell whether what was kept is what the page now reads.
+ *
+ * @param bar   The bar's room.
+ * @param shown Where the stage's foot is.
+ */
+function sizes( bar: BarRoom, shown: string ): string {
+	return JSON.stringify( [ bar, shown ] );
+}
+
 /** The sizes the builder's observer heard change and keeps at the next frame, while they wait for it (D-3170). */
 let keepNow: ( () => void ) | null = null;
 
@@ -208,14 +220,32 @@ export function measure(
 	element: HTMLElement,
 	covered: ( target: EventTarget | null ) => target is HTMLElement
 ): void {
-	size( element );
-	stage( element );
-	if ( 'function' !== typeof window.ResizeObserver ) {
-		return;
+	// Kept at once, for the first focus: the hydration's autofocus can come before the observer's first delivery.
+	const bar = keepBar( element, barRoom( element ) );
+	const foot = stageRoom( element );
+	keepSize( element, '--cbuild-stage-size', foot );
+	if ( 'function' === typeof window.ResizeObserver ) {
+		observe( element, covered, sizes( bar, foot ) );
 	}
+}
+
+/**
+ * Observe the bar, what it says over itself and the stage, with the one observer.
+ *
+ * @param element The builder's element.
+ * @param covered Whether the bar or the stage covers a control.
+ * @param kept    The sizes `measure()` kept, as `sizes()` writes them.
+ */
+function observe(
+	element: HTMLElement,
+	covered: ( target: EventTarget | null ) => target is HTMLElement,
+	kept: string
+): void {
 	const bar = element.querySelector( '.cbuild-bar' );
 	const shown = element.querySelector( '.cbuild__stage' );
-	const sized = new window.ResizeObserver( heard( element, shown, covered ) );
+	const sized = new window.ResizeObserver(
+		heard( element, shown, covered, kept )
+	);
 	if ( bar ) {
 		sized.observe( bar );
 		// What a press of the dimmed Next says, and the limit's line, sit over the bar, outside its box: their
@@ -235,17 +265,22 @@ export function measure(
  * property on the page's root, which the browser restyles whole once it is written: two observers, each reading after
  * the other's write, restyled the page twice inside a part's first press, which grows a bare stage as the bar changes
  * (D-3150), so every size is read before any is written. And they are kept in the frame after the one the resize is
- * drawn in, so the press's own frame paints without the page's restyle (D-3170).
+ * drawn in, so the press's own frame paints without the page's restyle (D-3170). Its first delivery, an observation
+ * of each box it was given, is of what `measure()` has just kept: where the sizes are still those, it writes nothing
+ * again (F3-2).
  *
  * @param element The builder's element.
  * @param shown   The stage, where the builder has one.
  * @param covered Whether the bar or the stage covers a control.
+ * @param kept    The sizes `measure()` kept, as `sizes()` writes them.
  */
 function heard(
 	element: HTMLElement,
 	shown: Element | null,
-	covered: ( target: EventTarget | null ) => target is HTMLElement
+	covered: ( target: EventTarget | null ) => target is HTMLElement,
+	kept: string
 ): ResizeObserverCallback {
+	let first = true;
 	let staged = false;
 	let barred = false;
 	let waiting = false;
@@ -264,6 +299,13 @@ function heard(
 		}
 	};
 	return ( entries ) => {
+		if ( first ) {
+			first = false;
+			// Read after the layout the observer delivers in, so the reads force none.
+			if ( kept === sizes( barRoom( element ), stageRoom( element ) ) ) {
+				return;
+			}
+		}
 		staged ||= entries.some( ( entry ) => entry.target === shown );
 		barred ||= entries.some( ( entry ) => entry.target !== shown );
 		// The control in focus keeps it while the bar or a line over it grows: the limit's line comes 10 s after a
