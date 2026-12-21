@@ -768,6 +768,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3845 · Two builds of one kit are told apart in the cart · 2026-12-20](decisions/D-3845.md)
 - [D-3846 · The waiting email's subject and heading follow the count · 2026-12-20](decisions/D-3846.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](decisions/D-3891.md)
+- [D-3910 · The taken-off note says only what came off, as the refused note before it says nothing was taken · 2026-12-21](decisions/D-3910.md)
 
 ### Saved builds and privacy
 
@@ -2499,4 +2500,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3868 to D-3869
 - D-3871 to D-3874
 - D-3876 to D-3884
-- D-3892 to D-3894
+- D-3892 to D-3909
