@@ -107,7 +107,7 @@ final class SpecTablesScreen {
 	 * @param array<string, int|string> $args Query arguments.
 	 */
 	public static function url( array $args = array() ): string {
-		return add_query_arg( array_merge( array( 'page' => BuilderHooks::PAGE ), $args ), admin_url( 'admin.php' ) );
+		return BuilderPage::url( '', $args );
 	}
 
 	/**
