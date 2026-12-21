@@ -59,7 +59,7 @@ final class ConfirmationNamesTest extends TestCase {
 		// a literal, as BuildCheck once read `$request['picks']` (the release audit's D-5).
 		$readers = array_values( array_unique( array( ...SourceCode::holding( 'CartHooks::REQUEST' ), ...SourceCode::holding( 'BuildRequestKeys::' ) ) ) );
 		sort( $readers );
-		self::assertSame( array( 'Cart/BoardForCart.php', 'Cart/DeckAloneHooks.php', 'Cart/GraphicCartAnswer.php', 'Cart/GraphicCartHooks.php', 'Cart/PostedBuild.php', 'Front/BuilderView/ReviewView.php', 'Service/BuildCheck.php' ), $readers, 'the add\'s readers and writers, found by what they name' );
+		self::assertSame( array( 'Cart/BoardForHooks.php', 'Cart/DeckAloneHooks.php', 'Cart/GraphicCartAnswer.php', 'Cart/GraphicCartHooks.php', 'Cart/PostedBuild.php', 'Front/BuilderView/ReviewView.php', 'Service/BuildCheck.php' ), $readers, 'the add\'s readers and writers, found by what they name' );
 		$keys  = implode( '|', array( BuildRequestKeys::PICKS, BuildRequestKeys::ASSEMBLY, BuildRequestKeys::REPLACE ) );
 		$field = '/([\'"])[^\'"\n]*\[(?:' . $keys . ')\][^\'"\n]*\1/';
 		$key   = '/([\'"])(?:' . $keys . ')\1/';
