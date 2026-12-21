@@ -8933,3 +8933,17 @@ msgstr "Cette planche est imprimée avec votre image. Ajoutez votre image à l�
 #: src/Words/ArtRequiredWords.php:57
 msgid "This deck is sold only with your artwork. Use Add artwork to this board on its page."
 msgstr "Cette planche est vendue seulement avec votre image. Utilisez « Ajouter votre image à cette planche » sur sa page."
+
+#: src/Front/BuilderView/AloneView.php:152
+msgid "Add this deck to cart"
+msgstr "Ajouter cette planche au panier"
+
+#: src/Front/BuilderView/AloneView.php:155
+msgid "Build a complete with it"
+msgstr "Monter une planche complète avec celle-ci"
+
+#. translators: %s: the least the other parts of a complete that fit the deck cost together, such as $86.00.
+#: src/Front/BuilderView/AloneView.php:157
+#, php-format
+msgid "Parts from %s"
+msgstr "Pièces à partir de %s"
