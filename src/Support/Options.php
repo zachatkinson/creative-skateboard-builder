@@ -409,7 +409,7 @@ final class Options {
 	 * @return list<string>
 	 */
 	public static function cartKeys(): array {
-		return array( self::CART_BUILD, self::CART_CHILDREN, self::CART_PARENT, self::CART_SLOT, GraphicLineKeys::CART );
+		return array( self::CART_BUILD, self::CART_CHILDREN, self::CART_PARENT, self::CART_SLOT, GraphicLineKeys::CART, BoardForKeys::CART );
 	}
 
 	/**

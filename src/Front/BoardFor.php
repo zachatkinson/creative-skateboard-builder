@@ -54,4 +54,13 @@ enum BoardFor: string {
 	public function helped(): bool {
 		return self::First === $this || self::Gift === $this;
 	}
+
+	/**
+	 * Whether it says who the board is for, so the build's line keeps it (#380, D-3891): not Skip or Ask.
+	 *
+	 * @since 1.13.0
+	 */
+	public function said(): bool {
+		return self::Skip !== $this && self::Ask !== $this;
+	}
 }

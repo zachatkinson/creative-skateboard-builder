@@ -1114,6 +1114,7 @@ A kit added with no `cbuild` is refused by every route, `WC_Cart::add_to_cart()`
 | `cbuild_children` | 0.5.0 | The kit's line | Its parts' cart keys, in step order. |
 | `cbuild_parent` | 0.5.0 | A part's line | Its kit's cart key. |
 | `cbuild_slot` | 0.5.0 | A part's line | The key of the slot it fills. |
+| `cbuild_for` | 1.13.0 | The kit's line | **@since 1.13.0.** Who the board is for, as the shopper answered "Who's this board for?": `skate`, `first` or `gift`. None for Skip or no answer (#380, D-3891). |
 
 Read them, and do not write them: the plugin puts a build together and takes it apart as one. A part's line is an ordinary line of that product, at the shop's price and quantity `quantities[slot]` times the kit's line's. The kit's line is priced at the assembly fee, or at nothing without assembly.
 
@@ -1317,6 +1318,7 @@ Both checkouts write them, on `woocommerce_checkout_create_order_line_item`. The
 | `_cbuild_snapshot` | 0.5.0 | The kit's item | The build as sold, the document `schema/order-snapshot.json` describes, with a version of its own that moves only when this document does: `schema_version` (1), `kit`, `assembly` and `picks`. [Detail](#detail-of-_cbuild_snapshot) |
 | `_cbuild_line_assembly` | 1.7.0 | The kit's item | Whether the build is assembled, `yes` or `no`. The order screen lists it as Assembly, worded by what was charged; it is for people to read (S10-5, D-1177). |
 | `_cbuild_line_build` | 1.7.0 | The kit's item | The build as placed, each slot's label, part and quantity. The order screen lists it as Build; it is for people to read (S10-5, D-1177). |
+| `_cbuild_line_for` | 1.13.0 | The kit's item | **@since 1.13.0.** Who the board is for, from the cart line's `cbuild_for`: `skate`, `first` or `gift`, for a checkout plugin to read (#380, D-3891). [Detail](#detail-of-_cbuild_line_for) |
 
 #### Detail of _cbuild_snapshot
 
@@ -1329,6 +1331,13 @@ Both checkouts write them, on `woocommerce_checkout_create_order_line_item`. The
 - A snapshot made before 1.6.0 has none and reads as `shopper`, as every kit was before 1.5.0; a build sold as `never` says nothing of assembly on the order's lines.
 - From 1.10.0 a build with nothing to put on the deck, a deck sold alone, is kept as `never` whatever the kit says (D-2825). 1.1.0's published schema closed the snapshot, so a plugin checking a 1.2.0 snapshot against it refuses it; check it against 1.2.0's, which lets a later key through.
 - The plugin's own tests close each object again, so a key the schema does not describe still fails them.
+
+#### Detail of _cbuild_line_for
+
+- **@since 1.13.0.** `skate` (the shopper, who already skates), `first` (the shopper's first board) or `gift`, as the shopper answered "Who's this board for?".
+- None where the shopper skipped the question or gave no answer.
+- The order screen lists it as "Who it's for", worded in the language it is read in; the shopper's pages and emails leave it out.
+- A checkout plugin reads it to offer a gift's message or a slip without prices (#380, D-3891).
 
 From 1.7.0 the kit's item carries its two lines for people, Assembly and Build, under `_cbuild_line_assembly` and `_cbuild_line_build`, and the order screen words their keys, and Assembly's Yes or No, through `woocommerce_order_item_display_meta_key` and `woocommerce_order_item_display_meta_value` in the language it is read in,
 so an order placed in one language reads in another (S10-5, D-1177). The customer's pages and emails show neither, as before. An order placed with 1.6.0 or before keeps them under the words "Assembly" and "Build" in the shop's language as it was placed, which the plugin still reads. From 1.6.0 the order screen leaves Assembly out for a build sold as never assembled (#204).
@@ -1686,6 +1695,14 @@ From 0.6.0, `cbuild` on either route of Adding a build (0.5.0, above) takes `rep
 - **A build the cart refuses** leaves the one before it as it was.
 - **A `replace` that names no build** in this cart, or is no identifier, takes nothing out.
 - **The builder's review** sends it when Edit build opened it (D-157).
+
+### Adding a build: `for`
+
+**@since 1.13.0** (#380, D-3891). `cbuild` on either route of Adding a build takes `for`: who the board is for, `skate`, `first` or `gift`, as the deck step's "Who's this board for?" was answered. As JSON, `"cbuild": { "picks": { … }, "for": "gift" }`; as a field, `cbuild[for]=gift`.
+
+- **The builder's review** sends it with the add where the build's link holds an answer, and never with Save build.
+- **It is never judged:** it changes no fit and no price. Read once the build is taken, it is kept on the kit's cart line as `cbuild_for` and on its order line as `_cbuild_line_for`.
+- **Anything else,** `skip`, `ask` or a value it does not know, keeps nothing.
 
 ### Edit build on a kit's line
 

@@ -9,12 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Cart\BoardForCart;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\SignInReturn;
 use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use CreativeBranding\SkateboardBuilder\Words\AssemblyWords;
@@ -94,6 +97,18 @@ final class ReviewView {
 	}
 
 	/**
+	 * Who the board is for, with the add alone, where the link says (#380, D-3891): the kit's line keeps it for the
+	 * checkout. Save build keeps no answer.
+	 *
+	 * @param BuildLink $link The address of what is shown.
+	 * @return list<array{name: string, value: string}>
+	 */
+	private static function boardFor( BuildLink $link ): array {
+		$answer = BoardForCart::answer( LinkAdded::boardFor( $link ) );
+		return '' === $answer ? array() : array( FormFields::pair( BuildLink::PARAM . '[' . BoardForKeys::REQUEST . ']', $answer ) );
+	}
+
+	/**
 	 * The form that posts the build to WooCommerce's own add-to-cart handler, and Save build's fields: the build alone,
 	 * with nothing of the cart's (D-217). The kit goes there under the plugin's own name: WooCommerce adds `add-to-cart`
 	 * to the cart on any request it comes with (includes/class-wc-form-handler.php).
@@ -109,7 +124,7 @@ final class ReviewView {
 	private static function cart( State $state, array $answer, BuildLink $link, callable $url, array $counted, array $summary ): array {
 		$on        = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
 		$picks     = array_merge( FormFields::fields( BuildLink::PARAM . '[' . BuildRequestKeys::PICKS . ']', $counted, array(), $state->kit->slots->keys() ), array( FormFields::pair( BuildLink::PARAM . '[' . BuildRequestKeys::ASSEMBLY . ']', $on ? '1' : '0' ) ) );
-		$fields    = array_merge( array( FormFields::pair( 'add-to-cart', (string) $state->id ) ), $picks );
+		$fields    = array_merge( array( FormFields::pair( 'add-to-cart', (string) $state->id ) ), $picks, self::boardFor( $link ) );
 		$replacing = '' !== $link->replace;
 		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : OwnerWords::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
 		$ready     = Cast::bool( $answer['ready'] ?? null );

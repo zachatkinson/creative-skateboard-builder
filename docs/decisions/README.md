@@ -47,6 +47,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](D-3863.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](D-3870.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](D-3890.md)
+- [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
 
 ## 1.12.0
 

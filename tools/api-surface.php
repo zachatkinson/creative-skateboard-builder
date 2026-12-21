@@ -16,7 +16,8 @@
  *   switches' key, Domain\Kit\ShopSwitches::SETTING)
  *                         Support\Options;
  *   `upkeep_group`        the upkeep's group, Port\Upkeep's GROUP;
- *   `shown_order_item_keys` Order\LineKeys' constants: the kit's two lines the order screen shows;
+ *   `shown_order_item_keys` Order\LineKeys' constants: the kit's two lines the order screen shows; from 1.13.0 with
+ *                         Support\BoardForKeys' ORDER, who the board is for (D-3891);
  *   `cart_item_fields`    Cart\CartLineExtension::fields();
  *   `tables`              Support\Tables;
  *   `rest_routes`         register_rest_route( 'cbuild/v1' or RestNamespace::NAME, ... );
@@ -335,6 +336,8 @@ cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\G
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicLineKeys' );
 // ::orderItemKeys() lists the deck's line's days and its paid-back mark, on DeckLineKeys from 1.11.0 (D-3250).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\DeckLineKeys' );
+// ::cartKeys() lists who the board is for, on BoardForKeys from 1.13.0, whose ORDER is a line the order screen shows (D-3891).
+$cbuild_board_for = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\BoardForKeys' );
 // ThemeClasses::all() lists the deck's note's class, on GraphicNoteClass from 1.11.0 (D-3257).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicNoteClass' );
 // Options::names() lists My builds' address, on MyBuildsAddress from 1.9.0 (#208, D-2192).
@@ -391,7 +394,7 @@ $cbuild_surface = array(
 	'order_item_keys'       => cbuild_api_list( $cbuild_options, 'orderItemKeys' ),
 	// The kit's item's two lines for people, from 1.7.0: the order screen shows them, so they are not among the keys it
 	// hides above (S10-5, D-1177, D-1705).
-	'shown_order_item_keys' => cbuild_api_sorted( array_values( array_map( 'strval', cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Order\\LineKeys' )?->getConstants() ?? array() ) ) ),
+	'shown_order_item_keys' => cbuild_api_sorted( array_merge( array_values( array_map( 'strval', cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Order\\LineKeys' )?->getConstants() ?? array() ) ), null === $cbuild_board_for ? array() : array( (string) $cbuild_board_for->getConstant( 'ORDER' ) ) ) ),
 	'cart_item_fields'      => cbuild_api_list( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension' ), 'fields' ),
 	// With the shop's switch defaults, the one key kept on a domain class, which Options cannot name (D-2927).
 	'settings_keys'         => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'settingsKeys' ), cbuild_api_source_const( $cbuild_root . '/src/Domain/Kit/ShopSwitches.php', 'SETTING' ) ) ),
