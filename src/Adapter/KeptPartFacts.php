@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
+use CreativeBranding\SkateboardBuilder\Port\PartMarks;
 use CreativeBranding\SkateboardBuilder\Port\PartRows;
 use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
@@ -147,7 +148,8 @@ final class KeptPartFacts {
 	}
 
 	/**
-	 * These products' rows in a price context, each missing or stale one read from the shop and kept again.
+	 * These products' rows in a price context, each missing or stale one read from the shop and kept again, unless the
+	 * shop forgot it while it was read (#392, D-3875).
 	 *
 	 * @since 1.7.0
 	 *
@@ -169,17 +171,21 @@ final class KeptPartFacts {
 		if ( array() === $missing ) {
 			return $kept;
 		}
-		$said = $read( array_values( $missing ) );
-		$this->facts->replace( $context, array_values( $missing ), array_values( $said ) );
+		$marks = $this->marks()?->marks( ...array_values( $missing ) );
+		$said  = $read( array_values( $missing ) );
+		$this->write( $context, array_values( $missing ), $said, $marks );
 		// What was kept of them and of their variations gives way to what was read.
 		return array_filter( $kept, static fn( PartFact $fact ): bool => ! isset( $missing[ $fact->id ] ) && ! isset( $missing[ $fact->of ] ) ) + $said;
 	}
 
 	/**
 	 * Keep these products' rows as read, after what moved is forgotten, so the rows written here are not deleted
-	 * with it when the request ends.
+	 * with it when the request ends. What was read before this call may be older than a forget another request made
+	 * meanwhile, so this release's own code keeps a read through `fresh()`, which takes the forget marks first (#392,
+	 * D-3875).
 	 *
 	 * @since 1.7.0
+	 * @api 1.12.0's `WooKitCache::warm()` calls it across an update (D-208).
 	 *
 	 * @param string               $context The price context.
 	 * @param list<int>            $ids     Products' IDs.
@@ -188,6 +194,33 @@ final class KeptPartFacts {
 	public function keep( string $context, array $ids, array $read ): void {
 		$this->settle();
 		$this->facts->replace( $context, $ids, array_values( $read ) );
+	}
+
+	/**
+	 * Keep what was read of these products, but of each the shop forgot while it was read: that one is left as the
+	 * forget left it, to be read again by the next request (#392, D-3875). The marks are asked again just before the
+	 * write, so the window left is two statements, not a request.
+	 *
+	 * @param string                  $context The price context.
+	 * @param list<int>               $ids     Products' IDs.
+	 * @param array<int, PartFact>    $said    What was read of them and of their variations.
+	 * @param array<int, string>|null $marks   Their forget marks before the read; null where there are none to ask.
+	 */
+	private function write( string $context, array $ids, array $said, ?array $marks ): void {
+		$moved = null === $marks ? array() : ( $this->marks()?->moved( $ids, $marks ) ?? array() );
+		if ( array() !== $moved ) {
+			$ids  = array_values( array_diff( $ids, $moved ) );
+			$said = array_filter( $said, static fn( PartFact $fact ): bool => ! in_array( $fact->id, $moved, true ) && ! in_array( $fact->of, $moved, true ) );
+		}
+		$this->facts->replace( $context, $ids, array_values( $said ) );
+	}
+
+	/**
+	 * The products' forget marks, where the table keeps them (#392, D-3875): a table of 1.12.0's does not, and what
+	 * was read is then kept as it was.
+	 */
+	private function marks(): ?PartMarks {
+		return $this->facts instanceof PartMarks ? $this->facts : null;
 	}
 
 	/**
