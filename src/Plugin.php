@@ -34,6 +34,13 @@ final class Plugin {
 	private static bool $booted = false;
 
 	/**
+	 * The service container, built once.
+	 *
+	 * @var Container|null
+	 */
+	private static ?Container $container = null;
+
+	/**
 	 * WordPress has just emptied a plugin's folder for the files it is about to copy in: when it is this plugin's,
 	 * nothing of this release runs again in this request (D-208). Passes the result on unchanged.
 	 *
@@ -137,13 +144,6 @@ final class Plugin {
 		}
 		return is_string( $callback ) && str_starts_with( ltrim( $callback, '\\' ), __NAMESPACE__ . '\\' );
 	}
-
-	/**
-	 * The service container, built once.
-	 *
-	 * @var Container|null
-	 */
-	private static ?Container $container = null;
 
 	/**
 	 * Boot on plugins_loaded.

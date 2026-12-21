@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\KitAddress;
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
@@ -343,8 +344,8 @@ final class StateRoute implements Hookable {
 		}
 		$read = BuildLink::read(
 			array(
-				'_q'     => $request['q'],
-				'_chips' => $request['chips'],
+				LinkKeys::QUERY => $request['q'],
+				LinkKeys::CHIPS => $request['chips'],
 			)
 		)->shelf;
 		return new ShelfQuery(

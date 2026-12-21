@@ -52,7 +52,7 @@ final class ReviewLockRepository implements ReviewLocks {
 	 * @param int $now   Now, as a Unix time on the Clock.
 	 */
 	public function lock( int $order, int $item, int $now ): bool {
-		$key  = self::key( $order, $item );
+		$key  = ReviewLockKey::of( $order, $item );
 		$mine = (string) $now;
 		// Taken over once the hold is older than it lasts (D-2691), by the one rule (ALL-F-11, D-3420).
 		if ( ! OptionLock::take( $key, $mine, static fn( string $since ): bool => is_numeric( $since ) && $now - (int) $since >= self::HELD ) ) {
@@ -72,22 +72,12 @@ final class ReviewLockRepository implements ReviewLocks {
 	 */
 	public function unlock( int $order, int $item ): void {
 		global $wpdb;
-		$key = self::key( $order, $item );
+		$key = ReviewLockKey::of( $order, $item );
 		if ( ! isset( $this->held[ $key ] ) ) {
 			return;
 		}
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s AND option_value = %s', $wpdb->options, $key, $this->held[ $key ] ) );
 		unset( $this->held[ $key ] );
 		OptionCache::forget( $key );
-	}
-
-	/**
-	 * The option that holds a line.
-	 *
-	 * @param int $order The order's ID.
-	 * @param int $item  The line's ID.
-	 */
-	private static function key( int $order, int $item ): string {
-		return ReviewLockKey::of( $order, $item );
 	}
 }

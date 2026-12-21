@@ -22,8 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The graphics' routes' shared answers (D-2104): the nonce's refusal, the 404 for a graphic that is not the asker's,
- * and the headers that keep every answer out of caches and search. The upload's route and the editor's placement
- * route both answer through it.
+ * whether a request is to one of their routes, the token's and the kit's arguments, and a refused upload's status. The upload's route and
+ * the editor's placement route both answer through it; `PrivateAnswers` keeps every answer out of caches and search.
  *
  * @since 1.9.0
  */

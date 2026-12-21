@@ -29,6 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * for updates." (`:1871`) (D-2493, D-2549). `SiteHealth` hooks it, and the container builds it only when one of
  * the hooks runs, so no request builds it at boot.
  *
+ * @phpstan-import-type Result from HealthResult
+ *
  * @since 1.10.0
  */
 final class SpaceHealth {
@@ -91,7 +93,7 @@ final class SpaceHealth {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function space(): array {
 		$free   = ( $this->space )()->free();
