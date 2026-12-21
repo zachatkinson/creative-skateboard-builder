@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-20T23:25:57+00:00\n"
+"PO-Revision-Date: 2026-12-21T19:55:16+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.13.0\n"
@@ -152,6 +152,7 @@ msgid "Builder"
 msgstr "Configurateur"
 
 #: src/Admin/BuildTab.php:224
+#: src/Cart/KitLineData.php:78
 #: src/Cart/KitLineEntries.php:94
 #: src/Order/BuildBox.php:86
 #: src/Order/OrderLineWords.php:201
@@ -163,7 +164,7 @@ msgid "Build"
 msgstr "Montage"
 
 #: src/Admin/BuildTab.php:315
-#: src/Admin/BuildTab/WidthGuideCard.php:251
+#: src/Admin/BuildTab/WidthGuideCard.php:288
 msgid "Add a row"
 msgstr "Ajouter une ligne"
 
@@ -299,8 +300,8 @@ msgid "How the builder is laid out on a desktop, which search its steps use, and
 msgstr "La disposition du configurateur sur un ordinateur, la recherche de ses étapes et l’endroit où les clients le trouvent. Un téléphone affiche toujours la planche au-dessus de l’étape."
 
 #: src/Admin/BuildTab/CardIntros.php:44
-msgid "Under the deck step's question \"What width do you ride?\", \"Not sure of your width?\" opens a table of shoe sizes and the deck widths each rides."
-msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-vous ? », « Vous ne connaissez pas votre largeur ? » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune."
+msgid "Under the deck step's question \"What width do you ride?\", \"Not sure? Help me pick a width\" opens a table of shoe sizes and the deck widths each rides, and suggests a width by shoe size, by height or, for \"I don't know their size\", the most common adult width below."
+msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-vous ? », « Vous hésitez ? Aidez-moi à choisir une largeur » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune, et suggère une largeur selon la pointure, la taille ou, pour « Je ne connais pas sa pointure », la largeur adulte la plus courante ci-dessous."
 
 #: src/Admin/BuildTab/CardIntros.php:45
 msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
@@ -703,7 +704,7 @@ msgstr "Les modèles prêts dont un client peut partir, sous « Partir d’un m
 #. translators: %s: a preset's number, 1 to 6.
 #: src/Admin/BuildTab/Presets.php:73
 #: src/Admin/BuildTab/Presets.php:126
-#: src/Admin/BuildTab/Refusals.php:179
+#: src/Admin/BuildTab/Refusals.php:180
 #, php-format
 msgid "Preset %s"
 msgstr "Modèle prêt %s"
@@ -738,7 +739,7 @@ msgstr "Choisir une photo pour %s"
 #: src/Admin/BuildTab/Slots.php:285
 #: src/Admin/PartSpecs/Chart.php:88
 #: src/Front/BuilderView/ReviewRows.php:59
-#: src/Front/BuilderView/StepView.php:219
+#: src/Front/BuilderView/StepView.php:222
 #: src/Health/SiteInfo.php:212
 #: templates/account/compare.php:53
 msgid "None"
@@ -792,57 +793,61 @@ msgstr "Le délai d’assemblage en jours ouvrables de l’ensemble n’a pas é
 msgid "The slots' questions were not saved. The Build tab shows them as you typed them."
 msgstr "Les questions des emplacements n’ont pas été enregistrées. L’onglet Montage les affiche telles que vous les avez saisies."
 
+#: src/Admin/BuildTab/Refusals.php:103
+msgid "The kit's most common adult width was not saved. The Build tab shows it as you typed it, with what to put right."
+msgstr "La largeur adulte la plus courante de l’ensemble n’a pas été enregistrée. L’onglet Montage l’affiche telle que vous l’avez saisie, avec ce qu’il faut corriger."
+
 #. translators: 1: a riding style, such as Street. 2: a field's label, such as Smallest wheel.
-#: src/Admin/BuildTab/Refusals.php:133
+#: src/Admin/BuildTab/Refusals.php:134
 #, php-format
 msgid "Wheel guide, %1$s, %2$s"
 msgstr "Guide des roues, %1$s, %2$s"
 
 #. translators: 1: a rule's name, such as Wheels clear the trucks. 2: a setting's label.
-#: src/Admin/BuildTab/Refusals.php:149
+#: src/Admin/BuildTab/Refusals.php:150
 #, php-format
 msgctxt "a rule and one of its settings"
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
 #. translators: %s: a row's number in the width guide, 1 to 12.
-#: src/Admin/BuildTab/Refusals.php:164
+#: src/Admin/BuildTab/Refusals.php:165
 #, php-format
 msgid "Width guide, row %s"
 msgstr "Guide des largeurs, ligne %s"
 
 #. translators: 1: a row's number in the width guide, 1 to 12. 2: a field's label, such as Shoe size.
-#: src/Admin/BuildTab/Refusals.php:167
+#: src/Admin/BuildTab/Refusals.php:168
 #, php-format
 msgid "Width guide, row %1$s, %2$s"
 msgstr "Guide des largeurs, ligne %1$s, %2$s"
 
 #. translators: 1: a preset's number. 2: a field's label, such as Name, or a slot's, such as Trucks.
-#: src/Admin/BuildTab/Refusals.php:182
+#: src/Admin/BuildTab/Refusals.php:183
 #, php-format
 msgid "Preset %1$s, %2$s"
 msgstr "Modèle prêt %1$s, %2$s"
 
 #. translators: %s: a slot's place in the list.
-#: src/Admin/BuildTab/Refusals.php:196
+#: src/Admin/BuildTab/Refusals.php:197
 #, php-format
 msgid "Slot %s"
 msgstr "Emplacement %s"
 
 #. translators: 1: a slot's place in the list. 2: a field's label, such as Units per build.
-#: src/Admin/BuildTab/Refusals.php:199
+#: src/Admin/BuildTab/Refusals.php:200
 #, php-format
 msgid "Slot %1$s, %2$s"
 msgstr "Emplacement %1$s, %2$s"
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Admin/BuildTab/Refusals.php:203
+#: src/Admin/BuildTab/Refusals.php:204
 #, php-format
 msgid "The %s slot"
 msgstr "L’emplacement %s"
 
 #. translators: 1: a slot's label, such as Trucks. 2: a field's label, such as Units per build.
-#: src/Admin/BuildTab/Refusals.php:206
+#: src/Admin/BuildTab/Refusals.php:207
 #, php-format
 msgid "The %1$s slot, %2$s"
 msgstr "L’emplacement %1$s, %2$s"
@@ -1109,12 +1114,12 @@ msgid "Trick buttons"
 msgstr "Boutons de figures"
 
 #: src/Admin/BuildTab/Switches.php:138
-#: src/Front/BuilderView/ReviewView.php:168
+#: src/Front/BuilderView/ReviewView.php:183
 msgid "Save build"
 msgstr "Enregistrer le montage"
 
 #: src/Admin/BuildTab/Switches.php:139
-#: src/Front/BuilderView/ReviewView.php:162
+#: src/Front/BuilderView/ReviewView.php:177
 #: templates/builder/three-ar.php:46
 msgid "Link to this build"
 msgstr "Lien vers ce montage"
@@ -1122,7 +1127,7 @@ msgstr "Lien vers ce montage"
 #: src/Admin/BuildTab/Switches.php:140
 #: src/Order/GraphicReviewBox.php:115
 #: src/Words/ProofWords.php:43
-#: templates/builder/graphic.php:26
+#: templates/builder/graphic.php:27
 msgid "Your own graphic"
 msgstr "Votre propre image"
 
@@ -1314,84 +1319,100 @@ msgstr "Plus grande roue"
 msgid "Wheel guide"
 msgstr "Guide des roues"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:84
+#: src/Admin/BuildTab/WidthGuideCard.php:92
 msgid "The builder's rows go by US shoe size and are shown in the shopper's language. Ticked, the rows below are not saved: untick it to save your own. With no rows, the guide has the builder's."
 msgstr "Les lignes du configurateur suivent les pointures américaines et s’affichent dans la langue du client. Coché, les lignes ci-dessous ne sont pas enregistrées : décochez-le pour enregistrer les vôtres. Sans lignes, le guide a celles du configurateur."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/WidthGuideCard.php:110
+#: src/Admin/BuildTab/WidthGuideCard.php:127
 msgid "By US shoe size, in the shopper's language. Turn it off to show and save rows of your own."
 msgstr "Par pointure américaine, dans la langue du client. Désactivez-le pour afficher et enregistrer vos propres lignes."
 
-#: src/Admin/BuildTab/WidthGuideCard.php:116
+#. translators: %s: a deck width, such as 8.25″. A field's help, 140 characters at most.
+#: src/Admin/BuildTab/WidthGuideCard.php:131
+#, php-format
+msgid "Suggested to a shopper who does not know their size. Leave it empty for %s."
+msgstr "Suggérée au client qui ne connaît pas la pointure. Laissez-la vide pour %s."
+
+#: src/Admin/BuildTab/WidthGuideCard.php:136
 msgid "Hidden"
 msgstr "Masqué"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:117
+#: src/Admin/BuildTab/WidthGuideCard.php:137
 msgid "The builder's rows"
 msgstr "Les lignes du configurateur"
 
 #. translators: %s: how many rows of its own the width guide has.
-#: src/Admin/BuildTab/WidthGuideCard.php:119
+#: src/Admin/BuildTab/WidthGuideCard.php:139
 #, php-format
 msgid "%s row of your own"
 msgid_plural "%s rows of your own"
 msgstr[0] "%s ligne à vous"
 msgstr[1] "%s lignes à vous"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:166
+#: src/Admin/BuildTab/WidthGuideCard.php:187
 msgid "Show the width guide"
 msgstr "Afficher le guide des largeurs"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:167
+#: src/Admin/BuildTab/WidthGuideCard.php:188
 msgid "Use the builder's rows"
 msgstr "Utiliser les lignes du configurateur"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:168
-#: src/Front/BuilderView/WidthQuestion.php:150
+#: src/Admin/BuildTab/WidthGuideCard.php:189
+msgid "Most common adult width"
+msgstr "Largeur adulte la plus courante"
+
+#: src/Admin/BuildTab/WidthGuideCard.php:190
+#: src/Front/BuilderView/WidthQuestion.php:155
 msgid "Shoe size"
 msgstr "Pointure"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:169
+#: src/Admin/BuildTab/WidthGuideCard.php:191
 msgid "Deck width from"
 msgstr "Largeur de planche à partir de"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:170
+#: src/Admin/BuildTab/WidthGuideCard.php:192
 msgid "Deck width to"
 msgstr "Largeur de planche jusqu’à"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:180
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Admin/BuildTab/WidthGuideCard.php:201
+#, php-format
+msgid "The width the deck step suggests to a shopper who does not know their size, under \"Not sure? Help me pick a width\", from 5 to 12 in. Leave it empty for %s."
+msgstr "La largeur que l’étape de la planche suggère au client qui ne connaît pas la pointure, sous « Vous hésitez ? Aidez-moi à choisir une largeur », de 5 à 12 po. Laissez-la vide pour %s."
+
+#: src/Admin/BuildTab/WidthGuideCard.php:217
 msgid "Width guide"
 msgstr "Guide des largeurs"
 
 #. translators: %s: the row's number in the chart.
-#: src/Admin/BuildTab/WidthGuideCard.php:208
+#: src/Admin/BuildTab/WidthGuideCard.php:245
 #: templates/admin/spec-table.php:92
 #, php-format
 msgid "Row %s"
 msgstr "Ligne %s"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:226
+#: src/Admin/BuildTab/WidthGuideCard.php:263
 #: src/Admin/Form/KitWords.php:36
 msgid "Remove"
 msgstr "Retirer"
 
 #. translators: %s: the row's name, such as Row 2. Names the row's Remove button.
-#: src/Admin/BuildTab/WidthGuideCard.php:228
+#: src/Admin/BuildTab/WidthGuideCard.php:265
 #, php-format
 msgid "Remove %s"
 msgstr "Retirer %s"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:252
+#: src/Admin/BuildTab/WidthGuideCard.php:289
 msgid "Edit the row"
 msgstr "Modifier la ligne"
 
-#: src/Admin/BuildTab/WidthGuideCard.php:253
+#: src/Admin/BuildTab/WidthGuideCard.php:290
 msgid "The guide has no rows of your own yet. Add a row for each shoe size, the smallest first."
 msgstr "Le guide n’a pas encore de lignes à vous. Ajoutez une ligne par pointure, la plus petite d’abord."
 
 #. translators: %s: the most rows the width guide takes, 12.
-#: src/Admin/BuildTab/WidthGuideCard.php:255
+#: src/Admin/BuildTab/WidthGuideCard.php:292
 #, php-format
 msgid "The guide holds %s row at most."
 msgid_plural "The guide holds %s rows at most."
@@ -1399,22 +1420,22 @@ msgstr[0] "Le guide contient au plus %s ligne."
 msgstr[1] "Le guide contient au plus %s lignes."
 
 #. translators: 1: a US shoe size, such as 9. 2: the row's new place in the guide. 3: how many rows the guide has.
-#: src/Admin/BuildTab/WidthGuideCard.php:257
+#: src/Admin/BuildTab/WidthGuideCard.php:294
 #, php-format
 msgid "Shoe size %1$s is now row %2$s of %3$s."
 msgstr "La pointure %1$s est maintenant la ligne %2$s sur %3$s."
 
-#: src/Admin/BuildTab/WidthGuideCard.php:269
+#: src/Admin/BuildTab/WidthGuideCard.php:306
 msgid "Your rows"
 msgstr "Vos lignes"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/WidthGuideCard.php:294
+#: src/Admin/BuildTab/WidthGuideCard.php:331
 msgid "Off, the guide is left out of the page, and its rows are kept."
 msgstr "Décoché, le guide est retiré de la page, et ses lignes sont conservées."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/WidthGuideCard.php:302
+#: src/Admin/BuildTab/WidthGuideCard.php:339
 msgid "Leave it empty for that width and wider."
 msgstr "Laissez vide pour cette largeur et plus."
 
@@ -3900,7 +3921,7 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr "Le fichier n’a pas de colonne %s. Ajoutez-en une, ou associez les pièces par l’autre colonne avec --key."
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:459
+#: src/Front/Builder.php:534
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr "%1$s est maintenant en %2$s."
@@ -3919,16 +3940,23 @@ msgstr "Ce configurateur n’est pas disponible pour le moment."
 msgid "Shown to shop managers only: %s"
 msgstr "Affiché aux gestionnaires de la boutique seulement : %s"
 
-#: src/Front/BuilderView/ArtworkState.php:103
+#: src/Front/BuilderView/AloneChoice.php:68
+msgid "Add this deck to cart"
+msgstr "Ajouter cette planche au panier"
+
+#: src/Front/BuilderView/AloneChoice.php:71
+msgid "Build a complete with it"
+msgstr "Monter une planche complète avec celle-ci"
+
+#. translators: %s: the least the other parts of a complete that fit the deck cost together, such as $86.00.
+#: src/Front/BuilderView/AloneChoice.php:73
+#, php-format
+msgid "Parts from %s"
+msgstr "Pièces à partir de %s"
+
+#: src/Front/BuilderView/ArtworkState.php:126
 msgid "Choose a different deck"
 msgstr "Choisir une autre planche"
-
-#. translators: 1: a deck's width, such as 8.25″. 2: its price, such as $64.00.
-#: src/Front/BuilderView/ArtworkState.php:121
-#, php-format
-msgctxt "a deck width and its price"
-msgid "%1$s, %2$s"
-msgstr "%1$s, %2$s"
 
 #: src/Front/BuilderView/BarView.php:52
 msgid "Back"
@@ -3967,7 +3995,7 @@ msgid "Recommended for your %s deck"
 msgstr "Recommandé pour votre planche de %s"
 
 #: src/Front/BuilderView/CardFit.php:142
-#: src/Front/BuilderView/ShelfView.php:137
+#: src/Front/BuilderView/ShelfView.php:138
 msgid "Recommended"
 msgstr "Recommandé"
 
@@ -4227,43 +4255,55 @@ msgstr "Filtrer les pièces"
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
-#: src/Front/BuilderView/ForQuestion.php:55
+#: src/Front/BuilderView/ForQuestion.php:58
 msgid "Who's this board for?"
 msgstr "Pour qui est cette planche ?"
 
-#: src/Front/BuilderView/ForQuestion.php:58
+#: src/Front/BuilderView/ForQuestion.php:61
 msgid "Me, I already skate"
 msgstr "Moi, je fais déjà du skate"
 
-#: src/Front/BuilderView/ForQuestion.php:59
+#: src/Front/BuilderView/ForQuestion.php:62
 msgid "Me, it's my first board"
 msgstr "Moi, c’est ma première planche"
 
-#: src/Front/BuilderView/ForQuestion.php:60
+#: src/Front/BuilderView/ForQuestion.php:63
 msgid "Someone else, as a gift"
 msgstr "Quelqu’un d’autre, en cadeau"
 
-#: src/Front/BuilderView/ForQuestion.php:61
+#: src/Front/BuilderView/ForQuestion.php:64
 msgid "Skip"
 msgstr "Passer"
 
-#: src/Front/BuilderView/ForQuestion.php:98
+#: src/Front/BuilderView/ForQuestion.php:100
 msgid "For: me"
 msgstr "Pour : moi"
 
-#: src/Front/BuilderView/ForQuestion.php:99
+#: src/Front/BuilderView/ForQuestion.php:101
 msgid "For: first board"
 msgstr "Pour : première planche"
 
-#: src/Front/BuilderView/ForQuestion.php:100
+#: src/Front/BuilderView/ForQuestion.php:102
 msgid "For: a gift"
 msgstr "Pour : un cadeau"
 
-#: src/Front/BuilderView/ForQuestion.php:106
+#: src/Front/BuilderView/ForQuestion.php:108
 #: src/Front/BuilderView/ReviewRows.php:137
-#: src/Front/BuilderView/WidthQuestion.php:74
+#: src/Front/BuilderView/WidthQuestion.php:77
 msgid "Change"
 msgstr "Changer"
+
+#. translators: %s: an image's size, such as "1,650 by 6,400 pixels".
+#: src/Front/BuilderView/GraphicView.php:260
+#, php-format
+msgid "For a sharp print that fills this deck, use an image of at least %s."
+msgstr "Pour une impression nette qui couvre cette planche, utilisez une image d’au moins %s."
+
+#. translators: %s: how much of the image has been sent, as a percentage, such as "40 %".
+#: src/Front/BuilderView/GraphicView.php:317
+#, php-format
+msgid "Uploading your image: %s sent."
+msgstr "Téléversement de votre image : %s envoyé."
 
 #: src/Front/BuilderView/GuideView.php:67
 msgid "Change your answers"
@@ -4420,6 +4460,7 @@ msgid "Your board"
 msgstr "Votre planche"
 
 #: src/Front/BuilderView/PictureView.php:47
+#: templates/builder/alone.php:18
 msgid "Your deck"
 msgstr "Votre planche"
 
@@ -4519,113 +4560,113 @@ msgstr "Fournis avec vos roues"
 msgid "Change %s"
 msgstr "Changer : %s"
 
-#: src/Front/BuilderView/ReviewView.php:60
+#: src/Front/BuilderView/ReviewView.php:63
 msgid "Add risers"
 msgstr "Ajouter des risers"
 
-#: src/Front/BuilderView/ReviewView.php:114
+#: src/Front/BuilderView/ReviewView.php:129
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
 
-#: src/Front/BuilderView/ReviewView.php:114
+#: src/Front/BuilderView/ReviewView.php:129
 msgid "Add to cart"
 msgstr "Ajouter au panier"
 
-#: src/Front/BuilderView/ReviewView.php:134
+#: src/Front/BuilderView/ReviewView.php:149
 msgid "Saving replaces the build in your cart."
 msgstr "L’enregistrement remplace le montage dans votre panier."
 
-#: src/Front/BuilderView/ReviewView.php:136
+#: src/Front/BuilderView/ReviewView.php:151
 msgid "Your cart has the changed build."
 msgstr "Votre panier contient le montage modifié."
 
-#: src/Front/BuilderView/ReviewView.php:136
+#: src/Front/BuilderView/ReviewView.php:151
 msgid "The build is in your cart."
 msgstr "Le montage est dans votre panier."
 
-#: src/Front/BuilderView/ReviewView.php:163
+#: src/Front/BuilderView/ReviewView.php:178
 #: templates/builder/three-ar.php:48
 msgid "Copy link"
 msgstr "Copier le lien"
 
-#: src/Front/BuilderView/ReviewView.php:164
+#: src/Front/BuilderView/ReviewView.php:179
 msgid "Link copied."
 msgstr "Lien copié."
 
-#: src/Front/BuilderView/ReviewView.php:169
+#: src/Front/BuilderView/ReviewView.php:184
 msgid "Name it (optional)"
 msgstr "Nommez-le (facultatif)"
 
-#: src/Front/BuilderView/ReviewView.php:172
+#: src/Front/BuilderView/ReviewView.php:187
 msgid "Sign in to save this build"
 msgstr "Connectez-vous pour enregistrer ce montage"
 
-#: src/Front/BuilderView/ReviewView.php:198
+#: src/Front/BuilderView/ReviewView.php:213
 msgid "Check your build"
 msgstr "Vérifiez votre montage"
 
-#: src/Front/BuilderView/ShelfView.php:76
+#: src/Front/BuilderView/ShelfView.php:77
 msgid "Search"
 msgstr "Rechercher"
 
-#: src/Front/BuilderView/ShelfView.php:82
+#: src/Front/BuilderView/ShelfView.php:83
 msgid "Apply filters"
 msgstr "Appliquer les filtres"
 
 #. translators: %s: how many sold-out looks the fold holds.
-#: src/Front/BuilderView/ShelfView.php:92
+#: src/Front/BuilderView/ShelfView.php:93
 #, php-format
 msgid "Show %s sold out"
 msgid_plural "Show %s sold out"
 msgstr[0] "Afficher %s en rupture de stock"
 msgstr[1] "Afficher %s en rupture de stock"
 
-#: src/Front/BuilderView/ShelfView.php:113
+#: src/Front/BuilderView/ShelfView.php:114
 msgid "Brand or graphic"
 msgstr "Marque ou graphisme"
 
-#: src/Front/BuilderView/ShelfView.php:113
+#: src/Front/BuilderView/ShelfView.php:114
 msgid "Brand or name"
 msgstr "Marque ou nom"
 
 #. translators: %s: a brand the step sells, such as Rascals.
-#: src/Front/BuilderView/ShelfView.php:116
+#: src/Front/BuilderView/ShelfView.php:117
 #, php-format
 msgid "Brand or graphic, like %s"
 msgstr "Marque ou graphisme, comme %s"
 
 #. translators: %s: a brand the step sells, such as Rascals.
-#: src/Front/BuilderView/ShelfView.php:117
+#: src/Front/BuilderView/ShelfView.php:118
 #, php-format
 msgid "Brand or name, like %s"
 msgstr "Marque ou nom, comme %s"
 
-#: src/Front/BuilderView/ShelfView.php:130
+#: src/Front/BuilderView/ShelfView.php:131
 msgid "Sort"
 msgstr "Trier"
 
-#: src/Front/BuilderView/ShelfView.php:131
+#: src/Front/BuilderView/ShelfView.php:132
 msgid "Apply sort"
 msgstr "Appliquer le tri"
 
-#: src/Front/BuilderView/ShelfView.php:138
+#: src/Front/BuilderView/ShelfView.php:139
 msgid "Price low to high"
 msgstr "Prix croissant"
 
-#: src/Front/BuilderView/ShelfView.php:139
+#: src/Front/BuilderView/ShelfView.php:140
 msgid "Price high to low"
 msgstr "Prix décroissant"
 
-#: src/Front/BuilderView/ShelfView.php:140
+#: src/Front/BuilderView/ShelfView.php:141
 msgid "Newest"
 msgstr "Nouveautés"
 
-#: src/Front/BuilderView/ShelfView.php:157
+#: src/Front/BuilderView/ShelfView.php:158
 msgid "Search parts"
 msgstr "Rechercher des pièces"
 
 #. translators: %s: a step's label inside a sentence, such as deck or grip tape.
-#: src/Front/BuilderView/ShelfView.php:160
+#: src/Front/BuilderView/ShelfView.php:161
 #, php-format
 msgid "Search %s"
 msgstr "Rechercher : %s"
@@ -4686,16 +4727,16 @@ msgstr[1] "%s pièces ne sont plus compatibles."
 msgid "Review"
 msgstr "Récapitulatif"
 
-#: src/Front/BuilderView/StepView.php:196
+#: src/Front/BuilderView/StepView.php:199
 msgid "Start with a width. Every later step offers only what fits the deck you choose."
 msgstr "Commencez par une largeur. Chaque étape suivante ne propose que ce qui est compatible avec la planche choisie."
 
-#: src/Front/BuilderView/StepView.php:219
+#: src/Front/BuilderView/StepView.php:222
 msgid "No risers"
 msgstr "Sans risers"
 
 #. translators: %s: the next step's name, such as Wheels.
-#: src/Front/BuilderView/StepView.php:269
+#: src/Front/BuilderView/StepView.php:272
 #, php-format
 msgid "Next: %s"
 msgstr "Suivant : %s"
@@ -4876,34 +4917,105 @@ msgstr "Tourner et déplacer"
 msgid "Turn the board"
 msgstr "Tourner la planche"
 
-#: src/Front/BuilderView/WidthQuestion.php:72
+#: src/Front/BuilderView/WidthHelpView.php:69
+msgid "Pick what you know, and the builder suggests a width."
+msgstr "Choisissez ce que vous savez, et le configurateur suggère une largeur."
+
+#: src/Front/BuilderView/WidthHelpView.php:74
+msgid "By shoe size (US)"
+msgstr "Selon la pointure (É.-U.)"
+
+#: src/Front/BuilderView/WidthHelpView.php:74
+msgid "By shoe size"
+msgstr "Selon la pointure"
+
+#: src/Front/BuilderView/WidthHelpView.php:79
+msgid "By height"
+msgstr "Selon la taille"
+
+#: src/Front/BuilderView/WidthHelpView.php:83
+msgid "I don't know their size"
+msgstr "Je ne connais pas sa pointure"
+
+#: src/Front/BuilderView/WidthHelpView.php:183
+msgid "The nearest widths in stock:"
+msgstr "Les largeurs en stock les plus proches :"
+
+#: src/Front/BuilderView/WidthHelpView.php:184
+msgid "No deck is in stock in any width right now."
+msgstr "Aucune planche n’est en stock dans aucune largeur pour le moment."
+
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Front/BuilderView/WidthHelpView.php:235
+#, php-format
+msgid "The shop's most common width for adults is %s, and none is in stock right now."
+msgstr "La largeur la plus courante de la boutique pour les adultes est %s, et aucune n’est en stock pour le moment."
+
+#. translators: 1: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 2: deck widths, such as 7.75″ to 8″.
+#: src/Front/BuilderView/WidthHelpView.php:237
+#, php-format
+msgid "Riders of %1$s usually ride %2$s, and none is in stock right now."
+msgstr "Les planchistes de %1$s roulent souvent en %2$s, et aucune n’est en stock pour le moment."
+
+#. translators: 1: a shoe size from the kit's width guide, such as 8.5 to 9. 2: deck widths, such as 8″ to 8.25″.
+#: src/Front/BuilderView/WidthHelpView.php:239
+#, php-format
+msgid "Riders with shoe size %1$s usually ride %2$s, and none is in stock right now."
+msgstr "Les planchistes qui chaussent du %1$s roulent souvent en %2$s, et aucune n’est en stock pour le moment."
+
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Front/BuilderView/WidthHelpView.php:245
+#, php-format
+msgid "Try %s: the shop's most common width for adults."
+msgstr "Essayez %s : la largeur la plus courante de la boutique pour les adultes."
+
+#. translators: 1: a deck width, such as 8″. 2: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 3: deck widths, such as 7.75″ to 8″.
+#: src/Front/BuilderView/WidthHelpView.php:247
+#, php-format
+msgid "Try %1$s: riders of %2$s usually ride %3$s."
+msgstr "Essayez %1$s : les planchistes de %2$s roulent souvent en %3$s."
+
+#. translators: 1: a deck width, such as 8″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. 3: deck widths, such as 8″ to 8.25″.
+#: src/Front/BuilderView/WidthHelpView.php:249
+#, php-format
+msgid "Try %1$s: riders with shoe size %2$s usually ride %3$s."
+msgstr "Essayez %1$s : les planchistes qui chaussent du %2$s roulent souvent en %3$s."
+
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Front/BuilderView/WidthHelpView.php:261
+#: src/Front/WidthGuide.php:169
+#, php-format
+msgid "%s and wider"
+msgstr "%s et plus large"
+
+#: src/Front/BuilderView/WidthQuestion.php:75
 msgid "What width do you ride?"
 msgstr "Quelle largeur roulez-vous ?"
 
-#: src/Front/BuilderView/WidthQuestion.php:72
+#: src/Front/BuilderView/WidthQuestion.php:75
 #: src/Front/StateAnswer/SizeWords.php:42
 msgid "Width"
 msgstr "Largeur"
 
-#: src/Front/BuilderView/WidthQuestion.php:73
-#: src/Front/BuilderView/WidthQuestion.php:126
+#: src/Front/BuilderView/WidthQuestion.php:76
+#: src/Front/BuilderView/WidthQuestion.php:130
 msgid "All widths"
 msgstr "Toutes les largeurs"
 
-#: src/Front/BuilderView/WidthQuestion.php:79
+#: src/Front/BuilderView/WidthQuestion.php:82
 msgid "Know the deck you want?"
 msgstr "Vous savez quelle planche vous voulez ?"
 
-#: src/Front/BuilderView/WidthQuestion.php:80
+#: src/Front/BuilderView/WidthQuestion.php:83
 msgid "Search decks"
 msgstr "Chercher les planches"
 
-#: src/Front/BuilderView/WidthQuestion.php:96
+#: src/Front/BuilderView/WidthQuestion.php:100
 msgid "None in stock"
 msgstr "Aucune en stock"
 
 #. translators: %s: how many decks of a width are in stock.
-#: src/Front/BuilderView/WidthQuestion.php:99
+#: src/Front/BuilderView/WidthQuestion.php:103
 #, php-format
 msgid "%s deck"
 msgid_plural "%s decks"
@@ -4911,31 +5023,31 @@ msgstr[0] "%s planche"
 msgstr[1] "%s planches"
 
 #. translators: %s: a deck width, such as 8.25″.
-#: src/Front/BuilderView/WidthQuestion.php:111
+#: src/Front/BuilderView/WidthQuestion.php:115
 #, php-format
 msgid "%s, none in stock"
 msgstr "%s, aucune en stock"
 
 #. translators: 1: a deck width, such as 8.25″. 2: how many decks of that width are in stock, such as 12 decks.
-#: src/Front/BuilderView/WidthQuestion.php:115
+#: src/Front/BuilderView/WidthQuestion.php:119
 #, php-format
 msgctxt "a deck width and how many are in stock"
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: src/Front/BuilderView/WidthQuestion.php:150
+#: src/Front/BuilderView/WidthQuestion.php:155
 msgid "Shoe size (US)"
 msgstr "Pointure (É.-U.)"
 
-#: src/Front/BuilderView/WidthQuestion.php:153
-msgid "Not sure of your width?"
-msgstr "Vous ne connaissez pas votre largeur ?"
+#: src/Front/BuilderView/WidthQuestion.php:158
+msgid "Not sure? Help me pick a width"
+msgstr "Vous hésitez ? Aidez-moi à choisir une largeur"
 
-#: src/Front/BuilderView/WidthQuestion.php:154
+#: src/Front/BuilderView/WidthQuestion.php:159
 msgid "Deck width by shoe size"
 msgstr "Largeur de planche selon la pointure"
 
-#: src/Front/BuilderView/WidthQuestion.php:156
+#: src/Front/BuilderView/WidthQuestion.php:161
 #: src/Words/SpecWords.php:39
 msgid "Deck width"
 msgstr "Largeur de la planche"
@@ -5119,12 +5231,6 @@ msgstr "%s ou moins"
 #, php-format
 msgid "%s and larger"
 msgstr "%s et plus"
-
-#. translators: %s: a deck width, such as 8.25″.
-#: src/Front/WidthGuide.php:169
-#, php-format
-msgid "%s and wider"
-msgstr "%s et plus large"
 
 #. translators: %s: a number of parts.
 #: src/Health/CatalogueVerdict.php:58
@@ -5581,6 +5687,22 @@ msgstr "Image d’un client"
 #: templates/admin/spec-table.php:33
 msgid "Spec table"
 msgstr "Tableau de caractéristiques"
+
+#: src/Order/BoardForOrder.php:61
+msgid "Who it's for"
+msgstr "Pour qui"
+
+#: src/Order/BoardForOrder.php:77
+msgid "The shopper, who already skates"
+msgstr "Le client, qui fait déjà du skate"
+
+#: src/Order/BoardForOrder.php:78
+msgid "The shopper's first board"
+msgstr "La première planche du client"
+
+#: src/Order/BoardForOrder.php:79
+msgid "A gift"
+msgstr "Un cadeau"
 
 #. translators: 1: a slot's label, such as Trucks; 2: the part's name; 3: how many of it a build takes.
 #: src/Order/BuildWriter.php:151
@@ -6081,6 +6203,22 @@ msgid_plural "The graphic adds %s days, for the shop to print the deck."
 msgstr[0] "L’image ajoute %s jour, le temps que la boutique imprime la planche."
 msgstr[1] "L’image ajoute %s jours, le temps que la boutique imprime la planche."
 
+#: src/Words/ArtRequiredWords.php:30
+msgid "Add artwork to this board"
+msgstr "Ajouter votre image à cette planche"
+
+#: src/Words/ArtRequiredWords.php:39
+msgid "Add your artwork"
+msgstr "Ajoutez votre image"
+
+#: src/Words/ArtRequiredWords.php:48
+msgid "This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart."
+msgstr "Cette planche est imprimée avec votre image. Ajoutez votre image à l’étape de la planche, puis ajoutez la planche complète au panier."
+
+#: src/Words/ArtRequiredWords.php:57
+msgid "This deck is sold only with your artwork. Use Add artwork to this board on its page."
+msgstr "Cette planche est vendue seulement avec votre image. Utilisez « Ajouter votre image à cette planche » sur sa page."
+
 #. translators: %s: dots an inch, such as 150. "Smaller" is the editor's button.
 #: src/Words/ArtWords.php:44
 #, php-format
@@ -6147,39 +6285,26 @@ msgstr "au rail droit"
 msgid "Assembly time: %s"
 msgstr "Délai d’assemblage : %s"
 
-#. translators: %s: the edges of the deck, such as "the nose and the left rail". "Fill to edges" is the editor's button of that name.
-#: src/Words/BareWords.php:40
-#, php-format
-msgid "Your graphic leaves %s blank. Fill to edges covers the whole deck."
-msgstr "Votre image laisse %s en blanc. Remplir jusqu’aux bords couvre toute la planche."
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:54
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the nose"
-msgstr "le nez"
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:56
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the tail"
-msgstr "la queue"
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:58
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the left rail"
-msgstr "le rail gauche"
-
-#. translators: An edge of the deck, completing "Your graphic leaves %s blank".
-#: src/Words/BareWords.php:60
-msgctxt "an edge of the deck, in \"Your graphic leaves %s blank\""
-msgid "the right rail"
-msgstr "le rail droit"
+#. translators: "Fill to edges" and "Adjust" are the editor's button and disclosure of those names.
+#: src/Words/BareWords.php:41
+msgid "The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck."
+msgstr "Le reste de la planche reste en érable nu. Remplir jusqu’aux bords, dans Réglages, couvre toute la planche."
 
 #: src/Words/BrandWords.php:30
 msgid "Brand"
 msgstr "Marque"
+
+#. translators: 1: a kit's name, such as Complete skateboard; 2: which of its builds in the cart this is, such as 1; 3: how many there are, such as 2.
+#: src/Words/BuildCountWords.php:34
+#, php-format
+msgid "%1$s (%2$s of %3$s)"
+msgstr "%1$s (%2$s sur %3$s)"
+
+#. translators: 1: which of a kit's builds in the cart this is, such as 1; 2: how many there are, such as 2.
+#: src/Words/BuildCountWords.php:47
+#, php-format
+msgid "%1$s of %2$s"
+msgstr "%1$s sur %2$s"
 
 #: src/Words/BushingWords.php:32
 msgid "Bushing colour"
@@ -7002,6 +7127,46 @@ msgstr "La pièce compatible la plus chère à chaque emplacement."
 msgid "The one build the shop can make from these answers."
 msgstr "Le seul montage que la boutique peut faire avec ces réponses."
 
+#. translators: %s: a height, such as 5′3″ (160 cm).
+#: src/Words/HeightWords.php:39
+#, php-format
+msgid "%s and under"
+msgstr "%s et moins"
+
+#. translators: %s: a height, such as 6′ (183 cm).
+#: src/Words/HeightWords.php:43
+#, php-format
+msgid "%s and over"
+msgstr "%s et plus"
+
+#. translators: 1: a height, or a range of heights, in feet and inches, such as 5′3″ to 5′8″. 2: the same in centimetres, such as 160 cm to 173 cm.
+#: src/Words/HeightWords.php:65
+#, php-format
+msgctxt "a height in feet and inches, then in centimetres"
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+#. translators: %s: a height in whole feet, such as 6. The prime is the foot sign.
+#: src/Words/HeightWords.php:78
+#, php-format
+msgctxt "a height in whole feet"
+msgid "%s′"
+msgstr "%s′"
+
+#. translators: 1: the feet of a height, such as 5. 2: its inches, such as 3. The prime is the foot sign, the double prime the inch sign.
+#: src/Words/HeightWords.php:81
+#, php-format
+msgctxt "a height in feet and inches"
+msgid "%1$s′%2$s″"
+msgstr "%1$s′%2$s″"
+
+#. translators: %s: a height in whole centimetres, such as 160. The space before cm is a no-break space, written as itself.
+#: src/Words/HeightWords.php:91
+#, php-format
+msgctxt "a height in centimetres"
+msgid "%s cm"
+msgstr "%s cm"
+
 #. translators: %s: the day the shop deletes the shopper's graphic, as the shop writes dates, such as 16 December 2026.
 #: src/Words/KeptWords.php:32
 #, php-format
@@ -7822,6 +7987,12 @@ msgstr "Un cran au-dessus : %s, même prix"
 msgid "Swapped: %s."
 msgstr "Remplacement : %s."
 
+#. translators: %s: the order's new total, with its currency, as the shop writes a price.
+#: src/Words/TakenOffWords.php:32
+#, php-format
+msgid "Nothing was refunded, as the order isn't paid. The deck and its tax came off the order, and its total is now %s."
+msgstr "Rien n’a été remboursé, car la commande n’est pas payée. La planche et sa taxe ont été retirées de la commande, dont le total est maintenant de %s."
+
 #. translators: %s: the page's heading, such as "Step 2 of 7: Trucks".
 #: src/Words/TitleWords.php:33
 #, php-format
@@ -7864,6 +8035,22 @@ msgstr "Téléverser votre image"
 #: src/Words/UploadWords.php:38
 msgid "This deck takes your own graphic: upload it under the list of decks."
 msgstr "Cette planche accepte votre propre image : téléversez-la sous la liste des planches."
+
+#. translators: %s: how many graphics the order has, such as 2. {site_title} and {order_number} are WooCommerce's placeholders: keep them as they are.
+#: src/Words/WaitingEmailWords.php:37
+#, php-format
+msgid "[{site_title}]: %s graphic to approve on order #{order_number}"
+msgid_plural "[{site_title}]: %s graphics to approve on order #{order_number}"
+msgstr[0] "[{site_title}] : %s image à approuver dans la commande #{order_number}"
+msgstr[1] "[{site_title}] : %s images à approuver dans la commande #{order_number}"
+
+#. translators: %s: how many graphics the order has, such as 2.
+#: src/Words/WaitingEmailWords.php:54
+#, php-format
+msgid "%s graphic to approve"
+msgid_plural "%s graphics to approve"
+msgstr[0] "%s image à approuver"
+msgstr[1] "%s images à approuver"
 
 #: templates/account/compare.php:18
 msgid "Back to My builds"
@@ -8478,139 +8665,170 @@ msgstr "Étapes"
 msgid "Skip to the step"
 msgstr "Aller à l’étape"
 
-#: templates/builder/builder.php:42
+#: templates/builder/builder.php:51
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
 
-#: templates/builder/graphic.php:30
-msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
-msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."
-
-#: templates/builder/graphic.php:45
-msgid "Your image"
-msgstr "Votre image"
-
-#: templates/builder/graphic.php:45
-msgid "Use another image"
-msgstr "Utiliser une autre image"
-
-#: templates/builder/graphic.php:47
-msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
-msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer. La boutique peut refuser n’importe quelle image."
-
-#: templates/builder/graphic.php:50
-msgid "Upload"
-msgstr "Téléverser"
-
-#: templates/builder/graphic.php:59
-msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
-msgstr "Votre image sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
-
-#: templates/builder/graphic.php:79
-msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
-msgstr "Placez votre image. Les flèches la déplacent, plus et moins changent sa taille, et [ et ] la tournent de 1°."
-
-#: templates/builder/graphic.php:79
-msgid "Place your graphic. Drag it to move it, pinch it to scale it, and turn it with the buttons."
-msgstr "Placez votre image. Faites-la glisser pour la déplacer, pincez-la pour changer sa taille, et tournez-la avec les boutons."
-
-#: templates/builder/graphic.php:81
-msgid "Move graphic up"
-msgstr "Déplacer l’image vers le haut"
-
-#: templates/builder/graphic.php:82
-msgid "Move graphic down"
-msgstr "Déplacer l’image vers le bas"
-
-#: templates/builder/graphic.php:83
-msgid "Move graphic left"
-msgstr "Déplacer l’image à gauche"
-
-#: templates/builder/graphic.php:84
-msgid "Move graphic right"
-msgstr "Déplacer l’image à droite"
-
-#: templates/builder/graphic.php:87
-msgid "Larger"
-msgstr "Plus grand"
-
-#: templates/builder/graphic.php:88
-msgid "Smaller"
-msgstr "Plus petit"
-
-#: templates/builder/graphic.php:89
-msgid "Turn left 90°"
-msgstr "Tourner à gauche de 90°"
-
-#: templates/builder/graphic.php:90
-msgid "Turn right 90°"
-msgstr "Tourner à droite de 90°"
-
-#: templates/builder/graphic.php:91
-msgid "Turn left 1°"
-msgstr "Tourner à gauche de 1°"
-
-#: templates/builder/graphic.php:92
-msgid "Turn right 1°"
-msgstr "Tourner à droite de 1°"
-
-#: templates/builder/graphic.php:95
-msgid "Fit to deck"
-msgstr "Ajuster à la planche"
-
-#: templates/builder/graphic.php:96
-msgid "Fill to edges"
-msgstr "Remplir jusqu’aux bords"
-
-#: templates/builder/graphic.php:97
-msgid "Reset"
-msgstr "Réinitialiser"
-
-#: templates/builder/graphic.php:104
-msgid "Solid line: the cut line, where the deck is cut"
-msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
-
-#: templates/builder/graphic.php:107
-msgid "Rings: the truck holes"
-msgstr "Anneaux : les trous des trucks"
-
-#: templates/builder/graphic.php:114
-msgid "Remove graphic"
-msgstr "Retirer l’image"
-
-#: templates/builder/graphic.php:116
-msgid "You check the proof and confirm it at the review, before you add the build to your cart."
-msgstr "Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d’ajouter le montage à votre panier."
-
-#: templates/builder/proof.php:17
-msgid "Your graphic's proof"
-msgstr "L’épreuve de votre image"
-
-#: templates/builder/proof.php:21
-msgid "Proof: your graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
-msgstr "Épreuve : votre image telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
-
-#: templates/builder/proof.php:26
-msgid "Print comes out a little darker than a screen shows it."
-msgstr "L’impression ressort un peu plus foncée que ce que montre un écran."
-
-#: templates/builder/review.php:77
+#: templates/builder/confirm.php:19
 msgid "Before you add your own graphic"
 msgstr "Avant d’ajouter votre propre image"
 
-#: templates/builder/review.php:78
+#: templates/builder/confirm.php:20
 msgid "I checked the proof: where my graphic sits, what the cut line trims and how white prints."
 msgstr "J’ai vérifié l’épreuve : où se trouve mon image, ce que la ligne de coupe retranche et comment le blanc s’imprime."
 
-#: templates/builder/review.php:79
+#: templates/builder/confirm.php:21
 msgid "I own this graphic, or I have permission to print it."
 msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
 
-#: templates/builder/review.php:81
+#: templates/builder/confirm.php:23
 msgid "I have seen that this image may print a little soft, and I want it printed as it is."
 msgstr "J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle."
 
-#: templates/builder/review.php:111
+#: templates/builder/graphic.php:31
+msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
+msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."
+
+#: templates/builder/graphic.php:40
+msgid "Getting the best print"
+msgstr "Pour la meilleure impression"
+
+#: templates/builder/graphic.php:42
+msgid "Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller."
+msgstr "Utilisez le fichier d’origine, pas une capture d’écran ni une image enregistrée depuis un site Web ou une application de messagerie, souvent bien plus petites."
+
+#: templates/builder/graphic.php:43
+msgid "A phone photo across the deck's width prints sharp over about a third of its length."
+msgstr "Une photo de téléphone sur la largeur de la planche s’imprime nette sur environ le tiers de sa longueur."
+
+#: templates/builder/graphic.php:44
+msgid "A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller."
+msgstr "Un fichier trop lourd à téléverser peut être enregistré de nouveau en JPEG de qualité 85 à 90, ce qui garde ses pixels et le rend bien plus léger."
+
+#: templates/builder/graphic.php:60
+msgid "Your image"
+msgstr "Votre image"
+
+#: templates/builder/graphic.php:60
+msgid "Use another image"
+msgstr "Utiliser une autre image"
+
+#: templates/builder/graphic.php:62
+msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
+msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer. La boutique peut refuser n’importe quelle image."
+
+#: templates/builder/graphic.php:64
+msgid "Choose a file or drop it here."
+msgstr "Choisissez un fichier ou déposez-le ici."
+
+#: templates/builder/graphic.php:69
+msgid "Sent"
+msgstr "Envoyé"
+
+#: templates/builder/graphic.php:72
+msgid "Upload"
+msgstr "Téléverser"
+
+#: templates/builder/graphic.php:83
+msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
+msgstr "Votre image sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
+
+#: templates/builder/graphic.php:107
+msgid "Drag your graphic to move it, and a corner to scale it. Hold Option or Alt on a corner to turn it, and Shift too to turn it by 15°. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°; with Shift, arrows move it further and [ and ] turn it 15°."
+msgstr "Faites glisser votre image pour la déplacer, et un coin pour changer sa taille. Tenez Option ou Alt sur un coin pour la tourner, et Maj aussi pour la tourner de 15°. Les flèches la déplacent, plus et moins changent sa taille, et [ et ] la tournent de 1° ; avec Maj, les flèches la déplacent plus loin et [ et ] la tournent de 15°."
+
+#: templates/builder/graphic.php:107
+msgid "Drag your graphic to move it, and a corner or two fingers to scale it. Twist two fingers to turn it, or use the buttons."
+msgstr "Faites glisser votre image pour la déplacer, et un coin ou deux doigts pour changer sa taille. Tournez deux doigts pour la tourner, ou utilisez les boutons."
+
+#: templates/builder/graphic.php:110
+msgid "Turn left 90°"
+msgstr "Tourner à gauche de 90°"
+
+#: templates/builder/graphic.php:111
+msgid "Turn right 90°"
+msgstr "Tourner à droite de 90°"
+
+#: templates/builder/graphic.php:115
+msgid "Preview in 3D"
+msgstr "Aperçu en 3D"
+
+#: templates/builder/graphic.php:117
+msgctxt "the graphic editor's steppers for size and position"
+msgid "Adjust"
+msgstr "Réglages"
+
+#: templates/builder/graphic.php:118
+msgctxt "of the shopper's graphic on the deck"
+msgid "Size"
+msgstr "Taille"
+
+#: templates/builder/graphic.php:119
+msgid "Smaller"
+msgstr "Plus petit"
+
+#: templates/builder/graphic.php:120
+msgid "Larger"
+msgstr "Plus grand"
+
+#: templates/builder/graphic.php:122
+msgctxt "of the shopper's graphic on the deck"
+msgid "Position"
+msgstr "Position"
+
+#: templates/builder/graphic.php:123
+msgid "Move graphic up"
+msgstr "Déplacer l’image vers le haut"
+
+#: templates/builder/graphic.php:124
+msgid "Move graphic down"
+msgstr "Déplacer l’image vers le bas"
+
+#: templates/builder/graphic.php:125
+msgid "Move graphic left"
+msgstr "Déplacer l’image à gauche"
+
+#: templates/builder/graphic.php:126
+msgid "Move graphic right"
+msgstr "Déplacer l’image à droite"
+
+#: templates/builder/graphic.php:129
+msgid "Fit to deck"
+msgstr "Ajuster à la planche"
+
+#: templates/builder/graphic.php:130
+msgid "Fill to edges"
+msgstr "Remplir jusqu’aux bords"
+
+#: templates/builder/graphic.php:138
+msgid "Solid line: the cut line, where the deck is cut"
+msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
+
+#: templates/builder/graphic.php:141
+msgid "Rings: the truck holes"
+msgstr "Anneaux : les trous des trucks"
+
+#: templates/builder/graphic.php:148
+msgid "Remove graphic"
+msgstr "Retirer l’image"
+
+#: templates/builder/graphic.php:151
+msgid "You check the proof and confirm it at the review, before you add the build to your cart."
+msgstr "Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d’ajouter le montage à votre panier."
+
+#: templates/builder/proof.php:22
+msgid "Your graphic's proof"
+msgstr "L’épreuve de votre image"
+
+#: templates/builder/proof.php:26
+msgid "Proof: your graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
+msgstr "Épreuve : votre image telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
+
+#: templates/builder/proof.php:31
+msgid "Print comes out a little darker than a screen shows it."
+msgstr "L’impression ressort un peu plus foncée que ce que montre un écran."
+
+#: templates/builder/review.php:100
 msgid "View cart"
 msgstr "Voir le panier"
 
@@ -8683,12 +8901,12 @@ msgid "The board is placed at real size."
 msgstr "La planche est placée en vraie grandeur."
 
 #: templates/builder/three-ar.php:59
-#: templates/builder/three.php:86
+#: templates/builder/three.php:88
 msgid "Turn left"
 msgstr "Tourner à gauche"
 
 #: templates/builder/three-ar.php:60
-#: templates/builder/three.php:87
+#: templates/builder/three.php:89
 msgid "Turn right"
 msgstr "Tourner à droite"
 
@@ -8704,56 +8922,60 @@ msgstr "La planche ne peut pas être montrée en vraie grandeur sur cet appareil
 msgid "View in 3D"
 msgstr "Voir en 3D"
 
-#: templates/builder/three.php:44
+#: templates/builder/three.php:28
+msgid "Back to your artwork"
+msgstr "Retour à votre image"
+
+#: templates/builder/three.php:46
 msgid "Sizes true to scale, shapes simplified."
 msgstr "Tailles à l’échelle, formes simplifiées."
 
-#: templates/builder/three.php:44
+#: templates/builder/three.php:46
 msgid "Sizes to scale, with usual sizes where a part lists none. Shapes simplified."
 msgstr "Tailles à l’échelle, avec des tailles courantes là où une pièce n’en indique pas. Formes simplifiées."
 
-#: templates/builder/three.php:59
+#: templates/builder/three.php:61
 msgid "Views of the board"
 msgstr "Vues de la planche"
 
-#: templates/builder/three.php:60
+#: templates/builder/three.php:62
 msgid "Reset view"
 msgstr "Vue de départ"
 
-#: templates/builder/three.php:70
+#: templates/builder/three.php:72
 msgctxt "skateboard tricks the 3D view plays"
 msgid "Tricks"
 msgstr "Figures"
 
-#: templates/builder/three.php:89
+#: templates/builder/three.php:91
 msgid "Zoom in"
 msgstr "Zoom avant"
 
-#: templates/builder/three.php:90
+#: templates/builder/three.php:92
 msgid "Zoom out"
 msgstr "Zoom arrière"
 
-#: templates/builder/three.php:93
+#: templates/builder/three.php:95
 msgctxt "move the board in the 3D view"
 msgid "Move left"
 msgstr "Déplacer à gauche"
 
-#: templates/builder/three.php:94
+#: templates/builder/three.php:96
 msgctxt "move the board in the 3D view"
 msgid "Move right"
 msgstr "Déplacer à droite"
 
-#: templates/builder/three.php:95
+#: templates/builder/three.php:97
 msgctxt "move the board in the 3D view"
 msgid "Move up"
 msgstr "Déplacer vers le haut"
 
-#: templates/builder/three.php:96
+#: templates/builder/three.php:98
 msgctxt "move the board in the 3D view"
 msgid "Move down"
 msgstr "Déplacer vers le bas"
 
-#: templates/builder/three.php:100
+#: templates/builder/three.php:102
 msgid "The 3D view can't be shown here, so the board is drawn flat."
 msgstr "La vue 3D ne peut pas s’afficher ici, la planche est donc montrée à plat."
 
@@ -8811,287 +9033,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#: templates/builder/graphic.php:93
-msgid "Drag your graphic to move it, and a corner to scale it. Hold Option or Alt on a corner to turn it, and Shift too to turn it by 15°. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°; with Shift, arrows move it further and [ and ] turn it 15°."
-msgstr "Faites glisser votre image pour la déplacer, et un coin pour changer sa taille. Tenez Option ou Alt sur un coin pour la tourner, et Maj aussi pour la tourner de 15°. Les flèches la déplacent, plus et moins changent sa taille, et [ et ] la tournent de 1° ; avec Maj, les flèches la déplacent plus loin et [ et ] la tournent de 15°."
-
-#: templates/builder/graphic.php:93
-msgid "Drag your graphic to move it, and a corner or two fingers to scale it. Twist two fingers to turn it, or use the buttons."
-msgstr "Faites glisser votre image pour la déplacer, et un coin ou deux doigts pour changer sa taille. Tournez deux doigts pour la tourner, ou utilisez les boutons."
-
-#: templates/builder/graphic.php
-msgctxt "the graphic editor's steppers for size and position"
-msgid "Adjust"
-msgstr "Réglages"
-
-#: templates/builder/graphic.php
-msgctxt "of the shopper's graphic on the deck"
-msgid "Size"
-msgstr "Taille"
-
-#: templates/builder/graphic.php
-msgctxt "of the shopper's graphic on the deck"
-msgid "Position"
-msgstr "Position"
-
-#: templates/builder/graphic.php
-msgid "Preview in 3D"
-msgstr "Aperçu en 3D"
-
-#: templates/builder/three.php
-msgid "Back to your artwork"
-msgstr "Retour à votre image"
-
-#: templates/builder/graphic.php
-msgid "Getting the best print"
-msgstr "Pour la meilleure impression"
-
-#: templates/builder/graphic.php
-msgid "Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller."
-msgstr "Utilisez le fichier d’origine, pas une capture d’écran ni une image enregistrée depuis un site Web ou une application de messagerie, souvent bien plus petites."
-
-#: templates/builder/graphic.php
-msgid "A phone photo across the deck's width prints sharp over about a third of its length."
-msgstr "Une photo de téléphone sur la largeur de la planche s’imprime nette sur environ le tiers de sa longueur."
-
-#: templates/builder/graphic.php
-msgid "A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller."
-msgstr "Un fichier trop lourd à téléverser peut être enregistré de nouveau en JPEG de qualité 85 à 90, ce qui garde ses pixels et le rend bien plus léger."
-
-#. translators: "Fill to edges" and "Adjust" are the editor's button and disclosure of those names.
-#: src/Words/BareWords.php:40
-msgid "The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck."
-msgstr "Le reste de la planche reste en érable nu. Remplir jusqu’aux bords, dans Réglages, couvre toute la planche."
-
-#. translators: %s: an image's size, such as "1,650 by 6,400 pixels".
-#: src/Front/BuilderView/GraphicView.php
-#, php-format
-msgid "For a sharp print that fills this deck, use an image of at least %s."
-msgstr "Pour une impression nette qui couvre cette planche, utilisez une image d’au moins %s."
-
-#: templates/builder/graphic.php
-msgid "Choose a file or drop it here."
-msgstr "Choisissez un fichier ou déposez-le ici."
-
-#: templates/builder/graphic.php
-msgid "Sent"
-msgstr "Envoyé"
-
-#. translators: %s: how much of the image has been sent, as a percentage, such as "40 %".
-#: src/Front/BuilderView/GraphicView.php
-#, php-format
-msgid "Uploading your image: %s sent."
-msgstr "Téléversement de votre image : %s envoyé."
-
-#. translators: 1: a kit's name, such as Complete skateboard; 2: which of its builds in the cart this is, such as 1; 3: how many there are, such as 2.
-#: src/Words/BuildCountWords.php:34
-#, php-format
-msgid "%1$s (%2$s of %3$s)"
-msgstr "%1$s (%2$s sur %3$s)"
-
-#. translators: 1: which of a kit's builds in the cart this is, such as 1; 2: how many there are, such as 2.
-#: src/Words/BuildCountWords.php:47
-#, php-format
-msgid "%1$s of %2$s"
-msgstr "%1$s sur %2$s"
-
-#. translators: %s: how many graphics the order has, such as 2. {site_title} and {order_number} are WooCommerce's placeholders: keep them as they are.
-#: src/Words/WaitingEmailWords.php:37
-#, php-format
-msgid "[{site_title}]: %s graphic to approve on order #{order_number}"
-msgid_plural "[{site_title}]: %s graphics to approve on order #{order_number}"
-msgstr[0] "[{site_title}] : %s image à approuver dans la commande #{order_number}"
-msgstr[1] "[{site_title}] : %s images à approuver dans la commande #{order_number}"
-
-#. translators: %s: how many graphics the order has, such as 2.
-#: src/Words/WaitingEmailWords.php:54
-#, php-format
-msgid "%s graphic to approve"
-msgid_plural "%s graphics to approve"
-msgstr[0] "%s image à approuver"
-msgstr[1] "%s images à approuver"
-
-#. translators: %s: the order's new total, with its currency, as the shop writes a price.
-#: src/Words/TakenOffWords.php:32
-#, php-format
-msgid "Nothing was refunded, as the order isn't paid. The deck and its tax came off the order, and its total is now %s."
-msgstr "Rien n’a été remboursé, car la commande n’est pas payée. La planche et sa taxe ont été retirées de la commande, dont le total est maintenant de %s."
-
-#: src/Words/ArtRequiredWords.php:30
-msgid "Add artwork to this board"
-msgstr "Ajouter votre image à cette planche"
-
-#: src/Words/ArtRequiredWords.php:39
-msgid "Add your artwork"
-msgstr "Ajoutez votre image"
-
-#: src/Words/ArtRequiredWords.php:48
-msgid "This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart."
-msgstr "Cette planche est imprimée avec votre image. Ajoutez votre image à l’étape de la planche, puis ajoutez la planche complète au panier."
-
-#: src/Words/ArtRequiredWords.php:57
-msgid "This deck is sold only with your artwork. Use Add artwork to this board on its page."
-msgstr "Cette planche est vendue seulement avec votre image. Utilisez « Ajouter votre image à cette planche » sur sa page."
-
-#: src/Front/BuilderView/AloneView.php:152
-msgid "Add this deck to cart"
-msgstr "Ajouter cette planche au panier"
-
-#: src/Front/BuilderView/AloneView.php:155
-msgid "Build a complete with it"
-msgstr "Monter une planche complète avec celle-ci"
-
-#. translators: %s: the least the other parts of a complete that fit the deck cost together, such as $86.00.
-#: src/Front/BuilderView/AloneView.php:157
-#, php-format
-msgid "Parts from %s"
-msgstr "Pièces à partir de %s"
-
-#: src/Order/BoardForOrder.php:75
-msgid "Who it's for"
-msgstr "Pour qui"
-
-#: src/Order/BoardForOrder.php:91
-msgid "The shopper, who already skates"
-msgstr "Le client, qui fait déjà du skate"
-
-#: src/Order/BoardForOrder.php:92
-msgid "The shopper's first board"
-msgstr "La première planche du client"
-
-#: src/Order/BoardForOrder.php:93
-msgid "A gift"
-msgstr "Un cadeau"
-
-#: src/Admin/BuildTab/CardIntros.php:44
-msgid "Under the deck step's question \"What width do you ride?\", \"Not sure? Help me pick a width\" opens a table of shoe sizes and the deck widths each rides, and suggests a width by shoe size, by height or, for \"I don't know their size\", the most common adult width below."
-msgstr "Sous la question de l’étape de la planche, « Quelle largeur roulez-vous ? », « Vous hésitez ? Aidez-moi à choisir une largeur » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune, et suggère une largeur selon la pointure, la taille ou, pour « Je ne connais pas sa pointure », la largeur adulte la plus courante ci-dessous."
-
-#: src/Admin/BuildTab/Refusals.php:103
-msgid "The kit's most common adult width was not saved. The Build tab shows it as you typed it, with what to put right."
-msgstr "La largeur adulte la plus courante de l’ensemble n’a pas été enregistrée. L’onglet Montage l’affiche telle que vous l’avez saisie, avec ce qu’il faut corriger."
-
-#. translators: %s: a deck width, such as 8.25″. A field's help, 140 characters at most.
-#: src/Admin/BuildTab/WidthGuideCard.php:131
-#, php-format
-msgid "Suggested to a shopper who does not know their size. Leave it empty for %s."
-msgstr "Suggérée au client qui ne connaît pas la pointure. Laissez-la vide pour %s."
-
-#: src/Admin/BuildTab/WidthGuideCard.php:189
-msgid "Most common adult width"
-msgstr "Largeur adulte la plus courante"
-
-#. translators: %s: a deck width, such as 8.25″.
-#: src/Admin/BuildTab/WidthGuideCard.php:201
-#, php-format
-msgid "The width the deck step suggests to a shopper who does not know their size, under \"Not sure? Help me pick a width\", from 5 to 12 in. Leave it empty for %s."
-msgstr "La largeur que l’étape de la planche suggère au client qui ne connaît pas la pointure, sous « Vous hésitez ? Aidez-moi à choisir une largeur », de 5 à 12 po. Laissez-la vide pour %s."
-
-#: src/Front/BuilderView/WidthHelpView.php:69
-msgid "Pick what you know, and the builder suggests a width."
-msgstr "Choisissez ce que vous savez, et le configurateur suggère une largeur."
-
-#: src/Front/BuilderView/WidthHelpView.php:72
-msgid "By shoe size (US)"
-msgstr "Selon la pointure (É.-U.)"
-
-#: src/Front/BuilderView/WidthHelpView.php:72
-msgid "By shoe size"
-msgstr "Selon la pointure"
-
-#: src/Front/BuilderView/WidthHelpView.php:76
-msgid "By height"
-msgstr "Selon la taille"
-
-#: src/Front/BuilderView/WidthHelpView.php:79
-msgid "I don't know their size"
-msgstr "Je ne connais pas sa pointure"
-
-#: src/Front/BuilderView/WidthHelpView.php:183
-msgid "The nearest widths in stock:"
-msgstr "Les largeurs en stock les plus proches :"
-
-#: src/Front/BuilderView/WidthHelpView.php:184
-msgid "No deck is in stock in any width right now."
-msgstr "Aucune planche n’est en stock dans aucune largeur pour le moment."
-
-#. translators: %s: a deck width, such as 8.25″.
-#: src/Front/BuilderView/WidthHelpView.php:235
-#, php-format
-msgid "The shop's most common width for adults is %s, and none is in stock right now."
-msgstr "La largeur la plus courante de la boutique pour les adultes est %s, et aucune n’est en stock pour le moment."
-
-#. translators: 1: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 2: deck widths, such as 7.75″ to 8″.
-#: src/Front/BuilderView/WidthHelpView.php:237
-#, php-format
-msgid "Riders of %1$s usually ride %2$s, and none is in stock right now."
-msgstr "Les planchistes de %1$s roulent souvent en %2$s, et aucune n’est en stock pour le moment."
-
-#. translators: 1: a shoe size from the kit's width guide, such as 8.5 to 9. 2: deck widths, such as 8″ to 8.25″.
-#: src/Front/BuilderView/WidthHelpView.php:239
-#, php-format
-msgid "Riders with shoe size %1$s usually ride %2$s, and none is in stock right now."
-msgstr "Les planchistes qui chaussent du %1$s roulent souvent en %2$s, et aucune n’est en stock pour le moment."
-
-#. translators: %s: a deck width, such as 8.25″.
-#: src/Front/BuilderView/WidthHelpView.php:245
-#, php-format
-msgid "Try %s: the shop's most common width for adults."
-msgstr "Essayez %s : la largeur la plus courante de la boutique pour les adultes."
-
-#. translators: 1: a deck width, such as 8″. 2: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 3: deck widths, such as 7.75″ to 8″.
-#: src/Front/BuilderView/WidthHelpView.php:247
-#, php-format
-msgid "Try %1$s: riders of %2$s usually ride %3$s."
-msgstr "Essayez %1$s : les planchistes de %2$s roulent souvent en %3$s."
-
-#. translators: 1: a deck width, such as 8″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. 3: deck widths, such as 8″ to 8.25″.
-#: src/Front/BuilderView/WidthHelpView.php:249
-#, php-format
-msgid "Try %1$s: riders with shoe size %2$s usually ride %3$s."
-msgstr "Essayez %1$s : les planchistes qui chaussent du %2$s roulent souvent en %3$s."
-
-#: src/Front/BuilderView/WidthQuestion.php:158
-msgid "Not sure? Help me pick a width"
-msgstr "Vous hésitez ? Aidez-moi à choisir une largeur"
-
-#. translators: %s: a height, such as 5′3″ (160 cm).
-#: src/Words/HeightWords.php:39
-#, php-format
-msgid "%s and under"
-msgstr "%s et moins"
-
-#. translators: %s: a height, such as 6′ (183 cm).
-#: src/Words/HeightWords.php:43
-#, php-format
-msgid "%s and over"
-msgstr "%s et plus"
-
-#. translators: 1: a height, or a range of heights, in feet and inches, such as 5′3″ to 5′8″. 2: the same in centimetres, such as 160 cm to 173 cm.
-#: src/Words/HeightWords.php:65
-#, php-format
-msgctxt "a height in feet and inches, then in centimetres"
-msgid "%1$s (%2$s)"
-msgstr "%1$s (%2$s)"
-
-#. translators: %s: a height in whole feet, such as 6. The prime is the foot sign.
-#: src/Words/HeightWords.php:78
-#, php-format
-msgctxt "a height in whole feet"
-msgid "%s′"
-msgstr "%s′"
-
-#. translators: 1: the feet of a height, such as 5. 2: its inches, such as 3. The prime is the foot sign, the double prime the inch sign.
-#: src/Words/HeightWords.php:81
-#, php-format
-msgctxt "a height in feet and inches"
-msgid "%1$s′%2$s″"
-msgstr "%1$s′%2$s″"
-
-#. translators: %s: a height in whole centimetres, such as 160. The space before cm is a no-break space, written as itself.
-#: src/Words/HeightWords.php:91
-#, php-format
-msgctxt "a height in centimetres"
-msgid "%s cm"
-msgstr "%s cm"
