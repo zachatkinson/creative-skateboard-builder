@@ -1480,6 +1480,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](decisions/D-3867.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](decisions/D-3870.md)
 - [D-3902 · Integration tests read one now each, from the Clock, and the rate-limit tests count by a clock held mid-minute · 2026-12-21](decisions/D-3902.md)
+- [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](decisions/D-3950.md)
 
 ### Releases and the repository
 
@@ -2517,5 +2518,7 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3868 to D-3869
 - D-3871 to D-3874
 - D-3882 to D-3884
-- D-3892 to D-3919
-- D-3923 to D-3924
+- D-3892 to D-3899
+- D-3904
+- D-3909 to D-3919
+- D-3923 to D-3949

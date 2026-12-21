@@ -242,6 +242,9 @@ if [ ${#docs[@]} -gt 0 ]; then
 		# Composer's quiet flag, which hid a failing test's reason behind "returned with error code 1" (F1, D-1520).
 		rm -rf tmp/pre-commit
 		mkdir -p tmp/pre-commit
+		# The staged tree, for a reader that reads a commit's decisions (tools/gate-decisions-fix-selftest.sh): HEAD is the
+		# commit before this one, so a staged fix to its indexes would be judged by the indexes it fixes (D-3950).
+		staged_tree=$(git write-tree)
 		readers=0
 		readers_run() { # a label, then the command
 			local label="$1" log
@@ -252,7 +255,7 @@ if [ ${#docs[@]} -gt 0 ]; then
 			# Without git's variables for the hook: a reader that makes its own repository would work on this one (D-1048),
 			# and one that lists files by a pattern would list none under the hook's literal pathspecs.
 			if ! env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY \
-				-u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_LITERAL_PATHSPECS CBUILD_PRE_COMMIT_READERS=1 "$@" > "$log" 2>&1; then
+				-u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_LITERAL_PATHSPECS CBUILD_PRE_COMMIT_READERS=1 CBUILD_DECISIONS_REF="$staged_tree" "$@" > "$log" 2>&1; then
 				tail -n 60 "$log" >&2
 				echo "pre-commit: ${label} failed on the staged docs (D-921); its whole output: ${log}" >&2
 				failed=1

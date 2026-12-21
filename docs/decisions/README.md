@@ -75,6 +75,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3920 · The whole read of Health, Rest, Repository, Abilities, Updates, Cli and the top-level files: each rule written once, on a new class where a shipped one may not take it · 2026-12-21](D-3920.md)
 - [D-3921 · What the W6 whole read leaves where it is, and why · 2026-12-21](D-3921.md)
 - [D-3922 · `BuildArguments` and `LimitAnswer` keep their names for every route's refusals · 2026-12-21](D-3922.md)
+- [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](D-3950.md)
 
 ## 1.12.0
 
