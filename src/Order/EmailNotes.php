@@ -18,7 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * After an email's order table: each assembled build's lead time and returns notice, as the shopper read them at the
- * review, each said once (the second pass's ADMIN-1, D-1583), and the days a build's own graphic adds (D-2817).
+ * review, each said once (the second pass's ADMIN-1, D-1583). The days a build's own graphic adds are said on the
+ * deck's line, not here (D-3253).
  *
  * @since 1.7.0 From 0.8.0 to 1.6.0, in `Order\EmailHooks`.
  */
@@ -29,18 +30,17 @@ final class EmailNotes {
 	 * returns notice, which is said to the shopper (the options audit's E2, D-596).
 	 *
 	 * @since 1.7.0
-	 *
 	 * @since 1.10.0 `$graphics`: the days a build's own graphic adds (D-2817).
+	 * @since 1.13.0 `$graphics` dropped: no caller passed it from 1.11.0, when the days moved to the deck's line
+	 *               (D-3253, D-3918).
 	 *
-	 * @param mixed                 $order    The order.
-	 * @param mixed                 $admin    Whether the email goes to the shop.
-	 * @param mixed                 $plain    Whether the email is plain text.
-	 * @param array<string, string> $graphics The sentence that says the days a build's own graphic adds, by the
-	 *                                        build's ID, for each build whose deck is printed with one.
+	 * @param mixed $order The order.
+	 * @param mixed $admin Whether the email goes to the shop.
+	 * @param mixed $plain Whether the email is plain text.
 	 */
-	public static function after( mixed $order, mixed $admin, mixed $plain, array $graphics = array() ): void {
+	public static function after( mixed $order, mixed $admin, mixed $plain ): void {
 		if ( $order instanceof WC_Order ) {
-			$notes = array_map( static fn( $build ): array => NotesWithGraphic::of( $build->notes, $graphics[ $build->id ] ?? '' ), OrderLines::read( $order )->builds );
+			$notes = array_map( static fn( $build ): array => $build->notes, OrderLines::read( $order )->builds );
 			$text  = EmailNotesText::of( self::sentences( $notes, true === $admin ), true === $plain );
 			echo true === $plain ? wp_kses( $text, array() ) : $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML escaped by EmailNotesText; plain text through wp_kses() with no tag allowed.
 		}
