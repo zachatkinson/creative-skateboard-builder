@@ -117,17 +117,22 @@ final class Shelf {
 		$capped = array_slice( $inStock, 0, self::MOST );
 		$next   = $ask->from + $ask->shown;
 		$decks  = SlotKey::DECK === $slot && null !== $spec;
+		// A width's looks are counted in stock as the cards are, by R7's `Option::available()` (D-3876).
+		$available = array();
+		foreach ( $offered as $option ) {
+			$available[ $option->part->id ] = $option->available();
+		}
 		return new Listing(
 			array_slice( $capped, $ask->from, $ask->shown ),
 			// The fold stops at the same cap, so it draws no more cards than the step (the 1.9.0 audit's ALL-A4-2).
 			array_slice( $soldOut, 0, self::MOST ),
 			$groups,
-			$decks ? self::widths( $looks, $spec ) : array(),
+			$decks ? self::widths( $looks, $spec, $available ) : array(),
 			count( $looks ),
 			count( $inStock ),
 			$next < count( $capped ) ? $next : null,
 			// Nothing in stock in the width asked: the widths its matches are in stock in, for "Rascals comes in 8.5″".
-			$decks && '' !== $ask->query && array() === $inStock ? self::elsewhere( $shown, $spec ) : array()
+			$decks && '' !== $ask->query && array() === $inStock ? self::elsewhere( $shown, $spec, $available ) : array()
 		);
 	}
 
@@ -246,12 +251,13 @@ final class Shelf {
 	/**
 	 * The widths the looks a search matched are in stock in, where none is in stock in the width asked.
 	 *
-	 * @param list<Look> $matched The looks the search and chips leave.
-	 * @param SpecKey    $spec    The deck's width.
+	 * @param list<Look>       $matched   The looks the search and chips leave.
+	 * @param SpecKey          $spec      The deck's width.
+	 * @param array<int, bool> $available Whether a build can take each part now, by ID.
 	 * @return list<Width>
 	 */
-	private static function elsewhere( array $matched, SpecKey $spec ): array {
-		return array_values( array_filter( self::widths( $matched, $spec ), static fn( Width $width ): bool => $width->inStock > 0 ) );
+	private static function elsewhere( array $matched, SpecKey $spec, array $available ): array {
+		return array_values( array_filter( self::widths( $matched, $spec, $available ), static fn( Width $width ): bool => $width->inStock > 0 ) );
 	}
 
 	/**
@@ -347,13 +353,15 @@ final class Shelf {
 	}
 
 	/**
-	 * The deck widths the kit's decks come in, smallest first, each with how many looks are in stock in it.
+	 * The deck widths the kit's decks come in, smallest first, each with how many looks are in stock in it: a look with a
+	 * part in it that a build can take now, as the cards count it (D-3876).
 	 *
-	 * @param list<Look> $looks The looks.
-	 * @param SpecKey    $spec  The deck's width.
+	 * @param list<Look>       $looks     The looks, each part one the step offers.
+	 * @param SpecKey          $spec      The deck's width.
+	 * @param array<int, bool> $available Whether a build can take each part now, by ID.
 	 * @return list<Width>
 	 */
-	private static function widths( array $looks, SpecKey $spec ): array {
+	private static function widths( array $looks, SpecKey $spec, array $available ): array {
 		$sizes = array();
 		$count = array();
 		foreach ( $looks as $look ) {
@@ -364,7 +372,7 @@ final class Shelf {
 			// The widths it is in stock in, each once.
 			$stocked = array();
 			foreach ( $look->variants as $variant ) {
-				if ( $variant->part->inStock ) {
+				if ( $available[ $variant->part->id ] ) {
 					$stocked[] = $variant;
 				}
 			}

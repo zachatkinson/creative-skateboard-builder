@@ -518,6 +518,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3830 · The tips for the best print sit above the upload, so the step ends on a line the bar's room clears · 2026-12-20](decisions/D-3830.md)
 - [D-3840 · The builder breaks words between words, whatever the theme's word-break · 2026-12-20](decisions/D-3840.md)
 - [D-3841 · A bar taller than a third of the window scrolls with the page · 2026-12-20](decisions/D-3841.md)
+- [D-3876 · The width help and the guided start rank a row's width in one place, and count a deck in stock by R7's rule · 2026-12-21](decisions/D-3876.md)
 - [D-3885 · "Not sure? Help me pick a width" is a server-answered form under the width question, its answer request-only · 2026-12-21](decisions/D-3885.md)
 - [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](decisions/D-3888.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](decisions/D-3890.md)
@@ -2498,5 +2499,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3865 to D-3866
 - D-3868 to D-3869
 - D-3871 to D-3874
-- D-3876 to D-3884
+- D-3877 to D-3884
 - D-3892 to D-3894
