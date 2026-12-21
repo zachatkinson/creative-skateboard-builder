@@ -426,9 +426,6 @@ final class ThreeViewTest extends IntegrationTestCase {
 			self::assertStringContainsString( '<button class="cbuild-button" type="button" value="' . $value . '" data-wp-on--click="actions.nudge">' . $name . '</button>', $html, $name );
 		}
 		self::assertStringNotContainsString( 'Move left', self::rendered( $this->view( array( 'view_3d' => true, ViewControls::PAN => false ) ) ), 'none where the kit turns pan off' );
-		$cached = $this->view( array( 'view_3d' => true ) );
-		unset( $cached['three']['controls'] );
-		self::assertStringNotContainsString( 'Move left', self::rendered( $cached ), 'nor in a view a cache kept from 1.7.0, which had no pan' );
 	}
 
 	/**

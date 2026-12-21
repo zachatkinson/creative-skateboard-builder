@@ -46,15 +46,13 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 		<p class="cbuild-3d__note" id="cbuild-3d-scale"><span<?php echo $cbuild_assumed ? ' hidden' : ''; ?> data-wp-bind--hidden="state.view.scene.assumed.0"><?php esc_html_e( 'Sizes true to scale, shapes simplified.', 'creative-skateboard-builder' ); ?></span><span<?php echo $cbuild_assumed ? '' : ' hidden'; ?> data-wp-bind--hidden="!state.view.scene.assumed.0"><?php esc_html_e( 'Sizes to scale, with usual sizes where a part lists none. Shapes simplified.', 'creative-skateboard-builder' ); ?></span></p>
 		<?php
 		// The kit's controls (1.8.0, D-1951): each one it turns off is left out, and the hint names only the moves left
-		// on (L1-7, D-1859). Turning and Reset view are always there. A view a cache kept from 1.7.0 has none: every
-		// control 1.7.0 showed, and no pan, which 1.7.0 had not.
-		$cbuild_controls = $shown['view']['three']['controls'] ?? array();
-		$cbuild_zoom     = false !== ( $cbuild_controls['zoom'] ?? true );
-		$cbuild_pan      = true === ( $cbuild_controls['pan'] ?? false );
+		// on (L1-7, D-1859). Turning and Reset view are always there.
+		$cbuild_controls = $shown['view']['three']['controls'];
+		$cbuild_zoom     = true === $cbuild_controls['zoom'];
+		$cbuild_pan      = true === $cbuild_controls['pan'];
 		$cbuild_hint     = \CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeWords::hint( $cbuild_zoom, $cbuild_pan );
-		// The view and trick buttons, with their words, from the view (COH-D-1, D-2351); every one where a cache kept the
-		// view from 1.7.0, which had none.
-		$cbuild_buttons = $shown['view']['three']['buttons'] ?? \CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeButtons::of( array_keys( \CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls::VIEWS ), array_keys( \CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls::TRICKS ) );
+		// The view and trick buttons, with their words, from the view (COH-D-1, D-2351).
+		$cbuild_buttons = $shown['view']['three']['buttons'];
 		// One wording shows: a phone's gestures where the pointer is coarse, the keys where it is fine (F49, D-589).
 		?>
 		<p class="cbuild-3d__keys" id="cbuild-3d-keys"><span class="cbuild-3d__keys-fine"><?php echo esc_html( $cbuild_hint[0] ); ?></span><span class="cbuild-3d__keys-touch"><?php echo esc_html( $cbuild_hint[1] ); ?></span></p>
