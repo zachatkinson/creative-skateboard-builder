@@ -69,6 +69,8 @@
 #      not saying where its archive stops (the 1.11.0 audit's S-2, D-3601).
 #  52. A release's BENCHMARK.md section, from 1.11.0 on, without its builder's files, its Lighthouse medians or its run
 #      with Redis (the 1.11.0 audit's P-1, D-3606).
+#  55. A string the code gives the text domain with no translated entry in a languages/*.po, read with no site
+#      (tools/i18n-strings.php, D-3991).
 # Gate 1 also covers the database's clock in a statement (1c), and gate 8 each shipped translation (8b); SQL built from
 # strings is PHPCS's (D-1561). Numbers 25 and 26 are not used. Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
@@ -1077,6 +1079,15 @@ if gate 54 && [ -d src ] && [ -d tests/Integration ] && [ -f tools/php-tests.mjs
 	hits="$(node tools/php-tests.mjs --check 2>&1 > /dev/null || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 54: a class the focused picker cannot map to an integration test:"; echo "$hits"; status=1
+	fi
+fi
+
+# 55. A string the code gives the text domain with no translation (D-3991): tools/i18n-strings.php reads the gettext
+# calls of src/, templates/, the main files and the scripts with no site, and each languages/*.po's entries, so a new
+# string with no French is refused at the commit, not first at CI's strict i18n check, which needs make-pot.
+if gate 55 && compgen -G 'languages/*.po' > /dev/null; then
+	if scanned 55 php "$tools/i18n-strings.php" --list "$PWD" && [ -n "$hits" ]; then
+		echo "Gate 55: a string with no translation; add it to each .po (composer i18n:po makes the entries):"; echo "$hits"; status=1
 	fi
 fi
 

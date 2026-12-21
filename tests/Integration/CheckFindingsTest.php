@@ -269,11 +269,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 
 	// #116: parts the shop keeps out are listed apart, not as a fix, each with a link to the box that keeps it out.
 	public function test_parts_kept_out_are_said_in_a_list_of_their_own_with_a_link_to_their_box(): void {
-		$product = new \WC_Product_Simple();
-		$product->set_name( 'Kept deck' );
-		$product->set_regular_price( '50' );
-		$product->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
-		$product->save();
+		$product = self::keptPart( 'Kept deck' );
 		$parent = new \WC_Product_Variable();
 		$parent->set_name( 'Kept trucks' );
 		$parent->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
@@ -311,11 +307,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 	// only the 3D view assumes. They are listed apart, and the check's count of things to fix is Site Health's.
 	public function test_a_size_only_the_3d_view_assumes_is_listed_apart_and_not_counted_as_a_thing_to_fix(): void {
 		$kits = new InMemoryKits();
-		$deck = array(
-			'schema_version' => 1,
-			'slots'          => array( array_values( KitDocuments::slots()['slots'] )[0] ),
-		);
-		$kit  = Kit::fromDocuments( $deck, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
+		$kit  = self::deckKit( true );
 		// The first deck gives none of the 3D view's four sizes; the second gives them all, and no hole pattern.
 		$kits->add( 5, $kit, array( 'deck' => array( Builds::deck( '8.0', 11 ), Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32', 'set_size' => 1, 'nose_length' => '7', 'tail_length' => '6.5', 'concave_depth' => '0.5', 'kick_angle' => 20 ), 12 ) ) ) );
 		$check = $this->checkOf( $kits );
@@ -334,11 +326,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 	// The 3D view's notes alone are nothing to fix, and the notice says so above their list (D-532).
 	public function test_the_3d_views_notes_alone_leave_nothing_to_fix(): void {
 		$kits = new InMemoryKits();
-		$deck = array(
-			'schema_version' => 1,
-			'slots'          => array( array_values( KitDocuments::slots()['slots'] )[0] ),
-		);
-		$kits->add( 5, Kit::fromDocuments( $deck, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) ), array( 'deck' => array( Builds::deck( '8.0', 11 ) ) ) );
+		$kits->add( 5, self::deckKit( true ), array( 'deck' => array( Builds::deck( '8.0', 11 ) ) ) );
 
 		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->screen( $kits ) );
@@ -350,18 +338,10 @@ final class CheckFindingsTest extends IntegrationTestCase {
 	// The auditor's M12 minor 6: with parts kept out and other lists below, the notice does not say there is nothing to
 	// fix above a list of things to look at, and says once what it says.
 	public function test_parts_kept_out_beside_another_list_leave_the_notice_that_list_reads_with(): void {
-		$product = new \WC_Product_Simple();
-		$product->set_name( 'Kept deck' );
-		$product->set_regular_price( '50' );
-		$product->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
-		$product->save();
+		$product = self::keptPart( 'Kept deck' );
 		$kits  = new InMemoryKits();
 		// A kit of the deck alone, so the shared card is all the check finds.
-		$deck = array(
-			'schema_version' => 1,
-			'slots'          => array( array_values( KitDocuments::slots()['slots'] )[0] ),
-		);
-		$kits->add( 5, KitDocuments::kit( $deck ), self::twoDecks() );
+		$kits->add( 5, KitDocuments::kit( self::deckAlone() ), self::twoDecks() );
 		$check = $this->checkOf( $kits )->withLooks( self::oneCard() )->withKeptOut( $this->service( PartsKeptOut::class ) );
 
 		$this->signedInAs( 'shop_manager' );
@@ -408,16 +388,24 @@ final class CheckFindingsTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The slots of a kit of the deck alone (the 1.13.0 audit's T1-19: written out four times).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function deckAlone(): array {
+		return array(
+			'schema_version' => 1,
+			'slots'          => array( array_values( KitDocuments::slots()['slots'] )[0] ),
+		);
+	}
+
+	/**
 	 * A kit of the deck alone, its 3D view on or off.
 	 *
 	 * @param bool $view Whether the kit offers the 3D view.
 	 */
 	private static function deckKit( bool $view ): Kit {
-		$deck = array(
-			'schema_version' => 1,
-			'slots'          => array( array_values( KitDocuments::slots()['slots'] )[0] ),
-		);
-		return Kit::fromDocuments( $deck, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => $view ) );
+		return Kit::fromDocuments( self::deckAlone(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => $view ) );
 	}
 
 	public function test_every_finding_is_one_table_of_the_kit_that_opens_on_the_things_to_fix(): void {

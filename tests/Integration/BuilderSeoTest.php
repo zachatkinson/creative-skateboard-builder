@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SeoHooks;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderPages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\VisitsBuilds;
@@ -23,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\VisitsBuilds;
  */
 final class BuilderSeoTest extends IntegrationTestCase {
 
+	use BuilderPages;
 	use VisitsBuilds;
 
 	/**
@@ -42,13 +44,7 @@ final class BuilderSeoTest extends IntegrationTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$this->kit  = KitFactory::kit( 'Complete' )->get_id();
-		$this->page = self::factory()->post->create(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $this->kit . '} /-->',
-			)
-		);
+		$this->page = $this->builderPage( $this->kit );
 		( new SeoHooks( $this->service( BuilderPlace::class ) ) )->register();
 	}
 

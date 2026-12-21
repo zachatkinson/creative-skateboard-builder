@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use WC_Order;
 use WC_Order_Item_Product;
@@ -34,6 +35,7 @@ use WC_Order_Item_Product;
  */
 final class GraphicCheckoutTest extends CartTestCase {
 
+	use ChequeCheckout;
 	use PlacesGraphics;
 
 	/** The visitor's session token. */
@@ -55,15 +57,13 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$this->graphic( self::TOKEN, $owner, 2550, 9600 );
 		$this->graphic( self::SOFT, $owner, 100, 400 );
 		$this->graphic( self::MID, $owner, 1300, 5000 );
-		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
-		WC()->payment_gateways()->init();
+		$this->chequesOn();
 	}
 
 	public function tear_down(): void {
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
-		delete_option( 'woocommerce_cheque_settings' );
-		WC()->payment_gateways()->init();
+		$this->stopCheques();
 		$_POST = array();
 		unset( $_SERVER['HTTP_SEC_FETCH_SITE'] );
 		parent::tear_down();
@@ -89,7 +89,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		);
 		self::assertFalse( $proof['soft'], 'sharp: no third box' );
 		self::assertFalse( $this->proof( 'deck' )['shown'], 'the proof is the review\'s' );
-		$this->settings( array( 'graphic_white' => 'white', 'graphic_lead_days' => 0 ) );
+		self::storeSettings( array( 'graphic_white' => 'white', 'graphic_lead_days' => 0 ) );
 		$proof = $this->proof();
 		self::assertTrue( $proof['white'] );
 		self::assertSame( 'White in your graphic prints white.', $proof['prints'] );
@@ -137,7 +137,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 			}
 		}
 		self::assertNotSame( array(), array_filter( $shown, static fn( string $display ): bool => str_starts_with( $display, $note ) ), 'the Store API, for the Cart and Checkout blocks' );
-		$this->settings( array( 'graphic_lead_days' => 0 ) );
+		self::storeSettings( array( 'graphic_lead_days' => 0 ) );
 		$said = html_entity_decode( wc_get_formatted_cart_item_data( $deck, true ), ENT_QUOTES );
 		self::assertStringContainsString( 'A one-off deck can\'t be returned unless it arrives faulty.', $said );
 		self::assertStringNotContainsString( 'graphic adds', $said, 'no days added, none said' );
@@ -175,12 +175,12 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertSame( array( false, '', 21 ), array( $apart['assembly'], $apart['lead_days'], $apart['graphic_lead_days'] ), 'a build not assembled has no assembly time, and the deck is still printed' );
 		self::assertSame( 21, $ask( array( 'step' => 'deck' ) )['graphic_lead_days'], 'at any step' );
 
-		$this->settings( array( 'graphic_lead_days' => 7 ) );
+		self::storeSettings( array( 'graphic_lead_days' => 7 ) );
 		self::assertSame( 7, $ask()['graphic_lead_days'], 'the setting as it is now' );
-		$this->settings( array( 'graphic_lead_days' => 0 ) );
+		self::storeSettings( array( 'graphic_lead_days' => 0 ) );
 		self::assertSame( 0, $ask()['graphic_lead_days'], 'a shop whose one-off decks add none' );
 
-		$this->settings( array( 'graphic_lead_days' => 7 ) );
+		self::storeSettings( array( 'graphic_lead_days' => 7 ) );
 		$this->offer( false );
 		self::assertSame( 0, $ask()['graphic_lead_days'], 'a kit that offers no graphic holds none' );
 	}
@@ -260,13 +260,13 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertArrayNotHasKey( 'soft', $this->kitLine()[ Options::CART_BUILD ], 'nor the build\'s' );
 		WC()->cart->empty_cart();
 
-		$this->settings( array( 'graphic_least_dpi' => 199 ) );
+		self::storeSettings( array( 'graphic_least_dpi' => 199 ) );
 		$floored = $this->store( $this->body( array( 'proof' => true, 'rights' => true, 'soft' => true ) ) );
 		self::assertSame( 'cbuild_graphic_too_soft', $floored->get_data()['code'] ?? null, 'under the shop\'s floor, ticked or not' );
 		self::assertSame( 'low', $this->proof()['band'] );
 		self::assertFalse( $this->proof()['soft'] );
 		self::assertSame( array(), self::builds() );
-		$this->settings( array( 'graphic_least_dpi' => 100 ) );
+		self::storeSettings( array( 'graphic_least_dpi' => 100 ) );
 	}
 
 	public function test_the_form_without_the_script_needs_the_third_box_for_a_soft_graphic(): void {
@@ -368,7 +368,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		self::assertSame( '21', $kept[ $this->parts['deck'] ] ?? null, 'the shop\'s days at checkout, 21 unless it sets another' );
 		unset( $kept[ $this->parts['deck'] ] );
 		self::assertSame( array( '' ), array_values( array_unique( $kept ) ), 'no other line keeps them' );
-		$this->settings( array( 'graphic_lead_days' => 0 ) );
+		self::storeSettings( array( 'graphic_lead_days' => 0 ) );
 		self::assertSame( '0', $days( $order() )[ $this->parts['deck'] ] ?? null, 'a shop whose one-off decks add none keeps 0, so a reader adds nothing' );
 		self::assertSame( '21', $days( $first )[ $this->parts['deck'] ] ?? null, 'an order placed before keeps the days it was promised' );
 	}
@@ -477,16 +477,6 @@ final class GraphicCheckoutTest extends CartTestCase {
 	}
 
 	/**
-	 * Store printing settings.
-	 *
-	 * @param array<string, mixed> $settings The settings.
-	 */
-	private function settings( array $settings ): void {
-		$stored = get_option( Options::SETTINGS );
-		update_option( Options::SETTINGS, $settings + ( is_array( $stored ) ? $stored : array() ) );
-	}
-
-	/**
 	 * Place the graphic on the deck, add the build with both confirmed, and check out by cheque.
 	 *
 	 * @return int The order's ID.
@@ -494,15 +484,6 @@ final class GraphicCheckoutTest extends CartTestCase {
 	private function checkedOut(): int {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		self::assertSame( 201, $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) )->get_status() );
-		$id = WC()->checkout()->create_order(
-			array(
-				'billing_first_name' => 'Sam',
-				'billing_last_name'  => 'Shopper',
-				'billing_email'      => 'shopper+1@example.com',
-				'payment_method'     => 'cheque',
-			)
-		);
-		self::assertIsInt( $id );
-		return $id;
+		return $this->classic()->get_id();
 	}
 }

@@ -1530,6 +1530,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3940 · AR's opening goes into the 3D view's chunk by its chunk name: D-1861's revisit point is reached · 2026-12-21](decisions/D-3940.md)
 - [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](decisions/D-3950.md)
 - [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](decisions/D-3951.md)
+- [D-3990 · The copy gates read the POT the landing, CI's lane form and the handback make, and stop each on a hit · 2026-12-21](decisions/D-3990.md)
+- [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](decisions/D-3991.md)
 
 ### Releases and the repository
 
@@ -2573,6 +2575,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3923 to D-3924
 - D-3944
 - D-3947 to D-3949
-- D-3954
-- D-3959 to D-3979
-- D-3983 to D-3989
+- D-3952 to D-3989
+- D-3992 to D-3999

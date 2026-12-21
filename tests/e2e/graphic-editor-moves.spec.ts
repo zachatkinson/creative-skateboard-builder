@@ -12,6 +12,7 @@ import {
 	axeInView,
 	choosing,
 	clearUploads,
+	handleAt,
 	deckStep,
 	editorHooks,
 	fixture,
@@ -675,16 +676,7 @@ test.describe( 'the graphic editor', () => {
 		await page
 			.locator( '.cbuild-graphic .cbuild-graphic__deck' )
 			.scrollIntoViewIfNeeded();
-		const corner = async ( name: string ) => {
-			const handle = page.locator(
-				`.cbuild-graphic .cbuild-graphic__handle[data-handle="${ name }"]`
-			);
-			const box = await handle.boundingBox();
-			if ( null === box ) {
-				throw new Error( 'No handle drawn.' );
-			}
-			return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-		};
+		const corner = ( name: string ) => handleAt( page, name );
 		const from = await corner( 'se' );
 		const nw = await corner( 'nw' );
 		let kept = nextPlaced( page );
@@ -734,6 +726,65 @@ test.describe( 'the graphic editor', () => {
 		expect( turned.place.turn ).toBeGreaterThan( 45 );
 		expect( turned.place.turn ).toBeLessThan( 135 );
 		expect( turned.place.width ).toBe( smaller.place.width );
+	} );
+
+	// The spec review's gap: the resolution line follows a corner drag. The poster made small enough to print sharp,
+	// one press of Smaller at a time, then enlarged by its bottom right handle to about twice that: printed larger from
+	// the same pixels, its band is no longer sharp.
+	test( 'says the print band again once a corner drag enlarges a small graphic', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( false === javaScriptEnabled, 'Handles need the script.' );
+		await upload( page, true, POSTER );
+		const band = page.locator(
+			'.cbuild-graphic .cbuild-graphic__resolution'
+		);
+		const put = () =>
+			page.waitForResponse(
+				( answer ) =>
+					answer.url().includes( '/placement' ) &&
+					'PUT' === answer.request().method()
+			);
+		await adjust( page );
+		const smaller = page.getByRole( 'button', {
+			name: /^(Smaller|Plus petit)$/,
+		} );
+		let small = 0;
+		// At most as many presses as take a deck's width down to the narrowest the route keeps.
+		for (
+			let press = 0;
+			press < 40 &&
+			'sharp' !== ( await band.getAttribute( 'data-band' ) );
+			press++
+		) {
+			const kept = put();
+			await smaller.click();
+			const answer = await kept;
+			expect( answer.status() ).toBe( 200 );
+			small = ( ( await answer.json() ) as Answered ).place.width;
+		}
+		await expect( band ).toHaveAttribute( 'data-band', 'sharp' );
+		await page
+			.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+			.scrollIntoViewIfNeeded();
+		const corner = ( name: string ) => handleAt( page, name );
+		const from = await corner( 'se' );
+		const nw = await corner( 'nw' );
+		const kept = nextPlaced( page );
+		await page.mouse.move( from.x, from.y );
+		await page.mouse.down();
+		await page.mouse.move(
+			from.x + ( from.x - nw.x ),
+			from.y + ( from.y - nw.y ),
+			{ steps: 6 }
+		);
+		await page.mouse.up();
+		const larger = ( await ( await kept ).json() ) as Answered;
+		expect( small, 'made small by Smaller' ).toBeGreaterThan( 0 );
+		expect( larger.place.width, 'enlarged' ).toBeGreaterThan( small * 1.5 );
+		await expect( band ).not.toHaveAttribute( 'data-band', 'sharp' );
+		await expect( band ).toHaveAttribute( 'data-band', /^(soft|low)$/ );
 	} );
 
 	test( 'keeps a small logo where it is dragged to the nose', async ( {

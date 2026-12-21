@@ -6,8 +6,8 @@
 # that tools/infection-static-allowed.txt does not list.
 # One unit run with coverage serves both configurations (D-3738): it writes the coverage-xml folder and junit.xml
 # Infection reads into tmp/infection-coverage, and each run takes it with --coverage and --skip-initial-tests. The
-# report is the tree's when its key is: the commit, the changes to it and the untracked files, this PHP and the test
-# options. Any other tree makes it again, so a report from before an edit never says which tests cover a line.
+# report is the tree's when its key is: the commit, the changes to it and the untracked files, this PHP and its
+# loaded extensions, and the test options. Any other tree makes it again, so a report from before an edit never says which tests cover a line.
 # CBUILD_INFECTION, CBUILD_INFECTION_COVER and CBUILD_INFECTION_REPORT stand in for Infection, the coverage run and the
 # domain's report in tools/gates-selftest.sh. CBUILD_INFECTION_COVERAGE is the report's folder.
 set -euo pipefail
@@ -30,6 +30,9 @@ tree_key() {
 		git diff HEAD --binary
 		git ls-files --others --exclude-standard -z | xargs -0 shasum 2> /dev/null
 		php -r 'echo PHP_VERSION, "\n";'
+		# The extensions loaded, sorted: a report made before one was installed (Imagick, 21 Dec) counts its branches as
+		# lines no test runs (D-3991).
+		php -m | LC_ALL=C sort
 		echo "${options[*]}"
 	} | shasum | cut -d' ' -f1
 }

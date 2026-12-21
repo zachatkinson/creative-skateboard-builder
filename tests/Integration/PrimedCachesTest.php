@@ -37,6 +37,47 @@ final class PrimedCachesTest extends IntegrationTestCase {
 	 * @param Primed $primed The primer.
 	 */
 	public function test_posts_their_meta_and_their_terms_are_cached( Primed $primed ): void {
+		$ids = self::posts();
+		$primed->primePosts( $ids, true, true );
+		foreach ( $ids as $id ) {
+			self::assertIsObject( wp_cache_get( $id, 'posts' ), 'the post' );
+			self::assertIsArray( wp_cache_get( $id, 'post_meta' ), 'its meta' );
+			self::assertIsArray( wp_cache_get( $id, 'category_relationships' ), 'its terms' );
+		}
+		// The promise the cache is filled for: a loop after it reads each post, its meta and its terms with no query.
+		$before = get_num_queries();
+		foreach ( $ids as $id ) {
+			get_post( $id );
+			get_post_meta( $id, 'cbuild_test', true );
+			get_the_terms( $id, 'category' );
+		}
+		self::assertSame( $before, get_num_queries(), 'the loop after it reads nothing from the tables' );
+	}
+
+	/**
+	 * The whole-tests read's T3-5: `KeptPartFacts::forget()` and `WooKitCache::warm()` ask for the posts alone. Each
+	 * primer reads the posts and leaves their meta and their terms to be read when asked.
+	 *
+	 * @dataProvider primers
+	 *
+	 * @param Primed $primed The primer.
+	 */
+	public function test_posts_alone_are_cached_without_their_meta_or_their_terms( Primed $primed ): void {
+		$ids = self::posts();
+		$primed->primePosts( $ids, false, false );
+		foreach ( $ids as $id ) {
+			self::assertIsObject( wp_cache_get( $id, 'posts' ), 'the post' );
+			self::assertFalse( wp_cache_get( $id, 'post_meta' ), 'not its meta' );
+			self::assertFalse( wp_cache_get( $id, 'category_relationships' ), 'nor its terms' );
+		}
+	}
+
+	/**
+	 * Two posts, each with a meta value and a category, none of them in the cache.
+	 *
+	 * @return list<int>
+	 */
+	private static function posts(): array {
 		$term = self::factory()->term->create( array( 'taxonomy' => 'category' ) );
 		$ids  = array();
 		foreach ( array( 'one', 'two' ) as $title ) {
@@ -48,12 +89,7 @@ final class PrimedCachesTest extends IntegrationTestCase {
 		foreach ( $ids as $id ) {
 			clean_post_cache( $id );
 		}
-		$primed->primePosts( $ids, true, true );
-		foreach ( $ids as $id ) {
-			self::assertIsObject( wp_cache_get( $id, 'posts' ), 'the post' );
-			self::assertIsArray( wp_cache_get( $id, 'post_meta' ), 'its meta' );
-			self::assertIsArray( wp_cache_get( $id, 'category_relationships' ), 'its terms' );
-		}
+		return $ids;
 	}
 
 	/**

@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLimits;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Health\PrintHealth;
 use CreativeBranding\SkateboardBuilder\Install\Activator;
 use CreativeBranding\SkateboardBuilder\Install\Deactivator;
@@ -76,7 +75,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		parent::set_up();
 		// 150 DPI and no bleed: an 8.5 by 32 in deck is 1275 by 4800 pixels.
 		update_option(
-			'cbuild_settings',
+			Options::SETTINGS,
 			array(
 				'graphic_print_dpi'   => 150,
 				'graphic_print_bleed' => '0',
@@ -96,7 +95,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	public function test_an_approved_lines_png_is_the_deck_at_the_shops_resolution_with_the_graphic_where_it_was_placed(): void {
 		$this->approve();
 		$this->make_due_files();
-		$name = self::TOKEN . '.print.' . $this->item . '.png';
+		$name = $this->printName();
 		self::assertSame( $name, $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
 		$path = (string) $this->service( GraphicFiles::class )->path( $name );
 		$size = getimagesize( $path );
@@ -129,7 +128,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	 * A graphic 4 in wide and 2 in high, turned a quarter, on a sheet with half an inch of bleed.
 	 */
 	private function assert_turned_with_the_bleed(): void {
-		update_option( 'cbuild_settings', array( 'graphic_print_dpi' => 150, 'graphic_print_bleed' => '0.5' ) );
+		update_option( Options::SETTINGS, array( 'graphic_print_dpi' => 150, 'graphic_print_bleed' => '0.5' ) );
 		$this->graphic( 200, 100 );
 		$this->ordered( '0,0,101600,90' );
 		$this->approve();
@@ -144,10 +143,10 @@ final class PrintFileTest extends IntegrationTestCase {
 	// sRGB only (D-2491, D-2503): a JPEG is sRGB, with ImageMagick here or not, and a colour stored before the setting
 	// came out is not read; the file carries 1.9.0's sRGB profile (D-2237), as print services take it.
 	public function test_a_jpeg_is_srgb_with_the_profile_embedded_whatever_colour_was_stored(): void {
-		update_option( 'cbuild_settings', array( 'graphic_print_dpi' => 150, 'graphic_print_bleed' => '0', 'graphic_print_type' => 'jpeg', 'graphic_print_colour' => 'cmyk' ) );
+		update_option( Options::SETTINGS, array( 'graphic_print_dpi' => 150, 'graphic_print_bleed' => '0', 'graphic_print_type' => 'jpeg', 'graphic_print_colour' => 'cmyk' ) );
 		$this->approve();
 		$this->make_due_files();
-		$path = (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.jpg' );
+		$path = (string) $this->service( GraphicFiles::class )->path( $this->printName( 'jpg' ) );
 		$size = getimagesize( $path, $info );
 		self::assertIsArray( $size );
 		self::assertSame( array( 'image/jpeg', 3 ), array( $size['mime'], $size['channels'] ?? null ), 'sRGB, not CMYK' );
@@ -158,7 +157,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	public function test_a_png_carries_the_srgb_profile(): void {
 		$this->approve();
 		$this->make_due_files();
-		$png = (string) file_get_contents( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
+		$png = (string) file_get_contents( (string) $this->service( GraphicFiles::class )->path( $this->printName() ) );
 		self::assertSame( 'iCCP', substr( $png, 37, 4 ), 'right after the header' );
 		$length = (int) unpack( 'N', substr( $png, 33, 4 ) )[1];
 		self::assertSame( "sRGB\0\0", substr( $png, 41, 6 ) );
@@ -195,7 +194,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	 * the folder.
 	 */
 	private function assert_written_whole_with_the_profile(): void {
-		$name  = self::TOKEN . '.print.' . $this->item . '.png';
+		$name  = $this->printName();
 		$path  = (string) $this->service( GraphicFiles::class )->path( $name );
 		$png   = (string) file_get_contents( $path );
 		$types = array();
@@ -214,7 +213,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	 * The line's PNG was deflated at zlib's fastest level, and reads, the graphic where it was placed.
 	 */
 	private function assert_deflated_at_the_fastest_level(): void {
-		$png = (string) file_get_contents( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
+		$png = (string) file_get_contents( (string) $this->service( GraphicFiles::class )->path( $this->printName() ) );
 		$at  = strpos( $png, 'IDAT' );
 		self::assertIsInt( $at );
 		self::assertSame( 0, ord( $png[ $at + 5 ] ) >> 6, 'the picture\'s zlib stream, made at the fastest level' );
@@ -232,7 +231,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	private function assert_a_file_not_drawn_leaves_the_last(): void {
 		$this->approve();
 		$this->make_due_files();
-		$name = self::TOKEN . '.print.' . $this->item . '.png';
+		$name = $this->printName();
 		$path = (string) $this->service( GraphicFiles::class )->path( $name );
 		$made = hash_file( 'sha256', $path );
 		self::assertIsString( $made );
@@ -255,13 +254,13 @@ final class PrintFileTest extends IntegrationTestCase {
 	// GD holds the sheet and its PNG writer's rows, about 194 MB (222 MB before D-3177, D-3224); with 64 MB left above
 	// what the request has taken, nothing is made and the note says why and how big.
 	public function test_where_gd_has_no_room_nothing_is_made_and_the_note_says_the_size(): void {
-		update_option( 'cbuild_settings', array() );
+		update_option( Options::SETTINGS, array() );
 		$this->under_gd();
 		$this->with_memory( 64 );
 		$this->approve();
 		$this->make_due_files();
 		self::assertSame( '', $this->line()->get_meta( GraphicLineKeys::PRINT, true ) );
-		self::assertFileDoesNotExist( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
+		self::assertFileDoesNotExist( (string) $this->service( GraphicFiles::class )->path( $this->printName() ) );
 		self::assertContains( 'No print file was made for Deck to print: at 2,625 by 9,675 pixels it needs about 194 MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', $this->notes() );
 	}
 
@@ -299,7 +298,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	// were (D-2686): the 194 MB file GD has no room for above is made.
 	public function test_imagemagick_makes_the_file_gd_has_no_room_for_and_puts_its_limits_back(): void {
 		ImageMagick::required();
-		update_option( 'cbuild_settings', array() );
+		update_option( Options::SETTINGS, array() );
 		$this->with_memory( 64 );
 		$memory = Imagick::getResourceLimit( Imagick::RESOURCETYPE_MEMORY );
 		$map    = Imagick::getResourceLimit( Imagick::RESOURCETYPE_MAP );
@@ -307,7 +306,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->make_due_files();
 		$this->restored();
 		self::assertSame( array( $memory, $map ), array( Imagick::getResourceLimit( Imagick::RESOURCETYPE_MEMORY ), Imagick::getResourceLimit( Imagick::RESOURCETYPE_MAP ) ) );
-		$path = (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' );
+		$path = (string) $this->service( GraphicFiles::class )->path( $this->printName() );
 		$size = getimagesize( $path );
 		self::assertIsArray( $size );
 		self::assertSame( array( 2625, 9675 ), array( $size[0], $size[1] ) );
@@ -334,14 +333,14 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->under_gd();
 		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
 		$this->make_due_files();
-		self::assertSame( self::TOKEN . '.print.' . $this->item . '.png', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'GD drew it' );
+		self::assertSame( $this->printName(), $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'GD drew it' );
 	}
 
 	// The release audit's PERF-3 (D-3052): Debian 12's and Ubuntu 24.04's ImageMagick 6 takes 16,000 pixels a side, and
 	// a 600 DPI sheet is 19,650 tall. The limits are read before anything is drawn: the order's note names the limit
 	// and Site Health says the numbers, where the job failed with "couldn't read the graphic or write the file".
 	public function test_a_file_taller_than_imagemagick_may_draw_is_refused_by_name_and_site_health_says_so(): void {
-		update_option( 'cbuild_settings', array( 'graphic_print_dpi' => 600 ) );
+		update_option( Options::SETTINGS, array( 'graphic_print_dpi' => 600 ) );
 		foreach ( array( Imagick::RESOURCETYPE_WIDTH, Imagick::RESOURCETYPE_HEIGHT ) as $type ) {
 			$was             = Imagick::getResourceLimit( $type );
 			$this->restore[] = static fn(): bool => Imagick::setResourceLimit( $type, $was );
@@ -364,7 +363,7 @@ final class PrintFileTest extends IntegrationTestCase {
 
 	// The memory and the disk ImageMagick may use between them, less than the sheet and the graphic on it take.
 	public function test_a_file_past_imagemagicks_memory_and_disk_is_refused_by_name(): void {
-		update_option( 'cbuild_settings', array() );
+		update_option( Options::SETTINGS, array() );
 		foreach ( array( Imagick::RESOURCETYPE_MEMORY, Imagick::RESOURCETYPE_DISK ) as $type ) {
 			$was             = Imagick::getResourceLimit( $type );
 			$this->restore[] = static fn(): bool => Imagick::setResourceLimit( $type, $was );
@@ -390,7 +389,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->only( OwnGdEditor::class );
 		self::assertNull( $this->service( GraphicApproval::class )->again( $this->order->get_id(), $this->item ) );
 		$this->make_due_files();
-		self::assertSame( self::TOKEN . '.print.' . $this->item . '.png', $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'the plugin\'s GD drew it' );
+		self::assertSame( $this->printName(), $this->line()->get_meta( GraphicLineKeys::PRINT, true ), 'the plugin\'s GD drew it' );
 	}
 
 	/**
@@ -491,7 +490,7 @@ final class PrintFileTest extends IntegrationTestCase {
 		);
 		add_filter( 'upload_dir', $moved );
 		try {
-			$path = $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' );
+			$path = $this->service( GraphicFiles::class )->path( $this->printName() );
 			self::assertIsString( $path );
 			self::assertStringContainsString( '/shop [old]/', $path );
 			file_put_contents( $path, 'print' );
@@ -540,9 +539,9 @@ final class PrintFileTest extends IntegrationTestCase {
 		$this->approve();
 		$this->make_due_files();
 		$files = $this->service( GraphicFiles::class );
-		self::assertGreaterThan( 0, $files->size( self::TOKEN . '.print.' . $this->item . '.png' ) );
+		self::assertGreaterThan( 0, $files->size( $this->printName() ) );
 		$this->service( GraphicRemoval::class )->remove( $this->stored() );
-		self::assertSame( 0, $files->size( self::TOKEN . '.print.' . $this->item . '.png' ) );
+		self::assertSame( 0, $files->size( $this->printName() ) );
 		$this->graphic( 100, 100 );
 	}
 
@@ -613,21 +612,17 @@ final class PrintFileTest extends IntegrationTestCase {
 	private function ordered( string $at ): void {
 		[ $order, $item, $deck ] = DeckOrder::placed( 'shopper+2@example.com' );
 		$this->item              = $item->get_id();
-		$item->update_meta_data(
-			GraphicLineKeys::LINE,
-			array(
-				'token'  => self::TOKEN,
-				'kit'    => 1,
-				'deck'   => $deck,
-				'at'     => $at,
-				'dpi'    => 300,
-				'width'  => 215900,
-				'length' => 812800,
-			)
-		);
-		$item->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
-		$item->save();
+		DeckOrder::carries( $item, self::TOKEN, $deck, array( 'at' => $at ) );
 		$this->order = $order;
+	}
+
+	/**
+	 * The line's print file's name, written once here: the graphic's token, `print`, the line and the type's ending.
+	 *
+	 * @param string $ending The file's ending.
+	 */
+	private function printName( string $ending = 'png' ): string {
+		return self::TOKEN . '.print.' . $this->item . '.' . $ending;
 	}
 
 	/**
@@ -683,7 +678,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	 * The line's print file, read.
 	 */
 	private function printed(): \GdImage {
-		$image = imagecreatefrompng( (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.print.' . $this->item . '.png' ) );
+		$image = imagecreatefrompng( (string) $this->service( GraphicFiles::class )->path( $this->printName() ) );
 		self::assertNotFalse( $image );
 		return $image;
 	}

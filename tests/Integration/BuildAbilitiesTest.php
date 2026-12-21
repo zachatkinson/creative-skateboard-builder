@@ -61,20 +61,7 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 		$this->restRoutes();
 
 		[ $decks, $trucks ] = self::deckAndTruckCategories();
-		$this->parts['deck 8.0']  = $this->part( 'Deck 8.0', '60', array( 'deck_width' => '8.0000' ), $decks );
-		$this->parts['deck 8.5']  = $this->part( 'Deck 8.5', '70', array( 'deck_width' => '8.5000' ), $decks );
-		$this->parts['truck 139'] = $this->part(
-			'Truck 139',
-			'25',
-			array(
-				'axle_width' => '8.0000',
-				'deck_min'   => '7.8000',
-				'deck_max'   => '8.2000',
-				'baseplate'  => 'new_school',
-				'set_size'   => '2',
-			),
-			$trucks
-		);
+		$this->parts        = $this->decksAndTrucks( 'Deck 8.0', $decks, $trucks );
 
 		$this->kit = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => self::deckAndTruckSlots( $decks, $trucks ) ) )->get_id();
 	}

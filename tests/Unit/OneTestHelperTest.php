@@ -69,4 +69,9 @@ final class OneTestHelperTest extends TestCase {
 		}
 		self::assertSame( array( 'assets/src/admin/form/icon.ts' ), $holders );
 	}
+
+	public function test_a_form_descriptions_field_is_found_by_one_helper(): void {
+		// The whole-tests read's T3-8: three tests each found a field of a description by its id.
+		self::assertSame( array( 'Support/FormDescription.php' ), self::declaring( '/function field\( array \$\w+, string \$id \): array/' ) );
+	}
 }

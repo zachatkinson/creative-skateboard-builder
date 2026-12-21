@@ -72,13 +72,10 @@ final class WooPartSlotsTest extends IntegrationTestCase {
 		self::assertSame( $kits->takenBy( $named, $sources ), $asked->takenBy( $named, $sources ) );
 	}
 
-	public function test_the_kits_hold_no_lookup_and_no_cache_step_of_their_own(): void {
-		$kits = new \ReflectionClass( WooKits::class );
-		$own  = array_map( static fn( \ReflectionMethod $method ): string => $method->getName(), $kits->getMethods( \ReflectionMethod::IS_PRIVATE ) );
-		sort( $own );
-		self::assertSame( array( 'cache', 'offering' ), $own, 'what the kits build, and nothing they work out' );
-		self::assertFalse( $kits->hasProperty( 'finds' ) );
-		self::assertTrue( ( new \ReflectionClass( WooKitCache::class ) )->implementsInterface( KitCache::class ) );
+	// The 1.13.0 audit's T4-17: the split is held by what each class answers, above, and by the size and dead-code
+	// gates, not by a list of the kits' private steps, which any extracted helper would break.
+	public function test_the_cache_is_its_own_class_and_the_port_is_still_the_kits(): void {
+		self::assertTrue( is_a( WooKitCache::class, KitCache::class, true ) );
 		self::assertInstanceOf( WooKits::class, $this->service( KitCache::class ), 'the port is still the kits\' (D-208)' );
 	}
 }

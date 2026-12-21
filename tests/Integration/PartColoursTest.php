@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Adapter\WpLayerFile;
 use CreativeBranding\SkateboardBuilder\Adapter\WpPartColours;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Port\PartColours;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReaders;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use WC_Product_Simple;
@@ -112,7 +114,7 @@ final class PartColoursTest extends IntegrationTestCase {
 		// Kept for the hour too, with the photo's address (PhotoReading, D-2012): each kept answer, made no colour.
 		$seen = get_transient( 'cbuild_part_colour_seen_' . $attachment );
 		self::assertIsArray( $seen );
-		set_transient( 'cbuild_part_colour_' . $attachment, array( 'file' => $kept['file'], 'at' => filemtime( $kept['file'] ), 'reader' => 2, 'answer' => array( 'finish' => 'not one' ) ) );
+		set_transient( 'cbuild_part_colour_' . $attachment, array( 'file' => $kept['file'], 'at' => filemtime( $kept['file'] ), 'reader' => PhotoReaders::version( PhotoReadings::PART_COLOUR ), 'answer' => array( 'finish' => 'not one' ) ) );
 		set_transient( 'cbuild_part_colour_seen_' . $attachment, array( 'answer' => array( 'color' => 'not one' ) ) + $seen );
 		self::assertNull( $colours->of( $part ), 'what was kept that is no colour is none' );
 	}
@@ -125,20 +127,7 @@ final class PartColoursTest extends IntegrationTestCase {
 	 * @return int The product's ID.
 	 */
 	private static function photographed( string $name ): int {
-		$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__ ) . '/Fixtures/photos/' . $name . '.rgba.b64' ), true );
-		self::assertIsString( $bytes );
-		$image = imagecreatetruecolor( 64, 64 );
-		self::assertNotFalse( $image );
-		imagealphablending( $image, false );
-		imagesavealpha( $image, true );
-		foreach ( str_split( $bytes, 4 ) as $at => $pixel ) {
-			$colour = (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) );
-			imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), $colour );
-		}
-		$path = sys_get_temp_dir() . '/cbuild-photo-' . wp_generate_password( 8, false ) . '.png';
-		imagepng( $image, $path );
-		$photo = (int) self::factory()->attachment->create_upload_object( $path );
-		unlink( $path );
+		$photo   = LayerFiles::sampled( $name );
 		$product = new WC_Product_Simple();
 		$product->set_name( 'Hardware ' . wp_generate_password( 4, false ) );
 		$product->set_image_id( $photo );
@@ -165,8 +154,8 @@ final class PartColoursTest extends IntegrationTestCase {
 			),
 			( new WpPartColours() )->of( $part )
 		);
-		self::assertSame( 2, get_transient( 'cbuild_part_colour_' . $attachment )['reader'] ?? null, 'kept again, by this reader' );
-		self::assertSame( 2, get_transient( 'cbuild_part_colour_seen_' . $attachment )['reader'] ?? null );
+		self::assertSame( PhotoReaders::version( PhotoReadings::PART_COLOUR ), get_transient( 'cbuild_part_colour_' . $attachment )['reader'] ?? null, 'kept again, by this reader' );
+		self::assertSame( PhotoReaders::version( PhotoReadings::PART_COLOUR ), get_transient( 'cbuild_part_colour_seen_' . $attachment )['reader'] ?? null );
 	}
 
 	public function test_a_size_with_no_photo_of_its_own_is_read_from_its_products_photo_and_one_with_its_own_from_that(): void {

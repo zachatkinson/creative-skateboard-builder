@@ -77,7 +77,7 @@ final class BuildTabGuidesTest extends BuildTabCase {
 			),
 			self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['width_guide']
 		);
-		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() );
+		$read = $this->read( $kit->get_id() );
 		self::assertSame( 'EU 41 and up', $read?->settings->guide->rows[1]->shoe ?? null, 'the kit the builder reads' );
 		$panel = $this->panel( $kit );
 		self::assertDoesNotMatchRegularExpression( '/name="cbuild_kit\[settings\]\[width_guide\]\[plugins\]"[^>]*checked/', $panel );
@@ -219,7 +219,7 @@ final class BuildTabGuidesTest extends BuildTabCase {
 			),
 			self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['wheel_guide']
 		);
-		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() );
+		$read = $this->read( $kit->get_id() );
 		self::assertSame( '53.5000', $read?->settings->wheels->span( \CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle::Street )->to?->decimal(), 'the kit the builder reads' );
 		$panel = $this->panel( $kit );
 		self::assertSame( array( '51', '53,5' ), array( self::wheelField( $panel, 'street', 'from' ), self::wheelField( $panel, 'street', 'to' ) ), 'shown with the shop\'s separator' );

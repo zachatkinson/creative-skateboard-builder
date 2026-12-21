@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
@@ -39,14 +38,11 @@ final class PartRankTest extends IntegrationTestCase {
 	 * @param string|null $rank Its rank as stored, or null for none.
 	 */
 	private static function part( ?string $rank = null ): \WC_Product_Simple {
-		$product = new \WC_Product_Simple();
-		$product->set_name( 'Wheels' );
-		$product->set_regular_price( '30' );
-		$product->update_meta_data( Options::META_SPECS, array( 'wheel_diameter' => '52.0000' ) );
+		$product = self::simple( array( 'wheel_diameter' => '52.0000' ), '', 'Wheels' );
 		if ( null !== $rank ) {
 			$product->update_meta_data( Options::META_RANK, $rank );
+			$product->save();
 		}
-		$product->save();
 		return $product;
 	}
 
@@ -82,11 +78,9 @@ final class PartRankTest extends IntegrationTestCase {
 			$product    = wc_get_product( $part );
 			$products[] = $product instanceof \WC_Product_Variation ? $product->get_parent_id() : $part;
 		}
-		$slots                        = KitDocuments::slots();
-		$slots['slots'][2]['sources'] = array( 'products' => array_values( array_unique( $products ) ) );
-		$kit                          = KitFactory::kit( 'Ranked', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
-		$kits                         = $this->service( Kits::class );
-		$wheels                       = $kits->kit( $kit )?->slots->get( 'wheels' );
+		$kit    = KitFactory::taking( array( 'wheels' => array_values( array_unique( $products ) ) ) );
+		$kits   = $this->service( Kits::class );
+		$wheels = $kits->kit( $kit )?->slots->get( 'wheels' );
 		self::assertNotNull( $wheels );
 		$offered = array();
 		foreach ( $kits->offered( $kit, $wheels ) as $part ) {
@@ -196,11 +190,9 @@ final class PartRankTest extends IntegrationTestCase {
 			$variation->save();
 			$variations[ $colour ] = $variation->get_id();
 		}
-		$slots                        = KitDocuments::slots();
-		$slots['slots'][2]['sources'] = array( 'products' => array( $ranked->get_id(), $plain->get_id(), $parent->get_id() ) );
-		$kit                          = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
-		$kits                         = $this->service( Kits::class );
-		$wheels                       = $kits->kit( $kit )?->slots->get( 'wheels' );
+		$kit    = KitFactory::taking( array( 'wheels' => array( $ranked->get_id(), $plain->get_id(), $parent->get_id() ) ) );
+		$kits   = $this->service( Kits::class );
+		$wheels = $kits->kit( $kit )?->slots->get( 'wheels' );
 		self::assertNotNull( $wheels );
 		$expected = array(
 			$ranked->get_id()     => 5,
