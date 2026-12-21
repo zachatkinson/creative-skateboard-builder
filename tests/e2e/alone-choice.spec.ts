@@ -5,7 +5,7 @@
  * trucks with the art kept, and Back reaches the deck. With and without the script, and in every language the
  * projects run.
  */
-import { expect, test } from './support/test';
+import { builderReady, expect, test } from './support/test';
 import {
 	axeInView,
 	clearUploads,
@@ -14,6 +14,7 @@ import {
 } from './support/graphic-editor';
 import { graphicsRemoved } from './support/uploads';
 import { png } from './support/png';
+import { tab } from './support/keys';
 
 clearUploads();
 
@@ -30,6 +31,8 @@ test.describe( 'A deck bought alone (#374)', () => {
 		await page.goto( `/?p=${ fixture().parts[ DECK ] }` );
 		await page.locator( '.cbuild-start__link' ).click();
 		await expect( page ).toHaveURL( /cbuild%5B_alone%5D=1/ );
+		// The editor takes a file once the builder is live: WebKit hydrates after its first paint.
+		await builderReady( page );
 		// The deck step alone: the rail stops at the deck, and neither Next goes on.
 		await expect( page.locator( '.cbuild-progress__step' ) ).toHaveCount(
 			1
@@ -78,7 +81,8 @@ test.describe( 'A deck bought alone (#374)', () => {
 		}
 		// Both reached by keyboard: the add after its confirmations, then the complete.
 		await add.focus();
-		await page.keyboard.press( 'Tab' );
+		// Tab as the engine moves through links too: Safari's Option-Tab.
+		await tab( page );
 		await expect( complete ).toBeFocused();
 
 		// Build a complete with it: the trucks, out of the mode, the art kept.
@@ -107,6 +111,8 @@ test.describe( 'A deck bought alone (#374)', () => {
 	} ) => {
 		await page.goto( `/?p=${ fixture().parts[ DECK ] }` );
 		await page.locator( '.cbuild-start__link' ).click();
+		await expect( page ).toHaveURL( /cbuild%5B_alone%5D=1/ );
+		await builderReady( page );
 		// One that prints sharp: the fixtures are too small, and the cart refuses them (D-3300).
 		const editor = page.locator( '#cbuild-graphic' );
 		await editor.locator( 'input[type=file]' ).setInputFiles( {
