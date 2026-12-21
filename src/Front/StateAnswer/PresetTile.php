@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\TileImage;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -57,10 +58,8 @@ final readonly class PresetTile {
 			return $tile;
 		}
 		$first = PresetAnswers::first( $picks );
-		return array(
-			'image' => null === $first ? null : ( $cards[ $first ]['large'] ?? $cards[ $first ]['image'] ?? null ),
-			'drawn' => null !== $first && false === ( $cards[ $first ]['photo'] ?? null ),
-		);
+		// Read by the rule a guided tile's is (W1-2, D-3925).
+		return TileImage::of( null === $first ? null : ( $cards[ $first ] ?? null ) );
 	}
 
 	/**
