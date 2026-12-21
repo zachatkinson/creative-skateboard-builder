@@ -415,7 +415,11 @@ test.describe( 'the graphic editor', () => {
 		await upload( page );
 		const first = await placed( page );
 		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
-		await deck.scrollIntoViewIfNeeded();
+		// The deck's middle in the middle of the screen: on a phone the deck is taller than the screen, and a stroke that
+		// starts or ends off it is never the page's.
+		await deck.evaluate( ( element ) =>
+			element.scrollIntoView( { block: 'center', behavior: 'instant' } )
+		);
 		const box = await deck.boundingBox();
 		expect( box ).not.toBeNull();
 		if ( null === box ) {
@@ -477,7 +481,11 @@ test.describe( 'the graphic editor', () => {
 		frame: string
 	): Promise< { sent: string; answer: Answered } > {
 		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
-		await deck.scrollIntoViewIfNeeded();
+		// The deck's middle in the middle of the screen: on a phone the deck is taller than the screen, and a stroke that
+		// starts or ends off it is never the page's.
+		await deck.evaluate( ( element ) =>
+			element.scrollIntoView( { block: 'center', behavior: 'instant' } )
+		);
 		const box = await deck.boundingBox();
 		if ( null === box ) {
 			throw new Error( 'The deck is not drawn.' );
@@ -488,10 +496,34 @@ test.describe( 'the graphic editor', () => {
 			1,
 			Math.ceil( Math.hypot( total.x, total.y ) / ( box.width / 3 ) )
 		);
-		const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 		let last: Promise< Response > = nextPlaced( page );
 		for ( let stroke = 0; stroke < strokes; stroke++ ) {
 			last = nextPlaced( page );
+			// A press on the deck clear of the corner handles, which scale: on a phone a small graphic's handles cover
+			// its middle, and the deck takes a drag anywhere.
+			const handles = await page
+				.locator( '.cbuild-graphic .cbuild-graphic__handle' )
+				.evaluateAll( ( all ) =>
+					all.map( ( handle ) => handle.getBoundingClientRect() )
+				);
+			const middle = [ 0.5, 0.56, 0.44, 0.62, 0.38 ]
+				.map( ( down ) => ( {
+					x: box.x + box.width / 2,
+					y: box.y + box.height * down,
+				} ) )
+				.find(
+					( point ) =>
+						! handles.some(
+							( handle ) =>
+								point.x >= handle.left &&
+								point.x <= handle.right &&
+								point.y >= handle.top &&
+								point.y <= handle.bottom
+						)
+				);
+			if ( undefined === middle ) {
+				throw new Error( 'No place on the deck clear of the handles.' );
+			}
 			await page.mouse.move( middle.x, middle.y );
 			await page.mouse.down();
 			await page.mouse.move(
@@ -635,11 +667,14 @@ test.describe( 'the graphic editor', () => {
 		);
 		await upload( page, true, POSTER );
 		const was = ( await ( await fitted ).json() ) as Answered;
+		// The deck brought into view once, so no handle measured after moves the page under the ones measured before.
+		await page
+			.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+			.scrollIntoViewIfNeeded();
 		const corner = async ( name: string ) => {
 			const handle = page.locator(
 				`.cbuild-graphic .cbuild-graphic__handle[data-handle="${ name }"]`
 			);
-			await handle.scrollIntoViewIfNeeded();
 			const box = await handle.boundingBox();
 			if ( null === box ) {
 				throw new Error( 'No handle drawn.' );
