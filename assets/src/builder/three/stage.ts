@@ -31,7 +31,8 @@ import { lighting } from './lighting';
 import { fingers, keyed } from './input';
 import { world as made } from './world';
 import { Director } from './director';
-import { MOVES, windowOf, type Drawing, type Needs } from './needs';
+import { windowOf } from './dom';
+import { MOVES, type Drawing, type Needs } from './needs';
 import { Player } from './player';
 
 /** What a test reads of a stage: the frames drawn, the renderer's memory and each slot's group. */
@@ -120,7 +121,7 @@ class Stage {
 			renderer: this.renderer,
 			memory: needs.memory,
 			draw: ( now ) => this.draw( now ),
-			hidden: () => this.player.hidden(),
+			lostSight: () => this.player.lostSight(),
 			resized: ( aspect, shown ) => this.director.shape( aspect, shown ),
 		} );
 		const { invalidate } = this.frames;

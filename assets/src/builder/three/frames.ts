@@ -41,11 +41,11 @@ export interface Framed {
 	 */
 	draw: ( now: number ) => boolean;
 	/**
-	 * The canvas went out of sight: a trick playing lands.
+	 * The canvas went out of sight: a trick playing lands at rest at once.
 	 *
-	 * @return Whether a trick waits to be seen.
+	 * @return Whether one landed, so its board at rest waits to be drawn once the canvas shows.
 	 */
-	hidden: () => boolean;
+	lostSight: () => boolean;
 	/**
 	 * The canvas changed its shape.
 	 *
@@ -191,7 +191,7 @@ export class Frames {
 		}
 		if ( ! this.seeing || this.view.document.hidden ) {
 			this.waiting = true;
-			this.framed.hidden();
+			this.framed.lostSight();
 			return;
 		}
 		if ( 0 === this.frame ) {
@@ -287,7 +287,7 @@ export class Frames {
 	private readonly shows = (): void => {
 		if ( ! this.seeing || this.view.document.hidden ) {
 			// A trick landed out of sight is drawn at rest once the canvas shows again; one still waiting to be seen waits.
-			if ( this.framed.hidden() ) {
+			if ( this.framed.lostSight() ) {
 				this.waiting = true;
 			}
 			return;
