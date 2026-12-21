@@ -8690,8 +8690,8 @@ msgid "This shop can't take your own graphic right now. This deck is a blank, so
 msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."
 
 #: templates/builder/graphic.php:40
-msgid "Getting the best print"
-msgstr "Pour la meilleure impression"
+msgid "Tips for a sharp print"
+msgstr "Conseils pour une impression nette"
 
 #: templates/builder/graphic.php:42
 msgid "Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller."
