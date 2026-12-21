@@ -79,9 +79,9 @@ final readonly class TypedChart {
 	 * @return array{row: Kept, problems: list<Problem>}|null
 	 */
 	private static function row( array $row, int $line, string $separator, array $sizes ): ?array {
-		$size    = self::text( $row[ SpecTableEditor::SIZE ] ?? null );
-		$from    = self::text( $row[ SpecTableEditor::SOURCE ] ?? null );
-		$read    = self::text( $row[ SpecTableEditor::READ ] ?? null );
+		$size    = SentFields::text( $row, SpecTableEditor::SIZE );
+		$from    = SentFields::text( $row, SpecTableEditor::SOURCE );
+		$read    = SentFields::text( $row, SpecTableEditor::READ );
 		$figures = self::figures( is_array( $row['specs'] ?? null ) ? $row['specs'] : array(), $line, $separator );
 		if ( '' === $size && '' === $from && '' === $read && array() === $figures['values'] ) {
 			return null;
@@ -131,7 +131,7 @@ final readonly class TypedChart {
 		$values   = array();
 		$problems = array();
 		foreach ( SpecKey::cases() as $key ) {
-			$typed = self::text( $specs[ $key->value ] ?? null );
+			$typed = SentFields::text( $specs, $key->value );
 			if ( '' === $typed ) {
 				continue;
 			}
@@ -145,15 +145,6 @@ final readonly class TypedChart {
 			'values'   => $values,
 			'problems' => $problems,
 		);
-	}
-
-	/**
-	 * A field as text, trimmed; '' for anything but a string.
-	 *
-	 * @param mixed $value What was typed.
-	 */
-	private static function text( mixed $value ): string {
-		return is_string( $value ) ? trim( $value ) : '';
 	}
 
 	/**
