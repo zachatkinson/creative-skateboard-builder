@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
+use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
@@ -103,6 +104,10 @@ final class CountsInWordsTest extends TestCase {
 		yield 'the graphics\' settings keys listed' => array( 'src/Support/Options.php', '@since 1.10.0 The graphics\' eight', 8, count( GraphicKeys::SETTINGS ) );
 		yield 'the printing\'s settings keys listed' => array( 'src/Support/Options.php', '@since 1.11.0 Their printing\'s seven', 7, count( GraphicLineKeys::PRINTING ) );
 		yield 'the sources\' order refused' => array( 'src/Admin/Settings/ProblemWords.php', 'Put each source in one place: first, second and third.', 3, count( Origin::cases() ) );
+		// W6-16 of the 1.13.0 whole read (D-3920): `wp cbuild specs import`'s synopsis, which WP-CLI reads from the
+		// docblock, so it can take no placeholder. 2 MB is 2,097,152 bytes.
+		yield 'the import\'s file size, on the command line' => array( 'src/Cli/SpecsCommand.php', 'a path ending in .csv, 2 MB and 5,000 rows at most.', 2 * 1024 * 1024, SpecImport::MAX_BYTES );
+		yield 'the import\'s rows, on the command line' => array( 'src/Cli/SpecsCommand.php', 'a path ending in .csv, 2 MB and 5,000 rows at most.', 5000, SpecImport::MAX_ROWS );
 		// The reindex's batch and the assembly days are said through placeholders (I18N-7, I18N-8, D-3742), held by LimitsInWordsTest.
 	}
 

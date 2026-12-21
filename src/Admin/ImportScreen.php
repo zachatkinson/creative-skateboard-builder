@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\SheetMark;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
@@ -132,8 +133,8 @@ final class ImportScreen {
 	 * @return string|null The file's text, or null when it was not asked for.
 	 */
 	public function download(): ?string {
-		// A byte-order mark first: without it a spreadsheet reads the names' accents as another alphabet.
-		return 'export' === ImportActions::asked() ? "\xEF\xBB\xBF" . $this->export->text() : null;
+		// The mark `wp cbuild specs export` writes too: without it a spreadsheet reads the names' accents as another alphabet.
+		return 'export' === ImportActions::asked() ? SheetMark::on( $this->export->text() ) : null;
 	}
 
 	/**

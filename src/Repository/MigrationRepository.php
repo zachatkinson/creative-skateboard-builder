@@ -220,7 +220,7 @@ final class MigrationRepository implements MigrationStore {
 	}
 
 	/**
-	 * The lock's value, read from the table, or null when none is held. For the tests and Site Health.
+	 * The lock's value, read from the table, or null when none is held. `refreshLock()` reads it, and the tests.
 	 *
 	 * @since 0.1.0
 	 */

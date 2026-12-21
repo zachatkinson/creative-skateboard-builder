@@ -3,7 +3,11 @@
  * reads as no answer, and an answer, a refusal as well, is the route's own.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { asked, type Graphic } from '../../assets/src/builder/graphic/client';
+import {
+	asked,
+	sent,
+	type Graphic,
+} from '../../assets/src/builder/graphic/client';
 import { setConfig } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
 
@@ -27,5 +31,34 @@ describe( 'a request of a graphics route', () => {
 		expect( await asked( graphic, '/placement', 'POST', '{}' ) ).toBe(
 			refused
 		);
+	} );
+
+	// W6-22 (D-3920): both ways of asking send the nonce in the header the routes read, GraphicAnswers::nonce().
+	it( 'sends the editor’s nonce in the routes’ header, by fetch and by an upload alike', async () => {
+		setConfig( NAME, {} );
+		const fetched = vi.fn().mockResolvedValue( new Response( '{}' ) );
+		vi.stubGlobal( 'fetch', fetched );
+		await asked( graphic, '/placement', 'POST', '{}' );
+		expect( fetched ).toHaveBeenCalledWith(
+			'/placement',
+			expect.objectContaining( {
+				headers: { 'X-CBuild-Nonce': 'n0nce' },
+			} )
+		);
+		const set: Record< string, string > = {};
+		class Upload {
+			upload = {};
+			onerror = () => {};
+			open() {}
+			setRequestHeader( name: string, value: string ) {
+				set[ name ] = value;
+			}
+			send() {
+				this.onerror();
+			}
+		}
+		vi.stubGlobal( 'XMLHttpRequest', Upload );
+		await sent( graphic, '/graphics', new FormData(), () => {} );
+		expect( set ).toEqual( { 'X-CBuild-Nonce': 'n0nce' } );
 	} );
 } );

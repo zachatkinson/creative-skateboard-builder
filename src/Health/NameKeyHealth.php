@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\NameKeyHolds;
+use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,6 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * after a database restored from another site, those files can't be read and the clean-up keeps them all: Site Health
  * says so, critical, with what puts it right (A4's lane audit, F2 and F3, D-2705). A class of its own, one job, built
  * only when Site Health asks for its tests, as `SpaceHealth` is (`SiteHealth::withNameKey()`).
+ *
+ * @phpstan-import-type Result from HealthResult
  *
  * @since 1.10.0
  */
@@ -62,7 +65,7 @@ final class NameKeyHealth {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function key(): array {
 		if ( NameKeyHolds::of( ( $this->files )() ) ) {
@@ -73,7 +76,8 @@ final class NameKeyHealth {
 			Health::CRITICAL,
 			__( 'The key shoppers\' graphics are named by is missing or has changed', 'creative-skateboard-builder' ),
 			__( 'Each shopper\'s graphic is still found by the name its record keeps, but the clean-up keeps every file in the folder until the key is the folder\'s again.', 'creative-skateboard-builder' ),
-			esc_html__( 'Put back the cbuild_graphic_name_key option from the backup these files came with. If there is none, use this site\'s key, and the clean-up starts again.', 'creative-skateboard-builder' )
+			/* translators: %s: the option's name, cbuild_graphic_name_key. */
+			esc_html( sprintf( __( 'Put back the %s option from the backup these files came with. If there is none, use this site\'s key, and the clean-up starts again.', 'creative-skateboard-builder' ), GraphicNameKey::OPTION ) )
 		);
 		// The form after the actions' paragraph, which can't hold it (D-2715).
 		$result['actions'] .= self::form();

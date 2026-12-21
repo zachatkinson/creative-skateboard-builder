@@ -14,6 +14,8 @@ use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Port\Files;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\RefusedRows;
+use CreativeBranding\SkateboardBuilder\Service\SheetMark;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
@@ -77,8 +79,8 @@ final class SpecsCommand {
 			return;
 		}
 		try {
-			// A byte-order mark first, as the screen's download has: without it a spreadsheet misreads accents.
-			$this->files->write( $path, "\xEF\xBB\xBF" . $text );
+			// The mark the screen's download starts with too: without it a spreadsheet misreads accents.
+			$this->files->write( $path, SheetMark::on( $text ) );
 		} catch ( UploadRefused $refused ) {
 			WP_CLI::error( self::whyNot( $refused->getMessage(), $path ) );
 		}
@@ -140,8 +142,8 @@ final class SpecsCommand {
 	public function import( array $args, array $assoc = array() ): void {
 		$path   = $args[0] ?? '';
 		$key    = SpecSheet::SKU === ( $assoc['key'] ?? '' ) ? SpecSheet::SKU : SpecSheet::ID;
-		$format = is_string( $assoc['format'] ?? null ) ? $assoc['format'] : 'table';
-		$dry    = isset( $assoc['dry-run'] ) && false !== $assoc['dry-run'];
+		$format = Flags::format( $assoc );
+		$dry    = Flags::on( $assoc, 'dry-run' );
 		$by     = get_current_user_id();
 		try {
 			$why = $this->import->read( $this->files->csv( $path, SpecImport::MAX_BYTES ), $key, wc_get_price_decimal_separator(), $by );
@@ -179,7 +181,7 @@ final class SpecsCommand {
 			WP_CLI::error( __( 'A batch of the import failed. The rows before it are written, and the rest are tried again in the background. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ) );
 		}
 		self::listRefused( $state->refused, $format );
-		$unwritten = self::rows( $state->refused );
+		$unwritten = RefusedRows::count( $state->refused );
 		$said      = ListWords::sentencesOf(
 			array(
 				__( 'Imported.', 'creative-skateboard-builder' ),
@@ -206,15 +208,6 @@ final class SpecsCommand {
 			return;
 		}
 		WP_CLI::error( $said );
-	}
-
-	/**
-	 * How many rows a list of problems is about.
-	 *
-	 * @param list<array{row: int, key: string, code: string, text: string}> $refused The problems.
-	 */
-	private static function rows( array $refused ): int {
-		return count( array_unique( array_column( $refused, 'row' ) ) );
 	}
 
 	/**

@@ -134,7 +134,7 @@ final class Updater {
 			'new_version'  => $manifest->version,
 			'url'          => $manifest->url,
 			'package'      => $manifest->package,
-			'tested'       => self::tested( $manifest->tested, get_bloginfo( 'version' ) ),
+			'tested'       => self::testedHere( $manifest ),
 			'requires'     => $manifest->requires,
 			'requires_php' => $manifest->requires_php,
 		);
@@ -187,7 +187,7 @@ final class Updater {
 			'homepage'      => $manifest->url,
 			'requires'      => $manifest->requires,
 			'requires_php'  => $manifest->requires_php,
-			'tested'        => self::tested( $manifest->tested, get_bloginfo( 'version' ) ),
+			'tested'        => self::testedHere( $manifest ),
 			'download_link' => $manifest->package,
 			'sections'      => array(
 				'description' => '<p>' . esc_html__( 'Complete skateboards built from the parts the shop stocks: fit checked from specs, a picture of the build, the total in view, each part its own cart and order line.', 'creative-skateboard-builder' ) . '</p>',
@@ -281,5 +281,14 @@ final class Updater {
 	 */
 	private function forget( ManifestCache $cache ): void {
 		$cache->forget();
+	}
+
+	/**
+	 * The manifest's "Tested up to", as WordPress compares it on this site (`tested()`).
+	 *
+	 * @param Manifest $manifest The release's manifest.
+	 */
+	private static function testedHere( Manifest $manifest ): string {
+		return self::tested( $manifest->tested, get_bloginfo( 'version' ) );
 	}
 }

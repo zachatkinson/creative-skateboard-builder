@@ -45,9 +45,10 @@ final class HttpManifestSource implements ManifestSource, ManifestCache {
 		if ( is_array( $cached ) && array_key_exists( 'data', $cached ) ) {
 			return Manifest::fromArray( $cached['data'] );
 		}
-		$data = $this->fetch();
-		set_site_transient( Options::UPDATE_MANIFEST, array( 'data' => $data ), null !== Manifest::fromArray( $data ) ? self::TTL : self::RETRY );
-		return Manifest::fromArray( $data );
+		$data     = $this->fetch();
+		$manifest = Manifest::fromArray( $data );
+		set_site_transient( Options::UPDATE_MANIFEST, array( 'data' => $data ), null !== $manifest ? self::TTL : self::RETRY );
+		return $manifest;
 	}
 
 	/**

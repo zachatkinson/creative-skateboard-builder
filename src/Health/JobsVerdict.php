@@ -25,6 +25,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * failing, or failed jobs counted, in the shop's words. Split from `SiteHealth`, which registers it (the 1.10.0 audit's
  * ALL-G-3).
  *
+ * @phpstan-import-type Result from HealthResult
+ *
  * @since 1.11.0
  */
 final class JobsVerdict {
@@ -44,11 +46,11 @@ final class JobsVerdict {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function result(): array {
 		$verdict = ( $this->health )()->jobs();
-		$import  = sprintf( '<a href="%s">%s</a>', esc_url( ImportScreen::url() ), esc_html__( 'Open Import and export', 'creative-skateboard-builder' ) );
+		$import  = ActionLink::to( ImportScreen::url(), __( 'Open Import and export', 'creative-skateboard-builder' ) );
 		if ( Health::IMPORT_FAILED === $verdict['code'] ) {
 			return HealthResult::of( SiteHealth::TEST_JOBS, $verdict['status'], __( 'The skateboard builder\'s last specs import stopped before its end', 'creative-skateboard-builder' ), __( 'A batch of the import failed four times, so the parts after it were not written. Import the file again: a part already written takes the same values. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder.', 'creative-skateboard-builder' ), $import );
 		}
@@ -59,7 +61,7 @@ final class JobsVerdict {
 		if ( null !== $stuck ) {
 			/* translators: 1: an update's name, as the log names it. 2: how many times it has failed. */
 			$label = sprintf( _n( 'The skateboard builder\'s data update %1$s has failed %2$s time', 'The skateboard builder\'s data update %1$s has failed %2$s times', $stuck->attempts, 'creative-skateboard-builder' ), $stuck->key, number_format_i18n( $stuck->attempts ) );
-			$logs  = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ), esc_html__( 'Open the logs', 'creative-skateboard-builder' ) );
+			$logs  = ActionLink::to( admin_url( 'admin.php?page=wc-status&tab=logs' ), __( 'Open the logs', 'creative-skateboard-builder' ) );
 			return HealthResult::of( SiteHealth::TEST_JOBS, Health::RECOMMENDED, $label, __( 'An update to the builder\'s data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' ), $logs );
 		}
 		if ( Health::JOBS_FAILED !== $verdict['code'] ) {
@@ -68,7 +70,7 @@ final class JobsVerdict {
 		/* translators: %s: a number of jobs. */
 		$label   = sprintf( _n( '%s background job of the skateboard builder has failed', '%s background jobs of the skateboard builder have failed', $verdict['failed'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['failed'] ) );
 		$says    = __( 'What a failed job was doing is not done: a part may be indexed with what it held before, a shopper\'s graphic kept past its time, or an approved graphic left without its print file. The Catalogue check lists the parts that need fixing, an order\'s notes say how its print file went, and WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' );
-		$actions = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( FailedJobs::ADDRESS ) ), esc_html__( 'See the failed jobs', 'creative-skateboard-builder' ) )
+		$actions = ActionLink::to( admin_url( FailedJobs::ADDRESS ), __( 'See the failed jobs', 'creative-skateboard-builder' ) )
 			. ' | ' . CheckLink::html();
 		return HealthResult::of( SiteHealth::TEST_JOBS, $verdict['status'], $label, $says, $actions );
 	}

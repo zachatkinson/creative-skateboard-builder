@@ -72,6 +72,9 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3906 · A graphic's display copy is shrunk and saved at its quality by `Adapter\DisplayCopy` · 2026-12-21](D-3906.md)
 - [D-3907 · A part's meta value, its own or its product's, is read through WooCommerce by `Adapter\PartMetaOwners` · 2026-12-21](D-3907.md)
 - [D-3908 · What `KeptByStamp` keeps of a part is named by `Adapter\KeptKind` · 2026-12-21](D-3908.md)
+- [D-3920 · The whole read of Health, Rest, Repository, Abilities, Updates, Cli and the top-level files: each rule written once, on a new class where a shipped one may not take it · 2026-12-21](D-3920.md)
+- [D-3921 · What the W6 whole read leaves where it is, and why · 2026-12-21](D-3921.md)
+- [D-3922 · `BuildArguments` and `LimitAnswer` keep their names for every route's refusals · 2026-12-21](D-3922.md)
 
 ## 1.12.0
 
