@@ -142,15 +142,16 @@ test.describe( "The builder's styles", () => {
 				// wherever the page happens to stand: on webkit-tablet, Storefront's first screen ends on the widths under
 				// the bar's top. They are brought into view as a shopper scrolls to them, clear of the bar by the page's
 				// scroll padding, as the builder's own axe pass does (D-288, D-388, D-2072).
+				// The width's own options, not those of who the board is for above it (#380).
 				await page
-					.locator( '.cbuild-width__options' )
+					.locator( '.cbuild-width .cbuild-width__options' )
 					.evaluate( ( options ) =>
 						options.scrollIntoView( { block: 'nearest' } )
 					);
 				await axe(
 					page,
 					'the widths, one with no deck in stock, on Storefront',
-					'.cbuild-width__options'
+					'.cbuild-width .cbuild-width__options'
 				);
 				await context.clearCookies( { name: 'cbuild_e2e_theme' } );
 			}

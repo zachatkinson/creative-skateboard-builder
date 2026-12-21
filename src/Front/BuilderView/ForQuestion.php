@@ -29,7 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ForQuestion {
 
 	/**
-	 * Whether the step asks: the deck step, with no answer and no deck, or Change pressed.
+	 * Whether the step asks: the deck step with no answer while the width is asked and no deck counted, or with Change
+	 * pressed. A width or a deck pressed passes it by, with no answer in the address; the builder hides it at the press,
+	 * while busy, so it never moves the page when the answer comes (D-3803).
 	 *
 	 * @since 1.12.0
 	 *
@@ -38,7 +40,7 @@ final class ForQuestion {
 	 * @param bool      $decked  Whether the build counts a deck.
 	 */
 	public static function asks( string $slot, BuildLink $link, bool $decked ): bool {
-		return SlotKey::DECK === $slot && ( BoardFor::Ask->value === $link->boardFor || ( '' === $link->boardFor && ! $decked ) );
+		return SlotKey::DECK === $slot && ( BoardFor::Ask->value === $link->boardFor || ( '' === $link->boardFor && '' === $link->shelf->width && ! $decked ) );
 	}
 
 	/**
@@ -64,17 +66,16 @@ final class ForQuestion {
 	}
 
 	/**
-	 * The answer the step's form carries before its buttons: Skip while it asks, so a width or a deck pressed first
-	 * answers Skip and a pressed answer, sent after it, wins; else the link's own, or nothing.
+	 * The answer the step's form carries: the link's own, or nothing while it is asked, so a width or a deck pressed
+	 * leaves no answer in the address.
 	 *
 	 * @since 1.12.0
 	 *
-	 * @param bool      $asks Whether the step asks.
 	 * @param BuildLink $link The address.
 	 * @return list<array{name: string, value: string}> The field, or none.
 	 */
-	public static function carried( bool $asks, BuildLink $link ): array {
-		$value = $asks ? BoardFor::Skip->value : $link->boardFor;
+	public static function carried( BuildLink $link ): array {
+		$value = BoardFor::Ask->value === $link->boardFor ? '' : $link->boardFor;
 		return '' === $value ? array() : array(
 			array(
 				'name'  => LinkKeys::field( BoardFor::KEY ),

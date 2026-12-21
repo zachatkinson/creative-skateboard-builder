@@ -96,9 +96,13 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		await said.getByRole( 'link' ).click();
 		await expect( page ).toHaveURL( /cbuild%5B_for%5D=ask/ );
 		await expect( question ).toBeVisible();
-		// A width pressed while it asks is an answer of Skip.
-		await page.locator( '.cbuild-width__option' ).first().click();
-		await expect( page ).toHaveURL( /cbuild%5B_for%5D=skip/ );
+		// A width pressed while it asks passes it by, with no answer in the address (D-3803).
+		await page
+			.locator( '.cbuild-width .cbuild-width__option' )
+			.first()
+			.click();
+		await expect( page ).toHaveURL( /cbuild%5B_width%5D=/ );
+		await expect( page ).not.toHaveURL( /_for/ );
 		await expect( question ).toBeHidden();
 		await expect( said ).toBeHidden();
 	} );

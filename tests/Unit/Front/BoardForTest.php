@@ -69,10 +69,19 @@ final class BoardForTest extends TestCase {
 		self::assertTrue( $view['step']['shelf']['width']['shown'], 'never a gate: the width is asked under it' );
 	}
 
-	public function test_a_width_or_a_deck_pressed_first_is_an_answer_of_skip(): void {
-		self::assertSame( 'skip', self::carried( $this->view( array() ), '_for' ), 'the form carries Skip before the answers, so a pressed answer comes after it' );
-		$picked = $this->view( array( SlotKey::DECK => '101' ) );
-		self::assertFalse( $picked['step']['for']['shown'], 'a deck picked, the question is not asked' );
+	// A width or a deck pressed passes the question by, with no answer in the address (D-3803).
+	public function test_a_width_or_a_deck_pressed_passes_the_question_by_with_no_answer_in_the_address(): void {
+		self::assertNull( self::carried( $this->view( array() ), '_for' ), 'the form carries no answer while it asks' );
+		self::assertFalse( $this->view( array( '_width' => '8in' ) )['step']['for']['shown'], 'a width chosen' );
+		self::assertFalse( $this->view( array( '_width' => 'all' ) )['step']['for']['shown'], 'all widths' );
+		$picked = $this->view( array( SlotKey::DECK => '101', 'step' => SlotKey::DECK ) );
+		self::assertFalse( $picked['step']['for']['shown'], 'a deck picked' );
+		self::assertNull( self::carried( $picked, '_for' ) );
+		self::assertStringNotContainsString( '_for', $picked['url'] );
+		self::assertFalse( $this->view( array( '_for' => 'skip' ) )['step']['for']['shown'], 'Skip answers it' );
+		$asked = $this->view( array( '_for' => 'ask', '_width' => '8in', SlotKey::DECK => '101', 'step' => SlotKey::DECK ) );
+		self::assertTrue( $asked['step']['for']['shown'], 'Change asks again, a width and a deck picked' );
+		self::assertNull( self::carried( $asked, '_for' ), 'and carries nothing' );
 	}
 
 	public function test_an_answer_is_kept_and_the_question_is_not_asked_again(): void {

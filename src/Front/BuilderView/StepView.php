@@ -73,7 +73,7 @@ final class StepView {
 				'name'   => BuildLink::PARAM . '[' . $slot . ']',
 				'before' => FormFields::fields( BuildLink::PARAM, $link->picks, $link->none, $state->kit->slots->before( $slot ) ),
 				'after'  => FormFields::fields( BuildLink::PARAM, $link->picks, $link->none, $state->kit->slots->after( $slot ) ),
-				'tail'   => array_merge( FormFields::tail( $link, $slot, $on, $width, $state->kit->slots->keys() ), ForQuestion::carried( $asks, $link ) ),
+				'tail'   => array_merge( FormFields::tail( $link, $slot, $on, $width, $state->kit->slots->keys() ), ForQuestion::carried( $link ) ),
 				'for'    => ForQuestion::question( $asks ),
 			) + ArtworkState::none() + array(
 				// From 1.1.0: the deck step's cards are compact, two columns of them on a desktop (F14, #99).
