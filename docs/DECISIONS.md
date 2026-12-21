@@ -516,6 +516,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3830 · The tips for the best print sit above the upload, so the step ends on a line the bar's room clears · 2026-12-20](decisions/D-3830.md)
 - [D-3840 · The builder breaks words between words, whatever the theme's word-break · 2026-12-20](decisions/D-3840.md)
 - [D-3841 · A bar taller than a third of the window scrolls with the page · 2026-12-20](decisions/D-3841.md)
+- [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](decisions/D-3890.md)
 
 ### Accessibility
 
@@ -2486,4 +2487,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3831 to D-3839
 - D-3847 to D-3859
 - D-3864 to D-3869
-- D-3871 to D-3874
+- D-3871 to D-3889

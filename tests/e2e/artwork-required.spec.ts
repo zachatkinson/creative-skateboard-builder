@@ -58,6 +58,26 @@ test.describe( 'Artwork required (#373)', () => {
 		await expect(
 			page.locator( '.cbuild-card__upload:visible' ).first()
 		).toBeVisible();
+		// The upload open, in view and focused on arrival (#373), with and without the script: the page's autofocus,
+		// on an address with no fragment, which a browser would read in its place (D-3813).
+		expect( new URL( page.url() ).hash ).toBe( '' );
+		const upload = page.locator( '#cbuild-graphic-file' );
+		await expect( upload ).toBeFocused();
+		await expect( upload ).toBeInViewport();
+		expect(
+			await upload.evaluate( ( field ) => {
+				const box = field.getBoundingClientRect();
+				const seen = field.ownerDocument.elementFromPoint(
+					box.left + box.width / 2,
+					box.top + box.height / 2
+				);
+				return (
+					null !== seen &&
+					( seen === field || field.contains( seen ) )
+				);
+			} ),
+			'nothing sticky covers it'
+		).toBe( true );
 	} );
 
 	test( 'the review names the artwork as missing, linked to the deck step, and holds Add to cart', async ( {
