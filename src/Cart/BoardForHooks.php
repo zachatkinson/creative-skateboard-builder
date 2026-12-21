@@ -1,6 +1,6 @@
 <?php
 /**
- * Who the board is for, carried from the review's add onto the build's cart line.
+ * Who the board is for, carried from the review's add onto the build's cart line and its order line.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -25,11 +25,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * #380 (D-3891): the answer to "Who's this board for?" goes with the review's add, `cbuild[for]`, on the plain form and
  * the Store API's, and is kept on the kit's cart line under `cbuild_for`, for `Order\BoardForOrder` to put on its order
  * line. Only an answer: `skate`, `first` or `gift`. Skip, Ask and anything else keep nothing. It is never judged, and
- * changes no price or fit; it is read only after the build is taken, so a line without a build never gets it.
+ * changes no price or fit; it is read only after the build is taken, so a line without a build never gets it. It also
+ * hooks `BoardForOrder`'s static callbacks, so the answer adds one hookable to the boot (D-3891), and is named for the
+ * hooks of both lines, not the cart's alone (the 1.13.0 release audit's SRV-5; `BoardForCart` until then, a 1.13.0
+ * class).
  *
  * @since 1.13.0
  */
-final class BoardForCart implements Hookable {
+final class BoardForHooks implements Hookable {
 
 	/**
 	 * Attach hooks: the cart's each after `CartHooks`, which takes the build at 10, and the order line's.

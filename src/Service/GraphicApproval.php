@@ -73,7 +73,8 @@ final class GraphicApproval {
 
 	/**
 	 * Takes a deck refused on an order not paid off the order's total, given by the container through `withTakeOff()`
-	 * (#386, D-3844). Without it the total keeps the deck, as 1.12.0's did.
+	 * (#386, D-3844), which it gives `UnpaidRefusal`, whose effect it is (D-3871). Without it the total keeps the deck, as
+	 * 1.12.0's did.
 	 *
 	 * @var LineTakeOff|null
 	 */
@@ -175,18 +176,20 @@ final class GraphicApproval {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param int          $order   The order's ID.
-	 * @param int          $item    The line's ID.
-	 * @param string       $reason  The reason chosen.
-	 * @param list<string> $reasons The shop's reasons, as offered.
-	 * @param int          $by      Who refuses it.
-	 * @param string       $byHand  The note for staff where the payment's gateway can't send the refund (D-2509): from
-	 *                              1.11.0 no refund is recorded then, until staff mark it paid back (D-3176).
-	 * @param string       $failed  The note for staff where WooCommerce didn't refund it: `%s` is what it said (D-2693).
+	 * @param int                            $order   The order's ID.
+	 * @param int                            $item    The line's ID.
+	 * @param string                         $reason  The reason chosen.
+	 * @param list<string>                   $reasons The shop's reasons, as offered.
+	 * @param int                            $by      Who refuses it.
+	 * @param string                         $byHand  The note for staff where the payment's gateway can't send the refund (D-2509): from
+	 *                                                1.11.0 no refund is recorded then, until staff mark it paid back (D-3176).
+	 * @param string                         $failed  The note for staff where WooCommerce didn't refund it: `%s` is what it said (D-2693).
+	 * @param (Closure(string): string)|null $said @since 1.13.0. The note from what WooCommerce said, which may be
+	 *                                             nothing, in place of `$failed`, so none ends "It said:" (W5-1, D-3871).
 	 */
-	public function refuse( int $order, int $item, string $reason, array $reasons, int $by, string $byHand, string $failed ): ?ReviewRefusal {
+	public function refuse( int $order, int $item, string $reason, array $reasons, int $by, string $byHand, string $failed, ?Closure $said = null ): ?ReviewRefusal {
 		// One decision on a line at a time, so two requests at once refund it once (A4's audit, F2, D-2691, D-2830).
-		$refusal = $this->held( $order, $item, fn (): ?ReviewRefusal => $this->refused( $order, $item, $reason, $reasons, $by, $byHand, $failed ) );
+		$refusal = $this->held( $order, $item, fn (): ?ReviewRefusal => $this->refused( $order, $item, $reason, $reasons, $by, $byHand, $failed, $said ) );
 		if ( null === $refusal ) {
 			// Said as an approval is, once the hold is let go (P-9, D-2837).
 			$this->told->refused( $order, $item, $reason, $this->refunded( $order, $item ) );
@@ -241,15 +244,16 @@ final class GraphicApproval {
 	/**
 	 * Refuse a line held for it, read again now it is held.
 	 *
-	 * @param int          $order   The order's ID.
-	 * @param int          $item    The line's ID.
-	 * @param string       $reason  The reason chosen.
-	 * @param list<string> $reasons The shop's reasons, as offered.
-	 * @param int          $by      Who refuses it.
-	 * @param string       $byHand  The note where the gateway can't send the refund.
-	 * @param string       $failed  The note where WooCommerce didn't refund it.
+	 * @param int                            $order   The order's ID.
+	 * @param int                            $item    The line's ID.
+	 * @param string                         $reason  The reason chosen.
+	 * @param list<string>                   $reasons The shop's reasons, as offered.
+	 * @param int                            $by      Who refuses it.
+	 * @param string                         $byHand  The note where the gateway can't send the refund.
+	 * @param string                         $failed  The note where WooCommerce didn't refund it.
+	 * @param (Closure(string): string)|null $said The note from what WooCommerce said, in place of `$failed`.
 	 */
-	private function refused( int $order, int $item, string $reason, array $reasons, int $by, string $byHand, string $failed ): ?ReviewRefusal {
+	private function refused( int $order, int $item, string $reason, array $reasons, int $by, string $byHand, string $failed, ?Closure $said ): ?ReviewRefusal {
 		$found = $this->reviews->lines( $order )[ $item ] ?? null;
 		if ( null === $found ) {
 			return ReviewRefusal::Missing;
@@ -260,12 +264,8 @@ final class GraphicApproval {
 			return $found['review']->decided() ? ReviewRefusal::Decided : ReviewRefusal::NoReason;
 		}
 		// Its effects, the refund ahead of the refusal kept, so a refund that fails keeps nothing (D-3333).
-		$carried = ( new LineRefusal( $this->reviews, $this->refunds, $this->notes, $this->release, $this->stock ) )->carry( $order, $item, $refused, $byHand, $failed );
-		// Nothing was taken for a deck on an order not paid, so it and its tax come off the order's total (#386, D-3844).
-		// Only a refund can fail, and none is made here.
-		if ( ! $refused->refunded ) {
-			$this->off?->takeOff( $order, $item );
-		}
-		return $carried;
+		// From 1.13.0 the take-off too, the refusal's own effect (SRV-2, D-3871).
+		$refusal = new LineRefusal( $this->reviews, $this->refunds, $this->notes, $this->release, $this->stock );
+		return ( null === $this->off ? $refusal : new UnpaidRefusal( $refusal, $this->off ) )->carry( $order, $item, $refused, $byHand, $failed, $said );
 	}
 }

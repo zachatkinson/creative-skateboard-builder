@@ -17,9 +17,11 @@ use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Service\ArtRequired;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
+use CreativeBranding\SkateboardBuilder\Support\AddedPart;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WP_REST_Request;
 
@@ -65,6 +67,11 @@ final class DeckAloneHooks implements Hookable {
 		add_filter( 'woocommerce_add_to_cart_quantity', array( $this, 'quantity' ), 20, 3 );
 		// includes/class-wc-cart.php:1483, after CartHooks (10) has added the build's parts.
 		add_action( 'woocommerce_add_to_cart', array( $this, 'added' ), 30, 6 );
+		// One deck after the add too (the 1.13.0 audit's SEC-1, D-3873): src/StoreApi/Utilities/QuantityLimits.php:281
+		// for the Store API's carts, and includes/class-wc-form-handler.php:1129 for the classic cart's Update cart.
+		add_filter( 'woocommerce_store_api_product_quantity_editable', array( $this, 'editable' ), 20, 3 );
+		add_filter( 'woocommerce_store_api_product_quantity_maximum', array( $this, 'maximum' ), 20, 3 );
+		add_filter( 'woocommerce_stock_amount_cart_item', array( $this, 'updated' ), 20, 2 );
 	}
 
 	/**
@@ -82,7 +89,8 @@ final class DeckAloneHooks implements Hookable {
 		if ( ! is_array( $data ) || ! $request instanceof WP_REST_Request ) {
 			return $data;
 		}
-		$part   = Cast::int( $data['id'] ?? null );
+		// A variation named by its product and its attributes is judged and kept by its own ID, as its line has it (TST-2).
+		$part   = StoreVariation::of( Cast::int( $data['id'] ?? null ), $data['variation'] ?? null );
 		$answer = $this->answer()->store( $part, $request->get_param( CartHooks::REQUEST ) );
 		if ( $answer instanceof OrderRefusal ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The status is an integer of GraphicRefusalStatus's map, no output.
@@ -108,7 +116,7 @@ final class DeckAloneHooks implements Hookable {
 	 */
 	public function validate( mixed $passed, mixed $product, mixed $quantity = 1, mixed $variation = 0 ): mixed {
 		unset( $quantity );
-		$part = Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product );
+		$part = AddedPart::of( $product, $variation );
 		// The Store API's add was judged by `sent()`; its request posts no form, so nothing is judged here again.
 		if ( true !== $passed ) {
 			return $passed;
@@ -134,7 +142,7 @@ final class DeckAloneHooks implements Hookable {
 	 * @param mixed $variation The variation's ID, or 0.
 	 */
 	public function itemData( mixed $item, mixed $product, mixed $variation = 0 ): mixed {
-		$line = ( $this->lines )()->of( Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product ) );
+		$line = ( $this->lines )()->of( AddedPart::of( $product, $variation ) );
 		if ( ! is_array( $item ) || null === $line || isset( $item[ Options::CART_SLOT ] ) ) {
 			return $item;
 		}
@@ -152,7 +160,7 @@ final class DeckAloneHooks implements Hookable {
 	 * @param mixed $variation The variation's ID, or 0.
 	 */
 	public function quantity( mixed $quantity, mixed $product, mixed $variation = 0 ): mixed {
-		return null === ( $this->lines )()->of( Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product ) ) ? $quantity : 1;
+		return null === ( $this->lines )()->of( AddedPart::of( $product, $variation ) ) ? $quantity : 1;
 	}
 
 	/**
@@ -169,9 +177,50 @@ final class DeckAloneHooks implements Hookable {
 	 */
 	public function added( mixed $key, mixed $product = 0, mixed $quantity = 1, mixed $variation = 0, mixed $chosen = array(), mixed $item = array() ): void {
 		unset( $product, $quantity, $variation, $chosen );
-		foreach ( DeckAloneAnswer::over( Cast::str( $key ), $item ) as $over ) {
+		foreach ( DeckAloneTakeOver::over( Cast::str( $key ), $item ) as $over ) {
 			( $this->cart )()->remove( $over );
 		}
+	}
+
+	/**
+	 * A deck bought alone's quantity is not the shopper's to set in the Store API's carts: one printed deck a graphic.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $editable What WooCommerce says.
+	 * @param mixed $product  The product.
+	 * @param mixed $item     The cart item, or null for a product not in the cart.
+	 */
+	public function editable( mixed $editable, mixed $product = null, mixed $item = null ): mixed {
+		unset( $product );
+		return null === AloneLine::graphic( $item ) ? $editable : false;
+	}
+
+	/**
+	 * The most of a deck bought alone the Store API's carts allow: one.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $maximum What WooCommerce says.
+	 * @param mixed $product The product.
+	 * @param mixed $item    The cart item, or null for a product not in the cart.
+	 */
+	public function maximum( mixed $maximum, mixed $product = null, mixed $item = null ): mixed {
+		unset( $product );
+		return null === AloneLine::graphic( $item ) ? $maximum : 1;
+	}
+
+	/**
+	 * The quantity the classic cart's Update cart sets on a deck bought alone: one, or none to take it out.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $quantity The quantity asked for.
+	 * @param mixed $key      The line's cart key.
+	 */
+	public function updated( mixed $quantity, mixed $key = '' ): mixed {
+		$line = ShopCart::item( Cast::str( $key ) );
+		return null === AloneLine::graphic( $line ) || ! is_numeric( $quantity ) || $quantity <= 0 ? $quantity : 1;
 	}
 
 	/**
@@ -182,7 +231,7 @@ final class DeckAloneHooks implements Hookable {
 	 */
 	private function keep( int $part, GraphicLine $line ): void {
 		( $this->lines )()->keep( $part, $line );
-		foreach ( DeckAloneAnswer::again( $line ) as $again ) {
+		foreach ( DeckAloneTakeOver::again( $line ) as $again ) {
 			( $this->cart )()->remove( $again );
 		}
 	}

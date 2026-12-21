@@ -62,7 +62,8 @@ final class Schema {
 	 * The full CREATE TABLE set as one string, dbDelta style. The specs index: one row per part and spec, the value
 	 * as a number or a short text, and when it was read; its source columns, unused from 1.7.0, are dropped in 1.8.0
 	 * by `SpecColumnsMigration` through `RetiredColumns` (D-1344, D-1955). Saved builds: a customer's picks under a UUID.
-	 * Parts, from 0.4.0: one row per part and price context, what the shop says of it beside its specs (D-116).
+	 * Parts, from 0.4.0: one row per part and price context, what the shop says of it beside its specs (D-116); from
+	 * 1.13.0 also one row per product forgotten, under the context `forgotten`, its forget mark in `brand` (D-3875).
 	 */
 	private static function sql(): string {
 		global $wpdb;

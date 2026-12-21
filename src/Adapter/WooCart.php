@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\CartLine;
+use CreativeBranding\SkateboardBuilder\Support\AddedPart;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
@@ -70,7 +71,7 @@ final class WooCart implements Cart {
 			$key           = (string) $key;
 			$lines[ $key ] = new CartLine(
 				$key,
-				Cast::int( $item['variation_id'] ?? 0 ) > 0 ? Cast::int( $item['variation_id'] ) : Cast::int( $item['product_id'] ?? 0 ),
+				AddedPart::of( $item['product_id'] ?? 0, $item['variation_id'] ?? 0 ),
 				Cast::int( $item['quantity'] ?? 0 ),
 				$item[ Options::CART_BUILD ] ?? null,
 				Cast::strings( $item[ Options::CART_CHILDREN ] ?? null ),
