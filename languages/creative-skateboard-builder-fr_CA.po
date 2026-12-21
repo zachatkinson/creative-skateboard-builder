@@ -5351,9 +5351,11 @@ msgstr "La clé qui nomme les images des clients manque ou a changé"
 msgid "Each shopper's graphic is still found by the name its record keeps, but the clean-up keeps every file in the folder until the key is the folder's again."
 msgstr "Chaque image de client est encore trouvée par le nom que garde son enregistrement, mais le nettoyage garde chaque fichier du dossier jusqu’à ce que la clé soit de nouveau celle du dossier."
 
-#: src/Health/NameKeyHealth.php:76
-msgid "Put back the cbuild_graphic_name_key option from the backup these files came with. If there is none, use this site's key, and the clean-up starts again."
-msgstr "Remettez l’option cbuild_graphic_name_key à partir de la sauvegarde d’où viennent ces fichiers. S’il n’y en a pas, utilisez la clé de ce site, et le nettoyage reprend."
+#. translators: %s: the option's name, cbuild_graphic_name_key.
+#: src/Health/NameKeyHealth.php:80
+#, php-format
+msgid "Put back the %s option from the backup these files came with. If there is none, use this site's key, and the clean-up starts again."
+msgstr "Remettez l’option %s à partir de la sauvegarde d’où viennent ces fichiers. S’il n’y en a pas, utilisez la clé de ce site, et le nettoyage reprend."
 
 #: src/Health/NameKeyHealth.php:92
 msgid "Use this site's key"
@@ -5433,7 +5435,7 @@ msgstr "Le configurateur de planches à roulettes peut composer des images"
 msgid "Each build added to a cart gets pictures of the built board for the cart and share cards, made in the background. Pictures not shown for 30 days are deleted."
 msgstr "Chaque montage ajouté à un panier reçoit des images de la planche montée pour le panier et les cartes de partage, faites en arrière-plan. Les images qui ne sont pas affichées pendant 30 jours sont supprimées."
 
-#. translators: %s: the names of five parts, as a list.
+#. translators: %s: the names of the first few parts, as a list.
 #: src/Health/PicturesVerdict.php:112
 #, php-format
 msgid "Among them: %s."
