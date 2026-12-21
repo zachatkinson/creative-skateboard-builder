@@ -136,6 +136,7 @@ function land( doc: Document, element: Element | null ): void {
 			return true;
 		},
 		FRAMES,
+		// Stryker disable next-line OptionalChaining: a look with no window is done, so no frame is asked of none.
 		( run ) => win?.requestAnimationFrame( run )
 	);
 }

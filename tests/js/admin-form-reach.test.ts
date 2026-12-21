@@ -217,6 +217,38 @@ describe( 'reaching a field an address names', () => {
 		).toBe( 'true' );
 	} );
 
+	it( "leaves to the page a summary's link to a shut card's field whose address is not in the mount, or is none", () => {
+		const kit = document.querySelector< HTMLElement >( '.cbuild-form' )!;
+		kit.insertAdjacentHTML(
+			'afterbegin',
+			'<div class="cbuild-form__summary" tabindex="-1"><a id="out" href="#elsewhere" data-cbuild-field="wheel_diameter">Wheel diameter: No.</a><a id="bare" data-cbuild-field="wheel_diameter">Wheel diameter: No.</a></div>'
+		);
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<input id="elsewhere">'
+		);
+		summarise(
+			kit,
+			kit.querySelector< HTMLElement >( '.cbuild-form__app' )!,
+			new Map( [ [ 'wheel_diameter', 'Wheel diameter' ] ] )
+		);
+		for ( const id of [ 'out', 'bare' ] ) {
+			expect(
+				document.getElementById( id )!.dispatchEvent(
+					new MouseEvent( 'click', {
+						bubbles: true,
+						cancelable: true,
+					} )
+				)
+			).toBe( true );
+		}
+		expect(
+			document
+				.querySelector( '.wheels button' )!
+				.getAttribute( 'aria-expanded' )
+		).toBe( 'false' );
+	} );
+
 	it( 'waits for a field in no card, and gives up', async () => {
 		const loose = { ...description, cards: [] };
 		document.querySelector( 'script' )!.textContent =
