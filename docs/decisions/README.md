@@ -48,7 +48,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3864 · The integration suite's variants run a job each, and each half's check reads their markers · 2026-12-21](D-3864.md)
 - [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](D-3867.md)
 - [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](D-3870.md)
-- [D-3871 · A refused deck taken off an unpaid order is LineRefusal's effect, amending D-3844 · 2026-12-21](D-3871.md)
+- [D-3871 · A refused deck taken off an unpaid order is LineRefusal's effect, amending D-3844, and a failed refund's note has no empty "It said:" · 2026-12-21](D-3871.md)
 - [D-3872 · The cart's add rules each in one home: AddedPart, SentConfirmations, KitPicks, DeckAloneTakeOver, DeckAloneKeys · 2026-12-21](D-3872.md)
 - [D-3873 · A deck bought alone stays one deck after the add · 2026-12-21](D-3873.md)
 - [D-3874 · A variable deck bought alone is judged by its variation, however the Store API names it · 2026-12-21](D-3874.md)
