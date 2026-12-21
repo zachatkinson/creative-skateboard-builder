@@ -68,7 +68,7 @@ final class KitLineData {
 	 * @return array<mixed>
 	 */
 	private static function placed( array $data, array $item ): array {
-		$kits           = array_map( static fn( mixed $each ): int => LineRoles::build( $each )->kit ?? 0, ShopCart::items() );
+		$kits           = BuildCount::items( ShopCart::items() );
 		$key            = is_string( $item['key'] ?? null ) ? $item['key'] : '';
 		[ $place, $of ] = BuildCount::of( $kits, $key );
 		if ( $of < 2 ) {
