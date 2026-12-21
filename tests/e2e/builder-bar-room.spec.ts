@@ -12,8 +12,12 @@ import { test, expect, Page } from './support/test';
  * read against the top of what covers it: the bar, or what the bar says over itself.
  */
 
-/** The widths of #382: a phone, a tablet, a laptop and the owner's desktop, each at a screen's common height. */
+/**
+ * The widths of #382: a phone, a tablet, a laptop and the owner's desktop, each at a screen's common height; and the
+ * narrowest phone the builder is laid out for, 320 px (WCAG 1.4.10 Reflow), the spec review's gap.
+ */
 const SCREENS = [
+	{ width: 320, height: 568 },
 	{ width: 390, height: 844 },
 	{ width: 768, height: 1024 },
 	{ width: 1280, height: 800 },
@@ -229,7 +233,7 @@ test.describe( 'Room at the end for the bar (#382)', () => {
 	}
 
 	// What a press of the dimmed Next says sits over the bar, and covers what is under it as the bar does (D-383).
-	for ( const screen of [ SCREENS[ 0 ], SCREENS[ 3 ] ] ) {
+	for ( const screen of [ SCREENS[ 1 ], SCREENS[ 4 ] ] ) {
 		test( `leaves the end clear of what the bar says over itself at ${ screen.width } px`, async ( {
 			page,
 			javaScriptEnabled,
@@ -251,7 +255,7 @@ test.describe( 'Room at the end for the bar (#382)', () => {
 
 	// D-163: a theme's own bar fixed at the screen's foot, under the builder's, which sits above it. The theme pads its
 	// page for its bar and sets the bar's offset itself, as HOOKS.md has it; with the script the builder measures it too.
-	for ( const screen of [ SCREENS[ 0 ], SCREENS[ 2 ] ] ) {
+	for ( const screen of [ SCREENS[ 1 ], SCREENS[ 3 ] ] ) {
 		test( `leaves the end clear of the bar above a theme's bar at ${ screen.width } px`, async ( {
 			page,
 			javaScriptEnabled,

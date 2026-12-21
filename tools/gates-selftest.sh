@@ -262,7 +262,15 @@ CBUILD_INFECTION="bash $stub/args.sh" CBUILD_STUB_ARGS="$stub/args.txt" CBUILD_I
 if [ "$(cover_runs)" != 2 ]; then
 	echo "Gates self-test: tools/infection.sh used a coverage report made from another tree."; status=1
 fi
-count=$((count + 3))
+# The same tree with another extension loaded (D-3991): a php that names one more module.
+mkdir -p "$stub/php-bin"
+printf '#!/usr/bin/env bash\nif [ "$1" = -m ]; then %q -m; echo probe_extension; else exec %q "$@"; fi\n' "$(command -v php)" "$(command -v php)" > "$stub/php-bin/php"
+chmod +x "$stub/php-bin/php"
+PATH="$stub/php-bin:$PATH" CBUILD_INFECTION="bash $stub/args.sh" CBUILD_STUB_ARGS="$stub/args.txt" CBUILD_INFECTION_REPORT="$stub/none.json" bash "$tools/infection.sh" > /dev/null 2>&1 || true
+if [ "$(cover_runs)" != 3 ]; then
+	echo "Gates self-test: tools/infection.sh used a coverage report made with other PHP extensions loaded."; status=1
+fi
+count=$((count + 4))
 unset CBUILD_INFECTION_COVER CBUILD_STUB_COVER CBUILD_INFECTION_COVERAGE
 rm -rf "$stub"
 # Gate 30 reads commits, not files (D-922), so its snippets are commits in a throwaway repository: a lane's commit
@@ -472,6 +480,38 @@ if ! grep -q '^Gates: clean.$' <<<"$out"; then
 fi
 count=$((count + 6))
 rm -rf "$bench_root"
+
+# Gate 55 (D-3991): a template's string with no entry in the translation is refused, named; a fuzzy one too; and
+# translated, in a script, a context and a plural as well, it passes.
+strings_root="$(mktemp -d)"
+mkdir -p "$strings_root/templates" "$strings_root/languages" "$strings_root/assets/src/builder"
+printf "<?php\necho esc_html__( 'Words with no French', 'creative-skateboard-builder' );\n" > "$strings_root/templates/probe.php"
+printf 'msgid ""\nmsgstr ""\n"Plural-Forms: nplurals=2; plural=(n > 1);\\n"\n' > "$strings_root/languages/creative-skateboard-builder-fr_CA.po"
+out="$(CBUILD_GATES_ROOT="$strings_root" CBUILD_GATES_ONLY=55 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gate 55: ' <<<"$out" || ! grep -qF '"Words with no French" has no entry, given at templates/probe.php:2' <<<"$out"; then
+	echo "Gates self-test: gate 55 did not refuse a string with no translation:"; echo "$out"; status=1
+fi
+printf '\n#, fuzzy\nmsgid "Words with no French"\nmsgstr "Des mots"\n' >> "$strings_root/languages/creative-skateboard-builder-fr_CA.po"
+out="$(CBUILD_GATES_ROOT="$strings_root" CBUILD_GATES_ONLY=55 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -qF '"Words with no French" is fuzzy' <<<"$out"; then
+	echo "Gates self-test: gate 55 did not refuse a fuzzy translation:"; echo "$out"; status=1
+fi
+printf "import { _n, _x } from '@wordpress/i18n';\nexport const a = _x( 'Deck', 'part', 'creative-skateboard-builder' );\nexport const b = ( n: number ) => _n(\n\t'%%s wheel',\n\t'%%s wheels',\n\tn,\n\t'creative-skateboard-builder'\n);\n" > "$strings_root/assets/src/builder/probe.ts"
+printf 'msgid ""\nmsgstr ""\n"Plural-Forms: nplurals=2; plural=(n > 1);\\n"\n\nmsgid "Words with no French"\nmsgstr "Des mots"\n\nmsgctxt "part"\nmsgid "Deck"\nmsgstr "Planche"\n\nmsgid "%%s wheel"\nmsgid_plural "%%s wheels"\nmsgstr[0] "%%s roue"\nmsgstr[1] ""\n' > "$strings_root/languages/creative-skateboard-builder-fr_CA.po"
+out="$(CBUILD_GATES_ROOT="$strings_root" CBUILD_GATES_ONLY=55 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -qF '"%s wheel" is not translated in every form, given at assets/src/builder/probe.ts:3' <<<"$out"; then
+	echo "Gates self-test: gate 55 did not read a script's plural:"; echo "$out"; status=1
+fi
+if grep -qF '"Deck"' <<<"$out"; then
+	echo "Gates self-test: gate 55 did not read a script's context:"; echo "$out"; status=1
+fi
+sed -i.bak 's/^msgstr\[1\] ""$/msgstr[1] "%s roues"/' "$strings_root/languages/creative-skateboard-builder-fr_CA.po"
+out="$(CBUILD_GATES_ROOT="$strings_root" CBUILD_GATES_ONLY=55 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 55 refused strings each translated:"; echo "$out"; status=1
+fi
+count=$((count + 4))
+rm -rf "$strings_root"
 
 if [ "$status" -eq 0 ]; then echo "Gates self-test: ${count} snippets, each rejected by its gate (and the clean one passed)."; fi
 exit "$status"

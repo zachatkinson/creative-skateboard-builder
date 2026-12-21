@@ -139,6 +139,27 @@ export async function axeInView( page: Page, name: string, include: string ) {
 }
 
 /**
+ * The middle of one of the placed graphic's corner handles, on the screen.
+ *
+ * @param page The page.
+ * @param name The handle: `nw`, `ne`, `se` or `sw`.
+ */
+export async function handleAt(
+	page: Page,
+	name: string
+): Promise< { x: number; y: number } > {
+	const box = await page
+		.locator(
+			`.cbuild-graphic .cbuild-graphic__handle[data-handle="${ name }"]`
+		)
+		.boundingBox();
+	if ( null === box ) {
+		throw new Error( 'No handle drawn.' );
+	}
+	return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/**
  * The placement the page holds: the deck's art layer's style.
  *
  * @param page The page.

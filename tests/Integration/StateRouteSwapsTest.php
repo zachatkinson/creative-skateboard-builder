@@ -55,7 +55,6 @@ final class StateRouteSwapsTest extends StateRouteCase {
 		);
 		try {
 			$whole     = $this->whole();
-			$this->kit = $whole['kit'];
 			$cheaper   = $this->wheels( 'Wheels for less', '7.35' );
 			$better    = $this->wheels( 'Wheels, a step up', '13.10' );
 			$this->wheels( 'Wheels, a step further', '19.95' );
@@ -114,7 +113,6 @@ final class StateRouteSwapsTest extends StateRouteCase {
 
 	public function test_better_follows_the_shops_ranks_or_a_plugins_and_a_step_offers_its_own_picks_swaps_alone(): void {
 		$whole     = $this->whole();
-		$this->kit = $whole['kit'];
 		$picks     = array_map( 'strval', $whole['picks'] );
 		$dearer    = $this->wheels( 'Wheels, dearer', '12' );
 		$ranked    = $this->wheels( 'Wheels, ranked next', '25' );
@@ -151,7 +149,6 @@ final class StateRouteSwapsTest extends StateRouteCase {
 	// ready, as any build link with a part sold out is.
 	public function test_a_swap_whose_part_sold_out_since_it_was_offered_keeps_its_picks_names_the_part_and_is_not_ready(): void {
 		$whole     = $this->whole();
-		$this->kit = $whole['kit'];
 		$cheaper   = $this->wheels( 'Wheels for less', '7' );
 		$picks     = array_map( 'strval', $whole['picks'] );
 		$review    = $this->answer( array( 'cbuild' => $picks + array( 'step' => 'review' ) ) );
@@ -190,9 +187,8 @@ final class StateRouteSwapsTest extends StateRouteCase {
 	public function test_a_kit_with_smart_swaps_off_offers_none_and_one_saved_without_the_setting_offers_them(): void {
 		$offered = function ( ?array $settings ): array {
 			$whole     = $this->whole( null, null, $settings );
-			$this->kit = $whole['kit'];
 			$this->wheels( 'Wheels for less', '7' );
-			return $this->answer( array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) ) )['swaps'];
+			return $this->answer( array( 'cbuild' => self::atReview( $whole ) ) )['swaps'];
 		};
 		self::assertNotSame( array(), $offered( null ), 'a kit with no settings' );
 		self::assertNotSame( array(), $offered( array( 'schema_version' => 1, 'start_button' => true ) ), 'a kit saved before 1.3.0, without the setting' );

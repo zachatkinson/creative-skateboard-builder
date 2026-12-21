@@ -109,7 +109,7 @@ final class GraphicReviewReasonsTest extends IntegrationTestCase {
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_no_reason', $this->sent( 'refuse' ) );
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_no_reason', $this->sent( 'refuse', 3 ) );
 		self::assertSame( 'pending', $this->review()['state'] );
-		update_option( 'cbuild_settings', array( 'graphic_refusals' => "Not on our decks.\nAsk us first." ) );
+		self::storeSettings( array( 'graphic_refusals' => "Not on our decks.\nAsk us first." ) );
 		$box = $this->box();
 		self::assertStringContainsString( 'Ask us first.', $box );
 		self::assertStringNotContainsString( 'too low in resolution', $box );
@@ -143,7 +143,7 @@ final class GraphicReviewReasonsTest extends IntegrationTestCase {
 	public function test_a_reason_from_a_form_drawn_before_the_shop_changed_its_reasons_is_refused(): void {
 		// A4's audit, F9 (D-2694): the box drawn, then the shop's reasons changed, then the form sent.
 		$keys = array_keys( ReviewWords::reasons( $this->service( PrintTerms::class )->settings() ) );
-		update_option( 'cbuild_settings', array( 'graphic_refusals' => "Not on our decks.\nAsk us first." ) );
+		self::storeSettings( array( 'graphic_refusals' => "Not on our decks.\nAsk us first." ) );
 		$this->post( 'refuse', null, wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) );
 		$_POST['reason'] = $keys[0];
 		$catch           = static function ( string $location ): never {

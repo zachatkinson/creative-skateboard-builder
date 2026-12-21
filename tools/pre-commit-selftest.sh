@@ -40,7 +40,7 @@ hook() { # runs this checkout's hook on what is staged in the worktree; echoes i
 	cp "$here/tools/gates.sh" "$here/tools/plugin-version.sh" "$here/tools/js-scope.sh" "$tree/tools/"
 	# And the gates' scanners, as gates.sh runs them by name: one this checkout adds, not yet in HEAD, was missing from
 	# the worktree, and its gate said it could not be checked (gate 50, D-3600).
-	cp "$here"/tools/gate-*.php "$here/tools/decisions-lib.php" "$tree/tools/"
+	cp "$here"/tools/gate-*.php "$here/tools/decisions-lib.php" "$here/tools/i18n-strings.php" "$here/tools/i18n-lib.php" "$tree/tools/"
 	set +e
 	( cd "$tree" && unset CBUILD_PRE_COMMIT_READERS && bash .githooks/pre-commit ) > "$tree.out" 2>&1
 	echo $?
@@ -67,6 +67,19 @@ check "it shows PHPUnit's own failure" 'grep -q "FAILURES!" "$tree.out" && grep 
 reset
 
 # A doc no test reads.
+# Gate 55 (D-3991): a staged template whose new string has no French stops the commit, naming the string; the same
+# string translated in the .po lets it through.
+mkdir -p "$tree/templates/probe"
+printf "<?php\necho esc_html__( 'A sentence with no French yet.', 'creative-skateboard-builder' );\n" > "$tree/templates/probe/probe.php"
+git -C "$tree" add templates/probe/probe.php
+code="$(hook)"
+check "a staged template with an untranslated string stops the commit (D-3991)" '[ "$code" != 0 ] && grep -qF "\"A sentence with no French yet.\" has no entry, given at templates/probe/probe.php:2" "$tree.out"'
+printf '\nmsgid "A sentence with no French yet."\nmsgstr "Une phrase sans français."\n' >> "$tree/languages/creative-skateboard-builder-fr_CA.po"
+git -C "$tree" add languages/creative-skateboard-builder-fr_CA.po
+code="$(hook)"
+check "and translated in the .po, it is let through (D-3991)" '! grep -q "has no entry" "$tree.out"'
+reset
+
 echo "One more line." >> "$tree/docs/SETTINGS.md"
 git -C "$tree" add docs/SETTINGS.md
 # shellcheck disable=SC2034 # read by check's eval.

@@ -23,7 +23,38 @@ use WP_Block_Type_Registry;
  */
 final class BuilderKitPageTest extends IntegrationTestCase {
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\RendersTheBuilder;
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\RendersTheBuilder {
+		tear_down as private tearDownBuilder;
+	}
+
+	/**
+	 * The Builder block as the plugin registered it, kept while a test registers one of its own: the block registry is
+	 * the process's, and WordPress's test case resets it only for core's own tests (the 1.13.0 audit's T1-1).
+	 */
+	private ?\WP_Block_Type $registered = null;
+
+	public function tear_down(): void {
+		if ( null !== $this->registered ) {
+			if ( WP_Block_Type_Registry::get_instance()->is_registered( PageHooks::BLOCK ) ) {
+				unregister_block_type( PageHooks::BLOCK );
+			}
+			register_block_type( $this->registered );
+			$this->registered = null;
+		}
+		$this->tearDownBuilder();
+	}
+
+	/**
+	 * The Builder block registered again with a renderer of the test's own, as a request has: the plugin's is put back
+	 * after the test.
+	 *
+	 * @param PageHooks|null $hooks The hooks that register it, or a fresh set.
+	 */
+	private function ownBlock( ?PageHooks $hooks = null ): void {
+		$this->registered ??= WP_Block_Type_Registry::get_instance()->get_registered( PageHooks::BLOCK );
+		unregister_block_type( PageHooks::BLOCK );
+		( $hooks ?? new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) ) )->block();
+	}
 
 	public function test_a_kit_a_visitor_may_not_see_renders_nothing_and_a_page_renders_one_builder(): void {
 		$page = $this->page();
@@ -120,28 +151,24 @@ final class BuilderKitPageTest extends IntegrationTestCase {
 		self::assertFalse( $type->supports['multiple'] );
 
 		// A block of its own, with a renderer of its own, as a request has.
-		unregister_block_type( PageHooks::BLOCK );
-		( new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) ) )->block();
+		$this->ownBlock();
 		$html = do_blocks( '<!-- wp:creative-skateboard-builder/builder {"kit":' . $this->kit . '} /-->' );
 		self::assertSame( 'Step 1 of 7: Choose your deck', self::text( self::dom( $html ), '//h2[contains(@class,"cbuild__heading")]' ), 'Its directives processed by WordPress.' );
 		self::assertSame( 3, self::dom( $html )->query( '//button[contains(@class,"cbuild-width__option")]' )->length, 'Each width and All widths, once: the directives were processed once.' );
 		// Full width unless the editor chose otherwise, as the kit's template places it: in a theme's content column a
 		// desktop's builder was stacked, its stage over its cards (D-283).
 		self::assertStringContainsString( 'alignfull', (string) self::dom( $html )->query( '//*[contains(concat(" ",normalize-space(@class)," ")," cbuild ")]' )->item( 0 )?->attributes?->getNamedItem( 'class' )?->nodeValue );
-		unregister_block_type( PageHooks::BLOCK );
-		( new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) ) )->block();
+		$this->ownBlock();
 		self::assertStringContainsString( 'alignwide', do_blocks( '<!-- wp:creative-skateboard-builder/builder {"kit":' . $this->kit . ',"align":"wide"} /-->' ) );
 		// The auditor's 1.0.0 minor 10: None in the editor stores an empty align where the block has a default
 		// (wp-includes/js/dist/block-editor.js:85184-85191), and the builder takes the content column's width.
-		unregister_block_type( PageHooks::BLOCK );
-		( new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) ) )->block();
+		$this->ownBlock();
 		$none = (string) self::dom( do_blocks( '<!-- wp:creative-skateboard-builder/builder {"kit":' . $this->kit . ',"align":""} /-->' ) )->query( '//*[contains(concat(" ",normalize-space(@class)," ")," cbuild ")]' )->item( 0 )?->attributes?->getNamedItem( 'class' )?->nodeValue;
 		self::assertStringContainsString( 'cbuild', $none );
 		self::assertStringNotContainsString( 'alignfull', $none );
 		self::assertStringNotContainsString( 'alignwide', $none, 'WordPress writes a bare "align", no width' );
 
-		unregister_block_type( PageHooks::BLOCK );
-		( new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) ) )->block();
+		$this->ownBlock();
 		self::assertSame( '', trim( do_blocks( '<!-- wp:creative-skateboard-builder/builder /-->' ) ) );
 	}
 
@@ -171,8 +198,7 @@ final class BuilderKitPageTest extends IntegrationTestCase {
 		self::assertSame( array( 'single-product' ), $hooks->hierarchy( array( 'single-product' ) ), 'a classic theme has no block templates' );
 
 		// The template's block names no kit: on a kit's page it is that kit's, with its name as the h1.
-		unregister_block_type( PageHooks::BLOCK );
-		$hooks->block();
+		$this->ownBlock( $hooks );
 		$this->go_to( get_permalink( $this->kit ) );
 		$dom = self::dom( do_blocks( '<!-- wp:creative-skateboard-builder/builder {"title":true} /-->' ) );
 		self::assertSame( 'Complete', self::text( $dom, '//h1[@class="cbuild__title"]' ) );
@@ -197,8 +223,7 @@ final class BuilderKitPageTest extends IntegrationTestCase {
 	// none is no heading, and a closed dialog's is not read.
 	public function test_the_builders_h1_is_its_first_heading_and_the_stage_is_a_named_region(): void {
 		$hooks = new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) );
-		unregister_block_type( PageHooks::BLOCK );
-		$hooks->block();
+		$this->ownBlock( $hooks );
 		$this->go_to( get_permalink( $this->kit ) );
 		$dom   = self::dom( do_blocks( '<!-- wp:creative-skateboard-builder/builder {"title":true} /-->' ) );
 		$found = $dom->query( '((//h1|//h2|//h3|//h4|//h5|//h6)[not(@role="none" or @role="presentation")][not(ancestor::dialog)])[1]' );

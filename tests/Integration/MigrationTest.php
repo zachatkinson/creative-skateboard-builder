@@ -39,6 +39,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ThrowingMigration;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\WcLogSpy;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RenditionsHistory;
 use DateTimeImmutable;
 use DateTimeZone;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
@@ -199,11 +200,7 @@ final class MigrationTest extends IntegrationTestCase {
 				// As 0.9.0 left the site, with one part's row kept.
 				$wpdb->query( 'ALTER TABLE ' . $parts . ' DROP COLUMN look, DROP COLUMN card' ); // phpcs:ignore
 				$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (part_id, context, parent_id, sellable, brand, price, in_stock, stock, attributes, specs, read_at) VALUES (41, %s, 0, 1, %s, 6000, 1, NULL, %s, %s, 1795000000)', $parts, 'ctx', 'katie', '{}', '{"deck_width":"8.2500"}' ) ); // phpcs:ignore
-				$states = get_option( Options::MIGRATIONS );
-				self::assertIsArray( $states );
-				unset( $states['schema_3'] );
-				update_option( Options::MIGRATIONS, $states, false );
-				update_option( Options::DB_VERSION, '6', true );
+				$states = RenditionsHistory::notRun( 'schema_3', '6' );
 
 				$runner = $this->service( MigrationRunner::class );
 				self::assertTrue( $runner->needed(), 'behind' );
@@ -249,11 +246,7 @@ final class MigrationTest extends IntegrationTestCase {
 				$wpdb->query( 'CREATE TABLE ' . $specs . " ( part_id bigint(20) unsigned NOT NULL, spec varchar(32) NOT NULL, number decimal(10,4) NULL, text varchar(64) NULL, source varchar(16) NOT NULL DEFAULT '', source_ref varchar(191) NOT NULL DEFAULT '', indexed_at datetime NOT NULL, PRIMARY KEY  (part_id,spec), KEY spec_number (spec,number), KEY spec_text (spec,text) ) " . $wpdb->get_charset_collate() ); // phpcs:ignore
 				$wpdb->query( $wpdb->prepare( "INSERT INTO %i (part_id, spec, number, text, source, source_ref, indexed_at) VALUES (41, 'deck_width', 8.2500, NULL, 'attribute', 'pa_width', '2026-11-30 12:00:00'), (41, 'height_class', NULL, 'mid', 'field', '', '2026-11-30 12:00:00')", $specs ) ); // phpcs:ignore
 				$wpdb->query( $wpdb->prepare( "INSERT INTO %i (part_id, spec, number, text, indexed_at) VALUES (40, 'deck_width', 8.0000, NULL, '2026-12-04 08:00:00')", $specs ) ); // phpcs:ignore
-				$states = get_option( Options::MIGRATIONS );
-				self::assertIsArray( $states );
-				unset( $states['schema_5'] );
-				update_option( Options::MIGRATIONS, $states, false );
-				update_option( Options::DB_VERSION, '10', true );
+				$states = RenditionsHistory::notRun( 'schema_5', '10' );
 
 				// While the migration waits, a part indexed then gets its rows, the table as it is.
 				$at = new DateTimeImmutable( '2026-12-04 09:00:00', new DateTimeZone( 'UTC' ) );
@@ -297,11 +290,7 @@ final class MigrationTest extends IntegrationTestCase {
 			function () use ( $wpdb, $specs ): void {
 				$this->freshInstall();
 				$wpdb->query( 'ALTER TABLE ' . $specs . " ADD COLUMN source varchar(16) NOT NULL DEFAULT '', ADD COLUMN source_ref varchar(191) NOT NULL DEFAULT ''" ); // phpcs:ignore
-				$states = get_option( Options::MIGRATIONS );
-				self::assertIsArray( $states );
-				unset( $states['schema_5'] );
-				update_option( Options::MIGRATIONS, $states, false );
-				update_option( Options::DB_VERSION, '10', true );
+				$states = RenditionsHistory::notRun( 'schema_5', '10' );
 				// The database takes the statement and changes nothing, as a server that ignores it would.
 				$ignore = static fn( string $query ): string => str_starts_with( $query, 'ALTER TABLE `' . $specs . '` DROP COLUMN' ) ? 'SELECT 1' : $query;
 				add_filter( 'query', $ignore );
@@ -335,11 +324,7 @@ final class MigrationTest extends IntegrationTestCase {
 				global $EZSQL_ERROR;
 				$this->freshInstall();
 				$wpdb->query( 'ALTER TABLE ' . $parts . ' DROP COLUMN look, DROP COLUMN card' ); // phpcs:ignore
-				$states = get_option( Options::MIGRATIONS );
-				self::assertIsArray( $states );
-				unset( $states['schema_3'] );
-				update_option( Options::MIGRATIONS, $states, false );
-				update_option( Options::DB_VERSION, '6', true );
+				$states = RenditionsHistory::notRun( 'schema_3', '6' );
 
 				$decks = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
 				$deck  = new \WC_Product_Simple();

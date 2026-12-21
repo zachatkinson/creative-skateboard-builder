@@ -234,7 +234,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		self::assertSame( array(), self::notices() );
 		self::assertFalse( self::stored( $kit->get_id() )[ Options::META_KIT_LAYOUT ]['show_presets'] );
 		self::assertSame( $presets, self::stored( $kit->get_id() )[ Options::META_KIT_PRESETS ], 'the presets are kept as they are' );
-		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() );
+		$read = $this->read( $kit->get_id() );
 		self::assertFalse( $read?->layout->showPresets, 'the kit the builder reads' );
 		self::assertDoesNotMatchRegularExpression( '/name="cbuild_kit\[layout\]\[show_presets\]"[^>]*checked/', $this->panel( $kit ) );
 
@@ -260,7 +260,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		$this->send( $kit, $sent );
 		self::assertSame( array(), self::notices() );
 		self::assertFalse( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['swaps'] );
-		self::assertFalse( $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->swaps );
+		self::assertFalse( $this->read( $kit->get_id() )?->settings->swaps );
 		self::assertSame( '0', self::chosen( $this->panel( $kit ), 'swaps' ) );
 
 		unset( $sent['settings']['swaps'] );
@@ -280,7 +280,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 		self::assertMatchesRegularExpression( '#id="cbuild-kit-layout".*?<legend id="cbuild-kit-layout-shown-legend">Shown in the builder</legend>#s', $panel, 'a group of the Layout section' );
-		$read = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings;
+		$read = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings => $this->read( $kit->get_id() )?->settings;
 		$on   = static fn( ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings $settings ): array => array( $settings?->guided, $settings?->cardPicks, $settings?->cardRatings );
 		foreach ( array(
 			'guide'   => array( 'Help me choose', array( false, true, true ) ),
@@ -339,13 +339,13 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		$sent['settings']['tricks']     = '1';
 		$this->send( $new, $sent );
 		self::assertSame( array(), self::notices() );
-		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $new->get_id() )?->settings;
+		$read = $this->read( $new->get_id() )?->settings;
 		self::assertSame( array( BoardView::Both, true ), array( $read?->board, $read?->tricks ), 'its first save stores both' );
 
 		$old   = KitFactory::kit( 'Saved before 1.4.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel = $this->panel( $old );
 		self::assertSame( '2d', self::chosen( $panel, 'board_view' ), 'a kit saved before, with no settings: the 2D picture' );
-		self::assertSame( BoardView::Flat, $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $old->get_id() )?->settings->board );
+		self::assertSame( BoardView::Flat, $this->read( $old->get_id() )?->settings->board );
 	}
 
 	// #139, D-474, from 1.5.0 Board view (#156, D-690): a select of three in Shown in the builder, in place of the 3D view's
@@ -356,7 +356,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		$this->signedInAs( 'shop_manager' );
 		$kit      = KitFactory::kit();
 		$panel    = $this->panel( $kit );
-		$read     = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings;
+		$read     = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings => $this->read( $kit->get_id() )?->settings;
 		$on       = static fn( ?\CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings $settings ): array => array( $settings?->board, $settings?->tricks );
 		$settings = static function () use ( $kit ): array {
 			$kept = array_intersect_key( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ] ?? array(), array_flip( array( 'board_view', 'view_3d' ) ) );
@@ -420,7 +420,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 			self::assertInstanceOf( KitProduct::class, $product );
 			StoredDocuments::write( $product, Options::META_KIT_SETTINGS, $document );
 			$product->save();
-			self::assertSame( $board, $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->board, $case );
+			self::assertSame( $board, $this->read( $kit->get_id() )?->settings->board, $case );
 		}
 	}
 
@@ -431,7 +431,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit();
 		$panel  = $this->panel( $kit );
-		$opens  = fn(): ?string => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->view3dOpens;
+		$opens  = fn(): ?string => $this->read( $kit->get_id() )?->settings->view3dOpens;
 		$stored = static fn(): mixed => self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['view_3d_opens'] ?? null;
 		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*<select[^>]*id="cbuild-kit-settings-view_3d_opens"[^>]*name="cbuild_kit\[settings\]\[view_3d_opens\]"#s', $panel, 'drawn hidden without the 3D view' );
 		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-view_3d_opens">The 3D view opens on</label>#', $panel );
@@ -471,8 +471,8 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		$kit   = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel = $this->panel( $kit );
 		$read  = fn(): array => array(
-			$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->saves,
-			$this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->shares,
+			$this->read( $kit->get_id() )?->settings->saves,
+			$this->read( $kit->get_id() )?->settings->shares,
 		);
 		foreach ( array(
 			'save_build' => 'Save build',
@@ -508,7 +508,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit( 'Saved before 1.5.0', array( Options::META_KIT_SETTINGS => null ) );
 		$panel  = $this->panel( $kit );
-		$choice = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice => $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->assembly;
+		$choice = fn(): ?\CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice => $this->read( $kit->get_id() )?->settings->assembly;
 		self::assertMatchesRegularExpression( '#<label for="cbuild-kit-settings-assembly">Who chooses assembly</label>.*?<select[^>]*id="cbuild-kit-settings-assembly"[^>]*name="cbuild_kit\[settings\]\[assembly\]"|<select[^>]*name="cbuild_kit\[settings\]\[assembly\]"[^>]*id="cbuild-kit-settings-assembly"#s', $panel );
 		self::assertMatchesRegularExpression( '#<option value="shopper"\s+selected[^>]*>The shopper chooses</option>\s*<option value="always"\s*>Always assembled</option>\s*<option value="never"\s*>Never assembled</option>#', $panel, 'the shopper\'s, chosen' );
 		self::assertLessThan( strpos( $panel, 'id="cbuild-kit-assembly-default_on"' ), strpos( $panel, 'id="cbuild-kit-settings-assembly"' ), 'before the start\'s choice' );
@@ -554,7 +554,7 @@ final class BuildTabSettingsTest extends BuildTabCase {
 		$this->send( $kit, $sent );
 		self::assertSame( array(), self::notices() );
 		self::assertFalse( self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ]['start_button'] );
-		$read = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() );
+		$read = $this->read( $kit->get_id() );
 		self::assertFalse( $read?->settings->startButton, 'the kit the button reads' );
 		self::assertTrue( $read?->layout->showPresets, 'and nothing else' );
 		self::assertSame( '0', self::chosen( $this->panel( $kit ), 'start_button' ) );

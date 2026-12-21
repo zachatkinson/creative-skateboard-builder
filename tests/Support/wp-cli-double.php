@@ -26,10 +26,13 @@ namespace {
 				return (object) array( 'arguments' => self::$arguments );
 			}
 
+			// What a test's call left, its commands and words too, as a new process starts (the 1.13.0 audit's T1-17).
 			public static function reset(): void {
-				self::$lines  = array();
-				self::$items  = array();
-				self::$format = '';
+				self::$lines     = array();
+				self::$items     = array();
+				self::$format    = '';
+				self::$commands  = array();
+				self::$arguments = array( 'cbuild' );
 			}
 			public static function add_command( string $name, $callable, array $args = array() ): bool {
 				self::$commands[ $name ] = $callable;

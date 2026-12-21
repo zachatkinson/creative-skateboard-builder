@@ -276,9 +276,12 @@ final class ActivationTest extends IntegrationTestCase {
 
 		( new \CreativeBranding\SkateboardBuilder\Install\Migrations\UpkeepMigration( $this->service( \CreativeBranding\SkateboardBuilder\Install\UpkeepOwed::class ) ) )->run( \CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor::start() );
 
-		$jobs = self::pendingJobs( ImportExpiry::JOB );
+		$after = $this->service( \CreativeBranding\SkateboardBuilder\Port\Clock::class )->now()->getTimestamp();
+		$jobs  = self::pendingJobs( ImportExpiry::JOB );
 		self::assertCount( 1, $jobs );
-		self::assertGreaterThanOrEqual( $now, \ActionScheduler::store()->fetch_action( (string) $jobs[0] )->get_schedule()->get_date()?->getTimestamp(), 'now, not an hour gone' );
+		$at = \ActionScheduler::store()->fetch_action( (string) $jobs[0] )->get_schedule()->get_date()?->getTimestamp();
+		self::assertGreaterThanOrEqual( $now, $at, 'now, not an hour gone' );
+		self::assertLessThanOrEqual( $after, $at, 'and not later' );
 		self::assertContains( \CreativeBranding\SkateboardBuilder\Install\Migrations\UpkeepMigration::class, MigrationRegistry::CLASSES, 'a step of the update' );
 	}
 
@@ -378,7 +381,15 @@ final class ActivationTest extends IntegrationTestCase {
 		// plugin's, and the state route answered 404 (#231).
 		rest_get_server();
 		Plugin::registerRest();
-		self::assertSame( 10, has_action( 'init', array( $this->service( InstallHooks::class ), 'queueWhenBehind' ) ), 'a REST request registers nothing twice' );
+		// The 1.13.0 audit's T1-3: has_action() finds one callback however many are hooked, so a second set of install
+		// hooks, another instance's, is counted.
+		$queued = 0;
+		foreach ( $GLOBALS['wp_filter']['init']->callbacks ?? array() as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$queued += is_array( $callback['function'] ) && $callback['function'][0] instanceof InstallHooks && 'queueWhenBehind' === $callback['function'][1] ? 1 : 0;
+			}
+		}
+		self::assertSame( 1, $queued, 'a REST request registers nothing twice' );
 		$hooks = $this->service( InstallHooks::class );
 		self::assertSame( 10, has_action( 'init', array( $hooks, 'queueWhenBehind' ) ) );
 		self::assertSame( 10, has_action( 'admin_init', array( $hooks, 'runWhenBehind' ) ) );
@@ -446,7 +457,7 @@ final class ActivationTest extends IntegrationTestCase {
 		// A fresh process with WooCommerce skipped: the floors check fails, the notice is hooked, nothing else is.
 		$result = self::wpEval(
 			'ob_start(); do_action( "admin_notices" ); $notice = ob_get_clean();' .
-			'echo has_action( "' . Options::JOB_MIGRATE . '" ) ? "hooked" : "nothing", "|", has_filter( "update_plugins_raw.githubusercontent.com" ) ? "updater" : "no-updater", "|", $notice;',
+			'echo has_action( "' . Options::JOB_MIGRATE . '" ) ? "hooked" : "nothing", "|", has_filter( "update_plugins_' . wp_parse_url( Updater::MANIFEST_URL, PHP_URL_HOST ) . '" ) ? "updater" : "no-updater", "|", $notice;',
 			array( '--skip-plugins=woocommerce', '--skip-themes', '--user=1' )
 		);
 		self::assertSame( 0, $result['code'], $result['err'] );

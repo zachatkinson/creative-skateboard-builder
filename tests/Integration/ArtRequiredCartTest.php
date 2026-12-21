@@ -255,6 +255,35 @@ final class ArtRequiredCartTest extends CartTestCase {
 		self::assertArrayNotHasKey( GraphicLineKeys::CART, array_values( WC()->cart->get_cart() )[0] );
 	}
 
+	// The 1.13.0 audit's T1-2: the kit a deck alone names is the browser's, so a kit that doesn't offer the deck, the
+	// deck's own ID, nothing and an ID that is no post each get the bare refusal, with the graphic placed and ticked
+	// for the shop's kit.
+	public function test_the_deck_alone_naming_no_kit_of_its_own_gets_the_bare_refusal(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$foreign = \CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory::taking( array( 'deck' => array( $this->parts['trucks'] ) ) );
+		$named   = array(
+			'a kit that does not offer the deck' => $foreign,
+			'the deck itself'                    => $this->parts['deck'],
+			'none'                               => 0,
+			'no post'                            => 999999,
+		);
+		foreach ( $named as $case => $kit ) {
+			$refused = $this->store(
+				array(
+					'id'     => $this->parts['deck'],
+					'cbuild' => array(
+						'alone'  => $kit,
+						'proof'  => true,
+						'rights' => true,
+					),
+				)
+			);
+			self::assertSame( 400, $refused->get_status(), $case . ': ' . wp_json_encode( $refused->get_data() ) );
+			self::assertSame( 'This deck is sold only with your artwork. Use Add artwork to this board on its page.', $refused->get_data()['message'] ?? null, $case );
+			self::assertSame( array(), WC()->cart->get_cart(), $case );
+		}
+	}
+
 	public function test_a_complete_with_the_same_graphic_takes_the_deck_alone_line_over(): void {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$alone = $this->store(

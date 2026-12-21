@@ -10,9 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HookedCallbacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use ReflectionFunction;
-use WP_Hook;
 
 /**
  * Cowork's M7 review, F3: updating 0.6.0 by uploading 0.7.0's zip ended in a fatal error, when 0.6.0's `deleted_post`
@@ -30,28 +29,10 @@ final class ReplacedFilesTest extends IntegrationTestCase {
 	 * @return list<string>
 	 */
 	private static function ours(): array {
-		global $wp_filter;
 		$found = array();
-		$path  = wp_normalize_path( CBUILD_PATH );
-		foreach ( $wp_filter as $name => $hook ) {
-			if ( ! $hook instanceof WP_Hook ) {
-				continue;
-			}
-			foreach ( $hook->callbacks as $priority => $callbacks ) {
-				foreach ( $callbacks as $callback ) {
-					$function = $callback['function'];
-					$owner    = '';
-					if ( is_array( $function ) ) {
-						$owner = is_object( $function[0] ) ? get_class( $function[0] ) : (string) $function[0];
-					} elseif ( $function instanceof \Closure ) {
-						$owner = wp_normalize_path( (string) ( new ReflectionFunction( $function ) )->getFileName() );
-					} elseif ( is_string( $function ) ) {
-						$owner = $function;
-					}
-					if ( str_starts_with( $owner, 'CreativeBranding\\SkateboardBuilder\\' ) || str_starts_with( $owner, $path ) ) {
-						$found[] = $name . '@' . $priority . ' ' . $owner;
-					}
-				}
+		foreach ( HookedCallbacks::each() as $callback ) {
+			if ( HookedCallbacks::ours( $callback['function'] ) ) {
+				$found[] = $callback['name'] . '@' . $callback['priority'] . ' ' . HookedCallbacks::owner( $callback['function'] );
 			}
 		}
 		return $found;

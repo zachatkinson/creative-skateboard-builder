@@ -30,7 +30,7 @@ final class StateRouteWidthHelpTest extends StateRouteCase {
 	 */
 	private function pressed( string $fit, ?array $settings = null ): array {
 		if ( null !== $settings ) {
-			$this->kit = $this->whole( null, null, $settings )['kit'];
+			$this->whole( null, null, $settings );
 		}
 		$answer = $this->answer( array( 'cbuild' => array( 'step' => 'deck', '_fit' => $fit ) ) );
 		$guide  = $answer['view']['step']['shelf']['width']['guide'];

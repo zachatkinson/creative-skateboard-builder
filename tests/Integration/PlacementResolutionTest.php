@@ -117,7 +117,7 @@ final class PlacementResolutionTest extends CartTestCase {
 
 	// D-2511: the guides draw the shop's bleed, as the print file is made with it: 1/4 in here, past the cut line.
 	public function test_the_guides_draw_the_shops_bleed(): void {
-		update_option( 'cbuild_settings', array( 'graphic_print_bleed' => '0.25' ) + (array) get_option( 'cbuild_settings', array() ) );
+		update_option( Options::SETTINGS, array( 'graphic_print_bleed' => '0.25' ) + (array) get_option( Options::SETTINGS, array() ) );
 		$guides = $this->placed( array( 'at' => '0,0,215900,0' ) )['guides'];
 		self::assertSame( array( 228600, 825500 ), array( $guides['bleed']['width'], $guides['bleed']['height'] ), '8.5 by 32 in, and 1/4 in past each edge' );
 		self::assertSame( 215900, $guides['cut']['width'], 'the cut line as it was' );

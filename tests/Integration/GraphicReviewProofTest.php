@@ -31,7 +31,7 @@ final class GraphicReviewProofTest extends IntegrationTestCase {
 	// wider and longer on each side than at the default 1/8 in.
 	public function test_the_proof_draws_the_shops_bleed(): void {
 		self::assertSame( 1, preg_match( '/aspect-ratio:(\d+)\/(\d+)/', $this->box(), $eighth ) );
-		update_option( 'cbuild_settings', array( 'graphic_print_bleed' => '0.25' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::storeSettings( array( 'graphic_print_bleed' => '0.25' ) );
 		self::assertSame( 1, preg_match( '/aspect-ratio:(\d+)\/(\d+)/', $this->box(), $quarter ) );
 		self::assertSame( array( 6350, 6350 ), array( (int) $quarter[1] - (int) $eighth[1], (int) $quarter[2] - (int) $eighth[2] ) );
 	}
@@ -39,13 +39,13 @@ final class GraphicReviewProofTest extends IntegrationTestCase {
 	// Walkthrough D-8 (D-2827): staff's proof is the shopper's, drawn by the one partial: left to right whatever the
 	// page's direction, with the truck holes, and over the wood where the shop leaves white unprinted.
 	public function test_staffs_proof_is_the_shoppers_with_the_holes_and_the_wood(): void {
-		update_option( 'cbuild_settings', array( 'graphic_white' => 'wood' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::storeSettings( array( 'graphic_white' => 'wood' ) );
 		$box = html_entity_decode( $this->box(), ENT_QUOTES );
 		self::assertSame( 1, preg_match( '/<div class="cbuild-graphic__deck cbuild-proof__deck([^"]*)" dir="ltr" role="img" aria-label="([^"]+)"/', $box, $deck ), $box );
 		self::assertStringContainsString( 'cbuild-proof--wood', $deck[1], 'white shows the wood, as the shopper saw it' );
 		self::assertStringContainsString( 'the truck holes', $deck[2] );
 		self::assertSame( 4, substr_count( $box, 'cbuild-graphic__guide--hole' ), 'the truck holes drawn, as sold' );
-		update_option( 'cbuild_settings', array( 'graphic_white' => 'white' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::storeSettings( array( 'graphic_white' => 'white' ) );
 		self::assertStringNotContainsString( 'cbuild-proof--wood', $this->box(), 'where the shop prints white' );
 	}
 
@@ -119,7 +119,7 @@ final class GraphicReviewProofTest extends IntegrationTestCase {
 		self::assertInstanceOf( WC_Order::class, $order );
 		$art = fn(): array => (array) ( $this->service( GraphicReviewView::class )->of( $order )[0]['art'] ?? array() );
 		self::assertSame( array( 120, 'soft' ), array( $art()['dpi'] ?? null, $art()['band'] ?? null ), 'against the plugin\'s floor of 100' );
-		update_option( 'cbuild_settings', array( 'graphic_least_dpi' => 150 ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::storeSettings( array( 'graphic_least_dpi' => 150 ) );
 		self::assertSame( array( 120, 'low' ), array( $art()['dpi'] ?? null, $art()['band'] ?? null ), 'against the shop\'s floor of 150' );
 	}
 

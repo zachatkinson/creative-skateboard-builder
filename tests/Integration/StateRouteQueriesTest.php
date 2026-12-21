@@ -200,8 +200,7 @@ final class StateRouteQueriesTest extends StateRouteCase {
 		// The review with every slot picked, where smart swaps are worked out (the auditor's 1.3.0 should-fix 2 and 7):
 		// the wheels' parts to try grow, some ranked, and the review asks as many queries at each size, warm and cold.
 		$whole     = $this->whole( null, null, $settings );
-		$this->kit = $whole['kit'];
-		$review    = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );
+		$review    = array( 'cbuild' => self::atReview( $whole ) );
 		// Each size asked once before it is counted: the parts just saved move WooCommerce's term counts, whose transient
 		// the first cold request after writes with its timeout, two queries that are WooCommerce's and not the review's.
 		$reviewed  = function ( bool $cold ) use ( $count, $review ): int {
@@ -455,11 +454,7 @@ final class StateRouteQueriesTest extends StateRouteCase {
 		imagefilledrectangle( $image, 250, 540, 550, 600, $metal );
 		imagefilledrectangle( $image, 360, 440, 440, 540, (int) imagecolorallocate( $image, 220, 40, 30 ) );
 		imagefilledrectangle( $image, 390, 400, 410, 600, (int) imagecolorallocate( $image, 30, 30, 30 ) );
-		$path = sys_get_temp_dir() . '/cbuild-trucks-' . wp_generate_password( 8, false ) . '.jpeg';
-		imagejpeg( $image, $path, 90 );
-		$photo = (int) self::factory()->attachment->create_upload_object( $path );
-		unlink( $path );
-		return $photo;
+		return LayerFiles::uploadedImage( $image, 'trucks', 'jpeg' );
 	}
 
 	// The 1.8.0 audit (D-2012): a part's colour was read from its photo, by GD or Imagick, inside the state route the
@@ -476,7 +471,6 @@ final class StateRouteQueriesTest extends StateRouteCase {
 				'view_3d'        => true,
 			)
 		);
-		$this->kit = $whole['kit'];
 		$photo     = self::trucksPhoto();
 		$trucks    = wc_get_product( $whole['picks']['trucks'] );
 		$trucks->set_image_id( $photo );
@@ -495,7 +489,7 @@ final class StateRouteQueriesTest extends StateRouteCase {
 		LayerFiles::blacken( $kept['file'] );
 		touch( $kept['file'], (int) $kept['at'] );
 		clearstatcache();
-		$review = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );
+		$review = array( 'cbuild' => self::atReview( $whole ) );
 		self::assertSame( 'raw', $this->answer( $review )['view']['scene']['trucks']['finish'] ?? null, 'the kept colour: nothing decoded in the route' );
 	}
 }

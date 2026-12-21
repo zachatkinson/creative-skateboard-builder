@@ -11,11 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
-use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
-use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 
 /**
@@ -24,46 +22,15 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
  * where it comes from, Rank and Not offered last in "In the builder", and a refusal on its field. The kit never sends
  * more than the server's form does (issue #23).
  */
-final class PartSpecsFormTest extends IntegrationTestCase {
+final class PartSpecsFormTest extends PartSpecsCase {
 
 	use PartSpecsPanels;
 
 	private ?PartSpecsHooks $hooks = null;
 
-	public function set_up(): void {
-		parent::set_up();
-		require_once WC_ABSPATH . 'includes/admin/class-wc-admin-meta-boxes.php';
-		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
-	}
-
-	public function tear_down(): void {
-		unset( $_POST['cbuild_specs'], $_POST['cbuild_spec_table'], $_POST['cbuild_variation_specs'], $_POST['cbuild_variation_spec_table'], $_POST['cbuild_not_offered'], $_POST['cbuild_rank'], $_POST['cbuild_layer'], $_POST['product-type'], $GLOBALS['product_object'] );
-		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
-		delete_option( Options::SETTINGS );
-		parent::tear_down();
-	}
-
 	private function hooks(): PartSpecsHooks {
 		$this->hooks ??= $this->freshHooks();
 		return $this->hooks;
-	}
-
-	private function chart(): int {
-		return $this->service( SpecTables::class )->create(
-			'Independent',
-			SpecTable::read(
-				array(
-					array(
-						'size'  => '149',
-						'specs' => array( 'axle_width' => '8.5' ),
-					),
-					array(
-						'size'  => '159',
-						'specs' => array( 'axle_width' => '8.75' ),
-					),
-				)
-			)
-		);
 	}
 
 	/**
@@ -73,21 +40,6 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	 */
 	private static function forms( string $html ): array {
 		return FormDescription::byId( $html );
-	}
-
-	/**
-	 * A form's field, by id.
-	 *
-	 * @param array{fields: list<array<string, mixed>>} $form The form.
-	 * @return array<string, mixed>
-	 */
-	private static function field( array $form, string $id ): array {
-		foreach ( $form['fields'] as $field ) {
-			if ( $id === $field['id'] ) {
-				return $field;
-			}
-		}
-		self::fail( 'No field ' . $id );
 	}
 
 	/**
@@ -102,7 +54,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 
 	public function test_a_part_of_a_kind_is_described_by_its_kinds_groups_each_a_card_and_in_the_builder_last(): void {
 		$trucks = self::trucks();
-		$chart  = $this->chart();
+		$chart  = $this->chart( first: array( 'axle_width' => '8.5' ) );
 		$part   = self::simple( array( 'axle_width' => '8.2500' ) );
 		wp_set_object_terms( $part->get_id(), array( $trucks ), 'product_cat' );
 		$html  = $this->panel( $part );
@@ -117,22 +69,22 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		self::assertSame( array( array( 'deck_min', 'deck_max' ), array( 'truck_height', 'height_class' ) ), $specs['cards'][0]['pairs'] );
 		self::assertArrayNotHasKey( 'pairs', $specs['cards'][1], 'a group of one has nothing to pair' );
 		self::assertSame( array( 'picture' ), $specs['cards'][2]['fields'] );
-		self::assertSame( 'cbuild-spec-layer-picture', self::field( $specs, 'picture' )['drawn'] );
+		self::assertSame( 'cbuild-spec-layer-picture', FormDescription::field( $specs, 'picture' )['drawn'] );
 		// The product screen warns only for the title and the description, so the kit warns for the specs (#201).
 		self::assertTrue( $specs['leave'], 'the kit warns before the page is left with a change' );
 
-		$axle = self::field( $specs, 'axle_width' );
+		$axle = FormDescription::field( $specs, 'axle_width' );
 		self::assertSame( 'Axle width', $axle['label'], 'the unit is not in the label' );
 		self::assertSame( 'in', $axle['suffix'], 'it is after the field' );
 		self::assertSame( 'text', $axle['type'], 'a measure takes a fraction, so it is text' );
 		self::assertSame( '8.25', $axle['value'] );
 		self::assertSame( 'cbuild_specs[axle_width]', $axle['name'] );
-		self::assertSame( 'mm', self::field( $specs, 'truck_height' )['suffix'] );
+		self::assertSame( 'mm', FormDescription::field( $specs, 'truck_height' )['suffix'] );
 
-		$plate = self::field( $specs, 'baseplate' );
+		$plate = FormDescription::field( $specs, 'baseplate' );
 		self::assertSame( 'select', $plate['control'] );
 		self::assertSame( array( '', 'new_school', 'old_school', 'both' ), array_column( $plate['elements'], 'value' ), 'Not set first, as the server\'s select' );
-		$chosen = self::field( $specs, 'chart' );
+		$chosen = FormDescription::field( $specs, 'chart' );
 		self::assertSame( 'select', $chosen['control'] );
 		self::assertContains(
 			array(
@@ -159,8 +111,8 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 			$builder['cards'],
 			'shut, as neither is set'
 		);
-		self::assertSame( 'boolean', self::field( $builder, 'not_offered' )['type'] );
-		$rank = self::field( $builder, 'rank' );
+		self::assertSame( 'boolean', FormDescription::field( $builder, 'not_offered' )['type'] );
+		$rank = FormDescription::field( $builder, 'rank' );
 		self::assertSame( 'integer', $rank['type'] );
 		self::assertSame(
 			array(
@@ -188,8 +140,8 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		self::assertSame( array( 'Deck', 'Trucks', 'Wheels', 'Risers', 'Hardware', 'Bearings', 'Grip tape', 'Sold in sets', 'Picture' ), array_column( $specs['cards'], 'label' ), 'before the shop\'s first kit, every group, as the page has them, then the picture (D-1066)' );
 		self::assertSame( array( true, false, false, false, false, false, false, false, false ), array_column( $specs['cards'], 'open' ), 'the picture shut, as a part no kit draws has no image' );
 		self::assertSame( array( array( 'deck_width', 'deck_length' ), array( 'nose_length', 'tail_length' ) ), $specs['cards'][0]['pairs'], 'a deck\'s width and length side by side, and its nose and tail' );
-		self::assertSame( '°', self::field( $specs, 'kick_angle' )['suffix'] );
-		self::assertArrayNotHasKey( 'suffix', self::field( $specs, 'set_size' ), 'a count has no unit' );
+		self::assertSame( '°', FormDescription::field( $specs, 'kick_angle' )['suffix'] );
+		self::assertArrayNotHasKey( 'suffix', FormDescription::field( $specs, 'set_size' ), 'a count has no unit' );
 
 		$builder = self::forms( $this->panel( self::simple() ) )['cbuild-part-builder'];
 		self::assertFalse( $builder['cards'][0]['open'] );
@@ -199,8 +151,8 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		$ticked->save();
 		$builder = self::forms( $this->panel( $ticked ) )['cbuild-part-builder'];
 		self::assertTrue( $builder['cards'][0]['open'], 'open where the part is kept out or has a rank, so it is seen' );
-		self::assertSame( '1', self::field( $builder, 'not_offered' )['value'] );
-		self::assertSame( '7', self::field( $builder, 'rank' )['value'] );
+		self::assertSame( '1', FormDescription::field( $builder, 'not_offered' )['value'] );
+		self::assertSame( '7', FormDescription::field( $builder, 'rank' )['value'] );
 	}
 
 	public function test_a_value_a_chart_gives_is_read_only_with_where_it_comes_from_and_a_parents_is_the_placeholder(): void {
@@ -216,7 +168,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 				),
 			)
 		);
-		$chart                  = $this->chart();
+		$chart                  = $this->chart( first: array( 'axle_width' => '8.5' ) );
 		[ $parent, $variation ] = self::variable(
 			array(
 				'deck_width' => '8.2500',
@@ -242,33 +194,33 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		$specs = $forms['cbuild-part-specs-2'];
 
 		// The chart outranks the part's own field (the standard order: chart, field, attribute), so typing changes nothing.
-		$axle = self::field( $specs, 'axle_width' );
+		$axle = FormDescription::field( $specs, 'axle_width' );
 		self::assertTrue( $axle['readOnly'] );
 		self::assertSame( '8.5', $axle['value'] );
 		self::assertSame( 'In use: 8.5 in, from Independent\'s chart, size 149.', $axle['source'] );
 		self::assertSame( 'cbuild_variation_specs[2][axle_width]', $axle['name'] );
 
 		// The parent's value is what an empty field takes: its placeholder, and the field can still be filled in.
-		$width = self::field( $specs, 'deck_width' );
+		$width = FormDescription::field( $specs, 'deck_width' );
 		self::assertSame( '8.25', $width['placeholder'] );
 		self::assertSame( '', $width['value'] );
 		self::assertArrayNotHasKey( 'readOnly', $width );
 		self::assertSame( 'In use: 8.25 in, from the parent product.', $width['description'] );
 		// An attribute is outranked by the part's own field, so it is a placeholder too.
-		$long = self::field( $specs, 'deck_length' );
+		$long = FormDescription::field( $specs, 'deck_length' );
 		self::assertSame( '32', $long['placeholder'] );
 		self::assertArrayNotHasKey( 'readOnly', $long );
 		// A choice has no placeholder; it says where its value comes from.
-		$plate = self::field( $specs, 'baseplate' );
+		$plate = FormDescription::field( $specs, 'baseplate' );
 		self::assertArrayNotHasKey( 'placeholder', $plate );
 		self::assertSame( 'In use: Both, from the parent product.', $plate['description'] );
 		// The rank's too.
-		self::assertSame( '4', self::field( $forms['cbuild-part-builder-2'], 'rank' )['placeholder'] );
+		self::assertSame( '4', FormDescription::field( $forms['cbuild-part-builder-2'], 'rank' )['placeholder'] );
 
 		// With the part's own field first, the chart is outranked, and its value is the placeholder.
 		update_option( Options::SETTINGS, array( 'source_order' => array( 'field', 'table', 'attribute' ) ) );
 		$this->hooks = null;
-		$axle        = self::field( self::forms( $this->fields( wc_get_product( $variation->get_id() ), 2 ) )['cbuild-part-specs-2'], 'axle_width' );
+		$axle        = FormDescription::field( self::forms( $this->fields( wc_get_product( $variation->get_id() ), 2 ) )['cbuild-part-specs-2'], 'axle_width' );
 		self::assertArrayNotHasKey( 'readOnly', $axle );
 		self::assertSame( '8.5', $axle['placeholder'] );
 	}
@@ -362,7 +314,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 	// none of its group's fields beside it, as the server's form never sent it.
 	public function test_a_chart_sent_without_its_groups_fields_is_saved_for_a_part_and_a_variation(): void {
 		$this->signedInAs( 'shop_manager' );
-		$chart                      = $this->chart();
+		$chart                      = $this->chart( first: array( 'axle_width' => '8.5' ) );
 		$deck                       = self::simple( array( 'deck_width' => '8.2500' ) );
 		$_POST['cbuild_spec_table'] = $chart . ':149';
 		$product                    = wc_get_product( $deck->get_id() );

@@ -143,6 +143,11 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 		$answer = $this->answer( array( 'cbuild' => array( 'nope' => 'x', 'deck' => '999999' ) ) );
 		self::assertSame( 'deck', $answer['step'], 'a link is read as the page reads it: what is no part of it is dropped' );
 		self::assertArrayHasKey( 'view', $answer );
+		// The 1.13.0 audit's T4-13: the unknown deck is no pick and no price, so the answer is the empty build's.
+		$empty = $this->answer( array( 'cbuild' => array( 'step' => 'deck' ) ) );
+		self::assertSame( array(), $answer['total']['lines'], 'nothing priced' );
+		self::assertSame( $empty['total'], $answer['total'], 'the empty build\'s total' );
+		self::assertSame( $empty['steps'], $answer['steps'], 'and no step says a deck is picked' );
 	}
 
 	public function test_the_shelf_lists_the_step_as_its_arguments_ask(): void {
@@ -202,7 +207,7 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 				'from' => '8.25',
 			),
 		);
-		$this->kit = $this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'rows' => $rows ) ) )['kit'];
+		$this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'rows' => $rows ) ) );
 		$kit       = $this->kit;
 		add_filter( 'cbuild_kit_text', static fn( string $text, string $field, int $id, string $of ): string => 'width_guide_shoe' === $field && $kit === $id && '1' === $of ? 'EU 41 et plus' : $text, 10, 4 );
 		$own = $guide( $this->answer( $deck ) );
@@ -216,7 +221,7 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 			$own['rows']
 		);
 
-		$this->kit = $this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'shown' => false, 'rows' => $rows ) ) )['kit'];
+		$this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'shown' => false, 'rows' => $rows ) ) );
 		$body      = (string) wp_json_encode( $this->answer( $deck ) );
 		self::assertSame( array( 'open' => false, 'shown' => false, 'summary' => '', 'caption' => '', 'shoe' => '', 'width' => '', 'rows' => array(), 'help' => json_decode( (string) wp_json_encode( WidthHelpView::none() ), true ) ), $guide( json_decode( $body, true ) ) );
 		self::assertStringNotContainsString( 'EU 38', $body, 'nothing of the rows in the answer' );

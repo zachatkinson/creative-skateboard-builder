@@ -73,22 +73,25 @@ final class LayerFiles {
 	}
 
 	/**
-	 * A photo of one wheel, face on, on white, in the Media Library: a red tread round a grey hub, the face the 3D
-	 * view reads from a wheel's photo (D-807).
+	 * A photo of one wheel, face on, on white or on a clear ground, in the Media Library: a red tread round a grey hub
+	 * and a bearing's hole, the face the 3D view reads from a wheel's photo (D-807).
 	 *
-	 * @param int $across The wheel's width in the photo, of 800.
-	 * @param int $down   Its height.
+	 * @param int    $across The wheel's width in the photo, of 800.
+	 * @param int    $down   Its height.
+	 * @param string $type   `jpeg` or `png`.
+	 * @param bool   $clear  A clear ground, for PNG.
 	 * @return int The attachment's ID.
 	 */
-	public static function wheel( int $across = 700, int $down = 700 ): int {
+	public static function wheel( int $across = 700, int $down = 700, string $type = 'jpeg', bool $clear = false ): int {
 		$image = imagecreatetruecolor( 800, 800 );
-		imagefill( $image, 0, 0, (int) imagecolorallocate( $image, 255, 255, 255 ) );
+		imagealphablending( $image, false );
+		imagesavealpha( $image, true );
+		imagefill( $image, 0, 0, (int) ( $clear ? imagecolorallocatealpha( $image, 0, 0, 0, 127 ) : imagecolorallocate( $image, 255, 255, 255 ) ) );
+		imagealphablending( $image, true );
 		imagefilledellipse( $image, 400, 400, $across, $down, (int) imagecolorallocate( $image, 200, 30, 40 ) );
 		imagefilledellipse( $image, 400, 400, intdiv( $across * 6, 10 ), intdiv( $down * 6, 10 ), (int) imagecolorallocate( $image, 60, 60, 60 ) );
 		imagefilledellipse( $image, 400, 400, intdiv( $across, 5 ), intdiv( $down, 5 ), (int) imagecolorallocate( $image, 255, 255, 255 ) );
-		$path = sys_get_temp_dir() . '/cbuild-wheel-' . wp_generate_password( 8, false ) . '.jpeg';
-		imagejpeg( $image, $path, 90 );
-		return self::upload( $path );
+		return self::uploadedImage( $image, 'wheel', $type );
 	}
 
 	/**
@@ -151,6 +154,18 @@ final class LayerFiles {
 	}
 
 	/**
+	 * Put a file in the Media Library, tracked so `removeMade()` deletes what it made: a fixture of WordPress's, or an
+	 * image a test wrote itself.
+	 *
+	 * @param string $path The file.
+	 * @param bool   $temp Whether it is the test's own temporary file, deleted once copied.
+	 * @return int The attachment's ID.
+	 */
+	public static function uploaded( string $path, bool $temp = true ): int {
+		return self::upload( $path, $temp );
+	}
+
+	/**
 	 * Write a plain near-black JPEG over a file, as a photo's bytes changed under the plugin's copy.
 	 *
 	 * @param string $file The file.
@@ -160,6 +175,16 @@ final class LayerFiles {
 		\PHPUnit\Framework\Assert::assertNotFalse( $black );
 		imagefill( $black, 0, 0, (int) imagecolorallocate( $black, 34, 34, 38 ) );
 		imagejpeg( $black, $file, 90 );
+	}
+
+	/**
+	 * Delete every layer rendition in the uploads folder. `IntegrationTestCase::tear_down()` calls it, so no class's
+	 * renditions outlive its rollback into the next (D-1960, the 1.13.0 audit's T2-16).
+	 */
+	public static function emptyRenditions(): void {
+		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . \CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions::FOLDER . '/*' ) as $file ) {
+			wp_delete_file( (string) $file );
+		}
 	}
 
 	/**

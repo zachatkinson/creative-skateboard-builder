@@ -8,7 +8,8 @@
 #   branch that is not main). A lane commits its .po alone, and the landing makes the POT, .mo, .l10n.php and JSON
 #   (tools/land-i18n.sh, D-922), so the strict check was red there by design, and Plugin Check, the zip and the update
 #   after it never ran. Here CI makes them as the landing does, with `tools/land-i18n.sh --no-commit` (the build is
-#   CI's, done before), and checks what it made: it commits nothing, and its token can push nothing. Where what it made
+#   CI's, done before), and checks what it made, the copy gates 8 and 8b on the POT and .po files it made among them
+#   (D-3990): it commits nothing, and its token can push nothing. Where what it made
 #   differs from the committed files, it says so in tmp/i18n-made/differs.txt, which CI uploads as the artifact
 #   `i18n-made`; tools/ci-code-passed.sh, in its strict form, takes no marker from a run that left it, so a pull request
 #   into main never skips its strict check for code a lane form passed.

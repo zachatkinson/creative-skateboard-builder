@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
@@ -31,8 +30,8 @@ use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 
 /**
@@ -40,23 +39,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
  * the shop's decimal separator or a fraction; a value from somewhere else shown with where it comes from; saved with
  * the product's own save, by who may edit products. Audit, Security and Accessibility.
  */
-final class PartSpecsPanelTest extends IntegrationTestCase {
+final class PartSpecsPanelTest extends PartSpecsCase {
 
 	use PartSpecsPanels;
-
-	public function set_up(): void {
-		parent::set_up();
-		require_once WC_ABSPATH . 'includes/admin/class-wc-admin-meta-boxes.php';
-		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
-	}
-
-	public function tear_down(): void {
-		unset( $_POST['cbuild_specs'], $_POST['cbuild_spec_table'], $_POST['cbuild_variation_specs'], $_POST['cbuild_variation_spec_table'], $GLOBALS['product_object'] );
-		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
-		delete_option( 'woocommerce_price_decimal_sep' );
-		delete_option( Options::SETTINGS );
-		parent::tear_down();
-	}
 
 	private ?PartSpecsHooks $hooks = null;
 
@@ -84,32 +69,6 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 			$ids[] = $variation->get_id();
 		}
 		return array( $parent, $ids );
-	}
-
-	/**
-	 * A maker's chart with two sizes.
-	 *
-	 * @param string $name The maker.
-	 */
-	private function chart( string $name = 'Independent' ): int {
-		return $this->service( SpecTables::class )->create(
-			$name,
-			SpecTable::read(
-				array(
-					array(
-						'size'  => '149',
-						'specs' => array(
-							'axle_width'   => '8.5',
-							'truck_height' => '55',
-						),
-					),
-					array(
-						'size'  => '159',
-						'specs' => array( 'axle_width' => '8.75' ),
-					),
-				)
-			)
-		);
 	}
 
 	/**
@@ -407,7 +366,6 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$panel->product();
 		ob_end_clean();
 		self::assertSame( array( $ids, array( $parent->get_id() ) ), $counting->asked );
-		self::assertSame( 50, PanelLookups::TOGETHER );
 	}
 
 	public function test_the_charts_are_asked_for_once_however_many_variations_are_drawn(): void {
@@ -695,7 +653,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$loaded = wc_get_product( $variation->get_id() );
 		$this->hooks()->saveVariation( $loaded, 2 );
 		$loaded->save();
-		self::assertSame( '', wc_get_product( $variation->get_id() )->get_meta( Options::META_SPECS, true ), 'WooCommerce checks no nonce here, so the plugin checks the capability' );
+		self::assertSame( '', wc_get_product( $variation->get_id() )->get_meta( Options::META_SPECS, true ), 'the plugin checks the capability itself, whoever calls the hook: WooCommerce 11.4.0 checks its own nonce first (includes/class-wc-ajax.php:3295), not the capability' );
 
 		$this->signedInAs( 'shop_manager' );
 		$loaded = wc_get_product( $variation->get_id() );
@@ -869,7 +827,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 	public function test_a_page_of_variations_asks_the_kits_for_their_slots_together_once(): void {
 		[ $parent, $ids ] = self::page();
 		KitFactory::kit( 'Slots' );
-		$lookups = new \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups( $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) );
+		$lookups = new PanelLookups( $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) );
 		$queries = static function ( int $id ) use ( $lookups ): int {
 			global $wpdb;
 			$before = $wpdb->num_queries;

@@ -22,12 +22,13 @@ use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HookedCallbacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\StocksDecksAndTrucks;
 use WC_Product_Simple;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 
@@ -38,6 +39,10 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
  * prices are the server's.
  */
 final class PartsTableTest extends IntegrationTestCase {
+
+	use StocksDecksAndTrucks {
+		part as private stocked;
+	}
 
 	private int $category;
 
@@ -60,22 +65,16 @@ final class PartsTableTest extends IntegrationTestCase {
 	 * A published deck in the slot's category, indexed.
 	 */
 	private function part( string $name, string $price ): int {
-		$product = new WC_Product_Simple();
-		$product->set_name( $name );
-		$product->set_status( 'publish' );
-		$product->set_regular_price( $price );
-		$product->update_meta_data(
-			Options::META_SPECS,
+		return $this->stocked(
+			$name,
+			$price,
 			array(
 				'deck_width'   => '8.25',
 				'deck_length'  => '32',
 				'hole_pattern' => 'new_school',
-			)
+			),
+			$this->category
 		);
-		$product->save();
-		wp_set_object_terms( $product->get_id(), array( $this->category ), 'product_cat' );
-		$this->service( SpecIndexer::class )->index( $product->get_id() );
-		return $product->get_id();
 	}
 
 	private function kits(): Kits {
@@ -623,16 +622,13 @@ final class PartsTableTest extends IntegrationTestCase {
 	 * @param bool $remove Whether to take them off.
 	 */
 	private static function settling( bool $remove = false ): int {
-		$hooks = $GLOBALS['wp_filter']['shutdown'] ?? null;
 		$found = 0;
-		foreach ( $hooks instanceof \WP_Hook ? $hooks->callbacks : array() as $callbacks ) {
-			foreach ( $callbacks as $callback ) {
-				$function = $callback['function'];
-				if ( is_array( $function ) && $function[0] instanceof KeptPartFacts && 'settle' === $function[1] ) {
-					++$found;
-					if ( $remove ) {
-						remove_action( 'shutdown', $function );
-					}
+		foreach ( HookedCallbacks::each( 'shutdown' ) as $callback ) {
+			$function = $callback['function'];
+			if ( is_array( $function ) && $function[0] instanceof KeptPartFacts && 'settle' === $function[1] ) {
+				++$found;
+				if ( $remove ) {
+					remove_action( 'shutdown', $function );
 				}
 			}
 		}
@@ -652,6 +648,6 @@ final class PartsTableTest extends IntegrationTestCase {
 		$before = $wpdb->num_queries;
 		$kits->forget( ...$ids );
 		$queries = $wpdb->num_queries - $before;
-		self::assertLessThanOrEqual( 1, $queries, 'one query for six posts' );
+		self::assertSame( 1, $queries, 'their six posts read in one query' );
 	}
 }

@@ -125,21 +125,24 @@ final class CliTest extends IntegrationTestCase {
 				return $this->service( ReindexCommand::class );
 			}
 		);
-		foreach ( array( array( 'cron', 'event', 'run' ), array( 'plugin', 'list' ) ) as $call ) {
-			WP_CLI::$commands  = array();
-			WP_CLI::$arguments = $call;
-			$commands->register();
-			self::assertSame( array(), WP_CLI::$commands, implode( ' ', $call ) );
+		try {
+			foreach ( array( array( 'cron', 'event', 'run' ), array( 'plugin', 'list' ) ) as $call ) {
+				WP_CLI::$commands  = array();
+				WP_CLI::$arguments = $call;
+				$commands->register();
+				self::assertSame( array(), WP_CLI::$commands, implode( ' ', $call ) );
+			}
+			self::assertSame( array(), $built, 'nothing built' );
+			foreach ( array( array( 'cbuild', 'check' ), array( 'help', 'cbuild' ), array( 'cli', 'has-command', 'cbuild specs' ), array() ) as $call ) {
+				WP_CLI::$commands  = array();
+				WP_CLI::$arguments = $call;
+				$commands->register();
+				self::assertSame( array( 'cbuild specs', 'cbuild check', 'cbuild reindex' ), array_keys( WP_CLI::$commands ), implode( ' ', $call ) );
+			}
+			self::assertInstanceOf( SpecsCommand::class, WP_CLI::$commands['cbuild specs'] );
+		} finally {
+			WP_CLI::reset();
 		}
-		self::assertSame( array(), $built, 'nothing built' );
-		foreach ( array( array( 'cbuild', 'check' ), array( 'help', 'cbuild' ), array( 'cli', 'has-command', 'cbuild specs' ), array() ) as $call ) {
-			WP_CLI::$commands  = array();
-			WP_CLI::$arguments = $call;
-			$commands->register();
-			self::assertSame( array( 'cbuild specs', 'cbuild check', 'cbuild reindex' ), array_keys( WP_CLI::$commands ), implode( ' ', $call ) );
-		}
-		self::assertInstanceOf( SpecsCommand::class, WP_CLI::$commands['cbuild specs'] );
-		WP_CLI::$arguments = array( 'cbuild' );
 	}
 
 	public function test_wp_cli_is_given_the_three_commands(): void {

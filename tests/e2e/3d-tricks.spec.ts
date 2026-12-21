@@ -3,6 +3,85 @@ import { frames, probe, still } from './support/probe';
 import { build, fixture, open, viewTests } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
 import { expect, test } from './support/test';
+import type { Page } from '@playwright/test';
+
+/** What a test read of a trick as it played: its highest frame, when it took off and landed, and each read's time. */
+interface Flight {
+	high: number;
+	up: number;
+	down: number;
+	read: number[];
+}
+
+/** The longest a runner may go between two frames for the frames to show a trick's top (#222's family). */
+const STALL = 150;
+
+/**
+ * The longest time between two reads, from the one before the board took off to the one after it landed.
+ *
+ * @param flight What was read.
+ */
+function longestGap( flight: Flight ): number {
+	const { up, down, read } = flight;
+	const end = down < 0 ? Infinity : down;
+	let gap = 0;
+	for ( let index = 1; index < read.length; index++ ) {
+		if ( read[ index ]! >= up && read[ index - 1 ]! <= end ) {
+			gap = Math.max( gap, read[ index ]! - read[ index - 1 ]! );
+		}
+	}
+	return gap;
+}
+
+/**
+ * The trick rose more than 100 mm. Its frames show that where the runner drew one at least every `STALL` ms through
+ * the flight: each trick is above 100 mm for longer than that (an ollie about 345 ms, a kickflip about 460), so a
+ * frame falls there. A runner that stalled longer drew none at the top, as CI's fr-ca and rtl legs did (91 mm read,
+ * runs 50899340645 and 50868029828), and there the stage's own pose of the trick, the one it played, is read at each
+ * moment instead; the frames still show the board left the ground.
+ *
+ * @param page   The page.
+ * @param name   The trick.
+ * @param flight What was read as it played.
+ */
+async function rose(
+	page: Page,
+	name: string,
+	flight: Flight
+): Promise< void > {
+	const top = await page.evaluate( ( trick ) => {
+		const probed = (
+			window as Window & {
+				cbuildProbe?: {
+					board: () => {
+						clone: ( deep: boolean ) => { position: { z: number } };
+					};
+					tricks: Record<
+						string,
+						{ pose: ( board: object, progress: number ) => void }
+					>;
+				};
+			}
+		 ).cbuildProbe!;
+		const ghost = probed.board().clone( false );
+		let highest = 0;
+		for ( let step = 0; step <= 1000; step++ ) {
+			probed.tricks[ trick ]!.pose( ghost, step / 1000 );
+			highest = Math.max( highest, ghost.position.z );
+		}
+		return highest;
+	}, name );
+	expect( top, `the ${ name }'s own path rises over 100 mm` ).toBeGreaterThan(
+		100
+	);
+	expect( flight.up, 'the board took off' ).toBeGreaterThanOrEqual( 0 );
+	expect( flight.high, 'and rose' ).toBeGreaterThan( 0 );
+	const gap = longestGap( flight );
+	expect(
+		gap > STALL || flight.high > 100,
+		`drawn over 100 mm (${ flight.high }), the longest gap between frames ${ gap } ms`
+	).toBe( true );
+}
 
 /**
  * The 3D view (milestone 14), its tricks: offered where the kit and the shopper's motion allow, played on a press or a
@@ -66,6 +145,7 @@ test.describe( '3D view (milestone 14)', () => {
 					high: number;
 					up: number;
 					down: number;
+					read: number[];
 				} >( ( done ) => {
 					const button = document.querySelector< HTMLButtonElement >(
 						'.cbuild-3d__tricks [value="kickflip"]'
@@ -80,10 +160,12 @@ test.describe( '3D view (milestone 14)', () => {
 					let high = 0;
 					let up = -1;
 					let down = -1;
+					const read = [ 0 ];
 					const start = performance.now();
 					const watch = () => {
 						const board = probed.probe().board;
 						const at = performance.now() - start;
+						read.push( at );
 						const flying = board.some( ( value ) => 0 !== value );
 						high = Math.max( high, board[ 2 ]! );
 						if ( flying && up < 0 ) {
@@ -95,7 +177,7 @@ test.describe( '3D view (milestone 14)', () => {
 						if (
 							'false' === button.getAttribute( 'aria-disabled' )
 						) {
-							done( { took: at, high, up, down } );
+							done( { took: at, high, up, down, read } );
 							return;
 						}
 						requestAnimationFrame( watch );
@@ -107,11 +189,11 @@ test.describe( '3D view (milestone 14)', () => {
 		await expect(
 			tricks.getByRole( 'button', { name: 'Ollie' } )
 		).toHaveAttribute( 'aria-disabled', 'true' );
-		const { took, high, up, down } = await timed;
+		const { took, high, up, down, read } = await timed;
 		// A kickflip is 1,200 ms; a frame either side, and a slow machine's late frames, are allowed for.
 		expect( took ).toBeGreaterThanOrEqual( 1150 );
 		expect( took ).toBeLessThan( 3000 );
-		expect( high ).toBeGreaterThan( 100 );
+		await rose( page, 'kickflip', { high, up, down, read } );
 		// It played over its duration: the board took off, and was not back at rest until the trick's 1,200 ms had
 		// passed by the stage's clock, landing no later than the buttons came free. How many frames that took is the
 		// machine's: a loaded one draws a handful (#222).
@@ -245,7 +327,13 @@ test.describe( '3D view (milestone 14)', () => {
 			.getByRole( 'button', { name: 'Ollie' } );
 		const watched = page.evaluate(
 			() =>
-				new Promise< { high: number; pressed: boolean } >( ( done ) => {
+				new Promise< {
+					high: number;
+					pressed: boolean;
+					up: number;
+					down: number;
+					read: number[];
+				} >( ( done ) => {
 					const canvas =
 						document.querySelector< HTMLElement >(
 							'.cbuild-3d__canvas'
@@ -258,14 +346,28 @@ test.describe( '3D view (milestone 14)', () => {
 					};
 					let high = 0;
 					let pressed = false;
+					let up = -1;
+					let down = -1;
+					const read: number[] = [];
 					const started = performance.now();
 					const watch = () => {
 						const box = canvas.getBoundingClientRect();
 						const seen =
 							box.bottom > 0 && box.top < window.innerHeight;
-						const rise = view.cbuildProbe!.probe().board[ 2 ]!;
+						const board = view.cbuildProbe!.probe().board;
+						const at = performance.now() - started;
 						if ( seen ) {
-							high = Math.max( high, rise );
+							const flying = board.some(
+								( value ) => 0 !== value
+							);
+							read.push( at );
+							high = Math.max( high, board[ 2 ]! );
+							if ( flying && up < 0 ) {
+								up = at;
+							}
+							if ( ! flying && up >= 0 && down < 0 ) {
+								down = at;
+							}
 						}
 						const disabled =
 							'true' === button.getAttribute( 'aria-disabled' );
@@ -274,7 +376,7 @@ test.describe( '3D view (milestone 14)', () => {
 							( pressed && ! disabled ) ||
 							performance.now() - started > 8000
 						) {
-							done( { high, pressed } );
+							done( { high, pressed, up, down, read } );
 							return;
 						}
 						requestAnimationFrame( watch );
@@ -291,11 +393,10 @@ test.describe( '3D view (milestone 14)', () => {
 			page.locator( '.cbuild-3d__canvas' ),
 			'the board brought back into view'
 		).toBeInViewport();
-		const { high, pressed } = await watched;
+		const { high, pressed, up, down, read } = await watched;
 		expect( pressed, 'the buttons said a trick played' ).toBe( true );
-		expect( high, 'the board rose where it could be seen' ).toBeGreaterThan(
-			100
-		);
+		// The board rose where it could be seen.
+		await rose( page, 'ollie', { high, up, down, read } );
 		await expect( ollie ).toHaveAttribute( 'aria-disabled', 'false' );
 		expect( ( await probe( page ) )!.board ).toEqual( [
 			0, 0, 0, 0, 0, 0,

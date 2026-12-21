@@ -306,13 +306,4 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 	private function post(): int {
 		return $this->postOfToken( self::TOKEN );
 	}
-
-	/**
-	 * The day's run at a time.
-	 *
-	 * @param int $at When.
-	 */
-	private function purge( int $at ): int {
-		return $this->retention( $at )->run( 0 );
-	}
 }

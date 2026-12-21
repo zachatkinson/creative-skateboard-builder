@@ -39,7 +39,6 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
 use WC_Order;
 use WC_Order_Item_Product;
-use WC_Product_Simple;
 
 /**
  * A4's audit, Routes F7 (D-2700, amending D-2102; Zach, 9 Dec): a graphic uploaded from 1.10.0 is stored under the
@@ -118,16 +117,16 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		try {
 			delete_option( GraphicNameKey::OPTION );
 			self::assertNull( GraphicNameKey::current() );
-			$first = $this->upload();
+			$first = $this->uploadAs( $this->ana );
 			$made  = GraphicNameKey::current();
 			self::assertIsString( $made, 'made on first need' );
 			self::assertNotSame( $was, $made, 'random' );
 			self::assertFileExists( self::folder() . '/' . GraphicStem::of( $first->token, $made ) . '.png', 'stored under the key just made' );
 			self::assertSame( array(), glob( self::folder() . '/' . $first->token . '*' ), 'never by its token' );
-			$this->upload();
+			$this->uploadAs( $this->ana );
 			self::assertSame( $made, GraphicNameKey::current(), 'kept by the next upload' );
 			update_option( GraphicNameKey::OPTION, 'not a key' );
-			$third = $this->upload();
+			$third = $this->uploadAs( $this->ana );
 			$again = (string) GraphicNameKey::current();
 			self::assertMatchesRegularExpression( '/\A[0-9a-f]{64}\z/', $again, 'a value that is no key named nothing, and is replaced' );
 			self::assertFileExists( self::folder() . '/' . GraphicStem::of( $third->token, $again ) . '.png' );
@@ -148,7 +147,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		try {
 			delete_option( GraphicNameKey::OPTION );
 			add_action( 'add_option_' . GraphicNameKey::OPTION, $race );
-			$graphic = $this->upload();
+			$graphic = $this->uploadAs( $this->ana );
 			self::assertSame( $other, GraphicNameKey::current() );
 			self::assertFileExists( self::folder() . '/' . GraphicStem::of( $graphic->token, $other ) . '.png', 'named by the key the table holds' );
 			self::assertSame( self::folder() . '/' . GraphicStem::of( $graphic->token, $other ) . '.png', $this->service( GraphicFiles::class )->found( $graphic->fileName() ), 'so it is read' );
@@ -159,7 +158,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	}
 
 	public function test_an_upload_is_stored_under_its_keyed_name_and_no_file_is_named_by_its_token(): void {
-		$graphic = $this->upload();
+		$graphic = $this->uploadAs( $this->ana );
 		$stem    = substr( hash_hmac( 'sha256', $graphic->token, (string) get_option( GraphicNameKey::OPTION ) ), 0, 32 );
 		self::assertFileExists( self::folder() . '/' . $stem . '.png' );
 		self::assertFileExists( self::folder() . '/' . $stem . '-view.webp', 'its display copy too' );
@@ -203,7 +202,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	public function test_a_graphic_uploaded_before_1_10_0_expires_with_its_file_on_the_retention(): void {
 		$now = $this->now();
 		$graphic = $this->old( 8 * DAY_IN_SECONDS );
-		self::assertSame( 1, $this->purge( $now ) );
+		self::assertSame( 1, $this->swept( $now ) );
 		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
 		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
 	}
@@ -218,20 +217,13 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$heldOld    = $this->old( 0, (int) $order->get_id() );
 		$orphanNew  = $this->kept( 0 );
 		$orphanOld  = $this->old( 0 );
-		$hooks      = $this->service( GraphicHooks::class );
-		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
-		try {
-			wp_delete_post( $this->postOf( $orphanNew ), true );
-			wp_delete_post( $this->postOf( $orphanOld ), true );
-		} finally {
-			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
-		}
+		$this->deleteRecordAlone( $orphanNew, $orphanOld );
 		$old = $now - 400 * DAY_IN_SECONDS;
 		foreach ( array( self::stored( $heldNew->fileName() ), self::folder() . '/' . $heldOld->fileName(), self::stored( $orphanNew->fileName() ), self::folder() . '/' . $orphanOld->fileName() ) as $file ) {
 			self::assertFileExists( $file );
 			touch( $file, $old );
 		}
-		self::assertSame( 0, $this->purge( $now ), 'no record is due' );
+		self::assertSame( 0, $this->swept( $now ), 'no record is due' );
 		self::assertFileExists( self::stored( $heldNew->fileName() ), 'its record holds it' );
 		self::assertFileExists( self::folder() . '/' . $heldOld->fileName(), 'its record holds it' );
 		self::assertFileDoesNotExist( self::stored( $orphanNew->fileName() ), 'no record' );
@@ -389,7 +381,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$was = (string) GraphicNameKey::made();
 		update_option( GraphicNameKey::OPTION, str_repeat( 'e5', 32 ), true );
 		try {
-			$graphic = $this->upload();
+			$graphic = $this->uploadAs( $this->ana );
 			$file    = self::stored( $graphic->fileName() );
 		} finally {
 			update_option( GraphicNameKey::OPTION, $was, true );
@@ -412,7 +404,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		};
 		add_filter( 'image_editor_output_format', $race );
 		try {
-			$graphic = $this->upload();
+			$graphic = $this->uploadAs( $this->ana );
 		} finally {
 			remove_filter( 'image_editor_output_format', $race );
 		}
@@ -484,7 +476,7 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		$old      = $this->old( 0 );
 		$oldPrint = self::folder() . '/' . $old->token . '.print.8.png';
 		copy( self::FIXTURE, $oldPrint );
-		self::assertGreaterThanOrEqual( 2, $this->purge( $now + 400 * DAY_IN_SECONDS ) );
+		self::assertSame( 2, $this->swept( $now + 400 * DAY_IN_SECONDS ), 'the two graphics due, and no more' );
 		self::assertFileDoesNotExist( $print, 'under its stem' );
 		self::assertFileDoesNotExist( $oldPrint, 'under its token' );
 		self::assertNull( $folder->found( $stemmed->fileName() ) );
@@ -594,12 +586,8 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	 */
 	private function ordered( Graphic $graphic ): WC_Order {
 		$order = wc_create_order();
-		$deck  = new WC_Product_Simple();
-		$deck->set_name( 'Deck' );
-		$deck->set_status( 'publish' );
-		$deck->set_regular_price( '60' );
-		$deck->save();
-		$id   = $order->add_product( $deck, 1 );
+		$deck  = DeckOrder::deck();
+		$id    = $order->add_product( $deck, 1 );
 		$item = $order->get_item( $id );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
 		DeckOrder::carries( $item, $graphic->token, $deck->get_id(), array(), false );
@@ -636,13 +624,6 @@ final class GraphicNamesTest extends IntegrationTestCase {
 		} finally {
 			NetworkFile::remove();
 		}
-	}
-
-	/**
-	 * Upload the plain PNG as Ana.
-	 */
-	private function upload(): Graphic {
-		return $this->uploadAs( $this->ana );
 	}
 
 	/**
@@ -706,26 +687,11 @@ final class GraphicNamesTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Run the retention at a moment. How many were deleted.
+	 * Run the retention at a moment, its sweep of the folder with it. How many were deleted.
 	 *
 	 * @param int $at The moment, as a timestamp.
 	 */
-	private function purge( int $at ): int {
+	private function swept( int $at ): int {
 		return $this->retention( $at )->withFolder( $this->service( GraphicFiles::class ) )->run( 0 );
-	}
-
-	/**
-	 * Delete a graphic's record with the plugin's hook off, so its file stays behind with no record: an orphan.
-	 *
-	 * @param Graphic $graphic The graphic.
-	 */
-	private function deleteRecordAlone( Graphic $graphic ): void {
-		$hooks = $this->service( GraphicHooks::class );
-		remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
-		try {
-			wp_delete_post( $this->postOf( $graphic ), true );
-		} finally {
-			add_action( 'before_delete_post', array( $hooks, 'deleted' ), 10, 2 );
-		}
 	}
 }

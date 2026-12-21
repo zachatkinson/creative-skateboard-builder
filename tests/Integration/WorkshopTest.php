@@ -58,19 +58,8 @@ final class WorkshopTest extends CartTestCase {
 	 */
 	private function ordered( bool $assembly = true, int $quantity = 1 ): WC_Order {
 		$this->addBuild( array( 'assembly' => $assembly ), $quantity );
-		$id = WC()->checkout()->create_order(
-			array(
-				'billing_first_name' => 'Sam',
-				'billing_last_name'  => 'Shopper',
-				'billing_email'      => 'shopper+1@example.com',
-				'payment_method'     => 'cheque',
-				'order_comments'     => 'Tight trucks, please.',
-			)
-		);
-		self::assertIsInt( $id, is_wp_error( $id ) ? $id->get_error_message() : '' );
+		$order = $this->classic( array( 'order_comments' => 'Tight trucks, please.' ) );
 		WC()->cart->empty_cart();
-		$order = wc_get_order( $id );
-		self::assertInstanceOf( WC_Order::class, $order );
 		return $order;
 	}
 
