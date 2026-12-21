@@ -495,6 +495,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15](decisions/D-3626.md)
 - [D-3645 · No class of src registers a closure on a hook; Site Health, the graphics' sign-in and the start button register named methods · 2026-12-15](decisions/D-3645.md)
 - [D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15](decisions/D-3661.md)
+- [D-3792 · The panel's scroll hands on to the page's at its end · 2026-12-20](decisions/D-3792.md)
+- [D-3793 · The step's end keeps room for the bar in every scroll box it covers · 2026-12-20](decisions/D-3793.md)
 
 ### Accessibility
 
@@ -2440,3 +2442,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3754 to D-3759
 - D-3771 to D-3772
 - D-3784
+- D-3794 to D-3799
