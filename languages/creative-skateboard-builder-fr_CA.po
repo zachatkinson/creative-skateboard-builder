@@ -9066,3 +9066,22 @@ msgstr "De %1$s. Suggérée au client qui ne connaît pas la pointure. Laissez-l
 #, php-format
 msgid "The width the deck step suggests to a shopper who does not know their size, under \"%1$s\", from %2$s. Leave it empty for %3$s."
 msgstr "La largeur que l’étape de la planche suggère au client qui ne connaît pas la pointure, sous « %1$s », de %2$s. Laissez-la vide pour %3$s."
+
+#: src/Front/BuilderView/WidthChange.php
+msgid "A new width clears your deck, and your other parts are checked again for fit."
+msgstr "Une nouvelle largeur retire votre planche, et vos autres pièces sont vérifiées de nouveau."
+
+#: templates/builder/graphic.php
+msgctxt "the graphic editor's controls"
+msgid "Place your graphic"
+msgstr "Placer votre image"
+
+#. translators: %s: a build's title, such as Board 1 of 2.
+#: templates/admin/order-build.php
+#, php-format
+msgid "Parts of %s"
+msgstr "Pièces de %s"
+
+#: src/Front/BuilderView/ForQuestion.php
+msgid "Change who the board is for"
+msgstr "Changer pour qui est la planche"
