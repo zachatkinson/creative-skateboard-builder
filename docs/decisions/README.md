@@ -60,6 +60,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
 - [D-3940 · AR's opening goes into the 3D view's chunk by its chunk name: D-1861's revisit point is reached · 2026-12-21](D-3940.md)
 - [D-3941 · The bar's and the stage's sizes are kept in bar-room.ts; clearance.ts keeps focus clear of them · 2026-12-21](D-3941.md)
+- [D-3942 · The board layer's key and place are held to the server's by a contract test, not carried in the view · 2026-12-21](D-3942.md)
+- [D-3943 · `picture.ts` keeps its name, and `wordpress.d.ts` stays one file that names the admin kit's members · 2026-12-21](D-3943.md)
 
 ## 1.12.0
 
