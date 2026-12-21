@@ -145,5 +145,11 @@ declare module '*.scss';
  * the controls the sidebar's links lead to, and the kits' product types the chooser searches for (ALL-H-2, D-3348).
  */
 interface Window {
-	cbuildBlockLinks?: { kit: string; shop: string; types: string[] };
+	cbuildBlockLinks?: {
+		kit: string;
+		shop: string;
+		types: string[];
+		edit: string;
+		defaults: string;
+	};
 }
