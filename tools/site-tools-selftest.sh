@@ -148,12 +148,24 @@ require $argv[1];
 eval( 'namespace CreativeBranding\SkateboardBuilder; final class Request' . (int) $argv[2] . ' {}' );
 cbuild_loaded_record( 'queue' );
 PHP
+pids=()
 for n in $(seq 1 40); do
-	php "$lp/request.php" "$root/tools/upgrade/loaded.php" "$n" &
+	php "$lp/request.php" "$root/tools/upgrade/loaded.php" "$n" > "$lp/request-$n.log" 2>&1 &
+	pids+=("$!")
 done
-wait
+# Each request's own exit, so a red F7 says whether a request failed to run or a record was lost (M23, a lane's one
+# red F7 that twenty runs since, four at once among them, did not repeat).
+failed_requests=""
+for n in $(seq 1 40); do
+	wait "${pids[$((n - 1))]}" || failed_requests="$failed_requests $n"
+done
+for n in $failed_requests; do
+	echo "F7: request $n exited non-zero:" >&2
+	cat "$lp/request-$n.log" >&2
+done
 # shellcheck disable=SC2034 # read by check's eval.
 recorded="$(php -r 'echo count( (array) json_decode( (string) file_get_contents( $argv[1] ), true ) );' "$lp/creative-skateboard-builder/tmp/upgrade/loaded-queue.json")"
+check "every one of forty requests ran (F7)" '[ -z "$failed_requests" ]'
 check "loaded.php keeps every one of forty requests' classes recorded at once (F7)" '[ "$recorded" = 40 ]'
 
 # F9: Plugin Check fails, and the copy still goes.
