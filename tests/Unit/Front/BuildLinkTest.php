@@ -628,7 +628,7 @@ final class BuildLinkTest extends TestCase {
 	 * (ALL-D-1, D-3400).
 	 */
 	public function test_no_link_made_from_another_carries_the_saved_build_or_the_asked_step(): void {
-		$link  = new BuildLink( array( 'deck' => 12 ), step: 'trucks', asked: true, saved: '0f8fad5b-d9cb-469f-a165-70867728950e' );
+		$link  = new BuildLink( array( 'deck' => 12 ), step: 'trucks', asked: true, saved: '0f8fad5b-d9cb-469f-a165-70867728950e', cart: true );
 		$made  = array(
 			'pick'      => $link->pick( 'deck', 13 ),
 			'at'        => $link->at( 'wheels' ),
@@ -644,6 +644,22 @@ final class BuildLinkTest extends TestCase {
 		foreach ( $made as $wither => $copy ) {
 			self::assertSame( '', $copy->saved, $wither );
 			self::assertFalse( $copy->asked, $wither );
+			self::assertFalse( $copy->cart, $wither . ': the cart\'s mark is Edit build\'s alone (#384)' );
+		}
+	}
+
+	/**
+	 * The cart's Edit build marks its link so the build's graphic goes back on the deck (#384, D-3842): written as
+	 * `_cart=1`, read back from that alone, and left out of a link without it.
+	 */
+	public function test_the_carts_edit_build_marks_its_link_and_only_a_1_is_read_as_the_mark(): void {
+		$replace = '0f8fad5b-d9cb-469f-a165-70867728950e';
+		$query   = ( new BuildLink( array( 'deck' => 12 ), step: 'review', replace: $replace, cart: true ) )->query( self::slots() );
+		self::assertSame( '1', $query['_cart'] ?? null );
+		self::assertTrue( BuildLink::read( $query )->cart, 'read back' );
+		self::assertArrayNotHasKey( '_cart', ( new BuildLink( array( 'deck' => 12 ), replace: $replace ) )->query( self::slots() ) );
+		foreach ( array( 'zero' => '0', 'a word' => 'yes', 'a number' => 1, 'a list' => array( '1' ) ) as $what => $sent ) {
+			self::assertFalse( BuildLink::read( array( '_cart' => $sent ) )->cart, $what );
 		}
 	}
 }

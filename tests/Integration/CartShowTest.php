@@ -252,9 +252,10 @@ final class CartShowTest extends CartTestCase {
 				'step'     => 'review',
 				'assembly' => $build['assembly'] ? '1' : '0',
 				'_replace' => $build['id'],
+				'_cart'    => '1',
 			),
 			$query['cbuild'],
-			'The build at the review, with the build it replaces (D-157).'
+			'The build at the review, with the build it replaces (D-157), marked as the cart\'s, so its graphic comes back (#384).'
 		);
 
 		// Where the builder is on another page of the site, the link goes there.
