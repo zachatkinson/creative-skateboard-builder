@@ -67,19 +67,19 @@ defined( 'ABSPATH' ) || exit;
 				<template data-wp-each--chart="state.view.step.shelf.width.guide.help.charts" data-wp-each-key="context.chart.key">
 					<fieldset class="cbuild-width__help">
 						<legend class="cbuild-width__legend" data-wp-text="context.chart.legend"></legend>
-						<div class="cbuild-width__options">
+						<div class="cbuild-width__fits">
 							<template data-wp-each--fit="context.chart.options" data-wp-each-key="context.fit.value">
 								<button class="cbuild-chip" type="submit" data-wp-bind--name="state.view.step.shelf.width.guide.help.name" data-wp-bind--value="context.fit.value" data-wp-bind--aria-pressed="context.fit.pressed" data-wp-text="context.fit.text"></button>
 							</template>
 						</div>
 					</fieldset>
 				</template>
-				<p class="cbuild-width__options"><button class="cbuild-chip" type="submit" data-wp-bind--name="state.view.step.shelf.width.guide.help.name" data-wp-bind--value="state.view.step.shelf.width.guide.help.common.value" data-wp-bind--aria-pressed="state.view.step.shelf.width.guide.help.common.pressed" data-wp-text="state.view.step.shelf.width.guide.help.common.text"></button></p>
+				<p class="cbuild-width__fits"><button class="cbuild-chip" type="submit" data-wp-bind--name="state.view.step.shelf.width.guide.help.name" data-wp-bind--value="state.view.step.shelf.width.guide.help.common.value" data-wp-bind--aria-pressed="state.view.step.shelf.width.guide.help.common.pressed" data-wp-text="state.view.step.shelf.width.guide.help.common.text"></button></p>
 				<?php // The answer takes the page's focus where the page is drawn with it, as a reply without the script is (D-3885). ?>
 				<div class="cbuild-width__said" data-wp-bind--hidden="!state.view.step.shelf.width.guide.help.said.shown">
 					<p class="cbuild-width__why" tabindex="-1" data-wp-bind--autofocus="state.view.step.shelf.width.guide.help.said.shown" data-wp-text="state.view.step.shelf.width.guide.help.said.text"></p>
 					<p data-wp-text="state.view.step.shelf.width.guide.help.said.nearest"></p>
-					<div class="cbuild-width__options">
+					<div class="cbuild-width__fits">
 						<template data-wp-each--width="state.view.step.shelf.width.guide.help.said.widths" data-wp-each-key="context.width.value">
 							<button class="cbuild-chip cbuild-width__option" type="submit" data-wp-bind--name="state.view.step.shelf.width.name" data-wp-bind--value="context.width.value" data-wp-bind--aria-label="context.width.said"><span class="cbuild-chip__text" data-wp-text="context.width.text"></span> <span class="cbuild-chip__count" data-wp-text="context.width.count"></span></button>
 						</template>
