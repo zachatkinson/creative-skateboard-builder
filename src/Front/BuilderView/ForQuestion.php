@@ -113,7 +113,7 @@ final class ForQuestion {
 	 * @param BuildLink $link The address.
 	 */
 	private static function again( BuildLink $link ): BuildLink {
-		return DeckStepLink::of( $link, BoardFor::Ask->value );
+		return DeckStepLink::of( $link, BoardFor::Ask->value, 0 );
 	}
 
 	/**
