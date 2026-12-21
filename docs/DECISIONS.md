@@ -521,6 +521,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3885 · "Not sure? Help me pick a width" is a server-answered form under the width question, its answer request-only · 2026-12-21](decisions/D-3885.md)
 - [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](decisions/D-3888.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](decisions/D-3890.md)
+- [D-3925 · A tile's picture is read from its card by one rule, `Service\TileImage` · 2026-12-21](decisions/D-3925.md)
 
 ### Accessibility
 
@@ -2499,4 +2500,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3868 to D-3869
 - D-3871 to D-3874
 - D-3876 to D-3884
-- D-3892 to D-3894
+- D-3892 to D-3924
