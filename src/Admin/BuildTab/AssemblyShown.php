@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Service\AssemblyFields as ServiceFields;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
@@ -50,7 +51,7 @@ final class AssemblyShown {
 			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
 			'fee'            => Cards::measure( $assembly['fee'] ?? '' ),
 			'lead_time'      => Cards::text( $assembly, 'lead_time' ),
-			'lead_days'      => Cards::text( $settings, 'lead_days' ),
+			'lead_days'      => Cards::text( $settings, SettingsDocumentKeys::LEAD_DAYS ),
 			'returns_notice' => Cards::text( $assembly, 'returns_notice' ),
 		);
 	}

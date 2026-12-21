@@ -156,11 +156,11 @@ final readonly class KitSettings {
 		// A kit with no start_button shows the button on its parts' pages, as one saved before 1.2.0 did.
 		$starts = $shows( SettingsKeys::START_BUTTON );
 		// One with no width_guide shows the plugin's rows.
-		$guide = $root->has( 'width_guide' ) ? SizeGuide::fromFields( $root->object( 'width_guide' ) ) : SizeGuide::plugins();
+		$guide = $root->has( SettingsDocumentKeys::WIDTH_GUIDE ) ? SizeGuide::fromFields( $root->object( SettingsDocumentKeys::WIDTH_GUIDE ) ) : SizeGuide::plugins();
 		// One with no lead_days has no assembly time (#142).
-		$days = $root->has( 'lead_days' ) ? LeadDays::kept( $root->text( 'lead_days', self::TYPED ), $root->path( 'lead_days' ) ) : null;
+		$days = $root->has( SettingsDocumentKeys::LEAD_DAYS ) ? LeadDays::kept( $root->text( SettingsDocumentKeys::LEAD_DAYS, self::TYPED ), $root->path( SettingsDocumentKeys::LEAD_DAYS ) ) : null;
 		// One with no wheel_guide, as every kit saved before 1.3.0, has the plugin's wheel sizes.
-		$wheels = $root->has( 'wheel_guide' ) ? WheelGuide::fromFields( $root->object( 'wheel_guide' ) ) : WheelGuide::plugins();
+		$wheels = $root->has( SettingsDocumentKeys::WHEEL_GUIDE ) ? WheelGuide::fromFields( $root->object( SettingsDocumentKeys::WHEEL_GUIDE ) ) : WheelGuide::plugins();
 		// One with no swaps offers them, as one saved before 1.3.0 is read.
 		$swaps = $shows( SettingsKeys::SWAPS );
 		// One with no guide, picks or ratings shows each, as one saved before 1.3.0 is read (D-409).
@@ -174,7 +174,7 @@ final readonly class KitSettings {
 		// One with no assembly, as every kit saved before 1.5.0, leaves it to the shopper (D-651).
 		$chooses = AssemblyChoice::from( $root->choice( 'assembly', array_column( AssemblyChoice::cases(), 'value' ) ) );
 		// One with no slot_questions, as every kit saved before 1.5.0, asks each step in the builder's words (D-652).
-		$asked     = $root->objectOrEmpty( 'slot_questions' );
+		$asked     = $root->objectOrEmpty( SettingsDocumentKeys::SLOT_QUESTIONS );
 		$questions = KeyedFields::of( $asked, static fn( string $slot ): string => $asked->text( $slot, self::MAX_QUESTION ) );
 		// One with no key for a 3D control, as every kit saved before 1.8.0, offers it; where the view it opens on has
 		// its button off, it opens on the build (D-1951).
@@ -184,7 +184,7 @@ final readonly class KitSettings {
 		// size with its 3D view (D-909).
 		return new self(
 			startButton: $starts,
-			builderPage: $root->idOrNull( 'builder_page' ),
+			builderPage: $root->idOrNull( SettingsDocumentKeys::BUILDER_PAGE ),
 			guide: $guide,
 			leadDays: $days,
 			wheels: $wheels,

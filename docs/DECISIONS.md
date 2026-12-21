@@ -300,6 +300,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2377 · A variation set to Any of an attribute is no part, and the Catalogue check names it · 2026-12-08](decisions/D-2377.md)
 - [D-2378 · A chart WordPress refuses to save is a problem on the form and a line in the log · 2026-12-08](decisions/D-2378.md)
 - [D-3929 · A chart's row limit has its own code, a search counts hidden parts by size, `Health::since()` waits for 1.14.0, and the settings document's keys are named · 2026-12-21](decisions/D-3929.md)
+- [D-3982 · The settings document's readers name its keys through `SettingsDocumentKeys` · 2026-12-21](decisions/D-3982.md)
 
 ### Kits and their settings
 
@@ -2567,4 +2568,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3944
 - D-3947 to D-3949
 - D-3952 to D-3979
-- D-3982 to D-3989
+- D-3983 to D-3989
