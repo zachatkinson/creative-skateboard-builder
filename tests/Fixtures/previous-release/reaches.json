@@ -1198,8 +1198,17 @@
         "Admin\\Check\\Findings->all()": [
             "Admin\\Check\\FindingsTable"
         ],
+        "Admin\\Check\\Findings->listed()": [
+            "Admin\\CheckScreen"
+        ],
         "Admin\\Check\\Findings->lists()": [
             "Admin\\Check\\FindingsTable"
+        ],
+        "Admin\\Check\\Findings->others()": [
+            "Admin\\CheckScreen"
+        ],
+        "Admin\\Check\\Findings->unlaid()": [
+            "Admin\\CheckScreen"
         ],
         "Admin\\Check\\Findings::LAYERS": [
             "Admin\\Check\\FindingsTable"
@@ -1299,7 +1308,10 @@
             "Admin\\BuildTab\\Rules",
             "Admin\\BuildTab\\ThreeCard",
             "Admin\\BuildTab\\WheelGuideCard",
-            "Admin\\BuildTab\\WidthGuideCard"
+            "Admin\\BuildTab\\WidthGuideCard",
+            "Admin\\PartSpecs\\InBuilderFields",
+            "Admin\\PartSpecs\\PackForm",
+            "Admin\\PartSpecs\\SpecsFields"
         ],
         "Admin\\Form\\Card->help()": [
             "Admin\\BuildTab\\Rules",
@@ -1346,9 +1358,12 @@
             "Admin\\Form\\Form"
         ],
         "Admin\\Form\\Errors->with()": [
+            "Admin\\BuildTab\\RefusalPlaces",
             "Admin\\ImportScreen",
+            "Admin\\PartSpecs\\PartRefusals",
             "Admin\\Settings\\Refused",
-            "Admin\\SpecTables\\ChartForms"
+            "Admin\\SpecTables\\ChartForms",
+            "Admin\\SpecTables\\Refusal"
         ],
         "Admin\\Form\\Errors::none()": [
             "Admin\\BuildTab\\RefusalPlaces",
@@ -1363,6 +1378,7 @@
         "Admin\\Form\\Field->at()": [
             "Admin\\BuildTab\\Assembly",
             "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Layout",
             "Admin\\BuildTab\\Page",
             "Admin\\BuildTab\\ShopChoice",
             "Admin\\BuildTab\\Switches",
@@ -1374,6 +1390,9 @@
             "Admin\\Settings\\TermField",
             "Admin\\SpecTables\\ChartForms"
         ],
+        "Admin\\Form\\Field->carries()": [
+            "Admin\\Form\\RowsField"
+        ],
         "Admin\\Form\\Field->choices()": [
             "Admin\\BuildTab\\Layout",
             "Admin\\BuildTab\\Page",
@@ -1382,7 +1401,10 @@
             "Admin\\BuildTab\\Switches",
             "Admin\\BuildTab\\ThreeCard",
             "Admin\\ImportScreen",
-            "Admin\\Settings\\TabForm"
+            "Admin\\PartSpecs\\SpecsFields",
+            "Admin\\Settings\\TabForm",
+            "Admin\\Settings\\TermField",
+            "Admin\\SpecTables\\SizesField"
         ],
         "Admin\\Form\\Field->compact()": [
             "Admin\\Form\\RowsField"
@@ -1396,7 +1418,10 @@
             "Admin\\BuildTab\\Switches",
             "Admin\\BuildTab\\ThreeCard",
             "Admin\\ImportScreen",
-            "Admin\\Settings\\TabForm"
+            "Admin\\PartSpecs\\SpecsFields",
+            "Admin\\Settings\\TabForm",
+            "Admin\\Settings\\TermField",
+            "Admin\\SpecTables\\SizesField"
         ],
         "Admin\\Form\\Field->distinct()": [
             "Admin\\Form\\RowsField"
@@ -1411,8 +1436,11 @@
             "Admin\\Form\\RowsField"
         ],
         "Admin\\Form\\Field->help()": [
+            "Admin\\BuildTab\\Assembly",
+            "Admin\\BuildTab\\Layout",
             "Admin\\BuildTab\\Page",
             "Admin\\BuildTab\\Switches",
+            "Admin\\BuildTab\\ThreeCard",
             "Admin\\BuildTab\\WidthGuideCard",
             "Admin\\Form\\FittedHelp",
             "Admin\\PartSpecs\\InBuilderFields",
@@ -1424,23 +1452,41 @@
         "Admin\\Form\\Field->linking()": [
             "Admin\\Form\\RowsField"
         ],
+        "Admin\\Form\\Field->listed()": [
+            "Admin\\Form\\RowsField"
+        ],
         "Admin\\Form\\Field->narrow()": [
             "Admin\\Form\\RowsField"
         ],
         "Admin\\Form\\Field->ordered()": [
             "Admin\\Form\\RowsField"
         ],
+        "Admin\\Form\\Field->placeholder()": [
+            "Admin\\PartSpecs\\InBuilderFields",
+            "Admin\\PartSpecs\\SpecsFields",
+            "Admin\\Settings\\TermField"
+        ],
+        "Admin\\Form\\Field->range()": [
+            "Admin\\Form\\RowsField"
+        ],
+        "Admin\\Form\\Field->readOnly()": [
+            "Admin\\PartSpecs\\SpecsFields"
+        ],
         "Admin\\Form\\Field->rules()": [
+            "Admin\\BuildTab\\Assembly",
             "Admin\\BuildTab\\Rules",
             "Admin\\BuildTab\\WidthGuideCard",
             "Admin\\PartSpecs\\InBuilderFields",
             "Admin\\Settings\\TabForm",
+            "Admin\\Settings\\TermField",
             "Admin\\SpecTables\\ChartForms",
             "Admin\\SpecTables\\SizesField"
         ],
         "Admin\\Form\\Field->suffix()": [
             "Admin\\BuildTab\\Rules",
-            "Admin\\BuildTab\\WidthGuideCard"
+            "Admin\\BuildTab\\WidthGuideCard",
+            "Admin\\PartSpecs\\SpecsFields",
+            "Admin\\Settings\\TermField"
         ],
         "Admin\\Form\\Field->titled()": [
             "Admin\\Form\\RowsField"
@@ -1452,6 +1498,7 @@
         "Admin\\Form\\Field->value()": [
             "Admin\\BuildTab\\Assembly",
             "Admin\\BuildTab\\Cards",
+            "Admin\\BuildTab\\Layout",
             "Admin\\BuildTab\\Page",
             "Admin\\BuildTab\\ShopChoice",
             "Admin\\BuildTab\\Switches",
@@ -1467,6 +1514,7 @@
             "Admin\\BuildTab\\Cards",
             "Admin\\BuildTab\\FollowShop",
             "Admin\\BuildTab\\ShopChoice",
+            "Admin\\BuildTab\\ThreeCard",
             "Admin\\Settings\\TabForm"
         ],
         "Admin\\Form\\Field->words()": [
@@ -1530,6 +1578,7 @@
             "Admin\\Form\\Mount"
         ],
         "Admin\\Form\\Form->failed()": [
+            "Admin\\BuildTab",
             "Admin\\ImportScreen",
             "Admin\\PartSpecs\\SpecsFields",
             "Admin\\Settings\\TabForm",
@@ -1546,6 +1595,7 @@
             "Admin\\Settings\\TabForm"
         ],
         "Admin\\Form\\Form->listedByHost()": [
+            "Admin\\BuildTab",
             "Admin\\PartSpecs\\SpecsFields"
         ],
         "Admin\\Form\\Form->refusals()": [
@@ -1866,6 +1916,7 @@
             "Admin\\ImportScreen"
         ],
         "Admin\\Import\\ImportReport->worded()": [
+            "Admin\\ImportScreen",
             "Admin\\Import\\ReportTables"
         ],
         "Admin\\Import\\ImportReport::of()": [
@@ -2045,6 +2096,7 @@
             "Admin\\PartSpecs\\GraphicBox"
         ],
         "Admin\\PartSpecs\\Inputs->id()": [
+            "Admin\\Check\\FindingPlace",
             "Admin\\PartSpecsPanel",
             "Admin\\PartSpecs\\GraphicBox",
             "Admin\\PartSpecs\\Groups",
@@ -3038,6 +3090,9 @@
             "Service\\GraphicPurge",
             "Service\\KeptUntil"
         ],
+        "Domain\\Graphic\\GraphicLine->toArray()": [
+            "Order\\GraphicOrderLine"
+        ],
         "Domain\\Graphic\\GraphicLine::of()": [
             "Service\\GraphicCheckout"
         ],
@@ -3298,7 +3353,8 @@
             "Domain\\Graphic\\Frame"
         ],
         "Domain\\Graphic\\Placement->written()": [
-            "Domain\\Graphic\\GraphicLine"
+            "Domain\\Graphic\\GraphicLine",
+            "Domain\\Saved\\SavedArt"
         ],
         "Domain\\Graphic\\Placement::PATTERN": [
             "Rest\\PlacementRoute"
@@ -3394,7 +3450,14 @@
         "Domain\\Graphic\\PrintMemory::pixels()": [
             "Service\\PrintFiles"
         ],
+        "Domain\\Graphic\\PrintSettings->dpi()": [
+            "Health\\SiteInfo"
+        ],
+        "Domain\\Graphic\\PrintSettings->leadDays()": [
+            "Health\\SiteInfo"
+        ],
         "Domain\\Graphic\\PrintSettings->reasons()": [
+            "Health\\SiteInfo",
             "Words\\ReviewWords"
         ],
         "Domain\\Graphic\\PrintSettings::BLEED_KEY": [
@@ -3586,6 +3649,9 @@
             "Service\\PrintFiles",
             "Service\\UploadAdmission"
         ],
+        "Domain\\Graphic\\SpaceMargin->state()": [
+            "Health\\SpaceHealth"
+        ],
         "Domain\\Graphic\\SpaceMargin::DEFAULT": [
             "Domain\\Graphic\\GraphicSettings"
         ],
@@ -3656,6 +3722,9 @@
             "Domain\\Graphic\\GraphicKept",
             "Domain\\Graphic\\GraphicRetention"
         ],
+        "Domain\\Graphic\\UploadLimits->filtered()": [
+            "Adapter\\OptionGraphicTerms"
+        ],
         "Domain\\Graphic\\UploadLimits->most()": [
             "Health\\GraphicMemoryHealth",
             "Words\\GraphicWords"
@@ -3668,6 +3737,12 @@
         ],
         "Domain\\Graphic\\UploadLimits->starved()": [
             "Health\\GraphicMemoryHealth"
+        ],
+        "Domain\\Graphic\\UploadLimits->toArray()": [
+            "Adapter\\OptionGraphicTerms"
+        ],
+        "Domain\\Graphic\\UploadLimits->within()": [
+            "Adapter\\OptionGraphicTerms"
         ],
         "Domain\\Graphic\\UploadLimits::BYTES_KEY": [
             "Admin\\Settings\\GraphicTermFields",
@@ -3907,6 +3982,9 @@
         "Domain\\Guide\\WheelGuide::plugins()": [
             "Admin\\BuildTab\\WheelGuideCard",
             "Domain\\Kit\\KitSettings"
+        ],
+        "Domain\\Kit\\Assembly->fee()": [
+            "Domain\\Kit\\BuildTerms"
         ],
         "Domain\\Kit\\Assembly::MAX_DECIMALS": [
             "Domain\\Kit\\BuildTerms"
@@ -4155,24 +4233,34 @@
             "Domain\\Kit\\Fields"
         ],
         "Domain\\Kit\\Fields->amount()": [
+            "Domain\\Kit\\Assembly",
             "Domain\\Kit\\RowSpan"
         ],
         "Domain\\Kit\\Fields->amountOrNull()": [
-            "Domain\\Kit\\RowSpan"
+            "Domain\\Kit\\RowSpan",
+            "Domain\\Picture\\PictureSettings"
         ],
         "Domain\\Kit\\Fields->choice()": [
+            "Domain\\Kit\\KitLayout",
             "Domain\\Kit\\KitSettings"
         ],
         "Domain\\Kit\\Fields->flag()": [
+            "Domain\\Kit\\Assembly",
+            "Domain\\Kit\\KitLayout",
+            "Domain\\Kit\\KitSettings",
+            "Domain\\Kit\\RuleSettings",
             "Domain\\Kit\\SizeGuide",
             "Domain\\Kit\\Slot",
             "Domain\\Kit\\ViewControls"
         ],
         "Domain\\Kit\\Fields->has()": [
+            "Domain\\Kit\\KitLayout",
+            "Domain\\Kit\\KitSettings",
             "Domain\\Kit\\SizeGuide",
             "Domain\\Kit\\ViewControls"
         ],
         "Domain\\Kit\\Fields->idOrNull()": [
+            "Domain\\Kit\\KitSettings",
             "Domain\\Kit\\Preset",
             "Domain\\Kit\\Slot"
         ],
@@ -4182,19 +4270,27 @@
         "Domain\\Kit\\Fields->key()": [
             "Domain\\Kit\\Slot"
         ],
+        "Domain\\Kit\\Fields->keys()": [
+            "Domain\\Picture\\PictureSettings"
+        ],
         "Domain\\Kit\\Fields->names()": [
             "Domain\\Kit\\KeyedFields"
         ],
         "Domain\\Kit\\Fields->object()": [
-            "Domain\\Kit\\Preset"
+            "Domain\\Kit\\KitSettings",
+            "Domain\\Kit\\Preset",
+            "Domain\\Kit\\RuleSettings"
         ],
         "Domain\\Kit\\Fields->objectOrEmpty()": [
+            "Domain\\Kit\\KitSettings",
             "Domain\\Kit\\Slot"
         ],
         "Domain\\Kit\\Fields->path()": [
             "Domain\\Kit\\KeyedFields",
+            "Domain\\Kit\\KitSettings",
             "Domain\\Kit\\RowSpan",
-            "Domain\\Kit\\Slot"
+            "Domain\\Kit\\Slot",
+            "Domain\\Picture\\PictureSettings"
         ],
         "Domain\\Kit\\Fields->rows()": [
             "Domain\\Guide\\WheelGuide",
@@ -4203,13 +4299,16 @@
             "Service\\KitEditor\\DocumentProblems"
         ],
         "Domain\\Kit\\Fields->rowsFilled()": [
-            "Domain\\Kit\\SizeGuide"
+            "Domain\\Kit\\SizeGuide",
+            "Domain\\Kit\\Slots"
         ],
         "Domain\\Kit\\Fields->text()": [
+            "Domain\\Kit\\KitSettings",
             "Domain\\Kit\\Preset",
             "Domain\\Kit\\Slot"
         ],
         "Domain\\Kit\\Fields->textOrEmpty()": [
+            "Domain\\Kit\\Assembly",
             "Domain\\Kit\\Preset",
             "Domain\\Kit\\Slot"
         ],
@@ -4408,9 +4507,18 @@
             "Domain\\Fit\\FitEngine",
             "Domain\\Fit\\RiserClearance",
             "Domain\\Fit\\Swapper",
+            "Domain\\Guide\\ReadyBuilds",
+            "Domain\\Kit\\BuildParts",
+            "Domain\\Saved\\SavedCheck",
+            "Front\\SceneView",
             "Front\\StateAnswer\\DeckBoards",
+            "Front\\StateAnswer\\PictureAnswer",
+            "Order\\WorkshopView",
             "Service\\ArtPlacing",
-            "Service\\BuildState"
+            "Service\\BuildCheck",
+            "Service\\BuildState",
+            "Service\\KitEditor\\PresetCheck",
+            "Service\\StepShelf"
         ],
         "Domain\\Kit\\Picks::none()": [
             "Domain\\Guide\\ReadyBuilds",
@@ -4558,7 +4666,8 @@
         ],
         "Domain\\Kit\\ShopSwitches->toArray()": [
             "Adapter\\OptionShopDefaults",
-            "Admin\\Settings\\SwitchTermFields"
+            "Admin\\Settings\\SwitchTermFields",
+            "Health\\SiteInfo"
         ],
         "Domain\\Kit\\ShopSwitches::BOARD": [
             "Admin\\BuildTab\\ShopChoice",
@@ -4835,7 +4944,11 @@
         "Domain\\Kit\\SlotSources::fromFields()": [
             "Domain\\Kit\\Slot"
         ],
+        "Domain\\Kit\\Slots->all()": [
+            "Domain\\Kit\\Kit"
+        ],
         "Domain\\Kit\\Slots->get()": [
+            "Domain\\Kit\\Kit",
             "Domain\\Kit\\SlotPicks",
             "Front\\BuildLink"
         ],
@@ -4877,6 +4990,9 @@
         "Domain\\Kit\\StoredDocument::encode()": [
             "Adapter\\KitDocuments",
             "Admin\\BuildTab\\HeldDocuments"
+        ],
+        "Domain\\Kit\\ViewControls->opens()": [
+            "Domain\\Kit\\KitSettings"
         ],
         "Domain\\Kit\\ViewControls::PAN": [
             "Admin\\BuildTab\\ThreeCard",
@@ -5176,7 +5292,8 @@
             "Domain\\Measure\\MeasureParser"
         ],
         "Domain\\Picture\\Board->holes()": [
-            "Domain\\Picture\\Layout"
+            "Domain\\Picture\\Layout",
+            "Domain\\Scene\\Scene"
         ],
         "Domain\\Picture\\Board::BASEPLATE_MARGIN": [
             "Domain\\Picture\\Layout",
@@ -5219,7 +5336,8 @@
             "Domain\\Picture\\Canvas"
         ],
         "Domain\\Picture\\Composition->isEmpty()": [
-            "Adapter\\WpPictureFiles"
+            "Adapter\\WpPictureFiles",
+            "Service\\BuildDrawings"
         ],
         "Domain\\Picture\\Composition->name()": [
             "Adapter\\WpPictureFiles",
@@ -6323,7 +6441,8 @@
             "Front\\ShareCard"
         ],
         "Front\\BuildLink->shelved()": [
-            "Front\\Builder"
+            "Front\\Builder",
+            "Rest\\StateRoute"
         ],
         "Front\\BuildLink::MOST": [
             "Front\\BuildLinkReader",
@@ -7448,6 +7567,9 @@
             "Install\\Migrations\\MigrationRunner"
         ],
         "Install\\Migrations\\MigrationState->finished()": [
+            "Install\\Migrations\\MigrationRunner"
+        ],
+        "Install\\Migrations\\MigrationState->isDone()": [
             "Install\\Migrations\\MigrationRunner"
         ],
         "Install\\Migrations\\MigrationState->isWaiting()": [
