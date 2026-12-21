@@ -112,7 +112,7 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertTrue( $this->view( SlotKey::DECK )['step']['artwork'] );
 		self::assertFalse( $this->view( SlotKey::DECK, true, 102 )['step']['artwork'], 'a deck that takes none' );
 		self::assertFalse( $this->view( SlotKey::DECK, false )['step']['artwork'], 'a kit that offers none' );
-		$shown = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK, choose: true ), self::BASE );
+		$shown = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK, choose: 101 ), self::BASE );
 		self::assertNotNull( $shown );
 		self::assertFalse( $shown['view']['step']['artwork'], 'the cards, asked for' );
 	}

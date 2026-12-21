@@ -62,6 +62,11 @@ export function lay(
 ): void {
 	window.cancelAnimationFrame( frame );
 	frame = window.requestAnimationFrame( () => {
+		// A row not drawn, as the width's stage hides it, is no width: measured, every chip would be shut. It is laid
+		// out once its watcher sees it drawn (#381, D-3806).
+		if ( 0 === options.clientWidth ) {
+			return;
+		}
 		const found = shut( options, least );
 		// The row's marks, which row() notes before it lays the row out.
 		if ( found.values.join( '\n' ) === state.shut.join( '\n' ) ) {

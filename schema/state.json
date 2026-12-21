@@ -785,7 +785,7 @@
 				},
 				"step": {
 					"type": "object",
-					"required": ["slot", "options", "after", "back", "before", "empty", "emptyText", "filters", "found", "hasHelp", "hasLead", "help", "hidden", "lead", "leave", "name", "next", "room", "shelf", "stepName", "tail", "for", "artwork", "away", "deck"],
+					"required": ["slot", "options", "after", "back", "before", "empty", "emptyText", "filters", "found", "hasHelp", "hasLead", "help", "hidden", "lead", "leave", "name", "next", "room", "shelf", "stepName", "tail", "for", "artwork", "away"],
 					"properties": {
 						"slot": { "description": "The step's slot, or empty at the review.", "type": "string" },
 						"options": {
@@ -1113,15 +1113,8 @@
 						},
 						"stepName": { "description": "The name the step's buttons send to change step.", "type": "string" },
 						"tail": { "description": "The fields at the form's end.", "type": "array", "items": { "$ref": "#/definitions/field" } },
-						"artwork": { "description": "Whether the deck step is in its artwork state: a deck that takes a graphic picked, the cards away and the editor on the stage (1.13.0, #375, D-3804). The server's.", "type": "boolean" },
-						"away": { "description": "Whether the step's cards are away: the width asked, or the artwork state (1.13.0).", "type": "boolean" },
-						"deck": {
-							"description": "The picked deck's summary in the artwork state, with Choose a different deck (1.13.0, #375).",
-							"type": "object",
-							"required": ["name", "text", "choose", "url"],
-							"properties": { "name": { "type": "string" }, "text": { "type": "string" }, "choose": { "type": "string" }, "url": { "type": "string" } },
-							"additionalProperties": true
-						},
+						"artwork": { "description": "Whether the deck step is in its artwork state: a deck that takes a graphic picked, its card the summary, the rest away and the editor under it (1.13.0, #375, D-3804). The server's.", "type": "boolean" },
+						"away": { "description": "Whether the step's cards are away: the width asked (1.13.0).", "type": "boolean" },
 						"for": {
 							"description": "Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).",
 							"type": "object",
@@ -2888,6 +2881,10 @@
 				"graphic": { "description": "From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.", "type": "string" },
 				"upload": { "description": "From 1.10.0 (#295, D-2736): on the deck step, on each card whose deck takes the shopper's graphic, the words of its link to the upload, on a line of its own, which `hasUpload` shows on the picked card (D-2812, D-2814); empty otherwise.", "type": "string" },
 				"hasUpload": { "description": "From 1.10.0 (D-2812): whether the card shows the line of its link to the upload, `upload`: on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload; false otherwise.", "type": "boolean" },
+				"away": { "description": "From 1.13.0 (#375, D-3804): whether the card gives way to the picked one, the step's summary in its artwork state.", "type": "boolean" },
+				"hasChoose": { "description": "From 1.13.0 (#375, D-3804): whether the card's upload line holds Choose a different deck, `chooseUrl`, in place of the link to the upload: the picked card in the artwork state.", "type": "boolean" },
+				"chooseUrl": { "description": "From 1.13.0 (#375, D-3804): on the picked card in the artwork state, the address of the step's cards, Choose a different deck; empty otherwise.", "type": "string" },
+				"chooseText": { "description": "From 1.13.0: Choose a different deck's words, with `chooseUrl`; empty otherwise.", "type": "string" },
 				"uploadHeld": { "description": "The store's, never the server's: whether the card keeps the room of the line of its link to the upload, unseen, from a deck's press to the next press (1.10.0, #228, D-2814).", "type": "boolean" },
 				"id": { "description": "The part's ID.", "type": "integer" },
 				"preload": {

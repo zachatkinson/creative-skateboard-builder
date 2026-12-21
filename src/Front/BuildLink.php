@@ -99,9 +99,9 @@ final readonly class BuildLink {
 	 * @param string                  $boardFor Who the board is for, a `BoardFor` value, or empty where the link does
 	 *                                          not say (from 1.13.0, #380, D-3803). Every link made from this one
 	 *                                          carries it.
-	 * @param bool                    $choose   Whether the deck step shows its cards with a deck that takes a graphic
-	 *                                          picked: Choose a different deck (from 1.13.0, #375, D-3804). No link
-	 *                                          made from this one carries it.
+	 * @param int                     $choose   The picked deck that takes a graphic the deck step shows its cards in
+	 *                                          place of, or 0: Choose a different deck (from 1.13.0, #375, D-3804). No
+	 *                                          link made from this one carries it; the cards' form does.
 	 */
 	public function __construct(
 		public array $picks = array(),
@@ -120,7 +120,7 @@ final readonly class BuildLink {
 		public GuideAnswers $guide = new GuideAnswers(),
 		public array $undo = array(),
 		public string $boardFor = '',
-		public bool $choose = false
+		public int $choose = 0
 	) {}
 
 	/**
@@ -251,7 +251,7 @@ final readonly class BuildLink {
 			LinkKeys::CHIPS   => $this->shelf->chips,
 			LinkKeys::GUIDE   => $this->guide->isEmpty() ? array() : $this->guide->query(),
 			BoardFor::KEY     => $this->boardFor,
-			ArtworkState::KEY => $this->choose ? '1' : '',
+			ArtworkState::KEY => 0 === $this->choose ? '' : (string) $this->choose,
 		);
 		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}

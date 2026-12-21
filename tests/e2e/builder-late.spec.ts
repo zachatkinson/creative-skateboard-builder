@@ -293,10 +293,12 @@ test.describe( 'An answer a second late', () => {
 			// The answer drawn, its pictures painted and its moves over, past the 500 ms after a press that CLS leaves
 			// out (TEST-3, D-3007): a fixed second ended before a slow picture, whose shift went unread.
 			await painted( page, from, 600 );
+			// #375 (D-3804): the picked card is the step's summary, with Choose a different deck in the line its
+			// upload link kept from the press, the editor under it.
 			if ( kit ) {
 				await expect(
-					builder.locator( '.cbuild-card__upload:visible' ),
-					'the link to the upload shown'
+					builder.locator( '.cbuild-card__choose:visible' ),
+					'Choose a different deck shown, in the upload line'
 				).toHaveCount( 1 );
 			}
 			if ( edit ) {

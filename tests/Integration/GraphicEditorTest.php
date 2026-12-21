@@ -90,10 +90,11 @@ final class GraphicEditorTest extends CartTestCase {
 	}
 
 	// #295 (D-2736): once a deck that takes a graphic is picked, its card links to the upload under the list, and the
-	// status says where it is; with no script too. No other card has the link.
+	// status says where it is; with no script too. No other card has the link. With the cards asked for (#375): the
+	// summary's own line is below.
 	public function test_the_picked_deck_that_takes_a_graphic_links_to_its_upload_and_the_status_says_where(): void {
-		[ , $path, $link ] = $this->deckPage();
-		$shown = $path->query( '//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)][not(ancestor::template)]/a[contains(@class, "cbuild-card__upload")]' );
+		[ , $path, $link ] = $this->deckPage( true );
+		$shown = $path->query( '//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)][not(ancestor::template)]/a[contains(@class, "cbuild-card__upload")][not(@hidden)]' );
 		self::assertNotFalse( $shown );
 		self::assertSame( 1, $shown->length, 'on the picked card alone' );
 		$upload = $shown->item( 0 );
@@ -110,6 +111,22 @@ final class GraphicEditorTest extends CartTestCase {
 		$view = $this->service( Builder::class )->show( $this->kit, $link, (string) get_permalink( $this->kit ) );
 		self::assertNotNull( $view );
 		self::assertStringEndsWith( ' This deck takes your own graphic: upload it under the list of decks.', (string) $view['view']['status'], 'the status says where' );
+	}
+
+	// #375 (D-3804): with the cards not asked for, the picked card is the step's summary: its upload line holds Choose a
+	// different deck, a link to the cards with no script, and every other card gives way.
+	public function test_the_picked_deck_that_takes_a_graphic_is_the_summary_with_choose_a_different_deck_in_its_line(): void {
+		[ , $path ] = $this->deckPage();
+		$shown = $path->query( '//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)][not(ancestor::template)]/a[not(@hidden)]' );
+		self::assertNotFalse( $shown );
+		self::assertSame( 1, $shown->length, 'one link, on the picked card' );
+		$choose = $shown->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $choose );
+		self::assertSame( 'Choose a different deck', trim( $choose->textContent ) );
+		self::assertStringContainsString( 'cbuild%5B_choose%5D=' . $this->parts['deck'], $choose->getAttribute( 'href' ) );
+		$cards = $path->query( '//ul[contains(@class, "cbuild-cards")][not(ancestor::template)]/li[not(@hidden)]' );
+		self::assertNotFalse( $cards );
+		self::assertSame( 1, $cards->length, 'the picked card alone' );
 	}
 
 	// #304: the editor's markup is in the page only for a kit whose Your own graphic switch is on, on any step, with no
@@ -254,10 +271,12 @@ final class GraphicEditorTest extends CartTestCase {
 	/**
 	 * The builder's page at the deck step with the kit's deck picked, and its markup to query.
 	 *
+	 * @param bool $cards Whether the page asks for the cards, Choose a different deck (#375): else the deck, which takes a
+	 *                    graphic, is the step's summary.
 	 * @return array{string, \DOMXPath, BuildLink} The markup, its query and the build's link.
 	 */
-	private function deckPage(): array {
-		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+	private function deckPage( bool $cards = false ): array {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) + ( $cards ? array( '_choose' => (string) $this->parts['deck'] ) : array() ) );
 		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
 		$dom  = new \DOMDocument();
 		libxml_use_internal_errors( true );

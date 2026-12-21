@@ -132,12 +132,6 @@ final class BuilderReviewTest extends BuilderTestCase {
 				),
 				'artwork'   => false,
 				'away'      => false,
-				'deck'      => array(
-					'name'   => '',
-					'text'   => '',
-					'choose' => '',
-					'url'    => '',
-				),
 				'compact'   => false,
 				'options'   => array(),
 				'hidden'    => array(
