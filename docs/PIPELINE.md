@@ -132,7 +132,7 @@ Say you are fixing a bug in how a step's price is shown.
 - **Load**: run the whole set again on a quiet machine. A load label is never a pass on its own.
 - **Flaky** (it fails and passes on the same code): fix it, or quarantine it with an open issue, the same day. Gate 32 fails a quarantine whose issue is closed.
 
-**The rerun rules.** CI reruns a failed run once by itself only where every failed job said its runner was too slow (`.github/workflows/rerun.yml`, D-3862). Any other red, browser tests and Lighthouse included, is a person's call, since a real failure can look like load. Rerunning until it passes is not a fix. To reproduce CI's set locally, `bash tools/full-set.sh` splits it across your lanes, and `bash tools/linux-lane.sh` runs it on Linux.
+**The rerun rules.** CI reruns a job by itself only where it said its runner was too slow: the benchmarks' runner check, and the browser shards' and parts' (`.github/workflows/rerun.yml`, `tools/rerun-slow-runner.mjs`, D-3862, D-3866). Where every failed job said so, or is a browser group that failed with its slow shard, the failed jobs rerun together; where another job failed for its own reason, the slow job reruns alone and that red stays. A run is rerun by itself at most twice; a third slow runner, and any other red, browser tests and Lighthouse included, is a person's call, since a real failure can look like load. The rerun workflow runs from main alone, so a branch's run is rerun once the workflow is on main. Rerunning until it passes is not a fix. To reproduce CI's set locally, `bash tools/full-set.sh` splits it across your lanes, and `bash tools/linux-lane.sh` runs it on Linux.
 
 **Never:**
 

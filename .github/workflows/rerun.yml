@@ -1,14 +1,18 @@
 name: Rerun a slow runner
 
-# CI's failed run rerun once by itself, only where every failed job said its runner was too slow (D-3862): today the
-# integration benchmarks' runner check (D-3778), whose step "Runner too slow, marked for one rerun" in ci.yml is the
-# mark tools/rerun-slow-runner.mjs looks for. Never on a judgement: a job that failed any other way, the browser tests
-# and Lighthouse among them, leaves the whole run to a person, as a real red there can look like load. The first
-# attempt alone is rerun. Every action is pinned to a commit SHA (docs/STANDARDS.md: CI hygiene).
+# CI's jobs that failed because their runner said it was too slow, rerun by themselves (D-3862, D-3866): the
+# integration benchmarks' runner check (D-3778) and the browser jobs' (D-3741), whose step "Runner too slow, marked for
+# one rerun" in ci.yml is the mark tools/rerun-slow-runner.mjs looks for, and a browser group that failed with its
+# shard. Never on a judgement: a job that failed any other way, the browser tests and Lighthouse among them, is never
+# rerun here, as a real red there can look like load. Where only marked jobs failed, the failed jobs rerun together;
+# where another failed beside them, the first marked job alone, so that red still shows. Attempts 1 and 2 alone are
+# rerun, so a run is rerun by itself at most twice. Every action is pinned to a commit SHA (docs/STANDARDS.md: CI
+# hygiene).
 #
 # zizmor flags workflow_run as such: it runs with the base repository's rights on another run's completion. Here it
 # checks out the default branch's own tools, never the run's head or its artifacts, reads the run's jobs through the
-# API, and its run lines take the run's ID and attempt through env alone. Its token can read the repository and rerun jobs, and nothing more.
+# API, and its run lines take the run's ID, attempt and job through env alone. Its token can read the repository and
+# rerun jobs, and nothing more.
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [CI]
@@ -30,7 +34,7 @@ defaults:
 
 jobs:
   rerun:
-    name: Rerun once where every failed job's runner was too slow
+    name: Rerun the jobs whose runner was too slow
     if: github.event.workflow_run.conclusion == 'failure'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -44,20 +48,29 @@ jobs:
           persist-credentials: false
           sparse-checkout: tools/rerun-slow-runner.mjs
           sparse-checkout-cone-mode: false
-      - name: Whether every failed job said its runner was too slow
+      # The latest attempt of each job: a job rerun alone leaves the others' results as they were.
+      - name: Which failed jobs said their runner was too slow
         id: decide
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
-          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/attempts/${ATTEMPT}/jobs?per_page=100" --jq '.jobs[]' > "$RUNNER_TEMP/jobs.jsonl"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs?filter=latest&per_page=100" --jq '.jobs[]' > "$RUNNER_TEMP/jobs.jsonl"
           node tools/rerun-slow-runner.mjs "$RUNNER_TEMP/jobs.jsonl" "$ATTEMPT"
-      - name: The failed jobs rerun once
-        if: steps.decide.outputs.rerun == 'true'
+      - name: The failed jobs rerun
+        if: steps.decide.outputs.action == 'failed'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           gh run rerun "$RUN_ID" --failed --repo "$GITHUB_REPOSITORY"
-          echo "Run ${RUN_ID}'s failed jobs rerun (D-3862)." >> "$GITHUB_STEP_SUMMARY"
+          echo "Run ${RUN_ID}'s failed jobs rerun (D-3866)." >> "$GITHUB_STEP_SUMMARY"
+      - name: The slow job rerun alone
+        if: steps.decide.outputs.action == 'job'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_ID: ${{ steps.decide.outputs.job }}
+        run: |
+          gh run rerun --job "$JOB_ID" --repo "$GITHUB_REPOSITORY"
+          echo "Job ${JOB_ID} rerun alone (D-3866)." >> "$GITHUB_STEP_SUMMARY"
