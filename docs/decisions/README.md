@@ -11,6 +11,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3793 · The step's end keeps room for the bar in every scroll box it covers · 2026-12-20](D-3793.md)
 - [D-3860 · A builder module that handles input runs its focused specs on Firefox and WebKit too · 2026-12-20](D-3860.md)
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](D-3861.md)
+- [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](D-3862.md)
 
 ## 1.12.0
 

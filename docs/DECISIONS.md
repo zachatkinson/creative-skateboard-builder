@@ -1417,6 +1417,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3791 · The jobs' minutes reads GitHub's API three times and never fails the run · 2026-12-20](decisions/D-3791.md)
 - [D-3860 · A builder module that handles input runs its focused specs on Firefox and WebKit too · 2026-12-20](decisions/D-3860.md)
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](decisions/D-3861.md)
+- [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](decisions/D-3862.md)
 
 ### Releases and the repository
 
