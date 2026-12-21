@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Abilities;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
@@ -203,7 +204,8 @@ abstract class BuildAbility implements Hookable {
 				'code'     => $text,
 				'severity' => array(
 					'type' => 'string',
-					'enum' => array( 'fits', 'warn', 'block' ),
+					// The domain's severities, read from it, so a new one is in the schema the answer is held to (W6-3, D-3920).
+					'enum' => array_map( static fn( Severity $severity ): string => $severity->value, Severity::cases() ),
 				),
 				'text'     => $text,
 				// From 1.0.0: the finding as a card says it before the pick, or empty (spec: Risers, before the pick).
