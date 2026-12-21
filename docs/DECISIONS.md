@@ -495,6 +495,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15](decisions/D-3626.md)
 - [D-3645 · No class of src registers a closure on a hook; Site Health, the graphics' sign-in and the start button register named methods · 2026-12-15](decisions/D-3645.md)
 - [D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15](decisions/D-3661.md)
+- [D-3792 · The panel's scroll hands on to the page's at its end · 2026-12-20](decisions/D-3792.md)
+- [D-3793 · The step's end keeps room for the bar in every scroll box it covers · 2026-12-20](decisions/D-3793.md)
 - [D-3820 · A graphic need not cover the deck: the server keeps the part on the deck at the size floor, never the middle · 2026-12-20](decisions/D-3820.md)
 - [D-3821 · The editor is handled directly: corner handles, Option or Alt to turn, pinch and twist, two turn buttons, Shift on the keys · 2026-12-20](decisions/D-3821.md)
 - [D-3823 · Without the script, the editor keeps its plain form: the upload placed with Fit to deck, and Remove graphic · 2026-12-20](decisions/D-3823.md)
