@@ -4,6 +4,7 @@
  */
 import { holdUndo, hush } from './press-undo';
 import { root } from './root';
+import { passBy } from './pick-mark';
 import type { Shown } from './shape';
 
 /** Whether the next view shown answers a width folded at its press, whose widths the shopper may have opened since. */
@@ -130,15 +131,11 @@ function fold(
 }
 
 /**
- * Who the board is for passed by at a width's or a deck's press, as the answer will have it: gone at the press, not once
- * the builder is busy with a slow answer, it leaves a late answer nothing to move (#380, D-3803).
- *
- * @param step The step's view.
+ * The answer to a width's press is in, or failed: the ready builds' wait out of sight, the mark of the fold, gives way
+ * to it.
  */
-export function passBy( step: Shown[ 'step' ] ): void {
-	if ( step.for ) {
-		step.for.shown = false;
-	}
+export function unfold(): void {
+	root?.removeAttribute( 'data-folded' );
 }
 
 /**

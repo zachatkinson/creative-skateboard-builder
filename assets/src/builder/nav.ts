@@ -4,9 +4,11 @@
 import { getConfig } from '@wordpress/interactivity';
 import { arAnswered, arPicked } from './ar-view';
 import { ready } from './board-image';
+import { unswap } from './board-swap';
 import { browser, fields } from './forms';
 import { NAME } from './name';
 import { Navigator } from './navigate';
+import { unfold } from './press-fold';
 import { undoPress } from './press-undo';
 import { root } from './root';
 import { sayAgain } from './say-again';
@@ -54,20 +56,56 @@ let narrowing: boolean | undefined;
 let picking = false;
 
 /**
+ * The page's config, as the server wrote it for the builder: the navigator's and the add's (F3-10).
+ */
+export function pageConfig(): Partial< Config > {
+	return getConfig( NAME ) as Partial< Config >;
+}
+
+/**
+ * The page's fetch, called as the window's own, so a test or a shop's wrapper of `window.fetch` is the one asked.
+ *
+ * @param input The address.
+ * @param init  What it is asked with.
+ */
+export function pageFetch(
+	input: string,
+	init?: RequestInit
+): Promise< Response > {
+	return window.fetch( input, init );
+}
+
+/**
+ * The step's fields as a form sends them, with the step it is on, by the name the server gives it (F3-15).
+ *
+ * @param state The store's state.
+ * @param form  The step's form.
+ */
+export function stepFields(
+	state: State,
+	form: HTMLFormElement
+): Array< [ string, string ] > {
+	return [
+		...fields( form ),
+		[ state.view.step.stepName, state.view.step.slot ],
+	];
+}
+
+/**
  * The navigator, made on first use from the page's config.
  *
  * @param state The store's state.
  */
 export function nav( state: State ): Navigator {
 	if ( undefined === navigator ) {
-		const config = getConfig( NAME ) as Partial< Config >;
+		const config = pageConfig();
 		navigator = new Navigator( {
 			endpoint: String( config.endpoint ),
 			page: Number( config.page ?? 0 ),
 			locale: String( config.locale ?? '' ),
 			rest: String( config.rest ?? '' ),
 			late: String( config.late ?? '' ),
-			fetch: ( input, init ) => window.fetch( input, init ),
+			fetch: pageFetch,
 			show: ( view, history, guided, picked ) =>
 				show(
 					state,
@@ -88,8 +126,8 @@ export function nav( state: State ): Navigator {
 					picking = false;
 					arAnswered();
 					// The answer is in, or failed: what the press foretold gives way to it.
-					root?.removeAttribute( 'data-folded' );
-					root?.removeAttribute( 'data-swapped' );
+					unfold();
+					unswap();
 				}
 			},
 			settle: ( view ) => ready( state, view ),
@@ -116,10 +154,7 @@ export function nav( state: State ): Navigator {
 export function narrowed( state: State, form: HTMLFormElement ): void {
 	narrowing = true;
 	nav( state ).go( {
-		fields: [
-			...fields( form ),
-			[ state.view.step.stepName, state.view.step.slot ],
-		],
+		fields: stepFields( state, form ),
 		history: 'replace',
 		fallback: () => browser.submit( form, null ),
 	} );
