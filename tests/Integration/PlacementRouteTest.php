@@ -60,6 +60,23 @@ final class PlacementRouteTest extends CartTestCase {
 		wp_set_current_user( 0 );
 	}
 
+	// The 1.13.0 release audit's SEC-3 (D-3900): a shop manager reads any graphic (D-2104, D-2832), but places only
+	// their own, so a customer's upload never reaches staff's cart or order and is never kept from its owner's Delete.
+	public function test_a_shop_manager_places_their_own_graphic_and_not_a_customers(): void {
+		$customer = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+3@example.com' ) );
+		$manager  = self::factory()->user->create( array( 'role' => 'shop_manager', 'user_email' => 'shopper+4@example.com' ) );
+		$this->graphic( 'dddddddddddddddddddddddddddddddd', GraphicOwner::signedIn( $manager )->key, 2550, 9600 );
+		$this->graphic( 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', GraphicOwner::signedIn( $customer )->key, 2550, 9600 );
+		wp_set_current_user( $manager );
+		self::assertTrue( current_user_can( 'manage_woocommerce' ), 'staff' );
+		$answer = $this->place( array( 'frame' => 'fit' ), 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' );
+		self::assertSame( 404, $answer->get_status(), 'a customer\'s is not there to place' );
+		self::assertSame( 'cbuild_no_graphic', $answer->as_error()->get_error_code() );
+		self::assertNull( WC()->session->get( GraphicKeys::PLACED ), 'nothing placed' );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), 'dddddddddddddddddddddddddddddddd' )->get_status(), 'their own' );
+		wp_set_current_user( 0 );
+	}
+
 	public function test_the_editor_is_offered_only_on_a_deck_that_takes_a_graphic_in_a_kit_whose_switch_is_on(): void {
 		$this->offer( false );
 		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'the switch off' );
@@ -134,6 +151,9 @@ final class PlacementRouteTest extends CartTestCase {
 	public function test_a_remove_past_the_builders_rate_limit_is_refused_and_the_placement_kept(): void {
 		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.31';
+		// The 1.13.0 whole-tests audit's T3-2: the ten counts and the DELETE in one minute, by a clock held there, so
+		// a minute that turns between them can't answer 204 (#271, D-2285).
+		$this->inOneWindow();
 		$this->placed( array( 'frame' => 'fit' ) );
 		$request = new WP_REST_Request( 'DELETE', '/cbuild/v1/graphics/placement' );
 		$request->set_param( 'kit', $this->kit );

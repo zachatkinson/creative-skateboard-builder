@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OfferedDeck;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
 use CreativeBranding\SkateboardBuilder\Service\RemovedGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
@@ -89,7 +90,7 @@ final class ArtPlacingTest extends TestCase {
 		);
 		$this->placed  = new InMemoryPlacedArts();
 		$placed        = $this->placed;
-		$own           = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
+		$own           = new PlaceableGraphic( $this->graphics, $this->graphics );
 		$this->earlier = new ArtPlacing( Answers::buildState( $kits, money: $this->money ), $own, $this->graphics, $placed );
 		// As the container builds it: a placement's deck read alone (PERF-4, D-3055).
 		$this->placing = $this->earlier->withOffered( new OfferedDeck( $kits, new InMemoryShopSettings(), $this->money ) );
@@ -222,6 +223,19 @@ final class ArtPlacingTest extends TestCase {
 		$this->graphics->asking = GraphicOwner::signedIn( 5 );
 		self::assertNull( $this->placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit ) );
 		self::assertSame( 0, $this->kits->read, 'no deck is measured for a graphic the shopper may not see' );
+		self::assertSame( array(), $this->placed->kept );
+	}
+
+	// The 1.13.0 release audit's SEC-3 (D-3900): staff with manage_woocommerce read any graphic (D-2104, D-2832), but
+	// place, cart and order only their own, so a customer's upload is never put on staff's order and kept from its owner.
+	public function test_staff_read_a_customers_graphic_but_place_it_nowhere(): void {
+		$this->graphics->asking = GraphicOwner::signedIn( 5 );
+		$this->graphics->staff  = true;
+		self::assertNull( $this->placing->placedOn( $this->state( self::DECK ) ), 'a customer\'s token in staff\'s visit shows nothing' );
+		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'nor holds the cart' );
+		self::assertFalse( $this->placing->waiting( $this->state( self::PLAIN ) ), 'nor waits for a deck that takes it' );
+		self::assertTrue( $this->placing->reopen( self::KIT, new SavedArt( self::TOKEN, '10,20,100000,90' ) ), 'a build saved with it opens without it' );
+		self::assertNull( $this->placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit ), 'nor is it placed' );
 		self::assertSame( array(), $this->placed->kept );
 	}
 

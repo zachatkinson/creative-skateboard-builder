@@ -56,6 +56,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](D-3889.md)
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](D-3890.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
+- [D-3900 · Staff read any shopper's graphic but place, cart and order only their own · 2026-12-21](D-3900.md)
+- [D-3901 · Check again forgets the manifest only for who may update plugins, with no nonce of its own · 2026-12-21](D-3901.md)
 
 ## 1.12.0
 
