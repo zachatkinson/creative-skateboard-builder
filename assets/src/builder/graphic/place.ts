@@ -27,6 +27,9 @@ export const STEP = 3175;
 /** How many steps Shift with an arrow moves it (#377, D-3821): 1 in. */
 export const FAR = 8;
 
+/** The step a turn takes with Shift held, its 1° turns' and its corner's (#377, D-3821). */
+export const SHIFT_STEP = 15;
+
 /** How much Larger and Smaller scale by. */
 export const SCALE = 1.05;
 
@@ -98,8 +101,27 @@ export function sized( place: Place, width: number, pixels: Size ): Place {
  */
 function turned( place: Place, move: Turn, far: boolean ): Place {
 	const by =
-		TURNS[ move ] * ( far && 1 === Math.abs( TURNS[ move ] ) ? 15 : 1 );
-	return { ...place, turn: ( ( ( place.turn + by ) % 360 ) + 360 ) % 360 };
+		TURNS[ move ] *
+		( far && 1 === Math.abs( TURNS[ move ] ) ? SHIFT_STEP : 1 );
+	return { ...place, turn: circled( place.turn + by ) };
+}
+
+/**
+ * A turn within one circle, 0 up to 360 degrees, whichever way it went round (F2-15).
+ *
+ * @param turn Degrees, clockwise.
+ */
+export function circled( turn: number ): number {
+	return ( ( turn % 360 ) + 360 ) % 360;
+}
+
+/**
+ * Radians as degrees.
+ *
+ * @param radians The angle.
+ */
+export function degrees( radians: number ): number {
+	return ( radians * 180 ) / Math.PI;
 }
 
 /**
