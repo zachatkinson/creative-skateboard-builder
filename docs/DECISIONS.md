@@ -169,6 +169,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3939 · The front-end whole read's admin minors, and the generated types kept as the schemas' contract · 2026-12-21](decisions/D-3939.md)
 - [D-3955 · The cart's and the order's repeated reads of a graphic and a class get one home each · 2026-12-21](decisions/D-3955.md)
 - [D-3956 · A graphic's refusal is built once, and the cart's numbers are Cast's · 2026-12-21](decisions/D-3956.md)
+- [D-3957 · The rest of W1-10, W1-11 and W1-14: a line's review, an account and a failure's context read one way · 2026-12-21](decisions/D-3957.md)
 
 ### Fit rules and pricing in the domain
 

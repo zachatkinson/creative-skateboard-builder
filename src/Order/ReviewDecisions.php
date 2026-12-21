@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\ReviewTold;
+use CreativeBranding\SkateboardBuilder\Service\ReviewLine;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use CreativeBranding\SkateboardBuilder\Words\TakenOffWords;
 use WC_Order;
@@ -73,7 +74,7 @@ final class ReviewDecisions implements ReviewTold {
 	 */
 	public function refused( int $order, int $item, string $reason, bool $refunded ): void {
 		// Whether the shop pays the refund back by hand, read from the line as kept (D-2826).
-		$review = ( $this->reviews->lines( $order )[ $item ] ?? null )['review'] ?? null;
+		$review = ReviewLine::of( $this->reviews, $order, $item )['review'] ?? null;
 		$this->notes->note( $order, ReviewWords::refusedNote( DeckLineName::of( $order, $item ), ReviewWords::told( $reason ), $refunded, $refunded && true === $review?->byHand ), false );
 		if ( ! $refunded ) {
 			// The deck and its tax are off the order's total by now (#386, D-3844): the note gives the total as it is.

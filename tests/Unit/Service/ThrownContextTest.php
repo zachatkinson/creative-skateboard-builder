@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Service\ThrownContext;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -26,5 +27,16 @@ final class ThrownContextTest extends TestCase {
 			),
 			ThrownContext::of( new RuntimeException( 'shopper+1@example.com said this', 42 ) )
 		);
+	}
+
+	public function test_no_other_class_writes_a_failures_class_into_a_log_by_hand(): void {
+		$writing = array();
+		foreach ( SourceCode::files( 'src' ) as $file ) {
+			if ( 1 === preg_match( '/\'class\'\s*=>\s*\$\w+::class/', SourceCode::code( $file ) ) ) {
+				$writing[] = $file;
+			}
+		}
+		// The rest of W1-14, in wave 2 (D-3957): Order\PrintFileJob and Rest\RouteGuard.
+		self::assertSame( array( 'src/Service/ThrownContext.php' ), $writing );
 	}
 }
