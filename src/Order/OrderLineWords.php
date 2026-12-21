@@ -63,7 +63,7 @@ final class OrderLineWords {
 	 * @param mixed $meta The meta, with its stored key.
 	 */
 	public static function displayKey( mixed $key, mixed $meta = null ): mixed {
-		return self::words()[ is_object( $meta ) && isset( $meta->key ) ? Cast::str( $meta->key ) : '' ] ?? $key;
+		return self::words()[ ListedMeta::key( $meta ) ] ?? $key;
 	}
 
 	/**
@@ -76,7 +76,7 @@ final class OrderLineWords {
 	 * @param mixed $meta  The meta, with its stored key.
 	 */
 	public static function displayValue( mixed $value, mixed $meta = null ): mixed {
-		if ( ! is_object( $meta ) || ! isset( $meta->key ) || LineKeys::ASSEMBLY !== $meta->key ) {
+		if ( LineKeys::ASSEMBLY !== ListedMeta::key( $meta ) ) {
 			return $value;
 		}
 		return 'yes' === $value ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' );
@@ -117,8 +117,8 @@ final class OrderLineWords {
 		if ( ! is_array( $listed ) || ! ItemRole::kit( $item ) ) {
 			return $listed;
 		}
-		$keys   = array_map( static fn( mixed $meta ): string => is_object( $meta ) && isset( $meta->key ) ? Cast::str( $meta->key ) : '', $listed );
-		$screen = in_array( Options::ORDER_ROLE, $keys, true );
+		$keys   = ListedMeta::keys( $listed );
+		$screen = ListedMeta::onScreen( $keys );
 		$said   = self::assembled( $item );
 		foreach ( $listed as $id => $meta ) {
 			$key = $keys[ $id ];
