@@ -81,17 +81,21 @@ final class GraphicEmailHooks implements Hookable {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param mixed $emails The emails, by class.
+	 * @since 1.13.0 Each under its ID, which WooCommerce's settings screen can find it by (#385, D-3843).
+	 *
+	 * @param mixed $emails The emails, by key.
 	 * @return mixed
 	 */
 	public function emails( mixed $emails ): mixed {
 		if ( ! is_array( $emails ) ) {
 			return $emails;
 		}
-		$reviews                               = $this->reviews;
-		$emails[ GraphicApprovedEmail::class ] = new GraphicApprovedEmail();
-		$emails[ GraphicRefusedEmail::class ]  = new GraphicRefusedEmail();
-		$emails[ GraphicWaitingEmail::class ]  = new GraphicWaitingEmail( static fn( int $order ): int => count( $reviews()->lines( $order ) ) );
+		$reviews = $this->reviews;
+		// The screen shows an email where its key, lowercased, is the section, which the email list's link and the request
+		// pass through sanitize_title(): a class name's backslashes are lost there, and its email's screen is empty.
+		foreach ( array( new GraphicApprovedEmail(), new GraphicRefusedEmail(), new GraphicWaitingEmail( static fn( int $order ): int => count( $reviews()->lines( $order ) ) ) ) as $email ) {
+			$emails[ $email->id ] = $email;
+		}
 		return $emails;
 	}
 

@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\LineRefunds;
 use CreativeBranding\SkateboardBuilder\Port\LineStock;
+use CreativeBranding\SkateboardBuilder\Port\LineTakeOff;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\OrderStanding;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
@@ -69,6 +70,28 @@ final class GraphicApproval {
 	 * @var LineStock|null
 	 */
 	private ?LineStock $stock = null;
+
+	/**
+	 * Takes a deck refused on an order not paid off the order's total, given by the container through `withTakeOff()`
+	 * (#386, D-3844). Without it the total keeps the deck, as 1.12.0's did.
+	 *
+	 * @var LineTakeOff|null
+	 */
+	private ?LineTakeOff $off = null;
+
+	/**
+	 * This approval, with a deck refused on an order not paid taken off the order's total (Cowork's 1.12.0 review, #386,
+	 * D-3844). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param LineTakeOff $off Takes a line off an order's total.
+	 */
+	public function withTakeOff( LineTakeOff $off ): self {
+		$approval      = clone $this;
+		$approval->off = $off;
+		return $approval;
+	}
 
 	/**
 	 * This approval, with each refusal putting the line's blank deck back in stock (Cowork's 1.10.0 review, F2, #345,
@@ -237,6 +260,12 @@ final class GraphicApproval {
 			return $found['review']->decided() ? ReviewRefusal::Decided : ReviewRefusal::NoReason;
 		}
 		// Its effects, the refund ahead of the refusal kept, so a refund that fails keeps nothing (D-3333).
-		return ( new LineRefusal( $this->reviews, $this->refunds, $this->notes, $this->release, $this->stock ) )->carry( $order, $item, $refused, $byHand, $failed );
+		$carried = ( new LineRefusal( $this->reviews, $this->refunds, $this->notes, $this->release, $this->stock ) )->carry( $order, $item, $refused, $byHand, $failed );
+		// Nothing was taken for a deck on an order not paid, so it and its tax come off the order's total (#386, D-3844).
+		// Only a refund can fail, and none is made here.
+		if ( ! $refused->refunded ) {
+			$this->off?->takeOff( $order, $item );
+		}
+		return $carried;
 	}
 }

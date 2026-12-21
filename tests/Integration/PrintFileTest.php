@@ -42,6 +42,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnImagickEditor;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use CreativeBranding\SkateboardBuilder\Words\TakenOffWords;
 use DateTimeImmutable;
 use Imagick;
 use WC_Order;
@@ -530,7 +531,9 @@ final class PrintFileTest extends IntegrationTestCase {
 		$reasons = ReviewWords::kept( $this->service( PrintTerms::class )->settings() );
 		self::assertNull( $this->service( GraphicApproval::class )->refuse( $this->order->get_id(), $this->item, $reasons[0], $reasons, 1, 'by hand', 'failed %s' ) );
 		self::assertSame( array( 'cbuild_graphic_refused', $this->order->get_id(), $this->item ), $heard[1] ?? null );
-		self::assertContains( ReviewWords::unpaid(), $this->notes(), 'the order was not paid, and the note says nothing was refunded' );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( \WC_Order::class, $order );
+		self::assertContains( TakenOffWords::note( $order->get_formatted_order_total() ), $this->notes(), 'the order was not paid: nothing was refunded, and the deck came off (#386)' );
 	}
 
 	public function test_the_print_file_goes_with_its_graphic(): void {
