@@ -38,7 +38,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<p class="cbuild-order__custom"><strong><?php echo esc_html( $cbuild_build['graphic']['said'] ); ?></strong></p>
 			<?php endif; ?>
 			<div class="cbuild-order__parts">
-				<div class="cbuild-order__scroll" role="region" aria-labelledby="<?php echo esc_attr( $cbuild_heading ); ?>" tabindex="0">
+				<?php
+				/* translators: %s: a build's title, such as Board 1 of 2. */
+				$cbuild_parts = sprintf( __( 'Parts of %s', 'creative-skateboard-builder' ), $cbuild_build['title'] );
+				// Named apart from the build's section, which its heading names (the 1.13.0 whole read's F7-11).
+				?>
+				<div class="cbuild-order__scroll" role="region" aria-label="<?php echo esc_attr( $cbuild_parts ); ?>" tabindex="0">
 					<?php
 					$cbuild_rows    = $cbuild_build['rows'];
 					$cbuild_columns = array(

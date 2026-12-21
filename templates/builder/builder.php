@@ -36,7 +36,7 @@ defined( 'ABSPATH' ) || exit;
 		// place, a phone's first block at its full height; the picture comes back while Preview in 3D shows it, and once
 		// the state ends (#375, D-3880). Which shows is the stage's class's, the server's state or the store's preview.
 		?>
-		<section class="cbuild__stage" aria-labelledby="cbuild-picture-heading" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned" data-wp-class--cbuild__stage--held="state.view.picture.held" data-wp-class--cbuild__stage--artwork="state.view.step.artwork" data-wp-class--cbuild__stage--preview="state.graphicPreview">
+		<section class="cbuild__stage" aria-labelledby="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::PICTURE_HEADING ); ?>" data-wp-bind--aria-labelledby="state.view.step.stage" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned" data-wp-class--cbuild__stage--held="state.view.picture.held" data-wp-class--cbuild__stage--artwork="state.view.step.artwork" data-wp-class--cbuild__stage--preview="state.graphicPreview">
 			<?php require __DIR__ . '/picture.php'; ?>
 			<?php // The shopper's own graphic, outside the step's form, only for a kit that offers it (#304). ?>
 			<?php if ( $graphic ?? true ) : ?>

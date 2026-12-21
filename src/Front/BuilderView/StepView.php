@@ -86,7 +86,7 @@ final class StepView {
 				'hidden'    => HiddenParts::of( $answer, $step ),
 				'filters'   => null === $shelf ? $filters : FiltersView::filters( array(), '' ),
 				'more'      => null === $shelf ? ShowMore::more( $answer, count( $options ) ) : ShowMore::page( $shelf, count( $options ), $link ),
-				'shelf'     => WidthChange::onto( ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, Cast::str( $step['label'] ?? $slot ), $link->shelf->width, $url( $link->shelved( new ShelfQuery( AllWidths::VALUE ) ) ) . '#cbuild-search', BoardFor::tryFrom( LinkAdded::boardFor( $link ) )?->helped() ?? false, HelpAsked::of( $fit, $state->kit->settings ) ), isset( $counted[ SlotKey::DECK ] ) ),
+				'shelf'     => WidthChange::onto( ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, Cast::str( $step['label'] ?? $slot ), $link->shelf->width, $url( $link->shelved( new ShelfQuery( AllWidths::VALUE ) ) ) . '#' . BuilderAnchors::SEARCH, BoardFor::tryFrom( LinkAdded::boardFor( $link ) )?->helped() ?? false, HelpAsked::of( $fit, $state->kit->settings ) ), isset( $counted[ SlotKey::DECK ] ) ),
 				// The deck step asking its width lists nothing yet, and says nothing is missing; a search that lists nothing
 				// says so itself, so the fit rule is not given as the reason (#83).
 				'empty'     => array() === $options && ! ( null !== $shelf && SlotKey::DECK === $slot && '' === $link->shelf->width ) && true !== $found['shown'],

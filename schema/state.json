@@ -1745,6 +1745,10 @@
 							"description": "Whether the step's cards are away: the width asked (1.13.0).",
 							"type": "boolean"
 						},
+						"stage": {
+							"description": "From 1.13.0: the id of the title that names the stage, the picture's, or the editor's in the deck step's artwork state (D-3970).",
+							"type": "string"
+						},
 						"for": {
 							"description": "Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).",
 							"type": "object",
@@ -2099,11 +2103,15 @@
 						"for": {
 							"description": "Who the board is for, with Change, which asks again with every pick kept; Skip says nothing (1.13.0, #380, D-3803).",
 							"type": "object",
-							"required": [ "shown", "text", "change", "url" ],
+							"required": [ "shown", "text", "change", "label", "url" ],
 							"properties": {
 								"shown": { "type": "boolean" },
 								"text": { "type": "string" },
 								"change": { "type": "string" },
+								"label": {
+									"description": "Change's name, for a list of links (1.13.0).",
+									"type": "string"
+								},
 								"url": { "type": "string" }
 							},
 							"additionalProperties": true

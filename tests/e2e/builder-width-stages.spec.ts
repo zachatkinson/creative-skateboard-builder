@@ -181,6 +181,11 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		await builderReady( page );
 		const cardsShown = page.locator( '.cbuild-cards > li:visible' );
 		await expect( cardsShown, 'the picked card alone' ).toHaveCount( 1 );
+		// The editor holds the stage, so its title names it, not the hidden picture's (F7-11, D-3970).
+		await expect( page.locator( '.cbuild__stage' ) ).toHaveAttribute(
+			'aria-labelledby',
+			'cbuild-graphic-heading'
+		);
 		await expect(
 			cardsShown.locator( '.cbuild-card__control' )
 		).toBeChecked();

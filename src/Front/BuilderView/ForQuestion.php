@@ -88,7 +88,7 @@ final class ForQuestion {
 	 *
 	 * @param BuildLink                   $link The address.
 	 * @param callable(BuildLink): string $url  Makes an address.
-	 * @return array{shown: bool, text: string, change: string, url: string}
+	 * @return array{shown: bool, text: string, change: string, label: string, url: string}
 	 */
 	public static function said( BuildLink $link, callable $url ): array {
 		$text = match ( BoardFor::tryFrom( LinkAdded::boardFor( $link ) ) ) {
@@ -101,6 +101,8 @@ final class ForQuestion {
 			'shown'  => '' !== $text,
 			'text'   => $text,
 			'change' => __( 'Change', 'creative-skateboard-builder' ),
+			// Change's name in a list of links, where "Change" alone says nothing (the 1.13.0 whole read's F7-13).
+			'label'  => __( 'Change who the board is for', 'creative-skateboard-builder' ),
 			'url'    => '' === $text ? '' : $url( self::again( $link ) ),
 		);
 	}
