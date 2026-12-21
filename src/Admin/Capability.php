@@ -29,6 +29,8 @@ final class Capability {
 	 * Whether the current user may use the builder's admin.
 	 *
 	 * @since 1.9.0
+	 * @api 1.12.0's screens call it (tests/Fixtures/previous-release/reaches.json). 1.13.0's ask `StaffCapability`
+	 *      itself, so 1.14.0 can remove this forwarder (the 1.13.0 release audit's ADM-13, D-3899).
 	 */
 	public static function held(): bool {
 		return StaffCapability::held();

@@ -45,6 +45,7 @@ use CreativeBranding\SkateboardBuilder\Service\UnsavedTypes;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use WC_Product;
 use WP_Post;
 
@@ -219,7 +220,7 @@ final class BuildTab {
 	 */
 	public function tab( array $tabs ): array {
 		// Drawn for who can save it: the save below takes nothing from anyone else.
-		if ( ! Capability::held() ) {
+		if ( ! StaffCapability::held() ) {
 			return $tabs;
 		}
 		$tabs[ self::PANEL ] = array(
@@ -238,7 +239,7 @@ final class BuildTab {
 	 */
 	public function panel(): void {
 		global $product_object;
-		if ( ! $product_object instanceof WC_Product || ! Capability::held() ) {
+		if ( ! $product_object instanceof WC_Product || ! StaffCapability::held() ) {
 			return;
 		}
 		$marker   = self::FIELD . '[' . self::END . ']';
@@ -257,7 +258,7 @@ final class BuildTab {
 	 */
 	public function save( mixed $product ): void {
 		// Any code can fire the hook, so the capability is checked here as well as by WooCommerce.
-		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) || ! Capability::held() ) {
+		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) || ! StaffCapability::held() ) {
 			return;
 		}
 		$sent = PostedTab::read();
