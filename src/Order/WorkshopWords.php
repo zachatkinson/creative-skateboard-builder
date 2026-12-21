@@ -14,9 +14,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
-use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
+use CreativeBranding\SkateboardBuilder\Words\SpecMeasureWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -166,7 +166,7 @@ final class WorkshopWords {
 		}
 		if ( null !== $spec->unit() ) {
 			$measure = Specs::fromIndex( array( $key => $value ) )->measure( $spec );
-			$said    = null === $measure ? $value : MeasureWords::measure( $measure, SpecKey::RiserThickness === $spec || SpecKey::BoltLength === $spec );
+			$said    = null === $measure ? $value : SpecMeasureWords::of( $measure, $spec );
 		} else {
 			$said = Labels::value( $spec, $value );
 		}
