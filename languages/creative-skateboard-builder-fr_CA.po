@@ -7484,6 +7484,22 @@ msgstr "%1$s (%2$s sur %3$s)"
 msgid "%1$s of %2$s"
 msgstr "%1$s sur %2$s"
 
+#. translators: %s: how many graphics the order has, such as 2. {site_title} and {order_number} are WooCommerce's placeholders: keep them as they are.
+#: src/Words/WaitingEmailWords.php:37
+#, php-format
+msgid "[{site_title}]: %s graphic to approve on order #{order_number}"
+msgid_plural "[{site_title}]: %s graphics to approve on order #{order_number}"
+msgstr[0] "[{site_title}] : %s image à approuver dans la commande #{order_number}"
+msgstr[1] "[{site_title}] : %s images à approuver dans la commande #{order_number}"
+
+#. translators: %s: how many graphics the order has, such as 2.
+#: src/Words/WaitingEmailWords.php:54
+#, php-format
+msgid "%s graphic to approve"
+msgid_plural "%s graphics to approve"
+msgstr[0] "%s image à approuver"
+msgstr[1] "%s images à approuver"
+
 #. translators: %s: the order's new total, with its currency, as the shop writes a price.
 #: src/Words/TakenOffWords.php:32
 #, php-format

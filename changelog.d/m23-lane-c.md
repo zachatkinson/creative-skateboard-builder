@@ -6,3 +6,4 @@
 - WooCommerce > Settings > Emails now opens the settings of Graphic approved, Graphic refused and Graphic waiting for approval. Their screens were empty. The plugin adds the three emails to WooCommerce's list under their IDs, not their class names (#385, D-3843).
 - Refusing a shopper's graphic on an order not yet paid now takes the deck and its tax off the order's total and notes the new total. Before, the shopper read that the deck comes off what they pay while the total still held it. A paid order is refunded as before (#386, D-3844).
 - Two builds of one kit that can't be bought as they are are now told apart: the notice names each "(1 of 2)", and its line in the cart says the same. Before, the notice said the same sentences twice (#388, D-3845).
+- The shop's email for an order's graphics to approve now counts them in its subject and heading, "2 graphics to approve on order #…", as its first sentence does. One graphic reads as before (#389, D-3846).

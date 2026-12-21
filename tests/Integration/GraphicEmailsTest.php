@@ -102,6 +102,19 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 		self::assertSame( array(), $this->mails(), 'once' );
 	}
 
+	// Cowork's 1.12.0 review, #389 (D-3846): the subject and heading said "A graphic" above "has 2 graphics". They follow
+	// the count, as the opening sentence does.
+	public function test_the_subject_and_heading_follow_the_count_of_graphics(): void {
+		self::freshMailer();
+		$order = $this->ordered( true, 2 );
+		$order->update_status( 'processing' );
+		$mails = $this->mails();
+		self::assertCount( 1, $mails );
+		self::assertSame( '[' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) . ']: 2 graphics to approve on order #' . $order->get_order_number(), $mails[0]['subject'] );
+		self::assertStringContainsString( '2 graphics to approve</h1>', $mails[0]['body'], 'the heading' );
+		self::assertStringContainsString( 'Order #' . $order->get_order_number() . ' has 2 graphics to approve or refuse before they print.', $mails[0]['body'] );
+	}
+
 	public function test_an_order_without_a_graphic_tells_the_shop_nothing(): void {
 		self::freshMailer();
 		$this->ordered( false )->update_status( 'processing' );
@@ -201,17 +214,22 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 	 *
 	 * @param bool $graphic Whether the deck carries one.
 	 */
-	private function ordered( bool $graphic ): WC_Order {
-		$deck = DeckOrder::deck();
+	private function ordered( bool $graphic, int $decks = 1 ): WC_Order {
+		$deck  = DeckOrder::deck();
 		$order = wc_create_order();
-		$id    = (int) $order->add_product( $deck, 1 );
+		$ids   = array();
+		for ( $each = 0; $each < $decks; $each++ ) {
+			$ids[] = (int) $order->add_product( $deck, 1 );
+		}
 		$order->set_billing_email( 'shopper+3@example.com' );
 		$order->calculate_totals();
 		$order->save();
-		$item = $order->get_item( $id );
-		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
-		if ( $graphic ) {
-			DeckOrder::carries( $item, self::TOKEN, $deck->get_id() );
+		foreach ( $ids as $id ) {
+			$item = $order->get_item( $id );
+			self::assertInstanceOf( WC_Order_Item_Product::class, $item );
+			if ( $graphic ) {
+				DeckOrder::carries( $item, self::TOKEN, $deck->get_id() );
+			}
 		}
 		$saved = wc_get_order( $order->get_id() );
 		self::assertInstanceOf( WC_Order::class, $saved );
