@@ -294,7 +294,7 @@ final class ImportPlan {
 	 */
 	private static function outcome( int $at, int $part, ?array $now, array $problems ): array {
 		return array(
-			'row'      => $at + 2,
+			'row'      => SheetRows::number( $at ),
 			'part'     => $part,
 			'name'     => $now['name'] ?? '',
 			'sku'      => $now['sku'] ?? '',
