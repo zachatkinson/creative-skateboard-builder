@@ -124,8 +124,7 @@ final class PlacementRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function place( WP_REST_Request $request ) {
-		$header  = ( $this->limit )()->header();
-		$refused = GraphicAnswers::nonce( $request ) ?? LimitAnswer::after( ( $this->rate )()->wait( Sender::who( $header, Cast::str( $request->get_header( $header ) ) ) ) );
+		$refused = GraphicAnswers::nonce( $request ) ?? LimitAnswer::after( ( $this->rate )()->wait( RequestSender::who( ( $this->limit )(), $request ) ) );
 		if ( null !== $refused ) {
 			return $refused;
 		}

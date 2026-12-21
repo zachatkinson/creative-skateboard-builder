@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -36,8 +35,7 @@ final class LimitAnswer {
 	 * @param WP_REST_Request<array<string, mixed>> $request The request.
 	 */
 	public static function past( RateLimit $limit, WP_REST_Request $request ): ?WP_REST_Response {
-		$header = $limit->header();
-		return self::after( $limit->wait( ...Sender::of( $header, Cast::str( $request->get_header( $header ) ) ) ) );
+		return self::after( $limit->wait( ...RequestSender::of( $limit, $request ) ) );
 	}
 
 	/**
