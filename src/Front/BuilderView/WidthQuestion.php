@@ -152,8 +152,7 @@ final class WidthQuestion {
 	 */
 	private static function guide( array $rows, ?SizeGuide $sizes, Closure $help ): array {
 		$shown = array() !== $rows;
-		// The plugin's rows are US sizes; a shop's own say which sizes they are in their own words.
-		$shoe = null === $sizes?->rows ? __( 'Shoe size (US)', 'creative-skateboard-builder' ) : __( 'Shoe size', 'creative-skateboard-builder' );
+		$shoe  = UsSizes::of( $sizes ) ? __( 'Shoe size (US)', 'creative-skateboard-builder' ) : __( 'Shoe size', 'creative-skateboard-builder' );
 		return array(
 			'shown'   => $shown,
 			'summary' => $shown ? WidthHelpWords::summary() : '',

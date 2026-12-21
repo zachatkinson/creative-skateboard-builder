@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
-use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -114,7 +113,7 @@ final class ForQuestion {
 	 * @param BuildLink $link The address.
 	 */
 	private static function again( BuildLink $link ): BuildLink {
-		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: BoardFor::Ask->value, alone: LinkAdded::alone( $link ) );
+		return DeckStepLink::of( $link, BoardFor::Ask->value );
 	}
 
 	/**
