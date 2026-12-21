@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
@@ -142,5 +144,16 @@ trait PlacesGraphics {
 		}
 		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
 		return self::dispatched( $request );
+	}
+
+	/**
+	 * The builder's view of the usual build at the review, a cart test's kit and picks.
+	 *
+	 * @return array<string, mixed>
+	 */
+	protected function review(): array {
+		$shown = $this->service( Builder::class )->show( $this->kit, new BuildLink( $this->picks(), null, 'review' ), (string) get_permalink( $this->kit ) );
+		self::assertNotNull( $shown );
+		return $shown['view'];
 	}
 }

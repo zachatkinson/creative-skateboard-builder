@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Words\ArtRequiredWords;
 
 /**
  * Spec: The editor (A2): a build with a graphic placed is held out of the cart, with the reason in words, until the
@@ -63,14 +64,29 @@ final class GraphicCartHoldTest extends CartTestCase {
 				'cbuild' => array( 'picks' => $this->picks() ),
 			)
 		);
-		self::assertSame( 201, $added->get_status(), 'with the graphic removed it is added' );
+		// From 1.13.0 the deck asks for artwork (#373, D-3808): with the graphic removed it is not held but refused for
+		// want of one, and goes to the cart where the kit offers none.
+		self::assertSame( 400, $added->get_status(), 'with the graphic removed it asks for artwork' );
+		self::assertSame( ArtRequiredWords::complete(), $added->get_data()['message'] ?? null );
 		$this->offer( false );
+		self::assertSame(
+			201,
+			$this->store(
+				array(
+					'id'     => $this->kit,
+					'cbuild' => array( 'picks' => $this->picks() ),
+				)
+			)->get_status(),
+			'a kit that offers none adds it'
+		);
 		self::assertFalse( $this->service( ArtPlacing::class )->holds( $this->kit, $this->picks() ), 'a kit that offers none holds nothing' );
 	}
 
 	/**
 	 * Each way a placed graphic stops being shown: the cart holds the build only while the editor would show it, with
-	 * Remove graphic beside it (audit #3, spec review S1, D-2221).
+	 * Remove graphic beside it (audit #3, spec review S1, D-2221). From 1.13.0 a deck that takes a graphic, in a kit
+	 * that offers one, asks for artwork (#373, D-3808): there the build is not held but refused for want of one, and a
+	 * plain deck is added.
 	 *
 	 * @return iterable<string, array{string}>
 	 */
@@ -85,7 +101,7 @@ final class GraphicCartHoldTest extends CartTestCase {
 	 *
 	 * @param string $how How the graphic stops being shown.
 	 */
-	public function test_a_build_whose_editor_shows_no_graphic_is_added( string $how ): void {
+	public function test_a_build_whose_editor_shows_no_graphic_is_not_held_and_added_only_on_a_plain_deck( string $how ): void {
 		$this->service( GraphicCartHooks::class )->register();
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$picks = $this->picks();
@@ -103,7 +119,12 @@ final class GraphicCartHoldTest extends CartTestCase {
 				'cbuild' => array( 'picks' => $picks ),
 			)
 		);
-		self::assertSame( 201, $added->get_status(), $how );
+		if ( 'plain deck' === $how ) {
+			self::assertSame( 201, $added->get_status(), $how );
+			return;
+		}
+		self::assertSame( 400, $added->get_status(), $how );
+		self::assertSame( ArtRequiredWords::complete(), $added->get_data()['message'] ?? null, 'refused for want of artwork, not held' );
 	}
 
 	public function test_the_shops_form_is_held_by_the_deck_it_posts(): void {

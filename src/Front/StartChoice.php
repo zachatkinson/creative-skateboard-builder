@@ -58,13 +58,15 @@ final class StartChoice {
 
 	/**
 	 * The button a shop's filter answered with, read: a kit a visitor may see, its slot (the one named, else its
-	 * first), a part, words and a hook; or null where any is missing.
+	 * first), a part, words and a hook; or null where any is missing. From 1.13.0 the step it opens on, where it names
+	 * one of the kit's slots, else empty: the step after the part's, as before (#373, D-3808).
 	 *
 	 * @since 1.9.0
+	 * @since 1.13.0 Reads `step`.
 	 *
 	 * @param mixed $said What `cbuild_start_button` returned.
 	 * @param Kits  $kits The kits.
-	 * @return array{kit: int, read: Kit, slot: Slot, part: int, text: string, hook: string, priority: int}|null
+	 * @return array{kit: int, read: Kit, slot: Slot, part: int, text: string, hook: string, priority: int, step: string}|null
 	 */
 	public static function chosen( mixed $said, Kits $kits ): ?array {
 		$said = is_array( $said ) ? $said : array();
@@ -86,6 +88,7 @@ final class StartChoice {
 			'text'     => $text,
 			'hook'     => $hook,
 			'priority' => Cast::int( $said['priority'] ?? 10 ),
+			'step'     => $read->slots->get( Cast::str( $said['step'] ?? null ) )->key ?? '',
 		);
 	}
 

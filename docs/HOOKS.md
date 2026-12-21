@@ -1582,7 +1582,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 - From 1.2.0 it starts as the Builder page the kit's Build tab chose (`builder_page` in `_cbuild_settings`), where that is still a published page a visitor may see that holds the kit's Builder block, checked each time, and the kit's own page otherwise (#113, D-348).
 - The filter answers last.
 - An address on another host, or an answer that is no address, is ignored, and the starting value kept.
-- A deck's "Build a complete with this deck" button (D-253; the start button's filter, below) is this address with `cbuild[<deck slot key>]=<deck ID>` added (The build link, above): it opens on the step after the deck, with the deck picked.
+- A deck's "Build a complete with this deck" button (D-253; the start button's filter, below) is this address with `cbuild[<deck slot key>]=<deck ID>` added (The build link, above): it opens on the step after the deck, with the deck picked, or from 1.13.0 on the step the button's `step` names (#373).
 
 #### Detail of cbuild_part_classes
 
@@ -1667,6 +1667,9 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 - `$button` has `kit` (the first kit by menu order whose first slot offers the product in stock and, from 1.2.0 (`@since 1.2.0`, #115), whose `start_button` is on), `part` (the product, or its first variation that kit offers), `slot` (the slot it is picked in:
   the kit's first, or another of the kit's slots the filter names), `text`, `hook` (`woocommerce_after_add_to_cart_form`) and `priority` (10);
   or it is false where no such kit offers the product first.
+- From 1.13.0 (`@since 1.13.0`, #373, D-3808) it may take `step`, a slot key of the kit's, and the button opens the builder on that step with the part picked, each variation's link too.
+  Without it, or naming no slot of the kit's, it opens on the step after the part's, as before.
+  On a deck that takes the shopper's own graphic, in a kit that offers one, the button starts as `Add artwork to this board`, on that kit (the first by menu order that offers one), with `step` the deck's slot.
 - The filter answers last: from 1.2.0 it may still name a kit whose `start_button` is off.
 - Return an array to choose the kit or the part, word the button or move it to another action; return false to leave it out.
 - A kit a visitor may not see shows no button, and the builder checks the part as it checks any link.

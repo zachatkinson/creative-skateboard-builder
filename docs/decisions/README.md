@@ -16,6 +16,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3805 · The builder's styles held to 10,512 B, for lane A's press-time rules on the merged tree · 2026-12-20](D-3805.md)
 - [D-3806 · The brands' row is laid out only once it is drawn, and "N more" is unseen till it is · 2026-12-20](D-3806.md)
 - [D-3807 · What 1.13.0 adds to the build's link is read through LinkAdded, so a request begun on 1.12.0 draws · 2026-12-21](D-3807.md)
+- [D-3808 · A deck that takes the shopper's graphic is sold only with artwork, on its page, in the builder and on the server · 2026-12-21](D-3808.md)
+- [D-3809 · The panel's end is where a wheel leaves it, read as it settles, not scrollHeight less clientHeight · 2026-12-21](D-3809.md)
 - [D-3820 · A graphic need not cover the deck: the server keeps the part on the deck at the size floor, never the middle · 2026-12-20](D-3820.md)
 - [D-3821 · The editor is handled directly: corner handles, Option or Alt to turn, pinch and twist, two turn buttons, Shift on the keys · 2026-12-20](D-3821.md)
 - [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](D-3822.md)

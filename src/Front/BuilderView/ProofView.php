@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
+use CreativeBranding\SkateboardBuilder\Words\ArtRequiredWords;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -56,9 +57,13 @@ final class ProofView {
 	 * @return array<string, mixed>
 	 */
 	public function of( State $state ): array {
-		$placed = State::REVIEW === $state->step ? ( $this->placing )()->placedOn( $state ) : null;
+		$placing = State::REVIEW === $state->step ? ( $this->placing )() : null;
+		$placed  = $placing?->placedOn( $state );
 		if ( null === $placed ) {
-			return self::none();
+			// Artwork required (#373, D-3808): on a deck that takes the shopper's graphic, in a kit that offers one, the
+			// review names the missing piece, which `GraphicHeld` says in its error summary, linked to the deck step,
+			// holding Add to cart.
+			return array( 'refused' => null !== $placing && null !== $placing->deckOn( $state ) ? ArtRequiredWords::missing() : '' ) + self::none();
 		}
 		$settings = ( $this->terms )()->settings();
 		$art      = ArtView::of( $placed );
