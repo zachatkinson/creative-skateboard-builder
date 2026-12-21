@@ -60,7 +60,11 @@ $-panel-min: 23.75rem;
 }
 
 /* The deck step's artwork state (#375, D-3880): the editor holds the stage, and the picture with the 3D view only while
-   Preview in 3D shows it. By the stage's classes, the server's state and the store's preview, so with no script too. */
+   Preview in 3D shows it. By the stage's classes, the server's state and the store's preview, so with no script too.
+   Outside `:where()`, at the weight it has: the editor is a grid at the builder's weight, and its room held from the
+   press at three classes' (`.cbuild .cbuild-graphic--held[hidden]`, _graphic.scss, after this), which this outweighs
+   by one; the picture is a grid at one class's (_picture.scss). No `.cbuild` before it: the stage's classes are the
+   builder's alone (F2-24, STANDARDS.md: CSS). */
 .cbuild__stage:not(.cbuild__stage--artwork:not(.cbuild__stage--preview))
 	> .cbuild-graphic,
 .cbuild__stage--artwork:not(.cbuild__stage--preview) > .cbuild-picture {
@@ -71,10 +75,7 @@ $-panel-min: 23.75rem;
    the handles have room. From the press of the deck, as the cards give way (D-3804), so its answer moves nothing. */
 @include cbuild-at(stacked) {
 	:where(
-		.cbuild:not(:has([name="cbuild[_choose]"])):has(
-				.cbuild-step :checked ~ * .cbuild-card__graphic:not([hidden])
-			)
-			.cbuild__stage
+		#{cbuild-artwork-picked(".cbuild", ".cbuild-step ")} .cbuild__stage
 	) {
 		position: static;
 		block-size: auto;
@@ -139,7 +140,7 @@ $-panel-min: 23.75rem;
 		grid-template-rows: minmax(0, 1fr) auto;
 		// The screen's height under the rail: one row a target high, its list's padding, its own and its rule.
 		// prettier-ignore
-		block-size: calc(100svh - var(--cbuild-top, 0px) - var(--cbuild-target) - 2 * var(--cbuild-gap-small) - 0.5rem - 1px);
+		block-size: calc(100svh - var(--cbuild-top, 0px) - var(--cbuild-target) - 2 * var(--cbuild-gap-small) - #{2 * $gap-tight} - 1px);
 	}
 
 	:where(.cbuild__stage) {
@@ -190,9 +191,7 @@ $-panel-min: 23.75rem;
 	   scroll of a panel the shopper had scrolled to its end before then (#94). */
 	@media (scripting: none) {
 		.cbuild .cbuild__body {
-			--cbuild-bar-size: calc(
-				var(--cbuild-bar-height, 4.25rem) + 3.25rem
-			);
+			--cbuild-bar-size: calc(#{$bar-room});
 		}
 	}
 

@@ -247,6 +247,21 @@
 	}
 }
 
+// A line of words over the bar, out of the page's flow, on the bar's ground, that a press passes through: what is
+// missing, and the limit's line (F2-7).
+@mixin -over-bar {
+	position: absolute;
+	inset-block-end: calc(100% + var(--cbuild-gap-small));
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-ground);
+	color: var(--cbuild-on-ground);
+	pointer-events: none;
+}
+
 /*
  * What a press of the dimmed Next says is missing, above the bar at Next's end: the bar keeps its height, so Next
  * stays under the thumb, and the words cover none of the bar's own. Placed by the bar, not by Back and Next: on a
@@ -255,20 +270,12 @@
  * it says nothing. A tap goes through it to the card under it (W7): a pick is what it asks for, and clears it.
  */
 :where(.cbuild-bar__missing) {
-	position: absolute;
-	inset-block-end: calc(100% + var(--cbuild-gap-small));
+	@include -over-bar;
+
 	inset-inline-end: var(--cbuild-gap-small);
-	box-sizing: border-box;
 	inline-size: max-content;
 	max-inline-size: min(20rem, calc(100% - 2 * var(--cbuild-gap-small)));
-	margin: 0;
-	padding: 0.5rem 0.75rem;
-	border: 1px solid var(--cbuild-line);
-	border-radius: var(--cbuild-radius);
-	background: var(--cbuild-ground);
-	color: var(--cbuild-on-ground);
 	font-size: var(--cbuild-small);
-	pointer-events: none;
 }
 
 :where(.cbuild-bar__missing:empty) {
@@ -282,18 +289,10 @@
  * page's flow, it moves nothing as it comes or goes, and a press passes through it (D-383).
  */
 :where(.cbuild__limited) {
-	position: absolute;
-	inset-block-end: calc(100% + var(--cbuild-gap-small));
+	@include -over-bar;
+
 	inset-inline: var(--cbuild-gap-small);
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0.5rem 0.75rem;
-	border: 1px solid var(--cbuild-line);
 	border-inline-start: $stripe solid var(--cbuild-wrong);
-	border-radius: var(--cbuild-radius);
-	background: var(--cbuild-ground);
-	color: var(--cbuild-on-ground);
-	pointer-events: none;
 }
 
 /* Full width, the panel's words keep the page's gutter (D-283), and so does the line. */
