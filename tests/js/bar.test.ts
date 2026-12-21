@@ -319,6 +319,12 @@ describe( 'size', () => {
 		bar.style.position = 'static';
 		size( root );
 		expect( room(), 'a press' ).toBe( '45px' );
+		// In a panel that scrolls on its own, under a bar that doesn't stick, nothing said is no room, not 0px.
+		panel.style.overflowY = 'auto';
+		box( limited, 0, 0 );
+		box( missing, 0, 0 );
+		size( root );
+		expect( room(), 'nothing said, its own scroll' ).toBe( '' );
 	} );
 
 	// Under the panel on a desktop the bar is in the flow, and the lines lie over the panel's foot, which scrolls
