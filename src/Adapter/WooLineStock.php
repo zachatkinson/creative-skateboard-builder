@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\LineStock;
 use WC_Order;
-use WC_Order_Item_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -37,11 +36,12 @@ final class WooLineStock implements LineStock {
 	 * @param int $item  The line's ID.
 	 */
 	public function restock( int $order, int $item ): void {
-		$found = wc_get_order( $order );
-		$line  = $found instanceof WC_Order ? $found->get_item( $item ) : false;
-		$kept  = $line instanceof WC_Order_Item_Product ? $line->get_meta( '_reduced_stock', true ) : 0;
+		// The line found as the lines' reviews and refunds find it, by both IDs (the whole read's W3-3).
+		$line  = WooOrderLine::of( $order, $item );
+		$kept  = null === $line ? 0 : $line->get_meta( '_reduced_stock', true );
 		$taken = is_numeric( $kept ) ? (int) $kept : 0;
-		if ( $found instanceof WC_Order && $taken > 0 ) {
+		$found = $taken > 0 ? wc_get_order( $order ) : false;
+		if ( $found instanceof WC_Order ) {
 			wc_restock_refunded_items( $found, array( $item => array( 'qty' => $taken ) ) );
 		}
 	}
