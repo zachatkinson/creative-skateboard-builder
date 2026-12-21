@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly as KitAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
+use CreativeBranding\SkateboardBuilder\Service\AssemblyKeys;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -46,7 +47,7 @@ final class AssemblyFields {
 		$returns = __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' );
 		return array(
 			// From 1.5.0, who decides it (B6, D-651).
-			'assembly'       => array(
+			'assembly'                   => array(
 				'path'    => 'settings.assembly',
 				'label'   => __( 'Who chooses assembly', 'creative-skateboard-builder' ),
 				'type'    => 'select',
@@ -54,15 +55,15 @@ final class AssemblyFields {
 				'help'    => self::note(),
 				'options' => self::deciders(),
 			),
-			'default_on'     => array(
-				'path'  => 'assembly.default_on',
+			AssemblyKeys::DEFAULT_ON     => array(
+				'path'  => 'assembly.' . AssemblyKeys::DEFAULT_ON,
 				'label' => __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ),
 				'type'  => 'checkbox',
 				'note'  => '',
 				'help'  => '',
 			),
-			'fee'            => array(
-				'path'  => 'assembly.fee',
+			AssemblyKeys::FEE            => array(
+				'path'  => 'assembly.' . AssemblyKeys::FEE,
 				/* translators: %s: the shop's currency symbol. */
 				'label' => sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ),
 				'type'  => 'text',
@@ -70,15 +71,15 @@ final class AssemblyFields {
 				'help'  => $fee,
 				'max'   => AssemblyShown::FEE_LENGTH,
 			),
-			'lead_time'      => array(
-				'path'  => 'assembly.lead_time',
+			AssemblyKeys::LEAD_TIME      => array(
+				'path'  => 'assembly.' . AssemblyKeys::LEAD_TIME,
 				'label' => self::timeLabel(),
 				'type'  => 'text',
 				'note'  => __( 'How long putting a build together takes, such as 2 business days. The review says it after "Assembly time:".', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ),
 				'max'   => KitAssembly::MAX_LEAD_TIME,
 			),
-			'lead_days'      => array(
+			'lead_days'                  => array(
 				'path'  => 'settings.lead_days',
 				'label' => __( 'Assembly time in business days', 'creative-skateboard-builder' ),
 				'type'  => 'text',
@@ -86,8 +87,8 @@ final class AssemblyFields {
 				'help'  => /* translators: %s: the most business days, such as 60. A field's help, 140 characters at most. */ sprintf( __( 'Business days, such as 2 or 2-4, from 0 to %s, for a plugin that gives a delivery date. Shoppers do not see it.', 'creative-skateboard-builder' ), PlainNumber::of( LeadDays::MAX ) ),
 				'class' => 'short',
 			),
-			'returns_notice' => array(
-				'path'  => 'assembly.returns_notice',
+			AssemblyKeys::RETURNS_NOTICE => array(
+				'path'  => 'assembly.' . AssemblyKeys::RETURNS_NOTICE,
 				'label' => __( 'Returns notice', 'creative-skateboard-builder' ),
 				'type'  => 'textarea',
 				'note'  => $returns,
