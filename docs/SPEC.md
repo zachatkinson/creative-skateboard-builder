@@ -458,6 +458,7 @@ A pick never leaves the shopper guessing whether it fits. The research behind th
   - On desktop it sits beside the steps.
   - On phones it's a bar at the bottom: a small picture of the board, the total, and the next step on its button ("Next: Wheels"). Tapping the total opens the parts list above the bar, and tapping the picture shows it full size, so neither scrolls out of reach (W7). From 1.7.0 the bar draws no board: the picture stays in reach above it (D-1139, D-1141).
   - It never covers the control in focus.
+  - It never covers the end of the step: scrolled to its end, the step's last line sits above the bar, and above what a press of the dimmed Next says. In the panel that scrolls on its own beside the stage it also sits above the limit's line, and the scroll carries on to the page at the panel's end (#382, D-3793, D-3792).
 - Under the total, one line covers delivery:
   - the shipping to the shopper's province from WooCommerce's shipping zones, or how far the build is from free shipping, in the words of Creative Checkout's cart meter where it's on ("Spend $41.00 more for free shipping to Ontario.");
   - an arrival date worked out from the shop's cut-off, the assembly lead time and the transit days ("Arrives by Thu, Nov 19, assembled").

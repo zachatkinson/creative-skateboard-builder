@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Change asks again. Each answer is a button of the step's GET form, as a width is, so it works with no script; the
  * width question stays under it, never gated.
  *
- * @since 1.12.0
+ * @since 1.13.0
  */
 final class ForQuestion {
 
@@ -33,7 +33,7 @@ final class ForQuestion {
 	 * pressed. A width or a deck pressed passes it by, with no answer in the address; the builder hides it at the press,
 	 * while busy, so it never moves the page when the answer comes (D-3803).
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param string    $slot    The step's slot.
 	 * @param BuildLink $link    The address.
@@ -46,7 +46,7 @@ final class ForQuestion {
 	/**
 	 * The question, as the step's view holds it.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param bool $asks Whether the step asks.
 	 * @return array{shown: bool, legend: string, name: string, options: list<array{value: string, text: string}>}
@@ -69,7 +69,7 @@ final class ForQuestion {
 	 * The answer the step's form carries: the link's own, or nothing while it is asked, so a width or a deck pressed
 	 * leaves no answer in the address.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param BuildLink $link The address.
 	 * @return list<array{name: string, value: string}> The field, or none.
@@ -88,7 +88,7 @@ final class ForQuestion {
 	 * The bar's line: "For: first board" with Change, which opens the deck step and asks again with every pick kept.
 	 * Skip, and no answer, say nothing.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param BuildLink                   $link The address.
 	 * @param callable(BuildLink): string $url  Makes an address.

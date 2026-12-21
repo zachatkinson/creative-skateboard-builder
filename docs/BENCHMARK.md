@@ -1010,3 +1010,22 @@ Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), CI's leg on 
 - Under Redis the plugin's own reads are a query or three; the rest of each request is WordPress's and WooCommerce's.
 - The first request after two idle hours: 1,651.5 ms, 48 queries; with nothing kept, 1,682.6 ms, 47. Both are slower than without the cache, each miss a round trip to Redis, as at 1.11.0 (O21).
 - The first graphic placement with every cache empty: median 18.6 ms, 27 queries at most, inside its cap of 32 (D-3630); a drag's placements 1 query each, p95 6.8 ms.
+
+## v1.13.0
+
+Milestone 23. The release's measurements are taken at its audit and written here then; none is taken yet. The builder's script and styles stand close to their budgets after the editor's handles (lane B); a budget that must move for the deck step's states is moved with its decision and its bytes (Zach, 20 Dec).
+
+### The builder's files
+
+`npm run budget` is run at the release audit, on the release's tree, and its sizes written here then.
+
+### Lighthouse on the builder page
+
+CI's Lighthouse job on the release's tree, its medians written here at the release audit, with each page's SEO score:
+
+| Page | LCP | TBT | CLS | SEO | Held to |
+| --- | --- | --- | --- | --- | --- |
+
+### With Redis
+
+Taken at the release audit, by the CI leg under Redis.

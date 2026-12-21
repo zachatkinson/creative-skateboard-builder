@@ -2,6 +2,6 @@
 # change to one (tools/php-tests.mjs --check, in composer gates). One a line: the path, the decision that says why, and
 # the reason in a few words. A class a test reaches fails the check until it is taken out; a new class no test reaches
 # fails it until a test names it or a class that uses it, or it is decided and listed here.
-src/Admin/BuildTab/Guides.php D-3740 no class in src/ or its templates uses it; kept for 1.13.0, as 1.11.0 lists it (D-3686)
-src/Admin/PartSpecsLayout.php D-3740 no class in src/ or its templates uses it; kept for 1.13.0, as 1.11.0 lists it (D-3686)
-src/Domain/Graphic/GraphicRoom.php D-3740 no class in src/ or its templates uses it; kept for 1.13.0, as 1.11.0 lists it (D-3686)
+src/Admin/BuildTab/Guides.php D-3740 no class in src/ or its templates uses it; kept for 1.14.0, as 1.12.0 lists it (D-3686)
+src/Admin/PartSpecsLayout.php D-3740 no class in src/ or its templates uses it; kept for 1.14.0, as 1.12.0 lists it (D-3686)
+src/Domain/Graphic/GraphicRoom.php D-3740 no class in src/ or its templates uses it; kept for 1.14.0, as 1.12.0 lists it (D-3686)

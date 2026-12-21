@@ -28,7 +28,7 @@ use WC_Product_Simple;
  * The 1.7.0 release audit's COH-9: `PartRank`, `NotOffered`, `LayerMeta` and `StoredKit` stay, unchanged, for a
  * request that began on 1.6.0 (D-208, D-1631), and each keeps a copy of a rule that moved. Here each copy reads the
  * same stored values, edges included, as its new home, so a change to one rule cannot leave the copy behind
- * before it is removed: each is still here in 1.12.0, and goes in 1.13.0 as each name 1.11.0's container no longer lists does (D-3686).
+ * before it is removed: each is still here in 1.13.0, and goes in 1.14.0 as each name 1.13.0's container no longer lists does (D-3686).
  *
  * SPEC-12 (D-2001): the words moved from `Front\Words\` to `Words\` in 1.8.0. From 1.10.0 each 1.7.0 name was its moved
  * class (D-2581), and 1.12.0 removed those names (D-3686, `DeprecatedWordsTest`). The delegates that remain, such as

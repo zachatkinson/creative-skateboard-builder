@@ -23,14 +23,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * with Choose a different deck, and the cards, the width and the shelf's tools give way; the editor takes the stage.
  * Choose a different deck is a link to the step's cards (`cbuild[_choose]=1`), so it works with no script.
  *
- * @since 1.12.0
+ * @since 1.13.0
  */
 final class ArtworkState {
 
 	/**
 	 * The link's key for the cards, asked with a graphic deck picked.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 */
 	public const string KEY = '_choose';
 
@@ -38,7 +38,7 @@ final class ArtworkState {
 	 * The step's fields of the state, where there is none: the review, a step that is not the deck's, a kit with no
 	 * graphic.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @return array{artwork: bool, away: bool, deck: array{name: string, text: string, choose: string, url: string}}
 	 */
@@ -59,7 +59,7 @@ final class ArtworkState {
 	 * The step with its cards away where its width is asked, as the cards' fieldset binds it; `onto()` puts them away
 	 * in the artwork state too.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param array<string, mixed> $step The step's view.
 	 * @return array<string, mixed>
@@ -73,7 +73,7 @@ final class ArtworkState {
 	 * The step with its artwork state: on where the editor is shown, the link does not ask for the cards and a card
 	 * that takes a graphic is the one picked.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param array<string, mixed>        $step   The step's view.
 	 * @param bool                        $cards  Whether the request asked for the cards: Choose a different deck.

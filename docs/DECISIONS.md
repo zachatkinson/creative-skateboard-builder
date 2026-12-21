@@ -495,6 +495,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15](decisions/D-3626.md)
 - [D-3645 · No class of src registers a closure on a hook; Site Health, the graphics' sign-in and the start button register named methods · 2026-12-15](decisions/D-3645.md)
 - [D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15](decisions/D-3661.md)
+- [D-3792 · The panel's scroll hands on to the page's at its end · 2026-12-20](decisions/D-3792.md)
+- [D-3793 · The step's end keeps room for the bar in every scroll box it covers · 2026-12-20](decisions/D-3793.md)
 - [D-3800 · All widths: every width's decks, the width a filter above them, amending D-241 · 2026-12-20](decisions/D-3800.md)
 - [D-3801 · The width's stage stands alone: counts in words, a width with none not offered, and search and the brands after it · 2026-12-20](decisions/D-3801.md)
 - [D-3803 · Who's this board for: an optional question at the deck step's top, each answer a button of its form · 2026-12-20](decisions/D-3803.md)
@@ -2444,5 +2446,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3754 to D-3759
 - D-3771 to D-3772
 - D-3784
-- D-3792 to D-3799
+- D-3794 to D-3799
 - D-3802

@@ -18,14 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * with the build's link as `cbuild[_for]`. Ask is Change's, from the bar: it asks the question again, with the picks
  * kept.
  *
- * @since 1.12.0
+ * @since 1.13.0
  */
 enum BoardFor: string {
 
 	/**
 	 * The link's key.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 */
 	public const string KEY = '_for';
 
@@ -38,7 +38,7 @@ enum BoardFor: string {
 	/**
 	 * The answer a link sends, or null where it sends none it can hold.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 *
 	 * @param mixed $sent The value sent.
 	 */
@@ -49,7 +49,7 @@ enum BoardFor: string {
 	/**
 	 * Whether the answer opens the sizing help: a first board, or a gift.
 	 *
-	 * @since 1.12.0
+	 * @since 1.13.0
 	 */
 	public function helped(): bool {
 		return self::First === $this || self::Gift === $this;
