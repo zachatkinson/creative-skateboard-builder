@@ -20,8 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Artwork required (#373, Zach's calls of 20 Dec, D-3808): a deck that takes the shopper's own graphic, in a kit whose
  * Your own graphic switch is on, is sold only with the shopper's artwork on it. A complete on such a deck goes to the
- * cart only with a graphic placed, and the deck is not added on its own, from its page's form, a crafted post or the
- * Store API. A shop that sells plain blanks lists them without the tick.
+ * cart only with a graphic placed, and the deck added on its own, from its page's form, a crafted post or the Store
+ * API, goes only with the graphic placed on it for a kit that offers it, judged as a complete's is (#374, D-3810). A
+ * shop that sells plain blanks lists them without the tick.
  *
  * @since 1.13.0
  */

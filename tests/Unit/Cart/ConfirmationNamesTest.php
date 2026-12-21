@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StepField;
 use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
 use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
+use CreativeBranding\SkateboardBuilder\Support\DeckAloneKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
@@ -58,7 +59,7 @@ final class ConfirmationNamesTest extends TestCase {
 		// a literal, as BuildCheck once read `$request['picks']` (the release audit's D-5).
 		$readers = array_values( array_unique( array( ...SourceCode::holding( 'CartHooks::REQUEST' ), ...SourceCode::holding( 'BuildRequestKeys::' ) ) ) );
 		sort( $readers );
-		self::assertSame( array( 'Cart/BoardForCart.php', 'Cart/DeckAloneHooks.php', 'Cart/GraphicCartAnswer.php', 'Cart/GraphicCartHooks.php', 'Cart/PostedBuild.php', 'Front/BuilderView/ReviewView.php', 'Service/BuildCheck.php' ), $readers, 'the add\'s readers and writers, found by what they name' );
+		self::assertSame( array( 'Cart/BoardForHooks.php', 'Cart/DeckAloneHooks.php', 'Cart/GraphicCartAnswer.php', 'Cart/GraphicCartHooks.php', 'Cart/PostedBuild.php', 'Front/BuilderView/ReviewView.php', 'Service/BuildCheck.php' ), $readers, 'the add\'s readers and writers, found by what they name' );
 		$keys  = implode( '|', array( BuildRequestKeys::PICKS, BuildRequestKeys::ASSEMBLY, BuildRequestKeys::REPLACE ) );
 		$field = '/([\'"])[^\'"\n]*\[(?:' . $keys . ')\][^\'"\n]*\1/';
 		$key   = '/([\'"])(?:' . $keys . ')\1/';
@@ -70,6 +71,15 @@ final class ConfirmationNamesTest extends TestCase {
 				self::assertSame( 0, preg_match( $key, $code ), $file . ' reads a key of the add as a literal' );
 			}
 		}
+	}
+
+	public function test_the_deck_alones_kit_is_written_and_read_by_one_name(): void {
+		// The 1.13.0 release audit's SRV-14 (D-3872): the form that writes the deck bought alone's kit and the answer that
+		// reads it each named the key, one as a literal, the other as a constant of its own.
+		self::assertStringContainsString( 'LinkKeys::field( DeckAloneKeys::REQUEST )', SourceCode::code( 'src/Front/BuilderView/AloneChoice.php' ), 'the form writes it' );
+		self::assertStringContainsString( '[ DeckAloneKeys::REQUEST ]', SourceCode::code( 'src/Cart/DeckAloneAnswer.php' ), 'the answer reads it' );
+		self::assertSame( array(), SourceCode::holding( "field( 'alone' )" ), 'no PHP file writes the field but through DeckAloneKeys' );
+		self::assertSame( 'alone', DeckAloneKeys::REQUEST );
 	}
 
 	public function test_the_step_the_shelf_and_the_cards_ask_for_is_the_links_name(): void {

@@ -797,6 +797,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](decisions/D-3844.md)
 - [D-3845 · Two builds of one kit are told apart in the cart · 2026-12-20](decisions/D-3845.md)
 - [D-3846 · The waiting email's subject and heading follow the count · 2026-12-20](decisions/D-3846.md)
+- [D-3871 · A refused deck taken off an unpaid order is LineRefusal's effect, amending D-3844, and a failed refund's note has no empty "It said:" · 2026-12-21](decisions/D-3871.md)
+- [D-3872 · The cart's add rules each in one home: AddedPart, SentConfirmations, KitPicks, DeckAloneTakeOver, DeckAloneKeys · 2026-12-21](decisions/D-3872.md)
+- [D-3873 · A deck bought alone stays one deck after the add · 2026-12-21](decisions/D-3873.md)
+- [D-3874 · A variable deck bought alone is judged by its variation, however the Store API names it · 2026-12-21](decisions/D-3874.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](decisions/D-3891.md)
 - [D-3903 · A refused deck taken off an order with a coupon leaves the coupon as WooCommerce's own Delete item does · 2026-12-21](decisions/D-3903.md)
 - [D-3910 · The taken-off note says only what came off, as the refused note before it says nothing was taken · 2026-12-21](decisions/D-3910.md)
@@ -2546,7 +2550,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3831 to D-3839
 - D-3847 to D-3859
 - D-3868 to D-3869
-- D-3871 to D-3874
 - D-3882 to D-3884
 - D-3892 to D-3894
 - D-3904

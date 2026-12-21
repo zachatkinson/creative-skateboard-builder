@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
 use CreativeBranding\SkateboardBuilder\Service\LineRefusal;
+use CreativeBranding\SkateboardBuilder\Service\UnpaidRefusal;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeGraphicHolds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
@@ -27,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * decision kept, the blank deck back in stock and the graphic let go. A refund that fails keeps nothing.
  */
 #[CoversClass( LineRefusal::class )]
+#[CoversClass( UnpaidRefusal::class )]
 final class LineRefusalTest extends TestCase {
 
 	private const ORDER = 40;
@@ -77,6 +79,38 @@ final class LineRefusalTest extends TestCase {
 		self::assertSame( ReviewState::Pending, $this->reviews->orders[ self::ORDER ][ self::ITEM ]['review']->state, 'the line still waits' );
 		self::assertSame( array(), $this->reviews->restocked );
 		self::assertSame( array(), $this->holds->calls );
+	}
+
+	// The 1.13.0 audit's W5-1 (D-3871): where the line was gone meanwhile, or the gateway said nothing, the refund that
+	// failed says nothing, and the note was "It said: " with nothing after. The words are given as a closure, as the
+	// paid-back note's are (D-3551), and say the sentence alone.
+	public function test_a_refund_that_fails_saying_nothing_notes_no_empty_it_said(): void {
+		$this->reviews->refunding   = false;
+		$this->reviews->refusedWith = '';
+		$said                       = static fn( string $said ): string => '' === $said ? 'No refund.' : 'No refund. It said: ' . $said;
+		self::assertSame( ReviewRefusal::NotRefunded, $this->refusal->carry( self::ORDER, self::ITEM, self::refused( true, false ), 'by hand', 'failed %s', $said ) );
+		self::assertSame( array( array( self::ORDER, 'No refund.', false ) ), $this->reviews->notes );
+		$this->reviews->notes       = array();
+		$this->reviews->refusedWith = 'The gateway refused.';
+		$this->refusal->carry( self::ORDER, self::ITEM, self::refused( true, false ), 'by hand', 'failed %s', $said );
+		self::assertSame( array( array( self::ORDER, 'No refund. It said: The gateway refused.', false ) ), $this->reviews->notes );
+	}
+
+	// The 1.13.0 release audit's SRV-2 (D-3871, amending D-3844): a deck refused on an order not paid comes off the
+	// order's total as the refusal's last effect, here and not in GraphicApproval; a paid one is refunded instead, and a
+	// refusal built without the take-off, as 1.12.0's GraphicApproval builds it, takes nothing off.
+	public function test_a_line_not_paid_comes_off_the_orders_total_last_and_a_paid_one_does_not(): void {
+		$off = new UnpaidRefusal( $this->refusal, $this->reviews );
+		self::assertNull( $off->carry( self::ORDER, self::ITEM, self::refused( false, false ), 'by hand', 'failed %s' ) );
+		self::assertSame( array( array( self::ORDER, self::ITEM ) ), $this->reviews->takenOff );
+		self::assertCount( 1, $this->holds->calls, 'after the graphic is let go' );
+		$this->reviews->takenOff = array();
+		KeptGraphics::waiting( $this->reviews, self::ORDER, self::ITEM );
+		self::assertNull( $off->carry( self::ORDER, self::ITEM, self::refused( true, true ), 'by hand', 'failed %s' ) );
+		self::assertSame( array(), $this->reviews->takenOff, 'a paid order is paid back' );
+		KeptGraphics::waiting( $this->reviews, self::ORDER, self::ITEM );
+		self::assertNull( $this->refusal->carry( self::ORDER, self::ITEM, self::refused( false, false ), 'by hand', 'failed %s' ) );
+		self::assertSame( array(), $this->reviews->takenOff, 'without it, as 1.12.0' );
 	}
 
 	/**

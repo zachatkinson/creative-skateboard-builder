@@ -16,10 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
 use CreativeBranding\SkateboardBuilder\Service\ArtRequired;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
-use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\ShopCart;
+use CreativeBranding\SkateboardBuilder\Support\DeckAloneKeys;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,19 +25,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The judging `DeckAloneHooks` asks for (#374, D-3810), as `GraphicCartAnswer` is the build's: the add's kit and
  * confirmations read from the plain form or the Store API's request, judged by the complete's own rule
- * (`GraphicCheckout::placed()` with the deck as the only pick, then `refusal()`), and the lines a complete's deck
- * line takes over.
+ * (`GraphicCheckout::placed()` with the deck as the only pick, then `SentConfirmations`). The lines a complete's deck
+ * line takes over are `DeckAloneTakeOver`'s (the 1.13.0 release audit's SRV-7, D-3872).
  *
  * @since 1.13.0
  */
 final class DeckAloneAnswer {
-
-	/**
-	 * The add's key under `cbuild` that names the kit whose graphic the deck carries.
-	 *
-	 * @since 1.13.0
-	 */
-	public const string ALONE = 'alone';
 
 	/**
 	 * Constructor.
@@ -61,7 +51,7 @@ final class DeckAloneAnswer {
 	 */
 	public function form( int $part ): GraphicLine|OrderRefusal|null {
 		$sent = PostedBuild::sent();
-		return $this->store( $part, SameOrigin::is() ? $sent : self::unticked( $sent ) );
+		return $this->store( $part, SameOrigin::is() ? $sent : SentConfirmations::unticked( $sent ) );
 	}
 
 	/**
@@ -75,7 +65,7 @@ final class DeckAloneAnswer {
 	 */
 	public function store( int $part, mixed $sent ): GraphicLine|OrderRefusal|null {
 		$sent = Cast::map( $sent );
-		$kit  = Cast::int( $sent[ self::ALONE ] ?? null );
+		$kit  = Cast::int( $sent[ DeckAloneKeys::REQUEST ] ?? null );
 		if ( ! in_array( $kit, $this->rule->kits( $part ), true ) ) {
 			return null;
 		}
@@ -83,64 +73,6 @@ final class DeckAloneAnswer {
 		if ( null === $placed ) {
 			return null;
 		}
-		return $this->checkout->refusal( $placed, $part, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ), Cast::bool( $sent[ GraphicSoftKey::SOFT ] ?? null ) ) ?? $this->checkout->line( $placed );
-	}
-
-	/**
-	 * The lines of decks bought alone that a complete's deck line, just added with a graphic, takes over: those with
-	 * the same graphic and no build.
-	 *
-	 * @since 1.13.0
-	 *
-	 * @param string $key  The line just added.
-	 * @param mixed  $item Its data.
-	 * @return list<string>
-	 */
-	public static function over( string $key, mixed $item ): array {
-		$item  = Cast::map( $item );
-		$token = SlotKey::DECK === ( $item[ Options::CART_SLOT ] ?? null ) ? GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null )?->token : null;
-		return null === $token ? array() : self::alone( $token, $key );
-	}
-
-	/**
-	 * The lines a deck added alone again with the same graphic replaces, so the cart holds it once, one deck: WooCommerce
-	 * would otherwise add one to that line's quantity.
-	 *
-	 * @since 1.13.0
-	 *
-	 * @param GraphicLine $line What the deck just judged carries.
-	 * @return list<string>
-	 */
-	public static function again( GraphicLine $line ): array {
-		return self::alone( $line->token, '' );
-	}
-
-	/**
-	 * The cart's lines of decks bought alone with the graphic, but the one named.
-	 *
-	 * @param string $token  The graphic's token.
-	 * @param string $except The line to leave.
-	 * @return list<string>
-	 */
-	private static function alone( string $token, string $except ): array {
-		$alone = array();
-		foreach ( ShopCart::items() as $at => $line ) {
-			if ( (string) $at !== $except && ! isset( $line[ Options::CART_SLOT ] ) && GraphicLine::read( $line[ GraphicLineKeys::CART ] ?? null )?->token === $token ) {
-				$alone[] = (string) $at;
-			}
-		}
-		return $alone;
-	}
-
-	/**
-	 * The add sent with no confirmation, as a form another site posts is read.
-	 *
-	 * @param mixed $sent The add's `cbuild`.
-	 * @return array<string, mixed>
-	 */
-	private static function unticked( mixed $sent ): array {
-		$sent = Cast::map( $sent );
-		unset( $sent[ GraphicLineKeys::PROOF ], $sent[ GraphicLineKeys::RIGHTS ], $sent[ GraphicSoftKey::SOFT ] );
-		return $sent;
+		return ( new SentConfirmations( $this->checkout ) )->judged( $placed, $part, $sent );
 	}
 }

@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Words;
 
+use CreativeBranding\SkateboardBuilder\Service\GraphicEmailIds;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -30,7 +32,7 @@ final class WaitingEmailWords {
 	 */
 	public static function subject( int $count ): string {
 		if ( $count < 2 ) {
-			return GraphicEmailWords::subject( 'cbuild_graphic_waiting' );
+			return GraphicEmailWords::subject( GraphicEmailIds::WAITING );
 		}
 		return sprintf(
 			/* translators: %s: how many graphics the order has, such as 2. {site_title} and {order_number} are WooCommerce's placeholders: keep them as they are. */
@@ -48,7 +50,7 @@ final class WaitingEmailWords {
 	 */
 	public static function heading( int $count ): string {
 		if ( $count < 2 ) {
-			return GraphicEmailWords::heading( 'cbuild_graphic_waiting' );
+			return GraphicEmailWords::heading( GraphicEmailIds::WAITING );
 		}
 		/* translators: %s: how many graphics the order has, such as 2. */
 		return sprintf( _n( '%s graphic to approve', '%s graphics to approve', $count, 'creative-skateboard-builder' ), PlainNumber::of( $count ) );

@@ -17,12 +17,17 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use WC_Form_Handler;
+use WC_Product_Attribute;
+use WC_Product_Variable;
+use WC_Product_Variation;
+use WP_REST_Request;
 
 /**
  * #373, Zach's calls of 20 Dec (D-3808): a deck that takes the shopper's graphic, in a kit that offers one, is sold
@@ -263,6 +268,40 @@ final class ArtRequiredCartTest extends CartTestCase {
 			)
 		);
 		self::assertSame( 201, $alone->get_status(), (string) wp_json_encode( $alone->get_data() ) );
+		$this->complete();
+		$printed = array_filter( WC()->cart->get_cart(), static fn( array $item ): bool => isset( $item[ GraphicLineKeys::CART ] ) );
+		self::assertCount( 1, $printed, 'one printed deck, the complete\'s' );
+		self::assertSame( 'deck', array_values( $printed )[0][ Options::CART_SLOT ] ?? null );
+	}
+
+	// The 1.13.0 audit's TST-1: every case used one graphic, so a takeover of any deck bought alone, whatever it
+	// carried, passed. A complete, or a deck alone again, takes over only the line with its own graphic.
+	public function test_only_the_line_with_the_same_graphic_is_taken_over(): void {
+		$other = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+		$this->graphic( $other, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$alone = array(
+			'id'     => $this->parts['deck'],
+			'cbuild' => array(
+				'alone'  => $this->kit,
+				'proof'  => true,
+				'rights' => true,
+			),
+		);
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		self::assertSame( 201, $this->store( $alone )->get_status() );
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], $other, Frame::Fit );
+		$again = $this->store( $alone );
+		self::assertSame( 201, $again->get_status(), (string) wp_json_encode( $again->get_data() ) );
+		self::assertSame( array( self::TOKEN, $other ), self::printed(), 'another graphic alone is another deck' );
+		WC()->cart->remove_cart_item( (string) array_key_last( WC()->cart->get_cart() ) );
+		$this->complete();
+		self::assertSame( array( self::TOKEN, $other ), self::printed(), 'a complete with another graphic leaves the deck alone' );
+	}
+
+	/**
+	 * The complete added by the Store API with its picks, the proof and the rights ticked, and taken.
+	 */
+	private function complete(): void {
 		$complete = $this->store(
 			array(
 				'id'     => $this->kit,
@@ -274,9 +313,148 @@ final class ArtRequiredCartTest extends CartTestCase {
 			)
 		);
 		self::assertSame( 201, $complete->get_status(), (string) wp_json_encode( $complete->get_data() ) );
-		$printed = array_filter( WC()->cart->get_cart(), static fn( array $item ): bool => isset( $item[ GraphicLineKeys::CART ] ) );
-		self::assertCount( 1, $printed, 'one printed deck, the complete\'s' );
-		self::assertSame( 'deck', array_values( $printed )[0][ Options::CART_SLOT ] ?? null );
+	}
+
+	/**
+	 * The graphics the cart's lines carry, in its order.
+	 *
+	 * @return list<string>
+	 */
+	private static function printed(): array {
+		$tokens = array();
+		foreach ( WC()->cart->get_cart() as $item ) {
+			$line = GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null );
+			if ( null !== $line ) {
+				$tokens[] = $line->token;
+			}
+		}
+		return $tokens;
+	}
+
+	// The 1.13.0 audit's SEC-1: the add held the deck alone to one, but its line's quantity could be changed after, by
+	// the Store API's update-item and the classic cart's Update cart, as LineHooks passes a line of no build through.
+	// D-3810: one deck whatever quantity is asked.
+	public function test_the_deck_alone_stays_one_deck_when_its_quantity_is_changed_on_either_route(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$added = $this->store(
+			array(
+				'id'     => $this->parts['deck'],
+				'cbuild' => array(
+					'alone'  => $this->kit,
+					'proof'  => true,
+					'rights' => true,
+				),
+			)
+		);
+		self::assertSame( 201, $added->get_status(), (string) wp_json_encode( $added->get_data() ) );
+		$key = (string) array_key_first( WC()->cart->get_cart() );
+		self::assertFalse( array_column( $added->get_data()['items'], null, 'key' )[ $key ]['quantity_limits']->editable, 'the Cart block shows no stepper' );
+		$request = new WP_REST_Request( 'POST', '/wc/store/v1/cart/update-item' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body( (string) wp_json_encode( array( 'key' => $key, 'quantity' => 3 ) ) );
+		$updated = rest_get_server()->dispatch( $request );
+		self::assertSame( 400, $updated->get_status(), (string) wp_json_encode( $updated->get_data() ) );
+		self::assertSame( 1, WC()->cart->get_cart()[ $key ]['quantity'], 'one deck by the Store API' );
+		// The classic cart's Update cart reads the quantity through this filter, and skips a line it leaves as it was
+		// (includes/class-wc-form-handler.php:1129-1131 in WooCommerce 11.4.0).
+		self::assertSame( 1, apply_filters( 'woocommerce_stock_amount_cart_item', 3, $key ), 'one deck by the classic cart' );
+		self::assertSame( 0, apply_filters( 'woocommerce_stock_amount_cart_item', 0, $key ), 'its line can still be taken out' );
+		$plain = $this->store( array( 'id' => $this->deck( '8.5000' ) ) );
+		self::assertSame( 201, $plain->get_status(), (string) wp_json_encode( $plain->get_data() ) );
+		$blank = (string) array_key_last( WC()->cart->get_cart() );
+		self::assertSame( 3, apply_filters( 'woocommerce_stock_amount_cart_item', 3, $blank ), 'a plain blank takes any quantity' );
+	}
+
+	// The 1.13.0 audit's TST-2: no test added a variable deck. The Store API names a variation by its product and its
+	// attributes, which WooCommerce turns into the variation's ID only after the add's data filter, and the plain form
+	// sends the variation's ID beside its product's. A variable deck that takes a graphic is refused bare, and goes alone
+	// with its graphic, by each way in.
+	public function test_a_variable_deck_is_refused_bare_and_goes_alone_with_its_graphic_by_either_route(): void {
+		[ $parent, $variation ] = $this->variableDeck();
+		$bare                   = 'This deck is sold only with your artwork. Use Add artwork to this board on its page.';
+		$named                  = array(
+			'id'        => $parent,
+			'variation' => array(
+				array(
+					'attribute' => 'Size',
+					'value'     => '8.5',
+				),
+			),
+		);
+		foreach ( array( $named, array( 'id' => $variation ) ) as $add ) {
+			$refused = $this->store( $add );
+			self::assertSame( 400, $refused->get_status(), 'bare: ' . wp_json_encode( $refused->get_data() ) );
+			self::assertSame( $bare, $refused->get_data()['message'] ?? null );
+		}
+		$this->service( ArtPlacing::class )->place( $this->kit, $variation, self::TOKEN, Frame::Fit );
+		$alone = array(
+			'cbuild' => array(
+				'alone'  => $this->kit,
+				'proof'  => true,
+				'rights' => true,
+			),
+		);
+		foreach ( array( 'by its product and its attributes' => $named, 'by its ID' => array( 'id' => $variation ) ) as $why => $add ) {
+			WC()->cart->empty_cart();
+			$added = $this->store( $add + $alone + array( 'quantity' => 2 ) );
+			self::assertSame( 201, $added->get_status(), $why . ': ' . wp_json_encode( $added->get_data() ) );
+			$lines = array_values( WC()->cart->get_cart() );
+			self::assertCount( 1, $lines, $why );
+			self::assertSame( $variation, $lines[0]['variation_id'], $why );
+			self::assertSame( 1, $lines[0]['quantity'], $why . ': one printed deck' );
+			self::assertSame( $variation, GraphicLine::read( $lines[0][ GraphicLineKeys::CART ] ?? null )?->deck, $why . ': the graphic goes with the deck' );
+		}
+		WC()->cart->empty_cart();
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		$_REQUEST['add-to-cart']        = (string) $parent;
+		$_REQUEST['variation_id']       = (string) $variation;
+		$_REQUEST['attribute_size']     = '8.5';
+		$_REQUEST['quantity']           = '2';
+		$_POST                          = array(
+			'quantity'       => '2',
+			'variation_id'   => (string) $variation,
+			'attribute_size' => '8.5',
+			'cbuild'         => wp_slash( array( 'alone' => (string) $this->kit, 'proof' => '1', 'rights' => '1' ) ),
+		);
+		WC_Form_Handler::add_to_cart_action();
+		unset( $_REQUEST['variation_id'], $_REQUEST['attribute_size'] );
+		$lines = array_values( WC()->cart->get_cart() );
+		self::assertCount( 1, $lines, 'by the plain form: ' . wp_json_encode( self::errors() ) );
+		self::assertSame( 1, $lines[0]['quantity'], 'by the plain form: one printed deck' );
+		self::assertSame( $variation, GraphicLine::read( $lines[0][ GraphicLineKeys::CART ] ?? null )?->deck, 'by the plain form' );
+	}
+
+	/**
+	 * A variable deck in the kit's deck step, taking the shopper's graphic, with one size: 8.5 by 32 in.
+	 *
+	 * @return array{int, int} The product's ID and its variation's.
+	 */
+	private function variableDeck(): array {
+		$deck = wc_get_product( $this->parts['deck'] );
+		self::assertNotFalse( $deck );
+		$size = new WC_Product_Attribute();
+		$size->set_name( 'Size' );
+		$size->set_options( array( '8.5' ) );
+		$size->set_visible( true );
+		$size->set_variation( true );
+		$product = new WC_Product_Variable();
+		$product->set_name( 'Variable deck' );
+		$product->set_status( 'publish' );
+		$product->set_attributes( array( $size ) );
+		$product->set_category_ids( $deck->get_category_ids() );
+		$product->update_meta_data( GraphicKeys::DECK, 'yes' );
+		$parent    = $product->save();
+		$variation = new WC_Product_Variation();
+		$variation->set_parent_id( $parent );
+		$variation->set_status( 'publish' );
+		$variation->set_regular_price( '70' );
+		$variation->set_attributes( array( 'size' => '8.5' ) );
+		$variation->update_meta_data( Options::META_SPECS, array( 'deck_width' => '8.5000', 'deck_length' => '32.0000', 'hole_pattern' => 'new_school' ) );
+		$id = $variation->save();
+		WC_Product_Variable::sync( $parent );
+		$this->service( SpecIndexer::class )->index( $parent );
+		$this->service( SpecIndexer::class )->index( $id );
+		return array( $parent, $id );
 	}
 
 	/**

@@ -35,7 +35,7 @@ final class BuildCountWords {
 	}
 
 	/**
-	 * The build's place on its line in the cart, under the label `label()`.
+	 * The build's place on its line in the cart, under `KitLineData`'s label, Build.
 	 *
 	 * @since 1.13.0
 	 *

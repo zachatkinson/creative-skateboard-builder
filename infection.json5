@@ -254,10 +254,17 @@
 			"Cart/ArtRequiredAnswer.php",
 			"Cart/DeckAloneHooks.php",
 			"Cart/DeckAloneAnswer.php",
+			// The takeover, moved from DeckAloneAnswer unchanged but for AloneLine's one reading of the line: the cart's
+			// lines (the 1.13.0 release audit's SRV-7, D-3872). ArtRequiredCartTest proves it, the token too (TST-1).
+			"Cart/DeckAloneTakeOver.php",
+			// The variation a Store API add names by its product and its attributes, read through wc_get_product(), the
+			// attributes' WooCommerce functions and the product data store (the 1.13.0 audit's TST-2, D-3874).
+			// ArtRequiredCartTest proves it in wp-env, with a deliberate break.
+			"Cart/StoreVariation.php",
 			// From 1.13.0 who the board is for on the build's lines (#380, D-3891): WooCommerce's add filters, the Store
 			// API's request, the form's $_POST, the order item's CRUD and its display filters. BoardForLineTest proves
 			// them in wp-env, with a deliberate break; which answers are kept is Front\BoardFor::kept(), which is mutated.
-			"Cart/BoardForCart.php",
+			"Cart/BoardForHooks.php",
 			"Order/BoardForOrder.php",
 			"Front/BuilderView/ProofView.php",
 			"Adapter/PostGraphicHolds.php",

@@ -92,9 +92,7 @@ final class KeptPartFacts {
 	 * @since 1.7.0
 	 */
 	public function ageAll(): void {
-		if ( false === has_action( 'shutdown', array( $this, 'settle' ) ) ) {
-			add_action( 'shutdown', array( $this, 'settle' ), 10, 0 );
-		}
+		$this->atShutdown();
 		$this->aged = true;
 	}
 
@@ -108,9 +106,7 @@ final class KeptPartFacts {
 	 * @param int ...$ids Products' and variations' IDs.
 	 */
 	public function forget( int ...$ids ): void {
-		if ( false === has_action( 'shutdown', array( $this, 'settle' ) ) ) {
-			add_action( 'shutdown', array( $this, 'settle' ), 10, 0 );
-		}
+		$this->atShutdown();
 		if ( array() === $ids ) {
 			$this->every = true;
 			return;
@@ -171,9 +167,11 @@ final class KeptPartFacts {
 		if ( array() === $missing ) {
 			return $kept;
 		}
-		$marks = $this->marks()?->marks( ...array_values( $missing ) );
-		$said  = $read( array_values( $missing ) );
-		$this->write( $context, array_values( $missing ), $said, $marks );
+		$asked = array_values( $missing );
+		$table = $this->marks();
+		$marks = $table?->marks( ...$asked ) ?? array();
+		$said  = $read( $asked );
+		$this->write( $context, $asked, $said, $table, $marks );
 		// What was kept of them and of their variations gives way to what was read.
 		return array_filter( $kept, static fn( PartFact $fact ): bool => ! isset( $missing[ $fact->id ] ) && ! isset( $missing[ $fact->of ] ) ) + $said;
 	}
@@ -201,18 +199,52 @@ final class KeptPartFacts {
 	 * forget left it, to be read again by the next request (#392, D-3875). The marks are asked again just before the
 	 * write, so the window left is two statements, not a request.
 	 *
-	 * @param string                  $context The price context.
-	 * @param list<int>               $ids     Products' IDs.
-	 * @param array<int, PartFact>    $said    What was read of them and of their variations.
-	 * @param array<int, string>|null $marks   Their forget marks before the read; null where there are none to ask.
+	 * @param string               $context The price context.
+	 * @param list<int>            $ids     Products' IDs.
+	 * @param array<int, PartFact> $said    What was read of them and of their variations.
+	 * @param PartMarks|null       $table   The table's forget marks; null where it keeps none.
+	 * @param array<int, string>   $marks   Their forget marks before the read.
 	 */
-	private function write( string $context, array $ids, array $said, ?array $marks ): void {
-		$moved = null === $marks ? array() : ( $this->marks()?->moved( $ids, $marks ) ?? array() );
+	private function write( string $context, array $ids, array $said, ?PartMarks $table, array $marks ): void {
+		$moved = null === $table ? array() : self::moved( $ids, $marks, $table->marks( ...$ids ) );
 		if ( array() !== $moved ) {
 			$ids  = array_values( array_diff( $ids, $moved ) );
 			$said = array_filter( $said, static fn( PartFact $fact ): bool => ! in_array( $fact->id, $moved, true ) && ! in_array( $fact->of, $moved, true ) );
 		}
 		$this->facts->replace( $context, $ids, array_values( $said ) );
+	}
+
+	/**
+	 * The products whose forget mark is not what was taken before their read, asked of the table now: each of them
+	 * where every product's moved. The comparison is this class's rule; the table keeps the marks (the 1.13.0 release
+	 * audit's SRV-3).
+	 *
+	 * @param list<int>          $ids   The products read.
+	 * @param array<int, string> $marks Their marks before the read, by ID, and every product's under 0.
+	 * @param array<int, string> $now   Their marks now, the same way.
+	 * @return list<int>
+	 */
+	private static function moved( array $ids, array $marks, array $now ): array {
+		if ( ( $marks[0] ?? '' ) !== ( $now[0] ?? '' ) ) {
+			return $ids;
+		}
+		$moved = array();
+		foreach ( $ids as $id ) {
+			if ( ( $now[ $id ] ?? '' ) !== ( $marks[ $id ] ?? '' ) ) {
+				$moved[] = $id;
+			}
+		}
+		return $moved;
+	}
+
+	/**
+	 * Settle what moved when the request ends, asked once however often a row is aged or forgotten (the 1.13.0 release
+	 * audit's SRV-16).
+	 */
+	private function atShutdown(): void {
+		if ( false === has_action( 'shutdown', array( $this, 'settle' ) ) ) {
+			add_action( 'shutdown', array( $this, 'settle' ), 10, 0 );
+		}
 	}
 
 	/**

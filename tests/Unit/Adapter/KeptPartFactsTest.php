@@ -45,9 +45,9 @@ final class KeptPartFactsTest extends TestCase {
 	private FakeClock $clock;
 
 	/**
-	 * The forget marks: each taken, each asked again, and the products a test says moved.
+	 * The forget marks: each taken, and what a test says moved before they are asked again.
 	 *
-	 * @var PartMarks&object{marked: list<list<int>>, asked: list<array{list<int>, array<int, string>}>, moving: list<int>}
+	 * @var PartMarks&object{marked: list<list<int>>, moving: list<int>, all: bool}
 	 */
 	private PartMarks $marks;
 
@@ -110,20 +110,20 @@ final class KeptPartFactsTest extends TestCase {
 			/** @var list<list<int>> */
 			public array $marked = array();
 
-			/** @var list<array{list<int>, array<int, string>}> */
-			public array $asked = array();
-
-			/** @var list<int> */
+			/** @var list<int> The products a forget moves between the read and the write. */
 			public array $moving = array();
+
+			/** Whether a forget of every row lands between the read and the write. */
+			public bool $all = false;
 
 			public function marks( int ...$ids ): array {
 				$this->marked[] = $ids;
-				return array( 0 => 'every' ) + array_fill_keys( $ids, 'mark' );
-			}
-
-			public function moved( array $ids, array $marks ): array {
-				$this->asked[] = array( $ids, $marks );
-				return array_values( array_intersect( $ids, $this->moving ) );
+				$after          = count( $this->marked ) > 1;
+				$marks          = array( 0 => $after && $this->all ? 'every again' : 'every' );
+				foreach ( $ids as $id ) {
+					$marks[ $id ] = $after && in_array( $id, $this->moving, true ) ? 'moved' : 'mark';
+				}
+				return $marks;
 			}
 		};
 	}
@@ -303,14 +303,40 @@ final class KeptPartFactsTest extends TestCase {
 			array( 5, 7 ),
 			function () use ( $said ): array {
 				self::assertSame( array( 'forget 9', 'of card 5,7' ), $this->facts->calls, 'after what moved is settled' );
-				self::assertSame( array( array( 5, 7 ) ), $this->marks->marked, 'the marks are taken before the read' );
-				self::assertSame( array(), $this->marks->asked, 'and asked again only after it' );
+				self::assertSame( array( array( 5, 7 ) ), $this->marks->marked, 'the marks are taken before the read, and asked again only after it' );
 				return $said;
 			}
 		);
-		self::assertSame( array( array( array( 5, 7 ), array( 0 => 'every', 5 => 'mark', 7 => 'mark' ) ) ), $this->marks->asked, 'asked again at the write, with the marks taken' );
+		self::assertSame( array( array( 5, 7 ), array( 5, 7 ) ), $this->marks->marked, 'asked again at the write' );
 		self::assertSame( array( array( 'card', array( 5 ), array( $said[5], $said[6] ) ) ), $this->facts->replaced, 'which leaves out the product forgotten while it was read, and its variation (#392)' );
 		self::assertSame( $said, $fresh, 'the request still answers with all it read' );
+	}
+
+	// TST-3's unit half: a forget of every row while the products are read moves every one of them (SRV-3: the
+	// comparison is this class's now).
+	public function test_where_every_row_was_forgotten_while_read_nothing_is_kept(): void {
+		$now              = 1_800_000_000;
+		$kept             = new KeptPartFacts( $this->marked(), $this->clock, $this->rows );
+		$this->marks->all = true;
+		$said             = array(
+			5 => self::fact( 5, $now ),
+			6 => self::fact( 6, $now, 5 ),
+		);
+		self::assertSame( $said, $kept->fresh( 'card', $now, array( 5, 7 ), static fn(): array => $said ) );
+		self::assertSame( array( array( 'card', array(), array() ) ), $this->facts->replaced );
+	}
+
+	public function test_each_product_forgotten_while_read_is_left_out(): void {
+		$now                 = 1_800_000_000;
+		$kept                = new KeptPartFacts( $this->marked(), $this->clock, $this->rows );
+		$this->marks->moving = array( 5, 7 );
+		$said                = array(
+			5 => self::fact( 5, $now ),
+			6 => self::fact( 6, $now ),
+			7 => self::fact( 7, $now ),
+		);
+		$kept->fresh( 'card', $now, array( 5, 6, 7 ), static fn(): array => $said );
+		self::assertSame( array( array( 'card', array( 6 ), array( $said[6] ) ) ), $this->facts->replaced );
 	}
 
 	public function test_where_none_moved_all_that_was_read_is_kept(): void {
@@ -368,10 +394,6 @@ final class KeptPartFactsTest extends TestCase {
 
 			public function marks( int ...$ids ): array {
 				return $this->marks->marks( ...$ids );
-			}
-
-			public function moved( array $ids, array $marks ): array {
-				return $this->marks->moved( $ids, $marks );
 			}
 		};
 	}

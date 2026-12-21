@@ -80,6 +80,34 @@ final class KeptPartFactsTest extends IntegrationTestCase {
 		self::assertSame( '9.0000', $this->nextRead( $facts ), 'the next request reads the part again, not the specs the job had' );
 	}
 
+	/**
+	 * The 1.13.0 audit's TST-3: the shop's change forgets every row, as a reindex or a change of a brand's slug does
+	 * (`forgetAll()`), which moves every product's mark, under 0, and no test had read across it.
+	 *
+	 * @dataProvider rowBefore
+	 */
+	public function test_a_read_older_than_a_forget_of_every_row_is_not_kept( bool $before ): void {
+		$facts = $this->facts( $before );
+		$late  = $this->kept( $facts );
+		$read  = $late->fresh(
+			self::CONTEXT,
+			$this->now(),
+			array( self::PART ),
+			function () use ( $facts ): array {
+				$old  = array( self::PART => $this->fact( '7.5000' ) );
+				$shop = $this->kept( $facts );
+				$shop->forget();
+				$shop->settle();
+				remove_action( 'shutdown', array( $shop, 'settle' ), 10 );
+				return $old;
+			}
+		);
+		self::assertSame( '7.5000', $read[ self::PART ]->specs['deck_min'] ?? null, 'the late request answers with what it read' );
+		self::assertSame( array(), $facts->of( self::CONTEXT, self::PART ), 'and keeps none of it' );
+
+		self::assertSame( '9.0000', $this->nextRead( $facts ), 'the next request reads the part again' );
+	}
+
 	public function test_a_read_after_the_forget_is_kept_and_a_jobs_own_forget_does_not_stop_its_write(): void {
 		$facts = $this->facts( true );
 		$this->shopChanges( $facts );

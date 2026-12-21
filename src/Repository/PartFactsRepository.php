@@ -340,26 +340,6 @@ final class PartFactsRepository implements PartFacts, PartMarks, PartRows {
 	}
 
 	/**
-	 * {@inheritDoc}
-	 *
-	 * @since 1.13.0
-	 *
-	 * @param list<int>          $ids   The products read.
-	 * @param array<int, string> $marks Their marks before the read, by ID, and every product's under 0.
-	 * @return list<int>
-	 */
-	public function moved( array $ids, array $marks ): array {
-		if ( array() === $ids ) {
-			return array();
-		}
-		$now = $this->marks( ...$ids );
-		if ( ( $marks[0] ?? '' ) !== $now[0] ) {
-			return $ids;
-		}
-		return array_values( array_filter( $ids, static fn( int $id ): bool => ( $now[ $id ] ?? '' ) !== ( $marks[ $id ] ?? '' ) ) );
-	}
-
-	/**
 	 * Give these products a new forget mark, one for this forget: a mark never comes back, so a read that saw the one
 	 * before always finds it moved (#392, D-3875).
 	 *

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Service\ArtRequired;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
+use CreativeBranding\SkateboardBuilder\Support\AddedPart;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Words\ArtRequiredWords;
 
@@ -50,7 +51,7 @@ final class ArtRequiredAnswer {
 	 * @param mixed $item      The line's data, which the Store API fills before it asks.
 	 */
 	public function said( int $product, int $variation, mixed $item ): string {
-		return KitType::is( $product ) ? $this->complete( $product, $item ) : $this->bare( $variation > 0 ? $variation : $product );
+		return KitType::is( $product ) ? $this->complete( $product, $item ) : $this->bare( AddedPart::of( $product, $variation ) );
 	}
 
 	/**
@@ -60,8 +61,7 @@ final class ArtRequiredAnswer {
 	 * @param mixed $item The line's data.
 	 */
 	private function complete( int $kit, mixed $item ): string {
-		$built = LineRoles::build( $item );
-		$picks = null !== $built && $kit === $built->kit ? $built->picks : PostedBuild::picks();
+		$picks = KitPicks::of( $kit, $item );
 		if ( ! $this->rule->asked( $kit, PostId::of( $picks[ SlotKey::DECK ] ?? null ) ) ) {
 			return '';
 		}
