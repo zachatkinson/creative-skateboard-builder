@@ -90,6 +90,7 @@ jobs:
       parts: ${{ steps.pick.outputs.parts }}
       e2e: ${{ steps.units.outputs.e2e }}
       checks: ${{ steps.units.outputs.checks }}
+      halves: ${{ steps.units.outputs.halves }}
       shards: ${{ steps.scope.outputs.shards }}
       heavy: ${{ steps.scope.outputs.heavy }}
     steps:
@@ -141,8 +142,22 @@ jobs:
           if [ "$full" = true ]; then
             legs+=(
               "$(leg 'Integration (oldest)' oldest integration tests)"
-              "$(leg 'Integration (variants: MySQL 8.4, MariaDB 10.11, HPOS off)' variants databases tests)"
-              "$(leg 'Integration (variants: HPOS syncing, object cache, Yoast, multisite)' variants the-rest tests)"
+            )
+            # The integration suite's variants, a job each (D-3864): its check's name, the variants it runs (Yoast's
+            # few seconds beside HPOS syncing), a slug for its marker, and the half whose check it counts towards.
+            # Each half kept the name its one job had, as the `variants` job's check, so main's required checks are
+            # unchanged; the halves ran their three and four variants one after another, 30 minutes and more, which
+            # set the length of every full run.
+            variant() { jq -nc --arg name "Integration (variants: $1)" --arg part "$2" --arg slug "$3" --arg half "$4" '$ARGS.named + {pair: "variants", site: "tests"}'; }
+            databases='Integration (variants: MySQL 8.4, MariaDB 10.11, HPOS off)'
+            rest='Integration (variants: HPOS syncing, object cache, Yoast, multisite)'
+            legs+=(
+              "$(variant 'MySQL 8.4' mysql84 mysql84 "$databases")"
+              "$(variant 'MariaDB 10.11' mariadb1011 mariadb1011 "$databases")"
+              "$(variant 'HPOS off' hpos-off hpos-off "$databases")"
+              "$(variant 'HPOS syncing, Yoast' hpos-sync,yoast hpos-sync-yoast "$rest")"
+              "$(variant 'object cache' object-cache object-cache "$rest")"
+              "$(variant 'multisite' multisite multisite "$rest")"
             )
           elif [ "${DRAFT}" = true ]; then
             # A draft runs the oldest pair too, in its lighter form: the integration suite (about three minutes) and
@@ -268,7 +283,18 @@ jobs:
       - id: units
         env:
           BROWSER_GROUPS: ${{ steps.pick.outputs.groups }}
+          ALL_LEGS: ${{ steps.scope.outputs.legs }}
+          PICKED_LEGS: ${{ steps.pick.outputs.legs }}
         run: |
+          # The variants' halves, each the check its one job had (D-3864): its name and its variants' slugs. A half is
+          # here only when every one of its variants' jobs was picked, so a manual run that names one variant runs that
+          # job alone and leaves no half's check passing on part of it.
+          halves="$(jq -c --argjson picked "$PICKED_LEGS" '
+            [.[] | select(.half != null)] | group_by(.half)
+            | map({name: .[0].half, slugs: (map(.slug) | join(" ")), all: (map(.slug) - ($picked | map(.slug // empty)) | length == 0)})
+            | map(select(.all) | del(.all))' <<< "$ALL_LEGS")"
+          echo "halves=$halves" >> "$GITHUB_OUTPUT"
+          echo "The variants' halves: $(jq length <<< "$halves")"
           e2e="$(jq -c --slurpfile config tools/e2e-shards.json '
             def engine: if startswith("webkit") then "webkit" elif startswith("firefox") then "firefox" else "chromium" end;
             [.[] as $g | ($g.projects | split(" "))[] as $p
@@ -551,6 +577,7 @@ jobs:
       CBUILD_PASSED: ${{ needs.scope.outputs.heavy != 'true' }}
     # The browser legs left this job for the browser groups (D-1479), whose projects held it at 100 minutes (D-1032).
     # What is left took at most 27 minutes on run 46853670391 (the variants' first half), so 45 fits a slow runner.
+    # Since each variant is a job of its own (D-3864), the longest is the benchmarks with Redis, about 16 minutes.
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -627,13 +654,26 @@ jobs:
             echo
             sed 's/^/    /' tmp/runner-slow.txt
           } >> "$GITHUB_STEP_SUMMARY"
-      # Two halves, about ten minutes each (D-300): the two database servers and HPOS off; HPOS syncing, the object
-      # cache, the Yoast tests and multisite.
+      # A variant a job, about ten minutes each (D-3864), and Yoast's few seconds beside HPOS syncing. Its marker, once
+      # it has passed, is what the `variants` job reads for its half's check.
       - name: The integration suite's variants
         if: ${{ env.CBUILD_PASSED != 'true' && (matrix.pair == 'variants') }}
         env:
-          HALF: ${{ matrix.part }}
-        run: bash tools/integration-variants.sh "$HALF"
+          VARIANTS: ${{ matrix.part }}
+        run: bash tools/integration-variants.sh "$VARIANTS"
+      - name: The marker that the variants passed
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.pair == 'variants') }}
+        run: mkdir -p tmp/variant && echo passed > tmp/variant/result.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.pair == 'variants') }}
+        with:
+          # Read by the variants job only.
+          retention-days: 3
+          name: unit-variants--${{ matrix.slug }}
+          # A rerun's result replaces the failed attempt's (gate 42, #254).
+          overwrite: true
+          path: tmp/variant
+          if-no-files-found: error
       # A job of its own (D-300): four minutes, and a runner with no browser tests on it before it measures.
       - name: Lighthouse CI (LCP, CLS, TBT, SEO on the mobile profile)
         id: lhci
@@ -661,6 +701,49 @@ jobs:
           config=()
           if [ "$SITE" = tests ]; then config=(--config=.wp-env.tests.json); fi
           npx wp-env run cli "${config[@]}" -- bash -c 'cat wp-content/debug.log 2>/dev/null || true'
+
+  # Each half of the variants' check, under the name its one job had, so main's required checks are unchanged (D-3864).
+  # It runs whatever the legs did, and fails unless each of its variants' jobs passed and left its marker. A matrix job,
+  # so it starts on code that passed already and skips its steps (D-1195).
+  variants:
+    name: ${{ matrix.name }}
+    needs: [scope, integration]
+    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.halves != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'integration' || inputs.job == 'all') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    env:
+      CBUILD_PASSED: ${{ needs.scope.outputs.heavy != 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.scope.outputs.halves) }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: env.CBUILD_PASSED != 'true'
+        with:
+          pattern: unit-variants--*
+          path: tmp/variants
+      - name: Each of the half's variants passed
+        if: env.CBUILD_PASSED != 'true'
+        env:
+          SLUGS: ${{ matrix.slugs }}
+        run: |
+          read -r -a slugs <<<"$SLUGS"
+          missing=()
+          for slug in "${slugs[@]}"; do
+            # Each artifact in its own folder, as a half has three variants or more, so the pattern matches several;
+            # -s keeps a missing one quiet (D-3471).
+            if grep -qsx passed "tmp/variants/unit-variants--${slug}/result.txt"; then
+              echo "Variant job ${slug}: passed."
+            else
+              missing+=("$slug")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "These variants' jobs did not pass, or did not finish: ${missing[*]}" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "All ${#slugs[@]} of the half's variants' jobs passed." | tee -a "$GITHUB_STEP_SUMMARY"
 
   # The newest pair's integration suite in shards, a job each, with Xdebug in coverage mode (D-323). The suite was 13 of
   # the newest integration half's 15 minutes, all in one job. tools/integration-shards.php splits its classes by their
@@ -1133,7 +1216,7 @@ jobs:
   # the read-only token.
   minutes:
     name: The jobs' minutes
-    needs: [scope, static, js, mutation, integration, suite, suite-merge, browser-checks, e2e, e2e-merge, browsers]
+    needs: [scope, static, js, mutation, integration, variants, suite, suite-merge, browser-checks, e2e, e2e-merge, browsers]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

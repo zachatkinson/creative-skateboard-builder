@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 use CreativeBranding\SkateboardBuilder\Adapter\KeptPartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
+use CreativeBranding\SkateboardBuilder\Port\PartMarks;
 use CreativeBranding\SkateboardBuilder\Port\PartRows;
 use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -42,6 +43,13 @@ final class KeptPartFactsTest extends TestCase {
 	private PartFacts $facts;
 
 	private FakeClock $clock;
+
+	/**
+	 * The forget marks: each taken, each asked again, and the products a test says moved.
+	 *
+	 * @var PartMarks&object{marked: list<list<int>>, asked: list<array{list<int>, array<int, string>}>, moving: list<int>}
+	 */
+	private PartMarks $marks;
 
 	protected function setUp(): void {
 		// Cleared before as well as after, so the records the tests read exactly hold their own calls alone (ALL-K-5).
@@ -98,6 +106,26 @@ final class KeptPartFactsTest extends TestCase {
 			public function clear( int ...$ids ): void {}
 		};
 		$this->clock = new FakeClock();
+		$this->marks = new class() implements PartMarks {
+			/** @var list<list<int>> */
+			public array $marked = array();
+
+			/** @var list<array{list<int>, array<int, string>}> */
+			public array $asked = array();
+
+			/** @var list<int> */
+			public array $moving = array();
+
+			public function marks( int ...$ids ): array {
+				$this->marked[] = $ids;
+				return array( 0 => 'every' ) + array_fill_keys( $ids, 'mark' );
+			}
+
+			public function moved( array $ids, array $marks ): array {
+				$this->asked[] = array( $ids, $marks );
+				return array_values( array_intersect( $ids, $this->moving ) );
+			}
+		};
 	}
 
 	protected function tearDown(): void {
@@ -246,7 +274,7 @@ final class KeptPartFactsTest extends TestCase {
 	}
 
 	public function test_rows_read_elsewhere_are_kept_after_what_moved_is_settled(): void {
-		$kept = new KeptPartFacts( $this->facts, $this->clock, $this->rows );
+		$kept = new KeptPartFacts( $this->marked(), $this->clock, $this->rows );
 		$kept->forget( 4 );
 		$read = array(
 			4 => self::fact( 4, 5 ),
@@ -255,5 +283,96 @@ final class KeptPartFactsTest extends TestCase {
 		$kept->keep( 'card', array( 4, 6 ), $read );
 		self::assertSame( array( 'forget 4' ), $this->facts->calls );
 		self::assertSame( array( array( 'card', array( 4, 6 ), array_values( $read ) ) ), $this->facts->replaced );
+		self::assertSame( array(), $this->marks->marked, 'as given: 1.12.0 calls it with what it read (D-208)' );
+	}
+
+	public function test_a_missing_rows_marks_are_taken_before_its_read_and_asked_again_at_its_write(): void {
+		$now  = 1_800_000_000;
+		$kept = new KeptPartFacts( $this->marked(), $this->clock, $this->rows );
+		$kept->forget( 9 );
+		$this->marks->moving = array( 7 );
+		$said                = array(
+			5 => self::fact( 5, $now ),
+			6 => self::fact( 6, $now, 5 ),
+			7 => self::fact( 7, $now ),
+			8 => self::fact( 8, $now, 7 ),
+		);
+		$fresh               = $kept->fresh(
+			'card',
+			$now,
+			array( 5, 7 ),
+			function () use ( $said ): array {
+				self::assertSame( array( 'forget 9', 'of card 5,7' ), $this->facts->calls, 'after what moved is settled' );
+				self::assertSame( array( array( 5, 7 ) ), $this->marks->marked, 'the marks are taken before the read' );
+				self::assertSame( array(), $this->marks->asked, 'and asked again only after it' );
+				return $said;
+			}
+		);
+		self::assertSame( array( array( array( 5, 7 ), array( 0 => 'every', 5 => 'mark', 7 => 'mark' ) ) ), $this->marks->asked, 'asked again at the write, with the marks taken' );
+		self::assertSame( array( array( 'card', array( 5 ), array( $said[5], $said[6] ) ) ), $this->facts->replaced, 'which leaves out the product forgotten while it was read, and its variation (#392)' );
+		self::assertSame( $said, $fresh, 'the request still answers with all it read' );
+	}
+
+	public function test_where_none_moved_all_that_was_read_is_kept(): void {
+		$now  = 1_800_000_000;
+		$kept = new KeptPartFacts( $this->marked(), $this->clock, $this->rows );
+		$said = array( 5 => self::fact( 5, $now ) );
+		$kept->fresh( 'card', $now, array( 5 ), static fn(): array => $said );
+		self::assertSame( array( array( 'card', array( 5 ), array( $said[5] ) ) ), $this->facts->replaced );
+	}
+
+	public function test_with_a_table_that_keeps_no_marks_what_was_read_is_kept_as_before(): void {
+		$now                 = 1_800_000_000;
+		$kept                = new KeptPartFacts( $this->facts, $this->clock, $this->rows );
+		$this->marks->moving = array( 5 );
+		$said                = array( 5 => self::fact( 5, $now ) );
+		$kept->fresh( 'card', $now, array( 5 ), static fn(): array => $said );
+		self::assertSame( array( array( 'card', array( 5 ), array( $said[5] ) ) ), $this->facts->replaced );
+		self::assertSame( array(), $this->marks->marked );
+	}
+
+	/**
+	 * The rows and their forget marks as one table, as `PartFactsRepository` is: each call goes to the fakes.
+	 */
+	private function marked(): PartFacts&PartMarks {
+		return new class( $this->facts, $this->marks ) implements PartFacts, PartMarks {
+			public function __construct( private PartFacts $facts, private PartMarks $marks ) {}
+
+			public function of( string $context, int ...$ids ): array {
+				return $this->facts->of( $context, ...$ids );
+			}
+
+			public function replace( string $context, array $ids, array $facts ): void {
+				$this->facts->replace( $context, $ids, $facts );
+			}
+
+			public function forget( int ...$ids ): void {
+				$this->facts->forget( ...$ids );
+			}
+
+			public function forgetAll(): void {
+				$this->facts->forgetAll();
+			}
+
+			public function kept( string $context, int ...$ids ): array {
+				return $this->facts->kept( $context, ...$ids );
+			}
+
+			public function keep( string $context, string $column, array $values ): void {
+				$this->facts->keep( $context, $column, $values );
+			}
+
+			public function clear( int ...$ids ): void {
+				$this->facts->clear( ...$ids );
+			}
+
+			public function marks( int ...$ids ): array {
+				return $this->marks->marks( ...$ids );
+			}
+
+			public function moved( array $ids, array $marks ): array {
+				return $this->marks->moved( $ids, $marks );
+			}
+		};
 	}
 }

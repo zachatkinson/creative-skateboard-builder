@@ -610,7 +610,9 @@ final class PartsTableTest extends IntegrationTestCase {
 		$kits->settle();
 		remove_filter( 'query', $count );
 		self::assertCount( 1, array_filter( $asked, static fn( string $query ): bool => str_starts_with( $query, 'UPDATE' ) && str_contains( $query, 'SET read_at = 0' ) ), implode( "\n", $asked ) );
-		self::assertLessThanOrEqual( 2, count( $asked ), implode( "\n", $asked ) );
+		// The variations' parents asked, the rows forgotten, and the products' forget marks moved (#392, D-3875): three
+		// statements, each once.
+		self::assertSame( array( 'SELECT', 'UPDATE', 'INSERT' ), array_map( static fn( string $query ): string => strtok( $query, ' ' ), $asked ), implode( "\n", $asked ) );
 		self::assertSame( 7500, $this->decks()[ $this->deck ]->price );
 	}
 
