@@ -864,6 +864,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3900 · Staff read any shopper's graphic but place, cart and order only their own · 2026-12-21](decisions/D-3900.md)
 - [D-3926 · The export's archive is chosen by `Privacy\ExportArchive`, and the graphics' privacy tools read an account one way · 2026-12-21](decisions/D-3926.md)
 - [D-3958 · Who a board is for is personal data once an order holds it, and the export lists it · 2026-12-21](decisions/D-3958.md)
+- [D-4010 · A shared link drops who the board is for; the visit's own links keep it · 2026-12-21](decisions/D-4010.md)
 
 ### SEO and sharing
 
@@ -2586,4 +2587,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3959 to D-3964
 - D-3971 to D-3978
 - D-3983 to D-3989
-- D-3992 to D-3999
+- D-3992 to D-4009

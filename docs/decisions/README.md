@@ -134,6 +134,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3982 · The settings document's readers name its keys through `SettingsDocumentKeys` · 2026-12-21](D-3982.md)
 - [D-3990 · The copy gates read the POT the landing, CI's lane form and the handback make, and stop each on a hit · 2026-12-21](D-3990.md)
 - [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](D-3991.md)
+- [D-4010 · A shared link drops who the board is for; the visit's own links keep it · 2026-12-21](D-4010.md)
 
 ## 1.12.0
 
