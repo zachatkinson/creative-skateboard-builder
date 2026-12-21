@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The labels of the deck step's width question, its guide and its "I don't know their size" button, said once for the
+ * The labels of the deck step's width question, its guide and its "I don't know the size" button, said once for the
  * builder and for the Build tab, which quotes them (the 1.13.0 release audit's ADM-10, D-3897): M23 renamed the
  * guide's label and the Build tab's quote of it was edited by hand. A class of its own, as `Front\BuilderView`'s
  * classes are 1.12.0's (D-1351). The help's sentences are said here too, so the view words none (the M23 audit's F2,
@@ -48,7 +48,7 @@ final class WidthHelpWords {
 	 * @since 1.13.0
 	 */
 	public static function unknown(): string {
-		return __( 'I don\'t know their size', 'creative-skateboard-builder' );
+		return __( 'I don\'t know the size', 'creative-skateboard-builder' );
 	}
 
 	/**
@@ -81,7 +81,7 @@ final class WidthHelpWords {
 	}
 
 	/**
-	 * Why, for "I don't know their size": the width to try, or that none of the common width is in stock.
+	 * Why, for "I don't know the size": the width to try, or that none of the common width is in stock.
 	 *
 	 * @since 1.13.0
 	 *
@@ -89,11 +89,12 @@ final class WidthHelpWords {
 	 * @param string      $widths The deck widths the row comes to, in words.
 	 */
 	public static function common( ?string $width, string $widths ): string {
-		return null === $width
+		if ( null === $width ) {
 			/* translators: %s: a deck width, such as 8.25″. */
-			? sprintf( __( 'The shop\'s most common width for adults is %s, and none is in stock right now.', 'creative-skateboard-builder' ), $widths )
-			/* translators: %s: a deck width, such as 8.25″. */
-			: sprintf( __( 'Try %s: the shop\'s most common width for adults.', 'creative-skateboard-builder' ), $width );
+			return sprintf( __( 'The shop\'s most common width for adults is %s, and none is in stock right now.', 'creative-skateboard-builder' ), $widths );
+		}
+		/* translators: %s: a deck width, such as 8.25″. */
+		return sprintf( __( 'Try %s: the shop\'s most common width for adults.', 'creative-skateboard-builder' ), $width );
 	}
 
 	/**
@@ -106,11 +107,12 @@ final class WidthHelpWords {
 	 * @param string      $widths The deck widths the row comes to, in words.
 	 */
 	public static function height( ?string $width, string $row, string $widths ): string {
-		return null === $width
+		if ( null === $width ) {
 			/* translators: 1: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 2: deck widths, such as 7.75″ to 8″. */
-			? sprintf( __( 'Riders of %1$s usually ride %2$s, and none is in stock right now.', 'creative-skateboard-builder' ), $row, $widths )
-			/* translators: 1: a deck width, such as 8″. 2: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 3: deck widths, such as 7.75″ to 8″. */
-			: sprintf( __( 'Try %1$s: riders of %2$s usually ride %3$s.', 'creative-skateboard-builder' ), $width, $row, $widths );
+			return sprintf( __( 'Riders of %1$s usually ride %2$s, and none is in stock right now.', 'creative-skateboard-builder' ), $row, $widths );
+		}
+		/* translators: 1: a deck width, such as 8″. 2: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 3: deck widths, such as 7.75″ to 8″. */
+		return sprintf( __( 'Try %1$s: riders of %2$s usually ride %3$s.', 'creative-skateboard-builder' ), $width, $row, $widths );
 	}
 
 	/**
@@ -123,11 +125,12 @@ final class WidthHelpWords {
 	 * @param string      $widths The deck widths the row comes to, in words.
 	 */
 	public static function shoe( ?string $width, string $row, string $widths ): string {
-		return null === $width
+		if ( null === $width ) {
 			/* translators: 1: a shoe size from the kit's width guide, such as 8.5 to 9. 2: deck widths, such as 8″ to 8.25″. */
-			? sprintf( __( 'Riders with shoe size %1$s usually ride %2$s, and none is in stock right now.', 'creative-skateboard-builder' ), $row, $widths )
-			/* translators: 1: a deck width, such as 8″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. 3: deck widths, such as 8″ to 8.25″. */
-			: sprintf( __( 'Try %1$s: riders with shoe size %2$s usually ride %3$s.', 'creative-skateboard-builder' ), $width, $row, $widths );
+			return sprintf( __( 'Riders with shoe size %1$s usually ride %2$s, and none is in stock right now.', 'creative-skateboard-builder' ), $row, $widths );
+		}
+		/* translators: 1: a deck width, such as 8″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. 3: deck widths, such as 8″ to 8.25″. */
+		return sprintf( __( 'Try %1$s: riders with shoe size %2$s usually ride %3$s.', 'creative-skateboard-builder' ), $width, $row, $widths );
 	}
 
 	/**

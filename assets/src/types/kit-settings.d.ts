@@ -162,7 +162,7 @@ export interface CbuildKitSettings {
 		}[];
 	};
 	/**
-	 * From 1.13.0 (#381): the shop's most common adult deck width, which "I don't know their size" names under the deck step's width question, in inches, from 5 to 12, with a point and up to four decimals. Left out or empty, 8.25, the width Skate Warehouse's deck buying guide names its most popular.
+	 * From 1.13.0 (#381): the shop's most common adult deck width, which "I don't know the size" names under the deck step's width question, in inches, from 5 to 12, with a point and up to four decimals. Left out or empty, 8.25, the width Skate Warehouse's deck buying guide names its most popular.
 	 */
 	common_width?: string;
 	/**

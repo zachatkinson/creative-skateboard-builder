@@ -20,6 +20,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( WidthHelpWords::class )]
 final class WidthHelpWordsTest extends TestCase {
 
+	// The M23 audit's F11 (D-4011): the shopper may be choosing for themselves, so the button names no one.
+	public function test_the_unknown_sizes_button_names_no_one(): void {
+		self::assertSame( 'I don\'t know the size', WidthHelpWords::unknown() );
+	}
+
 	public function test_the_help_says_what_to_pick_and_names_each_chart(): void {
 		self::assertSame( 'Pick what you know, and the builder suggests a width.', WidthHelpWords::intro() );
 		self::assertSame( 'By shoe size (US)', WidthHelpWords::byShoe( true ) );

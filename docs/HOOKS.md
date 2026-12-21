@@ -913,7 +913,7 @@ Each is on a kit product, as JSON text, and is the document its schema describes
 - Each is read with the shop's value and written with it, so 1.9.0, which passes the list over, reads what the shop set; a kit made from 1.10.0 lists all twelve, and a kit saved before 1.10.0 lists none.
 - The schema holds the list to keys (`^[a-z][a-z0-9_]{0,31}$`, up to 64, each once) and not to these twelve: a key in the list this release does not know, such as a switch a later release adds, is passed over where the kit is read and dropped by the next Build tab save, so a rollback from that release still reads the kit (D-2900).
 - A save writes none but these twelve.
-- **@since 1.13.0** `common_width` (#381, D-3887), the shop's most common adult deck width, which "I don't know their size" names under the deck step's width question: inches, 5 to 12, as a decimal, 8.25 where it is left out or empty. A key of its own at the top, never in `width_guide`, which lets nothing through, so a rollback to 1.12.0 still reads the kit.
+- **@since 1.13.0** `common_width` (#381, D-3887), the shop's most common adult deck width, which "I don't know the size" names under the deck step's width question: inches, 5 to 12, as a decimal, 8.25 where it is left out or empty. A key of its own at the top, never in `width_guide`, which lets nothing through, so a rollback to 1.12.0 still reads the kit.
 - In the rest of the document a key this release does not know is kept and passed over.
 - A kit may have none, and has the defaults.
 
