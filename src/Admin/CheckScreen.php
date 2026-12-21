@@ -108,13 +108,7 @@ final class CheckScreen {
 	 * @since 0.3.0
 	 */
 	public static function url(): string {
-		return add_query_arg(
-			array(
-				'page' => BuilderHooks::PAGE,
-				'tab'  => BuilderHooks::TAB_CHECK,
-			),
-			admin_url( 'admin.php' )
-		);
+		return BuilderPage::url( BuilderHooks::TAB_CHECK );
 	}
 
 	/**
