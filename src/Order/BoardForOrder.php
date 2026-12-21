@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * from its cart line, so a checkout plugin can read a gift. A line for people, as the kit's Assembly and Build are: the
  * order screen lists it, worded in the language it is read in, and the shopper's pages and emails leave it out, as they
  * leave out every underscored key (includes/wc-template-functions.php's wc_display_item_meta()). Through WooCommerce's
- * CRUD, so the same with HPOS on, off or syncing. `Cart\BoardForCart` hooks it in, so the answer costs the boot one
+ * CRUD, so the same with HPOS on, off or syncing. `Cart\BoardForHooks` hooks it in, so the answer costs the boot one
  * hookable.
  *
  * @since 1.13.0
