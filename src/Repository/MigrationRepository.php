@@ -62,7 +62,7 @@ final class MigrationRepository implements MigrationStore {
 	 * One migration's stored state, or null when it has never started.
 	 *
 	 * @since 0.1.0
-	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.11.0 calls `state()` by name, on
+	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.12.0 calls `state()` by name, on
 	 *      its import.
 	 *
 	 * @param string $key The migration's key.

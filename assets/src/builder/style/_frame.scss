@@ -65,12 +65,16 @@ $-panel-min: 23.75rem;
 	min-inline-size: 0;
 }
 
+/* The step's end keeps room for what the bar takes from it (#382, D-3793): with the script, `--cbuild-bar-size` on the
+   panel, which here is what the bar says over itself while it says something, as the bar follows the panel in the
+   page. */
 :where(.cbuild__body) {
 	display: grid;
 	align-content: start;
 	gap: var(--cbuild-gap);
 	min-inline-size: 0;
-	padding-block: var(--cbuild-gap);
+	padding-block: var(--cbuild-gap)
+		calc(var(--cbuild-gap) + var(--cbuild-bar-size));
 }
 
 /* Two classes, over a theme's rule for a heading in its content, as Kadence's `.single-content h2` with 1.5em above
@@ -145,11 +149,28 @@ $-panel-min: 23.75rem;
 	}
 
 	/* The panel's contents stop at 40rem and sit in its middle, so a wide panel keeps a line short enough to read; the
-	   panel itself still fills its share, and scrolls at its own edge (#97, D-321). */
+	   panel itself still fills its share, and scrolls at its own edge (#97, D-321).
+	   The bar sticks at the window's foot here too, so wherever the builder's foot is below the window's, as on the
+	   builder's first landing, it is drawn over the panel's foot: the panel's end keeps room for all of it, the bar as
+	   tall as it is drawn, with what it says over itself (`--cbuild-bar-size`, kept on the panel), and any bar of the
+	   theme's below it (D-163). At the panel's end the wheel scrolls on to the page, which brings the panel's foot up
+	   from under the bar and onto the screen, as the stage's does (#382, D-3793, D-3792; D-2004). */
 	:where(.cbuild__body) {
 		overflow-y: auto;
-		overscroll-behavior: contain;
 		padding-inline: $panel-inset;
+		// prettier-ignore
+		padding-block-end: calc(var(--cbuild-gap) + var(--cbuild-bar-size) + var(--cbuild-bar-offset, 0px));
+	}
+
+	/* Without the script, the stylesheet's room for the bar's tallest two rows, as focus has (_page.scss, D-272). By
+	   the browser's scripting, not the builder's ready mark: a room that shrank as the builder came ready cut back the
+	   scroll of a panel the shopper had scrolled to its end before then (#94). */
+	@media (scripting: none) {
+		.cbuild .cbuild__body {
+			--cbuild-bar-size: calc(
+				var(--cbuild-bar-height, 4.25rem) + 3.25rem
+			);
+		}
 	}
 
 	/* The kit's Layout (D-255): Board size's share of the width at every width, 60 % for the board on large and 50 % on
