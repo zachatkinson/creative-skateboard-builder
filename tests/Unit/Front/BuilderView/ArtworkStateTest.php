@@ -13,11 +13,13 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use PHPUnit\Framework\TestCase;
 
 /**
- * #375: once a deck that takes a graphic is picked, the step shows it as a summary with Choose a different deck, and
- * the cards and the shelf's tools give way. Choose a different deck is a link back to the cards, which keeps the pick.
+ * #375 (D-3804): once a deck that takes a graphic is picked, its card is the step's summary, with Choose a different
+ * deck in its upload line, and the other cards and the shelf's tools give way. Choose a different deck is a link back
+ * to the cards, which keeps the pick; the cards' form carries it, so a filter keeps them.
  */
 final class ArtworkStateTest extends TestCase {
 
@@ -30,31 +32,51 @@ final class ArtworkStateTest extends TestCase {
 	private static function step( string $graphic = 'takes' ): array {
 		return ArtworkState::none() + array(
 			'slot'    => SlotKey::DECK,
+			'tail'    => array(
+				array(
+					'name'  => 'cbuild[_on]',
+					'value' => 'deck',
+				),
+			),
 			'options' => array(
 				array(
-					'name'    => 'Hard Hat',
-					'price'   => '$64.00',
-					'checked' => true,
-					'graphic' => $graphic,
-					'input'   => 'cbuild-deck-101',
+					'id'        => 101,
+					'checked'   => true,
+					'graphic'   => $graphic,
+					'input'     => 'cbuild-deck-101',
+					'hasUpload' => false,
 				),
 				array(
-					'name'    => 'Ponies',
-					'price'   => '$58.00',
+					'id'      => 102,
 					'checked' => false,
 					'graphic' => 'takes',
 					'input'   => 'cbuild-deck-102',
 				),
 			),
 			'shelf'   => array(
-				'width'  => array(
-					'shown'  => true,
-					'chosen' => '8.25″',
-				),
+				'width'  => array( 'shown' => true ),
 				'search' => array( 'shown' => true ),
 				'chips'  => array( 'shown' => true ),
 				'sort'   => array( 'shown' => true ),
 			),
+		);
+	}
+
+	/**
+	 * A step's cards outside the artwork state: each as it was, with no Choose and none away.
+	 *
+	 * @param array<string, mixed> $step The step's view.
+	 * @return list<array<string, mixed>>
+	 */
+	private static function plain( array $step ): array {
+		return array_map(
+			static fn( array $card ): array => $card + array(
+				'away'       => false,
+				'hasChoose'  => false,
+				'chooseUrl'  => '',
+				'chooseText' => '',
+			),
+			$step['options']
 		);
 	}
 
@@ -64,45 +86,58 @@ final class ArtworkStateTest extends TestCase {
 	 * @param BuildLink $link The link.
 	 */
 	private static function url( BuildLink $link ): string {
-		return 'https://shop.test/kit/?' . http_build_query( array( BuildLink::PARAM => $link->query( \CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop::kit()->slots ) ) );
+		return 'https://shop.test/kit/?' . http_build_query( array( BuildLink::PARAM => $link->query( Shop::kit()->slots ) ) );
 	}
 
-	public function test_a_picked_deck_that_takes_a_graphic_is_a_summary_and_the_cards_give_way(): void {
+	public function test_a_picked_deck_that_takes_a_graphic_is_the_summary_and_the_rest_give_way(): void {
 		$link = new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK, shelf: new ShelfQuery( '8.25in' ) );
-		$step = ArtworkState::onto( self::step(), false, $link, self::url( ... ) );
+		$step = ArtworkState::onto( self::step(), 0, $link, self::url( ... ) );
 		self::assertTrue( $step['artwork'] );
-		self::assertTrue( $step['away'], 'the cards are not drawn' );
-		self::assertSame( 'Hard Hat', $step['deck']['name'] );
-		self::assertSame( '8.25″, $64.00', $step['deck']['text'] );
-		self::assertSame( 'Choose a different deck', $step['deck']['choose'] );
-		self::assertStringContainsString( 'cbuild%5B_choose%5D=1', $step['deck']['url'] );
-		self::assertStringContainsString( 'cbuild%5Bdeck%5D=101', $step['deck']['url'], 'the pick kept' );
-		self::assertStringEndsWith( '#cbuild-deck-101', $step['deck']['url'], 'at the picked card' );
+		self::assertFalse( $step['away'], 'the cards\' list stays, the picked card in its place' );
+		[ $picked, $other ] = $step['options'];
+		self::assertTrue( $other['away'], 'another card gives way' );
+		self::assertFalse( $picked['away'] );
+		self::assertTrue( $picked['hasUpload'], 'the line the upload link kept' );
+		self::assertTrue( $picked['hasChoose'], 'Choose in it' );
+		self::assertSame( 'Choose a different deck', $picked['chooseText'] );
+		self::assertStringContainsString( 'cbuild%5B_choose%5D=101', $picked['chooseUrl'] );
+		self::assertStringContainsString( 'cbuild%5Bdeck%5D=101', $picked['chooseUrl'], 'the pick kept' );
+		self::assertStringEndsWith( '#cbuild-deck-101', $picked['chooseUrl'], 'at the picked card' );
 		foreach ( array( 'width', 'search', 'chips', 'sort' ) as $tool ) {
 			self::assertFalse( $step['shelf'][ $tool ]['shown'], $tool . ' gives way' );
 		}
+		self::assertSame( self::step()['tail'], $step['tail'], 'the form asks no cards' );
 	}
 
-	public function test_choose_a_different_deck_shows_the_cards_with_the_pick(): void {
-		parse_str( (string) parse_url( ArtworkState::onto( self::step(), false, new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK ), self::url( ... ) )['deck']['url'], PHP_URL_QUERY ), $followed );
+	public function test_choose_a_different_deck_shows_the_cards_and_its_form_keeps_asking_for_them(): void {
+		$url = ArtworkState::onto( self::step(), 0, new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK ), self::url( ... ) )['options'][0]['chooseUrl'];
+		parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $followed );
 		self::assertIsArray( $followed['cbuild'] );
 		$link = BuildLink::read( $followed['cbuild'] );
-		self::assertTrue( $link->choose );
+		self::assertSame( 101, $link->choose );
 		self::assertSame( SlotKey::DECK, $link->step );
 		$step = ArtworkState::onto( self::step(), $link->choose, $link, self::url( ... ) );
 		self::assertFalse( $step['artwork'] );
-		self::assertFalse( $step['away'] );
+		self::assertSame( self::plain( self::step() ), $step['options'], 'every card, as it was, saying it has no Choose' );
 		self::assertTrue( $step['shelf']['width']['shown'] );
-		self::assertFalse( $link->at( SlotKey::TRUCKS )->choose, 'a link made from it leaves it behind' );
+		self::assertSame(
+			array(
+				'name'  => 'cbuild[_choose]',
+				'value' => '101',
+			),
+			$step['tail'][1],
+			'the cards\' form asks for them again, so a filter keeps them'
+		);
+		self::assertSame( 0, $link->at( SlotKey::TRUCKS )->choose, 'a link made from it leaves it behind' );
+		self::assertSame( '101', $link->query( Shop::kit()->slots )[ ArtworkState::KEY ], 'the address says the deck\'s ID' );
 	}
 
-	public function test_no_state_without_the_editor_or_for_a_deck_that_takes_none(): void {
+	public function test_no_state_for_a_deck_that_takes_none(): void {
 		$link = new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK );
-		self::assertFalse( ArtworkState::onto( self::step( '' ), false, $link, self::url( ... ) )['artwork'], 'a deck that takes none' );
+		$step = ArtworkState::onto( self::step( '' ), 0, $link, self::url( ... ) );
+		self::assertFalse( $step['artwork'] );
+		self::assertSame( self::plain( self::step( '' ) ), $step['options'], 'each card says it has no Choose, so none keeps a last view\'s' );
 		self::assertFalse( ArtworkState::none()['away'] );
 		self::assertTrue( ArtworkState::away( array( 'shelf' => array( 'width' => array( 'asking' => true ) ) ) )['away'], 'the width asked keeps the cards away, as before' );
-		$unsized                             = self::step();
-		$unsized['shelf']['width']['chosen'] = '';
-		self::assertSame( '$64.00', ArtworkState::onto( $unsized, false, $link, self::url( ... ) )['deck']['text'], 'no width, the price alone' );
 	}
 }

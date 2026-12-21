@@ -223,7 +223,8 @@ final class Builder {
 		if ( '' !== $link->saved && null !== $this->saved ) {
 			return $this->reopen( $kit, $link, $base, $this->saved );
 		}
-		// Choose a different deck is the request's own: the link shown is made again, and leaves it behind (#375).
+		// Choose a different deck is the request's own: the link shown is made again, and leaves it behind (#375). The
+		// cards' form carries it, so a deck picked there keeps the cards in place; the summary is back at the next step.
 		$choosing = $link->choose;
 		$link     = $this->remembering( $kit, $link );
 		$state    = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
@@ -274,10 +275,10 @@ final class Builder {
 	 * @param State                $state    The build's state, at the step shown.
 	 * @param BuildLink            $link     The address shown.
 	 * @param string               $base     The builder page's address.
-	 * @param bool                 $choosing Whether the request asked for the deck step's cards (#375).
+	 * @param int                  $choosing The deck the request asks the cards in place of, or 0 (#375).
 	 * @return array<string, mixed>
 	 */
-	private function drawnGraphic( array $view, State $state, BuildLink $link, string $base, bool $choosing ): array {
+	private function drawnGraphic( array $view, State $state, BuildLink $link, string $base, int $choosing ): array {
 		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154), and the
 		// graphic placed, on the picture's deck and the 3D deck's underside on every step (D-2162).
 		if ( null === $this->graphic ) {

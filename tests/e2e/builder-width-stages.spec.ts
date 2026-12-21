@@ -107,28 +107,44 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		await expect( said ).toBeHidden();
 	} );
 
-	test( 'shows a picked deck that takes a graphic as a summary, the cards away, and Choose a different deck brings them back (#375)', async ( {
+	test( 'keeps a picked deck that takes a graphic as the summary, the rest away, and Choose a different deck brings them back (#375)', async ( {
 		page,
 	}, info ) => {
 		await page.goto( deckStep() );
 		await builderReady( page );
-		const summary = page.locator( '.cbuild-artwork' );
-		await expect( summary ).toBeVisible();
-		await expect( summary.locator( 'h3' ) ).not.toBeEmpty();
-		await expect( page.locator( '.cbuild-step__fieldset' ) ).toBeHidden();
+		const cardsShown = page.locator( '.cbuild-cards > li:visible' );
+		await expect( cardsShown, 'the picked card alone' ).toHaveCount( 1 );
+		await expect(
+			cardsShown.locator( '.cbuild-card__control' )
+		).toBeChecked();
+		const choose = page.locator( '.cbuild-card__choose' );
+		await expect( choose ).toBeVisible();
+		await expect( choose ).toHaveText(
+			/^(Choose a different deck|Choisir une autre planche)$/
+		);
+		await expect(
+			page.locator( '.cbuild-card__upload:not(.cbuild-card__choose)' )
+		).toBeHidden();
 		await expect( page.locator( '.cbuild-width' ) ).toBeHidden();
 		await expect( page.locator( '#cbuild-graphic' ) ).toBeVisible();
 		// axe runs as a script in the page.
 		if ( info.project.name !== 'no-js' ) {
-			await axe( page, 'the artwork state', '.cbuild-artwork' );
+			await axe( page, 'the artwork state', '.cbuild-cards' );
 		}
-		await summary.getByRole( 'link' ).click();
+		await choose.click();
 		// The store keeps the address of the build shown, which leaves the request's Choose behind (D-3804).
 		if ( info.project.name === 'no-js' ) {
-			await expect( page ).toHaveURL( /cbuild%5B_choose%5D=1/ );
+			await expect( page ).toHaveURL( /cbuild%5B_choose%5D=\d+/ );
 		}
-		await expect( summary ).toBeHidden();
-		await expect( page.locator( '.cbuild-step__fieldset' ) ).toBeVisible();
+		await expect( choose ).toBeHidden();
+		await expect(
+			page.locator( '.cbuild-width' ),
+			'the shelf back'
+		).toBeVisible();
+		await expect(
+			page.locator( '.cbuild-card__upload:not(.cbuild-card__choose)' ),
+			'the card as the cards show it'
+		).toBeVisible();
 		await expect(
 			page.locator( '.cbuild-card__control:checked' ),
 			'the pick kept'

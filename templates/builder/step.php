@@ -131,12 +131,6 @@ defined( 'ABSPATH' ) || exit;
 	// The step's heading names its group: the count and the question, one name for the eye and the ear (D-269). While
 	// the deck step asks the width, there is nothing in it to show (spec: The deck's width first).
 	?>
-	<?php // The artwork state: the picked deck a summary, the cards away, the editor on the stage (#375, D-3804). Choose a different deck is a link to the cards, so it works with no script. ?>
-	<div class="cbuild-artwork" data-wp-bind--hidden="!state.view.step.artwork">
-		<h3 class="cbuild-artwork__name" id="cbuild-artwork-deck" tabindex="-1" data-wp-text="state.view.step.deck.name"></h3>
-		<p data-wp-text="state.view.step.deck.text"></p>
-		<a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.deck.url" data-wp-text="state.view.step.deck.choose"></a>
-	</div>
 	<fieldset class="cbuild-step__fieldset" aria-labelledby="cbuild-heading" data-wp-bind--hidden="state.view.step.away">
 		<p class="cbuild-step__help" data-wp-bind--hidden="!state.view.step.hasHelp" data-wp-text="state.view.step.help"></p>
 		<p class="cbuild-step__empty" data-wp-bind--hidden="!state.view.step.empty" data-wp-text="state.view.step.emptyText"></p>
@@ -161,7 +155,8 @@ defined( 'ABSPATH' ) || exit;
 		<ul class="cbuild-cards" data-wp-class--cbuild-cards--compact="state.view.step.compact" data-wp-bind--style="state.view.step.room.style">
 			<template data-wp-each--option="state.view.step.options" data-wp-each-key="context.option.id">
 				<?php // A pointer resting on a deck's card fetches its board's image; a press asks for the pick at once (D-308). ?>
-				<li data-wp-bind--class="context.option.classes" data-wp-on--pointerenter="actions.point" data-wp-on--pointerdown="actions.point" data-wp-on--pointerleave="actions.leave">
+				<?php // In the artwork state the picked card is the step's summary, and every other gives way (#375, D-3804). ?>
+				<li data-wp-bind--class="context.option.classes" data-wp-bind--hidden="context.option.away" data-wp-on--pointerenter="actions.point" data-wp-on--pointerdown="actions.point" data-wp-on--pointerleave="actions.leave">
 					<input class="cbuild-card__control" type="radio" data-wp-bind--id="context.option.input" data-wp-bind--name="context.option.field" data-wp-bind--value="context.option.value" data-wp-bind--checked="context.option.checked" data-wp-bind--disabled="context.option.disabled" data-wp-bind--aria-label="context.option.choose" data-wp-bind--aria-describedby="context.option.describedby">
 					<label class="cbuild-card__body" data-wp-bind--for="context.option.input">
 						<?php require __DIR__ . '/card-head.php'; ?>
@@ -206,7 +201,9 @@ defined( 'ABSPATH' ) || exit;
 					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. From a pick's press until the next press the line keeps its place for them (#228, D-2213), as tall as the step's longest swap (D-2616). ?>
 					<?php // A picked deck that takes the shopper's graphic: the way to its upload, under the list (#295, D-2736), on a line of its own, as it is no swap (D-2812). With the script it moves focus to the file field. From a deck's press until the next press the line keeps its place for it (#228, D-2814). ?>
 					<p class="cbuild-card__upload-line" data-wp-bind--hidden="!context.option.hasUpload" data-wp-class--cbuild-card__upload-line--held="context.option.uploadHeld">
-						<a class="cbuild-card__upload" href="#cbuild-graphic" data-wp-text="context.option.upload" data-wp-on--click="actions.graphicOpen"></a>
+						<a class="cbuild-card__upload" href="#cbuild-graphic" data-wp-bind--hidden="context.option.hasChoose" data-wp-text="context.option.upload" data-wp-on--click="actions.graphicOpen"></a>
+						<?php // The artwork state's way back to the cards, in the room the upload link kept from the press (#375, D-3804). ?>
+						<a class="cbuild-card__upload cbuild-card__choose" rel="nofollow" hidden data-wp-bind--hidden="!context.option.hasChoose" data-wp-bind--href="context.option.chooseUrl" data-wp-text="context.option.chooseText" data-wp-on--click="actions.follow"></a>
 					</p>
 					<p class="cbuild-card__swaps" data-wp-bind--hidden="!context.option.hasSwaps" data-wp-class--cbuild-card__swaps--held="context.option.swapsHeld">
 						<template data-wp-each--swap="context.option.swaps" data-wp-each-key="context.swap.id">

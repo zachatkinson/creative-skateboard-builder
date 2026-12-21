@@ -490,3 +490,9 @@ $-deck-block: 7rem;
 	.cbuild-card__delta--held:not([hidden]) {
 	@include -room(var(--cbuild-room-more, ""), var(--cbuild-room-less, ""));
 }
+
+/* #375 (D-3804): at the press of a deck that takes the shopper's graphic, every card but the one pressed give way from the press, before
+   the answer, as its summary will have them, so the answer moves nothing (CLS leaves out the 500 ms after a press). */
+#{$artwork-picked} .cbuild-cards > li:not(:has(> :checked)) {
+	display: none;
+}

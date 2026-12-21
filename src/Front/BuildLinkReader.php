@@ -68,7 +68,7 @@ final class BuildLinkReader {
 			GuideAnswers::read( $sent[ LinkKeys::GUIDE ] ?? null ),
 			self::ids( $sent[ LinkKeys::UNDO ] ?? null ),
 			BoardFor::read( $sent[ BoardFor::KEY ] ?? null )->value ?? '',
-			'1' === ( $sent[ ArtworkState::KEY ] ?? null )
+			PostId::of( $sent[ ArtworkState::KEY ] ?? null )
 		);
 	}
 

@@ -296,6 +296,11 @@ $-settle: 4s;
 		.cbuild .cbuild-chips__options--laying > * {
 			flex-shrink: 0;
 		}
+
+		/* "N more" unseen till the row is laid out, so a row an answer shows comes with it in its place (#381, D-3806). */
+		.cbuild .cbuild-chips__options--laying > .cbuild-chips__more {
+			visibility: hidden;
+		}
 	}
 }
 
@@ -419,5 +424,12 @@ $-settle: 4s;
 /* Who the board is for gives way at a press, while the builder awaits the answer, which passes it by: gone then, it
    moves nothing when a late answer comes (CLS leaves out the 500 ms after a press; #380, D-3803). */
 .cbuild[aria-busy="true"] .cbuild-for {
+	display: none;
+}
+
+/* #375 (D-3804): at the press of a deck that takes the shopper's graphic, the width, the search, the brands and Sort give way from the press, before
+   the answer, as its summary will have them, so the answer moves nothing (CLS leaves out the 500 ms after a press). */
+#{$artwork-picked}
+	:is(.cbuild-width, .cbuild-search, .cbuild-chips, .cbuild-step__bar) {
 	display: none;
 }

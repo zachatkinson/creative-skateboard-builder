@@ -912,23 +912,13 @@ export interface CbuildState {
 			 */
 			tail: Field[];
 			/**
-			 * Whether the deck step is in its artwork state: a deck that takes a graphic picked, the cards away and the editor on the stage (1.13.0, #375, D-3804). The server's.
+			 * Whether the deck step is in its artwork state: a deck that takes a graphic picked, its card the summary, the rest away and the editor under it (1.13.0, #375, D-3804). The server's.
 			 */
 			artwork: boolean;
 			/**
-			 * Whether the step's cards are away: the width asked, or the artwork state (1.13.0).
+			 * Whether the step's cards are away: the width asked (1.13.0).
 			 */
 			away: boolean;
-			/**
-			 * The picked deck's summary in the artwork state, with Choose a different deck (1.13.0, #375).
-			 */
-			deck: {
-				name: string;
-				text: string;
-				choose: string;
-				url: string;
-				[k: string]: unknown;
-			};
 			/**
 			 * Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).
 			 */
@@ -2807,6 +2797,22 @@ export interface StepCard {
 	 * From 1.10.0 (D-2812): whether the card shows the line of its link to the upload, `upload`: on the deck step, on the picked card whose deck takes the shopper's graphic where the editor offers an upload; false otherwise.
 	 */
 	hasUpload?: boolean;
+	/**
+	 * From 1.13.0 (#375, D-3804): whether the card gives way to the picked one, the step's summary in its artwork state.
+	 */
+	away?: boolean;
+	/**
+	 * From 1.13.0 (#375, D-3804): whether the card's upload line holds Choose a different deck, `chooseUrl`, in place of the link to the upload: the picked card in the artwork state.
+	 */
+	hasChoose?: boolean;
+	/**
+	 * From 1.13.0 (#375, D-3804): on the picked card in the artwork state, the address of the step's cards, Choose a different deck; empty otherwise.
+	 */
+	chooseUrl?: string;
+	/**
+	 * From 1.13.0: Choose a different deck's words, with `chooseUrl`; empty otherwise.
+	 */
+	chooseText?: string;
 	/**
 	 * The store's, never the server's: whether the card keeps the room of the line of its link to the upload, unseen, from a deck's press to the next press (1.10.0, #228, D-2814).
 	 */

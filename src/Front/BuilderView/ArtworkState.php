@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -19,16 +20,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * #375 (D-3804, amends D-2736): once a deck that takes a graphic is picked, the deck step shows that deck as a summary
- * with Choose a different deck, and the cards, the width and the shelf's tools give way; the editor takes the stage.
- * Choose a different deck is a link to the step's cards (`cbuild[_choose]=1`), so it works with no script.
+ * #375 (D-3804, amends D-2736): once a deck that takes a graphic is picked, its card stays where it is as the step's
+ * summary, with Choose a different deck in the line its upload link kept (#295), and the other cards, the width and the
+ * shelf's tools give way; the editor under it is the step's task. The styles hide the same from the press, before the
+ * answer (`_filters.scss`, `_cards.scss`), so the answer moves nothing. Choose a different deck is a link to the step's
+ * cards (`cbuild[_choose]` with the picked deck's ID), so it works with no script; the cards' form carries it, so a
+ * filter or another deck picked there keeps the cards in place, and the summary is back once the shopper leaves the
+ * step.
  *
  * @since 1.13.0
  */
 final class ArtworkState {
 
 	/**
-	 * The link's key for the cards, asked with a graphic deck picked.
+	 * The link's key for the cards, asked with a graphic deck picked: that deck's ID.
 	 *
 	 * @since 1.13.0
 	 */
@@ -40,24 +45,17 @@ final class ArtworkState {
 	 *
 	 * @since 1.13.0
 	 *
-	 * @return array{artwork: bool, away: bool, deck: array{name: string, text: string, choose: string, url: string}}
+	 * @return array{artwork: bool, away: bool}
 	 */
 	public static function none(): array {
 		return array(
 			'artwork' => false,
 			'away'    => false,
-			'deck'    => array(
-				'name'   => '',
-				'text'   => '',
-				'choose' => '',
-				'url'    => '',
-			),
 		);
 	}
 
 	/**
-	 * The step with its cards away where its width is asked, as the cards' fieldset binds it; `onto()` puts them away
-	 * in the artwork state too.
+	 * The step with its cards away where its width is asked, as the cards' fieldset binds it.
 	 *
 	 * @since 1.13.0
 	 *
@@ -70,58 +68,73 @@ final class ArtworkState {
 	}
 
 	/**
-	 * The step with its artwork state: on where the editor is shown, the link does not ask for the cards and a card
-	 * that takes a graphic is the one picked.
+	 * The step with its artwork state: on where the request does not ask for the cards and a card that takes a graphic
+	 * is the one picked. Where the cards are asked for, the step's form carries the ask.
 	 *
 	 * @since 1.13.0
 	 *
-	 * @param array<string, mixed>        $step   The step's view.
-	 * @param bool                        $cards  Whether the request asked for the cards: Choose a different deck.
-	 * @param BuildLink                   $link   The address.
-	 * @param callable(BuildLink): string $url    Makes an address.
+	 * @param array<string, mixed>        $step     The step's view.
+	 * @param int                         $choosing The deck the request asks the cards in place of, or 0.
+	 * @param BuildLink                   $link     The address.
+	 * @param callable(BuildLink): string $url      Makes an address.
 	 * @return array<string, mixed>
 	 */
-	public static function onto( array $step, bool $cards, BuildLink $link, callable $url ): array {
+	public static function onto( array $step, int $choosing, BuildLink $link, callable $url ): array {
+		// Each card says it all, so no card keeps another view's Choose: a view's state is merged into the last (the
+		// Interactivity API's on the server, from one render to the next in a request).
+		$step['options'] = array_map(
+			static fn( mixed $card ): array => Cast::map( $card ) + array(
+				'away'       => false,
+				'hasChoose'  => false,
+				'chooseUrl'  => '',
+				'chooseText' => '',
+			),
+			Cast::items( $step['options'] ?? null )
+		);
+		if ( 0 !== $choosing ) {
+			$step['tail'] = array_merge(
+				Cast::items( $step['tail'] ?? null ),
+				array(
+					array(
+						'name'  => LinkKeys::field( self::KEY ),
+						'value' => (string) $choosing,
+					),
+				)
+			);
+			return $step;
+		}
 		$picked = null;
-		foreach ( Cast::items( $step['options'] ?? null ) as $card ) {
+		foreach ( $step['options'] as $card ) {
 			$card = Cast::map( $card );
 			if ( true === ( $card['checked'] ?? null ) && '' !== Cast::str( $card['graphic'] ?? null ) ) {
 				$picked = $card;
 			}
 		}
-		if ( $cards || null === $picked ) {
+		if ( null === $picked ) {
 			return $step;
 		}
-		$shelf = Cast::map( $step['shelf'] ?? null );
-		$step  = array(
-			'artwork' => true,
-			'away'    => true,
-			'deck'    => array(
-				'name'   => Cast::str( $picked['name'] ?? null ),
-				'text'   => self::text( Cast::str( Cast::map( $shelf['width'] ?? null )['chosen'] ?? null ), Cast::str( $picked['price'] ?? null ) ),
-				'choose' => __( 'Choose a different deck', 'creative-skateboard-builder' ),
-				'url'    => $url( self::cards( $link ) ) . '#' . Cast::str( $picked['input'] ?? null ),
-			),
-		) + $step;
+		$choose          = $url( self::cards( $link, Cast::int( $picked['id'] ?? null ) ) ) . '#' . Cast::str( $picked['input'] ?? null );
+		$step['artwork'] = true;
+		$step['options'] = array_map(
+			static function ( mixed $card ) use ( $picked, $choose ): array {
+				$card = Cast::map( $card );
+				if ( $card['id'] !== $picked['id'] ) {
+					return array( 'away' => true ) + $card;
+				}
+				return array(
+					'hasUpload'  => true,
+					'hasChoose'  => true,
+					'chooseUrl'  => $choose,
+					'chooseText' => __( 'Choose a different deck', 'creative-skateboard-builder' ),
+				) + $card;
+			},
+			Cast::items( $step['options'] )
+		);
 		return self::quiet( $step );
 	}
 
 	/**
-	 * The deck's size and price, as the summary says them.
-	 *
-	 * @param string $width The deck's width, such as 8.25″, or empty.
-	 * @param string $price Its price, as the shop writes it.
-	 */
-	private static function text( string $width, string $price ): string {
-		if ( '' === $width ) {
-			return $price;
-		}
-		/* translators: 1: a deck's width, such as 8.25″. 2: its price, such as $64.00. */
-		return sprintf( _x( '%1$s, %2$s', 'a deck width and its price', 'creative-skateboard-builder' ), $width, $price );
-	}
-
-	/**
-	 * The shelf's tools away while the deck is a summary: the width, the search, the chips and Sort.
+	 * The shelf's tools away while the picked card is the summary: the width, the search, the chips and Sort.
 	 *
 	 * @param array<string, mixed> $step The step's view.
 	 * @return array<string, mixed>
@@ -142,8 +155,9 @@ final class ArtworkState {
 	 * as `BuildLink` shipped before it and gains no method (D-1351).
 	 *
 	 * @param BuildLink $link The address.
+	 * @param int       $deck The picked deck, which the cards are asked in place of.
 	 */
-	private static function cards( BuildLink $link ): BuildLink {
-		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: $link->boardFor, choose: true );
+	private static function cards( BuildLink $link, int $deck ): BuildLink {
+		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), boardFor: $link->boardFor, choose: $deck );
 	}
 }

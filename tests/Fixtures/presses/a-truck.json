@@ -136,12 +136,6 @@
             },
             "artwork": false,
             "away": false,
-            "deck": {
-                "name": "",
-                "text": "",
-                "choose": "",
-                "url": ""
-            },
             "compact": false,
             "options": [
                 {
@@ -620,12 +614,6 @@
             },
             "artwork": false,
             "away": false,
-            "deck": {
-                "name": "",
-                "text": "",
-                "choose": "",
-                "url": ""
-            },
             "compact": false,
             "options": [
                 {

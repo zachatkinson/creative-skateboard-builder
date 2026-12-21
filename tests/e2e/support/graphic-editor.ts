@@ -51,7 +51,10 @@ export const deckStep = (): string => {
  */
 export const choosing = (): string => {
 	const url = new URL( deckStep() );
-	url.searchParams.set( 'cbuild[_choose]', '1' );
+	url.searchParams.set(
+		'cbuild[_choose]',
+		String( fixture().parts[ 'builder-test-deck-8-0' ] )
+	);
 	return url.toString();
 };
 
