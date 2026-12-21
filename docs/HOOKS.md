@@ -2323,6 +2323,7 @@ Since 1.10.0: `cbuild_graphic_not_on_deck` (named in the text below).
   "Graphic waiting for approval" to the shop's recipients (the site's admin address by default), once, when an order whose lines carry a graphic goes to processing, completed or on hold from waiting for payment, failed or cancelled, as WooCommerce's New order does.
 - Each in WooCommerce's header and footer with the order's details.
 - WooCommerce's block email editor does not list them: they keep its classic templates (D-2510).
+- From 1.13.0 each is in the mailer's list under its ID, so its screen at WooCommerce > Settings > Emails opens with its fields (#385, D-3843).
 
 #### Detail of cbuild_graphic_approved_notification, cbuild_graphic_refused_notification (actions listened to)
 

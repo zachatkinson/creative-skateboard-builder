@@ -54,6 +54,36 @@ final class GraphicEmailsTest extends IntegrationTestCase {
 		}
 	}
 
+
+	// Cowork's 1.12.0 review, #385 (D-3843): WooCommerce shows an email's screen where the key it was added under,
+	// lowercased, is the section (`WC_Settings_Emails::output()`), and the list's Manage link and the request give the
+	// section through `sanitize_title()`, which drops a class name's backslashes. Under their class names no screen
+	// matched, and each showed no fields. Each is opened as the list links it, and shows its fields.
+	public function test_each_opens_from_the_email_list_with_its_fields(): void {
+		global $current_section;
+		self::freshMailer();
+		require_once WC_ABSPATH . 'includes/admin/class-wc-admin-settings.php';
+		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-page.php';
+		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-emails.php';
+		$was = $current_section;
+		try {
+			foreach ( array( 'cbuild_graphic_approved', 'cbuild_graphic_refused', 'cbuild_graphic_waiting' ) as $id ) {
+				$key = array_search( $this->email( $id ), WC()->mailer()->get_emails(), true );
+				self::assertIsString( $key, $id );
+				// As the list's Manage link gives it, and WooCommerce reads it from the request.
+				$current_section = sanitize_title( strtolower( $key ) );
+				ob_start();
+				( new \WC_Settings_Emails() )->output();
+				$shown = (string) ob_get_clean();
+				foreach ( array( 'enabled', 'subject', 'heading', 'email_type' ) as $field ) {
+					self::assertStringContainsString( 'woocommerce_' . $id . '_' . $field, $shown, $id . ' shows its ' . $field );
+				}
+			}
+		} finally {
+			$current_section = $was;
+		}
+	}
+
 	public function test_an_order_with_a_graphic_tells_the_shop_once_when_it_is_placed(): void {
 		self::freshMailer();
 		$order = $this->ordered( true );

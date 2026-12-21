@@ -12,6 +12,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3840 · The builder breaks words between words, whatever the theme's word-break · 2026-12-20](D-3840.md)
 - [D-3841 · A bar taller than a third of the window scrolls with the page · 2026-12-20](D-3841.md)
 - [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](D-3842.md)
+- [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](D-3843.md)
 
 ## 1.12.0
 

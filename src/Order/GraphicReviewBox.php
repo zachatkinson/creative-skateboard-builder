@@ -194,10 +194,14 @@ final class GraphicReviewBox {
 	/**
 	 * Whether the shop sends one of the graphic's emails.
 	 *
-	 * @param class-string $email The email's class, as WooCommerce's mailer keys it.
+	 * @param class-string<WC_Email> $email The email's class.
 	 */
 	private static function emailed( string $email ): bool {
-		$found = WC()->mailer()->get_emails()[ $email ] ?? null;
-		return $found instanceof WC_Email && $found->is_enabled();
+		foreach ( WC()->mailer()->get_emails() as $found ) {
+			if ( $found instanceof $email ) {
+				return $found->is_enabled();
+			}
+		}
+		return false;
 	}
 }
