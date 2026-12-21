@@ -35,4 +35,22 @@ trait ChequeCheckout {
 		delete_option( 'woocommerce_cheque_settings' );
 		WC()->payment_gateways()->init();
 	}
+
+	/**
+	 * Places the cart's order by the classic checkout, and reads it afresh.
+	 */
+	private function classic(): \WC_Order {
+		$id = WC()->checkout()->create_order(
+			array(
+				'billing_first_name' => 'Sam',
+				'billing_last_name'  => 'Shopper',
+				'billing_email'      => 'shopper+1@example.com',
+				'payment_method'     => 'cheque',
+			)
+		);
+		self::assertIsInt( $id, is_wp_error( $id ) ? $id->get_error_message() : '' );
+		$order = wc_get_order( $id );
+		self::assertInstanceOf( \WC_Order::class, $order );
+		return $order;
+	}
 }

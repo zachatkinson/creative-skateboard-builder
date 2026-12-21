@@ -74,6 +74,8 @@ final class Hookables {
 			Cart\ExpressHooks::class    => array( Scope::Everywhere ),
 			Cart\AgainHooks::class      => array( Scope::Everywhere ),
 			Cart\ThumbnailHooks::class  => array( Scope::Everywhere ),
+			// From 1.13.0 who the board is for goes with a build's add, on every route, and onto the order's line (#380).
+			Cart\BoardForCart::class    => array( Scope::Everywhere ),
 		);
 	}
 

@@ -27,6 +27,7 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 } else {
 	require_once __DIR__ . '/src/Support/Options.php';
 	require_once __DIR__ . '/src/Support/DeckLineKeys.php';
+	require_once __DIR__ . '/src/Support/BoardForKeys.php';
 	require_once __DIR__ . '/src/Support/ReviewLockKey.php';
 	require_once __DIR__ . '/src/Support/StoredNames.php';
 	require_once __DIR__ . '/src/Support/PackMeta.php';

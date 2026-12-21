@@ -111,6 +111,22 @@ describe( 'the build as the Store API takes it', () => {
 		} );
 	} );
 
+	it( 'carries who the board is for, as the review form sends it (#380)', () => {
+		expect(
+			body( [
+				[ 'add-to-cart', '7' ],
+				[ 'cbuild[for]', 'gift' ],
+			] )
+		).toEqual( {
+			id: 7,
+			quantity: 1,
+			cbuild: { picks: {}, for: 'gift' },
+		} );
+		expect( body( [ [ 'cbuild[_for]', 'gift' ] ] ).cbuild ).toEqual( {
+			picks: {},
+		} );
+	} );
+
 	it( "carries the own graphic's confirmations as ticked, and only as ticked", () => {
 		expect(
 			body( [
