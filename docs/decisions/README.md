@@ -57,6 +57,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](D-3890.md)
 - [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](D-3891.md)
 - [D-3925 · A tile's picture is read from its card by one rule, `Service\TileImage` · 2026-12-21](D-3925.md)
+- [D-3926 · The export's archive is chosen by `Privacy\ExportArchive`, and the graphics' privacy tools read an account one way · 2026-12-21](D-3926.md)
 
 ## 1.12.0
 
