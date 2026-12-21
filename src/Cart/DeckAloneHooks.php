@@ -89,7 +89,7 @@ final class DeckAloneHooks implements Hookable {
 			throw new RouteException( esc_html( $answer->value ), esc_html( ProofWords::refused( $answer ) ), GraphicRefusalStatus::of( $answer ) );
 		}
 		if ( $answer instanceof GraphicLine ) {
-			( $this->lines )()->keep( $part, $answer );
+			$this->keep( $part, $answer );
 			$data['quantity'] = 1;
 		}
 		return $data;
@@ -109,12 +109,13 @@ final class DeckAloneHooks implements Hookable {
 	public function validate( mixed $passed, mixed $product, mixed $quantity = 1, mixed $variation = 0 ): mixed {
 		unset( $quantity );
 		$part = Cast::int( $variation ) > 0 ? Cast::int( $variation ) : Cast::int( $product );
-		if ( true !== $passed || null !== ( $this->lines )()->of( $part ) ) {
+		// The Store API's add was judged by `sent()`; its request posts no form, so nothing is judged here again.
+		if ( true !== $passed ) {
 			return $passed;
 		}
 		$answer = $this->answer()->form( $part );
 		if ( $answer instanceof GraphicLine ) {
-			( $this->lines )()->keep( $part, $answer );
+			$this->keep( $part, $answer );
 		}
 		if ( ! $answer instanceof OrderRefusal ) {
 			return $passed;
@@ -170,6 +171,19 @@ final class DeckAloneHooks implements Hookable {
 		unset( $product, $quantity, $variation, $chosen );
 		foreach ( DeckAloneAnswer::over( Cast::str( $key ), $item ) as $over ) {
 			( $this->cart )()->remove( $over );
+		}
+	}
+
+	/**
+	 * Keep what the deck carries, in place of a line the cart holds already with the same graphic alone.
+	 *
+	 * @param int         $part The deck's product or variation ID.
+	 * @param GraphicLine $line What it carries.
+	 */
+	private function keep( int $part, GraphicLine $line ): void {
+		( $this->lines )()->keep( $part, $line );
+		foreach ( DeckAloneAnswer::again( $line ) as $again ) {
+			( $this->cart )()->remove( $again );
 		}
 	}
 

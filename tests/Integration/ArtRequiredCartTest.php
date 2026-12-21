@@ -170,6 +170,22 @@ final class ArtRequiredCartTest extends CartTestCase {
 		self::assertSame( self::TOKEN, $line->token );
 		self::assertSame( $this->parts['deck'], $line->deck );
 		self::assertSame( $this->kit, $line->kit );
+		// The same artwork added alone again is still one printed deck, by either route.
+		$again = $this->store(
+			array(
+				'id'     => $this->parts['deck'],
+				'cbuild' => array(
+					'alone'  => $this->kit,
+					'proof'  => true,
+					'rights' => true,
+				),
+			)
+		);
+		self::assertSame( 201, $again->get_status(), (string) wp_json_encode( $again->get_data() ) );
+		self::assertSame( array( 1 ), array_values( array_column( WC()->cart->get_cart(), 'quantity' ) ), 'one deck, not two' );
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		$this->deckForm( array( 'proof' => '1', 'rights' => '1' ) );
+		self::assertSame( array( 1 ), array_values( array_column( WC()->cart->get_cart(), 'quantity' ) ), 'one deck, not two, by the form' );
 	}
 
 	public function test_the_deck_alone_by_the_plain_form_counts_its_ticks_only_from_the_shops_own_pages(): void {
