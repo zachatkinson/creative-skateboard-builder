@@ -672,10 +672,14 @@ final class BuildLinkTest extends TestCase {
 	}
 
 	// The 1.13.0 whole read's F6-7: a shared link is the build alone, its picks, step, assembly and the slots left
-	// empty, and who the board is for (D-3803); nothing of the shelf, the saved build or the cart.
-	public function test_a_shared_link_keeps_who_the_board_is_for_and_the_slots_left_empty(): void {
-		$shared = ( new BuildLink( array( 'deck' => 12 ), null, 'deck', true, none: array( 'risers' ), boardFor: 'gift', shelf: new ShelfQuery( '8.25in' ) ) )->shared();
-		self::assertSame( 'gift', $shared->boardFor );
+	// empty; nothing of the shelf, the saved build or the cart. Who the board is for is the shopper's, not the build's:
+	// the visit's own links keep it, a shared link does not (the M23 audit's F1, D-4010, amending D-3803).
+	public function test_a_shared_link_keeps_the_slots_left_empty_and_not_who_the_board_is_for(): void {
+		$link   = new BuildLink( array( 'deck' => 12 ), null, 'deck', true, none: array( 'risers' ), boardFor: 'gift', shelf: new ShelfQuery( '8.25in' ) );
+		$shared = $link->shared();
+		self::assertSame( '', $shared->boardFor, 'a shared link says nothing of the shopper (spec: Privacy)' );
+		self::assertArrayNotHasKey( '_for', $shared->query( self::slots() ) );
+		self::assertSame( 'gift', $link->at( 'review' )->boardFor, "the visit's own links keep it" );
 		self::assertSame( array( 'risers' ), $shared->none );
 		self::assertSame( array( 'deck' => 12 ), $shared->picks );
 		self::assertSame( array( 'deck', true ), array( $shared->step, $shared->assembly ) );
