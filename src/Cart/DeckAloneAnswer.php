@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Service\ArtRequired;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
@@ -61,7 +60,7 @@ final class DeckAloneAnswer {
 	 */
 	public function form( int $part ): GraphicLine|OrderRefusal|null {
 		$sent = PostedBuild::sent();
-		return $this->store( $part, SameOrigin::is() ? $sent : self::unticked( $sent ) );
+		return $this->store( $part, SameOrigin::is() ? $sent : SentConfirmations::unticked( $sent ) );
 	}
 
 	/**
@@ -83,7 +82,7 @@ final class DeckAloneAnswer {
 		if ( null === $placed ) {
 			return null;
 		}
-		return $this->checkout->refusal( $placed, $part, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ), Cast::bool( $sent[ GraphicSoftKey::SOFT ] ?? null ) ) ?? $this->checkout->line( $placed );
+		return ( new SentConfirmations( $this->checkout ) )->judged( $placed, $part, $sent );
 	}
 
 	/**
@@ -130,17 +129,5 @@ final class DeckAloneAnswer {
 			}
 		}
 		return $alone;
-	}
-
-	/**
-	 * The add sent with no confirmation, as a form another site posts is read.
-	 *
-	 * @param mixed $sent The add's `cbuild`.
-	 * @return array<string, mixed>
-	 */
-	private static function unticked( mixed $sent ): array {
-		$sent = Cast::map( $sent );
-		unset( $sent[ GraphicLineKeys::PROOF ], $sent[ GraphicLineKeys::RIGHTS ], $sent[ GraphicSoftKey::SOFT ] );
-		return $sent;
 	}
 }
