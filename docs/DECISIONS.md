@@ -153,6 +153,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15](decisions/D-3660.md)
 - [D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15](decisions/D-3665.md)
 - [D-3730 · The 1.12.0 release audit's DRY and SOLID findings: each rule, value or message written twice has one home, and what stays has its reason · 2026-12-18](decisions/D-3730.md)
+- [D-3896 · One writer for the notice that leads to a refused field · 2026-12-21](decisions/D-3896.md)
+- [D-3898 · One builder of the Builder page's address · 2026-12-21](decisions/D-3898.md)
+- [D-3899 · The 1.13.0 admin audit's minors: one home each, and the forwarders 1.14.0 can remove · 2026-12-21](decisions/D-3899.md)
 
 ### Fit rules and pricing in the domain
 
@@ -884,6 +887,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3742 · Numbers in plain-text sinks come from one helper, and the 1.12.0 release audit's other i18n and upgrade findings · 2026-12-19](decisions/D-3742.md)
 - [D-3752 · The 1.12.0 audit's copy minors: the visitor-requests help names the IP address, the French says « clients » and holds a number to its unit, and the scene watch reads nothing while the 3D view is closed · 2026-12-19](decisions/D-3752.md)
 - [D-3773 · The builder's right-to-left styles are served where SCRIPT_DEBUG is off, and the rail's name is held centred under its pill · 2026-12-19](decisions/D-3773.md)
+- [D-3895 · The admin's limits said from their constants, through the unit patterns · 2026-12-21](decisions/D-3895.md)
+- [D-3897 · The admin quotes the builder's labels from the builder's own strings · 2026-12-21](decisions/D-3897.md)
 
 ### Performance
 
