@@ -61,4 +61,10 @@ namespace WP_CLI\Utils {
 			\WP_CLI::$items  = $items;
 		}
 	}
+	if ( ! function_exists( 'WP_CLI\Utils\get_flag_value' ) ) {
+		// As WP-CLI's (php/utils.php): the flag's value where it is given, else the default.
+		function get_flag_value( array $assoc_args, string $flag, $default = null ) {
+			return $assoc_args[ $flag ] ?? $default;
+		}
+	}
 }

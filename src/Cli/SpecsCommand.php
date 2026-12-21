@@ -142,8 +142,8 @@ final class SpecsCommand {
 	public function import( array $args, array $assoc = array() ): void {
 		$path   = $args[0] ?? '';
 		$key    = SpecSheet::SKU === ( $assoc['key'] ?? '' ) ? SpecSheet::SKU : SpecSheet::ID;
-		$format = is_string( $assoc['format'] ?? null ) ? $assoc['format'] : 'table';
-		$dry    = isset( $assoc['dry-run'] ) && false !== $assoc['dry-run'];
+		$format = Flags::format( $assoc );
+		$dry    = Flags::on( $assoc, 'dry-run' );
 		$by     = get_current_user_id();
 		try {
 			$why = $this->import->read( $this->files->csv( $path, SpecImport::MAX_BYTES ), $key, wc_get_price_decimal_separator(), $by );
