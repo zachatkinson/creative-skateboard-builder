@@ -2222,6 +2222,7 @@ The deck's own cart line and order line carry the graphic. Nothing prints until 
 | --- | --- | --- |
 | `view.proof` (state route) | 1.10.0 | **@since 1.10.0.** **Private, the builder's own, not for other plugins: it may change in any release (D-2883).** The proof at the review: `shown`. [Detail](#detail-of-viewproof-state-route) |
 | `cbuild[proof]`, `cbuild[rights]` (adding a build) | 1.10.0 | **@since 1.10.0.** The two confirmations, with the build's `cbuild`: `true` in the Store API's `cart/add-item` (`"cbuild": {"picks": …, "proof": true, "rights": true}`), `1` in the plain form. [Detail](#detail-of-cbuildproof-cbuildrights-adding-a-build) |
+| `cbuild[alone]` (adding a deck alone) | 1.13.0 | **@since 1.13.0.** The kit whose graphic a deck added on its own carries, with the confirmations: `"cbuild": {"alone": <kit>, "proof": true, "rights": true}` in the Store API's `cart/add-item` with the deck's `id`, `cbuild[alone]=<kit>` and `1` for each in the plain form. [Detail](#detail-of-cbuildalone-adding-a-deck-alone) |
 | `cbuild_graphic` (cart item key) | 1.10.0 | **@since 1.10.0.** On the deck's line alone: `array{token: string, kit: int, deck: int, at: string, dpi: int, width: int, length: int, holes: list<array{int, int}>}`, the graphic's token, the kit. [Detail](#detail-of-cbuild_graphic-cart-item-key) |
 | `_cbuild_graphic_line` (order item key) | 1.10.0 | **@since 1.10.0.** On the deck's order line: the cart line's `cbuild_graphic` as it was sold. The order holds the graphic from then on, so its retention counts from the order's completion, until the order is cancelled, failed or refunded or the line is refused (D-2507). |
 | `_cbuild_graphic_review` (order item key) | 1.10.0 | **@since 1.10.0.** Staff's review: `array{state: string, reason: string, by: int, at: string, refunded: bool, by_hand: bool}`, `state` one of `pending`, `approved` or `refused`. [Detail](#detail-of-_cbuild_graphic_review-order-item-key) |
@@ -2258,6 +2259,13 @@ Since 1.10.0: `cbuild_graphic_not_on_deck` (named in the text below).
 - Each with a sentence for the shopper.
 - `cbuild_graphic_not_on_deck` is also what the cart and checkout answer for a deck's line whose graphic is gone since it was carted (D-2684): a notice from `woocommerce_check_cart_items`, and the same 409 from the Store API through `woocommerce_store_api_validate_cart_item`.
 - One status a code, wherever the Store API answers it, from `Cart\GraphicRefusalStatus` (D-3024): 409 where the request is whole and the shop no longer holds what it asks for, so the shopper places the graphic again and sends it again; 400 where what was sent can't be taken as it is.
+
+#### Detail of cbuild[alone] (adding a deck alone)
+
+- **@since 1.13.0** (#374, D-3810). A deck that takes the shopper's own graphic goes to the cart on its own only with the graphic placed on it for a kit that offers one, named by `alone`.
+  The same rule and the same refusals as a build's deck (`cbuild[proof]`, `cbuild[rights]`, and `cbuild[soft]` in the soft band). With no graphic placed for that kit, the deck is refused as artwork required (D-3808).
+- Its line is one deck, whatever quantity is asked, and carries `cbuild_graphic` as a build's deck line does. A build added later with the same graphic on its deck takes that line out, so the cart never holds the graphic printed twice.
+- In the plain form the confirmations count only from the shop's own pages, as a build's do (D-2838).
 
 #### Detail of cbuild_graphic (cart item key)
 

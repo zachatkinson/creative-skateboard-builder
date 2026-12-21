@@ -754,6 +754,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19](decisions/D-3760.md)
 - [D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19](decisions/D-3761.md)
 - [D-3808 · A deck that takes the shopper's graphic is sold only with artwork, on its page, in the builder and on the server · 2026-12-21](decisions/D-3808.md)
+- [D-3810 · A deck bought alone with the shopper's graphic: its own line, judged by the complete's rule, taken over by a complete · 2026-12-21](decisions/D-3810.md)
 - [D-3814 · Add this deck to cart is a plain form to the deck's page, with exactly the fields the server's deck-alone add reads · 2026-12-21](decisions/D-3814.md)
 - [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](decisions/D-3842.md)
 - [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](decisions/D-3843.md)
@@ -1450,6 +1451,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](decisions/D-3861.md)
 - [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](decisions/D-3862.md)
 - [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](decisions/D-3863.md)
+- [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](decisions/D-3870.md)
 
 ### Releases and the repository
 
@@ -2479,8 +2481,9 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3784
 - D-3794 to D-3799
 - D-3802
-- D-3810 to D-3811
+- D-3811
 - D-3816 to D-3819
 - D-3831 to D-3839
 - D-3847 to D-3859
 - D-3864 to D-3869
+- D-3871 to D-3874
