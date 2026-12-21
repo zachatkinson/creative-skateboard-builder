@@ -89,6 +89,8 @@
 			"Admin/Capability.php",
 			// The same capability, asked of WordPress where every layer may reach it (ALL-G-7, D-3225).
 			"Support/StaffCapability.php",
+			// The workshop's capability, asked of WordPress for the orders list and the ticket page (W4-6, D-3916).
+			"Order/WorkshopCapability.php",
 			"Admin/PostedAction.php",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",

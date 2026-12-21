@@ -154,6 +154,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15](decisions/D-3665.md)
 - [D-3730 · The 1.12.0 release audit's DRY and SOLID findings: each rule, value or message written twice has one home, and what stays has its reason · 2026-12-18](decisions/D-3730.md)
 - [D-3915 · Bolts and risers in fractions is one rule, `Words\SpecMeasureWords`, for the shopper's pages and the ticket · 2026-12-21](decisions/D-3915.md)
+- [D-3916 · The workshop's capability is written once, `Order\WorkshopCapability::held()` · 2026-12-21](decisions/D-3916.md)
 
 ### Fit rules and pricing in the domain
 

@@ -135,7 +135,7 @@ final class TicketPage {
 	 * @since 0.8.0
 	 */
 	public function print(): void {
-		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( ! WorkshopCapability::held() ) {
 			wp_die( esc_html__( 'You are not allowed to print assembly tickets.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
 		}
 		$nonce = Queried::text( '_wpnonce' );
