@@ -14,7 +14,7 @@
 # It runs, in order and stopping at the first failure, `npm run build` (make-pot reads the built scripts, and build/ is
 # whatever the checkout last built; CBUILD_BUILT=1 says the caller has just built, B2), then `composer i18n:pot`,
 # `i18n:po`, `i18n:compile` and `i18n:check-po`, in the browser site's container as those scripts do, so the site must
-# be up. `i18n:check-po` is `i18n:check` on the POT just made, not a second make-pot (S7, D-1535). It refuses staged
+# be up, then the copy gates 8 and 8b on what they made (D-3990). `i18n:check-po` is `i18n:check` on the POT just made, not a second make-pot (S7, D-1535). It refuses staged
 # changes and changes under languages/, as the commit holds what the scripts made and nothing else; an untracked file
 # elsewhere stays out of it (G3). Where the files already match, it commits nothing. Its commit says the scripts made
 # it and ends with the Co-Authored-By lines of the commit it lands on, the last lane's (CBUILD_COMMIT_TRAILER instead,
@@ -76,6 +76,17 @@ for script in i18n:pot i18n:po i18n:compile i18n:check-po; do
 		exit 1
 	fi
 done
+
+# The copy gates on what was just made (D-3990): gate 8 reads the POT, and gate 8b each .po. A lane commits no POT, so
+# before this a banned word in a lane's string first met gate 8 in the landing's own commit (F7-1, df45e775c). In both
+# forms, so CI's lane form (tools/ci-i18n.sh) refuses it too. CBUILD_GATES stands in for tools/gates.sh in
+# tools/landing-selftest.sh.
+read -r -a gates <<< "${CBUILD_GATES:-bash tools/gates.sh}"
+echo "== the copy gates (8, 8b) on the POT and .po files made"
+if ! CBUILD_GATES_ONLY='8 8b' "${gates[@]}"; then
+	echo "land-i18n: the copy gates refused a string in the POT or a translation just made; nothing was committed." >&2
+	exit 1
+fi
 
 others="$(git status --porcelain -- . ':!languages')"
 if [ "$others" != "$outside" ]; then
