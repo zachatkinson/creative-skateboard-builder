@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Words\CardWords;
 use CreativeBranding\SkateboardBuilder\Words\Listed;
 
@@ -271,7 +272,7 @@ final readonly class PartCard {
 	 * @param bool   $checked   Whether the build counts it.
 	 */
 	private static function classes( int $kit, string $slot, int $part, string $fit, bool $available, bool $checked ): string {
-		$classes = array( 'cbuild-card', 'cbuild-card--' . sanitize_html_class( $fit ) );
+		$classes = array( ThemeClasses::CLASS_CARD, ThemeClasses::CLASS_CARD . '--' . sanitize_html_class( $fit ) );
 		if ( ! $available ) {
 			$classes[] = 'cbuild-card--sold-out';
 		}

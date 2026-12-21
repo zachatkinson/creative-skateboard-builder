@@ -70,7 +70,7 @@ final class BarView {
 	 * @param bool                                                                                                   $review  Whether the review is shown.
 	 * @param bool                                                                                                   $panel   Whether the change panel is shown.
 	 * @param array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}} $back The footer's Back.
-	 * @return array{shown: bool, total: string, amount: string, parts: string, hide: string, started: bool, back: array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}}, next: array{shown: bool, onStep: bool, onReview: bool, text: string, ahead: array{text: string, value: string}, form: string, name: string, value: string, disabled: bool, ready: bool, missing: string}}
+	 * @return array{shown: bool, total: string, amount: string, parts: string, hide: string, hasEstimate: bool, estimate: string, started: bool, back: array{shown: bool, url: string, text: string, label: string, ahead: array{url: string, label: string}}, next: array{shown: bool, onStep: bool, onReview: bool, text: string, ahead: array{text: string, value: string}, form: string, name: string, value: string, disabled: bool, ready: bool, missing: string}}
 	 */
 	public static function bar( array $summary, array $step, array $shown, bool $review, bool $panel, array $back ): array {
 		$next = Cast::map( $step['next'] ?? null );
