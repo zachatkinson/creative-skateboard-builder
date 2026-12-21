@@ -511,6 +511,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3826 · The upload's drop zone around Choose file, paste while the editor shows, and the file's name, thumbnail and progress as it is sent · 2026-12-20](decisions/D-3826.md)
 - [D-3828 · The editor's deck selects no text, so a second drag of a corner is never the browser's own drag · 2026-12-20](decisions/D-3828.md)
 - [D-3830 · The tips for the best print sit above the upload, so the step ends on a line the bar's room clears · 2026-12-20](decisions/D-3830.md)
+- [D-3840 · The builder breaks words between words, whatever the theme's word-break · 2026-12-20](decisions/D-3840.md)
+- [D-3841 · A bar taller than a third of the window scrolls with the page · 2026-12-20](decisions/D-3841.md)
 
 ### Accessibility
 
@@ -748,6 +750,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3750 · The page that edits a build judges that build alone, so the cart is looked over once and a build that came apart is still said · 2026-12-19](decisions/D-3750.md)
 - [D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19](decisions/D-3760.md)
 - [D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19](decisions/D-3761.md)
+- [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](decisions/D-3842.md)
+- [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](decisions/D-3843.md)
+- [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](decisions/D-3844.md)
+- [D-3845 · Two builds of one kit are told apart in the cart · 2026-12-20](decisions/D-3845.md)
+- [D-3846 · The waiting email's subject and heading follow the count · 2026-12-20](decisions/D-3846.md)
 
 ### Saved builds and privacy
 
@@ -2467,5 +2474,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3794 to D-3799
 - D-3802
 - D-3808 to D-3819
-- D-3831 to D-3859
+- D-3831 to D-3839
+- D-3847 to D-3859
 - D-3864 to D-3869

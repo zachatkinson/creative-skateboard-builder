@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
+use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
@@ -31,7 +32,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * pressed in it stays on it and no other step takes them (D-150); `_replace`, the build in the cart an add takes the
  * place of. From 1.0.0 the step's shelf too (D-264): `_width`, the deck width asked, which every step keeps for the
  * visit (D-242); `_chips`, group to the values chosen; `_q`, the search; and `_sort`. From 1.3.0 `_undo`, the picks
- * before a smart swap, slot key to part ID, which the swap's Undo puts back (D-397).
+ * before a smart swap, slot key to part ID, which the swap's Undo puts back (D-397). From 1.13.0 `_cart`, set by the
+ * cart's Edit build alone, so that the graphic of the build replaced goes back on the deck as it opens (#384, D-3842).
  *
  * Nothing sent is trusted. A link is read into IDs, keys and flags, and what is not one of those is left out. Which
  * parts a slot may hold, and whether an ID is a part at all, is the state's to say.
@@ -102,6 +104,9 @@ final readonly class BuildLink {
 	 * @param int                     $choose   The picked deck that takes a graphic the deck step shows its cards in
 	 *                                          place of, or 0: Choose a different deck (from 1.13.0, #375, D-3804). No
 	 *                                          link made from this one carries it; the cards' form does.
+	 * @param bool                    $cart     Whether the cart's Edit build sent the link, so that the graphic of the
+	 *                                          build it replaces goes back on the deck (from 1.13.0, #384, D-3842).
+	 *                                          Only that link carries it: no link made from this one does.
 	 */
 	public function __construct(
 		public array $picks = array(),
@@ -120,7 +125,8 @@ final readonly class BuildLink {
 		public GuideAnswers $guide = new GuideAnswers(),
 		public array $undo = array(),
 		public string $boardFor = '',
-		public int $choose = 0
+		public int $choose = 0,
+		public bool $cart = false
 	) {}
 
 	/**
@@ -234,7 +240,8 @@ final readonly class BuildLink {
 
 	/**
 	 * The builder's own parameters past the picks and `_was`, in the link's order: the step's filters, Show more, the
-	 * build replaced or saved, the shelf and the guided start's answers. Each is left out when it says nothing.
+	 * build replaced or saved, the shelf, the guided start's answers and the cart's mark. Each is left out when it says
+	 * nothing.
 	 *
 	 * @return array<string, string|array<string, string>|array<string, list<string>>>
 	 */
@@ -252,6 +259,7 @@ final readonly class BuildLink {
 			LinkKeys::GUIDE   => $this->guide->isEmpty() ? array() : $this->guide->query(),
 			BoardFor::KEY     => $this->boardFor,
 			ArtworkState::KEY => 0 === $this->choose ? '' : (string) $this->choose,
+			CartArts::MARK    => $this->cart ? '1' : '',
 		);
 		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}

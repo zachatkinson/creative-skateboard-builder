@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
+use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
@@ -108,6 +109,13 @@ final class Builder {
 	 * @var ProofView|null
 	 */
 	private ?ProofView $proof = null;
+
+	/**
+	 * The graphic each build in the shopper's cart carries, which the cart's Edit build puts back (from 1.13.0, #384).
+	 *
+	 * @var CartArts|null
+	 */
+	private ?CartArts $carts = null;
 
 	/**
 	 * Constructor.
@@ -208,6 +216,20 @@ final class Builder {
 	}
 
 	/**
+	 * The builder with the graphic of each build in the shopper's cart, which the cart's Edit build puts back on the
+	 * deck as the build opens (#384, D-3842). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param CartArts $carts The graphic each build in the cart carries.
+	 */
+	public function withCarts( CartArts $carts ): self {
+		$builder        = clone $this;
+		$builder->carts = $carts;
+		return $builder;
+	}
+
+	/**
 	 * What the builder shows at an address, or null when the shop has no such kit.
 	 *
 	 * @since 0.6.0
@@ -226,6 +248,7 @@ final class Builder {
 		// Choose a different deck is the request's own: the link shown is made again, and leaves it behind (#375). The
 		// cards' form carries it, so a deck picked there keeps the cards in place; the summary is back at the next step.
 		$choosing = LinkAdded::choose( $link );
+		$gone     = $this->fromCart( $kit, $link );
 		$link     = $this->remembering( $kit, $link );
 		$state    = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
 		if ( null === $state ) {
@@ -249,9 +272,8 @@ final class Builder {
 		if ( null !== $this->guided && $link->guide->asked && BuildStart::is( $state, $link ) && Shown::guide( $state->id, $state->kit->settings ) ) {
 			$view['guide'] = GuideView::guide( $state, $answer, $link, $base, $this->guided->of( $state, $link->guide ) );
 		}
-		// The 3D view's scene, only where the kit's 3D view is on (#139, D-470): null before a deck with a width, as
-		// HOOKS.md and the schema promise, not left out (F47, D-586). A builder given no scene, as an earlier release's
-		// container built it, keeps none (D-208).
+		// The 3D view's scene, where the kit's 3D view is on (#139, D-470): null before a deck with a width, as HOOKS.md
+		// and the schema promise (F47, D-586). A builder given no scene, by an earlier release's container, has none (D-208).
 		if ( null !== $this->scene && $state->kit->settings->view3d ) {
 			$view['scene'] = $this->scene->of( $state );
 		}
@@ -264,7 +286,7 @@ final class Builder {
 		return array(
 			'state'  => $state,
 			'answer' => $answer,
-			'view'   => $view,
+			'view'   => self::gone( $view, $gone ),
 		);
 	}
 
@@ -329,18 +351,7 @@ final class Builder {
 		if ( null === $shown ) {
 			return null;
 		}
-		if ( '' !== $gone ) {
-			// With a link to the deck step, the rail's own (D-2268).
-			$deck                     = Cast::map( array_column( Cast::items( $shown['view']['progress'] ?? null ), null, 'key' )[ SlotKey::DECK ] ?? null );
-			$again                    = array(
-				'url'  => Cast::str( $deck['url'] ?? null ),
-				'text' => GraphicWords::again(),
-			);
-			$shown['view']['graphic'] = array(
-				'gone'  => $gone,
-				'again' => $again,
-			) + Cast::map( $shown['view']['graphic'] ?? null );
-		}
+		$shown['view'] = self::gone( $shown['view'], $gone );
 		if ( null === $reopened ) {
 			return $shown;
 		}
@@ -348,6 +359,48 @@ final class Builder {
 		$shown['view']   = ChangesView::reopened( $shown['view'], $panel, $shown['state'], $reopened->build->assembly );
 		$shown['answer'] = $shown['answer'] + array( 'reopened' => $panel );
 		return $shown;
+	}
+
+	/**
+	 * Put the graphic of the cart's build that the cart's Edit build opens back on the kit's deck, before the view is
+	 * drawn, as a saved build's reopen does (#384, D-3842): the graphic and its placement of that build, not the last
+	 * one placed on the kit, or none for a build without one. What it says where the shop no longer keeps the graphic,
+	 * or empty. Only Edit build's own link asks it, so a step's links after it keep what the shopper placed since.
+	 *
+	 * @param int       $kit  The kit product's ID.
+	 * @param BuildLink $link The address.
+	 */
+	private function fromCart( int $kit, BuildLink $link ): string {
+		$carts   = $this->carts;
+		$graphic = $this->graphic;
+		if ( ! LinkAdded::cart( $link ) || null === $carts || null === $graphic ) {
+			return '';
+		}
+		$line = $carts->of( $kit, $link->replace );
+		return null === $line ? '' : $graphic->reopened( $kit, $line['art'] );
+	}
+
+	/**
+	 * The view with the sentence that the build's graphic is no longer kept, and a link to the deck step, the rail's
+	 * own (D-2268), where there is one to say (D-2150).
+	 *
+	 * @param array<string, mixed> $view The builder's view.
+	 * @param string               $gone What it says, or empty.
+	 * @return array<string, mixed>
+	 */
+	private static function gone( array $view, string $gone ): array {
+		if ( '' === $gone ) {
+			return $view;
+		}
+		$deck            = Cast::map( array_column( Cast::items( $view['progress'] ?? null ), null, 'key' )[ SlotKey::DECK ] ?? null );
+		$view['graphic'] = array(
+			'gone'  => $gone,
+			'again' => array(
+				'url'  => Cast::str( $deck['url'] ?? null ),
+				'text' => GraphicWords::again(),
+			),
+		) + Cast::map( $view['graphic'] ?? null );
+		return $view;
 	}
 
 	/**

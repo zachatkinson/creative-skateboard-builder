@@ -17,8 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * A request begun on the previous release holds its `BuildLink`, loaded before the files were replaced, with no
- * `boardFor` or `choose`, while this release's files read it (the update's straddle, D-3807). Each is read here, as none
- * on that link: the question asked as for a link that says nothing, and no Choose a different deck.
+ * `boardFor`, `choose` or `cart`, while this release's files read it (the update's straddle, D-3807). Each is read
+ * here, as none on that link: the question asked as for a link that says nothing, no Choose a different deck, and no
+ * graphic put back from the cart.
  *
  * @since 1.13.0
  */
@@ -44,6 +45,18 @@ final class LinkAdded {
 	 */
 	public static function choose( object $link ): int {
 		return Cast::int( get_object_vars( $link )['choose'] ?? null );
+	}
+
+	/**
+	 * Whether the cart's Edit build sent the link (#384, D-3842), so the graphic of the build it replaces goes back on
+	 * the deck: never on the previous release's link.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param object $link The build's link, of this release or the previous one.
+	 */
+	public static function cart( object $link ): bool {
+		return true === ( get_object_vars( $link )['cart'] ?? null );
 	}
 
 	/**
