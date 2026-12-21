@@ -15,15 +15,15 @@ use PHPUnit\Framework\TestCase;
 /**
  * The 1.13.0 whole read's W4-8 (D-3980): D-3571 gave the posted form's text one reader, `Posted::text()`, and its keys
  * and whole numbers were still written inline in `PostedAction`, `ImportActions` (two), `ChartActions`,
- * `SavedBuildForms`, `GraphicForm` and `GraphicReviewActions`. `Support\PostedField` reads each. The two files still
- * listed are other lanes' (`SavedBuildForms`' action, `GraphicReviewActions`' decision and reason) and come off the list
- * as they move to it.
+ * `SavedBuildForms`, `GraphicForm` and `GraphicReviewActions`. `Support\PostedField` reads each. The one file still
+ * listed is another lane's (`SavedBuildForms`' action) and comes off the list as it moves to it; `GraphicReviewActions`'
+ * order, item, decision and reason moved at wave 3's landing.
  */
 final class PostedFieldTest extends TestCase {
 
 	public function test_a_posted_key_or_number_is_read_in_one_place(): void {
 		self::assertSame(
-			array( 'Front/SavedBuildForms.php', 'Order/GraphicReviewActions.php' ),
+			array( 'Front/SavedBuildForms.php' ),
 			SourceCode::matching( '/(sanitize_key|absint)\(\s*(wp_unslash\(\s*)?\$_POST\[/' )
 		);
 	}
