@@ -118,6 +118,9 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](D-3951.md)
 - [D-3952 · The print tips' title is "Tips for a sharp print" · 2026-12-21](D-3952.md)
 - [D-3953 · A saved build keeps no answer to "Who's this board for?" · 2026-12-21](D-3953.md)
+- [D-3980 · A posted key or whole number has one reader, `Support\PostedField` · 2026-12-21](D-3980.md)
+- [D-3981 · The import screen asks `StaffCapability` itself · 2026-12-21](D-3981.md)
+- [D-3982 · The settings document's readers name its keys through `SettingsDocumentKeys` · 2026-12-21](D-3982.md)
 
 ## 1.12.0
 

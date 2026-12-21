@@ -6,3 +6,4 @@ src/Admin/BuildTab/Guides.php D-3740 no class in src/ or its templates uses it; 
 src/Admin/PartSpecsLayout.php D-3740 no class in src/ or its templates uses it; kept for 1.14.0, as 1.12.0 lists it (D-3686)
 src/Domain/Graphic/GraphicRoom.php D-3740 no class in src/ or its templates uses it; kept for 1.14.0, as 1.12.0 lists it (D-3686)
 src/Admin/PartSpecs/Refusals.php D-3899 no class in src/ or its templates uses it from 1.13.0; kept for 1.14.0, as 1.12.0 calls it (ADM-13)
+src/Admin/Capability.php D-3981 no class in src/ or its templates uses it from 1.13.0; kept for 1.14.0, as 1.12.0 calls it (ADM-13)

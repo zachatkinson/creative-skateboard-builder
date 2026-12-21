@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -31,7 +33,7 @@ final class SlotQuestions {
 	 */
 	public static function of( ?array $settings ): array {
 		$asked = array();
-		foreach ( is_array( $settings['slot_questions'] ?? null ) ? $settings['slot_questions'] : array() as $key => $question ) {
+		foreach ( is_array( $settings[ SettingsDocumentKeys::SLOT_QUESTIONS ] ?? null ) ? $settings[ SettingsDocumentKeys::SLOT_QUESTIONS ] : array() as $key => $question ) {
 			if ( is_string( $question ) ) {
 				$asked[ (string) $key ] = $question;
 			}

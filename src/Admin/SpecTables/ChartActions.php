@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Service\TableDraft;
 use CreativeBranding\SkateboardBuilder\Support\Posted;
+use CreativeBranding\SkateboardBuilder\Support\PostedField;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -48,7 +49,7 @@ final class ChartActions {
 			return new ChartAnswer();
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked in PostedAction::of().
-		$id   = isset( $_POST['cbuild_table'] ) && is_string( $_POST['cbuild_table'] ) ? absint( wp_unslash( $_POST['cbuild_table'] ) ) : 0;
+		$id   = PostedField::of( 'cbuild_table' )->number();
 		$name = Posted::text( 'cbuild_name' );
 		if ( 'delete' === $action ) {
 			return $this->deleted( $id );

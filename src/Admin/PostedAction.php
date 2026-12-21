@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Support\PostedField;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,6 +38,6 @@ final class PostedAction {
 			return null;
 		}
 		check_admin_referer( $nonce );
-		return is_string( $_POST['cbuild_action'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_action'] ) ) : '';
+		return PostedField::of( 'cbuild_action' )->key();
 	}
 }
