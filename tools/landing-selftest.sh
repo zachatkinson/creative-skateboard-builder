@@ -208,6 +208,10 @@ echo "$1" >> "$CBUILD_STUB_LOG"
 case "$1" in
 	i18n:pot)
 		grep -h '^msgid ' languages/*.po | sort -u > languages/x.pot
+		# A template's strings into the POT the copy gate reads, as make-pot finds them (D-3990).
+		if compgen -G 'templates/*.php' > /dev/null; then
+			sed -nE "s/.*__\( '([^']*)'.*/msgid \"\1\"/p" templates/*.php > languages/creative-skateboard-builder.pot
+		fi
 		if [ -n "${CBUILD_STUB_WARN:-}" ]; then
 			echo 'Warning: The string "%s left" contains placeholders but has no "translators:" comment to clarify their meaning. (src/a.php:3)'
 		fi
@@ -226,7 +230,9 @@ export CBUILD_STUB_LOG="$work/composer.log"
 npm_stub="$work/npm-stub.sh"
 printf '#!/usr/bin/env bash\necho "$2" >> "$CBUILD_STUB_LOG"\n[ "$2" != "${CBUILD_STUB_FAIL:-}" ]\n' > "$npm_stub"
 unset CBUILD_BUILT
-land() { CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" bash tools/land-i18n.sh; }
+# The copy gates (8, 8b), the repository's own, read in the throwaway tree (D-3990).
+gates_here="env CBUILD_GATES_ROOT=$i18n bash $root/tools/gates.sh"
+land() { CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" CBUILD_GATES="$gates_here" bash tools/land-i18n.sh; }
 git init -q -b main "$i18n"
 cd "$i18n"
 git config user.email selftest@example.com
@@ -293,7 +299,7 @@ check "the landed tree passes gate 30, and every gate ran" "! grep -q '^Gate 30'
 # committed files. The form is read from GitHub's variables, never a branch's name.
 ci_i18n() { # <event> <ref> [<base>]: tools/ci-i18n.sh as that run would run it
 	GITHUB_EVENT_NAME="$1" GITHUB_REF="$2" GITHUB_BASE_REF="${3:-}" CBUILD_I18N_BASE="${CBUILD_I18N_BASE:-main}" \
-		CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" bash tools/ci-i18n.sh
+		CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" CBUILD_GATES="$gates_here" bash tools/ci-i18n.sh
 }
 printf '\n#: e.php:1\nmsgid "Grip"\nmsgstr "Antiderapant"\n' >> languages/fr.po
 git commit -qam "Lane four: the grip's word"
@@ -336,6 +342,19 @@ done
 check "a run this can't place (no event) takes the strict form" ": > '$CBUILD_STUB_LOG' && ci_i18n '' '' >/dev/null 2>&1 && [ \"\$(cat '$CBUILD_STUB_LOG')\" = i18n:check ]"
 check "the strict form is red where the check is" "! CBUILD_STUB_FAIL=i18n:check ci_i18n pull_request refs/pull/9/merge main >/dev/null 2>&1"
 check "--form names the form and runs nothing" ": > '$CBUILD_STUB_LOG' && [ \"\$(GITHUB_EVENT_NAME=workflow_dispatch GITHUB_REF=refs/heads/m23-lane bash tools/ci-i18n.sh --form)\" = lane ] && [ \"\$(GITHUB_EVENT_NAME=push GITHUB_REF=refs/heads/main bash tools/ci-i18n.sh --form)\" = strict ] && [ ! -s '$CBUILD_STUB_LOG' ]"
+# F7-1 (D-3990): a lane's banned word reached the landing, as gate 8 first read the POT land-i18n.sh made and
+# committed. Now the landing, and CI's lane form with it, run the copy gates on what they made and stop there.
+before_banned="$(git rev-parse HEAD)"
+mkdir -p templates
+printf "<?php\necho esc_html__( 'The best deck for you', 'creative-skateboard-builder' );\n" > templates/deck.php
+printf '\n#: templates/deck.php:2\nmsgid "The best deck for you"\nmsgstr "La planche pour vous"\n' >> languages/fr.po
+git add -A && git commit -qm "Lane seven: a template's words"
+banned_head="$(git rev-parse HEAD)"
+check "a banned word in a template's string fails the landing at the copy gates, with nothing committed (D-3990)" "! land > '$work/land-banned.out' 2>&1 && grep -qF \"Gate 8: banned word 'best' in the POT.\" '$work/land-banned.out' && grep -qF 'the copy gates refused' '$work/land-banned.out' && [ \"\$(git rev-parse HEAD)\" = '$banned_head' ]"
+git checkout -q -- languages && git clean -qfd languages
+check "and CI's lane form is red on it too (D-3990)" "! ci_i18n workflow_dispatch refs/heads/m23-lane > '$work/ci-banned.out' 2>&1 && grep -qF \"Gate 8: banned word 'best'\" '$work/ci-banned.out'"
+git checkout -q -- languages && git clean -qfd languages && rm -rf tmp
+git reset -q --hard "$before_banned" && git clean -qfd
 rm -rf tmp
 
 # The marker of a run that passed only in the lane form, its made files differing from the committed ones, does not
@@ -402,6 +421,7 @@ case "$1" in i18n:*) ;; *) s="$(perl -MTime::HiRes=time -e '"'"'printf "%.3f", t
 echo "${COMPOSER_PROCESS_TIMEOUT-unset}" >> "$CBUILD_STUB_LOG.timeouts"
 if [ "$1" = check ] && [ -n "${CBUILD_STUB_LEAVE:-}" ]; then mkdir -p tests/Support/left && echo x > tests/Support/left/inline.php; fi
 if [ "$1" = i18n:pot ]; then echo made >> languages/plugin.pot; fi
+if [ "$1" = i18n:pot ] && [ -n "${CBUILD_STUB_BANNED:-}" ]; then printf "msgid \"The best deck\"\nmsgstr \"\"\n" > languages/creative-skateboard-builder.pot; fi
 if [ "$1" = i18n:compile ]; then echo made > languages/plugin.l10n.php; fi
 [ "composer $1" != "${CBUILD_STUB_FAIL:-}" ] || { echo "the stand-in fails composer $1"; exit 1; }'
 hb_stub npm 'echo "npm $*" >> "$CBUILD_STUB_LOG"
@@ -433,7 +453,8 @@ handback() {
 	( cd "$hb" && PATH="$work/hb-bin:$PATH" CBUILD_PORT=9990 CBUILD_TESTS_PORT=9991 CBUILD_COMPOSER="bash $work/composer-stub.sh" \
 		CBUILD_NPM="bash $work/npm-stub.sh" CBUILD_FOCUSED="bash $work/focused-stub.sh" \
 		CBUILD_VERIFY="${hb_verify:-bash $work/verify-stub.sh}" CBUILD_WORKFLOW_LINT="bash $work/workflow-lint-stub.sh" \
-		CBUILD_GH="bash $work/gh-stub.sh" bash tools/handback.sh "$@" )
+		CBUILD_GH="bash $work/gh-stub.sh" CBUILD_GATES="env CBUILD_GATES_ROOT=$hb bash $root/tools/gates.sh" \
+		bash tools/handback.sh "$@" )
 }
 git init -q -b main "$hb"
 (
@@ -466,6 +487,10 @@ check "it runs composer check, npm run check, the types, the build, the i18n che
 # made in the tree, as tools/land-i18n.sh makes them, and the tree is put back after (D-1837).
 check "the i18n check runs on the POT and compiled files made as the landing makes them, after i18n:pot, i18n:po and i18n:compile" "[ \"\$(grep -E '^composer i18n:' '$hb_log' | tr '\n' ' ')\" = 'composer i18n:pot composer i18n:po composer i18n:compile composer i18n:check ' ]"
 check "and leaves languages/ as the commit holds it" "[ -z \"\$(git -C '$hb' status --porcelain)\" ]"
+# F7-1 (D-3990): the copy gates read the POT the check makes, so a lane's banned word stops its handback, not the landing.
+: > "$hb_log"
+CBUILD_STUB_BANNED=1 handback main > "$work/hb-banned.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a banned word in the POT the i18n check makes fails the handback at that step, and languages/ is put back (D-3990)" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +composer i18n:check ' '$work/hb-banned.out' && [ -z \"\$(git -C '$hb' status --porcelain)\" ]"
 check "a docs change skips the domain's coverage, Infection, StrykerJS, the budget, the benchmarks, the audits, the workflows' lint and CI's full set, each with its reason" "! grep -qE 'test:coverage|infection|mutate:js|budget|test:benchmark|audit:deps|workflow-lint' '$hb_log' && [ \"\$(grep -c '^  skipped ' '$work/hb-docs.out')\" = 8 ] && grep -qE \"^  skipped +CI's full set +the browser step runs on the lane's sites\" '$work/hb-docs.out'"
 (
 	cd "$hb"

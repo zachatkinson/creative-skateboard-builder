@@ -132,6 +132,8 @@ refuse_other_lane_sites bash tools/handback.sh "$@"
 in_own_lane tools/handback.sh "$@"
 
 read -r -a composer <<< "${CBUILD_COMPOSER:-composer}"
+# The copy gates the i18n check runs on the POT it makes (D-3990); a stand-in in tools/landing-selftest.sh.
+read -r -a gates <<< "${CBUILD_GATES:-bash tools/gates.sh}"
 read -r -a npm <<< "${CBUILD_NPM:-npm}"
 read -r -a focused <<< "${CBUILD_FOCUSED:-bash tools/focused.sh}"
 read -r -a verify <<< "${CBUILD_VERIFY:-bash tools/verify.sh}"
@@ -201,11 +203,12 @@ focused_step() {
 	rm -f "$out"
 }
 # A lane commits only its .po; the landing makes the POT and the compiled files (D-922). So the check reads them made
-# in the tree as tools/land-i18n.sh makes them, and languages/ is put back as the commit holds it (D-1837).
+# in the tree as tools/land-i18n.sh makes them, with the copy gates 8 and 8b on them as the landing runs them (D-3990),
+# and languages/ is put back as the commit holds it (D-1837).
 i18n_step() {
 	local code=0
 	"${composer[@]}" i18n:pot && "${composer[@]}" i18n:po && "${composer[@]}" i18n:compile && "${composer[@]}" i18n:check \
-		|| code=$?
+		&& CBUILD_GATES_ONLY='8 8b' "${gates[@]}" || code=$?
 	git checkout -q -- languages
 	git clean -qfd -- languages
 	return "$code"
