@@ -199,9 +199,9 @@ defined( 'ABSPATH' ) || exit;
 						</div>
 					</fieldset>
 					<?php // The pick's smart swaps, on its card alone (#135, D-397): links, so they work without the script. From a pick's press until the next press the line keeps its place for them (#228, D-2213), as tall as the step's longest swap (D-2616). ?>
-					<?php // A picked deck that takes the shopper's graphic: the way to its upload, under the list (#295, D-2736), on a line of its own, as it is no swap (D-2812). With the script it moves focus to the file field. From a deck's press until the next press the line keeps its place for it (#228, D-2814). ?>
+					<?php // A picked deck that takes the shopper's graphic: the way to its upload, under the list (#295, D-2736), on a line of its own, as it is no swap (D-2812). From the cards, a link into the step's artwork state, the editor on the stage (#375, D-3880), which the store follows. From a deck's press until the next press the line keeps its place for it (#228, D-2814). ?>
 					<p class="cbuild-card__upload-line" data-wp-bind--hidden="!context.option.hasUpload" data-wp-class--cbuild-card__upload-line--held="context.option.uploadHeld">
-						<a class="cbuild-card__upload" href="#cbuild-graphic" data-wp-bind--hidden="context.option.hasChoose" data-wp-text="context.option.upload" data-wp-on--click="actions.graphicOpen"></a>
+						<a class="cbuild-card__upload" rel="nofollow" href="#cbuild-graphic" data-wp-bind--href="context.option.uploadUrl" data-wp-bind--hidden="context.option.hasChoose" data-wp-text="context.option.upload" data-wp-on--click="actions.follow"></a>
 						<?php // The artwork state's way back to the cards, in the room the upload link kept from the press (#375, D-3804). ?>
 						<a class="cbuild-card__upload cbuild-card__choose" rel="nofollow" hidden data-wp-bind--hidden="!context.option.hasChoose" data-wp-bind--href="context.option.chooseUrl" data-wp-text="context.option.chooseText" data-wp-on--click="actions.follow"></a>
 					</p>

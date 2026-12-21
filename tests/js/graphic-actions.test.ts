@@ -83,6 +83,21 @@ describe( 'before the chunk is in', () => {
 		expect( loaded.drag ).not.toHaveBeenCalled();
 		expect( loaded.drop ).not.toHaveBeenCalled();
 	} );
+
+	// #375 (D-3881): a move off the artwork state waits for nothing where nothing was edited.
+	it( 'sends a move off the artwork state at once, and the artwork never ended', async () => {
+		vi.resetModules();
+		const fresh =
+			await import( '../../assets/src/builder/graphic-actions' );
+		( await import( '../../assets/src/builder/store-state' ) ).hold( {
+			view: { step: { artwork: true } },
+		} as unknown as State );
+		const go = vi.fn();
+		fresh.ending( go );
+		expect( go, 'at once' ).toHaveBeenCalledTimes( 1 );
+		const loaded = await fresh.chunk();
+		expect( loaded.done ).not.toHaveBeenCalled();
+	} );
 } );
 
 describe( 'the controls', () => {
@@ -465,43 +480,6 @@ describe( 'a chunk that fails to load', () => {
 		await Promise.resolve();
 		expect( sends ).toHaveBeenCalledTimes( 1 );
 		expect( reported ).not.toHaveBeenCalled();
-	} );
-} );
-
-// #295 (D-2736): the picked deck's link to its upload moves focus to the file field, under the list, which the browser
-// brings into view clear of the bar; without a field it is left to the browser, which follows the link.
-describe( 'the way to the upload', () => {
-	// The lane audit (D-2743): the section is found from the link's own address, as the template writes it, and its
-	// file field focused, not an ID the script keeps of its own.
-	it( "focuses the file field in the section the link's address names and keeps the link from the address", () => {
-		document.body.innerHTML =
-			'<a href="#elsewhere">Upload your graphic</a><section id="elsewhere"><input type="text"><input type="file" name="art"></section>';
-		setElement( document.body.querySelector< HTMLElement >( 'a' ) );
-		const event = new MouseEvent( 'click', { cancelable: true } );
-		graphicActions.graphicOpen( event );
-		expect(
-			document.body.ownerDocument.activeElement?.getAttribute( 'name' )
-		).toBe( 'art' );
-		expect( event.defaultPrevented ).toBe( true );
-	} );
-
-	it( 'leaves the link to the browser where its address names no file field', () => {
-		for ( const html of [
-			'<a href="#cbuild-graphic">Upload your graphic</a>',
-			'<a href="#cbuild-graphic">Upload your graphic</a><section id="cbuild-graphic"></section>',
-			'<a>Upload your graphic</a><input type="file">',
-			'<a href="#">Upload your graphic</a><input type="file">',
-		] ) {
-			document.body.innerHTML = html;
-			setElement( document.body.querySelector< HTMLElement >( 'a' ) );
-			const event = new MouseEvent( 'click', { cancelable: true } );
-			graphicActions.graphicOpen( event );
-			expect( event.defaultPrevented ).toBe( false );
-		}
-		setElement( null );
-		const event = new MouseEvent( 'click', { cancelable: true } );
-		graphicActions.graphicOpen( event );
-		expect( event.defaultPrevented ).toBe( false );
 	} );
 } );
 

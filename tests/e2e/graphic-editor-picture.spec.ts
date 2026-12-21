@@ -51,8 +51,9 @@ test.describe( 'the graphic editor', () => {
 		await expect( layer ).toHaveCount( 1 );
 		await expect( layer ).toBeHidden();
 		await upload( page );
-		// Placed, it shows at once: over the deck's layer, cut by the deck's outline.
-		await expect( layer ).toBeVisible();
+		// Placed, it is drawn at once: over the deck's layer, cut by the deck's outline. The picture is off the stage while
+		// the editor holds it (#375, D-3880), and shows it on the next step, below.
+		await expect( layer ).not.toHaveAttribute( 'hidden' );
 		await expect(
 			page.locator(
 				'.cbuild-board__layer--deck + .cbuild-board__layer--graphic'
@@ -82,6 +83,7 @@ test.describe( 'the graphic editor', () => {
 		const trucks = new URL( page.url() );
 		trucks.searchParams.set( 'cbuild[step]', 'trucks' );
 		await page.goto( trucks.toString() );
+		await expect( layer ).toBeVisible();
 		await expect( layer.locator( 'img' ) ).toHaveAttribute(
 			'style',
 			/rotate: ?90deg/
@@ -123,24 +125,29 @@ test.describe( 'the graphic editor', () => {
 			'This browser has no WebGL 2 here (D-538, D-2476); the 3D view never shows.'
 		);
 		await probing( page );
+		// From 1.13.0 the editor holds the stage in the deck step's artwork state, and the 3D view is on it only while
+		// Preview in 3D shows it (#375, D-3880): first drawn there, once a graphic is placed.
 		await page.goto( deckStep() );
-		const open = page.getByRole( 'button', {
-			name: /^(View in 3D|Voir en 3D)$/,
-		} );
-		if ( await open.isVisible() ) {
-			await open.click();
-		}
-		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
-		await still( page );
 		const drawn = async () => {
 			const seen = await probe( page );
 			return { deck: seen?.groups.deck, textures: seen?.textures };
 		};
+		await upload( page );
+		const preview = page.getByRole( 'button', {
+			name: /^(Preview in 3D|Aperçu en 3D)$/,
+		} );
+		await preview.click();
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		await still( page );
 		const bare = await drawn();
 		expect( bare.deck, 'the 3D deck, drawn' ).toBeTruthy();
-		await upload( page );
+		const away = page.getByRole( 'button', {
+			name: /^(Back to your artwork|Retour à votre image)$/,
+		} );
+		await away.click();
+		await expect( preview ).toBeFocused();
 		await turnRight( page );
-		// Dragged by a real pointer, and its answer in: the 3D deck is as it was, no texture sent.
+		// Dragged by a real pointer, and its answer in: the 3D deck is as it was, no texture sent, or the view is shut.
 		const graphic = page.locator( '#cbuild-graphic .cbuild-graphic__deck' );
 		const box = await graphic.boundingBox();
 		if ( null === box ) {
@@ -160,15 +167,12 @@ test.describe( 'the graphic editor', () => {
 		);
 		await page.mouse.up();
 		await dragged;
-		await still( page );
+		const during = await probe( page );
 		expect(
-			await drawn(),
+			null === during || ( await drawn() ),
 			'nothing drawn while the shopper edits'
-		).toEqual( bare );
+		).toEqual( null === during ? true : bare );
 		// Preview in 3D: drawn once with the kept placement, and the way back offered.
-		const preview = page.getByRole( 'button', {
-			name: /^(Preview in 3D|Aperçu en 3D)$/,
-		} );
 		await preview.click();
 		await expect
 			.poll( async () => ( await drawn() ).deck, {
@@ -217,9 +221,7 @@ test.describe( 'the graphic editor', () => {
 			]?.view?.scene?.deck?.art;
 		} );
 		expect( scene ).toMatchObject( { turn: 270 } );
-		if ( await open.isVisible() ) {
-			await open.click();
-		}
+		await preview.click();
 		await still( page );
 		expect( ( await drawn() ).deck, 'drawn again' ).toBeTruthy();
 	} );
