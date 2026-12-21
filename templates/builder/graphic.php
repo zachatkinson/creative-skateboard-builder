@@ -37,7 +37,7 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 	<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
 	<?php // Before the upload, closed until asked for: the usual mistakes (#378, D-3824). Above the form, so the step ends on a line the shopper sees, which the bar's room clears (#382, D-3830). ?>
 	<details class="cbuild-graphic__tips" data-wp-bind--hidden="state.view.graphic.closed">
-		<summary class="cbuild-graphic__adjust-summary"><?php esc_html_e( 'Getting the best print', 'creative-skateboard-builder' ); ?></summary>
+		<summary class="cbuild-graphic__adjust-summary"><?php esc_html_e( 'Tips for a sharp print', 'creative-skateboard-builder' ); ?></summary>
 		<ul>
 			<li><?php esc_html_e( 'Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller.', 'creative-skateboard-builder' ); ?></li>
 			<li><?php esc_html_e( 'A phone photo across the deck\'s width prints sharp over about a third of its length.', 'creative-skateboard-builder' ); ?></li>
