@@ -17,6 +17,8 @@ source "$(dirname "$0")/lib/selftest.sh"
 # Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
 # sites, which this test has nothing to do with.
 export CBUILD_DOCKER=true
+# And no OrbStack machine, whose containers lane.sh also reads (D-4003).
+export CBUILD_LANE_ORB=false
 
 log="$work/calls.log"
 printf '#!/usr/bin/env bash\necho "npm $* :${CBUILD_PORT}" >> "%s"\n[ "$3" != "${CBUILD_STUB_FAIL:-}" ]\n' "$log" > "$work/npm"

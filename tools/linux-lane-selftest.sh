@@ -19,6 +19,8 @@ source "$(dirname "$0")/lib/selftest.sh"
 # Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
 # sites, which this test has nothing to do with.
 export CBUILD_DOCKER=true
+# And no OrbStack machine, whose containers lane.sh also reads (D-4003).
+export CBUILD_LANE_ORB=false
 
 # The lane's lock goes in this TMPDIR, never beside the real lanes' (tools/lane.sh).
 export TMPDIR="$work"
@@ -115,6 +117,10 @@ rm "$stub/setup-fails"
 check "the next run sets the machine up again, and passes (ALL-N-7)" "lane 2 true && ! grep -q '^create' '$stub/orb.log' && grep -q 'bash -s' '$stub/orb.log'"
 : > "$stub/orb.log"
 check "and the run after that sets nothing up" "lane 2 true && ! grep -q 'bash -s' '$stub/orb.log'"
+# D-4003: the run's own machine's sites on the lane's ports are its own, which lane.sh lets through by the machine's name.
+printf '#!/usr/bin/env bash\ncase "$1" in list) echo cbuild-ci ;; run) echo "wp-env-lane2-wordpress-1|0.0.0.0:8900->80/tcp" ;; esac\n' > "$stub/lane-orb"
+check "its own machine's sites on the lane's ports let the run through (D-4003)" "CBUILD_LANE_ORB='bash $stub/lane-orb' lane 2 true"
+check "while a Mac command on that lane is refused, naming them" "! CBUILD_LANE_ORB='bash $stub/lane-orb' bash tools/lane.sh 2 true 2> '$out' && grep -qF 'wp-env-lane2-wordpress-1' '$out'"
 check "a lane that isn't 1, 2 or 3 is a usage error" "lane 4 true; [ \$? = 2 ]"
 
 if [ "$fail" -ne 0 ]; then
