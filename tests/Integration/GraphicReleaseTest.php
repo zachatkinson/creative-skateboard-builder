@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Order;
@@ -34,6 +35,7 @@ use WC_Product_Simple;
  */
 final class GraphicReleaseTest extends IntegrationTestCase {
 
+	use GraphicKit;
 	use GraphicRetention;
 
 	private const string TOKEN = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';

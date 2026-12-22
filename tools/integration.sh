@@ -11,15 +11,9 @@
 # CBUILD_SHARD=<k> runs shard k of the suite alone, as tools/integration-shards.php splits it (CI's newest leg).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# The toolchain is installed again whenever its lock changed since its last install, not only when it is missing: a
-# checkout moved to a branch with a new lock kept its old vendor/, and /verify reinstalls only the main locks' packages
-# (B3, D-1523). The lock's digest is kept beside the packages.
-stamp=tools/integration/vendor/.cbuild-lock
-lock_digest="$(shasum tools/integration/composer.lock | cut -d' ' -f1)"
-if [ ! -f tools/integration/vendor/bin/phpunit ] || [ "$(cat "$stamp" 2> /dev/null || true)" != "$lock_digest" ]; then
-	composer install --working-dir=tools/integration --no-interaction >&2
-	echo "$lock_digest" > "$stamp"
-fi
+# The toolchain is installed again whenever its lock changed since its last install, not only when it is missing (B3,
+# D-1523).
+bash tools/integration-install.sh
 config=phpunit-integration.xml.dist
 if [ -n "${CBUILD_SHARD:-}" ]; then
 	config="$(php tools/integration-shards.php config "$CBUILD_SHARD")"

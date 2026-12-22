@@ -1,0 +1,61 @@
+# What both of the tests' analyses share (gate 56, D-4020): phpstan-tests.neon (the integration side, PHPUnit 9.6) and
+# phpstan-tests-unit.neon (tests/Unit, PHPUnit 13).
+parameters:
+    level: 0
+    phpVersion: 80500
+    scanFiles:
+        - ../../vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+        - ../../vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
+        # The tools' functions the tests require and call.
+        - ../changelog.php
+        - ../decisions-lib.php
+        - ../i18n-lib.php
+        - ../lane-reset.php
+        - ../merge-decisions.php
+        - ../merge-po.php
+        - ../split-decisions.php
+        - ../upgrade/calls.php
+        - ../upgrade/loaded-check.php
+    # The plugin's own rules are phpstan.neon's: the strict rules, the cognitive complexity limit, the deprecations and
+    # the dead-code detector judge the plugin, not its tests (a test calls a deprecated method to hold it until its
+    # removal). The detector's usage providers also load classes for real, which the stubs cannot give.
+    strictRules:
+        allRules: false
+    shipmonkDeadCode:
+        detect:
+            deadMethods: false
+            deadConstants: false
+            deadEnumCases: false
+            deadProperties:
+                neverRead: false
+                neverWritten: false
+        usageProviders:
+            apiPhpDoc:
+                enabled: false
+            enum:
+                enabled: false
+            vendor:
+                enabled: false
+            builtin:
+                enabled: false
+            reflection:
+                enabled: false
+            phpstan:
+                enabled: false
+            phpunit:
+                enabled: false
+    reportUnmatchedIgnoredErrors: true
+    ignoreErrors:
+        -
+            identifiers:
+                - complexity.classLike
+                - complexity.functionLike
+            reportUnmatched: false
+        -
+            message: '#\bdeprecated\b#'
+            reportUnmatched: false
+        # phpstan-wordpress asks a filter's callback to return; a test's callback that throws (typed never) to stop a
+        # redirect or a write is the point.
+        -
+            message: '#^Filter callback return statement is missing\.$#'
+            reportUnmatched: false

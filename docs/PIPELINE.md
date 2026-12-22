@@ -85,6 +85,7 @@ There are more than fifty grep gates and about a dozen tools. The header of `too
 
 - **Unit tests** (`composer test:unit`): PHPUnit 13, no WordPress; the domain is tested here.
 - **Integration tests** (`composer test:integration`): PHPUnit inside a real WordPress and WooCommerce, for repositories, hooks, REST routes, orders and the cart.
+- **The tests' own analysis** (gate 56, `tools/phpstan/analyse-tests.sh`): PHPStan at level 0 on the tests, with no site, so a test that would not load or run fails before CI's integration legs do. It catches a method that overrides its parent's or a trait's against PHP's rules, an unknown class (a lost use line) and a variable never set. The integration side reads PHPUnit 9.6 from `tools/integration/`, as the suite runs on it; `tests/Unit` reads PHPUnit 13. It takes about a minute cold and a few seconds from its cache, and the pre-commit hook runs it when a test's PHP is staged.
 - **Browser tests** (`npm run test:e2e`): Playwright on Chromium, WebKit and Firefox at phone, tablet and desktop widths, without JavaScript, in French and right to left, with axe checking accessibility on each page it visits.
 - **Visual**: screenshots against committed baselines, remade only on purpose.
 

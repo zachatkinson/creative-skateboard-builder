@@ -1539,6 +1539,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3969 · The Catalogue check's notice is RunNotice's, and templates keep no key fallback the previous release's code fills · 2026-12-21](decisions/D-3969.md)
 - [D-3990 · The copy gates read the POT the landing, CI's lane form and the handback make, and stop each on a hit · 2026-12-21](decisions/D-3990.md)
 - [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](decisions/D-3991.md)
+- [D-4020 · A test PHP would not load or run is refused with no site, by PHPStan at level 0 on the tests · 2026-12-21](decisions/D-4020.md)
 
 ### Releases and the repository
 
@@ -2586,4 +2587,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3959 to D-3964
 - D-3971 to D-3978
 - D-3983 to D-3989
-- D-3992 to D-3999
+- D-3992 to D-4019
