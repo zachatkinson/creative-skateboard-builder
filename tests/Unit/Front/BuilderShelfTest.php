@@ -826,16 +826,7 @@ final class BuilderShelfTest extends TestCase {
 	// priced, with Next live. A look not made in the width asked is cleared, and the status says so first.
 	public function test_a_new_width_the_picked_decks_look_is_not_made_in_clears_the_deck_and_says_so(): void {
 		// As the builder's form asks it, with the picks before.
-		$shown = $this->shown(
-			BuildLink::read(
-				array(
-					'deck'   => '102',
-					'step'   => 'deck',
-					'_width' => '8.5in',
-					'_was'   => array( 'deck' => '102' ),
-				)
-			)
-		);
+		$shown = $this->shown( BuildLink::read( array( 'deck' => '102', 'step' => 'deck', '_width' => '8.5in', '_was' => array( 'deck' => '102' ) ) ) );
 		self::assertStringNotContainsString( rawurlencode( 'cbuild[deck]' ) . '=', Cast::str( $shown['view']['url'] ), 'the 8.25″ deck is cleared' );
 		self::assertSame( array(), array_values( array_filter( $shown['view']['step']['options'], static fn( array $card ): bool => (bool) $card['checked'] ) ), 'no card ticked' );
 		self::assertStringStartsWith( 'Part 102 is not made in 8.5″, so it is cleared.', Cast::str( $shown['view']['status'] ) );
