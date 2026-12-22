@@ -553,6 +553,7 @@ Each has its plan and review in `docs/reviews/M<n>.md`, with no entry of its own
 | 21 | 1.11.0 | The graphic's polish (the print bands, placement that covers the deck, the faded copy), the 1.10.0 audit's open findings, and Cowork's 1.10.0 review (D-3163, D-3175) |
 | 22 | 1.12.0 | Cowork's 1.11.0 review, WooCommerce 11.4's readiness, 1.11.0's last flakes and the pipeline's debt (D-3685) |
 | 23 | 1.13.0 | Zach's own UX tweaks, taken on the demo running 1.12.0, with Cowork's 1.12.0 review (D-2774, D-3175, D-3685) |
+| 24 | 1.14.0 | Zach's second batch of UX tweaks, taken on the demo running 1.13.0, with Cowork's 1.13.0 review |
 | Last before the first outside shop | 2.0.0 | Every item deprecated in 1.x removed (hooks, settings and meta keys, CSS custom properties, aliases); migrations older than the new update floor dropped, and the floor set to 2.0.0's predecessor; an upgrade guide for code built on 1.x, the agency's plugins first (D-2774) |
 
 ### Before the first outside shop
