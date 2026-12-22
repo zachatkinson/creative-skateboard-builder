@@ -558,6 +558,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3966 · Change on the width says a picked deck will be cleared and the later picks checked again · 2026-12-21](decisions/D-3966.md)
 - [D-4011 · The width help's sentences are said in `WidthHelpWords`, and "I don't know the size" fits every answer · 2026-12-21](decisions/D-4011.md)
 - [D-4041 · Once a graphic is placed, the deck comes first, the first upload's help gives way, and the deck is brought into view · 2026-12-21](decisions/D-4041.md)
+- [D-4042 · Stacked, the stage that sticks on top stops above the bar's place at the builder's foot · 2026-12-21](decisions/D-4042.md)
 
 ### Accessibility
 
