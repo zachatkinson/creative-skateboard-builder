@@ -557,6 +557,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3965 · Help me choose is drawn by who the board is for: a button for a first board or a gift, a link for the rest · 2026-12-21](decisions/D-3965.md)
 - [D-3966 · Change on the width says a picked deck will be cleared and the later picks checked again · 2026-12-21](decisions/D-3966.md)
 - [D-4011 · The width help's sentences are said in `WidthHelpWords`, and "I don't know the size" fits every answer · 2026-12-21](decisions/D-4011.md)
+- [D-4041 · Once a graphic is placed, the deck comes first, the first upload's help gives way, and the deck is brought into view · 2026-12-21](decisions/D-4041.md)
 
 ### Accessibility
 
