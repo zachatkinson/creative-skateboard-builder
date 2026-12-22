@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Abilities\AbilityCategory;
 use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Abilities\CheckBuildAbility;
 use CreativeBranding\SkateboardBuilder\Abilities\PriceBuildAbility;
@@ -116,7 +117,7 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 		) as $name => [ $label, $required ] ) {
 			$ability = self::ability( $name );
 			self::assertSame( $label, $ability->get_label() );
-			self::assertSame( CatalogueCheckAbility::CATEGORY, $ability->get_category() );
+			self::assertSame( AbilityCategory::NAME, $ability->get_category() );
 			self::assertSame( array( 'kit' ), $ability->get_input_schema()['required'] );
 			self::assertSame( array( 'kit', 'picks', 'assembly' ), array_keys( $ability->get_input_schema()['properties'] ) );
 			self::assertFalse( $ability->get_input_schema()['additionalProperties'] );

@@ -53,12 +53,14 @@ final class GraphicWiring {
 			Port\GraphicTerms::class    => Adapter\OptionGraphicTerms::class,
 			Port\GraphicDecks::class    => Adapter\WooGraphicDecks::class,
 			Port\PlacedArts::class      => Adapter\WooPlacedArts::class,
+			Port\CartArts::class        => Cart\CartBuildArts::class,
 			Port\PrintTerms::class      => Adapter\OptionPrintTerms::class,
 			Port\GraphicHolds::class    => Adapter\PostGraphicHolds::class,
 			Port\GraphicMetaSwap::class => Repository\GraphicMetaRepository::class,
 			Port\GraphicReviews::class  => Adapter\WooGraphicReviews::class,
 			Port\LineRefunds::class     => Adapter\WooLineRefunds::class,
 			Port\LineStock::class       => Adapter\WooLineStock::class,
+			Port\LineTakeOff::class     => Adapter\WooLineTakeOff::class,
 			Port\PaidBackLines::class   => Adapter\WooPaidBackLines::class,
 			Port\OrderNotes::class      => Adapter\WooOrderNotes::class,
 			Port\OrderStanding::class   => Adapter\WooOrderStanding::class,
@@ -94,6 +96,13 @@ final class GraphicWiring {
 			Rest\PlacementRoute::class         => array( Scope::Rest ),
 			// A build is added to the cart by the shop's form, wc-ajax and the Store API (A2).
 			Cart\GraphicCartHooks::class       => array( Scope::Everywhere ),
+			// From 1.13.0 a deck that takes the shopper's graphic goes to the cart only with it, on every route (#373).
+			Cart\ArtRequiredHooks::class       => array( Scope::Everywhere ),
+			Cart\DeckAloneHooks::class         => array( Scope::Everywhere ),
+			// And its page sells it only with artwork (#373).
+			Front\ArtworkStart::class          => array( Scope::Storefront ),
+			// And in the shop's lists, the Store API's products among them (the M23 audit's F9, D-4017).
+			Front\ArtworkLoop::class           => array( Scope::Storefront, Scope::Rest ),
 			// The editor's plain form is sent to the builder's page (A2).
 			Front\GraphicForm::class           => array( Scope::Storefront ),
 			// A deck's order line keeps its graphic, by the classic checkout and the Store API's (A3).

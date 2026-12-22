@@ -107,24 +107,6 @@ final class Rows {
 	}
 
 	/**
-	 * How the shop owner edits its rows.
-	 *
-	 * @since 1.7.0
-	 */
-	public function edits(): RowEdits {
-		return $this->edits;
-	}
-
-	/**
-	 * How its table draws its rows.
-	 *
-	 * @since 1.7.0
-	 */
-	public function table(): RowsTable {
-		return $this->table;
-	}
-
-	/**
 	 * A list's columns.
 	 *
 	 * @since 1.7.0

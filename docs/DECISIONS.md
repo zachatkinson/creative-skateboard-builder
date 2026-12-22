@@ -350,6 +350,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3887 · The kit's most common adult width is a setting, `common_width`, 8.25″ unless the shop sets another · 2026-12-21](decisions/D-3887.md)
 - [D-4037 · No age chart, checked again against the guide: D-3886 stands · 2026-12-21](decisions/D-4037.md)
 - [D-4065 · The admin gains an Overview tab and a collapsed card for kits' own features; no settings tabs, no wizard · 2026-12-22](decisions/D-4065.md)
+- [D-4066 · WooCommerce Home's "Things to do next" gains the builder's setup, amending D-4065 · 2026-12-22](decisions/D-4066.md)
 
 ### The state route and the public API
 

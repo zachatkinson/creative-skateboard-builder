@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Abilities\AbilityCategory;
 use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
@@ -45,8 +46,8 @@ final class AbilityTest extends IntegrationTestCase {
 		self::assertNotNull( $ability );
 		self::assertSame( 'creative-skateboard-builder/catalogue-check', $ability->get_name() );
 		self::assertSame( 'Run the Catalogue check', $ability->get_label() );
-		self::assertSame( CatalogueCheckAbility::CATEGORY, $ability->get_category() );
-		self::assertSame( 'Creative Skateboard Builder', wp_get_ability_category( CatalogueCheckAbility::CATEGORY )?->get_label() );
+		self::assertSame( AbilityCategory::NAME, $ability->get_category() );
+		self::assertSame( 'Creative Skateboard Builder', wp_get_ability_category( AbilityCategory::NAME )?->get_label() );
 		self::assertSame( array(), $ability->get_input_schema() );
 		self::assertSame( array( 'count', 'findings' ), $ability->get_output_schema()['required'] );
 		self::assertReadOnly( $ability );

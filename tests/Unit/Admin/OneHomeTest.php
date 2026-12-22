@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PositiveIds;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PresetLegend;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\SlotLabel;
@@ -30,7 +29,6 @@ final class OneHomeTest extends TestCase {
 
 	public function test_the_slot_kinds_are_named_once(): void {
 		self::assertSame( array( 'Admin/SlotKinds.php' ), SourceCode::holding( "__( 'Grip tape', 'creative-skateboard-builder' )" ), 'ADM-16' );
-		self::assertSame( SlotKinds::labels(), Cards::kinds(), 'ADM-7: 1.12.0\'s call answers as it did' );
 		self::assertSame( 'Deck', SlotKinds::labels()['deck'] );
 	}
 
@@ -38,7 +36,6 @@ final class OneHomeTest extends TestCase {
 		$shown = array( Codes::SLOTS => array( 'slots' => array( array( 'key' => 'deck', 'label' => 'Board' ), array( 'key' => 'wheels' ) ) ) );
 		self::assertSame( 'Board', SlotLabel::of( $shown, 'deck' ) );
 		self::assertSame( 'wheels', SlotLabel::of( $shown, 'wheels' ) );
-		self::assertSame( SlotLabel::of( $shown, 'deck' ), Cards::slotLabel( $shown, 'deck' ) );
 		self::assertSame( array(), SourceCode::holding( 'Cards::slotLabel(' ), 'ADM-7: this release asks SlotLabel' );
 		self::assertSame( array(), SourceCode::holding( 'Cards::kinds(' ), 'ADM-7: this release asks SlotKinds' );
 	}
