@@ -20,7 +20,6 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Port\CartArts;
-use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\RiserNeed;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -30,7 +29,6 @@ use CreativeBranding\SkateboardBuilder\Service\StateBearings;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 use CreativeBranding\SkateboardBuilder\Service\StepStop;
-use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -250,7 +248,8 @@ final class Builder {
 		}
 		$moved = $this->moved( $state, $link );
 		if ( null !== $moved ) {
-			// A new width moves the picked deck to its look in that width, and what no longer fits it is explained (#81).
+			// A new width moves the picked deck to its look in that width, or clears it where its look is not made in it
+			// (D-4032), and what no longer fits is explained (#81).
 			$link  = $link->pick( SlotKey::DECK, $moved['part'] )->after( $link->was ?? $link->picks );
 			$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
 			if ( null === $state ) {
@@ -425,12 +424,13 @@ final class Builder {
 	}
 
 	/**
-	 * The deck a width asked for moves the build to, with what to say of it: the picked deck's look in that width. Null
-	 * where nothing is picked, the deck is in that width already, or its look is not made in it (#81).
+	 * The deck a width asked for moves the build to, with what to say of it: the picked deck's look in that width, or no
+	 * deck where its look is not made in it, as Change on the width says (the M23 walkthrough's W1, D-4032; #81). Null
+	 * where nothing is picked, or the deck is in that width already or has no width of its own.
 	 *
 	 * @param State     $state The build's state.
 	 * @param BuildLink $link  The address.
-	 * @return array{part: int, said: string}|null
+	 * @return array{part: int|null, said: string}|null
 	 */
 	private function moved( State $state, BuildLink $link ): ?array {
 		$picked = null;
@@ -440,23 +440,12 @@ final class Builder {
 			}
 		}
 		$width = $picked?->part->specs->measure( SpecKey::DeckWidth );
-		if ( null === $this->shelf || null === $picked || null === $width || '' === $link->shelf->width || AllWidths::VALUE === $link->shelf->width || SizeName::of( $width ) === $link->shelf->width ) {
+		// A size's name, never All widths or none (#381, D-3800).
+		$asked = SizeName::read( $link->shelf->width );
+		if ( null === $this->shelf || null === $picked || null === $width || null === $asked || SizeName::of( $width ) === $link->shelf->width ) {
 			return null;
 		}
-		$view = $this->shelf->of( $state->at( SlotKey::DECK ), new ShelfQuery( $link->shelf->width, shown: Shelf::MOST ) );
-		foreach ( null === $view ? array() : array_merge( $view->listing->looks, $view->listing->soldOut ) as $card ) {
-			$size = $card->option->part->specs->measure( SpecKey::DeckWidth );
-			if ( null !== $size && $card->option->part->id !== $picked->part->id && in_array( $picked->part, $card->look->parts(), true ) ) {
-				// A deck with no name moves all the same, and is not said with none.
-				$name = $view->names[ $card->look->product ] ?? '';
-				return array(
-					'part' => $card->option->part->id,
-					/* translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″. */
-					'said' => '' === $name ? '' : sprintf( __( '%1$s is now %2$s.', 'creative-skateboard-builder' ), $name, MeasureWords::measure( $size ) ),
-				);
-			}
-		}
-		return null;
+		return NewWidth::of( $this->shelf->of( $state->at( SlotKey::DECK ), new ShelfQuery( $link->shelf->width, shown: Shelf::MOST ) ), $picked, $asked );
 	}
 
 	/**

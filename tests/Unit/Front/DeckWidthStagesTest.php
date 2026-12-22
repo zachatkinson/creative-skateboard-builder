@@ -152,7 +152,7 @@ final class DeckWidthStagesTest extends TestCase {
 			)
 		)['shelf']['width'];
 		self::assertFalse( $picked['asking'] );
-		self::assertSame( 'A new width clears your deck, and your other parts are checked again for fit.', $picked['clears'] );
+		self::assertSame( 'A new width clears your deck where it is not made in that width, and your other parts are checked again for fit.', $picked['clears'] );
 
 		self::assertSame( '', $this->step( array( '_width' => '8in' ) )['shelf']['width']['clears'], 'a width with no deck picked' );
 		self::assertSame( '', $this->step( array() )['shelf']['width']['clears'], 'the width still asked' );
