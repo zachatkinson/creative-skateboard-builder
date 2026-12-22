@@ -232,11 +232,14 @@ test.describe( 'The builder without JavaScript', () => {
 	test( 'a wider deck opens the change panel as a step, with Use these and Undo as buttons', async ( {
 		page,
 	} ) => {
+		// The 8.5 deck's card beside the 8.0 deck: an address naming both keeps it (D-301), where the builder's own
+		// width would clear it first (D-4032), and Undo would then go back to no deck.
 		await page.goto(
 			linkTo( {
 				deck: id( 'builder-test-deck-8-0' ),
 				trucks: id( 'builder-test-trucks-139' ),
 				step: 'deck',
+				_width: '8.5in',
 			} )
 		);
 		await pickDeck( page, '8.5' );
