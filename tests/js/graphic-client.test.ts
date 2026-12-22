@@ -4,6 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+	STALL,
 	asked,
 	sent,
 	type Graphic,
@@ -60,5 +61,79 @@ describe( 'a request of a graphics route', () => {
 		vi.stubGlobal( 'XMLHttpRequest', Upload );
 		await sent( graphic, '/graphics', new FormData(), () => {} );
 		expect( set ).toEqual( { 'X-CBuild-Nonce': 'n0nce' } );
+	} );
+
+	// The 1.13.0 audit's F8: an upload that stalls is given up as a lost one, so the editor says so and is free again.
+	it( 'gives up an upload that sends nothing for STALL ms, and is null as a lost one; each share sent waits again', async () => {
+		setConfig( NAME, {} );
+		vi.useFakeTimers();
+		const made: Stalled[] = [];
+		class Stalled {
+			upload: { onprogress?: ( event: ProgressEvent ) => void } = {};
+			onerror?: () => void;
+			onabort?: () => void;
+			ontimeout?: () => void;
+			onload?: () => void;
+			aborted = 0;
+			constructor() {
+				made.push( this );
+			}
+			open() {}
+			setRequestHeader() {}
+			send() {}
+			abort() {
+				this.aborted++;
+				this.onabort?.();
+			}
+		}
+		vi.stubGlobal( 'XMLHttpRequest', Stalled );
+		let answer: Response | null | undefined;
+		void sent( graphic, '/graphics', new FormData(), () => {} ).then(
+			( read ) => ( answer = read )
+		);
+		const request = made[ 0 ] as Stalled;
+		await vi.advanceTimersByTimeAsync( STALL - 1 );
+		request.upload.onprogress?.( {
+			lengthComputable: true,
+			loaded: 1,
+			total: 2,
+		} as ProgressEvent );
+		await vi.advanceTimersByTimeAsync( STALL - 1 );
+		expect( answer, 'still sending: a share went' ).toBeUndefined();
+		expect( request.aborted ).toBe( 0 );
+		await vi.advanceTimersByTimeAsync( 1 );
+		expect( request.aborted ).toBe( 1 );
+		expect( answer ).toBeNull();
+		// The browser's own time limit, should it pass, is a lost one too, and an answer stops the watch.
+		void sent( graphic, '/graphics', new FormData(), () => {} ).then(
+			( read ) => ( answer = read )
+		);
+		answer = undefined;
+		( made[ 1 ] as Stalled ).ontimeout?.();
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( answer ).toBeNull();
+		await vi.advanceTimersByTimeAsync( STALL );
+		expect( ( made[ 1 ] as Stalled ).aborted, 'lost: no watch left' ).toBe(
+			0
+		);
+		// One that sends nothing at all is given up too.
+		answer = undefined;
+		void sent( graphic, '/graphics', new FormData(), () => {} ).then(
+			( read ) => ( answer = read )
+		);
+		await vi.advanceTimersByTimeAsync( STALL );
+		expect( ( made[ 2 ] as Stalled ).aborted ).toBe( 1 );
+		expect( answer ).toBeNull();
+		void sent( graphic, '/graphics', new FormData(), () => {} );
+		const answered = made[ 3 ] as Stalled & {
+			status?: number;
+			responseText?: string;
+		};
+		answered.status = 200;
+		answered.responseText = '{}';
+		answered.onload?.();
+		await vi.advanceTimersByTimeAsync( STALL );
+		expect( answered.aborted ).toBe( 0 );
+		vi.useRealTimers();
 	} );
 } );

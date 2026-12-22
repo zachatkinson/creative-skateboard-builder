@@ -8649,10 +8649,6 @@ msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la
 msgid "Choose a file or drop it here."
 msgstr "Choisissez un fichier ou déposez-le ici."
 
-#: templates/builder/graphic.php:69
-msgid "Sent"
-msgstr "Envoyé"
-
 #: templates/builder/graphic.php:72
 msgid "Upload"
 msgstr "Téléverser"
@@ -9110,3 +9106,7 @@ msgstr "Pièces de %s"
 #: src/Front/BuilderView/ForQuestion.php
 msgid "Change who the board is for"
 msgstr "Changer pour qui est la planche"
+
+#: templates/builder/graphic.php:69
+msgid "Upload progress"
+msgstr "Progression du téléversement"

@@ -350,7 +350,8 @@ final class CartPriceTest extends CartTestCase {
 		update_option( 'woocommerce_prices_include_tax', 'no' );
 		update_option( 'woocommerce_tax_display_shop', 'excl' );
 		$abroad = self::taxRates();
-		$own = WC()->customer;
+		$base   = WC()->countries->get_base_country();
+		$own    = WC()->customer;
 		$in  = static function ( string $country ): string {
 			$shopper = new WC_Customer( 0, true );
 			$shopper->set_billing_country( $country );
