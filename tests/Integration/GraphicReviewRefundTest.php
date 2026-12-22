@@ -369,7 +369,8 @@ final class GraphicReviewRefundTest extends IntegrationTestCase {
 		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
 		self::assertCount( 1, $ours );
 		self::assertStringContainsString( html_entity_decode( wp_strip_all_tags( wc_price( 55 ) ), ENT_QUOTES ), html_entity_decode( wp_strip_all_tags( $ours[0]['body'] ), ENT_QUOTES ), 'the email gives the new total' );
-		self::assertStringNotContainsString( '143', $ours[0]['body'], 'and not the old one' );
+		// The old total as a price: its bare digits may be part of the order's number, as #11438 was (CI run 51071670521, #397).
+		self::assertStringNotContainsString( html_entity_decode( wp_strip_all_tags( wc_price( 143 ) ), ENT_QUOTES ), html_entity_decode( wp_strip_all_tags( $ours[0]['body'] ), ENT_QUOTES ), 'and not the old one' );
 	}
 
 	/**
