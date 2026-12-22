@@ -2617,5 +2617,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3992 to D-3999
 - D-4005 to D-4009
 - D-4019
-- D-4021 to D-4039
+- D-4021 to D-4029
+- D-4039
 - D-4044 to D-4049
