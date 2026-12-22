@@ -84,4 +84,27 @@ final class StateRouteWidthHelpTest extends StateRouteCase {
 		self::assertSame( 'Pick what you know, and the builder suggests a width.', $shown['help']['intro'] );
 		self::assertSame( 4, count( $shown['help']['charts'][1]['options'] ), 'the four rows of the height chart' );
 	}
+
+	// D-4000: closed, the answer carries none of the guide's table or help, and the address of the guide open, which the
+	// store follows in place; open by that address, it carries both, with nothing pressed.
+	public function test_the_closed_guide_carries_neither_its_rows_nor_its_help_and_the_open_one_both(): void {
+		$closed = $this->answer( array( 'cbuild' => array( 'step' => 'deck' ) ) )['view']['step']['shelf']['width']['guide'];
+		self::assertFalse( $closed['open'] );
+		self::assertSame( array(), $closed['rows'] );
+		self::assertSame( array(), $closed['help']['charts'] );
+		self::assertSame( '', $closed['caption'] );
+		self::assertSame( 'Not sure? Help me pick a width', $closed['summary'], 'the link\'s words' );
+		self::assertTrue( $closed['ask']['shown'] );
+		self::assertStringContainsString( 'cbuild[_fit]=open', rawurldecode( $closed['ask']['url'] ) );
+
+		$open = $this->pressed( 'open' );
+		self::assertTrue( $open['open'] );
+		self::assertSame( 2, count( $open['help']['charts'] ) );
+		self::assertFalse( $open['help']['said']['shown'], 'nothing asked yet' );
+		self::assertSame( array( 'false' ), array_values( array_unique( array_column( $open['help']['charts'][0]['options'], 'pressed' ) ) ) );
+		self::assertStringNotContainsString( '_fit', rawurldecode( $open['url'] ), 'the open guide is not the build\'s address' );
+		$guide = $this->answer( array( 'cbuild' => array( 'step' => 'deck', '_fit' => 'open' ) ) )['view']['step']['shelf']['width']['guide'];
+		self::assertNotSame( array(), $guide['rows'] );
+		self::assertSame( array( 'shown' => false, 'url' => '' ), $guide['ask'] );
+	}
 }

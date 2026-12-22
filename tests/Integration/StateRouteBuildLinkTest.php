@@ -189,7 +189,8 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 	// their shoe sizes through `cbuild_kit_text`, and a hidden guide carries no rows and no words.
 	public function test_the_width_guide_is_the_kits_own_through_the_text_filter_and_a_hidden_one_is_not_in_the_answer(): void {
 		$guide = static fn( array $answer ): mixed => $answer['view']['step']['shelf']['width']['guide'] ?? null;
-		$deck  = array( 'cbuild' => array( 'step' => 'deck' ) );
+		// Open, as its link asks: closed, the answer carries none of its table (D-4000).
+		$deck  = array( 'cbuild' => array( 'step' => 'deck', '_fit' => 'open' ) );
 		$plain = $guide( $this->answer( $deck ) );
 		self::assertIsArray( $plain );
 		self::assertTrue( $plain['shown'] );
@@ -223,7 +224,7 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 
 		$this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'shown' => false, 'rows' => $rows ) ) );
 		$body      = (string) wp_json_encode( $this->answer( $deck ) );
-		self::assertSame( array( 'open' => false, 'shown' => false, 'summary' => '', 'caption' => '', 'shoe' => '', 'width' => '', 'rows' => array(), 'help' => json_decode( (string) wp_json_encode( WidthHelpView::none() ), true ) ), $guide( json_decode( $body, true ) ) );
+		self::assertSame( array( 'open' => false, 'shown' => false, 'ask' => array( 'shown' => false, 'url' => '' ), 'summary' => '', 'caption' => '', 'shoe' => '', 'width' => '', 'rows' => array(), 'help' => json_decode( (string) wp_json_encode( WidthHelpView::none() ), true ) ), $guide( json_decode( $body, true ) ) );
 		self::assertStringNotContainsString( 'EU 38', $body, 'nothing of the rows in the answer' );
 		self::assertStringNotContainsString( 'Not sure? Help me pick a width', $body );
 	}

@@ -53,6 +53,14 @@ if [ "${1:-}" = --diff ]; then
 		[ -n "$file" ] && ranges+=("$file")
 	done <<< "$(git ls-files --others --exclude-standard -- 'assets/src/*.ts' ':(exclude)assets/src/*.d.ts')"
 	if [ "${#ranges[@]}" -eq 0 ]; then
+		# A test, the browser tests' support a test imports, or the sandbox's own list can still break StrykerJS's
+		# initial run, which only a whole run would then see (CI run 50947182885: a new test imported a file the
+		# sandbox leaves out). Where one changed, the initial run is made alone.
+		read_by_tests="$(git diff --name-only "$from" -- tests/js tests/e2e/support stryker.config.mjs vitest.config.mts)$(git ls-files --others --exclude-standard -- tests/js tests/e2e/support)"
+		if [ -n "$read_by_tests" ]; then
+			echo "No TypeScript line changed since ${base}, but the tests or the sandbox did: StrykerJS's initial run alone."
+			exec "${stryker[@]}" run stryker.config.mjs --dryRunOnly "$@"
+		fi
 		echo "No TypeScript line changed since ${base}: StrykerJS has nothing to mutate, and passes."
 		exit 0
 	fi

@@ -170,6 +170,8 @@ final class Presets {
 							'' !== Cards::text( $row, 'name' ) ? Cards::text( $row, 'name' ) : $legend
 						),
 						'preview' => (string) wp_get_attachment_image_url( (int) Cards::text( $row, 'image' ), 'thumbnail' ),
+						// The modal's filter: a photo, in any of the web's image types (the 1.13.0 whole read's F7-6, D-4004).
+						'types'   => array( 'image/jpeg', 'image/png', 'image/webp', 'image/avif' ),
 					),
 				)
 			),

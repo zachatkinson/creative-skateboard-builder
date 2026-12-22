@@ -279,6 +279,10 @@
                     "guide": {
                         "open": false,
                         "shown": false,
+                        "ask": {
+                            "shown": false,
+                            "url": ""
+                        },
                         "summary": "",
                         "caption": "",
                         "shoe": "",
@@ -778,6 +782,10 @@
                     "guide": {
                         "open": false,
                         "shown": false,
+                        "ask": {
+                            "shown": false,
+                            "url": ""
+                        },
                         "summary": "",
                         "caption": "",
                         "shoe": "",
