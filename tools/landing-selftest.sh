@@ -370,7 +370,10 @@ case "$2" in
 	*) exit 1 ;;
 esac
 STUB
-passed() { GITHUB_REPOSITORY=example/repo GITHUB_RUN_ID=50 CBUILD_GH="bash $gh_stub" bash tools/ci-code-passed.sh abc; }
+# The form is read from the event alone here: a base git can't read keeps the checkout's own history, whose landing
+# may be in, out of the answer (ci-i18n.sh's landed(); this checkout's tree failed the third case once its landing's
+# i18n: commit was on top, CI run 50981515936).
+passed() { CBUILD_I18N_BASE=refs/heads/cbuild-no-such-base GITHUB_REPOSITORY=example/repo GITHUB_RUN_ID=50 CBUILD_GH="bash $gh_stub" bash tools/ci-code-passed.sh abc 2> /dev/null; }
 check "a passed run's marker stands for its code" "[ \"\$(GITHUB_EVENT_NAME=push GITHUB_REF=refs/heads/main passed)\" = 41 ]"
 check "but not, for main's push or a pull request into main, a run whose lane form made files that differ (D-3865)" "! CBUILD_STUB_I18N_MADE=1 GITHUB_EVENT_NAME=push GITHUB_REF=refs/heads/main passed >/dev/null && ! CBUILD_STUB_I18N_MADE=1 GITHUB_EVENT_NAME=pull_request GITHUB_REF=refs/pull/9/merge GITHUB_BASE_REF=main passed >/dev/null"
 check "while a pull request into another branch still takes it" "[ \"\$(CBUILD_STUB_I18N_MADE=1 GITHUB_EVENT_NAME=pull_request GITHUB_REF=refs/pull/9/merge GITHUB_BASE_REF=m23-ux passed)\" = 41 ]"
