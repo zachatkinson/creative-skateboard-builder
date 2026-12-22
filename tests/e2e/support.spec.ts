@@ -19,9 +19,9 @@ import { login } from './support/login';
 /**
  * The suites' own support, tested where a test leans on it to be right.
  *
- * - The net for the plugin's failures (support/net.ts, D-3430): what it must fail, and what it lets through. Each case
- *   runs in a context of its own, routed and listened to as a test's is, and asserts the net's verdict on it: exactly
- *   the 404 or the warning it must report, and nothing for what it lets through (D-4018). No case is built to fail.
+ * - The net for the plugin's failures (support/net.ts, D-3430): its verdict on a page, exactly the 404 or the warning
+ *   it must report, read in a context of the case's own; and its wiring, through each test's own fixture, by a case
+ *   that declares exactly what it must hear. Its rules are unit-tested in tests/js/e2e-net.test.ts (D-4018).
  * - `answerDrawn` (support/state.ts, D-3431): the press's own answer drawn, not a drawing still due before it.
  * - The shared picks (support/builder.ts, D-3432): a pick returns with its answer drawn.
  * - `fetchHeld` (support/held.ts, #357): a held answer fetched after its test has ended fails nothing.
@@ -100,53 +100,14 @@ test.describe( "The suites' net for the plugin's own failures (D-3430)", () => {
 		test.skip( ! javaScriptEnabled, 'The page asks with its own script.' );
 	} );
 
+	// The verdict, end to end: a context of the case's own, routed and listened to as every test's is, so the test's
+	// own context stays quiet and the net's report on the page is compared exactly (D-4018).
 	test( 'reports a 404 for one of the plugin’s files, and nothing else', async ( {
 		browser,
 	} ) => {
 		const heard = await hear( browser, askMissing, 1 );
 		expect( unexpected( judged(), heard ) ).toEqual( [
 			`response 404 from ${ MISSING }`,
-		] );
-	} );
-
-	test( 'lets the same 404 through once the test declares it', async ( {
-		browser,
-	} ) => {
-		const heard = await hear( browser, askMissing, 1 );
-		const info = judged();
-		expectedFailures( info, {
-			url: /no-such-file-for-the-net\.js$/,
-			status: 404,
-		} );
-		expect( unexpected( info, heard ) ).toEqual( [] );
-	} );
-
-	test( 'lets a 404 through that the test’s own route answered', async ( {
-		browser,
-	} ) => {
-		const heard = await hear( browser, async ( page ) => {
-			await page.route( MISSING, ( route ) =>
-				route.fulfill( { status: 404, body: '' } )
-			);
-			await askMissing( page );
-		} );
-		expect( heard, 'nothing the shop’s server answered' ).toEqual( [] );
-		expect( unexpected( judged(), heard ) ).toEqual( [] );
-	} );
-
-	test( 'reports a declared failure that never came', async ( {
-		browser,
-	} ) => {
-		const heard = await hear( browser, async ( page ) => {
-			await page.goto( `${ SITE }/` );
-		} );
-		const info = judged();
-		expectedFailures( info, {
-			url: /no-such-file-for-the-net\.js$/,
-			status: 404,
-		} );
-		expect( unexpected( info, heard ) ).toEqual( [
-			'declared, and never heard: a failure at /no-such-file-for-the-net\\.js$/ with 404',
 		] );
 	} );
 
@@ -168,52 +129,65 @@ test.describe( "The suites' net for the plugin's own failures (D-3430)", () => {
 		);
 	} );
 
-	test( 'lets the same warning through once the test declares it', async ( {
-		browser,
-		browserName,
+	// The wiring, through the test's own fixture: each declares exactly what the net must hear, and a declaration
+	// nothing answers fails a test that otherwise passed, so each passes only where the fixture heard exactly it.
+	test( 'hears the plugin’s 404 in a test’s own page, and lets it through once declared', async ( {
+		page,
+	}, info ) => {
+		expectedFailures( info, {
+			url: /no-such-file-for-the-net\.js$/,
+			status: 404,
+		} );
+		expect( await askMissing( page ) ).toBe( 404 );
+	} );
+
+	test( 'lets a 404 through that the test’s own route answered', async ( {
+		page,
 	} ) => {
-		// Skipped where the test above is, and for its reason: WebKit gives no sourceURL in a stack, so the injected
-		// warning is never the plugin's there.
+		await page.route( MISSING, ( route ) =>
+			route.fulfill( { status: 404, body: '' } )
+		);
+		expect( await askMissing( page ) ).toBe( 404 );
+	} );
+
+	test( 'hears the plugin’s warning in a test’s own page, and lets it through once declared', async ( {
+		page,
+		browserName,
+	}, info ) => {
+		// Skipped where the verdict's case is, and for its reason: WebKit gives no sourceURL in a stack, so the injected
+		// warning is never the plugin's there, and a declared warning that can never arrive fails the test.
 		test.skip(
 			'webkit' === browserName,
 			'WebKit names no sourceURL in a stack, so the declared warning can never arrive.'
 		);
-		const heard = await hear( browser, warnFromPlugin, 1 );
-		const info = judged();
 		expectedWarnings( info, /^console: The 3D view stopped/ );
-		expect( unexpected( info, heard ) ).toEqual( [] );
+		await warnFromPlugin( page );
 	} );
 
 	// A test that skips where the page can't do what it tests, once the page has said so, as a 3D test on a browser
 	// with no WebGL 2: it ends skipped, not failed.
 	test( 'lets a test skip that heard the plugin warn before it skipped', async ( {
-		browser,
-		browserName,
+		page,
 	} ) => {
+		await warnFromPlugin( page );
 		test.skip(
-			'webkit' === browserName,
-			'WebKit names no sourceURL in a stack, so the warning is never the plugin’s there.'
+			true,
+			'Skipped after the warning, as a 3D test with no WebGL 2.'
 		);
-		const heard = await hear( browser, warnFromPlugin, 1 );
-		expect( unexpected( judged( 'skipped' ), heard ) ).toEqual( [] );
 	} );
 
 	// Another plugin's script that warns when the builder's script calls it, as WooCommerce's settings script warned
 	// through jQuery Migrate on a change event the builder fired: the warning is that script's.
 	test( 'lets through a warning another plugin’s script logs, when the plugin’s script called it', async ( {
-		browser,
+		page,
 	} ) => {
-		const heard = await hear( browser, async ( page ) => {
-			await page.goto( `${ SITE }/` );
-			await page.addScriptTag( {
-				content: `window.cbuildNetOther = () => console.warn( 'Another plugin warns.' );\n//# sourceURL=${ SITE }/wp-content/plugins/another-plugin/net-test.js`,
-			} );
-			await page.addScriptTag( {
-				content: `window.cbuildNetOther();\n//# sourceURL=${ SITE }/wp-content${ PLUGIN }build/net-test-caller.js`,
-			} );
+		await page.goto( `${ SITE }/` );
+		await page.addScriptTag( {
+			content: `window.cbuildNetOther = () => console.warn( 'Another plugin warns.' );\n//# sourceURL=${ SITE }/wp-content/plugins/another-plugin/net-test.js`,
 		} );
-		expect( heard, 'not the plugin’s warning' ).toEqual( [] );
-		expect( unexpected( judged(), heard ) ).toEqual( [] );
+		await page.addScriptTag( {
+			content: `window.cbuildNetOther();\n//# sourceURL=${ SITE }/wp-content${ PLUGIN }build/net-test-caller.js`,
+		} );
 	} );
 } );
 
