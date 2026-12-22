@@ -149,6 +149,12 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4017 · In the shop's lists, a deck sold only with artwork says Add artwork to this board and goes to its page · 2026-12-21](D-4017.md)
 - [D-4018 · The net's rules are unit-tested, its verdict read on a page, and its wiring proven by declared cases; none is built to fail · 2026-12-21](D-4018.md)
 - [D-4020 · A test PHP would not load or run is refused with no site, by PHPStan at level 0 on the tests · 2026-12-21](D-4020.md)
+- [D-4032 · A new width clears the picked deck where its look is not made in it · 2026-12-21](D-4032.md)
+- [D-4033 · In deck-alone mode the bar's total is the deck's own · 2026-12-21](D-4033.md)
+- [D-4034 · Choose a different deck puts focus on the picked deck's card · 2026-12-21](D-4034.md)
+- [D-4035 · Who the board is for takes a row of its own at the bar's top · 2026-12-21](D-4035.md)
+- [D-4036 · A gift's width question asks what width they ride · 2026-12-21](D-4036.md)
+- [D-4037 · No age chart, checked again against the guide: D-3886 stands · 2026-12-21](D-4037.md)
 
 ## 1.12.0
 

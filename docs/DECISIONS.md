@@ -348,6 +348,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3720 · The settings screen's admin kit says each card's description and the reasons' quoted three, each in a help's length · 2026-12-15](decisions/D-3720.md)
 - [D-3886 · The width by height follows Skate Warehouse's deck buying guide, from 7″, and there is no chart by age · 2026-12-21](decisions/D-3886.md)
 - [D-3887 · The kit's most common adult width is a setting, `common_width`, 8.25″ unless the shop sets another · 2026-12-21](decisions/D-3887.md)
+- [D-4037 · No age chart, checked again against the guide: D-3886 stands · 2026-12-21](decisions/D-4037.md)
 
 ### The state route and the public API
 
@@ -558,6 +559,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3965 · Help me choose is drawn by who the board is for: a button for a first board or a gift, a link for the rest · 2026-12-21](decisions/D-3965.md)
 - [D-3966 · Change on the width says a picked deck will be cleared and the later picks checked again · 2026-12-21](decisions/D-3966.md)
 - [D-4011 · The width help's sentences are said in `WidthHelpWords`, and "I don't know the size" fits every answer · 2026-12-21](decisions/D-4011.md)
+- [D-4032 · A new width clears the picked deck where its look is not made in it · 2026-12-21](decisions/D-4032.md)
+- [D-4033 · In deck-alone mode the bar's total is the deck's own · 2026-12-21](decisions/D-4033.md)
+- [D-4035 · Who the board is for takes a row of its own at the bar's top · 2026-12-21](decisions/D-4035.md)
+- [D-4036 · A gift's width question asks what width they ride · 2026-12-21](decisions/D-4036.md)
 
 ### Accessibility
 
@@ -619,6 +624,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3938 · A summary's link reaches a field in a card the staff shut · 2026-12-21](decisions/D-3938.md)
 - [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](decisions/D-3946.md)
 - [D-3970 · The stage is named by what holds it, and no two regions share a name · 2026-12-21](decisions/D-3970.md)
+- [D-4034 · Choose a different deck puts focus on the picked deck's card · 2026-12-21](decisions/D-4034.md)
 
 ### Motion
 
@@ -2604,3 +2610,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3992 to D-3999
 - D-4005 to D-4009
 - D-4019
+- D-4021 to D-4031
+- D-4038 to D-4039
