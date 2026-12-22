@@ -542,6 +542,10 @@
 			// wc_get_product(), WooCommerce's add-to-cart actions and KitOrder's menu order. ArtworkStartTest proves it in
 			// wp-env; which kits is Service\ArtRequired's, mutated.
 			"Front/ArtworkStart.php",
+			// And in the shop's lists (the M23 audit's F9, D-4017): WC_Product, its permalink and WooCommerce's filters on
+			// it. ArtworkLoopTest proves it in wp-env; which decks is Service\ArtRequired's, mutated, and its words
+			// ArtRequiredWords', mutated.
+			"Front/ArtworkLoop.php",
 			// From 1.13.0 deck-alone mode's choice (#374, D-3814): wc_get_product(), get_permalink() and wc_price().
 			// AloneChoiceTest proves it in wp-env; the complete, the least and the empty panel are AloneView's, mutated.
 			"Front/BuilderView/AloneChoice.php",
