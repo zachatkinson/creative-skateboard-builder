@@ -21,8 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * A width asked that is not the picked deck's moves the deck to its look in that width (#81, D-301), or, where its
- * look is not made in it, clears it, as Change on the width says (the M23 walkthrough's W1, D-4032). Each with what
- * the status says first. `Builder::moved()` asks it once it knows the width is new; a class of its own, as `Builder`
+ * look is not made in it, clears it, as Change on the width says (the M23 walkthrough's W1, D-4032), where the width
+ * was asked from the builder's own form, which sends the picks before. An address with no picks before, typed or kept
+ * from before 1.13.0, keeps the deck it names, its card saying which width it is (D-301). Each with what the status
+ * says first. `Builder::moved()` asks it once it knows the width is new; a class of its own, as `Builder`
  * shipped in 1.12.0 (D-1351).
  *
  * @since 1.13.0
@@ -30,16 +32,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class NewWidth {
 
 	/**
-	 * The deck the build moves to, or null for none, and what to say of it.
+	 * The deck the build moves to, or null for none, and what to say of it; null where the deck stays.
 	 *
 	 * @since 1.13.0
 	 *
 	 * @param ShelfView|null $view   The deck step's shelf at the width asked.
 	 * @param Option         $picked The picked deck.
 	 * @param Measure        $asked  The width asked.
-	 * @return array{part: int|null, said: string}
+	 * @param bool           $sent   Whether the builder's form asked it, with the picks before.
+	 * @return array{part: int|null, said: string}|null
 	 */
-	public static function of( ?ShelfView $view, Option $picked, Measure $asked ): array {
+	public static function of( ?ShelfView $view, Option $picked, Measure $asked, bool $sent ): ?array {
 		$name = '';
 		foreach ( null === $view ? array() : array_merge( $view->listing->looks, $view->listing->soldOut ) as $card ) {
 			if ( ! in_array( $picked->part, $card->look->parts(), true ) ) {
@@ -55,6 +58,9 @@ final class NewWidth {
 					'said' => '' === $name ? '' : sprintf( __( '%1$s is now %2$s.', 'creative-skateboard-builder' ), $name, MeasureWords::measure( $size ) ),
 				);
 			}
+		}
+		if ( ! $sent ) {
+			return null;
 		}
 		return array(
 			'part' => null,

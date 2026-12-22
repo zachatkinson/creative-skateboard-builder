@@ -825,11 +825,29 @@ final class BuilderShelfTest extends TestCase {
 	// The M23 walkthrough's W1: Change on the width says a new width clears the deck, and the 8.25″ deck was kept at 8.5″,
 	// priced, with Next live. A look not made in the width asked is cleared, and the status says so first.
 	public function test_a_new_width_the_picked_decks_look_is_not_made_in_clears_the_deck_and_says_so(): void {
-		$shown = $this->widened( '102' );
+		// As the builder's form asks it, with the picks before.
+		$shown = $this->shown(
+			BuildLink::read(
+				array(
+					'deck'   => '102',
+					'step'   => 'deck',
+					'_width' => '8.5in',
+					'_was'   => array( 'deck' => '102' ),
+				)
+			)
+		);
 		self::assertStringNotContainsString( rawurlencode( 'cbuild[deck]' ) . '=', Cast::str( $shown['view']['url'] ), 'the 8.25″ deck is cleared' );
 		self::assertSame( array(), array_values( array_filter( $shown['view']['step']['options'], static fn( array $card ): bool => (bool) $card['checked'] ) ), 'no card ticked' );
 		self::assertStringStartsWith( 'Part 102 is not made in 8.5″, so it is cleared.', Cast::str( $shown['view']['status'] ) );
 		self::assertSame( 'deck', $shown['state']->step, 'the deck step, to pick one in the new width' );
+	}
+
+	// An address with no picks before, typed or kept from before 1.13.0, names the deck it holds: the deck stays, its card
+	// saying which width it is (D-301), and nothing is said of it (D-4032).
+	public function test_an_address_naming_a_deck_at_a_width_its_look_is_not_made_in_keeps_the_deck(): void {
+		$shown = $this->widened( '102' );
+		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=102', Cast::str( $shown['view']['url'] ), 'the 8.25″ deck kept' );
+		self::assertStringNotContainsString( 'cleared', Cast::str( $shown['view']['status'] ) );
 	}
 
 	public function test_a_new_width_moves_the_picked_deck_to_its_look_in_that_width_though_it_is_sold_out_there(): void {

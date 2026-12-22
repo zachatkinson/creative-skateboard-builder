@@ -31,9 +31,6 @@ test.describe( 'The builder with JavaScript', () => {
 		const boxed = picture
 			.locator( '.cbuild-picture__item' )
 			.filter( { hasText: 'Deck: ' } );
-		// Every width's decks, so the second deck is picked in place of the first: a new width clears a deck not made
-		// in it (D-4032).
-		await ride( page, 'All widths' );
 		await pickDeck( page, '8.0' );
 		await expect( deck ).toHaveCount( 1 );
 		await expect( deck.locator( 'img' ) ).toHaveAttribute(
@@ -52,6 +49,17 @@ test.describe( 'The builder with JavaScript', () => {
 			boxed,
 			'the deck is drawn, so its labelled photo is not shown'
 		).toBeHidden();
+		// The 8.5 deck's card beside the 8.0 deck: an address naming both, as the builder's own width would clear the 8.0
+		// deck (D-4032), keeps it, its card saying its width (D-301).
+		await page.goto(
+			linkTo( {
+				deck: id( 'builder-test-deck-8-0' ),
+				step: 'deck',
+				_width: '8.5in',
+			} )
+		);
+		await page.waitForLoadState( 'load' );
+		await mark( page );
 		await deck.evaluate( ( element ) => {
 			( element as HTMLElement & { kept?: boolean } ).kept = true;
 		} );
@@ -186,11 +194,14 @@ test.describe( 'The builder with JavaScript', () => {
 	test( 'a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page', async ( {
 		page,
 	} ) => {
+		// The 8.5 deck's card beside the 8.0 deck: an address naming both keeps it (D-301), where the builder's own width
+		// would clear it (D-4032).
 		await page.goto(
 			linkTo( {
 				deck: id( 'builder-test-deck-8-0' ),
 				trucks: id( 'builder-test-trucks-139' ),
 				step: 'deck',
+				_width: '8.5in',
 			} )
 		);
 		await page.waitForLoadState( 'load' );
@@ -201,8 +212,6 @@ test.describe( 'The builder with JavaScript', () => {
 		// The pick asks for the step it is on; Next, from the same form, for the next.
 		const picking = ( url: URL ) =>
 			isRoute( url ) && url.searchParams.get( 'cbuild[step]' ) === 'deck';
-		// Every width's decks, the 8.0 deck still picked: a new width would clear it (D-4032).
-		await ride( page, 'All widths' );
 		await page.route( picking, () => undefined );
 		await pickDeckHeld( page, '8.5' );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
@@ -253,18 +262,19 @@ test.describe( 'The builder with JavaScript', () => {
 	test( 'a wider deck picked and left opens the change panel as a step of its own, which Back leaves', async ( {
 		page,
 	} ) => {
+		// The 8.5 deck's card beside the 8.0 deck: an address naming both keeps it (D-301), where the builder's own width
+		// would clear it (D-4032).
 		await page.goto(
 			linkTo( {
 				deck: id( 'builder-test-deck-8-0' ),
 				trucks: id( 'builder-test-trucks-139' ),
 				step: 'deck',
+				_width: '8.5in',
 			} )
 		);
 		await page.waitForLoadState( 'load' );
 		await mark( page );
-		// Every width's decks first, the 8.0 deck still picked, as a new width would clear it (D-4032): Back leaves the
-		// panel for the step as it was just before the pick.
-		await ride( page, 'All widths' );
+		// Back leaves the panel for the step as it was just before the pick.
 		const before = page.url();
 		await pickDeck( page, '8.5' );
 
