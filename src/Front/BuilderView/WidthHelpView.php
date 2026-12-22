@@ -33,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * "Help me pick a width" (#381, D-3885): inside "Not sure? Help me pick a width", a button of the step's GET form for
- * each shoe size of the kit's width guide, each height of the chart by height (D-3886), and "I don't know their size",
+ * each shoe size of the kit's width guide, each height of the chart by height (D-3886), and "I don't know the size",
  * the kit's most common adult width (D-3887). Once one is pressed, the server's answer: one line why, and the width
  * suggested with its count, or, where none of it is in stock, the nearest widths that are, with theirs (D-3888). The
  * domain decides the width; this class words it.
@@ -69,17 +69,16 @@ final class WidthHelpView {
 		$ask  = WidthHelpAsk::of( $fit );
 		return array(
 			'name'   => LinkKeys::field( WidthHelp::KEY ),
-			'intro'  => __( 'Pick what you know, and the builder suggests a width.', 'creative-skateboard-builder' ),
-			// The plugin's rows are US sizes; a shop's own say which sizes they are in their own words, as the table does.
+			'intro'  => WidthHelpWords::intro(),
 			'charts' => array(
 				array(
 					'key'     => WidthHelp::SHOE,
-					'legend'  => UsSizes::of( $sizes ) ? __( 'By shoe size (US)', 'creative-skateboard-builder' ) : __( 'By shoe size', 'creative-skateboard-builder' ),
+					'legend'  => WidthHelpWords::byShoe( UsSizes::of( $sizes ) ),
 					'options' => $shoes,
 				),
 				array(
 					'key'     => WidthHelp::HEIGHT,
-					'legend'  => __( 'By height', 'creative-skateboard-builder' ),
+					'legend'  => WidthHelpWords::byHeight(),
 					'options' => $heights,
 				),
 			),
@@ -181,8 +180,8 @@ final class WidthHelpView {
 		$text      = self::why( $ask->chart, $span, $row, $suggested->width );
 		$nearest   = match ( $suggested->code ) {
 			Suggested::InStock => '',
-			Suggested::Nearest => __( 'The nearest widths in stock:', 'creative-skateboard-builder' ),
-			Suggested::None    => __( 'No deck is in stock in any width right now.', 'creative-skateboard-builder' ),
+			Suggested::Nearest => WidthHelpWords::nearest(),
+			Suggested::None    => WidthHelpWords::none(),
 		};
 		$buttons = array();
 		foreach ( null === $suggested->width ? $suggested->nearest : array( $suggested->width ) as $width ) {
@@ -230,24 +229,11 @@ final class WidthHelpView {
 	 */
 	private static function why( string $chart, Span $span, string $row, ?Width $suggested ): string {
 		$widths = SpanWords::of( $span->from, $span->to );
-		if ( null === $suggested ) {
-			return match ( true ) {
-				/* translators: %s: a deck width, such as 8.25″. */
-				WidthHelp::COMMON === $chart => sprintf( __( 'The shop\'s most common width for adults is %s, and none is in stock right now.', 'creative-skateboard-builder' ), $widths ),
-				/* translators: 1: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 2: deck widths, such as 7.75″ to 8″. */
-				WidthHelp::HEIGHT === $chart => sprintf( __( 'Riders of %1$s usually ride %2$s, and none is in stock right now.', 'creative-skateboard-builder' ), $row, $widths ),
-				/* translators: 1: a shoe size from the kit's width guide, such as 8.5 to 9. 2: deck widths, such as 8″ to 8.25″. */
-				default => sprintf( __( 'Riders with shoe size %1$s usually ride %2$s, and none is in stock right now.', 'creative-skateboard-builder' ), $row, $widths ),
-			};
-		}
-		$width = MeasureWords::measure( $suggested->width );
-		return match ( true ) {
-			/* translators: %s: a deck width, such as 8.25″. */
-			WidthHelp::COMMON === $chart => sprintf( __( 'Try %s: the shop\'s most common width for adults.', 'creative-skateboard-builder' ), $width ),
-			/* translators: 1: a deck width, such as 8″. 2: a range of heights, such as 5′3″ to 5′8″ (160 cm to 173 cm). 3: deck widths, such as 7.75″ to 8″. */
-			WidthHelp::HEIGHT === $chart => sprintf( __( 'Try %1$s: riders of %2$s usually ride %3$s.', 'creative-skateboard-builder' ), $width, $row, $widths ),
-			/* translators: 1: a deck width, such as 8″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. 3: deck widths, such as 8″ to 8.25″. */
-			default => sprintf( __( 'Try %1$s: riders with shoe size %2$s usually ride %3$s.', 'creative-skateboard-builder' ), $width, $row, $widths ),
+		$width  = null === $suggested ? null : MeasureWords::measure( $suggested->width );
+		return match ( $chart ) {
+			WidthHelp::COMMON => WidthHelpWords::common( $width, $widths ),
+			WidthHelp::HEIGHT => WidthHelpWords::height( $width, $row, $widths ),
+			default           => WidthHelpWords::shoe( $width, $row, $widths ),
 		};
 	}
 }

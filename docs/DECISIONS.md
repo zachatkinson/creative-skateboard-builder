@@ -383,6 +383,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3604 · api-surface.php's header names every group it reads, and its check holds it · 2026-12-14](decisions/D-3604.md)
 - [D-3609 · The state route's move, scene and placed query caps held to their measure and two · 2026-12-14](decisions/D-3609.md)
 - [D-3922 · `BuildArguments` and `LimitAnswer` keep their names for every route's refusals · 2026-12-21](decisions/D-3922.md)
+- [D-4014 · HOOKS.md lists every key of the builder's own forms, and a test holds it · 2026-12-21](decisions/D-4014.md)
 
 ### The builder page
 
@@ -556,6 +557,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3945 · The editor's size floor is held to the server's by a fixture; the quarter snap is the script's own · 2026-12-21](decisions/D-3945.md)
 - [D-3965 · Help me choose is drawn by who the board is for: a button for a first board or a gift, a link for the rest · 2026-12-21](decisions/D-3965.md)
 - [D-3966 · Change on the width says a picked deck will be cleared and the later picks checked again · 2026-12-21](decisions/D-3966.md)
+- [D-4011 · The width help's sentences are said in `WidthHelpWords`, and "I don't know the size" fits every answer · 2026-12-21](decisions/D-4011.md)
 
 ### Accessibility
 
@@ -740,6 +742,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3931 · A graphic laid on the deck with no sheet or no pen to lay it is refused, and the deck stays its maple · 2026-12-21](decisions/D-3931.md)
 - [D-3934 · The mounting bolt's sizes, `BOLT`, stay in `parts.ts` beside `bolts()` · 2026-12-21](decisions/D-3934.md)
 - [D-3952 · The print tips' title is "Tips for a sharp print" · 2026-12-21](decisions/D-3952.md)
+- [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](decisions/D-4012.md)
 
 ### Cart, checkout and orders
 
@@ -823,6 +826,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3903 · A refused deck taken off an order with a coupon leaves the coupon as WooCommerce's own Delete item does · 2026-12-21](decisions/D-3903.md)
 - [D-3910 · The taken-off note says only what came off, as the refused note before it says nothing was taken · 2026-12-21](decisions/D-3910.md)
 - [D-3953 · A saved build keeps no answer to "Who's this board for?" · 2026-12-21](decisions/D-3953.md)
+- [D-4013 · Artwork required's start button and form are `Front\ArtworkStartAnswer`'s; the hooks act on its answer · 2026-12-21](decisions/D-4013.md)
+- [D-4015 · A simple deck sold only with artwork fires the action before WooCommerce's form as well as the one after · 2026-12-21](decisions/D-4015.md)
+- [D-4016 · A deck bought alone again takes the earlier line over only once its add has passed every check · 2026-12-21](decisions/D-4016.md)
+- [D-4017 · In the shop's lists, a deck sold only with artwork says Add artwork to this board and goes to its page · 2026-12-21](decisions/D-4017.md)
 
 ### Saved builds and privacy
 
@@ -865,6 +872,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3900 · Staff read any shopper's graphic but place, cart and order only their own · 2026-12-21](decisions/D-3900.md)
 - [D-3926 · The export's archive is chosen by `Privacy\ExportArchive`, and the graphics' privacy tools read an account one way · 2026-12-21](decisions/D-3926.md)
 - [D-3958 · Who a board is for is personal data once an order holds it, and the export lists it · 2026-12-21](decisions/D-3958.md)
+- [D-4010 · A shared link drops who the board is for; the visit's own links keep it · 2026-12-21](decisions/D-4010.md)
 
 ### SEO and sharing
 
@@ -1544,6 +1552,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3990 · The copy gates read the POT the landing, CI's lane form and the handback make, and stop each on a hit · 2026-12-21](decisions/D-3990.md)
 - [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](decisions/D-3991.md)
 - [D-4003 · A lane is refused while one of OrbStack's Linux machines holds its ports · 2026-12-21](decisions/D-4003.md)
+- [D-4018 · The net's rules are unit-tested, its verdict read on a page, and its wiring proven by declared cases; none is built to fail · 2026-12-21](decisions/D-4018.md)
+- [D-4020 · A test PHP would not load or run is refused with no site, by PHPStan at level 0 on the tests · 2026-12-21](decisions/D-4020.md)
 
 ### Releases and the repository
 
@@ -2593,3 +2603,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3983 to D-3989
 - D-3992 to D-3999
 - D-4005 to D-4009
+- D-4019

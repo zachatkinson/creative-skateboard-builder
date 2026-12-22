@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The 1.13.0 release audit's ADM-10 (D-3897): the Build tab quoted the deck step's "What width do you ride?", "Not sure?
- * Help me pick a width" and "I don't know their size", and its own "Use the builder's rows", inside msgids of its own.
+ * Help me pick a width" and "I don't know the size", and its own "Use the builder's rows", inside msgids of its own.
  * M23 renamed the front's label and the quote was edited by hand. Each quote is now the label's own string, so a
  * label renamed, or translated another way, is what the admin says.
  */
@@ -32,7 +32,7 @@ final class QuotedLabelsTest extends TestCase {
 		$GLOBALS['cbuild_test_translations'] = array(
 			'What width do you ride?'        => 'Quelle largeur?',
 			'Not sure? Help me pick a width' => 'Aidez-moi',
-			'I don\'t know their size'       => 'Je ne sais pas',
+			'I don\'t know the size'       => 'Je ne sais pas',
 		);
 		$intro = CardIntros::of( Cards::GUIDE );
 		foreach ( $GLOBALS['cbuild_test_translations'] as $label ) {

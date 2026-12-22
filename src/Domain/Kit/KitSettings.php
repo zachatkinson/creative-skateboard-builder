@@ -93,7 +93,7 @@ final readonly class KitSettings {
 	 * @param array<string, string> $questions Each slot's question as its step's heading asks it, by the slot's key, for
 	 *                                   the slots the owner gave one (1.5.0, `slot_questions`, C1, D-652).
 	 * @param int                   $commonWidth The shop's most common adult deck width, in ten-thousandths of an inch,
-	 *                                           which "I don't know their size" names (1.13.0, `common_width`, #381,
+	 *                                           which "I don't know the size" names (1.13.0, `common_width`, #381,
 	 *                                           D-3887). Read it through `HelpAsked::of()`, as a request begun
 	 *                                           on 1.12.0 holds a `KitSettings` with none (D-3807).
 	 */

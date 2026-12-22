@@ -1,5 +1,5 @@
 import { test as base } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import path from 'node:path';
 import { SITE, sites } from './site';
 import { holdAlone, holdShared } from './quiet';
@@ -66,88 +66,7 @@ export const test = base.extend< {
 	// makes one on purpose declares it (support/net.ts).
 	pluginErrors: [
 		async ( { context }, provide, info ) => {
-			const heard: Heard[] = [];
-			// A console error is told by the stack that logs it: the browser gives a module script's message no
-			// address, and a file that didn't load is the browser's own word, which a test that blocks one expects.
-			await context.exposeFunction(
-				'cbuildPluginError',
-				( said: string, kind: 'error' | 'warning' ) => {
-					heard.push( { kind, said: `console: ${ said }` } );
-				}
-			);
-			await context.addInitScript( ( plugin: string ) => {
-				for ( const kind of [ 'error', 'warn' ] as const ) {
-					// eslint-disable-next-line no-console -- the page's own console, wrapped to read its stack.
-					const logged = console[ kind ].bind( console );
-					// eslint-disable-next-line no-console -- as above.
-					console[ kind ] = ( ...said: unknown[] ) => {
-						const stack = new Error().stack ?? '';
-						// The warning is the file's that logged it: the stack's first frame in a file, past this
-						// wrapper. A plugin file lower in the stack does not make it the plugin's: jQuery Migrate's
-						// notice on WooCommerce's settings script, which answered a change the builder's script fired,
-						// or WordPress components' on a drag the admin kit set up, is that library's. What the plugin's
-						// own files log, three.js among them in its bundle, is the plugin's.
-						const by = stack
-							.split( '\n' )
-							.find( ( frame ) => /https?:\/\//.test( frame ) );
-						if ( by?.includes( plugin ) ) {
-							(
-								window as unknown as {
-									cbuildPluginError: (
-										said: string,
-										kind: string
-									) => void;
-								}
-							 ).cbuildPluginError(
-								`${ said.map( String ).join( ' ' ) }\n${ stack }`,
-								'warn' === kind ? 'warning' : 'error'
-							);
-						}
-						logged( ...said );
-					};
-				}
-			}, PLUGIN );
-			const watch = ( watched: Page ) => {
-				watched.on( 'pageerror', ( error ) => {
-					if ( ( error.stack ?? '' ).includes( PLUGIN ) ) {
-						heard.push( {
-							kind: 'error',
-							said: `${ error.message }\n${ error.stack }`,
-						} );
-					}
-				} );
-				watched.on( 'response', ( response ) => {
-					const request = response.request();
-					if (
-						response.status() >= 400 &&
-						wasSentOn( request ) &&
-						isOurs( request.url() )
-					) {
-						heard.push( {
-							kind: 'response',
-							url: request.url(),
-							status: response.status(),
-							said: '',
-						} );
-					}
-				} );
-				watched.on( 'requestfailed', ( request ) => {
-					const error = request.failure()?.errorText ?? '';
-					if (
-						! isAbort( error ) &&
-						wasSentOn( request ) &&
-						isOurs( request.url() )
-					) {
-						heard.push( {
-							kind: 'request',
-							url: request.url(),
-							said: error,
-						} );
-					}
-				} );
-			};
-			context.pages().forEach( watch );
-			context.on( 'page', watch );
+			const heard = await listen( context );
 			await provide( undefined );
 			const left = unexpected( info, heard );
 			if ( left.length > 0 ) {
@@ -174,32 +93,7 @@ export const test = base.extend< {
 		{ auto: true },
 	],
 	context: async ( { context, baseURL }, provide ) => {
-		// CBUILD_STATE_DELAY=<ms> holds each state route answer that long, as a lane's site answered under three lanes'
-		// load (#226, #279): a flake that waits on time and not on the answer fails the same way on a quiet machine
-		// (D-2611). Unset, nothing is held.
-		const delay = Number( process.env.CBUILD_STATE_DELAY ?? 0 );
-		await context.route(
-			routed( new URL( baseURL || SITE ).origin ),
-			async ( route ) => {
-				const request = route.request();
-				sentOn( request );
-				const go = () =>
-					route.continue( {
-						headers: {
-							...request.headers(),
-							'x-creative-test': '1',
-						},
-					} );
-				if ( delay > 0 && STATE.test( request.url() ) ) {
-					// Fixed wait: the delay a test asks for on the state route; the span is the case.
-					await new Promise( ( done ) => setTimeout( done, delay ) );
-					// A request the page aborted while it was held is gone.
-					await go().catch( () => undefined );
-					return;
-				}
-				await go();
-			}
-		);
+		await routeToShop( context, new URL( baseURL || SITE ).origin );
 		await provide( context );
 	},
 	// The builder's pieces are hydrated one region at a time (D-296), and in WebKit, which has no scheduler.yield,
@@ -655,4 +549,136 @@ export async function settled( page: Page ) {
 		await page.waitForTimeout( 500 );
 		now = await fetched();
 	}
+}
+
+/**
+ * Route the context's requests to the shop through the test's process: each marked `X-Creative-Test: 1` and as sent on
+ * to the shop's server, for the net (`sentOn()`). The `context` fixture routes every test's so; `support.spec.ts` routes
+ * a context of its own the same way, to read the net's verdict on it (D-4018).
+ *
+ * @param context The browser context.
+ * @param origin  The shop's origin.
+ */
+export async function routeToShop(
+	context: BrowserContext,
+	origin: string
+): Promise< void > {
+	// CBUILD_STATE_DELAY=<ms> holds each state route answer that long, as a lane's site answered under three lanes'
+	// load (#226, #279): a flake that waits on time and not on the answer fails the same way on a quiet machine
+	// (D-2611). Unset, nothing is held.
+	const delay = Number( process.env.CBUILD_STATE_DELAY ?? 0 );
+	await context.route( routed( origin ), async ( route ) => {
+		const request = route.request();
+		sentOn( request );
+		const go = () =>
+			route.continue( {
+				headers: {
+					...request.headers(),
+					'x-creative-test': '1',
+				},
+			} );
+		if ( delay > 0 && STATE.test( request.url() ) ) {
+			// Fixed wait: the delay a test asks for on the state route; the span is the case.
+			await new Promise( ( done ) => setTimeout( done, delay ) );
+			// A request the page aborted while it was held is gone.
+			await go().catch( () => undefined );
+			return;
+		}
+		await go();
+	} );
+}
+
+/**
+ * Listen to the context as the net does: an exception thrown from one of the plugin's scripts, a console error or
+ * warning one of them logs, and a response of 400 or more or a failed request on its files or routes, on any of its
+ * pages. The `pluginErrors` fixture listens to every test's so; `support.spec.ts` listens to a context of its own, to
+ * read the net's verdict on it (D-4018).
+ *
+ * @param context The browser context.
+ * @return Everything heard, filled as it is heard.
+ */
+export async function listen( context: BrowserContext ): Promise< Heard[] > {
+	const heard: Heard[] = [];
+	// A console error is told by the stack that logs it: the browser gives a module script's message no
+	// address, and a file that didn't load is the browser's own word, which a test that blocks one expects.
+	await context.exposeFunction(
+		'cbuildPluginError',
+		( said: string, kind: 'error' | 'warning' ) => {
+			heard.push( { kind, said: `console: ${ said }` } );
+		}
+	);
+	await context.addInitScript( ( plugin: string ) => {
+		for ( const kind of [ 'error', 'warn' ] as const ) {
+			// eslint-disable-next-line no-console -- the page's own console, wrapped to read its stack.
+			const logged = console[ kind ].bind( console );
+			// eslint-disable-next-line no-console -- as above.
+			console[ kind ] = ( ...said: unknown[] ) => {
+				const stack = new Error().stack ?? '';
+				// The warning is the file's that logged it: the stack's first frame in a file, past this
+				// wrapper. A plugin file lower in the stack does not make it the plugin's: jQuery Migrate's
+				// notice on WooCommerce's settings script, which answered a change the builder's script fired,
+				// or WordPress components' on a drag the admin kit set up, is that library's. What the plugin's
+				// own files log, three.js among them in its bundle, is the plugin's.
+				const by = stack
+					.split( '\n' )
+					.find( ( frame ) => /https?:\/\//.test( frame ) );
+				if ( by?.includes( plugin ) ) {
+					(
+						window as unknown as {
+							cbuildPluginError: (
+								said: string,
+								kind: string
+							) => void;
+						}
+					 ).cbuildPluginError(
+						`${ said.map( String ).join( ' ' ) }\n${ stack }`,
+						'warn' === kind ? 'warning' : 'error'
+					);
+				}
+				logged( ...said );
+			};
+		}
+	}, PLUGIN );
+	const watch = ( watched: Page ) => {
+		watched.on( 'pageerror', ( error ) => {
+			if ( ( error.stack ?? '' ).includes( PLUGIN ) ) {
+				heard.push( {
+					kind: 'error',
+					said: `${ error.message }\n${ error.stack }`,
+				} );
+			}
+		} );
+		watched.on( 'response', ( response ) => {
+			const request = response.request();
+			if (
+				response.status() >= 400 &&
+				wasSentOn( request ) &&
+				isOurs( request.url() )
+			) {
+				heard.push( {
+					kind: 'response',
+					url: request.url(),
+					status: response.status(),
+					said: '',
+				} );
+			}
+		} );
+		watched.on( 'requestfailed', ( request ) => {
+			const error = request.failure()?.errorText ?? '';
+			if (
+				! isAbort( error ) &&
+				wasSentOn( request ) &&
+				isOurs( request.url() )
+			) {
+				heard.push( {
+					kind: 'request',
+					url: request.url(),
+					said: error,
+				} );
+			}
+		} );
+	};
+	context.pages().forEach( watch );
+	context.on( 'page', watch );
+	return heard;
 }

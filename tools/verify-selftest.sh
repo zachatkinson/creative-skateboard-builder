@@ -418,7 +418,7 @@ unset CBUILD_STUB_LOG
 # last install, and not otherwise. Stand-ins for Composer and npx note their calls; the toolchain looks installed.
 toolchain="$work/toolchain"
 mkdir -p "$toolchain/tools/integration/vendor/bin" "$toolchain/bin"
-cp tools/integration.sh tools/ports.sh "$toolchain/tools/"
+cp tools/integration.sh tools/integration-install.sh tools/ports.sh "$toolchain/tools/"
 cp tools/integration/composer.lock "$toolchain/tools/integration/"
 touch "$toolchain/tools/integration/vendor/bin/phpunit"
 printf '#!/usr/bin/env bash\necho "composer $*" >> "%s"\n' "$work/toolchain.log" > "$toolchain/bin/composer"

@@ -4866,6 +4866,10 @@ msgstr "Selon la taille"
 msgid "I don't know their size"
 msgstr "Je ne connais pas sa pointure"
 
+#: src/Words/WidthHelpWords.php:50
+msgid "I don't know the size"
+msgstr "Je ne connais pas la pointure"
+
 #: src/Front/BuilderView/WidthHelpView.php:183
 msgid "The nearest widths in stock:"
 msgstr "Les largeurs en stock les plus proches :"
@@ -6139,6 +6143,11 @@ msgstr "Ajouter votre image à cette planche"
 #: src/Words/ArtRequiredWords.php:39
 msgid "Add your artwork"
 msgstr "Ajoutez votre image"
+
+#. translators: %s: a deck's name.
+#: src/Words/ArtRequiredWords.php:55
+msgid "Add your artwork to “%s”"
+msgstr "Ajoutez votre image à « %s »"
 
 #: src/Words/ArtRequiredWords.php:48
 msgid "This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart."
@@ -8640,10 +8649,6 @@ msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la
 msgid "Choose a file or drop it here."
 msgstr "Choisissez un fichier ou déposez-le ici."
 
-#: templates/builder/graphic.php:69
-msgid "Upload progress"
-msgstr "Progression du téléversement"
-
 #: templates/builder/graphic.php:72
 msgid "Upload"
 msgstr "Téléverser"
@@ -9101,3 +9106,7 @@ msgstr "Pièces de %s"
 #: src/Front/BuilderView/ForQuestion.php
 msgid "Change who the board is for"
 msgstr "Changer pour qui est la planche"
+
+#: templates/builder/graphic.php:69
+msgid "Upload progress"
+msgstr "Progression du téléversement"

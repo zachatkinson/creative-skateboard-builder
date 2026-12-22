@@ -11,11 +11,10 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\EditorRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintPixels;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
@@ -39,7 +38,7 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Words\EditorWords;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
-use CreativeBranding\SkateboardBuilder\Words\PixelWords;
+use CreativeBranding\SkateboardBuilder\Words\SharpPrintWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use CreativeBranding\SkateboardBuilder\Words\UnavailableWords;
 use CreativeBranding\SkateboardBuilder\Words\UploadBusyWords;
@@ -77,11 +76,6 @@ final class GraphicView {
 	 * @since 1.9.0
 	 */
 	public const string TOKEN = 'TOKEN';
-
-	/**
-	 * What the least size for a sharp print is rounded up to, in pixels (#378).
-	 */
-	private const int ROUNDED = 50;
 
 	/**
 	 * Constructor.
@@ -231,7 +225,7 @@ final class GraphicView {
 
 	/**
 	 * The least size for a sharp print that fills the picked deck, before the upload (#378, D-3824): the deck's cut line
-	 * at the sharp line, `PrintBand::SHARP` (200 DPI), each side rounded up to 50 pixels, through `PixelWords`. The 100
+	 * at the sharp line, `PrintBand::SHARP` (200 DPI), each side rounded up to 50 pixels (`PrintPixels::sharp()`, D-4012). The 100
 	 * to 199 band is not named before the upload. Where the editor is not shown yet, the largest deck of the step's, as
 	 * the issue asks with no deck picked: the editor's room, held from a deck's press, keeps this line's (#320, D-3100).
 	 * Empty where no deck has a size to measure.
@@ -253,13 +247,8 @@ final class GraphicView {
 			}
 		}
 		usort( $sizes, static fn( array $one, array $other ): int => $other[0] * $other[1] <=> $one[0] * $one[1] );
-		$pixels  = static fn( int $micrometres ): int => (int) ( ceil( $micrometres * PrintBand::SHARP / ArtSize::INCH / self::ROUNDED ) * self::ROUNDED );
 		$largest = $sizes[0] ?? null;
-		return null === $largest ? '' : sprintf(
-			/* translators: %s: an image's size, such as "1,650 by 6,400 pixels". */
-			__( 'For a sharp print that fills this deck, use an image of at least %s.', 'creative-skateboard-builder' ),
-			PixelWords::by( $pixels( $largest[0] ), $pixels( $largest[1] ) )
-		);
+		return null === $largest ? '' : SharpPrintWords::least( ...PrintPixels::sharp( $largest[0], $largest[1] ) );
 	}
 
 	/**

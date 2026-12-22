@@ -74,8 +74,16 @@ while IFS= read -r -d '' file; do
 	fi
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 
+# Whether a staged change is a test's PHP or the tests' analysis' own config, which gate 56 reads below: the tests are
+# outside the lint's scope, so this alone can give the hook work to do.
+tested=0
+while IFS= read -r -d '' file; do
+	case "$file" in
+		tests/Integration/*.php | tests/Support/*.php | tests/Benchmark/*.php | tests/Unit/*.php | phpstan-tests*.neon | tools/phpstan/tests-* | tools/phpstan/analyse-tests.sh) tested=1 ;;
+	esac
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
 total=$(( ${#php_whole[@]} + ${#php_part[@]} + ${#pretty_whole[@]} + ${#pretty_part[@]} + ${#md_whole[@]} + ${#md_part[@]} ))
-[ "$total" -gt 0 ] || exit 0
+[ "$total" -gt 0 ] || [ "$tested" = 1 ] || exit 0
 
 phpcbf=vendor/bin/phpcbf
 phpcs=vendor/bin/phpcs
@@ -292,6 +300,17 @@ done < <(git diff --cached --name-only -z --diff-filter=ACMR)
 if [ "$strings" = 1 ] && [ -f tools/i18n-strings.php ] && compgen -G 'languages/*.po' > /dev/null; then
 	if ! php tools/i18n-strings.php >&2; then
 		echo "pre-commit: a string has no translation (gate 55, D-3991); add it to each .po (composer i18n:po makes the entries)." >&2
+		failed=1
+	fi
+fi
+
+
+# A test PHP would refuse to load or run (gate 56, D-4020): PHPStan at level 0 on the tests, with no site, a few seconds
+# from its cache. Wave 3's merged lanes met a fatal at the suite's load, an unknown class and a variable never set first
+# in CI's integration legs.
+if [ "$tested" = 1 ] && [ -f tools/phpstan/analyse-tests.sh ]; then
+	if ! bash tools/phpstan/analyse-tests.sh >&2; then
+		echo "pre-commit: a test PHP would refuse to load or run (gate 56, D-4020); fix what PHPStan names." >&2
 		failed=1
 	fi
 fi

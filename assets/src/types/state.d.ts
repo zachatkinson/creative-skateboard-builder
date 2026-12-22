@@ -853,7 +853,7 @@ export interface CbuildState {
 							[k: string]: unknown;
 						}[];
 						/**
-						 * Help me pick a width (1.13.0, #381): a button of the step's form for each shoe size, each height and I don't know their size, and once one is pressed, the server's answer. Empty where the guide is not shown.
+						 * Help me pick a width (1.13.0, #381): a button of the step's form for each shoe size, each height and I don't know the size, and once one is pressed, the server's answer. Empty where the guide is not shown.
 						 */
 						help: {
 							name: string;

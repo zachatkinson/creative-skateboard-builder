@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * #381 part 2 (D-3885 to D-3888): under the width question, "Not sure? Help me pick a width" asks by shoe size, by
- * height or "I don't know their size", each a button of the step's GET form, and the server answers with one line why
+ * height or "I don't know the size", each a button of the step's GET form, and the server answers with one line why
  * and the width suggested, or the nearest widths in stock where none of it is. The kit's decks come in 8″, 8.25″ and
  * 8.5″, one of each in stock.
  */
@@ -84,7 +84,7 @@ final class WidthHelpTest extends TestCase {
 		self::assertSame(
 			array(
 				'value'   => 'common',
-				'text'    => 'I don\'t know their size',
+				'text'    => 'I don\'t know the size',
 				'pressed' => 'false',
 			),
 			$help['common']

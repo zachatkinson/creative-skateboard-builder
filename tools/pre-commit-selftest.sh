@@ -5,7 +5,8 @@
 #   is refused, naming OptionsTest;
 # - a doc no test reads (docs/SETTINGS.md), staged, runs no reader and is let through;
 # - a changelog fragment runs the changelog's own check, and one under a heading Keep a Changelog does not name is refused;
-# - a staged Markdown file runs the gates that read a document, and one that breaks them is refused (CI-2, D-2864).
+# - a staged Markdown file runs the gates that read a document, and one that breaks them is refused (CI-2, D-2864);
+# - a staged integration test that reads a variable it never set is refused by the tests' analysis (gate 56, D-4020).
 # Skipped, saying so, where the hook's own tools are not installed on a developer's machine (D-1041). Under CI it fails
 # instead: the static job installs npm's packages as well as Composer's since D-1477, so a missing tool there is a
 # broken install, not a machine without the hook's tools (D-1566).
@@ -33,6 +34,10 @@ git worktree add -q --detach "$tree" HEAD
 trap 'git -C "$here" worktree remove --force "$tree" > /dev/null 2>&1 || true' EXIT
 ln -s "$here/vendor" "$tree/vendor"
 ln -s "$here/node_modules" "$tree/node_modules"
+# PHPUnit 9.6, which the tests' analysis reads, installed here first and shared as vendor/ is (D-4020).
+bash "$here/tools/integration-install.sh" > /dev/null 2>&1
+mkdir -p "$tree/tools/integration"
+ln -s "$here/tools/integration/vendor" "$tree/tools/integration/vendor"
 
 hook() { # runs this checkout's hook on what is staged in the worktree; echoes its exit code
 	# Copied each time: a reset puts the worktree's own copy back to the commit's.
@@ -41,6 +46,10 @@ hook() { # runs this checkout's hook on what is staged in the worktree; echoes i
 	# And the gates' scanners, as gates.sh runs them by name: one this checkout adds, not yet in HEAD, was missing from
 	# the worktree, and its gate said it could not be checked (gate 50, D-3600).
 	cp "$here"/tools/gate-*.php "$here/tools/decisions-lib.php" "$here/tools/i18n-strings.php" "$here/tools/i18n-lib.php" "$tree/tools/"
+	# And the tests' analysis (gate 56, D-4020), with its configs.
+	cp "$here/tools/integration-install.sh" "$tree/tools/"
+	cp "$here"/tools/phpstan/analyse*.sh "$here"/tools/phpstan/tests-* "$tree/tools/phpstan/"
+	cp "$here"/phpstan-tests*.neon "$tree/"
 	set +e
 	( cd "$tree" && unset CBUILD_PRE_COMMIT_READERS && bash .githooks/pre-commit ) > "$tree.out" 2>&1
 	echo $?
@@ -78,6 +87,18 @@ printf '\nmsgid "A sentence with no French yet."\nmsgstr "Une phrase sans franç
 git -C "$tree" add languages/creative-skateboard-builder-fr_CA.po
 code="$(hook)"
 check "and translated in the .po, it is let through (D-3991)" '! grep -q "has no entry" "$tree.out"'
+reset
+
+# Gate 56 (D-4020): a staged integration test that reads a variable it never set stops the commit, naming it; the test
+# that sets it is let through.
+printf '<?php\ndeclare( strict_types=1 );\n\nnamespace CreativeBranding\\SkateboardBuilder\\Tests\\Integration;\n\nfinal class ProbeTest extends \\WP_UnitTestCase {\n\tpublic function test_the_base(): void {\n\t\tself::assertSame( 1, $base );\n\t}\n}\n' > "$tree/tests/Integration/ProbeTest.php"
+git -C "$tree" add tests/Integration/ProbeTest.php
+code="$(hook)"
+check "a staged test reading a variable it never set stops the commit (D-4020)" '[ "$code" != 0 ] && grep -qF "Undefined variable: \$base" "$tree.out" && grep -q "gate 56" "$tree.out"'
+printf '<?php\ndeclare( strict_types=1 );\n\nnamespace CreativeBranding\\SkateboardBuilder\\Tests\\Integration;\n\nfinal class ProbeTest extends \\WP_UnitTestCase {\n\tpublic function test_the_base(): void {\n\t\t$base = 1;\n\t\tself::assertSame( 1, $base );\n\t}\n}\n' > "$tree/tests/Integration/ProbeTest.php"
+git -C "$tree" add tests/Integration/ProbeTest.php
+code="$(hook)"
+check "and with the variable set, it is let through (D-4020)" '! grep -q "gate 56" "$tree.out"'
 reset
 
 echo "One more line." >> "$tree/docs/SETTINGS.md"

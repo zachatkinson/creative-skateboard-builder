@@ -31,8 +31,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class DeckAloneTakeOver {
 
 	/**
-	 * The lines of decks bought alone that a complete's deck line, just added with a graphic, takes over: those with
-	 * the same graphic and no build.
+	 * The lines of decks bought alone that a line just added with a graphic takes over: those with the same graphic and
+	 * no build, but the line itself. The line is a complete's deck line, or a deck alone again, which WooCommerce may
+	 * have added to the earlier line itself (the M23 audit's F7, D-4016).
 	 *
 	 * @since 1.13.0
 	 *
@@ -42,7 +43,7 @@ final class DeckAloneTakeOver {
 	 */
 	public static function over( string $key, mixed $item ): array {
 		$item  = Cast::map( $item );
-		$token = SlotKey::DECK === ( $item[ Options::CART_SLOT ] ?? null ) ? GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null )?->token : null;
+		$token = SlotKey::DECK === ( $item[ Options::CART_SLOT ] ?? null ) ? GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null )?->token : AloneLine::graphic( $item )?->token;
 		return null === $token ? array() : self::alone( $token, $key );
 	}
 

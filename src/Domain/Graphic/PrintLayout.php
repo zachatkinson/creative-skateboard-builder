@@ -121,6 +121,6 @@ final readonly class PrintLayout {
 	private static function pixels( int $micrometres, int $dpi, int $scale = 1 ): int {
 		// round() takes a half away from zero. A quotient exactly a half is exact in a float, and one that is not is at
 		// least a 25,400,000th from it, far past a float's error, so no length rounds the wrong way.
-		return (int) round( $micrometres * $dpi / ( ArtSize::INCH * $scale ) );
+		return (int) round( PrintPixels::exact( $micrometres, $dpi, $scale ) );
 	}
 }
