@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Abilities\AbilityCategory;
-use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Abilities\CheckBuildAbility;
 use CreativeBranding\SkateboardBuilder\Abilities\PriceBuildAbility;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
