@@ -120,15 +120,46 @@ test.describe( 'Help me pick a width (#381)', () => {
 		).toContainText( inLocale( info.project.name, '8.25″' ) );
 	} );
 
-	test( 'is a closed link for a skater and after Skip', async ( {
+	test( 'is a closed link for a skater and after Skip, drawn only once followed (D-4000)', async ( {
 		page,
+		javaScriptEnabled,
 	} ) => {
 		for ( const who of [ 'skate', 'skip' ] ) {
 			await deckFor( page, who );
 			const guide = page.locator( '.cbuild-width__guide' );
-			await expect( guide, who ).not.toHaveAttribute( 'open', '' );
-			await expect( guide.locator( 'summary' ), who ).toBeVisible();
+			const ask = page.locator( '.cbuild-width__ask a' );
+			await expect( guide, who ).toBeHidden();
+			await expect( ask, who ).toBeVisible();
+			await expect(
+				guide.locator( '.cbuild-width__help' ),
+				`${ who }: none of the help drawn`
+			).toHaveCount( 0 );
 		}
+		// A mark on the page, which a page load would lose.
+		await page.evaluate( () => {
+			document.documentElement.dataset.cbuildKept = '1';
+		} );
+		await page.locator( '.cbuild-width__ask a' ).click();
+		const guide = page.locator( '.cbuild-width__guide' );
+		await expect( guide ).toHaveAttribute( 'open', '' );
+		await expect( guide.locator( '.cbuild-width__help' ) ).toHaveCount( 2 );
+		await expect( page.locator( '.cbuild-width__ask' ) ).toBeHidden();
+		if ( javaScriptEnabled ) {
+			// Followed in place: the store's answer, no page load.
+			await expect( page.locator( 'html' ) ).toHaveAttribute(
+				'data-cbuild-kept',
+				'1'
+			);
+			await expect(
+				guide.locator( 'summary' ),
+				'focus on the guide the link gave way to'
+			).toBeFocused();
+		}
+		// A press from the guide opened so is answered as from one open for a first board.
+		await press( page, 'common' );
+		await expect(
+			page.locator( '.cbuild-width__said .cbuild-width__option' ).first()
+		).toBeVisible();
 	} );
 
 	test( 'fits 320 px with an answer and the nearest widths shown', async ( {

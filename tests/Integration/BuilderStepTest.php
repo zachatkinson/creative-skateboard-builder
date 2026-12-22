@@ -299,6 +299,62 @@ final class BuilderStepTest extends IntegrationTestCase {
 		self::assertNull( $dom->query( '//details[contains(@class,"cbuild-filters")][not(@hidden)]' )->item( 0 ), 'the width question takes the place of the filters' );
 	}
 
+	/**
+	 * D-4000 (the 1.13.0 LCP read's cut 1): closed, the width guide is a link to itself open, and the page draws none
+	 * of its table or help, which a shopper who never opens it was sent and parsed before the builder's first paint. The
+	 * link is a page without the script, and the guide it opens is drawn whole: its table, its charts and their buttons.
+	 * For a first board it is open, as before (D-3803).
+	 */
+	public function test_the_closed_width_guide_is_a_link_to_itself_open_and_draws_neither_its_table_nor_its_help(): void {
+		$dom  = self::dom( $this->kitPage( array() ) );
+		$link = $dom->query( '//p[contains(@class,"cbuild-width__ask")][not(@hidden)]/a' )->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $link, 'the guide\'s summary, as a link' );
+		self::assertSame( 'Not sure? Help me pick a width', trim( $link->textContent ) );
+		self::assertSame( 'nofollow', $link->getAttribute( 'rel' ) );
+		self::assertStringContainsString( 'cbuild[_fit]=open', rawurldecode( $link->getAttribute( 'href' ) ) );
+		self::assertSame( 1, $dom->query( '//details[contains(@class,"cbuild-width__guide")][@hidden]' )->length, 'the guide itself unseen' );
+		self::assertSame( 0, $dom->query( '//fieldset[contains(@class,"cbuild-width__help")]' )->length, 'no chart drawn' );
+		self::assertSame( 0, $dom->query( '//table[contains(@class,"cbuild-width__table")]/tbody/tr' )->length, 'no row of the table' );
+		self::assertSame( 0, $dom->query( '//button[@name="cbuild[_fit]"][@value!=""]' )->length, 'no button of the help' );
+
+		foreach ( array( array( '_fit' => 'open' ), array( '_for' => 'first' ) ) as $sent ) {
+			$open  = self::dom( $this->kitPage( $sent ) );
+			$case  = (string) wp_json_encode( $sent );
+			$guide = '//details[contains(@class,"cbuild-width__guide")][@open][not(@hidden)]';
+			self::assertSame( 1, $open->query( $guide )->length, $case . ': open' );
+			self::assertSame( 0, $open->query( '//p[contains(@class,"cbuild-width__ask")][not(@hidden)]' )->length, $case . ': no link to it' );
+			self::assertSame( 2, $open->query( $guide . '//fieldset[contains(@class,"cbuild-width__help")]' )->length, $case . ': by shoe size and by height' );
+			self::assertGreaterThan( 0, $open->query( $guide . '//table/tbody/tr' )->length, $case . ': the table' );
+			self::assertSame( 0, $open->query( $guide . '//button[@aria-pressed="true"]' )->length, $case . ': nothing pressed' );
+		}
+	}
+
+	/**
+	 * D-4002 (the 1.13.0 LCP read's cut 3, the CI run's kadence-build): the guided start and the ready builds show at the
+	 * start alone, so a page that opens past it draws neither, and the store loads the page for a view that shows one.
+	 */
+	public function test_a_page_past_the_start_draws_neither_the_guided_start_nor_the_ready_builds(): void {
+		$start = self::dom( $this->kitPage( array() ) );
+		self::assertSame( 1, $start->query( '//section[contains(@class,"cbuild-guide")][not(@hidden)]' )->length, 'the guided start, at the start' );
+		$past = $this->kitPage( array( 'deck' => (string) $this->parts['deck 8.5'] ) );
+		self::assertStringNotContainsString( 'cbuild-guide', $past, 'no guided start past the start' );
+		self::assertStringNotContainsString( 'cbuild-presets', $past, 'no ready builds past the start' );
+	}
+
+	/**
+	 * D-4001 (the 1.13.0 LCP read's cut 2): "Who's this board for?" has four answers, always the same four, so the
+	 * server draws its buttons bound by place, with no list template beside them for the store to draw from.
+	 */
+	public function test_who_the_board_is_for_draws_its_four_buttons_with_no_template(): void {
+		$html = $this->kitPage( array() );
+		self::assertStringNotContainsString( 'data-wp-each--answer', $html, 'no template for the answers' );
+		$dom     = self::dom( $html );
+		$buttons = $dom->query( '//fieldset[contains(@class,"cbuild-for")][not(@hidden)]//button' );
+		self::assertSame( array( 'skate', 'first', 'gift', 'skip' ), array_map( static fn( $button ) => $button->getAttribute( 'value' ), iterator_to_array( $buttons ) ) );
+		self::assertSame( 'Me, it\'s my first board', trim( (string) $buttons->item( 1 )?->textContent ) );
+		self::assertSame( 'cbuild[_for]', $buttons->item( 1 )?->getAttribute( 'name' ) );
+	}
+
 	public function test_a_width_pressed_in_the_step_lists_only_its_decks_and_keeps_the_step(): void {
 		$path   = '//fieldset[contains(@class,"cbuild-width")]';
 		$dom    = self::dom( $this->kitPage( array( '_on' => 'deck', '_width' => '8.5in' ) ) );

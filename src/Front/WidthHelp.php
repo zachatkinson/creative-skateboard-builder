@@ -21,8 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * "Help me pick a width" under the deck step's width question (#381, D-3885): a button of the step's GET form for each
  * shoe size of the kit's width guide, each height of the chart by height, and "I don't know their size". The one
- * pressed is the link's `cbuild[_fit]`: `shoe-<row>`, `height-<row>` or `common`. Only the request that sent it holds
- * it; a link made from this one does not.
+ * pressed is the link's `cbuild[_fit]`: `shoe-<row>`, `height-<row>` or `common`, or `open`, the guide open with nothing
+ * asked, where its closed summary's link goes (D-4000). Only the request that sent it holds it; a link made from this
+ * one does not.
  *
  * @since 1.13.0
  */
@@ -41,6 +42,13 @@ final class WidthHelp {
 	 * @since 1.13.0
 	 */
 	public const string COMMON = 'common';
+
+	/**
+	 * The guide open, nothing asked: its closed summary's link (D-4000). It names no row, so it comes to no width.
+	 *
+	 * @since 1.13.0
+	 */
+	public const string OPEN = 'open';
 
 	/**
 	 * A shoe size of the kit's width guide, by its row: `shoe-0`.
@@ -64,7 +72,18 @@ final class WidthHelp {
 	 * @param mixed $sent The value sent.
 	 */
 	public static function read( mixed $sent ): string {
-		return is_string( $sent ) && 1 === preg_match( '/\A(?:' . self::COMMON . '|(?:' . self::SHOE . '|' . self::HEIGHT . ')-' . RowPlace::PATTERN . ')\z/', $sent ) ? $sent : '';
+		return is_string( $sent ) && 1 === preg_match( '/\A(?:' . self::OPEN . '|' . self::COMMON . '|(?:' . self::SHOE . '|' . self::HEIGHT . ')-' . RowPlace::PATTERN . ')\z/', $sent ) ? $sent : '';
+	}
+
+	/**
+	 * An address with the guide open: the closed summary's link (D-4000).
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param string $address The address of what is shown, which holds no `cbuild[_fit]`.
+	 */
+	public static function opened( string $address ): string {
+		return add_query_arg( LinkKeys::field( self::KEY ), self::OPEN, $address );
 	}
 
 	/**

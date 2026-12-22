@@ -134,6 +134,11 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-3982 · The settings document's readers name its keys through `SettingsDocumentKeys` · 2026-12-21](D-3982.md)
 - [D-3990 · The copy gates read the POT the landing, CI's lane form and the handback make, and stop each on a hit · 2026-12-21](D-3990.md)
 - [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](D-3991.md)
+- [D-4000 · The closed width guide is a link to itself open, and draws neither its table nor its help · 2026-12-21](D-4000.md)
+- [D-4001 · "Who's this board for?" draws its four buttons by place, with no list template · 2026-12-21](D-4001.md)
+- [D-4002 · Past the start the page draws neither the guided start nor the ready builds, and the store loads the page for a view that shows one · 2026-12-21](D-4002.md)
+- [D-4003 · A lane is refused while one of OrbStack's Linux machines holds its ports · 2026-12-21](D-4003.md)
+- [D-4004 · A preset photo's media filter is its field's, not the template's · 2026-12-21](D-4004.md)
 
 ## 1.12.0
 
