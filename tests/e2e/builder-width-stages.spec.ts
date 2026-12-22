@@ -239,6 +239,11 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		// The store keeps the address of the build shown, which leaves the request's Choose behind (D-3804).
 		if ( info.project.name === 'no-js' ) {
 			await expect( page ).toHaveURL( /cbuild%5B_choose%5D=\d+/ );
+		} else {
+			// The M23 walkthrough's W6 (D-4034): focus on the picked deck's card, not the page's body.
+			await expect(
+				page.locator( '.cbuild-card__control:checked' )
+			).toBeFocused();
 		}
 		await expect( choose ).toBeHidden();
 		await expect(

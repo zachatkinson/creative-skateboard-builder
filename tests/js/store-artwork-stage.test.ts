@@ -143,6 +143,45 @@ describe( 'the artwork state on the stage', () => {
 		expect( builderDocument().activeElement?.id ).toBe( 'cbuild-graphic' );
 	} );
 
+	// The M23 walkthrough's W6 (D-4034): Choose a different deck left focus on the page's body, the link gone with the
+	// artwork state. The cards come back with the picked deck's card ticked, and focus goes to it, as the design says.
+	it( 'puts focus on the picked deck’s card where Choose a different deck ends the artwork state', async () => {
+		for ( const [ before, after, focused ] of [
+			[ true, false, 'the picked card' ],
+			[ false, false, 'the link' ],
+		] as const ) {
+			state.view = deck( before );
+			const { radio } = page();
+			for ( const control of document.querySelectorAll(
+				'input[type=radio]'
+			) ) {
+				control.classList.add( 'cbuild-card__control' );
+			}
+			document
+				.querySelector( '.cbuild' )!
+				.insertAdjacentHTML(
+					'beforeend',
+					`<a class="cbuild-card__choose" href="${ window.location.origin }/?page_id=25&cbuild%5B_choose%5D=12">Choose a different deck</a>`
+				);
+			const link = document.querySelector< HTMLElement >(
+				'.cbuild-card__choose'
+			)!;
+			link.focus();
+			setElement( link );
+			route.reply = () => answer( deck( after ) );
+			actions.follow(
+				new MouseEvent( 'click', { cancelable: true, button: 0 } )
+			);
+			await settle();
+			await settle();
+			vi.advanceTimersToNextFrame();
+			vi.advanceTimersToNextFrame();
+			expect( builderDocument().activeElement, `${ focused }` ).toBe(
+				'the link' === focused ? link : radio
+			);
+		}
+	} );
+
 	it( 'sends Next only once the artwork has ended, the editor loaded', async () => {
 		await chunk();
 		let end = (): void => undefined;

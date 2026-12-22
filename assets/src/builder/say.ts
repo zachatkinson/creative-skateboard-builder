@@ -184,6 +184,11 @@ function stay( state: State, view: Shown, before: Shown ): void {
 	if ( ask && ask === ask.ownerDocument.activeElement ) {
 		focusOn( '.cbuild-width__guide > summary' );
 	}
+	// Choose a different deck ends the artwork state, its link gone with it: focus goes to the picked deck's card in the
+	// cards it brings back (the M23 walkthrough's W6, D-4034).
+	if ( before.step.artwork && ! view.step.artwork ) {
+		focusOn( '.cbuild-card__control:checked' );
+	}
 }
 
 /**
