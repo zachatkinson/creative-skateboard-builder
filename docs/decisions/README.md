@@ -5,6 +5,7 @@ Each decision under the release it first shipped in, newest first, and in number
 ## 1.14.0
 
 - [D-4064 · Dependabot's domutils alerts are met by an override, as D-3174 met css-what's · 2026-12-22](D-4064.md)
+- [D-4065 · The admin gains an Overview tab and a collapsed card for kits' own features; no settings tabs, no wizard · 2026-12-22](D-4065.md)
 
 ## 1.13.0
 
