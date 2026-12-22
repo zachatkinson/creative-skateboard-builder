@@ -13,7 +13,6 @@
 	},
 	"integration": {
 		"tests/Integration/KitYoastTest.php": "Runs only with Yoast SEO loaded, in composer test:integration:yoast, which focused.sh never runs; it skips anywhere else.",
-		"tests/Integration/LayerFilesLeftTest.php": "Tests the tests' own LayerFiles, which it names: focused.sh picks it when that support class changes.",
-		"tests/Integration/LeftStateTest.php": "Tests IntegrationTestCase's tear-down, whose change runs the whole integration suite."
+		"tests/Integration/LayerFilesLeftTest.php": "Tests the tests' own LayerFiles, which it names: focused.sh picks it when that support class changes."
 	}
 }
