@@ -189,18 +189,31 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 				.locator( 'tbody' )
 				.getByRole( 'button', { name: said.up, exact: true } )
 		).toHaveCount( 1 );
-		// The name shown on hover, and on focus from the keyboard, and Escape puts it away (WCAG 1.4.13, 2.5.3).
-		await arrow.hover();
+		// The name shown on hover where the screen has a pointer that hovers, and on focus from a keyboard on every
+		// screen, a phone's too, and Escape puts it away (WCAG 1.4.13). WordPress's tooltip opens on neither a touch
+		// nor a phone's hover, which a phone has not: a tap moves the row, and a screen reader reads the name. A mouse
+		// comes to the arrow by moving: WordPress's tooltip (Ariakit) opens only for a move it sees, and Linux WebKit's
+		// first move after a page loads carries none (movementX and screenX 0), so the pointer moves once before it
+		// comes to the arrow.
 		const tip = page.getByRole( 'tooltip' );
-		await expect( tip ).toHaveText( said.down );
-		await page.keyboard.press( 'Escape' );
-		await expect( tip ).toBeHidden();
-		await page.mouse.move( 0, 0 );
+		if (
+			await page.evaluate( () => matchMedia( '(hover: hover)' ).matches )
+		) {
+			await page.mouse.move( 1, 1 );
+			await arrow.hover();
+			await expect( tip ).toHaveText( said.down );
+			await page.keyboard.press( 'Escape' );
+			await expect( tip ).toBeHidden();
+			await page.mouse.move( 0, 0 );
+		}
 		await arrow.focus();
 		await page.keyboard.press( 'Shift+Tab' );
 		await page.keyboard.press( 'Tab' );
 		await expect( arrow ).toBeFocused();
 		await expect( tip ).toHaveText( said.down );
+		await page.keyboard.press( 'Escape' );
+		await expect( tip ).toBeHidden();
+		await expect( arrow ).toBeFocused();
 		await axe( page, 'the sources and their arrows', '#mainform' );
 	} );
 
