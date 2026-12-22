@@ -14,12 +14,13 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The 1.13.0 release audit's ADM-13 (D-3899): `Capability::held()` and `PartSpecs\Refusals` only forward, to
- * `StaffCapability` and `PartRefusals`. 1.12.0 reaches them, so they stay this release; this release calls the homes
- * themselves, so 1.14.0 can remove the forwarders. `ImportScreen`, the last caller, moved in wave 2 (D-3981).
+ * `StaffCapability` and `PartRefusals`. 1.12.0 reached them; from 1.13.0 the admin calls the homes themselves, but
+ * 1.13.0's container still lists them (`services.json`), so they wait for 1.15.0. `ImportScreen`, the last caller,
+ * moved in wave 2 (D-3981).
  */
 final class ForwardersTest extends TestCase {
 
-	public function test_the_admin_calls_no_forwarder_1_14_0_removes(): void {
+	public function test_the_admin_calls_no_forwarder_1_15_0_removes(): void {
 		$calling = array();
 		foreach ( array( 'Capability::held(', 'Refusals::keep(', 'Refusals::taken(' ) as $forwarded ) {
 			foreach ( SourceCode::holding( $forwarded ) as $path ) {
