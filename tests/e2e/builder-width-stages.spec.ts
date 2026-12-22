@@ -186,7 +186,7 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		await expect( clears, 'folded with the summary' ).toBeHidden();
 		await change.click();
 		await expect( clears ).toHaveText(
-			/^(A new width clears your deck where it is not made in that width, and your other parts are checked again for fit\.|Une nouvelle largeur retire votre planche si elle n’existe pas dans cette largeur, et vos autres pièces sont vérifiées de nouveau\.)$/
+			/^(A new width clears a deck not made in it, and checks your other parts again\.|Une nouvelle largeur retire une planche qui n’y existe pas et vérifie de nouveau vos autres pièces\.)$/
 		);
 		await expect(
 			page.locator( '.cbuild-width__option' ).first()
