@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Docs;
 
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -50,9 +51,8 @@ final class LinkKeysDocsTest extends TestCase {
 				$keys[] = $value;
 			}
 		}
-		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . 'src/Front', \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $files as $file ) {
-			if ( preg_match_all( "/const string KEY = '(_[a-z]+)';/", (string) file_get_contents( (string) $file ), $found ) > 0 ) {
+		foreach ( SourceCode::files( 'src/Front' ) as $file ) {
+			if ( preg_match_all( "/const string KEY = '(_[a-z]+)';/", SourceCode::code( $file ), $found ) > 0 ) {
 				array_push( $keys, ...$found[1] );
 			}
 		}
