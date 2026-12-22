@@ -30,12 +30,17 @@ final class RefusedDeckBuild {
 	 *
 	 * @since 1.12.0
 	 *
-	 * @param int                                                             $deck  The refused deck's line ID.
-	 * @param list<array{id: int, build: string, kit: bool, assembled: bool}> $lines Each line of the order: its ID, its
-	 *                                                                               build's `_cbuild_id` (empty outside a
-	 *                                                                               build), whether it is a build's kit line,
-	 *                                                                               and for a kit line whether its snapshot
-	 *                                                                               says the build is assembled.
+	 * @param int                                                                             $deck  The refused deck's line ID.
+	 * @param list<array{id: int, build: string, kit: bool, assembled: bool, refused?: bool}> $lines Each line of the order: its
+	 *                                                                                               ID, its build's
+	 *                                                                                               `_cbuild_id` (empty
+	 *                                                                                               outside a build), whether
+	 *                                                                                               it is a build's kit line,
+	 *                                                                                               for a kit line whether
+	 *                                                                                               its snapshot says the
+	 *                                                                                               build is assembled, and
+	 *                                                                                               whether its graphic is
+	 *                                                                                               refused (from 1.13.0).
 	 * @return array{assembled: bool, rest: bool}
 	 */
 	public static function of( int $deck, array $lines ): array {
@@ -44,16 +49,14 @@ final class RefusedDeckBuild {
 			$build = $line['id'] === $deck ? $line['build'] : $build;
 		}
 		$assembled = false;
-		$rest      = false;
 		foreach ( $lines as $line ) {
-			$ours      = '' !== $build && $line['build'] === $build;
-			$assembled = $assembled || ( $ours && $line['kit'] && $line['assembled'] );
-			$rest      = $rest || ( ! $ours && $line['id'] !== $deck );
+			$assembled = $assembled || ( '' !== $build && $line['build'] === $build && $line['kit'] && $line['assembled'] );
 		}
 		return array(
 			'assembled' => $assembled,
-			// An assembled build's own lines wait with it; otherwise every line but the deck goes ahead, as before (D-3254).
-			'rest'      => $assembled ? $rest : count( $lines ) > 1,
+			// An assembled build's own lines wait with it, and from 1.13.0 a deck refused before goes ahead no more than
+			// this one does (the M23 walkthrough, W5, D-4040).
+			'rest'      => RefusedDeckRest::of( $deck, $lines ),
 		);
 	}
 }
