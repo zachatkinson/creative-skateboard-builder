@@ -99,8 +99,9 @@ fi
 # build/ is ignored, so git clean keeps it: the assets are built again at each new commit, or the browser site
 # serves an earlier commit's script (the M23 reproduction of CI run 51006983417 ran a build without D-4056's steady.ts).
 if [ \"\$(cat tmp/linux-lane-built 2> /dev/null || true)\" != ${commit} ]; then
-	npm run build --silent
-	mkdir -p tmp && echo ${commit} > tmp/linux-lane-built
+	mkdir -p tmp
+	npm run build --silent > tmp/linux-lane-build.log 2>&1 || { tail -n 40 tmp/linux-lane-build.log; exit 1; }
+	echo ${commit} > tmp/linux-lane-built
 fi
 echo \"linux-lane ${lane}: ${machine} at ${commit:0:8}, \$(uname -m), sites on :\${CBUILD_PORT}\"
 exec ${command}"
