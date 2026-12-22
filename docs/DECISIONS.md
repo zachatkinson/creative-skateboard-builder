@@ -385,6 +385,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3609 · The state route's move, scene and placed query caps held to their measure and two · 2026-12-14](decisions/D-3609.md)
 - [D-3922 · `BuildArguments` and `LimitAnswer` keep their names for every route's refusals · 2026-12-21](decisions/D-3922.md)
 - [D-4014 · HOOKS.md lists every key of the builder's own forms, and a test holds it · 2026-12-21](decisions/D-4014.md)
+- [D-4057 · A deck page's shipping line is the shop's, and reads the graphic's lead from the public setting · 2026-12-22](decisions/D-4057.md)
 
 ### The builder page
 
