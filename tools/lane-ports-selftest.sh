@@ -6,6 +6,8 @@
 # - it refuses at once while that checkout's command holds the lane's lock, rather than waiting for it;
 # - a checkout that is gone is named with a stop by its containers' project;
 # - a container that is no checkout's site is named;
+# - a container in one of OrbStack's running Linux machines on the lane's ports refuses it, naming the machine, its
+#   containers and their stop, unless the command is tools/linux-lane.sh's own run in that machine (D-4003);
 # - the checkout's own sites, another lane's ports, a port that only ends in the lane's, and no Docker at all let it run.
 set -euo pipefail
 # The scaffold: $root, $work, check() (tools/lib/selftest.sh).
@@ -48,6 +50,20 @@ FAKE
 chmod +x "$work/docker/docker"
 export CBUILD_DOCKER="$work/docker/docker"
 bar='|'
+# The fake orb (D-4003): `list` prints $work/orb/machines, and `run -m <machine> docker ps` that machine's
+# $work/orb/ps-<machine> (name and ports, split on |). No machine until a case writes one.
+mkdir -p "$work/orb"
+cat > "$work/orb/orb" << 'FAKE'
+#!/usr/bin/env bash
+dir="$(dirname "$0")"
+case "$1" in
+	list) cat "$dir/machines" 2> /dev/null || true ;;
+	run) cat "$dir/ps-$3" 2> /dev/null || true ;;
+	*) exit 1 ;;
+esac
+FAKE
+chmod +x "$work/orb/orb"
+export CBUILD_LANE_ORB="$work/orb/orb"
 # site <project> <checkout> <web port> <tests port> <mysql port>: a checkout's pair of sites, as wp-env names them.
 site() {
 	{
@@ -120,6 +136,27 @@ reset_docker
 echo "x1${bar}somebody-else${bar}${bar}0.0.0.0:8898->8080/tcp" > "$work/docker/ps"
 run 1
 check "a container that is no checkout's site refuses it, by name" '[ "$code" = 69 ] && grep -qF "somebody-else" "$work/err"'
+
+# OrbStack's Linux machines (D-4003): a running machine's container on the lane's ports answers on the Mac ahead of the
+# Mac's own sites, so it refuses the command, named with the machine and its stop, unless the command is
+# tools/linux-lane.sh's own run in that machine.
+reset_docker
+printf 'cbuild-ci\ncbuild-ci-arm64\n' > "$work/orb/machines"
+echo "wp-env-lane2-ab12-wordpress-1${bar}0.0.0.0:8900->80/tcp, [::]:8900->80/tcp" > "$work/orb/ps-cbuild-ci"
+echo "wp-env-lane2-ab12-mysql-1${bar}0.0.0.0:8910->3306/tcp" >> "$work/orb/ps-cbuild-ci"
+run 2
+check "a Linux machine's sites on the lane's ports refuse the command (exit 69)" '[ "$code" = 69 ] && [ ! -e "$ran" ]'
+check "the refusal names the machine and each of its containers" 'grep -qF "machine cbuild-ci holds" "$work/err" && grep -qF "wp-env-lane2-ab12-wordpress-1" "$work/err" && grep -qF "wp-env-lane2-ab12-mysql-1" "$work/err"'
+check "and gives their stop" 'grep -qF "orb run -m cbuild-ci docker stop wp-env-lane2-ab12-wordpress-1 wp-env-lane2-ab12-mysql-1" "$work/err"'
+CBUILD_LINUX_LANE_RUN=cbuild-ci run 2
+check "the Linux lane's own run in that machine lets it run" '[ "$code" = 0 ] && [ -e "$ran" ]'
+CBUILD_LINUX_LANE_RUN=cbuild-ci-arm64 run 2
+check "a run in another machine is still refused" '[ "$code" = 69 ] && grep -qF "machine cbuild-ci holds" "$work/err"'
+run 3
+check "a Linux machine's sites on another lane's ports let it run" '[ "$code" = 0 ] && [ -e "$ran" ]'
+CBUILD_LANE_ORB=/no/such/orb run 2
+check "no orb lets it run" '[ "$code" = 0 ] && [ -e "$ran" ]'
+rm -f "$work/orb/machines" "$work/orb"/ps-*
 
 # What lets it run.
 reset_docker
