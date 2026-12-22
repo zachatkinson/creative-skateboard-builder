@@ -578,11 +578,9 @@ describe( 'the store', () => {
 			const summary = div.querySelector(
 				'.cbuild-width__guide > summary'
 			);
-			if ( pressed ) {
-				expect( div.ownerDocument.activeElement ).toBe( summary );
-			} else {
-				expect( div.ownerDocument.activeElement ).not.toBe( summary );
-			}
+			expect( div.ownerDocument.activeElement === summary ).toBe(
+				pressed
+			);
 		}
 	);
 
