@@ -9092,6 +9092,20 @@ msgstr "À qui vous avez dit que chaque planche commandée est destinée, comme 
 msgid "A new width clears your deck, and your other parts are checked again for fit."
 msgstr "Une nouvelle largeur retire votre planche, et vos autres pièces sont vérifiées de nouveau."
 
+#: src/Front/BuilderView/WidthChange.php
+msgid "A new width clears your deck where it is not made in that width, and your other parts are checked again for fit."
+msgstr "Une nouvelle largeur retire votre planche si elle n’existe pas dans cette largeur, et vos autres pièces sont vérifiées de nouveau."
+
+#. translators: 1: a deck's name, such as Hard Hat. 2: the width asked, such as 8.5″.
+#: src/Front/Builder.php
+#, php-format
+msgid "%1$s is not made in %2$s, so it is cleared."
+msgstr "%1$s n’existe pas en %2$s, donc la planche est retirée."
+
+#: src/Words/WidthHelpWords.php
+msgid "What width do they ride?"
+msgstr "Quelle largeur cette personne roule-t-elle ?"
+
 #: templates/builder/graphic.php
 msgctxt "the graphic editor's controls"
 msgid "Place your graphic"
