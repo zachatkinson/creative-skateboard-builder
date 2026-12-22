@@ -54,7 +54,7 @@ final class ArtworkStartAnswerTest extends TestCase {
 
 	public function test_a_deck_no_kit_sells_only_with_artwork_and_no_button_are_left_as_they_are(): void {
 		self::assertSame( self::button( 7 ), ArtworkStartAnswer::button( self::button( 7 ), self::kits( array() ), self::unordered( ... ) ) );
-		self::assertFalse( ArtworkStartAnswer::button( false, self::kits( array( 7 ) ), self::unordered( ... ) ) );
+		self::assertFalse( ArtworkStartAnswer::button( false, static fn(): array => array( 7 ), self::unordered( ... ) ), 'no button: none, whatever the kits' );
 	}
 
 	/**
