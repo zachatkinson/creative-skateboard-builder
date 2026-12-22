@@ -1,0 +1,43 @@
+# The tests' own analysis, the integration side (gate 56, D-4020): tests/Integration, tests/Support and tests/Benchmark
+# on PHPUnit 9.6, as the WordPress suite runs them; phpstan-tests-unit.neon reads tests/Unit on PHPUnit 13. Level 0 is
+# what a test file needs to load and run at all: a class or function that is not there (a use line lost in a merge), a
+# variable never set, and a method that overrides its parent's or a trait's against PHP's rules (static against
+# non-static, a narrower visibility, a signature PHP refuses), each a fatal or an error only the integration site showed
+# before. Run through tools/phpstan/analyse-tests.sh.
+includes:
+    - tools/phpstan/tests-base.neon
+
+parameters:
+    tmpDir: tmp/cache/phpstan-tests
+    paths:
+        - tests/Integration
+        - tests/Support
+        - tests/Benchmark
+    excludePaths:
+        # The unit suite's stand-ins for WordPress's functions and classes (tests/bootstrap.php loads them); the
+        # integration site has the real ones, which the stubs describe.
+        - */tests/Support/wp-shims.php
+        - */tests/Support/no-mbstring.php
+    bootstrapFiles:
+        - tools/phpstan/tests-bootstrap.php
+    # Read before Composer's own map of the plugin's vendor tree, which holds PHPUnit 13 for the unit suite: here
+    # TestCase is 9.6's, whose getSize() and at() a test's own size() or at() does not override.
+    scanDirectories:
+        - vendor/wp-phpunit/wp-phpunit/includes
+        - tools/integration/vendor/phpunit/phpunit/src
+        - tools/integration/vendor/yoast/phpunit-polyfills/src
+    ignoreErrors:
+        # The builder's admin scripts' asset files exist only after `npm run build`, which the static job runs after
+        # the gates; the tests that read them run in the integration site, where the build is.
+        -
+            identifier: require.fileNotFound
+            path: tests/Integration/*
+        # Yoast SEO is put in the integration site only for `composer test:integration:yoast` (tools/yoast.sh, D-102),
+        # and these two tests skip without it.
+        -
+            message: '#Yoast|WPSEO_#'
+            path: tests/Integration/*YoastTest.php
+        # Imagick::setSeed() is Imagick 3's (php.net/imagick.setseed); PHPStan's stub of the extension leaves it out.
+        -
+            message: '#^Call to an undefined static method Imagick::setSeed\(\)\.$#'
+            path: tests/Benchmark/*

@@ -145,7 +145,6 @@ final class KitEditorRulesTest extends TestCase {
 			'board_size' => 'balanced',
 			'motion'     => 'subtle',
 			'search'     => 'own',
-			'motion'     => 'subtle',
 		);
 		$draft          = $this->editor->draft( $sent, self::stored() );
 		self::assertSame( array(), $draft->problems );

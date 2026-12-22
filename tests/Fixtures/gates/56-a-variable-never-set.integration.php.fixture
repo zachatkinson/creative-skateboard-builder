@@ -1,0 +1,12 @@
+<?php
+// Gate 56: a variable a moved helper stopped setting (wave 3, 84e4a5ced): "Undefined variable $base" when the test runs.
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+final class ProbeTest extends \WP_UnitTestCase {
+	public function test_the_base_country(): void {
+		$abroad = 'FR';
+		self::assertNotSame( $base, $abroad );
+	}
+}

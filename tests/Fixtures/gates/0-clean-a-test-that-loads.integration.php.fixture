@@ -1,0 +1,25 @@
+<?php
+// Gate 56 passes a test that loads and runs: its own helper under another name than its case's, every class imported.
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+
+abstract class ProbeCase extends \WP_UnitTestCase {
+	protected function kitLine(): string {
+		return 'kit';
+	}
+}
+
+final class ProbeTest extends ProbeCase {
+	public function test_a_line(): void {
+		$base = 'CA';
+		self::assertNotSame( $base, $this->cartKitLine() );
+		self::assertTrue( class_exists( Review::class ) );
+	}
+
+	private function cartKitLine(): string {
+		return $this->kitLine();
+	}
+}
