@@ -9,9 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShelfView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthQuestion;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ShelvedKit;
@@ -131,8 +133,23 @@ final class BoardForTest extends TestCase {
 		self::assertSame( 'For: me', $this->view( array( '_for' => 'skate' ) )['bar']['for']['text'] );
 		self::assertSame( 'For: a gift', $this->view( array( '_for' => 'gift' ) )['bar']['for']['text'] );
 		self::assertFalse( $this->view( array( '_for' => 'skip' ) )['bar']['for']['shown'], 'Skip says nothing in the bar' );
-		self::assertFalse( WidthQuestion::question( array(), 0, null )[0]['guide']['open'], 'the guide shut unless asked' );
 		self::assertFalse( $this->view( array() )['bar']['for']['shown'] );
+	}
+
+	// The width guide is shut unless the answer asks it open, on a shelf with widths, where it can open: a default of
+	// open would show the guide to every shopper (the release's Infection run, ShelfView.php:62 and WidthQuestion.php:48).
+	public function test_the_width_guide_is_shut_by_default_on_a_shelf_it_could_open_on(): void {
+		$shelf = array(
+			'looks'  => array(),
+			'widths' => array(
+				array( 'value' => '8in', 'text' => '8″', 'in_stock' => 1, 'selected' => false ),
+				array( 'value' => '8.25in', 'text' => '8.25″', 'in_stock' => 1, 'selected' => false ),
+			),
+		);
+		self::assertTrue( WidthQuestion::question( $shelf, 1, SizeGuide::plugins(), '', '', true )[0]['guide']['open'], 'asked, it opens here' );
+		self::assertFalse( WidthQuestion::question( $shelf, 1, SizeGuide::plugins() )[0]['guide']['open'], 'the question keeps it shut unless asked' );
+		self::assertTrue( ShelfView::shelf( $shelf, SlotKey::DECK, array(), 1, SizeGuide::plugins(), '', '', '', true )['width']['guide']['open'], 'asked, the shelf opens it' );
+		self::assertFalse( ShelfView::shelf( $shelf, SlotKey::DECK, array(), 1, SizeGuide::plugins() )['width']['guide']['open'], 'the shelf keeps it shut unless asked' );
 	}
 
 	// #380: Help me choose is everyone's, drawn by the answer: a button for a first board or a gift, a text link for a
