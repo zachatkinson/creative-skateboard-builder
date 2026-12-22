@@ -2430,6 +2430,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3713 · The refusal email says an assembled board waits for its deck, read from the order, with nothing new stored · 2026-12-16](decisions/D-3713.md)
 - [D-3732 · The 1.12.0 walkthrough's eight defects: the review at 320 px, French numbers, the bar, the refusal's words and the cart note · 2026-12-18](decisions/D-3732.md)
 - [D-3901 · Check again forgets the manifest only for who may update plugins, with no nonce of its own · 2026-12-21](decisions/D-3901.md)
+- [D-4064 · Dependabot's domutils alerts are met by an override, as D-3174 met css-what's · 2026-12-22](decisions/D-4064.md)
 
 ## Numbers not given
 

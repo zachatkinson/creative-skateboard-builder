@@ -2,6 +2,10 @@
 
 Each decision under the release it first shipped in, newest first, and in number order within it. `php tools/gate-decisions.php --fix docs/decisions` writes this page from each decision's `release`, and gate 44 holds it to them; [DECISIONS.md](../DECISIONS.md) is the index by area, and says how to add a decision.
 
+## 1.14.0
+
+- [D-4064 · Dependabot's domutils alerts are met by an override, as D-3174 met css-what's · 2026-12-22](D-4064.md)
+
 ## 1.13.0
 
 - [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](D-3789.md)
