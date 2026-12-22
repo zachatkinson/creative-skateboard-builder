@@ -4,6 +4,7 @@
  */
 import { getConfig } from '@wordpress/interactivity';
 import { NAME } from '../name';
+import { nav } from '../nav';
 import type { Config, State } from '../shape';
 import { asked, refusal, sent, type Graphic } from './client';
 import { editing, placed } from './moves';
@@ -12,6 +13,12 @@ import { hush, say } from './said';
 
 /** How long an upload is on its way before the editor says so: a quick one says nothing (D-2254). */
 export const BUSY = 300;
+
+/**
+ * Whether Remove graphic asked for the view since the last upload: an upload made before that view comes in drops it,
+ * and asks again where it places nothing (CI's #376 run).
+ */
+let viewAsked = false;
 
 /**
  * Upload the graphic the form holds, or one dropped or pasted (#390, D-3826), and place it with Fit to deck.
@@ -45,6 +52,36 @@ export async function upload(
 		clear( form );
 		return;
 	}
+	// The view Remove asked for, should it come in while this upload is on its way, would put back an editor with no
+	// graphic: the new one's token would be set on the view it replaced, and its placement sent for none. It is dropped,
+	// and asked again where the upload places nothing.
+	const dropping = viewAsked;
+	viewAsked = false;
+	if ( dropping ) {
+		nav( state ).drop();
+	}
+	await sending( state, graphic, file, form );
+	// Placed, the editor and the picture hold the server's answer, and a move made since is not undone; not placed, the
+	// view Remove asked for is asked again, so the picture drops the graphic taken off.
+	if ( dropping && ! graphic.art.shown ) {
+		again( state );
+	}
+}
+
+/**
+ * Send a file the editor takes, saying it is on its way past a moment, and place it with Fit to deck.
+ *
+ * @param state   The store's state.
+ * @param graphic The editor's view.
+ * @param file    The file.
+ * @param form    The upload's form.
+ */
+async function sending(
+	state: State,
+	graphic: Graphic,
+	file: File,
+	form: HTMLFormElement
+): Promise< void > {
 	// Its name and thumbnail at once, in place of the last one's (#390, D-3826).
 	shown( graphic, file );
 	const body = new FormData();
@@ -208,6 +245,7 @@ export async function remove(
 	graphic.said = '';
 	graphic.art.shown = false;
 	again( state );
+	viewAsked = true;
 	field?.focus();
 	say( state, graphic.removed );
 }

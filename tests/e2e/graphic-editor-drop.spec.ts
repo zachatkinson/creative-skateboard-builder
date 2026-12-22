@@ -221,7 +221,7 @@ test.describe( 'the upload’s drop zone', () => {
 			.toBeGreaterThan( 0 );
 		await expect( chosen.locator( 'progress' ) ).toBeVisible();
 		await expect( chosen.locator( 'progress' ) ).toHaveAccessibleName(
-			/^(Sent|Envoyé)$/
+			/^(Upload progress|Progression du téléversement)$/
 		);
 		const wider = await page.evaluate(
 			() =>
