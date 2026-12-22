@@ -79,6 +79,18 @@
 	}
 }
 
+/* Who the board is for, with Change (#380): a row of its own at the bar's top, so its words never take Next's room
+   beside the total, which at 1280 px broke "Next: Trucks" over two lines, and Next stays at the bar's foot (the M23
+   walkthrough's W8, D-4035). Its margin at two classes' weight, as the lines' under the total (#150, D-417). */
+:where(.cbuild-bar__for) {
+	order: -1;
+	flex: 1 0 100%;
+}
+
+.cbuild-bar .cbuild-bar__for {
+	margin: 0;
+}
+
 /* Each line of the total keeps its line's height from the first paint, before its words are drawn, so the bar does
    not grow as they come (D-2811: 44 px to 82 px on CI). A line that wraps is taller still. */
 :where(

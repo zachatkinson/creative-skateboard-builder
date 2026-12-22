@@ -127,6 +127,24 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		);
 		const said = page.locator( '.cbuild-bar__for' );
 		await expect( said ).toBeVisible();
+		// The M23 walkthrough's W8 (D-4035): beside "For: first board · Change", Next broke over two lines at 1280 px.
+		for ( const width of [ 1280, 390 ] ) {
+			await page.setViewportSize( { width, height: 900 } );
+			const next = page.locator( '.cbuild-bar__next:visible' );
+			await expect( next ).toHaveCount( 1 );
+			expect(
+				await next.evaluate( ( button ) => {
+					const words = document.createRange();
+					words.selectNodeContents( button );
+					return new Set(
+						[ ...words.getClientRects() ].map( ( line ) =>
+							Math.round( line.top )
+						)
+					).size;
+				} ),
+				`Next on one line at ${ width } px`
+			).toBe( 1 );
+		}
 		await said.getByRole( 'link' ).click();
 		await expect( page ).toHaveURL( /cbuild%5B_for%5D=ask/ );
 		await expect( question ).toBeVisible();
