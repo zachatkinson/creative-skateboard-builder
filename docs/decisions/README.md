@@ -138,6 +138,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4011 · The width help's sentences are said in `WidthHelpWords`, and "I don't know the size" fits every answer · 2026-12-21](D-4011.md)
 - [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](D-4012.md)
 - [D-4013 · Artwork required's start button and form are `Front\ArtworkStartAnswer`'s; the hooks act on its answer · 2026-12-21](D-4013.md)
+- [D-4014 · HOOKS.md lists every key of the builder's own forms, and a test holds it · 2026-12-21](D-4014.md)
 
 ## 1.12.0
 
