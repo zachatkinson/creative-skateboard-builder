@@ -18,7 +18,9 @@ export default {
 	ignorePatterns: [
 		'vendor',
 		'tmp',
-		'docs',
+		'docs/*',
+		// But the hooks' reference, which tests/js/motion-names-doc.test.ts reads (D-2434).
+		'!docs/HOOKS.md',
 		'build',
 		'languages',
 		'test-results',
@@ -43,6 +45,8 @@ export default {
 		'!tests/e2e/support/site.ts',
 		// And the quiet lock a timed test holds alone, which tests/js/e2e-quiet.test.ts imports (D-3788).
 		'!tests/e2e/support/quiet.ts',
+		// And the net's rules, which tests/js/e2e-net.test.ts imports (D-4018).
+		'!tests/e2e/support/net.ts',
 		// And a page read as text, which tests/js/e2e-html.test.ts imports (D-3765, D-3786).
 		'!tests/e2e/support/html.ts',
 		// And the coverage fixture with its two helpers, which tests/js/e2e-coverage.test.ts imports (W5-cov, D-1241).
