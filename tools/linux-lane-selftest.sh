@@ -88,7 +88,7 @@ check "it makes the machine, Ubuntu 26.04 on amd64" "grep -qx 'create -a amd64 u
 check "and sets it up with .nvmrc's major, the Mac's user and the setup script" "[ \"\$(cat '$stub/setup.args')\" = \"24 \$(id -un)\" ] && cmp -s '$stub/setup.stdin' tools/linux-lane-setup.sh"
 first="$(git rev-parse HEAD)"
 check "the command runs on lane 2's ports, inside its lock, in a clone at this commit" "[ \"\$(cat '$stub/probe')\" = \"8900 8901 8910 1| 2|${first}|$stub/home/cbuild-lanes/lane2\" ]"
-check "the packages are installed" "[ \"\$(tr '\n' ' ' < '$stub/installs.log')\" = 'composer install -q npm ci --silent ' ]"
+check "the packages are installed, then the assets built" "[ \"\$(tr '\n' ' ' < '$stub/installs.log')\" = 'composer install -q npm ci --silent npm run build --silent ' ]"
 
 echo more >> README
 git add -A && git commit -qm second
@@ -99,7 +99,10 @@ check "a second run passes" "lane 2 \"\${probe[@]}\""
 check "it makes no machine again" "! grep -q '^create' '$stub/orb.log' && ! grep -q 'bash -s' '$stub/orb.log'"
 check "the clone moves to the new commit" "grep -q \"|\$(git rev-parse HEAD)|\" '$stub/probe'"
 check "what an earlier run left in the clone is cleaned" "[ ! -e '$stub/home/cbuild-lanes/lane2/left-behind' ]"
-check "with the lock files unchanged, nothing is installed again" "[ ! -s '$stub/installs.log' ]"
+check "with the lock files unchanged, nothing is installed again" "! grep -qE 'install|npm ci' '$stub/installs.log'"
+check "at a new commit the assets are built again, as build/ is ignored and kept" "grep -qx 'npm run build --silent' '$stub/installs.log'"
+: > "$stub/installs.log"
+check "at the same commit they are not" "lane 2 true && [ ! -s '$stub/installs.log' ]"
 echo '{"a":1}' > package-lock.json
 git commit -qam "a lock changes"
 check "a changed lock file installs again" "lane 2 true && grep -q 'npm ci' '$stub/installs.log'"
