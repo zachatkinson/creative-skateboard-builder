@@ -94,6 +94,12 @@ test.describe( 'Help me pick a width (#381)', () => {
 		page,
 	}, info ) => {
 		await deckFor( page, 'gift' );
+		// The M23 walkthrough's W7 (D-4036): the question is the rider's, so a gift's asks what width they ride.
+		await expect(
+			page.locator( '.cbuild-width > .cbuild-width__legend' )
+		).toHaveText(
+			/^(What width do they ride\?|Quelle largeur cette personne roule-t-elle\u00a0\?)$/
+		);
 		// 5′3″ and under rides 7″ to 7.75″, which the kit has none of.
 		await press( page, 'height-0' );
 		const said = page.locator( '.cbuild-width__said' );

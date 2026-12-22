@@ -25,12 +25,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WidthHelpWords {
 
 	/**
-	 * The deck step's question, where it asks for a width.
+	 * The deck step's question, where it asks for a width: the rider's, so a gift's asks what width they ride (the M23
+	 * walkthrough's W7, D-4036).
 	 *
 	 * @since 1.13.0
+	 *
+	 * @param bool $gift Whether the board is a gift.
 	 */
-	public static function question(): string {
-		return __( 'What width do you ride?', 'creative-skateboard-builder' );
+	public static function question( bool $gift = false ): string {
+		return $gift ? __( 'What width do they ride?', 'creative-skateboard-builder' ) : __( 'What width do you ride?', 'creative-skateboard-builder' );
 	}
 
 	/**
