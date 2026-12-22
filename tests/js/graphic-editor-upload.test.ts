@@ -332,6 +332,83 @@ describe( 'the upload', () => {
 		expect( editor( shop ).said ).toBe( 'Still too large.' );
 	} );
 
+	// The M23 walkthrough, W3 (D-4041): where the press left the page, the placed deck was above the screen or under its
+	// foot. Once the store has drawn it, the deck is brought into view, by the page's scroll padding, which holds the bar.
+	it( 'brings the placed deck into view once it is drawn', async () => {
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( drawn: FrameRequestCallback ) => frames.push( drawn )
+		);
+		const draw = () =>
+			frames.splice( 0 ).forEach( ( drawn ) => drawn( 0 ) );
+		const placing = () =>
+			sent
+				.mockResolvedValueOnce(
+					answer( 201, { token: 'b'.repeat( 32 ) } )
+				)
+				.mockResolvedValueOnce( answer( 200, art() ) );
+		const file = new File( [ 'png' ], 'deck.png' );
+		const region = document.createElement( 'section' );
+		region.className = 'cbuild-graphic';
+		const deck = document.createElement( 'div' );
+		deck.className = 'cbuild-graphic__deck';
+		const brought = vi.fn();
+		deck.scrollIntoView = brought;
+		const sentForm = form( file );
+		region.append( deck, sentForm );
+		document.body.append( region );
+		placing();
+		const shop = state( false );
+		await upload( shop, sentForm );
+		expect( brought, 'not before it is drawn' ).not.toHaveBeenCalled();
+		draw();
+		expect( brought ).toHaveBeenCalledTimes( 1 );
+		expect( brought ).toHaveBeenCalledWith( { block: 'nearest' } );
+		// In deck-alone mode focus goes to the panel's heading instead (#374).
+		const alone = state( false );
+		( alone.view as { alone?: { on: boolean } } ).alone = { on: true };
+		placing();
+		await upload( alone, sentForm );
+		draw();
+		expect( brought, 'not in deck-alone mode' ).toHaveBeenCalledTimes( 1 );
+		// A placement refused leaves no deck to show.
+		sent.mockResolvedValueOnce(
+			answer( 201, { token: 'b'.repeat( 32 ) } )
+		).mockResolvedValueOnce(
+			answer( 403, { message: 'This page has been open too long.' } )
+		);
+		await upload( state( false ), sentForm );
+		draw();
+		expect( brought, 'no graphic placed' ).toHaveBeenCalledTimes( 1 );
+		region.remove();
+	} );
+
+	it( 'brings nothing into view where the form is outside the editor, or the editor has no deck', async () => {
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( drawn: FrameRequestCallback ) => frames.push( drawn )
+		);
+		for ( const inside of [ false, true ] ) {
+			const sentForm = form( new File( [ 'png' ], 'deck.png' ) );
+			if ( inside ) {
+				const region = document.createElement( 'section' );
+				region.className = 'cbuild-graphic';
+				region.append( sentForm );
+				document.body.append( region );
+			}
+			sent.mockResolvedValueOnce(
+				answer( 201, { token: 'b'.repeat( 32 ) } )
+			).mockResolvedValueOnce( answer( 200, art() ) );
+			await upload( state( false ), sentForm );
+			expect( frames ).toHaveLength( 1 );
+			expect( () =>
+				frames.splice( 0 ).forEach( ( drawn ) => drawn( 0 ) )
+			).not.toThrow();
+		}
+	} );
+
 	it( 'asks for a file where none is chosen', async () => {
 		const shop = state( false );
 		const empty = form( null );

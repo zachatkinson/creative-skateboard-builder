@@ -58,6 +58,20 @@
 	visibility: hidden;
 }
 
+/* Once a graphic is placed, the help for the first upload gives way to the deck, which the markup puts first: the types
+   and limits, the tips and the least size for a sharp print. The editor's resolution line says how this graphic
+   prints, and the field's description still reads the limits (the M23 walkthrough, W3, D-4041). By the editor shown,
+   so with no script too. */
+.cbuild
+	.cbuild-graphic:has(> .cbuild-graphic__editor:not([hidden]))
+	> :is(
+		.cbuild-graphic__lead,
+		.cbuild-graphic__tips,
+		.cbuild-graphic__sharp
+	) {
+	display: none;
+}
+
 /* The controls' rows, apart as the editor's other pieces are; hidden until the script runs. Adjust's too (#377). */
 :where(.cbuild-graphic__controls:not([hidden]), .cbuild-graphic__adjust[open]) {
 	display: grid;

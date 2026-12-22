@@ -158,12 +158,32 @@ async function uploaded(
 		return;
 	}
 	graphic.art.token = read.token;
-	if ( state.view.alone?.on ) {
+	const alone = state.view.alone?.on;
+	if ( alone ) {
 		toPanel();
 	}
 	await placed( state, { frame: 'fit' } );
 	form.reset();
 	shown( graphic, null );
+	if ( ! alone && graphic.art.shown ) {
+		inView( form );
+	}
+}
+
+/**
+ * Once the store has drawn the placed graphic, the deck being edited brought into view: where the press left the page,
+ * the deck the markup puts first was above the screen or under its foot (the M23 walkthrough, W3, D-4041). By the
+ * page's scroll padding, which holds the bar. In deck-alone mode focus goes to the panel instead (#374).
+ *
+ * @param form The upload's form, in the editor's region.
+ */
+function inView( form: HTMLFormElement ): void {
+	window.requestAnimationFrame( () =>
+		form
+			.closest( '.cbuild-graphic' )
+			?.querySelector( '.cbuild-graphic__deck' )
+			?.scrollIntoView( { block: 'nearest' } )
+	);
 }
 
 /**

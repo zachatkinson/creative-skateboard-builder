@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\OrderSnapshot;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -43,6 +44,8 @@ final class RefusedDeckOrder {
 				'build'     => Cast::str( $each->get_meta( Options::ORDER_BUILD ) ),
 				'kit'       => ItemRole::kit( $each ),
 				'assembled' => OrderSnapshot::assembled( $each->get_meta( Options::ORDER_SNAPSHOT ) ),
+				// A deck refused before goes ahead no more than this one (the M23 walkthrough, W5, D-4040).
+				'refused'   => ReviewState::Refused === BuildGraphic::review( $each )?->state,
 			);
 		}
 		return RefusedDeckBuild::of( $deck, $lines );

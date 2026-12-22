@@ -563,6 +563,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4033 · In deck-alone mode the bar's total is the deck's own · 2026-12-21](decisions/D-4033.md)
 - [D-4035 · Who the board is for takes a row of its own at the bar's top · 2026-12-21](decisions/D-4035.md)
 - [D-4036 · A gift's width question asks what width they ride · 2026-12-21](decisions/D-4036.md)
+- [D-4041 · Once a graphic is placed, the deck comes first, the first upload's help gives way, and the deck is brought into view · 2026-12-21](decisions/D-4041.md)
+- [D-4042 · Stacked, the stage that sticks on top stops above the bar's place at the builder's foot · 2026-12-21](decisions/D-4042.md)
 
 ### Accessibility
 
@@ -839,6 +841,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4015 · A simple deck sold only with artwork fires the action before WooCommerce's form as well as the one after · 2026-12-21](decisions/D-4015.md)
 - [D-4016 · A deck bought alone again takes the earlier line over only once its add has passed every check · 2026-12-21](decisions/D-4016.md)
 - [D-4017 · In the shop's lists, a deck sold only with artwork says Add artwork to this board and goes to its page · 2026-12-21](decisions/D-4017.md)
+- [D-4040 · A refusal email says the rest of the order goes ahead only where a line not refused goes ahead · 2026-12-21](decisions/D-4040.md)
 
 ### Saved builds and privacy
 
@@ -1563,6 +1566,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4003 · A lane is refused while one of OrbStack's Linux machines holds its ports · 2026-12-21](decisions/D-4003.md)
 - [D-4018 · The net's rules are unit-tested, its verdict read on a page, and its wiring proven by declared cases; none is built to fail · 2026-12-21](decisions/D-4018.md)
 - [D-4020 · A test PHP would not load or run is refused with no site, by PHPStan at level 0 on the tests · 2026-12-21](decisions/D-4020.md)
+- [D-4043 · Each integration test starts with no Interactivity API state, as a request does · 2026-12-21](decisions/D-4043.md)
 
 ### Releases and the repository
 
@@ -2613,5 +2617,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3992 to D-3999
 - D-4005 to D-4009
 - D-4019
-- D-4021 to D-4029
-- D-4039
+- D-4021 to D-4039
+- D-4044 to D-4049
