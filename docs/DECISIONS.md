@@ -1552,6 +1552,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](decisions/D-3991.md)
 - [D-4018 · The net's rules are unit-tested, its verdict read on a page, and its wiring proven by declared cases; none is built to fail · 2026-12-21](decisions/D-4018.md)
 - [D-4020 · A test PHP would not load or run is refused with no site, by PHPStan at level 0 on the tests · 2026-12-21](decisions/D-4020.md)
+- [D-4043 · Each integration test starts with no Interactivity API state, as a request does · 2026-12-21](decisions/D-4043.md)
 
 ### Releases and the repository
 
@@ -2602,3 +2603,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3992 to D-4009
 - D-4019
 - D-4021 to D-4039
+- D-4044 to D-4049

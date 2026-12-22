@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Install\Schema;
 use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
+use WP_Interactivity_API;
 use WP_UnitTestCase;
 
 /**
@@ -46,6 +47,10 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		// a route registered it on that one again, up to 80,589 handlers and a 1.5 GB peak (#274, D-2603). A test
 		// registers the routes it reaches (restRoutes()).
 		$GLOBALS['wp_rest_server'] = null;
+		// No Interactivity API state from the test before, as a request starts with none: WordPress keeps it in one global
+		// for the process and merges each page's into it (class-wp-interactivity-api.php:255), so a step of 14 cards a
+		// test drew left 13 past the next test's one (CI run 50947182885, seed 1797903966, D-4043).
+		$GLOBALS['wp_interactivity'] = new WP_Interactivity_API();
 		// The object cache first: it is the last test's, which may hold what that test's rollback took back, so a read
 		// below would see a value the table no longer has (L3-14's shuffled run, D-1960).
 		wp_cache_flush();
