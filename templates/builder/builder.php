@@ -42,6 +42,8 @@ defined( 'ABSPATH' ) || exit;
 			<?php if ( $graphic ?? true ) : ?>
 				<?php require __DIR__ . '/graphic.php'; ?>
 			<?php endif; ?>
+			<?php // The stage's markup ends here: once read, the stage shows before the panel's markup is (D-4050). ?>
+			<span class="cbuild__stage-end" hidden></span>
 		</section>
 		<?php // The panel: the step, scrolling inside itself on a desktop. ?>
 		<div class="cbuild__panel">
