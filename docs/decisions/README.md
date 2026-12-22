@@ -140,6 +140,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4013 · Artwork required's start button and form are `Front\ArtworkStartAnswer`'s; the hooks act on its answer · 2026-12-21](D-4013.md)
 - [D-4014 · HOOKS.md lists every key of the builder's own forms, and a test holds it · 2026-12-21](D-4014.md)
 - [D-4015 · A simple deck sold only with artwork fires the action before WooCommerce's form as well as the one after · 2026-12-21](D-4015.md)
+- [D-4016 · A deck bought alone again takes the earlier line over only once its add has passed every check · 2026-12-21](D-4016.md)
 - [D-4018 · The net's rules are unit-tested, its verdict read on a page, and its wiring proven by declared cases; none is built to fail · 2026-12-21](D-4018.md)
 
 ## 1.12.0
