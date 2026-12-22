@@ -11,6 +11,7 @@
 # <wave base>, and each step runs the command CI runs, on that difference where CI's runs on a pull request's:
 #
 #   composer check, npm run check, npm run types   always (the types committed are the ones the schemas make)
+#                                                   (composer check's gates read the tests with PHPStan, gate 56, D-4020)
 #   composer test:coverage                          src/Domain or its tests changed: 100 % of its lines and branches
 #   composer test:benchmark                         src/ changed
 #   composer audit:deps                             a lock file changed
