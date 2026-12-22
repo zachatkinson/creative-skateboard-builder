@@ -1,6 +1,6 @@
 /**
  * Whether the page holds what a view shows: the server leaves out the guided start and the ready builds past the
- * start (D-4002), and a view that shows either there needs the page loaded.
+ * start, marking each place (D-4002), and a view that shows either there needs the page loaded.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { drawn } from '../../assets/src/builder/drawn';
@@ -11,10 +11,12 @@ function view( guide: boolean, presets: boolean ): Shown {
 	return { guide: { shown: guide }, presets: { shown: presets } } as Shown;
 }
 
-function page( ...pieces: string[] ): void {
+function page( ...left: string[] ): void {
 	const builder = document.createElement( 'div' );
-	builder.innerHTML = pieces
-		.map( ( piece ) => `<section class="${ piece }"></section>` )
+	builder.innerHTML = left
+		.map(
+			( piece ) => `<template data-cbuild-left="${ piece }"></template>`
+		)
 		.join( '' );
 	document.body.replaceChildren( builder );
 	rooted( builder );
@@ -26,27 +28,46 @@ describe( 'drawn', () => {
 		document.body.replaceChildren();
 	} );
 
-	it( 'holds a view that shows neither piece, whatever the page has', () => {
+	it( 'holds every view where the page left nothing out', () => {
 		page();
+		expect( drawn( view( true, true ) ) ).toBe( true );
+	} );
+
+	it( 'holds a view that shows a piece left out only where it does not show it', () => {
+		page( 'guide' );
+		expect(
+			drawn( view( true, false ) ),
+			'the guided start left out'
+		).toBe( false );
+		expect( drawn( view( false, true ) ) ).toBe( true );
+		page( 'presets' );
+		expect(
+			drawn( view( false, true ) ),
+			'the ready builds left out'
+		).toBe( false );
+		expect( drawn( view( true, false ) ) ).toBe( true );
+		page( 'guide', 'presets' );
 		expect( drawn( view( false, false ) ) ).toBe( true );
 	} );
 
-	it( 'holds a view that shows the guided start or the ready builds only where the page has them', () => {
-		page( 'cbuild-guide', 'cbuild-presets' );
-		expect( drawn( view( true, true ) ) ).toBe( true );
-		page( 'cbuild-presets' );
-		expect( drawn( view( true, false ) ), 'no guided start' ).toBe( false );
-		expect( drawn( view( false, true ) ) ).toBe( true );
-		page( 'cbuild-guide' );
-		expect( drawn( view( false, true ) ), 'no ready builds' ).toBe( false );
-		expect( drawn( view( true, false ) ) ).toBe( true );
+	it( 'holds a view that has neither piece', () => {
+		page( 'guide', 'presets' );
+		expect( drawn( {} as Shown ) ).toBe( true );
 	} );
 
 	it( 'reads the builder, not the rest of the page', () => {
 		page();
-		const outside = document.createElement( 'section' );
-		outside.className = 'cbuild-guide cbuild-presets';
+		const outside = document.createElement( 'template' );
+		outside.dataset.cbuildLeft = 'guide';
 		document.body.append( outside );
-		expect( drawn( view( true, true ) ) ).toBe( false );
+		expect( drawn( view( true, true ) ) ).toBe( true );
+	} );
+
+	it( 'holds every view before the builder is found', () => {
+		rooted( null );
+		const outside = document.createElement( 'template' );
+		outside.dataset.cbuildLeft = 'guide';
+		document.body.append( outside );
+		expect( drawn( view( true, true ) ) ).toBe( true );
 	} );
 } );

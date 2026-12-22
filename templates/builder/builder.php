@@ -65,6 +65,9 @@ defined( 'ABSPATH' ) || exit;
 				?>
 				<?php if ( true === $shown['view']['guide']['shown'] ) : ?>
 					<?php require __DIR__ . '/guide.php'; ?>
+				<?php else : ?>
+					<?php // Where it was left out, which the store reads to load the page for a view that shows it (drawn.ts). ?>
+					<template data-cbuild-left="guide"></template>
 				<?php endif; ?>
 				<?php require __DIR__ . '/swapped.php'; ?>
 				<?php require __DIR__ . '/step.php'; ?>
@@ -83,6 +86,8 @@ defined( 'ABSPATH' ) || exit;
 				<?php // The ready builds after the step's question, as another way in (spec: Ways in), at the start alone, as the guided start is (D-4002). ?>
 				<?php if ( true === ( $shown['view']['presets']['shown'] ?? true ) ) : ?>
 					<?php require __DIR__ . '/presets.php'; ?>
+				<?php else : ?>
+					<template data-cbuild-left="presets"></template>
 				<?php endif; ?>
 				<?php require __DIR__ . '/changes.php'; ?>
 				<?php require __DIR__ . '/review.php'; ?>

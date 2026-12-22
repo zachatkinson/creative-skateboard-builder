@@ -240,13 +240,17 @@ export class Navigator {
 			clearTimeout( this.slow );
 			this.slow = undefined;
 			this.deps.pending( false );
-			if ( null === view || false === this.deps.drawn?.( view ) ) {
+			if ( null === view ) {
 				move.fallback();
 				return;
 			}
 			// Past the rate limit, the step keeps what it shows and says when to try again (spec: Search).
 			if ( view instanceof Limited ) {
 				this.deps.limited( view.message );
+				return;
+			}
+			if ( false === this.deps.drawn?.( view ) ) {
+				move.fallback();
 				return;
 			}
 			const history = this.deps.show(

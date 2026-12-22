@@ -26,6 +26,7 @@ import { reset } from '../../assets/src/builder/reset';
 import { WAIT } from '../../assets/src/builder/navigate';
 import { reserve, roomGone } from '../../assets/src/builder/held-room';
 import { rooted } from '../../assets/src/builder/root';
+import { browser } from '../../assets/src/builder/forms';
 
 describe( 'the store', () => {
 	/**
@@ -542,28 +543,74 @@ describe( 'the store', () => {
 
 	// D-4000: the closed width guide is a link to it open, which the answer hides as it opens the guide, so focus goes to
 	// the open guide's summary; a link elsewhere on the step keeps it, as above.
-	it( 'puts focus on the width guide’s summary once its link opens it', async () => {
+	it.each( [
+		[ 'its link, pressed', true, true ],
+		[ 'its link, not the control used', true, false ],
+		[ 'no link', false, false ],
+	] )(
+		'puts focus on the width guide’s summary once its link opens it, and only then: %s',
+		async ( _case, linked, pressed ) => {
+			const div = builder();
+			div.insertAdjacentHTML(
+				'beforeend',
+				( linked
+					? '<p class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">Not sure?</a></p>'
+					: '' ) +
+					'<details class="cbuild-width__guide" open><summary>Not sure?</summary></details>'
+			);
+			const next =
+				div.querySelector< HTMLElement >( 'a[href*="trucks"]' )!;
+			const ask = div.querySelector< HTMLElement >(
+				'.cbuild-width__ask a'
+			);
+			setElement( ask ?? next );
+			( pressed ? ask! : next ).focus();
+			state.view = { ...START, step: { slot: 'deck', options: [] } };
+			route.reply = () =>
+				answer( {
+					...START,
+					url: window.location.origin + '/?open',
+					step: { slot: 'deck', options: [], more: { added: '' } },
+					status: 'A deck. Total: $70.00.',
+				} );
+			await move();
+			vi.advanceTimersToNextFrame();
+			const summary = div.querySelector(
+				'.cbuild-width__guide > summary'
+			);
+			if ( pressed ) {
+				expect( div.ownerDocument.activeElement ).toBe( summary );
+			} else {
+				expect( div.ownerDocument.activeElement ).not.toBe( summary );
+			}
+		}
+	);
+
+	it( 'loads the page for a view that shows a piece the page was rendered without (D-4002)', async () => {
 		const div = builder();
 		div.insertAdjacentHTML(
 			'beforeend',
-			'<p class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">Not sure?</a></p><details class="cbuild-width__guide" open><summary>Not sure?</summary></details>'
+			'<template data-cbuild-left="guide"></template><a class="cbuild-start" href="/?cbuild%5Bstep%5D=deck">Start</a>'
 		);
-		const ask = div.querySelector< HTMLElement >( '.cbuild-width__ask a' )!;
-		setElement( ask );
-		ask.focus();
-		state.view = { ...START, step: { slot: 'deck', options: [] } };
+		const start = div.querySelector< HTMLElement >( '.cbuild-start' )!;
+		setElement( start );
+		const assigned = vi
+			.spyOn( browser, 'assign' )
+			.mockImplementation( () => undefined );
+		state.view = { ...START, status: 'Before.' };
 		route.reply = () =>
 			answer( {
 				...START,
-				url: window.location.origin + '/?open',
-				step: { slot: 'deck', options: [], more: { added: '' } },
-				status: 'A deck. Total: $70.00.',
+				url: window.location.origin + '/?start',
+				guide: { shown: true },
+				status: 'At the start.',
 			} );
 		await move();
-		vi.advanceTimersToNextFrame();
-		expect( div.ownerDocument.activeElement ).toBe(
-			div.querySelector( '.cbuild-width__guide > summary' )
+		expect( assigned ).toHaveBeenCalledWith(
+			( start as HTMLAnchorElement ).href
 		);
+		expect( state.view.status, 'the view not drawn' ).toBe( 'Before.' );
+		assigned.mockRestore();
 	} );
 
 	it( 'still puts focus on the first new card after Show more where the server gives no count, and says nothing', async () => {
