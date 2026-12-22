@@ -25,9 +25,14 @@ defined( 'ABSPATH' ) || exit;
 	<fieldset class="cbuild-for" data-wp-bind--hidden="!state.view.step.for.shown">
 		<legend class="cbuild-width__legend" data-wp-text="state.view.step.for.legend"></legend>
 		<div class="cbuild-width__options">
-			<template data-wp-each--answer="state.view.step.for.options" data-wp-each-key="context.answer.value">
-				<button class="cbuild-chip" type="submit" data-wp-bind--name="state.view.step.for.name" data-wp-bind--value="context.answer.value" data-wp-text="context.answer.text"></button>
-			</template>
+			<?php
+			// Always the same four answers (ForQuestion::question()), so each is drawn by its place, with no list template
+			// beside them for the page to parse (D-4001).
+			foreach ( array( 0, 1, 2, 3 ) as $cbuild_answer ) :
+				$cbuild_answer = 'state.view.step.for.options.' . $cbuild_answer;
+				?>
+				<button class="cbuild-chip" type="submit" data-wp-bind--name="state.view.step.for.name" data-wp-bind--value="<?php echo esc_attr( $cbuild_answer . '.value' ); ?>" data-wp-text="<?php echo esc_attr( $cbuild_answer . '.text' ); ?>"></button>
+			<?php endforeach; ?>
 		</div>
 	</fieldset>
 	<fieldset class="cbuild-width" data-wp-bind--hidden="!state.view.step.shelf.width.shown" data-wp-class--cbuild-width--asking="state.view.step.shelf.width.asking">
@@ -44,8 +49,13 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 			<?php // One way past the width for a shopper who knows the deck: every width's decks, at the search (#381, D-3801). ?>
 			<p class="cbuild-width__search" data-wp-bind--hidden="!state.view.step.shelf.width.search.shown"><span data-wp-text="state.view.step.shelf.width.search.text"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.search.url" data-wp-text="state.view.step.shelf.width.search.link"></a></p>
-			<?php // "Not sure? Help me pick a width": a disclosure that opens without JavaScript, by shoe size (spec: The deck's width first). ?>
-			<details class="cbuild-width__guide" data-wp-bind--hidden="!state.view.step.shelf.width.guide.shown" data-wp-bind--open="state.view.step.shelf.width.guide.open">
+			<?php
+			// "Not sure? Help me pick a width", by shoe size (spec: The deck's width first). Closed, a link to it open, which
+			// the store follows in place and works without the script; its table and help are drawn only open, so a page
+			// whose shopper never opens it does not send them (D-4000).
+			?>
+			<p class="cbuild-width__ask" data-wp-bind--hidden="!state.view.step.shelf.width.guide.ask.shown"><a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.guide.ask.url" data-wp-text="state.view.step.shelf.width.guide.summary"></a></p>
+			<details class="cbuild-width__guide" data-wp-bind--hidden="!state.view.step.shelf.width.guide.open" data-wp-bind--open="state.view.step.shelf.width.guide.open">
 				<summary data-wp-text="state.view.step.shelf.width.guide.summary"></summary>
 				<table class="cbuild-width__table">
 					<caption class="screen-reader-text" data-wp-text="state.view.step.shelf.width.guide.caption"></caption>

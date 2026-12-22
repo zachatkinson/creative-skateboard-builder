@@ -81,6 +81,12 @@ export interface Deps extends Route {
 	 * and the view shows at once. Left out, every view shows at once.
 	 */
 	settle?: ( view: View ) => Promise< void > | null;
+	/**
+	 * Whether the page holds the markup a view shows: the server leaves out what the page it renders can never show
+	 * without a load, the guided start and the ready builds past the start (D-4002), so a view that shows one there,
+	 * a Back to the start after a reload, takes the move's fallback, and the page is loaded. Left out, every view is.
+	 */
+	drawn?: ( view: View ) => boolean;
 }
 
 /** How long a pick waits for the next before the route is asked. */
@@ -234,7 +240,7 @@ export class Navigator {
 			clearTimeout( this.slow );
 			this.slow = undefined;
 			this.deps.pending( false );
-			if ( null === view ) {
+			if ( null === view || false === this.deps.drawn?.( view ) ) {
 				move.fallback();
 				return;
 			}

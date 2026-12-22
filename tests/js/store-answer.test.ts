@@ -540,6 +540,32 @@ describe( 'the store', () => {
 		}
 	);
 
+	// D-4000: the closed width guide is a link to it open, which the answer hides as it opens the guide, so focus goes to
+	// the open guide's summary; a link elsewhere on the step keeps it, as above.
+	it( 'puts focus on the width guide’s summary once its link opens it', async () => {
+		const div = builder();
+		div.insertAdjacentHTML(
+			'beforeend',
+			'<p class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">Not sure?</a></p><details class="cbuild-width__guide" open><summary>Not sure?</summary></details>'
+		);
+		const ask = div.querySelector< HTMLElement >( '.cbuild-width__ask a' )!;
+		setElement( ask );
+		ask.focus();
+		state.view = { ...START, step: { slot: 'deck', options: [] } };
+		route.reply = () =>
+			answer( {
+				...START,
+				url: window.location.origin + '/?open',
+				step: { slot: 'deck', options: [], more: { added: '' } },
+				status: 'A deck. Total: $70.00.',
+			} );
+		await move();
+		vi.advanceTimersToNextFrame();
+		expect( div.ownerDocument.activeElement ).toBe(
+			div.querySelector( '.cbuild-width__guide > summary' )
+		);
+	} );
+
 	it( 'still puts focus on the first new card after Show more where the server gives no count, and says nothing', async () => {
 		const div = builder();
 		cards( div, 3 );

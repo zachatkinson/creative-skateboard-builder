@@ -173,6 +173,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3968 · BuilderExtras composes the view's parts the container gives the builder · 2026-12-21](decisions/D-3968.md)
 - [D-3980 · A posted key or whole number has one reader, `Support\PostedField` · 2026-12-21](decisions/D-3980.md)
 - [D-3981 · The import screen asks `StaffCapability` itself · 2026-12-21](decisions/D-3981.md)
+- [D-4004 · A preset photo's media filter is its field's, not the template's · 2026-12-21](decisions/D-4004.md)
 
 ### Fit rules and pricing in the domain
 
@@ -1027,6 +1028,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3905 · A slot read alone is read through `KitSlotOffers`, and its kept rows are judged at the moment the shop's answer is stamped with · 2026-12-21](decisions/D-3905.md)
 - [D-3908 · What `KeptByStamp` keeps of a part is named by `Adapter\KeptKind` · 2026-12-21](decisions/D-3908.md)
 - [D-3979 · The QR dialog's styles load with the 3D view, not the page's first paint · 2026-12-21](decisions/D-3979.md)
+- [D-4000 · The closed width guide is a link to itself open, and draws neither its table nor its help · 2026-12-21](decisions/D-4000.md)
+- [D-4001 · "Who's this board for?" draws its four buttons by place, with no list template · 2026-12-21](decisions/D-4001.md)
+- [D-4002 · Past the start the page draws neither the guided start nor the ready builds, and the store loads the page for a view that shows one · 2026-12-21](decisions/D-4002.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -1539,6 +1543,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3969 · The Catalogue check's notice is RunNotice's, and templates keep no key fallback the previous release's code fills · 2026-12-21](decisions/D-3969.md)
 - [D-3990 · The copy gates read the POT the landing, CI's lane form and the handback make, and stop each on a hit · 2026-12-21](decisions/D-3990.md)
 - [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](decisions/D-3991.md)
+- [D-4003 · A lane is refused while one of OrbStack's Linux machines holds its ports · 2026-12-21](decisions/D-4003.md)
 
 ### Releases and the repository
 
@@ -2587,3 +2592,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3971 to D-3978
 - D-3983 to D-3989
 - D-3992 to D-3999
+- D-4005 to D-4009
