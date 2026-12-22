@@ -158,6 +158,16 @@ final class DeckWidthStagesTest extends TestCase {
 		self::assertSame( '', $this->step( array() )['shelf']['width']['clears'], 'the width still asked' );
 	}
 
+	// The M23 walkthrough's W7: a gift was asked "What width do you ride?". The question is the rider's, worded by who the
+	// board is for, as "I don't know the size" is (F11, D-4036).
+	public function test_the_width_question_asks_what_width_they_ride_for_a_gift(): void {
+		self::assertSame( 'What width do they ride?', $this->step( array( '_for' => 'gift' ) )['shelf']['width']['legend'] );
+		foreach ( array( 'first', 'skate', 'skip', '' ) as $for ) {
+			self::assertSame( 'What width do you ride?', $this->step( array( '_for' => $for ) )['shelf']['width']['legend'], $for );
+		}
+		self::assertSame( 'Width', $this->step( array( '_for' => 'gift', '_width' => '8in' ) )['shelf']['width']['legend'], 'once chosen, the width\'s line' );
+	}
+
 	// #381: "A deck link, a preset, a saved build and Edit build open at stage 2 with their deck's width" (spec review
 	// minor 10): each way in that brings a deck lists that deck's width at its cards, the question folded.
 	public function test_a_preset_a_saved_build_and_edit_build_open_at_the_cards_of_their_decks_width(): void {
