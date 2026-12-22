@@ -36,7 +36,10 @@ runs:
           # one's apt-get to let go of dpkg's lock before it starts (CI run 44194833317, oldest; D-224).
           timeout 300 bash -c 'while pgrep -x apt-get > /dev/null || pgrep -x dpkg > /dev/null; do sleep 5; done' || true
           tried="$RUNNER_TEMP/playwright-try-${try}.log"
-          if timeout "$limit" "${install[@]}" 2>&1 | tee "$tried"; then exit 0; fi
+          # To a file, not through tee: the apt-get npx starts as root keeps a pipe's end open past the timeout, and tee
+          # waits for it, so a stalled try ran 37 minutes under its three (CI run 50996662641, webkit-phone 1 of 4).
+          if timeout "$limit" "${install[@]}" > "$tried" 2>&1; then cat "$tried"; exit 0; fi
+          cat "$tried"
           echo "::warning::Try ${try} of ${what} did not finish."
           # What the try left can keep dpkg's lock for the next to fail on (#64): stop it, and finish any package it
           # left half set up.
