@@ -425,8 +425,9 @@ final class Builder {
 
 	/**
 	 * The deck a width asked for moves the build to, with what to say of it: the picked deck's look in that width, or no
-	 * deck where its look is not made in it, as Change on the width says (the M23 walkthrough's W1, D-4032; #81). Null
-	 * where nothing is picked, or the deck is in that width already or has no width of its own.
+	 * deck where its look is not made in it and the builder's form asked it, as Change on the width says (the M23
+	 * walkthrough's W1, D-4032; #81). Null where nothing is picked, the deck is in that width already or has no width of
+	 * its own, or an address with no picks before names it at a width it is not made in (D-301).
 	 *
 	 * @param State     $state The build's state.
 	 * @param BuildLink $link  The address.
@@ -445,7 +446,7 @@ final class Builder {
 		if ( null === $this->shelf || null === $picked || null === $width || null === $asked || SizeName::of( $width ) === $link->shelf->width ) {
 			return null;
 		}
-		return NewWidth::of( $this->shelf->of( $state->at( SlotKey::DECK ), new ShelfQuery( $link->shelf->width, shown: Shelf::MOST ) ), $picked, $asked );
+		return NewWidth::of( $this->shelf->of( $state->at( SlotKey::DECK ), new ShelfQuery( $link->shelf->width, shown: Shelf::MOST ) ), $picked, $asked, null !== $link->was );
 	}
 
 	/**
