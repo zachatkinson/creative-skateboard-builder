@@ -3,7 +3,7 @@
  * The deck step's artwork state on the stage (#375, D-3880, D-3881): the editor takes focus as the state
  * begins, and a move off the state waits for the artwork's end, the placement on its way sent and the preview off.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setElement } from './support/interactivity';
 import {
 	NEXT,
@@ -25,6 +25,12 @@ import { rooted } from '../../assets/src/builder/root';
 vi.mock( '../../assets/src/builder/graphic/index', () => ( {
 	done: vi.fn(),
 } ) );
+
+// Each test starts with the editor's end as the mock first gives it: a test that holds the end open ("sends Next only
+// once the artwork has ended") would otherwise leave every later test's move waiting on it, in the shuffled order.
+beforeEach( () => {
+	vi.mocked( editor.done ).mockReset();
+} );
 
 /**
  * The deck step in its artwork state, or not.
