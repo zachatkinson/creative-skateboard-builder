@@ -16,13 +16,17 @@ $-panel-min: 23.75rem;
  * stage is on the left, the panel 40 % of the width on the right (50 % on a balanced layout, never under 380 pixels),
  * and the two together the screen's height, the panel scrolling inside itself. A theme with a sticky header sets `--cbuild-top` to its height.
  */
+
+/* A column, not a grid: a negative margin takes back its whole size in a flex line, as the rail takes back the stage's
+   room for the bar (below), where a grid's row is never less than nothing and its item stretches to the rest, which
+   left the room under the rail (D-4055). Stretched across, as the grid's one column held each piece. */
 :where(.cbuild) {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+	display: flex;
+	flex-direction: column;
 }
 
 /* Narrower than 64rem the rail heads the sheet, under the stage, as the prototype has it (D-268): the frame's
-   pieces join the builder's own grid, and the stage goes first. Keyboard and reading order stay the markup's. */
+   pieces join the builder's own column, and the stage goes first. Keyboard and reading order stay the markup's. */
 :where(.cbuild__layout) {
 	display: contents;
 }
@@ -36,7 +40,7 @@ $-panel-min: 23.75rem;
 }
 
 :where(.cbuild__stage) {
-	// First in the builder's grid, as the layout's comment above has it.
+	// First in the builder's column, as the layout's comment above has it.
 	order: -1;
 	position: sticky;
 	inset-block-start: var(--cbuild-top, 0px);
@@ -54,7 +58,7 @@ $-panel-min: 23.75rem;
    the builder, so at the page's end, with the builder's foot above the screen's, the stage stood over the place the
    bar sits in there, and the bar lay over the picture's Underside and Top (the M23 walkthrough, W4, D-4042). The
    stage's margin below is the bar's room, which a sticky box keeps inside the builder with it, so the stage stops above
-   the bar; the rail, next in the builder's grid, takes the margin back, so nothing moves in the flow. */
+   the bar; the rail, next in the builder's column, takes the margin back, so nothing moves in the flow (D-4055). */
 @include cbuild-at(stacked) {
 	:where(.cbuild__stage) {
 		margin-block-end: calc(#{$bar-room});
