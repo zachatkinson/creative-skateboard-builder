@@ -51,7 +51,7 @@ final class RefusedDeckRest {
 	 *
 	 * @param int                                                                             $deck  The refused deck's line ID.
 	 * @param list<array{id: int, build: string, kit: bool, assembled: bool, refused?: bool}> $lines Each line of the order.
-	 * @return list<string>
+	 * @return array<int, string> Read with `in_array()` alone, so its keys are left as they are.
 	 */
 	private static function held( int $deck, array $lines ): array {
 		$assembled = array();
@@ -67,7 +67,7 @@ final class RefusedDeckRest {
 				$refused[] = $line['build'];
 			}
 		}
-		return array_values( array_intersect( $assembled, $refused ) );
+		return array_intersect( $assembled, $refused );
 	}
 
 	/**
