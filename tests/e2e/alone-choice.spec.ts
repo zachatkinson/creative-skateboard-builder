@@ -52,6 +52,17 @@ test.describe( 'A deck bought alone (#374)', () => {
 		await expect( panel.locator( '.cbuild-alone__deck' ) ).toHaveText(
 			/\S+ .*\d/
 		);
+		// The M23 walkthrough's W2 (D-4033): the bar's total is the deck's own, as the panel prices it and the add adds
+		// it, not the build's with the kit's assembly.
+		const price =
+			( await panel
+				.locator( '.cbuild-alone__deck > span' )
+				.nth( 1 )
+				.textContent() ) ?? '';
+		expect( price ).toMatch( /\d/ );
+		await expect(
+			page.locator( '.cbuild-bar__amount > :first-child' )
+		).toHaveText( price );
 		const form = panel.locator( 'form.cbuild-alone__form' );
 		expect(
 			new URL(
