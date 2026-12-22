@@ -41,12 +41,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		[ $decks, $trucks ] = self::deckAndTruckCategories();
 		$this->decks        = $decks;
 		$this->trucks       = $trucks;
-		$this->taking       = $this->part( 'Blank deck 8.25', '50', array( 'deck_width' => '8.2500' ), $decks );
-		$this->plain        = $this->part( 'Deck 8.5', '50', array( 'deck_width' => '8.5000' ), $decks );
-		$deck               = wc_get_product( $this->taking );
-		self::assertNotFalse( $deck );
-		$deck->update_meta_data( GraphicKeys::DECK, 'yes' );
-		$deck->save();
+		[ $this->taking, $this->plain ] = $this->takingAndPlain( $decks );
 		$this->kit = KitFactory::kit(
 			'Complete',
 			array(
@@ -97,6 +92,26 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'cbuild[deck]=' . $this->taking, rawurldecode( html_entity_decode( $html ) ), 'with the deck picked' );
 		self::assertStringContainsString( 'cbuild[step]=deck', rawurldecode( html_entity_decode( $html ) ), 'on the deck step, where its artwork is added' );
 		self::assertStringContainsString( 'cbuild[_alone]=1', rawurldecode( html_entity_decode( $html ) ), 'in deck-alone mode (#374)' );
+	}
+
+	// The M23 audit's F6 (D-4015): in place of a simple deck's form, the after-form action fired without the one before,
+	// so what a theme or plugin prints before WooCommerce's form went missing on a deck sold only with artwork.
+	public function test_a_simple_deck_sold_only_with_artwork_fires_the_action_before_the_form_and_the_one_after(): void {
+		$before = static function (): void {
+			echo '<p class="before-the-form">Before the form</p>';
+		};
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		add_action( 'woocommerce_before_add_to_cart_form', $before );
+		try {
+			$html = $this->form( $this->taking );
+		} finally {
+			remove_action( 'woocommerce_before_add_to_cart_form', $before );
+		}
+		$said   = strpos( $html, 'Before the form' );
+		$button = strpos( $html, 'Add artwork to this board' );
+		self::assertIsInt( $said, 'the action before the form, as WooCommerce\'s template fires it' );
+		self::assertIsInt( $button );
+		self::assertLessThan( $button, $said, 'before the button, which the action after the form prints' );
 	}
 
 	public function test_a_shops_filter_names_the_step_the_button_opens_on_a_slot_of_the_kits_alone(): void {

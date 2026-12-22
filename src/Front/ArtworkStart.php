@@ -76,8 +76,9 @@ final class ArtworkStart implements Hookable {
 	}
 
 	/**
-	 * In place of a simple deck's form: its stock line, as the form's template prints it, and the action after the
-	 * form, where the button is.
+	 * In place of a simple deck's form: its stock line, as the form's template prints it, and the actions before and
+	 * after the form, the button on the one after, as templates/single-product/add-to-cart/simple.php fires both (the
+	 * M23 audit's F6, D-4015).
 	 *
 	 * @since 1.13.0
 	 */
@@ -88,6 +89,8 @@ final class ArtworkStart implements Hookable {
 		}
 		echo wp_kses_post( wc_get_stock_html( $product ) );
 		if ( $product->is_in_stock() ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, which the form's template fires before it.
+			do_action( 'woocommerce_before_add_to_cart_form' );
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, which the form's template fires after it.
 			do_action( 'woocommerce_after_add_to_cart_form' );
 		}
