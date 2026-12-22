@@ -826,6 +826,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3910 · The taken-off note says only what came off, as the refused note before it says nothing was taken · 2026-12-21](decisions/D-3910.md)
 - [D-3953 · A saved build keeps no answer to "Who's this board for?" · 2026-12-21](decisions/D-3953.md)
 - [D-4013 · Artwork required's start button and form are `Front\ArtworkStartAnswer`'s; the hooks act on its answer · 2026-12-21](decisions/D-4013.md)
+- [D-4015 · A simple deck sold only with artwork fires the action before WooCommerce's form as well as the one after · 2026-12-21](decisions/D-4015.md)
 
 ### Saved builds and privacy
 
@@ -2593,4 +2594,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3971 to D-3978
 - D-3983 to D-3989
 - D-3992 to D-4009
-- D-4015 to D-4017
+- D-4016 to D-4017
