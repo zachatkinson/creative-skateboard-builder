@@ -8,6 +8,9 @@
     "CreativeBranding\\SkateboardBuilder\\Adapter\\GraphicFolderKey": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\GraphicFolderWalk": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Adapter\\GraphicPrintFiles": [
         1
     ],
@@ -198,6 +201,15 @@
     "CreativeBranding\\SkateboardBuilder\\Cart\\AgainHooks": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\ArtRequiredAnswer": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\ArtRequiredHooks": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\BoardForHooks": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\BuildLine": [
         1
     ],
@@ -212,6 +224,15 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\ClassicLines": [
         1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\DeckAloneAnswer": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\DeckAloneHooks": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\DeckAloneLines": [
+        0
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\EditedBuild": [
         4
@@ -251,6 +272,9 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\Refusals": [
         2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\SentConfirmations": [
+        1
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\ShowHooks": [
         1
@@ -345,6 +369,9 @@
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\SiteCount": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\HeightRow": [
+        3
+    ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\ReadyBuild": [
         2
     ],
@@ -383,13 +410,13 @@
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\ShelfAsk": [
-        8
+        9
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\ShelfLook": [
         4
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\ShelfStep": [
-        6
+        7
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Shelved": [
         13
@@ -472,19 +499,33 @@
     "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\Unread": [
         5
     ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\ArtworkLoop": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\ArtworkStart": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Front\\BuildLink": [
         0,
         3,
         4,
         5,
+        6,
         7,
-        15
+        10,
+        20
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\BuilderAddress": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuilderExtras": [
+        4
+    ],
     "CreativeBranding\\SkateboardBuilder\\Front\\BuilderView\\GraphicView": [
         4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\BuilderView\\HelpAsked": [
+        0
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\BuilderView\\ProofView": [
         2
@@ -725,6 +766,9 @@
     "CreativeBranding\\SkateboardBuilder\\Port\\UploadRefused": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Privacy\\BoardForExporter": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Privacy\\GraphicPrivacyHooks": [
         2
     ],
@@ -906,8 +950,14 @@
     "CreativeBranding\\SkateboardBuilder\\Service\\UndoStore": [
         3
     ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\UnpaidRefusal": [
+        2
+    ],
     "CreativeBranding\\SkateboardBuilder\\Service\\UploadAdmission": [
         9
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Support\\FieldValue": [
+        1
     ],
     "CreativeBranding\\SkateboardBuilder\\Support\\PluginException": [
         1

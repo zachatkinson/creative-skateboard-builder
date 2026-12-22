@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
-use CreativeBranding\SkateboardBuilder\Admin\SlotKinds;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
@@ -170,31 +169,6 @@ final class Cards {
 			self::IDS . '-' . self::DAYS === $field => Codes::ASSEMBLY,
 			default => Codes::LAYOUT,
 		};
-	}
-
-	/**
-	 * The kinds of part the rules read, by slot key.
-	 *
-	 * @api The previous release calls it from outside the class (D-208, D-1271); from 1.13.0 the labels are `SlotKinds`',
-	 *      which this release's code asks (ADM-7, D-3899).
-	 *
-	 * @return array<string, string>
-	 */
-	public static function kinds(): array {
-		return SlotKinds::labels();
-	}
-
-	/**
-	 * A slot's label, or its key where it has none.
-	 *
-	 * @api The previous release calls it from outside the class (D-208, D-1271); from 1.13.0 it is `SlotLabel::of()`,
-	 *      which this release's code asks (ADM-7, D-3899).
-	 *
-	 * @param array<string, array<mixed>|null> $shown The kit's documents as the tab will show them.
-	 * @param string                           $key   The slot's key.
-	 */
-	public static function slotLabel( array $shown, string $key ): string {
-		return SlotLabel::of( $shown, $key );
 	}
 
 	/**
