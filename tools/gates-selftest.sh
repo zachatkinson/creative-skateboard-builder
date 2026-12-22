@@ -58,6 +58,7 @@ for fixture in "$fixtures"/*.fixture; do
 			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic const KEPT = 1;\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
 			;;
 		*.test.php) mkdir -p "$root/tests/Unit"; cp "$fixture" "$root/tests/Unit/ProbeTest.php" ;;
+		*.integration.php) mkdir -p "$root/tests/Integration"; cp "$fixture" "$root/tests/Integration/ProbeTest.php" ;;
 		# A11Y.md or BENCHMARK.md, with a main file at 1.8.0 and a changelog whose releases are 1.7.0 and 0.9.0 (gate 43).
 		*.a11y.md | *.benchmark.md)
 			mkdir -p "$root/docs"

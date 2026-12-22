@@ -71,6 +71,9 @@
 #      with Redis (the 1.11.0 audit's P-1, D-3606).
 #  55. A string the code gives the text domain with no translated entry in a languages/*.po, read with no site
 #      (tools/i18n-strings.php, D-3991).
+#  56. A test PHP would refuse to load or run, read with no site by PHPStan at level 0 (tools/phpstan/analyse-tests.sh,
+#      D-4020): a method overriding its parent's or a trait's against PHP's rules, an unknown class or function, a
+#      variable never set.
 # Gate 1 also covers the database's clock in a statement (1c), and gate 8 each shipped translation (8b); SQL built from
 # strings is PHPCS's (D-1561). Numbers 25 and 26 are not used. Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
@@ -1088,6 +1091,17 @@ fi
 if gate 55 && compgen -G 'languages/*.po' > /dev/null; then
 	if scanned 55 php "$tools/i18n-strings.php" --list "$PWD" && [ -n "$hits" ]; then
 		echo "Gate 55: a string with no translation; add it to each .po (composer i18n:po makes the entries):"; echo "$hits"; status=1
+	fi
+fi
+
+# 56. A test PHP would refuse to load or run (D-4020). Wave 3's merged lanes met three in CI's integration legs alone,
+# a round trip each: a trait's static kitLine() and a private one against CartTestCase's (a fatal as the suite loads), a
+# class a lost use line left unknown, and a variable never set. PHPStan reads tests/Integration, tests/Support and
+# tests/Benchmark on PHPUnit 9.6 (phpstan-tests.neon) and tests/Unit on PHPUnit 13 (phpstan-tests-unit.neon) at level
+# 0, with no site (tools/phpstan/analyse-tests.sh).
+if gate 56 && [ -d tests ]; then
+	if ! hits="$(bash "$tools/phpstan/analyse-tests.sh" "$PWD" 2>&1)"; then
+		echo "Gate 56: a test PHP would refuse to load or run; fix what PHPStan names:"; echo "$hits"; status=1
 	fi
 fi
 
